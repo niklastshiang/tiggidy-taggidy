@@ -5,7 +5,7 @@ from the kickoff follows below.
 
 ## library (SPEC-library.md)
 
-### library-1: Spike on the owner's phone
+### library-1: Spike on the owner's phone (done 2026-11-28)
 
 Answers on the owner's Pixel 9 Pro XL with GrapheneOS, in a throwaway app in
 `spikes/background-write/`: (a) with `READ_MEDIA_AUDIO`, `ACCESS_MEDIA_LOCATION` and `MANAGE_MEDIA`
@@ -22,6 +22,24 @@ how fast, for a song pushed with adb and for one downloaded with the browser int
 - Verify: the owner sees the spike run on the phone; the results are read together.
 - Files: `spikes/background-write/` (own Gradle build), `SPEC-library.md`, `docs/adr/0007-storage-access.md`
 - Dependencies: none. Needs WorkManager approved. Size: M
+
+**Status 2026-11-28, session ended at the spike checkpoint.** library-1 is done
+(`spikes/background-write/RESULTS.md`, commit ebde766). Put these two questions to the owner again,
+with the information, at the start of the next session; nothing after library-1 starts before:
+
+1. **When does the job run?** The spike found that a job waiting for Android's "charging"
+   constraint did not start on its own within 4 or 15 minutes on a mains charger (cause unknown),
+   so "as soon as the phone charges" cannot rest on it. Proposal: the job runs on the content
+   trigger and every 15 minutes (WorkManager's minimum) with only the network constraint, reads the
+   plug state itself, and does the heavy work only while plugged in; unplugged it only updates the
+   queue (a short wake-up every 15 minutes). Alternative: keep the "charging" constraint and accept
+   that work often starts much later.
+2. **Clean-up on the phone:** remove the spike app and the test files (`Download/tiggidy-spike-{1,3,4}.mp3`,
+   their `.lrc` files, `Music/TiggidySpike/probe.lrc`) with adb?
+
+After the answers: update SPEC-library (background write stays, no notification-tap fallback; long
+work in job pieces under 10 minutes; the timing rule), ADR 0007's consequences, the plan (library-7
+becomes "work in job pieces", library-10 loses the tap path), then go on with library-2.
 
 ### library-2: Scope rules and the `Song` model
 

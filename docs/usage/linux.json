@@ -2,7 +2,7 @@
   "device": "linux",
   "days": {
     "2026-11-28": {
-      "active_minutes": 184,
+      "active_minutes": 283,
       "models": {
         "claude-fable-5-2": {
           "responses": 80,
@@ -19,18 +19,18 @@
           "cache_write": 22364
         },
         "claude-opus-5-5": {
-          "responses": 103,
-          "input": 226,
-          "output": 116377,
-          "cache_read": 16264940,
-          "cache_write": 234916
+          "responses": 208,
+          "input": 484,
+          "output": 208301,
+          "cache_read": 51371510,
+          "cache_write": 375315
         },
         "claude-sonnet-5-5": {
-          "responses": 168,
-          "input": 340,
-          "output": 182404,
-          "cache_read": 9783089,
-          "cache_write": 1296268
+          "responses": 201,
+          "input": 406,
+          "output": 207474,
+          "cache_read": 13211044,
+          "cache_write": 1470793
         }
       }
     }
