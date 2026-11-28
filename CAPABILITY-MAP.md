@@ -1,0 +1,36 @@
+# Capability Map: Tiggidy-Taggidy
+
+Approved by the owner on 2026-11-28. Module ids are fixed for the life of the project. Each module
+gets its own spec, `SPEC-<module id>.md` next to this file; this map, not the file list, is the
+index of what exists.
+
+| Module id | Responsibility | Depends on | Version |
+|---|---|---|---|
+| `audio` | Decode a song (Symphonia; Opus through MediaCodec or libopus after a spike) and resample to 16 kHz mono | — | V1 |
+| `tags` | Read and write tags (lofty), `SYLT` in MP3 and the `.lrc` text; decide whether a song meets the bar | — | V1 |
+| `models` | Load ONNX Runtime; download the model files after the user's consent from their original sources, check them against pinned SHA-256 sums, store them | — | V1 |
+| `library` *(Kotlin)* | Notice new songs in the media index (`Music/`, `Download/`); the permissions from ADR 0007; the background job; open songs for reading; write tags and `.lrc` files back | — | V1 |
+| `lyrics` | Fetch lyrics from LRCLIB; align plain lyrics with MMS (Demucs only when the first pass is unsure); a confidence per line | `audio`, `models` | V1 |
+| `pipeline` | Per song, decide what is missing, run the modules in order, write the result, remember what was done | `tags`, `lyrics`, `library` | V1 |
+| `app-shell` *(Kotlin)* | The interface: songs and their state, progress, settings, setup of permissions and the model download | `pipeline` | V1 |
+| `identify` | Chromaprint fingerprint, AcoustID, MusicBrainz; the basic tags; a text search as the fallback | `audio`, `tags` | later |
+| `cover` | A cover from the Cover Art Archive, scaled to about 1000 px | `identify` | later |
+| `genre-mood` | Subgenre and mood from the Essentia models on one shared backbone | `audio`, `models` | later |
+| `quality` | Warnings: metadata against thresholds, damage, suspected upscaled transcode | `audio`, `tags` | later |
+
+Build order: `audio`, `tags`, `models`, `library` (independent of each other) → `lyrics` →
+`pipeline`, `app-shell` → V1. Then `identify` → `cover`, then `genre-mood`, then `quality`.
+
+## V1
+
+V1 is synchronised lyrics for new songs, without being asked, on the phone. Assumptions the owner
+confirmed on 2026-11-28:
+
+1. The tags a downloaded song already has (title, artist, duration) are enough to look it up on
+   LRCLIB; `identify` is not needed for V1.
+2. Alignment runs MMS on the plain mix by default; Demucs is added only when the first pass looks
+   unsure. Lines that stay unsure get no timestamp.
+3. The result is a `.lrc` file next to the song and, for MP3, a `SYLT` frame as well.
+4. The background job runs only while the phone charges and is on an unmetered network.
+5. The models are not in the APK: the app downloads them once, after the user's consent.
+6. Storage access follows ADR 0007: `READ_MEDIA_AUDIO`, `ACCESS_MEDIA_LOCATION`, `MANAGE_MEDIA`.

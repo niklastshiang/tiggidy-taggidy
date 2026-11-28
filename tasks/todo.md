@@ -1,7 +1,7 @@
 # To do
 
-There is no spec yet; the next step is `spec-driven-development` for the product. These points
-came out of the Day 1 kickoff (2026-11-28) and belong in the spec or before it.
+The modules and V1 are in `CAPABILITY-MAP.md`; the module specs follow. These points came out of
+the Day 1 kickoff (2026-11-28) and belong in a module spec or before it.
 
 ## Open questions for the owner (from `docs/evaluation.md`)
 
@@ -9,10 +9,9 @@ came out of the Day 1 kickoff (2026-11-28) and belong in the spec or before it.
 - [ ] Covers: Cover Art Archive only, or also Deezer despite its unclear terms.
 - [ ] Publish aligned lyrics back to LRCLIB.
 - [ ] Running lyrics as a progress display: an idea, not a requirement.
-- [ ] Alignment defaults, proposed after the accuracy spike and not yet agreed: MMS on the plain
-      mix by default; Demucs only for electronic songs or when the first pass looks unsure; lines
-      judged unsure get no timestamp. Neither this combination nor a cross-check between MMS and
-      Whisper has been measured.
+- [ ] Alignment: the V1 default (MMS on the plain mix, Demucs when unsure, unsure lines without a
+      timestamp) is agreed in `CAPABILITY-MAP.md` but not measured as a combination; nor is a
+      cross-check between MMS and Whisper (`lyrics` spec).
 
 ## Before or with the first features
 

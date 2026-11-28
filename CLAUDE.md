@@ -4,7 +4,7 @@ An Android app that notices freshly downloaded songs on the phone and brings the
 
 Read CONSTRAINTS.md before writing code. Do not weaken it to make a change pass.
 
-- Specification: SPEC.md (living document; when a decision changes, update SPEC.md first)
+- Specification: `CAPABILITY-MAP.md` lists the modules (fixed ids, dependency order, V1 scope); each module has its own living spec, `SPEC-<module id>.md`. When a decision changes, update the spec first. A change to a shipped module gets a delta spec, `SPEC-<change>.md`.
 - Plan and tasks: tasks/plan.md, tasks/todo.md. A task is named by its module and a number within it (`<module>-3`), a checkpoint by its module; there is no counter for the whole project.
 - Decisions: docs/adr/ (Day 1 decisions: ADR 0001 to 0006, 2026-11-28)
 - Working rules: the `house-rules` skill of the `kickoff` plugin; this file and the ADRs win over it.
