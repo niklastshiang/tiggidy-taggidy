@@ -1,0 +1,38 @@
+{
+  "device": "linux",
+  "days": {
+    "2026-11-28": {
+      "active_minutes": 184,
+      "models": {
+        "claude-fable-5-2": {
+          "responses": 80,
+          "input": 230,
+          "output": 91102,
+          "cache_read": 13097371,
+          "cache_write": 234958
+        },
+        "claude-haiku-5-5": {
+          "responses": 3,
+          "input": 6,
+          "output": 5984,
+          "cache_read": 22598,
+          "cache_write": 22364
+        },
+        "claude-opus-5-5": {
+          "responses": 103,
+          "input": 226,
+          "output": 116377,
+          "cache_read": 16264940,
+          "cache_write": 234916
+        },
+        "claude-sonnet-5-5": {
+          "responses": 168,
+          "input": 340,
+          "output": 182404,
+          "cache_read": 9783089,
+          "cache_write": 1296268
+        }
+      }
+    }
+  }
+}

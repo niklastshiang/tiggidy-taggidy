@@ -1,0 +1,213 @@
+"""Tests for scripts/floor_guard.py: every floor violation is detected, clean diffs are not.
+
+Standard library only: `python3 -m unittest discover -s scripts/tests`.
+"""
+
+import importlib.util
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+_spec = importlib.util.spec_from_file_location("floor_guard", ROOT / "scripts" / "floor_guard.py")
+assert _spec and _spec.loader
+floor_guard = importlib.util.module_from_spec(_spec)
+sys.modules["floor_guard"] = floor_guard  # needed for @dataclass
+_spec.loader.exec_module(floor_guard)
+
+
+def diff_for(path, added=(), removed=(), *, new=False):
+    old = "/dev/null" if new else f"a/{path}"
+    lines = [f"diff --git a/{path} b/{path}", f"--- {old}", f"+++ b/{path}", "@@ -1 +1 @@"]
+    lines += [f"-{t}" for t in removed] + [f"+{t}" for t in added]
+    return "\n".join(lines)
+
+
+def deletion(path):
+    return "\n".join([f"diff --git a/{path} b/{path}", f"--- a/{path}", "+++ /dev/null"])
+
+
+def rules(diff):
+    return {rule for rule, _, _ in floor_guard.check(diff)}
+
+
+RUST = "core/src/lib.rs"
+KOTLIN = "app/src/main/kotlin/ng/tshia/tiggidytaggidy/MainActivity.kt"
+PYTHON = "scripts/example.py"
+
+
+class CleanDiffs(unittest.TestCase):
+    def test_clean_rust_kotlin_and_python_pass(self):
+        self.assertEqual(floor_guard.check(diff_for(RUST, ["pub fn f() -> u32 {", "    1", "}"])), [])
+        self.assertEqual(floor_guard.check(diff_for(KOTLIN, ["fun f(): Int = 1"])), [])
+        self.assertEqual(floor_guard.check(diff_for(PYTHON, ["def f() -> int:", "    return 1"])), [])
+
+    def test_real_failures_and_settings_pass(self):
+        for path, line in [
+            (RUST, '    panic!("the core got a closed file descriptor")'),
+            (RUST, '    unreachable!("checked above")'),
+            (RUST, "#[cfg(test)]"),
+            (RUST, "#![forbid(unsafe_code)]"),
+            (KOTLIN, '    error("no audio track in $uri")'),
+            (KOTLIN, "    abortOnError = true"),
+            (KOTLIN, "    warningsAsErrors = true"),
+            (KOTLIN, "} catch (e: IOException) {"),
+        ]:
+            with self.subTest(line=line):
+                self.assertEqual(rules(diff_for(path, [line])), set())
+
+    def test_docs_may_name_patterns(self):
+        line = "- No new suppression comments: `#[allow(`, `@Suppress(`, `# noqa`"
+        self.assertEqual(rules(diff_for("CONSTRAINTS.md", [line])), set())
+
+
+class AddedViolations(unittest.TestCase):
+    def test_flagged(self):
+        cases = [
+            # Rust
+            (RUST, "#[allow(dead_code)]", "silenced-checker"),
+            (RUST, "#![allow(clippy::all)]", "silenced-checker"),
+            (RUST, "#[expect(clippy::unwrap_used)]", "silenced-checker"),
+            (RUST, "#[rustfmt::skip]", "silenced-checker"),
+            (RUST, "#[cfg_attr(test, allow(unused))]", "silenced-checker"),
+            (RUST, "#[coverage(off)]", "silenced-checker"),
+            (RUST, "    todo!()", "unfinished-work"),
+            (RUST, '    unimplemented!("later")', "unfinished-work"),
+            ("core/tests/tags.rs", "#[ignore]", "test-made-easier"),
+            ("core/tests/tags.rs", '#[ignore = "slow"]', "test-made-easier"),
+            # Kotlin and Android
+            (KOTLIN, '@Suppress("UNUSED")', "silenced-checker"),
+            (KOTLIN, '@file:Suppress("MagicNumber")', "silenced-checker"),
+            (KOTLIN, '@SuppressLint("NewApi")', "silenced-checker"),
+            (KOTLIN, '@SuppressWarnings("unchecked")', "silenced-checker"),
+            ("app/src/main/AndroidManifest.xml", 'tools:ignore="ProtectedPermissions"', "silenced-checker"),
+            (KOTLIN, "// noinspection SpellCheckingInspection", "silenced-checker"),
+            (KOTLIN, "@ExcludeFromCoverage", "silenced-checker"),
+            ("app/build.gradle.kts", "    abortOnError = false", "silenced-checker"),
+            ("app/build.gradle.kts", "    ignoreFailures = true", "silenced-checker"),
+            (KOTLIN, '    TODO("tagging")', "unfinished-work"),
+            (KOTLIN, "    throw NotImplementedError()", "unfinished-work"),
+            (KOTLIN, "} catch (e: Exception) {}", "unfinished-work"),
+            ("app/src/test/kotlin/ng/tshia/tiggidytaggidy/VersionTest.kt", "    @Ignore", "test-made-easier"),
+            ("app/src/test/kotlin/ng/tshia/tiggidytaggidy/VersionTest.kt", "    @Disabled", "test-made-easier"),
+            ("app/src/test/kotlin/ng/tshia/tiggidytaggidy/VersionTest.kt", "    assumeTrue(isCi)", "test-made-easier"),
+            # Python scripts
+            (PYTHON, "x = 1  # noqa: E501", "silenced-checker"),
+            (PYTHON, "y = f()  # type: ignore", "silenced-checker"),
+            (PYTHON, "if debug:  # pragma: no cover", "silenced-checker"),
+            (PYTHON, "    raise NotImplementedError", "unfinished-work"),
+            (PYTHON, "except Exception: pass", "unfinished-work"),
+            (PYTHON, "@unittest.skip('red')", "test-made-easier"),
+            (PYTHON, "        self.skipTest('later')", "test-made-easier"),
+            # any language
+            (RUST, "// TODO later", "unfinished-work"),
+            (KOTLIN, "// FIXME", "unfinished-work"),
+        ]
+        for path, line, rule in cases:
+            with self.subTest(line=line):
+                self.assertIn(rule, rules(diff_for(path, [line])))
+
+    def test_secret_is_flagged_but_redacted(self):
+        token = "ghp_" + "A" * 36
+        findings = floor_guard.check(diff_for(RUST, [f'const T: &str = "{token}";']))
+        self.assertEqual([(r, t) for r, _, t in findings], [("secret", "<redacted>")])
+        self.assertNotIn(token, str(findings))
+
+    def test_binaries_and_keys_are_flagged(self):
+        for path in ["music/song.mp3", "models/mms.onnx", "app/release.apk", "keys/upload.jks",
+                     "app/src/main/jniLibs/arm64-v8a/libcore.so", "song.opus", "keystore.p12"]:
+            with self.subTest(path=path):
+                self.assertIn("binary-in-git", rules(diff_for(path, ["x"], new=True)))
+
+
+class TestsMadeEasier(unittest.TestCase):
+    def test_deleted_test_files_are_flagged(self):
+        for path in ["core/tests/version.rs", "core/src/tags/tests.rs",
+                     "app/src/test/kotlin/ng/tshia/tiggidytaggidy/VersionTest.kt",
+                     "app/src/androidTest/kotlin/ng/tshia/tiggidytaggidy/UiTest.kt",
+                     "scripts/tests/test_floor_guard_copy.py"]:
+            with self.subTest(path=path):
+                self.assertIn("test-deleted", rules(deletion(path)))
+
+    def test_removed_assertions_are_flagged(self):
+        for path, line in [
+            ("core/tests/version.rs", "    assert_eq!(version(), 0);"),
+            ("core/tests/version.rs", "    assert!(ok);"),
+            ("app/src/test/kotlin/ng/tshia/tiggidytaggidy/VersionTest.kt", "    assertEquals(0, v)"),
+            ("app/src/test/kotlin/ng/tshia/tiggidytaggidy/VersionTest.kt", "    assertThat(v).isEqualTo(0)"),
+            ("scripts/tests/test_x.py", "        self.assertEqual(f(), 1)"),
+        ]:
+            with self.subTest(line=line):
+                self.assertIn("assertion-removed", rules(diff_for(path, [], [line])))
+
+    def test_changed_assertion_is_not_a_removal(self):
+        path = "core/tests/version.rs"
+        diff = diff_for(path, ["    assert_eq!(f(), 2);"], ["    assert_eq!(f(), 1);"])
+        self.assertEqual(rules(diff), set())
+
+    def test_net_loss_of_assertions_is_flagged(self):
+        path = "core/tests/version.rs"
+        diff = diff_for(path, ["    assert_eq!(f(), 1);"],
+                        ["    assert_eq!(f(), 1);", "    assert_eq!(g(), 2);"])
+        self.assertIn("assertion-removed", rules(diff))
+
+
+class Constraints(unittest.TestCase):
+    ROW = "| Rust coverage | line coverage >= {0} % | `cargo llvm-cov --fail-under-lines {0}` | task |"
+
+    def test_threshold_loosened_is_flagged(self):
+        diff = diff_for("CONSTRAINTS.md", [self.ROW.format(90)], [self.ROW.format(95)])
+        self.assertIn("threshold-loosened", rules(diff))
+
+    def test_threshold_tightened_is_silent(self):
+        diff = diff_for("CONSTRAINTS.md", [self.ROW.format(98)], [self.ROW.format(95)])
+        self.assertEqual(rules(diff), set())
+
+    def test_kover_min_bound_is_a_minimum(self):
+        row = "| Kotlin coverage | Kover `minBound({0})` | `./gradlew koverVerify` | task |"
+        self.assertIn("threshold-loosened",
+                      rules(diff_for("CONSTRAINTS.md", [row.format(80)], [row.format(95)])))
+
+    def test_rule_removed_is_flagged(self):
+        diff = diff_for("CONSTRAINTS.md", [], ["| Lint | Zero errors | clippy | fast |"])
+        self.assertIn("rule-removed", rules(diff))
+
+    def test_new_exception_is_flagged(self):
+        row = "| W1 | coverage | core/src/x.rs | reason | owner | 2027-01-01 |"
+        self.assertIn("new-exception", rules(diff_for("CONSTRAINTS.md", [row])))
+
+
+class CommandLine(unittest.TestCase):
+    def run_guard(self, cwd):
+        return subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "floor_guard.py")],
+            cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+        )
+
+    def git(self, cwd, *args):
+        subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True)
+
+    def test_first_commit_is_checked_against_the_empty_tree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.git(tmp, "init", "-q")
+            Path(tmp, "lib.rs").write_text("pub fn f() -> u32 {\n    1\n}\n")
+            self.assertEqual(self.run_guard(tmp).returncode, 0)
+            Path(tmp, "stub.rs").write_text("pub fn g() {\n    todo!()\n}\n")
+            self.git(tmp, "add", "stub.rs")
+            proc = self.run_guard(tmp)
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("unfinished-work", proc.stderr)
+
+    def test_exit_code_two_outside_git(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "floor_guard.py")],
+                cwd=tmp, capture_output=True, text=True, encoding="utf-8",
+            )
+        self.assertEqual(proc.returncode, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

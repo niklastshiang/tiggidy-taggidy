@@ -1,0 +1,6 @@
+# Rust version from ADR 0003; rustup reads this file on every machine and in CI.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy", "llvm-tools-preview"]
+targets = ["aarch64-linux-android", "armv7-linux-androideabi", "x86_64-linux-android"]
+profile = "minimal"

@@ -1,0 +1,41 @@
+# Build output and caches
+/target/
+build/
+.gradle/
+.kotlin/
+local.properties
+*.iml
+.idea/
+__pycache__/
+
+# Binaries that never belong in git (CONSTRAINTS.md): builds, native libraries, keys
+*.apk
+*.aab
+*.aar
+*.so
+*.jks
+*.keystore
+*.p12
+
+# Music and model weights (licences and the owner's files; ADR 0004)
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.opus
+*.m4a
+*.aac
+*.onnx
+*.ort
+*.safetensors
+
+# The spikes' downloads, virtual environments, probes and work files from the owner's music.
+# Their code and RESULTS.md are kept; the list of the owner's songs is not.
+spikes/**/work/
+spikes/**/models/
+spikes/**/onnxruntime-android/
+spikes/**/.venv/
+spikes/**/target/
+spikes/alignment-quality/candidates.txt
+# A hello-world probe with an empty git repository of its own inside.
+spikes/alignment-phone/hello/

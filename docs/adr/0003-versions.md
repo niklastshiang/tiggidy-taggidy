@@ -1,0 +1,119 @@
+# ADR 0003: Versions
+
+- Status: accepted
+- Date: 2026-11-28
+- Decided by: owner
+
+## Context
+
+The principle *Runtime versions* asks for the newest stable release of each component that every
+core dependency supports, checked on the web on Day 1. ADR 0002 fixed the components.
+
+One conflict came up. Kotlin's compatibility table fully supports Kotlin Gradle Plugin
+2.4.20–2.4.21 only with Gradle 7.6.3–9.7.0 and the Android Gradle Plugin (AGP) 8.5.2–9.3.1. The
+newest releases, Gradle 9.9.3 (2026-11-27) and AGP 9.5.3 (2026-11-25), lie outside that range.
+Nothing forbids the combination, but nothing confirms it either. AGP 9.3 already supports API
+level 37 and needs Gradle 9.5.0 or newer.
+
+## Options
+
+- **A (recommended):** Gradle 9.7.1 and AGP 9.3.3. Follows the principle: every pair is inside the
+  range its makers support, and API 37 is available.
+- **B:** Gradle 9.9.3 and AGP 9.5.3, the newest releases, outside Kotlin's tested range.
+
+The other versions were put to the owner as one table and are the same under both options.
+
+## Decision
+
+Option A, and the rest as proposed ("Option A. Passt sonst").
+
+| Component | Version | Released | Support confirmed by |
+|---|---|---|---|
+| JDK | 21 (LTS) | — | AGP needs 17 or newer; Robolectric needs 21 or newer for SDK 36 and 37; JDK 25 is not confirmed for Kotlin 2.4 and Robolectric 4.18.1 |
+| Gradle | 9.7.1 | 2026-08-19 | Kotlin table (max 9.7.0 line); AGP 9.3 minimum 9.5.0 |
+| Android Gradle Plugin | 9.3.3 | 2026-09-17 | Kotlin table (max 9.3.1 line); AGP 9.3 release notes |
+| Kotlin and Compose compiler plugin | 2.4.21 | 2026-10-08 | Kotlin releases; compose plugin 2.4.21 on Maven Central |
+| Compose BOM | 2026.11.01 (material3 1.5.0) | 2026-11-18 (material3) | BOM mapping |
+| compileSdk | 37.1 | — | AGP 9.3: maximum API level 37. Raised from 37 during the scaffold on 2026-11-28: the libraries of the Compose BOM 2026.11.01 require compiling against 37.1, and AGP 9.3.3 builds with it |
+| targetSdk | 37 (Android 17) | — | AGP 9.3: maximum API level 37 |
+| Build Tools | 36.0.0 | — | AGP 9.3 default |
+| NDK | r30, 30.0.16248370 | 2026-09-08 | Newest in the stable SDK channel; AGP defaults to 28.2, so it is set explicitly |
+| Rust | 1.100.1, edition 2024 | 2026-11-25 | Highest MSRV among the crates: 1.92 (`ort`) |
+| `ort` | =2.0.0-rc.15 (no stable 2.0 exists) | 2026-10-19 | MSRV 1.92 |
+| ONNX Runtime (`onnxruntime-android`) | 1.31.1 | 2026-10-26 | `ort-sys` rc.15 targets ONNX Runtime 1.31; 1.31.1 ran in the spike; 1.32.0 untested with rc.15 |
+| UniFFI | 0.33.0 | 2026-11-25 | Supports edition 2024; Kotlin bindings need JNA 5.12.0 or newer |
+| JNA (`@aar`) | 5.19.1 | 2026-06-12 | Maven Central latest |
+| lofty | 0.25.5 | 2026-10-25 | MSRV 1.89 |
+| Symphonia | 0.6.1 | 2026-08-13 | MSRV 1.85 |
+| rust-android-gradle | 0.11.0 | 2026-11-16 | Requires AGP 9 and Gradle 9.1 or newer |
+| Robolectric | 4.18.1 | 2026-11-18 | SDK 37 supported since 4.17; needs Java 21 for it |
+| Kover | 0.9.11 | 2026-09-29 | AGP 9 supported since an earlier 0.9 release |
+| cargo-llvm-cov | 0.9.2 | 2026-11-20 | MSRV 1.87 |
+| cargo-deny | 0.22.2 | — | Added in the scaffold (licence check, ADR 0004); the version current on 2026-11-28 |
+| androidx.activity:activity-compose | 1.13.0 | — | Added in the scaffold; newest stable on Google's Maven on 2026-11-28 |
+| JUnit | 4.13.2 | — | The framework Android's local tests document |
+| Spotless Gradle plugin | 8.12.0 | 2026-11-21 | Default ktfmt 0.65 |
+| ktfmt | 0.65.1 | 2026-11-25 | — |
+
+CI, for the scaffold:
+
+| Component | Version | Pin |
+|---|---|---|
+| Runner image | ubuntu-26.04 (GA, `ubuntu-latest`) | pinned by name |
+| actions/checkout | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+| actions/setup-java | v6.3.0 | `d1374f8ac74474200d16ef8ecee22c7ae7a51880` |
+| gradle/actions (setup-gradle) | v6.4.1 | `8da46b539cd8fe6ab27ca75128919a18d757604c` |
+| actions-rust-lang/setup-rust-toolchain | v2.0.1 | `a188e68d0fd2bd36ad51dccb2b07ba6e75105f30` |
+| gitleaks | v8.30.1 | `83d9cd684c87d95d656c1458ef04895a7f1cbd8e` |
+
+## Consequences
+
+- Each version is pinned in the file its tool reads: `gradle/wrapper/gradle-wrapper.properties`
+  (with the distribution's SHA-256), the version catalog `gradle/libs.versions.toml`,
+  `rust-toolchain.toml`, `Cargo.toml` with `Cargo.lock`, and `ndkVersion` in the app's build file.
+- `ort` is pinned with `=`; ONNX Runtime stays at 1.31.1 until a spike shows 1.32 or newer working
+  with the `ort` version in use.
+- Moving to AGP 9.5 or a newer Gradle waits until Kotlin's table covers it (or a newer Kotlin
+  does); that update is its own commit.
+- Not confirmed and settled by the first green `scripts/check.sh` run: Kover with AGP 9.3 and
+  Kotlin 2.4; ktfmt 0.65.1 inside Spotless 8.12.0.
+- The local toolchain needs a JDK 21, the Android SDK (platform 37, Build Tools 36.0.0) and the
+  Rust host target for the Kotlin tests, in addition to what the spikes set up.
+- Versions are checked again before every release (principle *Runtime versions*).
+
+## Sources
+
+All read on 2026-11-28; those marked * were checked a second time the same day.
+
+- Kotlin, compatibility table: <https://kotlinlang.org/docs/gradle-configure-project.html>*
+- Kotlin releases: <https://api.github.com/repos/JetBrains/kotlin/releases/latest>
+- Compose compiler plugin 2.4.21:
+  <https://repo1.maven.org/maven2/org/jetbrains/kotlin/plugin/compose/org.jetbrains.kotlin.plugin.compose.gradle.plugin/2.4.21/>
+- AGP versions: <https://dl.google.com/android/maven2/com/android/tools/build/gradle/maven-metadata.xml>*;
+  release notes: <https://developer.android.com/build/releases/agp-9-3-0-release-notes>*,
+  <https://developer.android.com/build/releases/agp-9-5-0-release-notes>*
+- Built-in Kotlin in AGP: <https://developer.android.com/build/migrate-to-built-in-kotlin>
+- Gradle: <https://services.gradle.org/versions/current>*, <https://services.gradle.org/versions/all>*,
+  <https://docs.gradle.org/current/userguide/compatibility.html>
+- Compose BOM mapping: <https://developer.android.com/jetpack/compose/bom/bom-mapping>
+- Android SDK repository: <https://dl.google.com/android/repository/repository2-3.xml>; API levels:
+  <https://developer.android.com/guide/topics/manifest/uses-sdk-element>
+- NDK releases: <https://api.github.com/repos/android/ndk/releases>
+- Rust: <https://static.rust-lang.org/dist/channel-rust-stable.toml>*
+- crates.io: <https://crates.io/api/v1/crates/ort/versions>, `uniffi`, `symphonia`, `lofty`,
+  `cargo-llvm-cov` (same pattern)
+- `ort` and ONNX Runtime: <https://ort.pyke.io/misc/version-mapping>,
+  <https://raw.githubusercontent.com/pykeio/ort/v2.0.0-rc.15/ort-sys/Cargo.toml>*,
+  <https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/>
+- UniFFI: <https://raw.githubusercontent.com/mozilla/uniffi-rs/v0.33.0/CHANGELOG.md>,
+  <https://raw.githubusercontent.com/mozilla/uniffi-rs/v0.33.0/docs/manual/src/kotlin/gradle.md>
+- JNA: <https://repo1.maven.org/maven2/net/java/dev/jna/jna/maven-metadata.xml>
+- rust-android-gradle: <https://api.github.com/repos/mozilla/rust-android-gradle/releases>
+- Robolectric: <https://api.github.com/repos/robolectric/robolectric/releases>,
+  <https://raw.githubusercontent.com/robolectric/robolectric/robolectric-4.18.1/robolectric/src/main/java/org/robolectric/plugins/DefaultSdkProvider.java>
+- Kover: <https://raw.githubusercontent.com/Kotlin/kotlinx-kover/v0.9.11/CHANGELOG.md>
+- Spotless: <https://plugins.gradle.org/m2/com/diffplug/spotless/spotless-plugin-gradle/maven-metadata.xml>;
+  ktfmt: <https://api.github.com/repos/facebook/ktfmt/releases>
+- Runner images: <https://raw.githubusercontent.com/actions/runner-images/main/README.md>
+- Action pins: GitHub API `repos/{actions/checkout, actions/setup-java, gradle/actions,
+  actions-rust-lang/setup-rust-toolchain, gitleaks/gitleaks}/releases`

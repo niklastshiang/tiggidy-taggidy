@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Mirrors the "Checked by" column in CONSTRAINTS.md. On any deviation, CONSTRAINTS.md wins.
+#   fast: after every change (< 30 s)
+#   task: before every commit, also the pre-commit hook (< 4 min)
+#   full: CI; everything in task, the floor guard over the whole push (BASE), and slow checks
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+# The toolchain lives in the toolbox container `tiggidy` (CLAUDE.md, *Toolchain*). On the host,
+# run this script inside it; in CI and inside the container, run it directly.
+if [[ -z "${CI:-}" && ! -e /run/.containerenv ]] && command -v toolbox >/dev/null; then
+  exec toolbox run -c tiggidy "$PWD/scripts/check.sh" "$@"
+fi
+source scripts/env.sh
+
+stage="${1:-task}"
+case "$stage" in
+  fast | task | full) ;;
+  *) echo "check.sh: unknown tier '$stage' (use fast, task or full)" >&2; exit 2 ;;
+esac
+
+# A scaffold with unfilled placeholders is not a project yet.
+if unfilled=$(git ls-files -co --exclude-standard -z | xargs -0 grep -IlE '\{\{[A-Z0-9_]+\}\}' --); then
+  echo "check.sh: unfilled placeholders in:" >&2
+  printf '  %s\n' "${unfilled//$'\n'/$'\n'  }" >&2
+  exit 2
+fi
+
+# The hook must be on in every clone (principle *Hook in every clone*); CI sets CI and needs none.
+if [[ "$stage" != fast && -z "${CI:-}" && "$(git config --get core.hooksPath || true)" != .githooks ]]; then
+  echo "check.sh: the pre-commit hook is not enabled in this clone. Run:" >&2
+  echo "  git config core.hooksPath .githooks" >&2
+  exit 2
+fi
+
+floor_guard=(python3 scripts/floor_guard.py) # the floor guard command, one array element per word
+
+fast() {
+  "${floor_guard[@]}"
+  cargo fmt --all --check
+  cargo clippy --workspace --all-targets --all-features --quiet -- -D warnings
+  ./gradlew --quiet spotlessCheck
+}
+
+task() {
+  python3 -m unittest discover --quiet -s scripts/tests
+  cargo deny --log-level error check licenses bans sources
+  cargo llvm-cov --workspace --quiet --fail-under-lines 95 --summary-only
+  ./gradlew --quiet :app:lintDebug :app:testDebugUnitTest :app:koverVerifyDebug :app:assembleDebug
+}
+
+full() {
+  cargo deny --log-level error check advisories
+  ./gradlew --quiet :app:assembleRelease
+  if [[ -n "${BASE:-}" && "$BASE" != 0000000000000000000000000000000000000000 ]]; then
+    "${floor_guard[@]}" --base "$BASE"
+  fi
+}
+
+fast
+if [[ "$stage" != fast ]]; then task; fi
+if [[ "$stage" == full ]]; then full; fi

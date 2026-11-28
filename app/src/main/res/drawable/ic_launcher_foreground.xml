@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder icon for Day 1: a price tag. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,38 L58,38 L76,56 L58,74 L36,74 Z M46,50 A4,4 0 1,0 46,58 A4,4 0 1,0 46,50 Z" />
+</vector>

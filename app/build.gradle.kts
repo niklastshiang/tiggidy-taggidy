@@ -1,0 +1,176 @@
+import javax.inject.Inject
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.process.ExecOperations
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kover)
+    alias(libs.plugins.rust.android)
+}
+
+// The release number (gradle.properties). versionName is the release number itself; versionCode
+// is the release number + 1, because Android requires a positive versionCode and Day 1 is 0.
+val releaseNumber = providers.gradleProperty("tiggidy.version").get().toInt()
+
+android {
+    namespace = "ng.tshia.tiggidytaggidy"
+    // 37.1: the Compose BOM from ADR 0003 requires it.
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
+    ndkVersion = "30.0.16248370"
+
+    defaultConfig {
+        applicationId = "ng.tshia.tiggidytaggidy"
+        minSdk = 33
+        targetSdk = 37
+        versionCode = releaseNumber + 1
+        versionName = releaseNumber.toString()
+    }
+
+    // The owner's signing key (ADR 0006), from ~/.gradle/gradle.properties outside the repository.
+    // Without it (CI, a fresh clone) builds are signed with the debug key and cannot update an
+    // owner-signed install.
+    val signingStore = providers.gradleProperty("tiggidy.signing.storeFile").orNull
+    val ownerSigning = signingStore?.let {
+        signingConfigs.create("owner") {
+            storeFile = file(it)
+            storeType = "pkcs12"
+            storePassword = providers.gradleProperty("tiggidy.signing.storePassword").get()
+            keyAlias = providers.gradleProperty("tiggidy.signing.keyAlias").get()
+            keyPassword = providers.gradleProperty("tiggidy.signing.keyPassword").get()
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
+        }
+    }
+
+    buildTypes {
+        debug { ownerSigning?.let { signingConfig = it } }
+        release {
+            isMinifyEnabled = false
+            ownerSigning?.let { signingConfig = it }
+        }
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    lint {
+        abortOnError = true
+        warningsAsErrors = true
+        checkDependencies = true
+        // Versions are decided in ADR 0003 (newest that every core dependency supports, not
+        // simply the newest) and checked again before every release; see CONSTRAINTS.md.
+        disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
+    }
+
+    testOptions { unitTests.isIncludeAndroidResources = true }
+}
+
+// The Rust core, built for the phone's architectures. The build for this computer, which the JVM
+// unit tests load, comes from the uniffiBindings task below.
+cargo {
+    module = "../core"
+    libname = "tiggidy_core"
+    targets = listOf("arm64", "arm", "x86_64")
+    profile = "release"
+}
+
+/** Generates the Kotlin bindings of the Rust core with uniffi-bindgen. */
+abstract class UniffiBindings : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val coreDir: DirectoryProperty
+
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @get:Inject abstract val execOperations: ExecOperations
+
+    @TaskAction
+    fun generate() {
+        val core = coreDir.get().asFile
+        val out = outputDir.get().asFile
+        out.deleteRecursively()
+        execOperations.exec {
+            workingDir = core
+            commandLine("cargo", "build", "--lib")
+        }
+        execOperations.exec {
+            workingDir = core
+            commandLine(
+                "cargo",
+                "run",
+                "--features",
+                "bindgen",
+                "--bin",
+                "uniffi-bindgen",
+                "--",
+                "generate",
+                "--library",
+                core.resolve("../target/debug/libtiggidy_core.so").path,
+                "--language",
+                "kotlin",
+                "--no-format",
+                "--out-dir",
+                out.path,
+            )
+        }
+    }
+}
+
+val uniffiBindings =
+    tasks.register<UniffiBindings>("uniffiBindings") {
+        coreDir.set(rootProject.layout.projectDirectory.dir("core"))
+        outputDir.set(layout.buildDirectory.dir("generated/uniffi"))
+    }
+
+// The JVM unit tests load, through JNA, the core that uniffiBindings built for this computer.
+tasks.withType<Test>().configureEach {
+    dependsOn(uniffiBindings)
+    systemProperty(
+        "jna.library.path",
+        rootProject.layout.projectDirectory.dir("target/debug").asFile.path,
+    )
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.kotlin?.addGeneratedSourceDirectory(
+            uniffiBindings,
+            UniffiBindings::outputDir,
+        )
+    }
+}
+
+kotlin { compilerOptions { allWarningsAsErrors = true } }
+
+kover {
+    reports {
+        filters {
+            excludes {
+                // Generated by uniffi-bindgen; the code behind it is tested and measured in Rust.
+                packages("ng.tshia.tiggidytaggidy.core")
+                // Generated by the Android build.
+                classes("ng.tshia.tiggidytaggidy.BuildConfig")
+            }
+        }
+        verify { rule { minBound(95) } }
+    }
+}
+
+dependencies {
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.material3)
+    implementation(libs.activity.compose)
+    implementation("${libs.jna.get()}@aar")
+
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.jna)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
+}

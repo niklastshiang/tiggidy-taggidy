@@ -1,0 +1,51 @@
+# Constraints
+
+Last reviewed: 2026-11-28 by the project owner (Day 1).
+
+Applies to the Rust core (`core/`), the Android app (`app/`) and the scripts (`scripts/`). The
+spikes under `spikes/` are finished experiments: the floor applies to them, the numbered rules do
+not.
+
+## Floor (always enforced, no setup required)
+
+- No new suppression comments: Rust `#[allow(…)]`, `#[expect(…)]`, `#[rustfmt::skip]`, `coverage(off)`; Kotlin and Android `@Suppress(…)`, `@SuppressLint(…)`, `@SuppressWarnings(…)`, `tools:ignore=`, `// noinspection`, coverage-exclusion annotations, `abortOnError = false`, `warningsAsErrors = false`, `ignoreFailures = true`; Python `# noqa`, `# type: ignore`, `# pragma: no cover`; `gitleaks:allow` anywhere
+- No unimplemented stubs: Rust `todo!()`, `unimplemented!()`; Kotlin `TODO(…)`, `NotImplementedError`, an empty `catch`; Python `raise NotImplementedError`, `except …: pass`; a `TODO` or `FIXME` comment
+- No skipped or deleted tests without a reason in the commit message: Rust `#[ignore]`; JUnit `@Ignore`, `@Disabled`, `assume…(…)`; Python `unittest.skip…`, `skipTest(…)`; a deleted test file or an assertion removed from a test that stays
+- No secrets in source: tokens and keys only come from the environment or the platform's credential store
+- No build output or large binaries in git: build directories, `*.apk`, `*.aab`, `*.aar`, `*.so`, keystores (`*.jks`, `*.keystore`, `*.p12`), audio files and model weights (`*.onnx`, `*.ort`, `*.safetensors`) are in `.gitignore`
+- This file does not get weakened to make a change pass
+
+Checked by `python3 scripts/floor_guard.py` (diff-based, exit 0 clean / 1 violation / 2 guard could not run), ported from the reference in `agent-skills/constraint-driven-development/references/floor-guard.md` by way of Stickler's port.
+
+## Enforced with numbers
+
+| Dimension | Rule | Checked by | Runs at |
+|-----------|------|-----------|---------|
+| Lint | Zero errors and zero warnings | `cargo clippy --workspace --all-targets --all-features -- -D warnings`; `./gradlew :app:lintDebug` (warnings are errors); Kotlin compiler warnings are errors | fast (clippy), task, full |
+| Format | Zero files needing reformat | `cargo fmt --all --check`; `./gradlew spotlessCheck` (ktfmt, Kotlin style) | fast, task, full |
+| Floor | Zero floor violations in the diff | `python3 scripts/floor_guard.py` (CI: `--base` = the state before the push) | fast, task, full |
+| Tests | All tests pass | `cargo llvm-cov` (runs `cargo test`); `./gradlew :app:testDebugUnitTest` (JUnit 4, Robolectric); `python3 -m unittest discover -s scripts/tests` | task, full |
+| Rust coverage | Line coverage of `core/` >= 95 % | `cargo llvm-cov --workspace --fail-under-lines 95` | task, full |
+| Kotlin coverage | Line coverage of `app/` >= 95 % (generated code excluded, see below) | `./gradlew :app:koverVerifyDebug` (Kover `minBound(95)`) | task, full |
+| Licences | Every Rust dependency under a licence from the allow list in `deny.toml` (compatible with GPL-3.0-or-later) | `cargo deny check licenses bans sources` | task, full |
+| Advisories | No known advisory or yanked crate among the Rust dependencies | `cargo deny check advisories` | full |
+| Version | The version is an integer and the same everywhere it appears (`versionCode` is one more) | `core/tests/version.rs`, `app/src/test/…/VersionTest.kt` | task, full |
+| Secrets | No secrets anywhere in the git history | `gitleaks git . --redact --no-banner` | full (CI) |
+
+Reasons:
+- **Coverage 95 %** (2026-11-28, ADR 0006): the owner's number, measured for the whole project and each language, as in Stickler. Excluded from Kotlin coverage, and only these: the bindings `uniffi-bindgen` generates (`ng.tshia.tiggidytaggidy.core`), because the code behind them is the Rust core and is measured there, and `BuildConfig`, which the Android build generates. Anything else that cannot be tested without a device sits behind a thin layer and is added here with its reason, never excluded silently.
+- **Android Lint version checks off** (2026-11-28, ADR 0003): `AndroidGradlePluginVersion`, `GradleDependency` and `NewerVersionAvailable` are disabled in `app/build.gradle.kts`. Versions are chosen as the newest that every core dependency supports, not simply the newest (Gradle 9.7.1 and AGP 9.3.3 on purpose), and are checked again before every release.
+- **`linker_messages` allowed** (2026-11-28) in `core/Cargo.toml`: rust-android-gradle's Android linker call echoes its full command line, which rustc reports as a multi-kilobyte warning per target; it carries no diagnostic.
+- **Violations block:** `.githooks/pre-commit` runs `scripts/check.sh task`; a red check prevents the commit. CI runs `scripts/check.sh full` on every push and pull request.
+- **Time budget:** `fast` < 30 s, `task` < 4 min.
+
+## Measured, not yet enforced
+
+| Metric | Today | Direction |
+|--------|-------|-----------|
+| – | – | – |
+
+## Exceptions
+
+| ID | Rule | Path | Reason | Owner | Expires |
+|----|------|------|--------|-------|---------|
