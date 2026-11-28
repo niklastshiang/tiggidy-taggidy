@@ -69,6 +69,7 @@ for Rust (cargo-llvm-cov) and Kotlin (Kover) separately; or another number.
 - Found during the scaffold: Android rejects `versionCode` 0, but Day 1 is release 0 (principle
   *Release numbering*). `versionName` is the release number; `versionCode` is the release number
   plus one, so it stays positive and grows by one with every release. The tests check both.
+  Confirmed by the owner on 2026-11-28 ("Ja, beides in Ordnung").
 - The owner runs `keytool` himself (as a `!` command), so the password never passes through
   Claude (principle *Secrets*). The keystore path and the names of the secrets go into
   `CLAUDE.md` under *Secrets*; the values never do. CI gets the key only as a GitHub secret when
