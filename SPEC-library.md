@@ -156,7 +156,8 @@ fun inScope(relativePath: String, mimeType: String, isPending: Boolean): Boolean
 
 1. On the owner's phone (GrapheneOS), after the setup, an MP3 downloaded into `Download/` and a FLAC
    copied into `Music/<folder>/` are both picked up within 15 minutes while the phone charges on
-   Wi-Fi. *(15 minutes is a proposal; see Open Questions.)*
+   Wi-Fi. Work starts as soon as both conditions hold, at any time of day (owner, 2026-11-28),
+   and pauses when the phone is unplugged.
 2. For both, a test edit (a tag set by the spike, later by `pipeline`) is written into the file and
    a `.lrc` appears next to it, with no dialog beyond the one-time setup, or with exactly one tap on
    one notification per batch if the background write is blocked.
@@ -173,13 +174,13 @@ fun inScope(relativePath: String, mimeType: String, isPending: Boolean): Boolean
 - Other folders than `Music/` and `Download/` (e.g. `Podcasts/`, `Audiobooks/`): later, if asked.
 - Undo of written tags, or a backup of the original file before writing: later; Metadator's
   backup-before-write idea is noted in the evaluation.
+- A time window (e.g. only at night) as a setting: later, if the owner wants it.
 - SD cards and USB storage beyond what "any external volume" covers without extra code: untested.
 
 ## Open Questions
 
 1. ~~Existing songs~~: decided, the existing library once, then only new songs.
-2. **Delay:** is "within 15 minutes while charging on Wi-Fi" the right bar, or should it rather
-   wait for the night (e.g. only between 1 and 6 am)?
+2. ~~Delay~~: decided, as soon as the phone charges on Wi-Fi, at any time of day.
 3. ~~Notification permission~~: decided, required.
 4. **Spike result:** only known after `library-1`, which comes first in the plan: does the write
    request pass from the background, and may the job start the `mediaProcessing` service?

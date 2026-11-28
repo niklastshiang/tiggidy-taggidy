@@ -1,9 +1,121 @@
 # To do
 
-The modules and V1 are in `CAPABILITY-MAP.md`; the module specs follow. These points came out of
-the Day 1 kickoff (2026-11-28) and belong in a module spec or before it.
+Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
+from the kickoff follows below.
 
-## Open questions for the owner (from `docs/evaluation.md`)
+## library (SPEC-library.md)
+
+### library-1: Spike on the owner's phone
+
+Answers on the owner's Pixel 9 Pro XL with GrapheneOS, in a throwaway app in
+`spikes/background-write/`: (a) with `READ_MEDIA_AUDIO`, `ACCESS_MEDIA_LOCATION` and `MANAGE_MEDIA`
+granted, does `createWriteRequest` pass without a dialog when started from a WorkManager job while
+the app is in the background, and can the song then be opened `"rw"`; (b) can the job start a
+foreground service of type `mediaProcessing`; (c) can a `.lrc` be created through the media index in
+`Music/<folder>/` (`application/lrc`) and in `Download/`; (d) does a content-URI trigger fire, and
+how fast, for a song pushed with adb and for one downloaded with the browser into `Download/`;
+(e) do audio files in `Download/` appear in `MediaStore.Audio.Media`.
+
+- Acceptance: `spikes/background-write/RESULTS.md` answers (a)–(e) with what was observed, the
+  GrapheneOS version and the steps to repeat; SPEC-library and ADR 0007 name the write path that
+  holds.
+- Verify: the owner sees the spike run on the phone; the results are read together.
+- Files: `spikes/background-write/` (own Gradle build), `SPEC-library.md`, `docs/adr/0007-storage-access.md`
+- Dependencies: none. Needs WorkManager approved. Size: M
+
+### library-2: Scope rules and the `Song` model
+
+- Acceptance: `inScope` accepts exactly `Music/…` and `Download/…`, the seven MIME types, not
+  pending; `Song` holds the spec's fields; edge cases tested (case of MIME type, `Musicals/`,
+  nested folders, other volumes).
+- Verify: `scripts/check.sh task`
+- Files: `library/Scope.kt`, `library/Song.kt`, tests
+- Dependencies: library-1 checkpoint. Size: S
+
+### library-3: The queue
+
+- Acceptance: SQLite queue with origin (backlog, new), state (queued, done, skipped) and generation;
+  the first fill marks everything as backlog, later fills only rows above the stored generation per
+  volume; new songs are returned before the backlog; the stored generation moves only after the hand-
+  over; state survives reopening the database.
+- Verify: `scripts/check.sh task` (Robolectric for SQLite)
+- Files: `library/SongQueue.kt`, `library/QueueDatabase.kt`, tests
+- Dependencies: library-2. Size: M
+
+### library-4: Reading the media index into the queue
+
+- Acceptance: the MediaStore adapter queries audio rows with the needed columns per external volume,
+  applies `inScope`, and fills the queue; a debug screen in the debug build lists the queue.
+- Verify: `scripts/check.sh task`; on the phone, the debug screen lists songs from `Music/` and
+  `Download/`.
+- Files: `library/MediaIndex.kt`, `debug/QueueScreen.kt`, tests
+- Dependencies: library-3. Size: M
+
+### Checkpoint: Finding songs (library-2 to library-4)
+
+### library-5: Permission state and the setup screen
+
+- Acceptance: the four requirements (`READ_MEDIA_AUDIO`, `ACCESS_MEDIA_LOCATION`, `MANAGE_MEDIA`,
+  `POST_NOTIFICATIONS`) are read into one state; the setup screen shows each with a button that opens
+  the right system page and refreshes on return; the GrapheneOS hint is shown on GrapheneOS.
+- Verify: `scripts/check.sh task`; on the phone, granting each one turns its row green.
+- Files: `library/Permissions.kt`, `setup/SetupScreen.kt`, `MainActivity.kt`, `AndroidManifest.xml`, tests
+- Dependencies: library-1 checkpoint. Size: M
+
+### library-6: The background job
+
+- Acceptance: a worker with a content-URI trigger on audio and the constraints "charging" and
+  "unmetered" fills the queue and hands songs to `SongSink` (a fake for now); it re-registers its
+  trigger each run; no run while a permission is missing.
+- Verify: `scripts/check.sh task` (WorkManager test helpers); on the phone, a new song reaches the
+  fake sink while charging on Wi-Fi.
+- Files: `library/LibraryWorker.kt`, `library/SongSink.kt`, `TiggidyApp.kt`, tests
+- Dependencies: library-4, library-5. Size: M
+
+### library-7: The foreground service
+
+- Acceptance: long work runs in a `mediaProcessing` foreground service, started the way the spike
+  found allowed, with a progress notification; `onTimeout` stops it cleanly and leaves unfinished
+  songs queued; unplugging pauses the work.
+- Verify: `scripts/check.sh task`; on the phone, progress is visible and unplugging pauses.
+- Files: `library/ProcessingService.kt`, `AndroidManifest.xml`, tests
+- Dependencies: library-6. Size: M
+
+### Checkpoint: Setup and the job (library-5 to library-7)
+
+### library-8: Reading and writing tags in a batch
+
+- Acceptance: `openForReading` returns a read-only descriptor; `write` asks one write request per
+  batch, opens each song `"rw"`, skips and re-queues a song whose size or `DATE_MODIFIED` changed since
+  reading, and reports each song as written, skipped or waiting.
+- Verify: `scripts/check.sh task`; on the phone, the test edit lands in a song in `Download/` and in
+  `Music/…`.
+- Files: `library/Writer.kt`, `library/Library.kt`, tests
+- Dependencies: library-6. Size: M
+
+### library-9: `.lrc` files
+
+- Acceptance: a `.lrc` with the song's base name is created next to it through the media index
+  (`application/lrc` in `Music/…`, a download in `Download/…`); one the app created is updated;
+  one it did not create is never touched.
+- Verify: `scripts/check.sh task`; on the phone, `.lrc` files appear in both folders.
+- Files: `library/LrcWriter.kt`, tests
+- Dependencies: library-8. Size: S
+
+### library-10: Background write or tap; missing permissions
+
+- Acceptance: the write path follows the spike's result (background, or one "n songs ready"
+  notification whose tap writes the batch); a revoked permission pauses the job and posts a notice
+  naming it; the manual check of every SPEC-library success criterion is written down and passed.
+- Verify: `scripts/check.sh task`; the manual check on the phone, recorded in the commit message.
+- Files: `library/WritePath.kt`, `library/Notices.kt`, `MainActivity.kt`, tests
+- Dependencies: library-7, library-9. Size: M
+
+### Checkpoint: Complete (library-1 to library-10)
+
+## Backlog from the kickoff
+
+### Open questions for the owner (from `docs/evaluation.md`)
 
 - [ ] AcoustID: from 2027-01-01 every user needs a personal key; text search as the fallback.
 - [ ] Covers: Cover Art Archive only, or also Deezer despite its unclear terms.
@@ -13,7 +125,7 @@ the Day 1 kickoff (2026-11-28) and belong in a module spec or before it.
       timestamp) is agreed in `CAPABILITY-MAP.md` but not measured as a combination; nor is a
       cross-check between MMS and Whisper (`lyrics` spec).
 
-## Before or with the first features
+### Before or with the first features
 
 - [ ] Opus decoding: a short spike, MediaCodec or libopus (ADR 0002).
 - [ ] The timing spike ran as a program over USB, not as an app: Android's limits on memory and
@@ -26,7 +138,7 @@ the Day 1 kickoff (2026-11-28) and belong in a module spec or before it.
       kept to repeat the measurement inside the real app. Delete them when the owner says so:
       `adb shell rm -r /data/local/tmp/tiggidy`.
 
-## Owner's tasks
+### Owner's tasks
 
 - [ ] Create the signing key (ADR 0006) and back it up; then add the four `tiggidy.signing.*`
       entries to `~/.gradle/gradle.properties`.
