@@ -168,12 +168,26 @@ class TriggerWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         } catch (e: Exception) {
             log(ctx, "(b1) startForegroundService failed: ${e.javaClass.simpleName} ${e.message}")
         }
-        val since = prefs.getLong("generation", MediaStore.getGeneration(ctx, MediaStore.VOLUME_EXTERNAL_PRIMARY))
+        // (b) variant 3: an expedited job, started from here, tries the service.
+        WorkManager.getInstance(ctx).enqueue(
+            OneTimeWorkRequestBuilder<ExpeditedProbe>()
+                .setExpedited(androidx.work.OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                .build(),
+        )
+        val since = prefs.getLong("generation", 0)
         val rows = audioRowsSince(ctx, since)
-        for (r in rows) log(ctx, "(e) new audio: ${r.path}${r.name} ${r.mime} pending=${r.pending} gen=${r.generation}")
+        log(ctx, "(e) ${rows.size} audio rows above generation $since")
+        for (r in rows.filter { it.name.startsWith(PREFIX) || it.path.startsWith("Download/") }.take(20)) {
+            log(ctx, "(e) new audio: ${r.path}${r.name} ${r.mime} pending=${r.pending} gen=${r.generation}")
+        }
         for (r in rows.filter { it.name.startsWith(PREFIX) && it.pending == 0 }) {
             backgroundWriteTest(ctx, r)
             lrcTest(ctx, r)
+        }
+        // (c) in Music/: the media-index rule for application/lrc, without a song next to it.
+        if (!prefs.getBoolean("musicLrcDone", false)) {
+            lrcTest(ctx, Row(Uri.EMPTY, "Music/TiggidySpike/", "probe.mp3", "audio/mpeg", 0, 0))
+            prefs.edit().putBoolean("musicLrcDone", true).apply()
         }
         rows.maxOfOrNull { it.generation }?.let { prefs.edit().putLong("generation", it).apply() }
         arm(ctx)
@@ -182,6 +196,12 @@ class TriggerWorker(context: Context, params: WorkerParameters) : CoroutineWorke
 
     companion object {
         fun arm(context: Context) {
+            val prefs = context.getSharedPreferences("spike", Context.MODE_PRIVATE)
+            if (!prefs.contains("generation")) {
+                val generation = MediaStore.getGeneration(context, MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                prefs.edit().putLong("generation", generation).apply()
+                log(context, "(e) generation stored at arming: $generation")
+            }
             val constraints = Constraints.Builder()
                 .addContentUriTrigger(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, true)
                 .setRequiresCharging(true)
@@ -191,6 +211,23 @@ class TriggerWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             WorkManager.getInstance(context).enqueueUniqueWork("trigger", ExistingWorkPolicy.REPLACE, request)
             log(context, "(d) job armed (charging, unmetered, trigger on audio)")
         }
+    }
+}
+
+class ExpeditedProbe(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun getForegroundInfo() =
+        ForegroundInfo(3, notification(applicationContext, "expedited"), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING)
+
+    override suspend fun doWork(): Result {
+        val ctx = applicationContext
+        log(ctx, "(b3) expedited job ran")
+        try {
+            ctx.startForegroundService(Intent(ctx, SpikeService::class.java))
+            log(ctx, "(b3) startForegroundService from the expedited job called")
+        } catch (e: Exception) {
+            log(ctx, "(b3) startForegroundService from the expedited job failed: ${e.javaClass.simpleName} ${e.message}")
+        }
+        return Result.success()
     }
 }
 
