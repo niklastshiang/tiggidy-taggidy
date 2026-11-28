@@ -74,6 +74,11 @@ for Rust (cargo-llvm-cov) and Kotlin (Kover) separately; or another number.
   `CLAUDE.md` under *Secrets*; the values never do. CI gets the key only as a GitHub secret when
   the release workflow is built. Losing the key means a new application id: the backup is the
   owner's task.
+- Checked on 2026-11-28 after the owner created the key: debug and release APKs are signed with
+  it (`apksigner verify`: signer `CN=Tiggidy-Taggidy`). They carry signature scheme v3 only,
+  although `enableV1Signing` and `enableV2Signing` are set: with `minSdk` 33 the build leaves out
+  v1 and v2, since every supported device verifies v3 (supported from Android 9, API 28). ADR
+  0001's "v1, v2 and v3" is therefore met by v3 alone for this app.
 - 95 % of the whole project is a high bar. Interface code (Compose) needs Robolectric or Compose tests
   to reach it; code that cannot be tested without a device (for example, the model run on the
   phone) has to sit behind a thin layer, and anything excluded from coverage is listed in
