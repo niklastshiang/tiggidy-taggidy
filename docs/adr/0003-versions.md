@@ -52,6 +52,7 @@ Option A, and the rest as proposed ("Option A. Passt sonst").
 | cargo-deny | 0.22.2 | — | Added in the scaffold (licence check, ADR 0004); the version current on 2026-11-28 |
 | androidx.activity:activity-compose | 1.13.0 | — | Added in the scaffold; newest stable on Google's Maven on 2026-11-28 |
 | JUnit | 4.13.2 | — | The framework Android's local tests document |
+| WorkManager (`androidx.work`) | 2.12.0 | — | Added for the `library` module with the owner's approval on 2026-11-28; newest stable on Google's Maven that day |
 | Spotless Gradle plugin | 8.12.0 | 2026-11-21 | Default ktfmt 0.65 |
 | ktfmt | 0.65.1 | 2026-11-25 | — |
 
