@@ -21,12 +21,14 @@ background on the owner's phone, so no notification tap is needed (ADR 0007).
 ### What it provides to `pipeline`
 
 ```kotlin
-interface Library {
-    /** Audio files added since the last call that are finished, supported and in scope. */
-    suspend fun newSongs(): List<Song>
+/** `pipeline` implements it; the background job hands it one queued song at a time. */
+fun interface SongSink {
+    suspend fun process(song: Song): SinkResult   // DONE, SKIPPED or NOT_READY
+}
 
-    /** A read-only file descriptor for Rust (ADR 0002); the caller closes it. */
-    fun openForReading(song: Song): ParcelFileDescriptor
+interface Library {
+    /** A read-only file descriptor for Rust (ADR 0002) and the file's stamp; the caller closes it. */
+    fun openForReading(song: Song): OpenedSong
 
     /** Writes tags and `.lrc` files for a batch; see "Writing" below. */
     suspend fun write(batch: List<SongResult>): WriteOutcome
@@ -36,9 +38,18 @@ data class Song(val uri: Uri, val relativePath: String, val displayName: String,
                 val mimeType: String, val durationMs: Long, val generationAdded: Long)
 ```
 
-`SongResult` carries, per song, the tag changes (as a function that edits an open read-write file
-descriptor, done in Rust by `tags`) and the `.lrc` text. `WriteOutcome` lists each song as written
-or skipped (changed or gone since it was read).
+New songs reach `pipeline` through `SongSink`, not through a `newSongs()` call: the job decides
+when work may run (plug state, budget), so it pushes songs instead of `pipeline` pulling them
+(2026-11-29, library-6 to library-8). `DONE` marks the song done; `SKIPPED` marks it skipped, and
+skipped songs go back into the queue at the start of the next run, so a file still being changed
+is not retried at once; `NOT_READY` leaves it queued and ends the hand-over.
+
+`OpenedSong` holds the descriptor and the file's stamp at reading time: size, `DATE_MODIFIED` and
+`GENERATION_MODIFIED` (the generation as well, because `DATE_MODIFIED` counts whole seconds).
+`SongResult` carries, per song, that stamp, the tag changes (as a function that edits an open
+read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.lrc` text.
+`WriteOutcome` lists each song as written, changed or gone since it was read (both skipped), refused
+(write access not granted) or failed (the edit threw).
 
 ### Scope rules (tested)
 
@@ -84,9 +95,11 @@ or skipped (changed or gone since it was read).
 
 ### Writing
 
-- **Tags:** one `MediaStore.createWriteRequest` per batch, then each song is opened `"rw"` through
-  its URI and edited in place. Before writing, the song's size and `DATE_MODIFIED` are compared with
-  what was read; if they differ, the song is skipped and re-queued.
+- **Tags:** one `MediaStore.createWriteRequest` per batch, its `PendingIntent` sent with background
+  activity starts allowed (as in the spike), then each song is opened `"rw"` through its URI, tried
+  once a second for up to 10 seconds while the grant arrives, and edited in place. Before editing,
+  the song's stamp is compared with the one from reading; if it differs or the song is gone, the
+  song is skipped.
 - **`.lrc`:** created through the media index next to the song, same base name. In `Music/…` with
   MIME type `application/lrc`; in `Download/…` as a download (`MediaStore.Downloads`). An existing
   `.lrc` that the app did not create is never overwritten; one it created may be updated.
