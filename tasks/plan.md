@@ -37,12 +37,12 @@ runs inside the app.
 - [x] models-1: ONNX Runtime in the app: AAR arm64 packaged, `ort` in `core`, `Session::open` and
       `run` for a float tensor, `ModelError`; host tests with ONNX Runtime for Linux and built test
       graphs; the check script and CI provide the runtime
-- [ ] models-2: Spike on the Pixel 6: `mms.onnx` and `htdemucs.onnx` pushed by adb into app
+- [x] models-2: Spike on the Pixel 6: `mms.onnx` and `htdemucs.onnx` pushed by adb into app
       storage; a debug button runs one 10 s MMS piece and one 7.8 s Demucs window (normal and lean
       memory) in the foreground and from a background job; time and peak memory recorded
 
 ### Checkpoint: Runtime
-- [ ] Spike numbers in `tasks/todo.md`; if Demucs does not fit, the owner decides before models-3
+- [x] Spike numbers in `tasks/todo.md`; if Demucs does not fit, the owner decides before models-3
 
 ### Phase 2: Download
 - [ ] models-3: `ModelStore` logic: the pinned manifest (URLs at the commit, sizes, SHA-256),

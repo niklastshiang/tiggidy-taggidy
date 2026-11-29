@@ -40,6 +40,27 @@ Plan: `tasks/plan.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Source of 
   Demucs does not fit, stop and give the owner options.
 - Verify: the phone check. Files: debug screen, `core/src/models/ffi.rs`, tests. Dependencies:
   models-1. Size: S
+- **Done 2026-11-29 on the Pixel 6** (8 GB, GrapheneOS; battery 27–28 °C, 61 %; files pushed by
+  adb, hashes matched, removed afterwards). Each case in a fresh process, 4 threads; peak = VmHWM of
+  the whole app (about 250 MB before any model):
+
+  | Case | Foreground open / run | Job (app in background) open / run | Peak |
+  |---|---|---|---|
+  | MMS, 10 s piece | 1.7 s / 1.9 s | 13.9 s / 10.9 s | 0.82 GB |
+  | MMS, lean | 1.4 s / 2.5 s | 13.7 s / 14.5 s | 0.81 GB |
+  | Demucs, 7.8 s window | 1.3 s / 4.9 s | 11.9 s / 20.8 s | 2.58 GB |
+  | Demucs, lean | 1.3 s / 4.9 s | 12.4 s / 25.7 s | 2.45 GB |
+
+  Output shapes: MMS `1x499x28`; Demucs `1x4x4x2048x336` and `1x4x2x343980`. **Demucs fits**: no
+  case was killed, peak 2.6 GB (the spike's 4.4 GB on the Pixel 9 did not repeat; lean memory saves
+  only about 0.1 GB here). **Found:** a job runs with the app in the background in the cpuset
+  `/background`, which on the Pixel 6 is CPUs 0–3 (the small cores, 1.8 GHz); the foreground is
+  `/top-app`, CPUs 0–7 (checked in `/proc/<pid>/cpuset` during a run). So a job is 5–6× slower
+  for MMS and 4–5× for Demucs. Projected for a 4-minute song (24 MMS pieces, 41 Demucs windows):
+  foreground about 0.8 min MMS + 3.4 min Demucs; job about 4.5–6 min MMS + 14–18 min Demucs.
+  To decide before `lyrics`/`pipeline` (owner): accept this, or run the work as a foreground
+  service (a visible notification while a song is processed), which would need its own
+  measurement.
 
 ### models-3: `ModelStore` logic
 
