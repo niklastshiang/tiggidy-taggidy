@@ -201,6 +201,11 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       library-5's screen), open "Tiggidy queue (debug)": songs from `Music/` and `Download/` are
       listed as BACKLOG; download a new song in the browser, Refresh: it appears as NEW. Also
       check that a download that was still pending during one Refresh shows up after the next.
+- [x] library-5 (GrapheneOS hint, 2026-11-29): the build strings do not name GrapheneOS on the
+      owner's phone (host `r-0123456789abcdef-0123`, fingerprint `google/komodo/...`), so the hint
+      was missing; detection now looks for the system app `app.grapheneos.setupwizard`, and the
+      hint shows on the phone. Noticed: the debug screens draw under the status bar (no insets);
+      `app-shell`'s real screens must handle insets.
 - [ ] library-5: open "Tiggidy setup (debug)": all four rows start "missing"; grant each with its
       button, each row turns "granted" on return; the GrapheneOS hint is shown (if not:
       `adb shell getprop ro.build.host`, `ro.build.fingerprint`, `ro.build.display.id` and fix

@@ -3,8 +3,8 @@ package ng.tshia.tiggidytaggidy.library
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
-import android.os.Build
 import android.provider.MediaStore
 import android.provider.Settings
 import androidx.core.net.toUri
@@ -29,9 +29,20 @@ data class PermissionState(val granted: Map<Requirement, Boolean>, val grapheneO
         get() = missing.isEmpty()
 }
 
-/** True when any of the build strings names GrapheneOS (unverified on the device). */
-fun isGrapheneOs(host: String, fingerprint: String, display: String): Boolean =
-    listOf(host, fingerprint, display).any { it.contains("grapheneos", ignoreCase = true) }
+/**
+ * The setup wizard GrapheneOS ships as a system app. No build string names GrapheneOS on the
+ * owner's phone (checked 2026-11-29: host, fingerprint and display look like a Google build).
+ */
+const val GRAPHENEOS_SYSTEM_PACKAGE = "app.grapheneos.setupwizard"
+
+/** True when GrapheneOS's setup wizard is installed as a system app. */
+fun isGrapheneOs(packageManager: PackageManager): Boolean =
+    try {
+        packageManager.getApplicationInfo(GRAPHENEOS_SYSTEM_PACKAGE, 0).flags and
+            ApplicationInfo.FLAG_SYSTEM != 0
+    } catch (_: PackageManager.NameNotFoundException) {
+        false
+    }
 
 /** Reads every requirement from the system. */
 fun readPermissionState(context: Context): PermissionState {
@@ -43,7 +54,7 @@ fun readPermissionState(context: Context): PermissionState {
                 MediaStore.canManageMedia(context)
             }
         }
-    return PermissionState(granted, isGrapheneOs(Build.HOST, Build.FINGERPRINT, Build.DISPLAY))
+    return PermissionState(granted, isGrapheneOs(context.packageManager))
 }
 
 /** The Settings page where [packageName] is allowed to manage media. */

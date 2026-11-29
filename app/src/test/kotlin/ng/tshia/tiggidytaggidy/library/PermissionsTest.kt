@@ -4,6 +4,8 @@ import android.Manifest
 import android.app.AppOpsManager
 import android.app.Application
 import android.content.Context
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
 import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
@@ -13,6 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowBuild
 
 @RunWith(RobolectricTestRunner::class)
 class PermissionsTest {
@@ -66,19 +69,45 @@ class PermissionsTest {
         assertEquals(Requirement.entries, state.missing)
     }
 
-    @Test
-    fun grapheneOsIsFoundInAnyFieldIgnoringCase() {
-        assertTrue(isGrapheneOs("grapheneos-build", "google/x", "TQ3A"))
-        assertTrue(isGrapheneOs("host", "GrapheneOS/shiba/shiba:16", "TQ3A"))
-        assertTrue(isGrapheneOs("host", "google/x", "shiba.2026 GRAPHENEOS"))
-        assertTrue(isGrapheneOs("host", "google/x", "GrapheneOs"))
+    private fun install(name: String, system: Boolean) {
+        val info =
+            PackageInfo().apply {
+                packageName = name
+                applicationInfo =
+                    ApplicationInfo().apply {
+                        packageName = name
+                        flags = if (system) ApplicationInfo.FLAG_SYSTEM else 0
+                    }
+            }
+        shadowOf(app.packageManager).installPackage(info)
     }
 
     @Test
-    fun otherSystemsAreNotGrapheneOs() {
-        assertFalse(isGrapheneOs("abfarm", "google/shiba/shiba:16/BP1A", "BP1A.250305"))
-        assertFalse(isGrapheneOs("", "", ""))
-        assertFalse(isGrapheneOs("graphene", "os", "grapheneOS".dropLast(2)))
+    fun grapheneOsIsFoundByItsSystemSetupWizard() {
+        // On the owner's phone no build string names GrapheneOS (2026-11-29); its system apps do.
+        install("app.grapheneos.setupwizard", system = true)
+        assertTrue(isGrapheneOs(app.packageManager))
+        assertTrue(readPermissionState(app).grapheneOs)
+    }
+
+    @Test
+    fun aUserAppWithThatNameIsNotGrapheneOs() {
+        install("app.grapheneos.setupwizard", system = false)
+        assertFalse(isGrapheneOs(app.packageManager))
+        assertFalse(readPermissionState(app).grapheneOs)
+    }
+
+    @Test
+    fun buildStringsNamingGrapheneOsNoLongerCount() {
+        // The old detection read these; the real phone does not set them, so they must not matter.
+        ShadowBuild.setFingerprint("GrapheneOS/komodo/komodo:17")
+        assertFalse(isGrapheneOs(app.packageManager))
+        assertFalse(readPermissionState(app).grapheneOs)
+    }
+
+    @Test
+    fun withoutTheSetupWizardItIsNotGrapheneOs() {
+        assertFalse(isGrapheneOs(app.packageManager))
     }
 
     @Test
