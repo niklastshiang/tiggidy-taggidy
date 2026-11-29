@@ -1,6 +1,7 @@
 # Spec: lyrics — V1
 
-Status: approved by the owner on 2026-11-29 (decisions 1–3: option a).
+Status: approved by the owner on 2026-11-29 (decisions 1–3: option a); built, checked on the
+owner's Pixel 6 and accepted by the owner on 2026-11-29.
 
 Module `lyrics` from `CAPABILITY-MAP.md`. Rust (lookup choice, text, separation, alignment) and
 Kotlin (the HTTP request to LRCLIB). Depends on `audio` and `models`; `pipeline` uses it.
