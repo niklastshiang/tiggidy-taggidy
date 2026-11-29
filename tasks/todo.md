@@ -217,13 +217,16 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       the interval survived a reinstall. A forced run (`cmd jobscheduler run -f`) refreshed the
       index, saw USB as plugged in and handed the NEW song to the placeholder sink, then
       re-registered the trigger and the periodic run. **Open: neither job started on its own.**
+      **Cause found 2026-11-29 (`spikes/job-start/RESULTS.md`): the app lacks the `INTERNET`
+      permission; any network constraint then never lets a job start. Owner to decide the fix.**
       With every constraint satisfied (Wi-Fi validated and unmetered, standby bucket ACTIVE, not
       restricted, within quota), JobScheduler kept both at `Ready: false (job=false …)` for over
       20 minutes; `get-job-state` says only "waiting"; jobs of other apps that need a network
       but not "unmetered" ran meanwhile. The spike saw the same and blamed "charging"; that is
       ruled out now. Next: a small spike with variants (no network constraint, CONNECTED,
       UNMETERED; with and without content trigger) to find what holds the job back. Still to do:
-      restart the phone (interval and queue survive).
+      restart the phone (interval and queue survive). **Restart passed 2026-11-29:** queue (724 +
+      1) and generation unchanged, both jobs rescheduled 34 s after boot.
 - [ ] library-7: with `pipeline` still a placeholder, the hand-over stops at the first song
       (SINK_NOT_READY), so pieces and follow-ups are checked once `pipeline` exists, or with a
       debug sink that returns true; unplug during a run: work stops after the current song.
