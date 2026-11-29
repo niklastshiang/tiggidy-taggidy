@@ -52,6 +52,25 @@ files for host runs in `spikes/alignment-phone/models/` (git-ignored).
   `core/examples/`, the reference script, `Cargo.toml` (`rustfft`, version checked that day),
   ADR 0003. Dependencies: none. Size: L
 
+- **Done 2026-11-29:** `core/src/lyrics/separate.rs`: `separate(pcm, network, progress, cancel)`
+  behind a `Network` trait (implemented for `models::networks::Demucs`; the two outputs told apart
+  by rank), `Stft` (planned once, buffers reused), `window_count`. The model card says only "inner
+  network only (STFT/iSTFT are done outside)"; the graph's own first and last nodes show that the
+  input normalisation and the output denormalisation are inside, so `mix` and `mag` go in raw.
+  PotLyrics' code was not found (GitHub search, 2026-11-29); the recipe follows Demucs' `htdemucs.py`,
+  `spec.py`, `apply.py` (adefossez/demucs, MIT), `shifts = 0`. **Reference:** the first 30 s of
+  Capital Bra – Tilidin, Rust against `spikes/alignment-quality/separate_reference.py` (torch
+  STFT, same ONNX file): **44.7 dB** signal-to-difference (target 40), vocals energy 0.137 of the
+  mix in both. `rustfft` =6.4.1 (newest, 2025-09-18, MIT OR Apache-2.0, MSRV 1.61, already locked
+  through rubato) into `core/Cargo.toml` and ADR 0003. 9 tests in `core/tests/lyrics_separate.rs`
+  (round trip on sine mixtures, bin and channel layout, rebuilding through each branch with a fake
+  network for short, one-window and multi-window lengths, progress, cancel, errors);
+  `separate.rs` 95.5 % lines, Rust total 96.4 %. Noticed, not changed: the 30 s took 25.9 s in Rust
+  and 15.6 s in Python on the desktop; the example ran with the default thread count and lean
+  memory, to be set to `models`' settings in lyrics-3 and looked at in lyrics-4. Demucs drops the
+  Nyquist bin and two frames at each window edge, so the spectral branch is not an exact round
+  trip near window edges (as in Demucs; the overlap weighting covers it).
+
 ### lyrics-3: `align_lyrics`
 
 - Acceptance: decodes once (`audio`, `Separation`), pass B from the mix and pass A from the vocals,

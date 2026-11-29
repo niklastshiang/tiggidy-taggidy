@@ -1177,6 +1177,7 @@ dependencies = [
  "ort",
  "proptest",
  "rubato",
+ "rustfft",
  "symphonia",
  "uniffi",
 ]

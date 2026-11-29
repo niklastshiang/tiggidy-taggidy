@@ -39,7 +39,7 @@ whether the Rust path reaches the spike's accuracy on the owner's songs.
       the torchaudio fixture made by a spike script and committed
 
 ### Phase 2: The two passes
-- [ ] lyrics-2: Separation: STFT and inverse as in Demucs (`rustfft`), 7.8 s windows with 25 %
+- [x] lyrics-2: Separation: STFT and inverse as in Demucs (`rustfft`), 7.8 s windows with 25 %
       overlap and Demucs' weighting, the vocals source; a Python reference of one song on the
       desktop; Rust matches it (≥ 40 dB)
 - [ ] lyrics-3: `align_lyrics`: decode once at 44.1 kHz stereo, pass B (mix) and pass A (vocals)
