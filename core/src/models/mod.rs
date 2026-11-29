@@ -5,6 +5,7 @@
 //! of the AAR by its name, on the host a path.
 
 pub mod ffi;
+pub mod networks;
 
 use std::fmt;
 use std::path::Path;

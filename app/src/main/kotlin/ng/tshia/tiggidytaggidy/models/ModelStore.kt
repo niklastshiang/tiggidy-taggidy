@@ -22,8 +22,24 @@ sealed interface FileState {
     data object Ready : FileState
 
     /** The last attempt failed with [reason]. */
-    data class Failed(val reason: String) : FileState
+    data class Failed(val reason: String) : FileState {
+        /** True when trying again cannot help: the server sent the wrong file. */
+        val permanent: Boolean
+            get() = reason == HASH_MISMATCH || reason == TOO_LARGE
+    }
 }
+
+/** Failure reason: the file's SHA-256 was not the pinned one. */
+const val HASH_MISMATCH = "hash mismatch"
+
+/** Failure reason: the server sent more bytes than the file has. */
+const val TOO_LARGE = "too large"
+
+/**
+ * Thrown by a progress callback to end [ModelStore.download] early (the job was stopped). It is an
+ * [IOException], so the bytes already on disk stay; unlike a failure it is not recorded.
+ */
+class DownloadStopped : IOException("download stopped")
 
 /** The outcome of [ModelStore.download]. */
 sealed interface DownloadResult {
@@ -74,7 +90,8 @@ class ModelStore(
 
     /**
      * Downloads every file that is not ready, resuming from its part file. [onProgress] gets the
-     * bytes done and the total over all files, after every chunk written.
+     * bytes done and the total over all files, after every chunk written; it may throw
+     * [DownloadStopped] to end the run (the part files stay, nothing is recorded as failed).
      */
     fun download(
         source: ModelSource,
@@ -117,7 +134,7 @@ class ModelStore(
                 if (total != null && total > file.size) {
                     download.stream.close()
                     part.delete()
-                    return "too large"
+                    return TOO_LARGE
                 }
                 val append = written > 0 && download.status == PARTIAL
                 if (!append) written = 0
@@ -141,7 +158,7 @@ class ModelStore(
                     }
                 if (tooLarge) {
                     part.delete()
-                    return "too large"
+                    return TOO_LARGE
                 }
                 if (written < file.size) return "incomplete"
             } else {
@@ -149,7 +166,7 @@ class ModelStore(
             }
             if (toHex(digest.digest()) != file.sha256) {
                 part.delete()
-                return "hash mismatch"
+                return HASH_MISMATCH
             }
             Files.move(
                 part.toPath(),
@@ -158,6 +175,8 @@ class ModelStore(
                 StandardCopyOption.REPLACE_EXISTING,
             )
             return null
+        } catch (e: DownloadStopped) {
+            throw e
         } catch (e: IOException) {
             return e.message ?: e.javaClass.simpleName
         }

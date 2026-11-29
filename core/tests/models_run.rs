@@ -7,7 +7,10 @@ use std::path::{Path, PathBuf};
 use std::sync::Once;
 
 use onnx::Dim;
-use tiggidy_core::models::ffi::{ModelFfiError, ModelKind, bench_model, bench_with, inputs_for};
+use tiggidy_core::models::ffi::{
+    ModelFfiError, ModelKind, bench_model, bench_with, inputs_for, run_zeros,
+};
+use tiggidy_core::models::networks::{Demucs, Mms};
 use tiggidy_core::models::{Input, ModelError, Session, Settings, init_runtime};
 
 /// Initialises the runtime from `ORT_DYLIB_PATH`; every test calls it, only the first one loads.
@@ -419,5 +422,173 @@ fn the_exported_function_reports_a_missing_file() {
     tiggidy_core::models::init_runtime(&library()).expect("the runtime loads");
     let result: Result<tiggidy_core::models::ffi::ModelBench, ModelFfiError> =
         bench_model("/nonexistent/model.onnx", ModelKind::Mms, false, 2);
+    assert!(matches!(result, Err(ModelFfiError::Load(_))));
+}
+
+// The network wrappers (models-4).
+
+const SMALL_MIX: [usize; 3] = [1, 2, 6];
+const SMALL_MAG: [usize; 4] = [1, 1, 2, 3];
+
+fn demucs_graph(name: &str) -> PathBuf {
+    let dyn3 = [Dim::Dynamic("a"), Dim::Dynamic("b"), Dim::Dynamic("c")];
+    let dyn4 = [
+        Dim::Dynamic("a"),
+        Dim::Dynamic("b"),
+        Dim::Dynamic("c"),
+        Dim::Dynamic("d"),
+    ];
+    model_file(
+        name,
+        &onnx::two_identities("mix", "mag", "wave", "spec", &dyn3, &dyn4),
+    )
+}
+
+fn small_demucs(name: &str) -> Demucs {
+    runtime();
+    Demucs::open_with_shapes(
+        &demucs_graph(name),
+        Settings::default(),
+        SMALL_MIX.to_vec(),
+        SMALL_MAG.to_vec(),
+    )
+    .expect("opens")
+}
+
+#[test]
+fn mms_returns_frames_labels_and_data() {
+    runtime();
+    let path = model_file("mms-ok", &onnx::unsqueeze_last("audio", "logits"));
+    let mut mms = Mms::open(&path, Settings::default()).expect("opens");
+    let audio: Vec<f32> = (0..5u8).map(f32::from).collect();
+    let logits = mms.run(&audio).expect("runs");
+    assert_eq!(logits.frames, 5);
+    assert_eq!(logits.labels, 1);
+    assert_eq!(logits.data, audio);
+}
+
+#[test]
+fn mms_rejects_empty_audio() {
+    runtime();
+    let path = model_file("mms-empty", &onnx::unsqueeze_last("audio", "logits"));
+    let mut mms = Mms::open(&path, Settings::default()).expect("opens");
+    assert!(matches!(mms.run(&[]), Err(ModelError::Input(_))));
+}
+
+#[test]
+fn mms_with_logits_of_the_wrong_rank_is_a_run_error() {
+    runtime();
+    let path = model_file(
+        "mms-rank",
+        &onnx::identity_named("audio", "logits", &[Dim::Dynamic("a"), Dim::Dynamic("n")]),
+    );
+    let mut mms = Mms::open(&path, Settings::default()).expect("opens");
+    assert!(matches!(mms.run(&[1.0, 2.0]), Err(ModelError::Run(_))));
+}
+
+#[test]
+fn mms_open_of_a_missing_file_is_a_load_error() {
+    runtime();
+    let result = Mms::open(Path::new("/nonexistent/mms.onnx"), Settings::default());
+    assert!(matches!(result, Err(ModelError::Load(_))));
+}
+
+#[test]
+fn demucs_returns_both_outputs_with_their_shapes() {
+    let mut demucs = small_demucs("demucs-ok");
+    let mix: Vec<f32> = (0..12u8).map(f32::from).collect();
+    let mag: Vec<f32> = (0..6u8).map(|i| f32::from(i) + 100.0).collect();
+    let out = demucs.run_window(&mix, &mag).expect("runs");
+    assert_eq!(out.first.name, "wave");
+    assert_eq!(out.first.shape, SMALL_MIX.to_vec());
+    assert_eq!(out.first.data, mix);
+    assert_eq!(out.second.name, "spec");
+    assert_eq!(out.second.shape, SMALL_MAG.to_vec());
+    assert_eq!(out.second.data, mag);
+}
+
+#[test]
+fn demucs_validates_both_lengths() {
+    let mut demucs = small_demucs("demucs-len");
+    let mix = vec![0.0; 12];
+    let mag = vec![0.0; 6];
+    assert!(matches!(
+        demucs.run_window(&mix[..11], &mag),
+        Err(ModelError::Input(_))
+    ));
+    assert!(matches!(
+        demucs.run_window(&mix, &mag[..5]),
+        Err(ModelError::Input(_))
+    ));
+}
+
+#[test]
+fn demucs_with_one_output_is_a_run_error() {
+    runtime();
+    let path = model_file(
+        "demucs-one",
+        &onnx::binary_named("Add", "mix", "mag", "wave", &[Dim::Dynamic("n")]),
+    );
+    let mut demucs =
+        Demucs::open_with_shapes(&path, Settings::default(), vec![4], vec![4]).expect("opens");
+    let result = demucs.run_window(&[1.0; 4], &[2.0; 4]);
+    assert!(matches!(result, Err(ModelError::Run(_))), "{result:?}");
+}
+
+#[test]
+fn demucs_open_uses_the_real_shapes_and_fails_on_a_missing_file() {
+    runtime();
+    let result = Demucs::open(Path::new("/nonexistent/htdemucs.onnx"), Settings::default());
+    assert!(matches!(result, Err(ModelError::Load(_))));
+}
+
+#[test]
+fn run_zeros_runs_mms_on_ten_seconds_of_silence() {
+    let path = model_file("zeros-mms", &onnx::unsqueeze_last("audio", "logits"));
+    let bench = run_zeros(
+        &library(),
+        &path,
+        ModelKind::Mms,
+        Settings::default(),
+        (SMALL_MIX.to_vec(), SMALL_MAG.to_vec()),
+    )
+    .expect("runs");
+    assert_eq!(bench.output_shapes, vec!["1x160000x1".to_owned()]);
+}
+
+#[test]
+fn run_zeros_runs_demucs_with_the_given_shapes() {
+    let path = demucs_graph("zeros-demucs");
+    let bench = run_zeros(
+        &library(),
+        &path,
+        ModelKind::Demucs,
+        Settings::default(),
+        (SMALL_MIX.to_vec(), SMALL_MAG.to_vec()),
+    )
+    .expect("runs");
+    assert_eq!(
+        bench.output_shapes,
+        vec!["1x2x6".to_owned(), "1x1x2x3".to_owned()]
+    );
+}
+
+#[test]
+fn run_zeros_reports_a_missing_file() {
+    let result = run_zeros(
+        &library(),
+        Path::new("/nonexistent/m.onnx"),
+        ModelKind::Mms,
+        Settings::default(),
+        (SMALL_MIX.to_vec(), SMALL_MAG.to_vec()),
+    );
+    assert!(matches!(result, Err(ModelError::Load(_))));
+}
+
+#[test]
+fn the_exported_run_reports_a_missing_file() {
+    tiggidy_core::models::init_runtime(&library()).expect("the runtime loads");
+    let result =
+        tiggidy_core::models::ffi::run_model("/nonexistent/m.onnx", ModelKind::Demucs, true, 2);
     assert!(matches!(result, Err(ModelFfiError::Load(_))));
 }

@@ -95,14 +95,29 @@ fn node(op: &str, inputs: &[&str], output: &str, attribute: Option<(&str, u64)>)
 
 /// A `ModelProto` around one node.
 fn model(node: &[u8], inputs: &[Vec<u8>], output: &[u8]) -> Vec<u8> {
-    let mut graph = bytes_field(1, node);
+    model_with(&[node.to_vec()], inputs, &[output.to_vec()], 17)
+}
+
+/// A `ModelProto` with any number of nodes and outputs, in operator set `opset_version`.
+fn model_with(
+    nodes: &[Vec<u8>],
+    inputs: &[Vec<u8>],
+    outputs: &[Vec<u8>],
+    opset_version: u64,
+) -> Vec<u8> {
+    let mut graph = Vec::new();
+    for node in nodes {
+        graph.extend(bytes_field(1, node));
+    }
     graph.extend(bytes_field(2, b"test"));
     for input in inputs {
         graph.extend(bytes_field(11, input));
     }
-    graph.extend(bytes_field(12, output));
+    for output in outputs {
+        graph.extend(bytes_field(12, output));
+    }
     // OperatorSetIdProto: domain = 1 (empty is the default domain), version = 2.
-    let opset = int_field(2, 17);
+    let opset = int_field(2, opset_version);
     let mut out = int_field(1, 8); // ir_version
     out.extend(bytes_field(8, &opset));
     out.extend(bytes_field(7, &graph));
@@ -148,5 +163,52 @@ pub fn binary_named(op: &str, a: &str, b: &str, out: &str, dims: &[Dim]) -> Vec<
         &node(op, &[a, b], out, None),
         &[value_info(a, FLOAT, dims), value_info(b, FLOAT, dims)],
         &value_info(out, FLOAT, dims),
+    )
+}
+
+/// `out = Unsqueeze(input, axes = [2])`: `[a, n]` in, `[a, n, 1]` out (operator set 11, where the
+/// axes are an attribute). The shape of a network's logits, with one label.
+#[must_use]
+pub fn unsqueeze_last(input: &str, out: &str) -> Vec<u8> {
+    let mut node = bytes_field(1, input.as_bytes());
+    node.extend(bytes_field(2, out.as_bytes()));
+    node.extend(bytes_field(4, b"Unsqueeze"));
+    // AttributeProto: name = 1, ints = 8 (one varint), type = 20 (INTS = 7).
+    let mut attr = bytes_field(1, b"axes");
+    attr.extend(int_field(8, 2));
+    attr.extend(int_field(20, 7));
+    node.extend(bytes_field(5, &attr));
+    let dims_in = [Dim::Dynamic("a"), Dim::Dynamic("n")];
+    let dims_out = [Dim::Dynamic("a"), Dim::Dynamic("n"), Dim::Fixed(1)];
+    model_with(
+        &[node],
+        &[value_info(input, FLOAT, &dims_in)],
+        &[value_info(out, FLOAT, &dims_out)],
+        11,
+    )
+}
+
+/// Two identities side by side: `first = Identity(a)` over `dims_a`, `second = Identity(b)` over
+/// `dims_b`.
+#[must_use]
+pub fn two_identities(
+    a: &str,
+    b: &str,
+    first: &str,
+    second: &str,
+    dims_a: &[Dim],
+    dims_b: &[Dim],
+) -> Vec<u8> {
+    model_with(
+        &[
+            node("Identity", &[a], first, None),
+            node("Identity", &[b], second, None),
+        ],
+        &[value_info(a, FLOAT, dims_a), value_info(b, FLOAT, dims_b)],
+        &[
+            value_info(first, FLOAT, dims_a),
+            value_info(second, FLOAT, dims_b),
+        ],
+        17,
     )
 }

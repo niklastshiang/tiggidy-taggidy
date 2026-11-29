@@ -86,6 +86,17 @@ Plan: `tasks/plan.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Source of 
   `run_mms` and `run_demucs_window` open the stored files and return the expected shapes.
 - Verify: `scripts/check.sh task`. Files: `models/`, debug screen, `core/src/models/`, tests.
   Dependencies: models-1, models-3. Size: M
+- **Done 2026-11-29:** `HttpModelSource` (redirects followed by hand, https only, up to 5; `Range`
+  kept on every hop; `Accept-Encoding: identity`; the whole length from `Content-Range`),
+  `ModelDownloadWorker` + `ModelDownloadScheduler` (unique work `models-download`, unmetered,
+  `KEEP`, only with consent; a stop keeps the part and retries; a hash mismatch or an oversize file
+  fails for good), `TiggidyWorkerFactory`; Rust `Mms` and `Demucs` wrappers
+  (`core/src/models/networks.rs`) and the debug FFI `run_model`; debug `ModelsDebugActivity`
+  (buttons and `--es action consent|download|download_now|delete|run|state`). Tests: 14 HTTP
+  against a local server (two ports as two hosts), worker incl. a stop mid-stream and resume, 17
+  debug, 11 Rust. Rust lines 96.39 %, Kotlin 99.14 %; `scripts/check.sh task` 27 s. **Noticed, not
+  changed:** an HTTP 404 retries with backoff instead of failing for good; the source is pinned, so
+  a 404 means the repository is gone — worth a permanent failure when `app-shell` shows it.
 
 ### models-5: Phone check
 

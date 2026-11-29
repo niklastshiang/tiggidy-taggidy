@@ -4,4 +4,18 @@
     <string name="setup_debug_label">Tiggidy setup (debug)</string>
     <string name="model_bench_label">Tiggidy model bench (debug)</string>
     <string name="model_bench_running">running %1$s…</string>
+    <string name="models_debug_label">Tiggidy models (debug)</string>
+    <string name="models_consent">Consent</string>
+    <string name="models_download">Download (Wi-Fi job)</string>
+    <string name="models_download_now">Download now (any network)</string>
+    <string name="models_delete">Delete</string>
+    <string name="models_run">Run models</string>
+    <item name="models_state" type="id" />
+    <item name="models_job" type="id" />
+    <item name="models_consent" type="id" />
+    <item name="models_download" type="id" />
+    <item name="models_download_now" type="id" />
+    <item name="models_delete" type="id" />
+    <item name="models_run" type="id" />
+    <item name="models_output" type="id" />
 </resources>

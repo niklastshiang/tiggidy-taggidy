@@ -1,0 +1,105 @@
+package ng.tshia.tiggidytaggidy.models
+
+import android.content.Context
+import android.util.Log
+import androidx.work.CoroutineWorker
+import androidx.work.Data
+import androidx.work.ListenableWorker
+import androidx.work.WorkerFactory
+import androidx.work.WorkerParameters
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** Bytes done and in total over all files, as the job reports them. */
+data class Progress(val done: Long, val total: Long)
+
+/** The job's progress as WorkManager [Data]. */
+fun progressData(done: Long, total: Long): Data =
+    Data.Builder().putLong(KEY_DONE, done).putLong(KEY_TOTAL, total).build()
+
+/** The progress in [data], or null when it carries none. */
+fun parseProgress(data: Data): Progress? =
+    if (
+        data.hasKeyWithValueOfType(KEY_DONE, Long::class.javaObjectType) &&
+            data.hasKeyWithValueOfType(KEY_TOTAL, Long::class.javaObjectType)
+    ) {
+        Progress(data.getLong(KEY_DONE, 0), data.getLong(KEY_TOTAL, 0))
+    } else {
+        null
+    }
+
+private const val KEY_DONE = "done"
+private const val KEY_TOTAL = "total"
+
+/** Tells when a progress report is worth sending: every [step] bytes and at the end. */
+class ProgressThrottle(private val step: Long) {
+    private var last = -1L
+
+    /** True when [done] of [total] should be reported now. */
+    fun due(done: Long, total: Long): Boolean {
+        if (last >= 0 && done != total && done - last < step) return false
+        last = done
+        return true
+    }
+}
+
+/**
+ * The model download as a background job (SPEC-models): everything [ModelStore.download] does, on
+ * the network the job was scheduled for. Success when every file is ready; a retry with backoff for
+ * an I/O failure or an error status; a failure when a file's hash did not match (the state keeps
+ * the reason). A stopped job ends at the next chunk, keeping the part files.
+ */
+class ModelDownloadWorker(
+    context: Context,
+    params: WorkerParameters,
+    private val store: ModelStore,
+    private val source: ModelSource,
+) : CoroutineWorker(context, params) {
+
+    override suspend fun doWork(): Result {
+        val throttle = ProgressThrottle(PROGRESS_STEP)
+        val result =
+            try {
+                withContext(Dispatchers.IO) {
+                    store.download(source) { done, total ->
+                        if (isStopped) throw DownloadStopped()
+                        if (throttle.due(done, total)) setProgressAsync(progressData(done, total))
+                    }
+                }
+            } catch (e: DownloadStopped) {
+                Log.i(TAG, "download stopped; the part files stay")
+                return Result.retry()
+            }
+        return when {
+            result is DownloadResult.NoConsent -> Result.failure()
+            result is DownloadResult.Finished && result.allReady -> Result.success()
+            result is DownloadResult.Finished && result.files.values.any { it.isPermanent() } -> {
+                Log.w(TAG, "download failed for good: ${result.files}")
+                Result.failure()
+            }
+            else -> Result.retry()
+        }
+    }
+
+    private fun FileState.isPermanent() = this is FileState.Failed && permanent
+
+    private companion object {
+        const val TAG = "TiggidyModels"
+        const val PROGRESS_STEP = 1L shl 20
+    }
+}
+
+/** Builds [ModelDownloadWorker] on the app's store; other classes are left to WorkManager. */
+class ModelDownloadWorkerFactory(
+    private val context: Context,
+    private val source: ModelSource = httpModelSource(),
+) : WorkerFactory() {
+    override fun createWorker(
+        appContext: Context,
+        workerClassName: String,
+        workerParameters: WorkerParameters,
+    ): ListenableWorker? {
+        if (workerClassName != ModelDownloadWorker::class.java.name) return null
+        return ModelDownloadWorker(appContext, workerParameters, modelStore(context), source)
+    }
+}

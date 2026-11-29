@@ -1,0 +1,237 @@
+package ng.tshia.tiggidytaggidy.models
+
+import android.content.Context
+import androidx.work.Configuration
+import androidx.work.ListenableWorker
+import androidx.work.NetworkType
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.WorkerFactory
+import androidx.work.WorkerParameters
+import androidx.work.testing.SynchronousExecutor
+import androidx.work.testing.TestListenableWorkerBuilder
+import androidx.work.testing.WorkManagerTestInitHelper
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.IOException
+import java.io.InputStream
+import java.security.MessageDigest
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+private fun sha(bytes: ByteArray) =
+    MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+private val BIG = ByteArray(200_000) { (it % 251).toByte() }
+private val SMALL = "small".toByteArray()
+
+private val MANIFEST =
+    Manifest(
+        "https://example.invalid/m",
+        listOf(
+            ModelFile("big.bin", BIG.size.toLong(), sha(BIG)),
+            ModelFile("small.bin", SMALL.size.toLong(), sha(SMALL)),
+        ),
+    )
+
+/** Serves the two files; [onRead] runs before each read of the big file's stream. */
+private class Served(var onRead: (Int) -> Unit = {}) : ModelSource {
+    var failure: IOException? = null
+    var status = 0
+    var corrupt = false
+    val calls = mutableListOf<Pair<String, Long>>()
+
+    override fun open(url: String, fromByte: Long): Download {
+        calls += url to fromByte
+        failure?.let { throw it }
+        val name = url.substringAfterLast('/')
+        if (status != 0) return Download(ByteArrayInputStream(ByteArray(0)), status)
+        var bytes = if (name == "big.bin") BIG else SMALL
+        if (corrupt) bytes = bytes.copyOf().also { it[0] = (it[0] + 1).toByte() }
+        val body: InputStream =
+            ByteArrayInputStream(bytes, fromByte.toInt(), bytes.size - fromByte.toInt())
+        val stream =
+            if (name != "big.bin") body
+            else
+                object : InputStream() {
+                    var reads = 0
+
+                    override fun read() = throw UnsupportedOperationException()
+
+                    override fun read(b: ByteArray, off: Int, len: Int): Int {
+                        onRead(++reads)
+                        return body.read(b, off, len)
+                    }
+                }
+        return Download(stream, if (fromByte > 0) 206 else 200, bytes.size.toLong())
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+class ModelDownloadWorkerTest {
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val dir = File(context.filesDir, "worker-models")
+    private val prefs = context.getSharedPreferences("worker-test", Context.MODE_PRIVATE)
+    private lateinit var store: ModelStore
+    private lateinit var manager: WorkManager
+    private val served = Served()
+    private var lastParams: WorkerParameters? = null
+
+    @Before
+    fun setUp() {
+        dir.deleteRecursively()
+        prefs.edit().clear().commit()
+        store = ModelStore(dir, prefs, MANIFEST)
+        WorkManagerTestInitHelper.initializeTestWorkManager(
+            context,
+            Configuration.Builder().setExecutor(SynchronousExecutor()).build(),
+        )
+        manager = WorkManager.getInstance(context)
+    }
+
+    @After
+    fun cleanUp() {
+        dir.deleteRecursively()
+        prefs.edit().clear().commit()
+    }
+
+    private fun build(): ModelDownloadWorker =
+        TestListenableWorkerBuilder<ModelDownloadWorker>(context)
+            .setWorkerFactory(
+                object : WorkerFactory() {
+                    override fun createWorker(
+                        appContext: Context,
+                        workerClassName: String,
+                        workerParameters: WorkerParameters,
+                    ): ListenableWorker {
+                        lastParams = workerParameters
+                        return ModelDownloadWorker(appContext, workerParameters, store, served)
+                    }
+                },
+            )
+            .build()
+
+    @Test
+    fun successWhenEveryFileIsReady() = runBlocking {
+        store.consent()
+        assertEquals(ListenableWorker.Result.success(), build().doWork())
+        assertTrue(store.state().values.all { it == FileState.Ready })
+    }
+
+    @Test
+    fun withoutConsentTheJobFailsAndReadsNothing() = runBlocking {
+        assertEquals(ListenableWorker.Result.failure(), build().doWork())
+        assertTrue(served.calls.isEmpty())
+    }
+
+    @Test
+    fun anIoFailureRetriesAndKeepsWhatIsOnDisk() = runBlocking {
+        store.consent()
+        served.onRead = { if (it == 2) throw IOException("reset") }
+        assertEquals(ListenableWorker.Result.retry(), build().doWork())
+        val state = store.state().getValue("big.bin")
+        assertEquals("reset", (state as FileState.Failed).reason)
+        assertTrue(File(dir, "big.bin.part").length() > 0)
+    }
+
+    @Test
+    fun aConnectionFailureRetries() = runBlocking {
+        store.consent()
+        served.failure = IOException("no route")
+        assertEquals(ListenableWorker.Result.retry(), build().doWork())
+    }
+
+    @Test
+    fun anErrorStatusRetries() = runBlocking {
+        store.consent()
+        served.status = 503
+        assertEquals(ListenableWorker.Result.retry(), build().doWork())
+        assertEquals(FileState.Failed("HTTP 503"), store.state().getValue("big.bin"))
+    }
+
+    @Test
+    fun aHashMismatchFailsForGoodAndIsReported() = runBlocking {
+        store.consent()
+        served.corrupt = true
+        assertEquals(ListenableWorker.Result.failure(), build().doWork())
+        assertEquals(FileState.Failed("hash mismatch"), store.state().getValue("big.bin"))
+        assertFalse(File(dir, "big.bin").exists())
+    }
+
+    @Test
+    fun aStoppedJobStopsAtOnceKeepsThePartAndResumesLater() = runBlocking {
+        store.consent()
+        val worker = build()
+        served.onRead = { if (it == 2) worker.stop(WorkInfo.STOP_REASON_USER) }
+        assertEquals(ListenableWorker.Result.retry(), worker.doWork())
+        val partial = store.state().getValue("big.bin")
+        assertTrue("$partial", partial is FileState.Partial && partial.bytes in 1 until BIG.size)
+        assertEquals(1, served.calls.size)
+
+        served.onRead = {}
+        assertEquals(ListenableWorker.Result.success(), build().doWork())
+        assertTrue(served.calls[1].second > 0)
+    }
+
+    @Test
+    fun progressIsThrottledAndAlwaysEndsOnTheTotal() {
+        val throttle = ProgressThrottle(100)
+        assertTrue(throttle.due(0, 1000))
+        assertFalse(throttle.due(50, 1000))
+        assertTrue(throttle.due(100, 1000))
+        assertFalse(throttle.due(199, 1000))
+        assertTrue(throttle.due(200, 1000))
+        assertTrue(throttle.due(1000, 1000))
+    }
+
+    @Test
+    fun progressDataRoundTrips() {
+        val data = progressData(5, 9)
+        assertEquals(Progress(5, 9), parseProgress(data))
+        assertNull(parseProgress(androidx.work.Data.EMPTY))
+    }
+
+    @Test
+    fun theSchedulerNeedsConsentAndKeepsOneUnmeteredJob() {
+        val scheduler = ModelDownloadScheduler(manager, store)
+        assertFalse(scheduler.enqueue())
+        assertEquals(0, manager.getWorkInfosForUniqueWork(ModelDownloadScheduler.WORK).get().size)
+
+        store.consent()
+        assertTrue(scheduler.enqueue())
+        val first = manager.getWorkInfosForUniqueWork(ModelDownloadScheduler.WORK).get().single()
+        assertEquals(NetworkType.UNMETERED, first.constraints.requiredNetworkType)
+
+        assertTrue(scheduler.enqueue())
+        val again = manager.getWorkInfosForUniqueWork(ModelDownloadScheduler.WORK).get().single()
+        assertEquals(first.id, again.id)
+    }
+
+    @Test
+    fun theFactoryBuildsOnlyTheDownloadWorker() {
+        build()
+        val factory = ModelDownloadWorkerFactory(context, served)
+        val params = lastParams!!
+        assertNull(factory.createWorker(context, "some.Other", params))
+        val worker = factory.createWorker(context, ModelDownloadWorker::class.java.name, params)
+        assertTrue(worker is ModelDownloadWorker)
+    }
+
+    @Test
+    fun theFactoryDefaultsToTheHttpSource() {
+        build()
+        val worker =
+            ModelDownloadWorkerFactory(context)
+                .createWorker(context, ModelDownloadWorker::class.java.name, lastParams!!)
+        assertTrue(worker is ModelDownloadWorker)
+    }
+}

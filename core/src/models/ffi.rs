@@ -5,6 +5,7 @@ use std::fmt;
 use std::path::Path;
 use std::time::Instant;
 
+use super::networks::{Demucs, Mms};
 use super::{Input, ModelError, Session, Settings, init_runtime};
 
 /// The runtime library by its name; on Android the dynamic loader finds it in the app's libraries.
@@ -161,5 +162,83 @@ pub fn bench_model(
         Path::new(path),
         settings,
         &inputs_for(kind),
+    )?)
+}
+
+fn shape_text(shape: &[usize]) -> String {
+    shape
+        .iter()
+        .map(ToString::to_string)
+        .collect::<Vec<_>>()
+        .join("x")
+}
+
+/// Loads the runtime from `library`, opens `model` as the network of `kind` and runs it once on
+/// zeros: 10 s of audio for MMS, one window of `demucs_shapes` (mix, mag) for Demucs.
+///
+/// # Errors
+///
+/// What `init_runtime` and the network wrappers return.
+pub fn run_zeros(
+    library: &Path,
+    model: &Path,
+    kind: ModelKind,
+    settings: Settings,
+    demucs_shapes: (Vec<usize>, Vec<usize>),
+) -> Result<ModelBench, ModelError> {
+    init_runtime(library)?;
+    let start = Instant::now();
+    match kind {
+        ModelKind::Mms => {
+            let mut mms = Mms::open(model, settings)?;
+            let open_ms = millis(start);
+            let start = Instant::now();
+            let logits = mms.run(&vec![0.0; 16_000 * 10])?;
+            Ok(ModelBench {
+                open_ms,
+                run_ms: millis(start),
+                output_shapes: vec![shape_text(&[1, logits.frames, logits.labels])],
+            })
+        }
+        ModelKind::Demucs => {
+            let (mix, mag) = demucs_shapes;
+            let (mix_len, mag_len) = (mix.iter().product(), mag.iter().product());
+            let mut demucs = Demucs::open_with_shapes(model, settings, mix, mag)?;
+            let open_ms = millis(start);
+            let start = Instant::now();
+            let out = demucs.run_window(&vec![0.0; mix_len], &vec![0.0; mag_len])?;
+            Ok(ModelBench {
+                open_ms,
+                run_ms: millis(start),
+                output_shapes: vec![shape_text(&out.first.shape), shape_text(&out.second.shape)],
+            })
+        }
+    }
+}
+
+/// Opens the stored model at `path` as the network of `kind`, runs it once on zeros (10 s of audio
+/// for MMS, one window for Demucs) and times both; the output shapes are the proof it works.
+///
+/// # Errors
+///
+/// `Runtime`, `Load`, `Input` or `Run` as for `bench_model`.
+#[uniffi::export]
+pub fn run_model(
+    path: &str,
+    kind: ModelKind,
+    lean_memory: bool,
+    threads: u32,
+) -> Result<ModelBench, ModelFfiError> {
+    let settings = Settings {
+        threads: threads as usize,
+        lean_memory,
+    };
+    let shapes = inputs_for(ModelKind::Demucs);
+    Ok(run_zeros(
+        Path::new(ANDROID_LIBRARY),
+        Path::new(path),
+        kind,
+        settings,
+        (shapes[0].1.clone(), shapes[1].1.clone()),
     )?)
 }

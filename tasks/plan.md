@@ -48,7 +48,7 @@ runs inside the app.
 - [x] models-3: `ModelStore` logic: the pinned manifest (URLs at the commit, sizes, SHA-256),
       consent, per-file state, resume offset, hash check (mismatch deletes), `delete()`; state kept
       across restarts
-- [ ] models-4: The download job (WorkManager, unmetered, only with consent) with the real HTTP
+- [x] models-4: The download job (WorkManager, unmetered, only with consent) with the real HTTP
       source; debug buttons for consent, download, state and delete; `run_mms` and
       `run_demucs_window` open the stored files and check the output shapes
 

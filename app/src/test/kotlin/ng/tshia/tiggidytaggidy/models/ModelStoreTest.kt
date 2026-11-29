@@ -10,6 +10,7 @@ import java.security.MessageDigest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -178,6 +179,27 @@ class ModelStoreTest {
         assertNull(s.readyPath("unknown"))
         writePart(big.copyOf(10))
         assertNull(s.readyPath("big.onnx"))
+    }
+
+    @Test
+    fun aStopRequestedByTheProgressCallbackKeepsThePartAndRecordsNoFailure() {
+        val s = store()
+        s.consent()
+        var calls = 0
+        assertThrows(DownloadStopped::class.java) {
+            s.download(FakeSource(data)) { _, _ -> if (++calls == 3) throw DownloadStopped() }
+        }
+        val state = s.state().getValue("big.onnx")
+        assertTrue("$state", state is FileState.Partial && state.bytes > 0)
+        assertTrue((s.download(FakeSource(data)) as DownloadResult.Finished).allReady)
+    }
+
+    @Test
+    fun onlyAWrongFileIsAPermanentFailure() {
+        assertTrue(FileState.Failed(HASH_MISMATCH).permanent)
+        assertTrue(FileState.Failed(TOO_LARGE).permanent)
+        assertFalse(FileState.Failed("HTTP 503").permanent)
+        assertFalse(FileState.Failed("incomplete").permanent)
     }
 
     @Test

@@ -24,6 +24,15 @@
             android:name="ng.tshia.tiggidytaggidy.debug.ModelBenchActivity"
             android:exported="true"
             android:label="@string/model_bench_label" />
+        <activity
+            android:name="ng.tshia.tiggidytaggidy.debug.ModelsDebugActivity"
+            android:exported="true"
+            android:label="@string/models_debug_label">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
     </application>
 
 </manifest>

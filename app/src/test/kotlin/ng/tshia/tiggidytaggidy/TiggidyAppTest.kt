@@ -2,7 +2,6 @@ package ng.tshia.tiggidytaggidy
 
 import androidx.work.WorkManager
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
-import ng.tshia.tiggidytaggidy.library.LibraryWorkerFactory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,7 +24,7 @@ class TiggidyAppTest {
     }
 
     @Test
-    fun workManagerUsesTheLibraryWorkerFactory() {
-        assertTrue(app.workManagerConfiguration.workerFactory is LibraryWorkerFactory)
+    fun workManagerUsesTheAppsWorkerFactory() {
+        assertTrue(app.workManagerConfiguration.workerFactory is TiggidyWorkerFactory)
     }
 }
