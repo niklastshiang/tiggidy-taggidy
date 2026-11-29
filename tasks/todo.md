@@ -64,8 +64,12 @@ Plan: `tasks/plan.md`. Phone: Pixel 6, Android 17, GrapheneOS. Test songs go int
 
   Peak memory of the app (VmHWM) over the three: 539 MB. **Noticed, not changed:** more than the
   ~130 MB the spec expects for Separation, because `to_stereo` and a same-rate `resample` copy the
-  samples even when nothing changes, so the song is held up to three times. Worth fixing (move
-  instead of clone) before `lyrics` runs Demucs on the 8 GB Pixel 6. Not checked: a real Ogg
+  samples even when nothing changes, so the song was held up to three times. **Fixed in e98965c**
+  (by value, no copy when nothing changes, stereo to mono in place). Measured again: peak 412 MB,
+  of which 255 MB is the app before any decoding, so about 157 MB for a 6.4-minute song, one copy
+  at 44.1 kHz stereo as the spec says; the conversions also got 20–30 % faster (MP3 635/412 ms,
+  FLAC 573/324 ms, M4A 734/466 ms). A possible later gain: reserve the sample Vec from the track's
+  frame count to avoid the growth copies. Not checked: a real Ogg
   Vorbis file (none on the phone or in the owner's library) and whether a real M4A's priming is
   exactly 2112 samples.
 
