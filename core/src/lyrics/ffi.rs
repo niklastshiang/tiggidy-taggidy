@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use super::align::{Aligned, CancelToken, LyricsError, Progress, align_decoded};
+use super::align::{Aligned, CancelToken, LyricsError, Passes, Progress, align_decoded_passes};
 use super::text::clean_lines;
 use crate::audio::{Target, decode};
 use crate::models::ffi::ANDROID_LIBRARY;
@@ -34,6 +34,25 @@ pub fn align_with_library(
     progress: &dyn Progress,
     cancel: &CancelToken,
 ) -> Result<Aligned, LyricsError> {
+    align_passes_with_library(library, fd, hint, text, models_dir, progress, cancel)
+        .map(|passes| passes.aligned)
+}
+
+/// As `align_with_library`, with each pass's start per line next to the result (for the host
+/// evaluation, `core/examples/evaluate_lyrics.rs`).
+///
+/// # Errors
+///
+/// As `align_with_library`.
+pub fn align_passes_with_library(
+    library: &Path,
+    fd: i32,
+    hint: Option<&str>,
+    text: &str,
+    models_dir: &Path,
+    progress: &dyn Progress,
+    cancel: &CancelToken,
+) -> Result<Passes, LyricsError> {
     let lines = clean_lines(text).map_err(|_| LyricsError::NoText)?;
     let file = reopen(fd, false).map_err(|e| LyricsError::Audio(e.to_string()))?;
     let decoded =
@@ -52,7 +71,7 @@ pub fn align_with_library(
             ..Settings::default()
         },
     )?;
-    align_decoded(
+    align_decoded_passes(
         decoded.pcm,
         decoded.leading_offset_ms,
         &lines,

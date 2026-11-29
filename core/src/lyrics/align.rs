@@ -98,6 +98,18 @@ pub struct Aligned {
     pub timed_share: f32,
 }
 
+/// The result with both passes' starts next to it, for measuring each pass on its own.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Passes {
+    /// What `align_decoded` returns.
+    pub aligned: Aligned,
+    /// Pass A's (vocals) start per line in milliseconds, `leading_offset_ms` subtracted, agreed or
+    /// not; `None` for a line without letters.
+    pub vocals_ms: Vec<Option<u32>>,
+    /// Pass B's (mix) start per line, as `vocals_ms`.
+    pub mix_ms: Vec<Option<u32>>,
+}
+
 /// Where a long run reports to; Kotlin implements it.
 #[uniffi::export(with_foreign)]
 pub trait Progress: Send + Sync {
@@ -247,11 +259,38 @@ pub fn align_decoded<N: Network, S: SpeechNetwork>(
     decoded: Pcm,
     leading_offset_ms: u32,
     lines: &[Line],
-    mut separator: N,
+    separator: N,
     open_speech: impl FnOnce() -> Result<S, LyricsError>,
     progress: &dyn Progress,
     cancel: &CancelToken,
 ) -> Result<Aligned, LyricsError> {
+    align_decoded_passes(
+        decoded,
+        leading_offset_ms,
+        lines,
+        separator,
+        open_speech,
+        progress,
+        cancel,
+    )
+    .map(|passes| passes.aligned)
+}
+
+/// As `align_decoded`, with each pass's start per line next to the result (the host evaluation
+/// compares the passes with each other and with the reference).
+///
+/// # Errors
+///
+/// As `align_decoded`.
+pub fn align_decoded_passes<N: Network, S: SpeechNetwork>(
+    decoded: Pcm,
+    leading_offset_ms: u32,
+    lines: &[Line],
+    mut separator: N,
+    open_speech: impl FnOnce() -> Result<S, LyricsError>,
+    progress: &dyn Progress,
+    cancel: &CancelToken,
+) -> Result<Passes, LyricsError> {
     let frames = decoded.samples.len() / usize::from(decoded.channels.max(1));
     let speech_samples = usize::try_from(output_frames(
         u64::try_from(frames).unwrap_or(u64::MAX),
@@ -286,16 +325,20 @@ pub fn align_decoded<N: Network, S: SpeechNetwork>(
     let aligned_a = ctc::align_lines(&emissions_a, &texts)?;
     let aligned_b = ctc::align_lines(&emissions_b, &texts)?;
 
+    let offset = u64::from(leading_offset_ms);
+    let shifted = |ms: Option<u64>| ms.and_then(|ms| u32::try_from(ms.saturating_sub(offset)).ok());
+    let mut vocals_ms = Vec::with_capacity(lines.len());
+    let mut mix_ms = Vec::with_capacity(lines.len());
     let result: Vec<AlignedLine> = lines
         .iter()
         .zip(aligned_a.iter().zip(&aligned_b))
         .map(|(line, (a, b))| {
             let a_ms = start_ms(a.as_ref(), &frames_a);
             let b_ms = start_ms(b.as_ref(), &frames_b);
+            vocals_ms.push(shifted(a_ms));
+            mix_ms.push(shifted(b_ms));
             let start = match (a_ms, b_ms) {
-                (Some(a), Some(b)) if agreed(a, b) => {
-                    u32::try_from(a.saturating_sub(u64::from(leading_offset_ms))).ok()
-                }
+                (Some(a), Some(b)) if agreed(a, b) => shifted(Some(a)),
                 _ => None,
             };
             AlignedLine {
@@ -306,8 +349,12 @@ pub fn align_decoded<N: Network, S: SpeechNetwork>(
         })
         .collect();
     let timed = result.iter().filter(|l| l.start_ms.is_some()).count();
-    Ok(Aligned {
-        timed_share: count_f32(timed) / count_f32(result.len()),
-        lines: result,
+    Ok(Passes {
+        aligned: Aligned {
+            timed_share: count_f32(timed) / count_f32(result.len()),
+            lines: result,
+        },
+        vocals_ms,
+        mix_ms,
     })
 }

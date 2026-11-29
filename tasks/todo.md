@@ -105,6 +105,32 @@ files for host runs in `spikes/alignment-phone/models/` (git-ignored).
   time. Recorded here against the spike (with and without Run This Town).
 - Verify: the program's output. Files: `core/examples/`. Dependencies: lyrics-3. Size: S
 
+- **Done 2026-11-29:** `spikes/alignment-quality/export_eval.py` (the exact 687 reference lines
+  `evaluate.py` scores), `core/examples/evaluate_lyrics.rs` (the real FFI path,
+  `align_passes_with_library`, with both passes' starts per line; `align_decoded_passes` added to
+  `align.rs`, `align_decoded` delegates to it), `spikes/alignment-quality/evaluate_rust.py`. The 29
+  labels equal `mms_vocab.json`; `clean_lines` kept every reference line. Without Run This Town
+  (602 lines):
+
+  | | Median | ≤1 s | >3 s (timed) | Untimed |
+  |---|---|---|---|---|
+  | Rust A (vocals) | 0.27 s | 84 % | 9.8 % | 0 |
+  | Spike A | 0.26 s | 86 % | 7.6 % | 0 |
+  | Rust B (mix) | 0.29 s | 80 % | 14.3 % | 0 |
+  | Spike B | 0.28 s | 83 % | 10.3 % | 0 |
+  | **Rust, 1 s rule** | 0.24 s | 92 % | **3.4 %** (17/499) | 17.1 % |
+  | Spike data, same rule | 0.23 s | 94 % | 1.2 % | 16.4 % |
+
+  Other thresholds on the Rust output: 0.75 s → 3.0 %, 0.5 s → 2.7 % (20.1 % untimed), 0.25 s →
+  2.4 % (23.6 % untimed); the remaining errors are lines where both passes are wrong together.
+  Medians met; **the 2 % target is missed.** Cause, found by the agent: the Rust MMS,
+  normalisation, CTC and frame mapping reproduce the spike exactly on the spike's own 16 kHz mix of
+  J'adore Hardcore (median difference 0.000 s); our resampler (rubato FFT, 1024-frame chunks) cuts
+  the band from about 7.5 kHz where ffmpeg keeps it to 8 kHz, and low-passing the spike's mix at
+  7.5 kHz alone flips that song's alignment (66 % of lines > 3 s off the spike). The hard-dance
+  alignments are fragile, so the spike's numbers there were partly luck. Run time on the desktop:
+  1261 s for 2657 s of audio (0.47 × real time; Demucs 917 s, MMS 341 s, decoding 3 s).
+
 ### lyrics-5: LRCLIB
 
 - Acceptance: `choose_lrclib(get_body, search_body, duration_ms)` in Rust (`serde_json`, version

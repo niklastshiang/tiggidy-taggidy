@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 
 use tiggidy_core::audio::Pcm;
 use tiggidy_core::lyrics::align::{
-    Aligned, CancelToken, LyricsError, Progress, SpeechNetwork, align_decoded,
+    Aligned, CancelToken, LyricsError, Progress, SpeechNetwork, align_decoded, align_decoded_passes,
 };
 use tiggidy_core::lyrics::ctc::LABELS;
 use tiggidy_core::lyrics::separate::{
@@ -228,6 +228,31 @@ fn the_leading_offset_is_subtracted_and_stops_at_zero() {
     assert_eq!(aligned.lines[2].start_ms, Some(10_120));
     let aligned = run(2000, &recorder(None)).expect("aligns");
     assert_eq!(aligned.lines[0].start_ms, Some(0));
+}
+
+#[test]
+fn the_passes_are_returned_with_their_own_starts_and_the_offset_subtracted() {
+    let passes = align_decoded_passes(
+        song(TWELVE_SECONDS),
+        300,
+        &lines(TEXT),
+        Echo::new(),
+        || Ok(script()),
+        &recorder(None),
+        &CancelToken::new(),
+    )
+    .expect("aligns");
+    // Also the line the passes disagree on has both starts; the line without letters has none.
+    assert_eq!(
+        passes.vocals_ms,
+        [Some(700), Some(9820), Some(10_120), None]
+    );
+    assert_eq!(
+        passes.mix_ms,
+        [Some(1200), Some(10_840), Some(11_120), None]
+    );
+    assert_eq!(passes.aligned.lines[1].start_ms, None);
+    assert_eq!(passes.aligned.lines[0].start_ms, Some(700));
 }
 
 #[test]
