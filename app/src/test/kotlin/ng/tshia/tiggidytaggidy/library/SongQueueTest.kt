@@ -85,15 +85,18 @@ class SongQueueTest {
     }
 
     @Test
-    fun laterFillQueuesOnlyRowsAboveStoredGenerationAsNew() {
+    fun laterFillQueuesUnknownUrisAsNewAndKeepsKnownOnes() {
         queue.enqueue(primary, listOf(song(1, 5)), 5)
-        queue.enqueue(primary, listOf(song(2, 5), song(3, 6), song(4, 8), song(5, 3)), 8)
-        assertEquals(8L, queue.storedGeneration(primary))
-        assertEquals(Origin.NEW, queue.origin(song(3, 6)))
-        assertEquals(Origin.NEW, queue.origin(song(4, 8)))
-        assertNull(queue.state(song(2, 5)))
-        assertNull(queue.state(song(5, 3)))
-        assertEquals(3, queue.queuedCount())
+        queue.markDone(song(1, 5))
+        // Song 2 is unknown with a low generationAdded (a download pending during an earlier run);
+        // song 1 is known and comes back as modified.
+        queue.enqueue(primary, listOf(song(1, 5), song(2, 3), song(3, 9)), 9)
+        assertEquals(9L, queue.storedGeneration(primary))
+        assertEquals(Origin.NEW, queue.origin(song(2, 3)))
+        assertEquals(Origin.NEW, queue.origin(song(3, 9)))
+        assertEquals(Origin.BACKLOG, queue.origin(song(1, 5)))
+        assertEquals(QueueState.DONE, queue.state(song(1, 5)))
+        assertEquals(2, queue.queuedCount())
     }
 
     @Test

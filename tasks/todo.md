@@ -62,6 +62,14 @@ phone later, when the owner hands over the phone (see backlog). SPEC-library, AD
   `Download/`.
 - Files: `library/MediaIndex.kt`, `debug/QueueScreen.kt`, tests
 - Dependencies: library-3. Size: M
+- **Done 2026-11-29 (JVM part; the phone step is in "Phone steps for library"):** `MediaIndex.kt`
+  (`MediaIndex` logic, `MediaStoreSource` adapter, every line run under Robolectric with a fake
+  media provider), the debug queue screen (`QueueDebugActivity`, own launcher entry in the debug
+  build), `READ_MEDIA_AUDIO` in the manifest. `SongQueue.enqueue` takes every unknown URI on later
+  fills (spec afdbfc2). A missing cursor now fails the run instead of storing the generation.
+  16 new tests, 1 changed; 45 Kotlin tests in all, Kotlin line coverage 99.02 %;
+  `scripts/check.sh task` green. Not proven on the JVM: that `MATCH_INCLUDE` returns pending rows
+  on the real provider.
 
 ### Checkpoint: Finding songs (library-2 to library-4)
 
@@ -139,7 +147,11 @@ phone later, when the owner hands over the phone (see backlog). SPEC-library, AD
 Owner, 2026-11-29: every phone step is collected here and run together; the module's checkpoints
 stay open until then. Test songs come from real downloads, not `adb push` (spike).
 
-- [ ] library-4: the debug queue screen lists songs from `Music/` and `Download/`.
+- [ ] library-4: install the debug build (`scripts/run.sh`), grant `READ_MEDIA_AUDIO`
+      (`adb shell pm grant ng.tshia.tiggidytaggidy android.permission.READ_MEDIA_AUDIO`, or
+      library-5's screen), open "Tiggidy queue (debug)": songs from `Music/` and `Download/` are
+      listed as BACKLOG; download a new song in the browser, Refresh: it appears as NEW. Also
+      check that a download that was still pending during one Refresh shows up after the next.
 
 ## Backlog from the kickoff
 

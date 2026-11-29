@@ -29,17 +29,15 @@ class SongQueue(private val db: QueueDatabase) {
 
     /**
      * Queues [songs] of [volume] and moves the stored generation to [newGeneration], in one
-     * transaction. The first fill is all backlog; later fills take only songs above the stored
-     * generation, as new. Known URIs are left untouched.
+     * transaction. The first fill is all backlog; on later fills every song whose URI is unknown is
+     * new, whatever its generationAdded (a download that was pending in an earlier run). Known URIs
+     * are left untouched.
      */
     fun enqueue(volume: String, songs: List<Song>, newGeneration: Long) {
         db.writableDatabase.transaction {
             val stored = storedGeneration(volume)
             val origin = if (stored == null) Origin.BACKLOG else Origin.NEW
-            for (song in songs) {
-                if (stored == null || song.generationAdded > stored)
-                    insert(this, volume, song, origin)
-            }
+            for (song in songs) insert(this, volume, song, origin)
             val row = ContentValues()
             row.put("volume", volume)
             row.put("generation", newGeneration)

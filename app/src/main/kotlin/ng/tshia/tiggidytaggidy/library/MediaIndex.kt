@@ -1,0 +1,122 @@
+package ng.tshia.tiggidytaggidy.library
+
+import android.content.ContentResolver
+import android.content.ContentUris
+import android.content.Context
+import android.net.Uri
+import android.os.Bundle
+import android.provider.MediaStore
+
+/** One audio row of the media index, before the scope rules are applied. */
+data class MediaRow(
+    val uri: Uri,
+    val relativePath: String,
+    val displayName: String,
+    val mimeType: String,
+    val durationMs: Long,
+    val generationAdded: Long,
+    val isPending: Boolean,
+)
+
+/** Where [MediaIndex] reads the media index from. */
+interface MediaSource {
+    /** The external volumes, such as `external_primary`. */
+    fun volumes(): Set<String>
+
+    /** The current generation of [volume]. */
+    fun generation(volume: String): Long
+
+    /** Audio rows of [volume] with a GENERATION_MODIFIED above [generation]; all rows if null. */
+    fun rowsModifiedAbove(volume: String, generation: Long?): List<MediaRow>
+}
+
+/** Reads the media index into the song queue (SPEC-library, scope rules). */
+class MediaIndex(private val source: MediaSource, private val queue: SongQueue) {
+
+    /**
+     * Queues the in-scope rows modified since the last run, per volume. The generation is read
+     * before the query, so a change made in between is found again next time.
+     */
+    fun refresh() {
+        for (volume in source.volumes()) {
+            val generation = source.generation(volume)
+            val stored = queue.storedGeneration(volume)
+            val songs =
+                source
+                    .rowsModifiedAbove(volume, stored)
+                    .filter { inScope(it.relativePath, it.mimeType, it.isPending) }
+                    .map {
+                        Song(
+                            it.uri,
+                            it.relativePath,
+                            it.displayName,
+                            it.mimeType,
+                            it.durationMs,
+                            it.generationAdded,
+                        )
+                    }
+            queue.enqueue(volume, songs, generation)
+        }
+    }
+}
+
+/** The media index of the phone, through MediaStore. */
+class MediaStoreSource(private val context: Context) : MediaSource {
+
+    override fun volumes(): Set<String> = MediaStore.getExternalVolumeNames(context)
+
+    override fun generation(volume: String): Long = MediaStore.getGeneration(context, volume)
+
+    override fun rowsModifiedAbove(volume: String, generation: Long?): List<MediaRow> {
+        val contentUri = MediaStore.Audio.Media.getContentUri(volume)
+        val args = Bundle()
+        // Pending rows are visible here and dropped by inScope, so the rule lives in one place.
+        args.putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_INCLUDE)
+        if (generation != null) {
+            args.putString(
+                ContentResolver.QUERY_ARG_SQL_SELECTION,
+                "${MediaStore.Audio.Media.GENERATION_MODIFIED} > ?",
+            )
+            args.putStringArray(
+                ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS,
+                arrayOf(generation.toString()),
+            )
+        }
+        // No cursor must not look like an empty library: MediaIndex would store the new
+        // generation and lose every row below it.
+        val cursor =
+            checkNotNull(context.contentResolver.query(contentUri, PROJECTION, args, null)) {
+                "The media index returned no cursor for $contentUri"
+            }
+        return cursor.use { rows ->
+            buildList {
+                while (rows.moveToNext()) {
+                    add(
+                        MediaRow(
+                            ContentUris.withAppendedId(contentUri, rows.getLong(0)),
+                            rows.getString(1).orEmpty(),
+                            rows.getString(2).orEmpty(),
+                            rows.getString(3).orEmpty(),
+                            rows.getLong(4),
+                            rows.getLong(5),
+                            rows.getInt(6) != 0,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    private companion object {
+        val PROJECTION =
+            arrayOf(
+                MediaStore.Audio.Media._ID,
+                MediaStore.Audio.Media.RELATIVE_PATH,
+                MediaStore.Audio.Media.DISPLAY_NAME,
+                MediaStore.Audio.Media.MIME_TYPE,
+                MediaStore.Audio.Media.DURATION,
+                MediaStore.Audio.Media.GENERATION_ADDED,
+                MediaStore.Audio.Media.IS_PENDING,
+            )
+    }
+}

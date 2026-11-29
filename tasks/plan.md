@@ -50,7 +50,7 @@ something visible on the phone or in a test.
 ### Phase 2: Finding songs
 - [x] library-2: Scope rules and the `Song` model
 - [x] library-3: The queue (SQLite): backlog once, then new songs by generation
-- [ ] library-4: Reading the media index into the queue (MediaStore adapter)
+- [x] library-4: Reading the media index into the queue (MediaStore adapter)
 
 ### Checkpoint: Finding songs
 - [ ] `scripts/check.sh task` green, Kotlin coverage ≥ 95 %
