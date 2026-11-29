@@ -1,0 +1,175 @@
+package ng.tshia.tiggidytaggidy.library
+
+import android.content.Context
+import android.net.Uri
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+@RunWith(RobolectricTestRunner::class)
+class SongQueueTest {
+    private val primary = "external_primary"
+    private val sdCard = "1234-abcd"
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val name = "queue-test-${System.nanoTime()}.db"
+    private lateinit var db: QueueDatabase
+    private lateinit var queue: SongQueue
+
+    @Before
+    fun open() {
+        db = QueueDatabase(context, name)
+        queue = SongQueue(db)
+    }
+
+    @After
+    fun cleanUp() {
+        db.close()
+        context.deleteDatabase(name)
+    }
+
+    private fun song(id: Int, generation: Long) =
+        Song(
+            Uri.parse("content://media/external/audio/media/$id"),
+            "Music/",
+            "track$id.mp3",
+            "audio/mpeg",
+            1_000L * id,
+            generation,
+        )
+
+    private fun uris(songs: List<Song>) = songs.map { it.uri.lastPathSegment!!.toInt() }
+
+    @Test
+    fun unknownVolumeHasNoGeneration() {
+        assertNull(queue.storedGeneration(primary))
+    }
+
+    @Test
+    fun emptyQueueReturnsNothing() {
+        assertEquals(emptyList<Song>(), queue.next(10))
+        assertEquals(0, queue.queuedCount())
+    }
+
+    @Test
+    fun unknownSongHasNoStateOrOrigin() {
+        assertNull(queue.state(song(1, 1)))
+        assertNull(queue.origin(song(1, 1)))
+    }
+
+    @Test
+    fun firstFillIsAllBacklogAndSetsGeneration() {
+        queue.enqueue(primary, listOf(song(1, 5), song(2, 9)), 9)
+        assertEquals(9L, queue.storedGeneration(primary))
+        assertEquals(2, queue.queuedCount())
+        assertEquals(Origin.BACKLOG, queue.origin(song(1, 5)))
+        assertEquals(Origin.BACKLOG, queue.origin(song(2, 9)))
+        assertEquals(QueueState.QUEUED, queue.state(song(1, 5)))
+    }
+
+    @Test
+    fun firstFillWithNoSongsStillSetsGeneration() {
+        queue.enqueue(primary, emptyList(), 4)
+        assertEquals(4L, queue.storedGeneration(primary))
+    }
+
+    @Test
+    fun songRoundTripsThroughTheDatabase() {
+        val original = song(3, 5)
+        queue.enqueue(primary, listOf(original), 5)
+        assertEquals(listOf(original), queue.next(10))
+    }
+
+    @Test
+    fun laterFillQueuesOnlyRowsAboveStoredGenerationAsNew() {
+        queue.enqueue(primary, listOf(song(1, 5)), 5)
+        queue.enqueue(primary, listOf(song(2, 5), song(3, 6), song(4, 8), song(5, 3)), 8)
+        assertEquals(8L, queue.storedGeneration(primary))
+        assertEquals(Origin.NEW, queue.origin(song(3, 6)))
+        assertEquals(Origin.NEW, queue.origin(song(4, 8)))
+        assertNull(queue.state(song(2, 5)))
+        assertNull(queue.state(song(5, 3)))
+        assertEquals(3, queue.queuedCount())
+    }
+
+    @Test
+    fun generationsArePerVolume() {
+        queue.enqueue(primary, listOf(song(1, 5)), 5)
+        queue.enqueue(sdCard, listOf(song(2, 1)), 1)
+        assertEquals(Origin.BACKLOG, queue.origin(song(2, 1)))
+        assertEquals(5L, queue.storedGeneration(primary))
+        assertEquals(1L, queue.storedGeneration(sdCard))
+    }
+
+    @Test
+    fun newComesBeforeBacklogAndEachGroupIsOrdered() {
+        queue.enqueue(primary, listOf(song(2, 3), song(1, 3), song(3, 1)), 3)
+        queue.enqueue(primary, listOf(song(6, 6), song(5, 5), song(4, 5)), 6)
+        assertEquals(listOf(4, 5, 6, 3, 1, 2), uris(queue.next(10)))
+    }
+
+    @Test
+    fun limitIsRespected() {
+        queue.enqueue(primary, listOf(song(1, 1), song(2, 2), song(3, 3)), 3)
+        assertEquals(listOf(1, 2), uris(queue.next(2)))
+    }
+
+    @Test
+    fun doneAndSkippedLeaveTheQueue() {
+        queue.enqueue(primary, listOf(song(1, 1), song(2, 2), song(3, 3)), 3)
+        queue.markDone(song(1, 1))
+        queue.markSkipped(song(2, 2))
+        assertEquals(listOf(3), uris(queue.next(10)))
+        assertEquals(1, queue.queuedCount())
+        assertEquals(QueueState.DONE, queue.state(song(1, 1)))
+        assertEquals(QueueState.SKIPPED, queue.state(song(2, 2)))
+    }
+
+    @Test
+    fun requeueBringsSkippedSongBackWithItsOrigin() {
+        queue.enqueue(primary, listOf(song(1, 1)), 1)
+        queue.enqueue(primary, listOf(song(2, 2)), 2)
+        queue.markSkipped(song(2, 2))
+        queue.requeue(song(2, 2))
+        assertEquals(QueueState.QUEUED, queue.state(song(2, 2)))
+        assertEquals(Origin.NEW, queue.origin(song(2, 2)))
+        assertEquals(listOf(2, 1), uris(queue.next(10)))
+    }
+
+    @Test
+    fun duplicateUriIsNotInsertedTwiceAndKeepsItsState() {
+        queue.enqueue(primary, listOf(song(1, 1)), 1)
+        queue.markDone(song(1, 1))
+        queue.enqueue(sdCard, listOf(song(1, 1)), 1)
+        assertEquals(QueueState.DONE, queue.state(song(1, 1)))
+        assertEquals(Origin.BACKLOG, queue.origin(song(1, 1)))
+        assertEquals(0, queue.queuedCount())
+    }
+
+    @Test
+    fun stateOriginAndGenerationSurviveReopening() {
+        queue.enqueue(primary, listOf(song(1, 1), song(2, 2)), 2)
+        queue.enqueue(primary, listOf(song(3, 3), song(4, 4)), 4)
+        queue.markDone(song(1, 1))
+        queue.markSkipped(song(4, 4))
+        db.close()
+
+        val reopened = SongQueue(QueueDatabase(context, name))
+        assertEquals(4L, reopened.storedGeneration(primary))
+        assertEquals(QueueState.DONE, reopened.state(song(1, 1)))
+        assertEquals(QueueState.SKIPPED, reopened.state(song(4, 4)))
+        assertEquals(Origin.NEW, reopened.origin(song(3, 3)))
+        assertEquals(listOf(3, 2), uris(reopened.next(10)))
+    }
+
+    @Test
+    fun inMemoryDatabaseWorks() {
+        val memory = SongQueue(QueueDatabase(context, null))
+        memory.enqueue(primary, listOf(song(1, 1)), 1)
+        assertEquals(1, memory.queuedCount())
+    }
+}

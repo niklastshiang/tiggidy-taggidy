@@ -49,7 +49,7 @@ something visible on the phone or in a test.
 
 ### Phase 2: Finding songs
 - [x] library-2: Scope rules and the `Song` model
-- [ ] library-3: The queue (SQLite): backlog once, then new songs by generation
+- [x] library-3: The queue (SQLite): backlog once, then new songs by generation
 - [ ] library-4: Reading the media index into the queue (MediaStore adapter)
 
 ### Checkpoint: Finding songs

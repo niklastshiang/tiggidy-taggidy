@@ -50,6 +50,9 @@ phone later, when the owner hands over the phone (see backlog). SPEC-library, AD
 - Verify: `scripts/check.sh task` (Robolectric for SQLite)
 - Files: `library/SongQueue.kt`, `library/QueueDatabase.kt`, tests
 - Dependencies: library-2. Size: M
+- **Done 2026-11-29:** `QueueDatabase.kt` (SQLiteOpenHelper, tables `songs` and `generations`),
+  `SongQueue.kt`; 15 new Robolectric tests, 29 Kotlin tests in all, Kotlin line coverage 99 %;
+  `scripts/check.sh task` green. Noticed: Robolectric logs "A resource failed to call close" twice.
 
 ### library-4: Reading the media index into the queue
 
