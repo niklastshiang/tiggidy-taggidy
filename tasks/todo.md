@@ -249,20 +249,20 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       (SINK_NOT_READY), so pieces and follow-ups are checked once `pipeline` exists, or with a
       debug sink that returns true; unplug during a run: work stops after the current song.
       Owner: review the progress notification texts ("Tagging songs", "n done, m left").
-- [ ] library-8 (partly passed 2026-11-29): "Test write: WRITTEN" for a Firefox download in
-      `Download/` from the foreground; MediaProvider's `PermissionActivity` approved by itself
-      ("User allowed grant"), no dialog was visible, the content stayed byte-identical,
-      `date_modified` and `generation_modified` moved. Open: a song in `Music/…` and a write from
-      the background with `MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS` (needs a caller in the
-      job: pipeline or a debug sink).
+- [x] library-8 (2026-11-29): with the debug sink (7eb9690) on and the app in the background, the
+      trigger job started by itself on a new file and wrote four `tiggidy-test*` files, in
+      `Download/` and in `Music/TiggidyTest/`: WRITTEN each, MediaProvider approved every
+      request with no dialog (`MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS` holds), content
+      byte-identical. The next song, one of the owner's, was not touched ("not a test file,
+      stopping"; its `date_modified` stayed in August).
 - [x] library-10 notice (2026-11-29): with "Media management apps" switched off in Settings, a run
       paused and posted "Tiggidy-Taggidy is paused / Missing: MANAGE_MEDIA" (channel `notices`,
       ONLY_ALERT_ONCE, AUTO_CANCEL); switched on again, the next run handed songs over and the
       notice was gone. (`appops set` without `--uid` does not revoke it: the uid mode wins.)
-- [ ] library-9: needs a caller that passes `.lrc` text (pipeline, or a debug button added for the
-      check): `.lrc` created next to a song in `Download/` and in `Music/<folder>/`, updated on a
-      second write, and a `.lrc` made by another app (e.g. copied with the Files app) left alone,
-      with no `song (1).lrc` left behind.
+- [x] library-9 (2026-11-29): `.lrc` CREATED next to the songs in `Download/` and in
+      `Music/TiggidyTest/` with the sink's text; next to `tiggidy-test-3.mp3` a `.lrc` owned by
+      another app (the shell), invisible to the app, was KEPT_FOREIGN: unchanged, no `(1)` copy
+      left. Not seen on the phone: UPDATED for the app's own `.lrc` (JVM tests only).
 
 ## Backlog from the kickoff
 
