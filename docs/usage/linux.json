@@ -35,21 +35,21 @@
       }
     },
     "2026-11-29": {
-      "active_minutes": 48,
+      "active_minutes": 155,
       "models": {
         "claude-opus-5-5": {
-          "responses": 90,
-          "input": 210,
-          "output": 110813,
-          "cache_read": 15044908,
-          "cache_write": 248675
+          "responses": 268,
+          "input": 670,
+          "output": 276676,
+          "cache_read": 93881349,
+          "cache_write": 571565
         },
         "claude-sonnet-5-5": {
-          "responses": 145,
-          "input": 290,
-          "output": 160217,
-          "cache_read": 9196762,
-          "cache_write": 505039
+          "responses": 208,
+          "input": 416,
+          "output": 216262,
+          "cache_read": 12071774,
+          "cache_write": 909800
         }
       }
     }
