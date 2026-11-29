@@ -1,0 +1,133 @@
+//! `decode_source` on generated files: what really decodes and what only fails the right way.
+
+mod support;
+
+use std::io::Cursor;
+
+use tiggidy_core::audio::{AudioError, Pcm, Source, decode_source};
+
+fn decode(bytes: Vec<u8>, hint: Option<&str>) -> Result<Source, AudioError> {
+    decode_source(Cursor::new(bytes), hint)
+}
+
+/// The samples a 16-bit file holds, as the decoder returns them.
+fn as_f32(samples: &[i16]) -> Vec<f32> {
+    samples.iter().map(|&s| f32::from(s) / 32768.0).collect()
+}
+
+fn assert_flac_sine(channels: u16) {
+    let (bytes, expected) = support::flac_sine(440.0, 0.5, 44_100, channels);
+    let source = decode(bytes, Some("flac")).expect("decodes");
+    assert_eq!(source.pcm.rate, 44_100);
+    assert_eq!(source.pcm.channels, channels);
+    assert_eq!(source.pcm.samples, as_f32(&expected));
+    assert_eq!(source.skipped_packets, 0);
+    assert_eq!(source.leading_offset_ms, 0);
+}
+
+#[test]
+fn a_mono_flac_sine_decodes_bit_exact() {
+    assert_flac_sine(1);
+}
+
+#[test]
+fn a_stereo_flac_sine_decodes_bit_exact() {
+    assert_flac_sine(2);
+}
+
+#[test]
+fn a_flac_without_a_hint_decodes_too() {
+    let (bytes, expected) = support::flac_sine(1000.0, 0.2, 48_000, 2);
+    let source = decode(bytes, None).expect("decodes");
+    assert_eq!(source.pcm.rate, 48_000);
+    assert_eq!(source.pcm.samples, as_f32(&expected));
+}
+
+#[test]
+fn a_damaged_flac_frame_is_skipped_and_filled_with_silence() {
+    let damaged = 2;
+    let (bytes, expected) = support::flac_sine_damaged(440.0, 0.5, 44_100, 2, damaged);
+    let source = decode(bytes, Some("flac")).expect("decodes");
+    let mut want = as_f32(&expected);
+    let span = damaged * support::FLAC_BLOCK * 2..(damaged + 1) * support::FLAC_BLOCK * 2;
+    want[span].fill(0.0);
+    assert_eq!(source.skipped_packets, 1);
+    assert_eq!(source.pcm.samples.len(), want.len());
+    assert_eq!(source.pcm.samples, want);
+}
+
+#[test]
+fn silent_mp3_decodes() {
+    let source = decode(support::mp3(), Some("mp3")).expect("decodes");
+    assert_eq!(source.pcm.rate, 44_100);
+    assert_eq!(source.pcm.channels, 2);
+    assert!(source.pcm.samples.iter().all(|s| s.abs() < 1e-3));
+    // The silent frames carry no Xing/LAME header, so there is no encoder delay or padding to
+    // trim: all 39 frames of 1152 samples per channel come out.
+    assert_eq!(source.pcm.samples.len(), 39 * 1152 * 2);
+    assert_eq!(source.skipped_packets, 0);
+    assert_eq!(source.leading_offset_ms, 0);
+}
+
+#[test]
+fn silent_adts_aac_reports_its_priming() {
+    let source = decode(support::aac(), Some("aac")).expect("decodes");
+    assert_eq!(source.pcm.rate, 44_100);
+    assert_eq!(source.pcm.channels, 1);
+    // ADTS says nothing about the encoder delay, so the AAC-LC standard 2112 samples (47.9 ms).
+    // AAC is not trimmed: all 44 frames of 1024 samples come out.
+    assert_eq!(source.leading_offset_ms, 48);
+    assert_eq!(source.pcm.samples.len(), 44 * 1024);
+    assert!(source.pcm.samples.iter().all(|s| s.abs() < 1e-3));
+    assert_eq!(source.skipped_packets, 0);
+}
+
+#[test]
+fn an_mp4_without_audio_packets_is_empty() {
+    // The track and its AAC decoder are fine, but the sample tables are empty: no packet at all.
+    assert_eq!(
+        decode(support::mp4(), Some("m4a")).unwrap_err(),
+        AudioError::Empty
+    );
+}
+
+#[test]
+fn the_stub_ogg_vorbis_is_unreadable() {
+    // The container opens, but the Vorbis decoder cannot be built from the stub setup header.
+    assert!(matches!(
+        decode(support::ogg_vorbis(), Some("ogg")),
+        Err(AudioError::Unreadable(_))
+    ));
+}
+
+#[test]
+fn opus_is_unsupported() {
+    assert_eq!(
+        decode(support::opus(), Some("opus")).unwrap_err(),
+        AudioError::Unsupported("Opus".to_owned())
+    );
+}
+
+#[test]
+fn random_bytes_are_unreadable() {
+    let junk: Vec<u8> = (0..4000_u32).map(|i| (i * 7919 % 251) as u8).collect();
+    assert!(matches!(decode(junk, None), Err(AudioError::Unreadable(_))));
+}
+
+#[test]
+fn empty_input_is_unreadable() {
+    assert!(matches!(
+        decode(Vec::new(), None),
+        Err(AudioError::Unreadable(_))
+    ));
+}
+
+#[test]
+fn pcm_is_comparable() {
+    let pcm = Pcm {
+        samples: vec![0.0],
+        rate: 1,
+        channels: 1,
+    };
+    assert_eq!(pcm.clone(), pcm);
+}

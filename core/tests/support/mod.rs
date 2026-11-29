@@ -103,6 +103,122 @@ pub fn flac() -> Vec<u8> {
 }
 
 // ---------------------------------------------------------------------------------------------
+// FLAC with audio: VERBATIM subframes carrying a known sine.
+// ---------------------------------------------------------------------------------------------
+
+/// Samples per channel in every frame of `flac_sine` except the last, which holds the rest.
+pub const FLAC_BLOCK: usize = 4096;
+
+/// The amplitude of the sine in `flac_sine`, in 16-bit steps.
+const SINE_AMPLITUDE: f64 = 20_000.0;
+
+/// A float rounded to a whole number of type `T`. Parsing the text avoids a lossy `as` cast.
+fn rounded<T: std::str::FromStr>(x: f64) -> T {
+    format!("{x:.0}")
+        .parse()
+        .unwrap_or_else(|_| panic!("{x} does not fit"))
+}
+
+/// The frames of a sine FLAC (each complete with both CRCs), the interleaved expected samples and
+/// the total samples per channel.
+fn flac_sine_frames(
+    freq_hz: f64,
+    seconds: f64,
+    rate: u32,
+    channels: u16,
+) -> (Vec<Vec<u8>>, Vec<i16>, usize) {
+    let total: usize = rounded(seconds * f64::from(rate));
+    let samples: Vec<i16> = (0..u32_of(total))
+        .flat_map(|i| {
+            (0..channels).map(move |c| {
+                let phase =
+                    std::f64::consts::TAU * freq_hz * f64::from(i) / f64::from(rate) + f64::from(c);
+                rounded(SINE_AMPLITUDE * phase.sin())
+            })
+        })
+        .collect();
+    let width = usize::from(channels);
+    let frames = samples
+        .chunks(FLAC_BLOCK * width)
+        .enumerate()
+        .map(|(index, block)| {
+            let block_len = block.len() / width;
+            // Frame header: sync 0xFFF8 (fixed block size); block size code 1100 (4096) or 0111
+            // (16 bit value follows); sample rate from STREAMINFO (0000); independent channels;
+            // 16 bit samples (100); reserved bit; the frame number, UTF-8 style (below 2048).
+            let size_code: u8 = if block_len == FLAC_BLOCK { 0xC0 } else { 0x70 };
+            let mut frame = vec![0xFF, 0xF8, size_code, (u8_of(width - 1) << 4) | 0x08];
+            if index < 0x80 {
+                frame.push(u8_of(index));
+            } else {
+                frame.extend([0xC0 | u8_of(index >> 6), 0x80 | u8_of(index & 0x3F)]);
+            }
+            if size_code == 0x70 {
+                frame.extend(
+                    u16::try_from(block_len - 1)
+                        .expect("fits 16 bits")
+                        .to_be_bytes(),
+                );
+            }
+            frame.push(crc8(&frame));
+            for channel in 0..width {
+                // Subframe header: padding bit, type VERBATIM (000001), no wasted bits.
+                frame.push(0x02);
+                for pair in block.chunks(width) {
+                    frame.extend(pair[channel].to_be_bytes());
+                }
+            }
+            frame.extend(crc16(&frame).to_be_bytes());
+            frame
+        })
+        .collect();
+    (frames, samples, total)
+}
+
+/// A FLAC file around the given frames: `fLaC` and a STREAMINFO block for `total` samples.
+fn flac_file(frames: &[Vec<u8>], total: usize, rate: u32, channels: u16) -> Vec<u8> {
+    let block = u16::try_from(FLAC_BLOCK.min(total)).expect("fits 16 bits");
+    let packed = (u64::from(rate) << 44)
+        | (u64::from(channels - 1) << 41)
+        | (15 << 36)
+        | u64::try_from(total).expect("fits 36 bits");
+    let streaminfo = cat(&[
+        &block.to_be_bytes(),
+        &block.to_be_bytes(),
+        &[0; 6],
+        &packed.to_be_bytes(),
+        &[0; 16],
+    ]);
+    let header = [0x80, 0x00, 0x00, u8_of(streaminfo.len())];
+    cat(&[b"fLaC", &header, &streaminfo, &frames.concat()])
+}
+
+/// A 16-bit FLAC of a sine (`freq_hz`, `seconds` long, a different phase on every channel) and
+/// the interleaved samples it holds. Frames of `FLAC_BLOCK` samples per channel, the last shorter,
+/// every channel in a VERBATIM subframe, so a decoder must return exactly these samples.
+#[must_use]
+pub fn flac_sine(freq_hz: f64, seconds: f64, rate: u32, channels: u16) -> (Vec<u8>, Vec<i16>) {
+    let (frames, samples, total) = flac_sine_frames(freq_hz, seconds, rate, channels);
+    (flac_file(&frames, total, rate, channels), samples)
+}
+
+/// Like `flac_sine`, but one byte inside the audio of frame number `damaged` is flipped, so its
+/// CRC-16 no longer matches. The returned samples are those of the undamaged file.
+#[must_use]
+pub fn flac_sine_damaged(
+    freq_hz: f64,
+    seconds: f64,
+    rate: u32,
+    channels: u16,
+    damaged: usize,
+) -> (Vec<u8>, Vec<i16>) {
+    let (mut frames, samples, total) = flac_sine_frames(freq_hz, seconds, rate, channels);
+    let middle = frames[damaged].len() / 2;
+    frames[damaged][middle] ^= 0xFF;
+    (flac_file(&frames, total, rate, channels), samples)
+}
+
+// ---------------------------------------------------------------------------------------------
 // Ogg: pages with CRC-32 (polynomial 0x04C11DB7, no reflection, initial value 0).
 // ---------------------------------------------------------------------------------------------
 
@@ -400,16 +516,36 @@ pub fn aac() -> Vec<u8> {
     .concat();
     let block = pack_bits(&fields);
     let length = u16::try_from(7 + block.len()).expect("fits 13 bits");
-    // Header: sync 0xFFF, MPEG-4, layer 0, no CRC; AAC-LC, 44.1 kHz, mono; 13-bit frame length;
+    // Header: sync 0xFFF, MPEG-4, layer 0, no CRC; AAC-LC, 44.1 kHz, channel configuration 1
+    // (mono; a decoder cannot start without one); 13-bit frame length;
     // 11-bit buffer fullness 0x7FF; one raw data block per frame.
     let header = [
         0xFF,
         0xF1,
         0x50,
-        u8::try_from(length >> 11).expect("two bits"),
+        0x40 | u8::try_from(length >> 11).expect("two bits"),
         u8::try_from((length >> 3) & 0xFF).expect("masked"),
         u8::try_from((length & 0x07) << 5).expect("three bits") | 0x1F,
         0xFC,
     ];
     cat(&[&header, &block]).repeat(44)
+}
+
+// Every test file includes this module and none uses every builder; this test, compiled into
+// each of them, keeps the unused ones from being reported as dead code (no lint is silenced).
+#[test]
+fn every_builder_builds_a_file() {
+    let files = [
+        mp3(),
+        flac(),
+        flac_sine(440.0, 0.1, 8000, 1).0,
+        flac_sine_damaged(440.0, 0.1, 8000, 2, 0).0,
+        ogg_vorbis(),
+        opus(),
+        mp4(),
+        aac(),
+    ];
+    assert!(files.iter().all(|file| !file.is_empty()));
+    assert_eq!(SECONDS, 1);
+    assert_eq!(FLAC_BLOCK, 4096);
 }

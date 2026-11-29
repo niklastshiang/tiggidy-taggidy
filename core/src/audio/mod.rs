@@ -1,0 +1,317 @@
+//! Audio of a song as samples a model can use: decoding with Symphonia (SPEC-audio).
+
+use std::fmt;
+use std::io::{self, Read, Seek, SeekFrom};
+
+use symphonia::core::audio::Channels;
+use symphonia::core::codecs::CodecParameters;
+use symphonia::core::codecs::audio::AudioDecoderOptions;
+use symphonia::core::codecs::audio::well_known::{CODEC_ID_AAC, CODEC_ID_OPUS};
+use symphonia::core::errors::Error;
+use symphonia::core::formats::probe::Hint;
+use symphonia::core::formats::{FormatOptions, TrackType};
+use symphonia::core::io::{MediaSource, MediaSourceStream, MediaSourceStreamOptions};
+use symphonia::core::meta::MetadataOptions;
+use symphonia::core::units::TimeBase;
+
+/// Decoded audio: interleaved samples between -1.0 and 1.0.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Pcm {
+    /// Interleaved samples, `channels` per frame.
+    pub samples: Vec<f32>,
+    /// Frames per second.
+    pub rate: u32,
+    /// Samples per frame.
+    pub channels: u16,
+}
+
+/// Why a song could not be turned into samples.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AudioError {
+    /// A format or codec the core does not decode (Opus among them); the song is left untouched.
+    Unsupported(String),
+    /// The file could not be opened as audio at all.
+    Unreadable(String),
+    /// The file opened but not one packet decoded.
+    Empty,
+}
+
+impl fmt::Display for AudioError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Unsupported(what) => write!(f, "unsupported audio: {what}"),
+            Self::Unreadable(why) => write!(f, "unreadable audio: {why}"),
+            Self::Empty => write!(f, "no audio could be decoded"),
+        }
+    }
+}
+
+impl std::error::Error for AudioError {}
+
+/// A song decoded at its own rate and channel count.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Source {
+    /// The samples.
+    pub pcm: Pcm,
+    /// Packets that failed to decode; their time is silence in `pcm`.
+    pub skipped_packets: u32,
+    /// Milliseconds of encoder priming at the start that the decoder did not remove (AAC).
+    pub leading_offset_ms: u32,
+}
+
+/// The priming of an AAC-LC encoder in samples, when the file does not say (SPEC-audio, *Timing*).
+const AAC_LC_DELAY: u32 = 2112;
+
+/// The longest hole in the timestamps that is filled with silence: a bigger one is taken for a
+/// broken timestamp, not for missing audio, and must not make the song gigantic.
+const MAX_GAP_SECONDS: u64 = 600;
+
+/// Adapts any seekable reader to what Symphonia reads from.
+struct Input<R>(R);
+
+impl<R: Read> Read for Input<R> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        self.0.read(buf)
+    }
+}
+
+impl<R: Seek> Seek for Input<R> {
+    fn seek(&mut self, pos: SeekFrom) -> io::Result<u64> {
+        self.0.seek(pos)
+    }
+}
+
+impl<R: Read + Seek + Send + Sync> MediaSource for Input<R> {
+    fn is_seekable(&self) -> bool {
+        true
+    }
+
+    fn byte_len(&self) -> Option<u64> {
+        None
+    }
+}
+
+/// Samples converted to milliseconds at `rate`, rounded to the nearest.
+fn samples_to_ms(samples: u32, rate: u32) -> u32 {
+    let ms = (u64::from(samples) * 1000 + u64::from(rate) / 2) / u64::from(rate.max(1));
+    u32::try_from(ms).unwrap_or(u32::MAX)
+}
+
+/// A span of timestamp ticks as frames at `rate`; a missing time base means one tick per frame.
+fn frames_of(ticks: u64, time_base: Option<TimeBase>, rate: u32) -> u64 {
+    let Some(base) = time_base else { return ticks };
+    let frames = u128::from(ticks) * u128::from(base.numer.get()) * u128::from(rate)
+        / u128::from(base.denom.get());
+    u64::try_from(frames).unwrap_or(u64::MAX)
+}
+
+/// The frames missing between where the last packet ended (`expected`) and where this one starts
+/// (`pts`), both in ticks; 0 when there is no hole or it is too long to be believed.
+fn gap_frames(expected: i64, pts: i64, time_base: Option<TimeBase>, rate: u32) -> u64 {
+    let ticks = u64::try_from(pts.saturating_sub(expected)).unwrap_or(0);
+    let frames = frames_of(ticks, time_base, rate);
+    if frames > u64::from(rate) * MAX_GAP_SECONDS {
+        0
+    } else {
+        frames
+    }
+}
+
+/// Appends `frames` frames of silence.
+fn push_silence(samples: &mut Vec<f32>, frames: u64, channels: usize) {
+    let count = usize::try_from(frames).map_or(0, |f| f.saturating_mul(channels));
+    samples.resize(samples.len().saturating_add(count), 0.0);
+}
+
+/// Decodes the whole song at its own rate and channel count (SPEC-audio).
+///
+/// `hint` is the file extension, if known. A packet that fails to decode is counted in
+/// `skipped_packets` and replaced by silence of the same length. So is a hole in the timestamps:
+/// FLAC's reader drops a frame whose checksum fails instead of passing it on, and the next
+/// packet's timestamp shows what is missing.
+///
+/// # Errors
+///
+/// `Unsupported` for Opus and for any other codec without a decoder, `Unreadable` for a file that
+/// is not audio Symphonia can open, `Empty` when no packet decodes.
+pub fn decode_source<R: Read + Seek + Send + Sync + 'static>(
+    reader: R,
+    hint: Option<&str>,
+) -> Result<Source, AudioError> {
+    let stream =
+        MediaSourceStream::new(Box::new(Input(reader)), MediaSourceStreamOptions::default());
+    let mut probe_hint = Hint::new();
+    if let Some(extension) = hint {
+        probe_hint.with_extension(extension);
+    }
+    let mut format = symphonia::default::get_probe()
+        .probe(
+            &probe_hint,
+            stream,
+            FormatOptions::default(),
+            MetadataOptions::default(),
+        )
+        .map_err(|e| AudioError::Unreadable(e.to_string()))?;
+
+    let track = format
+        .first_track(TrackType::Audio)
+        .ok_or(AudioError::Empty)?;
+    let track_id = track.id;
+    let time_base = track.time_base;
+    let Some(CodecParameters::Audio(params)) = &track.codec_params else {
+        return Err(AudioError::Unreadable("no audio parameters".to_owned()));
+    };
+    if params.codec == CODEC_ID_OPUS {
+        return Err(AudioError::Unsupported("Opus".to_owned()));
+    }
+    let leading_offset_ms = match (params.codec == CODEC_ID_AAC, params.sample_rate) {
+        (true, Some(rate)) => samples_to_ms(track.delay.unwrap_or(AAC_LC_DELAY), rate),
+        _ => 0,
+    };
+    let mut decoder = symphonia::default::get_codecs()
+        .make_audio_decoder(params, &AudioDecoderOptions::default().gapless(true))
+        .map_err(|e| match e {
+            Error::Unsupported(_) | Error::LimitError(_) => AudioError::Unsupported(e.to_string()),
+            _ => AudioError::Unreadable(e.to_string()),
+        })?;
+    let (Some(rate), Some(channels)) = (
+        params.sample_rate,
+        params.channels.as_ref().map(Channels::count),
+    ) else {
+        return Err(AudioError::Unreadable("no rate or channels".to_owned()));
+    };
+
+    let mut samples: Vec<f32> = Vec::new();
+    let mut chunk: Vec<f32> = Vec::new();
+    let mut decoded_any = false;
+    let mut skipped_packets = 0_u32;
+    let mut expected_pts: Option<i64> = None;
+    // Anything but the end of the stream ends decoding with what has been read so far.
+    while let Ok(Some(packet)) = format.next_packet() {
+        if packet.track_id != track_id {
+            continue;
+        }
+        let packet_frames = frames_of(packet.dur.get(), time_base, rate);
+        let block = i64::try_from(packet.block_dur().get()).unwrap_or(0);
+        if let Some(expected) = expected_pts {
+            let missing = gap_frames(expected, packet.pts.get(), time_base, rate);
+            if missing > 0 {
+                skipped_packets +=
+                    u32::try_from(missing.div_ceil(packet_frames.max(1))).unwrap_or(u32::MAX);
+                push_silence(&mut samples, missing, channels);
+            }
+        }
+        expected_pts = Some(packet.pts.get().saturating_add(block));
+        match decoder.decode(&packet) {
+            Ok(buffer) if buffer.spec().channels().count() == channels => {
+                buffer.copy_to_vec_interleaved(&mut chunk);
+                samples.extend_from_slice(&chunk);
+                decoded_any = true;
+            }
+            Ok(_) | Err(Error::DecodeError(_) | Error::IoError(_)) => {
+                skipped_packets = skipped_packets.saturating_add(1);
+                push_silence(&mut samples, packet_frames, channels);
+            }
+            Err(_) => break,
+        }
+    }
+    if !decoded_any {
+        return Err(AudioError::Empty);
+    }
+    Ok(Source {
+        pcm: Pcm {
+            samples,
+            rate,
+            channels: u16::try_from(channels).unwrap_or(u16::MAX),
+        },
+        skipped_packets,
+        leading_offset_ms,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::num::NonZero;
+
+    fn base(numer: u32, denom: u32) -> TimeBase {
+        TimeBase::new(
+            NonZero::new(numer).expect("not zero"),
+            NonZero::new(denom).expect("not zero"),
+        )
+    }
+
+    #[test]
+    fn milliseconds_are_rounded_to_the_nearest() {
+        assert_eq!(samples_to_ms(2112, 44_100), 48);
+        assert_eq!(samples_to_ms(2112, 48_000), 44);
+        assert_eq!(samples_to_ms(0, 44_100), 0);
+        assert_eq!(samples_to_ms(u32::MAX, 1), u32::MAX);
+        assert_eq!(samples_to_ms(5, 0), 5000);
+    }
+
+    #[test]
+    fn ticks_become_frames_through_the_time_base() {
+        assert_eq!(frames_of(4096, None, 44_100), 4096);
+        assert_eq!(frames_of(4096, Some(base(1, 44_100)), 44_100), 4096);
+        assert_eq!(frames_of(1000, Some(base(1, 1000)), 16_000), 16_000);
+        assert_eq!(
+            frames_of(u64::MAX, Some(base(u32::MAX, 1)), u32::MAX),
+            u64::MAX
+        );
+    }
+
+    #[test]
+    fn a_hole_is_the_distance_between_expected_and_actual_start() {
+        assert_eq!(gap_frames(100, 4196, Some(base(1, 44_100)), 44_100), 4096);
+        assert_eq!(gap_frames(100, 100, None, 44_100), 0);
+        assert_eq!(
+            gap_frames(200, 100, None, 44_100),
+            0,
+            "overlap is not a hole"
+        );
+        assert_eq!(gap_frames(i64::MAX, i64::MIN, None, 44_100), 0);
+    }
+
+    #[test]
+    fn a_hole_longer_than_ten_minutes_is_not_believed() {
+        let ten_minutes = 600 * 44_100;
+        assert_eq!(gap_frames(0, ten_minutes, None, 44_100), 600 * 44_100);
+        assert_eq!(gap_frames(0, ten_minutes + 1, None, 44_100), 0);
+    }
+
+    #[test]
+    fn silence_is_frames_times_channels() {
+        let mut samples = vec![1.0];
+        push_silence(&mut samples, 3, 2);
+        assert_eq!(samples, [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+        push_silence(&mut samples, u64::MAX, 0);
+        assert_eq!(samples.len(), 7);
+    }
+
+    #[test]
+    fn errors_say_what_happened() {
+        assert_eq!(
+            AudioError::Unsupported("Opus".to_owned()).to_string(),
+            "unsupported audio: Opus"
+        );
+        assert_eq!(
+            AudioError::Unreadable("bad".to_owned()).to_string(),
+            "unreadable audio: bad"
+        );
+        assert_eq!(AudioError::Empty.to_string(), "no audio could be decoded");
+        let error: &dyn std::error::Error = &AudioError::Empty;
+        assert!(error.source().is_none());
+    }
+
+    #[test]
+    fn the_input_wrapper_reads_seeks_and_is_seekable() {
+        let mut input = Input(std::io::Cursor::new(vec![1_u8, 2, 3, 4]));
+        let mut two = [0; 2];
+        input.read_exact(&mut two).expect("reads");
+        assert_eq!(two, [1, 2]);
+        assert_eq!(input.seek(SeekFrom::Start(3)).expect("seeks"), 3);
+        assert!(input.is_seekable());
+        assert_eq!(input.byte_len(), None);
+    }
+}

@@ -15,6 +15,14 @@ Plan: `tasks/plan.md`. Phone: Pixel 6, Android 17, GrapheneOS. Test songs go int
   never a panic. A FLAC builder with a known sine (VERBATIM) decodes bit-exact.
 - Verify: `scripts/check.sh task`. Files: `core/src/audio/mod.rs`, `core/tests/support/`, tests.
   Dependencies: none. Size: M
+- **Done 2026-11-29:** `core/src/audio/mod.rs` (`decode_source`, `Pcm`, `Source`, `AudioError`),
+  Symphonia 0.6.1 with only the needed features. Real decode tests: FLAC sine mono/stereo
+  bit-exact, silent MP3, silent ADTS AAC (`leading_offset_ms` 48); error paths only for MP4 without
+  packets (`Empty`), the stub Ogg Vorbis (`Unreadable`), Opus (`Unsupported`), garbage. Found:
+  Symphonia drops a FLAC frame with a bad CRC without a `DecodeError`, so gaps in the timestamps are
+  filled with silence and counted too; the tags `aac()` builder wrote channel configuration 0 (now
+  1). Open: whether Symphonia trims AAC priming on real M4A files (checked in audio-4). Rust line
+  coverage 97.17 %; `scripts/check.sh task` 28 s.
 
 ### audio-2: Channel conversion
 
