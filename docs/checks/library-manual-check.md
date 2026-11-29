@@ -34,6 +34,23 @@ the GrapheneOS hint on the setup screen; the first run of
 `MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS`; the texts of the setup screen and the two
 notifications for the owner to approve (first versions).
 
+## Run on 2026-11-29
+
+GrapheneOS build 2026111801, Android 17, debug build at 5edd57d/65ba342, phone on USB at the PC
+(counts as plugged in for the app), Wi-Fi validated and unmetered.
+
+| # | Result |
+|---|---|
+| 1 | **Not passed.** Queued correctly, but neither job started on its own (see `tasks/todo.md`, library-6); only forced runs handed songs over. |
+| 2 | Tags: passed from the foreground (`Download/`); background and `.lrc` open (no caller yet). |
+| 3 | Passed: the `adb push`ed pending file was left out; the download was queued after it finished. |
+| 4 | Passed for folders (`Podcasts/`, `Android/` …); other file types only by the JVM tests. |
+| 5 | Open (needs a writer). |
+| 6 | Backlog once and new first passed; restart not yet done. |
+| 7 | Passed. |
+| 8 | Interval change passed; survives a reinstall; restart not yet done. |
+| 9 | Passed (192 tests, 99.36 %). |
+
 ## Open
 
 - **Criteria 1, 2 and 5 end to end before `pipeline` exists.** The placeholder sink only logs

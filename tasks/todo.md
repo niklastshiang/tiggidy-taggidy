@@ -196,36 +196,48 @@ phone later, when the owner hands over the phone (see backlog). SPEC-library, AD
 Owner, 2026-11-29: every phone step is collected here and run together; the module's checkpoints
 stay open until then. Test songs come from real downloads, not `adb push` (spike).
 
-- [ ] library-4: install the debug build (`scripts/run.sh`), grant `READ_MEDIA_AUDIO`
-      (`adb shell pm grant ng.tshia.tiggidytaggidy android.permission.READ_MEDIA_AUDIO`, or
-      library-5's screen), open "Tiggidy queue (debug)": songs from `Music/` and `Download/` are
-      listed as BACKLOG; download a new song in the browser, Refresh: it appears as NEW. Also
-      check that a download that was still pending during one Refresh shows up after the next.
+- [x] library-4 (2026-11-29): first fill queued 724 songs as BACKLOG, exactly the 724 audio rows
+      in `Music/` and `Download/` with a supported type and not pending; `Android/`, `Podcasts/`,
+      `Alarms/`, `Ringtones/`, `Notifications/`, `Backups/` and the `adb push`ed (still pending)
+      spike file were left out. A Firefox download (inserted pending, `generation_added` 264434,
+      finished at `generation_modified` 264438) was queued as NEW and listed first.
 - [x] library-5 (GrapheneOS hint, 2026-11-29): the build strings do not name GrapheneOS on the
       owner's phone (host `r-0123456789abcdef-0123`, fingerprint `google/komodo/...`), so the hint
       was missing; detection now looks for the system app `app.grapheneos.setupwizard`, and the
       hint shows on the phone. Noticed: the debug screens draw under the status bar (no insets);
       `app-shell`'s real screens must handle insets.
-- [ ] library-5: open "Tiggidy setup (debug)": all four rows start "missing"; grant each with its
-      button, each row turns "granted" on return; the GrapheneOS hint is shown (if not:
-      `adb shell getprop ro.build.host`, `ro.build.fingerprint`, `ro.build.display.id` and fix
-      `isGrapheneOs`). Owner: review the row and hint texts (first version).
-- [ ] library-6: `adb shell dumpsys jobscheduler | grep -A3 ng.tshia.tiggidytaggidy` shows the
-      trigger job (content URI, unmetered) and the periodic job at 15 min, and no charging
-      constraint; change the interval on the debug setup screen, the periodic job follows. Unplug,
-      download a song: the queue screen lists it (NEW), and `adb logcat -s TiggidySink:I` stays
-      quiet. Plug into a mains charger on Wi-Fi: "reached sink" for that song within the interval.
-      Restart the phone: the interval is still the chosen one.
+- [x] library-5 (2026-11-29): all four rows started "missing"; each Grant button led to its dialog
+      or Settings page and the row turned "granted" on return (after the inset fix for the first
+      row). Found: Android asks for "Fotos und Videos" when only `ACCESS_MEDIA_LOCATION` is
+      requested (and also sets `READ_MEDIA_VISUAL_USER_SELECTED`, with nothing selected);
+      GrapheneOS puts its own dialog ("Allow (in Settings)", "Setup Storage Scopes") before the
+      `MANAGE_MEDIA` page. Both matter for `app-shell`'s setup texts. Owner: review the texts.
+- [ ] library-6 (partly passed 2026-11-29): both jobs registered with "unmetered" and no charging
+      constraint; the periodic job follows an interval change at once (15 min → 1 h → 15 min) and
+      the interval survived a reinstall. A forced run (`cmd jobscheduler run -f`) refreshed the
+      index, saw USB as plugged in and handed the NEW song to the placeholder sink, then
+      re-registered the trigger and the periodic run. **Open: neither job started on its own.**
+      With every constraint satisfied (Wi-Fi validated and unmetered, standby bucket ACTIVE, not
+      restricted, within quota), JobScheduler kept both at `Ready: false (job=false …)` for over
+      20 minutes; `get-job-state` says only "waiting"; jobs of other apps that need a network
+      but not "unmetered" ran meanwhile. The spike saw the same and blamed "charging"; that is
+      ruled out now. Next: a small spike with variants (no network constraint, CONNECTED,
+      UNMETERED; with and without content trigger) to find what holds the job back. Still to do:
+      restart the phone (interval and queue survive).
 - [ ] library-7: with `pipeline` still a placeholder, the hand-over stops at the first song
       (SINK_NOT_READY), so pieces and follow-ups are checked once `pipeline` exists, or with a
       debug sink that returns true; unplug during a run: work stops after the current song.
       Owner: review the progress notification texts ("Tagging songs", "n done, m left").
-- [ ] library-8: on the debug queue screen, "Test write (first song)" with a song in `Download/` and
-      one in `Music/…` first (move it to the top by downloading it last, or test with the
-      `tiggidy-spike` copies before deleting them): "Test write: WRITTEN", with the app in the
-      background as well (start it, switch to another app, trigger via `adb shell am broadcast`
-      or a job run). This is the first run of `MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS`; the
-      spike used the now deprecated `..._ALLOWED`.
+- [ ] library-8 (partly passed 2026-11-29): "Test write: WRITTEN" for a Firefox download in
+      `Download/` from the foreground; MediaProvider's `PermissionActivity` approved by itself
+      ("User allowed grant"), no dialog was visible, the content stayed byte-identical,
+      `date_modified` and `generation_modified` moved. Open: a song in `Music/…` and a write from
+      the background with `MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS` (needs a caller in the
+      job: pipeline or a debug sink).
+- [x] library-10 notice (2026-11-29): with "Media management apps" switched off in Settings, a run
+      paused and posted "Tiggidy-Taggidy is paused / Missing: MANAGE_MEDIA" (channel `notices`,
+      ONLY_ALERT_ONCE, AUTO_CANCEL); switched on again, the next run handed songs over and the
+      notice was gone. (`appops set` without `--uid` does not revoke it: the uid mode wins.)
 - [ ] library-9: needs a caller that passes `.lrc` text (pipeline, or a debug button added for the
       check): `.lrc` created next to a song in `Download/` and in `Music/<folder>/`, updated on a
       second write, and a `.lrc` made by another app (e.g. copied with the Files app) left alone,
@@ -252,7 +264,8 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       are checked when those features are specified (ADR 0002).
 - [ ] F-Droid: ask early (forum or draft merge request) whether the prebuilt ONNX Runtime passes
       (ADR 0001, ADR 0002).
-- [ ] Clean-up of the spike library-1 on the phone, when the owner hands it over (owner,
+- [x] Done 2026-11-29 with the phone at the PC: spike app uninstalled; `Download/tiggidy-spike-{1,3,4,5}.mp3`,
+      the two `.lrc` and `Music/TiggidySpike/` removed, the media index rescanned. Clean-up of the spike library-1 on the phone, when the owner hands it over (owner,
       2026-11-29: "Aufräumen nachher"): `adb uninstall ng.tshia.tiggidytaggidy.spike.backgroundwrite`
       and delete `Download/tiggidy-spike-{1,3,4}.mp3`, their `.lrc` files and
       `Music/TiggidySpike/probe.lrc` (through the media index or the Files app).
