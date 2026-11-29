@@ -59,7 +59,7 @@ runs inside the app.
 
 ### Checkpoint: Complete
 - [x] Every success criterion of SPEC-models checked (1–4 on the phone)
-- [ ] `scripts/check.sh task` green, CI green
+- [x] `scripts/check.sh task` green, CI green
 - [ ] Review with the owner
 
 ## Risks and Mitigations
