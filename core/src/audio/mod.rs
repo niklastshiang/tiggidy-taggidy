@@ -1,8 +1,10 @@
 //! Audio of a song as samples a model can use: decoding with Symphonia (SPEC-audio).
 
 mod mix;
+mod resample;
 
 pub use mix::{to_mono, to_stereo};
+pub use resample::resample;
 
 use std::fmt;
 use std::io::{self, Read, Seek, SeekFrom};
@@ -57,6 +59,50 @@ impl std::error::Error for AudioError {}
 pub struct Source {
     /// The samples.
     pub pcm: Pcm,
+    /// Packets that failed to decode; their time is silence in `pcm`.
+    pub skipped_packets: u32,
+    /// Milliseconds of encoder priming at the start that the decoder did not remove (AAC).
+    pub leading_offset_ms: u32,
+}
+
+/// What a model wants the song as (SPEC-audio).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Target {
+    /// 16 kHz mono, for the alignment model.
+    Speech,
+    /// 44.1 kHz stereo, for vocal separation.
+    Separation,
+}
+
+impl Target {
+    /// Frames per second of the target.
+    #[must_use]
+    pub const fn rate(self) -> u32 {
+        match self {
+            Self::Speech => 16_000,
+            Self::Separation => 44_100,
+        }
+    }
+
+    /// Samples per frame of the target.
+    #[must_use]
+    pub const fn channels(self) -> u16 {
+        match self {
+            Self::Speech => 1,
+            Self::Separation => 2,
+        }
+    }
+}
+
+/// A song converted to a [`Target`], with what the source looked like.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Decoded {
+    /// The samples at the target's rate and channel count.
+    pub pcm: Pcm,
+    /// The song's own rate before resampling.
+    pub source_rate: u32,
+    /// The song's own channel count before conversion.
+    pub source_channels: u16,
     /// Packets that failed to decode; their time is silence in `pcm`.
     pub skipped_packets: u32,
     /// Milliseconds of encoder priming at the start that the decoder did not remove (AAC).
@@ -233,10 +279,50 @@ pub fn decode_source<R: Read + Seek + Send + Sync + 'static>(
     })
 }
 
+/// Decodes the whole song and converts it to `target` (SPEC-audio).
+///
+/// The channels are converted before the rate, so Speech resamples one channel, not two.
+///
+/// # Errors
+///
+/// What [`decode_source`] returns, or `Unreadable` when resampling fails.
+pub fn decode<R: Read + Seek + Send + Sync + 'static>(
+    reader: R,
+    hint: Option<&str>,
+    target: Target,
+) -> Result<Decoded, AudioError> {
+    let source = decode_source(reader, hint)?;
+    let (source_rate, source_channels) = (source.pcm.rate, source.pcm.channels);
+    let converted = match target {
+        Target::Speech => to_mono(&source.pcm),
+        Target::Separation => to_stereo(&source.pcm),
+    };
+    drop(source.pcm);
+    Ok(Decoded {
+        pcm: resample(&converted, target.rate())?,
+        source_rate,
+        source_channels,
+        skipped_packets: source.skipped_packets,
+        leading_offset_ms: source.leading_offset_ms,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::num::NonZero;
+
+    #[test]
+    fn targets_know_their_rate_and_channels() {
+        assert_eq!(
+            (Target::Speech.rate(), Target::Speech.channels()),
+            (16_000, 1)
+        );
+        assert_eq!(
+            (Target::Separation.rate(), Target::Separation.channels()),
+            (44_100, 2)
+        );
+    }
 
     fn base(numer: u32, denom: u32) -> TimeBase {
         TimeBase::new(

@@ -45,6 +45,7 @@ Option A, and the rest as proposed ("Option A. Passt sonst").
 | JNA (`@aar`) | 5.19.1 | 2026-06-12 | Maven Central latest |
 | lofty | 0.25.5 | 2026-10-25 | MSRV 1.89 |
 | Symphonia | 0.6.1 | 2026-08-13 | Decoding for the `audio` module (ADR 0002); MPL-2.0, MSRV 1.85; features `aac`, `flac`, `id3v2`, `isomp4`, `mp3`, `ogg`, `vorbis` only; no released Opus decoder; read on 2026-11-29 |
+| rubato | 5.1.0 | 2026-11-12 | Resampling for the `audio` module, approved by the owner on 2026-11-29; MIT OR Apache-2.0, MSRV 1.87; default feature `fft_resampler` only; read on 2026-11-29 |
 | Symphonia | 0.6.1 | 2026-08-13 | MSRV 1.85 |
 | rust-android-gradle | 0.11.0 | 2026-11-16 | Requires AGP 9 and Gradle 9.1 or newer |
 | Robolectric | 4.18.1 | 2026-11-18 | SDK 37 supported since 4.17; needs Java 21 for it |

@@ -25,6 +25,7 @@ bindgen = ["uniffi/cli"]
 uniffi = "=0.33.0"
 lofty = "=0.25.5"
 symphonia = { version = "=0.6.1", default-features = false, features = ["aac", "flac", "id3v2", "isomp4", "mp3", "ogg", "vorbis"] }
+rubato = "=5.1.0"
 
 [lints.rust]
 unsafe_code = "forbid"

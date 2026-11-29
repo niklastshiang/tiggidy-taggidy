@@ -39,6 +39,12 @@ Plan: `tasks/plan.md`. Phone: Pixel 6, Android 17, GrapheneOS. Test songs go int
   output length within one sample period of the source duration; `decode` returns the target.
 - Verify: `scripts/check.sh task`. Files: `core/src/audio/resample.rs`, tests. Dependencies:
   audio-1, audio-2. Size: M
+- **Done 2026-11-29:** `resample.rs` (rubato 5.1 `Fft`, `process_all` removes the output delay,
+  then the exact rounded length), `Target`, `Decoded`, `decode` (channels first, then rate).
+  Measured: a burst starts 0.45 output samples early (0.03 ms); a click lands on the expected
+  sample at 44.1→16, 48→16 and 48→44.1 kHz; 1 kHz keeps 1999 zero crossings per second and its
+  RMS (ratio 1.00000); 10 kHz to 16 kHz is damped to 0.3 % RMS. 13 + 5 tests (red first); Rust
+  line coverage 96.86 %; `scripts/check.sh task` 39 s.
 
 ### audio-4: Probe and phone check
 

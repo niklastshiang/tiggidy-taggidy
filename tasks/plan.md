@@ -26,10 +26,10 @@ exported through UniFFI for the phone check.
 ### Phase 1: Decoding
 - [x] audio-1: `decode` to the source's PCM: formats, errors, damaged packets, AAC leading offset
 - [x] audio-2: Channel conversion (mono mix, stereo duplicate)
-- [ ] audio-3: Resampling with rubato to 16 kHz / 44.1 kHz, delay removed, `Target`
+- [x] audio-3: Resampling with rubato to 16 kHz / 44.1 kHz, delay removed, `Target`
 
 ### Checkpoint: Core
-- [ ] `scripts/check.sh task` green, Rust line coverage ≥ 95 %
+- [x] `scripts/check.sh task` green, Rust line coverage ≥ 95 %
 
 ### Phase 2: On the phone
 - [ ] audio-4: `probe_audio(fd)` through UniFFI, a debug button, the phone check with real songs
