@@ -70,6 +70,14 @@ Plan: `tasks/plan.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Source of 
   without consent; state survives a restart. Tested with a fake source.
 - Verify: `scripts/check.sh task`. Files: `app/src/main/kotlin/.../models/`, tests.
   Dependencies: none. Size: M
+- **Done 2026-11-29:** `models/Manifest.kt` (pinned commit, three files), `ModelSource.kt` (the
+  I/O seam), `ModelStore.kt` (consent and failure reasons in SharedPreferences, the rest read from
+  the disk: `<name>.part` while loading, the final name only after the hash matched; resume with
+  `fromByte`, 200 to a range request starts over, oversize and hash mismatch delete, a short
+  stream or an I/O error keeps the part). **Found in review:** an error status (e.g. 503) was
+  written into the part file, wiping what was already loaded; now `Failed("HTTP 503")` and the part
+  is kept (test red first). 23 tests; `models` package 100 % lines. For models-4: the HTTP source
+  must report the whole file's length (from `Content-Range`), not the partial body's.
 
 ### models-4: Download job and runs from stored files
 

@@ -45,7 +45,7 @@ runs inside the app.
 - [x] Spike numbers in `tasks/todo.md`; if Demucs does not fit, the owner decides before models-3
 
 ### Phase 2: Download
-- [ ] models-3: `ModelStore` logic: the pinned manifest (URLs at the commit, sizes, SHA-256),
+- [x] models-3: `ModelStore` logic: the pinned manifest (URLs at the commit, sizes, SHA-256),
       consent, per-file state, resume offset, hash check (mismatch deletes), `delete()`; state kept
       across restarts
 - [ ] models-4: The download job (WorkManager, unmetered, only with consent) with the real HTTP

@@ -1,0 +1,207 @@
+package ng.tshia.tiggidytaggidy.models
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.core.content.edit
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
+
+/** What the disk and the last attempt say about one model file. */
+sealed interface FileState {
+    /** Nothing on disk. */
+    data object Missing : FileState
+
+    /** A part file with [bytes] already downloaded. */
+    data class Partial(val bytes: Long) : FileState
+
+    /** The final file exists; it only does after its hash matched. */
+    data object Ready : FileState
+
+    /** The last attempt failed with [reason]. */
+    data class Failed(val reason: String) : FileState
+}
+
+/** The outcome of [ModelStore.download]. */
+sealed interface DownloadResult {
+    /** No consent was given; nothing was read or written. */
+    data object NoConsent : DownloadResult
+
+    /** The attempt ran; [files] is the state of each file afterwards. */
+    data class Finished(val files: Map<String, FileState>) : DownloadResult {
+        /** True when every file is ready. */
+        val allReady: Boolean
+            get() = files.values.all { it == FileState.Ready }
+    }
+}
+
+/**
+ * The model files in [dir], with consent and the last failure per file kept in [prefs]. A file is
+ * only in its final place after size and SHA-256 matched; until then it is `<name>.part`.
+ */
+class ModelStore(
+    private val dir: File,
+    private val prefs: SharedPreferences,
+    private val manifest: Manifest = Manifest.PINNED,
+) {
+    /** Whether the user agreed to the download. */
+    val hasConsent: Boolean
+        get() = prefs.getBoolean(CONSENT_KEY, false)
+
+    /** Records the user's consent. */
+    fun consent() = prefs.edit { putBoolean(CONSENT_KEY, true) }
+
+    /** The state of each manifest file, from the disk and the last recorded failure. */
+    fun state(): Map<String, FileState> = manifest.files.associate { it.name to stateOf(it) }
+
+    /** The path of [name] when it is [FileState.Ready], else null. */
+    fun readyPath(name: String): File? {
+        val file = manifest.files.firstOrNull { it.name == name } ?: return null
+        return finalFile(file).takeIf { stateOf(file) == FileState.Ready }
+    }
+
+    /** Removes every model file and part and the failures; consent stays. */
+    fun delete() {
+        manifest.files.forEach {
+            finalFile(it).delete()
+            partFile(it).delete()
+        }
+        prefs.edit { manifest.files.forEach { remove(failureKey(it)) } }
+    }
+
+    /**
+     * Downloads every file that is not ready, resuming from its part file. [onProgress] gets the
+     * bytes done and the total over all files, after every chunk written.
+     */
+    fun download(
+        source: ModelSource,
+        onProgress: (done: Long, total: Long) -> Unit = { _, _ -> },
+    ): DownloadResult {
+        if (!hasConsent) return DownloadResult.NoConsent
+        dir.mkdirs()
+        val total = manifest.totalSize
+        var finished = 0L
+        for (file in manifest.files) {
+            if (stateOf(file) != FileState.Ready) {
+                prefs.edit { remove(failureKey(file)) }
+                val failure = fetch(source, file) { onProgress(finished + it, total) }
+                prefs.edit {
+                    if (failure == null) remove(failureKey(file))
+                    else putString(failureKey(file), failure)
+                }
+            }
+            finished += if (stateOf(file) == FileState.Ready) file.size else 0L
+        }
+        onProgress(finished, total)
+        return DownloadResult.Finished(state())
+    }
+
+    /** Fetches one file; returns the failure reason, or null when it is ready. */
+    private fun fetch(source: ModelSource, file: ModelFile, progress: (Long) -> Unit): String? {
+        val part = partFile(file)
+        if (part.length() > file.size) part.delete()
+        val digest = MessageDigest.getInstance("SHA-256")
+        var written = part.length()
+        try {
+            if (written < file.size) {
+                val download = source.open(manifest.url(file), written)
+                if (download.status != OK && download.status != PARTIAL) {
+                    // An error page is not the file: keep the bytes on disk for the next run.
+                    download.stream.close()
+                    return "HTTP ${download.status}"
+                }
+                val total = download.totalLength
+                if (total != null && total > file.size) {
+                    download.stream.close()
+                    part.delete()
+                    return "too large"
+                }
+                val append = written > 0 && download.status == PARTIAL
+                if (!append) written = 0
+                if (append) hashInto(digest, part)
+                val tooLarge =
+                    download.stream.use { input ->
+                        FileOutputStream(part, append).use { out ->
+                            val buffer = ByteArray(BUFFER)
+                            progress(written)
+                            while (true) {
+                                val n = input.read(buffer)
+                                if (n < 0) break
+                                written += n
+                                if (written > file.size) return@use true
+                                out.write(buffer, 0, n)
+                                digest.update(buffer, 0, n)
+                                progress(written)
+                            }
+                            false
+                        }
+                    }
+                if (tooLarge) {
+                    part.delete()
+                    return "too large"
+                }
+                if (written < file.size) return "incomplete"
+            } else {
+                hashInto(digest, part)
+            }
+            if (toHex(digest.digest()) != file.sha256) {
+                part.delete()
+                return "hash mismatch"
+            }
+            Files.move(
+                part.toPath(),
+                finalFile(file).toPath(),
+                StandardCopyOption.ATOMIC_MOVE,
+                StandardCopyOption.REPLACE_EXISTING,
+            )
+            return null
+        } catch (e: IOException) {
+            return e.message ?: e.javaClass.simpleName
+        }
+    }
+
+    private fun stateOf(file: ModelFile): FileState {
+        if (finalFile(file).isFile) return FileState.Ready
+        prefs.getString(failureKey(file), null)?.let {
+            return FileState.Failed(it)
+        }
+        val part = partFile(file)
+        return if (part.isFile) FileState.Partial(part.length()) else FileState.Missing
+    }
+
+    private fun finalFile(file: ModelFile) = File(dir, file.name)
+
+    private fun partFile(file: ModelFile) = File(dir, file.name + ".part")
+
+    private fun failureKey(file: ModelFile) = "failure." + file.name
+
+    private fun hashInto(digest: MessageDigest, part: File) {
+        part.inputStream().use { input ->
+            val buffer = ByteArray(BUFFER)
+            while (true) {
+                val n = input.read(buffer)
+                if (n < 0) break
+                digest.update(buffer, 0, n)
+            }
+        }
+    }
+
+    private fun toHex(bytes: ByteArray) = bytes.joinToString("") { "%02x".format(it) }
+
+    private companion object {
+        const val CONSENT_KEY = "consent"
+        const val OK = 200
+        const val PARTIAL = 206
+        const val BUFFER = 64 * 1024
+    }
+}
+
+/** The store on `filesDir/models/` and the app's "models" preferences. */
+fun modelStore(context: Context) =
+    ModelStore(
+        File(context.filesDir, "models"),
+        context.getSharedPreferences("models", Context.MODE_PRIVATE),
+    )
