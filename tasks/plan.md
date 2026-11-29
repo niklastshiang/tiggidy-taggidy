@@ -38,7 +38,7 @@ exported through UniFFI for the phone check.
 ### Checkpoint: Complete
 - [x] Every success criterion of SPEC-audio checked (5 on the phone)
 - [x] `scripts/check.sh task` green, CI green
-- [ ] Review with the owner
+- [x] Review with the owner (2026-11-29: accepted)
 
 ## Risks and Mitigations
 

@@ -1,6 +1,7 @@
 # Spec: audio — V1
 
-Status: approved by the owner on 2026-11-29 (Opus: option A, not in V1).
+Status: approved by the owner on 2026-11-29 (Opus: option A, not in V1); built, measured on the
+owner's Pixel 6 and accepted by the owner on 2026-11-29.
 
 Module `audio` from `CAPABILITY-MAP.md`. Rust, in `core/`. Depends on no other module; `lyrics`
 uses it (in Rust, so the samples never cross UniFFI).
