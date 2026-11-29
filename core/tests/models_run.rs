@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Once;
 
 use onnx::Dim;
+use tiggidy_core::models::ffi::{ModelFfiError, ModelKind, bench_model, bench_with, inputs_for};
 use tiggidy_core::models::{Input, ModelError, Session, Settings, init_runtime};
 
 /// Initialises the runtime from `ORT_DYLIB_PATH`; every test calls it, only the first one loads.
@@ -303,4 +304,120 @@ fn errors_say_what_they_are() {
     assert!(text(ModelError::Load("b".into())).contains("load"));
     assert!(text(ModelError::Input("c".into())).contains("input"));
     assert!(text(ModelError::Run("d".into())).contains("run"));
+}
+
+// The bench function behind the phone check (models-2).
+
+fn library() -> PathBuf {
+    PathBuf::from(
+        std::env::var_os("ORT_DYLIB_PATH")
+            .expect("ORT_DYLIB_PATH names the host's libonnxruntime.so (scripts/check.sh sets it)"),
+    )
+}
+
+#[test]
+fn the_inputs_are_the_spikes_shapes() {
+    // spikes/alignment-phone/bench/src/main.rs: DEMUCS_SAMPLES, mag [1, 4, 2048, 336], 16 kHz x 10 s
+    assert_eq!(
+        inputs_for(ModelKind::Mms),
+        vec![("audio", vec![1, 160_000])]
+    );
+    assert_eq!(
+        inputs_for(ModelKind::Demucs),
+        vec![("mix", vec![1, 2, 343_980]), ("mag", vec![1, 4, 2048, 336])]
+    );
+}
+
+#[test]
+fn one_input_runs_and_reports_the_output_shape() {
+    let path = model_file(
+        "mms",
+        &onnx::identity_named("audio", "logits", &[Dim::Dynamic("a"), Dim::Dynamic("n")]),
+    );
+    let bench = bench_with(
+        &library(),
+        &path,
+        Settings::default(),
+        &[("audio", vec![1, 5])],
+    )
+    .expect("runs");
+    assert_eq!(bench.output_shapes, vec!["1x5".to_owned()]);
+}
+
+#[test]
+fn two_inputs_run_in_lean_memory() {
+    let dims = [Dim::Dynamic("a"), Dim::Dynamic("b"), Dim::Dynamic("c")];
+    let path = model_file(
+        "demucs",
+        &onnx::binary_named("Add", "mix", "mag", "wave", &dims),
+    );
+    let settings = Settings {
+        threads: 1,
+        lean_memory: true,
+    };
+    let bench = bench_with(
+        &library(),
+        &path,
+        settings,
+        &[("mix", vec![1, 2, 3]), ("mag", vec![1, 2, 3])],
+    )
+    .expect("runs");
+    assert_eq!(bench.output_shapes, vec!["1x2x3".to_owned()]);
+}
+
+#[test]
+fn bench_of_a_missing_file_is_a_load_error() {
+    let result = bench_with(
+        &library(),
+        Path::new("/nonexistent/model.onnx"),
+        Settings::default(),
+        &[("audio", vec![1, 5])],
+    );
+    assert!(matches!(result, Err(ModelError::Load(_))));
+}
+
+#[test]
+fn bench_with_a_wrong_input_name_is_an_input_error() {
+    let path = model_file(
+        "wrongname",
+        &onnx::identity_named("x", "y", &[Dim::Dynamic("n")]),
+    );
+    let result = bench_with(
+        &library(),
+        &path,
+        Settings::default(),
+        &[("audio", vec![3])],
+    );
+    assert!(matches!(result, Err(ModelError::Input(_))));
+}
+
+#[test]
+fn a_missing_runtime_library_is_a_runtime_error() {
+    // Only meaningful before any runtime loaded in this process; this test file never loads
+    // one from a bad path, and a loaded runtime ignores the path, so check the error mapping only.
+    let error = ModelFfiError::from(ModelError::Runtime("x".into()));
+    assert!(matches!(error, ModelFfiError::Runtime(_)));
+    assert!(matches!(
+        ModelFfiError::from(ModelError::Load("x".into())),
+        ModelFfiError::Load(_)
+    ));
+    assert!(matches!(
+        ModelFfiError::from(ModelError::Input("x".into())),
+        ModelFfiError::Input(_)
+    ));
+    assert!(matches!(
+        ModelFfiError::from(ModelError::Run("x".into())),
+        ModelFfiError::Run(_)
+    ));
+    assert!(error.to_string().contains('x'));
+}
+
+#[test]
+fn the_exported_function_reports_a_missing_file() {
+    // Loads the runtime by the Android name; on the host that fails (Runtime) unless the runtime is
+    // already up, and then the missing file fails (Load). Either way an error, never a panic.
+    tiggidy_core::models::init_runtime(&library()).expect("the runtime loads");
+    let result: Result<tiggidy_core::models::ffi::ModelBench, ModelFfiError> =
+        bench_model("/nonexistent/model.onnx", ModelKind::Mms, false, 2);
+    assert!(matches!(result, Err(ModelFfiError::Load(_))));
 }

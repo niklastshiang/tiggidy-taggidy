@@ -4,6 +4,8 @@
 //! `ort` loads the runtime library at run time (`load-dynamic`): on Android the `libonnxruntime.so`
 //! of the AAR by its name, on the host a path.
 
+pub mod ffi;
+
 use std::fmt;
 use std::path::Path;
 use std::sync::{Mutex, PoisonError};

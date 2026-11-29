@@ -34,19 +34,22 @@ fun probeTestSongs(songs: List<Song>, probe: (Song) -> AudioProbe): List<String>
     }
 }
 
-/** The peak resident memory in MB from the text of `/proc/self/status` (`VmHWM`), or null. */
-fun parsePeakMemoryMb(status: String): Long? {
+/** The value of the `/proc/self/status` line [key] (such as `VmHWM`) in MB, or null. */
+fun parseStatusMb(status: String, key: String): Long? {
     val kb =
         status
             .lineSequence()
-            .firstOrNull { it.startsWith("VmHWM:") }
-            ?.removePrefix("VmHWM:")
+            .firstOrNull { it.startsWith("$key:") }
+            ?.removePrefix("$key:")
             ?.trim()
             ?.removeSuffix("kB")
             ?.trim()
             ?.toLongOrNull()
     return kb?.div(KB_PER_MB)
 }
+
+/** The peak resident memory in MB from the text of `/proc/self/status` (`VmHWM`), or null. */
+fun parsePeakMemoryMb(status: String): Long? = parseStatusMb(status, "VmHWM")
 
 /** The line that reports the peak memory of the process. */
 fun peakMemoryLine(status: String?): String {

@@ -112,21 +112,13 @@ fn model(node: &[u8], inputs: &[Vec<u8>], output: &[u8]) -> Vec<u8> {
 /// `y = Identity(x)` over `dims`, all `FLOAT`.
 #[must_use]
 pub fn identity(dims: &[Dim]) -> Vec<u8> {
-    model(
-        &node("Identity", &["x"], "y", None),
-        &[value_info("x", FLOAT, dims)],
-        &value_info("y", FLOAT, dims),
-    )
+    identity_named("x", "y", dims)
 }
 
 /// `c = op(a, b)` for a binary operator such as `Add`, `Sub` or `Mul`, over `dims`, all `FLOAT`.
 #[must_use]
 pub fn binary(op: &str, dims: &[Dim]) -> Vec<u8> {
-    model(
-        &node(op, &["a", "b"], "c", None),
-        &[value_info("a", FLOAT, dims), value_info("b", FLOAT, dims)],
-        &value_info("c", FLOAT, dims),
-    )
+    binary_named(op, "a", "b", "c", dims)
 }
 
 /// `y = Cast(x, to = INT32)`: a network whose output is not a float tensor.
@@ -136,5 +128,25 @@ pub fn cast_to_int(dims: &[Dim]) -> Vec<u8> {
         &node("Cast", &["x"], "y", Some(("to", INT32))),
         &[value_info("x", FLOAT, dims)],
         &value_info("y", INT32, dims),
+    )
+}
+
+/// `out = Identity(input)` over `dims`, all `FLOAT`, with the names a real network uses.
+#[must_use]
+pub fn identity_named(input: &str, out: &str, dims: &[Dim]) -> Vec<u8> {
+    model(
+        &node("Identity", &[input], out, None),
+        &[value_info(input, FLOAT, dims)],
+        &value_info(out, FLOAT, dims),
+    )
+}
+
+/// `out = op(a, b)` over `dims`, all `FLOAT`, with the names a real network uses.
+#[must_use]
+pub fn binary_named(op: &str, a: &str, b: &str, out: &str, dims: &[Dim]) -> Vec<u8> {
+    model(
+        &node(op, &[a, b], out, None),
+        &[value_info(a, FLOAT, dims), value_info(b, FLOAT, dims)],
+        &value_info(out, FLOAT, dims),
     )
 }

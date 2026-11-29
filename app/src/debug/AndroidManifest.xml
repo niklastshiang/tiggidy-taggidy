@@ -20,6 +20,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name="ng.tshia.tiggidytaggidy.debug.ModelBenchActivity"
+            android:exported="true"
+            android:label="@string/model_bench_label" />
     </application>
 
 </manifest>
