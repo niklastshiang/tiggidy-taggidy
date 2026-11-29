@@ -22,9 +22,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.work.WorkManager
 import ng.tshia.tiggidytaggidy.library.CheckInterval
+import ng.tshia.tiggidytaggidy.library.GrantPath
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.PermissionState
 import ng.tshia.tiggidytaggidy.library.Requirement
+import ng.tshia.tiggidytaggidy.library.appSettingsIntent
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.manageMediaIntent
 import ng.tshia.tiggidytaggidy.library.readPermissionState
@@ -61,10 +63,10 @@ class SetupDebugActivity : ComponentActivity() {
     }
 
     private fun grant(requirement: Requirement) {
-        if (requirement.runtime) {
-            request.launch(requirement.permission)
-        } else {
-            startActivity(manageMediaIntent(packageName))
+        when (requirement.grant) {
+            GrantPath.RUNTIME_DIALOG -> request.launch(requirement.permission)
+            GrantPath.MANAGE_MEDIA_SETTINGS -> startActivity(manageMediaIntent(packageName))
+            GrantPath.APP_SETTINGS -> startActivity(appSettingsIntent(packageName))
         }
     }
 }

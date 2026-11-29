@@ -37,13 +37,13 @@ class SetupDebugScreenTest {
             compose.onNodeWithText(it.name, substring = true).assertExists()
         }
         compose.onAllNodesWithText("granted", substring = true).assertCountEquals(2)
-        compose.onAllNodesWithText("missing", substring = true).assertCountEquals(2)
+        compose.onAllNodesWithText("missing", substring = true).assertCountEquals(3)
     }
 
     @Test
     fun buttonOnlyForMissingOnes() {
         compose.setContent { SetupDebugScreen(state(Requirement.READ_MEDIA_AUDIO), {}) }
-        compose.onAllNodesWithText("Grant").assertCountEquals(3)
+        compose.onAllNodesWithText("Grant").assertCountEquals(4)
     }
 
     @Test
@@ -61,12 +61,24 @@ class SetupDebugScreenTest {
                     Requirement.READ_MEDIA_AUDIO,
                     Requirement.ACCESS_MEDIA_LOCATION,
                     Requirement.POST_NOTIFICATIONS,
+                    Requirement.INTERNET,
                 ),
                 { asked += it },
             )
         }
         compose.onNodeWithText("Grant").performClick()
         assertEquals(listOf(Requirement.MANAGE_MEDIA), asked)
+    }
+
+    @Test
+    fun internetRowHasAGrantButtonWhenMissing() {
+        val asked = mutableListOf<Requirement>()
+        val others = Requirement.entries.filter { it != Requirement.INTERNET }
+        compose.setContent { SetupDebugScreen(state(*others.toTypedArray()), { asked += it }) }
+        compose.onNodeWithText("INTERNET: missing").assertExists()
+        compose.onAllNodesWithText("Grant").assertCountEquals(1)
+        compose.onNodeWithText("Grant").performClick()
+        assertEquals(listOf(Requirement.INTERNET), asked)
     }
 
     @Test

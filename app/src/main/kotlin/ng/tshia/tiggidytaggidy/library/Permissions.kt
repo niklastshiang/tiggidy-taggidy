@@ -9,13 +9,30 @@ import android.provider.MediaStore
 import android.provider.Settings
 import androidx.core.net.toUri
 
-/** A permission the library needs; [runtime] ones are asked in a dialog, the others in Settings. */
-enum class Requirement(val permission: String, val runtime: Boolean) {
-    READ_MEDIA_AUDIO(Manifest.permission.READ_MEDIA_AUDIO, true),
-    ACCESS_MEDIA_LOCATION(Manifest.permission.ACCESS_MEDIA_LOCATION, true),
-    /** Granted in Settings, under "Media management apps". */
-    MANAGE_MEDIA("android.permission.MANAGE_MEDIA", false),
-    POST_NOTIFICATIONS(Manifest.permission.POST_NOTIFICATIONS, true),
+/** Where the user grants a [Requirement]. */
+enum class GrantPath {
+    /** A system dialog asked from the app. */
+    RUNTIME_DIALOG,
+
+    /** Settings, under "Media management apps". */
+    MANAGE_MEDIA_SETTINGS,
+
+    /** The app's own Settings page. */
+    APP_SETTINGS,
+}
+
+/** A permission the app needs, and the way the user grants it ([grant]). */
+enum class Requirement(val permission: String, val grant: GrantPath) {
+    READ_MEDIA_AUDIO(Manifest.permission.READ_MEDIA_AUDIO, GrantPath.RUNTIME_DIALOG),
+    ACCESS_MEDIA_LOCATION(Manifest.permission.ACCESS_MEDIA_LOCATION, GrantPath.RUNTIME_DIALOG),
+    MANAGE_MEDIA("android.permission.MANAGE_MEDIA", GrantPath.MANAGE_MEDIA_SETTINGS),
+    POST_NOTIFICATIONS(Manifest.permission.POST_NOTIFICATIONS, GrantPath.RUNTIME_DIALOG),
+
+    /**
+     * GrapheneOS's Network permission. Without it no job with a network constraint starts (see
+     * spikes/job-start).
+     */
+    INTERNET(Manifest.permission.INTERNET, GrantPath.APP_SETTINGS),
 }
 
 /** Which requirements are granted, and whether the device runs GrapheneOS. */
@@ -48,10 +65,10 @@ fun isGrapheneOs(packageManager: PackageManager): Boolean =
 fun readPermissionState(context: Context): PermissionState {
     val granted =
         Requirement.entries.associateWith {
-            if (it.runtime) {
-                context.checkSelfPermission(it.permission) == PackageManager.PERMISSION_GRANTED
-            } else {
+            if (it == Requirement.MANAGE_MEDIA) {
                 MediaStore.canManageMedia(context)
+            } else {
+                context.checkSelfPermission(it.permission) == PackageManager.PERMISSION_GRANTED
             }
         }
     return PermissionState(granted, isGrapheneOs(context.packageManager))
@@ -60,3 +77,7 @@ fun readPermissionState(context: Context): PermissionState {
 /** The Settings page where [packageName] is allowed to manage media. */
 fun manageMediaIntent(packageName: String): Intent =
     Intent(Settings.ACTION_REQUEST_MANAGE_MEDIA, "package:$packageName".toUri())
+
+/** The app's own Settings page, where the user switches permissions such as Network. */
+fun appSettingsIntent(packageName: String): Intent =
+    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri())

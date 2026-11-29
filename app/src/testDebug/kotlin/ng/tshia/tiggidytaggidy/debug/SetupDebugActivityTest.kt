@@ -49,6 +49,7 @@ class SetupDebugActivityTest {
                 Manifest.permission.READ_MEDIA_AUDIO,
                 Manifest.permission.ACCESS_MEDIA_LOCATION,
                 Manifest.permission.POST_NOTIFICATIONS,
+                Manifest.permission.INTERNET,
             )
         setManageMedia(AppOpsManager.MODE_IGNORED)
     }
@@ -66,7 +67,7 @@ class SetupDebugActivityTest {
     @Test
     fun withPermissionsDeniedEveryRowIsMissing() {
         ActivityScenario.launch(SetupDebugActivity::class.java).use {
-            compose.onAllNodesWithText("missing", substring = true).assertCountEquals(4)
+            compose.onAllNodesWithText("missing", substring = true).assertCountEquals(5)
         }
     }
 
@@ -78,6 +79,19 @@ class SetupDebugActivityTest {
                 val intent = shadowOf(activity).nextStartedActivity
                 assertNotNull(intent)
                 assertEquals(Settings.ACTION_REQUEST_MANAGE_MEDIA, intent.action)
+                assertEquals("package:${activity.packageName}", intent.dataString)
+            }
+        }
+    }
+
+    @Test
+    fun grantForInternetOpensTheAppSettingsPage() {
+        ActivityScenario.launch(SetupDebugActivity::class.java).use { scenario ->
+            compose.onAllNodesWithText("Grant")[4].performClick()
+            scenario.onActivity { activity ->
+                val intent = shadowOf(activity).nextStartedActivity
+                assertNotNull(intent)
+                assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, intent.action)
                 assertEquals("package:${activity.packageName}", intent.dataString)
             }
         }
@@ -97,12 +111,12 @@ class SetupDebugActivityTest {
     @Test
     fun resumeRereadsTheState() {
         ActivityScenario.launch(SetupDebugActivity::class.java).use { scenario ->
-            compose.onAllNodesWithText("Grant").assertCountEquals(4)
+            compose.onAllNodesWithText("Grant").assertCountEquals(5)
             scenario.moveToState(Lifecycle.State.STARTED)
             shadowOf(app).grantPermissions(Manifest.permission.READ_MEDIA_AUDIO)
             setManageMedia(AppOpsManager.MODE_ALLOWED)
             scenario.moveToState(Lifecycle.State.RESUMED)
-            compose.onAllNodesWithText("Grant").assertCountEquals(2)
+            compose.onAllNodesWithText("Grant").assertCountEquals(3)
             compose.onNodeWithText("READ_MEDIA_AUDIO: granted").assertExists()
             compose.onNodeWithText("MANAGE_MEDIA: granted").assertExists()
         }

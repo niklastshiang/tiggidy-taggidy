@@ -25,21 +25,63 @@ class PermissionsTest {
         PermissionState(Requirement.entries.associateWith { it in granted }, grapheneOs)
 
     @Test
-    fun requirementsAreInOrderAndOnlyManageMediaIsNotRuntime() {
+    fun requirementsAreInOrderWithTheirGrantPaths() {
         assertEquals(
             listOf(
                 Requirement.READ_MEDIA_AUDIO,
                 Requirement.ACCESS_MEDIA_LOCATION,
                 Requirement.MANAGE_MEDIA,
                 Requirement.POST_NOTIFICATIONS,
+                Requirement.INTERNET,
             ),
             Requirement.entries,
         )
         assertEquals("android.permission.MANAGE_MEDIA", Requirement.MANAGE_MEDIA.permission)
         assertEquals(
             listOf(Requirement.MANAGE_MEDIA),
-            Requirement.entries.filterNot { it.runtime },
+            Requirement.entries.filter { it.grant == GrantPath.MANAGE_MEDIA_SETTINGS },
         )
+    }
+
+    @Test
+    fun internetIsGrantedInTheAppSettings() {
+        assertEquals("android.permission.INTERNET", Requirement.INTERNET.permission)
+        assertEquals(GrantPath.APP_SETTINGS, Requirement.INTERNET.grant)
+        assertEquals(
+            listOf(Requirement.INTERNET),
+            Requirement.entries.filter { it.grant == GrantPath.APP_SETTINGS },
+        )
+        assertEquals(
+            listOf(
+                Requirement.READ_MEDIA_AUDIO,
+                Requirement.ACCESS_MEDIA_LOCATION,
+                Requirement.POST_NOTIFICATIONS,
+            ),
+            Requirement.entries.filter { it.grant == GrantPath.RUNTIME_DIALOG },
+        )
+    }
+
+    @Test
+    fun missingListsInternetWhenItIsDenied() {
+        val state = state(*Requirement.entries.filter { it != Requirement.INTERNET }.toTypedArray())
+        assertEquals(listOf(Requirement.INTERNET), state.missing)
+        assertFalse(state.complete)
+    }
+
+    @Test
+    fun readsInternetFromTheContext() {
+        shadowOf(app).grantPermissions(Manifest.permission.INTERNET)
+        assertTrue(readPermissionState(app).granted.getValue(Requirement.INTERNET))
+        shadowOf(app).denyPermissions(Manifest.permission.INTERNET)
+        assertFalse(readPermissionState(app).granted.getValue(Requirement.INTERNET))
+        assertTrue(Requirement.INTERNET in readPermissionState(app).missing)
+    }
+
+    @Test
+    fun appSettingsIntentTargetsThePackage() {
+        val intent = appSettingsIntent("ng.example.app")
+        assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, intent.action)
+        assertEquals("package:ng.example.app", intent.dataString)
     }
 
     @Test
@@ -50,6 +92,7 @@ class PermissionsTest {
                 Requirement.READ_MEDIA_AUDIO,
                 Requirement.MANAGE_MEDIA,
                 Requirement.POST_NOTIFICATIONS,
+                Requirement.INTERNET,
             ),
             state.missing,
         )
@@ -132,6 +175,7 @@ class PermissionsTest {
                 Manifest.permission.READ_MEDIA_AUDIO,
                 Manifest.permission.ACCESS_MEDIA_LOCATION,
                 Manifest.permission.POST_NOTIFICATIONS,
+                Manifest.permission.INTERNET,
             )
         shadowOf(app.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager)
             .setMode(
@@ -147,6 +191,7 @@ class PermissionsTest {
                 Requirement.ACCESS_MEDIA_LOCATION,
                 Requirement.MANAGE_MEDIA,
                 Requirement.POST_NOTIFICATIONS,
+                Requirement.INTERNET,
             ),
             state.missing,
         )
