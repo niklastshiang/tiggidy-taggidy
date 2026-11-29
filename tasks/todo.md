@@ -3,6 +3,69 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## tags (SPEC-tags.md)
+
+Plan: `tasks/plan.md`. Phone from 2026-11-29: the owner's new phone, Android 17, GrapheneOS (the
+Pixel 9 Pro XL used for `library` was cleared that day).
+
+### tags-1: Spike: reopen `/proc/self/fd/<n>` on the phone
+
+- Acceptance: `spikes/proc-fd/RESULTS.md` answers, with the GrapheneOS build and steps to repeat:
+  (a) a read-only descriptor from the media index for a song in `Music/` and in `Download/` can be
+  reopened read-only by `/proc/self/fd/<n>` and gives the same bytes; (b) after
+  `createWriteRequest`, an "rw" descriptor can be reopened "rw" by that path and a byte written
+  back; (c) both from a WorkManager job while the app is in the background; (d) what
+  `readlink /proc/self/fd/<n>` shows.
+- Verify: the run on the phone; results read together with the owner.
+- Files: `spikes/proc-fd/` (own Gradle build). Dependencies: none. Size: S
+
+### tags-2: LRC
+
+- Acceptance: `parse_lrc` reads `[mm:ss.xx]`, `[mm:ss.xxx]`, `[mm:ss]`, header tags (offset
+  applied), several timestamps per line, lines without a timestamp; `None` for text that is not
+  LRC; `format_lrc` writes `[mm:ss.xx]` sorted; `instrumental_lrc()` and its recognition; property
+  test for the round trip.
+- Verify: `scripts/check.sh task`. Files: `core/src/tags/lrc.rs`, tests. Dependencies: none
+  (proptest approved). Size: S
+
+### tags-3: Test-file builders
+
+- Acceptance: builders for MP3, FLAC, Ogg Vorbis, Opus, MP4/M4A and AAC produce files `lofty`
+  reads (format and duration), with optional tags and lyrics to start from.
+- Verify: `scripts/check.sh task`. Files: `core/tests/support/`. Dependencies: none. Size: M
+
+### tags-4: Reading
+
+- Acceptance: `read_tags` returns title, artist, album, duration and `LyricsState` for every
+  format; synced found in `SYLT` and in LRC text in `USLT`, `LYRICS`, `©lyr`; plain reported as
+  plain; `Unreadable` for a broken file; `lyrics_done` as in the spec.
+- Verify: `scripts/check.sh task`. Files: `core/src/tags/mod.rs`, tests. Dependencies: tags-2,
+  tags-3. Size: M
+
+### tags-5: Writing `SYLT`
+
+- Acceptance: `write_synced_lyrics` adds or replaces one `SYLT` (version, encoding, language
+  `und`, milliseconds) in an MP3; a read returns the same lines; other frames and the audio bytes
+  are unchanged; lines without a timestamp are left out.
+- Verify: `scripts/check.sh task`. Files: `core/src/tags/mod.rs`, tests. Dependencies: tags-4.
+  Size: M
+
+### tags-6: Reopen and UniFFI
+
+- Acceptance: `fd.rs` reopens `/proc/self/fd/<n>` read-only or "rw" (by the spike's result);
+  `read_tags`, `write_synced_lyrics`, `format_lrc`, `parse_lrc`, `lyrics_done` exported with one
+  `TagsError`; a Kotlin JVM test calls `read_tags` through UniFFI on a generated file.
+- Verify: `scripts/check.sh task`. Files: `core/src/tags/fd.rs`, `core/src/lib.rs`, an app test.
+  Dependencies: tags-1 checkpoint, tags-5. Size: S
+
+### tags-7: `library` uses it; phone check
+
+- Acceptance: for an MP3, `SongResult.edit` calls `write_synced_lyrics`; the debug sink writes two
+  timed lines and their `.lrc`; on the phone a `tiggidy-test-*.mp3` gets `SYLT` from the
+  background and a player shows the lines; every SPEC-tags criterion checked.
+- Verify: `scripts/check.sh task`; the manual check on the phone.
+- Files: `library/…`, `debug/DebugSongSink.kt`, tests. Dependencies: tags-6. Size: M
+
 ## library (SPEC-library.md)
 
 ### library-1: Spike on the owner's phone (done 2026-11-28)
