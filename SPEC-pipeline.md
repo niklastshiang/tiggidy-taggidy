@@ -1,0 +1,135 @@
+# Spec: pipeline — V1
+
+Status: draft, 2026-11-29 (written while the owner was away, "mach so weit du kommst"); waiting for
+the owner's decisions 1–5 below. Nothing is built on it yet.
+
+Module `pipeline` from `CAPABILITY-MAP.md`. Depends on `tags`, `lyrics` and `library` (and on
+`models` for the files). The rules that decide what happens to a song are pure and live in Rust;
+the orchestration (the job, the foreground service, the queue, the notification) is Kotlin, because
+those are Android's.
+
+## Objective
+
+`pipeline` is what turns the parts into "a song the owner downloads gets synchronised lyrics without
+the owner doing anything". For each song `library` hands over, it decides what is missing, gets the
+lyrics (LRCLIB, or its own alignment), has `library` write them, and remembers what it did, so a
+song is not worked on twice and a song without lyrics is asked about again later, not at every run.
+
+### What the spikes say
+
+- **Where the heavy work can run** (`spikes/fgs-speed/RESULTS.md`, 2026-11-29): a background job
+  runs on the four small cores; aligning a 4-minute song there takes about 23 minutes and cannot
+  finish within JobScheduler's 10 minutes per run (the alignment cannot resume inside a song). A
+  `mediaProcessing` foreground service started from the job is allowed **only when battery
+  optimisation is off for the app**; it then runs on CPUs 0–5, about 12 minutes for a 4-minute song,
+  with no 10-minute limit (6 hours per 24 hours for all its services), and shows a notification.
+- **Background write works** (`spikes/background-write/RESULTS.md`): tags and `.lrc` are written
+  from the background without a dialog.
+
+### What it provides
+
+```kotlin
+/** library's SongSink, implemented by pipeline (SPEC-library). */
+class Pipeline(…) : SongSink { override suspend fun process(song: Song): SinkResult }
+```
+
+```rust
+/// The pure decision for one song, given what is known about it (tested in Rust, exported).
+pub fn next_step(state: SongFacts) -> Step;
+pub enum Step { AlreadyDone, Lookup, Align { text: String }, Write { lines: Vec<TimedLine> },
+                WriteInstrumental, AskAgainAfter { days: u32 }, Skip { reason: String } }
+```
+
+`SongFacts` holds what `tags` read (`SongTags`, whether an `.lrc` next to the song parses), the
+LRCLIB answer if one was asked, whether the models are ready, and what the memory holds for this
+song (last outcome and date).
+
+### Rules (proposed)
+
+- **Already done:** `tags`' `lyrics_done` (embedded synced lyrics, a parsing `.lrc`, or the
+  instrumental marker) → `DONE` without any request.
+- **Order of sources** (SPEC-lyrics): LRCLIB synced → write; LRCLIB instrumental → write the
+  marker; the song's own plain lyrics → align; LRCLIB plain → align. LRCLIB is asked once per song
+  and run; its answer is kept with the song for the alignment step.
+- **Writing:** synced lines as `tags`' `write_synced_lyrics` (lyrics field, `SYLT` for MP3) and the
+  `.lrc` next to the song, in one `library.write` batch per song; aligned lyrics the same way, lines
+  without a timestamp included as plain text (decision 3).
+- **Lookups and alignment apart:** a lookup is quick (under a second) and runs in the job for every
+  queued song; alignment runs only in the foreground service (decision 1). A song that needs
+  alignment while the service is not allowed stays queued with its text remembered.
+- **Memory** (a table next to `library`'s queue, keyed by URI and the file's stamp): per song the last
+  outcome (`done`, `no_lyrics`, `try_later`, `failed`) and its date, and the LRCLIB text when it is
+  waiting for alignment. A changed file (new stamp) starts over.
+- **Nothing found** (`NotFound`, `NoQuery` without own plain text): the song is `SKIPPED` and asked
+  again after a number of days (decision 4), not at every run. `TryLater` (429, 5xx, network): the
+  run stops handing over songs (`NOT_READY`) and the next run tries again.
+- **The service's loop:** the job starts the service when it is plugged in, songs need alignment,
+  the models are ready and the start is allowed; the service takes songs from the queue one at a
+  time, re-reads the plug state between songs, and stops when the queue has none left, the phone is
+  unplugged, or after the cancel button in its notification. It never runs while unplugged.
+- **Models:** no alignment without the downloaded files; a song that needs them waits. Asking for
+  the download is `app-shell`'s (the consent screen).
+- **Errors:** `LyricsError::NoText` → no lyrics (as nothing found); `Audio` (file unreadable) →
+  `failed`, skipped for good until the file changes; `Model` → the run stops, a notice.
+
+## Tech Stack
+
+Kotlin (WorkManager 2.12.0, a `mediaProcessing` foreground service, SQLite as `library` uses it)
+and Rust (`next_step`, UniFFI). No new dependency.
+
+## Testing Strategy
+
+- **Rust:** `next_step` over every combination of facts (table-driven).
+- **Kotlin:** `Pipeline.process` with fakes for `Library`, the LRCLIB client and the aligner: every
+  path from the rules, the memory across restarts, the "ask again after N days" clock; the service's
+  loop with a fake queue and plug state (Robolectric).
+- **On the phone:** a real download of a song with LRCLIB synced lyrics and one with only plain
+  lyrics, with battery optimisation off: both get lyrics without a tap; the same with optimisation on
+  (the synced one gets lyrics from the job, the plain one waits and a notice says why); unplugging
+  stops the service between songs.
+
+## Boundaries
+
+- **Always:** never work unplugged; never write a song whose stamp changed since reading; one song
+  at a time; LRCLIB's rules (SPEC-lyrics).
+- **Ask first:** another source; working while unplugged; parallel songs; another retry rule.
+- **Never:** touch a song outside `library`'s scope; write lyrics `lyrics` did not agree on.
+
+## Success Criteria
+
+1. `next_step` covers every rule (tests).
+2. A downloaded song with synced lyrics on LRCLIB gets them written without a tap (phone).
+3. A downloaded song with only plain lyrics gets aligned lyrics in the foreground service while
+   plugged in (phone, battery optimisation off), with time, peak memory and heat recorded.
+4. A song without lyrics anywhere is asked again only after the set number of days.
+5. Unplugging stops the work between songs; the state survives a restart.
+6. `scripts/check.sh task` green; coverage ≥ 95 % for Rust and Kotlin.
+
+## Out of Scope (Deferred)
+
+- The real screens (songs and their state, progress, settings, consent): `app-shell`.
+- Running lyrics as progress; publishing to LRCLIB; pauses for heat between songs (measured first in
+  criterion 3); resuming an alignment inside a song.
+
+## Decisions for the owner (open)
+
+1. **Where the alignment runs.** (a, recommended) *A foreground service started by the job*: the
+   setup gets one more step, "Battery: Unrestricted" for the app (Settings → Apps → the app →
+   Battery, or the system dialog for `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), and a notification
+   shows while a song is aligned; about 12 min for a 4-minute song. (b) *Only while the app is open
+   or after a tap on a notification* ("3 songs wait for alignment — start"): no battery setting, but
+   not "without being asked". (c) *In the job*: no extra step, but a song longer than about 1.5 minutes
+   cannot be aligned until the alignment can resume between runs (more work in `lyrics`).
+2. **Without the battery setting** (if 1a): (a, recommended) the job still does the LRCLIB lookups
+   and writes synced lyrics; songs that need alignment wait, and a notice says which setting is
+   missing; (b) the app does nothing until the setting is made.
+3. **Lines without a timestamp** in aligned lyrics: (a, recommended) write the lyrics anyway; untimed
+   lines go into the `.lrc` and lyrics field as plain text between timed ones (players show them
+   without highlighting), and the song counts as done; (b) write only when at least half the lines
+   are timed, else leave the song open.
+4. **When to ask LRCLIB again** for a song with nothing found: (a, recommended) after 7 days, then
+   after 30, then not any more (the song stays open and `app-shell` can offer a manual retry);
+   (b) every 7 days without end; (c) never automatically.
+5. **Notification texts** (English as a first version, as for `library`): "Aligning lyrics: <title>
+   (<n> of <m>)" with a Cancel button while the service runs; "Battery setting needed to align
+   <n> songs" when 2a applies. The wording is the owner's.
