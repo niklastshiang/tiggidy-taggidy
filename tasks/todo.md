@@ -231,6 +231,12 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       `onBlockedStatusChanged`, a socket to a local address). (2) A queued song whose file was
       deleted stays queued for ever and is handed over again on every run; `library` must drop
       or mark gone songs.
+      **Both fixed and checked on the phone 2026-11-29:** (1) `spikes/network-permission`: an
+      `AF_INET` socket fails with EPERM exactly when the Network permission is off; with
+      e609d68 a run with it off paused and posted "Missing: INTERNET", and with it on again the
+      notice went away. (2) ef2a7de: the deleted `tiggidy-spike-5.mp3` left the queue at its turn
+      without reaching the sink, and the next song was handed over. Not seen: the setup row
+      itself showing "INTERNET: missing" (the phone was locked; the row reads the same state).
       With every constraint satisfied (Wi-Fi validated and unmetered, standby bucket ACTIVE, not
       restricted, within quota), JobScheduler kept both at `Ready: false (job=false …)` for over
       20 minutes; `get-job-state` says only "waiting"; jobs of other apps that need a network
