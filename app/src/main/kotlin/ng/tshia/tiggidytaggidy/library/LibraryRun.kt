@@ -26,7 +26,7 @@ enum class StopReason {
     /** The phone was unplugged. */
     UNPLUGGED,
 
-    /** The sink could not handle the song, which stays queued. */
+    /** The sink is not ready for the song, which stays queued. */
     SINK_NOT_READY,
 }
 
@@ -45,6 +45,7 @@ class LibraryRun(
         val state = permissions()
         if (!state.complete) return RunOutcome.PermissionMissing(state.missing)
         index.refresh()
+        queue.requeueSkipped()
         if (!pluggedIn()) return RunOutcome.QueuedOnly
         val work = budget()
         var done = 0
@@ -65,9 +66,14 @@ class LibraryRun(
             if (!pluggedIn()) return StopReason.UNPLUGGED
             if (!work.mayStartAnotherSong()) return StopReason.BUDGET
             val song = queue.next(1).firstOrNull() ?: return StopReason.EMPTY
-            if (!sink.process(song)) return StopReason.SINK_NOT_READY
-            queue.markDone(song)
-            finished()
+            when (sink.process(song)) {
+                SinkResult.DONE -> {
+                    queue.markDone(song)
+                    finished()
+                }
+                SinkResult.SKIPPED -> queue.markSkipped(song)
+                SinkResult.NOT_READY -> return StopReason.SINK_NOT_READY
+            }
         }
     }
 

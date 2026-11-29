@@ -133,6 +133,19 @@ class SongQueueTest {
     }
 
     @Test
+    fun requeueSkippedBringsEverySkippedSongBackAndLeavesTheRest() {
+        queue.enqueue(primary, listOf(song(1, 1), song(2, 2), song(3, 3)), 5)
+        queue.markSkipped(song(1, 1))
+        queue.markSkipped(song(2, 2))
+        queue.markDone(song(3, 3))
+        queue.requeueSkipped()
+        assertEquals(QueueState.QUEUED, queue.state(song(1, 1)))
+        assertEquals(QueueState.QUEUED, queue.state(song(2, 2)))
+        assertEquals(QueueState.DONE, queue.state(song(3, 3)))
+        assertEquals(2, queue.queuedCount())
+    }
+
+    @Test
     fun requeueBringsSkippedSongBackWithItsOrigin() {
         queue.enqueue(primary, listOf(song(1, 1)), 1)
         queue.enqueue(primary, listOf(song(2, 2)), 2)

@@ -145,8 +145,16 @@ phone later, when the owner hands over the phone (see backlog). SPEC-library, AD
   reading, and reports each song as written, skipped or waiting.
 - Verify: `scripts/check.sh task`; on the phone, the test edit lands in a song in `Download/` and in
   `Music/…`.
-- Files: `library/Writer.kt`, `library/Library.kt`, tests
+- Files: `library/Library.kt` (writer included), tests
 - Dependencies: library-6. Size: M
+- **Done 2026-11-29 (JVM part; the phone step is in "Phone steps for library"):** `Library.kt`
+  (`FileStamp`, `OpenedSong`, `SongResult`, `WriteOutcome`, `MediaLibrary` with one write request
+  per batch and up to 10 tries a second apart, `MediaStoreFiles` adapter, `rewriteFirstByte`);
+  `SinkResult` (DONE, SKIPPED, NOT_READY), skipped songs back in the queue at the next run (spec
+  72f2db1); "Test write (first song)" on the debug queue screen. 30 new tests; Kotlin line
+  coverage 99.03 %; `scripts/check.sh task` green. Uncovered: the branch for Android below 16 in
+  `sendOptions()` (Robolectric here has only SDK 37). Open for the owner: below Android 16 the
+  write request goes out without the background-start option (see backlog).
 
 ### library-9: `.lrc` files
 
@@ -192,6 +200,12 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       (SINK_NOT_READY), so pieces and follow-ups are checked once `pipeline` exists, or with a
       debug sink that returns true; unplug during a run: work stops after the current song.
       Owner: review the progress notification texts ("Tagging songs", "n done, m left").
+- [ ] library-8: on the debug queue screen, "Test write (first song)" with a song in `Download/` and
+      one in `Music/…` first (move it to the top by downloading it last, or test with the
+      `tiggidy-spike` copies before deleting them): "Test write: WRITTEN", with the app in the
+      background as well (start it, switch to another app, trigger via `adb shell am broadcast`
+      or a job run). This is the first run of `MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS`; the
+      spike used the now deprecated `..._ALLOWED`.
 
 ## Backlog from the kickoff
 
@@ -221,6 +235,15 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 - [ ] About 480 MB of probe files are still on the owner's phone in `/data/local/tmp/tiggidy`,
       kept to repeat the measurement inside the real app. Delete them when the owner says so:
       `adb shell rm -r /data/local/tmp/tiggidy`.
+
+### Open from the library module
+
+- [ ] Background write below Android 16 (owner): the only ways to let the write request's activity
+      start from the background on Android 14 and 15 are deprecated in compileSdk 37, and warnings
+      are errors with no suppression allowed (CONSTRAINTS.md). So on Android 13 to 15 the request
+      is sent without the option and probably ends in REFUSED. Options: raise minSdk to 36; allow
+      one listed exception in CONSTRAINTS.md for that call; or accept it and add the
+      notification-tap path back for older systems (delta spec).
 
 ### Owner's tasks
 

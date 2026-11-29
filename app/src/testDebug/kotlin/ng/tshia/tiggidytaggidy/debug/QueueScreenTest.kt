@@ -1,11 +1,22 @@
 package ng.tshia.tiggidytaggidy.debug
 
 import android.net.Uri
+import android.os.ParcelFileDescriptor
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.Library
+import ng.tshia.tiggidytaggidy.library.OpenedSong
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SongResult
+import ng.tshia.tiggidytaggidy.library.WriteOutcome
+import ng.tshia.tiggidytaggidy.library.WriteResult
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -52,5 +63,74 @@ class QueueScreenTest {
         compose.setContent { QueueScreen(emptyList(), { null }, {}) }
         compose.onNodeWithText("Queue is empty").assertExists()
         compose.onNodeWithText("0 songs queued").assertExists()
+    }
+
+    @Test
+    fun testWriteButtonCallsBack() {
+        var calls = 0
+        compose.setContent {
+            QueueScreen(emptyList(), { null }, {}, onTestWrite = { calls++ })
+        }
+        compose.onNodeWithText("Test write (first song)").performClick()
+        assertEquals(1, calls)
+    }
+
+    @Test
+    fun testWriteResultIsShownWhenGiven() {
+        compose.setContent {
+            QueueScreen(emptyList(), { null }, {}, testWriteResult = "Test write: WRITTEN")
+        }
+        compose.onNodeWithText("Test write: WRITTEN").assertExists()
+    }
+
+    @Test
+    fun noTestWriteLineWithoutAResult() {
+        compose.setContent { QueueScreen(emptyList(), { null }, {}) }
+        compose.onAllNodesWithText("Test write:", substring = true).assertCountEquals(0)
+    }
+
+    private class FakeLibrary(val outcome: WriteResult? = WriteResult.WRITTEN) : Library {
+        var batch: List<SongResult>? = null
+        var read: Song? = null
+        val stamp = FileStamp(1, 2, 3)
+        val file = File.createTempFile("fake", ".bin")
+
+        override fun openForReading(song: Song): OpenedSong {
+            read = song
+            check(outcome != null) { "gone" }
+            return OpenedSong(
+                song,
+                ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY),
+                stamp,
+            )
+        }
+
+        override suspend fun write(batch: List<SongResult>): WriteOutcome {
+            this.batch = batch
+            return WriteOutcome(batch.associate { it.song.uri to outcome!! })
+        }
+    }
+
+    @Test
+    fun runTestWriteWritesTheFirstSongWithItsStampAndNamesTheResult() = runBlocking {
+        val library = FakeLibrary(WriteResult.CHANGED)
+        assertEquals("Test write: CHANGED", runTestWrite(song(1), library))
+        assertEquals(song(1), library.read)
+        val result = library.batch!!.single()
+        assertEquals(library.stamp, result.stamp)
+        assertEquals(song(1), result.song)
+        val content = File.createTempFile("edit", ".bin").apply { writeBytes(byteArrayOf(9, 8)) }
+        ParcelFileDescriptor.open(content, ParcelFileDescriptor.MODE_READ_WRITE).use(result.edit)
+        assertEquals(listOf<Byte>(9, 8), content.readBytes().toList())
+    }
+
+    @Test
+    fun runTestWriteWithoutASongSaysSo() = runBlocking {
+        assertEquals("Test write: no queued song", runTestWrite(null, FakeLibrary()))
+    }
+
+    @Test
+    fun runTestWriteReportsAFailureToOpen() = runBlocking {
+        assertEquals("Test write: error (gone)", runTestWrite(song(1), FakeLibrary(null)))
     }
 }

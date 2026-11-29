@@ -84,6 +84,13 @@ class SongQueue(private val db: QueueDatabase) {
     /** Puts [song] back in the queue; its origin stays. */
     fun requeue(song: Song) = setState(song, QueueState.QUEUED)
 
+    /** Puts every skipped song back in the queue. */
+    fun requeueSkipped() {
+        val row = ContentValues()
+        row.put("state", QueueState.QUEUED.name)
+        db.writableDatabase.update("songs", row, "state = ?", arrayOf(QueueState.SKIPPED.name))
+    }
+
     /** The state of [song], or null when it is unknown. */
     fun state(song: Song): QueueState? = column(song, "state")?.let(QueueState::valueOf)
 

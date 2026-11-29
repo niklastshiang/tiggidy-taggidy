@@ -67,7 +67,7 @@ class LibraryWorkerTest {
     private var failing = false
     private var clock = 0L
     private var source: MediaSource? = null
-    private var sink = SongSink { true }
+    private var sink = SongSink { SinkResult.DONE }
     private var lastParams: WorkerParameters? = null
 
     @Before
@@ -183,7 +183,7 @@ class LibraryWorkerTest {
         source = FiveSongs()
         sink = SongSink {
             clock += 600L
-            true
+            SinkResult.DONE
         }
     }
 
@@ -208,7 +208,7 @@ class LibraryWorkerTest {
         failing = false
         plugged = true
         permissions = PermissionState(Requirement.entries.associateWith { true }, false)
-        sink = SongSink { false }
+        sink = SongSink { SinkResult.NOT_READY }
         build().doWork()
         assertEquals(0, followUps().size)
     }

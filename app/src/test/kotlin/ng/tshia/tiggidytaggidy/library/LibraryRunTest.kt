@@ -41,10 +41,10 @@ private class CountingSource(private val count: Int) : MediaSource {
     }
 }
 
-private class RecordingSink(val answers: (Song) -> Boolean = { true }) : SongSink {
+private class RecordingSink(val answers: (Song) -> SinkResult = { SinkResult.DONE }) : SongSink {
     val seen = mutableListOf<String>()
 
-    override suspend fun process(song: Song): Boolean {
+    override suspend fun process(song: Song): SinkResult {
         seen += song.displayName
         return answers(song)
     }
@@ -61,6 +61,18 @@ private class RecordingProgress : Progress {
         events += "clear"
     }
 }
+
+private fun SongQueue.skippedSong(name: String) =
+    Song(
+        Uri.parse(
+            "content://media/external/audio/media/${name.removePrefix("track").substringBefore('.')}",
+        ),
+        "Music/",
+        name,
+        "audio/mpeg",
+        0,
+        0,
+    )
 
 @RunWith(RobolectricTestRunner::class)
 class LibraryRunTest {
@@ -142,12 +154,51 @@ class LibraryRunTest {
 
     @Test
     fun aSinkThatDoesNotFinishStopsTheRun() = runBlocking {
-        val sink = RecordingSink { it.displayName != "track2.mp3" }
+        val sink = RecordingSink {
+            if (it.displayName == "track2.mp3") SinkResult.NOT_READY else SinkResult.DONE
+        }
         val outcome = run(CountingSource(3), sink).run()
         assertEquals(RunOutcome.HandedOver(1, StopReason.SINK_NOT_READY), outcome)
         assertEquals(listOf("track1.mp3", "track2.mp3"), sink.seen)
         assertEquals(2, queue.queuedCount())
         assertEquals("track2.mp3", queue.next(1).single().displayName)
+    }
+
+    @Test
+    fun aSkippedSongIsMarkedSkippedAndTheRunContinues() = runBlocking {
+        val sink = RecordingSink {
+            if (it.displayName == "track2.mp3") SinkResult.SKIPPED else SinkResult.DONE
+        }
+        val outcome = run(CountingSource(3), sink).run()
+        assertEquals(RunOutcome.HandedOver(2, StopReason.EMPTY), outcome)
+        assertEquals(listOf("track1.mp3", "track2.mp3", "track3.mp3"), sink.seen)
+        assertEquals(0, queue.queuedCount())
+        assertEquals(QueueState.SKIPPED, queue.state(queue.skippedSong("track2.mp3")))
+        assertEquals(listOf("update(1,2)", "update(2,0)", "clear"), progress.events)
+    }
+
+    @Test
+    fun aSkippedSongIsQueuedAgainAtTheNextRunNotInTheSameOne() = runBlocking {
+        val sink = RecordingSink {
+            if (it.displayName == "track1.mp3") SinkResult.SKIPPED else SinkResult.DONE
+        }
+        val source = CountingSource(2)
+        run(source, sink).run()
+        assertEquals(listOf("track1.mp3", "track2.mp3"), sink.seen)
+        val second = RecordingSink()
+        val outcome = run(source, second).run()
+        assertEquals(RunOutcome.HandedOver(1, StopReason.EMPTY), outcome)
+        assertEquals(listOf("track1.mp3"), second.seen)
+        assertEquals(QueueState.DONE, queue.state(queue.skippedSong("track1.mp3")))
+    }
+
+    @Test
+    fun skippedSongsAreRequeuedBeforeThePlugCheck() = runBlocking {
+        run(CountingSource(1), RecordingSink { SinkResult.SKIPPED }).run()
+        assertEquals(0, queue.queuedCount())
+        val outcome = run(CountingSource(1), RecordingSink(), pluggedIn = { false }).run()
+        assertEquals(RunOutcome.QueuedOnly, outcome)
+        assertEquals(1, queue.queuedCount())
     }
 
     @Test
@@ -187,7 +238,7 @@ class LibraryRunTest {
 
     @Test
     fun aSinkThatDoesNotFinishStillClearsProgress() = runBlocking {
-        run(CountingSource(2), RecordingSink { false }).run()
+        run(CountingSource(2), RecordingSink { SinkResult.NOT_READY }).run()
         assertEquals(listOf("clear"), progress.events)
     }
 
@@ -206,7 +257,7 @@ class LibraryRunTest {
         val sink = SongSink {
             entered.complete(Unit)
             CompletableDeferred<Unit>().await()
-            true
+            SinkResult.DONE
         }
         val job = launch { run(CountingSource(2), sink).run() }
         entered.await()
@@ -225,7 +276,7 @@ class LibraryRunTest {
             maxInside = maxOf(maxInside, inside)
             gate.await()
             inside--
-            true
+            SinkResult.DONE
         }
         val first = async { run(CountingSource(1), sink).run() }
         val second = async { run(CountingSource(1), sink).run() }

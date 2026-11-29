@@ -4,7 +4,6 @@ import android.net.Uri
 import android.util.Log
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -17,7 +16,7 @@ class SongSinkTest {
         val song =
             Song(Uri.parse("content://media/audio/1"), "Music/", "a.mp3", "audio/mpeg", 1000, 1)
         val handled = runBlocking { PlaceholderSongSink().process(song) }
-        assertFalse(handled)
+        assertEquals(SinkResult.NOT_READY, handled)
         val log = ShadowLog.getLogsForTag("TiggidySink").single()
         assertEquals(Log.INFO, log.type)
         assertEquals("reached sink: Music/a.mp3 content://media/audio/1", log.msg)

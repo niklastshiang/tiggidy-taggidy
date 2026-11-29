@@ -70,7 +70,7 @@ something visible on the phone or in a test.
       the work after the current song
 
 ### Phase 4: Writing back
-- [ ] library-8: Opening for reading and writing tags in a batch (with the skip rule)
+- [x] library-8: Opening for reading and writing tags in a batch (with the skip rule)
 - [ ] library-9: Creating and updating `.lrc` files
 - [ ] library-10: A missing permission pauses the job with a notice; the manual check of every
       success criterion

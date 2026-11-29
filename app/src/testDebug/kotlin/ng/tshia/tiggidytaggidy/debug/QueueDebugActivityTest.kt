@@ -52,4 +52,24 @@ class QueueDebugActivityTest {
             compose.onNodeWithText("found.mp3").assertExists()
         }
     }
+
+    @Test
+    fun theTestWriteButtonShowsAResultLine() {
+        shadowOf(app).grantPermissions(Manifest.permission.READ_MEDIA_AUDIO)
+        addPrimaryVolume(app)
+        val provider = Robolectric.setupContentProvider(FakeMediaProvider::class.java, "media")
+        provider.cursorRows = listOf(arrayOf(1L, "Music/", "found.mp3", "audio/mpeg", 100L, 1L, 0))
+        ActivityScenario.launch(QueueDebugActivity::class.java).use {
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText("found.mp3").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText("Test write (first song)").performClick()
+            compose.waitUntil(5_000) {
+                compose
+                    .onAllNodesWithText("Test write:", substring = true)
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+        }
+    }
 }

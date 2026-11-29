@@ -19,12 +19,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.MediaIndex
+import ng.tshia.tiggidytaggidy.library.MediaLibrary
+import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.MediaStoreSource
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.SongResult
+import ng.tshia.tiggidytaggidy.library.rewriteFirstByte
 
 /** Debug screen: fills the queue from the media index and lists it. */
 class QueueDebugActivity : ComponentActivity() {
@@ -33,6 +40,7 @@ class QueueDebugActivity : ComponentActivity() {
     private var permitted by mutableStateOf(true)
     private lateinit var queue: SongQueue
     private lateinit var index: MediaIndex
+    private var testWriteResult by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,7 +49,7 @@ class QueueDebugActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 if (permitted) {
-                    QueueScreen(songs, { origins[it] }, ::refresh)
+                    QueueScreen(songs, { origins[it] }, ::refresh, ::testWrite, testWriteResult)
                 } else {
                     Surface { Text("READ_MEDIA_AUDIO missing") }
                 }
@@ -67,17 +75,55 @@ class QueueDebugActivity : ComponentActivity() {
             .start()
     }
 
+    private fun testWrite() {
+        Thread {
+            val result = runBlocking {
+                runTestWrite(
+                    queue.next(1).firstOrNull(),
+                    MediaLibrary(MediaStoreFiles(this@QueueDebugActivity)),
+                )
+            }
+            runOnUiThread { testWriteResult = result }
+        }
+            .start()
+    }
+
     private companion object {
         const val LIMIT = 500
     }
 }
 
-/** The queue as a list: a refresh button, the count, and one row per song. */
+/**
+ * Rewrites the first byte of [song] through [library] and names the result; the queue state does
+ * not change.
+ */
+suspend fun runTestWrite(song: Song?, library: Library): String {
+    if (song == null) return "Test write: no queued song"
+    return try {
+        val stamp = library.openForReading(song).use { it.stamp }
+        val outcome = library.write(listOf(SongResult(song, stamp, ::rewriteFirstByte)))
+        "Test write: ${outcome.results.getValue(song.uri)}"
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        "Test write: error (${e.message})"
+    }
+}
+
+/** The queue as a list: refresh and test-write buttons, the count, and one row per song. */
 @Composable
-fun QueueScreen(songs: List<Song>, origins: (Song) -> Origin?, onRefresh: () -> Unit) {
+fun QueueScreen(
+    songs: List<Song>,
+    origins: (Song) -> Origin?,
+    onRefresh: () -> Unit,
+    onTestWrite: () -> Unit = {},
+    testWriteResult: String? = null,
+) {
     Surface {
         Column(Modifier.padding(16.dp)) {
             Button(onClick = onRefresh) { Text("Refresh") }
+            Button(onClick = onTestWrite) { Text("Test write (first song)") }
+            if (testWriteResult != null) Text(testWriteResult)
             Text("${songs.size} songs queued")
             if (songs.isEmpty()) Text("Queue is empty")
             LazyColumn {
