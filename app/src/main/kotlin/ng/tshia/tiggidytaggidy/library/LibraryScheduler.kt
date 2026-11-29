@@ -31,6 +31,21 @@ class LibraryScheduler(private val workManager: WorkManager) {
         workManager.enqueueUniqueWork(TRIGGER_WORK, policy, request)
     }
 
+    /**
+     * Registers a one-time run for the songs a budget-limited run left; [policy] as for the
+     * trigger.
+     */
+    fun enqueueFollowUp(policy: ExistingWorkPolicy) {
+        val constraints =
+            Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build()
+        val request =
+            OneTimeWorkRequestBuilder<LibraryWorker>()
+                .setConstraints(constraints)
+                .addTag(FOLLOW_UP_TAG)
+                .build()
+        workManager.enqueueUniqueWork(FOLLOW_UP_WORK, policy, request)
+    }
+
     /** Registers the periodic run at [interval]. */
     fun schedulePeriodic(interval: CheckInterval, policy: ExistingPeriodicWorkPolicy) {
         val constraints =
@@ -60,6 +75,12 @@ class LibraryScheduler(private val workManager: WorkManager) {
 
         /** Unique name of the periodic run. */
         const val PERIODIC_WORK = "library-periodic"
+
+        /** Unique name of the follow-up run. */
+        const val FOLLOW_UP_WORK = "library-follow-up"
+
+        /** Tag that marks a run as coming from the follow-up work. */
+        const val FOLLOW_UP_TAG = "library-follow-up"
 
         /** Tag that marks a run as coming from the trigger work. */
         const val TRIGGER_TAG = "library-trigger"

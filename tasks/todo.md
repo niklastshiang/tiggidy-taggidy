@@ -129,6 +129,13 @@ phone later, when the owner hands over the phone (see backlog). SPEC-library, AD
 - Files: `library/WorkBudget.kt`, `library/LibraryWorker.kt`, `library/Notices.kt`, tests
 - Dependencies: library-6. Size: M
 
+- **Done 2026-11-29 (JVM part; the phone step is in "Phone steps for library"):** `WorkBudget.kt`
+  (no new song after 5 minutes), the one-song loop in `LibraryRun` with `StopReason` (EMPTY,
+  BUDGET, UNPLUGGED, SINK_NOT_READY), `Notices.kt` (`Progress`, `ProgressNotifier`: an ordinary
+  notification, texts a first version), follow-up work after BUDGET. 23 new tests, 1 removed
+  (the batch limit is gone); Kotlin line coverage 99.05 %; `scripts/check.sh task` green.
+  Noticed: one run of `LibraryWorkerTest` failed in `setUp` (WorkManager test init) right after
+  `spotlessApply`; three fresh runs passed and the cause is unknown.
 ### Checkpoint: Setup and the job (library-5 to library-7)
 
 ### library-8: Reading and writing tags in a batch
@@ -181,6 +188,10 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       download a song: the queue screen lists it (NEW), and `adb logcat -s TiggidySink:I` stays
       quiet. Plug into a mains charger on Wi-Fi: "reached sink" for that song within the interval.
       Restart the phone: the interval is still the chosen one.
+- [ ] library-7: with `pipeline` still a placeholder, the hand-over stops at the first song
+      (SINK_NOT_READY), so pieces and follow-ups are checked once `pipeline` exists, or with a
+      debug sink that returns true; unplug during a run: work stops after the current song.
+      Owner: review the progress notification texts ("Tagging songs", "n done, m left").
 
 ## Backlog from the kickoff
 

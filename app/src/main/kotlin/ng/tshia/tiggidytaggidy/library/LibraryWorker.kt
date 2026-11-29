@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.library
 
 import android.content.Context
+import android.os.SystemClock
 import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
@@ -11,9 +12,9 @@ import androidx.work.WorkerParameters
 import kotlinx.coroutines.CancellationException
 
 /**
- * The background job: one [LibraryRun], then the trigger is registered again. A failed run is
- * logged and still ends in success: the next trigger run is appended to this one and would be
- * dropped with it otherwise.
+ * The background job: one [LibraryRun], a follow-up run when the work budget cut it short, then the
+ * trigger is registered again. A failed run is logged and still ends in success: the next trigger
+ * run is appended to this one and would be dropped with it otherwise.
  */
 class LibraryWorker(
     context: Context,
@@ -23,12 +24,23 @@ class LibraryWorker(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        var outcome: RunOutcome? = null
         try {
-            newRun().run()
+            outcome = newRun().run()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "library run failed: ${e.message}", e)
+        }
+        if (outcome is RunOutcome.HandedOver && outcome.stop == StopReason.BUDGET) {
+            // A running unique work must not be replaced by itself.
+            val policy =
+                if (LibraryScheduler.FOLLOW_UP_TAG in tags) {
+                    ExistingWorkPolicy.APPEND_OR_REPLACE
+                } else {
+                    ExistingWorkPolicy.KEEP
+                }
+            scheduler.enqueueFollowUp(policy)
         }
         if (LibraryScheduler.TRIGGER_TAG in tags) {
             // The trigger work is running now, so it must not be replaced by itself.
@@ -51,6 +63,7 @@ class LibraryWorker(
  */
 class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     private val queue by lazy { SongQueue(QueueDatabase(context)) }
+    private val progress by lazy { ProgressNotifier(context) }
 
     override fun createWorker(
         appContext: Context,
@@ -65,6 +78,8 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
                 PlaceholderSongSink(),
                 { readPermissionState(context) },
                 { readPluggedIn(context) },
+                { WorkBudget(SystemClock::elapsedRealtime) },
+                progress,
             )
         }
         return LibraryWorker(

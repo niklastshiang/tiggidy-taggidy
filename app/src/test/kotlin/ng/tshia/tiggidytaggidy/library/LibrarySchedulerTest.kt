@@ -102,4 +102,16 @@ class LibrarySchedulerTest {
         assertEquals(2, states.size)
         assertTrue(states.all { it == WorkInfo.State.ENQUEUED || it == WorkInfo.State.BLOCKED })
     }
+
+    @Test
+    fun followUpIsUniqueUnmeteredAndNeedsNoCharging() {
+        scheduler.enqueueFollowUp(ExistingWorkPolicy.KEEP)
+        scheduler.enqueueFollowUp(ExistingWorkPolicy.KEEP)
+        val info = infos(LibraryScheduler.FOLLOW_UP_WORK).single()
+        assertTrue(LibraryScheduler.FOLLOW_UP_TAG in info.tags)
+        assertFalse(LibraryScheduler.TRIGGER_TAG in info.tags)
+        assertEquals(NetworkType.UNMETERED, info.constraints.requiredNetworkType)
+        assertFalse(info.constraints.requiresCharging())
+        assertTrue(info.constraints.contentUriTriggers.isEmpty())
+    }
 }

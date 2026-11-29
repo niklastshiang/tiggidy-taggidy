@@ -30,6 +30,31 @@ private class NoSource(private val failing: () -> Boolean) : MediaSource {
     override fun rowsModifiedAbove(volume: String, generation: Long?) = emptyList<MediaRow>()
 }
 
+private object NoProgress : Progress {
+    override fun update(done: Int, left: Int) = Unit
+
+    override fun clear() = Unit
+}
+
+private class FiveSongs : MediaSource {
+    override fun volumes() = setOf("v")
+
+    override fun generation(volume: String) = 1L
+
+    override fun rowsModifiedAbove(volume: String, generation: Long?) =
+        (1..5).map {
+            MediaRow(
+                android.net.Uri.parse("content://media/external/audio/media/$it"),
+                "Music/",
+                "t$it.mp3",
+                "audio/mpeg",
+                1_000L * it,
+                it.toLong(),
+                false,
+            )
+        }
+}
+
 @RunWith(RobolectricTestRunner::class)
 class LibraryWorkerTest {
     private val context: Context = RuntimeEnvironment.getApplication()
@@ -40,6 +65,9 @@ class LibraryWorkerTest {
     private var permissions = PermissionState(Requirement.entries.associateWith { true }, false)
     private var plugged = true
     private var failing = false
+    private var clock = 0L
+    private var source: MediaSource? = null
+    private var sink = SongSink { true }
     private var lastParams: WorkerParameters? = null
 
     @Before
@@ -75,11 +103,13 @@ class LibraryWorkerTest {
                             workerParameters,
                             {
                                 LibraryRun(
-                                    MediaIndex(NoSource { failing }, queue),
+                                    MediaIndex(source ?: NoSource { failing }, queue),
                                     queue,
-                                    { true },
+                                    sink,
                                     { permissions },
                                     { plugged },
+                                    { WorkBudget({ clock }, 1_000L) },
+                                    NoProgress,
                                 )
                             },
                             LibraryScheduler(manager),
@@ -144,5 +174,51 @@ class LibraryWorkerTest {
                 .build()
         assertEquals(ListenableWorker.Result.success(), worker.doWork())
         assertEquals(1, triggers().size)
+    }
+
+    private fun followUps() =
+        manager.getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK).get()
+
+    private fun budgetRunsOut() {
+        source = FiveSongs()
+        sink = SongSink {
+            clock += 600L
+            true
+        }
+    }
+
+    @Test
+    fun aRunThatRanOutOfBudgetQueuesAFollowUp() = runBlocking {
+        budgetRunsOut()
+        build().doWork()
+        assertEquals(1, followUps().size)
+        assertTrue(LibraryScheduler.FOLLOW_UP_TAG in followUps().single().tags)
+    }
+
+    @Test
+    fun otherOutcomesQueueNoFollowUp() = runBlocking {
+        build().doWork()
+        plugged = false
+        build().doWork()
+        permissions = PermissionState(emptyMap(), false)
+        build().doWork()
+        failing = true
+        build().doWork()
+        source = FiveSongs()
+        failing = false
+        plugged = true
+        permissions = PermissionState(Requirement.entries.associateWith { true }, false)
+        sink = SongSink { false }
+        build().doWork()
+        assertEquals(0, followUps().size)
+    }
+
+    @Test
+    fun aFollowUpRunThatRanOutOfBudgetAppendsAnotherOne() = runBlocking {
+        budgetRunsOut()
+        build().doWork()
+        clock = 0L
+        build(LibraryScheduler.FOLLOW_UP_TAG).doWork()
+        assertEquals(2, followUps().size)
     }
 }

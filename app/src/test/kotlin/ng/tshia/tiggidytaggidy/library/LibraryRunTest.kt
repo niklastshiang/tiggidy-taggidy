@@ -5,6 +5,8 @@ import android.net.Uri
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import org.junit.After
@@ -48,6 +50,18 @@ private class RecordingSink(val answers: (Song) -> Boolean = { true }) : SongSin
     }
 }
 
+private class RecordingProgress : Progress {
+    val events = mutableListOf<String>()
+
+    override fun update(done: Int, left: Int) {
+        events += "update($done,$left)"
+    }
+
+    override fun clear() {
+        events += "clear"
+    }
+}
+
 @RunWith(RobolectricTestRunner::class)
 class LibraryRunTest {
     private val context: Context = RuntimeEnvironment.getApplication()
@@ -70,12 +84,25 @@ class LibraryRunTest {
     private fun state(vararg missing: Requirement) =
         PermissionState(Requirement.entries.associateWith { it !in missing }, false)
 
+    private var clock = 0L
+    private val progress = RecordingProgress()
+
     private fun run(
         source: MediaSource,
         sink: SongSink,
         permissions: PermissionState = state(),
-        plugged: Boolean = true,
-    ) = LibraryRun(MediaIndex(source, queue), queue, sink, { permissions }, { plugged })
+        pluggedIn: () -> Boolean = { true },
+        cutoffMs: Long = 1_000L,
+    ) =
+        LibraryRun(
+            MediaIndex(source, queue),
+            queue,
+            sink,
+            { permissions },
+            pluggedIn,
+            { WorkBudget({ clock }, cutoffMs) },
+            progress,
+        )
 
     @Test
     fun missingPermissionTouchesNothing() = runBlocking {
@@ -98,7 +125,7 @@ class LibraryRunTest {
     @Test
     fun unpluggedOnlyFillsTheQueue() = runBlocking {
         val sink = RecordingSink()
-        val outcome = run(CountingSource(3), sink, plugged = false).run()
+        val outcome = run(CountingSource(3), sink, pluggedIn = { false }).run()
         assertEquals(RunOutcome.QueuedOnly, outcome)
         assertEquals(3, queue.queuedCount())
         assertEquals(emptyList<String>(), sink.seen)
@@ -108,7 +135,7 @@ class LibraryRunTest {
     fun pluggedHandsSongsOverInQueueOrderAndMarksThemDone() = runBlocking {
         val sink = RecordingSink()
         val outcome = run(CountingSource(3), sink).run()
-        assertEquals(RunOutcome.HandedOver(3), outcome)
+        assertEquals(RunOutcome.HandedOver(3, StopReason.EMPTY), outcome)
         assertEquals(listOf("track1.mp3", "track2.mp3", "track3.mp3"), sink.seen)
         assertEquals(0, queue.queuedCount())
     }
@@ -117,18 +144,75 @@ class LibraryRunTest {
     fun aSinkThatDoesNotFinishStopsTheRun() = runBlocking {
         val sink = RecordingSink { it.displayName != "track2.mp3" }
         val outcome = run(CountingSource(3), sink).run()
-        assertEquals(RunOutcome.HandedOver(1), outcome)
+        assertEquals(RunOutcome.HandedOver(1, StopReason.SINK_NOT_READY), outcome)
         assertEquals(listOf("track1.mp3", "track2.mp3"), sink.seen)
         assertEquals(2, queue.queuedCount())
         assertEquals("track2.mp3", queue.next(1).single().displayName)
     }
 
     @Test
-    fun handsOverAtMostOneBatch() = runBlocking {
+    fun stopsStartingSongsWhenTheBudgetRunsOut() = runBlocking {
         val sink = RecordingSink()
-        val outcome = run(CountingSource(LibraryRun.BATCH + 5), sink).run()
-        assertEquals(RunOutcome.HandedOver(LibraryRun.BATCH), outcome)
-        assertEquals(5, queue.queuedCount())
+        val ticking = SongSink {
+            clock += 400L
+            sink.process(it)
+        }
+        val outcome = run(CountingSource(5), ticking).run()
+        assertEquals(RunOutcome.HandedOver(3, StopReason.BUDGET), outcome)
+        assertEquals(listOf("track1.mp3", "track2.mp3", "track3.mp3"), sink.seen)
+        assertEquals(2, queue.queuedCount())
+        assertEquals("track4.mp3", queue.next(1).single().displayName)
+    }
+
+    @Test
+    fun unpluggingBetweenSongsStopsAfterTheCurrentOne() = runBlocking {
+        var plugged = true
+        val sink = RecordingSink()
+        val unplugging = SongSink {
+            plugged = false
+            sink.process(it)
+        }
+        val outcome = run(CountingSource(3), unplugging, pluggedIn = { plugged }).run()
+        assertEquals(RunOutcome.HandedOver(1, StopReason.UNPLUGGED), outcome)
+        assertEquals(listOf("track1.mp3"), sink.seen)
+        assertEquals(2, queue.queuedCount())
+        assertEquals("track2.mp3", queue.next(1).single().displayName)
+    }
+
+    @Test
+    fun reportsProgressAfterEachSongAndClearsOnce() = runBlocking {
+        run(CountingSource(3), RecordingSink()).run()
+        assertEquals(listOf("update(1,2)", "update(2,1)", "update(3,0)", "clear"), progress.events)
+    }
+
+    @Test
+    fun aSinkThatDoesNotFinishStillClearsProgress() = runBlocking {
+        run(CountingSource(2), RecordingSink { false }).run()
+        assertEquals(listOf("clear"), progress.events)
+    }
+
+    @Test
+    fun aThrowingSinkClearsProgressAndLeavesTheSongQueued() {
+        val sink = SongSink { error("boom") }
+        val failure = runCatching { runBlocking { run(CountingSource(2), sink).run() } }
+        assertEquals("boom", failure.exceptionOrNull()?.message)
+        assertEquals(listOf("clear"), progress.events)
+        assertEquals(2, queue.queuedCount())
+    }
+
+    @Test
+    fun aCancelledRunClearsProgressAndLeavesTheSongQueued() = runBlocking {
+        val entered = CompletableDeferred<Unit>()
+        val sink = SongSink {
+            entered.complete(Unit)
+            CompletableDeferred<Unit>().await()
+            true
+        }
+        val job = launch { run(CountingSource(2), sink).run() }
+        entered.await()
+        job.cancelAndJoin()
+        assertEquals(listOf("clear"), progress.events)
+        assertEquals(2, queue.queuedCount())
     }
 
     @Test

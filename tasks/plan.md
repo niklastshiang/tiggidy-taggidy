@@ -61,7 +61,7 @@ something visible on the phone or in a test.
       owner 2026-11-29)
 - [x] library-6: The background job (trigger, periodic run at the check interval, plug state,
       hand-over to `SongSink`) and the interval setting
-- [ ] library-7: Work in job pieces with follow-up runs, progress notification and pause on unplug
+- [x] library-7: Work in job pieces with follow-up runs, progress notification and pause on unplug
 
 ### Checkpoint: Setup and the job
 - [ ] `scripts/check.sh task` green
