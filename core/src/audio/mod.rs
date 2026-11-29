@@ -1,5 +1,9 @@
 //! Audio of a song as samples a model can use: decoding with Symphonia (SPEC-audio).
 
+mod mix;
+
+pub use mix::{to_mono, to_stereo};
+
 use std::fmt;
 use std::io::{self, Read, Seek, SeekFrom};
 

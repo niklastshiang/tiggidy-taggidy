@@ -28,6 +28,9 @@ Plan: `tasks/plan.md`. Phone: Pixel 6, Android 17, GrapheneOS. Test songs go int
 
 - Acceptance: average to mono, duplicate to stereo, exact; odd and empty inputs handled.
 - Verify: `scripts/check.sh task`. Files: `core/src/audio/mix.rs`, tests. Dependencies: none. Size: S
+- **Done 2026-11-29:** `to_mono` (average per frame) and `to_stereo` (duplicate mono; more than two
+  channels mixed to mono first); an incomplete last frame is dropped; 9 tests (7 red first);
+  `mix.rs` 100 % lines.
 
 ### audio-3: Resampling and targets
 

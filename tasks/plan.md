@@ -25,7 +25,7 @@ exported through UniFFI for the phone check.
 
 ### Phase 1: Decoding
 - [x] audio-1: `decode` to the source's PCM: formats, errors, damaged packets, AAC leading offset
-- [ ] audio-2: Channel conversion (mono mix, stereo duplicate)
+- [x] audio-2: Channel conversion (mono mix, stereo duplicate)
 - [ ] audio-3: Resampling with rubato to 16 kHz / 44.1 kHz, delay removed, `Target`
 
 ### Checkpoint: Core
