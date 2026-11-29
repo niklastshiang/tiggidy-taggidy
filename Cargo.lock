@@ -1178,6 +1178,7 @@ dependencies = [
  "proptest",
  "rubato",
  "rustfft",
+ "serde_json",
  "symphonia",
  "uniffi",
 ]

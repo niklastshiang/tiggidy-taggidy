@@ -4,5 +4,6 @@
 pub mod align;
 pub mod ctc;
 pub mod ffi;
+pub mod lrclib;
 pub mod separate;
 pub mod text;

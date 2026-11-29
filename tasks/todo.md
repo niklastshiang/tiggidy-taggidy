@@ -165,6 +165,21 @@ difference is in Demucs, which the resampler does not touch, so probably load on
 - Verify: `scripts/check.sh task`. Files: `core/src/lyrics/lrclib.rs`,
   `app/src/main/kotlin/.../lyrics/`, tests, `Cargo.toml`, ADR 0003. Dependencies: none. Size: M
 
+- **Done 2026-11-29:** Rust `core/src/lyrics/lrclib.rs` (`choose_lrclib` → `Found`, exported as
+  `chooseLrclib`; JSON read as `serde_json::Value`, so no `serde` derive; unparseable synced text
+  counts as missing; search records within 2 s inclusive, ranked synced, plain, instrumental, then
+  the smallest difference, then LRCLIB's order). `serde_json` =1.0.154 (newest, 2026-10-11, MIT OR
+  Apache-2.0, MSRV 1.71, already locked through UniFFI) into `core/Cargo.toml` and ADR 0003. Kotlin
+  `lyrics/LrclibHttp.kt` (`HttpLrclibHttp`: timeouts 15/30 s, no redirects, only `User-Agent` and
+  `Accept`) and `LrclibClient.kt` (`LookupResult` = `Answer(found)`, `NoQuery`, `TryLater(reason)`;
+  spacing measured from the end of the previous request; a 429 closes the door for `Retry-After`
+  (default 60 s, capped at 3600 s) plus up to 30 % jitter; a get record with nothing usable also
+  goes on to the search). Spec's lookup rule updated for both. 11 Rust tests, 23 Kotlin tests (4
+  against a local `com.sun.net.httpserver`); `lrclib.rs` 99.3 %, the Kotlin classes 100 % lines;
+  Rust total 96.7 %. No request was sent to lrclib.net. Noticed, not changed: the model download's
+  User-Agent is `TiggidyTaggidy/<version>` (no hyphen, no link), LRCLIB's is the one from
+  decision 3; aligning them would be the owner's call.
+
 ### lyrics-6: Phone check
 
 - Acceptance: a debug activity aligns one real song from `Music/` (pushed for the test, plain

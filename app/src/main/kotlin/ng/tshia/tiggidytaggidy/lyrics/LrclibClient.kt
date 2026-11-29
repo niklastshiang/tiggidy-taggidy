@@ -1,0 +1,129 @@
+package ng.tshia.tiggidytaggidy.lyrics
+
+import java.io.IOException
+import java.net.URLEncoder
+import kotlin.random.Random
+import ng.tshia.tiggidytaggidy.core.Found
+import ng.tshia.tiggidytaggidy.core.chooseLrclib
+import ng.tshia.tiggidytaggidy.core.version
+
+/** What a lookup came to. */
+sealed interface LookupResult {
+    /** LRCLIB answered; [found] may still be `NotFound` (it has nothing for this song). */
+    data class Answer(val found: Found) : LookupResult
+
+    /** No request was made: the title or the artist is missing. */
+    data object NoQuery : LookupResult
+
+    /** LRCLIB did not give an answer (429, 5xx, network, odd status); the song stays open. */
+    data class TryLater(val reason: String) : LookupResult
+}
+
+/** The User-Agent LRCLIB asks for; [version] is the core's release number (the `versionName`). */
+fun lrclibUserAgent(version: UInt = version()) =
+    "Tiggidy-Taggidy/$version (https://github.com/niklastshiang/tiggidy-taggidy)"
+
+/**
+ * Looks lyrics up at LRCLIB (SPEC-lyrics, *Lookup* and *Being a good client*): `/api/get` first,
+ * `/api/search` when that has nothing usable, one request at a time and at least [MIN_GAP_MS]
+ * apart, also across lookups. [nowMs] is a monotonic clock and [sleep] waits; both are injected so
+ * tests do not wait. A 429 closes the door until its `Retry-After` plus up to 30 % jitter has
+ * passed. Nothing about the user is sent: only the song's title, artist, album and length.
+ */
+class LrclibClient(
+    private val http: LrclibHttp,
+    private val nowMs: () -> Long = { System.nanoTime() / NANOS_PER_MS },
+    private val sleep: (Long) -> Unit = Thread::sleep,
+    private val random: Random = Random.Default,
+    private val userAgent: String = lrclibUserAgent(),
+    private val baseUrl: String = "https://lrclib.net",
+) {
+    private var lastRequestAt: Long? = null
+    private var notBefore: Long? = null
+
+    /** Looks one song up. [durationMs] is the song's length; the rest comes from its tags. */
+    @Synchronized
+    fun lookup(title: String?, artist: String?, album: String?, durationMs: Long): LookupResult {
+        val track = title?.trim().orEmpty()
+        val by = artist?.trim().orEmpty()
+        if (track.isEmpty() || by.isEmpty()) return LookupResult.NoQuery
+        val seconds = ((durationMs + 500) / 1000).coerceIn(MIN_SECONDS, MAX_SECONDS)
+        val get = buildString {
+            append("$baseUrl/api/get?track_name=${enc(track)}&artist_name=${enc(by)}")
+            album?.trim()?.takeIf { it.isNotEmpty() }?.let { append("&album_name=${enc(it)}") }
+            append("&duration=$seconds")
+        }
+        val first = request(get)
+        val getBody =
+            when {
+                first.status == 200 -> first.body
+                first.status == 404 -> null
+                else -> return tryLater(first)
+            }
+        val durationArg = durationMs.coerceAtLeast(0).toULong()
+        if (getBody != null) {
+            val found = chooseLrclib(getBody, null, durationArg)
+            if (found !is Found.NotFound) return LookupResult.Answer(found)
+        }
+        val second = request("$baseUrl/api/search?track_name=${enc(track)}&artist_name=${enc(by)}")
+        return when (second.status) {
+            200 -> LookupResult.Answer(chooseLrclib(getBody, second.body, durationArg))
+            404 -> LookupResult.Answer(Found.NotFound)
+            else -> tryLater(second)
+        }
+    }
+
+    /** A reply, or a pseudo-reply (status 0) for a network failure or a closed door. */
+    private fun request(url: String): HttpReply {
+        val now = nowMs()
+        notBefore?.let { until ->
+            if (now < until) return HttpReply(WAITING, "rate limited for ${until - now} ms")
+        }
+        lastRequestAt?.let { last ->
+            val wait = MIN_GAP_MS - (now - last)
+            if (wait > 0) sleep(wait)
+        }
+        val reply =
+            try {
+                http.get(url, userAgent)
+            } catch (e: IOException) {
+                HttpReply(NETWORK, e.message ?: e.javaClass.simpleName)
+            } finally {
+                lastRequestAt = nowMs()
+            }
+        if (reply.status == TOO_MANY) {
+            val seconds =
+                reply.retryAfter?.trim()?.toLongOrNull()?.coerceIn(0, MAX_RETRY_SECONDS)
+                    ?: DEFAULT_RETRY_SECONDS
+            val delay = seconds * 1000
+            notBefore = nowMs() + delay + (delay * JITTER * random.nextDouble()).toLong()
+        }
+        return reply
+    }
+
+    private fun tryLater(reply: HttpReply): LookupResult.TryLater =
+        LookupResult.TryLater(
+            when (reply.status) {
+                NETWORK -> "network: ${reply.body}"
+                WAITING -> reply.body
+                TOO_MANY -> "429 Too Many Requests"
+                else -> "HTTP ${reply.status}"
+            },
+        )
+
+    private fun enc(value: String) = URLEncoder.encode(value, Charsets.UTF_8)
+
+    companion object {
+        /** The least time between two requests, in milliseconds. */
+        const val MIN_GAP_MS = 500L
+        private const val NANOS_PER_MS = 1_000_000L
+        private const val MIN_SECONDS = 1L
+        private const val MAX_SECONDS = 3600L
+        private const val TOO_MANY = 429
+        private const val NETWORK = 0
+        private const val WAITING = -1
+        private const val DEFAULT_RETRY_SECONDS = 60L
+        private const val MAX_RETRY_SECONDS = 3600L
+        private const val JITTER = 0.3
+    }
+}

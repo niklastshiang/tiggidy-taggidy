@@ -69,9 +69,10 @@ request rules are tested with a fake.
   The song's own plain text comes before LRCLIB's because it belongs to this exact download.
   Nothing found → `NotFound`; `pipeline` decides when to ask again (LRCLIB's docs say missing
   songs may be added later by its background fetcher).
-- **Lookup:** without a title or an artist there is no request (`identify` is later). First
+- **Lookup:** without a title or an artist there is no request (`NoQuery`, so `pipeline` can tell
+  it from "asked, nothing there"; `identify` is later). First
   `GET /api/get` with `track_name`, `artist_name`, `album_name` (when known) and `duration` in whole
-  seconds (LRCLIB matches ±2 s). On 404, `GET /api/search` with `track_name` and `artist_name`; of
+  seconds (LRCLIB matches ±2 s). On 404, or a record with nothing usable, `GET /api/search` with `track_name` and `artist_name`; of
   its up to 20 records, those within 2 s of the song's duration count; synced before plain, then
   the smallest duration difference, then LRCLIB's order. A record whose synced text does not parse
   as LRC (`tags`' `parse_lrc`) counts as plain.

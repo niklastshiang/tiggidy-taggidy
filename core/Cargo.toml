@@ -28,6 +28,7 @@ symphonia = { version = "=0.6.1", default-features = false, features = ["aac", "
 rubato = "=5.1.0"
 rustfft = "=6.4.1"
 ort = { version = "=2.0.0-rc.15", default-features = false, features = ["load-dynamic", "std", "api-24"] }
+serde_json = "=1.0.154"
 
 [lints.rust]
 unsafe_code = "forbid"
