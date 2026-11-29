@@ -72,4 +72,25 @@ class QueueDebugActivityTest {
             }
         }
     }
+
+    @Test
+    fun theProbeButtonShowsThePeakMemoryLine() {
+        shadowOf(app).grantPermissions(Manifest.permission.READ_MEDIA_AUDIO)
+        addPrimaryVolume(app)
+        val provider = Robolectric.setupContentProvider(FakeMediaProvider::class.java, "media")
+        provider.cursorRows = listOf(arrayOf(1L, "Music/", "found.mp3", "audio/mpeg", 100L, 1L, 0))
+        ActivityScenario.launch(QueueDebugActivity::class.java).use {
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText("found.mp3").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText("Probe audio (test files)").performClick()
+            compose.waitUntil(5_000) {
+                compose
+                    .onAllNodesWithText("peak memory:", substring = true)
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+            compose.onNodeWithText("no tiggidy-test songs queued").assertExists()
+        }
+    }
 }

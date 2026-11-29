@@ -1,6 +1,6 @@
 //! Tags of a song: what it already has and the synchronised lyrics V1 writes.
 
-mod fd;
+pub(crate) mod fd;
 pub mod ffi;
 pub mod lrc;
 mod read;

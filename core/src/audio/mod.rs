@@ -1,5 +1,6 @@
 //! Audio of a song as samples a model can use: decoding with Symphonia (SPEC-audio).
 
+pub mod ffi;
 mod mix;
 mod resample;
 

@@ -13,7 +13,7 @@ use super::TagsError;
 ///
 /// `TagsError::Io` for a negative number, a number that is not open, or a file the descriptor's
 /// mode does not allow opening that way.
-pub fn reopen(fd: i32, write: bool) -> Result<File, TagsError> {
+pub(crate) fn reopen(fd: i32, write: bool) -> Result<File, TagsError> {
     if fd < 0 {
         return Err(TagsError::Io(format!("invalid file descriptor {fd}")));
     }

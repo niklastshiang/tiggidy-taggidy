@@ -89,6 +89,30 @@ class QueueScreenTest {
         compose.onAllNodesWithText("Test write:", substring = true).assertCountEquals(0)
     }
 
+    @Test
+    fun probeButtonCallsBack() {
+        var calls = 0
+        compose.setContent {
+            QueueScreen(emptyList(), { null }, {}, onProbeAudio = { calls++ })
+        }
+        compose.onNodeWithText("Probe audio (test files)").performClick()
+        assertEquals(1, calls)
+    }
+
+    @Test
+    fun probeLinesAreShown() {
+        compose.setContent {
+            QueueScreen(
+                emptyList(),
+                { null },
+                {},
+                probeLines = listOf("tiggidy-test-a.mp3: 44100 Hz", "peak memory: 300 MB"),
+            )
+        }
+        compose.onNodeWithText("tiggidy-test-a.mp3: 44100 Hz").assertExists()
+        compose.onNodeWithText("peak memory: 300 MB").assertExists()
+    }
+
     private class FakeLibrary(val outcome: WriteResult? = WriteResult.WRITTEN) : Library {
         var batch: List<SongResult>? = null
         var read: Song? = null

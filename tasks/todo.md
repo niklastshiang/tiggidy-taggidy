@@ -49,7 +49,7 @@ Plan: `tasks/plan.md`. Phone: Pixel 6, Android 17, GrapheneOS. Test songs go int
 ### audio-4: Probe and phone check
 
 - Acceptance: `probe_audio(fd)` exported (format, rate, channels, duration, decode time for both
-  targets); a debug button runs it on the first queued song; on the Pixel 6 real MP3, FLAC and M4A
+  targets); a debug button runs it on every queued `tiggidy-test*` song and shows the peak memory; on the Pixel 6 real MP3, FLAC and M4A
   decode, and time and peak memory for a 6-minute song are recorded.
 - Verify: `scripts/check.sh task`; the phone check. Files: `core/src/audio/ffi.rs`, debug screen,
   tests. Dependencies: audio-3. Size: S

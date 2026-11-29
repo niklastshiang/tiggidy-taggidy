@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.debug
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
@@ -20,8 +21,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.core.probeAudio
 import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.MediaIndex
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
@@ -42,6 +45,7 @@ class QueueDebugActivity : ComponentActivity() {
     private lateinit var queue: SongQueue
     private lateinit var index: MediaIndex
     private var testWriteResult by mutableStateOf<String?>(null)
+    private var probeLines by mutableStateOf(emptyList<String>())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,7 +54,15 @@ class QueueDebugActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 if (permitted) {
-                    QueueScreen(songs, { origins[it] }, ::refresh, ::testWrite, testWriteResult)
+                    QueueScreen(
+                        songs,
+                        { origins[it] },
+                        ::refresh,
+                        ::testWrite,
+                        testWriteResult,
+                        ::probe,
+                        probeLines,
+                    )
                 } else {
                     Surface { Text("READ_MEDIA_AUDIO missing") }
                 }
@@ -89,6 +101,19 @@ class QueueDebugActivity : ComponentActivity() {
             .start()
     }
 
+    private fun probe() {
+        Thread {
+            val library = MediaLibrary(MediaStoreFiles(this@QueueDebugActivity))
+            val lines =
+                probeTestSongs(queue.next(LIMIT)) { song ->
+                    library.openForReading(song).use { probeAudio(it.descriptor.fd) }
+                } + peakMemoryLine(runCatching { File("/proc/self/status").readText() }.getOrNull())
+            lines.forEach { Log.i("TiggidyAudio", it) }
+            runOnUiThread { probeLines = lines }
+        }
+            .start()
+    }
+
     private companion object {
         const val LIMIT = 500
     }
@@ -119,12 +144,16 @@ fun QueueScreen(
     onRefresh: () -> Unit,
     onTestWrite: () -> Unit = {},
     testWriteResult: String? = null,
+    onProbeAudio: () -> Unit = {},
+    probeLines: List<String> = emptyList(),
 ) {
     Surface {
         Column(Modifier.safeDrawingPadding().padding(16.dp)) {
             Button(onClick = onRefresh) { Text("Refresh") }
             Button(onClick = onTestWrite) { Text("Test write (first song)") }
             if (testWriteResult != null) Text(testWriteResult)
+            Button(onClick = onProbeAudio) { Text("Probe audio (test files)") }
+            probeLines.forEach { Text(it) }
             Text("${songs.size} songs queued")
             if (songs.isEmpty()) Text("Queue is empty")
             LazyColumn {
