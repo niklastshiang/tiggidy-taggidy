@@ -97,6 +97,14 @@ Pixel 9 Pro XL used for `library` was cleared that day).
   background and a player shows the lines; every SPEC-tags criterion checked.
 - Verify: `scripts/check.sh task`; the manual check on the phone.
 - Files: `library/…`, `debug/DebugSongSink.kt`, tests. Dependencies: tags-6. Size: M
+- **Done 2026-11-29 on the Pixel 6:** with the debug sink on, the trigger job started by itself on
+  new files and wrote SYLT and `.lrc` into test MP3s in `Download/` and `Music/TiggidyTest/` (ID3v2.4
+  and v2.3 kept, UTF-8/UTF-16, `und`, ms, lyrics type; audio bytes identical; the owner's next song
+  untouched). The owner's player Booming showed the two lines from the `.lrc`. Found on the way:
+  (1) since Day 1 no APK carried `libtiggidy_core.so` (fixed in f3e9164); (2) a test copy's tag is
+  rewritten by lofty (values kept, order, terminators and padding change; owner accepted, SPEC-tags
+  decision 5); (3) Booming reads no SYLT, which led to tags-8. A silent MP3 built from zeroed
+  frames does not decode in a real player; player checks need a real MP3.
 
 ### tags-8: Embedded LRC in every format (owner, 2026-11-29)
 
@@ -117,6 +125,9 @@ Pixel 9 Pro XL used for `library` was cleared that day).
   to 12 bytes when its metadata shrinks, and reports success; FLACs with audio, i.e. every real
   song, shrink and grow correctly (checked with real files). The Kotlin test FLAC now carries an
   audio frame. Not reported upstream yet (owner's call).
+- **Phone check passed 2026-11-29:** in a copy whose `.lrc` was removed, Booming showed the two lines
+  from the embedded `USLT` (LRC text; SYLT also present). Test files and the debug sink switch
+  were cleared from the Pixel 6 afterwards.
 
 ## library (SPEC-library.md)
 

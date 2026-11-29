@@ -50,15 +50,15 @@ measured first, on the owner's new phone (Android 17, GrapheneOS).
 ### Phase 3: On the phone
 - [x] tags-6: Reopen by `/proc/self/fd/<n>` (`fd.rs`), the UniFFI exports, a Kotlin test through
       UniFFI
-- [ ] tags-7: `library` uses it: `SongResult.edit` writes `SYLT` for MP3; the debug sink writes
+- [x] tags-7: `library` uses it: `SongResult.edit` writes `SYLT` for MP3; the debug sink writes
       two real lines; the manual check on the phone
 
-- [ ] tags-8: LRC text in the lyrics field of every format (`USLT`, `LYRICS`, `©lyr`) besides `SYLT`;
+- [x] tags-8: LRC text in the lyrics field of every format (`USLT`, `LYRICS`, `©lyr`) besides `SYLT`;
       `library` calls it for every song; the phone check with the owner's player (owner, 2026-11-29)
 
 ### Checkpoint: Complete
-- [ ] Every success criterion of SPEC-tags checked (6 on the phone)
-- [ ] `scripts/check.sh task` green, CI green
+- [x] Every success criterion of SPEC-tags checked (6 on the phone)
+- [x] `scripts/check.sh task` green, CI green
 - [ ] Review with the owner
 
 ## Risks and Mitigations
