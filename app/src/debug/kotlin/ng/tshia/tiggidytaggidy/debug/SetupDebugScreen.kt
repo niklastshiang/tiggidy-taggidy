@@ -35,6 +35,7 @@ import ng.tshia.tiggidytaggidy.library.readPermissionState
 class SetupDebugActivity : ComponentActivity() {
     private var state by mutableStateOf(PermissionState(emptyMap(), false))
     private var interval by mutableStateOf(CheckInterval.DEFAULT)
+    private var debugSink by mutableStateOf(false)
     private val request =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { reload() }
 
@@ -42,7 +43,16 @@ class SetupDebugActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         reload()
         setContent {
-            MaterialTheme { SetupDebugScreen(state, ::grant, interval, ::changeInterval) }
+            MaterialTheme {
+                SetupDebugScreen(
+                    state,
+                    ::grant,
+                    interval,
+                    ::changeInterval,
+                    debugSink,
+                    ::changeDebugSink,
+                )
+            }
         }
     }
 
@@ -54,6 +64,12 @@ class SetupDebugActivity : ComponentActivity() {
     private fun reload() {
         state = readPermissionState(this)
         interval = checkIntervalStore(this).interval
+        debugSink = debugSinkSwitch(this).on
+    }
+
+    private fun changeDebugSink(on: Boolean) {
+        debugSinkSwitch(this).on = on
+        debugSink = on
     }
 
     private fun changeInterval(chosen: CheckInterval) {
@@ -73,7 +89,7 @@ class SetupDebugActivity : ComponentActivity() {
 
 /**
  * One row per requirement with a Grant button when missing, the GrapheneOS hint, and the check
- * interval: one button per choice, the current one marked "(selected)".
+ * interval: one button per choice, the current one marked "(selected)", then the debug sink toggle.
  */
 @Composable
 fun SetupDebugScreen(
@@ -81,6 +97,8 @@ fun SetupDebugScreen(
     onGrant: (Requirement) -> Unit,
     interval: CheckInterval = CheckInterval.DEFAULT,
     onInterval: (CheckInterval) -> Unit = {},
+    debugSink: Boolean = false,
+    onDebugSink: (Boolean) -> Unit = {},
 ) {
     Surface {
         Column(
@@ -100,6 +118,10 @@ fun SetupDebugScreen(
                 val label = choice.label + if (choice == interval) " (selected)" else ""
                 Button(onClick = { onInterval(choice) }) { Text(label) }
             }
+            Button(onClick = { onDebugSink(!debugSink) }, Modifier.padding(top = 12.dp)) {
+                Text("Debug sink: ${if (debugSink) "on" else "off"}")
+            }
+            Text("Acts only on files named tiggidy-test*")
             if (state.grapheneOs) {
                 Text(
                     "GrapheneOS: keep the Network permission on. " +

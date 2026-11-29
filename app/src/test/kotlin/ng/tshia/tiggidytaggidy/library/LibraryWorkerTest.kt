@@ -186,6 +186,11 @@ class LibraryWorkerTest {
     }
 
     @Test
+    fun factoryUsesThePlaceholderWhileNoVariantSinkIsOn() {
+        assertTrue(LibraryWorkerFactory(context).currentSink() is PlaceholderSongSink)
+    }
+
+    @Test
     fun factoryWorkerRunsWithTheRealDependencies() = runBlocking {
         // No permission is granted under Robolectric, so the real run pauses and touches nothing.
         val worker =

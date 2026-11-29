@@ -109,4 +109,28 @@ class SetupDebugScreenTest {
         compose.onNodeWithText("4 h").performScrollTo().performClick()
         assertEquals(listOf(CheckInterval.HOUR_4), chosen)
     }
+
+    @Test
+    fun debugSinkButtonShowsBothStatesAndTheNote() {
+        var on by mutableStateOf(false)
+        compose.setContent { SetupDebugScreen(state(), {}, debugSink = on) }
+        compose.onNodeWithText("Debug sink: off").performScrollTo().assertExists()
+        compose.onNodeWithText("Acts only on files named tiggidy-test*").assertExists()
+        on = true
+        compose.onNodeWithText("Debug sink: on").assertExists()
+        compose.onAllNodesWithText("Debug sink: off").assertCountEquals(0)
+    }
+
+    @Test
+    fun clickingTheDebugSinkButtonReportsTheOppositeValue() {
+        val chosen = mutableListOf<Boolean>()
+        var on by mutableStateOf(false)
+        compose.setContent {
+            SetupDebugScreen(state(), {}, debugSink = on, onDebugSink = { chosen += it })
+        }
+        compose.onNodeWithText("Debug sink: off").performScrollTo().performClick()
+        on = true
+        compose.onNodeWithText("Debug sink: on").performScrollTo().performClick()
+        assertEquals(listOf(true, false), chosen)
+    }
 }

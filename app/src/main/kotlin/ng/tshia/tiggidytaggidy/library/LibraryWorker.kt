@@ -73,6 +73,9 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     private val notice by lazy { PermissionNotifier(context) }
     private val mediaSource by lazy { MediaStoreSource(context) }
 
+    /** The variant sink (debug switch on) or the placeholder; read again for every new run. */
+    internal fun currentSink(): SongSink = variantSongSink(context) ?: PlaceholderSongSink()
+
     override fun createWorker(
         appContext: Context,
         workerClassName: String,
@@ -83,7 +86,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             LibraryRun(
                 MediaIndex(mediaSource, queue),
                 queue,
-                PlaceholderSongSink(),
+                currentSink(),
                 mediaSource::exists,
                 { readPermissionState(context) },
                 { readPluggedIn(context) },

@@ -138,4 +138,17 @@ class SetupDebugActivityTest {
                 .single()
         assertEquals(TimeUnit.HOURS.toMillis(2), info.periodicityInfo!!.repeatIntervalMillis)
     }
+
+    @Test
+    fun togglingTheDebugSinkStoresTheValue() {
+        assertEquals(false, debugSinkSwitch(app).on)
+        ActivityScenario.launch(SetupDebugActivity::class.java).use {
+            compose.onNodeWithText("Debug sink: off").performScrollTo().performClick()
+            compose.onNodeWithText("Debug sink: on").assertExists()
+            assertEquals(true, debugSinkSwitch(app).on)
+            compose.onNodeWithText("Debug sink: on").performScrollTo().performClick()
+            compose.onNodeWithText("Debug sink: off").assertExists()
+        }
+        assertEquals(false, debugSinkSwitch(app).on)
+    }
 }

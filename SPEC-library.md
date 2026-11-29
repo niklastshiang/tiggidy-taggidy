@@ -135,6 +135,13 @@ buttons (owner, 2026-11-29):
 
 The same screen holds the check interval (see "Noticing new songs").
 
+**Debug sink, a switch for tests** (owner, 2026-11-29): in the debug build only, a switch on the
+debug setup screen replaces the placeholder sink with a test sink, so the whole path (background
+write, `.lrc`, `Music/`) can be checked on the phone before `pipeline` exists. It acts only on
+files whose name starts with `tiggidy-test`: it rewrites their first byte unchanged and writes a
+one-line `.lrc`. On any other song it answers NOT_READY, so the run stops there and the owner's
+library is never touched. Off by default; the release build has no switch.
+
 **Notification texts** (progress, "permission missing") are written in English as a first version
 and put to the owner for approval at the module's checkpoint (owner, 2026-11-29). The app re-checks the state
 on every start and every job run; a missing permission pauses the job and shows a notification
