@@ -1,0 +1,158 @@
+# Spec: tags — V1
+
+Status: approved by the owner on 2026-11-29 with the answers to the open questions (1 C, 2 A).
+
+Module `tags` from `CAPABILITY-MAP.md`. Rust, in `core/`, called from Kotlin through UniFFI
+(ADR 0002). Depends on no other module; `pipeline` uses it, `library` hands it the open file.
+
+## Objective
+
+`tags` reads what a song already has and writes what V1 adds: synchronised lyrics. It also
+decides the lyrics part of the owner's bar ("a song is done when synchronised lyrics are
+embedded or sit next to it as an `.lrc` file; an instrumental is marked as one",
+`docs/intent/tiggidy-taggidy.md`). The rest of the bar (mood, genre, basic tags, cover, quality)
+belongs to later modules.
+
+What V1 writes follows the owner's confirmed assumption 3 (`CAPABILITY-MAP.md`, 2026-11-28): an
+`.lrc` file next to every song (written by `library`, text made here) and, for MP3, a `SYLT`
+frame in the file as well. Nothing else in the file changes.
+
+### What it provides
+
+```rust
+/// What a song already has, read once before the pipeline decides what to do.
+pub struct SongTags {
+    pub title: Option<String>, pub artist: Option<String>, pub album: Option<String>,
+    pub duration_ms: u64,
+    pub lyrics: LyricsState,
+}
+pub struct LyricsState {
+    pub synced: Option<Vec<TimedLine>>,  // SYLT (MP3), or LRC text in LYRICS / ©lyr / USLT
+    pub plain: Option<String>,           // USLT (MP3), LYRICS (Vorbis), ©lyr (MP4) without timestamps
+    pub instrumental: bool,              // the `.lrc` marker line, see "Rules"
+}
+pub struct TimedLine { pub start_ms: Option<u32>, pub text: String } // None: a line without a timestamp
+
+fn read_tags(fd: i32) -> Result<SongTags, TagsError>;             // read-only descriptor
+fn write_synced_lyrics(fd: i32, lines: Vec<TimedLine>) -> Result<(), TagsError>; // MP3 only, "rw"
+fn format_lrc(lines: Vec<TimedLine>) -> String;
+fn parse_lrc(text: String) -> Option<Vec<TimedLine>>;            // None: not LRC
+fn lyrics_done(lyrics: LyricsState, lrc_next_to_it: Option<String>) -> bool;
+```
+
+The functions are exported through UniFFI. **Kotlin keeps the descriptor** (`ParcelFileDescriptor.fd`)
+open during the call and closes it afterwards; Rust reopens the same file by the path
+`/proc/self/fd/<n>` with `std::fs::OpenOptions` (read, or read and write), so the core needs no
+`unsafe` (owner, 2026-11-29; this amends ADR 0002's "Rust owns the descriptor"). Whether that
+reopen works for files behind Android's media FUSE layer, for reading and after a write request,
+also from a background job, is settled by a spike first (plan: `tags-1`). `write_synced_lyrics` is what `library`'s `SongResult.edit`
+calls for an MP3; for other formats the edit leaves the file alone and only the `.lrc` is written.
+
+### Rules (tested)
+
+- **Formats read:** the seven MIME types of `library` (MP3, FLAC, Ogg Vorbis, Opus, MP4/M4A,
+  AAC) through `lofty`. A file `lofty` cannot read gives `TagsError::Unreadable`; the song is
+  skipped, never written.
+- **Synced lyrics found** when: an ID3v2 `SYLT` frame with millisecond timestamps (MP3), or a
+  `LYRICS` Vorbis comment (FLAC, Ogg, Opus), `©lyr` (MP4) or `USLT` (MP3) whose text parses as
+  LRC with at least one timestamped line. Several sources: `SYLT` first.
+- **LRC:** `[mm:ss.xx]text` lines, also `[mm:ss.xxx]` and `[mm:ss]` when parsing; header tags
+  (`[ar:…]`, `[ti:…]`, `[offset:…]`) are read (offset applied) and not written; several
+  timestamps on one line give several lines; `format_lrc` writes `[mm:ss.xx]` sorted by time,
+  and a line without a timestamp as plain text (players show it, `lyrics` decides when that
+  happens). Round trip: `parse_lrc(format_lrc(x)) == x` for timestamped lines (tested with
+  property tests over generated input).
+- **SYLT written** as: ID3v2.4 when the file has ID3v2.4, else the file's version; encoding
+  UTF-8 for v2.4 and UTF-16 for v2.3; language `und`; timestamp format milliseconds; content
+  type lyrics; description empty. An existing `SYLT` with the same language and description is
+  replaced; other frames stay untouched. Lines without a timestamp are left out of `SYLT`.
+- **Instrumental marker** (owner, 2026-11-29): an `.lrc` holding exactly the line
+  `[00:00.00]♪ Instrumental ♪` (`instrumental_lrc()` makes it; `parse_lrc` reports it as
+  instrumental). No tag is written for it. Where the decision comes from is `lyrics`' (LRCLIB's
+  `instrumental` flag, or the alignment finding no vocals).
+- **Done** (`lyrics_done`): synced lyrics embedded, or an `.lrc` next to it that parses as LRC,
+  or the instrumental marker.
+
+## Tech Stack
+
+Rust 1.100.1 (edition 2024), `lofty` =0.25.5 (MIT OR Apache-2.0, named in ADR 0002; read on
+2026-11-29: released 2026-10-25, MSRV 1.89, `SynchronizedTextFrame` reads and writes `SYLT`,
+`AudioFile::read_from` / `save_to` work on any Read + Write + Seek + Truncate + Length type),
+UniFFI 0.33.0. A property-test crate for the LRC round trip (`proptest`, dev-dependency;
+version checked when added). Versions go into ADR 0003's table.
+
+## Commands
+
+```sh
+scripts/check.sh fast        # after every change (clippy, fmt, floor)
+scripts/check.sh task        # before every commit (cargo llvm-cov ≥ 95 %, Kotlin tests)
+```
+
+## Project Structure
+
+```
+core/src/tags/mod.rs      read_tags, write_synced_lyrics, lyrics_done, the UniFFI exports
+core/src/tags/lrc.rs      parse_lrc, format_lrc
+core/src/tags/fd.rs       reopen /proc/self/fd/<n> (read, or read and write)
+core/tests/tags_*.rs      round trips on generated files
+app/…/library/            SongResult.edit calls write_synced_lyrics for MP3 (one call site)
+```
+
+## Code Style
+
+Plain functions on values; `lofty` and the descriptor stay at the edges. Errors as one
+`TagsError` enum exported through UniFFI, no panics across the boundary.
+
+## Testing Strategy
+
+- **Unit tests** for LRC parsing and formatting, the `SYLT` mapping, the "synced found" rules and
+  `lyrics_done`; property tests for the LRC round trip.
+- **Round trips on real file structures:** test files are built in code at test time (an MP3 of
+  a few silent frames, a FLAC with STREAMINFO, Ogg and Opus pages with their headers, a minimal
+  MP4), because audio files stay out of git (CONSTRAINTS.md, floor). Each: write, read back,
+  check the lyrics and that the audio bytes after the tag are unchanged.
+- **Coverage:** Rust lines ≥ 95 % (CONSTRAINTS.md). The reopen is covered on the host: a test
+  opens a file, passes its raw descriptor number (`AsRawFd`, safe) and reopens it by
+  `/proc/self/fd/<n>`.
+- **Kotlin:** one Robolectric/JVM test calls `read_tags` through UniFFI on a generated file
+  (the host library is built as for `MainActivityTest`).
+- **On the owner's phone:** the debug sink (SPEC-library) writes a real `SYLT` with two lines
+  into a `tiggidy-test-*.mp3` from the background; read back by the app and by a player.
+
+## Boundaries
+
+- **Always:** leave the audio data untouched; write only `SYLT` (MP3); skip a file `lofty` cannot
+  read; round-trip tests before any change to the write path.
+- **Ask first:** writing anything else into files (other frames, other formats, cover, basic
+  tags); a new dependency; changing the LRC format written.
+- **Never:** re-encode or repair audio; write a file that failed to read; panic across UniFFI.
+
+## Success Criteria
+
+1. `read_tags` returns title, artist, album and duration for generated files of all seven MIME
+   types, and `Unreadable` for a broken one.
+2. Synced lyrics are found in `SYLT`, in LRC text in `USLT`, `LYRICS` and `©lyr`; plain lyrics
+   are reported as plain.
+3. `write_synced_lyrics` adds or replaces one `SYLT` in an MP3; a second read returns the same
+   lines; all other frames and the audio bytes are unchanged.
+4. `format_lrc` / `parse_lrc` round-trip; the offset header and multi-timestamp lines are handled.
+5. `lyrics_done` is true for embedded synced lyrics, a parsing `.lrc`, or the instrumental
+   marker, and false otherwise.
+6. On the owner's phone, the debug sink writes `SYLT` into a test MP3 from the background, and a
+   player shows the synced lyrics.
+7. `scripts/check.sh task` green; Rust line coverage ≥ 95 %.
+
+## Out of Scope (Deferred)
+
+- Basic tags, mood, genre, cover, quality (later modules).
+- Embedding synced lyrics in FLAC, Ogg, Opus or MP4 (only read in V1; the `.lrc` covers them).
+- `USLT` plain lyrics written alongside `SYLT`.
+
+## Decisions (owner, 2026-11-29)
+
+1. **How Rust gets the file:** option C, reopen `/proc/self/fd/<n>` by path; no `unsafe`, Kotlin
+   keeps and closes the descriptor. Settled first by the spike `tags-1` on the owner's phone; if
+   it fails, the question goes back to the owner (A: one registered `unsafe` exception; B: a
+   callback interface).
+2. **Instrumental marker:** option A, the `.lrc` line `[00:00.00]♪ Instrumental ♪`; no tag.
+3. Where the instrumental decision comes from is the `lyrics` spec's.
