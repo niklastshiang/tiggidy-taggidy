@@ -56,6 +56,10 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
 - **In scope:** audio rows of the media index whose `RELATIVE_PATH` starts with `Music/` or
   `Download/`, on any external volume, with one of the MIME types `audio/mpeg`, `audio/flac`,
   `audio/ogg`, `audio/opus`, `audio/mp4`, `audio/x-m4a`, `audio/aac`.
+- **Gone songs leave the queue** (2026-11-29, found on the owner's phone): when a song's turn
+  comes, the run first checks that its media-index row still exists; a deleted song is removed
+  from the queue and never handed to `pipeline`. An error while checking stops the run and keeps
+  the song queued.
 - **Never touched:** anything outside those folders; rows with `IS_PENDING = 1` (another app is
   still writing them); files the app did not open through the media index.
 - **New** means a row whose URI the queue does not know yet, found among the rows with a

@@ -1,5 +1,6 @@
 package ng.tshia.tiggidytaggidy.library
 
+import android.net.Uri
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -35,6 +36,7 @@ class LibraryRun(
     private val index: MediaIndex,
     private val queue: SongQueue,
     private val sink: SongSink,
+    private val exists: (Uri) -> Boolean,
     private val permissions: () -> PermissionState,
     private val pluggedIn: () -> Boolean,
     private val budget: () -> WorkBudget,
@@ -66,6 +68,11 @@ class LibraryRun(
             if (!pluggedIn()) return StopReason.UNPLUGGED
             if (!work.mayStartAnotherSong()) return StopReason.BUDGET
             val song = queue.next(1).firstOrNull() ?: return StopReason.EMPTY
+            if (!exists(song.uri)) {
+                // The file is gone: the song would stay queued for ever otherwise.
+                queue.remove(song)
+                continue
+            }
             when (sink.process(song)) {
                 SinkResult.DONE -> {
                     queue.markDone(song)

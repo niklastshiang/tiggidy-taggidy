@@ -71,6 +71,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     private val queue by lazy { SongQueue(QueueDatabase(context)) }
     private val progress by lazy { ProgressNotifier(context) }
     private val notice by lazy { PermissionNotifier(context) }
+    private val mediaSource by lazy { MediaStoreSource(context) }
 
     override fun createWorker(
         appContext: Context,
@@ -80,9 +81,10 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
         if (workerClassName != LibraryWorker::class.java.name) return null
         val newRun = {
             LibraryRun(
-                MediaIndex(MediaStoreSource(context), queue),
+                MediaIndex(mediaSource, queue),
                 queue,
                 PlaceholderSongSink(),
+                mediaSource::exists,
                 { readPermissionState(context) },
                 { readPluggedIn(context) },
                 { WorkBudget(SystemClock::elapsedRealtime) },

@@ -81,6 +81,11 @@ class SongQueue(private val db: QueueDatabase) {
     /** Marks [song] as skipped. */
     fun markSkipped(song: Song) = setState(song, QueueState.SKIPPED)
 
+    /** Deletes [song] from the queue; its state and origin then read as null. */
+    fun remove(song: Song) {
+        db.writableDatabase.delete("songs", "uri = ?", arrayOf(song.uri.toString()))
+    }
+
     /** Puts [song] back in the queue; its origin stays. */
     fun requeue(song: Song) = setState(song, QueueState.QUEUED)
 

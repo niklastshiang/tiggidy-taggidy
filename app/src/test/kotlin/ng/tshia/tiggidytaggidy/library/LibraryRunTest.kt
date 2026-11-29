@@ -39,6 +39,8 @@ private class CountingSource(private val count: Int) : MediaSource {
             )
         }
     }
+
+    override fun exists(uri: Uri) = true
 }
 
 private class RecordingSink(val answers: (Song) -> SinkResult = { SinkResult.DONE }) : SongSink {
@@ -105,11 +107,13 @@ class LibraryRunTest {
         permissions: PermissionState = state(),
         pluggedIn: () -> Boolean = { true },
         cutoffMs: Long = 1_000L,
+        exists: (Uri) -> Boolean = { true },
     ) =
         LibraryRun(
             MediaIndex(source, queue),
             queue,
             sink,
+            exists,
             { permissions },
             pluggedIn,
             { WorkBudget({ clock }, cutoffMs) },
@@ -264,6 +268,61 @@ class LibraryRunTest {
         job.cancelAndJoin()
         assertEquals(listOf("clear"), progress.events)
         assertEquals(2, queue.queuedCount())
+    }
+
+    private fun media(id: Int) = Uri.parse("content://media/external/audio/media/$id")
+
+    @Test
+    fun aGoneSongIsRemovedNeverHandedOverAndTheNextOneIsHandedOver() = runBlocking {
+        val sink = RecordingSink()
+        val outcome = run(CountingSource(3), sink, exists = { it != media(2) }).run()
+        assertEquals(RunOutcome.HandedOver(2, StopReason.EMPTY), outcome)
+        assertEquals(listOf("track1.mp3", "track3.mp3"), sink.seen)
+        assertEquals(0, queue.queuedCount())
+        assertNull(queue.state(queue.skippedSong("track2.mp3")))
+        assertEquals(QueueState.DONE, queue.state(queue.skippedSong("track3.mp3")))
+        assertEquals(listOf("update(1,2)", "update(2,0)", "clear"), progress.events)
+    }
+
+    @Test
+    fun aRunWhereEverySongIsGoneEndsEmptyWithNothingDone() = runBlocking {
+        val sink = RecordingSink()
+        val outcome = run(CountingSource(3), sink, exists = { false }).run()
+        assertEquals(RunOutcome.HandedOver(0, StopReason.EMPTY), outcome)
+        assertEquals(emptyList<String>(), sink.seen)
+        assertEquals(0, queue.queuedCount())
+        assertNull(queue.state(queue.skippedSong("track1.mp3")))
+    }
+
+    @Test
+    fun aGoneSongIsStillCheckedAgainstTheBudgetAndPlugStateOfTheNextTurn() = runBlocking {
+        var plugged = true
+        val outcome =
+            run(
+                    CountingSource(3),
+                    RecordingSink(),
+                    pluggedIn = { plugged },
+                    exists = {
+                        plugged = false
+                        false
+                    },
+                )
+                .run()
+        assertEquals(RunOutcome.HandedOver(0, StopReason.UNPLUGGED), outcome)
+        assertEquals(2, queue.queuedCount())
+    }
+
+    @Test
+    fun aFailingExistsCheckPropagatesAndLeavesTheSongQueued() {
+        val sink = RecordingSink()
+        val failure = runCatching {
+            runBlocking { run(CountingSource(2), sink, exists = { error("index down") }).run() }
+        }
+        assertEquals("index down", failure.exceptionOrNull()?.message)
+        assertEquals(emptyList<String>(), sink.seen)
+        assertEquals(2, queue.queuedCount())
+        assertEquals(QueueState.QUEUED, queue.state(queue.skippedSong("track1.mp3")))
+        assertEquals(listOf("clear"), progress.events)
     }
 
     @Test

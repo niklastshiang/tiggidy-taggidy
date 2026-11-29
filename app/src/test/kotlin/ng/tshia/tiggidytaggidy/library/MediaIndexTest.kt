@@ -26,6 +26,8 @@ private class FakeSource : MediaSource {
         onQuery()
         return rows[volume].orEmpty()
     }
+
+    override fun exists(uri: Uri) = true
 }
 
 @RunWith(RobolectricTestRunner::class)

@@ -28,6 +28,9 @@ interface MediaSource {
 
     /** Audio rows of [volume] with a GENERATION_MODIFIED above [generation]; all rows if null. */
     fun rowsModifiedAbove(volume: String, generation: Long?): List<MediaRow>
+
+    /** Whether the media index still has a row for [uri]; a pending row counts. */
+    fun exists(uri: Uri): Boolean
 }
 
 /** Reads the media index into the song queue (SPEC-library, scope rules). */
@@ -105,6 +108,19 @@ class MediaStoreSource(private val context: Context) : MediaSource {
                 }
             }
         }
+    }
+
+    override fun exists(uri: Uri): Boolean {
+        val args = Bundle()
+        args.putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_INCLUDE)
+        // No cursor must not look like a deleted file: the song would be dropped from the queue.
+        val cursor =
+            checkNotNull(
+                context.contentResolver.query(uri, arrayOf(MediaStore.Audio.Media._ID), args, null),
+            ) {
+                "The media index returned no cursor for $uri"
+            }
+        return cursor.use { it.moveToFirst() }
     }
 
     private companion object {

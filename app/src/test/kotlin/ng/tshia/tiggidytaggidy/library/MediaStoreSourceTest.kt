@@ -16,6 +16,7 @@ import android.provider.MediaStore
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -168,6 +169,33 @@ class MediaStoreSourceTest {
                 .getStringArray(android.content.ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS)!!
                 .toList(),
         )
+    }
+
+    private val itemUri =
+        MediaStore.Audio.Media.getContentUri("v2").buildUpon().appendPath("5").build()
+
+    @Test
+    fun existsIsTrueWhenTheRowIsThereAndAsksForIdIncludingPending() {
+        provider.cursorRows = listOf(arrayOf(5L))
+        assertTrue(source.exists(itemUri))
+        assertEquals(itemUri, provider.queryUri)
+        assertEquals(listOf(MediaStore.Audio.Media._ID), provider.projection!!.toList())
+        assertEquals(
+            MediaStore.MATCH_INCLUDE,
+            provider.queryArgs!!.getInt(MediaStore.QUERY_ARG_MATCH_PENDING),
+        )
+    }
+
+    @Test
+    fun existsIsFalseWhenNoRowIsThere() {
+        provider.cursorRows = emptyList()
+        assertFalse(source.exists(itemUri))
+    }
+
+    @Test
+    fun existsFailsOnAMissingCursorInsteadOfLookingGone() {
+        provider.answersWithoutCursor = true
+        assertThrows(IllegalStateException::class.java) { source.exists(itemUri) }
     }
 
     @Test

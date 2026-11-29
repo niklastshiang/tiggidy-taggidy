@@ -28,6 +28,8 @@ private class NoSource(private val failing: () -> Boolean) : MediaSource {
     override fun generation(volume: String) = 0L
 
     override fun rowsModifiedAbove(volume: String, generation: Long?) = emptyList<MediaRow>()
+
+    override fun exists(uri: android.net.Uri) = true
 }
 
 private object NoProgress : Progress {
@@ -66,6 +68,8 @@ private class FiveSongs : MediaSource {
                 false,
             )
         }
+
+    override fun exists(uri: android.net.Uri) = true
 }
 
 @RunWith(RobolectricTestRunner::class)
@@ -120,6 +124,7 @@ class LibraryWorkerTest {
                                     MediaIndex(source ?: NoSource { failing }, queue),
                                     queue,
                                     sink,
+                                    { true },
                                     { permissions },
                                     { plugged },
                                     { WorkBudget({ clock }, 1_000L) },

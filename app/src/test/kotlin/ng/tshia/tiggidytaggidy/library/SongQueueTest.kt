@@ -133,6 +133,23 @@ class SongQueueTest {
     }
 
     @Test
+    fun removeDeletesTheRowAndLeavesTheOthers() {
+        queue.enqueue(primary, listOf(song(1, 1), song(2, 2)), 2)
+        queue.remove(song(1, 1))
+        assertNull(queue.state(song(1, 1)))
+        assertNull(queue.origin(song(1, 1)))
+        assertEquals(listOf(2), uris(queue.next(10)))
+        assertEquals(1, queue.queuedCount())
+    }
+
+    @Test
+    fun removingAnUnknownSongChangesNothing() {
+        queue.enqueue(primary, listOf(song(1, 1)), 1)
+        queue.remove(song(9, 9))
+        assertEquals(listOf(1), uris(queue.next(10)))
+    }
+
+    @Test
     fun requeueSkippedBringsEverySkippedSongBackAndLeavesTheRest() {
         queue.enqueue(primary, listOf(song(1, 1), song(2, 2), song(3, 3)), 5)
         queue.markSkipped(song(1, 1))
