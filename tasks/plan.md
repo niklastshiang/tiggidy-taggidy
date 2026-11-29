@@ -60,7 +60,7 @@ runs inside the app.
 ### Checkpoint: Complete
 - [x] Every success criterion of SPEC-models checked (1–4 on the phone)
 - [x] `scripts/check.sh task` green, CI green
-- [ ] Review with the owner
+- [x] Review with the owner (accepted, owner, 2026-11-29)
 
 ## Risks and Mitigations
 

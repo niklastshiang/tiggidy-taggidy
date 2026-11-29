@@ -1,6 +1,7 @@
 # Spec: models — V1
 
-Status: approved by the owner on 2026-11-29 (source of the files: option A).
+Status: approved by the owner on 2026-11-29 (source of the files: option A); built, checked on the
+owner's Pixel 6 and accepted by the owner on 2026-11-29.
 
 Module `models` from `CAPABILITY-MAP.md`. Kotlin (download, consent state) and Rust (ONNX Runtime
 sessions). Depends on no other module; `lyrics` uses it.
