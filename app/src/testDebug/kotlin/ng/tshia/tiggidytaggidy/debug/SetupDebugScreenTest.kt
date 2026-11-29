@@ -8,6 +8,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.library.PermissionState
 import ng.tshia.tiggidytaggidy.library.Requirement
 import org.junit.Assert.assertEquals
@@ -74,5 +76,25 @@ class SetupDebugScreenTest {
         compose.onAllNodesWithText(hint).assertCountEquals(0)
         graphene = true
         compose.onNodeWithText(hint).assertExists()
+    }
+
+    @Test
+    fun showsOneRowPerIntervalAndMarksTheCurrentOne() {
+        compose.setContent {
+            SetupDebugScreen(state(), {}, CheckInterval.HOUR_1, {})
+        }
+        listOf("15 min", "30 min", "2 h", "4 h").forEach {
+            compose.onNodeWithText(it).assertExists()
+        }
+        compose.onAllNodesWithText("selected", substring = true).assertCountEquals(1)
+        compose.onNodeWithText("1 h (selected)").assertExists()
+    }
+
+    @Test
+    fun clickingAnIntervalReportsIt() {
+        val chosen = mutableListOf<CheckInterval>()
+        compose.setContent { SetupDebugScreen(state(), {}, CheckInterval.MIN_15, { chosen += it }) }
+        compose.onNodeWithText("4 h").performScrollTo().performClick()
+        assertEquals(listOf(CheckInterval.HOUR_4), chosen)
     }
 }

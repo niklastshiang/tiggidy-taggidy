@@ -106,6 +106,17 @@ phone later, when the owner hands over the phone (see backlog). SPEC-library, AD
 - Files: `library/LibraryWorker.kt`, `library/SongSink.kt`, `library/CheckInterval.kt`,
   `debug/SetupDebugScreen.kt`, `TiggidyApp.kt`, tests
 - Dependencies: library-4, library-5. Size: M
+- **Done 2026-11-29 (JVM part; the phone step is in "Phone steps for library"):** `CheckInterval.kt`,
+  `Power.kt`, `SongSink.kt` (with `PlaceholderSongSink`, which logs and returns false, so nothing is
+  marked done before `pipeline` exists), `LibraryRun.kt` (one mutex for all runs),
+  `LibraryScheduler.kt` (trigger work and periodic work, "unmetered" only), `LibraryWorker.kt`,
+  `TiggidyApp.kt` (WorkManager with the worker factory); interval buttons on the debug setup
+  screen. A failed run is logged and still re-registers the trigger; a periodic run brings back a
+  lost trigger; one queue database per process. WorkManager added to the app (approved
+  2026-11-28). 35 new tests; 99 Kotlin tests in all, Kotlin line coverage 99.18 %;
+  `scripts/check.sh task` green. Noticed: `PowerTest` calls the deprecated `sendStickyBroadcast`
+  by reflection to set up the battery broadcast, because warnings are errors and Robolectric has
+  no other way to post a sticky broadcast.
 
 ### library-7: Work in job pieces
 
@@ -164,6 +175,12 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       button, each row turns "granted" on return; the GrapheneOS hint is shown (if not:
       `adb shell getprop ro.build.host`, `ro.build.fingerprint`, `ro.build.display.id` and fix
       `isGrapheneOs`). Owner: review the row and hint texts (first version).
+- [ ] library-6: `adb shell dumpsys jobscheduler | grep -A3 ng.tshia.tiggidytaggidy` shows the
+      trigger job (content URI, unmetered) and the periodic job at 15 min, and no charging
+      constraint; change the interval on the debug setup screen, the periodic job follows. Unplug,
+      download a song: the queue screen lists it (NEW), and `adb logcat -s TiggidySink:I` stays
+      quiet. Plug into a mains charger on Wi-Fi: "reached sink" for that song within the interval.
+      Restart the phone: the interval is still the chosen one.
 
 ## Backlog from the kickoff
 

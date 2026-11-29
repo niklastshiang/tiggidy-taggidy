@@ -1,0 +1,105 @@
+package ng.tshia.tiggidytaggidy.library
+
+import android.content.Context
+import android.provider.MediaStore
+import androidx.work.Configuration
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.testing.SynchronousExecutor
+import androidx.work.testing.WorkManagerTestInitHelper
+import java.util.concurrent.TimeUnit
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+@RunWith(RobolectricTestRunner::class)
+class LibrarySchedulerTest {
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private lateinit var manager: WorkManager
+    private lateinit var scheduler: LibraryScheduler
+
+    @Before
+    fun initWorkManager() {
+        val config = Configuration.Builder().setExecutor(SynchronousExecutor()).build()
+        WorkManagerTestInitHelper.initializeTestWorkManager(context, config)
+        manager = WorkManager.getInstance(context)
+        scheduler = LibraryScheduler(manager)
+    }
+
+    private fun infos(name: String) = manager.getWorkInfosForUniqueWork(name).get()
+
+    private fun ids() =
+        listOf(LibraryScheduler.TRIGGER_WORK, LibraryScheduler.PERIODIC_WORK).map {
+            infos(it).single().id
+        }
+
+    private fun repeatMillis() =
+        infos(LibraryScheduler.PERIODIC_WORK).single().periodicityInfo!!.repeatIntervalMillis
+
+    @Test
+    fun startCreatesBothUniqueWorks() {
+        scheduler.start(CheckInterval.MIN_30)
+        assertEquals(1, infos(LibraryScheduler.TRIGGER_WORK).size)
+        assertEquals(1, infos(LibraryScheduler.PERIODIC_WORK).size)
+    }
+
+    @Test
+    fun triggerWatchesAudioWithDescendantsOnUnmeteredWithoutCharging() {
+        scheduler.start(CheckInterval.DEFAULT)
+        val info = infos(LibraryScheduler.TRIGGER_WORK).single()
+        assertTrue(LibraryScheduler.TRIGGER_TAG in info.tags)
+        assertEquals(NetworkType.UNMETERED, info.constraints.requiredNetworkType)
+        assertFalse(info.constraints.requiresCharging())
+        val trigger = info.constraints.contentUriTriggers.single()
+        assertEquals(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, trigger.uri)
+        assertTrue(trigger.isTriggeredForDescendants)
+    }
+
+    @Test
+    fun periodicRunsAtTheIntervalOnUnmeteredWithoutCharging() {
+        scheduler.start(CheckInterval.HOUR_2)
+        val info = infos(LibraryScheduler.PERIODIC_WORK).single()
+        assertEquals(TimeUnit.HOURS.toMillis(2), repeatMillis())
+        assertEquals(NetworkType.UNMETERED, info.constraints.requiredNetworkType)
+        assertFalse(info.constraints.requiresCharging())
+        assertTrue(info.constraints.contentUriTriggers.isEmpty())
+        assertFalse(LibraryScheduler.TRIGGER_TAG in info.tags)
+    }
+
+    @Test
+    fun startTwiceKeepsOneOfEach() {
+        scheduler.start(CheckInterval.MIN_15)
+        val before = ids()
+        scheduler.start(CheckInterval.HOUR_4)
+        assertEquals(before, ids())
+        assertEquals(TimeUnit.MINUTES.toMillis(15), repeatMillis())
+    }
+
+    @Test
+    fun changeIntervalStoresItAndUpdatesTheSameWork() {
+        val store =
+            CheckIntervalStore(context.getSharedPreferences("scheduler-test", Context.MODE_PRIVATE))
+        scheduler.start(CheckInterval.MIN_15)
+        val before = ids()
+        scheduler.changeInterval(store, CheckInterval.HOUR_1)
+        assertEquals(CheckInterval.HOUR_1, store.interval)
+        assertEquals(before, ids())
+        assertEquals(TimeUnit.HOURS.toMillis(1), repeatMillis())
+    }
+
+    @Test
+    fun appendOrReplaceQueuesBehindTheExistingTrigger() {
+        scheduler.enqueueTrigger()
+        scheduler.enqueueTrigger(ExistingWorkPolicy.APPEND_OR_REPLACE)
+        val states = infos(LibraryScheduler.TRIGGER_WORK).map { it.state }
+        assertEquals(2, states.size)
+        assertTrue(states.all { it == WorkInfo.State.ENQUEUED || it == WorkInfo.State.BLOCKED })
+    }
+}

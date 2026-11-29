@@ -11,10 +11,19 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.Configuration
+import androidx.work.WorkManager
+import androidx.work.testing.SynchronousExecutor
+import androidx.work.testing.WorkManagerTestInitHelper
+import java.util.concurrent.TimeUnit
+import ng.tshia.tiggidytaggidy.library.CheckInterval
+import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.Requirement
+import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Before
@@ -31,6 +40,10 @@ class SetupDebugActivityTest {
 
     @Before
     fun denyEverything() {
+        WorkManagerTestInitHelper.initializeTestWorkManager(
+            app,
+            Configuration.Builder().setExecutor(SynchronousExecutor()).build(),
+        )
         shadowOf(app)
             .denyPermissions(
                 Manifest.permission.READ_MEDIA_AUDIO,
@@ -93,5 +106,22 @@ class SetupDebugActivityTest {
             compose.onNodeWithText("READ_MEDIA_AUDIO: granted").assertExists()
             compose.onNodeWithText("MANAGE_MEDIA: granted").assertExists()
         }
+    }
+
+    @Test
+    fun selectingAnIntervalStoresItAndReschedulesThePeriodicRun() {
+        LibraryScheduler(WorkManager.getInstance(app)).start(CheckInterval.DEFAULT)
+        ActivityScenario.launch(SetupDebugActivity::class.java).use {
+            compose.onNodeWithText("15 min (selected)").assertExists()
+            compose.onNodeWithText("2 h").performScrollTo().performClick()
+            compose.onNodeWithText("2 h (selected)").assertExists()
+        }
+        assertEquals(CheckInterval.HOUR_2, checkIntervalStore(app).interval)
+        val info =
+            WorkManager.getInstance(app)
+                .getWorkInfosForUniqueWork(LibraryScheduler.PERIODIC_WORK)
+                .get()
+                .single()
+        assertEquals(TimeUnit.HOURS.toMillis(2), info.periodicityInfo!!.repeatIntervalMillis)
     }
 }

@@ -1,0 +1,67 @@
+package ng.tshia.tiggidytaggidy.library
+
+import android.provider.MediaStore
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
+
+/**
+ * Registers the library's two background jobs: a one-time run on a content-URI trigger and a
+ * periodic run. Both need an unmetered network, never charging (SPEC-library).
+ */
+class LibraryScheduler(private val workManager: WorkManager) {
+
+    /** Registers the trigger run; [policy] KEEP leaves a waiting one alone. */
+    fun enqueueTrigger(policy: ExistingWorkPolicy = ExistingWorkPolicy.KEEP) {
+        val constraints =
+            Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.UNMETERED)
+                .addContentUriTrigger(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, true)
+                .build()
+        val request =
+            OneTimeWorkRequestBuilder<LibraryWorker>()
+                .setConstraints(constraints)
+                .addTag(TRIGGER_TAG)
+                .build()
+        workManager.enqueueUniqueWork(TRIGGER_WORK, policy, request)
+    }
+
+    /** Registers the periodic run at [interval]. */
+    fun schedulePeriodic(interval: CheckInterval, policy: ExistingPeriodicWorkPolicy) {
+        val constraints =
+            Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build()
+        val request =
+            PeriodicWorkRequestBuilder<LibraryWorker>(interval.minutes, TimeUnit.MINUTES)
+                .setConstraints(constraints)
+                .build()
+        workManager.enqueueUniquePeriodicWork(PERIODIC_WORK, policy, request)
+    }
+
+    /** Makes sure both jobs exist; existing ones are kept. */
+    fun start(interval: CheckInterval) {
+        enqueueTrigger(ExistingWorkPolicy.KEEP)
+        schedulePeriodic(interval, ExistingPeriodicWorkPolicy.KEEP)
+    }
+
+    /** Stores [interval] and re-schedules the periodic run at once. */
+    fun changeInterval(store: CheckIntervalStore, interval: CheckInterval) {
+        store.interval = interval
+        schedulePeriodic(interval, ExistingPeriodicWorkPolicy.UPDATE)
+    }
+
+    companion object {
+        /** Unique name of the trigger run. */
+        const val TRIGGER_WORK = "library-trigger"
+
+        /** Unique name of the periodic run. */
+        const val PERIODIC_WORK = "library-periodic"
+
+        /** Tag that marks a run as coming from the trigger work. */
+        const val TRIGGER_TAG = "library-trigger"
+    }
+}
