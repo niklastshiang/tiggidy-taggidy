@@ -48,7 +48,7 @@ something visible on the phone or in a test.
 - [x] Review with the owner before Phase 2 (2026-11-29)
 
 ### Phase 2: Finding songs
-- [ ] library-2: Scope rules and the `Song` model
+- [x] library-2: Scope rules and the `Song` model
 - [ ] library-3: The queue (SQLite): backlog once, then new songs by generation
 - [ ] library-4: Reading the media index into the queue (MediaStore adapter)
 

@@ -38,6 +38,8 @@ phone later, when the owner hands over the phone (see backlog). SPEC-library, AD
 - Verify: `scripts/check.sh task`
 - Files: `library/Scope.kt`, `library/Song.kt`, tests
 - Dependencies: library-1 checkpoint. Size: S
+- **Done 2026-11-29:** `Scope.kt`, `Song.kt`; 11 new tests (`ScopeTest` 8, `SongTest` 3), 14 Kotlin
+  tests in all, Kotlin line coverage 100 %; `scripts/check.sh task` green.
 
 ### library-3: The queue
 
