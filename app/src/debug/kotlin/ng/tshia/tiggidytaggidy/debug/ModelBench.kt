@@ -1,6 +1,9 @@
 package ng.tshia.tiggidytaggidy.debug
 
+import android.content.Context
+import android.content.Intent
 import android.util.Log
+import androidx.core.content.ContextCompat
 import java.io.File
 import ng.tshia.tiggidytaggidy.core.ModelBench
 import ng.tshia.tiggidytaggidy.core.ModelKind
@@ -17,11 +20,23 @@ enum class BenchCase(val label: String, val file: String, val kind: ModelKind) {
     DEMUCS("demucs", "htdemucs.onnx", ModelKind.DEMUCS),
 }
 
-/** Whether the bench runs with the screen in front or from a WorkManager job. */
+/**
+ * Whether the bench runs with the screen in front, from a WorkManager job, or in a foreground
+ * service that the job tries to start.
+ */
 enum class BenchMode(val label: String) {
     FOREGROUND("foreground"),
     JOB("job"),
+    FGS("fgs"),
 }
+
+/**
+ * The mode of a launch: the `mode` extra by its label wins, then the older `job` flag, else in
+ * front.
+ */
+fun parseBenchMode(mode: String?, job: Boolean): BenchMode =
+    BenchMode.entries.firstOrNull { it.label == mode }
+        ?: if (job) BenchMode.JOB else BenchMode.FOREGROUND
 
 /** The case named by the intent extra, or null. */
 fun parseBenchCase(name: String?): BenchCase? = BenchCase.entries.firstOrNull { it.label == name }
@@ -39,8 +54,16 @@ object BenchHooks {
         benchModel(path, case.kind, lean, BENCH_THREADS)
     }
     @Volatile
+    var startService: (Context, Intent) -> Unit = { context, intent ->
+        ContextCompat.startForegroundService(context, intent)
+    }
+    @Volatile var cpuset: (path: String) -> String? = ::readTrimmed
+    @Volatile
     var status: () -> String? = { runCatching { File("/proc/self/status").readText() }.getOrNull() }
 }
+
+/** The trimmed text of the file at [path], or null when it cannot be read. */
+fun readTrimmed(path: String): String? = runCatching { File(path).readText().trim() }.getOrNull()
 
 private fun mbOrUnknown(mb: Long?) = mb?.toString() ?: "unknown"
 
@@ -89,3 +112,38 @@ fun runBenchLine(
 /** [runBenchLine], logged as the single line of the run. */
 fun runAndLogBench(filesDir: File, caseName: String?, lean: Boolean, mode: BenchMode): String =
     runBenchLine(filesDir, caseName, lean, mode).also { Log.i(MODELS_TAG, it) }
+
+/** The line a job logs when it starts: which variant ran (battery optimisation) and where. */
+fun formatJobStartLine(mode: BenchMode, ignoringBatteryOptimizations: Boolean, cpuset: String?) =
+    "mode=${mode.label} job-start ignoringBatteryOptimizations=$ignoringBatteryOptimizations " +
+        "cpuset=${cpuset ?: "unknown"}"
+
+/** The line a job logs after it tried to start the service; [failure] is null on success. */
+fun formatFgsStartLine(failure: Throwable?): String =
+    if (failure == null) {
+        "mode=fgs start=ok"
+    } else {
+        val text = "${failure.javaClass.simpleName}: ${failure.message.orEmpty()}"
+        "mode=fgs start=failed reason=${text.replace('\n', ' ')}"
+    }
+
+/** The cpuset of one thread and of the process; [phase] is `begin` or `end` of the run. */
+fun formatCpusetLine(phase: String, tid: Int, thread: String?, process: String?) =
+    "mode=fgs cpuset phase=$phase tid=$tid thread=${thread ?: "unknown"} " +
+        "process=${process ?: "unknown"}"
+
+/** Reads the cpuset of the calling thread [tid] and of the process through [BenchHooks]. */
+fun readCpusetLine(phase: String, tid: Int): String =
+    formatCpusetLine(
+        phase,
+        tid,
+        BenchHooks.cpuset("/proc/self/task/$tid/cpuset"),
+        BenchHooks.cpuset("/proc/self/cpuset"),
+    )
+
+/** The service's run on the calling thread: cpuset, the bench, cpuset again; all logged. */
+fun runFgsBench(filesDir: File, caseName: String?, lean: Boolean, tid: Int) {
+    Log.i(MODELS_TAG, readCpusetLine("begin", tid))
+    runAndLogBench(filesDir, caseName, lean, BenchMode.FGS)
+    Log.i(MODELS_TAG, readCpusetLine("end", tid))
+}

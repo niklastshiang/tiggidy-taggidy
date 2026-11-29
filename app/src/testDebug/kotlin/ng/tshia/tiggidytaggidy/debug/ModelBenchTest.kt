@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.debug
 
 import android.app.Application
+import android.app.Notification
 import android.content.Intent
 import android.os.Looper
 import android.widget.TextView
@@ -21,6 +22,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowLog
@@ -32,12 +34,16 @@ private val BENCH =
 @RunWith(RobolectricTestRunner::class)
 class ModelBenchTest {
     private val app: Application = ApplicationProvider.getApplicationContext()
+    private val defaultStart = BenchHooks.startService
+    private val defaultCpuset: (String) -> String? = ::readTrimmed
     private val calls = mutableListOf<Triple<String, BenchCase, Boolean>>()
 
     @Before
     fun fakeTheCore() {
         File(app.filesDir, "models").mkdirs()
         BenchHooks.status = { STATUS }
+        BenchHooks.cpuset = { path -> if (path.endsWith("/cpuset")) "/cs${path.length}" else null }
+        BenchHooks.startService = defaultStart
         BenchHooks.bench = { path, case, lean ->
             calls += Triple(path, case, lean)
             BENCH
@@ -47,6 +53,7 @@ class ModelBenchTest {
 
     @After
     fun cleanUp() {
+        BenchHooks.startService = defaultStart
         File(app.filesDir, "models").deleteRecursively()
     }
 
@@ -166,8 +173,9 @@ class ModelBenchTest {
         manager.enqueue(request).result.get()
         assertEquals(WorkInfo.State.SUCCEEDED, manager.getWorkInfoById(request.id).get()?.state)
         val log = lines()
-        assertEquals(1, log.size)
-        assertTrue(log[0], log[0].startsWith("case=demucs lean=true mode=job open=120"))
+        assertEquals(2, log.size)
+        assertTrue(log[0], log[0].startsWith("mode=job job-start ignoringBatteryOptimizations="))
+        assertTrue(log[1], log[1].startsWith("case=demucs lean=true mode=job open=120"))
     }
 
     private fun launch(vararg extras: Pair<String, Any>) =
@@ -211,7 +219,181 @@ class ModelBenchTest {
             assertEquals(androidx.lifecycle.Lifecycle.State.DESTROYED, scenario.state)
         }
         val log = lines()
-        assertEquals(1, log.size)
-        assertTrue(log[0], log[0].startsWith("case=mms lean=false mode=job open=120"))
+        assertEquals(2, log.size)
+        assertTrue(log[1], log[1].startsWith("case=mms lean=false mode=job open=120"))
+    }
+
+    @Test
+    fun theModeExtraWinsOverTheJobFlag() {
+        assertEquals(BenchMode.FGS, parseBenchMode("fgs", false))
+        assertEquals(BenchMode.FGS, parseBenchMode("fgs", true))
+        assertEquals(BenchMode.JOB, parseBenchMode("job", false))
+        assertEquals(BenchMode.FOREGROUND, parseBenchMode("foreground", true))
+        assertEquals(BenchMode.JOB, parseBenchMode(null, true))
+        assertEquals(BenchMode.JOB, parseBenchMode("other", true))
+        assertEquals(BenchMode.FOREGROUND, parseBenchMode(null, false))
+    }
+
+    @Test
+    fun theLogLinesOfTheFgsModeHaveTheirFormats() {
+        assertEquals(
+            "mode=fgs job-start ignoringBatteryOptimizations=true cpuset=/background",
+            formatJobStartLine(BenchMode.FGS, true, "/background"),
+        )
+        assertEquals(
+            "mode=job job-start ignoringBatteryOptimizations=false cpuset=unknown",
+            formatJobStartLine(BenchMode.JOB, false, null),
+        )
+        assertEquals("mode=fgs start=ok", formatFgsStartLine(null))
+        assertEquals(
+            "mode=fgs start=failed reason=IllegalStateException: not allowed a b",
+            formatFgsStartLine(IllegalStateException("not allowed\na b")),
+        )
+        assertEquals(
+            "mode=fgs start=failed reason=SecurityException: ",
+            formatFgsStartLine(SecurityException()),
+        )
+        assertEquals(
+            "mode=fgs cpuset phase=end tid=7 thread=/top-app process=unknown",
+            formatCpusetLine("end", 7, "/top-app", null),
+        )
+        assertEquals(
+            "mode=fgs cpuset phase=begin tid=7 thread=unknown process=/background",
+            formatCpusetLine("begin", 7, null, "/background"),
+        )
+    }
+
+    @Test
+    fun theCpusetIsReadFromTheThreadAndTheProcessFile() {
+        val paths = mutableListOf<String>()
+        BenchHooks.cpuset = { path ->
+            paths += path
+            "/x"
+        }
+        assertEquals(
+            "mode=fgs cpuset phase=begin tid=42 thread=/x process=/x",
+            readCpusetLine("begin", 42),
+        )
+        assertEquals(listOf("/proc/self/task/42/cpuset", "/proc/self/cpuset"), paths)
+    }
+
+    @Test
+    fun theDefaultCpusetHookReadsAFileAndSurvivesAMissingOne() {
+        BenchHooks.cpuset = defaultCpuset
+        val file = File(app.filesDir, "cpuset").apply { writeText("/background\n") }
+        assertEquals("/background", BenchHooks.cpuset(file.path))
+        assertNull(BenchHooks.cpuset(File(app.filesDir, "nope").path))
+    }
+
+    private fun fgsWork(): List<String> {
+        WorkManagerTestInitHelper.initializeTestWorkManager(
+            app,
+            Configuration.Builder().setExecutor(SynchronousExecutor()).build(),
+        )
+        val request = ModelBenchWorker.request("mms", true, BenchMode.FGS)
+        val manager = WorkManager.getInstance(app)
+        manager.enqueue(request).result.get()
+        assertEquals(WorkInfo.State.SUCCEEDED, manager.getWorkInfoById(request.id).get()?.state)
+        return lines()
+    }
+
+    @Test
+    fun theFgsWorkerStartsTheServiceAndLogsOk() {
+        val log = fgsWork()
+        assertEquals(2, log.size)
+        assertTrue(
+            log[0],
+            log[0].startsWith("mode=fgs job-start ignoringBatteryOptimizations=false"),
+        )
+        assertEquals("mode=fgs start=ok", log[1])
+        val started = shadowOf(app).nextStartedService
+        assertEquals(ModelBenchService::class.java.name, started.component?.className)
+        assertEquals("mms", started.getStringExtra("case"))
+        assertTrue(started.getBooleanExtra("lean", false))
+    }
+
+    @Test
+    fun aRefusedServiceStartIsLoggedWithItsReason() {
+        BenchHooks.startService = { _, _ -> throw IllegalStateException("denied") }
+        assertEquals("mode=fgs start=failed reason=IllegalStateException: denied", fgsWork()[1])
+        ShadowLog.reset()
+        BenchHooks.startService = { _, _ -> throw SecurityException("no permission") }
+        assertEquals("mode=fgs start=failed reason=SecurityException: no permission", fgsWork()[1])
+    }
+
+    @Test
+    fun theActivityWithModeFgsEnqueuesTheJobAndFinishes() {
+        WorkManagerTestInitHelper.initializeTestWorkManager(
+            app,
+            Configuration.Builder().setExecutor(SynchronousExecutor()).build(),
+        )
+        launch("case" to "demucs", "mode" to "fgs").use { scenario ->
+            assertEquals(androidx.lifecycle.Lifecycle.State.DESTROYED, scenario.state)
+        }
+        assertEquals("mode=fgs start=ok", lines()[1])
+        assertEquals(
+            "demucs",
+            shadowOf(app).nextStartedService.getStringExtra("case"),
+        )
+    }
+
+    private fun waitForLines(count: Int): List<String> {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (lines().size < count && System.currentTimeMillis() < deadline) Thread.sleep(10)
+        return lines()
+    }
+
+    @Test
+    fun theServiceGoesToTheForegroundRunsTheCaseAndStops() {
+        putModel(BenchCase.MMS)
+        val service =
+            Robolectric.buildService(
+                    ModelBenchService::class.java,
+                    ModelBenchService.intent(app, "mms", false),
+                )
+                .create()
+                .startCommand(0, 1)
+        val log = waitForLines(3)
+        assertEquals(3, log.size)
+        assertTrue(log[0], log[0].startsWith("mode=fgs cpuset phase=begin tid="))
+        assertTrue(log[1], log[1].startsWith("case=mms lean=false mode=fgs open=120"))
+        assertTrue(log[2], log[2].startsWith("mode=fgs cpuset phase=end tid="))
+        assertTrue(log[2], log[2].contains(" thread=/cs"))
+        val shadow = shadowOf(service.get())
+        val deadline = System.currentTimeMillis() + 5_000
+        while (!shadow.isStoppedBySelf && System.currentTimeMillis() < deadline) Thread.sleep(10)
+        assertTrue(shadow.isStoppedBySelf)
+        assertNull(service.get().onBind(null))
+    }
+
+    @Test
+    fun aTimeoutStopsTheService() {
+        val service = Robolectric.buildService(ModelBenchService::class.java).create().get()
+        service.onTimeout(1, 2)
+        assertTrue(shadowOf(service).isStoppedBySelf)
+        assertEquals("mode=fgs timeout startId=1 type=2", lines().last())
+    }
+
+    @Test
+    fun aServiceStartedWithoutExtrasLogsAnErrorLineForTheCase() {
+        val controller = Robolectric.buildService(ModelBenchService::class.java).create()
+        controller.get().onStartCommand(null, 0, 1)
+        val log = waitForLines(3)
+        assertTrue(log[1], log[1].startsWith("case=none lean=false mode=fgs error="))
+    }
+
+    @Test
+    fun aServiceThatMayNotGoToTheForegroundLogsWhyAndStops() {
+        val service = Robolectric.buildService(RefusingService::class.java).create().get()
+        service.onStartCommand(null, 0, 1)
+        assertEquals("mode=fgs start=failed reason=IllegalStateException: blocked", lines().last())
+        assertTrue(shadowOf(service).isStoppedBySelf)
+    }
+}
+
+/** A service whose system refuses [startForeground], as from a background start. */
+class RefusingService : ModelBenchService() {
+    override fun enterForeground(notification: Notification) {
+        throw IllegalStateException("blocked")
     }
 }

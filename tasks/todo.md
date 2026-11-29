@@ -3,6 +3,22 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## pipeline (before SPEC-pipeline)
+
+### Spike fgs-speed (done 2026-11-29 on the Pixel 6): `spikes/fgs-speed/RESULTS.md`
+
+- A job may start a `mediaProcessing` foreground service only when battery optimisation is off for
+  the app; then the work runs in cpuset `/foreground` (CPUs 0–5): MMS piece 5.9 s, Demucs window
+  10.2 s, about 2× a plain job and 2–3× slower than the screen in front. A 4-minute song: about
+  12 min in the service against about 23 min in a plain job (which also hits the 10-minute limit
+  per run). Owner decisions for SPEC-pipeline: the extra setup step (battery "Unrestricted") and
+  the notification while a song is processed.
+- Code: debug-only `ModelBenchService`, bench mode `fgs`, `--ei delay` on `ModelBenchActivity`.
+- **Mishap:** the clean-up step `cmd appops reset` (from the spike's own instructions) reset every
+  app op of the app, including the owner's `MANAGE_MEDIA` grant ("Media management apps"). Undoing
+  it by adb was refused to me; the owner switches it back on (see "Owner's tasks"). The
+  instructions now warn against it.
+
 ## lyrics (SPEC-lyrics.md)
 
 Plan: `tasks/plan.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Spike data:
@@ -839,6 +855,10 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 
 ### Owner's tasks
 
+- [ ] On the Pixel 6: switch "Media management apps" back on for Tiggidy-Taggidy (Settings → Apps →
+      Special app access → Media management apps), reset by the fgs-speed clean-up on 2026-11-29.
+- [ ] On the Pixel 6, optional: Settings → Apps → Tiggidy-Taggidy → Storage → Clear storage removes
+      the 3 KB `files/lyrics-debug/` file left by the lyrics-6 check (and the queue and settings).
 - [ ] Create the signing key (ADR 0006) and back it up; then add the four `tiggidy.signing.*`
       entries to `~/.gradle/gradle.properties`.
 - [ ] When Google's developer verification is announced for Germany: decide on registering

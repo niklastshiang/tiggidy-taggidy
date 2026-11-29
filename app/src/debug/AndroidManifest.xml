@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
+
     <application>
         <activity
             android:name="ng.tshia.tiggidytaggidy.debug.QueueDebugActivity"
@@ -37,6 +40,10 @@
             android:name="ng.tshia.tiggidytaggidy.debug.LyricsDebugActivity"
             android:exported="true"
             android:label="@string/lyrics_debug_label" />
+        <service
+            android:name="ng.tshia.tiggidytaggidy.debug.ModelBenchService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProcessing" />
     </application>
 
 </manifest>
