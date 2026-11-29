@@ -341,6 +341,16 @@ class MediaLibraryTest {
     }
 
     @Test
+    fun anEditThatThrowsATagsExceptionIsFailed() = runBlocking {
+        present(1)
+        val outcome =
+            library.write(
+                listOf(result(1) { throw ng.tshia.tiggidytaggidy.core.TagsException.Io("x") }),
+            )
+        assertEquals(mapOf(song(1).uri to WriteResult.FAILED), outcome.results)
+    }
+
+    @Test
     fun aFailingFindOrUpdateIsFailedToo() = runBlocking {
         present(1)
         files.lrcFailure = java.io.IOException("x")

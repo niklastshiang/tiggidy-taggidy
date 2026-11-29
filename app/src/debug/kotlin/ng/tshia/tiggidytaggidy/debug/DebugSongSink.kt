@@ -2,15 +2,19 @@ package ng.tshia.tiggidytaggidy.debug
 
 import android.util.Log
 import kotlin.coroutines.cancellation.CancellationException
+import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.formatLrc
 import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.SinkResult
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
 import ng.tshia.tiggidytaggidy.library.SongSink
 import ng.tshia.tiggidytaggidy.library.WriteResult
-import ng.tshia.tiggidytaggidy.library.rewriteFirstByte
+import ng.tshia.tiggidytaggidy.library.syncedLyricsEdit
 
-internal const val TEST_LRC = "[00:00.00]Tiggidy-Taggidy debug sink\n"
+internal val TEST_LINES =
+    listOf(TimedLine(0u, "Tiggidy-Taggidy debug sink"), TimedLine(2000u, "second line"))
+
 internal const val TEST_PREFIX = "tiggidy-test"
 private const val TAG = "TiggidySink"
 
@@ -39,7 +43,16 @@ class DebugSongSink(private val library: Library) : SongSink {
                 return SinkResult.SKIPPED
             }
         val outcome =
-            library.write(listOf(SongResult(song, stamp, ::rewriteFirstByte, lrc = TEST_LRC)))
+            library.write(
+                listOf(
+                    SongResult(
+                        song,
+                        stamp,
+                        syncedLyricsEdit(song, TEST_LINES),
+                        lrc = formatLrc(TEST_LINES),
+                    ),
+                ),
+            )
         val written = outcome.results.getValue(song.uri)
         Log.i(TAG, "debug sink: ${song.displayName}: $written, lrc ${outcome.lrc[song.uri]}")
         return when (written) {

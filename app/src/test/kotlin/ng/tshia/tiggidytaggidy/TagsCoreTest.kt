@@ -35,13 +35,10 @@ class TagsCoreTest {
         files.forEach { it.delete() }
     }
 
-    /** About one second of silent MPEG-1 Layer III: 39 frames of 417 bytes, header FF FB 90 00. */
     private fun silentMp3(): File {
-        val bytes = ByteArray(417 * 39)
-        for (i in 0 until 39) byteArrayOf(-1, -5, -112, 0).copyInto(bytes, i * 417)
         val file = Files.createTempFile("tiggidy-tags", ".mp3").toFile()
         files += file
-        file.writeBytes(bytes)
+        file.writeBytes(silentMp3Bytes())
         return file
     }
 

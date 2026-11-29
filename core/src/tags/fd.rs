@@ -101,11 +101,9 @@ mod tests {
     }
 
     #[test]
-    fn a_closed_number_fails() {
-        let temp = Temp::new("closed", b"abc");
-        let original = File::open(&temp.0).expect("opens");
-        let number = original.as_raw_fd();
-        drop(original);
-        assert!(matches!(reopen(number, false), Err(TagsError::Io(_))));
+    fn a_number_that_is_not_open_fails() {
+        // A closed descriptor's number can be reused at once by a test running in parallel, so the
+        // test uses a number far above any open-file limit instead.
+        assert!(matches!(reopen(i32::MAX, false), Err(TagsError::Io(_))));
     }
 }

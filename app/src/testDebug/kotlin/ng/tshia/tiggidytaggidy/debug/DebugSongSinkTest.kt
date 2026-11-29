@@ -5,6 +5,8 @@ import android.os.ParcelFileDescriptor
 import android.util.Log
 import java.io.File
 import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.core.formatLrc
+import ng.tshia.tiggidytaggidy.core.readTags
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.LrcResult
@@ -14,6 +16,7 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
 import ng.tshia.tiggidytaggidy.library.WriteOutcome
 import ng.tshia.tiggidytaggidy.library.WriteResult
+import ng.tshia.tiggidytaggidy.silentMp3Bytes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -88,11 +91,38 @@ class DebugSongSinkTest {
         assertEquals(SinkResult.DONE, result)
         val sent = library.batches.single().single()
         assertEquals(STAMP, sent.stamp)
-        assertEquals("[00:00.00]Tiggidy-Taggidy debug sink\n", sent.lrc)
+        assertEquals(formatLrc(TEST_LINES), sent.lrc)
+        assertEquals("[00:00.00]Tiggidy-Taggidy debug sink\n[00:02.00]second line\n", sent.lrc)
         assertEquals("tiggidy-test-1.mp3", sent.song.displayName)
         assertNotNull(sent.edit)
         val logs = ShadowLog.getLogsForTag("TiggidySink").map { it.msg }
         assertTrue(logs.toString(), logs.any { "WRITTEN" in it && "CREATED" in it })
+    }
+
+    private fun sentEditApplied(mime: String): ByteArray {
+        val library = FakeLibrary(folder.root, outcome(WriteResult.WRITTEN))
+        val song = song("tiggidy-test.mp3").copy(mimeType = mime)
+        runBlocking { DebugSongSink(library).process(song) }
+        val file = folder.newFile().apply { writeBytes(silentMp3Bytes()) }
+        ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_WRITE).use {
+            library.batches.single().single().edit(it)
+        }
+        return file.readBytes()
+    }
+
+    @Test
+    fun theEditOfAnMp3WritesTheSyncedLyrics() {
+        val file = folder.newFile().apply { writeBytes(sentEditApplied("audio/mpeg")) }
+        val tags =
+            ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use {
+                readTags(it.fd)
+            }
+        assertEquals(TEST_LINES, tags.lyrics.synced)
+    }
+
+    @Test
+    fun theEditOfAFlacChangesNothing() {
+        assertTrue(silentMp3Bytes().contentEquals(sentEditApplied("audio/flac")))
     }
 
     @Test
