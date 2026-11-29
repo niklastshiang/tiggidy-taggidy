@@ -15,8 +15,9 @@ pub fn read_tags(fd: i32) -> Result<SongTags, TagsError> {
     read_tags_from(&mut reopen(fd, false)?)
 }
 
-/// Writes `lines` as synchronised lyrics into the song behind descriptor `fd`, which must allow
-/// writing; the caller keeps the descriptor.
+/// Writes `lines` as LRC text into the lyrics field of the song behind descriptor `fd` (`USLT`,
+/// `LYRICS` or `©lyr`, whatever the format has) and, for an MP3, as a `SYLT` frame as well. The
+/// descriptor must allow writing; the caller keeps it.
 ///
 /// # Errors
 ///

@@ -108,7 +108,7 @@ fn lyrics_done_checks_state_and_the_lrc_next_to_it() {
 }
 
 #[test]
-fn every_format_reads_through_a_descriptor_and_only_mp3_is_written() {
+fn every_format_is_read_and_written_through_a_descriptor() {
     let files = [
         ("mp3", support::mp3()),
         ("flac", support::flac()),
@@ -134,15 +134,18 @@ fn every_format_reads_through_a_descriptor_and_only_mp3_is_written() {
                 tags.duration_ms
             );
         }
-        let written = write_synced_lyrics(rw.as_raw_fd(), &[line(0, "x")]);
-        if extension == "mp3" {
-            assert_eq!(written, Ok(()));
-        } else {
-            assert!(
-                matches!(written, Err(TagsError::Unsupported(_))),
-                "{extension}: {written:?}"
-            );
-            assert_eq!(std::fs::read(&temp.0).expect("reads"), bytes);
-        }
+        // Changed: every format is written now (SPEC-tags decision 4, commit b0587bf); it used to
+        // assert `Unsupported` and unchanged bytes for all but the MP3.
+        assert_eq!(
+            write_synced_lyrics(rw.as_raw_fd(), &[line(0, "x")]),
+            Ok(()),
+            "{extension}"
+        );
+        let after = read_tags(rw.as_raw_fd()).expect("reads again");
+        assert_eq!(after.lyrics.synced, Some(vec![line(0, "x")]), "{extension}");
+        assert!(
+            after.duration_ms.abs_diff(tags.duration_ms) < 100,
+            "{extension}"
+        );
     }
 }

@@ -109,6 +109,14 @@ Pixel 9 Pro XL used for `library` was cleared that day).
   format; on the phone the owner's player shows the lines.
 - Verify: `scripts/check.sh task`; the phone check with the owner. Files: `core/src/tags/write.rs`,
   tests, `library/LyricsEdit.kt`, tests. Dependencies: tags-7 code. Size: M
+- **Code done 2026-11-29 (the phone check follows):** `write.rs` writes the LRC text into `USLT`
+  (MP3, AAC), `LYRICS` (FLAC, Ogg, Opus, Speex) and `©lyr` (MP4), `SYLT` for MP3 as before; other
+  formats `Unsupported`; `syncedLyricsEdit(lines)` writes for every song (its unused `song`
+  parameter removed). Rust line coverage 97.42 %, Kotlin 99.0 %; `scripts/check.sh task` 19 s
+  with warm caches. **Found:** `lofty` 0.25.5 cuts a FLAC that has no audio frame (metadata only)
+  to 12 bytes when its metadata shrinks, and reports success; FLACs with audio, i.e. every real
+  song, shrink and grow correctly (checked with real files). The Kotlin test FLAC now carries an
+  audio frame. Not reported upstream yet (owner's call).
 
 ## library (SPEC-library.md)
 

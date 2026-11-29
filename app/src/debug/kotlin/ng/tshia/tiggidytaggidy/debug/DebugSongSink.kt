@@ -48,7 +48,7 @@ class DebugSongSink(private val library: Library) : SongSink {
                     SongResult(
                         song,
                         stamp,
-                        syncedLyricsEdit(song, TEST_LINES),
+                        syncedLyricsEdit(TEST_LINES),
                         lrc = formatLrc(TEST_LINES),
                     ),
                 ),

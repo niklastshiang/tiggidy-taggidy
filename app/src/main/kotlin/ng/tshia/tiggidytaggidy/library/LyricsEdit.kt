@@ -4,17 +4,13 @@ import android.os.ParcelFileDescriptor
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.core.writeSyncedLyrics
 
-private const val MP3_MIME_TYPE = "audio/mpeg"
-
 /**
- * The edit of [song] that carries [lines]: for an MP3 the `SYLT` frame, written through the open
- * descriptor (the caller keeps it; `MediaLibrary` closes it). Any other format is left alone; its
- * `.lrc` alone carries the lyrics. A `TagsException` from the core propagates, so `MediaLibrary`
- * reports `FAILED` for the song.
+ * The edit of [song] (whose MIME type is not consulted) that carries [lines]: the LRC text in the
+ * file's lyrics field (`USLT`, `LYRICS` or `©lyr`, and a `SYLT` frame as well for an MP3), written
+ * by the core through the open descriptor (the caller keeps it; `MediaLibrary` closes it). The
+ * format is the core's to recognise, not the MIME type's. A `TagsException` from the core
+ * propagates, so `MediaLibrary` reports `FAILED` for the song (an unsupported format included).
  */
-fun syncedLyricsEdit(song: Song, lines: List<TimedLine>): (ParcelFileDescriptor) -> Unit =
-    if (song.mimeType.equals(MP3_MIME_TYPE, ignoreCase = true)) {
-        { descriptor -> writeSyncedLyrics(descriptor.fd, lines) }
-    } else {
-        {}
-    }
+fun syncedLyricsEdit(lines: List<TimedLine>): (ParcelFileDescriptor) -> Unit = { descriptor ->
+    writeSyncedLyrics(descriptor.fd, lines)
+}

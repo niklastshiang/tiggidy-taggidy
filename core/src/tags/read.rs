@@ -43,7 +43,7 @@ pub enum TagsError {
     Unreadable(String),
     /// Reading or writing the bytes failed.
     Io(String),
-    /// The file is a kind of song the tag cannot be written to (only MP3 in V1).
+    /// The file is a kind of song the tag cannot be written to (the formats whose lyrics field is not written, such as WAVE).
     Unsupported(String),
     /// There is no timed line, so there is nothing to write.
     NothingToWrite,

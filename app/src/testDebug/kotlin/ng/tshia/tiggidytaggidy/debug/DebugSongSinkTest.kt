@@ -16,6 +16,7 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
 import ng.tshia.tiggidytaggidy.library.WriteOutcome
 import ng.tshia.tiggidytaggidy.library.WriteResult
+import ng.tshia.tiggidytaggidy.minimalFlacBytes
 import ng.tshia.tiggidytaggidy.silentMp3Bytes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -99,11 +100,14 @@ class DebugSongSinkTest {
         assertTrue(logs.toString(), logs.any { "WRITTEN" in it && "CREATED" in it })
     }
 
-    private fun sentEditApplied(mime: String): ByteArray {
+    private fun sentEditApplied(
+        mime: String,
+        bytes: ByteArray = silentMp3Bytes(),
+    ): ByteArray {
         val library = FakeLibrary(folder.root, outcome(WriteResult.WRITTEN))
         val song = song("tiggidy-test.mp3").copy(mimeType = mime)
         runBlocking { DebugSongSink(library).process(song) }
-        val file = folder.newFile().apply { writeBytes(silentMp3Bytes()) }
+        val file = folder.newFile().apply { writeBytes(bytes) }
         ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_WRITE).use {
             library.batches.single().single().edit(it)
         }
@@ -121,8 +125,14 @@ class DebugSongSinkTest {
     }
 
     @Test
-    fun theEditOfAFlacChangesNothing() {
-        assertTrue(silentMp3Bytes().contentEquals(sentEditApplied("audio/flac")))
+    fun theEditOfAFlacWritesTheSyncedLyricsToo() {
+        val file =
+            folder.newFile().apply { writeBytes(sentEditApplied("audio/flac", minimalFlacBytes())) }
+        val tags =
+            ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use {
+                readTags(it.fd)
+            }
+        assertEquals(TEST_LINES, tags.lyrics.synced)
     }
 
     @Test
