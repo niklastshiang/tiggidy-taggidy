@@ -7,7 +7,11 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.provider.MediaStore
 import android.provider.Settings
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import androidx.core.net.toUri
+import java.io.FileDescriptor
 
 /** Where the user grants a [Requirement]. */
 enum class GrantPath {
@@ -61,14 +65,41 @@ fun isGrapheneOs(packageManager: PackageManager): Boolean =
         false
     }
 
-/** Reads every requirement from the system. */
-fun readPermissionState(context: Context): PermissionState {
+/**
+ * True when the app may open an `AF_INET` socket. GrapheneOS hides the Network switch from the
+ * permission APIs (`checkSelfPermission` still answers granted); a socket shows it: opening one
+ * fails with `EPERM` exactly when the switch is off, and sends no traffic
+ * (spikes/network-permission). `EPERM` and `EACCES` mean no; any other error propagates.
+ */
+fun canOpenInetSocket(
+    openSocket: () -> FileDescriptor = {
+        Os.socket(OsConstants.AF_INET, OsConstants.SOCK_DGRAM, 0)
+    },
+): Boolean =
+    try {
+        Os.close(openSocket())
+        true
+    } catch (e: ErrnoException) {
+        if (e.errno == OsConstants.EPERM || e.errno == OsConstants.EACCES) false else throw e
+    }
+
+/**
+ * Reads every requirement from the system. INTERNET counts as granted only when the permission is
+ * granted and [networkAllowed] says the Network switch is on.
+ */
+fun readPermissionState(
+    context: Context,
+    networkAllowed: () -> Boolean = ::canOpenInetSocket,
+): PermissionState {
     val granted =
         Requirement.entries.associateWith {
-            if (it == Requirement.MANAGE_MEDIA) {
-                MediaStore.canManageMedia(context)
-            } else {
-                context.checkSelfPermission(it.permission) == PackageManager.PERMISSION_GRANTED
+            when (it) {
+                Requirement.MANAGE_MEDIA -> MediaStore.canManageMedia(context)
+                Requirement.INTERNET ->
+                    context.checkSelfPermission(it.permission) ==
+                        PackageManager.PERMISSION_GRANTED && networkAllowed()
+                else ->
+                    context.checkSelfPermission(it.permission) == PackageManager.PERMISSION_GRANTED
             }
         }
     return PermissionState(granted, isGrapheneOs(context.packageManager))

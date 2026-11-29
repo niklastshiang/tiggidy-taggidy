@@ -7,9 +7,12 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.provider.Settings
+import android.system.ErrnoException
+import android.system.OsConstants
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -71,10 +74,51 @@ class PermissionsTest {
     @Test
     fun readsInternetFromTheContext() {
         shadowOf(app).grantPermissions(Manifest.permission.INTERNET)
-        assertTrue(readPermissionState(app).granted.getValue(Requirement.INTERNET))
+        assertTrue(readPermissionState(app) { true }.granted.getValue(Requirement.INTERNET))
         shadowOf(app).denyPermissions(Manifest.permission.INTERNET)
-        assertFalse(readPermissionState(app).granted.getValue(Requirement.INTERNET))
-        assertTrue(Requirement.INTERNET in readPermissionState(app).missing)
+        assertFalse(readPermissionState(app) { true }.granted.getValue(Requirement.INTERNET))
+        assertTrue(Requirement.INTERNET in readPermissionState(app) { true }.missing)
+    }
+
+    @Test
+    fun anInetSocketThatOpensMeansTheNetworkIsAllowed() {
+        // Robolectric's Os.close does nothing, so a bare descriptor is enough here.
+        assertTrue(canOpenInetSocket { java.io.FileDescriptor() })
+    }
+
+    @Test
+    fun epermOnTheSocketMeansTheNetworkIsOff() {
+        assertFalse(canOpenInetSocket { throw ErrnoException("socket", OsConstants.EPERM) })
+    }
+
+    @Test
+    fun eaccesOnTheSocketMeansTheNetworkIsOff() {
+        assertFalse(canOpenInetSocket { throw ErrnoException("socket", OsConstants.EACCES) })
+    }
+
+    @Test
+    fun anyOtherErrnoPropagates() {
+        val error =
+            assertThrows(ErrnoException::class.java) {
+                canOpenInetSocket { throw ErrnoException("socket", OsConstants.EMFILE) }
+            }
+        assertEquals(OsConstants.EMFILE, error.errno)
+    }
+
+    @Test
+    fun internetIsMissingWhenTheNetworkSwitchIsOffAlthoughThePermissionIsGranted() {
+        shadowOf(app).grantPermissions(Manifest.permission.INTERNET)
+        val state = readPermissionState(app) { false }
+        assertFalse(state.granted.getValue(Requirement.INTERNET))
+        assertTrue(Requirement.INTERNET in state.missing)
+    }
+
+    @Test
+    fun internetIsGrantedWhenPermissionAndNetworkSwitchAreOn() {
+        shadowOf(app).grantPermissions(Manifest.permission.INTERNET)
+        assertTrue(readPermissionState(app) { true }.granted.getValue(Requirement.INTERNET))
+        shadowOf(app).denyPermissions(Manifest.permission.INTERNET)
+        assertFalse(readPermissionState(app) { true }.granted.getValue(Requirement.INTERNET))
     }
 
     @Test

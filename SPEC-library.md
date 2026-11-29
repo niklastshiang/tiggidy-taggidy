@@ -128,6 +128,9 @@ buttons (owner, 2026-11-29):
 5. `INTERNET`, GrapheneOS's Network permission (Settings → the app → Network; owner, 2026-11-29):
    without it no job with a network constraint starts, although `dumpsys` shows the constraint as
    satisfied (`spikes/job-start/RESULTS.md`). On other systems it is always granted.
+   On GrapheneOS `checkSelfPermission` reports `INTERNET` as granted even when the Network
+   permission is off; the app reads it by creating an `AF_INET` socket, which fails with `EPERM`
+   then (`spikes/network-permission/RESULTS.md`).
 6. On GrapheneOS: a hint that Storage Scopes does not work with this app.
 
 The same screen holds the check interval (see "Noticing new songs").
