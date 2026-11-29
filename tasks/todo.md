@@ -173,7 +173,7 @@ phone later, when the owner hands over the phone (see backlog). SPEC-library, AD
   Noticed, not changed: a pending `.lrc` left behind by a killed process is invisible to
   `findLrc`, so the next try counts it as foreign until Android removes it (about a week).
 
-### library-10: Missing permissions and the manual check
+### library-10: Missing permissions and the manual check (done)
 
 - Acceptance: writing happens in the background (spike); a revoked permission pauses the job and
   posts a notice naming it; the manual check of every SPEC-library success criterion is written
@@ -182,7 +182,8 @@ phone later, when the owner hands over the phone (see backlog). SPEC-library, AD
 - Files: `library/Notices.kt`, `MainActivity.kt`, tests
 - Dependencies: library-7, library-9. Size: M
 
-- **Code part done 2026-11-29; open until the manual check has passed on the phone:**
+- **Done 2026-11-29: the owner accepted the module with criterion 5 checked by JVM tests only, and
+  approved the first-version texts (owner, 2026-11-29).** Code part, 2026-11-29:
   `PermissionNotice` / `PermissionNotifier` in `Notices.kt` (a notification naming the missing
   requirements that opens the app, sounding once; only logged when POST_NOTIFICATIONS itself is
   missing), shown by `LibraryWorker` on `PermissionMissing` and cleared after the next complete

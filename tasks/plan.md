@@ -53,8 +53,8 @@ something visible on the phone or in a test.
 - [x] library-4: Reading the media index into the queue (MediaStore adapter)
 
 ### Checkpoint: Finding songs
-- [ ] `scripts/check.sh task` green, Kotlin coverage ≥ 95 %
-- [ ] On the phone: a debug screen lists the queued songs from `Music/` and `Download/`
+- [x] `scripts/check.sh task` green, Kotlin coverage ≥ 95 %
+- [x] On the phone: a debug screen lists the queued songs from `Music/` and `Download/`
 
 ### Phase 3: Setup and the job
 - [x] library-5: Permission state and a debug setup screen (the real screen is `app-shell`'s,
@@ -64,24 +64,25 @@ something visible on the phone or in a test.
 - [x] library-7: Work in job pieces with follow-up runs, progress notification and pause on unplug
 
 ### Checkpoint: Setup and the job
-- [ ] `scripts/check.sh task` green
-- [ ] On the phone: after the setup, a new song in `Download/` is queued while unplugged and
+- [x] `scripts/check.sh task` green
+- [x] On the phone: after the setup, a new song in `Download/` is queued while unplugged and
       reaches the fake sink within the check interval after plugging in on Wi-Fi; unplugging stops
       the work after the current song
 
 ### Phase 4: Writing back
 - [x] library-8: Opening for reading and writing tags in a batch (with the skip rule)
 - [x] library-9: Creating and updating `.lrc` files
-- [ ] library-10: A missing permission pauses the job with a notice; the manual check of every
+- [x] library-10: A missing permission pauses the job with a notice; the manual check of every
       success criterion
       (code done 2026-11-29; the check is in `docs/checks/library-manual-check.md` and runs on the
       phone)
 
 ### Checkpoint: Complete
-- [ ] Every success criterion of SPEC-library checked on the owner's phone (manual check in
+- [x] Every success criterion of SPEC-library checked on the owner's phone (manual check in
       library-10)
-- [ ] `scripts/check.sh task` green, CI green
-- [ ] Review with the owner
+- [x] `scripts/check.sh task` green, CI green
+- [x] Review with the owner (2026-11-29: accepted, criterion 5 by JVM tests only; first-version
+      texts approved)
 
 ## Risks and Mitigations
 

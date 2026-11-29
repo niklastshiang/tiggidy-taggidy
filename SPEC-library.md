@@ -1,6 +1,7 @@
 # Spec: library — V1
 
-Status: approved by the owner on 2026-11-28; updated on 2026-11-29 to the spike's result
+Status: approved by the owner on 2026-11-28; built and accepted on the owner's phone on 2026-11-29
+(owner: criterion 5 by JVM tests only). Updated on 2026-11-29 to the spike's result
 (`spikes/background-write/RESULTS.md`) and the owner's answers at the spike checkpoint.
 
 Module `library` from `CAPABILITY-MAP.md`. Kotlin, in `app/`. Depends on no other module; `pipeline`
@@ -142,8 +143,8 @@ files whose name starts with `tiggidy-test`: it rewrites their first byte unchan
 one-line `.lrc`. On any other song it answers NOT_READY, so the run stops there and the owner's
 library is never touched. Off by default; the release build has no switch.
 
-**Notification texts** (progress, "permission missing") are written in English as a first version
-and put to the owner for approval at the module's checkpoint (owner, 2026-11-29). The app re-checks the state
+**Notification texts** (progress, "permission missing") are written in English as a first version;
+approved by the owner at the checkpoint (owner, 2026-11-29). The app re-checks the state
 on every start and every job run; a missing permission pauses the job and shows a notification
 instead of failing silently.
 
