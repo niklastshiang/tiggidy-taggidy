@@ -77,7 +77,15 @@ cargo {
     libname = "tiggidy_core"
     targets = listOf("arm64", "arm", "x86_64")
     profile = "release"
+    // The workspace builds into the repository's target/, not core/target/.
+    targetDirectory = "../target"
 }
+
+// rust-android-gradle does not run cargoBuild by itself: without this the APK carries no
+// libtiggidy_core.so and the core fails to load on the phone (found 2026-11-29).
+tasks
+    .matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }
+    .configureEach { dependsOn("cargoBuild") }
 
 /** Generates the Kotlin bindings of the Rust core with uniffi-bindgen. */
 abstract class UniffiBindings : DefaultTask() {
