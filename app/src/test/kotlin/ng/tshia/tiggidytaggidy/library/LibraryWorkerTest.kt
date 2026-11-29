@@ -36,6 +36,19 @@ private object NoProgress : Progress {
     override fun clear() = Unit
 }
 
+private class RecordingNotice : PermissionNotice {
+    val shown = mutableListOf<List<Requirement>>()
+    var cleared = 0
+
+    override fun show(missing: List<Requirement>) {
+        shown += missing
+    }
+
+    override fun clear() {
+        cleared++
+    }
+}
+
 private class FiveSongs : MediaSource {
     override fun volumes() = setOf("v")
 
@@ -68,6 +81,7 @@ class LibraryWorkerTest {
     private var clock = 0L
     private var source: MediaSource? = null
     private var sink = SongSink { SinkResult.DONE }
+    private val notice = RecordingNotice()
     private var lastParams: WorkerParameters? = null
 
     @Before
@@ -113,6 +127,7 @@ class LibraryWorkerTest {
                                 )
                             },
                             LibraryScheduler(manager),
+                            notice,
                         )
                     }
                 },
@@ -220,5 +235,43 @@ class LibraryWorkerTest {
         clock = 0L
         build(LibraryScheduler.FOLLOW_UP_TAG).doWork()
         assertEquals(2, followUps().size)
+    }
+
+    @Test
+    fun aMissingPermissionShowsTheNoticeWithExactlyTheMissingList() = runBlocking {
+        permissions =
+            PermissionState(
+                Requirement.entries.associateWith { it != Requirement.MANAGE_MEDIA },
+                false,
+            )
+        build().doWork()
+        assertEquals(listOf(listOf(Requirement.MANAGE_MEDIA)), notice.shown)
+        assertEquals(0, notice.cleared)
+    }
+
+    @Test
+    fun aCompleteRunClearsTheNotice() = runBlocking {
+        build().doWork()
+        assertEquals(1, notice.cleared)
+        plugged = false
+        build().doWork()
+        assertEquals(2, notice.cleared)
+        assertTrue(notice.shown.isEmpty())
+    }
+
+    @Test
+    fun aRunThatHandedOverClearsTheNotice() = runBlocking {
+        budgetRunsOut()
+        build().doWork()
+        assertEquals(1, notice.cleared)
+        assertTrue(notice.shown.isEmpty())
+    }
+
+    @Test
+    fun aFailedRunTouchesNoNotice() = runBlocking {
+        failing = true
+        build().doWork()
+        assertEquals(0, notice.cleared)
+        assertTrue(notice.shown.isEmpty())
     }
 }

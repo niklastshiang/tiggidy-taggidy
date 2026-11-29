@@ -4,8 +4,10 @@ import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.content.pm.PackageManager
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -48,5 +50,63 @@ class ProgressNotifier(private val context: Context) : Progress {
     private companion object {
         const val CHANNEL = "progress"
         const val ID = 1
+    }
+}
+
+/** Tells the owner that the job is paused because a permission is missing. */
+interface PermissionNotice {
+    /** Shows the notice naming the [missing] requirements. */
+    fun show(missing: List<Requirement>)
+
+    /** The permissions are back; the notice goes away. */
+    fun clear()
+}
+
+/**
+ * [PermissionNotice] as one ordinary notification that opens the app. Without POST_NOTIFICATIONS
+ * nothing can be posted, so the pause is only logged; the setup screen shows the state.
+ */
+class PermissionNotifier(private val context: Context) : PermissionNotice {
+    private val manager = NotificationManagerCompat.from(context)
+
+    override fun show(missing: List<Requirement>) {
+        val text = "Missing: " + missing.joinToString(", ") { it.name }
+        val granted =
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+        if (!granted) {
+            Log.w(TAG, "paused, missing: ${missing.joinToString(", ") { it.name }}")
+            return
+        }
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL, "Notices", NotificationManager.IMPORTANCE_DEFAULT),
+        )
+        val builder =
+            NotificationCompat.Builder(context, CHANNEL)
+                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setContentTitle("Tiggidy-Taggidy is paused")
+                .setContentText(text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                .setAutoCancel(true)
+                .setOnlyAlertOnce(true)
+        context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+            builder.setContentIntent(
+                PendingIntent.getActivity(
+                    context,
+                    0,
+                    it,
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                ),
+            )
+        }
+        manager.notify(ID, builder.build())
+    }
+
+    override fun clear() = manager.cancel(ID)
+
+    private companion object {
+        const val TAG = "TiggidyLibrary"
+        const val CHANNEL = "notices"
+        const val ID = 2
     }
 }

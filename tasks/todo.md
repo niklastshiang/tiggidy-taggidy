@@ -182,6 +182,13 @@ phone later, when the owner hands over the phone (see backlog). SPEC-library, AD
 - Files: `library/Notices.kt`, `MainActivity.kt`, tests
 - Dependencies: library-7, library-9. Size: M
 
+- **Code part done 2026-11-29; open until the manual check has passed on the phone:**
+  `PermissionNotice` / `PermissionNotifier` in `Notices.kt` (a notification naming the missing
+  requirements that opens the app, sounding once; only logged when POST_NOTIFICATIONS itself is
+  missing), shown by `LibraryWorker` on `PermissionMissing` and cleared after the next complete
+  run. The manual check is written down in `docs/checks/library-manual-check.md`. 11 new tests;
+  190 Kotlin tests in all, Kotlin line coverage 99.21 %; `scripts/check.sh task` green.
+  `MainActivity.kt` needed no change.
 ### Checkpoint: Complete (library-1 to library-10)
 
 ## Phone steps for library (run when the owner hands over the phone)

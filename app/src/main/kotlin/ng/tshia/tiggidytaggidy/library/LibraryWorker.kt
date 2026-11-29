@@ -21,6 +21,7 @@ class LibraryWorker(
     params: WorkerParameters,
     private val newRun: () -> LibraryRun,
     private val scheduler: LibraryScheduler,
+    private val notice: PermissionNotice,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -31,6 +32,11 @@ class LibraryWorker(
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "library run failed: ${e.message}", e)
+        }
+        when (outcome) {
+            null -> Unit
+            is RunOutcome.PermissionMissing -> notice.show(outcome.missing)
+            else -> notice.clear()
         }
         if (outcome is RunOutcome.HandedOver && outcome.stop == StopReason.BUDGET) {
             // A running unique work must not be replaced by itself.
@@ -64,6 +70,7 @@ class LibraryWorker(
 class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     private val queue by lazy { SongQueue(QueueDatabase(context)) }
     private val progress by lazy { ProgressNotifier(context) }
+    private val notice by lazy { PermissionNotifier(context) }
 
     override fun createWorker(
         appContext: Context,
@@ -87,6 +94,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             workerParameters,
             newRun,
             LibraryScheduler(WorkManager.getInstance(context)),
+            notice,
         )
     }
 }

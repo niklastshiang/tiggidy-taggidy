@@ -74,6 +74,8 @@ something visible on the phone or in a test.
 - [x] library-9: Creating and updating `.lrc` files
 - [ ] library-10: A missing permission pauses the job with a notice; the manual check of every
       success criterion
+      (code done 2026-11-29; the check is in `docs/checks/library-manual-check.md` and runs on the
+      phone)
 
 ### Checkpoint: Complete
 - [ ] Every success criterion of SPEC-library checked on the owner's phone (manual check in
