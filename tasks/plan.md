@@ -53,12 +53,12 @@ runs inside the app.
       `run_demucs_window` open the stored files and check the output shapes
 
 ### Phase 3: On the phone
-- [ ] models-5: Phone check: a real download of the three files on Wi-Fi with consent, an
+- [x] models-5: Phone check: a real download of the three files on Wi-Fi with consent, an
       interruption and resume, a corrupted file deleted and reported, one MMS and one Demucs run
       from the downloaded files, `delete()` and a restart; the files removed afterwards
 
 ### Checkpoint: Complete
-- [ ] Every success criterion of SPEC-models checked (1–4 on the phone)
+- [x] Every success criterion of SPEC-models checked (1–4 on the phone)
 - [ ] `scripts/check.sh task` green, CI green
 - [ ] Review with the owner
 

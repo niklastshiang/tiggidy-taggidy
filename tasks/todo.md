@@ -105,6 +105,25 @@ Plan: `tasks/plan.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Source of 
   reported; MMS and Demucs run once from the downloaded files; `delete()` frees the space and the
   state survives a restart. Files removed afterwards.
 - Verify: the phone check, notes here. Dependencies: models-2, models-4. Size: S
+- **Done 2026-11-29 on the Pixel 6** (Wi-Fi, unmetered), through `ModelsDebugActivity`:
+  - Without consent: `enqueued=false reason=no-consent`, nothing fetched.
+  - With consent, the Wi-Fi job: all three files ready about 17 s after the start (`mms.onnx`
+    356 MB in about 13 s); the SHA-256 of each file on the phone matched the manifest.
+  - MMS and Demucs ran from the downloaded files: MMS open 1.3 s, run 1.8 s, `1x499x28`; Demucs
+    open 1.2 s, run 4.4 s, `1x4x4x2048x336` and `1x4x2x343980`.
+  - Interruption: Wi-Fi switched off 3 s into the download, on again 8 s later. The part file held
+    118,253,451 bytes through the outage; about 19 s after Wi-Fi came back the job grew it from
+    there (123.7 MB, 141.7 MB, … every half second) and never from zero; all files ready, hashes
+    matched.
+  - Corruption: the vocabulary replaced by 179 wrong bytes as a part file → `failed:hash_mismatch`,
+    the part deleted, the job `FAILED` (no retry); the next download fetched the right file.
+  - `delete()`: 431,408 KB → 4 KB; after a force-stop the state still read consent and missing.
+  - Cleaned up afterwards: the models folder and the consent preference removed, Wi-Fi on.
+  - **Noticed, not changed:** the debug activity ignores an intent while it is already on top (no
+    `onNewIntent`; worked around with `am start -f 0x10008000`); a `failed` state hides the bytes
+    already in the part file (the outage showed `failed:Software_caused_connection_abort` while
+    106 MB were kept) — `app-shell` should show both; the `models/` folder that models-2 created
+    through `run-as mkdir` had mode 0777 (adb's umask, not the app's; removed).
 
 ## audio (SPEC-audio.md)
 
