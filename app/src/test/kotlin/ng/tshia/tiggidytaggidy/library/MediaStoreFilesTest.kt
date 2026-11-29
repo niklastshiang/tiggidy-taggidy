@@ -4,6 +4,7 @@ import android.app.Application
 import android.app.PendingIntent
 import android.content.ClipData
 import android.content.ContentProvider
+import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -16,6 +17,7 @@ import android.provider.MediaStore
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -41,6 +43,13 @@ class FakeFileProvider : ContentProvider() {
     var projection: Array<String>? = null
     var calls = mutableListOf<String>()
     var requested: List<Uri> = emptyList()
+    var insertResult: Uri? = null
+    val inserts = mutableListOf<Pair<Uri, ContentValues>>()
+    val deletes = mutableListOf<Uri>()
+    val updates = mutableListOf<Pair<Uri, ContentValues>>()
+    var queryUri: Uri? = null
+    var selection: String? = null
+    var selectionArgs: List<String>? = null
 
     override fun onCreate() = true
 
@@ -52,6 +61,9 @@ class FakeFileProvider : ContentProvider() {
         sortOrder: String?,
     ): Cursor? {
         this.projection = projection
+        queryUri = uri
+        this.selection = selection
+        this.selectionArgs = selectionArgs?.toList()
         if (noCursor) return null
         val cursor = MatrixCursor(projection!!)
         row?.let { cursor.addRow(it) }
@@ -74,16 +86,25 @@ class FakeFileProvider : ContentProvider() {
 
     override fun getType(uri: Uri): String? = null
 
-    override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+    override fun insert(uri: Uri, values: ContentValues?): Uri? {
+        inserts += uri to ContentValues(values)
+        return insertResult
+    }
 
-    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<String>?) = 0
+    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<String>?): Int {
+        deletes += uri
+        return 1
+    }
 
     override fun update(
         uri: Uri,
         values: ContentValues?,
         selection: String?,
         selectionArgs: Array<String>?,
-    ) = 0
+    ): Int {
+        updates += uri to ContentValues(values)
+        return 1
+    }
 }
 
 @RunWith(RobolectricTestRunner::class)
@@ -165,5 +186,153 @@ class MediaStoreFilesTest {
     fun openReadFailsWhenTheProviderGivesNoDescriptor() {
         provider.openReturnsNull = true
         assertThrows(IllegalStateException::class.java) { files.openRead(uri) }
+    }
+
+    private val placement = LrcPlacement("Music/Album/", "song.lrc", false)
+    private val created = Uri.parse("content://media/external_primary/file/77")
+    private val filesCollection = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+
+    @Test
+    fun findLrcQueriesByNameAndPathAndReadsTheOwner() {
+        provider.row = arrayOf(42L, context.packageName)
+        val found = files.findLrc(placement)!!
+        assertEquals(ContentUris.withAppendedId(filesCollection, 42L), found.uri)
+        assertTrue(found.ownedByApp)
+        assertEquals(filesCollection, provider.queryUri)
+        assertEquals(
+            listOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.OWNER_PACKAGE_NAME),
+            provider.projection!!.toList(),
+        )
+        assertEquals(
+            "${MediaStore.MediaColumns.DISPLAY_NAME} = ? AND " +
+                "${MediaStore.MediaColumns.RELATIVE_PATH} = ?",
+            provider.selection,
+        )
+        assertEquals(listOf("song.lrc", "Music/Album/"), provider.selectionArgs)
+    }
+
+    @Test
+    fun findLrcSeesAForeignOwnerAsNotOwned() {
+        provider.row = arrayOf(42L, "com.other.app")
+        assertFalse(files.findLrc(placement)!!.ownedByApp)
+        provider.row = arrayOf(42L, null)
+        assertFalse(files.findLrc(placement)!!.ownedByApp)
+    }
+
+    @Test
+    fun findLrcReturnsNullWithoutRowOrCursor() {
+        assertNull(files.findLrc(placement))
+        provider.noCursor = true
+        assertNull(files.findLrc(placement))
+    }
+
+    @Test
+    fun findLrcUsesTheVolumeOfThePlacement() {
+        val other = placement.copy(volume = "0123-4567")
+        files.findLrc(other)
+        assertEquals(MediaStore.Files.getContentUri("0123-4567"), provider.queryUri)
+    }
+
+    @Test
+    fun createLrcInMusicUsesFilesWithLrcMimeAndPendingThenWritesAndClears() {
+        provider.insertResult = created
+        provider.row = arrayOf("song.lrc")
+        assertEquals(created, files.createLrc(placement, "[00:01.00]Grüße €"))
+        val (collection, values) = provider.inserts.single()
+        assertEquals(filesCollection, collection)
+        assertEquals("song.lrc", values.getAsString(MediaStore.MediaColumns.DISPLAY_NAME))
+        assertEquals("Music/Album/", values.getAsString(MediaStore.MediaColumns.RELATIVE_PATH))
+        assertEquals("application/lrc", values.getAsString(MediaStore.MediaColumns.MIME_TYPE))
+        assertEquals(1, values.getAsInteger(MediaStore.MediaColumns.IS_PENDING))
+        assertEquals("wt", provider.lastMode)
+        assertEquals("[00:01.00]Grüße €", provider.file!!.readText(Charsets.UTF_8))
+        val (updated, cleared) = provider.updates.single()
+        assertEquals(created, updated)
+        assertEquals(0, cleared.getAsInteger(MediaStore.MediaColumns.IS_PENDING))
+        assertEquals(emptyList<Uri>(), provider.deletes)
+    }
+
+    @Test
+    fun createLrcInDownloadsUsesTheDownloadsCollection() {
+        provider.insertResult = created
+        provider.row = arrayOf("song.lrc")
+        val inDownloads = LrcPlacement("Download/", "song.lrc", true)
+        assertEquals(created, files.createLrc(inDownloads, "x"))
+        val (collection, values) = provider.inserts.single()
+        assertEquals(
+            MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
+            collection,
+        )
+        assertEquals("application/lrc", values.getAsString(MediaStore.MediaColumns.MIME_TYPE))
+        assertEquals(1, values.getAsInteger(MediaStore.MediaColumns.IS_PENDING))
+    }
+
+    @Test
+    fun createLrcUsesTheVolumeOfThePlacement() {
+        provider.insertResult = created
+        provider.row = arrayOf("song.lrc")
+        files.createLrc(placement.copy(volume = "0123-4567"), "x")
+        assertEquals(MediaStore.Files.getContentUri("0123-4567"), provider.inserts.single().first)
+        files.createLrc(
+            LrcPlacement("Download/", "song.lrc", true, "0123-4567"),
+            "x",
+        )
+        assertEquals(MediaStore.Downloads.getContentUri("0123-4567"), provider.inserts.last().first)
+    }
+
+    @Test
+    fun aRenamedRowIsDeletedAndNothingIsWritten() {
+        provider.insertResult = created
+        provider.row = arrayOf("song (1).lrc")
+        assertNull(files.createLrc(placement, "text"))
+        assertEquals(listOf(created), provider.deletes)
+        assertNull(provider.lastMode)
+        assertEquals(emptyList<Pair<Uri, ContentValues>>(), provider.updates)
+    }
+
+    @Test
+    fun aMissingReadBackIsTreatedAsRenamed() {
+        provider.insertResult = created
+        assertNull(files.createLrc(placement, "text"))
+        assertEquals(listOf(created), provider.deletes)
+    }
+
+    @Test
+    fun anInsertWithoutUriMeansNoFile() {
+        assertNull(files.createLrc(placement, "text"))
+        assertEquals(emptyList<Uri>(), provider.deletes)
+    }
+
+    @Test
+    fun aFailedWriteDeletesThePendingRowAndRethrows() {
+        provider.insertResult = created
+        provider.row = arrayOf("song.lrc")
+        provider.refuseOpen = true
+        assertThrows(SecurityException::class.java) { files.createLrc(placement, "text") }
+        assertEquals(listOf(created), provider.deletes)
+        assertEquals(emptyList<Pair<Uri, ContentValues>>(), provider.updates)
+    }
+
+    @Test
+    fun noStreamFromTheProviderDeletesThePendingRowAndFails() {
+        provider.insertResult = created
+        provider.row = arrayOf("song.lrc")
+        provider.openReturnsNull = true
+        assertThrows(IllegalStateException::class.java) { files.createLrc(placement, "text") }
+        assertEquals(listOf(created), provider.deletes)
+    }
+
+    @Test
+    fun updateLrcTruncatesAndWritesUtf8() {
+        provider.file!!.writeText("a much longer old text", Charsets.UTF_8)
+        files.updateLrc(created, "new ü")
+        assertEquals("wt", provider.lastMode)
+        assertEquals("new ü", provider.file!!.readText(Charsets.UTF_8))
+    }
+
+    @Test
+    fun updateLrcFailsWhenTheProviderGivesNoStream() {
+        provider.openReturnsNull = true
+        assertThrows(IllegalStateException::class.java) { files.updateLrc(created, "x") }
     }
 }

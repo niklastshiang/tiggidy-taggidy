@@ -27,6 +27,16 @@ private class FakeFiles(private val folder: TemporaryFolder) : MediaFiles {
     val refusals = mutableMapOf<Uri, Int?>()
     val tries = mutableMapOf<Uri, Int>()
 
+    /** What [findLrc] answers per display name; absent means no such file. */
+    val lrcFound = mutableMapOf<String, LrcFile>()
+
+    /** What [createLrc] answers; null means the media store renamed the row. */
+    var lrcCreated: Uri? = Uri.parse("content://media/external/file/900")
+    var lrcFailure: Exception? = null
+    val calls = mutableListOf<String>()
+    val placements = mutableListOf<LrcPlacement>()
+    val texts = mutableListOf<String>()
+
     override fun stamp(uri: Uri): FileStamp? = stamps[uri]
 
     override fun openRead(uri: Uri): ParcelFileDescriptor =
@@ -42,6 +52,29 @@ private class FakeFiles(private val folder: TemporaryFolder) : MediaFiles {
         if (refusedTimes == null || tried <= refusedTimes) return null
         return open(uri, ParcelFileDescriptor.MODE_READ_WRITE)
     }
+
+    override fun findLrc(placement: LrcPlacement): LrcFile? {
+        calls += "find"
+        placements += placement
+        lrcFailure?.let { if (lrcFailureAt == "find") throw it }
+        return lrcFound[placement.displayName]
+    }
+
+    override fun createLrc(placement: LrcPlacement, text: String): Uri? {
+        calls += "create"
+        placements += placement
+        texts += text
+        lrcFailure?.let { if (lrcFailureAt == "create") throw it }
+        return lrcCreated
+    }
+
+    override fun updateLrc(uri: Uri, text: String) {
+        calls += "update:$uri"
+        texts += text
+        lrcFailure?.let { if (lrcFailureAt == "update") throw it }
+    }
+
+    var lrcFailureAt = ""
 
     private fun open(uri: Uri, mode: Int): ParcelFileDescriptor {
         val file = folder.newFile()
@@ -68,8 +101,12 @@ class MediaLibraryTest {
             1,
         )
 
-    private fun result(id: Int, at: FileStamp = stamp, edit: (ParcelFileDescriptor) -> Unit = {}) =
-        SongResult(song(id), at, edit)
+    private fun result(
+        id: Int,
+        at: FileStamp = stamp,
+        lrc: String? = null,
+        edit: (ParcelFileDescriptor) -> Unit = {},
+    ) = SongResult(song(id), at, edit, lrc)
 
     private fun present(vararg ids: Int) = ids.forEach { files.stamps[song(it).uri] = stamp }
 
@@ -230,5 +267,131 @@ class MediaLibraryTest {
         ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_WRITE)
             .use(::rewriteFirstByte)
         assertEquals(0L, file.length())
+    }
+
+    private val own = LrcFile(Uri.parse("content://media/external/file/5"), ownedByApp = true)
+    private val foreign = LrcFile(Uri.parse("content://media/external/file/6"), ownedByApp = false)
+
+    @Test
+    fun noLrcWorkWhenTheSongHasNoLrc() = runBlocking {
+        present(1)
+        val outcome = library.write(listOf(result(1)))
+        assertEquals(emptyMap<Uri, LrcResult>(), outcome.lrc)
+        assertEquals(emptyList<String>(), files.calls)
+    }
+
+    @Test
+    fun aMissingLrcIsCreatedWithItsPlacementAndText() = runBlocking {
+        present(1)
+        val outcome = library.write(listOf(result(1, lrc = "[00:01.00]hi")))
+        assertEquals(mapOf(song(1).uri to LrcResult.CREATED), outcome.lrc)
+        assertEquals(mapOf(song(1).uri to WriteResult.WRITTEN), outcome.results)
+        assertEquals(listOf("find", "create"), files.calls)
+        assertEquals(listOf(lrcPlacement(song(1)), lrcPlacement(song(1))), files.placements)
+        assertEquals(listOf("[00:01.00]hi"), files.texts)
+    }
+
+    @Test
+    fun anLrcOfTheAppIsUpdated() = runBlocking {
+        present(1)
+        files.lrcFound["t1.lrc"] = own
+        val outcome = library.write(listOf(result(1, lrc = "new")))
+        assertEquals(mapOf(song(1).uri to LrcResult.UPDATED), outcome.lrc)
+        assertEquals(listOf("find", "update:${own.uri}"), files.calls)
+        assertEquals(listOf("new"), files.texts)
+    }
+
+    @Test
+    fun aForeignLrcIsNeverTouched() = runBlocking {
+        present(1)
+        files.lrcFound["t1.lrc"] = foreign
+        val outcome = library.write(listOf(result(1, lrc = "new")))
+        assertEquals(mapOf(song(1).uri to LrcResult.KEPT_FOREIGN), outcome.lrc)
+        assertEquals(listOf("find"), files.calls)
+    }
+
+    @Test
+    fun aRenamedCreateCountsAsForeign() = runBlocking {
+        present(1)
+        files.lrcCreated = null
+        val outcome = library.write(listOf(result(1, lrc = "new")))
+        assertEquals(mapOf(song(1).uri to LrcResult.KEPT_FOREIGN), outcome.lrc)
+        assertEquals(listOf("find", "create"), files.calls)
+    }
+
+    @Test
+    fun aFailingLrcIsLoggedKeepsTheTagResultAndTheBatchGoesOn() = runBlocking {
+        present(1, 2)
+        files.lrcFailure = java.io.IOException("full")
+        files.lrcFailureAt = "create"
+        files.lrcFound["t2.lrc"] = own
+        val outcome = library.write(listOf(result(1, lrc = "a"), result(2, lrc = "b")))
+        assertEquals(
+            mapOf(song(1).uri to WriteResult.WRITTEN, song(2).uri to WriteResult.WRITTEN),
+            outcome.results,
+        )
+        assertEquals(
+            mapOf(song(1).uri to LrcResult.FAILED, song(2).uri to LrcResult.UPDATED),
+            outcome.lrc,
+        )
+        val log = ShadowLog.getLogsForTag("TiggidyLibrary").single()
+        assertEquals(Log.WARN, log.type)
+        assertTrue(log.msg, log.msg.contains(song(1).uri.toString()))
+        assertTrue(log.msg, log.msg.contains("full"))
+    }
+
+    @Test
+    fun aFailingFindOrUpdateIsFailedToo() = runBlocking {
+        present(1)
+        files.lrcFailure = java.io.IOException("x")
+        files.lrcFailureAt = "find"
+        assertEquals(
+            mapOf(song(1).uri to LrcResult.FAILED),
+            library.write(listOf(result(1, lrc = "a"))).lrc,
+        )
+        files.lrcFound["t1.lrc"] = own
+        files.lrcFailureAt = "update"
+        assertEquals(
+            mapOf(song(1).uri to LrcResult.FAILED),
+            library.write(listOf(result(1, lrc = "a"))).lrc,
+        )
+    }
+
+    @Test
+    fun cancellationInLrcWorkPropagates() {
+        present(1)
+        files.lrcFailure = CancellationException("stop")
+        files.lrcFailureAt = "find"
+        assertThrows(CancellationException::class.java) {
+            runBlocking { library.write(listOf(result(1, lrc = "a"))) }
+        }
+    }
+
+    @Test
+    fun noLrcWorkUnlessTheTagsWereWritten() = runBlocking {
+        files.stamps[song(1).uri] = stamp.copy(size = 1) // CHANGED
+        files.stamps[song(2).uri] = null // GONE
+        present(3, 4)
+        files.refusals[song(3).uri] = null // REFUSED
+        val outcome =
+            library.write(
+                listOf(
+                    result(1, lrc = "a"),
+                    result(2, lrc = "a"),
+                    result(3, lrc = "a"),
+                    result(4, lrc = "a") { throw java.io.IOException("disk") }, // FAILED
+                ),
+            )
+        assertEquals(
+            listOf(
+                WriteResult.CHANGED,
+                WriteResult.GONE,
+                WriteResult.REFUSED,
+                WriteResult.FAILED,
+            ),
+            outcome.results.values.toList(),
+        )
+        assertEquals(emptyMap<Uri, LrcResult>(), outcome.lrc)
+        assertEquals(emptyList<String>(), files.calls)
     }
 }

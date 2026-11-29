@@ -164,6 +164,14 @@ phone later, when the owner hands over the phone (see backlog). SPEC-library, AD
 - Verify: `scripts/check.sh task`; on the phone, `.lrc` files appear in both folders.
 - Files: `library/LrcWriter.kt`, tests
 - Dependencies: library-8. Size: S
+- **Done 2026-11-29 (JVM part; the phone step is in "Phone steps for library"):** `LrcWriter.kt`
+  (`LrcPlacement` with the song's volume, `lrcPlacement`), `.lrc` handling in `MediaLibrary`
+  (CREATED, UPDATED for the app's own file, KEPT_FOREIGN, FAILED without touching the tag result)
+  and `MediaStoreFiles` (`findLrc` by name and folder with the owner, `createLrc` as a pending row
+  that is removed again when the media store renamed it, `updateLrc` with "wt"); `application/lrc`
+  in both folders, as in the spike. Kotlin line coverage 99.16 %; `scripts/check.sh task` green.
+  Noticed, not changed: a pending `.lrc` left behind by a killed process is invisible to
+  `findLrc`, so the next try counts it as foreign until Android removes it (about a week).
 
 ### library-10: Missing permissions and the manual check
 
@@ -206,6 +214,10 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       background as well (start it, switch to another app, trigger via `adb shell am broadcast`
       or a job run). This is the first run of `MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS`; the
       spike used the now deprecated `..._ALLOWED`.
+- [ ] library-9: needs a caller that passes `.lrc` text (pipeline, or a debug button added for the
+      check): `.lrc` created next to a song in `Download/` and in `Music/<folder>/`, updated on a
+      second write, and a `.lrc` made by another app (e.g. copied with the Files app) left alone,
+      with no `song (1).lrc` left behind.
 
 ## Backlog from the kickoff
 

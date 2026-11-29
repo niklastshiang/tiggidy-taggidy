@@ -101,7 +101,7 @@ suspend fun runTestWrite(song: Song?, library: Library): String {
     if (song == null) return "Test write: no queued song"
     return try {
         val stamp = library.openForReading(song).use { it.stamp }
-        val outcome = library.write(listOf(SongResult(song, stamp, ::rewriteFirstByte)))
+        val outcome = library.write(listOf(SongResult(song, stamp, ::rewriteFirstByte, lrc = null)))
         "Test write: ${outcome.results.getValue(song.uri)}"
     } catch (e: CancellationException) {
         throw e

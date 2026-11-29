@@ -1,6 +1,9 @@
 package ng.tshia.tiggidytaggidy.library
 
 import android.app.ActivityOptions
+import android.content.ContentResolver
+import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.os.Build
@@ -27,10 +30,15 @@ class OpenedSong(val song: Song, val descriptor: ParcelFileDescriptor, val stamp
 }
 
 /**
- * What `pipeline` wants written for [song]: [edit] changes the open read-write descriptor, and
- * [stamp] is the one from reading.
+ * What `pipeline` wants written for [song]: [edit] changes the open read-write descriptor, [stamp]
+ * is the one from reading, and [lrc] is the text of the `.lrc` file (null: none for this song).
  */
-class SongResult(val song: Song, val stamp: FileStamp, val edit: (ParcelFileDescriptor) -> Unit)
+class SongResult(
+    val song: Song,
+    val stamp: FileStamp,
+    val edit: (ParcelFileDescriptor) -> Unit,
+    val lrc: String? = null,
+)
 
 /** What became of one song of a batch. */
 enum class WriteResult {
@@ -50,8 +58,29 @@ enum class WriteResult {
     FAILED,
 }
 
-/** The result of each song of a batch, by URI. */
-data class WriteOutcome(val results: Map<Uri, WriteResult>)
+/** What became of the `.lrc` file of one song. */
+enum class LrcResult {
+    /** A new file was created. */
+    CREATED,
+
+    /** The app's own file was overwritten. */
+    UPDATED,
+
+    /** A file the app did not create is in the way; it was left alone. */
+    KEPT_FOREIGN,
+
+    /** The `.lrc` work threw; the tags are not affected. */
+    FAILED,
+}
+
+/**
+ * The result of each song of a batch, by URI; [lrc] holds only the songs whose `.lrc` was attempted
+ * (tags written and text given).
+ */
+data class WriteOutcome(
+    val results: Map<Uri, WriteResult>,
+    val lrc: Map<Uri, LrcResult> = emptyMap(),
+)
 
 /** What the library offers `pipeline` for reading and writing files. */
 interface Library {
@@ -61,6 +90,9 @@ interface Library {
     /** Writes a batch with one write request; see [WriteResult]. */
     suspend fun write(batch: List<SongResult>): WriteOutcome
 }
+
+/** An existing `.lrc` row; [ownedByApp] tells whether this app created it. */
+data class LrcFile(val uri: Uri, val ownedByApp: Boolean)
 
 /** The thin boundary to the media store, so [MediaLibrary] runs without a device. */
 interface MediaFiles {
@@ -75,6 +107,18 @@ interface MediaFiles {
 
     /** Opens [uri] `"rw"`, or returns null while write access is refused. */
     fun openWrite(uri: Uri): ParcelFileDescriptor?
+
+    /** The existing `.lrc` row at [placement] that the app can see, or null. */
+    fun findLrc(placement: LrcPlacement): LrcFile?
+
+    /**
+     * Creates the `.lrc` at [placement] with [text] (UTF-8). Returns null, with nothing left
+     * behind, when the media store renamed it because a file the app cannot see is in the way.
+     */
+    fun createLrc(placement: LrcPlacement, text: String): Uri?
+
+    /** Replaces the text of the `.lrc` at [uri] with [text] (UTF-8). */
+    fun updateLrc(uri: Uri, text: String)
 }
 
 /** [Library] on top of [MediaFiles]; [pause] waits between tries to open for writing. */
@@ -91,8 +135,35 @@ class MediaLibrary(
     override suspend fun write(batch: List<SongResult>): WriteOutcome {
         if (batch.isEmpty()) return WriteOutcome(emptyMap())
         files.requestWriteAccess(batch.map { it.song.uri })
-        return WriteOutcome(batch.associate { it.song.uri to writeOne(it) })
+        val results = batch.associate { it.song.uri to writeOne(it) }
+        val lrc =
+            batch
+                .filter { results.getValue(it.song.uri) == WriteResult.WRITTEN }
+                .mapNotNull { r -> r.lrc?.let { r.song.uri to placeLrc(r.song, it) } }
+                .toMap()
+        return WriteOutcome(results, lrc)
     }
+
+    private fun placeLrc(song: Song, text: String): LrcResult =
+        try {
+            val placement = lrcPlacement(song)
+            val existing = files.findLrc(placement)
+            when {
+                existing == null ->
+                    if (files.createLrc(placement, text) != null) LrcResult.CREATED
+                    else LrcResult.KEPT_FOREIGN
+                existing.ownedByApp -> {
+                    files.updateLrc(existing.uri, text)
+                    LrcResult.UPDATED
+                }
+                else -> LrcResult.KEPT_FOREIGN
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, ".lrc of ${song.uri} failed: $e")
+            LrcResult.FAILED
+        }
 
     private suspend fun writeOne(result: SongResult): WriteResult {
         val uri = result.song.uri
@@ -192,6 +263,76 @@ class MediaStoreFiles(private val context: Context) : MediaFiles {
         } catch (_: SecurityException) {
             null
         }
+
+    override fun findLrc(placement: LrcPlacement): LrcFile? =
+        resolver
+            .query(
+                MediaStore.Files.getContentUri(placement.volume),
+                arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.OWNER_PACKAGE_NAME),
+                "${MediaStore.MediaColumns.DISPLAY_NAME} = ? AND " +
+                    "${MediaStore.MediaColumns.RELATIVE_PATH} = ?",
+                arrayOf(placement.displayName, placement.relativePath),
+                null,
+            )
+            ?.use {
+                if (it.moveToFirst()) {
+                    LrcFile(
+                        ContentUris.withAppendedId(
+                            MediaStore.Files.getContentUri(placement.volume),
+                            it.getLong(0),
+                        ),
+                        it.getString(1) == context.packageName,
+                    )
+                } else {
+                    null
+                }
+            }
+
+    override fun createLrc(placement: LrcPlacement, text: String): Uri? {
+        val collection =
+            if (placement.inDownloads) MediaStore.Downloads.getContentUri(placement.volume)
+            else MediaStore.Files.getContentUri(placement.volume)
+        val values =
+            ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, placement.displayName)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, placement.relativePath)
+                put(MediaStore.MediaColumns.MIME_TYPE, LRC_MIME_TYPE)
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+        val uri = resolver.insert(collection, values) ?: return null
+        try {
+            if (displayNameOf(uri) != placement.displayName) {
+                resolver.delete(uri, null, null)
+                return null
+            }
+            resolver.writeText(uri, text)
+            resolver.update(
+                uri,
+                ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) },
+                null,
+                null,
+            )
+        } catch (e: Exception) {
+            resolver.delete(uri, null, null)
+            throw e
+        }
+        return uri
+    }
+
+    override fun updateLrc(uri: Uri, text: String) = resolver.writeText(uri, text)
+
+    private fun displayNameOf(uri: Uri): String? =
+        resolver.query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)?.use {
+            if (it.moveToFirst()) it.getString(0) else null
+        }
+}
+
+private const val LRC_MIME_TYPE = "application/lrc"
+
+/** Writes [text] as UTF-8 over whatever [uri] holds ("wt" truncates). */
+private fun ContentResolver.writeText(uri: Uri, text: String) {
+    val stream = checkNotNull(openOutputStream(uri, "wt")) { "cannot open: $uri" }
+    stream.use { it.write(text.toByteArray(Charsets.UTF_8)) }
 }
 
 /** Reads byte 0 and writes it back at offset 0 (the spike's test edit); does nothing if empty. */
