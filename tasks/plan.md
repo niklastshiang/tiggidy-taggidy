@@ -59,7 +59,7 @@ measured first, on the owner's new phone (Android 17, GrapheneOS).
 ### Checkpoint: Complete
 - [x] Every success criterion of SPEC-tags checked (6 on the phone)
 - [x] `scripts/check.sh task` green, CI green
-- [ ] Review with the owner
+- [x] Review with the owner (2026-11-29: accepted)
 
 ## Risks and Mitigations
 

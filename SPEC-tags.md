@@ -1,6 +1,7 @@
 # Spec: tags — V1
 
-Status: approved by the owner on 2026-11-29 with the answers to the open questions (1 C, 2 A).
+Status: approved by the owner on 2026-11-29 with the answers to the open questions (1 C, 2 A);
+built, checked on the owner's Pixel 6 and accepted by the owner on 2026-11-29.
 
 Module `tags` from `CAPABILITY-MAP.md`. Rust, in `core/`, called from Kotlin through UniFFI
 (ADR 0002). Depends on no other module; `pipeline` uses it, `library` hands it the open file.
