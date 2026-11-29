@@ -6,7 +6,6 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
@@ -241,21 +240,13 @@ class MediaStoreFiles(private val context: Context) : MediaFiles {
         }
     }
 
-    /**
-     * Lets the request's activity start from the background. The spike used the constant that is
-     * deprecated since API 36, and its alternatives before 36 are deprecated too, so older systems
-     * get no option (the owner's phone runs 17).
-     */
-    private fun sendOptions(): Bundle? =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-            ActivityOptions.makeBasic()
-                .setPendingIntentBackgroundActivityStartMode(
-                    ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS,
-                )
-                .toBundle()
-        } else {
-            null
-        }
+    /** Lets the request's activity start from the background (minSdk 36, ADR 0008). */
+    private fun sendOptions(): Bundle =
+        ActivityOptions.makeBasic()
+            .setPendingIntentBackgroundActivityStartMode(
+                ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS,
+            )
+            .toBundle()
 
     override fun openWrite(uri: Uri): ParcelFileDescriptor? =
         try {

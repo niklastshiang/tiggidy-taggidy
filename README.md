@@ -2,7 +2,7 @@
 
 <p align="center">An Android app that finishes the tags of the songs you download, on the phone, without being asked.</p>
 
-<p align="center"><a href="LICENSE">GPL-3.0-or-later</a> · Android 13 or newer · release 0 (Day 1)</p>
+<p align="center"><a href="LICENSE">GPL-3.0-or-later</a> · Android 16 or newer · release 0 (Day 1)</p>
 
 ---
 

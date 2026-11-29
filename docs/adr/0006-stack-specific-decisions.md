@@ -51,7 +51,8 @@ for Rust (cargo-llvm-cov) and Kotlin (Kover) separately; or another number.
 "Alles wie empfohlen, nur d) mit 95 %":
 
 - Application id: `ng.tshia.tiggidytaggidy`.
-- `minSdk` 33 (Android 13); `compileSdk` and `targetSdk` 37 (ADR 0003).
+- `minSdk` 33 (Android 13); `compileSdk` and `targetSdk` 37 (ADR 0003). *Superseded by ADR 0008
+  (2026-11-29): `minSdk` 36.*
 - Signing key: created by the owner during the scaffold (PKCS12, RSA 4096, 30 years), kept outside
   the repository with a backup, used from the first test build on.
 - Coverage: **95 %**. Asked afterwards how to measure it (changed lines with a diff-coverage script

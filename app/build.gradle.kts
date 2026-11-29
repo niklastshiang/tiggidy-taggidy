@@ -22,7 +22,7 @@ android {
 
     defaultConfig {
         applicationId = "ng.tshia.tiggidytaggidy"
-        minSdk = 33
+        minSdk = 36
         targetSdk = 37
         versionCode = releaseNumber + 1
         versionName = releaseNumber.toString()

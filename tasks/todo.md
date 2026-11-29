@@ -257,7 +257,7 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 
 ### Open from the library module
 
-- [ ] Background write below Android 16 (owner): the only ways to let the write request's activity
+- [x] Background write below Android 16 (owner): decided 2026-11-29, minSdk 36 (ADR 0008). the only ways to let the write request's activity
       start from the background on Android 14 and 15 are deprecated in compileSdk 37, and warnings
       are errors with no suppression allowed (CONSTRAINTS.md). So on Android 13 to 15 the request
       is sent without the option and probably ends in REFUSED. Options: raise minSdk to 36; allow
