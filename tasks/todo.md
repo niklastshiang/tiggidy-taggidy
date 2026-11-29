@@ -53,6 +53,12 @@ Pixel 9 Pro XL used for `library` was cleared that day).
   plain; `Unreadable` for a broken file; `lyrics_done` as in the spec.
 - Verify: `scripts/check.sh task`. Files: `core/src/tags/mod.rs`, tests. Dependencies: tags-2,
   tags-3. Size: M
+- **Done 2026-11-29:** `core/src/tags/read.rs` (`read_tags_from`, `lyrics_done`, `SongTags`,
+  `LyricsState`, `TagsError`); `lofty` now a normal dependency. `SYLT` is reached by reading MP3
+  and AAC again as `MpegFile`/`AacFile`, because the generic `Tag` drops it; it sits as a binary
+  frame parsed with `SynchronizedTextFrame::parse`, and only millisecond timestamps count. 11
+  integration tests plus unit tests; Rust line coverage 99.58 %. Tests were not seen red before
+  the code; a mutation check (SYLT reading disabled) turned three of them red instead.
 
 ### tags-5: Writing `SYLT`
 

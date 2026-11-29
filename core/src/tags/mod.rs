@@ -1,6 +1,9 @@
 //! Tags of a song: what it already has and the synchronised lyrics V1 writes.
 
 pub mod lrc;
+mod read;
+
+pub use read::{LyricsState, SongTags, TagsError, lyrics_done, read_tags_from};
 
 /// One line of lyrics with the time it starts.
 #[derive(Debug, Clone, PartialEq, Eq)]
