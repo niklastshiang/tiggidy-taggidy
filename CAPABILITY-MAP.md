@@ -30,7 +30,9 @@ confirmed on 2026-11-28:
    LRCLIB; `identify` is not needed for V1.
 2. Alignment runs MMS on the plain mix by default; Demucs is added only when the first pass looks
    unsure. Lines that stay unsure get no timestamp.
-3. The result is a `.lrc` file next to the song and, for MP3, a `SYLT` frame as well.
+3. The result is a `.lrc` file next to the song and, for MP3, a `SYLT` frame as well. *Amended
+   2026-11-29 (owner, SPEC-tags): the LRC text also goes into the file's lyrics field in every
+   format, because common players read synced lyrics only from there.*
 4. The background job runs only while the phone charges and is on an unmetered network. *Refined 2026-11-29 (SPEC-library): the job wakes on new songs and at a check interval
    on an unmetered network, and does the work only while the phone is plugged in.*
 5. The models are not in the APK: the app downloads them once, after the user's consent.

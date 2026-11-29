@@ -13,9 +13,13 @@ embedded or sit next to it as an `.lrc` file; an instrumental is marked as one",
 `docs/intent/tiggidy-taggidy.md`). The rest of the bar (mood, genre, basic tags, cover, quality)
 belongs to later modules.
 
-What V1 writes follows the owner's confirmed assumption 3 (`CAPABILITY-MAP.md`, 2026-11-28): an
-`.lrc` file next to every song (written by `library`, text made here) and, for MP3, a `SYLT`
-frame in the file as well. Nothing else in the file changes.
+What V1 writes (owner, 2026-11-29, amending assumption 3 of `CAPABILITY-MAP.md`): an `.lrc` file
+next to every song (written by `library`, text made here); **the LRC text in the file's lyrics
+field in every format** — `USLT` (MP3, AAC), `LYRICS` (FLAC, Ogg Vorbis, Opus), `©lyr` (MP4) —
+because the owner's player (Booming) and many others read synced lyrics only from there, not from
+`SYLT` (checked on the phone 2026-11-29); and, for MP3, a `SYLT` frame as well. The other fields
+keep their values; `lofty` rewrites the tag to do so (frame order, string terminators and padding
+may change; owner, 2026-11-29).
 
 ### What it provides
 
@@ -34,7 +38,7 @@ pub struct LyricsState {
 pub struct TimedLine { pub start_ms: Option<u32>, pub text: String } // None: a line without a timestamp
 
 fn read_tags(fd: i32) -> Result<SongTags, TagsError>;             // read-only descriptor
-fn write_synced_lyrics(fd: i32, lines: Vec<TimedLine>) -> Result<(), TagsError>; // MP3 only, "rw"
+fn write_synced_lyrics(fd: i32, lines: Vec<TimedLine>) -> Result<(), TagsError>; // every format, "rw"
 fn format_lrc(lines: Vec<TimedLine>) -> String;
 fn parse_lrc(text: String) -> Option<Vec<TimedLine>>;            // None: not LRC
 fn lyrics_done(lyrics: LyricsState, lrc_next_to_it: Option<String>) -> bool;
@@ -46,7 +50,7 @@ open during the call and closes it afterwards; Rust reopens the same file by the
 `unsafe` (owner, 2026-11-29; this amends ADR 0002's "Rust owns the descriptor"). Whether that
 reopen works for files behind Android's media FUSE layer, for reading and after a write request,
 also from a background job, is settled by a spike first (plan: `tags-1`). `write_synced_lyrics` is what `library`'s `SongResult.edit`
-calls for an MP3; for other formats the edit leaves the file alone and only the `.lrc` is written.
+calls for every song; it writes the lyrics field (and `SYLT` for MP3).
 
 ### Rules (tested)
 
@@ -121,8 +125,9 @@ Plain functions on values; `lofty` and the descriptor stay at the edges. Errors 
 
 ## Boundaries
 
-- **Always:** leave the audio data untouched; write only `SYLT` (MP3); skip a file `lofty` cannot
-  read; round-trip tests before any change to the write path.
+- **Always:** leave the audio data untouched; write only the lyrics field and `SYLT` (MP3); keep
+  every other field's value; skip a file `lofty` cannot read; round-trip tests before any change
+  to the write path.
 - **Ask first:** writing anything else into files (other frames, other formats, cover, basic
   tags); a new dependency; changing the LRC format written.
 - **Never:** re-encode or repair audio; write a file that failed to read; panic across UniFFI.
@@ -133,20 +138,21 @@ Plain functions on values; `lofty` and the descriptor stay at the edges. Errors 
    types, and `Unreadable` for a broken one.
 2. Synced lyrics are found in `SYLT`, in LRC text in `USLT`, `LYRICS` and `©lyr`; plain lyrics
    are reported as plain.
-3. `write_synced_lyrics` adds or replaces one `SYLT` in an MP3; a second read returns the same
-   lines; all other frames and the audio bytes are unchanged.
+3. `write_synced_lyrics` writes the LRC text into the lyrics field of every format and adds or
+   replaces one `SYLT` in an MP3; a second read returns the same lines; every other field keeps its
+   value and the audio bytes are unchanged.
 4. `format_lrc` / `parse_lrc` round-trip; the offset header and multi-timestamp lines are handled.
 5. `lyrics_done` is true for embedded synced lyrics, a parsing `.lrc`, or the instrumental
    marker, and false otherwise.
-6. On the owner's phone, the debug sink writes `SYLT` into a test MP3 from the background, and a
-   player shows the synced lyrics.
+6. On the owner's phone, the debug sink writes the lyrics into a test file from the background, and
+   the owner's player shows the synced lines.
 7. `scripts/check.sh task` green; Rust line coverage ≥ 95 %.
 
 ## Out of Scope (Deferred)
 
 - Basic tags, mood, genre, cover, quality (later modules).
-- Embedding synced lyrics in FLAC, Ogg, Opus or MP4 (only read in V1; the `.lrc` covers them).
-- `USLT` plain lyrics written alongside `SYLT`.
+- Byte-exact preservation of the rest of the tag (owner, 2026-11-29: values are kept, the tag may
+  be rewritten).
 
 ## Decisions (owner, 2026-11-29)
 
@@ -156,3 +162,8 @@ Plain functions on values; `lofty` and the descriptor stay at the edges. Errors 
    callback interface).
 2. **Instrumental marker:** option A, the `.lrc` line `[00:00.00]♪ Instrumental ♪`; no tag.
 3. Where the instrumental decision comes from is the `lyrics` spec's.
+4. **Embedded LRC in every format** (2026-11-29, after the phone check: Booming reads lyrics only
+   from the lyrics field and the `.lrc`, not from `SYLT`): the LRC text goes into `USLT`, `LYRICS`
+   or `©lyr` as well; `SYLT` stays for MP3. Amends assumption 3 of `CAPABILITY-MAP.md`.
+5. **The tag may be rewritten** (2026-11-29): `lofty` keeps every value but may change frame order,
+   string terminators and padding; byte-exact preservation is not required.

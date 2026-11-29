@@ -53,6 +53,9 @@ measured first, on the owner's new phone (Android 17, GrapheneOS).
 - [ ] tags-7: `library` uses it: `SongResult.edit` writes `SYLT` for MP3; the debug sink writes
       two real lines; the manual check on the phone
 
+- [ ] tags-8: LRC text in the lyrics field of every format (`USLT`, `LYRICS`, `©lyr`) besides `SYLT`;
+      `library` calls it for every song; the phone check with the owner's player (owner, 2026-11-29)
+
 ### Checkpoint: Complete
 - [ ] Every success criterion of SPEC-tags checked (6 on the phone)
 - [ ] `scripts/check.sh task` green, CI green

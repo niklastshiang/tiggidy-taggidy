@@ -98,6 +98,18 @@ Pixel 9 Pro XL used for `library` was cleared that day).
 - Verify: `scripts/check.sh task`; the manual check on the phone.
 - Files: `library/…`, `debug/DebugSongSink.kt`, tests. Dependencies: tags-6. Size: M
 
+### tags-8: Embedded LRC in every format (owner, 2026-11-29)
+
+- Why: on the phone, the owner's player Booming showed nothing: it reads synced lyrics only from the
+  lyrics field (`LYRICS`/`USLT`, LRC text) and from a `.lrc` it can see, never from `SYLT`.
+- Acceptance: `write_synced_lyrics` writes the LRC text (`format_lrc`) into `USLT` (MP3, AAC;
+  language `und`, empty description, replacing only that one), `LYRICS` (FLAC, Ogg, Opus) and
+  `©lyr` (MP4), and `SYLT` as before for MP3; every other field keeps its value; audio unchanged;
+  `read_tags` returns the lines as synced for each format; `syncedLyricsEdit` writes for every
+  format; on the phone the owner's player shows the lines.
+- Verify: `scripts/check.sh task`; the phone check with the owner. Files: `core/src/tags/write.rs`,
+  tests, `library/LyricsEdit.kt`, tests. Dependencies: tags-7 code. Size: M
+
 ## library (SPEC-library.md)
 
 ### library-1: Spike on the owner's phone (done 2026-11-28)
