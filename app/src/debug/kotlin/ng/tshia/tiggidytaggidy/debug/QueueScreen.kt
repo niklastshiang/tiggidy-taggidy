@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -120,7 +121,7 @@ fun QueueScreen(
     testWriteResult: String? = null,
 ) {
     Surface {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.safeDrawingPadding().padding(16.dp)) {
             Button(onClick = onRefresh) { Text("Refresh") }
             Button(onClick = onTestWrite) { Text("Test write (first song)") }
             if (testWriteResult != null) Text(testWriteResult)

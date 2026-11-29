@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -80,7 +81,9 @@ fun SetupDebugScreen(
     onInterval: (CheckInterval) -> Unit = {},
 ) {
     Surface {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Column(
+            Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp),
+        ) {
             Requirement.entries.forEach { requirement ->
                 val granted = state.granted[requirement] == true
                 Row(Modifier.padding(vertical = 4.dp)) {
