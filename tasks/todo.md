@@ -3,6 +3,40 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## audio (SPEC-audio.md)
+
+Plan: `tasks/plan.md`. Phone: Pixel 6, Android 17, GrapheneOS. Test songs go into `Music/`.
+
+### audio-1: Decoding
+
+- Acceptance: `decode` (first to the source's own rate and channels) for MP3, FLAC, Ogg Vorbis, AAC
+  in MP4 and ADTS; Opus and others `Unsupported`; broken `Unreadable`; no decodable packet `Empty`;
+  a damaged packet skipped, counted and filled with silence; AAC reports `leading_offset_ms`;
+  never a panic. A FLAC builder with a known sine (VERBATIM) decodes bit-exact.
+- Verify: `scripts/check.sh task`. Files: `core/src/audio/mod.rs`, `core/tests/support/`, tests.
+  Dependencies: none. Size: M
+
+### audio-2: Channel conversion
+
+- Acceptance: average to mono, duplicate to stereo, exact; odd and empty inputs handled.
+- Verify: `scripts/check.sh task`. Files: `core/src/audio/mix.rs`, tests. Dependencies: none. Size: S
+
+### audio-3: Resampling and targets
+
+- Acceptance: rubato FFT resampling to 16 kHz (Speech) and 44.1 kHz (Separation); pass-through at
+  the same rate; the resampler delay removed (a sine starts at sample 0 and keeps its frequency);
+  output length within one sample period of the source duration; `decode` returns the target.
+- Verify: `scripts/check.sh task`. Files: `core/src/audio/resample.rs`, tests. Dependencies:
+  audio-1, audio-2. Size: M
+
+### audio-4: Probe and phone check
+
+- Acceptance: `probe_audio(fd)` exported (format, rate, channels, duration, decode time for both
+  targets); a debug button runs it on the first queued song; on the Pixel 6 real MP3, FLAC and M4A
+  decode, and time and peak memory for a 6-minute song are recorded.
+- Verify: `scripts/check.sh task`; the phone check. Files: `core/src/audio/ffi.rs`, debug screen,
+  tests. Dependencies: audio-3. Size: S
+
 ## tags (SPEC-tags.md)
 
 Plan: `tasks/plan.md`. Phone from 2026-11-29: the owner's new phone, Android 17, GrapheneOS (the

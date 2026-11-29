@@ -1,0 +1,113 @@
+# Spec: audio — V1
+
+Status: approved by the owner on 2026-11-29 (Opus: option A, not in V1).
+
+Module `audio` from `CAPABILITY-MAP.md`. Rust, in `core/`. Depends on no other module; `lyrics`
+uses it (in Rust, so the samples never cross UniFFI).
+
+## Objective
+
+`audio` turns a song into samples a model can use: it decodes the file and resamples it to what
+the model expects. MMS (alignment) wants 16 kHz mono; Demucs (vocal separation, only when MMS is
+unsure, CAPABILITY-MAP assumption 2) works at 44.1 kHz stereo. Nothing is written; the song is only
+read.
+
+### What it provides
+
+```rust
+pub struct Pcm { pub samples: Vec<f32>, pub rate: u32, pub channels: u16 } // interleaved, -1.0..=1.0
+pub enum Target { Speech, Separation } // Speech: 16 kHz mono; Separation: 44.1 kHz stereo
+
+/// Decodes the whole song and converts it to the target; the reader is the reopened file (tags' fd.rs).
+pub fn decode<R: Read + Seek + Send + Sync + 'static>(reader: R, hint: Option<&str>, target: Target)
+    -> Result<Decoded, AudioError>;
+pub struct Decoded { pub pcm: Pcm, pub source_rate: u32, pub source_channels: u16,
+                     pub skipped_packets: u32, pub leading_offset_ms: u32 }
+pub enum AudioError { Unsupported(String), Unreadable(String), Empty }
+```
+
+A UniFFI export is not needed in V1; one debug function (`probe_audio(fd)`: format, rate,
+channels, duration, decode time) is exported for the phone check.
+
+### Rules (tested)
+
+- **Formats:** MP3, FLAC, Ogg Vorbis, AAC-LC in MP4/M4A and in ADTS, through Symphonia. Opus is
+  not in V1 (owner, 2026-11-29): `Unsupported`, the song is skipped and left untouched. Anything else → `Unsupported`; a file Symphonia cannot open → `Unreadable`.
+- **Channels:** more than one channel is mixed to mono by the average of the channels (Speech); a
+  mono source is duplicated to both channels (Separation).
+- **Resampling:** `rubato`'s FFT resampler for the fixed ratio (44.1 or 48 kHz → 16 kHz, other
+  rates → 16 kHz or 44.1 kHz); a source already at the target rate is passed through unchanged.
+  The resampler's delay is removed, so sample 0 of the output is sample 0 of the song.
+- **Damage:** a packet that fails to decode is skipped and counted (`skipped_packets`); the
+  missing time is filled with silence so later timestamps stay right. A file with no decodable
+  packet → `Empty`.
+- **Timing:** gapless trimming (encoder delay and padding) is applied where Symphonia supports it
+  (MP3, FLAC, Vorbis). For AAC it does not, so the output starts with the encoder's priming
+  (about 2112 samples, ~48 ms at 44.1 kHz); `leading_offset_ms` reports it so `lyrics` can
+  subtract it.
+- **Memory:** the whole song is held once at the target rate (a 6-minute song: about 23 MB for
+  Speech, 127 MB for Separation, f32). Streaming is not needed for V1; measured on the phone.
+
+## Tech Stack
+
+Rust 1.100.1, Symphonia =0.6.1 (MPL-2.0, ADR 0002; read 2026-11-29: released 2026-08-13, MSRV
+1.85; no released Opus decoder), `rubato` =5.1.0 (MIT OR Apache-2.0, approved by the owner
+2026-11-29; read the same day: released 2026-11-12, MSRV 1.87, FFT resampler for fixed ratios, Neon
+on aarch64). Versions go into ADR 0003's table.
+
+## Commands
+
+```sh
+scripts/check.sh fast        # after every change
+scripts/check.sh task        # before every commit (Rust coverage ≥ 95 %)
+```
+
+## Project Structure
+
+```
+core/src/audio/mod.rs        decode, Target, Pcm, AudioError
+core/src/audio/mix.rs        downmix and upmix (pure)
+core/src/audio/resample.rs   rubato wrapper, delay compensation
+core/tests/audio_*.rs        decoding generated files
+```
+
+## Testing Strategy
+
+- **Pure functions** (mix, resample length and delay, offset reporting) with exact numbers: a sine
+  of known frequency resampled to 16 kHz keeps its frequency (zero crossings) and its start.
+- **Decoding generated files** (built in code, as for `tags`; no audio files in git): a FLAC with
+  VERBATIM subframes carrying a known sine (decoded bit-exact), silent MP3 frames, silent ADTS AAC
+  frames, an Ogg Vorbis file if its setup header can be built; a broken file; a file with one
+  damaged packet in the middle (skipped, silence, later samples in place).
+- **Real lossy decoding** is Symphonia's (tested upstream); on the owner's phone `probe_audio`
+  decodes one real MP3, FLAC and M4A each and reports rate, channels, duration and time.
+
+## Boundaries
+
+- **Always:** read only; keep timing exact (no shift from resampling); count what was skipped.
+- **Ask first:** a new dependency; streaming or chunked decoding; Opus.
+- **Never:** write to the file; decode in Kotlin (V1).
+
+## Success Criteria
+
+1. MP3, FLAC, Ogg Vorbis and AAC (M4A, ADTS) decode to 16 kHz mono and to 44.1 kHz stereo with the
+   right length (within one sample period of the source duration).
+2. A known sine keeps its frequency and its start after resampling; mono/stereo conversion is exact.
+3. A damaged packet is skipped and counted, its time filled with silence; an undecodable file
+   gives `Empty`, a broken one `Unreadable`, an unsupported one `Unsupported` — never a panic.
+4. AAC reports its leading offset.
+5. On the owner's Pixel 6, real songs (MP3, FLAC, M4A) decode; time and peak memory for a
+   6-minute song are recorded.
+6. `scripts/check.sh task` green; Rust line coverage ≥ 95 %.
+
+## Out of Scope (Deferred)
+
+- Opus (owner, 2026-11-29: 3 of about 1800 songs; later version).
+- Streaming/chunked decoding; ALAC, WAV and others outside `library`'s seven MIME types.
+
+## Decisions (owner, 2026-11-29)
+
+1. **No Opus in V1** (option A). The owner's library on the PC (`~/Musik`): 1281 MP3, 493 FLAC,
+   20 M4A, 3 Opus. Opus files are `Unsupported` and skipped; a later version may add the pure-Rust
+   decoder `opus-decoder` (0.1.1 on 2026-11-29) after a spike.
+2. `rubato` approved as a dependency.
