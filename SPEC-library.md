@@ -92,7 +92,10 @@ or skipped (changed or gone since it was read).
 ### Setup
 
 A setup screen (drawn by `app-shell`, state from `library`) shows each requirement and whether it
-is met, with a button that opens the right system page:
+is met, with a button that opens the right system page. `library` provides the state, the intents
+for the system pages and the check interval; the real screen is built in `app-shell` from drawings
+the owner approves first. Until then a plain screen in the debug build shows the same state and
+buttons (owner, 2026-11-29):
 
 1. `READ_MEDIA_AUDIO` (runtime dialog)
 2. `ACCESS_MEDIA_LOCATION` (runtime dialog)
@@ -102,7 +105,10 @@ is met, with a button that opens the right system page:
 5. On GrapheneOS: a hint that the Network permission must stay on and that Storage Scopes does not
    work with this app.
 
-The same screen holds the check interval (see "Noticing new songs"). The app re-checks the state
+The same screen holds the check interval (see "Noticing new songs").
+
+**Notification texts** (progress, "permission missing") are written in English as a first version
+and put to the owner for approval at the module's checkpoint (owner, 2026-11-29). The app re-checks the state
 on every start and every job run; a missing permission pauses the job and shows a notification
 instead of failing silently.
 
@@ -154,7 +160,8 @@ fun inScope(relativePath: String, mimeType: String, isPending: Boolean): Boolean
   (what MediaProvider and GrapheneOS actually allow) sits in thin adapters; if Robolectric cannot
   run them, they are listed in CONSTRAINTS.md with that reason, and covered by the spike and the
   manual check below.
-- **On the owner's phone:** the spike `library-1` and, at the end, a manual check script in the
+- **On the owner's phone:** every phone step is collected and run together when the owner hands
+  over the phone (owner, 2026-11-29); the module's checkpoints stay open until then. The spike `library-1` and, at the end, a manual check script in the
   plan (download a song into `Download/` and one into `Music/…`, plug the phone into a mains
   charger on Wi-Fi, see tags and `.lrc` written within the check interval). Test songs come from
   real downloads: a file pushed with `adb push` stays `IS_PENDING` (spike).
@@ -183,8 +190,8 @@ fun inScope(relativePath: String, mimeType: String, isPending: Boolean): Boolean
 6. After the setup, the songs already in `Music/` and `Download/` are queued once as the backlog,
    new songs go first, and the backlog's progress survives a restart of the phone.
 7. With a permission revoked, the job pauses and a notification says which one is missing.
-8. Changing the check interval on the setup screen re-schedules the periodic run, and the new
-   value holds after a restart of the phone.
+8. Changing the check interval (on the debug screen until `app-shell`) re-schedules the periodic
+   run, and the new value holds after a restart of the phone.
 9. `scripts/check.sh task` is green, with Kotlin line coverage at least 95 %.
 
 ## Out of Scope (Deferred)

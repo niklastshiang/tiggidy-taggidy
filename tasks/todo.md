@@ -65,10 +65,12 @@ phone later, when the owner hands over the phone (see backlog). SPEC-library, AD
 ### library-5: Permission state and the setup screen
 
 - Acceptance: the four requirements (`READ_MEDIA_AUDIO`, `ACCESS_MEDIA_LOCATION`, `MANAGE_MEDIA`,
-  `POST_NOTIFICATIONS`) are read into one state; the setup screen shows each with a button that opens
-  the right system page and refreshes on return; the GrapheneOS hint is shown on GrapheneOS.
+  `POST_NOTIFICATIONS`) are read into one state, with the intent that opens each one's system page
+  and whether the GrapheneOS hint applies; a plain screen in the debug build shows each with its
+  button and refreshes on return. The real setup screen is `app-shell`'s, after approved drawings
+  (owner, 2026-11-29).
 - Verify: `scripts/check.sh task`; on the phone, granting each one turns its row green.
-- Files: `library/Permissions.kt`, `setup/SetupScreen.kt`, `MainActivity.kt`, `AndroidManifest.xml`, tests
+- Files: `library/Permissions.kt`, `debug/SetupDebugScreen.kt`, `AndroidManifest.xml`, tests
 - Dependencies: library-1 checkpoint. Size: M
 
 ### library-6: The background job
@@ -77,13 +79,13 @@ phone later, when the owner hands over the phone (see backlog). SPEC-library, AD
   interval, with the constraint "unmetered" only; it re-registers its trigger each run and fills the
   queue; it reads the plug state (`EXTRA_PLUGGED`) and only while plugged in hands songs to
   `SongSink` (a fake for now); no run while a permission is missing. The check interval (15 min
-  default, 30 min, 1 h, 2 h, 4 h) is stored in `SharedPreferences`, shown as a row on the setup
-  screen, and a change re-schedules the periodic run with `ExistingPeriodicWorkPolicy.UPDATE`.
+  default, 30 min, 1 h, 2 h, 4 h) is stored in `SharedPreferences`, shown as a row on the debug
+  setup screen, and a change re-schedules the periodic run with `ExistingPeriodicWorkPolicy.UPDATE`.
 - Verify: `scripts/check.sh task` (WorkManager test helpers); on the phone, a new song is queued
   while unplugged and reaches the fake sink within the interval after plugging into a mains charger
   on Wi-Fi; changing the interval shows up in `dumpsys jobscheduler`.
 - Files: `library/LibraryWorker.kt`, `library/SongSink.kt`, `library/CheckInterval.kt`,
-  `setup/SetupScreen.kt`, `TiggidyApp.kt`, tests
+  `debug/SetupDebugScreen.kt`, `TiggidyApp.kt`, tests
 - Dependencies: library-4, library-5. Size: M
 
 ### library-7: Work in job pieces
@@ -128,6 +130,13 @@ phone later, when the owner hands over the phone (see backlog). SPEC-library, AD
 - Dependencies: library-7, library-9. Size: M
 
 ### Checkpoint: Complete (library-1 to library-10)
+
+## Phone steps for library (run when the owner hands over the phone)
+
+Owner, 2026-11-29: every phone step is collected here and run together; the module's checkpoints
+stay open until then. Test songs come from real downloads, not `adb push` (spike).
+
+- [ ] library-4: the debug queue screen lists songs from `Music/` and `Download/`.
 
 ## Backlog from the kickoff
 
