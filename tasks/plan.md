@@ -32,12 +32,12 @@ exported through UniFFI for the phone check.
 - [x] `scripts/check.sh task` green, Rust line coverage ≥ 95 %
 
 ### Phase 2: On the phone
-- [ ] audio-4: `probe_audio(fd)` through UniFFI, a debug button, the phone check with real songs
+- [x] audio-4: `probe_audio(fd)` through UniFFI, a debug button, the phone check with real songs
       (time and peak memory for a 6-minute song)
 
 ### Checkpoint: Complete
-- [ ] Every success criterion of SPEC-audio checked (5 on the phone)
-- [ ] `scripts/check.sh task` green, CI green
+- [x] Every success criterion of SPEC-audio checked (5 on the phone)
+- [x] `scripts/check.sh task` green, CI green
 - [ ] Review with the owner
 
 ## Risks and Mitigations

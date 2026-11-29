@@ -53,6 +53,21 @@ Plan: `tasks/plan.md`. Phone: Pixel 6, Android 17, GrapheneOS. Test songs go int
   decode, and time and peak memory for a 6-minute song are recorded.
 - Verify: `scripts/check.sh task`; the phone check. Files: `core/src/audio/ffi.rs`, debug screen,
   tests. Dependencies: audio-3. Size: S
+- **Done 2026-11-29 on the Pixel 6** (copies of three of the owner's songs in `Music/TiggidyTest/`,
+  removed afterwards):
+
+  | Song | Length | to 16 kHz mono | to 44.1 kHz stereo | Skipped | Offset |
+  |---|---|---|---|---|---|
+  | MP3 44.1 kHz stereo | 320.7 s | 680 ms | 526 ms | 0 | 0 ms |
+  | FLAC 44.1 kHz stereo | 338.0 s | 592 ms | 460 ms | 0 | 0 ms |
+  | M4A 44.1 kHz stereo | 382.5 s | 799 ms | 627 ms | 0 | 48 ms |
+
+  Peak memory of the app (VmHWM) over the three: 539 MB. **Noticed, not changed:** more than the
+  ~130 MB the spec expects for Separation, because `to_stereo` and a same-rate `resample` copy the
+  samples even when nothing changes, so the song is held up to three times. Worth fixing (move
+  instead of clone) before `lyrics` runs Demucs on the 8 GB Pixel 6. Not checked: a real Ogg
+  Vorbis file (none on the phone or in the owner's library) and whether a real M4A's priming is
+  exactly 2112 samples.
 
 ## tags (SPEC-tags.md)
 
