@@ -1,0 +1,97 @@
+package ng.tshia.tiggidytaggidy.debug
+
+import android.Manifest
+import android.app.AppOpsManager
+import android.app.Application
+import android.content.Context
+import android.os.Process
+import android.provider.Settings
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import ng.tshia.tiggidytaggidy.library.Requirement
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+
+@RunWith(RobolectricTestRunner::class)
+class SetupDebugActivityTest {
+    @get:Rule val compose = createEmptyComposeRule()
+    private val app: Application = ApplicationProvider.getApplicationContext()
+
+    @Before
+    fun denyEverything() {
+        shadowOf(app)
+            .denyPermissions(
+                Manifest.permission.READ_MEDIA_AUDIO,
+                Manifest.permission.ACCESS_MEDIA_LOCATION,
+                Manifest.permission.POST_NOTIFICATIONS,
+            )
+        setManageMedia(AppOpsManager.MODE_IGNORED)
+    }
+
+    private fun setManageMedia(mode: Int) {
+        shadowOf(app.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager)
+            .setMode(
+                AppOpsManager.permissionToOp(Requirement.MANAGE_MEDIA.permission),
+                Process.myUid(),
+                app.opPackageName,
+                mode,
+            )
+    }
+
+    @Test
+    fun withPermissionsDeniedEveryRowIsMissing() {
+        ActivityScenario.launch(SetupDebugActivity::class.java).use {
+            compose.onAllNodesWithText("missing", substring = true).assertCountEquals(4)
+        }
+    }
+
+    @Test
+    fun grantForManageMediaOpensItsSettingsPage() {
+        ActivityScenario.launch(SetupDebugActivity::class.java).use { scenario ->
+            compose.onAllNodesWithText("Grant")[2].performClick()
+            scenario.onActivity { activity ->
+                val intent = shadowOf(activity).nextStartedActivity
+                assertNotNull(intent)
+                assertEquals(Settings.ACTION_REQUEST_MANAGE_MEDIA, intent.action)
+                assertEquals("package:${activity.packageName}", intent.dataString)
+            }
+        }
+    }
+
+    @Test
+    fun grantForARuntimePermissionAsksTheSystem() {
+        ActivityScenario.launch(SetupDebugActivity::class.java).use { scenario ->
+            compose.onAllNodesWithText("Grant")[0].performClick()
+            scenario.onActivity { activity ->
+                val request = shadowOf(activity).lastRequestedPermission
+                assertNotNull(request)
+            }
+        }
+    }
+
+    @Test
+    fun resumeRereadsTheState() {
+        ActivityScenario.launch(SetupDebugActivity::class.java).use { scenario ->
+            compose.onAllNodesWithText("Grant").assertCountEquals(4)
+            scenario.moveToState(Lifecycle.State.STARTED)
+            shadowOf(app).grantPermissions(Manifest.permission.READ_MEDIA_AUDIO)
+            setManageMedia(AppOpsManager.MODE_ALLOWED)
+            scenario.moveToState(Lifecycle.State.RESUMED)
+            compose.onAllNodesWithText("Grant").assertCountEquals(2)
+            compose.onNodeWithText("READ_MEDIA_AUDIO: granted").assertExists()
+            compose.onNodeWithText("MANAGE_MEDIA: granted").assertExists()
+        }
+    }
+}

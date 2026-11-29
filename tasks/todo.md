@@ -83,6 +83,14 @@ phone later, when the owner hands over the phone (see backlog). SPEC-library, AD
 - Verify: `scripts/check.sh task`; on the phone, granting each one turns its row green.
 - Files: `library/Permissions.kt`, `debug/SetupDebugScreen.kt`, `AndroidManifest.xml`, tests
 - Dependencies: library-1 checkpoint. Size: M
+- **Done 2026-11-29 (JVM part; the phone step is in "Phone steps for library"):**
+  `Permissions.kt` (`Requirement`, `PermissionState`, `isGrapheneOs`, `readPermissionState`,
+  `manageMediaIntent`), the debug setup screen (`SetupDebugActivity`, own launcher entry), the
+  other three permissions in the manifest. 18 new tests; Kotlin line coverage 99.21 %;
+  `scripts/check.sh task` green. GrapheneOS detection (the string `grapheneos` in `Build.HOST`,
+  `FINGERPRINT` or `DISPLAY`) is unverified on the device. Noted for `app-shell`: after two
+  refusals Android no longer shows a runtime dialog, so the real screen needs a way to the app's
+  settings page.
 
 ### library-6: The background job
 
@@ -152,6 +160,10 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       library-5's screen), open "Tiggidy queue (debug)": songs from `Music/` and `Download/` are
       listed as BACKLOG; download a new song in the browser, Refresh: it appears as NEW. Also
       check that a download that was still pending during one Refresh shows up after the next.
+- [ ] library-5: open "Tiggidy setup (debug)": all four rows start "missing"; grant each with its
+      button, each row turns "granted" on return; the GrapheneOS hint is shown (if not:
+      `adb shell getprop ro.build.host`, `ro.build.fingerprint`, `ro.build.display.id` and fix
+      `isGrapheneOs`). Owner: review the row and hint texts (first version).
 
 ## Backlog from the kickoff
 

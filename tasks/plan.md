@@ -57,7 +57,7 @@ something visible on the phone or in a test.
 - [ ] On the phone: a debug screen lists the queued songs from `Music/` and `Download/`
 
 ### Phase 3: Setup and the job
-- [ ] library-5: Permission state and a debug setup screen (the real screen is `app-shell`'s,
+- [x] library-5: Permission state and a debug setup screen (the real screen is `app-shell`'s,
       owner 2026-11-29)
 - [ ] library-6: The background job (trigger, periodic run at the check interval, plug state,
       hand-over to `SongSink`) and the interval setting
