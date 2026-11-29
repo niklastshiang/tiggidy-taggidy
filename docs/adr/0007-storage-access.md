@@ -77,6 +77,9 @@ Read on 2026-11-28 (the two points marked * checked a second time at the primary
   limit. A job waiting for the "charging" constraint did not start on its own on a mains charger,
   so the job does not use it; it reads the plug state itself and runs on the trigger and at an
   interval the user sets (owner, 2026-11-29; SPEC-library, "Noticing new songs").
+- **Added 2026-11-29 (owner, `spikes/job-start/RESULTS.md`):** the manifest also declares
+  `INTERNET`. Without it no job with a network constraint starts; on GrapheneOS it is the Network
+  permission, which the setup screen checks as a fifth requirement.
 - On GrapheneOS the README and the setup screen say that the Network permission must stay on and
   that Storage Scopes does not work with this app.
 

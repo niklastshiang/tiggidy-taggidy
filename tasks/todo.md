@@ -218,7 +218,9 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       index, saw USB as plugged in and handed the NEW song to the placeholder sink, then
       re-registered the trigger and the periodic run. **Open: neither job started on its own.**
       **Cause found 2026-11-29 (`spikes/job-start/RESULTS.md`): the app lacks the `INTERNET`
-      permission; any network constraint then never lets a job start. Owner to decide the fix.**
+      permission; any network constraint then never lets a job start. Fix (owner, 2026-11-29):
+      declare `INTERNET`, keep "unmetered", and check the Network permission as a fifth setup
+      requirement.**
       With every constraint satisfied (Wi-Fi validated and unmetered, standby bucket ACTIVE, not
       restricted, within quota), JobScheduler kept both at `Ready: false (job=false …)` for over
       20 minutes; `get-job-state` says only "waiting"; jobs of other apps that need a network

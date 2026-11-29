@@ -45,6 +45,11 @@ Pixel's charging control. It does not matter which: a job that waits for the "ch
 constraint does not reliably start within 20 minutes on this phone, which breaks "as soon as the
 phone charges" (SPEC-library).
 
+**Later finding (2026-11-29, `spikes/job-start/RESULTS.md`):** this spike app declared no
+`INTERNET` permission, and its job also required a network. Without `INTERNET`, no job with a
+network constraint starts, whatever `dumpsys` shows. That, not the "charging" constraint, is the
+most likely reason the job did not start on its own.
+
 ## What follows for SPEC-library
 
 - **Background write stays** (ADR 0007): no notification tap is needed.

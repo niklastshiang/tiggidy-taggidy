@@ -74,8 +74,9 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
 
 - **When the job runs** (owner, 2026-11-29): a WorkManager job runs on a content-URI trigger on
   `MediaStore.Audio.Media.EXTERNAL_CONTENT_URI` (descendants included) and periodically, with the
-  constraint "unmetered network" only. It does **not** use the constraint "charging": in the spike
-  a job waiting for it did not start on its own within 4 or 15 minutes on a mains charger.
+  constraint "unmetered network" only, which needs the `INTERNET` permission (see Setup). It does
+  not use the constraint "charging". (The library-1 spike blamed "charging" for a job that did not
+  start; the job-start spike found the real cause: the app had no `INTERNET` permission.)
 - **Check interval, a setting** (owner, 2026-11-29): the periodic run's interval is set by the
   user: 15 minutes (the default, WorkManager's minimum), 30 minutes, 1 hour, 2 hours or 4 hours.
   A shorter interval means work starts sooner after the phone is plugged in; a longer one means
@@ -120,8 +121,10 @@ buttons (owner, 2026-11-29):
 3. `MANAGE_MEDIA` (Settings → Media management apps, `ACTION_REQUEST_MANAGE_MEDIA`)
 4. `POST_NOTIFICATIONS` (runtime dialog; required, owner 2026-11-28: progress and the
    "permission missing" notice depend on it)
-5. On GrapheneOS: a hint that the Network permission must stay on and that Storage Scopes does not
-   work with this app.
+5. `INTERNET`, GrapheneOS's Network permission (Settings → the app → Network; owner, 2026-11-29):
+   without it no job with a network constraint starts, although `dumpsys` shows the constraint as
+   satisfied (`spikes/job-start/RESULTS.md`). On other systems it is always granted.
+6. On GrapheneOS: a hint that Storage Scopes does not work with this app.
 
 The same screen holds the check interval (see "Noticing new songs").
 
