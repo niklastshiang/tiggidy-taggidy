@@ -42,10 +42,10 @@ measured first, on the owner's new phone (Android 17, GrapheneOS).
 - [x] tags-2: LRC: `parse_lrc`, `format_lrc`, `instrumental_lrc` (with property tests)
 - [x] tags-3: Test-file builders for the seven formats
 - [x] tags-4: `read_tags`: basic tags, duration, lyrics state for every format; `lyrics_done`
-- [ ] tags-5: `write_synced_lyrics`: `SYLT` in MP3, round trips, audio bytes unchanged
+- [x] tags-5: `write_synced_lyrics`: `SYLT` in MP3, round trips, audio bytes unchanged
 
 ### Checkpoint: Core
-- [ ] `scripts/check.sh task` green, Rust line coverage ≥ 95 %
+- [x] `scripts/check.sh task` green, Rust line coverage ≥ 95 %
 
 ### Phase 3: On the phone
 - [ ] tags-6: Reopen by `/proc/self/fd/<n>` (`fd.rs`), the UniFFI exports, a Kotlin test through

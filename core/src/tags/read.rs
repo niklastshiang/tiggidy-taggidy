@@ -41,8 +41,12 @@ pub struct LyricsState {
 pub enum TagsError {
     /// The content is not a file `lofty` can read.
     Unreadable(String),
-    /// Reading the bytes failed.
+    /// Reading or writing the bytes failed.
     Io(String),
+    /// The file is a kind of song the tag cannot be written to (only MP3 in V1).
+    Unsupported(String),
+    /// There is no timed line, so there is nothing to write.
+    NothingToWrite,
 }
 
 impl fmt::Display for TagsError {
@@ -50,6 +54,8 @@ impl fmt::Display for TagsError {
         match self {
             Self::Unreadable(message) => write!(f, "unreadable file: {message}"),
             Self::Io(message) => write!(f, "I/O error: {message}"),
+            Self::Unsupported(message) => write!(f, "unsupported file: {message}"),
+            Self::NothingToWrite => write!(f, "no timed line to write"),
         }
     }
 }
@@ -300,5 +306,13 @@ mod tests {
             "unreadable file: x"
         );
         assert_eq!(TagsError::Io("y".into()).to_string(), "I/O error: y");
+        assert_eq!(
+            TagsError::Unsupported("z".into()).to_string(),
+            "unsupported file: z"
+        );
+        assert_eq!(
+            TagsError::NothingToWrite.to_string(),
+            "no timed line to write"
+        );
     }
 }

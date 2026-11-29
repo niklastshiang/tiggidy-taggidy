@@ -67,6 +67,14 @@ Pixel 9 Pro XL used for `library` was cleared that day).
   are unchanged; lines without a timestamp are left out.
 - Verify: `scripts/check.sh task`. Files: `core/src/tags/mod.rs`, tests. Dependencies: tags-4.
   Size: M
+- **Done 2026-11-29:** `core/src/tags/write.rs` (`write_synced_lyrics_to` on any lofty `FileLike`,
+  `std::fs::File` and `Cursor<Vec<u8>>` alike): keeps the file's ID3v2 version (v2.3 with UTF-16,
+  else v2.4 with UTF-8), replaces only an `und` SYLT with an empty description, keeps every other
+  frame (an `eng` SYLT included), saves only the ID3v2 tag. 16 tests, 14 seen red against an
+  error stub first; audio bytes identical; Rust line coverage 97.49 % (`write.rs` 89 %: the
+  `map_err` paths for I/O failures). Found: lofty's `save_to` looks for the old tag at the
+  stream position, so the stream is rewound before saving. Noticed, not changed: with an `eng`
+  SYLT already there, `read_tags_from` returns that one; such a song counts as done anyway.
 
 ### tags-6: Reopen and UniFFI
 
