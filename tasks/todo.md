@@ -125,7 +125,10 @@ Pixel 9 Pro XL used for `library` was cleared that day).
   to 12 bytes when its metadata shrinks, and reports success; FLACs with audio, i.e. every real
   song, shrink and grow correctly (checked with real files). The Kotlin test FLAC now carries an
   audio frame. Narrowed down with lofty alone: the file is cut to exactly the number of bytes the
-  metadata shrank by, with `File` and `Cursor` alike. The owner reports it to lofty-rs (2026-11-29).
+  metadata shrank by, with `File` and `Cursor` alike. **Already fixed on lofty's main branch**
+  (checked against commit 0dad332 on 2026-11-29; not in a release yet), so no issue was filed.
+  lofty-rs also forbids AI-written issues and asks for AI use to be disclosed (CONTRIBUTING.md).
+  When lofty is next updated, run the shrink case again.
 - **Phone check passed 2026-11-29:** in a copy whose `.lrc` was removed, Booming showed the two lines
   from the embedded `USLT` (LRC text; SYLT also present). Test files and the debug sink switch
   were cleared from the Pixel 6 afterwards.
