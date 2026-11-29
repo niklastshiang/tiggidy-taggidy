@@ -39,6 +39,9 @@ channels, duration, decode time) is exported for the phone check.
 - **Resampling:** `rubato`'s FFT resampler for the fixed ratio (44.1 or 48 kHz → 16 kHz, other
   rates → 16 kHz or 44.1 kHz); a source already at the target rate is passed through unchanged.
   The resampler's delay is removed, so sample 0 of the output is sample 0 of the song.
+  *Amended 2026-11-29 (owner, SPEC-lyrics checkpoint, option A): one FFT block of 8192 input frames
+  per chunk, so the anti-aliasing cutoff for 16 kHz sits at about 7.96 kHz instead of 7.3 kHz; the
+  lost 7.3–8 kHz band changed the alignment of hard-dance songs (`tasks/todo.md`, lyrics-4).*
 - **Damage:** a packet that fails to decode is skipped and counted (`skipped_packets`); the
   missing time is filled with silence so later timestamps stay right. A file with no decodable
   packet → `Empty`.

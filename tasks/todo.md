@@ -131,6 +131,26 @@ files for host runs in `spikes/alignment-phone/models/` (git-ignored).
   alignments are fragile, so the spike's numbers there were partly luck. Run time on the desktop:
   1261 s for 2657 s of audio (0.47 × real time; Demucs 917 s, MMS 341 s, decoding 3 s).
 
+### Checkpoint: Accuracy (2026-11-29)
+
+Missed at first (3.4 %); the owner chose option A: fix the resampler first, then measure again.
+`audio/resample.rs` now runs rubato's FFT resampler with one block of 8192 input frames
+(`Fft::new_custom`, one sub-chunk, Blackman-Harris²) instead of `Fft::new`'s ~256-frame sub-blocks,
+so the cutoff for 16 kHz moved from about 7.3 to 7.96 kHz (new tests: a 7.8 kHz tone keeps > 90 %
+of its level from 44.1 and 48 kHz, red before the change; a 9 kHz tone is removed). SPEC-audio
+amended. Measured again on the 12 songs, without Run This Town (602 lines):
+
+| | Median | ≤1 s | >3 s (timed) | Untimed |
+|---|---|---|---|---|
+| Rust A (vocals) | 0.26 s (spike 0.26) | 87 % | 7.5 % | 0 |
+| Rust B (mix) | 0.26 s (spike 0.28) | 83 % | 9.3 % | 0 |
+| **Rust, 1 s rule** | 0.22 s | 94 % | **1.2 %** (6/509) | 15.4 % |
+
+All 12 songs: 7.0 % > 3 s among timed lines, 14.6 % untimed (spike data, same rule: 7.4 %,
+15.6 %). Other thresholds: 0.5 s → 1.0 % with 17.9 % untimed, 0.25 s → 0.4 % with 20.3 %. **Target
+met.** Run time 1511 s for 2657 s of audio (Demucs 1096 s; the first run took 1261 s, the
+difference is in Demucs, which the resampler does not touch, so probably load on the desktop).
+
 ### lyrics-5: LRCLIB
 
 - Acceptance: `choose_lrclib(get_body, search_body, duration_ms)` in Rust (`serde_json`, version

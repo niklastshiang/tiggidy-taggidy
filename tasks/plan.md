@@ -49,7 +49,7 @@ whether the Rust path reaches the spike's accuracy on the owner's songs.
       against the spike recorded
 
 ### Checkpoint: Accuracy
-- [ ] Success criterion 3 met (median within 0.05 s of the spike for A and B, ≤ 2 % of timed lines
+- [x] Success criterion 3 met (after the resampler fix, owner option A, 2026-11-29) (median within 0.05 s of the spike for A and B, ≤ 2 % of timed lines
       > 3 s off without Run This Town), or the owner decides before lyrics-5
 
 ### Phase 3: LRCLIB and the phone

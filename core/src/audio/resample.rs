@@ -1,7 +1,7 @@
 //! Sample-rate conversion with rubato's FFT resampler (SPEC-audio, *Resampling*).
 
 use rubato::audioadapter_buffers::direct::InterleavedSlice;
-use rubato::{Fft, FixedSync, Resampler};
+use rubato::{Fft, FixedSync, Resampler, WindowFunction};
 
 use super::{AudioError, Pcm};
 
@@ -14,8 +14,16 @@ pub(crate) fn output_frames(frames: u64, from_rate: u32, to_rate: u32) -> u64 {
         .unwrap_or(u64::MAX)
 }
 
-/// Input frames per resampler chunk.
-const CHUNK_FRAMES: usize = 1024;
+/// Input frames per resampler chunk, processed as one FFT block. The anti-aliasing filter's cutoff
+/// rises with the block size: rubato's default (`Fft::new`, sub-blocks of about 256 frames, 160
+/// output frames for 44.1 → 16 kHz) cuts at about 7.3 kHz; one block of 8192 input frames (about
+/// 3000 output frames) cuts at about 7.96 kHz, as ffmpeg's resampler keeps the band to 8 kHz
+/// (lyrics-4: the lost band changed the alignment of a hard-dance song). The longer delay is
+/// removed as before.
+const CHUNK_FRAMES: usize = 8192;
+
+/// One FFT block per chunk (see `CHUNK_FRAMES`).
+const SUB_CHUNKS: usize = 1;
 
 /// Converts the audio to `to_rate`.
 ///
@@ -47,11 +55,13 @@ pub fn resample(pcm: Pcm, to_rate: u32) -> Result<Pcm, AudioError> {
     let mut samples = if frames == 0 {
         Vec::new()
     } else {
-        let mut resampler = Fft::<f32>::new(
+        let mut resampler = Fft::<f32>::new_custom(
             usize::try_from(pcm.rate).map_err(|e| fail(&e))?,
             usize::try_from(to_rate).map_err(|e| fail(&e))?,
             CHUNK_FRAMES,
+            SUB_CHUNKS,
             channels,
+            WindowFunction::BlackmanHarris2,
             FixedSync::Input,
         )
         .map_err(|e| fail(&e))?;
@@ -140,5 +150,54 @@ mod tests {
         };
         let out = resample(pcm, 16_000).expect("resamples");
         assert_eq!(out.samples.len(), 3 * 16);
+    }
+
+    /// RMS of the middle half of a mono signal: away from both edges.
+    fn middle_rms(samples: &[f32]) -> f32 {
+        let middle = &samples[samples.len() / 4..samples.len() * 3 / 4];
+        let sum: f32 = middle.iter().map(|x| x * x).sum();
+        let mut count = 0.0_f32;
+        for _ in middle {
+            count += 1.0;
+        }
+        (sum / count).sqrt()
+    }
+
+    /// A 2 s sine of `freq` Hz at `rate` with amplitude 1 (RMS 1/√2).
+    fn sine(freq: f32, rate: u32) -> Pcm {
+        let mut t = 0.0_f32;
+        let step = 1.0 / f32::from(u16::try_from(rate / 10).expect("small rate")) / 10.0;
+        let samples = (0..rate * 2)
+            .map(|_| {
+                let v = (std::f32::consts::TAU * freq * t).sin();
+                t += step;
+                v
+            })
+            .collect();
+        Pcm {
+            samples,
+            rate,
+            channels: 1,
+        }
+    }
+
+    #[test]
+    fn the_band_up_to_7_8_khz_survives_the_way_to_16_khz() {
+        // MMS was trained on audio with the whole band up to 8 kHz; a cut at about 7.3 kHz changed
+        // the alignment of a hard-dance song (lyrics-4). A 7.8 kHz tone keeps nearly all its level.
+        for rate in [44_100, 48_000] {
+            let out = resample(sine(7_800.0, rate), 16_000).expect("resamples");
+            let rms = middle_rms(&out.samples);
+            assert!(
+                rms > 0.9 * std::f32::consts::FRAC_1_SQRT_2,
+                "{rate} Hz: RMS {rms}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_tone_above_the_new_nyquist_is_removed() {
+        let out = resample(sine(9_000.0, 44_100), 16_000).expect("resamples");
+        assert!(middle_rms(&out.samples) < 0.01);
     }
 }
