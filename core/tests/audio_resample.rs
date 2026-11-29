@@ -65,7 +65,7 @@ fn lengths_are_exact_and_rounded() {
         (22_050, 22_050, 44_100, 44_100),
         (16_000, 100, 44_100, 276),
     ] {
-        let out = resample(&sine(440.0, rate, frames), to).expect("resamples");
+        let out = resample(sine(440.0, rate, frames), to).expect("resamples");
         assert_eq!(
             out_frames(&out),
             expected,
@@ -78,7 +78,9 @@ fn lengths_are_exact_and_rounded() {
 #[test]
 fn the_same_rate_keeps_every_sample() {
     let pcm = sine(440.0, 44_100, 44_100);
-    assert_eq!(resample(&pcm, 44_100).expect("passes"), pcm);
+    let at = pcm.samples.as_ptr();
+    assert_eq!(resample(pcm.clone(), 44_100).expect("passes"), pcm);
+    assert_eq!(resample(pcm, 44_100).expect("passes").samples.as_ptr(), at);
 }
 
 #[test]
@@ -93,7 +95,7 @@ fn a_sine_burst_keeps_its_start() {
         }
     });
     let first = |p: &Pcm| p.samples.iter().position(|s| s.abs() > 0.1).expect("burst");
-    let out = resample(&pcm, 16_000).expect("resamples");
+    let out = resample(pcm.clone(), 16_000).expect("resamples");
     let (before, after) = (first(&pcm), first(&out));
     let shift = f(after) / 16_000.0 - f(before) / 44_100.0;
     eprintln!(
@@ -112,7 +114,7 @@ fn a_click_lands_where_it_belongs() {
     ] {
         let mut pcm = signal(rate, 48_000, |_| 0.0);
         pcm.samples[at] = 1.0;
-        let out = resample(&pcm, to).expect("resamples");
+        let out = resample(pcm, to).expect("resamples");
         let peak = out
             .samples
             .iter()
@@ -129,7 +131,7 @@ fn a_click_lands_where_it_belongs() {
 #[test]
 fn one_kilohertz_keeps_frequency_and_amplitude() {
     let input = sine(1000.0, 44_100, 44_100);
-    let out = resample(&input, 16_000).expect("resamples");
+    let out = resample(input.clone(), 16_000).expect("resamples");
     let crossings = zero_crossings(&out.samples);
     let ratio = rms(&out.samples[2000..14_000]) / rms(&input.samples[5000..39_000]);
     eprintln!("1 kHz: {crossings} zero crossings, RMS ratio {ratio:.5}");
@@ -140,7 +142,7 @@ fn one_kilohertz_keeps_frequency_and_amplitude() {
 #[test]
 fn a_tone_above_nyquist_is_filtered_out() {
     let input = sine(10_000.0, 44_100, 44_100);
-    let out = resample(&input, 16_000).expect("resamples");
+    let out = resample(input.clone(), 16_000).expect("resamples");
     let ratio = rms(&out.samples) / rms(&input.samples);
     eprintln!("10 kHz at 16 kHz: RMS ratio {ratio:.6}");
     assert!(ratio < 0.05);
@@ -159,7 +161,7 @@ fn stereo_keeps_both_channels() {
         rate: 44_100,
         channels: 2,
     };
-    let out = resample(&pcm, 16_000).expect("resamples");
+    let out = resample(pcm.clone(), 16_000).expect("resamples");
     assert_eq!(
         (out.rate, out.channels, out_frames(&out)),
         (16_000, 2, 16_000)
@@ -179,7 +181,7 @@ fn empty_input_gives_empty_output() {
         rate: 44_100,
         channels: 2,
     };
-    let out = resample(&empty, 16_000).expect("resamples");
+    let out = resample(empty, 16_000).expect("resamples");
     assert_eq!((out.samples.len(), out.rate, out.channels), (0, 16_000, 2));
 }
 

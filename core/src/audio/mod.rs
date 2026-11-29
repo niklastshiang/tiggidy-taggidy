@@ -295,12 +295,11 @@ pub fn decode<R: Read + Seek + Send + Sync + 'static>(
     let source = decode_source(reader, hint)?;
     let (source_rate, source_channels) = (source.pcm.rate, source.pcm.channels);
     let converted = match target {
-        Target::Speech => to_mono(&source.pcm),
-        Target::Separation => to_stereo(&source.pcm),
+        Target::Speech => to_mono(source.pcm),
+        Target::Separation => to_stereo(source.pcm),
     };
-    drop(source.pcm);
     Ok(Decoded {
-        pcm: resample(&converted, target.rate())?,
+        pcm: resample(converted, target.rate())?,
         source_rate,
         source_channels,
         skipped_packets: source.skipped_packets,
