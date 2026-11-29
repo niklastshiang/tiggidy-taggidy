@@ -47,8 +47,13 @@ or skipped (changed or gone since it was read).
   `audio/ogg`, `audio/opus`, `audio/mp4`, `audio/x-m4a`, `audio/aac`.
 - **Never touched:** anything outside those folders; rows with `IS_PENDING = 1` (another app is
   still writing them); files the app did not open through the media index.
-- **New** means a `GENERATION_ADDED` above the generation stored after the last run, per volume
-  (`MediaStore.getGeneration`).
+- **New** means a row whose URI the queue does not know yet, found among the rows with a
+  `GENERATION_MODIFIED` above the generation stored after the last run, per volume
+  (`MediaStore.getGeneration`, read before the query). Not `GENERATION_ADDED`: a download is
+  inserted as pending, which already fires the trigger, and when it is finished only its
+  `GENERATION_MODIFIED` moves; a query by `GENERATION_ADDED` would lose it once a run has stored a
+  later generation. Known URIs (songs already queued, done or skipped, also after the app wrote
+  their tags) stay as they are (2026-11-29, found while planning library-4).
 - **The existing library once, then only new songs** (owner, 2026-11-28): on the first run after
   the setup, every in-scope song already on the phone is queued as the backlog. From then on only
   new songs are queued. New songs go before the backlog. At minutes per song the backlog takes
