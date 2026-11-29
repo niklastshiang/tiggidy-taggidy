@@ -53,6 +53,7 @@ Option A, and the rest as proposed ("Option A. Passt sonst").
 | androidx.activity:activity-compose | 1.13.0 | — | Added in the scaffold; newest stable on Google's Maven on 2026-11-28 |
 | JUnit | 4.13.2 | — | The framework Android's local tests document |
 | WorkManager (`androidx.work`) | 2.12.0 | — | Added for the `library` module with the owner's approval on 2026-11-28; newest stable on Google's Maven that day |
+| proptest (dev-dependency) | 1.12.0 | — | Added for the `tags` module's LRC round trip with the owner's approval on 2026-11-29; newest on crates.io that day |
 | Spotless Gradle plugin | 8.12.0 | 2026-11-21 | Default ktfmt 0.65 |
 | ktfmt | 0.65.1 | 2026-11-25 | — |
 

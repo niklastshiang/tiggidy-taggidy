@@ -1,5 +1,7 @@
 //! The Rust core of Tiggidy-Taggidy. The Android interface (Kotlin) calls it through `UniFFI`.
 
+pub mod tags;
+
 uniffi::setup_scaffolding!();
 
 /// The release number of this build: an integer, the same as the app's `versionName`

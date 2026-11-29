@@ -31,6 +31,10 @@ Pixel 9 Pro XL used for `library` was cleared that day).
   test for the round trip.
 - Verify: `scripts/check.sh task`. Files: `core/src/tags/lrc.rs`, tests. Dependencies: none
   (proptest approved). Size: S
+- **Done 2026-11-29:** `core/src/tags/lrc.rs` (`parse_lrc` → `Lrc { lines, instrumental }`,
+  `format_lrc`, `instrumental_lrc`), `TimedLine` in `tags/mod.rs`; 33 tests including a proptest
+  round trip; also reads `[mm:ss.x]`, drops unknown headers, ignores an invalid offset. Rust line
+  coverage 99.34 %; `scripts/check.sh task` green.
 
 ### tags-3: Test-file builders
 
