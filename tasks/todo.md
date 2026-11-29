@@ -3,9 +3,60 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## models (SPEC-models.md)
+
+Plan: `tasks/plan.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Source of the files:
+`Mes51/potlyrics-align` at commit `c30e0817def29f3689809105a268ead3450a17d9` (owner, option A).
+
+### models-1: ONNX Runtime in the app
+
+- Acceptance: `onnxruntime-android` =1.31.1 packaged for arm64-v8a only; `ort` =2.0.0-rc.15
+  (`load-dynamic`) in `core`; `Session::open(path)` with the spike's settings (CPU, 4 threads, lean
+  memory switch) and `run` for one float tensor; a missing file, a broken model and a wrong input
+  shape give `ModelError`, never a panic; host tests load ONNX Runtime 1.31.1 for Linux (pinned
+  download with SHA-256 in the check script and CI) and run tiny graphs built in the test.
+  Versions into ADR 0003.
+- Verify: `scripts/check.sh task`; the APK contains `lib/arm64-v8a/libonnxruntime.so` and no other
+  ABI. Files: `core/src/models/`, `core/Cargo.toml`, `app/build.gradle.kts`,
+  `gradle/libs.versions.toml`, `scripts/`, CI, tests. Dependencies: none. Size: M
+
+### models-2: Spike on the Pixel 6
+
+- Acceptance: with `mms.onnx` and `htdemucs.onnx` pushed by adb into app storage (hashes checked),
+  a debug button runs one 10 s MMS piece and one 7.8 s Demucs window, normal and lean memory, in
+  the foreground and from a WorkManager job; time and peak memory (VmHWM) recorded per case. If
+  Demucs does not fit, stop and give the owner options.
+- Verify: the phone check. Files: debug screen, `core/src/models/ffi.rs`, tests. Dependencies:
+  models-1. Size: S
+
+### models-3: `ModelStore` logic
+
+- Acceptance: the pinned manifest (three files, URLs at the commit, sizes, SHA-256); consent
+  recorded; per-file state missing / downloading (bytes) / ready / failed (reason); resume from
+  the bytes on disk; a hash mismatch deletes and reports; `delete()` frees the files; no download
+  without consent; state survives a restart. Tested with a fake source.
+- Verify: `scripts/check.sh task`. Files: `app/src/main/kotlin/.../models/`, tests.
+  Dependencies: none. Size: M
+
+### models-4: Download job and runs from stored files
+
+- Acceptance: a WorkManager job (unmetered, only with consent) downloads through
+  `HttpURLConnection` with `Range`; debug buttons for consent, download, state and delete;
+  `run_mms` and `run_demucs_window` open the stored files and return the expected shapes.
+- Verify: `scripts/check.sh task`. Files: `models/`, debug screen, `core/src/models/`, tests.
+  Dependencies: models-1, models-3. Size: M
+
+### models-5: Phone check
+
+- Acceptance: on the Pixel 6, with consent, the three files download on Wi-Fi, resume after an
+  interruption, become ready only after their hash matched; a corrupted file is deleted and
+  reported; MMS and Demucs run once from the downloaded files; `delete()` frees the space and the
+  state survives a restart. Files removed afterwards.
+- Verify: the phone check, notes here. Dependencies: models-2, models-4. Size: S
+
 ## audio (SPEC-audio.md)
 
-Plan: `tasks/plan.md`. Phone: Pixel 6, Android 17, GrapheneOS. Test songs go into `Music/`.
+Plan: `tasks/plan-audio.md`. Phone: Pixel 6, Android 17, GrapheneOS. Test songs go into `Music/`.
 
 ### audio-1: Decoding
 

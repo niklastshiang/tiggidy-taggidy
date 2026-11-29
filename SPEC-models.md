@@ -1,0 +1,105 @@
+# Spec: models — V1
+
+Status: approved by the owner on 2026-11-29 (source of the files: option A).
+
+Module `models` from `CAPABILITY-MAP.md`. Kotlin (download, consent state) and Rust (ONNX Runtime
+sessions). Depends on no other module; `lyrics` uses it.
+
+## Objective
+
+`models` gets the two networks of V1 onto the phone and runs them: MMS for forced alignment
+(16 kHz mono in, per-frame character scores out) and htdemucs for vocal separation (used only when
+MMS is unsure, CAPABILITY-MAP assumption 2). The models are not in the APK: after the user's
+consent the app downloads them once (CAPABILITY-MAP assumption 5), checks each file against a
+pinned SHA-256 and keeps them in the app's own storage. The licences were accepted by the owner on
+2026-11-28 (`docs/intent/tiggidy-taggidy.md`: non-commercial weights are acceptable).
+
+### The files (source: decision 1)
+
+| Model | File | Size | SHA-256 | Licence |
+|---|---|---|---|---|
+| MMS forced aligner (from `torchaudio.pipelines.MMS_FA`, int8) | `mms.onnx` | 356,188,094 B | `63937a0b…aa2421` | CC BY-NC 4.0 |
+| MMS vocabulary (28 labels) | `mms_vocab.json` | 179 B | from the manifest | CC BY-NC 4.0 |
+| htdemucs inner network (int8; STFT/iSTFT outside) | `htdemucs.onnx` | 85,126,406 B | `bcb958a7…30216e` | MIT |
+
+All from Hugging Face `Mes51/potlyrics-align` at commit `c30e0817def29f3689809105a268ead3450a17d9`
+(read 2026-11-29), URLs `https://huggingface.co/Mes51/potlyrics-align/resolve/<commit>/<file>`,
+public, no token. Total about 441 MB.
+
+### What it provides
+
+- **Kotlin `ModelStore`:** the state of each file (missing, downloading with bytes done, ready,
+  failed with reason), `consent()` recorded once, `download()` as a WorkManager job on an unmetered
+  network (the same rule as the library job), resumable with HTTP `Range`, checked with SHA-256
+  before it counts as ready (a wrong hash deletes the file and reports it), stored in
+  `filesDir/models/`. `delete()` frees the space. No download without consent.
+- **Rust `models` (`core/src/models/`):** `Session::open(path)` for each model through `ort` with
+  `load-dynamic` on the `libonnxruntime.so` from the official AAR; settings from the spike (CPU,
+  4 threads; the lean-memory switches for Demucs); `run_mms(&[f32]) -> Logits` and
+  `run_demucs_window(&[f32]) -> [f32; …]` with the shapes the files define; errors as one
+  `ModelError`. No model logic beyond running the network: the alignment search and the STFT are
+  `lyrics`'.
+
+## Spike first (plan: `models-1`)
+
+The timing spike ran as an `adb shell` program on a 16 GB phone. Before anything is built:
+load ONNX Runtime **inside the app** on the owner's **Pixel 6 (8 GB)** and run one MMS piece and one
+Demucs window, measuring time and peak memory, in the foreground and from a background job. If
+Demucs does not fit, `lyrics` gets a decision to make (no Demucs in V1, or a smaller setting) before
+its spec.
+
+## Tech Stack
+
+`ort` =2.0.0-rc.15 (MIT OR Apache-2.0, ADR 0002; MSRV 1.92, targets ONNX Runtime 1.31) with
+`load-dynamic`; `onnxruntime-android` =1.31.1 from Maven Central (MIT, the version the spike used;
+1.32.0 is newest but untested with this `ort`), packaged for `arm64-v8a` only (the AAR's arm64
+library is 36 MB uncompressed, about 14 MB in the APK; every phone with Android 16 that the owner
+targets is 64-bit — other ABIs would add about 40 MB). Kotlin download with `HttpURLConnection` and
+`MessageDigest` (no new dependency). Versions into ADR 0003.
+
+## Testing Strategy
+
+- **Kotlin:** the download state machine with a fake HTTP source (resume from a byte offset, hash
+  mismatch deletes, no consent no download, unmetered constraint on the job), under Robolectric.
+- **Rust:** session opening and running on the host need ONNX Runtime for Linux; tests use a tiny
+  ONNX model built in the test (an identity or matmul graph written as bytes) loaded through
+  `load-dynamic` from the host `libonnxruntime.so`, which the check script provides (to be set up in
+  the plan; if it cannot run on the host, the run functions are covered on the phone and listed in
+  CONSTRAINTS.md with the reason).
+- **On the phone:** the spike, then a real download of the three files with consent, the hash
+  check, and one MMS and one Demucs run through the debug screen.
+
+## Boundaries
+
+- **Always:** consent before any download; SHA-256 before use; unmetered network; app-private
+  storage; pinned commit and hashes.
+- **Ask first:** a different model or source; another network or download location; shipping
+  another ABI; a new dependency.
+- **Never:** put the models into the APK or git; download without consent; use a file whose hash
+  does not match.
+
+## Success Criteria
+
+1. The spike's numbers for the Pixel 6 are recorded (time, peak memory, foreground and job).
+2. Without consent nothing is downloaded; with consent the three files arrive on Wi-Fi, resume
+   after an interruption, and are ready only after their SHA-256 matched; a corrupted file is
+   deleted and reported.
+3. MMS and Demucs sessions open from the stored files and run one input each on the phone with the
+   expected output shapes.
+4. `delete()` frees the space; the state survives a restart.
+5. `scripts/check.sh task` green; coverage ≥ 95 % for Rust and Kotlin.
+
+## Out of Scope (Deferred)
+
+- The consent screen's design (`app-shell`); a debug button stands in.
+- Hardware acceleration (NNAPI); model updates; other models (Whisper, Essentia).
+
+## Decisions (owner, 2026-11-29)
+
+1. **Source of the files: option A.** The original authors publish no ONNX (Meta's MMS weights
+   are PyTorch only, 1.26 GB, CC BY-NC 4.0; Demucs' repository is archived and has no export), so
+   the files come from the PotLyrics conversion `Mes51/potlyrics-align`, pinned to a commit and
+   checked by SHA-256: the smallest (441 MB, int8), already run on a phone, licences known (MMS
+   CC BY-NC 4.0, Demucs MIT). Risk accepted: if the repository is deleted, new installs cannot
+   download until another source is set. Not chosen: converting the original weights ourselves
+   and hosting them under the owner's account (B), or preparing that as a fallback now (C).
