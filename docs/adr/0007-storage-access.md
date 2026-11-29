@@ -67,6 +67,16 @@ Read on 2026-11-28 (the two points marked * checked a second time at the primary
   `MANAGE_MEDIA` no further dialog follows. The spec records which case holds.
 - How fast the media scanner indexes files that another app drops into `Download/`, and whether a
   content-URI trigger fires for them, is checked in the same spike.
+- **Spike result (2026-11-28, `spikes/background-write/RESULTS.md`):** on the owner's phone
+  (GrapheneOS build 2026111801, Android 17) `createWriteRequest` passes from a background job with
+  no visible dialog, and the song can then be opened `"rw"`. The background write holds; the
+  notification-tap fallback is dropped. `.lrc` creation works in both folders, the content-URI
+  trigger fires for a browser download, and audio in `Download/` is in `MediaStore.Audio.Media`.
+- **Also from the spike:** the job may not start a `mediaProcessing` foreground service (all three
+  variants refused), so long work runs inside the job in pieces under JobScheduler's 10-minute
+  limit. A job waiting for the "charging" constraint did not start on its own on a mains charger,
+  so the job does not use it; it reads the plug state itself and runs on the trigger and at an
+  interval the user sets (owner, 2026-11-29; SPEC-library, "Noticing new songs").
 - On GrapheneOS the README and the setup screen say that the Network permission must stay on and
   that Storage Scopes does not work with this app.
 

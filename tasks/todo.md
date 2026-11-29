@@ -23,23 +23,12 @@ how fast, for a song pushed with adb and for one downloaded with the browser int
 - Files: `spikes/background-write/` (own Gradle build), `SPEC-library.md`, `docs/adr/0007-storage-access.md`
 - Dependencies: none. Needs WorkManager approved. Size: M
 
-**Status 2026-11-28, session ended at the spike checkpoint.** library-1 is done
-(`spikes/background-write/RESULTS.md`, commit ebde766). Put these two questions to the owner again,
-with the information, at the start of the next session; nothing after library-1 starts before:
-
-1. **When does the job run?** The spike found that a job waiting for Android's "charging"
-   constraint did not start on its own within 4 or 15 minutes on a mains charger (cause unknown),
-   so "as soon as the phone charges" cannot rest on it. Proposal: the job runs on the content
-   trigger and every 15 minutes (WorkManager's minimum) with only the network constraint, reads the
-   plug state itself, and does the heavy work only while plugged in; unplugged it only updates the
-   queue (a short wake-up every 15 minutes). Alternative: keep the "charging" constraint and accept
-   that work often starts much later.
-2. **Clean-up on the phone:** remove the spike app and the test files (`Download/tiggidy-spike-{1,3,4}.mp3`,
-   their `.lrc` files, `Music/TiggidySpike/probe.lrc`) with adb?
-
-After the answers: update SPEC-library (background write stays, no notification-tap fallback; long
-work in job pieces under 10 minutes; the timing rule), ADR 0007's consequences, the plan (library-7
-becomes "work in job pieces", library-10 loses the tap path), then go on with library-2.
+**Checkpoint passed 2026-11-29.** library-1 is done (`spikes/background-write/RESULTS.md`,
+commit ebde766). The owner's answers: (1) the job runs on the content trigger and periodically with
+only the "unmetered" constraint, reads the plug state itself and does heavy work only while plugged
+in; the periodic interval is a setting (15 min default, 30 min, 1 h, 2 h, 4 h). (2) Clean-up on the
+phone later, when the owner hands over the phone (see backlog). SPEC-library, ADR 0007 and
+`tasks/plan.md` are updated.
 
 ### library-2: Scope rules and the `Song` model
 
@@ -82,21 +71,28 @@ becomes "work in job pieces", library-10 loses the tap path), then go on with li
 
 ### library-6: The background job
 
-- Acceptance: a worker with a content-URI trigger on audio and the constraints "charging" and
-  "unmetered" fills the queue and hands songs to `SongSink` (a fake for now); it re-registers its
-  trigger each run; no run while a permission is missing.
-- Verify: `scripts/check.sh task` (WorkManager test helpers); on the phone, a new song reaches the
-  fake sink while charging on Wi-Fi.
-- Files: `library/LibraryWorker.kt`, `library/SongSink.kt`, `TiggidyApp.kt`, tests
+- Acceptance: a worker runs on a content-URI trigger on audio and periodically at the check
+  interval, with the constraint "unmetered" only; it re-registers its trigger each run and fills the
+  queue; it reads the plug state (`EXTRA_PLUGGED`) and only while plugged in hands songs to
+  `SongSink` (a fake for now); no run while a permission is missing. The check interval (15 min
+  default, 30 min, 1 h, 2 h, 4 h) is stored in `SharedPreferences`, shown as a row on the setup
+  screen, and a change re-schedules the periodic run with `ExistingPeriodicWorkPolicy.UPDATE`.
+- Verify: `scripts/check.sh task` (WorkManager test helpers); on the phone, a new song is queued
+  while unplugged and reaches the fake sink within the interval after plugging into a mains charger
+  on Wi-Fi; changing the interval shows up in `dumpsys jobscheduler`.
+- Files: `library/LibraryWorker.kt`, `library/SongSink.kt`, `library/CheckInterval.kt`,
+  `setup/SetupScreen.kt`, `TiggidyApp.kt`, tests
 - Dependencies: library-4, library-5. Size: M
 
-### library-7: The foreground service
+### library-7: Work in job pieces
 
-- Acceptance: long work runs in a `mediaProcessing` foreground service, started the way the spike
-  found allowed, with a progress notification; `onTimeout` stops it cleanly and leaves unfinished
-  songs queued; unplugging pauses the work.
-- Verify: `scripts/check.sh task`; on the phone, progress is visible and unplugging pauses.
-- Files: `library/ProcessingService.kt`, `AndroidManifest.xml`, tests
+- Acceptance: a run works through queued songs for at most a fixed budget well under 10 minutes,
+  then, while songs are left, queues a one-time follow-up run with the same constraint; between
+  songs it re-reads the plug state and stops when unplugged, leaving the unfinished song queued;
+  `onStopped` leaves the queue consistent; progress shows in an ordinary notification.
+- Verify: `scripts/check.sh task`; on the phone, a backlog of several songs goes through in
+  consecutive runs with visible progress, and unplugging stops after the current song.
+- Files: `library/WorkBudget.kt`, `library/LibraryWorker.kt`, `library/Notices.kt`, tests
 - Dependencies: library-6. Size: M
 
 ### Checkpoint: Setup and the job (library-5 to library-7)
@@ -120,13 +116,13 @@ becomes "work in job pieces", library-10 loses the tap path), then go on with li
 - Files: `library/LrcWriter.kt`, tests
 - Dependencies: library-8. Size: S
 
-### library-10: Background write or tap; missing permissions
+### library-10: Missing permissions and the manual check
 
-- Acceptance: the write path follows the spike's result (background, or one "n songs ready"
-  notification whose tap writes the batch); a revoked permission pauses the job and posts a notice
-  naming it; the manual check of every SPEC-library success criterion is written down and passed.
+- Acceptance: writing happens in the background (spike); a revoked permission pauses the job and
+  posts a notice naming it; the manual check of every SPEC-library success criterion is written
+  down and passed.
 - Verify: `scripts/check.sh task`; the manual check on the phone, recorded in the commit message.
-- Files: `library/WritePath.kt`, `library/Notices.kt`, `MainActivity.kt`, tests
+- Files: `library/Notices.kt`, `MainActivity.kt`, tests
 - Dependencies: library-7, library-9. Size: M
 
 ### Checkpoint: Complete (library-1 to library-10)
@@ -152,6 +148,10 @@ becomes "work in job pieces", library-10 loses the tap path), then go on with li
       are checked when those features are specified (ADR 0002).
 - [ ] F-Droid: ask early (forum or draft merge request) whether the prebuilt ONNX Runtime passes
       (ADR 0001, ADR 0002).
+- [ ] Clean-up of the spike library-1 on the phone, when the owner hands it over (owner,
+      2026-11-29: "Aufräumen nachher"): `adb uninstall ng.tshia.tiggidytaggidy.spike.backgroundwrite`
+      and delete `Download/tiggidy-spike-{1,3,4}.mp3`, their `.lrc` files and
+      `Music/TiggidySpike/probe.lrc` (through the media index or the Files app).
 - [ ] About 480 MB of probe files are still on the owner's phone in `/data/local/tmp/tiggidy`,
       kept to repeat the measurement inside the real app. Delete them when the owner says so:
       `adb shell rm -r /data/local/tmp/tiggidy`.

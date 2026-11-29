@@ -1,6 +1,6 @@
 # Implementation Plan: library
 
-Source spec: `SPEC-library.md` (approved 2026-11-28). Module `library` of `CAPABILITY-MAP.md`.
+Source spec: `SPEC-library.md` (approved 2026-11-28, updated 2026-11-29 after the spike). Module `library` of `CAPABILITY-MAP.md`.
 Tasks are in `tasks/todo.md`, named `library-N`.
 
 ## Overview
@@ -24,9 +24,12 @@ something visible on the phone or in a test.
 - **The queue lives in SQLite** through Android's own `SQLiteOpenHelper` (no new dependency): one
   table of songs with their origin (new or backlog), state and generation. It survives restarts and
   gives "new before backlog" by ordering.
-- **WorkManager** (`androidx.work:work-runtime-ktx`) for the content-URI trigger and the
-  constraints "charging" and "unmetered"; it needs the owner's approval as a new dependency (spec,
-  *Ask first*). Its version: the newest stable on Google's Maven that day.
+- **WorkManager** (`androidx.work:work-runtime-ktx`, approved 2026-11-28, ADR 0003) for the
+  content-URI trigger, the periodic run at the user's interval and follow-up runs, with the
+  constraint "unmetered" only. The job reads the plug state itself; it does not use "charging",
+  which did not start the job on its own in the spike.
+- **No foreground service.** The spike showed the job may not start one from the background; long
+  work runs in job pieces well under 10 minutes, each queueing the next while songs are left.
 - **`pipeline` does not exist yet.** The worker hands songs to an interface (`SongSink`) with a fake
   in the tests; `pipeline` implements it later.
 - **Tag editing stays in Rust** (`tags` module, later). Until then the write path is exercised with
@@ -36,12 +39,13 @@ something visible on the phone or in a test.
 ## Task List
 
 ### Phase 1: The open question
-- [ ] library-1: Spike on the owner's phone: background write, `.lrc` creation, trigger, service
+- [x] library-1: Spike on the owner's phone: background write, `.lrc` creation, trigger, service
 
 ### Checkpoint: Spike
-- [ ] `spikes/background-write/RESULTS.md` answers the spike's questions with measurements
-- [ ] SPEC-library and ADR 0007 updated to the result (background write or notification tap)
-- [ ] Review with the owner before Phase 2
+- [x] `spikes/background-write/RESULTS.md` answers the spike's questions with measurements
+- [x] SPEC-library and ADR 0007 updated to the result (background write, no foreground service,
+      job timing with a check interval as a setting)
+- [x] Review with the owner before Phase 2 (2026-11-29)
 
 ### Phase 2: Finding songs
 - [ ] library-2: Scope rules and the `Song` model
@@ -54,19 +58,21 @@ something visible on the phone or in a test.
 
 ### Phase 3: Setup and the job
 - [ ] library-5: Permission state and the setup screen
-- [ ] library-6: The background job (WorkManager trigger, constraints, hand-over to `SongSink`)
-- [ ] library-7: The foreground service with progress, timeout and pause
+- [ ] library-6: The background job (trigger, periodic run at the check interval, plug state,
+      hand-over to `SongSink`) and the interval setting
+- [ ] library-7: Work in job pieces with follow-up runs, progress notification and pause on unplug
 
 ### Checkpoint: Setup and the job
 - [ ] `scripts/check.sh task` green
-- [ ] On the phone: after the setup, a new song in `Download/` reaches the fake sink while charging
-      on Wi-Fi; unplugging pauses the work
+- [ ] On the phone: after the setup, a new song in `Download/` is queued while unplugged and
+      reaches the fake sink within the check interval after plugging in on Wi-Fi; unplugging stops
+      the work after the current song
 
 ### Phase 4: Writing back
 - [ ] library-8: Opening for reading and writing tags in a batch (with the skip rule)
 - [ ] library-9: Creating and updating `.lrc` files
-- [ ] library-10: Background write or notification tap, by the spike's result; a missing permission
-      pauses the job with a notice
+- [ ] library-10: A missing permission pauses the job with a notice; the manual check of every
+      success criterion
 
 ### Checkpoint: Complete
 - [ ] Every success criterion of SPEC-library checked on the owner's phone (manual check in
@@ -78,13 +84,12 @@ something visible on the phone or in a test.
 
 | Risk | Impact | Mitigation |
 |------|--------|------------|
-| The write request is blocked from the background on Android 17 / GrapheneOS | High | The spike settles it first; the notification-tap fallback is designed in ADR 0007 |
-| The job may not start a `mediaProcessing` service from the background | High | Measured in the spike; else the service is started when the app is opened or from the notification tap, and the job only queues |
-| The content-URI trigger does not fire for files another app writes into `Download/` | Medium | Measured in the spike; the job also runs periodically while charging and catches up by generation |
+| A later GrapheneOS or Android update blocks the background write request | High | The spike's steps are in RESULTS.md to repeat; the manual check in library-10 covers it; a tap path would come back as a delta spec |
+| JobScheduler delays or throttles the periodic and follow-up runs (standby buckets, quotas) | Medium | Measured on the phone at the checkpoint after library-7; the queue survives, so delays cost time, not songs |
+| The content-URI trigger misses a file | Low | The spike saw it fire for a browser download; the periodic run catches up by generation |
 | Robolectric's MediaStore shadows are too thin for the adapters | Medium | Keep adapters thin; list what cannot run on the JVM in CONSTRAINTS.md with the reason; the phone checks cover it |
-| The backlog (the whole library) takes many nights | Low | New songs go first; progress survives restarts; the 6-hour limit is respected |
+| The backlog (the whole library) takes many nights | Low | New songs go first; progress survives restarts |
 
 ## Open Questions
 
-- Approve WorkManager (`androidx.work:work-runtime-ktx`) as a new dependency (needed from the
-  spike on).
+None. WorkManager was approved on 2026-11-28; the job timing and the check interval on 2026-11-29.

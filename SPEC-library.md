@@ -1,6 +1,7 @@
 # Spec: library — V1
 
-Status: approved by the owner on 2026-11-28.
+Status: approved by the owner on 2026-11-28; updated on 2026-11-29 to the spike's result
+(`spikes/background-write/RESULTS.md`) and the owner's answers at the spike checkpoint.
 
 Module `library` from `CAPABILITY-MAP.md`. Kotlin, in `app/`. Depends on no other module; `pipeline`
 uses it.
@@ -14,8 +15,8 @@ permissions and the background job that runs the work.
 
 The user is the owner, on a Pixel 9 Pro XL with GrapheneOS; other users on Android 13 or newer
 come later. Success means: after the setup, a song the owner downloads is picked up and written
-back without the owner doing anything, or, if Android forbids that from the background, with a
-single tap on one notification per batch (ADR 0007).
+back without the owner doing anything. The spike showed that Android allows the write from the
+background on the owner's phone, so no notification tap is needed (ADR 0007).
 
 ### What it provides to `pipeline`
 
@@ -36,8 +37,8 @@ data class Song(val uri: Uri, val relativePath: String, val displayName: String,
 ```
 
 `SongResult` carries, per song, the tag changes (as a function that edits an open read-write file
-descriptor, done in Rust by `tags`) and the `.lrc` text. `WriteOutcome` lists each song as written,
-skipped (changed or gone since it was read) or waiting for the user's tap.
+descriptor, done in Rust by `tags`) and the `.lrc` text. `WriteOutcome` lists each song as written
+or skipped (changed or gone since it was read).
 
 ### Scope rules (tested)
 
@@ -51,18 +52,30 @@ skipped (changed or gone since it was read) or waiting for the user's tap.
 - **The existing library once, then only new songs** (owner, 2026-11-28): on the first run after
   the setup, every in-scope song already on the phone is queued as the backlog. From then on only
   new songs are queued. New songs go before the backlog. At minutes per song the backlog takes
-  several runs, within the 6-hour-in-24 limit of the foreground service; its progress survives
-  restarts.
+  many job runs; its progress survives restarts.
 
 ### Noticing new songs
 
-- A WorkManager job with a content-URI trigger on `MediaStore.Audio.Media.EXTERNAL_CONTENT_URI`
-  (descendants included), constraints "charging" and "unmetered network". Each run re-registers the
-  trigger, queries rows above the stored generation, hands them to `pipeline`, and stores the new
-  generation only after `pipeline` has taken them.
-- Long work (alignment takes minutes per song) runs in a foreground service of type
-  `mediaProcessing`, with a notification that shows progress. The 6-hour-in-24 limit is respected:
-  on `onTimeout` the service stops cleanly, and unfinished songs stay queued.
+- **When the job runs** (owner, 2026-11-29): a WorkManager job runs on a content-URI trigger on
+  `MediaStore.Audio.Media.EXTERNAL_CONTENT_URI` (descendants included) and periodically, with the
+  constraint "unmetered network" only. It does **not** use the constraint "charging": in the spike
+  a job waiting for it did not start on its own within 4 or 15 minutes on a mains charger.
+- **Check interval, a setting** (owner, 2026-11-29): the periodic run's interval is set by the
+  user: 15 minutes (the default, WorkManager's minimum), 30 minutes, 1 hour, 2 hours or 4 hours.
+  A shorter interval means work starts sooner after the phone is plugged in; a longer one means
+  fewer wake-ups while it is not. Changing it re-schedules the periodic run at once
+  (`ExistingPeriodicWorkPolicy.UPDATE`); the value survives restarts.
+- **Plugged in or not:** each run reads the plug state itself (`ACTION_BATTERY_CHANGED`,
+  `EXTRA_PLUGGED`; any of AC, USB, wireless counts). Unplugged, it only updates the queue: it
+  re-registers the trigger, queries rows above the stored generation and queues them, then ends.
+  Plugged in, it also hands queued songs to `pipeline`. The stored generation moves only after the
+  rows are queued.
+- **Long work in job pieces:** Android does not let the job start a foreground service from the
+  background (spike, question b). Long work (alignment takes minutes per song) therefore runs
+  inside the job, in pieces that end well before JobScheduler's 10-minute limit per run; while
+  songs are left, the job queues a follow-up run (one-time work, same constraint) until the queue is
+  empty. Between songs it re-reads the plug state and stops when unplugged; an unfinished song stays
+  queued. Progress is shown in an ordinary notification.
 
 ### Writing
 
@@ -72,10 +85,9 @@ skipped (changed or gone since it was read) or waiting for the user's tap.
 - **`.lrc`:** created through the media index next to the song, same base name. In `Music/…` with
   MIME type `application/lrc`; in `Download/…` as a download (`MediaStore.Downloads`). An existing
   `.lrc` that the app did not create is never overwritten; one it created may be updated.
-- **Background or tap:** if the spike (`library-1`) shows that the write request passes from the
-  background without a dialog, writing happens in the background. Otherwise the analysis finishes in
-  the background and one notification ("n songs ready") opens the app on tap, which writes the
-  batch. The code supports both and picks by a tested rule, not by trial at run time.
+- **In the background:** the spike (`library-1`) showed that the write request passes from a
+  background job without a dialog on the owner's phone (GrapheneOS, Android 17), so writing
+  happens in the background. There is no notification-tap path.
 
 ### Setup
 
@@ -85,18 +97,20 @@ is met, with a button that opens the right system page:
 1. `READ_MEDIA_AUDIO` (runtime dialog)
 2. `ACCESS_MEDIA_LOCATION` (runtime dialog)
 3. `MANAGE_MEDIA` (Settings → Media management apps, `ACTION_REQUEST_MANAGE_MEDIA`)
-4. `POST_NOTIFICATIONS` (runtime dialog; required, owner 2026-11-28: progress, the "ready"
-   notification and the "permission missing" notice depend on it)
+4. `POST_NOTIFICATIONS` (runtime dialog; required, owner 2026-11-28: progress and the
+   "permission missing" notice depend on it)
 5. On GrapheneOS: a hint that the Network permission must stay on and that Storage Scopes does not
    work with this app.
 
-The app re-checks the state on every start and every job run; a missing permission pauses the
-job and shows a notification instead of failing silently.
+The same screen holds the check interval (see "Noticing new songs"). The app re-checks the state
+on every start and every job run; a missing permission pauses the job and shows a notification
+instead of failing silently.
 
 ## Tech Stack
 
-Kotlin, Jetpack Compose (setup screen only), AndroidX WorkManager (version decided when added; ask
-first), MediaStore. Versions as in ADR 0003.
+Kotlin, Jetpack Compose (setup screen only), AndroidX WorkManager (approved by the owner on
+2026-11-28, version in ADR 0003), MediaStore, `SharedPreferences` for the check interval (no new
+dependency). Versions as in ADR 0003.
 
 ## Commands
 
@@ -110,7 +124,7 @@ scripts/run.sh               # build, install on the phone, start
 
 ```
 app/src/main/kotlin/ng/tshia/tiggidytaggidy/library/   Library, scope rules, generation store,
-                                                         worker, foreground service, writer
+                                                         worker, interval setting, writer
 app/src/test/kotlin/ng/tshia/tiggidytaggidy/library/   JVM tests (JUnit 4, Robolectric)
 spikes/background-write/                                library-1: the spike app code and RESULTS.md
 ```
@@ -130,8 +144,9 @@ fun inScope(relativePath: String, mimeType: String, isPending: Boolean): Boolean
 
 ## Testing Strategy
 
-- **JVM tests (JUnit 4, Robolectric)** for the scope rules, the generation store, the choice
-  between background write and tap, the skip rule for changed files, the `.lrc` placement (path and
+- **JVM tests (JUnit 4, Robolectric)** for the scope rules, the generation store, the job's
+  decision by plug state, the check interval (allowed values, default, re-scheduling), the job
+  pieces and follow-up runs, the skip rule for changed files, the `.lrc` placement (path and
   MIME type per folder), the permission state, and the worker's flow with a fake `Library`
   dependency. Robolectric's MediaStore and ContentResolver shadows cover the adapters where they
   can.
@@ -140,34 +155,37 @@ fun inScope(relativePath: String, mimeType: String, isPending: Boolean): Boolean
   run them, they are listed in CONSTRAINTS.md with that reason, and covered by the spike and the
   manual check below.
 - **On the owner's phone:** the spike `library-1` and, at the end, a manual check script in the
-  plan (download a song into `Download/` and one into `Music/…`, wait while charging on Wi-Fi, see
-  tags and `.lrc` written).
+  plan (download a song into `Download/` and one into `Music/…`, plug the phone into a mains
+  charger on Wi-Fi, see tags and `.lrc` written within the check interval). Test songs come from
+  real downloads: a file pushed with `adb push` stays `IS_PENDING` (spike).
 
 ## Boundaries
 
 - **Always:** touch only in-scope songs; open files through the media index; re-check permissions
   before each run; keep unfinished songs queued; write tests first.
 - **Ask first:** adding WorkManager or any other dependency; any new permission; changing the scope
-  folders or MIME types; changing the fallback from background write to tap.
+  folders or MIME types; changing when the job runs or the interval choices.
 - **Never:** `MANAGE_EXTERNAL_STORAGE`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` (ADR 0007);
   file paths instead of URIs; overwriting a `.lrc` the app did not create; deleting or moving a song.
 
 ## Success Criteria
 
 1. On the owner's phone (GrapheneOS), after the setup, an MP3 downloaded into `Download/` and a FLAC
-   copied into `Music/<folder>/` are both picked up within 15 minutes while the phone charges on
-   Wi-Fi. Work starts as soon as both conditions hold, at any time of day (owner, 2026-11-28),
-   and pauses when the phone is unplugged.
+   copied into `Music/<folder>/` are both queued, also while the phone is unplugged, and work on
+   them starts within the check interval (default 15 minutes) after the phone is plugged in on
+   Wi-Fi, at any time of day (owner, 2026-11-28). Unplugging stops the work after the current
+   song.
 2. For both, a test edit (a tag set by the spike, later by `pipeline`) is written into the file and
-   a `.lrc` appears next to it, with no dialog beyond the one-time setup, or with exactly one tap on
-   one notification per batch if the background write is blocked.
+   a `.lrc` appears next to it, with no dialog beyond the one-time setup.
 3. A song that another app is still writing (`IS_PENDING`) is not touched until it is finished.
 4. Songs outside `Music/` and `Download/`, and files of other types, are never opened.
 5. A song changed between reading and writing is skipped and picked up again later.
 6. After the setup, the songs already in `Music/` and `Download/` are queued once as the backlog,
    new songs go first, and the backlog's progress survives a restart of the phone.
 7. With a permission revoked, the job pauses and a notification says which one is missing.
-8. `scripts/check.sh task` is green, with Kotlin line coverage at least 95 %.
+8. Changing the check interval on the setup screen re-schedules the periodic run, and the new
+   value holds after a restart of the phone.
+9. `scripts/check.sh task` is green, with Kotlin line coverage at least 95 %.
 
 ## Out of Scope (Deferred)
 
@@ -182,5 +200,8 @@ fun inScope(relativePath: String, mimeType: String, isPending: Boolean): Boolean
 1. ~~Existing songs~~: decided, the existing library once, then only new songs.
 2. ~~Delay~~: decided, as soon as the phone charges on Wi-Fi, at any time of day.
 3. ~~Notification permission~~: decided, required.
-4. **Spike result:** only known after `library-1`, which comes first in the plan: does the write
-   request pass from the background, and may the job start the `mediaProcessing` service?
+4. ~~Spike result~~: known (`spikes/background-write/RESULTS.md`): the write passes from the
+   background; the job may not start a `mediaProcessing` service; the "charging" constraint is not
+   reliable on the owner's phone.
+5. ~~When the job runs~~: decided (owner, 2026-11-29), on the trigger and periodically, plug state
+   read by the job, the interval a setting (default 15 minutes).
