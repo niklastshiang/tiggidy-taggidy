@@ -23,6 +23,19 @@ files for host runs in `spikes/alignment-phone/models/` (git-ignored).
 - Verify: `scripts/check.sh task`. Files: `core/src/lyrics/{mod,text,ctc}.rs`, tests, the fixture
   script. Dependencies: none. Size: M
 
+- **Done 2026-11-29:** `core/src/lyrics/text.rs` (`clean_lines`, `normalise`; an explicit folding
+  table for Latin-1 and Latin Extended-A instead of NFKD, so no new dependency; no lines left also
+  counts as `NoText`) and `ctc.rs` (`Emissions::from_logits` with log-softmax and the `*` column,
+  `forced_align` with torchaudio's tie-breaking, `align_lines`, `frame_to_ms`). The fixture is plain
+  text (`core/tests/fixtures/ctc_forced_align.txt`, 91 KB, three cases: small, a repeated "ll",
+  three lines with `*`), made by `spikes/alignment-quality/make_ctc_fixture.py`; spans and scores
+  equal torchaudio within 1e-4 on the first run. 27 unit tests and 1 fixture test; `ctc.rs` 99.6 %,
+  `text.rs` 100 % lines, Rust total 97.1 %. **Found in review:** the spec's memory figure counted
+  one byte per token; the search has 2 × tokens + 1 states, so about 108 MB for a 6-minute song
+  with 3000 tokens (spec and plan corrected). Noticed, not changed: packing the back-pointers into
+  2 bits would bring it to about 27 MB (for the speed and memory pass); `frame_to_ms` gives `u64`,
+  lyrics-3 narrows to `u32`.
+
 ### lyrics-2: Separation around htdemucs
 
 - Acceptance: `separate.rs` turns 44.1 kHz stereo into the vocals source: windows of 343,980
@@ -703,6 +716,17 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       is sent without the option and probably ends in REFUSED. Options: raise minSdk to 36; allow
       one listed exception in CONSTRAINTS.md for that call; or accept it and add the
       notification-tap path back for older systems (delta spec).
+
+### Speed (owner, 2026-11-29)
+
+- [ ] Explore ways to make everything much faster at the same quality (owner, 2026-11-29: "bei
+      gleicher Qualität die Geschwindigkeit von allem stark erhöhen"). After `lyrics`, before or
+      with `pipeline`: measure where the time goes on the Pixel 6 (decoding, Demucs, MMS, alignment),
+      then candidates each checked against the spike's accuracy on the 12 songs, e.g. Demucs only
+      over the stretches the text needs, fewer or shorter windows, ONNX Runtime settings and graph
+      optimisation saved to disk, XNNPACK or other execution providers again inside the app, a
+      smaller or differently quantised separator, overlapping the two passes, reusing work between
+      them. Results and options go to the owner.
 
 ### Owner's tasks
 

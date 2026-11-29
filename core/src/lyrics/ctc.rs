@@ -1,0 +1,464 @@
+//! CTC forced alignment over MMS emissions: a port of torchaudio's `forced_align` and
+//! `merge_tokens` as the alignment spike used them (SPEC-lyrics, *Alignment*).
+
+use std::fmt;
+
+use crate::models::networks::Logits;
+
+/// The vocabulary of the pinned `mms_vocab.json`; the index in this array is the label.
+pub const LABELS: [char; 29] = [
+    '-', 'a', 'i', 'e', 'n', 'o', 'u', 't', 's', 'r', 'm', 'k', 'l', 'd', 'g', 'h', 'y', 'b', 'p',
+    'w', 'c', 'v', 'j', 'z', 'f', '\'', 'q', 'x', '*',
+];
+/// The CTC blank.
+pub const BLANK: usize = 0;
+/// The wildcard that absorbs everything that is not a line (silence, music).
+pub const STAR: usize = 28;
+/// Scores per frame the network gives; `*` is added after them.
+pub const NETWORK_LABELS: usize = 28;
+/// Columns of an emission row: the network's labels and `*`.
+pub const EMISSION_LABELS: usize = 29;
+/// Milliseconds of audio one network frame stands for.
+pub const FRAME_MS: u64 = 20;
+/// Milliseconds of audio in one piece the network is run on.
+pub const PIECE_MS: u64 = 10_000;
+
+/// Why alignment was not possible.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CtcError {
+    /// The logits do not have the network's 28 labels, or `data` has the wrong length.
+    BadLogits,
+    /// A token is the blank or outside the vocabulary.
+    BadToken(usize),
+    /// A character of a line is not in the vocabulary.
+    UnknownChar(char),
+    /// There are fewer frames than tokens (plus the blanks between equal neighbours) need.
+    TooFewFrames {
+        /// Frames the tokens need at least.
+        needed: usize,
+        /// Frames there are.
+        have: usize,
+    },
+}
+
+impl fmt::Display for CtcError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::BadLogits => write!(f, "logits do not have {NETWORK_LABELS} labels per frame"),
+            Self::BadToken(t) => write!(f, "token {t} is not a label that can be aligned"),
+            Self::UnknownChar(c) => write!(f, "character {c:?} is not in the vocabulary"),
+            Self::TooFewFrames { needed, have } => {
+                write!(
+                    f,
+                    "{have} frames are too few for the text, it needs {needed}"
+                )
+            }
+        }
+    }
+}
+
+impl std::error::Error for CtcError {}
+
+/// Log-probabilities per frame over the 29 labels, row-major.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Emissions {
+    frames: usize,
+    data: Vec<f32>,
+}
+
+impl Emissions {
+    /// Log-softmax over the network's 28 scores of every frame, then a `*` column of 0.
+    ///
+    /// # Errors
+    ///
+    /// `BadLogits` when `logits` does not have 28 labels or its data is not `frames * labels`.
+    pub fn from_logits(logits: &Logits) -> Result<Self, CtcError> {
+        if logits.labels != NETWORK_LABELS || logits.data.len() != logits.frames * logits.labels {
+            return Err(CtcError::BadLogits);
+        }
+        let mut data = Vec::with_capacity(logits.frames * EMISSION_LABELS);
+        let (rows, _) = logits.data.as_chunks::<NETWORK_LABELS>();
+        for row in rows {
+            let max = row.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+            let sum: f32 = row.iter().map(|x| (x - max).exp()).sum();
+            let log_sum = max + sum.ln();
+            data.extend(row.iter().map(|x| x - log_sum));
+            data.push(0.0);
+        }
+        Ok(Self {
+            frames: logits.frames,
+            data,
+        })
+    }
+
+    /// Appends the frames of the next piece.
+    pub fn append(&mut self, next: &Self) {
+        self.frames += next.frames;
+        self.data.extend_from_slice(&next.data);
+    }
+
+    /// Number of frames.
+    #[must_use]
+    pub fn frames(&self) -> usize {
+        self.frames
+    }
+
+    /// Builds emissions from rows that are already log-probabilities with 29 columns.
+    ///
+    /// # Errors
+    ///
+    /// `BadLogits` when `data` is not a whole number of 29-column rows.
+    pub fn from_rows(data: Vec<f32>) -> Result<Self, CtcError> {
+        if !data.len().is_multiple_of(EMISSION_LABELS) {
+            return Err(CtcError::BadLogits);
+        }
+        Ok(Self {
+            frames: data.len() / EMISSION_LABELS,
+            data,
+        })
+    }
+
+    fn at(&self, frame: usize, label: usize) -> f32 {
+        self.data[frame * EMISSION_LABELS + label]
+    }
+}
+
+/// Where a token sits: frames `start..end` (`end` is exclusive, as in torchaudio).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Span {
+    /// First frame of the token.
+    pub start: usize,
+    /// One past the last frame of the token.
+    pub end: usize,
+    /// Mean probability (not log) over the frames of the span.
+    pub score: f64,
+}
+
+/// A frame count as a float; counts here are far below 2^32.
+fn as_f64(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap_or(u32::MAX))
+}
+
+/// Frames `tokens` need at least: one each, and a blank between equal neighbours.
+fn frames_needed(tokens: &[usize]) -> usize {
+    tokens.len() + tokens.windows(2).filter(|w| w[0] == w[1]).count()
+}
+
+/// Viterbi alignment of `tokens` over `emissions`, as torchaudio's `forced_align` (blank 0)
+/// followed by `merge_tokens`: one span per token, in order.
+///
+/// Memory is one byte per frame and extended state (blank, token, blank, …) for the
+/// back-pointers and two rows of scores.
+///
+/// # Errors
+///
+/// `BadToken` for the blank or a label beyond the 29; `TooFewFrames` when the tokens do not fit.
+pub fn forced_align(emissions: &Emissions, tokens: &[usize]) -> Result<Vec<Span>, CtcError> {
+    if let Some(&bad) = tokens.iter().find(|&&t| t == BLANK || t >= EMISSION_LABELS) {
+        return Err(CtcError::BadToken(bad));
+    }
+    let needed = frames_needed(tokens);
+    if emissions.frames < needed || tokens.is_empty() {
+        return Err(CtcError::TooFewFrames {
+            needed: needed.max(1),
+            have: emissions.frames,
+        });
+    }
+    let states = 2 * tokens.len() + 1;
+    let label_of = |i: usize| {
+        if i.is_multiple_of(2) {
+            BLANK
+        } else {
+            tokens[i / 2]
+        }
+    };
+
+    let mut back = vec![0_u8; emissions.frames * states];
+    let mut prev = vec![f32::NEG_INFINITY; states];
+    let mut cur = vec![f32::NEG_INFINITY; states];
+    prev[0] = emissions.at(0, BLANK);
+    prev[1] = emissions.at(0, tokens[0]);
+    for t in 1..emissions.frames {
+        for i in 0..states {
+            let stay = prev[i];
+            let step = if i >= 1 {
+                prev[i - 1]
+            } else {
+                f32::NEG_INFINITY
+            };
+            let skip = if i % 2 == 1 && i != 1 && tokens[i / 2] != tokens[i / 2 - 1] {
+                prev[i - 2]
+            } else {
+                f32::NEG_INFINITY
+            };
+            // torchaudio's tie-breaking: a strict winner, otherwise stay.
+            let (from, best) = if skip > step && skip > stay {
+                (2, skip)
+            } else if step > stay && step > skip {
+                (1, step)
+            } else {
+                (0, stay)
+            };
+            back[t * states + i] = from;
+            cur[i] = best + emissions.at(t, label_of(i));
+        }
+        std::mem::swap(&mut prev, &mut cur);
+    }
+
+    let mut state = if prev[states - 1] > prev[states - 2] {
+        states - 1
+    } else {
+        states - 2
+    };
+    let mut spans = vec![
+        Span {
+            start: 0,
+            end: 0,
+            score: 0.0
+        };
+        tokens.len()
+    ];
+    for t in (0..emissions.frames).rev() {
+        if state % 2 == 1 {
+            let span = &mut spans[state / 2];
+            span.start = t;
+            if span.end == 0 {
+                span.end = t + 1;
+            }
+            span.score += f64::from(emissions.at(t, label_of(state)).exp());
+        }
+        state -= usize::from(back[t * states + state]);
+    }
+    for span in &mut spans {
+        span.score /= as_f64(span.end - span.start);
+    }
+    Ok(spans)
+}
+
+/// Where a line starts and how sure the alignment is of it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LineAlignment {
+    /// First frame of the line's first character.
+    pub start_frame: usize,
+    /// Mean over the line's characters of the mean probability over their frames.
+    pub confidence: f64,
+}
+
+/// Aligns normalised `lines` (only `a-z` and `'`) over `emissions` with the tokens
+/// `*, line, *, line, …, *`. A line without characters gets `None`.
+///
+/// # Errors
+///
+/// `UnknownChar` for a character outside the vocabulary; what `forced_align` returns.
+pub fn align_lines(
+    emissions: &Emissions,
+    lines: &[&str],
+) -> Result<Vec<Option<LineAlignment>>, CtcError> {
+    let mut tokens = vec![STAR];
+    let mut ranges = Vec::with_capacity(lines.len());
+    for line in lines {
+        let first = tokens.len();
+        for c in line.chars() {
+            let label = LABELS
+                .iter()
+                .position(|&l| l == c && c != '-' && c != '*')
+                .ok_or(CtcError::UnknownChar(c))?;
+            tokens.push(label);
+        }
+        ranges.push(first..tokens.len());
+        if tokens.len() > first {
+            tokens.push(STAR);
+        }
+    }
+    let spans = forced_align(emissions, &tokens)?;
+    Ok(ranges
+        .into_iter()
+        .map(|range| {
+            let own = spans.get(range)?;
+            Some(LineAlignment {
+                start_frame: own.first()?.start,
+                confidence: own.iter().map(|s| s.score).sum::<f64>() / as_f64(own.len()),
+            })
+        })
+        .collect())
+}
+
+/// Start of `frame` in milliseconds when the emissions were built from pieces of
+/// `piece_frames[p]` frames, piece `p` starting at `p * 10 s` (a full piece has 499 frames, so a
+/// plain `frame * 20 ms` would drift). `None` when `frame` is beyond the last piece.
+#[must_use]
+pub fn frame_to_ms(piece_frames: &[usize], frame: usize) -> Option<u64> {
+    let mut first = 0;
+    for (piece, &frames) in piece_frames.iter().enumerate() {
+        if frame < first + frames {
+            return Some(piece as u64 * PIECE_MS + (frame - first) as u64 * FRAME_MS);
+        }
+        first += frames;
+    }
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Emissions where, per frame, `likely[t]` has probability ~0.9 (the rest share the rest).
+    fn peaked(likely: &[usize]) -> Emissions {
+        let low = (0.1_f32 / 28.0).ln();
+        let high = 0.9_f32.ln();
+        let mut data = Vec::new();
+        for &l in likely {
+            for label in 0..EMISSION_LABELS {
+                data.push(if label == l { high } else { low });
+            }
+        }
+        Emissions::from_rows(data).unwrap()
+    }
+
+    const A: usize = 1;
+    const N: usize = 4;
+    const T: usize = 7;
+
+    #[test]
+    fn one_line_with_a_star_stretch_absorbing_silence() {
+        // * * a a - n n n t * * *   (a, n, t)
+        let em = peaked(&[STAR, STAR, A, A, BLANK, N, N, T, STAR, STAR, STAR]);
+        let spans = forced_align(&em, &[STAR, A, N, T, STAR]).unwrap();
+        let got: Vec<(usize, usize)> = spans.iter().map(|s| (s.start, s.end)).collect();
+        assert_eq!(got, [(0, 2), (2, 4), (5, 7), (7, 8), (8, 11)]);
+        assert!((spans[1].score - 0.9).abs() < 1e-6);
+        let lines = align_lines(&em, &["ant"]).unwrap();
+        let line = lines[0].unwrap();
+        assert_eq!(line.start_frame, 2);
+        assert!((line.confidence - 0.9).abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_repeated_line_is_found_twice() {
+        let em = peaked(&[STAR, A, N, STAR, STAR, STAR, A, N, STAR]);
+        let lines = align_lines(&em, &["an", "", "an"]).unwrap();
+        assert_eq!(lines[0].unwrap().start_frame, 1);
+        assert!(lines[1].is_none());
+        assert_eq!(lines[2].unwrap().start_frame, 6);
+    }
+
+    #[test]
+    fn two_equal_letters_need_a_blank_between() {
+        let em = peaked(&[A, BLANK, A, N]);
+        let spans = forced_align(&em, &[A, A, N]).unwrap();
+        let got: Vec<(usize, usize)> = spans.iter().map(|s| (s.start, s.end)).collect();
+        assert_eq!(got, [(0, 1), (2, 3), (3, 4)]);
+        assert_eq!(
+            forced_align(&peaked(&[A, A, N]), &[A, A, N]),
+            Err(CtcError::TooFewFrames { needed: 4, have: 3 })
+        );
+    }
+
+    #[test]
+    fn too_few_frames_is_an_error() {
+        let em = peaked(&[STAR, A]);
+        assert_eq!(
+            forced_align(&em, &[STAR, A, N]),
+            Err(CtcError::TooFewFrames { needed: 3, have: 2 })
+        );
+        assert!(forced_align(&em, &[]).is_err());
+        assert!(align_lines(&em, &["an"]).is_err());
+    }
+
+    #[test]
+    fn bad_tokens_and_characters_are_errors() {
+        let em = peaked(&[A, A, A]);
+        assert_eq!(forced_align(&em, &[BLANK]), Err(CtcError::BadToken(0)));
+        assert_eq!(forced_align(&em, &[29]), Err(CtcError::BadToken(29)));
+        assert_eq!(align_lines(&em, &["a1"]), Err(CtcError::UnknownChar('1')));
+        assert_eq!(align_lines(&em, &["a*"]), Err(CtcError::UnknownChar('*')));
+        assert_eq!(align_lines(&em, &["a-"]), Err(CtcError::UnknownChar('-')));
+    }
+
+    #[test]
+    fn no_line_text_aligns_only_the_star() {
+        let em = peaked(&[STAR, STAR]);
+        assert_eq!(align_lines(&em, &["", ""]).unwrap(), [None, None]);
+    }
+
+    #[test]
+    fn apostrophe_maps_to_its_label() {
+        let em = peaked(&[STAR, 25, A, STAR]);
+        let lines = align_lines(&em, &["'a"]).unwrap();
+        assert_eq!(lines[0].unwrap().start_frame, 1);
+    }
+
+    #[test]
+    fn emissions_are_log_softmax_with_a_zero_star_column() {
+        let mut data = vec![0.0_f32; NETWORK_LABELS];
+        data[3] = 5.0;
+        let logits = Logits {
+            frames: 1,
+            labels: NETWORK_LABELS,
+            data,
+        };
+        let em = Emissions::from_logits(&logits).unwrap();
+        assert_eq!(em.frames(), 1);
+        let sum: f32 = (0..NETWORK_LABELS).map(|l| em.at(0, l).exp()).sum();
+        assert!((sum - 1.0).abs() < 1e-5);
+        assert!(em.at(0, 3) > em.at(0, 2));
+        assert!(em.at(0, STAR).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn bad_logits_are_refused() {
+        let wrong_labels = Logits {
+            frames: 1,
+            labels: 29,
+            data: vec![0.0; 29],
+        };
+        assert_eq!(
+            Emissions::from_logits(&wrong_labels),
+            Err(CtcError::BadLogits)
+        );
+        let short = Logits {
+            frames: 2,
+            labels: NETWORK_LABELS,
+            data: vec![0.0; NETWORK_LABELS],
+        };
+        assert_eq!(Emissions::from_logits(&short), Err(CtcError::BadLogits));
+        assert_eq!(
+            Emissions::from_rows(vec![0.0; 30]),
+            Err(CtcError::BadLogits)
+        );
+    }
+
+    #[test]
+    fn pieces_append() {
+        let mut em = peaked(&[A]);
+        em.append(&peaked(&[N, N]));
+        assert_eq!(em.frames(), 3);
+        assert_eq!(Emissions::default().frames(), 0);
+    }
+
+    #[test]
+    fn frames_map_to_time_across_pieces() {
+        let pieces = [499, 499, 120];
+        assert_eq!(frame_to_ms(&pieces, 0), Some(0));
+        assert_eq!(frame_to_ms(&pieces, 498), Some(9_960));
+        assert_eq!(frame_to_ms(&pieces, 499), Some(10_000));
+        assert_eq!(frame_to_ms(&pieces, 500), Some(10_020));
+        assert_eq!(frame_to_ms(&pieces, 997), Some(19_960));
+        assert_eq!(frame_to_ms(&pieces, 998), Some(20_000));
+        assert_eq!(frame_to_ms(&pieces, 1_117), Some(22_380));
+        assert_eq!(frame_to_ms(&pieces, 1_118), None);
+        assert_eq!(frame_to_ms(&[], 0), None);
+    }
+
+    #[test]
+    fn error_messages() {
+        assert!(CtcError::BadLogits.to_string().contains("28"));
+        assert!(CtcError::BadToken(0).to_string().contains("token 0"));
+        assert!(CtcError::UnknownChar('1').to_string().contains("'1'"));
+        assert!(
+            CtcError::TooFewFrames { needed: 3, have: 2 }
+                .to_string()
+                .contains("too few")
+        );
+    }
+}

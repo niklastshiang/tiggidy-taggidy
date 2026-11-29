@@ -34,7 +34,7 @@ whether the Rust path reaches the spike's accuracy on the owner's songs.
 ## Task List
 
 ### Phase 1: The pure core
-- [ ] lyrics-1: Text cleaning (section labels, MMS normalisation, the "more than half empty" rule)
+- [x] lyrics-1: Text cleaning (section labels, MMS normalisation, the "more than half empty" rule)
       and CTC forced alignment over `*`-separated lines, with the frame-to-time mapping per piece;
       the torchaudio fixture made by a spike script and committed
 
@@ -71,7 +71,7 @@ whether the Rust path reaches the spike's accuracy on the owner's songs.
 |------|--------|------------|
 | The ONNX file expects a pre- or post-processing step that Demucs' code does not show (normalisation inside or outside the graph) | High | lyrics-2 compares against a Python reference with the same file; the model card and PotLyrics' code (where published) are read for the exact steps before writing Rust |
 | The 1 s rule was read on the same songs it is judged on; the 8-bit Demucs separates worse than the spike's 32-bit one | Medium | lyrics-4 measures the Rust path with the 8-bit file; the owner decides at the checkpoint |
-| Alignment memory: back-pointers grow with song length times text length | Medium | One byte per cell, two score rows (54 MB for 6 min, 3000 tokens); lyrics-6 measures the peak |
+| Alignment memory: back-pointers grow with song length times text length | Medium | One byte per frame and CTC state, two score rows (about 108 MB for 6 min, 3000 tokens); the Demucs sessions are dropped before; lyrics-6 measures the peak |
 | Pixel 6 time: 4–6 min per song, more when warm | Medium | Accepted with decision 1; pauses between songs are `pipeline`'s |
 | LRCLIB changes its rate rules or answer | Low | Rules in one Kotlin class, parsing in one Rust function; fields missing → `NotFound` |
 | `serde_json` or `rustfft` change major version | Low | Pinned exactly; versions into ADR 0003 |

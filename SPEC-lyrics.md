@@ -95,8 +95,8 @@ request rules are tested with a fake.
 - **Alignment:** CTC forced alignment (the Viterbi search of torchaudio's `forced_align`, written in
   Rust) over the tokens `*, line 1, *, line 2, …, *`, so instrumental stretches go to `*`. A line's
   start is the first frame of its first character, minus `audio`'s `leading_offset_ms` (AAC). Memory:
-  back-pointers one byte per frame and token (a 6-minute song with 3000 tokens: about 54 MB), scores
-  two rows.
+  back-pointers one byte per frame and CTC state (2 × tokens + 1; a 6-minute song with 3000 tokens:
+  about 108 MB, corrected in lyrics-1), scores two rows.
 - **Which lines get a time:** a line gets pass A's start when A and B place it within 1 s of each
   other; otherwise it gets no timestamp. `confidence` is A's mean character probability (shown
   later by `app-shell`, not used to decide). `timed_share` is the share of lines with a time.
