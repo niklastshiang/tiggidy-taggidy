@@ -83,6 +83,12 @@ Pixel 9 Pro XL used for `library` was cleared that day).
   `TagsError`; a Kotlin JVM test calls `read_tags` through UniFFI on a generated file.
 - Verify: `scripts/check.sh task`. Files: `core/src/tags/fd.rs`, `core/src/lib.rs`, an app test.
   Dependencies: tags-1 checkpoint, tags-5. Size: S
+- **Done 2026-11-29:** `core/src/tags/fd.rs` (`reopen` by `/proc/self/fd/<n>`, read or rw, no
+  `unsafe`), `core/src/tags/ffi.rs` (UniFFI: `readTags`, `writeSyncedLyrics`, `formatLrc`,
+  `parseLrc`, `instrumentalLrc`, `lyricsDone`; records `TimedLine`, `LyricsState`, `SongTags`,
+  `Lrc`; error `TagsException`). Rust 5 + 8 new tests (seen red against error stubs), Kotlin
+  `TagsCoreTest` 6 tests on a real descriptor from `ParcelFileDescriptor` under Robolectric (not
+  seen red: written after the Rust side was green). Rust line coverage 98.31 %, Kotlin 99.0 %.
 
 ### tags-7: `library` uses it; phone check
 

@@ -16,7 +16,7 @@ use super::TimedLine;
 use super::lrc::parse_lrc;
 
 /// What a song already has, read once before the pipeline decides what to do.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct SongTags {
     pub title: Option<String>,
     pub artist: Option<String>,
@@ -26,7 +26,7 @@ pub struct SongTags {
 }
 
 /// The lyrics a song carries.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct LyricsState {
     /// `SYLT` (MP3), or LRC text in `LYRICS`, `©lyr` or `USLT`.
     pub synced: Option<Vec<TimedLine>>,
@@ -37,7 +37,7 @@ pub struct LyricsState {
 }
 
 /// Why a song could not be read.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Error)]
 pub enum TagsError {
     /// The content is not a file `lofty` can read.
     Unreadable(String),

@@ -7,7 +7,7 @@ use std::fmt::Write;
 const INSTRUMENTAL_TEXT: &str = "♪ Instrumental ♪";
 
 /// The result of reading LRC text.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct Lrc {
     /// The lines, sorted by time (offset applied).
     pub lines: Vec<TimedLine>,

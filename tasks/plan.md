@@ -48,7 +48,7 @@ measured first, on the owner's new phone (Android 17, GrapheneOS).
 - [x] `scripts/check.sh task` green, Rust line coverage ≥ 95 %
 
 ### Phase 3: On the phone
-- [ ] tags-6: Reopen by `/proc/self/fd/<n>` (`fd.rs`), the UniFFI exports, a Kotlin test through
+- [x] tags-6: Reopen by `/proc/self/fd/<n>` (`fd.rs`), the UniFFI exports, a Kotlin test through
       UniFFI
 - [ ] tags-7: `library` uses it: `SongResult.edit` writes `SYLT` for MP3; the debug sink writes
       two real lines; the manual check on the phone

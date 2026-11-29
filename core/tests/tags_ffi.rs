@@ -1,0 +1,148 @@
+//! The functions exported to Kotlin, called with real file descriptor numbers of generated files.
+
+mod support;
+
+use std::fs::{File, OpenOptions};
+use std::os::fd::AsRawFd;
+use std::path::PathBuf;
+
+use tiggidy_core::tags::ffi::{
+    format_lrc, instrumental_lrc, lyrics_done, parse_lrc, read_tags, write_synced_lyrics,
+};
+use tiggidy_core::tags::{LyricsState, TagsError, TimedLine};
+
+/// A unique temp file, removed on drop.
+struct Temp(PathBuf);
+
+impl Temp {
+    fn new(name: &str, content: &[u8]) -> Self {
+        let path = std::env::temp_dir().join(format!("tiggidy-ffi-{}-{name}", std::process::id()));
+        std::fs::write(&path, content).expect("writes the temp file");
+        Self(path)
+    }
+}
+
+impl Drop for Temp {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
+fn line(ms: u32, text: &str) -> TimedLine {
+    TimedLine {
+        start_ms: Some(ms),
+        text: text.to_owned(),
+    }
+}
+
+#[test]
+fn read_tags_reads_through_a_descriptor_number() {
+    let temp = Temp::new("read.mp3", &support::mp3());
+    let file = File::open(&temp.0).expect("opens");
+    let tags = read_tags(file.as_raw_fd()).expect("reads");
+    assert_eq!(tags.title, None);
+    assert!(tags.duration_ms > 0);
+    assert_eq!(tags.lyrics.synced, None);
+}
+
+#[test]
+fn write_synced_lyrics_then_read_tags_round_trips() {
+    let temp = Temp::new("write.mp3", &support::mp3());
+    let lines = vec![line(1000, "one"), line(2500, "two")];
+    let rw = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&temp.0)
+        .expect("opens");
+    write_synced_lyrics(rw.as_raw_fd(), &lines).expect("writes");
+    let ro = File::open(&temp.0).expect("opens");
+    let tags = read_tags(ro.as_raw_fd()).expect("reads");
+    assert_eq!(tags.lyrics.synced, Some(lines));
+}
+
+#[test]
+fn nothing_to_write_leaves_the_file_alone() {
+    let bytes = support::mp3();
+    let temp = Temp::new("denied.mp3", &bytes);
+    let ro = File::open(&temp.0).expect("opens");
+    let result = write_synced_lyrics(ro.as_raw_fd(), &[]);
+    assert_eq!(result, Err(TagsError::NothingToWrite));
+    assert_eq!(std::fs::read(&temp.0).expect("reads"), bytes);
+}
+
+#[test]
+fn bad_descriptors_are_io_errors() {
+    assert!(matches!(read_tags(-1), Err(TagsError::Io(_))));
+    assert!(matches!(
+        write_synced_lyrics(-1, &[line(0, "x")]),
+        Err(TagsError::Io(_))
+    ));
+}
+
+#[test]
+fn an_unreadable_file_is_reported() {
+    let temp = Temp::new("junk.mp3", b"not a song at all");
+    let file = File::open(&temp.0).expect("opens");
+    assert!(read_tags(file.as_raw_fd()).is_err());
+}
+
+#[test]
+fn lrc_wrappers_agree_with_each_other() {
+    let text = format_lrc(&[line(1500, "hello")]);
+    let lrc = parse_lrc(&text).expect("parses");
+    assert_eq!(lrc.lines, vec![line(1500, "hello")]);
+    assert!(!lrc.instrumental);
+    assert!(parse_lrc(&instrumental_lrc()).expect("parses").instrumental);
+    assert_eq!(parse_lrc("just words"), None);
+}
+
+#[test]
+fn lyrics_done_checks_state_and_the_lrc_next_to_it() {
+    let none = LyricsState {
+        synced: None,
+        plain: None,
+        instrumental: false,
+    };
+    assert!(!lyrics_done(&none, None));
+    assert!(lyrics_done(&none, Some("[00:01.00]hi".to_owned())));
+}
+
+#[test]
+fn every_format_reads_through_a_descriptor_and_only_mp3_is_written() {
+    let files = [
+        ("mp3", support::mp3()),
+        ("flac", support::flac()),
+        ("ogg", support::ogg_vorbis()),
+        ("opus", support::opus()),
+        ("m4a", support::mp4()),
+        ("aac", support::aac()),
+    ];
+    for (extension, bytes) in files {
+        let temp = Temp::new(&format!("format.{extension}"), &bytes);
+        let rw = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(&temp.0)
+            .expect("opens");
+        let tags = read_tags(rw.as_raw_fd()).expect("reads");
+        // The AAC stream has no header to say how long it is, so its duration is an estimate.
+        assert!(tags.duration_ms > 0, "{extension}");
+        if extension != "aac" {
+            assert!(
+                tags.duration_ms.abs_diff(support::SECONDS * 1000) < 100,
+                "{extension}: {}",
+                tags.duration_ms
+            );
+        }
+        let written = write_synced_lyrics(rw.as_raw_fd(), &[line(0, "x")]);
+        if extension == "mp3" {
+            assert_eq!(written, Ok(()));
+        } else {
+            assert!(
+                matches!(written, Err(TagsError::Unsupported(_))),
+                "{extension}: {written:?}"
+            );
+            assert_eq!(std::fs::read(&temp.0).expect("reads"), bytes);
+        }
+    }
+}
