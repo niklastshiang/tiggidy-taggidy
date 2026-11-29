@@ -18,6 +18,10 @@ Pixel 9 Pro XL used for `library` was cleared that day).
   `readlink /proc/self/fd/<n>` shows.
 - Verify: the run on the phone; results read together with the owner.
 - Files: `spikes/proc-fd/` (own Gradle build). Dependencies: none. Size: S
+- **Done 2026-11-29 (Pixel 6, GrapheneOS 2026111801):** reopening `/proc/self/fd/<n>` works for
+  reading and, after the write request, for writing, in `Download/` and `Music/`, from the
+  foreground and from a background job; without the grant "rw" is refused (`EACCES`). Decision
+  1C holds (`spikes/proc-fd/RESULTS.md`).
 
 ### tags-2: LRC
 

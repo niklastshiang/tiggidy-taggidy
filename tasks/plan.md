@@ -31,11 +31,11 @@ measured first, on the owner's new phone (Android 17, GrapheneOS).
 ## Task List
 
 ### Phase 1: The open question
-- [ ] tags-1: Spike on the phone: reopen `/proc/self/fd/<n>` for reading and, after a write
+- [x] tags-1: Spike on the phone: reopen `/proc/self/fd/<n>` for reading and, after a write
       request, for writing, from the foreground and from a background job
 
 ### Checkpoint: Spike
-- [ ] `spikes/proc-fd/RESULTS.md` answers it; if the reopen fails, the owner chooses A or B
+- [x] `spikes/proc-fd/RESULTS.md` answers it; if the reopen fails, the owner chooses A or B
       (SPEC-tags, decision 1) before `tags-6`
 
 ### Phase 2: The core
