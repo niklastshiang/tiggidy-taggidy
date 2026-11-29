@@ -1,0 +1,140 @@
+//! Tiny ONNX models written as protobuf bytes (CONSTRAINTS.md keeps model files out of git). Only
+//! the few messages these graphs need are encoded: `ModelProto`, `GraphProto`, `NodeProto`,
+//! `AttributeProto`, `ValueInfoProto`, `TypeProto` and the tensor shape. Shared by integration
+//! tests with `mod onnx;`.
+
+/// One dimension of a declared tensor shape.
+#[derive(Debug, Clone, Copy)]
+pub enum Dim {
+    /// A fixed size; a run with another size is an error.
+    Fixed(i64),
+    /// A named, dynamic size.
+    Dynamic(&'static str),
+}
+
+/// ONNX element type `FLOAT`.
+const FLOAT: u64 = 1;
+/// ONNX element type `INT32`.
+const INT32: u64 = 6;
+
+/// The wire type of a length-delimited field.
+const LEN: u64 = 2;
+/// The wire type of a varint field.
+const VARINT: u64 = 0;
+
+/// A protobuf varint.
+fn varint(mut value: u64) -> Vec<u8> {
+    let mut out = Vec::new();
+    loop {
+        let byte = u8::try_from(value & 0x7f).expect("seven bits fit a byte");
+        value >>= 7;
+        if value == 0 {
+            out.push(byte);
+            return out;
+        }
+        out.push(byte | 0x80);
+    }
+}
+
+/// A field header: field number and wire type.
+fn key(field: u64, wire: u64) -> Vec<u8> {
+    varint(field << 3 | wire)
+}
+
+/// A length-delimited field (string, bytes or embedded message).
+fn bytes_field(field: u64, payload: &[u8]) -> Vec<u8> {
+    let mut out = key(field, LEN);
+    out.extend(varint(payload.len() as u64));
+    out.extend_from_slice(payload);
+    out
+}
+
+/// A varint field.
+fn int_field(field: u64, value: u64) -> Vec<u8> {
+    let mut out = key(field, VARINT);
+    out.extend(varint(value));
+    out
+}
+
+/// `ValueInfoProto` of a tensor with the given element type and dimensions.
+fn value_info(name: &str, elem_type: u64, dims: &[Dim]) -> Vec<u8> {
+    let mut shape = Vec::new();
+    for dim in dims {
+        let dimension = match dim {
+            // dim_value is an int64; a negative size is never written here.
+            Dim::Fixed(n) => int_field(1, u64::try_from(*n).expect("sizes are not negative")),
+            Dim::Dynamic(param) => bytes_field(2, param.as_bytes()),
+        };
+        shape.extend(bytes_field(1, &dimension));
+    }
+    let mut tensor = int_field(1, elem_type);
+    tensor.extend(bytes_field(2, &shape));
+    let type_proto = bytes_field(1, &tensor);
+    let mut out = bytes_field(1, name.as_bytes());
+    out.extend(bytes_field(2, &type_proto));
+    out
+}
+
+/// `NodeProto`, with an optional integer attribute.
+fn node(op: &str, inputs: &[&str], output: &str, attribute: Option<(&str, u64)>) -> Vec<u8> {
+    let mut out = Vec::new();
+    for input in inputs {
+        out.extend(bytes_field(1, input.as_bytes()));
+    }
+    out.extend(bytes_field(2, output.as_bytes()));
+    out.extend(bytes_field(4, op.as_bytes()));
+    if let Some((name, value)) = attribute {
+        // AttributeProto: name = 1, i = 3, type = 20 (INT = 2).
+        let mut attr = bytes_field(1, name.as_bytes());
+        attr.extend(int_field(3, value));
+        attr.extend(int_field(20, 2));
+        out.extend(bytes_field(5, &attr));
+    }
+    out
+}
+
+/// A `ModelProto` around one node.
+fn model(node: &[u8], inputs: &[Vec<u8>], output: &[u8]) -> Vec<u8> {
+    let mut graph = bytes_field(1, node);
+    graph.extend(bytes_field(2, b"test"));
+    for input in inputs {
+        graph.extend(bytes_field(11, input));
+    }
+    graph.extend(bytes_field(12, output));
+    // OperatorSetIdProto: domain = 1 (empty is the default domain), version = 2.
+    let opset = int_field(2, 17);
+    let mut out = int_field(1, 8); // ir_version
+    out.extend(bytes_field(8, &opset));
+    out.extend(bytes_field(7, &graph));
+    out
+}
+
+/// `y = Identity(x)` over `dims`, all `FLOAT`.
+#[must_use]
+pub fn identity(dims: &[Dim]) -> Vec<u8> {
+    model(
+        &node("Identity", &["x"], "y", None),
+        &[value_info("x", FLOAT, dims)],
+        &value_info("y", FLOAT, dims),
+    )
+}
+
+/// `c = op(a, b)` for a binary operator such as `Add`, `Sub` or `Mul`, over `dims`, all `FLOAT`.
+#[must_use]
+pub fn binary(op: &str, dims: &[Dim]) -> Vec<u8> {
+    model(
+        &node(op, &["a", "b"], "c", None),
+        &[value_info("a", FLOAT, dims), value_info("b", FLOAT, dims)],
+        &value_info("c", FLOAT, dims),
+    )
+}
+
+/// `y = Cast(x, to = INT32)`: a network whose output is not a float tensor.
+#[must_use]
+pub fn cast_to_int(dims: &[Dim]) -> Vec<u8> {
+    model(
+        &node("Cast", &["x"], "y", Some(("to", INT32))),
+        &[value_info("x", FLOAT, dims)],
+        &value_info("y", INT32, dims),
+    )
+}

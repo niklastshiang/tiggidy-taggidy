@@ -34,7 +34,7 @@ runs inside the app.
 ## Task List
 
 ### Phase 1: Runtime on the phone
-- [ ] models-1: ONNX Runtime in the app: AAR arm64 packaged, `ort` in `core`, `Session::open` and
+- [x] models-1: ONNX Runtime in the app: AAR arm64 packaged, `ort` in `core`, `Session::open` and
       `run` for a float tensor, `ModelError`; host tests with ONNX Runtime for Linux and built test
       graphs; the check script and CI provide the runtime
 - [ ] models-2: Spike on the Pixel 6: `mms.onnx` and `htdemucs.onnx` pushed by adb into app
@@ -71,7 +71,7 @@ runs inside the app.
 | ONNX Runtime for Linux cannot run in the check script or CI | Medium | Pinned download with hash; fallback named in CONSTRAINTS.md |
 | A 441 MB download is stopped by the system | Medium | Resume with `Range` on the next run; tested with an interruption on the phone |
 | The Hugging Face repository is deleted | Low now | Accepted by the owner (option A); the source is one manifest entry |
-| APK grows by about 14 MB | Low | arm64 only |
+| APK grows by about 34 MB (native library stored uncompressed) | Low | arm64 only |
 
 ## Open Questions
 

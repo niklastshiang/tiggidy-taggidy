@@ -53,8 +53,9 @@ its spec.
 `ort` =2.0.0-rc.15 (MIT OR Apache-2.0, ADR 0002; MSRV 1.92, targets ONNX Runtime 1.31) with
 `load-dynamic`; `onnxruntime-android` =1.31.1 from Maven Central (MIT, the version the spike used;
 1.32.0 is newest but untested with this `ort`), packaged for `arm64-v8a` only (the AAR's arm64
-library is 36 MB uncompressed, about 14 MB in the APK; every phone with Android 16 that the owner
-targets is 64-bit — other ABIs would add about 40 MB). Kotlin download with `HttpURLConnection` and
+library is 34 MB and is stored uncompressed in the APK, as Android does for native libraries by
+default, so the APK grows by about 34 MB — measured in models-1: debug APK 45.8 → 72.9 MB; every
+phone with Android 16 that the owner targets is 64-bit — other ABIs would add about 40 MB). Kotlin download with `HttpURLConnection` and
 `MessageDigest` (no new dependency). Versions into ADR 0003.
 
 ## Testing Strategy

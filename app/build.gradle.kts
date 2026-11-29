@@ -67,15 +67,30 @@ android {
         disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
     }
 
+    // Only 64-bit ARM ships (SPEC-models): every phone the owner targets has it, and any other ABI
+    // would add about 40 MB of ONNX Runtime and the other native libraries. Not `ndk.abiFilters`:
+    // Lint's ChromeOsAbiSupport rejects it for lacking an x86 library, and the rule stays on.
+    packaging {
+        jniLibs.excludes +=
+            setOf(
+                "lib/armeabi/**",
+                "lib/armeabi-v7a/**",
+                "lib/mips/**",
+                "lib/mips64/**",
+                "lib/x86/**",
+                "lib/x86_64/**",
+            )
+    }
+
     testOptions { unitTests.isIncludeAndroidResources = true }
 }
 
-// The Rust core, built for the phone's architectures. The build for this computer, which the JVM
-// unit tests load, comes from the uniffiBindings task below.
+// The Rust core, built for the phone's architecture (arm64-v8a only, see packaging above). The
+// build for this computer, which the JVM unit tests load, comes from the uniffiBindings task below.
 cargo {
     module = "../core"
     libname = "tiggidy_core"
-    targets = listOf("arm64", "arm", "x86_64")
+    targets = listOf("arm64")
     profile = "release"
     // The workspace builds into the repository's target/, not core/target/.
     targetDirectory = "../target"
@@ -175,6 +190,8 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.work.runtime)
     implementation("${libs.jna.get()}@aar")
+    // Only its libonnxruntime.so is used: the Rust core loads it by name (`ort`, load-dynamic).
+    implementation(libs.onnxruntime.android)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

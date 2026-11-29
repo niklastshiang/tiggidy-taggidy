@@ -12,6 +12,7 @@ if [[ -z "${CI:-}" && ! -e /run/.containerenv ]] && command -v toolbox >/dev/nul
   exec toolbox run -c tiggidy "$PWD/scripts/check.sh" "$@"
 fi
 source scripts/env.sh
+source scripts/onnxruntime.sh
 
 stage="${1:-task}"
 case "$stage" in
@@ -43,6 +44,7 @@ fast() {
 }
 
 task() {
+  provide_onnxruntime || exit 2
   python3 -m unittest discover --quiet -s scripts/tests
   cargo deny --log-level error check licenses bans sources
   cargo llvm-cov --workspace --quiet --fail-under-lines 95 --summary-only

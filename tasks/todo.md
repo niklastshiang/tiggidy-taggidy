@@ -19,6 +19,18 @@ Plan: `tasks/plan.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Source of 
 - Verify: `scripts/check.sh task`; the APK contains `lib/arm64-v8a/libonnxruntime.so` and no other
   ABI. Files: `core/src/models/`, `core/Cargo.toml`, `app/build.gradle.kts`,
   `gradle/libs.versions.toml`, `scripts/`, CI, tests. Dependencies: none. Size: M
+- **Done 2026-11-29:** `core/src/models/mod.rs` (`init_runtime`, `Settings`, `Session::open`,
+  `run` with named f32 inputs, `ModelError` Runtime/Load/Input/Run); 19 + 1 host tests on tiny
+  graphs written as protobuf bytes (`core/tests/onnx/`). **Found:** `github.com/microsoft/onnxruntime`
+  answers 404 (repository, API and release assets, checked 2026-11-29), so the host runtime comes
+  from the official `com.microsoft.onnxruntime:onnxruntime` 1.31.1 jar on Maven Central (its
+  linux-x64 library; jar SHA-256 pinned in `scripts/onnxruntime.sh`, SHA-1 matched Maven's),
+  cached under `~/.cache/tiggidy-taggidy/`. Only arm64 is built and packaged (`jniLibs.excludes`,
+  since `abiFilters` trips lint's ChromeOsAbiSupport); the APK `lib/arm64-v8a/` holds
+  `libonnxruntime.so` (34.2 MB, stored uncompressed: debug APK 45.8 → 72.9 MB, not the 14 MB the
+  spec first said; spec corrected) and the AAR's unused `libonnxruntime4j_jni.so` (92 KB). Rust
+  line coverage 95.97 % (`models/mod.rs` 84.8 %: `ort`-internal error branches); Kotlin 99.2 %;
+  `scripts/check.sh task` about 20 s warm.
 
 ### models-2: Spike on the Pixel 6
 
