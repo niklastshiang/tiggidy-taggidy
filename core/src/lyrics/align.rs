@@ -1,0 +1,313 @@
+//! The alignment pipeline of `align_lyrics` on audio that is already decoded: two passes of MMS
+//! (on the mix and on the vocals separated by htdemucs), forced alignment of the text over both,
+//! and the agreement rule (SPEC-lyrics, *Two passes*, *Which lines get a time*).
+//!
+//! The networks sit behind traits so the pipeline runs on the host with fakes; `ffi.rs` opens the
+//! real file and sessions and calls `align_decoded`.
+
+use std::cell::Cell;
+use std::fmt;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use super::ctc::{self, CtcError, Emissions, LineAlignment};
+use super::separate::{self, Network, SeparateError};
+use super::text::Line;
+use crate::audio::{Pcm, output_frames, resample, to_mono};
+use crate::models::ModelError;
+use crate::models::networks::{Logits, Mms};
+
+/// Rate MMS takes.
+pub const SPEECH_RATE: u32 = 16_000;
+/// Samples in one 10 s piece at `SPEECH_RATE`.
+pub const PIECE_SAMPLES: usize = 160_000;
+/// A last piece shorter than this is dropped (as the spike did).
+pub const MIN_PIECE_SAMPLES: usize = 400;
+/// Two starts at most this far apart (in milliseconds, inclusive) agree.
+pub const AGREEMENT_MS: u64 = 1000;
+/// Added to the variance of a piece before the square root (the spike's `1e-7`).
+const VARIANCE_EPSILON: f32 = 1e-7;
+
+/// Why a song could not be aligned; Kotlin sees it as `LyricsException`.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Error)]
+pub enum LyricsError {
+    /// The song could not be opened or decoded, or its audio does not fit the separation.
+    Audio(String),
+    /// ONNX Runtime or one of the networks failed, or a model file is missing.
+    Model(String),
+    /// The text has nothing to align, or is too long for the song.
+    NoText,
+    /// The caller cancelled.
+    Cancelled,
+}
+
+impl fmt::Display for LyricsError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Audio(why) => write!(f, "audio: {why}"),
+            Self::Model(why) => write!(f, "model: {why}"),
+            Self::NoText => write!(f, "the lyrics cannot be aligned with this song"),
+            Self::Cancelled => write!(f, "alignment was cancelled"),
+        }
+    }
+}
+
+impl std::error::Error for LyricsError {}
+
+impl From<SeparateError> for LyricsError {
+    fn from(error: SeparateError) -> Self {
+        match error {
+            SeparateError::Input(_) => Self::Audio(error.to_string()),
+            SeparateError::Cancelled => Self::Cancelled,
+            SeparateError::Network(_) | SeparateError::Output(_) => Self::Model(error.to_string()),
+        }
+    }
+}
+
+impl From<ModelError> for LyricsError {
+    fn from(error: ModelError) -> Self {
+        Self::Model(error.to_string())
+    }
+}
+
+impl From<CtcError> for LyricsError {
+    fn from(error: CtcError) -> Self {
+        match error {
+            CtcError::TooFewFrames { .. } => Self::NoText,
+            _ => Self::Model(error.to_string()),
+        }
+    }
+}
+
+/// One aligned line of the lyrics.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct AlignedLine {
+    /// The line as written.
+    pub text: String,
+    /// Where it starts, or `None` when the two passes did not agree or it has no letters.
+    pub start_ms: Option<u32>,
+    /// Pass A's mean character probability (0.0 for a line without letters).
+    pub confidence: f64,
+}
+
+/// The lyrics aligned with a song.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct Aligned {
+    /// Every line of the cleaned text, in order.
+    pub lines: Vec<AlignedLine>,
+    /// The share of lines that got a time.
+    pub timed_share: f32,
+}
+
+/// Where a long run reports to; Kotlin implements it.
+#[uniffi::export(with_foreign)]
+pub trait Progress: Send + Sync {
+    /// `done` of `total` steps (Demucs windows and MMS pieces) are finished.
+    fn step(&self, done: u32, total: u32);
+}
+
+/// Set from any thread to stop a run between two steps.
+#[derive(Debug, Default, uniffi::Object)]
+pub struct CancelToken {
+    cancelled: AtomicBool,
+}
+
+#[uniffi::export]
+impl CancelToken {
+    /// A token that has not been cancelled.
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Asks the run to stop.
+    pub fn cancel(&self) {
+        self.cancelled.store(true, Ordering::SeqCst);
+    }
+
+    /// Whether `cancel` was called.
+    #[must_use]
+    pub fn is_cancelled(&self) -> bool {
+        self.cancelled.load(Ordering::SeqCst)
+    }
+}
+
+/// The speech network behind the passes: 16 kHz mono audio in, logits out.
+pub trait SpeechNetwork {
+    /// Runs one normalised piece.
+    ///
+    /// # Errors
+    ///
+    /// What the network returns.
+    fn run(&mut self, audio: &[f32]) -> Result<Logits, ModelError>;
+}
+
+impl SpeechNetwork for Mms {
+    fn run(&mut self, audio: &[f32]) -> Result<Logits, ModelError> {
+        Mms::run(self, audio)
+    }
+}
+
+/// Counts finished steps and reports them.
+struct Steps<'a> {
+    done: Cell<u32>,
+    total: u32,
+    progress: &'a dyn Progress,
+}
+
+impl Steps<'_> {
+    fn finish_one(&self) {
+        let done = self.done.get() + 1;
+        self.done.set(done);
+        self.progress.step(done, self.total);
+    }
+}
+
+/// A count as `f32`; the counts here (samples of a piece, lines of a song) stay far below 2^32.
+fn count_f32(n: usize) -> f32 {
+    let n = u32::try_from(n).unwrap_or(u32::MAX);
+    f32::from(u16::try_from(n >> 16).unwrap_or(u16::MAX)) * 65_536.0
+        + f32::from(u16::try_from(n & 0xFFFF).unwrap_or(0))
+}
+
+/// The pieces of `samples` MMS is run on: 10 s each, the shorter last one only from
+/// `MIN_PIECE_SAMPLES` on.
+fn pieces(samples: &[f32]) -> impl Iterator<Item = &[f32]> {
+    samples
+        .chunks(PIECE_SAMPLES)
+        .filter(|piece| piece.len() >= MIN_PIECE_SAMPLES)
+}
+
+/// Zero mean and unit variance, as the spike's `emissions()` does it per piece.
+fn normalise_piece(piece: &[f32]) -> Vec<f32> {
+    let n = count_f32(piece.len());
+    let mean = piece.iter().sum::<f32>() / n;
+    let variance = piece.iter().map(|x| (x - mean) * (x - mean)).sum::<f32>() / n;
+    let scale = (variance + VARIANCE_EPSILON).sqrt();
+    piece.iter().map(|x| (x - mean) / scale).collect()
+}
+
+/// One pass: every piece through the network, the emissions appended, and each piece's frame count.
+fn pass<S: SpeechNetwork>(
+    speech: &mut S,
+    audio: &[f32],
+    steps: &Steps<'_>,
+    cancel: &CancelToken,
+) -> Result<(Emissions, Vec<usize>), LyricsError> {
+    let mut emissions = Emissions::default();
+    let mut frames = Vec::new();
+    for piece in pieces(audio) {
+        if cancel.is_cancelled() {
+            return Err(LyricsError::Cancelled);
+        }
+        let logits = speech.run(&normalise_piece(piece))?;
+        let next = Emissions::from_logits(&logits)?;
+        frames.push(next.frames());
+        emissions.append(&next);
+        steps.finish_one();
+    }
+    Ok((emissions, frames))
+}
+
+/// Mono, 16 kHz, from audio at any rate.
+fn speech_input(pcm: Pcm) -> Result<Pcm, LyricsError> {
+    resample(to_mono(pcm), SPEECH_RATE).map_err(|e| LyricsError::Audio(e.to_string()))
+}
+
+/// Number of steps of the MMS passes for audio of `samples` samples at `SPEECH_RATE`.
+fn piece_count(samples: usize) -> usize {
+    samples / PIECE_SAMPLES + usize::from(samples % PIECE_SAMPLES >= MIN_PIECE_SAMPLES)
+}
+
+/// A line's start in milliseconds in `passes`' frames, `None` for a line without a start.
+fn start_ms(alignment: Option<&LineAlignment>, piece_frames: &[usize]) -> Option<u64> {
+    ctc::frame_to_ms(piece_frames, alignment?.start_frame)
+}
+
+/// A pass A start and a pass B start agree when they are at most `AGREEMENT_MS` apart.
+fn agreed(a: u64, b: u64) -> bool {
+    a.abs_diff(b) <= AGREEMENT_MS
+}
+
+/// Aligns `lines` with the song `decoded` (44.1 kHz stereo; `leading_offset_ms` is the encoder
+/// priming still in it).
+///
+/// Order of the buffers: the separation borrows the decoded song and produces the vocals; then
+/// the song is mixed down in place and resampled (pass B), and the vocals the same (pass A), so
+/// the stereo song is never held twice. `separator` is dropped before `open_speech` is called, so
+/// the two sessions are never open together.
+///
+/// Steps reported: the Demucs windows, then the pieces of pass A, then the pieces of pass B.
+///
+/// # Errors
+///
+/// `Audio` for audio that is not 44.1 kHz stereo; `Model` when a network fails; `NoText` when the
+/// text needs more frames than the song has; `Cancelled` when `cancel` is set between two steps.
+pub fn align_decoded<N: Network, S: SpeechNetwork>(
+    decoded: Pcm,
+    leading_offset_ms: u32,
+    lines: &[Line],
+    mut separator: N,
+    open_speech: impl FnOnce() -> Result<S, LyricsError>,
+    progress: &dyn Progress,
+    cancel: &CancelToken,
+) -> Result<Aligned, LyricsError> {
+    let frames = decoded.samples.len() / usize::from(decoded.channels.max(1));
+    let speech_samples = usize::try_from(output_frames(
+        u64::try_from(frames).unwrap_or(u64::MAX),
+        decoded.rate,
+        SPEECH_RATE,
+    ))
+    .unwrap_or(usize::MAX);
+    let total = separate::window_count(frames) + 2 * piece_count(speech_samples);
+    let steps = Steps {
+        done: Cell::new(0),
+        total: u32::try_from(total).unwrap_or(u32::MAX),
+        progress,
+    };
+
+    let vocals = separate::separate(
+        &decoded,
+        &mut separator,
+        &|_, _| steps.finish_one(),
+        &|| cancel.is_cancelled(),
+    )?;
+    drop(separator);
+    let mix_16k = speech_input(decoded)?;
+    let vocals_16k = speech_input(vocals)?;
+
+    let mut speech = open_speech()?;
+    let (emissions_a, frames_a) = pass(&mut speech, &vocals_16k.samples, &steps, cancel)?;
+    drop(vocals_16k);
+    let (emissions_b, frames_b) = pass(&mut speech, &mix_16k.samples, &steps, cancel)?;
+    drop(speech);
+
+    let texts: Vec<&str> = lines.iter().map(|l| l.normalised.as_str()).collect();
+    let aligned_a = ctc::align_lines(&emissions_a, &texts)?;
+    let aligned_b = ctc::align_lines(&emissions_b, &texts)?;
+
+    let result: Vec<AlignedLine> = lines
+        .iter()
+        .zip(aligned_a.iter().zip(&aligned_b))
+        .map(|(line, (a, b))| {
+            let a_ms = start_ms(a.as_ref(), &frames_a);
+            let b_ms = start_ms(b.as_ref(), &frames_b);
+            let start = match (a_ms, b_ms) {
+                (Some(a), Some(b)) if agreed(a, b) => {
+                    u32::try_from(a.saturating_sub(u64::from(leading_offset_ms))).ok()
+                }
+                _ => None,
+            };
+            AlignedLine {
+                text: line.text.clone(),
+                start_ms: start,
+                confidence: a.as_ref().map_or(0.0, |a| a.confidence),
+            }
+        })
+        .collect();
+    let timed = result.iter().filter(|l| l.start_ms.is_some()).count();
+    Ok(Aligned {
+        timed_share: count_f32(timed) / count_f32(result.len()),
+        lines: result,
+    })
+}

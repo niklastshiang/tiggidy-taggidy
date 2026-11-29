@@ -82,6 +82,20 @@ files for host runs in `spikes/alignment-phone/models/` (git-ignored).
 - Verify: `scripts/check.sh task`. Files: `core/src/lyrics/{mod,ffi}.rs`, tests. Dependencies:
   lyrics-1, lyrics-2. Size: M
 
+- **Done 2026-11-29:** `core/src/lyrics/align.rs` (`align_decoded` over two traits, `Network` and
+  the new `SpeechNetwork` that `Mms` implements; `Aligned`, `AlignedLine`, `Progress`,
+  `CancelToken`, `LyricsError`) and `ffi.rs` (`align_lyrics`, Kotlin `alignLyrics`; it checks that
+  both model files exist before Demucs runs, and the Demucs session is dropped before MMS opens).
+  Buffers: the separation borrows the decoded stereo song, then song and vocals are mixed down in
+  place and resampled, so for a 6-minute song at most 318 MB of whole-song buffers (song, vocals,
+  weight sum) during the separation and 46 MB during MMS. Agreement: at most 1000 ms apart
+  (inclusive). 24 tests (19 in `lyrics_align.rs`, 4 in `lyrics_ffi.rs`, 1 in `models_run.rs`);
+  `align.rs` 98.7 % lines, `ffi.rs` 73 % (the real session opens, run by lyrics-4), Rust total
+  96.5 %. **Changed in review:** the agent narrowed the confidence from `f64` to `f32` through its
+  decimal text (to get past a pedantic lint); `AlignedLine.confidence` is now `f64` (Kotlin
+  `Double`), spec updated, as is `Arc<dyn Progress>` for UniFFI. Noticed, not changed: a cancel
+  takes effect only after the running Demucs window (up to about 5–25 s on a phone).
+
 ### lyrics-4: Host evaluation on the spike's songs
 
 - Acceptance: `core/examples/evaluate_lyrics.rs` runs `align_lyrics` over the 12 songs (read only

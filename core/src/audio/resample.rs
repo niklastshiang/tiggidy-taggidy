@@ -6,7 +6,7 @@ use rubato::{Fft, FixedSync, Resampler};
 use super::{AudioError, Pcm};
 
 /// The number of frames `frames` input frames become at `to_rate`, rounded to the nearest.
-fn output_frames(frames: u64, from_rate: u32, to_rate: u32) -> u64 {
+pub(crate) fn output_frames(frames: u64, from_rate: u32, to_rate: u32) -> u64 {
     let from = u64::from(from_rate.max(1));
     (u128::from(frames) * u128::from(to_rate) + u128::from(from) / 2)
         .saturating_div(u128::from(from))

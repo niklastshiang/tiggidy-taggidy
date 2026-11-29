@@ -1,5 +1,8 @@
-//! Lyrics: text cleaning for the alignment model and CTC forced alignment (SPEC-lyrics).
+//! Lyrics: text cleaning for the alignment model, CTC forced alignment, vocal separation and the
+//! `align_lyrics` pipeline that joins them (SPEC-lyrics).
 
+pub mod align;
 pub mod ctc;
+pub mod ffi;
 pub mod separate;
 pub mod text;

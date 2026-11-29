@@ -1,0 +1,92 @@
+//! `align_lyrics`, the function Kotlin calls through `UniFFI`: opens the song and the two models
+//! and hands them to `align::align_decoded`.
+
+use std::path::Path;
+use std::sync::Arc;
+
+use super::align::{Aligned, CancelToken, LyricsError, Progress, align_decoded};
+use super::text::clean_lines;
+use crate::audio::{Target, decode};
+use crate::models::ffi::ANDROID_LIBRARY;
+use crate::models::networks::{Demucs, Mms};
+use crate::models::{Settings, init_runtime};
+use crate::tags::fd::reopen;
+
+/// The file name of the separation model in the models directory.
+const DEMUCS_FILE: &str = "htdemucs.onnx";
+/// The file name of the alignment model in the models directory.
+const MMS_FILE: &str = "mms.onnx";
+
+/// Aligns `text` with the song behind descriptor `fd`, using the models in `models_dir`, with
+/// ONNX Runtime loaded from `library`. The caller keeps the descriptor.
+///
+/// # Errors
+///
+/// `NoText` for text without alignable lines (before anything is read); `Audio` when the
+/// descriptor cannot be reopened or the song not decoded; `Model` for a missing model file, a
+/// runtime that does not load or a network that fails; `Cancelled` when `cancel` is set.
+pub fn align_with_library(
+    library: &Path,
+    fd: i32,
+    hint: Option<&str>,
+    text: &str,
+    models_dir: &Path,
+    progress: &dyn Progress,
+    cancel: &CancelToken,
+) -> Result<Aligned, LyricsError> {
+    let lines = clean_lines(text).map_err(|_| LyricsError::NoText)?;
+    let file = reopen(fd, false).map_err(|e| LyricsError::Audio(e.to_string()))?;
+    let decoded =
+        decode(file, hint, Target::Separation).map_err(|e| LyricsError::Audio(e.to_string()))?;
+    let (demucs_path, mms_path) = (models_dir.join(DEMUCS_FILE), models_dir.join(MMS_FILE));
+    for path in [&demucs_path, &mms_path] {
+        if !path.is_file() {
+            return Err(LyricsError::Model(format!("{} is missing", path.display())));
+        }
+    }
+    init_runtime(library)?;
+    let demucs = Demucs::open(
+        &demucs_path,
+        Settings {
+            lean_memory: true,
+            ..Settings::default()
+        },
+    )?;
+    align_decoded(
+        decoded.pcm,
+        decoded.leading_offset_ms,
+        &lines,
+        demucs,
+        || Ok(Mms::open(&mms_path, Settings::default())?),
+        progress,
+        cancel,
+    )
+}
+
+/// Aligns `text` with the song behind descriptor `fd`; see `align_with_library`. `hint` is the
+/// file extension or MIME type, when known.
+///
+/// # Errors
+///
+/// As `align_with_library`.
+#[uniffi::export]
+pub fn align_lyrics(
+    fd: i32,
+    hint: Option<String>,
+    text: &str,
+    models_dir: &str,
+    progress: &Arc<dyn Progress>,
+    cancel: &Arc<CancelToken>,
+) -> Result<Aligned, LyricsError> {
+    // An empty hint is no hint.
+    let hint = hint.filter(|h| !h.is_empty());
+    align_with_library(
+        Path::new(ANDROID_LIBRARY),
+        fd,
+        hint.as_deref(),
+        text,
+        Path::new(models_dir),
+        &**progress,
+        cancel,
+    )
+}

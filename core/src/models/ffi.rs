@@ -9,7 +9,7 @@ use super::networks::{Demucs, Mms};
 use super::{Input, ModelError, Session, Settings, init_runtime};
 
 /// The runtime library by its name; on Android the dynamic loader finds it in the app's libraries.
-const ANDROID_LIBRARY: &str = "libonnxruntime.so";
+pub(crate) const ANDROID_LIBRARY: &str = "libonnxruntime.so";
 
 /// Why a model could not be benchmarked; Kotlin sees it as `ModelException`.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Error)]

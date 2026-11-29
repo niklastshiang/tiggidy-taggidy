@@ -42,7 +42,7 @@ whether the Rust path reaches the spike's accuracy on the owner's songs.
 - [x] lyrics-2: Separation: STFT and inverse as in Demucs (`rustfft`), 7.8 s windows with 25 %
       overlap and Demucs' weighting, the vocals source; a Python reference of one song on the
       desktop; Rust matches it (≥ 40 dB)
-- [ ] lyrics-3: `align_lyrics`: decode once at 44.1 kHz stereo, pass B (mix) and pass A (vocals)
+- [x] lyrics-3: `align_lyrics`: decode once at 44.1 kHz stereo, pass B (mix) and pass A (vocals)
       to 16 kHz, MMS pieces, alignment, the 1 s agreement rule, `leading_offset_ms`, progress,
       cancel, `LyricsError`; UniFFI export
 - [ ] lyrics-4: Host evaluation over the spike's 12 songs with the real model files; numbers

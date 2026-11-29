@@ -468,6 +468,16 @@ fn mms_returns_frames_labels_and_data() {
 }
 
 #[test]
+fn mms_is_a_speech_network_for_the_alignment() {
+    use tiggidy_core::lyrics::align::SpeechNetwork;
+    runtime();
+    let path = model_file("mms-speech", &onnx::unsqueeze_last("audio", "logits"));
+    let mut mms = Mms::open(&path, Settings::default()).expect("opens");
+    let logits = SpeechNetwork::run(&mut mms, &[1.0, 2.0]).expect("runs");
+    assert_eq!((logits.frames, logits.labels), (2, 1));
+}
+
+#[test]
 fn mms_rejects_empty_audio() {
     runtime();
     let path = model_file("mms-empty", &onnx::unsqueeze_last("audio", "logits"));

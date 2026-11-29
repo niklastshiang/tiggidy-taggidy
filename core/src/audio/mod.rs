@@ -5,6 +5,7 @@ mod mix;
 mod resample;
 
 pub use mix::{to_mono, to_stereo};
+pub(crate) use resample::output_frames;
 pub use resample::resample;
 
 use std::fmt;

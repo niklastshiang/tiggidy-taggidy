@@ -49,10 +49,10 @@ pub enum Found { Synced(Vec<TimedLine>), Plain(String), Instrumental, NotFound }
 
 /// Decodes the song (`audio`), runs both passes (`models`) and aligns `text`.
 pub fn align_lyrics(fd: i32, hint: Option<String>, text: String, models_dir: String,
-                    progress: Box<dyn Progress>, cancel: Arc<CancelToken>)
+                    progress: Arc<dyn Progress>, cancel: Arc<CancelToken>)
     -> Result<Aligned, LyricsError>;
 pub struct Aligned { pub lines: Vec<AlignedLine>, pub timed_share: f32 }
-pub struct AlignedLine { pub text: String, pub start_ms: Option<u32>, pub confidence: f32 }
+pub struct AlignedLine { pub text: String, pub start_ms: Option<u32>, pub confidence: f64 }
 pub trait Progress { fn step(&self, done: u32, total: u32); }   // UniFFI callback interface
 pub enum LyricsError { Audio(String), Model(String), NoText, Cancelled }
 ```
