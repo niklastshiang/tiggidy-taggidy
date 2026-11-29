@@ -3,9 +3,87 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## lyrics (SPEC-lyrics.md)
+
+Plan: `tasks/plan.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Spike data:
+`spikes/alignment-quality/` (12 songs from `~/Musik/Sync`, predictions in `work/preds/`); model
+files for host runs in `spikes/alignment-phone/models/` (git-ignored).
+
+### lyrics-1: Text cleaning and forced alignment
+
+- Acceptance: `text.rs` drops empty lines and lines wholly in square brackets, normalises as the
+  spec says (ä→ae, ö→oe, ü→ue, ß→ss, accents removed, typographic apostrophes, only `a-z` and
+  `'` left), keeps lines with nothing left as text without a timestamp, and reports `NoText` when
+  more than half are empty. `ctc.rs` aligns tokens `*, line, *, line, …, *` over log-probability
+  emissions (blank index 0, `*` column of zeros), back-pointers one byte per cell, two score rows;
+  a line's start is its first character's first frame; frame `f` of piece `p` is
+  `p × 10 s + f × 20 ms`; confidence is the mean over characters of the mean frame probability.
+  Equal to torchaudio's `forced_align` on a fixture (random emissions, a script in
+  `spikes/alignment-quality/`, a small JSON file under `core/tests/fixtures/`).
+- Verify: `scripts/check.sh task`. Files: `core/src/lyrics/{mod,text,ctc}.rs`, tests, the fixture
+  script. Dependencies: none. Size: M
+
+### lyrics-2: Separation around htdemucs
+
+- Acceptance: `separate.rs` turns 44.1 kHz stereo into the vocals source: windows of 343,980
+  samples with 25 % overlap and Demucs' transition weighting, the STFT (4096, hop 1024, as Demucs'
+  `_spec`, complex as channels into `mag` [1,4,2048,336]) and its inverse on the spectral output,
+  added to the time-branch output, vocals = source 3. The STFT round trip gives the input back
+  within 1e-4; overlap-add rebuilds a signal exactly; a tiny ONNX graph with htdemucs' input and
+  output names stands in on the host. A Python script (`spikes/alignment-quality/`) runs Demucs'
+  own code around the same `htdemucs.onnx` on one song and writes its vocals; the Rust vocals match
+  it with a signal-to-difference ratio ≥ 40 dB (a host program, not in CI; number recorded here).
+  Before writing Rust: the model card of `Mes51/potlyrics-align` and Demucs' `htdemucs.py`,
+  `spec.py` and `apply.py` are read (dated) for normalisation and padding.
+- Verify: `scripts/check.sh task`; the comparison program. Files: `core/src/lyrics/separate.rs`,
+  `core/examples/`, the reference script, `Cargo.toml` (`rustfft`, version checked that day),
+  ADR 0003. Dependencies: none. Size: L
+
+### lyrics-3: `align_lyrics`
+
+- Acceptance: decodes once (`audio`, `Separation`), pass B from the mix and pass A from the vocals,
+  each mixed to mono and resampled to 16 kHz, 10 s pieces normalised per piece, MMS through
+  `models`, alignment of both; a line gets A's start when A and B agree within 1 s, else none;
+  `leading_offset_ms` subtracted; `timed_share`; `Progress.step` after every window and piece;
+  `CancelToken` checked between them (`Cancelled`); errors from `audio` and `models` mapped to
+  `LyricsError`. Exported through UniFFI (Kotlin `LyricsException`). Host tests with tiny graphs.
+- Verify: `scripts/check.sh task`. Files: `core/src/lyrics/{mod,ffi}.rs`, tests. Dependencies:
+  lyrics-1, lyrics-2. Size: M
+
+### lyrics-4: Host evaluation on the spike's songs
+
+- Acceptance: `core/examples/evaluate_lyrics.rs` runs `align_lyrics` over the 12 songs (read only
+  from `~/Musik/Sync`, the list from `spikes/alignment-quality/work/songs.json`) with the real model
+  files and the host ONNX Runtime, compares with LRCLIB's timestamps as `evaluate.py` does, and
+  prints per song and pooled: median error of A and B, share > 3 s among timed lines, untimed share,
+  time. Recorded here against the spike (with and without Run This Town).
+- Verify: the program's output. Files: `core/examples/`. Dependencies: lyrics-3. Size: S
+
+### lyrics-5: LRCLIB
+
+- Acceptance: `choose_lrclib(get_body, search_body, duration_ms)` in Rust (`serde_json`, version
+  checked that day): `/api/get` record first; else search records within 2 s, synced before plain,
+  then the smallest difference, then LRCLIB's order; a synced text that does not parse as LRC counts
+  as plain; `instrumental` → `Instrumental`; nothing → `NotFound`. Kotlin `LrclibClient`: no request
+  without title and artist; `/api/get` with `track_name`, `artist_name`, `album_name` when known,
+  `duration` in whole seconds; on 404 `/api/search`; User-Agent
+  `Tiggidy-Taggidy/<versionName> (https://github.com/niklastshiang/tiggidy-taggidy)`; requests at
+  least 500 ms apart; 429 waits for `Retry-After` plus up to 30 % jitter and ends as "try later",
+  as do 5xx and network failures. Tested with a fake connection.
+- Verify: `scripts/check.sh task`. Files: `core/src/lyrics/lrclib.rs`,
+  `app/src/main/kotlin/.../lyrics/`, tests, `Cargo.toml`, ADR 0003. Dependencies: none. Size: M
+
+### lyrics-6: Phone check
+
+- Acceptance: a debug activity aligns one real song from `Music/` (pushed for the test, plain
+  lyrics from LRCLIB or written by hand) in the foreground and logs time, peak memory and
+  `timed_share`; one LRCLIB lookup of a known song over Wi-Fi returns synced lyrics. Test files and
+  the downloaded models removed afterwards, as after models-5.
+- Verify: `adb logcat`. Files: `app/src/debug/`. Dependencies: lyrics-3, lyrics-5. Size: S
+
 ## models (SPEC-models.md)
 
-Plan: `tasks/plan.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Source of the files:
+Plan: `tasks/plan-models.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Source of the files:
 `Mes51/potlyrics-align` at commit `c30e0817def29f3689809105a268ead3450a17d9` (owner, option A).
 
 ### models-1: ONNX Runtime in the app

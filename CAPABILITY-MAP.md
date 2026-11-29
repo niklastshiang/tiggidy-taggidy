@@ -30,6 +30,9 @@ confirmed on 2026-11-28:
    LRCLIB; `identify` is not needed for V1.
 2. Alignment runs MMS on the plain mix by default; Demucs is added only when the first pass looks
    unsure. Lines that stay unsure get no timestamp.
+   *Amended 2026-11-29 (owner, SPEC-lyrics decision 1): MMS confidence gives no rule for "unsure",
+   so both passes (mix and separated vocals) run on every song; a line whose two starts differ by
+   more than 1 s gets no timestamp.*
 3. The result is a `.lrc` file next to the song and, for MP3, a `SYLT` frame as well. *Amended
    2026-11-29 (owner, SPEC-tags): the LRC text also goes into the file's lyrics field in every
    format, because common players read synced lyrics only from there.*

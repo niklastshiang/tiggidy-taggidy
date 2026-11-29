@@ -1,77 +1,80 @@
-# Implementation Plan: models
+# Implementation Plan: lyrics
 
-Source spec: `SPEC-models.md` (approved 2026-11-29; source of the files: option A). Module
-`models` of `CAPABILITY-MAP.md`. Tasks are in `tasks/todo.md`, named `models-N`. Earlier plans:
-`tasks/plan-library.md`, `tasks/plan-tags.md`, `tasks/plan-audio.md`.
+Source spec: `SPEC-lyrics.md` (approved 2026-11-29; decisions 1–3: option a). Module
+`lyrics` of `CAPABILITY-MAP.md`. Tasks are in `tasks/todo.md`, named `lyrics-N`. Earlier plans:
+`tasks/plan-library.md`, `tasks/plan-tags.md`, `tasks/plan-audio.md`, `tasks/plan-models.md`.
 
 ## Overview
 
-`models` puts ONNX Runtime into the app, runs MMS and htdemucs from files in app storage, and
-downloads those files after the user's consent (Wi-Fi only, resumable, SHA-256 checked). The
-riskiest part comes first: whether Demucs fits into the memory of the owner's 8 GB Pixel 6 when it
-runs inside the app.
+`lyrics` finds lyrics on LRCLIB and, when there is only plain text, aligns it on the phone: MMS on
+the mix and on the vocals that htdemucs separates, a line timed only when both passes agree within
+1 s. The risky parts come first: rebuilding Demucs' STFT around the 8-bit ONNX file correctly, and
+whether the Rust path reaches the spike's accuracy on the owner's songs.
 
 ## Architecture Decisions
 
-- **Risk first:** the runtime and a thin `Session` go in before the downloader, so the Pixel 6
-  measurement (models-2) can run on model files pushed by adb. If Demucs does not fit, the owner
-  decides before anything else is built on it.
-- **ONNX Runtime packaging:** `onnxruntime-android` =1.31.1 as a Gradle dependency, `arm64-v8a`
-  only (`abiFilters`); `ort` =2.0.0-rc.15 with `load-dynamic` loads `libonnxruntime.so` by name.
-  Both already decided in ADR 0002; versions into ADR 0003.
-- **Host tests for Rust:** the check script fetches the official ONNX Runtime 1.31.1 for Linux
-  x64 (GitHub release, pinned SHA-256) into the toolbox cache and CI, and the tests load it through
-  `load-dynamic`. Test models are tiny graphs written as protobuf bytes in the test (no model files
-  in git). If that does not hold, the run functions are covered on the phone and named in
-  CONSTRAINTS.md with the reason.
-- **Downloader in Kotlin, logic apart from I/O:** the state machine (consent, per-file state,
-  resume offset, hash verdict) is pure and tested with a fake source; `HttpURLConnection` and
-  `MessageDigest` sit behind one small interface. No new dependency.
-- **No foreground service:** the download runs as a WorkManager job (unmetered); if the system
-  stops it after its time limit, the next run resumes with HTTP `Range`. A foreground notification
-  would be an owner decision.
+- **Pure parts first, tested by numbers:** text cleaning and the forced alignment are plain
+  functions; the alignment is checked against torchaudio's `forced_align` on a committed fixture.
+- **Separation checked against a reference, not by ear:** a Python script in
+  `spikes/alignment-quality/` wraps the same `htdemucs.onnx` in Demucs' own STFT and overlap-add
+  code (MIT) and writes the vocals of one song; the Rust path must match it (signal-to-difference
+  ratio ≥ 40 dB). The STFT itself is tested on the host by its round trip.
+- **Accuracy on the target data before anything else is built on it:** a host program runs the
+  whole Rust path over the spike's 12 songs with the real model files. If it misses the targets
+  of success criterion 3, the owner decides before LRCLIB and the phone work.
+- **One entry point, two seams:** `align_lyrics` takes a file descriptor and the text and owns
+  decoding, both passes and the agreement rule; tests reach the inner steps through crate-internal
+  functions that take samples, so the host tests need no model file (tiny ONNX graphs stand in, as
+  in `models`).
+- **LRCLIB split by decision 2:** Kotlin `LrclibClient` does HTTP only (behind an interface, a fake
+  in tests); `choose_lrclib` in Rust reads the JSON with `serde_json` and picks the record.
+- **No pipeline yet:** nothing here decides which songs are worked on, writes tags or runs a
+  foreground service; that is `pipeline`. A debug button stands in on the phone.
 
 ## Task List
 
-### Phase 1: Runtime on the phone
-- [x] models-1: ONNX Runtime in the app: AAR arm64 packaged, `ort` in `core`, `Session::open` and
-      `run` for a float tensor, `ModelError`; host tests with ONNX Runtime for Linux and built test
-      graphs; the check script and CI provide the runtime
-- [x] models-2: Spike on the Pixel 6: `mms.onnx` and `htdemucs.onnx` pushed by adb into app
-      storage; a debug button runs one 10 s MMS piece and one 7.8 s Demucs window (normal and lean
-      memory) in the foreground and from a background job; time and peak memory recorded
+### Phase 1: The pure core
+- [ ] lyrics-1: Text cleaning (section labels, MMS normalisation, the "more than half empty" rule)
+      and CTC forced alignment over `*`-separated lines, with the frame-to-time mapping per piece;
+      the torchaudio fixture made by a spike script and committed
 
-### Checkpoint: Runtime
-- [x] Spike numbers in `tasks/todo.md`; if Demucs does not fit, the owner decides before models-3
+### Phase 2: The two passes
+- [ ] lyrics-2: Separation: STFT and inverse as in Demucs (`rustfft`), 7.8 s windows with 25 %
+      overlap and Demucs' weighting, the vocals source; a Python reference of one song on the
+      desktop; Rust matches it (≥ 40 dB)
+- [ ] lyrics-3: `align_lyrics`: decode once at 44.1 kHz stereo, pass B (mix) and pass A (vocals)
+      to 16 kHz, MMS pieces, alignment, the 1 s agreement rule, `leading_offset_ms`, progress,
+      cancel, `LyricsError`; UniFFI export
+- [ ] lyrics-4: Host evaluation over the spike's 12 songs with the real model files; numbers
+      against the spike recorded
 
-### Phase 2: Download
-- [x] models-3: `ModelStore` logic: the pinned manifest (URLs at the commit, sizes, SHA-256),
-      consent, per-file state, resume offset, hash check (mismatch deletes), `delete()`; state kept
-      across restarts
-- [x] models-4: The download job (WorkManager, unmetered, only with consent) with the real HTTP
-      source; debug buttons for consent, download, state and delete; `run_mms` and
-      `run_demucs_window` open the stored files and check the output shapes
+### Checkpoint: Accuracy
+- [ ] Success criterion 3 met (median within 0.05 s of the spike for A and B, ≤ 2 % of timed lines
+      > 3 s off without Run This Town), or the owner decides before lyrics-5
 
-### Phase 3: On the phone
-- [x] models-5: Phone check: a real download of the three files on Wi-Fi with consent, an
-      interruption and resume, a corrupted file deleted and reported, one MMS and one Demucs run
-      from the downloaded files, `delete()` and a restart; the files removed afterwards
+### Phase 3: LRCLIB and the phone
+- [ ] lyrics-5: `choose_lrclib` in Rust (`serde_json`) and `LrclibClient` in Kotlin (User-Agent
+      from decision 3, 500 ms spacing, `Retry-After` with jitter, "try later" for 429, 5xx and
+      network failures)
+- [ ] lyrics-6: Phone check: a debug button aligns one real song from `Music/` in the foreground
+      (time, peak memory, `timed_share`) and looks up one song on LRCLIB; test files removed
+      afterwards
 
 ### Checkpoint: Complete
-- [x] Every success criterion of SPEC-models checked (1–4 on the phone)
-- [x] `scripts/check.sh task` green, CI green
-- [x] Review with the owner (accepted, owner, 2026-11-29)
+- [ ] Every success criterion of SPEC-lyrics checked (1 and 4 on the phone)
+- [ ] `scripts/check.sh task` green, CI green
+- [ ] Review with the owner
 
 ## Risks and Mitigations
 
 | Risk | Impact | Mitigation |
 |------|--------|------------|
-| Demucs needs 2.2–4.4 GB; the Pixel 6 has 8 GB and Android may kill the app | High | Measured first (models-2), lean memory setting; the owner decides before `lyrics` |
-| `ort` is a release candidate and changes its API | Medium | Pinned exactly (ADR 0002); one thin wrapper in `core/src/models/` |
-| ONNX Runtime for Linux cannot run in the check script or CI | Medium | Pinned download with hash; fallback named in CONSTRAINTS.md |
-| A 441 MB download is stopped by the system | Medium | Resume with `Range` on the next run; tested with an interruption on the phone |
-| The Hugging Face repository is deleted | Low now | Accepted by the owner (option A); the source is one manifest entry |
-| APK grows by about 34 MB (native library stored uncompressed) | Low | arm64 only |
+| The ONNX file expects a pre- or post-processing step that Demucs' code does not show (normalisation inside or outside the graph) | High | lyrics-2 compares against a Python reference with the same file; the model card and PotLyrics' code (where published) are read for the exact steps before writing Rust |
+| The 1 s rule was read on the same songs it is judged on; the 8-bit Demucs separates worse than the spike's 32-bit one | Medium | lyrics-4 measures the Rust path with the 8-bit file; the owner decides at the checkpoint |
+| Alignment memory: back-pointers grow with song length times text length | Medium | One byte per cell, two score rows (54 MB for 6 min, 3000 tokens); lyrics-6 measures the peak |
+| Pixel 6 time: 4–6 min per song, more when warm | Medium | Accepted with decision 1; pauses between songs are `pipeline`'s |
+| LRCLIB changes its rate rules or answer | Low | Rules in one Kotlin class, parsing in one Rust function; fields missing → `NotFound` |
+| `serde_json` or `rustfft` change major version | Low | Pinned exactly; versions into ADR 0003 |
 
 ## Open Questions
 

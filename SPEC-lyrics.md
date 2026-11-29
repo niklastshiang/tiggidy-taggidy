@@ -1,0 +1,196 @@
+# Spec: lyrics — V1
+
+Status: approved by the owner on 2026-11-29 (decisions 1–3: option a).
+
+Module `lyrics` from `CAPABILITY-MAP.md`. Rust (lookup choice, text, separation, alignment) and
+Kotlin (the HTTP request to LRCLIB). Depends on `audio` and `models`; `pipeline` uses it.
+
+## Objective
+
+`lyrics` gives a song synchronised lyrics. It asks LRCLIB first. When LRCLIB has only plain text,
+or the song carries plain lyrics of its own, `lyrics` aligns the text with the audio on the phone
+and gives every line a start time, or no start time when it is not sure. A wrong line in the wrong
+verse is worse than a missing timestamp (`docs/evaluation.md`, section 1).
+
+### What the data says (spike `alignment-quality`, re-read 2026-11-29)
+
+The spike's predictions in `spikes/alignment-quality/work/preds/` were read again for this spec, on
+the 11 songs with a usable reference (602 lines; Run This Town left out, its LRCLIB file is shifted).
+
+- **The MMS confidence cannot decide when Demucs is needed.** Its mean per song does not separate
+  the four hard-dance songs (where Demucs helps) from the rest: One Tribe 0.57, Shape of You 0.24,
+  God Save The Rave 0.21. Assumption 2's "Demucs only when the first pass looks unsure" has no
+  measured rule.
+- **Agreement between two passes finds the gross errors.** When the pass on the mix (B) and the pass
+  on the separated vocals (A) place a line more than 1 s apart, that line is flagged:
+
+  | Rule | Lines without a timestamp | >3 s off, among timed lines | >3 s errors caught |
+  |---|---|---|---|
+  | A alone (every line timed) | 0 % | 7.6 % | — |
+  | A, flag when A and B differ > 0.5 s | 19.3 % | 0.6 % | 93 % |
+  | **A, flag when A and B differ > 1 s** | **16.4 %** | **1.2 %** | **87 %** |
+  | A, flag when A and B differ > 2 s | 12.6 % | 2.5 % | 72 % |
+
+  The share of flagged lines is highest where alignment is hard (hard dance 20–41 %, Tilidin 0 %,
+  Willst du 3 %). The thresholds were read on the same 11 songs they are judged on; there is no
+  held-out set. The spike ran Demucs in PyTorch (32-bit), not the 8-bit ONNX file the app uses.
+- **The spike's MMS times drift by 20 ms per 10 s piece.** A 10 s piece gives 499 frames, not 500,
+  and the spike multiplied the concatenated frame index by 20 ms. The pooled median error barely
+  moves when corrected (0.33 → 0.32 s). This module maps frame `f` of piece `p` to
+  `p × 10 s + f × 20 ms`.
+
+### What it provides
+
+```rust
+/// Kotlin fetches, Rust chooses (decision 2).
+pub fn choose_lrclib(get_body: Option<String>, search_body: Option<String>, duration_ms: u64)
+    -> Found;
+pub enum Found { Synced(Vec<TimedLine>), Plain(String), Instrumental, NotFound }
+
+/// Decodes the song (`audio`), runs both passes (`models`) and aligns `text`.
+pub fn align_lyrics(fd: i32, hint: Option<String>, text: String, models_dir: String,
+                    progress: Box<dyn Progress>, cancel: Arc<CancelToken>)
+    -> Result<Aligned, LyricsError>;
+pub struct Aligned { pub lines: Vec<AlignedLine>, pub timed_share: f32 }
+pub struct AlignedLine { pub text: String, pub start_ms: Option<u32>, pub confidence: f32 }
+pub trait Progress { fn step(&self, done: u32, total: u32); }   // UniFFI callback interface
+pub enum LyricsError { Audio(String), Model(String), NoText, Cancelled }
+```
+
+`TimedLine` is `tags`' type; `Aligned` turns into it one to one (`text`, `start_ms`). Kotlin gets a
+small `LrclibClient` (`HttpURLConnection`, as `HttpModelSource`) behind an interface, so the
+request rules are tested with a fake.
+
+### Rules (tested)
+
+- **Where the text comes from, in order:** (1) LRCLIB's synced lyrics, used as they are;
+  (2) LRCLIB's instrumental flag → `Instrumental` (`tags` writes the marker `.lrc`); (3) plain
+  lyrics already in the file (`LyricsState.plain`), aligned; (4) LRCLIB's plain lyrics, aligned.
+  The song's own plain text comes before LRCLIB's because it belongs to this exact download.
+  Nothing found → `NotFound`; `pipeline` decides when to ask again (LRCLIB's docs say missing
+  songs may be added later by its background fetcher).
+- **Lookup:** without a title or an artist there is no request (`identify` is later). First
+  `GET /api/get` with `track_name`, `artist_name`, `album_name` (when known) and `duration` in whole
+  seconds (LRCLIB matches ±2 s). On 404, `GET /api/search` with `track_name` and `artist_name`; of
+  its up to 20 records, those within 2 s of the song's duration count; synced before plain, then
+  the smallest duration difference, then LRCLIB's order. A record whose synced text does not parse
+  as LRC (`tags`' `parse_lrc`) counts as plain.
+- **Being a good client** (LRCLIB docs, read 2026-11-29): requests one after another, at least
+  500 ms apart; the User-Agent from decision 3 (`Tiggidy-Taggidy/<versionName>
+  (https://github.com/niklastshiang/tiggidy-taggidy)`); a 429 waits for its `Retry-After` plus up to 30 %
+  random jitter, and a 429, a 5xx or a network failure ends the lookup as "try later" (the song stays
+  open), never as `NotFound`. No other header and nothing about the user is sent.
+- **Text for MMS** (as in the spike): empty lines are dropped; a line wholly in square brackets
+  (`[Chorus]`) is a section label and is dropped; each remaining line is lower-cased, ä→ae, ö→oe,
+  ü→ue, ß→ss, accents removed, typographic apostrophes → `'`, then everything but `a-z` and `'`
+  removed. A line with nothing left (digits only, another script) is kept as text and gets no
+  timestamp. If more than half of the lines have nothing left, the song is not aligned
+  (`NoText`).
+- **Two passes on every song (decision 1):** the song is decoded once at 44.1 kHz stereo
+  (`audio`'s `Separation`). Pass B: the mix, mixed to mono and resampled to 16 kHz. Pass A: htdemucs
+  separates the vocals (7.8 s windows, 25 % overlap, the STFT and its inverse as in Demucs' own code,
+  the vocals source kept), mixed to mono and resampled to 16 kHz. Each pass: 10 s pieces without
+  overlap, each piece normalised to zero mean and unit variance, MMS, log-softmax, a `*` column of
+  log-probability 0.
+- **Alignment:** CTC forced alignment (the Viterbi search of torchaudio's `forced_align`, written in
+  Rust) over the tokens `*, line 1, *, line 2, …, *`, so instrumental stretches go to `*`. A line's
+  start is the first frame of its first character, minus `audio`'s `leading_offset_ms` (AAC). Memory:
+  back-pointers one byte per frame and token (a 6-minute song with 3000 tokens: about 54 MB), scores
+  two rows.
+- **Which lines get a time:** a line gets pass A's start when A and B place it within 1 s of each
+  other; otherwise it gets no timestamp. `confidence` is A's mean character probability (shown
+  later by `app-shell`, not used to decide). `timed_share` is the share of lines with a time.
+- **Cancelling and progress:** `CancelToken` is checked between Demucs windows and MMS pieces;
+  `Progress.step` is called after each (41 + 2 × 24 steps for a 4-minute song). The ONNX sessions are
+  opened per song with `models`' settings (4 threads; lean memory for Demucs) and dropped after it.
+
+## Tech Stack
+
+Rust 1.100.1 with `audio` and `models`. `serde_json` (MIT OR Apache-2.0) to read LRCLIB's answer
+and `rustfft` (MIT OR Apache-2.0) for Demucs' STFT, both already in the build through UniFFI and
+`rubato` and taken up directly (decision 2). Kotlin `HttpURLConnection` for the request (Android's
+trust store, GrapheneOS's Network permission applies). Versions into ADR 0003.
+
+## Commands
+
+```sh
+scripts/check.sh fast        # after every change
+scripts/check.sh task        # before every commit (Rust and Kotlin coverage ≥ 95 %)
+```
+
+## Project Structure
+
+```
+core/src/lyrics/mod.rs        align_lyrics, Aligned, LyricsError, CancelToken
+core/src/lyrics/lrclib.rs     choose_lrclib (pure)
+core/src/lyrics/text.rs       line cleaning and MMS normalisation (pure)
+core/src/lyrics/ctc.rs        forced alignment (pure)
+core/src/lyrics/separate.rs   STFT, windows, overlap-add around htdemucs
+core/src/lyrics/ffi.rs        UniFFI exports
+app/src/main/…/lyrics/        LrclibClient (HTTP), a fake for tests
+```
+
+## Testing Strategy
+
+- **Pure, on the host:** text cleaning with German, English and accented examples; `choose_lrclib`
+  with LRCLIB answers written in the test (found, 404, search with several records, instrumental,
+  synced text that is not LRC); the agreement rule; the frame-to-time mapping across pieces.
+- **Forced alignment:** hand-sized cases (one line, a `*` stretch, a repeated line) and a fixture
+  of torchaudio's `forced_align` on random emissions, made by a script in
+  `spikes/alignment-quality/` and committed as a small JSON file; the Rust path equals it.
+- **Separation:** the inverse STFT of the STFT gives the input back (within 1e-4); overlap-add of
+  windows rebuilds a signal exactly; a tiny ONNX graph built in the test (as in `models`) stands in
+  for htdemucs on the host.
+- **Kotlin:** `LrclibClient` with a fake connection: query encoding, the User-Agent, 500 ms spacing,
+  429 with `Retry-After`, 404, 5xx, a network failure.
+- **On the target data:** a host program (`core/examples/`, not in CI) runs `align_lyrics` with the
+  real model files over the spike's 12 songs from `~/Musik/Sync` and compares with LRCLIB, as
+  `evaluate.py` does. Expected: within 0.05 s of the spike's median errors for A and B, and at most
+  2 % of timed lines >3 s off (without Run This Town). The numbers go into `tasks/todo.md`.
+- **On the phone:** a debug button aligns one real song from `Music/` and logs time, peak memory and
+  `timed_share`; one LRCLIB lookup over Wi-Fi.
+
+## Boundaries
+
+- **Always:** a line not agreed on stays without a timestamp; no request without title and artist;
+  LRCLIB's rate rules; read the song only.
+- **Ask first:** another lyrics source; publishing to LRCLIB; changing the 1 s rule or the order of
+  sources; another model setting; a new dependency.
+- **Never:** Genius or the bundled sources of other players (unofficial Musixmatch, KuGou, …);
+  send anything about the user; guess a timestamp for a line that was not agreed on.
+
+## Success Criteria
+
+1. `choose_lrclib` and `LrclibClient` follow the lookup and client rules (tests); on the phone one
+   real lookup returns synced lyrics for a known song.
+2. Text cleaning, forced alignment (equal to the torchaudio fixture), the frame mapping and the
+   agreement rule are tested on the host.
+3. On the spike's 12 songs the Rust path reaches the spike's accuracy within 0.05 s (median), with
+   at most 2 % of timed lines more than 3 s off.
+4. On the owner's Pixel 6 one real song is aligned in the foreground; time, peak memory and
+   `timed_share` are recorded.
+5. `scripts/check.sh task` green; coverage ≥ 95 % for Rust and Kotlin.
+
+## Out of Scope (Deferred)
+
+- Running lyrics as the progress display (an idea, `docs/intent/tiggidy-taggidy.md`); `Progress`
+  reports steps only.
+- Publishing aligned lyrics to LRCLIB (open owner question in `tasks/todo.md`).
+- Other scripts (Cyrillic, CJK through a romaniser such as uroman); spoken numbers.
+- Checking LRCLIB's synced lyrics against the audio (Run This Town's shift).
+- Detecting an instrumental from the audio when no lyrics exist anywhere.
+- Word timestamps.
+
+## Decisions (owner, 2026-11-29)
+
+1. **Both passes on every song** (option a): MMS on the mix and on the vocals separated by
+   htdemucs; a line whose two starts differ by more than 1 s gets no timestamp. Spike data: 1.2 % of
+   timed lines more than 3 s off, 16 % untimed; on the Pixel 6 about 4–6 min for a 4-minute song
+   while charging, 2.6 GB. This amends assumption 2 of `CAPABILITY-MAP.md`. Not chosen: MMS on the
+   mix only (b: about 1 min, 10 % of lines grossly wrong and not flagged), Demucs only when MMS is
+   unsure (c: no rule found in the data).
+2. **Kotlin sends the LRCLIB request, Rust reads the answer and chooses** (option a): Android's TLS
+   and trust store; `serde_json` and `rustfft` become direct dependencies (both already in the
+   build). Not chosen: all in Kotlin (b), all in Rust with its own HTTP and TLS stack (c).
+3. **User-Agent** `Tiggidy-Taggidy/<version> (https://github.com/niklastshiang/tiggidy-taggidy)`
+   (option a), `<version>` being the app's `versionName`. Not chosen: without the link (b).
