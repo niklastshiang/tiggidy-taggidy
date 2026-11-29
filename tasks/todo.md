@@ -221,6 +221,16 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       permission; any network constraint then never lets a job start. Fix (owner, 2026-11-29):
       declare `INTERNET`, keep "unmetered", and check the Network permission as a fifth setup
       requirement.**
+      **Checked on the phone 2026-11-29 (a383fa9):** after the update the Network permission was
+      off (`granted=false`); switched on in Settings → the app → Permissions → Network, the
+      overdue periodic job **ran by itself two seconds later** and handed the NEW song over.
+      Found: (1) on GrapheneOS `checkSelfPermission(INTERNET)` answers "granted" while the Network
+      permission is off, so the fifth setup row cannot see it (it showed "granted", no button);
+      ConnectivityService's `blockedReasons=40` for the uid stayed the same with it on, so that is
+      no signal either. How an app can tell is open (a short probe: `activeNetwork`,
+      `onBlockedStatusChanged`, a socket to a local address). (2) A queued song whose file was
+      deleted stays queued for ever and is handed over again on every run; `library` must drop
+      or mark gone songs.
       With every constraint satisfied (Wi-Fi validated and unmetered, standby bucket ACTIVE, not
       restricted, within quota), JobScheduler kept both at `Ready: false (job=false …)` for over
       20 minutes; `get-job-state` says only "waiting"; jobs of other apps that need a network

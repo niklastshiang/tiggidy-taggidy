@@ -41,14 +41,14 @@ GrapheneOS build 2026111801, Android 17, debug build at 5edd57d/65ba342, phone o
 
 | # | Result |
 |---|---|
-| 1 | **Not passed.** Queued correctly, but neither job started on its own (see `tasks/todo.md`, library-6); only forced runs handed songs over. |
+| 1 | **Passed after the fix (a383fa9):** with GrapheneOS's Network permission on, the periodic job ran by itself; before, without `INTERNET`, no job started (`spikes/job-start`). The trigger path ran by itself in the spike (W2); in the app it is still to be seen after a real download. |
 | 2 | Tags: passed from the foreground (`Download/`); background and `.lrc` open (no caller yet). |
 | 3 | Passed: the `adb push`ed pending file was left out; the download was queued after it finished. |
 | 4 | Passed for folders (`Podcasts/`, `Android/` …); other file types only by the JVM tests. |
 | 5 | Open (needs a writer). |
-| 6 | Backlog once and new first passed; restart not yet done. |
+| 6 | Passed, including a restart (queue and generation unchanged, jobs rescheduled 34 s after boot). |
 | 7 | Passed. |
-| 8 | Interval change passed; survives a reinstall; restart not yet done. |
+| 8 | Interval change passed; the stored value survived a reinstall and a restart (a changed value across a restart was not shown: the tap meant to set 30 min missed). |
 | 9 | Passed (192 tests, 99.36 %). |
 
 ## Open
