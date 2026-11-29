@@ -56,12 +56,12 @@ whether the Rust path reaches the spike's accuracy on the owner's songs.
 - [x] lyrics-5: `choose_lrclib` in Rust (`serde_json`) and `LrclibClient` in Kotlin (User-Agent
       from decision 3, 500 ms spacing, `Retry-After` with jitter, "try later" for 429, 5xx and
       network failures)
-- [ ] lyrics-6: Phone check: a debug button aligns one real song from `Music/` in the foreground
+- [x] lyrics-6: Phone check: a debug button aligns one real song from `Music/` in the foreground
       (time, peak memory, `timed_share`) and looks up one song on LRCLIB; test files removed
       afterwards
 
 ### Checkpoint: Complete
-- [ ] Every success criterion of SPEC-lyrics checked (1 and 4 on the phone)
+- [x] Every success criterion of SPEC-lyrics checked (1 and 4 on the phone)
 - [ ] `scripts/check.sh task` green, CI green
 - [ ] Review with the owner
 

@@ -188,6 +188,21 @@ difference is in Demucs, which the resampler does not touch, so probably load on
   the downloaded models removed afterwards, as after models-5.
 - Verify: `adb logcat`. Files: `app/src/debug/`. Dependencies: lyrics-3, lyrics-5. Size: S
 
+- **Done 2026-11-29 on the owner's Pixel 6** (Android 17, GrapheneOS, USB power, Wi-Fi): debug
+  `.debug.LyricsDebugActivity` (`LyricsDebug.kt`: actions `lookup`, `align`, `cancel`, log tag
+  `TiggidyLyrics`; 98.8 % Kotlin lines for the app). The models came through the app's own
+  download (consent, Wi-Fi, ~40 s, all ready). Song: Capital Bra & Samra – Tilidin (MP3, 172 s) in
+  `Music/TiggidyTest/`.
+  - **LRCLIB:** one real lookup (title, artist, album from the tags, 172 s) → synced, 66 lines, 0.9 s.
+  - **Alignment in the foreground**, text = the LRC's lines, reference = its timestamps: **225 s**
+    (1.3 × the song; Demucs 30 windows in about 150 s, then 2 × 18 MMS pieces in about 70 s),
+    **peak 2590 MB** (VmHWM), `timed_share` 1.0 (65 lines; LRCLIB's blank line dropped), **median
+    error 0.09 s, no line more than 3 s off**. Battery 28.9 °C, thermal status 0 afterwards.
+  - Cleaned up: models deleted through the app (`delete`, all missing afterwards), consent
+    (`shared_prefs/models.xml`) removed, the song and `Music/TiggidyTest/` removed. **Left on the
+    phone:** `files/lyrics-debug/Capital Bra - Tilidin.mp3.txt` (3 KB, app-private; the safety
+    check stopped the `rm` through `run-as` with a quoted name); it goes with the app's storage.
+
 ## models (SPEC-models.md)
 
 Plan: `tasks/plan-models.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Source of the files:

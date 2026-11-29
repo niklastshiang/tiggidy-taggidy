@@ -33,6 +33,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name="ng.tshia.tiggidytaggidy.debug.LyricsDebugActivity"
+            android:exported="true"
+            android:label="@string/lyrics_debug_label" />
     </application>
 
 </manifest>

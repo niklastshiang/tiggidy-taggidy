@@ -5,6 +5,7 @@
     <string name="model_bench_label">Tiggidy model bench (debug)</string>
     <string name="model_bench_running">running %1$s…</string>
     <string name="models_debug_label">Tiggidy models (debug)</string>
+    <string name="lyrics_debug_label">Tiggidy lyrics (debug)</string>
     <string name="models_consent">Consent</string>
     <string name="models_download">Download (Wi-Fi job)</string>
     <string name="models_download_now">Download now (any network)</string>
