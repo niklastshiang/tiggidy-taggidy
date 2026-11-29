@@ -9,7 +9,13 @@ Before you start:
 - `scripts/run.sh` installs and starts the debug build. adb runs inside the toolbox container
   `tiggidy`.
 - Test songs come from real downloads in the phone's browser, not from `adb push`: a pushed file
-  stays `IS_PENDING` (spike library-1). Serve copies from the PC with
+  stays `IS_PENDING` (spike library-1).
+- Test songs go into a folder under `Music/` (e.g. `Music/TiggidyTest/`), not `Download/`, so the
+  owner's player finds them without copying by hand (owner, 2026-11-29). For a player check use a
+  real, decodable MP3 that is long enough for the player's library (Booming hides short tracks); a
+  file of zeroed MPEG frames is read by `lofty` but not played. Files can also be created through
+  the media index with `adb shell content insert` and `content write` (not pending, unlike
+  `adb push`). Serve copies from the PC with
   `python3 -m http.server 8765 --bind 127.0.0.1` and `adb reverse tcp:8765 tcp:8765`.
 - Logs: `adb logcat -s TiggidyLibrary:* TiggidySink:I`.
 - Jobs: `adb shell dumpsys jobscheduler | grep -A5 ng.tshia.tiggidytaggidy`. To run a job now:
