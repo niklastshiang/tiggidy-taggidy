@@ -35,5 +35,9 @@ confirmed on 2026-11-28:
    format, because common players read synced lyrics only from there.*
 4. The background job runs only while the phone charges and is on an unmetered network. *Refined 2026-11-29 (SPEC-library): the job wakes on new songs and at a check interval
    on an unmetered network, and does the work only while the phone is plugged in.*
+   *Amended 2026-11-29 (owner, after SPEC-models): the processing of a song (decoding, alignment)
+   runs as a foreground service with a notification while a song is worked on, because a
+   background job gets only the four small cores on the Pixel 6 (4–6× slower, `tasks/todo.md`,
+   models-2). A short spike on the phone measures it before `pipeline` builds on it.*
 5. The models are not in the APK: the app downloads them once, after the user's consent.
 6. Storage access follows ADR 0007: `READ_MEDIA_AUDIO`, `ACCESS_MEDIA_LOCATION`, `MANAGE_MEDIA`.
