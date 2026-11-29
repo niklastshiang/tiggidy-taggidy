@@ -62,7 +62,7 @@ whether the Rust path reaches the spike's accuracy on the owner's songs.
 
 ### Checkpoint: Complete
 - [x] Every success criterion of SPEC-lyrics checked (1 and 4 on the phone)
-- [ ] `scripts/check.sh task` green, CI green
+- [x] `scripts/check.sh task` green, CI green
 - [ ] Review with the owner
 
 ## Risks and Mitigations
