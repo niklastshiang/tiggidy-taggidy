@@ -1,0 +1,415 @@
+//! Test files built in code (tasks/plan.md, "Test files are built in code"; CONSTRAINTS.md keeps
+//! audio files out of git). Every builder returns a small, valid, untagged file of silence that
+//! `lofty` reads and can write tags into. Shared by integration tests with `mod support;`.
+
+/// Length in seconds of every file that reports one; the tests compare against it.
+pub const SECONDS: u64 = 1;
+
+/// A length or count as the `u32` the formats store; test files are tiny, so this never fails.
+fn u32_of(n: usize) -> u32 {
+    u32::try_from(n).expect("test files are small")
+}
+
+/// A length or count as the `u8` the formats store.
+fn u8_of(n: usize) -> u8 {
+    u8::try_from(n).expect("value fits a byte")
+}
+
+/// Concatenates byte slices.
+fn cat(parts: &[&[u8]]) -> Vec<u8> {
+    parts.concat()
+}
+
+// ---------------------------------------------------------------------------------------------
+// MP3: MPEG-1 Layer III, 44.1 kHz, 128 kbit/s, stereo, 417-byte frames of zeroed data.
+// ---------------------------------------------------------------------------------------------
+
+/// About one second of MPEG-1 Layer III silence.
+///
+/// Each frame is a 4-byte header (sync, MPEG-1, Layer III, no CRC, 128 kbit/s, 44.1 kHz, no
+/// padding, stereo) followed by zeroed side info and main data up to 144 * 128000 / 44100 = 417
+/// bytes. 39 frames of 1152 samples are 1.01 s.
+#[must_use]
+pub fn mp3() -> Vec<u8> {
+    const FRAME_LEN: usize = 417;
+    let mut frame = vec![0_u8; FRAME_LEN];
+    frame[..4].copy_from_slice(&[0xFF, 0xFB, 0x90, 0x00]);
+    frame.repeat(39)
+}
+
+// ---------------------------------------------------------------------------------------------
+// FLAC: `fLaC`, STREAMINFO (last block), one frame with a CONSTANT subframe.
+// ---------------------------------------------------------------------------------------------
+
+/// CRC-8 (polynomial 0x07, initial value 0) over a FLAC frame header.
+fn crc8(data: &[u8]) -> u8 {
+    data.iter().fold(0, |mut crc, &byte| {
+        crc ^= byte;
+        for _ in 0..8 {
+            crc = if crc & 0x80 == 0 {
+                crc << 1
+            } else {
+                (crc << 1) ^ 0x07
+            };
+        }
+        crc
+    })
+}
+
+/// CRC-16 (polynomial 0x8005, initial value 0) over a whole FLAC frame.
+fn crc16(data: &[u8]) -> u16 {
+    data.iter().fold(0, |mut crc, &byte| {
+        crc ^= u16::from(byte) << 8;
+        for _ in 0..8 {
+            crc = if crc & 0x8000 == 0 {
+                crc << 1
+            } else {
+                (crc << 1) ^ 0x8005
+            };
+        }
+        crc
+    })
+}
+
+/// One second of mono 16-bit 44.1 kHz FLAC silence: a single frame of 44100 samples.
+#[must_use]
+pub fn flac() -> Vec<u8> {
+    const RATE: u64 = 44_100;
+    // STREAMINFO body (34 bytes): min/max block size, min/max frame size (unknown: 0), then the
+    // 64 bits sample rate (20) | channels - 1 (3) | bits per sample - 1 (5) | total samples (36),
+    // then the MD5 of the audio (zero: not recorded).
+    let block_size = u16::try_from(RATE).expect("fits 16 bits");
+    let packed = (RATE << 44) | (15 << 36) | RATE;
+    let streaminfo = cat(&[
+        &block_size.to_be_bytes(),
+        &block_size.to_be_bytes(),
+        &[0; 6],
+        &packed.to_be_bytes(),
+        &[0; 16],
+    ]);
+
+    // Frame header: sync 0xFFF8 (fixed block size), block size "16 bit value follows" (0111) and
+    // 44.1 kHz (1001), mono (0000) and 16 bit (100), frame number 0 (UTF-8), block size - 1.
+    let mut frame = vec![0xFF, 0xF8, 0x79, 0x08, 0x00];
+    frame.extend((block_size - 1).to_be_bytes());
+    frame.push(crc8(&frame));
+    // Subframe: padding bit, type CONSTANT (000000), no wasted bits, then the 16-bit value 0.
+    frame.extend([0x00, 0x00, 0x00]);
+    frame.extend(crc16(&frame).to_be_bytes());
+
+    // Block header: last-block flag set, type 0 (STREAMINFO), 24-bit length.
+    let header = [0x80, 0x00, 0x00, u8_of(streaminfo.len())];
+    cat(&[b"fLaC", &header, &streaminfo, &frame])
+}
+
+// ---------------------------------------------------------------------------------------------
+// Ogg: pages with CRC-32 (polynomial 0x04C11DB7, no reflection, initial value 0).
+// ---------------------------------------------------------------------------------------------
+
+/// Ogg page checksum.
+fn ogg_crc(data: &[u8]) -> u32 {
+    data.iter().fold(0, |mut crc, &byte| {
+        crc ^= u32::from(byte) << 24;
+        for _ in 0..8 {
+            crc = if crc & 0x8000_0000 == 0 {
+                crc << 1
+            } else {
+                (crc << 1) ^ 0x04C1_1DB7
+            };
+        }
+        crc
+    })
+}
+
+/// One Ogg page holding whole packets: header, lacing table (255-byte segments, the last one
+/// shorter), body, with the checksum filled in. `kind` is the header type flags (0x02 first page
+/// of the stream, 0x04 last).
+fn ogg_page(kind: u8, granule: u64, sequence: u32, packets: &[&[u8]]) -> Vec<u8> {
+    let mut lacing = Vec::new();
+    for packet in packets {
+        lacing.extend(std::iter::repeat_n(255, packet.len() / 255));
+        lacing.push(u8_of(packet.len() % 255));
+    }
+    let mut page = cat(&[b"OggS", &[0, kind], &granule.to_le_bytes()]);
+    page.extend(1_u32.to_le_bytes()); // stream serial number
+    page.extend(sequence.to_le_bytes());
+    page.extend([0; 4]); // checksum, filled in below
+    page.push(u8_of(lacing.len()));
+    page.extend(lacing);
+    page.extend(packets.concat());
+    let crc = ogg_crc(&page);
+    page[22..26].copy_from_slice(&crc.to_le_bytes());
+    page
+}
+
+/// A Vorbis-style comment block with the given vendor string and no comments.
+fn empty_comments(vendor: &[u8]) -> Vec<u8> {
+    cat(&[
+        &u32_of(vendor.len()).to_le_bytes(),
+        vendor,
+        &0_u32.to_le_bytes(),
+    ])
+}
+
+/// One second of mono 44.1 kHz Ogg Vorbis: identification, comment and setup headers, then one
+/// audio page whose granule position (44100 samples) gives the duration.
+#[must_use]
+pub fn ogg_vorbis() -> Vec<u8> {
+    // Identification header: version 0, mono, 44100 Hz, no bitrate limits (max, nominal, min),
+    // block sizes 2^8 and 2^11, framing bit.
+    let identification = cat(&[
+        b"\x01vorbis",
+        &0_u32.to_le_bytes(),
+        &[1],
+        &44_100_u32.to_le_bytes(),
+        &[0; 12],
+        &[0xB8, 0x01],
+    ]);
+    // Comment header: vendor, no comments, framing bit.
+    let comment = cat(&[b"\x03vorbis", &empty_comments(b""), &[0x01]]);
+    // lofty only needs the setup packet to exist (it is carried over on rewrites).
+    let setup = b"\x05vorbis\x00\x01";
+    let audio = [0_u8; 8];
+    cat(&[
+        &ogg_page(0x02, 0, 0, &[&identification]),
+        &ogg_page(0x00, 0, 1, &[&comment, setup]),
+        &ogg_page(0x04, 44_100, 2, &[&audio]),
+    ])
+}
+
+/// One second of mono Opus: `OpusHead`, `OpusTags`, then one audio page whose granule position
+/// (48 kHz clock) gives the duration.
+#[must_use]
+pub fn opus() -> Vec<u8> {
+    // OpusHead: version 1, mono, pre-skip 0, input rate 44100 Hz, gain 0, mapping family 0.
+    let head = cat(&[
+        b"OpusHead",
+        &[1, 1],
+        &0_u16.to_le_bytes(),
+        &44_100_u32.to_le_bytes(),
+        &0_u16.to_le_bytes(),
+        &[0],
+    ]);
+    let tags = cat(&[b"OpusTags", &empty_comments(b"")]);
+    // A 20 ms packet whose TOC byte says CELT, 20 ms, mono, one frame.
+    let audio = [0xF8, 0xFF, 0xFE];
+    cat(&[
+        &ogg_page(0x02, 0, 0, &[&head]),
+        &ogg_page(0x00, 0, 1, &[&tags]),
+        &ogg_page(0x04, 48_000, 2, &[&audio]),
+    ])
+}
+
+// ---------------------------------------------------------------------------------------------
+// MP4 / M4A: a box is a 32-bit size, a four-letter type and a body.
+// ---------------------------------------------------------------------------------------------
+
+/// Samples per second of the audio track, also the movie and media time scale.
+const MP4_RATE: u32 = 44_100;
+
+/// A box: size (header included), type, body.
+fn mp4_box(kind: [u8; 4], body: &[u8]) -> Vec<u8> {
+    cat(&[&u32_of(body.len() + 8).to_be_bytes(), &kind, body])
+}
+
+/// A "full" box: a box whose body starts with a version byte and 24 bits of flags.
+fn full_box(kind: [u8; 4], flags: u32, body: &[u8]) -> Vec<u8> {
+    mp4_box(kind, &cat(&[&flags.to_be_bytes(), body]))
+}
+
+/// A table box (`stts`, `stsc`, `stco`) with zero entries.
+fn empty_table(kind: [u8; 4]) -> Vec<u8> {
+    full_box(kind, 0, &0_u32.to_be_bytes())
+}
+
+/// An MP4 descriptor: tag, length (one byte is enough here), body.
+fn descriptor(tag: u8, body: &[u8]) -> Vec<u8> {
+    cat(&[&[tag, u8_of(body.len())], body])
+}
+
+/// The identity transformation matrix every `mvhd` and `tkhd` carries.
+fn identity_matrix() -> Vec<u8> {
+    [0x0001_0000_u32, 0, 0, 0, 0x0001_0000, 0, 0, 0, 0x4000_0000]
+        .iter()
+        .flat_map(|n| n.to_be_bytes())
+        .collect()
+}
+
+/// `mvhd`: times, time scale, duration, rate 1.0, volume 1.0, reserved, matrix, next track id.
+fn movie_header() -> Vec<u8> {
+    full_box(
+        *b"mvhd",
+        0,
+        &cat(&[
+            &[0; 8],
+            &MP4_RATE.to_be_bytes(),
+            &MP4_RATE.to_be_bytes(),
+            &0x0001_0000_u32.to_be_bytes(),
+            &0x0100_u16.to_be_bytes(),
+            &[0; 10],
+            &identity_matrix(),
+            &[0; 24],
+            &2_u32.to_be_bytes(),
+        ]),
+    )
+}
+
+/// `tkhd`: flags 3 (enabled, in movie), times, track id 1, reserved, duration, layer, group,
+/// volume 1.0, matrix, width and height 0 (audio).
+fn track_header() -> Vec<u8> {
+    full_box(
+        *b"tkhd",
+        3,
+        &cat(&[
+            &[0; 8],
+            &1_u32.to_be_bytes(),
+            &[0; 4],
+            &MP4_RATE.to_be_bytes(),
+            &[0; 12],
+            &0x0100_u16.to_be_bytes(),
+            &[0; 2],
+            &identity_matrix(),
+            &[0; 8],
+        ]),
+    )
+}
+
+/// `mdhd`: times, time scale, duration, language "und", quality.
+fn media_header() -> Vec<u8> {
+    let language = 0x55C4_u16.to_be_bytes();
+    full_box(
+        *b"mdhd",
+        0,
+        &cat(&[
+            &[0; 8],
+            &MP4_RATE.to_be_bytes(),
+            &MP4_RATE.to_be_bytes(),
+            &language,
+            &[0; 2],
+        ]),
+    )
+}
+
+/// `mp4a` sample entry: reserved, data reference 1, reserved, mono, 16 bit, rate 44100.0, and an
+/// `esds` box: ES descriptor (id 1) > decoder config (AAC, audio stream) > `AudioSpecificConfig`
+/// (AAC-LC, 44.1 kHz, mono), then the SL config descriptor.
+fn sample_entry() -> Vec<u8> {
+    let specific = descriptor(0x05, &[0x12, 0x08]);
+    let decoder = descriptor(0x04, &cat(&[&[0x40, 0x15], &[0; 11], &specific]));
+    let es = descriptor(
+        0x03,
+        &cat(&[
+            &1_u16.to_be_bytes(),
+            &[0],
+            &decoder,
+            &descriptor(0x06, &[0x02]),
+        ]),
+    );
+    mp4_box(
+        *b"mp4a",
+        &cat(&[
+            &[0; 6],
+            &1_u16.to_be_bytes(),
+            &[0; 8],
+            &1_u16.to_be_bytes(),
+            &16_u16.to_be_bytes(),
+            &[0; 4],
+            &(MP4_RATE << 16).to_be_bytes(),
+            &full_box(*b"esds", 0, &es),
+        ]),
+    )
+}
+
+/// `stbl`: the sample description and four empty sample tables.
+fn sample_table() -> Vec<u8> {
+    let description = full_box(*b"stsd", 0, &cat(&[&1_u32.to_be_bytes(), &sample_entry()]));
+    let sizes = full_box(*b"stsz", 0, &[0; 8]);
+    mp4_box(
+        *b"stbl",
+        &cat(&[
+            &description,
+            &empty_table(*b"stts"),
+            &empty_table(*b"stsc"),
+            &sizes,
+            &empty_table(*b"stco"),
+        ]),
+    )
+}
+
+/// One second of mono 44.1 kHz AAC-LC in an M4A container: `ftyp`, `moov` (one audio track with
+/// empty sample tables) and a small `mdat`.
+#[must_use]
+pub fn mp4() -> Vec<u8> {
+    let ftyp = mp4_box(
+        *b"ftyp",
+        &cat(&[b"M4A ", &0_u32.to_be_bytes(), b"M4A mp42isom"]),
+    );
+    let handler = full_box(*b"hdlr", 0, &cat(&[&[0; 4], b"soun", &[0; 12], b"\0"]));
+    let url = full_box(*b"url ", 1, &[]);
+    let refs = full_box(*b"dref", 0, &cat(&[&1_u32.to_be_bytes(), &url]));
+    let media_info = mp4_box(
+        *b"minf",
+        &cat(&[
+            &full_box(*b"smhd", 0, &[0; 4]),
+            &mp4_box(*b"dinf", &refs),
+            &sample_table(),
+        ]),
+    );
+    let media = mp4_box(*b"mdia", &cat(&[&media_header(), &handler, &media_info]));
+    let track = mp4_box(*b"trak", &cat(&[&track_header(), &media]));
+    let movie = mp4_box(*b"moov", &cat(&[&movie_header(), &track]));
+    cat(&[&ftyp, &movie, &mp4_box(*b"mdat", &[0; 16])])
+}
+
+// ---------------------------------------------------------------------------------------------
+// AAC: raw ADTS frames.
+// ---------------------------------------------------------------------------------------------
+
+/// Packs `(value, width)` bit fields, most significant bit first, zero-padded to whole bytes.
+fn pack_bits(fields: &[(u32, u32)]) -> Vec<u8> {
+    let bits: Vec<bool> = fields
+        .iter()
+        .flat_map(|&(value, width)| (0..width).rev().map(move |i| (value >> i) & 1 == 1))
+        .collect();
+    bits.chunks(8)
+        .map(|byte| {
+            (0..8).fold(0, |acc, i| {
+                (acc << 1) | u8::from(byte.get(i) == Some(&true))
+            })
+        })
+        .collect()
+}
+
+/// About one second of mono AAC-LC silence at 44.1 kHz in ADTS framing: 44 frames of 1024
+/// samples, each a 7-byte header and a silent raw data block.
+#[must_use]
+pub fn aac() -> Vec<u8> {
+    // Raw data block of a silent mono frame: a single channel element with global gain 0, a long
+    // window, no scale factor bands and no tools (26 + 3 zero bits), two fill elements (id 0b110,
+    // a count, zero payload) that lift the frame to 32 bytes, then the END element (0b111).
+    // `lofty` derives the duration from the frame size, rounded down to whole kbit/s, so the size
+    // is chosen to make that rounding small.
+    let zero_bytes = |n: usize| vec![(0, 8); n];
+    let fields = [
+        &[(0, 29), (0b110, 3), (14, 4)][..],
+        &zero_bytes(14),
+        &[(0b110, 3), (5, 4)],
+        &zero_bytes(5),
+        &[(0b111, 3)],
+    ]
+    .concat();
+    let block = pack_bits(&fields);
+    let length = u16::try_from(7 + block.len()).expect("fits 13 bits");
+    // Header: sync 0xFFF, MPEG-4, layer 0, no CRC; AAC-LC, 44.1 kHz, mono; 13-bit frame length;
+    // 11-bit buffer fullness 0x7FF; one raw data block per frame.
+    let header = [
+        0xFF,
+        0xF1,
+        0x50,
+        u8::try_from(length >> 11).expect("two bits"),
+        u8::try_from((length >> 3) & 0xFF).expect("masked"),
+        u8::try_from((length & 0x07) << 5).expect("three bits") | 0x1F,
+        0xFC,
+    ];
+    cat(&[&header, &block]).repeat(44)
+}

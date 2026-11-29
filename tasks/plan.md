@@ -40,7 +40,7 @@ measured first, on the owner's new phone (Android 17, GrapheneOS).
 
 ### Phase 2: The core
 - [x] tags-2: LRC: `parse_lrc`, `format_lrc`, `instrumental_lrc` (with property tests)
-- [ ] tags-3: Test-file builders for the seven formats
+- [x] tags-3: Test-file builders for the seven formats
 - [ ] tags-4: `read_tags`: basic tags, duration, lyrics state for every format; `lyrics_done`
 - [ ] tags-5: `write_synced_lyrics`: `SYLT` in MP3, round trips, audio bytes unchanged
 

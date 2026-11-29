@@ -41,6 +41,10 @@ Pixel 9 Pro XL used for `library` was cleared that day).
 - Acceptance: builders for MP3, FLAC, Ogg Vorbis, Opus, MP4/M4A and AAC produce files `lofty`
   reads (format and duration), with optional tags and lyrics to start from.
 - Verify: `scripts/check.sh task`. Files: `core/tests/support/`. Dependencies: none. Size: M
+- **Done 2026-11-29:** `core/tests/support/mod.rs` builds MP3, FLAC, Ogg Vorbis, Opus, MP4 and AAC
+  in code; `lofty` reads each with the right type and a duration (MP3 1.016 s, AAC 1.126 s by its
+  bitrate estimate, the others 1 s) and writes and reads back a title. No fixture files. `lofty`
+  =0.25.5 is a dev-dependency until `tags-4` uses it in `src/` (no unused-dependency warning).
 
 ### tags-4: Reading
 

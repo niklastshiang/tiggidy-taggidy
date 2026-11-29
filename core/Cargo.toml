@@ -35,4 +35,5 @@ all = { level = "deny", priority = -1 }
 pedantic = { level = "warn", priority = -1 }
 
 [dev-dependencies]
+lofty = "=0.25.5"
 proptest = "1.12.0"
