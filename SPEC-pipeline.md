@@ -44,16 +44,18 @@ pub enum Step { AlreadyDone, Lookup, Write { lines: Vec<TimedLine> }, WriteInstr
                 Skip { reason: String } }
 ```
 
-`SongFacts` holds whether `tags`' `lyrics_done` holds (tags and the `.lrc` next to the song), the
-song's own plain lyrics, whether title and artist allow a lookup, the LRCLIB answer if one was
+`SongFacts` holds whether `tags`' `lyrics_done` holds for the song's tags, the song's own plain
+lyrics, whether title and artist allow a lookup, the LRCLIB answer if one was
 asked in this run, what the memory holds for the file as it is now, and today (days since
 1970-01-01). Whether the models are ready is not a fact of the song: `Align` is the step either
 way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
 
 ### Rules
 
-- **Already done:** `tags`' `lyrics_done` (embedded synced lyrics, a parsing `.lrc`, or the
-  instrumental marker) → `DONE` without any request.
+- **Already done:** `tags`' `lyrics_done` (embedded synced lyrics or the instrumental marker) →
+  `DONE` without any request. The `.lrc` next to the song is not read (pipeline-3, 2026-11-30):
+  another app's `.lrc` is invisible to this app (library-9), and its own exists only next to tags
+  it wrote.
 - **Order of sources** (SPEC-lyrics): LRCLIB synced → write; LRCLIB instrumental → write the
   marker; the song's own plain lyrics → align; LRCLIB plain → align. LRCLIB is asked once per song
   and run; its answer is kept with the song for the alignment step.

@@ -51,6 +51,19 @@ as proposed).
 - Verify: `scripts/check.sh task`. Files: `app/.../pipeline/`, `library/LibraryWorker.kt`,
   `src/release/.../VariantSink.kt`. Dependencies: pipeline-1, pipeline-2. Size: M
 
+- **Done 2026-11-30:** `pipeline/Pipeline.kt` (`Lookup` seam, `LrclibClient::lookup` in the app).
+  Per song: open, recall the memory (a file that failed before is not read again), read tags, ask
+  `next_step`, look up once if asked, decide again, carry out. Write results: `WRITTEN` → `DONE`
+  and the memory dropped; `CHANGED`/`GONE` → `SKIPPED`; `REFUSED` → `NOT_READY` (the next songs
+  would fare no better); `FAILED` → remembered as failed, `SKIPPED`. `LibraryWorkerFactory` now
+  hands songs to `Pipeline` (one `QueueDatabase` for the queue and the memory, one `LrclibClient`
+  per process for its rate limit) unless the debug sink is on. `PlaceholderSongSink` is unused
+  now but stays: deleting it deletes `SongSinkTest.kt`, and the floor guard blocks any deleted test
+  file (no reason in a commit message lets it pass). **Owner:** remove both (a registered exception
+  in CONSTRAINTS.md, or a guard rule that accepts a reason), or keep them. **Changed:** the `.lrc` next to a song is not read (spec amended): another app's is
+  invisible (library-9), the app's own only exists next to tags it wrote. 15 Robolectric tests in
+  `PipelineTest` with a fake library and lookup and the real Rust `next_step`.
+
 ### pipeline-4: The battery state
 
 - Acceptance: `isIgnoringBatteryOptimizations` read behind an interface; with songs waiting and no

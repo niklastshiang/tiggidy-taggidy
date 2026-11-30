@@ -10,6 +10,7 @@ import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -186,8 +187,8 @@ class LibraryWorkerTest {
     }
 
     @Test
-    fun factoryUsesThePlaceholderWhileNoVariantSinkIsOn() {
-        assertTrue(LibraryWorkerFactory(context).currentSink() is PlaceholderSongSink)
+    fun factoryUsesThePipelineWhileNoVariantSinkIsOn() {
+        assertTrue(LibraryWorkerFactory(context).currentSink() is Pipeline)
     }
 
     @Test

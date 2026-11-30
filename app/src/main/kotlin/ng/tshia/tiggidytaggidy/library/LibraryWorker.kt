@@ -10,6 +10,10 @@ import androidx.work.WorkManager
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.CancellationException
+import ng.tshia.tiggidytaggidy.lyrics.HttpLrclibHttp
+import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
+import ng.tshia.tiggidytaggidy.pipeline.Pipeline
+import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 
 /**
  * The background job: one [LibraryRun], a follow-up run when the work budget cut it short, then the
@@ -65,16 +69,22 @@ class LibraryWorker(
 
 /**
  * Builds [LibraryWorker] with the real dependencies; other classes are left to WorkManager. One
- * queue database serves every run of the process.
+ * queue database (the queue and `pipeline`'s memory) and one LRCLIB client (its rate limit spans
+ * lookups) serve every run of the process.
  */
 class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
-    private val queue by lazy { SongQueue(QueueDatabase(context)) }
+    private val database by lazy { QueueDatabase(context) }
+    private val queue by lazy { SongQueue(database) }
     private val progress by lazy { ProgressNotifier(context) }
     private val notice by lazy { PermissionNotifier(context) }
     private val mediaSource by lazy { MediaStoreSource(context) }
+    private val pipeline by lazy {
+        val lrclib = LrclibClient(HttpLrclibHttp())
+        Pipeline(MediaLibrary(MediaStoreFiles(context)), lrclib::lookup, PipelineMemory(database))
+    }
 
-    /** The variant sink (debug switch on) or the placeholder; read again for every new run. */
-    internal fun currentSink(): SongSink = variantSongSink(context) ?: PlaceholderSongSink()
+    /** The variant sink (debug switch on) or `pipeline`; read again for every new run. */
+    internal fun currentSink(): SongSink = variantSongSink(context) ?: pipeline
 
     override fun createWorker(
         appContext: Context,

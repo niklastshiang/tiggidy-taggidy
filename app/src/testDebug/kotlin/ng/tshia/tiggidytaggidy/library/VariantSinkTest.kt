@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import ng.tshia.tiggidytaggidy.debug.DebugSongSink
 import ng.tshia.tiggidytaggidy.debug.debugSinkSwitch
+import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,10 +29,10 @@ class VariantSinkTest {
     @Test
     fun theFactoryPicksTheSinkAtEachWorkerCreation() {
         val factory = LibraryWorkerFactory(app)
-        assertTrue(factory.currentSink() is PlaceholderSongSink)
+        assertTrue(factory.currentSink() is Pipeline)
         debugSinkSwitch(app).on = true
         assertTrue(factory.currentSink() is DebugSongSink)
         debugSinkSwitch(app).on = false
-        assertTrue(factory.currentSink() is PlaceholderSongSink)
+        assertTrue(factory.currentSink() is Pipeline)
     }
 }

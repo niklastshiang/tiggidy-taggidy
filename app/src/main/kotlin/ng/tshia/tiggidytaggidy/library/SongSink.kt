@@ -20,7 +20,10 @@ fun interface SongSink {
     suspend fun process(song: Song): SinkResult
 }
 
-/** Stands in until `pipeline` exists: logs the song and leaves it queued. */
+/**
+ * Stood in until `pipeline` existed: logs the song and leaves it queued. Unused since pipeline-3;
+ * removing it deletes its test, which the floor guard blocks, so it stays until the owner decides.
+ */
 class PlaceholderSongSink : SongSink {
     override suspend fun process(song: Song): SinkResult {
         Log.i("TiggidySink", "reached sink: ${song.relativePath}${song.displayName} ${song.uri}")

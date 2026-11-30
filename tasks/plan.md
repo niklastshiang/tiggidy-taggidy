@@ -47,8 +47,8 @@ is asked again after 7 and 30 days only.
 ### Phase 2: In the job
 - [x] pipeline-2: The memory: table, `QueueDatabase` upgrade 1 → 2, read and write by URI and
       stamp, the waiting list with texts, survives a restart (Robolectric)
-- [ ] pipeline-3: `Pipeline : SongSink` for the job: open and read tags, the `.lrc` next to the song,
-      one LRCLIB lookup, write synced lyrics or the marker in one `library.write` batch (tags'
+- [x] pipeline-3: `Pipeline : SongSink` for the job: open and read tags (the `.lrc` next to the
+      song is not read, see todo), one LRCLIB lookup, write synced lyrics or the marker in one `library.write` batch (tags'
       `write_synced_lyrics`, `.lrc` from `format_lrc`), mark waiting songs, map every outcome to
       `SinkResult`; replaces `PlaceholderSongSink` in the release build, the debug sink switch stays
 - [ ] pipeline-4: The battery state: `isIgnoringBatteryOptimizations`, the notice "Battery setting
