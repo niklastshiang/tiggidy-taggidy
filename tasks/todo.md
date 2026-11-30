@@ -3,7 +3,69 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
-## pipeline (before SPEC-pipeline)
+## pipeline (SPEC-pipeline.md)
+
+Plan: `tasks/plan.md`. Spec and plan approved by the owner on 2026-11-30 (1a, 2a, 3a, 4a, texts
+as proposed).
+
+### pipeline-1: `next_step`
+
+- Acceptance: Rust `next_step(SongFacts) -> Step` as the spec's rules: already done → `AlreadyDone`;
+  no LRCLIB answer yet → `Lookup`; synced → `Write`; instrumental → `WriteInstrumental`; own plain
+  lyrics, else LRCLIB plain → `Align` (or waiting while the models are missing); nothing found →
+  `AskAgainAfter` 7 days, after the second miss 30 days, after the third `Skip`; a memory entry
+  whose date has not come → no request. Table-driven tests over every combination; UniFFI export.
+- Verify: `scripts/check.sh task`. Files: `core/src/pipeline/`. Dependencies: none. Size: M
+
+### pipeline-2: The memory
+
+- Acceptance: a `pipeline` table in `QueueDatabase` (version 2; the upgrade keeps a version 1 file's
+  queue), keyed by URI and stamp: outcome, date, attempts, waiting text; a new stamp starts over;
+  the waiting list in order; everything survives a new database object on the same file.
+- Verify: Robolectric tests. Files: `app/.../pipeline/`, `library/QueueDatabase.kt`.
+  Dependencies: none. Size: S
+
+### pipeline-3: `Pipeline` in the job
+
+- Acceptance: `Pipeline.process` reads tags and the `.lrc` next to the song, asks LRCLIB at most
+  once per song and run, carries out `next_step`: writes synced lyrics or the instrumental marker
+  in one `library.write` batch (tags and `.lrc`), marks waiting songs and returns `SKIPPED`,
+  `TryLater` and missing models → `NOT_READY`, `CHANGED`/`GONE` → `SKIPPED`, `Audio` → `failed`
+  for this stamp. The release build uses it; the debug sink switch stays. Fakes for `Library`, the
+  lookup and the aligner.
+- Verify: `scripts/check.sh task`. Files: `app/.../pipeline/`, `library/LibraryWorker.kt`,
+  `src/release/.../VariantSink.kt`. Dependencies: pipeline-1, pipeline-2. Size: M
+
+### pipeline-4: The battery state
+
+- Acceptance: `isIgnoringBatteryOptimizations` read behind an interface; with songs waiting and no
+  exemption, the notice "Battery setting needed to align <n> songs" (channel `notices`, gone once
+  granted or nothing waits); a row on the debug setup screen with a button to the system page.
+- Verify: Robolectric tests. Files: `app/.../pipeline/`, `debug/SetupDebugScreen.kt`.
+  Dependencies: pipeline-3. Size: S
+
+### pipeline-5: The service's loop
+
+- Acceptance: a loop class takes waiting songs one at a time, runs the aligner with the models'
+  directory, writes the lines (untimed ones as plain text), re-reads the plug state between songs,
+  stops on cancel, unplugging or an empty list; the notification "Aligning lyrics: <title> (<n> of
+  <m>)" with Cancel; `NoText` → no lyrics, `Audio` → failed, `Model` → stop and a notice.
+- Verify: Robolectric tests with fakes. Files: `app/.../pipeline/`. Dependencies: pipeline-3.
+  Size: M
+
+### pipeline-6: The start from the job
+
+- Acceptance: after its run the job starts the `mediaProcessing` service when plugged in, songs
+  wait, the models are ready and the exemption is granted, else not; the service and its two
+  permissions move to the main manifest. Tested with a fake starter.
+- Verify: `scripts/check.sh task`; the emulator checkpoint. Files: `app/.../pipeline/`,
+  `library/LibraryWorker.kt`, `AndroidManifest.xml`. Dependencies: pipeline-4, pipeline-5. Size: S
+
+### pipeline-7: Phone check
+
+- Acceptance: success criteria 2, 3 and 5 of the spec on the Pixel 6 (real downloads; time, peak
+  memory and heat of one alignment; unplugging; a restart), recorded here.
+- Dependencies: the emulator checkpoints. Size: S
 
 ### Spike fgs-speed (done 2026-11-29 on the Pixel 6): `spikes/fgs-speed/RESULTS.md`
 
@@ -819,12 +881,17 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 ### Open questions for the owner (from `docs/evaluation.md`)
 
 - [ ] AcoustID: from 2027-01-01 every user needs a personal key; text search as the fallback.
-- [ ] Covers: Cover Art Archive only, or also Deezer despite its unclear terms.
+- [x] Covers (owner, 2026-11-30): also Deezer, "wenn legal und stabil". Before `cover` is
+      specified: read Deezer's terms and API guidelines at the source that day; only if they allow
+      using covers in an app like this and the API is stable does Deezer become the second source
+      after the Cover Art Archive.
 - [ ] Publish aligned lyrics back to LRCLIB.
 - [ ] Running lyrics as a progress display: an idea, not a requirement.
-- [ ] Alignment: the V1 default (MMS on the plain mix, Demucs when unsure, unsure lines without a
+- [x] Alignment: the V1 default (MMS on the plain mix, Demucs when unsure, unsure lines without a
       timestamp) is agreed in `CAPABILITY-MAP.md` but not measured as a combination; nor is a
-      cross-check between MMS and Whisper (`lyrics` spec).
+      cross-check between MMS and Whisper (`lyrics` spec). **Settled 2026-11-29 by SPEC-lyrics
+      decision 1** (both passes on every song, the 1 s rule; measured in lyrics-4 and the accuracy
+      checkpoint: 1.2 % of timed lines > 3 s off). A Whisper cross-check is not planned.
 
 ### Before or with the first features
 

@@ -1,7 +1,7 @@
 # Spec: pipeline — V1
 
-Status: draft, 2026-11-29 (written while the owner was away, "mach so weit du kommst"); waiting for
-the owner's decisions 1–5 below. Nothing is built on it yet.
+Status: approved by the owner on 2026-11-30 (decisions 1–4: option a; decision 5: the texts as
+proposed). Drafted on 2026-11-29 while the owner was away. Nothing is built on it yet.
 
 Module `pipeline` from `CAPABILITY-MAP.md`. Depends on `tags`, `lyrics` and `library` (and on
 `models` for the files). The rules that decide what happens to a song are pure and live in Rust;
@@ -44,7 +44,7 @@ pub enum Step { AlreadyDone, Lookup, Align { text: String }, Write { lines: Vec<
 LRCLIB answer if one was asked, whether the models are ready, and what the memory holds for this
 song (last outcome and date).
 
-### Rules (proposed)
+### Rules
 
 - **Already done:** `tags`' `lyrics_done` (embedded synced lyrics, a parsing `.lrc`, or the
   instrumental marker) → `DONE` without any request.
@@ -56,16 +56,21 @@ song (last outcome and date).
   without a timestamp included as plain text (decision 3).
 - **Lookups and alignment apart:** a lookup is quick (under a second) and runs in the job for every
   queued song; alignment runs only in the foreground service (decision 1). A song that needs
-  alignment while the service is not allowed stays queued with its text remembered.
+  alignment goes back to `library` as `SKIPPED` (so it does not stop the run for the songs behind
+  it) and is marked in the memory as waiting, with its text.
 - **Memory** (a table next to `library`'s queue, keyed by URI and the file's stamp): per song the last
   outcome (`done`, `no_lyrics`, `try_later`, `failed`) and its date, and the LRCLIB text when it is
   waiting for alignment. A changed file (new stamp) starts over.
+- **Without the battery setting** (decision 2): the job still does the lookups and writes synced
+  lyrics; songs that need alignment wait, and the notice "Battery setting needed to align <n>
+  songs" says which setting is missing.
 - **Nothing found** (`NotFound`, `NoQuery` without own plain text): the song is `SKIPPED` and asked
-  again after a number of days (decision 4), not at every run. `TryLater` (429, 5xx, network): the
+  again after 7 days, then after 30 days, then not any more (decision 4); it stays open, and
+  `app-shell` can offer a manual retry. `TryLater` (429, 5xx, network): the
   run stops handing over songs (`NOT_READY`) and the next run tries again.
 - **The service's loop:** the job starts the service when it is plugged in, songs need alignment,
-  the models are ready and the start is allowed; the service takes songs from the queue one at a
-  time, re-reads the plug state between songs, and stops when the queue has none left, the phone is
+  the models are ready and the start is allowed; the service takes the songs the memory marks as
+  waiting, one at a time, re-reads the plug state between songs, and stops when the queue has none left, the phone is
   unplugged, or after the cancel button in its notification. It never runs while unplugged.
 - **Models:** no alignment without the downloaded files; a song that needs them waits. Asking for
   the download is `app-shell`'s (the consent screen).
@@ -111,7 +116,9 @@ and Rust (`next_step`, UniFFI). No new dependency.
 - Running lyrics as progress; publishing to LRCLIB; pauses for heat between songs (measured first in
   criterion 3); resuming an alignment inside a song.
 
-## Decisions for the owner (open)
+## Decisions (owner, 2026-11-30)
+
+1a, 2a, 3a, 4a; 5: the texts below as proposed. The options as they were put:
 
 1. **Where the alignment runs.** (a, recommended) *A foreground service started by the job*: the
    setup gets one more step, "Battery: Unrestricted" for the app (Settings → Apps → the app →
@@ -132,4 +139,4 @@ and Rust (`next_step`, UniFFI). No new dependency.
    (b) every 7 days without end; (c) never automatically.
 5. **Notification texts** (English as a first version, as for `library`): "Aligning lyrics: <title>
    (<n> of <m>)" with a Cancel button while the service runs; "Battery setting needed to align
-   <n> songs" when 2a applies. The wording is the owner's.
+   <n> songs" when 2a applies. The wording is the owner's (accepted as proposed).

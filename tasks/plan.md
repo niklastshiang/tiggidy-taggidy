@@ -1,80 +1,96 @@
-# Implementation Plan: lyrics
+# Implementation Plan: pipeline
 
-Source spec: `SPEC-lyrics.md` (approved 2026-11-29; decisions 1–3: option a). Module
-`lyrics` of `CAPABILITY-MAP.md`. Tasks are in `tasks/todo.md`, named `lyrics-N`. Earlier plans:
-`tasks/plan-library.md`, `tasks/plan-tags.md`, `tasks/plan-audio.md`, `tasks/plan-models.md`.
+Source spec: `SPEC-pipeline.md` (approved 2026-11-30; decisions 1–4: option a, 5: texts as
+proposed). Module `pipeline` of `CAPABILITY-MAP.md`. Tasks are in `tasks/todo.md`, named
+`pipeline-N`. Earlier plans: `tasks/plan-library.md`, `tasks/plan-tags.md`, `tasks/plan-audio.md`,
+`tasks/plan-models.md`, `tasks/plan-lyrics.md`.
+
+Status: approved by the owner on 2026-11-30.
 
 ## Overview
 
-`lyrics` finds lyrics on LRCLIB and, when there is only plain text, aligns it on the phone: MMS on
-the mix and on the vocals that htdemucs separates, a line timed only when both passes agree within
-1 s. The risky parts come first: rebuilding Demucs' STFT around the 8-bit ONNX file correctly, and
-whether the Rust path reaches the spike's accuracy on the owner's songs.
+`pipeline` replaces `library`'s placeholder sink. In the job it reads each song's tags, asks LRCLIB
+once, writes synced lyrics or the instrumental marker at once, and marks a song that needs
+alignment as waiting. A `mediaProcessing` foreground service, started by the job while plugged in
+and only with battery optimisation off, aligns the waiting songs one at a time and writes them. A
+memory next to `library`'s queue keeps what was done, so nothing is asked twice and "nothing found"
+is asked again after 7 and 30 days only.
 
 ## Architecture Decisions
 
-- **Pure parts first, tested by numbers:** text cleaning and the forced alignment are plain
-  functions; the alignment is checked against torchaudio's `forced_align` on a committed fixture.
-- **Separation checked against a reference, not by ear:** a Python script in
-  `spikes/alignment-quality/` wraps the same `htdemucs.onnx` in Demucs' own STFT and overlap-add
-  code (MIT) and writes the vocals of one song; the Rust path must match it (signal-to-difference
-  ratio ≥ 40 dB). The STFT itself is tested on the host by its round trip.
-- **Accuracy on the target data before anything else is built on it:** a host program runs the
-  whole Rust path over the spike's 12 songs with the real model files. If it misses the targets
-  of success criterion 3, the owner decides before LRCLIB and the phone work.
-- **One entry point, two seams:** `align_lyrics` takes a file descriptor and the text and owns
-  decoding, both passes and the agreement rule; tests reach the inner steps through crate-internal
-  functions that take samples, so the host tests need no model file (tiny ONNX graphs stand in, as
-  in `models`).
-- **LRCLIB split by decision 2:** Kotlin `LrclibClient` does HTTP only (behind an interface, a fake
-  in tests); `choose_lrclib` in Rust reads the JSON with `serde_json` and picks the record.
-- **No pipeline yet:** nothing here decides which songs are worked on, writes tags or runs a
-  foreground service; that is `pipeline`. A debug button stands in on the phone.
+- **The rules are one pure Rust function:** `next_step(SongFacts) -> Step`, table-tested over every
+  combination; the retry clock (7 days, then 30, then never) is part of it, with "now" passed in.
+  Kotlin only gathers the facts and carries out the step.
+- **Waiting songs leave the run:** `library`'s run stops at the first `NOT_READY`, so a song that
+  needs alignment is returned as `SKIPPED` and marked as waiting in the memory (spec amended
+  2026-11-30). `NOT_READY` stays for "try later" (LRCLIB 429, 5xx, network) and missing models
+  only.
+- **Memory in the queue's database:** a second table in `QueueDatabase` (version 2, with an
+  upgrade step), keyed by URI and file stamp; the waiting text is stored there. A new stamp starts
+  the song over.
+- **Seams for tests:** `Pipeline` takes `Library`, a lookup (`LrclibClient` behind an interface), an
+  aligner (wrapping `align_lyrics`), the memory, the model state and a clock. The service's loop is
+  a plain class with the plug state, the cancel signal and the notifier passed in, so Robolectric
+  tests drive it without starting a real service; the `Service` itself is a thin shell.
+- **The emulator before the phone:** the x86_64 emulator build (2026-11-30) checks the job, the
+  service start rules, unplugging (`dumpsys battery unplug`) and the battery exemption
+  (`dumpsys deviceidle whitelist`) on stock Android 17. Times, memory and heat, and GrapheneOS,
+  stay phone steps.
 
 ## Task List
 
-### Phase 1: The pure core
-- [x] lyrics-1: Text cleaning (section labels, MMS normalisation, the "more than half empty" rule)
-      and CTC forced alignment over `*`-separated lines, with the frame-to-time mapping per piece;
-      the torchaudio fixture made by a spike script and committed
+### Phase 1: The decision
+- [ ] pipeline-1: `next_step` in Rust: `SongFacts` (tags' `lyrics_done`, own plain lyrics, the
+      LRCLIB answer or none yet, models ready, the memory's last outcome, attempts and date, now)
+      and `Step`; the rules of the spec and the 7/30/never clock; table-driven tests; UniFFI export
 
-### Phase 2: The two passes
-- [x] lyrics-2: Separation: STFT and inverse as in Demucs (`rustfft`), 7.8 s windows with 25 %
-      overlap and Demucs' weighting, the vocals source; a Python reference of one song on the
-      desktop; Rust matches it (≥ 40 dB)
-- [x] lyrics-3: `align_lyrics`: decode once at 44.1 kHz stereo, pass B (mix) and pass A (vocals)
-      to 16 kHz, MMS pieces, alignment, the 1 s agreement rule, `leading_offset_ms`, progress,
-      cancel, `LyricsError`; UniFFI export
-- [x] lyrics-4: Host evaluation over the spike's 12 songs with the real model files; numbers
-      against the spike recorded
+### Phase 2: In the job
+- [ ] pipeline-2: The memory: table, `QueueDatabase` upgrade 1 → 2, read and write by URI and
+      stamp, the waiting list with texts, survives a restart (Robolectric)
+- [ ] pipeline-3: `Pipeline : SongSink` for the job: open and read tags, the `.lrc` next to the song,
+      one LRCLIB lookup, write synced lyrics or the marker in one `library.write` batch (tags'
+      `write_synced_lyrics`, `.lrc` from `format_lrc`), mark waiting songs, map every outcome to
+      `SinkResult`; replaces `PlaceholderSongSink` in the release build, the debug sink switch stays
+- [ ] pipeline-4: The battery state: `isIgnoringBatteryOptimizations`, the notice "Battery setting
+      needed to align <n> songs" (decision 2a), a row on the debug setup screen
 
-### Checkpoint: Accuracy
-- [x] Success criterion 3 met (after the resampler fix, owner option A, 2026-11-29) (median within 0.05 s of the spike for A and B, ≤ 2 % of timed lines
-      > 3 s off without Run This Town), or the owner decides before lyrics-5
+### Checkpoint: Lookups (emulator)
+- [ ] On the emulator: a downloaded song with synced lyrics on LRCLIB gets them without a tap; a
+      song with only plain lyrics is marked waiting; one without lyrics is not asked again in the
+      same week (clock moved in a test, not on the emulator)
 
-### Phase 3: LRCLIB and the phone
-- [x] lyrics-5: `choose_lrclib` in Rust (`serde_json`) and `LrclibClient` in Kotlin (User-Agent
-      from decision 3, 500 ms spacing, `Retry-After` with jitter, "try later" for 429, 5xx and
-      network failures)
-- [x] lyrics-6: Phone check: a debug button aligns one real song from `Music/` in the foreground
-      (time, peak memory, `timed_share`) and looks up one song on LRCLIB; test files removed
-      afterwards
+### Phase 3: The foreground service
+- [ ] pipeline-5: The service's loop: waiting songs one at a time, `align_lyrics` with the models'
+      directory, untimed lines written as plain text (decision 3a), the plug state re-read between
+      songs, cancel; the notification "Aligning lyrics: <title> (<n> of <m>)" with Cancel; errors
+      as the spec says (`NoText`, `Audio`, `Model`)
+- [ ] pipeline-6: The start from the job: plugged in, songs waiting, models ready, exemption
+      granted; manifest (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PROCESSING`, the service
+      with `foregroundServiceType="mediaProcessing"`) moved from the debug manifest to the main one
+
+### Checkpoint: Alignment (emulator)
+- [ ] On the emulator with the exemption: a waiting song is aligned in the service and written;
+      `dumpsys battery unplug` stops it between songs; without the exemption the notice shows and
+      nothing starts; a restart keeps the waiting list
+
+### Phase 4: The phone
+- [ ] pipeline-7: Phone check on the Pixel 6 (success criteria 2, 3, 5): real downloads, time, peak
+      memory and heat of one alignment in the service, unplugging, a restart
 
 ### Checkpoint: Complete
-- [x] Every success criterion of SPEC-lyrics checked (1 and 4 on the phone)
-- [x] `scripts/check.sh task` green, CI green
-- [x] Review with the owner (accepted, owner, 2026-11-29)
+- [ ] Every success criterion of SPEC-pipeline checked (2, 3 and 5 on the phone)
+- [ ] `scripts/check.sh task` green, CI green
+- [ ] Review with the owner
 
 ## Risks and Mitigations
 
 | Risk | Impact | Mitigation |
 |------|--------|------------|
-| The ONNX file expects a pre- or post-processing step that Demucs' code does not show (normalisation inside or outside the graph) | High | lyrics-2 compares against a Python reference with the same file; the model card and PotLyrics' code (where published) are read for the exact steps before writing Rust |
-| The 1 s rule was read on the same songs it is judged on; the 8-bit Demucs separates worse than the spike's 32-bit one | Medium | lyrics-4 measures the Rust path with the 8-bit file; the owner decides at the checkpoint |
-| Alignment memory: back-pointers grow with song length times text length | Medium | One byte per frame and CTC state, two score rows (about 108 MB for 6 min, 3000 tokens); the Demucs sessions are dropped before; lyrics-6 measures the peak |
-| Pixel 6 time: 4–6 min per song, more when warm | Medium | Accepted with decision 1; pauses between songs are `pipeline`'s |
-| LRCLIB changes its rate rules or answer | Low | Rules in one Kotlin class, parsing in one Rust function; fields missing → `NotFound` |
-| `serde_json` or `rustfft` change major version | Low | Pinned exactly; versions into ADR 0003 |
+| JobScheduler did not start the jobs by themselves on the phone (library-6, still open) | High | The emulator shows whether it is the phone or the app; the service needs a running job, so this is looked at again in pipeline-6 |
+| A `mediaProcessing` service has 6 h per 24 h for all its services; the 2.6 GB alignment may be killed under memory pressure | Medium | One song at a time; the memory keeps the song waiting, so a killed alignment starts over next time; pipeline-7 measures the peak |
+| Alignment in the emulator is slow (x86_64 ONNX Runtime on the laptop's CPU) | Low | The emulator checks behaviour with one short song; times come only from the phone |
+| The `QueueDatabase` upgrade loses the queue | Medium | An upgrade test from a version 1 file with songs in it |
+| Many skipped songs make every run long (skipped songs are requeued at each start) | Low | A memory hit decides without a request; measured on the 724-song backlog in pipeline-7 |
 
 ## Open Questions
 
