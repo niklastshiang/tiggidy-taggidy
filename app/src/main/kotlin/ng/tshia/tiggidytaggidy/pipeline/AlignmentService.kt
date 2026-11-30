@@ -1,0 +1,129 @@
+package ng.tshia.tiggidytaggidy.pipeline
+
+import android.app.Notification
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.IBinder
+import android.util.Log
+import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import ng.tshia.tiggidytaggidy.core.alignLyrics
+import ng.tshia.tiggidytaggidy.library.MediaLibrary
+import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.readPluggedIn
+import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
+
+/** [Aligner] on the core's `align_lyrics` with the model files in [modelsDir]. */
+fun coreAligner(modelsDir: File) = Aligner { fd, hint, text, progress, cancel ->
+    alignLyrics(fd, hint, text, modelsDir.path, progress, cancel.token())
+}
+
+/**
+ * The `mediaProcessing` foreground service that runs [AlignmentLoop] (SPEC-pipeline, decision 1a).
+ * The job starts it (pipeline-6); it stops itself when the loop ends, on Cancel in its
+ * notification, and when the system's time limit for the service type is reached. A second start
+ * while it runs is ignored.
+ */
+open class AlignmentService : Service() {
+    /** The cancel request of this service's loop. */
+    internal val handle = CancelHandle()
+
+    /** The running loop, if any. */
+    internal var running: Job? = null
+        private set
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val notifier by lazy { AlignmentNotifier(this, cancelIntent(this)) }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_CANCEL) {
+            Log.i(TAG, "alignment cancelled by the owner")
+            handle.cancel()
+            return START_NOT_STICKY
+        }
+        if (running != null) return START_NOT_STICKY
+        try {
+            enterForeground(notifier.starting())
+        } catch (e: IllegalStateException) {
+            // ForegroundServiceStartNotAllowedException: no exemption, or started too late.
+            Log.w(TAG, "alignment service may not start in the foreground: $e")
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        val loop = newLoop(handle, notifier)
+        running = scope.launch {
+            val end = loop.run()
+            Log.i(TAG, "alignment loop ended: $end")
+            finish()
+        }
+        return START_NOT_STICKY
+    }
+
+    /** The one call the system may refuse; a seam for tests. */
+    internal open fun enterForeground(notification: Notification) =
+        startForeground(
+            AlignmentNotifier.ID,
+            notification,
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING,
+        )
+
+    /** The loop with the real library, memory, aligner and plug state; a seam for tests. */
+    internal open fun newLoop(handle: CancelHandle, notice: AlignmentNotice): AlignmentLoop =
+        AlignmentLoop(
+            MediaLibrary(MediaStoreFiles(this)),
+            PipelineMemory(QueueDatabase.shared(this)),
+            coreAligner(File(filesDir, "models")),
+            { readPluggedIn(this) },
+            notice,
+            handle,
+        )
+
+    /** The system ends a mediaProcessing service after its time limit: cancel and stop at once. */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        Log.i(TAG, "alignment service reached its time limit")
+        handle.cancel()
+        finish()
+    }
+
+    override fun onDestroy() {
+        handle.cancel()
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    private fun finish() {
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    companion object {
+        /** The action of the notification's Cancel button. */
+        const val ACTION_CANCEL = "ng.tshia.tiggidytaggidy.pipeline.CANCEL_ALIGNMENT"
+        private const val TAG = "TiggidyPipeline"
+
+        /** What the notification's Cancel button sends. */
+        fun cancelIntent(context: Context): PendingIntent =
+            PendingIntent.getService(
+                context,
+                0,
+                Intent(context, AlignmentService::class.java).setAction(ACTION_CANCEL),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+
+        /** Starts the service in the foreground; throws when the system does not allow it. */
+        fun start(context: Context) {
+            context.startForegroundService(Intent(context, AlignmentService::class.java))
+        }
+    }
+}

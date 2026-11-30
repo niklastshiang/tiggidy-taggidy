@@ -1,0 +1,37 @@
+package ng.tshia.tiggidytaggidy.pipeline
+
+import android.util.Log
+
+/**
+ * `pipeline`'s step after each run of the job (SPEC-pipeline, *The service's loop*): the battery
+ * notice, then the alignment service, started only when songs wait, the exemption is granted, the
+ * phone is plugged in and the model files are ready. A refused start is logged; the next run tries
+ * again.
+ */
+class AfterRun(
+    private val battery: BatteryCheck,
+    private val pluggedIn: () -> Boolean,
+    private val modelsReady: () -> Boolean,
+    private val startService: () -> Unit,
+) {
+    /** Runs the step; true when the service was started. */
+    fun run(): Boolean {
+        if (!battery.update()) return false
+        if (!pluggedIn()) return false
+        if (!modelsReady()) {
+            Log.i(TAG, "songs wait for alignment, but the model files are not ready")
+            return false
+        }
+        return try {
+            startService()
+            true
+        } catch (e: IllegalStateException) {
+            Log.w(TAG, "the alignment service was not allowed to start: $e")
+            false
+        }
+    }
+
+    private companion object {
+        const val TAG = "TiggidyPipeline"
+    }
+}

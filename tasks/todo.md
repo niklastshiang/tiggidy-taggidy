@@ -152,6 +152,20 @@ listed them with their tags, `is_pending=0`.
 - Verify: `scripts/check.sh task`; the emulator checkpoint. Files: `app/.../pipeline/`,
   `library/LibraryWorker.kt`, `AndroidManifest.xml`. Dependencies: pipeline-4, pipeline-5. Size: S
 
+- **Done 2026-11-30 (owner away):** `pipeline/AlignmentService.kt`: a `mediaProcessing`
+  foreground service that runs one `AlignmentLoop` (with the real library, the shared memory,
+  `align_lyrics` on `filesDir/models` and the plug state) and stops itself when it ends; Cancel in
+  the notification and the system's time limit (`onTimeout`) cancel and stop; a second start while
+  it runs is ignored; a refused foreground start is logged and stops. `pipeline/AfterRun.kt`: after
+  each run the job updates the battery notice, then starts the service only when songs wait, the
+  exemption is granted, the phone is plugged in and every model file is `Ready`; a refused start
+  (`ForegroundServiceStartNotAllowedException`) is logged. `QueueDatabase.shared` gives the job and
+  the service one database per process. The service and `FOREGROUND_SERVICE`,
+  `FOREGROUND_SERVICE_MEDIA_PROCESSING` moved from the debug to the main manifest. 8 tests in
+  `AlignmentServiceTest`, 3 in `AfterRunTest`. Not covered: `coreAligner` (native, needs the
+  models). **Not checked on a device:** the emulator cannot read songs yet (blocker 2 above), so
+  the alignment checkpoint waits for the owner's decision on SPEC-tags 1C.
+
 ### pipeline-7: Phone check
 
 - Acceptance: success criteria 2, 3 and 5 of the spec on the Pixel 6 (real downloads; time, peak

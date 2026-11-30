@@ -12,6 +12,10 @@ import androidx.work.WorkerParameters
 import kotlinx.coroutines.CancellationException
 import ng.tshia.tiggidytaggidy.lyrics.HttpLrclibHttp
 import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
+import ng.tshia.tiggidytaggidy.models.FileState
+import ng.tshia.tiggidytaggidy.models.modelStore
+import ng.tshia.tiggidytaggidy.pipeline.AfterRun
+import ng.tshia.tiggidytaggidy.pipeline.AlignmentService
 import ng.tshia.tiggidytaggidy.pipeline.BatteryCheck
 import ng.tshia.tiggidytaggidy.pipeline.BatteryNotifier
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
@@ -81,7 +85,7 @@ class LibraryWorker(
  * lookups) serve every run of the process.
  */
 class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
-    private val database by lazy { QueueDatabase(context) }
+    private val database by lazy { QueueDatabase.shared(context) }
     private val queue by lazy { SongQueue(database) }
     private val progress by lazy { ProgressNotifier(context) }
     private val notice by lazy { PermissionNotifier(context) }
@@ -91,11 +95,16 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
         val lrclib = LrclibClient(HttpLrclibHttp())
         Pipeline(MediaLibrary(MediaStoreFiles(context)), lrclib::lookup, memory)
     }
-    private val battery by lazy {
-        BatteryCheck(
-            { memory.waiting().size },
-            { readBatteryExempt(context) },
-            BatteryNotifier(context),
+    private val afterRun by lazy {
+        AfterRun(
+            BatteryCheck(
+                { memory.waiting().size },
+                { readBatteryExempt(context) },
+                BatteryNotifier(context),
+            ),
+            { readPluggedIn(context) },
+            { modelStore(context).state().values.all { it == FileState.Ready } },
+            { AlignmentService.start(context) },
         )
     }
 
@@ -127,7 +136,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             LibraryScheduler(WorkManager.getInstance(context)),
             notice,
         ) {
-            battery.update()
+            afterRun.run()
         }
     }
 }

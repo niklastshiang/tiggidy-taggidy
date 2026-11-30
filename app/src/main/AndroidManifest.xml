@@ -7,6 +7,9 @@
     <uses-permission android:name="android.permission.MANAGE_MEDIA" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The alignment service (SPEC-pipeline, decision 1a). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
 
     <!-- isGrapheneOs looks for GrapheneOS's setup wizard (library/Permissions.kt). -->
     <queries>
@@ -29,6 +32,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".pipeline.AlignmentService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProcessing" />
 
         <!-- WorkManager is configured by TiggidyApp (a worker factory), not by the default
              initializer. -->

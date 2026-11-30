@@ -66,5 +66,16 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
         private const val VERSION = 2
+
+        @Volatile private var shared: QueueDatabase? = null
+
+        /**
+         * The process's one database on [FILE_NAME], shared by the job and the alignment service.
+         */
+        fun shared(context: Context): QueueDatabase =
+            shared
+                ?: synchronized(this) {
+                    shared ?: QueueDatabase(context.applicationContext).also { shared = it }
+                }
     }
 }

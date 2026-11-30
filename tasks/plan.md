@@ -64,7 +64,7 @@ is asked again after 7 and 30 days only.
       directory, untimed lines written as plain text (decision 3a), the plug state re-read between
       songs, cancel; the notification "Aligning lyrics: <title> (<n> of <m>)" with Cancel; errors
       as the spec says (`NoText`, `Audio`, `Model`)
-- [ ] pipeline-6: The start from the job: plugged in, songs waiting, models ready, exemption
+- [x] pipeline-6: The start from the job: plugged in, songs waiting, models ready, exemption
       granted; manifest (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PROCESSING`, the service
       with `foregroundServiceType="mediaProcessing"`) moved from the debug manifest to the main one
 
