@@ -57,9 +57,11 @@ as proposed).
   and the memory dropped; `CHANGED`/`GONE` → `SKIPPED`; `REFUSED` → `NOT_READY` (the next songs
   would fare no better); `FAILED` → remembered as failed, `SKIPPED`. `LibraryWorkerFactory` now
   hands songs to `Pipeline` (one `QueueDatabase` for the queue and the memory, one `LrclibClient`
-  per process for its rate limit) unless the debug sink is on. `PlaceholderSongSink` is unused
-  now but stays: deleting it deletes `SongSinkTest.kt`, and the floor guard blocks any deleted test
-  file (no reason in a commit message lets it pass). **Owner, 2026-11-30: keep both.** **Changed:** the `.lrc` next to a song is not read (spec amended): another app's is
+  per process for its rate limit) unless the debug sink is on. `PlaceholderSongSink` was unused
+  then, but deleting it meant deleting `SongSinkTest.kt`, which the floor guard blocked whatever
+  the commit message said. The owner first kept both, then (2026-11-30) had the guard accept a
+  `Test-deleted: <path> - <reason>` line (commit-msg hook, CI); both were then removed with such
+  a line. **Changed:** the `.lrc` next to a song is not read (spec amended): another app's is
   invisible (library-9), the app's own only exists next to tags it wrote. 15 Robolectric tests in
   `PipelineTest` with a fake library and lookup and the real Rust `next_step`.
 
