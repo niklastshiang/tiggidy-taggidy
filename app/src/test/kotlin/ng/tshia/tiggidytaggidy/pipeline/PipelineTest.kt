@@ -257,6 +257,23 @@ class PipelineTest {
     }
 
     @Test
+    fun anIoErrorEndsTheRunWithoutParkingTheSong() {
+        tagsFail = TagsException.Io("Permission denied (os error 13)")
+        assertEquals(SinkResult.NOT_READY, process())
+        assertEquals(Memory.New, remembered())
+        tagsFail = null
+        lrclib.answer = LookupResult.Answer(Found.Synced(lines))
+        assertEquals(SinkResult.DONE, process())
+    }
+
+    @Test
+    fun anUnsupportedFileIsRememberedAsFailed() {
+        tagsFail = TagsException.Unsupported("WAVE")
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.Failed, remembered())
+    }
+
+    @Test
     fun everyWriteResultMapsToWhatTheRunNeeds() {
         lrclib.answer = LookupResult.Answer(Found.Synced(lines))
         val table =

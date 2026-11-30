@@ -48,7 +48,11 @@ class Pipeline(
 ) : SongSink {
 
     override suspend fun process(song: Song): SinkResult {
-        val (tags, stamp, remembered) = read(song) ?: return SinkResult.SKIPPED
+        val (tags, stamp, remembered) =
+            when (val read = read(song)) {
+                is ReadOutcome.Read -> read
+                is ReadOutcome.Stop -> return read.result
+            }
         var facts =
             SongFacts(
                 done = lyricsDone(tags.lyrics, null),
@@ -77,14 +81,23 @@ class Pipeline(
         return carryOut(song, stamp, remembered, step)
     }
 
-    /** What is read of a song before deciding. */
-    private data class Read(val tags: SongTags, val stamp: FileStamp, val memory: Memory)
+    /** What reading a song before deciding came to. */
+    private sealed interface ReadOutcome {
+        /** The tags, the stamp and the memory of the song. */
+        data class Read(val tags: SongTags, val stamp: FileStamp, val memory: Memory) : ReadOutcome
+
+        /** Nothing to decide; [result] goes back to the run. */
+        data class Stop(val result: SinkResult) : ReadOutcome
+    }
 
     /**
-     * The song's tags, stamp and memory, or null when it cannot be opened or read, or failed before
-     * as it is now (then its tags are not read again).
+     * The song's tags, stamp and memory. A song that cannot be opened, or failed before as it is
+     * now, is skipped (its tags are not read again). A file the tags cannot read, or a kind of file
+     * they cannot write, is remembered as failed. An I/O error is not the file's fault (on stock
+     * Android 17 every reopen of the descriptor is refused, spikes/proc-fd): the run ends and
+     * nothing is remembered, so no song is parked for it.
      */
-    private fun read(song: Song): Read? {
+    private fun read(song: Song): ReadOutcome {
         val opened =
             try {
                 library.openForReading(song)
@@ -92,20 +105,23 @@ class Pipeline(
                 throw e
             } catch (e: Exception) {
                 Log.i(TAG, "cannot open ${song.displayName}: $e")
-                return null
+                return ReadOutcome.Stop(SinkResult.SKIPPED)
             }
         return opened.use {
             val remembered = memory.recall(song.uri, it.stamp)
             if (remembered == Memory.Failed) {
                 Log.i(TAG, "failed before, left alone until it changes: ${song.displayName}")
-                return null
+                return ReadOutcome.Stop(SinkResult.SKIPPED)
             }
             try {
-                Read(readTags(it.descriptor.fd), it.stamp, remembered)
+                ReadOutcome.Read(readTags(it.descriptor.fd), it.stamp, remembered)
+            } catch (e: TagsException.Io) {
+                Log.w(TAG, "cannot read ${song.displayName}, stopping the run: $e")
+                ReadOutcome.Stop(SinkResult.NOT_READY)
             } catch (e: TagsException) {
                 Log.i(TAG, "unreadable, left alone until it changes: ${song.displayName}: $e")
                 memory.remember(song.uri, it.stamp, Memory.Failed)
-                null
+                ReadOutcome.Stop(SinkResult.SKIPPED)
             }
         }
     }

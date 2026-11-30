@@ -104,13 +104,20 @@ listed them with their tags, `is_pending=0`.
   and `read_tags` failed on each: `TagsException.Io: Permission denied (os error 13)`, i.e. the
   core's reopen of `/proc/self/fd/<n>` (SPEC-tags 1C). The foreground debug path fails the same way
   (`LyricsDebugActivity` lookup on a file pushed to `Music/TiggidyTest/`). On the Pixel 6 this path
-  worked (spike tags-1, lyrics-6). Next: `readlink` the descriptor on the emulator (FUSE path or the
-  lower file system, as apps with `MANAGE_MEDIA` may get), and try a file the media index created
-  rather than one pushed by adb.
-- **Found in the code:** `Pipeline` remembers a song as failed on any `TagsException`, so a reopen
-  that fails for every song (as here) would park the whole library until each file changes,
-  silently. Proposal: only `Unreadable`/`Unsupported` (the file itself) count as failed; `Io` ends
-  the run (`NOT_READY`) without remembering anything. Not changed yet.
+  worked (spike tags-1, lyrics-6). **Cause (spike proc-fd, second run, same day):** on stock
+  Android 17 every reopen of `/proc/self/fd/<n>` is refused (`EACCES`), read and read-write, for a
+  file pushed by adb and for one the media index created; the descriptor itself reads fine
+  (`spikes/proc-fd/RESULTS.md`). SPEC-tags decision 1C holds only on GrapheneOS.
+  **Owner to decide:** (a) Kotlin hands Rust a duplicated descriptor that Rust owns
+  (`File::from_raw_fd`, one `unsafe` call, so an exception to `unsafe_code = forbid` registered in
+  CONSTRAINTS.md) — recommended: small and fast; (b) Rust reads, seeks and writes through a Kotlin
+  callback interface (UniFFI), no `unsafe`, more work and slower; (c) keep 1C, support GrapheneOS
+  only, and accept that the emulator cannot check anything that reads songs.
+- **Found in the code, changed the same day:** `Pipeline` remembered a song as failed on any
+  `TagsException`, so a reopen that fails for every song (as here) would have parked the whole
+  library until each file changes, silently. Now only `Unreadable`/`Unsupported` (the file itself)
+  count as failed; `Io` ends the run (`NOT_READY`, logged as a warning) and nothing is remembered.
+  Two more tests in `PipelineTest` (17).
 - Emulator settings changed for the check (emulator only): `settings put global
   captive_portal_use_https 0` (and `captive_portal_mode` back to 1), `dumpsys battery set ac 1`
   (undo: `dumpsys battery reset`). The pushed files are still on the emulator.

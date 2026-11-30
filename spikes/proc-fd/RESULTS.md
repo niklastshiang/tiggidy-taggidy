@@ -31,3 +31,25 @@ uninstalled, the test files removed and the media index rescanned on 2026-11-29.
 ## How to repeat
 
 See `README.md`.
+
+## Second run: the x86_64 emulator, stock Android 17 (2026-11-30)
+
+Run on the Windows laptop's emulator (Google Play image, API 37, no GrapheneOS), same app and
+grants (`READ_MEDIA_AUDIO`, `ACCESS_MEDIA_LOCATION`, `MANAGE_MEDIA`), foreground only. Files:
+`Download/tiggidy-fd-1.mp3` pushed by adb (owner `com.android.shell`) and
+`Music/TiggidyFd/tiggidy-fd-2.mp3` created and filled through the media index (owner NULL), both
+`is_pending=0`.
+
+| Step | Both files |
+|---|---|
+| `readlink /proc/self/fd/<n>` | `/storage/emulated/0/<relative path><name>` (the phone: `/mnt/user/0/emulated/0/…`) |
+| read through the descriptor itself | 4096 bytes |
+| reopen `/proc/self/fd/<n>`, "r" | **`EACCES`** |
+| reopen "rw" on the "r" descriptor | `EACCES` |
+| after the write request: "rw" descriptor on try 2; reopen "rw" | **`EACCES`** |
+
+So decision 1C (Rust reopens the descriptor by path) holds on GrapheneOS but not on this stock
+Android 17: there every `read_tags`, `write_synced_lyrics` and `align_lyrics` fails with
+"Permission denied (os error 13)", which the first emulator check of `pipeline` ran into. The
+descriptor Kotlin holds works. Options are in `tasks/todo.md` (pipeline, emulator checkpoint);
+the owner decides.
