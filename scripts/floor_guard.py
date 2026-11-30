@@ -7,7 +7,14 @@ run. Reports the rule and location, never the value of a secret. Adapted from St
 port (GPL-3.0-or-later, same owner) to this project's languages: Rust, Kotlin and the Python
 scripts.
 
-Usage: python scripts/floor_guard.py [--base <ref>]   (default: HEAD = uncommitted work)
+Usage: python scripts/floor_guard.py [--base <ref>] [--message <file>] [--defer-deletions]
+       (default base: HEAD = uncommitted work)
+
+A deleted test file passes only with a reason in the commit message (CONSTRAINTS.md), one line
+per file:  Test-deleted: <path> - <reason>
+The commit-msg hook gives the message (--message); with --base the messages of the commits
+since the base count. The pre-commit check runs before a message exists and passes
+--defer-deletions, leaving that one rule to the commit-msg hook (owner, 2026-11-30).
 """
 
 from __future__ import annotations
@@ -18,6 +25,7 @@ import re
 import subprocess
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 
 
 def git(args: list[str], *, diff_exit: bool = False) -> str | None:
@@ -75,6 +83,8 @@ BINARIES = re.compile(
     re.IGNORECASE,
 )
 EXCEPTION_ROW = re.compile(r"^\| *(W|E)\d+ *\|")
+# "Test-deleted: <path> - <reason>" (hyphen, en or em dash); the reason must not be empty.
+DELETION_REASON = re.compile(r"^Test-deleted:[ \t]*(\S+)[ \t]+[-–—][ \t]+\S", re.MULTILINE)
 
 MIN_BEFORE = re.compile(
     r"(>=|>|≥|at least|minimum|\bmin\b|no less than|not fall|not drop|mindestens"
@@ -165,7 +175,16 @@ def parse_diff(diff: str) -> tuple[list[Line], list[Line], list[str], list[str]]
     return added, removed, deleted, created
 
 
-def check(diff: str) -> list[tuple[str, str, str]]:
+def deletion_reasons(message: str) -> set[str]:
+    """The paths a commit message gives a reason for deleting."""
+    return {m.group(1) for m in DELETION_REASON.finditer(message)}
+
+
+def check(
+    diff: str, reasons: set[str] | frozenset[str] = frozenset(), *, defer_deletions: bool = False
+) -> list[tuple[str, str, str]]:
+    """The findings of `diff`; a deleted test file in `reasons` passes, and with
+    `defer_deletions` deleted test files are left to the commit-msg hook."""
     added, removed, deleted, created = parse_diff(diff)
     findings: list[tuple[str, str, str]] = []
 
@@ -192,8 +211,8 @@ def check(diff: str) -> list[tuple[str, str, str]]:
             flag("new-exception", ln.file, ln.text)
 
     for f in deleted:
-        if is_test(f):
-            flag("test-deleted", f, "file deleted")
+        if is_test(f) and not defer_deletions and f not in reasons:
+            flag("test-deleted", f, "file deleted (no 'Test-deleted: <path> - <reason>' line)")
     # A changed assertion (removed + new in the same file) is not a weakening;
     # it is reported when a test file loses assertions on balance.
     assertion = re.compile(
@@ -244,7 +263,8 @@ def check(diff: str) -> list[tuple[str, str, str]]:
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"  # git's well-known empty tree
 
 
-def collect_diff(base: str) -> str:
+def collect_diff(base: str) -> tuple[str, str]:
+    """The diff of the work since `base` (untracked files included) and the merge base."""
     top = git(["rev-parse", "--show-toplevel"])
     if not top:
         bail("not inside a git work tree")
@@ -268,14 +288,32 @@ def collect_diff(base: str) -> str:
         if d is None:
             bail(f"could not diff untracked file {f}")
         parts.append(d)
-    return "\n".join(parts)
+    return "\n".join(parts), merge_base.strip()
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="HEAD")
+    parser.add_argument("--message", help="the commit message file (commit-msg hook)")
+    parser.add_argument(
+        "--defer-deletions",
+        action="store_true",
+        help="leave deleted test files to the commit-msg hook (pre-commit, no message yet)",
+    )
     args = parser.parse_args()
-    findings = check(collect_diff(args.base))
+    diff, merge_base = collect_diff(args.base)
+    reasons: set[str] = set()
+    if args.message:
+        try:
+            reasons |= deletion_reasons(Path(args.message).read_text(encoding="utf-8"))
+        except OSError as e:
+            bail(f"could not read the commit message: {e}")
+    if args.base != "HEAD":
+        log = git(["log", "--format=%B", f"{merge_base}..HEAD"])
+        if log is None:
+            bail("could not read the commit messages")
+        reasons |= deletion_reasons(log)
+    findings = check(diff, reasons, defer_deletions=args.defer_deletions)
     if not findings:
         print("floor-guard: clean")
         sys.exit(0)

@@ -15,7 +15,7 @@ not.
 - No build output or large binaries in git: build directories, `*.apk`, `*.aab`, `*.aar`, `*.so`, keystores (`*.jks`, `*.keystore`, `*.p12`), audio files and model weights (`*.onnx`, `*.ort`, `*.safetensors`) are in `.gitignore`
 - This file does not get weakened to make a change pass
 
-Checked by `python3 scripts/floor_guard.py` (diff-based, exit 0 clean / 1 violation / 2 guard could not run), ported from the reference in `agent-skills/constraint-driven-development/references/floor-guard.md` by way of Stickler's port.
+Checked by `python3 scripts/floor_guard.py` (diff-based, exit 0 clean / 1 violation / 2 guard could not run), ported from the reference in `agent-skills/constraint-driven-development/references/floor-guard.md` by way of Stickler's port. The reason for a deleted test file is a line in the commit message, one per file: `Test-deleted: <path> - <reason>`. The pre-commit check runs before the message exists, so `.githooks/commit-msg` checks deleted test files against it, and CI against the messages of the pushed commits (owner, 2026-11-30).
 
 ## Enforced with numbers
 

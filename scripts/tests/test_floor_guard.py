@@ -131,6 +131,40 @@ class TestsMadeEasier(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertIn("test-deleted", rules(deletion(path)))
 
+    def test_a_reason_in_the_message_lets_exactly_that_deletion_pass(self):
+        gone = "app/src/test/kotlin/ng/tshia/tiggidytaggidy/library/SongSinkTest.kt"
+        other = "core/tests/version.rs"
+        message = (
+            "Remove the placeholder sink\n\n"
+            f"Test-deleted: {gone} - the class it tested is gone\n"
+        )
+        reasons = floor_guard.deletion_reasons(message)
+        self.assertEqual(reasons, {gone})
+        self.assertEqual(floor_guard.check(deletion(gone), reasons), [])
+        both = deletion(gone) + "\n" + deletion(other)
+        self.assertEqual([p for _, p, _ in floor_guard.check(both, reasons)], [other])
+
+    def test_a_deletion_line_needs_a_reason(self):
+        for line in [
+            "Test-deleted: core/tests/version.rs",
+            "Test-deleted: core/tests/version.rs -",
+            "Test-deleted: core/tests/version.rs -   ",
+            "  Test-deleted: core/tests/version.rs - indented",
+            "test-deleted: core/tests/version.rs - lower case",
+        ]:
+            with self.subTest(line=line):
+                self.assertEqual(floor_guard.deletion_reasons(line), set())
+        for dash in ["-", "–", "—"]:
+            line = f"Test-deleted: core/tests/version.rs {dash} merged into lib tests"
+            self.assertEqual(floor_guard.deletion_reasons(line), {"core/tests/version.rs"})
+
+    def test_deferred_deletions_are_left_to_the_commit_msg_hook(self):
+        diff = deletion("core/tests/version.rs")
+        self.assertEqual(floor_guard.check(diff, defer_deletions=True), [])
+        # Deferring touches no other rule.
+        removed = diff_for("core/tests/lib.rs", [], ["    assert!(ok);"])
+        self.assertIn("assertion-removed", {r for r, _, _ in floor_guard.check(removed, defer_deletions=True)})
+
     def test_removed_assertions_are_flagged(self):
         for path, line in [
             ("core/tests/version.rs", "    assert_eq!(version(), 0);"),
@@ -199,6 +233,47 @@ class CommandLine(unittest.TestCase):
             proc = self.run_guard(tmp)
             self.assertEqual(proc.returncode, 1)
             self.assertIn("unfinished-work", proc.stderr)
+
+    def guard(self, cwd, *args):
+        return subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "floor_guard.py"), *args],
+            cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+        )
+
+    def repo_with_a_test(self, tmp):
+        self.git(tmp, "init", "-q")
+        self.git(tmp, "config", "user.email", "guard@example.invalid")
+        self.git(tmp, "config", "user.name", "guard")
+        Path(tmp, "tests").mkdir()
+        Path(tmp, "tests", "old.rs").write_text("#[test]\nfn t() {\n    assert!(true);\n}\n")
+        self.git(tmp, "add", ".")
+        self.git(tmp, "commit", "-q", "-m", "a test")
+
+    def test_the_commit_msg_hook_reads_the_reason_from_the_message_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.repo_with_a_test(tmp)
+            Path(tmp, "tests", "old.rs").unlink()
+            self.assertEqual(self.guard(tmp).returncode, 1)
+            self.assertEqual(self.guard(tmp, "--defer-deletions").returncode, 0)
+            message = Path(tmp, "MSG")
+            message.write_text("Remove it\n")
+            self.assertEqual(self.guard(tmp, "--message", str(message)).returncode, 1)
+            message.write_text("Remove it\n\nTest-deleted: tests/old.rs - covered elsewhere\n")
+            # The message file itself is untracked and harmless.
+            self.assertEqual(self.guard(tmp, "--message", str(message)).returncode, 0)
+            self.assertEqual(self.guard(tmp, "--message", str(Path(tmp, "none"))).returncode, 2)
+
+    def test_ci_reads_the_reasons_from_the_commits_since_the_base(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.repo_with_a_test(tmp)
+            base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=tmp, capture_output=True,
+                                  text=True, check=True).stdout.strip()
+            self.git(tmp, "rm", "-q", "tests/old.rs")
+            self.git(tmp, "commit", "-q", "-m", "drop it")
+            self.assertEqual(self.guard(tmp, "--base", base).returncode, 1)
+            self.git(tmp, "commit", "-q", "--amend", "-m",
+                     "drop it\n\nTest-deleted: tests/old.rs - covered elsewhere")
+            self.assertEqual(self.guard(tmp, "--base", base).returncode, 0)
 
     def test_exit_code_two_outside_git(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Blocks a commit that deletes a test file without a reason in its message (CONSTRAINTS.md,
+# *Floor*): one line per file, "Test-deleted: <path> - <reason>". The pre-commit check leaves
+# that rule to this hook, because the message does not exist before it.
+# Enable once per clone: git config core.hooksPath .githooks
+exec python3 "$(git rev-parse --show-toplevel)/scripts/floor_guard.py" --message "$1"
