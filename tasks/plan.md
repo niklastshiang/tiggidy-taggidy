@@ -40,7 +40,7 @@ is asked again after 7 and 30 days only.
 ## Task List
 
 ### Phase 1: The decision
-- [ ] pipeline-1: `next_step` in Rust: `SongFacts` (tags' `lyrics_done`, own plain lyrics, the
+- [x] pipeline-1: `next_step` in Rust: `SongFacts` (tags' `lyrics_done`, own plain lyrics, the
       LRCLIB answer or none yet, models ready, the memory's last outcome, attempts and date, now)
       and `Step`; the rules of the spec and the 7/30/never clock; table-driven tests; UniFFI export
 

@@ -35,14 +35,20 @@ class Pipeline(…) : SongSink { override suspend fun process(song: Song): SinkR
 
 ```rust
 /// The pure decision for one song, given what is known about it (tested in Rust, exported).
-pub fn next_step(state: SongFacts) -> Step;
-pub enum Step { AlreadyDone, Lookup, Align { text: String }, Write { lines: Vec<TimedLine> },
-                WriteInstrumental, AskAgainAfter { days: u32 }, Skip { reason: String } }
+pub fn next_step(facts: SongFacts) -> Step;
+pub struct SongFacts { done: bool, own_plain: Option<String>, can_ask: bool,
+                       lookup: Option<Found>, memory: Memory, today: i64 }
+pub enum Memory { New, NoLyrics { misses: u32, last_day: i64 }, Waiting { text: String }, Failed }
+pub enum Step { AlreadyDone, Lookup, Write { lines: Vec<TimedLine> }, WriteInstrumental,
+                Align { text: String }, NothingFound { ask_again_in_days: Option<u32> },
+                Skip { reason: String } }
 ```
 
-`SongFacts` holds what `tags` read (`SongTags`, whether an `.lrc` next to the song parses), the
-LRCLIB answer if one was asked, whether the models are ready, and what the memory holds for this
-song (last outcome and date).
+`SongFacts` holds whether `tags`' `lyrics_done` holds (tags and the `.lrc` next to the song), the
+song's own plain lyrics, whether title and artist allow a lookup, the LRCLIB answer if one was
+asked in this run, what the memory holds for the file as it is now, and today (days since
+1970-01-01). Whether the models are ready is not a fact of the song: `Align` is the step either
+way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
 
 ### Rules
 

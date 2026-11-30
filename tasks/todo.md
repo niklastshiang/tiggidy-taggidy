@@ -12,10 +12,17 @@ as proposed).
 
 - Acceptance: Rust `next_step(SongFacts) -> Step` as the spec's rules: already done → `AlreadyDone`;
   no LRCLIB answer yet → `Lookup`; synced → `Write`; instrumental → `WriteInstrumental`; own plain
-  lyrics, else LRCLIB plain → `Align` (or waiting while the models are missing); nothing found →
-  `AskAgainAfter` 7 days, after the second miss 30 days, after the third `Skip`; a memory entry
-  whose date has not come → no request. Table-driven tests over every combination; UniFFI export.
+  lyrics, else LRCLIB plain → `Align` (the job marks it waiting); nothing found → `NothingFound`
+  with 7 days, after the second miss 30 days, after the third none; a memory entry whose date has
+  not come, or a failed file → `Skip`, no request. Table-driven tests over every combination; UniFFI export.
 - Verify: `scripts/check.sh task`. Files: `core/src/pipeline/`. Dependencies: none. Size: M
+
+- **Done 2026-11-30:** `core/src/pipeline/mod.rs` (`next_step`, `SongFacts`, `Memory`, `Step`,
+  exported); 10 table-driven tests in `core/tests/pipeline_next_step.rs`. Refined while building
+  (spec updated): `AskAgainAfter` became `NothingFound { ask_again_in_days: Option<u32> }` (the
+  miss is recorded, `None` = never again), a remembered miss whose day has not come is a `Skip`
+  that leaves the memory alone, and "models ready" is not a fact of the song (the job turns
+  `Align` into waiting either way). Days are days since 1970-01-01, passed in from Kotlin.
 
 ### pipeline-2: The memory
 
