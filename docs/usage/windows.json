@@ -1,0 +1,17 @@
+{
+  "device": "windows",
+  "days": {
+    "2026-11-30": {
+      "active_minutes": 65,
+      "models": {
+        "claude-opus-5-5": {
+          "responses": 90,
+          "input": 198,
+          "output": 48747,
+          "cache_read": 12002376,
+          "cache_write": 143923
+        }
+      }
+    }
+  }
+}

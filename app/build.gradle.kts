@@ -14,6 +14,12 @@ plugins {
 // is the release number + 1, because Android requires a positive versionCode and Day 1 is 0.
 val releaseNumber = providers.gradleProperty("tiggidy.version").get().toInt()
 
+// A build for the x86_64 emulator (owner, 2026-11-30): `-Ptiggidy.emulator=true` adds x86_64 next
+// to arm64, because the arm64-only APK crashes at start under the emulator's ARM translation
+// (Berberis, SIGSEGV). Without the property the build is unchanged; releases never set it.
+val emulatorBuild =
+    providers.gradleProperty("tiggidy.emulator").map { it.toBoolean() }.getOrElse(false)
+
 android {
     namespace = "ng.tshia.tiggidytaggidy"
     // 37.1: the Compose BOM from ADR 0003 requires it.
@@ -70,6 +76,7 @@ android {
     // Only 64-bit ARM ships (SPEC-models): every phone the owner targets has it, and any other ABI
     // would add about 40 MB of ONNX Runtime and the other native libraries. Not `ndk.abiFilters`:
     // Lint's ChromeOsAbiSupport rejects it for lacking an x86 library, and the rule stays on.
+    // The emulator build (see `emulatorBuild`) keeps x86_64 as well.
     packaging {
         jniLibs.excludes +=
             setOf(
@@ -78,19 +85,20 @@ android {
                 "lib/mips/**",
                 "lib/mips64/**",
                 "lib/x86/**",
-                "lib/x86_64/**",
             )
+        if (!emulatorBuild) jniLibs.excludes += "lib/x86_64/**"
     }
 
     testOptions { unitTests.isIncludeAndroidResources = true }
 }
 
-// The Rust core, built for the phone's architecture (arm64-v8a only, see packaging above). The
-// build for this computer, which the JVM unit tests load, comes from the uniffiBindings task below.
+// The Rust core, built for the phone's architecture (arm64-v8a only, see packaging above; the
+// emulator build adds x86_64). The build for this computer, which the JVM unit tests load, comes
+// from the uniffiBindings task below.
 cargo {
     module = "../core"
     libname = "tiggidy_core"
-    targets = listOf("arm64")
+    targets = if (emulatorBuild) listOf("arm64", "x86_64") else listOf("arm64")
     profile = "release"
     // The workspace builds into the repository's target/, not core/target/.
     targetDirectory = "../target"

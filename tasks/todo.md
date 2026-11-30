@@ -19,6 +19,17 @@ from the kickoff follows below.
   it by adb was refused to me; the owner switches it back on (see "Owner's tasks"). The
   instructions now warn against it.
 
+### Emulator build (owner, 2026-11-30)
+
+- Work without the phone on a second machine (Windows, toolchain in WSL Ubuntu, emulator on
+  Windows). The arm64-only debug APK installs on the x86_64 emulator (Android 17, ARM translation
+  "Berberis") but dies at start with SIGSEGV (null pointer, in translated code). Owner: add an
+  opt-in x86_64 build. `-Ptiggidy.emulator=true` builds the core for arm64 and x86_64 and keeps
+  `lib/x86_64/`; without it the APK stays arm64-only. Checked 2026-11-30: the emulator APK starts
+  and shows "Day 1: release 0, Rust core 0"; the default APK carries only `arm64-v8a`.
+- Phone-only, still: timings, memory and heat (SPEC-pipeline criterion 3), GrapheneOS's own
+  permissions and dialogs, the owner's library.
+
 ## lyrics (SPEC-lyrics.md)
 
 Plan: `tasks/plan.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Spike data:
