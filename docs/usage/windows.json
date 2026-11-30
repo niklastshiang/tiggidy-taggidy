@@ -2,14 +2,14 @@
   "device": "windows",
   "days": {
     "2026-11-30": {
-      "active_minutes": 165,
+      "active_minutes": 223,
       "models": {
         "claude-opus-5-5": {
-          "responses": 215,
-          "input": 466,
-          "output": 191304,
-          "cache_read": 52837675,
-          "cache_write": 392904
+          "responses": 260,
+          "input": 560,
+          "output": 251986,
+          "cache_read": 75116855,
+          "cache_write": 495957
         }
       }
     }

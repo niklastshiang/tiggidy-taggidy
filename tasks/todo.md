@@ -8,6 +8,20 @@ from the kickoff follows below.
 Plan: `tasks/plan.md`. Spec and plan approved by the owner on 2026-11-30 (1a, 2a, 3a, 4a, texts
 as proposed).
 
+**Waiting for the owner (state at the end of 2026-11-30):** pipeline-1 to pipeline-6 are built
+and pushed; both emulator checkpoints and pipeline-7 are open. Decisions needed before they can
+pass:
+1. **SPEC-tags decision 1C does not hold on stock Android 17** (reopening `/proc/self/fd/<n>` is
+   refused; details under "Checkpoint: Lookups"): (a) Rust takes over a duplicated descriptor
+   (one `unsafe` call, an exception in CONSTRAINTS.md) — recommended; (b) a Kotlin read/seek/write
+   callback, no `unsafe`; (c) GrapheneOS only. Until then nothing that reads songs can be checked
+   on the emulator.
+2. **Emulator checks on this laptop's network:** its TLS inspection blocks LRCLIB and the jobs'
+   network constraint in the emulator. Another network, or debug-only trust of user CAs plus the
+   inspection CA on the emulator?
+3. **A new text:** "Alignment stopped / The lyrics models are missing or broken: <reason>" (the
+   spec asked for a notice but gave no wording).
+
 ### pipeline-1: `next_step`
 
 - Acceptance: Rust `next_step(SongFacts) -> Step` as the spec's rules: already done → `AlreadyDone`;
