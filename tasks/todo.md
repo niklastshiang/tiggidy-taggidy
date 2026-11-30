@@ -82,6 +82,39 @@ as proposed).
   says "1 song" in the singular (the accepted text has "<n> songs"). 6 tests in `BatteryTest`, one
   more each in `LibraryWorkerTest` and `SetupDebugScreenTest`.
 
+### Checkpoint: Lookups (emulator), first attempt 2026-11-30 — not passed, two blockers
+
+Setup: x86_64 emulator (Android 17, Google Play image) on the Windows laptop, the emulator build
+(`-Ptiggidy.emulator=true`), permissions by `pm grant` and `appops set --uid … MANAGE_MEDIA allow`.
+Three silent MP3s (ID3v2.4 tags, exact lengths) whose tags match LRCLIB records: "Bohemian
+Rhapsody"/Queen, 355 s (synced), "Radio (Demo Taped Remix)"/"Sylvan Esso, Demo Taped", 183 s
+(plain only), and a made-up title (nothing). Chrome's first start asks to accept its terms, which
+was not done for the owner, so the files went in by `adb push` to `Download/`; the media index
+listed them with their tags, `is_pending=0`.
+
+- **Blocker 1, the network:** this network inspects TLS (a Fortinet box re-signs `lrclib.net`,
+  `github.com`, `google.com`; issuer `FGT40FTK2109BQQ9`). WSL trusts its CA; the emulator does not.
+  The emulator's Wi-Fi stays `PARTIAL_CONNECTIVITY` (also with `captive_portal_use_https 0`), so the
+  jobs' network constraint is never met, and the app's LRCLIB requests would fail the TLS check.
+  Options: run the check on a network without inspection (home), or trust user CAs in debug builds
+  only (`network_security_config` `debug-overrides`) and install the CA on the emulator; never in
+  release. Owner to decide.
+- **Blocker 2, reading tags:** a forced run (`cmd jobscheduler run -f -n
+  androidx.work.systemjobscheduler ng.tshia.tiggidytaggidy 0`) handed the three songs to `Pipeline`,
+  and `read_tags` failed on each: `TagsException.Io: Permission denied (os error 13)`, i.e. the
+  core's reopen of `/proc/self/fd/<n>` (SPEC-tags 1C). The foreground debug path fails the same way
+  (`LyricsDebugActivity` lookup on a file pushed to `Music/TiggidyTest/`). On the Pixel 6 this path
+  worked (spike tags-1, lyrics-6). Next: `readlink` the descriptor on the emulator (FUSE path or the
+  lower file system, as apps with `MANAGE_MEDIA` may get), and try a file the media index created
+  rather than one pushed by adb.
+- **Found in the code:** `Pipeline` remembers a song as failed on any `TagsException`, so a reopen
+  that fails for every song (as here) would park the whole library until each file changes,
+  silently. Proposal: only `Unreadable`/`Unsupported` (the file itself) count as failed; `Io` ends
+  the run (`NOT_READY`) without remembering anything. Not changed yet.
+- Emulator settings changed for the check (emulator only): `settings put global
+  captive_portal_use_https 0` (and `captive_portal_mode` back to 1), `dumpsys battery set ac 1`
+  (undo: `dumpsys battery reset`). The pushed files are still on the emulator.
+
 ### pipeline-5: The service's loop
 
 - Acceptance: a loop class takes waiting songs one at a time, runs the aligner with the models'
