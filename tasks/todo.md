@@ -32,6 +32,14 @@ as proposed).
 - Verify: Robolectric tests. Files: `app/.../pipeline/`, `library/QueueDatabase.kt`.
   Dependencies: none. Size: S
 
+- **Done 2026-11-30:** `QueueDatabase` version 2 with the `pipeline` table (created on a fresh
+  file, added by `onUpgrade` from version 1); `pipeline/PipelineMemory.kt`: `recall` (Rust's
+  `Memory` for the file as it is now, `New` when the stamp differs), `remember` (`New` forgets),
+  `waiting()` (joined with the queue, so a song no longer queued is not listed; ordered by when it
+  started waiting). Only the three outcomes `next_step` reads are stored: `done` is in the tags
+  themselves and "try later" ends the run, so neither needs a row. 8 Robolectric tests in
+  `PipelineMemoryTest`, including the upgrade of a version 1 file with a queued song.
+
 ### pipeline-3: `Pipeline` in the job
 
 - Acceptance: `Pipeline.process` reads tags and the `.lrc` next to the song, asks LRCLIB at most

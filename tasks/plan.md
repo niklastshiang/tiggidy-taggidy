@@ -45,7 +45,7 @@ is asked again after 7 and 30 days only.
       and `Step`; the rules of the spec and the 7/30/never clock; table-driven tests; UniFFI export
 
 ### Phase 2: In the job
-- [ ] pipeline-2: The memory: table, `QueueDatabase` upgrade 1 → 2, read and write by URI and
+- [x] pipeline-2: The memory: table, `QueueDatabase` upgrade 1 → 2, read and write by URI and
       stamp, the waiting list with texts, survives a restart (Robolectric)
 - [ ] pipeline-3: `Pipeline : SongSink` for the job: open and read tags, the `.lrc` next to the song,
       one LRCLIB lookup, write synced lyrics or the marker in one `library.write` batch (tags'
