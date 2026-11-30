@@ -11,7 +11,6 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.abs
 import ng.tshia.tiggidytaggidy.core.Aligned
-import ng.tshia.tiggidytaggidy.core.CancelToken
 import ng.tshia.tiggidytaggidy.core.Found
 import ng.tshia.tiggidytaggidy.core.LyricsException
 import ng.tshia.tiggidytaggidy.core.Progress as AlignProgress
@@ -21,6 +20,7 @@ import ng.tshia.tiggidytaggidy.core.alignLyrics
 import ng.tshia.tiggidytaggidy.core.formatLrc
 import ng.tshia.tiggidytaggidy.core.parseLrc
 import ng.tshia.tiggidytaggidy.core.readTags
+import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
 import ng.tshia.tiggidytaggidy.lyrics.HttpLrclibHttp
 import ng.tshia.tiggidytaggidy.lyrics.LookupResult
 import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
@@ -209,35 +209,6 @@ class LyricsDebugHooks(
 ) {
     private companion object {
         const val NANOS_PER_MS = 1_000_000L
-    }
-}
-
-/**
- * A cancel request that creates the core's [CancelToken] only when the real align asks for it, so
- * tests need no native object.
- */
-class CancelHandle {
-    private var made: CancelToken? = null
-
-    /** True once [cancel] was called. */
-    @get:Synchronized
-    var isCancelled = false
-        private set
-
-    /** The core's token; cancelled at once when [cancel] came first. */
-    @Synchronized
-    fun token(): CancelToken =
-        made
-            ?: CancelToken().also {
-                made = it
-                if (isCancelled) it.cancel()
-            }
-
-    /** Asks the run to stop between two steps. */
-    @Synchronized
-    fun cancel() {
-        isCancelled = true
-        made?.cancel()
     }
 }
 

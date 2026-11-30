@@ -1,0 +1,259 @@
+package ng.tshia.tiggidytaggidy.pipeline
+
+import android.content.Context
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.core.Aligned
+import ng.tshia.tiggidytaggidy.core.AlignedLine
+import ng.tshia.tiggidytaggidy.core.LyricsException
+import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.formatLrc
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.Library
+import ng.tshia.tiggidytaggidy.library.OpenedSong
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.SongResult
+import ng.tshia.tiggidytaggidy.library.WriteOutcome
+import ng.tshia.tiggidytaggidy.library.WriteResult
+import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+private val STAMP = FileStamp(10, 20, 30)
+private const val DAY = 20_000L
+
+private class Files(private val folder: File) : Library {
+    var stamp = STAMP
+    var openFails = false
+    var outcome = WriteResult.WRITTEN
+    val batches = mutableListOf<SongResult>()
+
+    override fun openForReading(song: Song): OpenedSong {
+        check(!openFails) { "gone" }
+        val file = File(folder, song.displayName).apply { writeBytes(byteArrayOf(1)) }
+        return OpenedSong(
+            song,
+            ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY),
+            stamp,
+        )
+    }
+
+    override suspend fun write(batch: List<SongResult>): WriteOutcome {
+        batches += batch
+        return WriteOutcome(mapOf(batch.single().song.uri to outcome))
+    }
+}
+
+private class Notices : AlignmentNotice {
+    val calls = mutableListOf<String>()
+
+    override fun aligning(title: String, n: Int, m: Int) {
+        calls += "aligning $title $n/$m"
+    }
+
+    override fun progress(done: Int, total: Int) {
+        calls += "progress $done/$total"
+    }
+
+    override fun modelProblem(reason: String) {
+        calls += "model $reason"
+    }
+
+    override fun clear() {
+        calls += "clear"
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+class AlignmentLoopTest {
+    @get:Rule val folder = TemporaryFolder()
+
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val name = "loop-test-${System.nanoTime()}.db"
+    private lateinit var db: QueueDatabase
+    private lateinit var memory: PipelineMemory
+    private lateinit var files: Files
+    private val notices = Notices()
+    private val cancel = CancelHandle()
+    private var plugged = mutableListOf(true, true, true, true)
+    private val aligned = mutableListOf<String>()
+    private var failure: LyricsException? = null
+
+    private val result =
+        Aligned(listOf(AlignedLine("one", 1_000u, 0.9), AlignedLine("two", null, 0.1)), 0.5f)
+    private val lines = listOf(TimedLine(1_000u, "one"), TimedLine(null, "two"))
+
+    @Before
+    fun open() {
+        db = QueueDatabase(context, name)
+        memory = PipelineMemory(db)
+        files = Files(folder.root)
+    }
+
+    @After
+    fun cleanUp() {
+        db.close()
+        context.deleteDatabase(name)
+    }
+
+    private fun song(id: Int) =
+        Song(
+            Uri.parse("content://media/external/audio/media/$id"),
+            "Download/",
+            "song$id.mp3",
+            "audio/mpeg",
+            1,
+            id.toLong(),
+        )
+
+    private fun waiting(vararg ids: Int) {
+        SongQueue(db).enqueue("external_primary", ids.map(::song), 10)
+        ids.forEach { memory.remember(song(it).uri, STAMP, Memory.Waiting("text $it")) }
+    }
+
+    private fun run(): LoopEnd {
+        val loop =
+            AlignmentLoop(
+                files,
+                memory,
+                { fd, hint, text, progress, _ ->
+                    check(fd >= 0 && hint == "audio/mpeg")
+                    aligned += text
+                    progress.step(1u, 2u)
+                    failure?.let { throw it }
+                    result
+                },
+                { plugged.removeFirstOrNull() ?: true },
+                notices,
+                cancel,
+                { DAY },
+            )
+        return runBlocking { loop.run() }
+    }
+
+    private fun recall(id: Int) = memory.recall(song(id).uri, STAMP)
+
+    @Test
+    fun nothingWaitingEndsAtOnce() {
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(listOf("clear"), notices.calls)
+    }
+
+    @Test
+    fun waitingSongsAreAlignedOneAtATimeAndWrittenWithTheirUntimedLines() {
+        waiting(1, 2)
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(listOf("text 1", "text 2"), aligned)
+        assertEquals(listOf(song(1), song(2)), files.batches.map { it.song })
+        assertEquals(formatLrc(lines), files.batches.first().lrc)
+        assertEquals(STAMP, files.batches.first().stamp)
+        assertEquals(Memory.New, recall(1))
+        assertEquals(emptyList<WaitingSong>(), memory.waiting())
+        assertEquals(
+            listOf(
+                "aligning song1 1/2",
+                "progress 1/2",
+                "aligning song2 2/2",
+                "progress 1/2",
+                "clear",
+            ),
+            notices.calls,
+        )
+    }
+
+    @Test
+    fun unpluggingStopsBetweenSongs() {
+        waiting(1, 2)
+        plugged = mutableListOf(true, false)
+        assertEquals(LoopEnd.UNPLUGGED, run())
+        assertEquals(listOf("text 1"), aligned)
+        assertEquals(Memory.Waiting("text 2"), recall(2))
+    }
+
+    @Test
+    fun cancelStopsBeforeTheNextSong() {
+        waiting(1)
+        cancel.cancel()
+        assertEquals(LoopEnd.CANCELLED, run())
+        assertEquals(emptyList<String>(), aligned)
+    }
+
+    @Test
+    fun aChangedFileIsHandedBackToTheJob() {
+        waiting(1)
+        files.stamp = STAMP.copy(size = 11)
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(emptyList<String>(), aligned)
+        assertEquals(Memory.New, recall(1))
+    }
+
+    @Test
+    fun aSongThatCannotBeOpenedStaysWaitingAndIsTriedOncePerLoop() {
+        waiting(1)
+        files.openFails = true
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(Memory.Waiting("text 1"), recall(1))
+    }
+
+    @Test
+    fun noTextCountsAsNothingFoundAndAudioAsAFailedFile() {
+        waiting(1)
+        failure = LyricsException.NoText()
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(Memory.NoLyrics(1u, DAY), recall(1))
+
+        waiting(2)
+        failure = LyricsException.Audio("cannot decode")
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(Memory.Failed, recall(2))
+    }
+
+    @Test
+    fun aModelProblemStopsTheLoopWithANotice() {
+        waiting(1, 2)
+        failure = LyricsException.Model("mms.onnx missing")
+        assertEquals(LoopEnd.MODEL, run())
+        assertEquals(listOf("text 1"), aligned)
+        assertEquals(true, "model mms.onnx missing" in notices.calls)
+        assertEquals(Memory.Waiting("text 1"), recall(1))
+    }
+
+    @Test
+    fun aCancelInsideTheAlignmentStopsTheLoop() {
+        waiting(1, 2)
+        failure = LyricsException.Cancelled()
+        assertEquals(LoopEnd.CANCELLED, run())
+        assertEquals(Memory.Waiting("text 1"), recall(1))
+    }
+
+    @Test
+    fun everyWriteResultMapsToWhatTheLoopNeeds() {
+        // (write result, how the loop ends, what is remembered)
+        val table =
+            listOf(
+                Triple(WriteResult.CHANGED, LoopEnd.EMPTY, Memory.New),
+                Triple(WriteResult.GONE, LoopEnd.EMPTY, Memory.New),
+                Triple(WriteResult.FAILED, LoopEnd.EMPTY, Memory.Failed),
+                Triple(WriteResult.REFUSED, LoopEnd.NOT_READY, Memory.Waiting("text 1")),
+            )
+        for ((written, end, remembered) in table) {
+            memory.remember(song(1).uri, STAMP, Memory.New)
+            waiting(1)
+            files.outcome = written
+            assertEquals("$written", end, run())
+            assertEquals("$written", remembered, recall(1))
+        }
+    }
+}

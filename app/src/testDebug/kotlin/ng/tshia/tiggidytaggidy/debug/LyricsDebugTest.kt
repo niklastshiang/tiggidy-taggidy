@@ -23,6 +23,7 @@ import ng.tshia.tiggidytaggidy.core.LyricsState
 import ng.tshia.tiggidytaggidy.core.SongTags
 import ng.tshia.tiggidytaggidy.core.TagsException
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
 import ng.tshia.tiggidytaggidy.lyrics.LookupResult
 import org.junit.After
 import org.junit.Assert.assertEquals

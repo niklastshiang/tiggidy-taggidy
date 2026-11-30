@@ -131,6 +131,19 @@ listed them with their tags, `is_pending=0`.
 - Verify: Robolectric tests with fakes. Files: `app/.../pipeline/`. Dependencies: pipeline-3.
   Size: M
 
+- **Done 2026-11-30 (owner away, "mach so weit du kommst"):** `pipeline/AlignmentLoop.kt`: the
+  waiting songs one at a time, each tried at most once per loop; before each song the cancel flag
+  and the plug state; a file whose stamp changed since its text was found goes back to the job
+  (memory dropped); aligned lines are written with untimed ones as plain text, through
+  `library.write` like synced lyrics. `NoText` → `NoLyrics(1, today)`, `Audio` → failed, `Model` →
+  stop and a notice, `Cancelled` → stop; `REFUSED` → stop, `FAILED` → failed, `CHANGED`/`GONE` →
+  back to the job. `pipeline/AlignmentNotifier.kt`: "Aligning lyrics: <title> (<n> of <m>)"
+  (title = file name without extension; the tags' title is not at hand in the loop) with a
+  progress bar and Cancel, channel `alignment` (low), id 4; "Alignment stopped / The lyrics models
+  are missing or broken: <reason>" in `notices`, id 5 (a first wording, the owner's to change).
+  `CancelHandle` moved from the debug code to `lyrics/` (the native `CancelToken` cannot be made
+  under Robolectric). 10 + 5 Robolectric tests. Nothing runs it yet: that is pipeline-6.
+
 ### pipeline-6: The start from the job
 
 - Acceptance: after its run the job starts the `mediaProcessing` service when plugged in, songs

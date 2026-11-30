@@ -60,7 +60,7 @@ is asked again after 7 and 30 days only.
       same week (clock moved in a test, not on the emulator)
 
 ### Phase 3: The foreground service
-- [ ] pipeline-5: The service's loop: waiting songs one at a time, `align_lyrics` with the models'
+- [x] pipeline-5: The service's loop: waiting songs one at a time, `align_lyrics` with the models'
       directory, untimed lines written as plain text (decision 3a), the plug state re-read between
       songs, cancel; the notification "Aligning lyrics: <title> (<n> of <m>)" with Cancel; errors
       as the spec says (`NoText`, `Audio`, `Model`)
