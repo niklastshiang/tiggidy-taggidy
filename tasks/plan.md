@@ -51,7 +51,7 @@ is asked again after 7 and 30 days only.
       song is not read, see todo), one LRCLIB lookup, write synced lyrics or the marker in one `library.write` batch (tags'
       `write_synced_lyrics`, `.lrc` from `format_lrc`), mark waiting songs, map every outcome to
       `SinkResult`; replaces `PlaceholderSongSink` in the release build, the debug sink switch stays
-- [ ] pipeline-4: The battery state: `isIgnoringBatteryOptimizations`, the notice "Battery setting
+- [x] pipeline-4: The battery state: `isIgnoringBatteryOptimizations`, the notice "Battery setting
       needed to align <n> songs" (decision 2a), a row on the debug setup screen
 
 ### Checkpoint: Lookups (emulator)

@@ -12,8 +12,11 @@ import androidx.work.WorkerParameters
 import kotlinx.coroutines.CancellationException
 import ng.tshia.tiggidytaggidy.lyrics.HttpLrclibHttp
 import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
+import ng.tshia.tiggidytaggidy.pipeline.BatteryCheck
+import ng.tshia.tiggidytaggidy.pipeline.BatteryNotifier
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.pipeline.readBatteryExempt
 
 /**
  * The background job: one [LibraryRun], a follow-up run when the work budget cut it short, then the
@@ -26,6 +29,7 @@ class LibraryWorker(
     private val newRun: () -> LibraryRun,
     private val scheduler: LibraryScheduler,
     private val notice: PermissionNotice,
+    private val afterRun: () -> Unit = {},
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -40,7 +44,11 @@ class LibraryWorker(
         when (outcome) {
             null -> Unit
             is RunOutcome.PermissionMissing -> notice.show(outcome.missing)
-            else -> notice.clear()
+            else -> {
+                notice.clear()
+                // `pipeline`'s step after a run: the battery notice (later the alignment service).
+                afterRun()
+            }
         }
         if (outcome is RunOutcome.HandedOver && outcome.stop == StopReason.BUDGET) {
             // A running unique work must not be replaced by itself.
@@ -78,9 +86,17 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     private val progress by lazy { ProgressNotifier(context) }
     private val notice by lazy { PermissionNotifier(context) }
     private val mediaSource by lazy { MediaStoreSource(context) }
+    private val memory by lazy { PipelineMemory(database) }
     private val pipeline by lazy {
         val lrclib = LrclibClient(HttpLrclibHttp())
-        Pipeline(MediaLibrary(MediaStoreFiles(context)), lrclib::lookup, PipelineMemory(database))
+        Pipeline(MediaLibrary(MediaStoreFiles(context)), lrclib::lookup, memory)
+    }
+    private val battery by lazy {
+        BatteryCheck(
+            { memory.waiting().size },
+            { readBatteryExempt(context) },
+            BatteryNotifier(context),
+        )
     }
 
     /** The variant sink (debug switch on) or `pipeline`; read again for every new run. */
@@ -110,6 +126,8 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             newRun,
             LibraryScheduler(WorkManager.getInstance(context)),
             notice,
-        )
+        ) {
+            battery.update()
+        }
     }
 }

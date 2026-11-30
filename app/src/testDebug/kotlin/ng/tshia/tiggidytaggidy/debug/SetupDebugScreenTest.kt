@@ -122,6 +122,21 @@ class SetupDebugScreenTest {
     }
 
     @Test
+    fun theBatteryRowHasAButtonOnlyWhileOptimised() {
+        var opened = 0
+        var exempt by mutableStateOf(false)
+        compose.setContent {
+            SetupDebugScreen(state(), {}, batteryExempt = exempt, onBattery = { opened++ })
+        }
+        compose.onNodeWithText("Battery for alignment: optimised").assertExists()
+        compose.onNodeWithText("Open battery setting").performScrollTo().performClick()
+        assertEquals(1, opened)
+        exempt = true
+        compose.onNodeWithText("Battery for alignment: unrestricted").assertExists()
+        compose.onAllNodesWithText("Open battery setting").assertCountEquals(0)
+    }
+
+    @Test
     fun clickingTheDebugSinkButtonReportsTheOppositeValue() {
         val chosen = mutableListOf<Boolean>()
         var on by mutableStateOf(false)

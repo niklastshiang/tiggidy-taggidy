@@ -30,12 +30,14 @@ import ng.tshia.tiggidytaggidy.library.appSettingsIntent
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.manageMediaIntent
 import ng.tshia.tiggidytaggidy.library.readPermissionState
+import ng.tshia.tiggidytaggidy.pipeline.readBatteryExempt
 
 /** Debug screen: shows the permission state and asks for what is missing. */
 class SetupDebugActivity : ComponentActivity() {
     private var state by mutableStateOf(PermissionState(emptyMap(), false))
     private var interval by mutableStateOf(CheckInterval.DEFAULT)
     private var debugSink by mutableStateOf(false)
+    private var batteryExempt by mutableStateOf(false)
     private val request =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { reload() }
 
@@ -51,7 +53,10 @@ class SetupDebugActivity : ComponentActivity() {
                     ::changeInterval,
                     debugSink,
                     ::changeDebugSink,
-                )
+                    batteryExempt,
+                ) {
+                    startActivity(appSettingsIntent(packageName))
+                }
             }
         }
     }
@@ -65,6 +70,7 @@ class SetupDebugActivity : ComponentActivity() {
         state = readPermissionState(this)
         interval = checkIntervalStore(this).interval
         debugSink = debugSinkSwitch(this).on
+        batteryExempt = readBatteryExempt(this)
     }
 
     private fun changeDebugSink(on: Boolean) {
@@ -88,8 +94,9 @@ class SetupDebugActivity : ComponentActivity() {
 }
 
 /**
- * One row per requirement with a Grant button when missing, the GrapheneOS hint, and the check
- * interval: one button per choice, the current one marked "(selected)", then the debug sink toggle.
+ * One row per requirement with a Grant button when missing, the battery setting for alignment (a
+ * button to the app's Settings page while optimised), the GrapheneOS hint, and the check interval:
+ * one button per choice, the current one marked "(selected)", then the debug sink toggle.
  */
 @Composable
 fun SetupDebugScreen(
@@ -99,6 +106,8 @@ fun SetupDebugScreen(
     onInterval: (CheckInterval) -> Unit = {},
     debugSink: Boolean = false,
     onDebugSink: (Boolean) -> Unit = {},
+    batteryExempt: Boolean = false,
+    onBattery: () -> Unit = {},
 ) {
     Surface {
         Column(
@@ -111,6 +120,12 @@ fun SetupDebugScreen(
                     if (!granted) {
                         Button(onClick = { onGrant(requirement) }) { Text("Grant") }
                     }
+                }
+            }
+            Row(Modifier.padding(vertical = 4.dp)) {
+                Text("Battery for alignment: ${if (batteryExempt) "unrestricted" else "optimised"}")
+                if (!batteryExempt) {
+                    Button(onClick = onBattery) { Text("Open battery setting") }
                 }
             }
             Text("Check interval", Modifier.padding(top = 12.dp))

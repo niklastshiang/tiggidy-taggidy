@@ -88,6 +88,7 @@ class LibraryWorkerTest {
     private var sink = SongSink { SinkResult.DONE }
     private val notice = RecordingNotice()
     private var lastParams: WorkerParameters? = null
+    private var afterRuns = 0
 
     @Before
     fun setUp() {
@@ -134,7 +135,9 @@ class LibraryWorkerTest {
                             },
                             LibraryScheduler(manager),
                             notice,
-                        )
+                        ) {
+                            afterRuns++
+                        }
                     }
                 },
             )
@@ -149,6 +152,22 @@ class LibraryWorkerTest {
         assertEquals(ListenableWorker.Result.success(), build().doWork())
         permissions = PermissionState(emptyMap(), false)
         assertEquals(ListenableWorker.Result.success(), build().doWork())
+    }
+
+    @Test
+    fun pipelinesStepFollowsEveryRunThatGotPastThePermissions() = runBlocking {
+        build().doWork()
+        assertEquals(1, afterRuns)
+        plugged = false
+        build().doWork()
+        assertEquals(2, afterRuns)
+        permissions = PermissionState(emptyMap(), false)
+        build().doWork()
+        assertEquals(2, afterRuns)
+        permissions = PermissionState(Requirement.entries.associateWith { true }, false)
+        failing = true
+        build().doWork()
+        assertEquals(2, afterRuns)
     }
 
     @Test

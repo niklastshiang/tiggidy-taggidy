@@ -59,8 +59,7 @@ as proposed).
   hands songs to `Pipeline` (one `QueueDatabase` for the queue and the memory, one `LrclibClient`
   per process for its rate limit) unless the debug sink is on. `PlaceholderSongSink` is unused
   now but stays: deleting it deletes `SongSinkTest.kt`, and the floor guard blocks any deleted test
-  file (no reason in a commit message lets it pass). **Owner:** remove both (a registered exception
-  in CONSTRAINTS.md, or a guard rule that accepts a reason), or keep them. **Changed:** the `.lrc` next to a song is not read (spec amended): another app's is
+  file (no reason in a commit message lets it pass). **Owner, 2026-11-30: keep both.** **Changed:** the `.lrc` next to a song is not read (spec amended): another app's is
   invisible (library-9), the app's own only exists next to tags it wrote. 15 Robolectric tests in
   `PipelineTest` with a fake library and lookup and the real Rust `next_step`.
 
@@ -71,6 +70,15 @@ as proposed).
   granted or nothing waits); a row on the debug setup screen with a button to the system page.
 - Verify: Robolectric tests. Files: `app/.../pipeline/`, `debug/SetupDebugScreen.kt`.
   Dependencies: pipeline-3. Size: S
+
+- **Done 2026-11-30:** `pipeline/Battery.kt`: `readBatteryExempt` (`PowerManager`),
+  `BatteryNotifier` (channel `notices`, id 3, opens the app's page in Settings, only-alert-once;
+  logged without POST_NOTIFICATIONS) and `BatteryCheck`, which shows or clears the notice and says
+  whether the service may start (for pipeline-6). `LibraryWorker` takes an `afterRun` step, run
+  after every run that got past the permissions; the factory passes the battery check. Debug setup
+  screen: "Battery for alignment: optimised/unrestricted" with "Open battery setting". The title
+  says "1 song" in the singular (the accepted text has "<n> songs"). 6 tests in `BatteryTest`, one
+  more each in `LibraryWorkerTest` and `SetupDebugScreenTest`.
 
 ### pipeline-5: The service's loop
 
