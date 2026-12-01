@@ -55,9 +55,9 @@ is asked again after 7 and 30 days only.
       needed to align <n> songs" (decision 2a), a row on the debug setup screen
 
 ### Checkpoint: Lookups (emulator)
-- [ ] On the emulator: a downloaded song with synced lyrics on LRCLIB gets them without a tap; a
+- [x] On the emulator: a downloaded song with synced lyrics on LRCLIB gets them without a tap; a
       song with only plain lyrics is marked waiting; one without lyrics is not asked again in the
-      same week (clock moved in a test, not on the emulator)
+      same week (clock moved in a test, not on the emulator) — passed 2026-12-01 (tasks/todo.md)
 
 ### Phase 3: The foreground service
 - [x] pipeline-5: The service's loop: waiting songs one at a time, `align_lyrics` with the models'

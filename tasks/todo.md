@@ -8,25 +8,22 @@ from the kickoff follows below.
 Plan: `tasks/plan.md`. Spec and plan approved by the owner on 2026-11-30 (1a, 2a, 3a, 4a, texts
 as proposed).
 
-**Waiting for the owner (state at the end of 2026-11-30):** pipeline-1 to pipeline-6 are built
-and pushed; both emulator checkpoints and pipeline-7 are open. Decisions needed before they can
-pass:
-1. ~~**SPEC-tags decision 1C does not hold on stock Android 17**~~ **Decided 2026-12-01 (owner):
-   (a)**, built the same day: the crate `core/fd` (`tiggidy-fd`) borrows the descriptor Kotlin
-   keeps open and duplicates it, the one `unsafe` call (CONSTRAINTS.md exception E1, approved in
-   the commit by `Exception-approved: E1 - …`; the floor guard learned that line, owner's choice
-   over an `#[allow]` in `tiggidy-core`). Kotlin is unchanged. **Seen on the emulator
-   (2026-12-01):** `LyricsDebugActivity` `lookup` on `Music/TiggidyTest/tiggidy-emu-fg.mp3` read
-   the tags (title, artist, album, 183 s) where it failed with `EACCES` the day before; LRCLIB
-   then failed the TLS check (2). Forced runs of the library job ended `SUCCESS` without handing
-   a song to `Pipeline` (no `TiggidyPipeline` line, also after a new song in `Download/`): not
-   looked into yet, part of the lookups checkpoint. Still to see: the lookups on the emulator
-   (blocked by 2).
-2. **Emulator checks on this laptop's network:** its TLS inspection blocks LRCLIB and the jobs'
-   network constraint in the emulator. Another network, or debug-only trust of user CAs plus the
-   inspection CA on the emulator?
-3. **A new text:** "Alignment stopped / The lyrics models are missing or broken: <reason>" (the
-   spec asked for a notice but gave no wording).
+**State on 2026-12-01:** pipeline-1 to pipeline-6 are built; the lookups checkpoint passed on the
+emulator (below); the alignment checkpoint and pipeline-7 are open. The three decisions of
+2026-11-30 are made (owner, 2026-12-01):
+1. **SPEC-tags decision 1C did not hold on stock Android 17 → (a)**: the crate `core/fd`
+   (`tiggidy-fd`) borrows the descriptor Kotlin keeps open and duplicates it, the one `unsafe`
+   call (CONSTRAINTS.md exception E1, approved in the commit by `Exception-approved: E1 - …`; the
+   floor guard learned that line, owner's choice over an `#[allow]` in `tiggidy-core`). Kotlin is
+   unchanged. Commit 5ed4766, CI green.
+2. **Emulator checks behind this laptop's TLS inspection → (b)** (SPEC-pipeline decision 7):
+   `res/xml/network_security_config.xml` trusts user CAs in `debug-overrides` only
+   (`NetworkSecurityConfigTest`); the Fortinet CA (`FGT40FTK2109BQQ9`, exported from the Windows
+   root store) is installed as a user CA on the emulator (Settings → Security & privacy → More
+   security & privacy → Encryption & credentials → Install a certificate → CA certificate). The
+   emulator's network stays `PARTIAL_CONNECTIVITY`, so jobs are still forced.
+3. **The model notice → as proposed** (SPEC-pipeline decision 6): "Alignment stopped" / "The
+   lyrics models are missing or broken: <reason>", already what `AlignmentNotifier` shows.
 
 ### pipeline-1: `next_step`
 
@@ -141,6 +138,28 @@ listed them with their tags, `is_pending=0`.
 - Emulator settings changed for the check (emulator only): `settings put global
   captive_portal_use_https 0` (and `captive_portal_mode` back to 1), `dumpsys battery set ac 1`
   (undo: `dumpsys battery reset`). The pushed files are still on the emulator.
+
+### Checkpoint: Lookups (emulator), second attempt 2026-12-01 — passed
+
+Same emulator, after decisions 1 (a) and 2 (b) above, with the debug build of that day (user CAs
+trusted, the inspection CA installed) and `dumpsys battery set ac 1` again (an emulator restart
+resets it; unplugged, a run only queues: `QueuedOnly`, which is why the forced runs earlier that
+day handed nothing to `Pipeline`). Jobs forced by their current ids (`dumpsys jobscheduler`; after
+a reinstall the app must be started once to register them; the periodic job delays a forced run,
+the trigger job runs it).
+
+- **Synced:** `tiggidy-emu-copy.mp3` (a copy of the synced song, new in `Download/`) →
+  `WRITTEN, lrc CREATED` without a tap; `tiggidy-emu-copy.lrc` starts `[00:00.05]Is this the real
+  life? …`.
+- **Plain only:** `tiggidy-emu-plain2.mp3` and `Music/TiggidyTest/tiggidy-emu-fg.mp3` are waiting;
+  the notice "Battery setting needed to align 2 songs" shows (the app is not battery-exempt).
+- **Nothing:** `tiggidy-emu-nothing2.mp3` → "nothing found; asked again from day 20795" (today +
+  7, decision 4a); the week itself is in `PipelineTest` with a moved clock.
+- **Left over from the first attempt:** the three original test songs are remembered as failed,
+  from the run before the `Io` fix of 2026-11-30 (the bug never reached a phone); they stay
+  skipped until the files change. The new copies were used instead.
+- `LyricsDebugActivity` `lookup`: LRCLIB answered (plain, 93 lines, 438 ms) through the inspection
+  CA.
 
 ### pipeline-5: The service's loop
 

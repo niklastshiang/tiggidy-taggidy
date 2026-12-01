@@ -148,3 +148,15 @@ and Rust (`next_step`, UniFFI). No new dependency.
 5. **Notification texts** (English as a first version, as for `library`): "Aligning lyrics: <title>
    (<n> of <m>)" with a Cancel button while the service runs; "Battery setting needed to align
    <n> songs" when 2a applies. The wording is the owner's (accepted as proposed).
+
+## Decisions (owner, 2026-12-01)
+
+6. **The model notice** (for `Model` in the rules above): title "Alignment stopped", text "The
+   lyrics models are missing or broken: <reason>", in the `notices` channel (accepted as proposed).
+7. **Emulator checks behind TLS inspection** (the work laptop's network re-signs every HTTPS
+   connection with its own CA, which the emulator does not trust): (b) debug builds trust the
+   user's CAs (`debug-overrides` in `res/xml/network_security_config.xml`; Android applies them only
+   to debuggable builds, so release builds trust the system CAs alone), and the inspection CA is
+   installed as a user CA on the emulator only, never on the phone. Turned down: (a) running the
+   emulator checks only on a network without inspection. Jobs with a network constraint still need
+   a forced run there when the emulator's Wi-Fi stays unvalidated.
