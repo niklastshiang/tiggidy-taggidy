@@ -14,14 +14,14 @@
       }
     },
     "2026-12-01": {
-      "active_minutes": 125,
+      "active_minutes": 132,
       "models": {
         "claude-opus-5-5": {
-          "responses": 171,
-          "input": 384,
-          "output": 108871,
-          "cache_read": 33861581,
-          "cache_write": 245225
+          "responses": 177,
+          "input": 400,
+          "output": 112189,
+          "cache_read": 35652532,
+          "cache_write": 248701
         }
       }
     }

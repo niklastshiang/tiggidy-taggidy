@@ -190,7 +190,11 @@ Two songs waiting from the lookups checkpoint: `Music/TiggidyTest/tiggidy-emu-fg
   named after the song, so it reads well enough.
 - Emulator state left: plugged in (`dumpsys battery set ac 1`), exempt, models downloaded, 4 GB.
 
-### Finding: alignment on silence (2026-12-01) — waiting for the owner
+### Finding: alignment on silence (2026-12-01) — decided: (a), (b) checked before pipeline-7
+
+**Owner, 2026-12-01:** (a) leave the alignment as it is for now; (b) the confidence floor is
+checked against the spike's 11 songs before pipeline-7 (task lyrics-7 in `tasks/plan.md`), and the
+result goes back to the owner before any code changes.
 
 `LyricsDebugActivity` `align` on the silent `tiggidy-emu-fg.mp3` (79 lines after cleaning):
 `timed_share=0.873`, 275 s, peak 2566 MB. Every timed line has `conf` 0.009–0.015 (mean character
