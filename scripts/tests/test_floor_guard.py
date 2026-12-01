@@ -212,6 +212,39 @@ class Constraints(unittest.TestCase):
         row = "| W1 | coverage | core/src/x.rs | reason | owner | 2027-01-01 |"
         self.assertIn("new-exception", rules(diff_for("CONSTRAINTS.md", [row])))
 
+    def test_an_approval_in_the_message_lets_exactly_that_row_pass(self):
+        rows = ["| E1 | unsafe | core/fd/ | reason | owner | 2027-12-01 |",
+                "| W2 | coverage | core/src/x.rs | reason | owner | 2027-01-01 |"]
+        message = "Add the crate\n\nException-approved: E1 - owner, 2026-12-01, option (a)\n"
+        approved = floor_guard.approved_exceptions(message)
+        self.assertEqual(approved, {"E1"})
+        self.assertEqual(floor_guard.check(diff_for("CONSTRAINTS.md", rows[:1]), approved=approved), [])
+        findings = floor_guard.check(diff_for("CONSTRAINTS.md", rows), approved=approved)
+        self.assertEqual([(r, t[:4]) for r, _, t in findings], [("new-exception", "| W2")])
+
+    def test_an_approval_line_needs_a_decision(self):
+        for line in [
+            "Exception-approved: E1",
+            "Exception-approved: E1 -",
+            "Exception-approved: E1 -   ",
+            "  Exception-approved: E1 - indented",
+            "exception-approved: E1 - lower case",
+            "Exception-approved: X1 - not an exception id",
+        ]:
+            with self.subTest(line=line):
+                self.assertEqual(floor_guard.approved_exceptions(line), set())
+        for dash in ["-", "–", "—"]:
+            self.assertEqual(floor_guard.approved_exceptions(f"Exception-approved: W3 {dash} ok"),
+                             {"W3"})
+
+    def test_deferred_exceptions_are_left_to_the_commit_msg_hook(self):
+        row = "| E1 | unsafe | core/fd/ | reason | owner | 2027-12-01 |"
+        self.assertEqual(floor_guard.check(diff_for("CONSTRAINTS.md", [row]), defer_exceptions=True), [])
+        # Deferring touches no other rule.
+        loosened = diff_for("CONSTRAINTS.md", [Constraints.ROW.format(90)], [Constraints.ROW.format(95)])
+        self.assertIn("threshold-loosened",
+                      {r for r, _, _ in floor_guard.check(loosened, defer_exceptions=True)})
+
 
 class CommandLine(unittest.TestCase):
     def run_guard(self, cwd):
@@ -273,6 +306,29 @@ class CommandLine(unittest.TestCase):
             self.assertEqual(self.guard(tmp, "--base", base).returncode, 1)
             self.git(tmp, "commit", "-q", "--amend", "-m",
                      "drop it\n\nTest-deleted: tests/old.rs - covered elsewhere")
+            self.assertEqual(self.guard(tmp, "--base", base).returncode, 0)
+
+    def test_a_new_exception_passes_with_its_approval_from_the_hook_or_ci(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.repo_with_a_test(tmp)
+            base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=tmp, capture_output=True,
+                                  text=True, check=True).stdout.strip()
+            Path(tmp, "CONSTRAINTS.md").write_text(
+                "| ID | Rule |\n|----|------|\n| E1 | unsafe | core/fd/ | why | owner | 2027-12-01 |\n"
+            )
+            self.git(tmp, "add", "CONSTRAINTS.md")
+            self.assertEqual(self.guard(tmp).returncode, 1)
+            self.assertEqual(self.guard(tmp, "--defer-exceptions").returncode, 0)
+            message = Path(tmp, "MSG")
+            message.write_text("Add E1\n")
+            self.assertEqual(self.guard(tmp, "--message", str(message)).returncode, 1)
+            message.write_text("Add E1\n\nException-approved: E1 - owner, 2026-12-01\n")
+            self.assertEqual(self.guard(tmp, "--message", str(message)).returncode, 0)
+            message.unlink()
+            self.git(tmp, "commit", "-q", "-m", "Add E1")
+            self.assertEqual(self.guard(tmp, "--base", base).returncode, 1)
+            self.git(tmp, "commit", "-q", "--amend", "-m",
+                     "Add E1\n\nException-approved: E1 - owner, 2026-12-01")
             self.assertEqual(self.guard(tmp, "--base", base).returncode, 0)
 
     def test_exit_code_two_outside_git(self):

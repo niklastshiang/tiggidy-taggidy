@@ -1180,8 +1180,13 @@ dependencies = [
  "rustfft",
  "serde_json",
  "symphonia",
+ "tiggidy-fd",
  "uniffi",
 ]
+
+[[package]]
+name = "tiggidy-fd"
+version = "0.0.0"
 
 [[package]]
 name = "toml"

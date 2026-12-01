@@ -1,27 +1,24 @@
-//! Reopening a file descriptor Kotlin owns (SPEC-tags decision 1C): Kotlin keeps the descriptor and
-//! closes it, Rust opens its own handle on `/proc/self/fd/<n>`.
+//! The song file behind a descriptor Kotlin owns (SPEC-tags decision 1): Kotlin keeps the
+//! descriptor open during the call and closes it; the core works on its own duplicate
+//! (`tiggidy_fd`, CONSTRAINTS.md exception E1), from the start of the file.
 
-use std::fs::{File, OpenOptions};
+use std::fs::File;
+use std::io::Seek;
 
 use super::TagsError;
 
-/// Opens a new handle on the file behind descriptor number `fd`, read-only or read and write.
-///
-/// The descriptor itself stays open and belongs to the caller.
+/// The core's own handle on the file behind descriptor number `fd`, rewound to the start. It reads,
+/// and writes when `fd` allows writing; the descriptor itself stays the caller's.
 ///
 /// # Errors
 ///
-/// `TagsError::Io` for a negative number, a number that is not open, or a file the descriptor's
-/// mode does not allow opening that way.
-pub(crate) fn reopen(fd: i32, write: bool) -> Result<File, TagsError> {
-    if fd < 0 {
-        return Err(TagsError::Io(format!("invalid file descriptor {fd}")));
-    }
-    OpenOptions::new()
-        .read(true)
-        .write(write)
-        .open(format!("/proc/self/fd/{fd}"))
-        .map_err(|e| TagsError::Io(e.to_string()))
+/// `TagsError::Io` for a negative number, a number that is not open, or a descriptor that cannot
+/// seek (a pipe, say).
+pub(crate) fn duplicate(fd: i32) -> Result<File, TagsError> {
+    let io = |e: std::io::Error| TagsError::Io(e.to_string());
+    let mut file = tiggidy_fd::duplicate(fd).map_err(io)?;
+    file.rewind().map_err(io)?;
+    Ok(file)
 }
 
 #[cfg(test)]
@@ -45,65 +42,55 @@ mod tests {
 
     impl Drop for Temp {
         fn drop(&mut self) {
-            let _ = std::fs::set_permissions(
-                &self.0,
-                std::os::unix::fs::PermissionsExt::from_mode(0o644),
-            );
             let _ = std::fs::remove_file(&self.0);
         }
     }
 
     #[test]
-    fn reopens_read_only_and_reads_the_same_bytes() {
+    fn reads_from_the_start_wherever_the_caller_left_the_offset() {
         let temp = Temp::new("ro", b"hello fd");
-        let original = File::open(&temp.0).expect("opens");
-        let mut again = reopen(original.as_raw_fd(), false).expect("reopens");
+        let mut original = File::open(&temp.0).expect("opens");
+        let mut skipped = [0; 6];
+        original.read_exact(&mut skipped).expect("moves the offset");
+        let mut again = duplicate(original.as_raw_fd()).expect("duplicates");
         let mut text = String::new();
         again.read_to_string(&mut text).expect("reads");
         assert_eq!(text, "hello fd");
     }
 
     #[test]
-    fn reopens_read_write_and_writes() {
+    fn writes_through_a_read_write_descriptor() {
         let temp = Temp::new("rw", b"abc");
-        let original = OpenOptions::new()
+        let original = std::fs::OpenOptions::new()
             .read(true)
             .write(true)
             .open(&temp.0)
             .expect("opens");
-        let mut again = reopen(original.as_raw_fd(), true).expect("reopens");
+        let mut again = duplicate(original.as_raw_fd()).expect("duplicates");
         again.write_all(b"xyz").expect("writes");
         drop(again);
         assert_eq!(std::fs::read(&temp.0).expect("reads"), b"xyz");
     }
 
     #[test]
-    fn read_write_on_a_read_only_file_fails() {
+    fn writing_through_a_read_only_descriptor_fails() {
         let temp = Temp::new("denied", b"abc");
-        std::fs::set_permissions(&temp.0, std::os::unix::fs::PermissionsExt::from_mode(0o444))
-            .expect("chmod");
         let original = File::open(&temp.0).expect("opens");
-        // Running as root would ignore the mode bits; the descriptor is read-only either way.
-        let result = reopen(original.as_raw_fd(), true);
-        if !is_root() {
-            assert!(matches!(result, Err(TagsError::Io(_))));
-        }
-    }
-
-    fn is_root() -> bool {
-        std::fs::read_to_string("/proc/self/status")
-            .is_ok_and(|s| s.lines().any(|l| l.starts_with("Uid:\t0\t")))
+        let mut again = duplicate(original.as_raw_fd()).expect("duplicates");
+        assert!(again.write_all(b"xyz").is_err());
     }
 
     #[test]
     fn a_negative_number_fails() {
-        assert!(matches!(reopen(-1, false), Err(TagsError::Io(_))));
+        assert!(matches!(duplicate(-1), Err(TagsError::Io(_))));
     }
 
     #[test]
-    fn a_number_that_is_not_open_fails() {
-        // A closed descriptor's number can be reused at once by a test running in parallel, so the
-        // test uses a number far above any open-file limit instead.
-        assert!(matches!(reopen(i32::MAX, false), Err(TagsError::Io(_))));
+    fn a_descriptor_that_cannot_seek_fails() {
+        let (reader, _writer) = std::io::pipe().expect("makes a pipe");
+        assert!(matches!(
+            duplicate(reader.as_raw_fd()),
+            Err(TagsError::Io(_))
+        ));
     }
 }

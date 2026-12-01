@@ -15,7 +15,7 @@ not.
 - No build output or large binaries in git: build directories, `*.apk`, `*.aab`, `*.aar`, `*.so`, keystores (`*.jks`, `*.keystore`, `*.p12`), audio files and model weights (`*.onnx`, `*.ort`, `*.safetensors`) are in `.gitignore`
 - This file does not get weakened to make a change pass
 
-Checked by `python3 scripts/floor_guard.py` (diff-based, exit 0 clean / 1 violation / 2 guard could not run), ported from the reference in `agent-skills/constraint-driven-development/references/floor-guard.md` by way of Stickler's port. The reason for a deleted test file is a line in the commit message, one per file: `Test-deleted: <path> - <reason>`. The pre-commit check runs before the message exists, so `.githooks/commit-msg` checks deleted test files against it, and CI against the messages of the pushed commits (owner, 2026-11-30).
+Checked by `python3 scripts/floor_guard.py` (diff-based, exit 0 clean / 1 violation / 2 guard could not run), ported from the reference in `agent-skills/constraint-driven-development/references/floor-guard.md` by way of Stickler's port. The reason for a deleted test file is a line in the commit message, one per file: `Test-deleted: <path> - <reason>`. The pre-commit check runs before the message exists, so `.githooks/commit-msg` checks deleted test files against it, and CI against the messages of the pushed commits (owner, 2026-11-30). A new row in *Exceptions* passes the same way, only after the owner agreed to it in the session: one line per row, `Exception-approved: <ID> - <the owner's decision and date>` (owner, 2026-12-01).
 
 ## Enforced with numbers
 
@@ -49,3 +49,4 @@ Reasons:
 
 | ID | Rule | Path | Reason | Owner | Expires |
 |----|------|------|--------|-------|---------|
+| E1 | No `unsafe` (`unsafe_code = "forbid"` in `core/Cargo.toml`) | `core/fd/` (its own crate; `tiggidy-core` keeps `forbid`) | Stock Android 17 refuses to reopen `/proc/self/fd/<n>` (`spikes/proc-fd/RESULTS.md`), so the core duplicates the descriptor Kotlin keeps open: one `unsafe` call, `BorrowedFd::borrow_raw`, with a `SAFETY` comment (SPEC-tags decision 1) | owner, 2026-12-01 | 2027-12-01 (renewed or removed then) |

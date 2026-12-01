@@ -19,7 +19,7 @@ read.
 pub struct Pcm { pub samples: Vec<f32>, pub rate: u32, pub channels: u16 } // interleaved, -1.0..=1.0
 pub enum Target { Speech, Separation } // Speech: 16 kHz mono; Separation: 44.1 kHz stereo
 
-/// Decodes the whole song and converts it to the target; the reader is the reopened file (tags' fd.rs).
+/// Decodes the whole song and converts it to the target; the reader is the duplicated descriptor (tags' fd.rs).
 pub fn decode<R: Read + Seek + Send + Sync + 'static>(reader: R, hint: Option<&str>, target: Target)
     -> Result<Decoded, AudioError>;
 pub struct Decoded { pub pcm: Pcm, pub source_rate: u32, pub source_channels: u16,

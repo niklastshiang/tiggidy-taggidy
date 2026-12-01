@@ -8,13 +8,17 @@ port (GPL-3.0-or-later, same owner) to this project's languages: Rust, Kotlin an
 scripts.
 
 Usage: python scripts/floor_guard.py [--base <ref>] [--message <file>] [--defer-deletions]
-       (default base: HEAD = uncommitted work)
+       [--defer-exceptions]   (default base: HEAD = uncommitted work)
 
 A deleted test file passes only with a reason in the commit message (CONSTRAINTS.md), one line
 per file:  Test-deleted: <path> - <reason>
 The commit-msg hook gives the message (--message); with --base the messages of the commits
 since the base count. The pre-commit check runs before a message exists and passes
 --defer-deletions, leaving that one rule to the commit-msg hook (owner, 2026-11-30).
+
+A new row in the Exceptions table of CONSTRAINTS.md passes the same way, once the owner agreed
+to it, one line per row:  Exception-approved: <ID> - <the owner's decision and date>
+The pre-commit check passes --defer-exceptions for it (owner, 2026-12-01).
 """
 
 from __future__ import annotations
@@ -82,9 +86,13 @@ BINARIES = re.compile(
     r"|jks|keystore|p12)$",
     re.IGNORECASE,
 )
-EXCEPTION_ROW = re.compile(r"^\| *(W|E)\d+ *\|")
+EXCEPTION_ROW = re.compile(r"^\| *((?:W|E)\d+) *\|")
 # "Test-deleted: <path> - <reason>" (hyphen, en or em dash); the reason must not be empty.
 DELETION_REASON = re.compile(r"^Test-deleted:[ \t]*(\S+)[ \t]+[-–—][ \t]+\S", re.MULTILINE)
+# "Exception-approved: <ID> - <decision>"; the decision must not be empty.
+EXCEPTION_APPROVAL = re.compile(
+    r"^Exception-approved:[ \t]*((?:W|E)\d+)[ \t]+[-–—][ \t]+\S", re.MULTILINE
+)
 
 MIN_BEFORE = re.compile(
     r"(>=|>|≥|at least|minimum|\bmin\b|no less than|not fall|not drop|mindestens"
@@ -180,11 +188,22 @@ def deletion_reasons(message: str) -> set[str]:
     return {m.group(1) for m in DELETION_REASON.finditer(message)}
 
 
+def approved_exceptions(message: str) -> set[str]:
+    """The IDs of the Exceptions rows a commit message says the owner approved."""
+    return {m.group(1) for m in EXCEPTION_APPROVAL.finditer(message)}
+
+
 def check(
-    diff: str, reasons: set[str] | frozenset[str] = frozenset(), *, defer_deletions: bool = False
+    diff: str,
+    reasons: set[str] | frozenset[str] = frozenset(),
+    *,
+    defer_deletions: bool = False,
+    approved: set[str] | frozenset[str] = frozenset(),
+    defer_exceptions: bool = False,
 ) -> list[tuple[str, str, str]]:
     """The findings of `diff`; a deleted test file in `reasons` passes, and with
-    `defer_deletions` deleted test files are left to the commit-msg hook."""
+    `defer_deletions` deleted test files are left to the commit-msg hook. Likewise a new
+    Exceptions row whose ID is in `approved`, and every new row with `defer_exceptions`."""
     added, removed, deleted, created = parse_diff(diff)
     findings: list[tuple[str, str, str]] = []
 
@@ -207,7 +226,8 @@ def check(
             flag("test-made-easier", ln.file, ln.text)
         if SECRETS.search(ln.text):
             flag("secret", ln.file, "<redacted>")
-        if is_constraints(ln.file) and EXCEPTION_ROW.match(ln.text.strip()):
+        row = EXCEPTION_ROW.match(ln.text.strip()) if is_constraints(ln.file) else None
+        if row and not defer_exceptions and row.group(1) not in approved:
             flag("new-exception", ln.file, ln.text)
 
     for f in deleted:
@@ -300,20 +320,31 @@ def main() -> None:
         action="store_true",
         help="leave deleted test files to the commit-msg hook (pre-commit, no message yet)",
     )
+    parser.add_argument(
+        "--defer-exceptions",
+        action="store_true",
+        help="leave new Exceptions rows to the commit-msg hook (pre-commit, no message yet)",
+    )
     args = parser.parse_args()
     diff, merge_base = collect_diff(args.base)
-    reasons: set[str] = set()
+    messages: list[str] = []
     if args.message:
         try:
-            reasons |= deletion_reasons(Path(args.message).read_text(encoding="utf-8"))
+            messages.append(Path(args.message).read_text(encoding="utf-8"))
         except OSError as e:
             bail(f"could not read the commit message: {e}")
     if args.base != "HEAD":
         log = git(["log", "--format=%B", f"{merge_base}..HEAD"])
         if log is None:
             bail("could not read the commit messages")
-        reasons |= deletion_reasons(log)
-    findings = check(diff, reasons, defer_deletions=args.defer_deletions)
+        messages.append(log)
+    findings = check(
+        diff,
+        {path for m in messages for path in deletion_reasons(m)},
+        defer_deletions=args.defer_deletions,
+        approved={row for m in messages for row in approved_exceptions(m)},
+        defer_exceptions=args.defer_exceptions,
+    )
     if not findings:
         print("floor-guard: clean")
         sys.exit(0)

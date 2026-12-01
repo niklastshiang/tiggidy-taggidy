@@ -46,12 +46,15 @@ fn lyrics_done(lyrics: LyricsState, lrc_next_to_it: Option<String>) -> bool;
 ```
 
 The functions are exported through UniFFI. **Kotlin keeps the descriptor** (`ParcelFileDescriptor.fd`)
-open during the call and closes it afterwards; Rust reopens the same file by the path
-`/proc/self/fd/<n>` with `std::fs::OpenOptions` (read, or read and write), so the core needs no
-`unsafe` (owner, 2026-11-29; this amends ADR 0002's "Rust owns the descriptor"). Whether that
-reopen works for files behind Android's media FUSE layer, for reading and after a write request,
-also from a background job, is settled by a spike first (plan: `tags-1`). `write_synced_lyrics` is what `library`'s `SongResult.edit`
-calls for every song; it writes the lyrics field (and `SYLT` for MP3).
+open during the call and closes it afterwards. Rust borrows the descriptor number for the call
+and takes its own duplicate (`dup`, close-on-exec), which it owns, rewinds to the start and closes
+when done (owner, 2026-12-01, decision 1 below; ADR 0002's "Rust owns the descriptor" holds for
+the duplicate). Borrowing a raw descriptor number is the project's one `unsafe` call; it lives in
+the crate `core/fd` alone (CONSTRAINTS.md, exception E1), and `tiggidy-core` stays at
+`unsafe_code = forbid`. The duplicate shares the file offset with Kotlin's descriptor, which
+Kotlin does not use after the call. `write_synced_lyrics` is what `library`'s `SongResult.edit`
+calls for every song; it writes the lyrics field (and `SYLT` for MP3); the descriptor must allow
+writing.
 
 ### Rules (tested)
 
@@ -98,7 +101,8 @@ scripts/check.sh task        # before every commit (cargo llvm-cov ≥ 95 %, Kot
 ```
 core/src/tags/mod.rs      read_tags, write_synced_lyrics, lyrics_done, the UniFFI exports
 core/src/tags/lrc.rs      parse_lrc, format_lrc
-core/src/tags/fd.rs       reopen /proc/self/fd/<n> (read, or read and write)
+core/src/tags/fd.rs       the song file behind Kotlin's descriptor: a rewound duplicate
+core/fd/                  tiggidy-fd: duplicate a borrowed descriptor number (the one `unsafe`, E1)
 core/tests/tags_*.rs      round trips on generated files
 app/…/library/            SongResult.edit calls write_synced_lyrics for MP3 (one call site)
 ```
@@ -116,9 +120,9 @@ Plain functions on values; `lofty` and the descriptor stay at the edges. Errors 
   a few silent frames, a FLAC with STREAMINFO, Ogg and Opus pages with their headers, a minimal
   MP4), because audio files stay out of git (CONSTRAINTS.md, floor). Each: write, read back,
   check the lyrics and that the audio bytes after the tag are unchanged.
-- **Coverage:** Rust lines ≥ 95 % (CONSTRAINTS.md). The reopen is covered on the host: a test
-  opens a file, passes its raw descriptor number (`AsRawFd`, safe) and reopens it by
-  `/proc/self/fd/<n>`.
+- **Coverage:** Rust lines ≥ 95 % (CONSTRAINTS.md). The duplicate is covered on the host: a test
+  opens a file, passes its raw descriptor number (`AsRawFd`, safe), reads and writes through the
+  duplicate from the start, and uses the original after the duplicate is closed.
 - **Kotlin:** one Robolectric/JVM test calls `read_tags` through UniFFI on a generated file
   (the host library is built as for `MainActivityTest`).
 - **On the owner's phone:** the debug sink (SPEC-library) writes a real `SYLT` with two lines
@@ -157,10 +161,12 @@ Plain functions on values; `lofty` and the descriptor stay at the edges. Errors 
 
 ## Decisions (owner, 2026-11-29)
 
-1. **How Rust gets the file:** option C, reopen `/proc/self/fd/<n>` by path; no `unsafe`, Kotlin
-   keeps and closes the descriptor. Settled first by the spike `tags-1` on the owner's phone; if
-   it fails, the question goes back to the owner (A: one registered `unsafe` exception; B: a
-   callback interface).
+1. **How Rust gets the file:** option A since 2026-12-01: Rust duplicates the descriptor Kotlin
+   keeps open, one `unsafe` call in its own crate `core/fd`, registered as exception E1 in
+   CONSTRAINTS.md; Kotlin keeps and closes its descriptor as before. Until then option C (reopen
+   `/proc/self/fd/<n>` by path, no `unsafe`), which worked on the owner's phone (spike `tags-1`)
+   but is refused on stock Android 17 for every file (`EACCES`, spike `proc-fd`); B (a callback
+   interface) and GrapheneOS-only were turned down.
 2. **Instrumental marker:** option A, the `.lrc` line `[00:00.00]♪ Instrumental ♪`; no tag.
 3. Where the instrumental decision comes from is the `lyrics` spec's.
 4. **Embedded LRC in every format** (2026-11-29, after the phone check: Booming reads lyrics only

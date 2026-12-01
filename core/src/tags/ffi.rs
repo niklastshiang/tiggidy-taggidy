@@ -1,7 +1,7 @@
 //! The functions Kotlin calls through `UniFFI`: thin wrappers over the tags module that take a file
-//! descriptor number (reopened with `fd::reopen`) or owned values.
+//! descriptor number (duplicated with `fd::duplicate`) or owned values.
 
-use super::fd::reopen;
+use super::fd::duplicate;
 use super::lrc::{self, Lrc};
 use super::{LyricsState, SongTags, TagsError, TimedLine, read_tags_from, write_synced_lyrics_to};
 
@@ -9,10 +9,10 @@ use super::{LyricsState, SongTags, TagsError, TimedLine, read_tags_from, write_s
 ///
 /// # Errors
 ///
-/// The errors of `reopen` and `read_tags_from`.
+/// The errors of `duplicate` and `read_tags_from`.
 #[uniffi::export]
 pub fn read_tags(fd: i32) -> Result<SongTags, TagsError> {
-    read_tags_from(&mut reopen(fd, false)?)
+    read_tags_from(&mut duplicate(fd)?)
 }
 
 /// Writes `lines` as LRC text into the lyrics field of the song behind descriptor `fd` (`USLT`,
@@ -21,10 +21,10 @@ pub fn read_tags(fd: i32) -> Result<SongTags, TagsError> {
 ///
 /// # Errors
 ///
-/// The errors of `reopen` and `write_synced_lyrics_to`.
+/// The errors of `duplicate` and `write_synced_lyrics_to`.
 #[uniffi::export]
 pub fn write_synced_lyrics(fd: i32, lines: &[TimedLine]) -> Result<(), TagsError> {
-    write_synced_lyrics_to(&mut reopen(fd, true)?, lines)
+    write_synced_lyrics_to(&mut duplicate(fd)?, lines)
 }
 
 /// LRC text for `lines`.

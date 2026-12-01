@@ -93,9 +93,9 @@ class Pipeline(
     /**
      * The song's tags, stamp and memory. A song that cannot be opened, or failed before as it is
      * now, is skipped (its tags are not read again). A file the tags cannot read, or a kind of file
-     * they cannot write, is remembered as failed. An I/O error is not the file's fault (on stock
-     * Android 17 every reopen of the descriptor is refused, spikes/proc-fd): the run ends and
-     * nothing is remembered, so no song is parked for it.
+     * they cannot write, is remembered as failed. An I/O error is not the file's fault (a
+     * descriptor the core cannot use, as with the reopen stock Android 17 refused, spikes/proc-fd):
+     * the run ends and nothing is remembered, so no song is parked for it.
      */
     private fun read(song: Song): ReadOutcome {
         val opened =

@@ -10,7 +10,7 @@ use crate::audio::{Target, decode};
 use crate::models::ffi::ANDROID_LIBRARY;
 use crate::models::networks::{Demucs, Mms};
 use crate::models::{Settings, init_runtime};
-use crate::tags::fd::reopen;
+use crate::tags::fd::duplicate;
 
 /// The file name of the separation model in the models directory.
 const DEMUCS_FILE: &str = "htdemucs.onnx";
@@ -23,7 +23,7 @@ const MMS_FILE: &str = "mms.onnx";
 /// # Errors
 ///
 /// `NoText` for text without alignable lines (before anything is read); `Audio` when the
-/// descriptor cannot be reopened or the song not decoded; `Model` for a missing model file, a
+/// descriptor cannot be duplicated or the song not decoded; `Model` for a missing model file, a
 /// runtime that does not load or a network that fails; `Cancelled` when `cancel` is set.
 pub fn align_with_library(
     library: &Path,
@@ -54,7 +54,7 @@ pub fn align_passes_with_library(
     cancel: &CancelToken,
 ) -> Result<Passes, LyricsError> {
     let lines = clean_lines(text).map_err(|_| LyricsError::NoText)?;
-    let file = reopen(fd, false).map_err(|e| LyricsError::Audio(e.to_string()))?;
+    let file = duplicate(fd).map_err(|e| LyricsError::Audio(e.to_string()))?;
     let decoded =
         decode(file, hint, Target::Separation).map_err(|e| LyricsError::Audio(e.to_string()))?;
     let (demucs_path, mms_path) = (models_dir.join(DEMUCS_FILE), models_dir.join(MMS_FILE));

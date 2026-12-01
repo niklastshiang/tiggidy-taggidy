@@ -5,7 +5,7 @@ use std::fmt;
 use std::time::Instant;
 
 use super::{AudioError, Decoded, Target, decode};
-use crate::tags::fd::reopen;
+use crate::tags::fd::duplicate;
 
 /// Why a song could not be probed; Kotlin sees it as `AudioException`.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Error)]
@@ -17,7 +17,7 @@ pub enum AudioFfiError {
     Unreadable(String),
     /// The file opened but not one packet decoded.
     Empty,
-    /// The descriptor could not be reopened.
+    /// The descriptor could not be duplicated.
     Io(String),
 }
 
@@ -69,7 +69,7 @@ pub struct AudioProbe {
 
 /// Decodes the song behind `fd` for `target` through a fresh read-only handle, and times it.
 fn timed(fd: i32, target: Target) -> Result<(Decoded, u64), AudioFfiError> {
-    let file = reopen(fd, false).map_err(|e| AudioFfiError::Io(e.to_string()))?;
+    let file = duplicate(fd).map_err(|e| AudioFfiError::Io(e.to_string()))?;
     let start = Instant::now();
     let decoded = decode(file, None, target)?;
     let ms = u64::try_from(start.elapsed().as_millis()).unwrap_or(u64::MAX);
@@ -81,7 +81,7 @@ fn timed(fd: i32, target: Target) -> Result<(Decoded, u64), AudioFfiError> {
 ///
 /// # Errors
 ///
-/// `Io` when the descriptor cannot be reopened, otherwise what `decode` returns.
+/// `Io` when the descriptor cannot be duplicated, otherwise what `decode` returns.
 #[uniffi::export]
 pub fn probe_audio(fd: i32) -> Result<AudioProbe, AudioFfiError> {
     let (speech, speech_ms) = timed(fd, Target::Speech)?;

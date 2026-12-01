@@ -11,11 +11,17 @@ as proposed).
 **Waiting for the owner (state at the end of 2026-11-30):** pipeline-1 to pipeline-6 are built
 and pushed; both emulator checkpoints and pipeline-7 are open. Decisions needed before they can
 pass:
-1. **SPEC-tags decision 1C does not hold on stock Android 17** (reopening `/proc/self/fd/<n>` is
-   refused; details under "Checkpoint: Lookups"): (a) Rust takes over a duplicated descriptor
-   (one `unsafe` call, an exception in CONSTRAINTS.md) — recommended; (b) a Kotlin read/seek/write
-   callback, no `unsafe`; (c) GrapheneOS only. Until then nothing that reads songs can be checked
-   on the emulator.
+1. ~~**SPEC-tags decision 1C does not hold on stock Android 17**~~ **Decided 2026-12-01 (owner):
+   (a)**, built the same day: the crate `core/fd` (`tiggidy-fd`) borrows the descriptor Kotlin
+   keeps open and duplicates it, the one `unsafe` call (CONSTRAINTS.md exception E1, approved in
+   the commit by `Exception-approved: E1 - …`; the floor guard learned that line, owner's choice
+   over an `#[allow]` in `tiggidy-core`). Kotlin is unchanged. **Seen on the emulator
+   (2026-12-01):** `LyricsDebugActivity` `lookup` on `Music/TiggidyTest/tiggidy-emu-fg.mp3` read
+   the tags (title, artist, album, 183 s) where it failed with `EACCES` the day before; LRCLIB
+   then failed the TLS check (2). Forced runs of the library job ended `SUCCESS` without handing
+   a song to `Pipeline` (no `TiggidyPipeline` line, also after a new song in `Download/`): not
+   looked into yet, part of the lookups checkpoint. Still to see: the lookups on the emulator
+   (blocked by 2).
 2. **Emulator checks on this laptop's network:** its TLS inspection blocks LRCLIB and the jobs'
    network constraint in the emulator. Another network, or debug-only trust of user CAs plus the
    inspection CA on the emulator?

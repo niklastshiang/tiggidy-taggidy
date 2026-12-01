@@ -67,6 +67,9 @@ The owner accepted every recommendation as put ("klingt super"):
 - Files are opened in Kotlin; Rust receives a detached file descriptor and owns it from then on.
   *Amended 2026-11-29 (owner, SPEC-tags): Kotlin keeps and closes the descriptor; Rust reopens
   the file by `/proc/self/fd/<n>`, so the core needs no `unsafe`. Checked by the spike `tags-1`.*
+  *Amended 2026-12-01 (owner, SPEC-tags decision 1): stock Android 17 refuses that reopen (spike
+  `proc-fd`). Kotlin still keeps and closes its descriptor; Rust takes its own duplicate and owns
+  that, one `unsafe` call in the crate `core/fd` (CONSTRAINTS.md, exception E1).*
 - Opus needs a short spike before the decoding module is specified.
 - F-Droid: whether the prebuilt ONNX Runtime from Maven Central passes F-Droid's review is asked
   early (forum or draft merge request) before that channel is taken up (ADR 0001); building ONNX
