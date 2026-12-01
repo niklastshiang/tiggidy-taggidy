@@ -8,8 +8,8 @@ from the kickoff follows below.
 Plan: `tasks/plan.md`. Spec and plan approved by the owner on 2026-11-30 (1a, 2a, 3a, 4a, texts
 as proposed).
 
-**State on 2026-12-01:** pipeline-1 to pipeline-6 are built; the lookups checkpoint passed on the
-emulator (below); the alignment checkpoint and pipeline-7 are open. The three decisions of
+**State on 2026-12-01:** pipeline-1 to pipeline-6 are built; both emulator checkpoints passed
+(below); pipeline-7, the phone check, is open. The three decisions of
 2026-11-30 are made (owner, 2026-12-01):
 1. **SPEC-tags decision 1C did not hold on stock Android 17 → (a)**: the crate `core/fd`
    (`tiggidy-fd`) borrows the descriptor Kotlin keeps open and duplicates it, the one `unsafe`
@@ -160,6 +160,36 @@ the trigger job runs it).
   skipped until the files change. The new copies were used instead.
 - `LyricsDebugActivity` `lookup`: LRCLIB answered (plain, 93 lines, 438 ms) through the inspection
   CA.
+
+### Checkpoint: Alignment (emulator), 2026-12-01 — passed
+
+Setup: the same emulator with its RAM raised from 2 to 4 GB (`hw.ramSize=4096` in the AVD's
+`config.ini`; 2 GB is below the alignment's peak), cold boot, `dumpsys battery set ac 1`. Models
+by `ModelsDebugActivity` `consent` then `download_now` and a forced download job: 441 MB in about a
+minute, all three files `ready`. Exemption by `cmd deviceidle whitelist +ng.tshia.tiggidytaggidy`.
+Two songs waiting from the lookups checkpoint: `Music/TiggidyTest/tiggidy-emu-fg.mp3` and
+`Download/tiggidy-emu-plain2.mp3` (both the plain-only "Radio", 183 s, silent audio).
+
+- **Aligned in the service and written:** a forced trigger run started `AlignmentService`; the
+  notice read "Aligning lyrics: tiggidy-emu-fg (1 of 2)". After 4 min 25 s: `aligned (0.87),
+  WRITTEN`, `tiggidy-emu-fg.lrc` next to it (`[00:08.72]Give me a new single`, …). Peak memory
+  (`VmHWM`) 2.63 GB; Android's low-memory killer ended other apps (Play services, Photos, Dialer),
+  never ours.
+- **Unplugging stops between songs:** `dumpsys battery unplug` while song 1 ran; song 1 finished
+  and was written, then `alignment loop ended: UNPLUGGED`; song 2 was not started.
+- **A restart keeps the waiting list:** `adb reboot`, plugged in again, exemption removed.
+- **Without the exemption:** a forced run showed "Battery setting needed to align 1 song" (song 2,
+  kept across the reboot) and did not start the service.
+- **With the exemption again:** "Aligning lyrics: tiggidy-emu-plain2 (1 of 1)", 5 min, peak
+  2.60 GB, `WRITTEN`, `alignment loop ended: EMPTY`, the notice gone afterwards.
+- **For the owner, not part of this checkpoint:** the test songs are silent, yet the alignment gave
+  87 % of the lines a timestamp (the same timings for both copies). SPEC-lyrics expects "no vocals"
+  to become the instrumental marker; on silence it did not. Real songs come in pipeline-7; whether
+  the vocal check needs a look in `lyrics` is the owner's call.
+- **Also seen:** the notice names the file without its extension (`tiggidy-emu-fg`), not the tag
+  title, as built in pipeline-5 (the tags are not read before the notice); downloads are usually
+  named after the song, so it reads well enough.
+- Emulator state left: plugged in (`dumpsys battery set ac 1`), exempt, models downloaded, 4 GB.
 
 ### pipeline-5: The service's loop
 

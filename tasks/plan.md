@@ -69,9 +69,9 @@ is asked again after 7 and 30 days only.
       with `foregroundServiceType="mediaProcessing"`) moved from the debug manifest to the main one
 
 ### Checkpoint: Alignment (emulator)
-- [ ] On the emulator with the exemption: a waiting song is aligned in the service and written;
+- [x] On the emulator with the exemption: a waiting song is aligned in the service and written;
       `dumpsys battery unplug` stops it between songs; without the exemption the notice shows and
-      nothing starts; a restart keeps the waiting list
+      nothing starts; a restart keeps the waiting list — passed 2026-12-01 (tasks/todo.md)
 
 ### Phase 4: The phone
 - [ ] pipeline-7: Phone check on the Pixel 6 (success criteria 2, 3, 5): real downloads, time, peak
