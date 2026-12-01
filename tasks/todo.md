@@ -183,13 +183,42 @@ Two songs waiting from the lookups checkpoint: `Music/TiggidyTest/tiggidy-emu-fg
 - **With the exemption again:** "Aligning lyrics: tiggidy-emu-plain2 (1 of 1)", 5 min, peak
   2.60 GB, `WRITTEN`, `alignment loop ended: EMPTY`, the notice gone afterwards.
 - **For the owner, not part of this checkpoint:** the test songs are silent, yet the alignment gave
-  87 % of the lines a timestamp (the same timings for both copies). SPEC-lyrics expects "no vocals"
-  to become the instrumental marker; on silence it did not. Real songs come in pipeline-7; whether
-  the vocal check needs a look in `lyrics` is the owner's call.
+  87 % of the lines a timestamp (the same timings for both copies). Looked into the same day, see
+  "Finding: alignment on silence" below.
 - **Also seen:** the notice names the file without its extension (`tiggidy-emu-fg`), not the tag
   title, as built in pipeline-5 (the tags are not read before the notice); downloads are usually
   named after the song, so it reads well enough.
 - Emulator state left: plugged in (`dumpsys battery set ac 1`), exempt, models downloaded, 4 GB.
+
+### Finding: alignment on silence (2026-12-01) — waiting for the owner
+
+`LyricsDebugActivity` `align` on the silent `tiggidy-emu-fg.mp3` (79 lines after cleaning):
+`timed_share=0.873`, 275 s, peak 2566 MB. Every timed line has `conf` 0.009–0.015 (mean character
+probability); the spike's real songs had song means of 0.21–0.57 (SPEC-lyrics, "What the data
+says"). The starts bunch near the ends of the 10 s pieces (8.72 s, 9.06, 18.38, 18.82, 21.28, …,
+28.58, 38.42, 48.56, 58.74, …), a forced alignment spreading characters over frames that carry no
+speech. The 10 untimed lines are the ones the text cleaning left empty, not disagreements.
+
+- **Why the A/B rule does not catch it:** the rule only flags lines the two passes place more than
+  1 s apart. On silence the mix (B) and the separated vocals (A) are both zeros (normalised per
+  piece: `(x - mean) / sqrt(variance + 1e-7)` stays 0), so MMS sees the same input twice, both
+  forced alignments are identical and every line "agrees". It is not a bug in the code as specified:
+  forced alignment always places every token, and the spec's only guard is the agreement.
+- **Specs disagree slightly:** SPEC-tags (Rules, instrumental marker) names "the alignment finding
+  no vocals" as a source of the marker; SPEC-lyrics (Out of Scope) defers "detecting an
+  instrumental from the audio when no lyrics exist anywhere" and says `confidence` is "not used to
+  decide". Nothing in `lyrics` today finds "no vocals".
+- **How much it matters:** real downloads are not silent. The cases that could look like this are a
+  wrong LRCLIB match on an instrumental track, or a long silent intro/outro (where a line could be
+  pulled into the silence). On an instrumental the separated vocals would be near silence while the
+  mix is not, so the passes would mostly disagree and leave lines untimed; not measured.
+- **Options (owner):** (a) leave it; pipeline-7 on real songs shows whether it ever happens;
+  (b) a floor on the song's mean confidence (for example below 0.05 → no timestamps, the song stays
+  "waiting" or is written as plain text); the number would be read from the spike's predictions
+  first; (c) an energy check on pass A (vocals below a level for the whole song → "no vocals" → the
+  instrumental marker, as SPEC-tags names it); needs a threshold from data as well. Recommended:
+  (a) now, and (b) checked against the spike's 11 songs before pipeline-7 ends, since the
+  confidence is already computed and the spike data shows how far real songs sit above 0.01.
 
 ### pipeline-5: The service's loop
 
