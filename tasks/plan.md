@@ -88,7 +88,7 @@ the screens, the emulator checkpoint and the phone.
 
 ### Phase 6: Phone
 - [ ] app-shell-13: phone check, SPEC-app-shell criteria 2–7 (with pipeline-7 when possible)
-- [ ] app-shell-14: the setup step, the notice and the settings follow the model download while it runs (found in app-shell-13)
+- [x] app-shell-14: the setup step, the notice and the settings follow the model download while it runs (found in app-shell-13)
 
 ### Checkpoint: Complete
 - [ ] Every success criterion of SPEC-app-shell, SPEC-quality and the delta specs checked

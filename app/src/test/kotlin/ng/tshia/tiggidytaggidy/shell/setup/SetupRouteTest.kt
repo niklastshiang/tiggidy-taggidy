@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.shell.setup
 import android.app.Application
 import android.content.Context
 import android.provider.Settings
+import android.text.format.Formatter
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
@@ -56,6 +57,10 @@ class SetupRouteTest {
     private val granted = mutableSetOf<Requirement>()
     private var batteryExempt = false
     private var consents = 0
+    private var consented = false
+    private var modelsReady = false
+    private var onDisk = 0L
+    private var failure: String? = null
     private val scan = GatedScan()
     private val asked = mutableListOf<String>()
     private var done = 0
@@ -80,14 +85,19 @@ class SetupRouteTest {
                 SetupFacts(
                     PermissionState(Requirement.entries.associateWith { it in granted }, false),
                     batteryExempt,
-                    modelsReady = false,
-                    modelsConsented = false,
+                    modelsReady = modelsReady,
+                    modelsConsented = consented,
                     modelBytes = 441_000_000L,
+                    modelBytesOnDisk = onDisk,
+                    modelFailure = failure,
                 )
             },
             store = SetupStore(prefs),
             scan = scan,
-            giveConsent = { consents++ },
+            giveConsent = {
+                consents++
+                consented = true
+            },
         )
     }
 
@@ -154,6 +164,81 @@ class SetupRouteTest {
         compose.onNodeWithText("Get the lyrics models").assertExists()
         compose.onNodeWithText("Download over Wi-Fi").performClick()
         assertEquals(1, consents)
+    }
+
+    @Test
+    fun theModelDownloadIsFollowedEverySecondFromTheConsentToTheEnd() {
+        show()
+        repeat(6) { compose.onNodeWithText("Skip").performClick() }
+        compose.onNodeWithText("Download over Wi-Fi").performClick()
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithText("Waiting for Wi-Fi").assertExists()
+
+        // Nothing arrived yet: still waiting for Wi-Fi.
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithText("Waiting for Wi-Fi").assertExists()
+
+        onDisk = 120_000_000L
+        compose.mainClock.advanceTimeBy(1_000)
+        val size = { bytes: Long -> Formatter.formatShortFileSize(app, bytes) }
+        compose
+            .onNodeWithText("Downloading: ${size(120_000_000L)} of ${size(441_000_000L)}")
+            .assertExists()
+
+        onDisk = 300_000_000L
+        compose.mainClock.advanceTimeBy(1_000)
+        compose
+            .onNodeWithText("Downloading: ${size(300_000_000L)} of ${size(441_000_000L)}")
+            .assertExists()
+
+        failure = "HTTP 503"
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithText("Failed: HTTP 503").assertExists()
+
+        failure = null
+        modelsReady = true
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithText("Downloaded").assertExists()
+        compose.onNodeWithText("Continue").assertExists()
+    }
+
+    @Test
+    fun theReReadStopsWhenTheModelsAreReady() {
+        var reads = 0
+        consented = true
+        val counting =
+            SetupFlow(
+                facts = {
+                    reads++
+                    SetupFacts(
+                        PermissionState(Requirement.entries.associateWith { true }, false),
+                        true,
+                        modelsReady = modelsReady,
+                        modelsConsented = true,
+                        modelBytes = 441_000_000L,
+                    )
+                },
+                store = SetupStore(prefs).also { it.finished = false },
+                scan = scan,
+                giveConsent = {},
+            )
+        compose.setContent {
+            TiggidyTheme(darkTheme = false) {
+                SetupRoute(counting, CoroutineScope(Dispatchers.Unconfined), {}, onTop = true)
+            }
+        }
+        repeat(5) { compose.onNodeWithText("Continue").performClick() }
+        compose.onNodeWithText("Get the lyrics models").assertExists()
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(3_000)
+        val whileRunning = reads
+        modelsReady = true
+        compose.mainClock.advanceTimeBy(1_000)
+        val atTheEnd = reads
+        compose.mainClock.advanceTimeBy(5_000)
+        assertTrue(whileRunning >= 3)
+        assertEquals(atTheEnd, reads)
     }
 
     @Test

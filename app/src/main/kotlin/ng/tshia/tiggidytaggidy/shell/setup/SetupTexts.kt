@@ -1,7 +1,11 @@
 package ng.tshia.tiggidytaggidy.shell.setup
 
+import android.text.format.Formatter
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import ng.tshia.tiggidytaggidy.R
 
 /** The texts and the icon of one setup step, all from resources (the drawing, `Setup.dc.html`). */
@@ -110,3 +114,22 @@ internal fun SetupStep.showsHint(grapheneOs: Boolean): Boolean =
         SetupStep.NETWORK -> grapheneOs
         else -> false
     }
+
+/**
+ * Where a consented download stands: "Failed: <reason>", "Downloading: 120 MB of 441 MB" once bytes
+ * are on the disk, "Waiting for Wi-Fi" while none have arrived (SPEC-app-shell, *First start*).
+ */
+@Composable
+fun Fix.DownloadModels.progressText(): String {
+    val context = LocalContext.current
+    return when {
+        failure != null -> stringResource(R.string.settings_model_failed, failure)
+        onDisk > 0 ->
+            stringResource(
+                R.string.setup_models_state_downloading,
+                Formatter.formatShortFileSize(context, onDisk),
+                Formatter.formatShortFileSize(context, totalBytes),
+            )
+        else -> stringResource(R.string.setup_models_state_waiting)
+    }
+}

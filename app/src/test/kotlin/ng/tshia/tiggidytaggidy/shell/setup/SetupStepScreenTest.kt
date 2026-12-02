@@ -145,6 +145,34 @@ class SetupStepScreenTest {
     }
 
     @Test
+    fun aConsentedDownloadWithBytesOnTheDiskSaysHowFarItIs() {
+        val size = { bytes: Long ->
+            Formatter.formatShortFileSize(RuntimeEnvironment.getApplication(), bytes)
+        }
+        show(
+            stepState(
+                SetupStep.MODELS,
+                fix = Fix.DownloadModels(441_000_000L, true, true, onDisk = 120_000_000L),
+            ),
+        )
+        compose
+            .onNodeWithText("Downloading: ${size(120_000_000L)} of ${size(441_000_000L)}")
+            .assertExists()
+        compose.onAllNodesWithText("Waiting for Wi-Fi").assertCountEquals(0)
+    }
+
+    @Test
+    fun aFailedDownloadSaysWhy() {
+        show(
+            stepState(
+                SetupStep.MODELS,
+                fix = Fix.DownloadModels(441_000_000L, true, true, failure = "HTTP 503"),
+            ),
+        )
+        compose.onNodeWithText("Failed: HTTP 503").assertExists()
+    }
+
+    @Test
     fun aMetStepShowsContinueInsteadOfSkipAndTheMetState() {
         show(stepState(SetupStep.READ_MEDIA_AUDIO, met = true))
         compose.onNodeWithText("Allowed").assertExists()

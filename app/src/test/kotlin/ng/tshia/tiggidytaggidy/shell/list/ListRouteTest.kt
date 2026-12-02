@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.shell.list
 import android.content.Context
 import android.net.Uri
 import android.provider.Settings
+import android.text.format.Formatter
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
@@ -12,7 +13,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -46,8 +49,8 @@ import org.robolectric.annotation.Config
 class ListRouteTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private val prefs =
-        RuntimeEnvironment.getApplication().getSharedPreferences("route-list", Context.MODE_PRIVATE)
+    private val app = RuntimeEnvironment.getApplication()
+    private val prefs = app.getSharedPreferences("route-list", Context.MODE_PRIVATE)
     private val aligning = MutableStateFlow<AligningNow?>(null)
     private var scans = 0
     private var cancels = 0
@@ -193,6 +196,69 @@ class ListRouteTest {
         show()
         compose.onNodeWithText("Download").performClick()
         assertEquals(1, consents)
+    }
+
+    @Test
+    fun theModelsNoticeFollowsTheDownloadWhileItRuns() {
+        steps =
+            listOf(
+                StepStatus(SetupStep.MODELS, false, Fix.DownloadModels(441_000_000L, true, true)),
+            )
+        show()
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithText("Waiting for Wi-Fi").assertExists()
+
+        steps =
+            listOf(
+                StepStatus(
+                    SetupStep.MODELS,
+                    false,
+                    Fix.DownloadModels(441_000_000L, true, true, onDisk = 120_000_000L),
+                ),
+            )
+        compose.mainClock.advanceTimeBy(1_000)
+        val size = { bytes: Long -> Formatter.formatShortFileSize(app, bytes) }
+        compose
+            .onNodeWithText("Downloading: ${size(120_000_000L)} of ${size(441_000_000L)}")
+            .assertExists()
+
+        steps =
+            listOf(
+                StepStatus(
+                    SetupStep.MODELS,
+                    false,
+                    Fix.DownloadModels(441_000_000L, true, true, failure = "HTTP 503"),
+                ),
+            )
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithText("Failed: HTTP 503").assertExists()
+
+        steps = emptyList()
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onAllNodesWithText("Failed: HTTP 503").assertCountEquals(0)
+    }
+
+    @Test
+    fun aListBelowAnotherScreenDoesNotFollowTheDownload() {
+        steps =
+            listOf(
+                StepStatus(SetupStep.MODELS, false, Fix.DownloadModels(441_000_000L, true, true)),
+            )
+        onTop = false
+        show()
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(100)
+        steps =
+            listOf(
+                StepStatus(
+                    SetupStep.MODELS,
+                    false,
+                    Fix.DownloadModels(441_000_000L, true, true, failure = "HTTP 503"),
+                ),
+            )
+        compose.mainClock.advanceTimeBy(3_000)
+        compose.onNodeWithText("Waiting for Wi-Fi").assertExists()
     }
 
     @Test

@@ -937,8 +937,36 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
   needs a song whose LRCLIB times are wrong). The log prints the verdict as an object
   (`CheckVerdict$Keep@f4bb6bf`), a detail.
 - **Criterion 3** (724 songs): not possible on this phone, it holds five songs.
-- **Still open:** criteria 5, 6 and 7, the run that starts when the charger comes, "Synchronise
-  now" without power down to 20 %, Material You on a real wallpaper.
+- **Criterion 5: met.** Cover and BPM switched off: back in the list "Papercut" read "9 von 9 ·
+  Erfüllt die Messlatte" and the folded line "2 erfüllen die Messlatte" at once; switched on
+  again, the old numbers. With "Synchronisierte Songtexte" off, "Disturbed - Down with the
+  Sickness.flac" (no lyrics) pushed: `SKIPPED`, no memory row, no lyrics written, so no lookup.
+  Switched on again and "Jetzt synchronisieren": looked up and written in that run ("WRITTEN,
+  lrc CREATED"), then checked by the service.
+- **Criterion 6: met.** "Nochmal versuchen" on "Raw To The Floor" (`no_lyrics`): the line
+  read "Für den nächsten Lauf eingereiht", a one-time run started at once (0.85 s) and wrote a
+  new `no_lyrics` row (the old one was gone: the new row sits after the check row written
+  before it). A lookup that finds nothing writes no log line, so the row is the evidence.
+- **Found: the screens do not follow a background run.** The pushed song that needed no
+  alignment appeared in the open list only after the app was left and opened again (the first
+  one had appeared because an alignment started), and the song view kept "Für den nächsten
+  Lauf eingereiht" after the run was over. This is as built (the index and the memory have no
+  change signal, `ListController`), but it reads as "nothing happened". **Open, for the
+  owner:** let a finished run tell the open screens (recommended).
+- **Still open:** criterion 7 (the owner's eyes: light and dark, English and German), the run
+  that starts when the charger comes, "Synchronise now" without power down to 20 %, Material
+  You on a real wallpaper.
+- **app-shell-14, done 2026-12-02** (Sonnet subagent, reviewed here): `shell/FollowWhile.kt`
+  runs a re-read every second while a screen is on top, the app is started and the download is
+  consented and not ready; used by the setup's step 7 (`flow.reread()`), the list's notice and
+  the settings' model rows (`controller.reload()`, no index scan). `SetupFacts` and
+  `Fix.DownloadModels` carry the bytes on disk and the last failure; one text for the step and
+  the notice ("Failed: …", "Downloading: 120 MB of 441 MB", "Waiting for Wi-Fi"). The German
+  "Lädt: … von …" is the subagent's wording. Tests seen red, except two that only guard against
+  reading too often (they pass without the feature). Kotlin coverage 98.3 %. **Left as it is:**
+  after "Delete models" the consent stays, so the settings say "Waiting for Wi-Fi" and read once
+  a second while open until the models are back; a failure that cannot heal (wrong hash) is
+  followed the same way. Not yet seen on the phone.
 - **Small type (owner: "sieht noch ein bisschen fehl am Platz aus"):** the app set no type
   scale, so every text took Material's letter spacing (up to 0.5 sp), which the drawings do not
   have. `TiggidyTypography` is Material's scale without it; the eight places where a screen

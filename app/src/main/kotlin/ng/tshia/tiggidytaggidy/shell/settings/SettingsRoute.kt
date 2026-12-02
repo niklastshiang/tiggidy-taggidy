@@ -9,14 +9,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
+import ng.tshia.tiggidytaggidy.shell.FollowWhile
 import ng.tshia.tiggidytaggidy.shell.setup.FixLauncher
 
 /**
  * The settings as the app shows them: [controller]'s state drawn by [SettingsScreen], the
  * requirements' fixes carried out through [FixLauncher] (the models' consent is part of Download),
- * and the state read again each time the screen comes to the front. [onTop] says whether the screen
- * is the one on top: the shell keeps the previous screen composed under it, and a screen only comes
- * to the front when it is on top.
+ * and the state read again each time the screen comes to the front and every second while the model
+ * download runs. [onTop] says whether the screen is the one on top: the shell keeps the previous
+ * screen composed under it, and a screen only comes to the front when it is on top.
  */
 @Composable
 fun SettingsRoute(
@@ -39,6 +40,11 @@ fun SettingsRoute(
     ComesToFrontEffect(onTop) { controller.reload() }
 
     val state by controller.state.collectAsState()
+    val downloading =
+        state?.let {
+            it.modelsConsented && it.models.any { row -> row.condition != ModelCondition.Ready }
+        } == true
+    FollowWhile(onTop && downloading) { controller.reload() }
     state?.let { shown ->
         SettingsScreen(
             shown,

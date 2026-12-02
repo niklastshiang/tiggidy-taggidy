@@ -2,12 +2,14 @@ package ng.tshia.tiggidytaggidy.shell.settings
 
 import android.content.Context
 import android.provider.Settings
+import android.text.format.Formatter
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -49,6 +51,8 @@ class SettingsRouteTest {
     private val store =
         SettingsStore(prefs, ExistingSongsStore(libraryPrefs), CheckIntervalStore(libraryPrefs))
     private var reads = 0
+    private var files: Map<String, FileState> =
+        mapOf("mms.onnx" to FileState.Ready, "mms_vocab.json" to FileState.Ready)
     private var downloads = 0
     private var deletes = 0
     private var backs = 0
@@ -85,7 +89,7 @@ class SettingsRouteTest {
                 SettingsInput(
                     store.snapshot(),
                     store.interval,
-                    mapOf("mms.onnx" to FileState.Ready, "mms_vocab.json" to FileState.Ready),
+                    files,
                     true,
                     Manifest.PINNED,
                     steps,
@@ -123,6 +127,44 @@ class SettingsRouteTest {
         compose.waitForIdle()
         compose.onNodeWithText("Your bar").assertExists()
         assertEquals(1, reads)
+    }
+
+    @Test
+    fun theModelRowsFollowTheDownloadUntilTheModelsAreReady() {
+        files = mapOf("mms.onnx" to FileState.Missing, "mms_vocab.json" to FileState.Missing)
+        show()
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(100)
+        val size = { bytes: Long -> Formatter.formatShortFileSize(app, bytes) }
+        val total = Manifest.PINNED.files.filter { it.name.startsWith("mms") }.sumOf { it.size }
+        compose.onAllNodesWithText("${size(total)} · Waiting for Wi-Fi").assertCountEquals(1)
+
+        files =
+            mapOf(
+                "mms.onnx" to FileState.Partial(1_000_000L),
+                "mms_vocab.json" to FileState.Missing,
+            )
+        compose.mainClock.advanceTimeBy(1_000)
+        compose
+            .onNodeWithText("${size(total)} · ${size(1_000_000L)} of ${size(total)} downloaded")
+            .assertExists()
+
+        files =
+            mapOf("mms.onnx" to FileState.Failed("HTTP 503"), "mms_vocab.json" to FileState.Missing)
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithText("${size(total)} · Failed: HTTP 503").assertExists()
+
+        files =
+            mapOf(
+                "mms.onnx" to FileState.Ready,
+                "mms_vocab.json" to FileState.Ready,
+                "htdemucs.onnx" to FileState.Ready,
+            )
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithText("${size(total)} · Ready").assertExists()
+        val readsAtTheEnd = reads
+        compose.mainClock.advanceTimeBy(5_000)
+        assertEquals(readsAtTheEnd, reads)
     }
 
     @Test

@@ -10,6 +10,8 @@ import ng.tshia.tiggidytaggidy.library.Requirement
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
 import ng.tshia.tiggidytaggidy.library.WriteOutcome
+import ng.tshia.tiggidytaggidy.models.Manifest
+import ng.tshia.tiggidytaggidy.models.ModelStore
 import ng.tshia.tiggidytaggidy.models.modelStore
 import ng.tshia.tiggidytaggidy.shell.index.IndexScan
 import ng.tshia.tiggidytaggidy.shell.index.ScanResult
@@ -40,6 +42,35 @@ class SetupFactsTest {
         assertEquals(441_314_679L, facts.modelBytes)
         modelStore(context).consent()
         assertTrue(readSetupFacts(context, { state }, { false }).modelsConsented)
+    }
+
+    @Test
+    fun theBytesOnDiskAndAFailureOfTheDownloadAreRead() {
+        val dir = java.io.File(context.filesDir, "facts-models").also { it.mkdirs() }
+        val prefs = context.getSharedPreferences("facts-models", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val manifest = Manifest.PINNED
+        val state = PermissionState(emptyMap(), false)
+        fun read() =
+            readSetupFacts(
+                context,
+                { state },
+                { false },
+                ModelStore(dir, prefs, manifest),
+                manifest,
+            )
+        assertEquals(0L, read().modelBytesOnDisk)
+        assertNull(read().modelFailure)
+
+        val first = manifest.files[0]
+        val second = manifest.files[1]
+        java.io.File(dir, first.name + ".part").writeBytes(ByteArray(1234))
+        assertEquals(1234L, read().modelBytesOnDisk)
+        java.io.File(dir, second.name).writeBytes(ByteArray(0))
+        assertEquals(1234L + second.size, read().modelBytesOnDisk)
+
+        prefs.edit().putString("failure." + first.name, "HTTP 503").commit()
+        assertEquals("HTTP 503", read().modelFailure)
     }
 
     @Test

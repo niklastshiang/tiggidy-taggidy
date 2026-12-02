@@ -95,14 +95,8 @@ fun SetupStepScreen(
         StateLine(
             met = status.met,
             text =
-                stringResource(
-                    when {
-                        status.met -> texts.stateOn
-                        fix is Fix.DownloadModels && fix.consented ->
-                            R.string.setup_models_state_waiting
-                        else -> texts.stateOff
-                    },
-                ),
+                if (!status.met && fix is Fix.DownloadModels && fix.consented) fix.progressText()
+                else stringResource(if (status.met) texts.stateOn else texts.stateOff),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (!status.met) {

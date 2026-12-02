@@ -98,6 +98,7 @@
     <string name="setup_models_action">Download over Wi-Fi</string>
     <string name="setup_models_state_off">Not downloaded</string>
     <string name="setup_models_state_waiting">Waiting for Wi-Fi</string>
+    <string name="setup_models_state_downloading">Downloading: %1$s of %2$s</string>
     <string name="setup_models_state_on">Downloaded</string>
 
     <!-- The first scan -->

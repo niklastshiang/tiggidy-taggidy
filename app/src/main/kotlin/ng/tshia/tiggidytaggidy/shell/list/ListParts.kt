@@ -62,6 +62,7 @@ import ng.tshia.tiggidytaggidy.shell.nameRes
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.setup.progressText
 import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
 
 /** Loads a row's small cover from the app's cache; null when the file cannot be read. */
@@ -98,8 +99,7 @@ internal fun Notice(status: StepStatus, waiting: Int, onFix: (StepStatus) -> Uni
                 fontWeight = FontWeight(650),
             )
             Text(
-                if (waitingForWifi) stringResource(R.string.setup_models_state_waiting)
-                else text.text,
+                if (fix is Fix.DownloadModels && waitingForWifi) fix.progressText() else text.text,
                 color = colors.onNoticeContainer,
                 fontSize = 13.sp,
                 lineHeight = 18.sp,

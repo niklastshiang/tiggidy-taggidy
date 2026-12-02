@@ -11,7 +11,8 @@ import ng.tshia.tiggidytaggidy.pipeline.readBatteryExempt
 
 /**
  * Reads the setup's facts from the system: `library`'s permission state, the battery exemption and
- * the model store. The parts can be replaced for a test.
+ * the model store (with the bytes on disk and the last failure, so the download can be followed).
+ * The parts can be replaced for a test.
  */
 fun readSetupFacts(
     context: Context,
@@ -19,11 +20,22 @@ fun readSetupFacts(
     batteryExempt: () -> Boolean = { readBatteryExempt(context) },
     models: ModelStore = modelStore(context),
     manifest: Manifest = Manifest.PINNED,
-): SetupFacts =
-    SetupFacts(
+): SetupFacts {
+    val files = models.state()
+    return SetupFacts(
         permissions = permissions(),
         batteryExempt = batteryExempt(),
-        modelsReady = models.state().values.all { it == FileState.Ready },
+        modelsReady = files.values.all { it == FileState.Ready },
         modelsConsented = models.hasConsent,
         modelBytes = manifest.totalSize,
+        modelBytesOnDisk =
+            manifest.files.sumOf {
+                when (val state = files[it.name]) {
+                    FileState.Ready -> it.size
+                    is FileState.Partial -> state.bytes
+                    else -> 0L
+                }
+            },
+        modelFailure = files.values.filterIsInstance<FileState.Failed>().firstOrNull()?.reason,
     )
+}

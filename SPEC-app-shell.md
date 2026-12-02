@@ -46,7 +46,7 @@ decision 1); 7. the consent to the model download, with its size (441 MB) and "W
 - The model download is followed while it runs (found on the phone, 2026-12-02: the step said
   "Waiting for Wi-Fi" during and after a download of 33 s, until the app was left and opened
   again): from the consent until the models are ready, the step reads the state again every
-  second and says "Waiting for Wi-Fi" only while no byte has arrived, "Downloading: 120 of 441 MB"
+  second and says "Waiting for Wi-Fi" only while no byte has arrived, "Downloading: 120 MB of 441 MB"
   while they arrive, a failure with its reason, and "Downloaded" with "Continue" at the end. The
   list's notice and the settings' model rows follow the download the same way.
 - After the last step the app reads every in-scope song once (see "The index") with visible

@@ -33,6 +33,10 @@ data class SetupFacts(
     val modelsConsented: Boolean,
     /** The size of all model files in bytes (441 MB). */
     val modelBytes: Long,
+    /** The bytes of the model files already on the disk (finished files and part files). */
+    val modelBytesOnDisk: Long = 0L,
+    /** Why the last download attempt failed; null when it did not. */
+    val modelFailure: String? = null,
 )
 
 /** What the button of a step does. The screen starts the dialog or opens the page. */
@@ -51,12 +55,15 @@ sealed interface Fix {
 
     /**
      * Ask for the consent to download [totalBytes] bytes of models, on Wi-Fi only ([wifiOnly]);
-     * [consented] when the user already agreed and the download is yet to finish.
+     * [consented] when the user already agreed and the download is yet to finish; then [onDisk]
+     * bytes say whether any have arrived, and [failure] why the last attempt failed.
      */
     data class DownloadModels(
         val totalBytes: Long,
         val wifiOnly: Boolean,
         val consented: Boolean,
+        val onDisk: Long = 0L,
+        val failure: String? = null,
     ) : Fix
 }
 
@@ -91,7 +98,13 @@ fun stepStatuses(facts: SetupFacts, refusals: (SetupStep) -> Int = { 0 }): List<
             when {
                 step == SetupStep.BATTERY -> Fix.AppSettings
                 step == SetupStep.MODELS ->
-                    Fix.DownloadModels(facts.modelBytes, wifiOnly = true, facts.modelsConsented)
+                    Fix.DownloadModels(
+                        facts.modelBytes,
+                        wifiOnly = true,
+                        facts.modelsConsented,
+                        facts.modelBytesOnDisk,
+                        facts.modelFailure,
+                    )
                 requirement == null -> Fix.AppSettings
                 requirement.grant == GrantPath.MANAGE_MEDIA_SETTINGS -> Fix.ManageMediaSettings
                 requirement.grant == GrantPath.APP_SETTINGS -> Fix.AppSettings

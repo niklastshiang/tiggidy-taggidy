@@ -10,14 +10,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
+import ng.tshia.tiggidytaggidy.shell.FollowWhile
+import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.FixLauncher
 
 /**
  * The list as the app shows it: [controller]'s state drawn by [ListScreen], the notices' fixes
  * carried out through [FixLauncher] ([consent] records the consent and starts the download), and
- * the index scan run again each time the list comes to the front (SPEC-app-shell, *The index*).
- * [onTop] says whether the screen is the one on top: the shell keeps the previous screen composed
- * under it, and a screen only comes to the front when it is on top.
+ * the index scan run again each time the list comes to the front (SPEC-app-shell, *The index*), and
+ * the notices read again every second while the model download runs. [onTop] says whether the
+ * screen is the one on top: the shell keeps the previous screen composed under it, and a screen
+ * only comes to the front when it is on top.
  */
 @Composable
 fun ListRoute(
@@ -44,6 +47,9 @@ fun ListRoute(
     ComesToFrontEffect(onTop) { controller.cameToFront() }
 
     val state by controller.state.collectAsState()
+    val downloading =
+        state?.notices.orEmpty().any { (it.fix as? Fix.DownloadModels)?.consented == true }
+    FollowWhile(onTop && downloading) { controller.reload() }
     state?.let { shown ->
         ListScreen(
             shown,
