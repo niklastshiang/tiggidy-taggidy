@@ -37,9 +37,9 @@ fi
 floor_guard=(python3 scripts/floor_guard.py) # the floor guard command, one array element per word
 
 fast() {
-  # No commit message exists yet: deleted test files and new exceptions are left to
+  # No commit message exists yet: deleted test files, removed tests and new exceptions are left to
   # .githooks/commit-msg and to CI, which read the reason from the message (CONSTRAINTS.md, *Floor*).
-  "${floor_guard[@]}" --defer-deletions --defer-exceptions
+  "${floor_guard[@]}" --defer-deletions --defer-removals --defer-exceptions
   cargo fmt --all --check
   cargo clippy --workspace --all-targets --all-features --quiet -- -D warnings
   ./gradlew --quiet spotlessCheck

@@ -165,6 +165,40 @@ class TestsMadeEasier(unittest.TestCase):
         removed = diff_for("core/tests/lib.rs", [], ["    assert!(ok);"])
         self.assertIn("assertion-removed", {r for r, _, _ in floor_guard.check(removed, defer_deletions=True)})
 
+    def test_a_reason_in_the_message_lets_exactly_that_files_removed_tests_pass(self):
+        named = "app/src/testDebug/kotlin/ng/tshia/tiggidytaggidy/debug/SetupDebugScreenTest.kt"
+        other = "core/tests/lib.rs"
+        message = f"Remove the interval control\n\nTests-removed: {named} - the control is gone\n"
+        removals = floor_guard.removal_reasons(message)
+        self.assertEqual(removals, {named})
+        removed = diff_for(named, [], ["    assertEquals(1, shown)"])
+        self.assertIn("assertion-removed", rules(removed))
+        self.assertEqual(floor_guard.check(removed, removals=removals), [])
+        both = removed + "\n" + diff_for(other, [], ["    assert!(ok);"])
+        self.assertEqual({p for _, p, _ in floor_guard.check(both, removals=removals)}, {other})
+        # A reason for removed tests does not excuse deleting the file.
+        self.assertIn("test-deleted", {r for r, _, _ in floor_guard.check(deletion(named), removals=removals)})
+
+    def test_a_removal_line_needs_a_reason(self):
+        for line in [
+            "Tests-removed: core/tests/lib.rs",
+            "Tests-removed: core/tests/lib.rs -   ",
+            "  Tests-removed: core/tests/lib.rs - indented",
+            "Test-deleted: core/tests/lib.rs - the other line",
+        ]:
+            with self.subTest(line=line):
+                self.assertEqual(floor_guard.removal_reasons(line), set())
+        for dash in ["-", "–", "—"]:
+            line = f"Tests-removed: core/tests/lib.rs {dash} the function is gone"
+            self.assertEqual(floor_guard.removal_reasons(line), {"core/tests/lib.rs"})
+
+    def test_deferred_removals_are_left_to_the_commit_msg_hook(self):
+        removed = diff_for("core/tests/lib.rs", [], ["    assert!(ok);"])
+        self.assertEqual(floor_guard.check(removed, defer_removals=True), [])
+        # Deferring touches no other rule.
+        gone = deletion("core/tests/version.rs")
+        self.assertIn("test-deleted", {r for r, _, _ in floor_guard.check(gone, defer_removals=True)})
+
     def test_removed_assertions_are_flagged(self):
         for path, line in [
             ("core/tests/version.rs", "    assert_eq!(version(), 0);"),
@@ -295,6 +329,18 @@ class CommandLine(unittest.TestCase):
             # The message file itself is untracked and harmless.
             self.assertEqual(self.guard(tmp, "--message", str(message)).returncode, 0)
             self.assertEqual(self.guard(tmp, "--message", str(Path(tmp, "none"))).returncode, 2)
+
+    def test_the_commit_msg_hook_reads_the_reason_for_removed_tests(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.repo_with_a_test(tmp)
+            Path(tmp, "tests", "old.rs").write_text("#[test]\nfn t() {\n}\n")
+            self.assertEqual(self.guard(tmp).returncode, 1)
+            self.assertEqual(self.guard(tmp, "--defer-removals").returncode, 0)
+            message = Path(tmp, "MSG")
+            message.write_text("Drop it\n")
+            self.assertEqual(self.guard(tmp, "--message", str(message)).returncode, 1)
+            message.write_text("Drop it\n\nTests-removed: tests/old.rs - covered elsewhere\n")
+            self.assertEqual(self.guard(tmp, "--message", str(message)).returncode, 0)
 
     def test_ci_reads_the_reasons_from_the_commits_since_the_base(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -16,6 +16,10 @@ The commit-msg hook gives the message (--message); with --base the messages of t
 since the base count. The pre-commit check runs before a message exists and passes
 --defer-deletions, leaving that one rule to the commit-msg hook (owner, 2026-11-30).
 
+Tests removed from a test file that stays (it loses assertions on balance) pass the same way, one
+line per file:  Tests-removed: <path> - <reason>
+The pre-commit check passes --defer-removals for it (owner, 2026-12-02).
+
 A new row in the Exceptions table of CONSTRAINTS.md passes the same way, once the owner agreed
 to it, one line per row:  Exception-approved: <ID> - <the owner's decision and date>
 The pre-commit check passes --defer-exceptions for it (owner, 2026-12-01).
@@ -89,6 +93,8 @@ BINARIES = re.compile(
 EXCEPTION_ROW = re.compile(r"^\| *((?:W|E)\d+) *\|")
 # "Test-deleted: <path> - <reason>" (hyphen, en or em dash); the reason must not be empty.
 DELETION_REASON = re.compile(r"^Test-deleted:[ \t]*(\S+)[ \t]+[-–—][ \t]+\S", re.MULTILINE)
+# "Tests-removed: <path> - <reason>": tests taken out of a test file that stays.
+REMOVAL_REASON = re.compile(r"^Tests-removed:[ \t]*(\S+)[ \t]+[-–—][ \t]+\S", re.MULTILINE)
 # "Exception-approved: <ID> - <decision>"; the decision must not be empty.
 EXCEPTION_APPROVAL = re.compile(
     r"^Exception-approved:[ \t]*((?:W|E)\d+)[ \t]+[-–—][ \t]+\S", re.MULTILINE
@@ -188,6 +194,11 @@ def deletion_reasons(message: str) -> set[str]:
     return {m.group(1) for m in DELETION_REASON.finditer(message)}
 
 
+def removal_reasons(message: str) -> set[str]:
+    """The test files a commit message gives a reason for removing tests from."""
+    return {m.group(1) for m in REMOVAL_REASON.finditer(message)}
+
+
 def approved_exceptions(message: str) -> set[str]:
     """The IDs of the Exceptions rows a commit message says the owner approved."""
     return {m.group(1) for m in EXCEPTION_APPROVAL.finditer(message)}
@@ -200,10 +211,14 @@ def check(
     defer_deletions: bool = False,
     approved: set[str] | frozenset[str] = frozenset(),
     defer_exceptions: bool = False,
+    removals: set[str] | frozenset[str] = frozenset(),
+    defer_removals: bool = False,
 ) -> list[tuple[str, str, str]]:
     """The findings of `diff`; a deleted test file in `reasons` passes, and with
     `defer_deletions` deleted test files are left to the commit-msg hook. Likewise a new
-    Exceptions row whose ID is in `approved`, and every new row with `defer_exceptions`."""
+    Exceptions row whose ID is in `approved`, and every new row with `defer_exceptions`; and a
+    test file that loses assertions when it is in `removals`, every such file with
+    `defer_removals`."""
     added, removed, deleted, created = parse_diff(diff)
     findings: list[tuple[str, str, str]] = []
 
@@ -245,7 +260,7 @@ def check(
             lost.setdefault(ln.file, []).append(ln.text)
     for path, texts in lost.items():
         gained = sum(1 for a in added if a.file == path and assertion.search(a.text))
-        if len(texts) > gained:
+        if len(texts) > gained and not defer_removals and path not in removals:
             for text in texts:
                 flag("assertion-removed", path, text)
 
@@ -325,6 +340,11 @@ def main() -> None:
         action="store_true",
         help="leave new Exceptions rows to the commit-msg hook (pre-commit, no message yet)",
     )
+    parser.add_argument(
+        "--defer-removals",
+        action="store_true",
+        help="leave removed assertions to the commit-msg hook (pre-commit, no message yet)",
+    )
     args = parser.parse_args()
     diff, merge_base = collect_diff(args.base)
     messages: list[str] = []
@@ -344,6 +364,8 @@ def main() -> None:
         defer_deletions=args.defer_deletions,
         approved={row for m in messages for row in approved_exceptions(m)},
         defer_exceptions=args.defer_exceptions,
+        removals={path for m in messages for path in removal_reasons(m)},
+        defer_removals=args.defer_removals,
     )
     if not findings:
         print("floor-guard: clean")
