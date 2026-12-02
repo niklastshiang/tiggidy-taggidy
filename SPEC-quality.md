@@ -19,7 +19,7 @@ until the later part.
 
 ```rust
 use crate::tags::FileFacts;            // codec, audio bitrate, sample rate, bit depth, channels;
-                                       // read by `tags`' read_song_facts (SPEC-tags-bar)
+                                       // read by `tags`' read_song_details (SPEC-tags-bar)
 pub enum Light { Green, Yellow, Red }
 pub struct Verdict { pub light: Light, pub reasons: Vec<Reason>, pub deep_check: DeepCheck }
 pub enum Reason { LowBitrate { kbps: u32 }, LowSampleRate { hz: u32 }, LowBitDepth { bits: u8 },
@@ -43,9 +43,10 @@ fn quality_verdict(facts: FileFacts) -> Verdict;
 - **Sample rate**, every codec: ≥ 44.1 kHz no effect; 32 kHz up to below 44.1 kHz → at most
   yellow; < 32 kHz → red.
 - **The light is the worst** of the rules that apply; every rule that lowered it adds its reason.
-- **Unknown facts:** a fact `lofty` does not report is not judged; when no rule can be applied at
-  all (no bitrate for a lossy file, no bit depth for a lossless one, no sample rate), the light is
-  yellow with `Unknown`. `Other` codecs are yellow with `Unknown`.
+- **Unknown facts:** a fact `lofty` does not report is not judged. When the codec's main fact is
+  missing (the bitrate of a lossy file, the bit depth of a lossless one), the light is at least
+  yellow with `Unknown`, so an unjudged file is never green; `Other` codecs likewise (built in
+  quality-1, 2026-12-02).
 - **Mono** is reported (`channels`), not judged.
 - **Fixed in V1** (decision 1a): the thresholds are constants, not settings.
 - **As an item of the bar** (decision 2a): met when the light is green or yellow, not when red; the

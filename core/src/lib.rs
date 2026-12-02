@@ -4,6 +4,7 @@ pub mod audio;
 pub mod lyrics;
 pub mod models;
 pub mod pipeline;
+pub mod quality;
 pub mod tags;
 
 uniffi::setup_scaffolding!();

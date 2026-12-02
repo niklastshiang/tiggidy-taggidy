@@ -25,7 +25,7 @@ the screens, the emulator checkpoint and the phone.
 
 - **Decisions in Rust, drawing in Kotlin:** `check_bar` (`tags`) and `quality_verdict` (`quality`)
   are pure functions; Kotlin stores their results in the index and draws them.
-- **One read per song:** `read_song_facts` returns everything the index needs in one call; the
+- **One read per song:** `read_song_details` returns everything the index needs in one call; the
   cover's bytes are read separately and only for the thumbnail and the song view.
 - **`FileFacts` lives in `tags`**, `quality` takes it as input (the map's dependency direction).
 - **The index in `QueueDatabase`** (version 3), next to the queue and `pipeline`'s memory, so one
@@ -37,11 +37,11 @@ the screens, the emulator checkpoint and the phone.
 ## Task List
 
 ### Phase 1: Rust
-- [ ] tags-9: `read_song_facts` (album artist, year, track, genre, mood, BPM, the chosen cover's
+- [x] tags-9: `read_song_details` (album artist, year, track, genre, mood, BPM, the chosen cover's
       size and type, `FileFacts`) and `read_cover`; the test builders extended; UniFFI export
-- [ ] tags-10: `check_bar`, `BarItem`, `ItemState`, `BarResult`, `fillable_items`; the rules per
+- [x] tags-10: `check_bar`, `BarItem`, `ItemState`, `BarResult`, `fillable_items`; the rules per
       item and the top-category list; UniFFI export
-- [ ] quality-1: `quality_verdict` over the threshold table; UniFFI export
+- [x] quality-1: `quality_verdict` over the threshold table; UniFFI export
 
 ### Checkpoint: Rust
 - [ ] `scripts/check.sh task` green; the Kotlin side can call all three through UniFFI (one JVM

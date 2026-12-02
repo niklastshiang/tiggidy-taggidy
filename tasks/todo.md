@@ -314,6 +314,36 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
   (reading tags is cheap), which SPEC-library did not do before; the owner sees it in the delta
   spec.
 
+### tags-9: `read_song_details` and `read_cover`
+
+- **Done 2026-12-02:** `core/src/tags/details.rs`: `SongDetails` (named so because `pipeline`
+  already exports a `SongFacts`, and UniFFI puts every type into one Kotlin package; the specs
+  follow), `CoverInfo`, `Codec`, `FileFacts`, `read_song_details_from`, `read_cover_from`;
+  `read.rs` split into `probe` and `song_tags` so one `lofty` read serves both. Year from `Year`,
+  else `RecordingDate`, else `ReleaseDate`; BPM from `IntegerBpm`, else `Bpm` rounded (Vorbis
+  comments keep only `Bpm`, ID3v2 and MP4 only `IntegerBpm`, found by the test); the MP4 codec by a
+  second read as `Mp4File` (`Mp4Codec` is non-exhaustive: unknown → `Other`). UniFFI:
+  `read_song_details(fd)`, `read_cover(fd)`. Tests: `core/tests/tags_details.rs` (11, all six
+  builders, PNG and JPEG covers built in the test), 2 more in `tags_ffi.rs`.
+
+### tags-10: `check_bar`
+
+- **Done 2026-12-02:** `core/src/tags/bar.rs`: `BarItem`, `ItemState`, `ItemCheck` (a record:
+  UniFFI has no tuples), `BarResult`, `check_bar(details, quality_met, items)`, `fillable_items()`
+  (V1: lyrics). Cover ≥ 1000 px and ≤ 2 % skew in integers; subgenre against the 22 top names,
+  values split at `\0` and `;`, then at `/` and `,` outside "Funk / Soul" and "Folk, World, &
+  Country". Tests: unit tests in `bar.rs`, `core/tests/tags_bar.rs` (7).
+
+### quality-1: `quality_verdict`
+
+- **Done 2026-12-02:** `core/src/quality/mod.rs`: `Light`, `Reason`, `DeepCheck`, `Verdict`,
+  `quality_verdict(&FileFacts)`, `quality_met`; UniFFI in `quality::ffi`. A missing main fact
+  (bitrate of a lossy file, bit depth of a lossless one, an `Other` codec) keeps the light at
+  least yellow with `Unknown`; SPEC-quality's wording was made exact on this. Tests:
+  `core/tests/quality_verdict.rs` (8, every boundary).
+- tags-9, tags-10 and quality-1 went into two commits instead of three (time before the PC
+  switched off; `tags/mod.rs` and `tags/ffi.rs` are shared by tags-9 and tags-10).
+
 ## lyrics (SPEC-lyrics.md)
 
 Plan: `tasks/plan.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Spike data:
