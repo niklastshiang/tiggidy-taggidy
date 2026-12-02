@@ -4,12 +4,14 @@ import android.graphics.Bitmap
 import android.text.format.Formatter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Codec
@@ -19,6 +21,7 @@ import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.shell.hasClickLabel
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
@@ -93,6 +96,18 @@ class SongScreenTest {
             .assertCountEquals(0)
         compose.onAllNodesWithText("Missing").assertCountEquals(3)
         compose.onNodeWithContentDescription("9 of 9 · meets the bar").assertExists()
+    }
+
+    @Test
+    fun theStripOpensTheSheetOfMarksAndItClosesAgain() {
+        show(songState(missingLyrics()))
+        val strip = hasClickLabel("What the marks mean")
+        compose.onNode(strip).assertHeightIsAtLeast(48.dp)
+        compose.onAllNodesWithText("Legend").assertCountEquals(0)
+        compose.onNode(strip).performClick()
+        compose.onNodeWithText("Legend").assertExists()
+        compose.onNodeWithText("Close").performClick()
+        compose.onAllNodesWithText("Legend").assertCountEquals(0)
     }
 
     @Test

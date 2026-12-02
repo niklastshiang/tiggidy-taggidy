@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -215,16 +216,21 @@ internal fun GroupHeader(group: SongGroup, start: Dp, end: Dp) {
     }
 }
 
-/** One song: thumbnail, title, artist, the strip of marks and the line below. */
+/**
+ * One song: thumbnail, title, artist, the strip of marks and the line below. A tap on the strip and
+ * its line calls [onMarks] ("What the marks mean"), a tap anywhere else [onOpen].
+ */
 @Composable
 internal fun SongRowView(
     row: SongRow,
     thumbnails: ThumbnailLoader,
     onOpen: (Uri) -> Unit,
+    onMarks: (SongRow) -> Unit,
     start: Dp,
     end: Dp,
 ) {
     val colors = MaterialTheme.colorScheme
+    val marksLabel = stringResource(R.string.marks_title)
     Row(
         Modifier.fillMaxWidth()
             .clickable(role = Role.Button) { onOpen(row.uri) }
@@ -250,8 +256,19 @@ internal fun SongRowView(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Strip(row.marks, Modifier.padding(top = 5.dp))
-            RowNote(row, Modifier.padding(top = 3.dp))
+            // The strip and its line are a tap target of their own, at least 48 dp high.
+            Column(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(
+                    onClickLabel = marksLabel,
+                    role = Role.Button,
+                ) {
+                    onMarks(row)
+                },
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Strip(row.marks)
+                RowNote(row, Modifier.padding(top = 3.dp))
+            }
         }
     }
 }
@@ -310,7 +327,6 @@ internal fun Strip(
     gap: Dp = 3.dp,
     description: String? = null,
 ) {
-    val colors = MaterialTheme.colorScheme
     val met = marks.count { it.state == MarkState.MET }
     val said =
         description
@@ -319,17 +335,25 @@ internal fun Strip(
         modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = said },
         horizontalArrangement = Arrangement.spacedBy(gap),
     ) {
-        for (mark in marks) {
-            val segment = Modifier.weight(1f).height(height)
-            val corner = height / 2 + 0.5.dp
-            when (mark.state) {
-                MarkState.MET -> Box(segment.background(colors.primary, RoundedCornerShape(corner)))
-                MarkState.MISSING_FILLABLE ->
-                    Box(segment.border(2.dp, colors.error, RoundedCornerShape(corner)))
-                MarkState.MISSING_NOT_FILLABLE ->
-                    Box(segment.dashedOutline(colors.outline, 1.5.dp, corner))
-            }
-        }
+        for (mark in marks) MarkSegment(mark.state, Modifier.weight(1f), height)
+    }
+}
+
+/**
+ * One mark of the bar as the strip draws it: a filled pill when met, a red outline when missing and
+ * fillable, a dashed grey outline when missing and not fillable in this version. The sheet "What
+ * the marks mean" draws the same.
+ */
+@Composable
+internal fun MarkSegment(state: MarkState, modifier: Modifier, height: Dp = 7.dp) {
+    val colors = MaterialTheme.colorScheme
+    val segment = modifier.height(height)
+    val corner = height / 2 + 0.5.dp
+    when (state) {
+        MarkState.MET -> Box(segment.background(colors.primary, RoundedCornerShape(corner)))
+        MarkState.MISSING_FILLABLE ->
+            Box(segment.border(2.dp, colors.error, RoundedCornerShape(corner)))
+        MarkState.MISSING_NOT_FILLABLE -> Box(segment.dashedOutline(colors.outline, 1.5.dp, corner))
     }
 }
 

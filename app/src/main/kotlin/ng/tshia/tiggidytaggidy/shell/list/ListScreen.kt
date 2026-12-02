@@ -20,6 +20,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -30,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.shell.MarksDialog
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 
 /**
@@ -51,6 +56,8 @@ fun ListScreen(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var explained by remember { mutableStateOf<SongRow?>(null) }
+    explained?.let { MarksDialog(it.title, it.marks) { explained = null } }
     Column(modifier.fillMaxSize()) {
         Row(
             Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
@@ -78,8 +85,10 @@ fun ListScreen(
                 Notice(it, state.waitingForAlignment, onFix)
             }
             state.progress?.let { card -> item(key = "progress") { ProgressCard(card, onCancel) } }
-            newSongs(state, thumbnails, onOpenSong)
-            existingSongs(state.existing, thumbnails, onOpenSong, onToggleExisting)
+            newSongs(state, thumbnails, onOpenSong) { explained = it }
+            existingSongs(state.existing, thumbnails, onOpenSong, onToggleExisting) {
+                explained = it
+            }
             item(key = "end") { Spacer(Modifier.height(16.dp)) }
         }
     }
@@ -129,11 +138,12 @@ private fun LazyListScope.newSongs(
     state: ListState,
     thumbnails: ThumbnailLoader,
     onOpenSong: (Uri) -> Unit,
+    onMarks: (SongRow) -> Unit,
 ) {
     for (group in state.newSongs) {
         item(key = "new:${group.label}") { GroupHeader(group, start = 20.dp, end = 20.dp) }
         items(group.rows, key = { it.uri.toString() }) {
-            SongRowView(it, thumbnails, onOpenSong, start = 20.dp, end = 20.dp)
+            SongRowView(it, thumbnails, onOpenSong, onMarks, start = 20.dp, end = 20.dp)
         }
     }
 }
@@ -144,6 +154,7 @@ private fun LazyListScope.existingSongs(
     thumbnails: ThumbnailLoader,
     onOpenSong: (Uri) -> Unit,
     onToggle: () -> Unit,
+    onMarks: (SongRow) -> Unit,
 ) {
     if (existing.summary.songs == 0) return
     val lastUri = existing.groups.lastOrNull()?.rows?.lastOrNull()?.uri
@@ -158,7 +169,7 @@ private fun LazyListScope.existingSongs(
         }
         items(group.rows, key = { it.uri.toString() }) {
             CardBody(last = it.uri == lastUri) {
-                SongRowView(it, thumbnails, onOpenSong, start = 8.dp, end = 18.dp)
+                SongRowView(it, thumbnails, onOpenSong, onMarks, start = 8.dp, end = 18.dp)
             }
         }
     }

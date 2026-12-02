@@ -697,8 +697,12 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
       for all 12 schemes. Settings: six round swatches and Material You as its own row. Stored
       `APP` still means violet. Not seen on the phone yet; the light orange is dark and brownish
       (white text on it needs that).
-- [ ] The strip of segments under a song is not self-explaining. Decided (owner): a tap on the
-      strip opens an explanation (SPEC-app-shell, "What the marks mean").
+- [x] The strip of segments under a song is not self-explaining. Decided (owner): a tap on the
+      strip opens an explanation (SPEC-app-shell, "What the marks mean"). **Done:** the strip and its
+      line are their own tap target (at least 48 dp, so list rows grew by 12 to 17 dp) and open
+      `MarksDialog`: the song's chosen items with their state and mark, then the legend. A
+      dialog, not a sheet: `ModalBottomSheet` is `@ExperimentalMaterial3Api` in material3 1.5.0
+      (the spec says "sheet"; an experimental API needs the owner).
 - [ ] "Synchronise now" ("Es gibt auch keinen Jetzt Synchronisieren-Button, oder?"). Decided
       (owner): a button that also aligns without the charger, with a warning about the duration
       (SPEC-app-shell, "Synchronise now"; SPEC-pipeline, the service's loop). It stops at 20 % battery while

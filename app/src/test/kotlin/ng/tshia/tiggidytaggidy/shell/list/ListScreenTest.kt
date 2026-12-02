@@ -5,6 +5,8 @@ import android.net.Uri
 import android.text.format.Formatter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -12,11 +14,14 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import java.time.YearMonth
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.shell.clickTopLeft
+import ng.tshia.tiggidytaggidy.shell.hasClickLabel
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
@@ -261,7 +266,7 @@ class ListScreenTest {
         show(mainState().copy(progress = null))
         compose.onNodeWithContentDescription("Settings").performClick()
         compose.onNodeWithText("Only songs that miss something").performClick()
-        compose.onNodeWithText("Around the World").performClick()
+        compose.onNodeWithText("Around the World").clickTopLeft()
         assertEquals(1, settings)
         assertEquals(1, filter)
         assertEquals(listOf(TestRows.uri(4)), opened)
@@ -297,6 +302,88 @@ class ListScreenTest {
         val shown = strips.fetchSemanticsNodes().size
         assertTrue("composed $shown rows", shown in 1..60)
         compose.onNodeWithText("Song 1").assertExists()
+    }
+
+    @Test
+    fun theStripAndItsLineHaveATapTargetOfTheirOwnAtLeast48dpHigh() {
+        show(mainState().copy(progress = null))
+        val targets = compose.onAllNodes(hasClickLabel("What the marks mean"))
+        // Five songs on screen: 3 new, 2 more in the second group.
+        assertTrue(targets.fetchSemanticsNodes().size >= 5)
+        targets[0].assertHeightIsAtLeast(48.dp)
+        targets[0].assertHasClickAction()
+    }
+
+    @Test
+    fun aTapOnTheStripOpensTheSheetOfThatSongAndDoesNotOpenTheSong() {
+        show(mainState().copy(progress = null))
+        compose.onAllNodes(hasClickLabel("What the marks mean"))[0].performClick()
+        assertEquals(emptyList<Uri>(), opened)
+        compose.onNodeWithText("What the marks mean").assertExists()
+        compose.onAllNodesWithText("Teardrop").assertCountEquals(2)
+        // Teardrop: mood and BPM cannot be filled yet, lyrics can be, the rest is met.
+        compose.onNodeWithText("Track number").assertExists()
+        compose.onAllNodesWithText("Met").assertCountEquals(8 + 1)
+        compose.onAllNodesWithText("Missing, the app fills it").assertCountEquals(1 + 1)
+        compose
+            .onAllNodesWithText("Missing, this version cannot fill it yet")
+            .assertCountEquals(2 + 1)
+        compose.onNodeWithText("Legend").assertExists()
+        compose.onNodeWithText("Close").performClick()
+        compose.onAllNodesWithText("Legend").assertCountEquals(0)
+    }
+
+    @Test
+    fun aTapOnTheLineBelowTheStripOpensTheSheetToo() {
+        show(mainState().copy(progress = null))
+        compose.onNodeWithText("Missing: mood, BPM").performClick()
+        compose.onNodeWithText("Legend").assertExists()
+        assertEquals(emptyList<Uri>(), opened)
+    }
+
+    @Test
+    fun theRestOfTheRowStillOpensTheSong() {
+        show(mainState().copy(progress = null))
+        compose.onNodeWithText("Massive Attack").clickTopLeft()
+        assertEquals(listOf(TestRows.uri(1)), opened)
+        compose.onAllNodesWithText("Legend").assertCountEquals(0)
+    }
+
+    @Test
+    fun theSheetOfAnExistingSongOpensFromTheUnfoldedCard() {
+        val groups =
+            listOf(
+                SongGroup(
+                    GroupLabel.Week(47, 2026),
+                    listOf(row(10, "One More Time", letters = "mmmmmmmmmmx")),
+                ),
+            )
+        show(
+            mainState()
+                .copy(
+                    progress = null,
+                    newSongs = emptyList(),
+                    existing = ExistingPart(false, ExistingSummary(1, 0, null), groups),
+                ),
+        )
+        compose.onAllNodes(hasClickLabel("What the marks mean"))[0].performClick()
+        compose.onAllNodesWithText("One More Time").assertCountEquals(2)
+        compose.onAllNodesWithText("Missing, the app fills it").assertCountEquals(2)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
+    fun theGermanSheetSpeaksGerman() {
+        show(mainState().copy(progress = null))
+        compose.onAllNodes(hasClickLabel("Was die Markierungen bedeuten"))[0].performClick()
+        compose.onNodeWithText("Was die Markierungen bedeuten").assertExists()
+        compose.onNodeWithText("Legende").assertExists()
+        compose.onAllNodesWithText("Erfüllt").assertCountEquals(8 + 1)
+        compose.onAllNodesWithText("Fehlt, die App ergänzt es").assertCountEquals(2)
+        compose
+            .onAllNodesWithText("Fehlt, das kann diese Version noch nicht ergänzen")
+            .assertCountEquals(3)
+        compose.onNodeWithText("Schließen").performClick()
     }
 
     @Test

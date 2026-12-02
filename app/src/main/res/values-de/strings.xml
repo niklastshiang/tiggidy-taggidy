@@ -190,6 +190,11 @@
     <string name="song_missing_value">Fehlt</string>
     <string name="song_cover_size">%1$d × %2$d px</string>
     <string name="song_cover_size_unknown">Größe unbekannt</string>
+    <string name="marks_title">Was die Markierungen bedeuten</string>
+    <string name="marks_close">Schließen</string>
+    <string name="marks_legend">Legende</string>
+    <string name="marks_fillable">Fehlt, die App ergänzt es</string>
+    <string name="marks_unfillable">Fehlt, das kann diese Version noch nicht ergänzen</string>
     <string name="song_mark_met">Erfüllt</string>
     <string name="song_mark_missing">Fehlt</string>
     <string name="song_mark_missing_unfillable">Fehlt, in dieser Version nicht ergänzbar</string>

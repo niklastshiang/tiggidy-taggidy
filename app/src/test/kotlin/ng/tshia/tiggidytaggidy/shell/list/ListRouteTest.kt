@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.shell.clickTopLeft
 import ng.tshia.tiggidytaggidy.shell.index.ScanResult
 import ng.tshia.tiggidytaggidy.shell.settings.FoldStore
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
@@ -131,7 +132,7 @@ class ListRouteTest {
     @Test
     fun theButtonsOfTheScreenReachTheCallbacksAndTheController() {
         show()
-        compose.onNodeWithText("Title 1").performClick()
+        compose.onNodeWithText("Title 1").clickTopLeft()
         compose.onNodeWithContentDescription("Settings").performClick()
         compose.onNodeWithText("Only songs that miss something").performClick()
         assertEquals(listOf(TestRows.uri(1)), opened)
