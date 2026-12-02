@@ -74,7 +74,7 @@ is asked again after 7 and 30 days only.
       nothing starts; a restart keeps the waiting list — passed 2026-12-01 (tasks/todo.md)
 
 ### Phase 4: The phone
-- [ ] lyrics-7 (before pipeline-7, owner 2026-12-01): read from the spike's predictions on the 11
+- [x] lyrics-7 (before pipeline-7, owner 2026-12-01): read from the spike's predictions on the 11
       songs whether a floor on a song's mean confidence (about 0.05) separates them from silence
       (0.01, tasks/todo.md "Finding: alignment on silence"); a proposal for the owner, no code yet
 - [ ] pipeline-7: Phone check on the Pixel 6 (success criteria 2, 3, 5): real downloads, time, peak

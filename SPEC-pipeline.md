@@ -82,7 +82,8 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
   unplugged, or after the cancel button in its notification. It never runs while unplugged.
 - **Models:** no alignment without the downloaded files; a song that needs them waits. Asking for
   the download is `app-shell`'s (the consent screen).
-- **Errors:** `LyricsError::NoText` → no lyrics (as nothing found); `Audio` (file unreadable) →
+- **Errors:** `LyricsError::NoText` and `LowConfidence` (owner, 2026-12-02: option a) → no lyrics
+  (as nothing found: the text is not written, the 7/30-day rule and Retry apply); `Audio` (file unreadable) →
   `failed`, skipped for good until the file changes; `Model` → the run stops, a notice.
 
 ### For app-shell (owner, 2026-12-02; SPEC-app-shell)

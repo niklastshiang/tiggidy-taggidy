@@ -268,6 +268,36 @@ speech. The 10 untimed lines are the ones the text cleaning left empty, not disa
   models). **Not checked on a device:** the emulator cannot read songs yet (blocker 2 above), so
   the alignment checkpoint waits for the owner's decision on SPEC-tags 1C.
 
+### lyrics-7: a floor on the song's mean confidence (2026-12-02) — read, proposal for the owner
+
+Read from `spikes/alignment-quality/work/preds/{A,B}_*.json` (12 songs, both passes, the spike's
+Python alignment; no code changed):
+
+- **Song means:** 0.206 to 0.636 over all 24 runs (lowest: Scooter "God Save the Rave", pass B,
+  0.206; pass A of the same song 0.224). The silent test song had 0.009 to 0.015 on every line.
+  A floor of 0.05 on the song's mean sits 4× below the lowest real song and 3× above silence.
+- **Not per line:** real songs have many single lines below 0.05 (Ed Sheeran "Shape of You" 24 of
+  92 in pass A, Alligatoah "Willst du" 15 of 77), so a floor per line would drop good lines; only
+  the song's mean separates.
+- **Not measured:** an instrumental with music (a wrong LRCLIB match): its mean is unknown, it
+  may lie above 0.05. The floor is shown to catch silence, nothing more. The Rust core's
+  confidence is the same definition (mean character probability), compared on the fixture only.
+- **Proposal:** in `lyrics`, a song whose mean confidence over the timed lines is below 0.05 gets
+  no timestamps. What then happens to it is the owner's choice: (a, recommended) it counts as
+  "nothing found" for the alignment and follows the 7/30-day rule and Retry, the text is not
+  written; (b) the text is written as plain, untimed lyrics and the song stays open; (c) no floor,
+  as today.
+- **Decided (owner, 2026-12-02): (a).** SPEC-lyrics ("The floor on the song's confidence",
+  `LyricsError::LowConfidence`) and SPEC-pipeline (Errors) say so.
+
+### lyrics-8: the floor in `align_lyrics`
+
+- Acceptance: `align_lyrics` returns `LowConfidence` when the mean confidence over the aligned
+  lines is below 0.05 (a test at 0.049 and at 0.05, and one with lines that have no text left,
+  which do not count); `AlignmentLoop` treats it as `NoText` (`NoLyrics(1, today)`, nothing
+  written). Verify: `scripts/check.sh task`. Files: `core/src/lyrics/`, `pipeline/AlignmentLoop.kt`,
+  their tests. Before pipeline-7. Size: S
+
 ### pipeline-7: Phone check
 
 - Acceptance: success criteria 2, 3 and 5 of the spec on the Pixel 6 (real downloads; time, peak

@@ -55,7 +55,7 @@ pub fn align_lyrics(fd: i32, hint: Option<String>, text: String, models_dir: Str
 pub struct Aligned { pub lines: Vec<AlignedLine>, pub timed_share: f32 }
 pub struct AlignedLine { pub text: String, pub start_ms: Option<u32>, pub confidence: f64 }
 pub trait Progress { fn step(&self, done: u32, total: u32); }   // UniFFI callback interface
-pub enum LyricsError { Audio(String), Model(String), NoText, Cancelled }
+pub enum LyricsError { Audio(String), Model(String), NoText, LowConfidence, Cancelled }
 ```
 
 `TimedLine` is `tags`' type; `Aligned` turns into it one to one (`text`, `start_ms`). Kotlin gets a
@@ -101,7 +101,14 @@ request rules are tested with a fake.
   about 108 MB, corrected in lyrics-1), scores two rows.
 - **Which lines get a time:** a line gets pass A's start when A and B place it within 1 s of each
   other; otherwise it gets no timestamp. `confidence` is A's mean character probability (shown
-  later by `app-shell`, not used to decide). `timed_share` is the share of lines with a time.
+  later by `app-shell`, not used to decide for a single line). `timed_share` is the share of lines
+  with a time.
+- **The floor on the song's confidence** (owner, 2026-12-02, lyrics-7): when the mean `confidence`
+  over the lines that were aligned (those with text left for MMS) is below 0.05, the song gets no
+  timestamps and `align_lyrics` reports `LowConfidence`. The spike's 12 songs have means of 0.21 to
+  0.64 in both passes, the silent test song 0.01 on every line (`tasks/todo.md`, lyrics-7). The
+  floor is known to catch silence; an instrumental with music is not measured. Not per line: real
+  songs have many single lines below 0.05.
 - **Cancelling and progress:** `CancelToken` is checked between Demucs windows and MMS pieces;
   `Progress.step` is called after each (41 + 2 × 24 steps for a 4-minute song). The ONNX sessions are
   opened per song with `models`' settings (4 threads; lean memory for Demucs) and dropped after it.
