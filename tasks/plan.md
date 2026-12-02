@@ -70,9 +70,9 @@ the screens, the emulator checkpoint and the phone.
       (a debug screen lists its rows)
 
 ### Phase 4: Look
-- [ ] app-shell-7: drawings of every screen (setup steps, list folded and unfolded, a song, the
+- [x] app-shell-7: drawings of every screen (setup steps, list folded and unfolded, a song, the
       settings), light and dark, English; published privately for the owner's comments.
-      **Stops here until the owner approves them.**
+      **Approved by the owner on 2026-12-02** (`tasks/todo.md`, app-shell-7).
 
 ### Phase 5: Screens
 - [ ] app-shell-8: theme (`MaterialExpressiveTheme`, `MotionScheme`), navigation with back stack

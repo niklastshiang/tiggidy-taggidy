@@ -371,6 +371,26 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
   which the service wraps around its notifier. `lyricsWanted` stays `{ true }` in the app until
   app-shell-1's settings store exists. Tests: `ForAppShellTest` (5).
 
+### app-shell-7: the drawings
+
+- **Done and approved by the owner on 2026-12-02** ("Sieht gut aus", then "Perfekt"), drawn ahead
+  of app-shell-1 to -6 at the owner's request. The drawings are a private design canvas:
+  https://claude.ai/artifact/FSBoy6ZTysr7Xzz5Vgvhww (six screens, light above, dark below: setup
+  with its 7 steps, the first scan, the list folded, the list with notices and existing songs
+  unfolded, a song, the settings). They are the reference for app-shell-8 to -12.
+- **Decided with the drawings:**
+  - A row's marks are a strip of 11 segments in the bar's order (title, artist, album, year, track
+    number, cover, subgenre, mood, BPM, synced lyrics, quality): filled = met, red outline =
+    missing and fillable, dashed grey = missing and not fillable in this version; one line below
+    names the gaps or the lyrics state.
+  - Quality in the song view is a softly tinted card instead of a traffic-light symbol (owner;
+    SPEC-app-shell "A song" updated). Light / dark backgrounds: good `#DDF1E2` / `#1E3527`, ok
+    `#FBEFC9` / `#3A3015`, low `#FBE3DF` / `#40221F`; the word in a stronger shade of the colour.
+  - Seed colour `#5B4AB8` (the launcher icon's), type Roboto Flex in the drawings.
+- **Open:** every text in the drawings is a first wording in English; German comes with
+  app-shell-8. The song titles are sample data, the lyric lines placeholders, the covers plain
+  tiles. The drawings were not checked as rendered by me; the owner looked at them.
+
 ## lyrics (SPEC-lyrics.md)
 
 Plan: `tasks/plan.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Spike data:

@@ -67,8 +67,10 @@ decision 1); 7. the consent to the model download, with its size (441 MB) and "W
 
 Top to bottom: the cover, as large as the width allows; the tags (title, artist, album, album
 artist, year, track number, genre, mood, BPM, and the lyrics state with the synced lines in a part
-that unfolds); the song's quality: the traffic light with one line ("Good · FLAC 16 bit / 44.1 kHz",
-"Low · MP3 128 kbps"), unfolding to the details (format, codec, bitrate, sample rate, bit depth,
+that unfolds); the song's quality: one card tinted softly in the light's colour (green, yellow,
+red; owner, 2026-12-02: the whole box instead of a traffic-light symbol, not aggressive), with the
+word in that colour and one line ("Good · FLAC 16 bit / 44.1 kHz", "Low · MP3 128 kbps"),
+unfolding to the details (format, codec, bitrate, sample rate, bit depth,
 channels, duration, file size, path) and "Damage and upscaled transcodes: not checked yet". A
 missing item of the bar is marked as in the list. "Retry" shows for a song whose lyrics state is
 "nothing found" or "failed".
