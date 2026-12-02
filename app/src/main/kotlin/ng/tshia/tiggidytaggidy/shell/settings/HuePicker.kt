@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -138,7 +139,9 @@ private fun Track(dark: Boolean) {
                     bottomEnd = if (last) OUTER_CORNER else INNER_CORNER,
                 )
             Box(
-                Modifier.weight(1f)
+                Modifier.testTag("hue-block")
+                    .fillMaxHeight()
+                    .weight(1f)
                     .padding(horizontal = BLOCK_GAP)
                     .background(schemeFor(ColourBlocks.hue(block), dark).primary, shape),
             )

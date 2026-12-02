@@ -889,6 +889,10 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
       are migrated; graphite becomes the blue block. Tests written first but not run red. The
       artifact was not inspected for opt-in markers this time: the slider's slots compile
       without opt-in. Look and feel of the picker: for the owner on the phone.
+      **Fixed after the owner's look (same day):** the track was not drawn at all, the
+      twelve blocks had no height, so the thumb floated alone. A test now holds that all twelve
+      blocks have their height (run red first: "Actual height is 0.0.dp"). Seen on the phone:
+      the line of blocks shows, the thumb sits on its block.
 - **Seen by the owner on the phone:** "Raw To The Floor" (Evil Activities, a Dutch act) shows a
   Cyrillic genre and album artist. Read from the phone's index: the file itself carries
   `genre` "Электронная музыка" ("electronic music") and `album_artist` "Разные исполнители"

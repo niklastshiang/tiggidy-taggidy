@@ -333,6 +333,16 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun theTrackShowsAllTwelveBlocksAtTheirHeight() {
+        show(state(colours = ColourSource.OWN, colourBlock = 5))
+        val blocks = compose.onAllNodesWithTag("hue-block", useUnmergedTree = true)
+        blocks.assertCountEquals(ColourBlocks.COUNT)
+        for (block in 0 until ColourBlocks.COUNT) {
+            blocks[block].assertHeightIsAtLeast(32.dp)
+        }
+    }
+
+    @Test
     fun theTrackOffersEveryBlocksOwnColourInTheDarkThemeToo() {
         show(state(colours = ColourSource.OWN, colourBlock = 4), dark = true)
         compose.onAllNodesWithTag("hue-thumb", useUnmergedTree = true).assertCountEquals(1)
