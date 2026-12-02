@@ -16,10 +16,16 @@ index of what exists.
 | `identify` | Chromaprint fingerprint, AcoustID, MusicBrainz; the basic tags; a text search as the fallback | `audio`, `tags` | later |
 | `cover` | A cover from the Cover Art Archive, scaled to about 1000 px | `identify` | later |
 | `genre-mood` | Subgenre and mood from the Essentia models on one shared backbone | `audio`, `models` | later |
-| `quality` | Warnings: metadata against thresholds, damage, suspected upscaled transcode | `audio`, `tags` | later |
+| `tempo` | The song's BPM; the method (beat tracking in Rust or a small model) from a spike | `audio`, `tags` | later |
+| `quality` | Warnings: the file's facts (format, bitrate, sample rate, bit depth) against thresholds as one traffic light; later damage and suspected upscaled transcode | `audio`, `tags` | V1 (thresholds), later (damage, transcode) |
 
-Build order: `audio`, `tags`, `models`, `library` (independent of each other) → `lyrics` →
-`pipeline`, `app-shell` → V1. Then `identify` → `cover`, then `genre-mood`, then `quality`.
+Build order: `audio`, `tags`, `models`, `library` (independent of each other) → `lyrics`,
+`quality` (thresholds) → `pipeline`, `app-shell` → V1. Then `identify` → `cover`, then
+`genre-mood`, then `tempo`, then `quality` (damage, transcode).
+
+Changed by the owner on 2026-12-02 (app-shell interview, `docs/intent/app-shell.md`): `tempo` added,
+because BPM is part of the bar, as a module of its own so it can be dropped in the settings on its
+own; `quality` split, its thresholds part moves into V1 for the song view's traffic light.
 
 ## V1
 
