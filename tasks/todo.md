@@ -1107,6 +1107,18 @@ difference is in Demucs, which the resampler does not touch, so probably load on
 
 ## models (SPEC-models.md)
 
+- [x] **Telemetry in ONNX Runtime's Android package, found on 2026-12-02** (in the log of the
+      fresh install: a finalizer of `ai.onnxruntime.telemetry.HttpClient`). The AAR's manifest
+      merges a content provider into the app that loads the library and starts Microsoft's
+      telemetry client at every app start; the library names `mobile.events.data.microsoft.com`
+      and says "Android telemetry is unavailable because the 1DS Java HttpClient was not
+      initialized" for the case without it. Neither ADR 0002 nor the spike had noticed it.
+      **Fixed:** provider removed in the manifest, `with_telemetry(false)` in the core,
+      `NoTelemetryTest` (run red first). **Not known:** whether anything was sent from the
+      installs so far; no telemetry cache file was in the app's data on the fresh install, and
+      nothing was measured on the network. To do before a release: watch the app's connections
+      once during an alignment (only LRCLIB and the model host may appear).
+
 Plan: `tasks/plan-models.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Source of the files:
 `Mes51/potlyrics-align` at commit `c30e0817def29f3689809105a268ead3450a17d9` (owner, option A).
 

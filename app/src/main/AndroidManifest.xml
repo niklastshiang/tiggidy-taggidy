@@ -26,6 +26,17 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
         android:theme="@style/Theme.Tiggidy">
+        <!--
+            ONNX Runtime's Android package starts Microsoft's telemetry client from this provider
+            when the app starts (seen in 1.31.1). The app uses only the package's native library
+            and sends nothing about its use to anyone: the provider is taken out. The core
+            switches telemetry off as well (core/src/models/mod.rs).
+        -->
+        <provider
+            android:name="ai.onnxruntime.TelemetryInitializer"
+            android:authorities="${applicationId}.onnxruntime_telemetry_initializer"
+            tools:node="remove" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true">

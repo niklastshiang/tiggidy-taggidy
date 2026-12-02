@@ -199,6 +199,7 @@ dependencies {
     implementation(libs.work.runtime)
     implementation("${libs.jna.get()}@aar")
     // Only its libonnxruntime.so is used: the Rust core loads it by name (`ort`, load-dynamic).
+    // Its telemetry provider is removed in the manifest (NoTelemetryTest).
     implementation(libs.onnxruntime.android)
 
     testImplementation(libs.junit)

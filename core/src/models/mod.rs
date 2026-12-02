@@ -59,6 +59,8 @@ pub fn init_runtime(library: &Path) -> Result<(), ModelError> {
         let builder = ort::init_from(library).map_err(|e| ModelError::Runtime(e.to_string()))?;
         let built = builder
             .with_name("tiggidy")
+            // The binding leaves ONNX Runtime's telemetry on; the app sends nothing about its use.
+            .with_telemetry(false)
             .build()
             .map_err(|e| ModelError::Runtime(e.to_string()))?;
         *environment = Some(built);

@@ -40,6 +40,13 @@ public, no token. Total about 441 MB.
   `run_demucs_window(&[f32]) -> [f32; …]` with the shapes the files define; errors as one
   `ModelError`. No model logic beyond running the network: the alignment search and the STFT are
   `lyrics`'.
+- **No telemetry.** `onnxruntime-android` 1.31.1 carries Microsoft's telemetry client: its
+  manifest adds a content provider (`ai.onnxruntime.TelemetryInitializer`) that starts the client
+  when the app starts, and its native library names `mobile.events.data.microsoft.com` (read from
+  the AAR on 2026-12-02). The app sends nothing about its use to anyone: the provider is removed
+  from the merged manifest (held by `NoTelemetryTest`), and the core builds its environment with
+  `with_telemetry(false)` (the binding's default is on). Checked again with every update of the
+  AAR.
 
 ## Spike first (plan: `models-1`)
 
