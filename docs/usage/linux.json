@@ -61,14 +61,14 @@
       }
     },
     "2026-12-02": {
-      "active_minutes": 296,
+      "active_minutes": 379,
       "models": {
         "claude-fable-5-2": {
-          "responses": 273,
-          "input": 692,
-          "output": 301505,
-          "cache_read": 110515019,
-          "cache_write": 595676
+          "responses": 412,
+          "input": 988,
+          "output": 379826,
+          "cache_read": 137570866,
+          "cache_write": 842530
         },
         "claude-haiku-5-5": {
           "responses": 3,
@@ -85,11 +85,11 @@
           "cache_write": 44869
         },
         "claude-sonnet-5-5": {
-          "responses": 653,
-          "input": 1338,
-          "output": 829568,
-          "cache_read": 97378152,
-          "cache_write": 2528880
+          "responses": 731,
+          "input": 1494,
+          "output": 932693,
+          "cache_read": 105704696,
+          "cache_write": 2804840
         }
       }
     }

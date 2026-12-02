@@ -953,9 +953,26 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
   Lauf eingereiht" after the run was over. This is as built (the index and the memory have no
   change signal, `ListController`), but it reads as "nothing happened". **Open, for the
   owner:** let a finished run tell the open screens (recommended).
-- **Still open:** criterion 7 (the owner's eyes: light and dark, English and German), the run
-  that starts when the charger comes, "Synchronise now" without power down to 20 %, Material
-  You on a real wallpaper.
+- **The run that starts when the charger comes: works on GrapheneOS** (power simulated with
+  `dumpsys battery unplug` and `reset`). Unplugged, a pushed song stayed `QUEUED` and a job with
+  the charging constraint waited; 12 s after "plugging in" the song was handled and the service
+  started for its check. Unplugged again during that check: the song in work was finished
+  ("checked (agreement 0.97), Keep"), then "alignment loop ended: UNPLUGGED".
+- **"Synchronise now" without power at 19 % (simulated): works.** The run looked the pushed
+  song up and wrote its lyrics, the loop ended `BATTERY_LOW` at once, and the notification
+  read "Synchronisierung bei 20 % Akku pausiert". The check stayed in the memory and started
+  when power came back. Seen on the way: after that manual run the song's row still read
+  `QUEUED` although its lyrics were written; it became `DONE` with the next run. Not looked
+  into.
+- **app-shell-14 on the phone:** the settings' rows followed a fresh download ("18 MB von 356 MB
+  geladen" … "Bereit"). The setup's step was not walked again. Seen there: "Delete models" asks
+  nothing before it deletes 441 MB, and the rows then read "Wartet auf WLAN" next to "Laden".
+- **Three checks in all** (Papercut 0.84, Down with the Sickness 0.92, Temperature 0.97): all
+  "Keep".
+- **Still open:** criterion 7 (the owner's eyes: light and dark, English and German), Material
+  You on a real wallpaper, and the owner's answers to the open points above.
+- The phone now holds four test songs of mine in `Music/Telegram/` (Papercut, Down with the
+  Sickness, Temperature, Wildes Ding), with `.lrc` files next to them.
 - **app-shell-14, done 2026-12-02** (Sonnet subagent, reviewed here): `shell/FollowWhile.kt`
   runs a re-read every second while a screen is on top, the app is started and the download is
   consented and not ready; used by the setup's step 7 (`flow.reread()`), the list's notice and
