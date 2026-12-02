@@ -343,8 +343,25 @@ Python alignment; no code changed):
     same files (raw Telegram downloads against the owner's later tagged versions: other albums,
     barcodes, no MusicBrainz or Essentia fields), so what the old write cost them cannot be
     told. The owner asked to replace them with the PC versions.
-  - **Still to do:** the same run again with the fix (a fresh copy of the FLAC: no field lost,
-    reads as synced, not queued again); criterion 5 (unplugging between songs, a restart).
+  - **Second run with the fix, 2026-12-02** (a fresh copy of the same FLAC as "… Club 2.flac",
+    app at 4acf9da): the service started at 18:00:00 and wrote at 18:14:21, every line timed.
+    The file read back from the phone has the same 39 fields as the original, only `LYRICS`
+    changed, `UNSYNCEDLYRICS` identical; the index row reads SYNCED; the loop ended EMPTY and
+    the service did not start again. **Both bugs are gone on the phone.** 14 min 21 s this
+    time against 9 min 43 s for the same song: the phone was already warm (battery 36.6 °C at
+    the start, 37.9 °C at most), so throttling is the likely reason; not looked into. Peak
+    memory 2734 MB.
+  - **The four FLACs in `Music/Telegram/` replaced** with the owner's tagged versions from the
+    PC (18:15). With eea8f39 installed the database went to version 4 on the phone and every
+    row was read again (read version 2); the four rows now show the PC files' tags ("Electronic;
+    Gabber"). **Found:** their queue state stays `DONE` and they are not looked at again,
+    although the new files carry no embedded lyrics: `SongQueue.enqueue` leaves known URIs
+    untouched (SPEC-library), so a known song whose file is replaced or retagged never gets its
+    lyrics again. Open, for the owner.
+  - A memory row of the deleted first test copy is left in `pipeline` (`waiting`, its song
+    gone); it is not listed anywhere (the waiting list joins the queue) but is never removed.
+  - **Still to do:** criterion 5 (unplugging between songs, a restart); why "Superstars" got
+    only 19 % of its lines timed.
 
 ### Spike fgs-speed (done 2026-11-29 on the Pixel 6): `spikes/fgs-speed/RESULTS.md`
 
