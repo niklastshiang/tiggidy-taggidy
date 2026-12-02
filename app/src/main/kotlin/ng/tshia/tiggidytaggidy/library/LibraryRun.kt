@@ -46,18 +46,23 @@ class LibraryRun(
     private val includeBacklog: () -> Boolean = { true },
     private val rows: RowListener = RowListener.NONE,
 ) {
-    /** Runs once; runs of all instances in the process never overlap. */
-    suspend fun run(): RunOutcome = lock.withLock {
+    /**
+     * Runs once; runs of all instances in the process never overlap. A [manual] run, the owner's
+     * "Synchronise now", hands songs over unplugged too and does not stop between songs when the
+     * phone is unplugged; an automatic run works only while plugged in.
+     */
+    suspend fun run(manual: Boolean = false): RunOutcome = lock.withLock {
+        val plugged: () -> Boolean = { manual || pluggedIn() }
         val state = permissions()
         if (!state.complete) return RunOutcome.PermissionMissing(state.missing)
         tell(index.refresh(), emptyList())
         queue.requeueSkipped()
-        if (!pluggedIn()) return RunOutcome.QueuedOnly
+        if (!plugged()) return RunOutcome.QueuedOnly
         val work = budget()
         var done = 0
         try {
             val stop =
-                handOver(work) {
+                handOver(work, plugged) {
                     done++
                     progress.update(done, queue.queuedCount())
                 }
@@ -67,9 +72,13 @@ class LibraryRun(
         }
     }
 
-    private suspend fun handOver(work: WorkBudget, finished: () -> Unit): StopReason {
+    private suspend fun handOver(
+        work: WorkBudget,
+        plugged: () -> Boolean,
+        finished: () -> Unit,
+    ): StopReason {
         while (true) {
-            if (!pluggedIn()) return StopReason.UNPLUGGED
+            if (!plugged()) return StopReason.UNPLUGGED
             if (!work.mayStartAnotherSong()) return StopReason.BUDGET
             val song = queue.next(1, includeBacklog()).firstOrNull() ?: return StopReason.EMPTY
             if (!exists(song.uri)) {

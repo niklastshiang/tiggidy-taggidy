@@ -41,6 +41,12 @@ interface AlignmentNotice {
     /** The model files are missing or broken; alignment stopped. */
     fun modelProblem(reason: String)
 
+    /**
+     * A manual run stopped at [LOW_BATTERY_PERCENT] percent while unplugged; [waiting] songs still
+     * wait.
+     */
+    fun batteryLow(waiting: Int)
+
     /** The loop ended; the progress goes away (a model notice stays). */
     fun clear()
 }
@@ -106,7 +112,10 @@ class AlignmentLoop(
                 if (cancel.isCancelled) return LoopEnd.CANCELLED
                 if (!pluggedIn()) {
                     if (!manual) return LoopEnd.UNPLUGGED
-                    if (batteryPercent() <= LOW_BATTERY_PERCENT) return LoopEnd.BATTERY_LOW
+                    if (batteryPercent() <= LOW_BATTERY_PERCENT) {
+                        notice.batteryLow(memory.waiting(includeBacklog()).size)
+                        return LoopEnd.BATTERY_LOW
+                    }
                 }
                 val waiting =
                     memory.waiting(includeBacklog()).filter { it.song.uri.toString() !in tried }

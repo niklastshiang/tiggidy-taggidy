@@ -64,9 +64,14 @@ internal fun SyncDialog(state: ListState, onStart: () -> Unit, onDismiss: () -> 
                     )
                     Line(stringResource(R.string.sync_cost))
                     Line(stringResource(R.string.sync_stop, LOW_BATTERY_PERCENT))
+                    // The same facts as the notices and `AfterRun`: the unmet steps, the bar.
+                    if (state.notices.any { it.step == SetupStep.BATTERY }) {
+                        Line(stringResource(R.string.sync_no_battery))
+                    }
                     if (state.notices.any { it.step == SetupStep.MODELS }) {
                         Line(stringResource(R.string.sync_no_models))
                     }
+                    if (!state.lyricsWanted) Line(stringResource(R.string.sync_no_lyrics))
                 }
             }
         },

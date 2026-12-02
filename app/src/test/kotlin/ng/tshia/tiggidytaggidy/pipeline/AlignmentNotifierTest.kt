@@ -97,4 +97,48 @@ class AlignmentNotifierTest {
             },
         )
     }
+
+    @Test
+    fun aLowBatteryNoticeSaysWhereItStoppedAndHowManyStillWait() {
+        grant()
+        val notifier = AlignmentNotifier(context, cancel)
+        notifier.batteryLow(3)
+        val n = shown(AlignmentNotifier.LOW_BATTERY_ID)
+        assertEquals("notices", n.channelId)
+        assertEquals("Alignment paused at 20 % battery", text(n, "android.title"))
+        assertEquals(
+            "3 songs still wait. Plug the phone in or start again.",
+            text(n, "android.text"),
+        )
+        assertTrue(n.flags and Notification.FLAG_AUTO_CANCEL != 0)
+        assertTrue(n.contentIntent != null)
+        notifier.batteryLow(1)
+        assertEquals(
+            "1 song still waits. Plug the phone in or start again.",
+            text(shown(AlignmentNotifier.LOW_BATTERY_ID), "android.text"),
+        )
+    }
+
+    @Test
+    fun theLowBatteryNoticeGoesAwayWhenAnAlignmentStartsAgain() {
+        grant()
+        val notifier = AlignmentNotifier(context, cancel)
+        notifier.batteryLow(2)
+        notifier.clear()
+        assertEquals(1, shadowOf(manager).activeNotifications.size)
+        notifier.starting()
+        assertEquals(0, shadowOf(manager).activeNotifications.size)
+    }
+
+    @Test
+    fun withoutThePermissionTheLowBatteryNoticeIsOnlyLogged() {
+        shadowOf(context).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        AlignmentNotifier(context, cancel).batteryLow(2)
+        assertEquals(0, shadowOf(manager).allNotifications.size)
+        assertTrue(
+            ShadowLog.getLogsForTag("TiggidyPipeline").any {
+                it.msg == "2 songs still wait. Plug the phone in or start again."
+            },
+        )
+    }
 }

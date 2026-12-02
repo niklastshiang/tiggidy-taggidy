@@ -38,7 +38,7 @@ class LibraryWorker(
         val manual = LibraryScheduler.MANUAL_TAG in tags
         var outcome: RunOutcome? = null
         try {
-            outcome = newRun().run()
+            outcome = newRun().run(manual)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

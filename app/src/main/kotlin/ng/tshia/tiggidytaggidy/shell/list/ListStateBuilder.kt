@@ -95,6 +95,7 @@ class ListStateBuilder(
                     lines[song.uri] == LyricsLine.WaitingForAlignment &&
                         (song.origin == Origin.NEW || input.settings.workOnExisting)
                 },
+            lyricsWanted = input.settings.lyricsWanted,
             existing =
                 ExistingPart(
                     input.existingFolded,

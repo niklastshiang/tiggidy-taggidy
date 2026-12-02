@@ -28,6 +28,11 @@
         <item quantity="other">Battery setting needed to align %1$d songs</item>
     </plurals>
     <string name="notification_battery_text">Settings → Apps → Tiggidy Taggidy → Battery: Unrestricted</string>
+    <string name="notification_low_battery_title">Alignment paused at %1$d %% battery</string>
+    <plurals name="notification_low_battery_text">
+        <item quantity="one">%1$d song still waits. Plug the phone in or start again.</item>
+        <item quantity="other">%1$d songs still wait. Plug the phone in or start again.</item>
+    </plurals>
     <string name="notification_aligning">Aligning lyrics</string>
     <string name="notification_aligning_song">Aligning lyrics: %1$s (%2$d of %3$d)</string>
     <string name="notification_cancel">Cancel</string>
@@ -201,6 +206,8 @@
     <string name="sync_cost">Each song takes about 12 minutes, also without the charger. That uses battery and warms the phone.</string>
     <string name="sync_stop">It stops when the battery reaches %1$d %% and the phone is not charging.</string>
     <string name="sync_no_models">The lyrics models are not downloaded. Alignment needs them, so only the search for new songs and the lookups run.</string>
+    <string name="sync_no_battery">Nothing will be aligned: the battery setting “Unrestricted” is missing.</string>
+    <string name="sync_no_lyrics">Synced lyrics are switched off in the bar, so only the search for new songs runs.</string>
     <string name="sync_running">Songs are being aligned right now. Stop it with Cancel on the progress card or in the notification.</string>
     <string name="sync_start">Start</string>
     <string name="dialog_close">Close</string>

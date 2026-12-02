@@ -28,6 +28,11 @@
         <item quantity="other">Akkueinstellung nötig, um %1$d Songs zu synchronisieren</item>
     </plurals>
     <string name="notification_battery_text">Einstellungen → Apps → Tiggidy Taggidy → Akku: Uneingeschränkt</string>
+    <string name="notification_low_battery_title">Synchronisierung bei %1$d %% Akku pausiert</string>
+    <plurals name="notification_low_battery_text">
+        <item quantity="one">%1$d Song wartet noch. Steck das Handy an oder starte neu.</item>
+        <item quantity="other">%1$d Songs warten noch. Steck das Handy an oder starte neu.</item>
+    </plurals>
     <string name="notification_aligning">Songtexte werden synchronisiert</string>
     <string name="notification_aligning_song">Songtexte synchronisieren: %1$s (%2$d von %3$d)</string>
     <string name="notification_cancel">Abbrechen</string>
@@ -201,6 +206,8 @@
     <string name="sync_cost">Jeder Song dauert etwa 12 Minuten, auch ohne Ladegerät. Das kostet Akku und macht das Handy warm.</string>
     <string name="sync_stop">Bei %1$d %% Akku hört es auf, wenn das Handy nicht lädt.</string>
     <string name="sync_no_models">Die Songtext-Modelle sind nicht heruntergeladen. Ohne sie geht keine Synchronisierung, nur die Suche nach neuen Songs und die Songtext-Suche laufen.</string>
+    <string name="sync_no_battery">Nichts wird synchronisiert: Die Akkueinstellung „Uneingeschränkt“ fehlt.</string>
+    <string name="sync_no_lyrics">Synchronisierte Songtexte sind in der Messlatte ausgeschaltet, deshalb läuft nur die Suche nach neuen Songs.</string>
     <string name="sync_running">Gerade werden Songs synchronisiert. Mit Abbrechen auf der Fortschrittskarte oder in der Benachrichtigung hörst du auf.</string>
     <string name="sync_start">Starten</string>
     <string name="dialog_close">Schließen</string>

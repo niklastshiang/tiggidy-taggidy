@@ -697,8 +697,8 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
       under a 50 % scrim, the display's corner radius), commit in 200 ms, cancel settles in
       100 ms. The in-app back arrows take the same path. Routes get `onTop` and
       `ComesToFrontEffect`, so the list still rebuilds when it is on top again. Open: a hardware
-      keyboard could still move focus into the hidden screen. Whether it is smooth now is the
-      owner's to judge.
+      keyboard could still move focus into the hidden screen. **Checked by the owner on the Pixel 6 the same
+      day: "Zurück-Geste ist jetzt flüssig".**
 - [x] The app's colour as a setting ("man soll die Farbe der App einstellen können"). Decided
       (owner): a few given colours, no library. Six: violet (default), blue, teal, green,
       orange and, instead of the pink I first proposed (owner: "Pink ersetzen"), graphite. **Done:**
@@ -725,8 +725,11 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
       on unplugged and ends with `BATTERY_LOW` at 20 % or less (`library/Power.kt`,
       `batteryPercent`; an unknown charge reads as 0). The waiting songs start at once; songs
       whose text arrives in the same run are aligned in it. About 35 tests.
-      **Decided (owner, 2026-12-02): yes to all three; to build:** (1) lookups unplugged in a
-      manual run, (2) a notice when it stops at 20 %, (3) the dialog names what is missing.
+      **Decided (owner, 2026-12-02): yes to all three, and built the same day:** (1) a manual
+      run hands songs to `pipeline` unplugged too (`LibraryRun.run(manual)`), (2) a notice
+      "Alignment paused at 20 % battery" with the songs still waiting, gone when an alignment
+      starts again, (3) the dialog names what is missing (battery setting, models, lyrics off).
+      Not run on the phone yet.
       As found: (1) unplugged, the manual run does not look lyrics up for new
       songs: `LibraryRun` hands songs to lookups only when plugged in, and the specs name only
       the alignment as the exception; the dialog says lookups happen. (2) Nothing tells the user

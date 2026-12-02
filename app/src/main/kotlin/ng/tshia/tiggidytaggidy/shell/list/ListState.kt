@@ -58,6 +58,8 @@ data class ListState(
     val existing: ExistingPart,
     /** How many songs wait for their lyrics to be aligned; the battery notice says it. */
     val waitingForAlignment: Int = 0,
+    /** Whether synced lyrics are on the bar; without them nothing is looked up or aligned. */
+    val lyricsWanted: Boolean = true,
 )
 
 internal fun AligningNow.toCard() = ProgressCard(title, n, m, done, total)

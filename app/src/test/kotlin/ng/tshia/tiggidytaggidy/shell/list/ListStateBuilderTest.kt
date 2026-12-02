@@ -353,4 +353,12 @@ class ListStateBuilderTest {
         val noLyrics = SettingsSnapshot(barItems = BarItem.entries - BarItem.SYNCED_LYRICS)
         assertEquals(0, builder.build(input(songs, settings = noLyrics)).waitingForAlignment)
     }
+
+    @Test
+    fun theStateSaysWhetherSyncedLyricsAreOnTheBar() {
+        val songs = listOf(TestRows.bare(1))
+        assertTrue(builder.build(input(songs)).lyricsWanted)
+        val noLyrics = SettingsSnapshot(barItems = BarItem.entries - BarItem.SYNCED_LYRICS)
+        assertFalse(builder.build(input(songs, settings = noLyrics)).lyricsWanted)
+    }
 }

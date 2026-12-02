@@ -182,6 +182,21 @@ class LibraryWorkerTest {
     }
 
     @Test
+    fun aManualRunHandsSongsOverUnpluggedAndAnAutomaticOneDoesNot() = runBlocking {
+        source = FiveSongs()
+        plugged = false
+        var handed = 0
+        sink = SongSink {
+            handed++
+            SinkResult.DONE
+        }
+        build().doWork()
+        assertEquals(0, handed)
+        build(LibraryScheduler.MANUAL_TAG).doWork()
+        assertEquals(5, handed)
+    }
+
+    @Test
     fun theFollowUpOfAManualRunThatRanOutOfBudgetIsManualToo() = runBlocking {
         budgetRunsOut()
         build(LibraryScheduler.FOLLOW_UP_TAG, LibraryScheduler.MANUAL_TAG).doWork()

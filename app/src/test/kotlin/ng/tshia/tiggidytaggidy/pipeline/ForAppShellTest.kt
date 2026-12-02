@@ -45,6 +45,10 @@ private class Recorded : AlignmentNotice {
         events += "model($reason)"
     }
 
+    override fun batteryLow(waiting: Int) {
+        events += "batteryLow($waiting)"
+    }
+
     override fun clear() {
         events += "clear"
     }
@@ -155,6 +159,7 @@ class ForAppShellTest {
         notice.progress(4, 10)
         assertEquals(AligningNow("Song", 1, 3, 4, 10), AlignmentProgress.now.value)
         notice.modelProblem("missing")
+        notice.batteryLow(2)
         notice.clear()
         assertNull(AlignmentProgress.now.value)
         notice.progress(1, 2) // after clear: nothing to update
@@ -164,6 +169,7 @@ class ForAppShellTest {
                 "aligning(Song,1,3)",
                 "progress(4,10)",
                 "model(missing)",
+                "batteryLow(2)",
                 "clear",
                 "progress(1,2)",
             ),

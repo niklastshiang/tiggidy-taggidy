@@ -220,6 +220,44 @@ class LibraryRunTest {
     }
 
     @Test
+    fun aManualRunHandsSongsOverUnpluggedToo() = runBlocking {
+        val sink = RecordingSink()
+        val outcome = run(CountingSource(3), sink, pluggedIn = { false }).run(manual = true)
+        assertEquals(RunOutcome.HandedOver(3, StopReason.EMPTY), outcome)
+        assertEquals(listOf("track1.mp3", "track2.mp3", "track3.mp3"), sink.seen)
+    }
+
+    @Test
+    fun aManualRunDoesNotStopBetweenSongsWhenUnplugged() = runBlocking {
+        var plugged = true
+        val sink = RecordingSink()
+        val unplugging = SongSink {
+            plugged = false
+            sink.process(it)
+        }
+        val outcome = run(CountingSource(3), unplugging, pluggedIn = { plugged }).run(manual = true)
+        assertEquals(RunOutcome.HandedOver(3, StopReason.EMPTY), outcome)
+        assertEquals(3, sink.seen.size)
+    }
+
+    @Test
+    fun aManualRunStillObeysThePermissionsAndTheBudget() = runBlocking {
+        val missing = state(Requirement.MANAGE_MEDIA)
+        val sink = RecordingSink()
+        val denied = run(CountingSource(1), sink, permissions = missing, pluggedIn = { false })
+        assertEquals(RunOutcome.PermissionMissing(missing.missing), denied.run(manual = true))
+        assertEquals(emptyList<String>(), sink.seen)
+    }
+
+    @Test
+    fun anAutomaticRunStaysPluggedInOnly() = runBlocking {
+        val sink = RecordingSink()
+        val outcome = run(CountingSource(2), sink, pluggedIn = { false }).run(manual = false)
+        assertEquals(RunOutcome.QueuedOnly, outcome)
+        assertEquals(emptyList<String>(), sink.seen)
+    }
+
+    @Test
     fun unpluggingBetweenSongsStopsAfterTheCurrentOne() = runBlocking {
         var plugged = true
         val sink = RecordingSink()

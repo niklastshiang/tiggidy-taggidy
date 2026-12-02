@@ -71,6 +71,10 @@ private class Notices : AlignmentNotice {
         calls += "model $reason"
     }
 
+    override fun batteryLow(waiting: Int) {
+        calls += "batteryLow $waiting"
+    }
+
     override fun clear() {
         calls += "clear"
     }
@@ -220,7 +224,27 @@ class AlignmentLoopTest {
         assertEquals(listOf("text 1"), aligned)
         assertEquals(Memory.Waiting("text 2"), recall(2))
         assertEquals(Memory.Waiting("text 3"), recall(3))
-        assertEquals(listOf("clear"), notices.calls.takeLast(1))
+        assertEquals(listOf("batteryLow 2", "clear"), notices.calls.takeLast(2))
+    }
+
+    @Test
+    fun theLowBatteryNoticeCountsOnlyTheSongsThatStillWait() {
+        waiting(1, 2, 3)
+        plugged = mutableListOf(false, false)
+        level = mutableListOf(50, 10)
+        assertEquals(LoopEnd.BATTERY_LOW, run(manual = true))
+        assertEquals(1, notices.calls.count { it.startsWith("batteryLow") })
+        assertEquals("batteryLow 2", notices.calls.single { it.startsWith("batteryLow") })
+    }
+
+    @Test
+    fun noOtherEndRaisesTheLowBatteryNotice() {
+        waiting(1)
+        assertEquals(LoopEnd.EMPTY, run(manual = true))
+        waiting(2)
+        plugged = mutableListOf(false)
+        assertEquals(LoopEnd.UNPLUGGED, run(manual = false))
+        assertEquals(0, notices.calls.count { it.startsWith("batteryLow") })
     }
 
     @Test

@@ -448,6 +448,58 @@ class ListScreenTest {
     }
 
     @Test
+    fun withTheBatterySettingMissingTheDialogSaysNothingWillBeAligned() {
+        openSync(mainState().copy(progress = null, notices = listOf(notice(SetupStep.BATTERY))))
+        compose
+            .onNodeWithText(
+                "Nothing will be aligned: the battery setting “Unrestricted” is missing.",
+            )
+            .assertExists()
+    }
+
+    @Test
+    fun withSyncedLyricsSwitchedOffTheDialogSaysOnlyTheSearchRuns() {
+        openSync(mainState().copy(progress = null, lyricsWanted = false))
+        compose
+            .onNodeWithText(
+                "Synced lyrics are switched off in the bar, so only the search for new songs runs.",
+            )
+            .assertExists()
+    }
+
+    @Test
+    fun whenNothingIsMissingTheDialogHasNoSuchSentence() {
+        openSync(mainState().copy(progress = null))
+        compose.onAllNodesWithText("Nothing will be aligned", substring = true).assertCountEquals(0)
+        compose.onAllNodesWithText("switched off", substring = true).assertCountEquals(0)
+        compose.onAllNodesWithText("not downloaded", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
+    fun theGermanDialogNamesWhatIsMissing() {
+        show(
+            mainState()
+                .copy(
+                    progress = null,
+                    notices = listOf(notice(SetupStep.BATTERY)),
+                    lyricsWanted = false,
+                ),
+        )
+        compose.onNodeWithContentDescription("Jetzt synchronisieren").performClick()
+        compose
+            .onNodeWithText(
+                "Nichts wird synchronisiert: Die Akkueinstellung „Uneingeschränkt“ fehlt.",
+            )
+            .assertExists()
+        compose
+            .onNodeWithText(
+                "Synchronisierte Songtexte sind in der Messlatte ausgeschaltet, deshalb läuft nur die Suche nach neuen Songs.",
+            )
+            .assertExists()
+    }
+
+    @Test
     fun startStartsTheRunAndClosesTheDialog() {
         openSync()
         compose.onNodeWithText("Start").performClick()
