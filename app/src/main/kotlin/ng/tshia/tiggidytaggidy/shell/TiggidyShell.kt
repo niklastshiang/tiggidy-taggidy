@@ -17,17 +17,21 @@ import ng.tshia.tiggidytaggidy.R
 /**
  * The frame of the four destinations: the system's back gesture (predictive back) pops
  * [navigator]'s stack, and every destination sits inside the safe area, so nothing is drawn under
- * the status bar, the navigation bar, the display cutout or the keyboard. [setup] draws the setup;
- * the other destinations are placeholders until their screens are built.
+ * the status bar, the navigation bar, the display cutout or the keyboard. [setup] draws the setup
+ * and [list] the list; the other destinations are placeholders until their screens are built.
  */
 @Composable
-fun TiggidyShell(navigator: Navigator, setup: @Composable () -> Unit) {
+fun TiggidyShell(
+    navigator: Navigator,
+    setup: @Composable () -> Unit,
+    list: @Composable () -> Unit,
+) {
     BackHandler(enabled = navigator.canGoBack) { navigator.back() }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(Modifier.fillMaxSize().safeDrawingPadding()) {
             when (navigator.current) {
                 Destination.Setup -> setup()
-                Destination.List -> PlaceholderScreen(R.string.title_list)
+                Destination.List -> list()
                 is Destination.Song -> PlaceholderScreen(R.string.title_song)
                 Destination.Settings -> PlaceholderScreen(R.string.title_settings)
             }

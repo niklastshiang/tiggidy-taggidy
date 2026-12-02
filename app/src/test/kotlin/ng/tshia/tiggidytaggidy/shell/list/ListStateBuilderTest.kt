@@ -327,4 +327,30 @@ class ListStateBuilderTest {
         assertNull(idle.progress)
         assertEquals(ExistingSummary(0, 0, null), idle.existing.summary)
     }
+
+    @Test
+    fun aGroupKeepsItsTotalWhenTheFilterHidesSongs() {
+        val songs = listOf(TestRows.complete(1), TestRows.complete(2), TestRows.bare(3))
+        val group = build(songs, onlyMissing = true).newSongs.single()
+        assertEquals(1, group.rows.size)
+        assertEquals(3, group.total)
+        assertEquals(3, build(songs).newSongs.single().total)
+    }
+
+    @Test
+    fun theWaitingCountIsTheSongsPipelineWillAlignWhateverTheFilterShows() {
+        val fresh = TestRows.bare(1)
+        val old = TestRows.bare(2, origin = Origin.BACKLOG)
+        val done = TestRows.complete(3)
+        memories[fresh.uri] = Memory.Waiting("a")
+        memories[old.uri] = Memory.Waiting("b")
+        memories[done.uri] = Memory.Waiting("c")
+        val songs = listOf(fresh, old, done)
+        assertEquals(2, builder.build(input(songs)).waitingForAlignment)
+        val without = SettingsSnapshot(workOnExisting = false)
+        assertEquals(1, builder.build(input(songs, settings = without)).waitingForAlignment)
+        assertEquals(2, builder.build(input(songs, onlyMissing = true)).waitingForAlignment)
+        val noLyrics = SettingsSnapshot(barItems = BarItem.entries - BarItem.SYNCED_LYRICS)
+        assertEquals(0, builder.build(input(songs, settings = noLyrics)).waitingForAlignment)
+    }
 }

@@ -8,9 +8,13 @@ import androidx.activity.viewModels
 import androidx.lifecycle.viewModelScope
 import ng.tshia.tiggidytaggidy.shell.Destination
 import ng.tshia.tiggidytaggidy.shell.TiggidyShell
+import ng.tshia.tiggidytaggidy.shell.list.ListRoute
+import ng.tshia.tiggidytaggidy.shell.list.ListViewModel
+import ng.tshia.tiggidytaggidy.shell.list.thumbnailLoader
 import ng.tshia.tiggidytaggidy.shell.rememberNavigator
 import ng.tshia.tiggidytaggidy.shell.setup.SetupRoute
 import ng.tshia.tiggidytaggidy.shell.setup.SetupViewModel
+import ng.tshia.tiggidytaggidy.shell.setup.consentToModels
 import ng.tshia.tiggidytaggidy.shell.setup.setupStore
 import ng.tshia.tiggidytaggidy.shell.startDestination
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
@@ -18,21 +22,35 @@ import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 /** The one activity: the theme, edge to edge, and the shell with its four destinations. */
 class MainActivity : ComponentActivity() {
     private val setup: SetupViewModel by viewModels()
+    private val list: ListViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val thumbnails = thumbnailLoader(this)
         val start = startDestination(setupStore(this).finished)
         setContent {
             TiggidyTheme {
                 val navigator = rememberNavigator(start)
-                TiggidyShell(navigator) {
-                    SetupRoute(
-                        setup.flow,
-                        setup.viewModelScope,
-                        onDone = { navigator.reset(Destination.List) },
-                    )
-                }
+                TiggidyShell(
+                    navigator,
+                    setup = {
+                        SetupRoute(
+                            setup.flow,
+                            setup.viewModelScope,
+                            onDone = { navigator.reset(Destination.List) },
+                        )
+                    },
+                    list = {
+                        ListRoute(
+                            list.controller,
+                            thumbnails,
+                            consent = { consentToModels(this) },
+                            onOpenSong = { navigator.open(Destination.Song(it)) },
+                            onOpenSettings = { navigator.open(Destination.Settings) },
+                        )
+                    },
+                )
             }
         }
     }

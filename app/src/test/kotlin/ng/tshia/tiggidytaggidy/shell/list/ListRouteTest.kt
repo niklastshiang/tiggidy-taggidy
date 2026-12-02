@@ -1,0 +1,178 @@
+package ng.tshia.tiggidytaggidy.shell.list
+
+import android.content.Context
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.core.app.ActivityOptionsCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.pipeline.AligningNow
+import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.shell.index.ScanResult
+import ng.tshia.tiggidytaggidy.shell.settings.FoldStore
+import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import ng.tshia.tiggidytaggidy.shell.setup.Fix
+import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
+import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w412dp-h2400dp-xhdpi")
+class ListRouteTest {
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val prefs =
+        RuntimeEnvironment.getApplication().getSharedPreferences("route-list", Context.MODE_PRIVATE)
+    private val aligning = MutableStateFlow<AligningNow?>(null)
+    private var scans = 0
+    private var cancels = 0
+    private var consents = 0
+    private val refusals = mutableListOf<SetupStep>()
+    private val asked = mutableListOf<String>()
+    private val opened = mutableListOf<Uri>()
+    private var settings = 0
+    private var steps =
+        listOf(
+            StepStatus(SetupStep.READ_MEDIA_AUDIO, false, Fix.RequestPermission("p.music")),
+            StepStatus(SetupStep.BATTERY, false, Fix.AppSettings),
+            StepStatus(SetupStep.MODELS, false, Fix.DownloadModels(441_000_000L, true, false)),
+        )
+
+    /** Answers every runtime dialog with "refused". */
+    private val registry =
+        object : ActivityResultRegistry() {
+            override fun <I, O> onLaunch(
+                requestCode: Int,
+                contract: ActivityResultContract<I, O>,
+                input: I,
+                options: ActivityOptionsCompat?,
+            ) {
+                asked += input as String
+                dispatchResult(requestCode, false)
+            }
+        }
+
+    private val controller by lazy {
+        ListController(
+            scope = CoroutineScope(Dispatchers.Unconfined),
+            io = Dispatchers.Unconfined,
+            sources =
+                ListSources(
+                    songs = { listOf(TestRows.complete(1), TestRows.bare(2)) },
+                    queued = { emptySet() },
+                    settings = { SettingsSnapshot() },
+                    steps = { steps },
+                ),
+            builder = ListStateBuilder({ _, _ -> Memory.New }),
+            fold = FoldStore(prefs),
+            aligning = aligning,
+            scan = {
+                scans++
+                ScanResult.DONE
+            },
+            cancelAlignment = { cancels++ },
+            recordRefusal = { refusals += it },
+        )
+    }
+
+    @Before fun clean() = prefs.edit().clear().commit().let {}
+
+    private fun show() {
+        compose.setContent {
+            CompositionLocalProvider(
+                LocalActivityResultRegistryOwner provides
+                    object : ActivityResultRegistryOwner {
+                        override val activityResultRegistry = registry
+                    },
+            ) {
+                TiggidyTheme(darkTheme = false) {
+                    ListRoute(
+                        controller,
+                        { null },
+                        consent = { consents++ },
+                        onOpenSong = { opened += it },
+                        onOpenSettings = { settings++ },
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun theListIsDrawnAndTheIndexIsScannedWhenItComesToTheFront() {
+        show()
+        compose.waitForIdle()
+        compose.onNodeWithText("Your songs").assertExists()
+        compose.onNodeWithText("Title 1").assertExists()
+        assertEquals(1, scans)
+    }
+
+    @Test
+    fun theButtonsOfTheScreenReachTheCallbacksAndTheController() {
+        show()
+        compose.onNodeWithText("Title 1").performClick()
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.onNodeWithText("Only songs that miss something").performClick()
+        assertEquals(listOf(TestRows.uri(1)), opened)
+        assertEquals(1, settings)
+        assertEquals(true, controller.state.value!!.onlyMissing)
+    }
+
+    @Test
+    fun theProgressCardCancelsTheService() {
+        show()
+        aligning.value = AligningNow("Teardrop", 1, 3, 1, 3)
+        compose.waitForIdle()
+        compose.onNodeWithText("Cancel").performClick()
+        assertEquals(1, cancels)
+    }
+
+    @Test
+    fun aRefusedDialogOfANoticeIsCounted() {
+        steps = steps.take(1)
+        show()
+        compose.onNodeWithText("Music access needed").assertExists()
+        compose.onNodeWithText("Fix").performClick()
+        assertEquals(listOf("p.music"), asked)
+        assertEquals(listOf(SetupStep.READ_MEDIA_AUDIO), refusals)
+    }
+
+    @Test
+    fun theModelsNoticeRecordsTheConsent() {
+        show()
+        compose.onNodeWithText("Download").performClick()
+        assertEquals(1, consents)
+    }
+
+    @Test
+    fun theAppSettingsNoticeOpensTheSettingsPage() {
+        steps = listOf(StepStatus(SetupStep.BATTERY, false, Fix.AppSettings))
+        show()
+        compose.onNodeWithText("Fix").performClick()
+        assertEquals(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            shadowOf(compose.activity).nextStartedActivity.action,
+        )
+    }
+}

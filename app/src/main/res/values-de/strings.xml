@@ -3,7 +3,6 @@
     <string name="app_name">Tiggidy Taggidy</string>
 
     <!-- Titles of the four destinations -->
-    <string name="title_list">Songs</string>
     <string name="title_song">Song</string>
     <string name="title_settings">Einstellungen</string>
 
@@ -103,4 +102,85 @@
     <string name="scan_progress">Fortschritt: %1$d von %2$d</string>
     <string name="scan_text">Die App sieht sich einmal jeden Song in Music und Download an, um zu sehen, was er hat und was ihm fehlt.</string>
     <string name="scan_hint">Du kannst die App verlassen. Das Lesen läuft im Hintergrund weiter, und die Liste ist da, wenn du zurückkommst.</string>
+
+    <!-- The list -->
+    <string name="list_title">Deine Songs</string>
+    <string name="list_filter">Nur Songs mit Lücken</string>
+    <string name="list_fix">Beheben</string>
+    <string name="list_download">Laden</string>
+    <string name="list_cancel">Abbrechen</string>
+    <string name="list_progress_title">Songtexte synchronisieren · %1$d von %2$d</string>
+    <string name="list_progress_description">Fortschritt: %1$d%%</string>
+
+    <!-- Notices on the list: a title and one line per requirement -->
+    <string name="notice_music_title">Zugriff auf Musik nötig</string>
+    <string name="notice_music_text">Ohne ihn sieht die App deine Songs nicht.</string>
+    <string name="notice_location_title">Medienstandort nötig</string>
+    <string name="notice_location_text">Nötig, um ohne Rückfrage in deine Songs zu schreiben.</string>
+    <string name="notice_manage_title">Medienverwaltung nötig</string>
+    <string name="notice_manage_text">Nötig, um Songtexte und Tags im Hintergrund zu schreiben.</string>
+    <string name="notice_notifications_title">Benachrichtigungen sind aus</string>
+    <string name="notice_notifications_text">Die App kann dir nicht sagen, was sie gerade tut.</string>
+    <string name="notice_network_title">Netzwerk ist aus</string>
+    <string name="notice_network_text">Songtexte lassen sich weder suchen noch laden.</string>
+    <string name="notice_battery_title">Akkueinstellung nötig</string>
+    <string name="notice_battery_text">Songtexte werden nur mit der Akkueinstellung „Uneingeschränkt“ synchronisiert.</string>
+    <plurals name="notice_battery_waiting">
+        <item quantity="one">%1$d Song wartet auf die Synchronisierung seines Songtexts.</item>
+        <item quantity="other">%1$d Songs warten auf die Synchronisierung ihrer Songtexte.</item>
+    </plurals>
+    <string name="notice_models_title">Songtext-Modelle nicht geladen</string>
+    <string name="notice_models_text">%1$s, nur über WLAN.</string>
+
+    <!-- Groups and rows of the list -->
+    <string name="group_this_week">Diese Woche</string>
+    <string name="group_last_week">Letzte Woche</string>
+    <string name="group_week">Woche %1$d · %2$d</string>
+    <string name="group_today">Heute</string>
+    <string name="group_yesterday">Gestern</string>
+    <plurals name="group_count">
+        <item quantity="one">%1$d Song</item>
+        <item quantity="other">%1$d Songs</item>
+    </plurals>
+    <plurals name="group_count_filtered">
+        <item quantity="one">%1$d von %2$d Song</item>
+        <item quantity="other">%1$d von %2$d Songs</item>
+    </plurals>
+    <string name="existing_title">Vorhandene Songs</string>
+    <plurals name="existing_songs">
+        <item quantity="one">%1$d Song</item>
+        <item quantity="other">%1$d Songs</item>
+    </plurals>
+    <plurals name="existing_meet">
+        <item quantity="one">%1$d erfüllt die Messlatte</item>
+        <item quantity="other">%1$d erfüllen die Messlatte</item>
+    </plurals>
+    <string name="existing_gap">häufigste Lücke: %1$s</string>
+    <string name="existing_show">Vorhandene Songs anzeigen</string>
+    <string name="existing_hide">Vorhandene Songs ausblenden</string>
+    <string name="row_unknown_artist">Unbekannter Interpret</string>
+    <string name="row_meets">Erfüllt die Messlatte</string>
+    <string name="row_missing">Fehlt: %1$s</string>
+    <string name="row_lyrics_waiting">Songtext: wartet auf Synchronisierung</string>
+    <string name="row_lyrics_nothing">Songtext: nichts gefunden</string>
+    <string name="row_lyrics_nothing_again">Songtext: nichts gefunden · neue Suche am %1$s</string>
+    <string name="row_lyrics_failed">Songtext: fehlgeschlagen</string>
+    <string name="row_lyrics_queued">Songtext: eingereiht</string>
+    <plurals name="row_bar_description">
+        <item quantity="one">%1$d von %2$d Punkt der Messlatte erfüllt</item>
+        <item quantity="other">%1$d von %2$d Punkten der Messlatte erfüllt</item>
+    </plurals>
+
+    <!-- The items of the bar, as a name inside a sentence (screens capitalise the first letter) -->
+    <string name="bar_item_title">Titel</string>
+    <string name="bar_item_artist">Interpret</string>
+    <string name="bar_item_album">Album</string>
+    <string name="bar_item_year">Jahr</string>
+    <string name="bar_item_track_number">Titelnummer</string>
+    <string name="bar_item_cover">Cover</string>
+    <string name="bar_item_subgenre">Subgenre</string>
+    <string name="bar_item_mood">Stimmung</string>
+    <string name="bar_item_bpm">BPM</string>
+    <string name="bar_item_synced_lyrics">synchronisierte Songtexte</string>
+    <string name="bar_item_quality">Qualität</string>
 </resources>

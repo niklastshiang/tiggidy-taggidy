@@ -507,8 +507,9 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
   day (7, 30, never) is a Kotlin copy of the core's private `wait_after`, checked against
   `nextStep` by `SharedStateTest`; exporting it from Rust would be the cleaner way. Month groups
   have no "this month". The filter is an input, not stored.
-- **Open, for the owner:** a song that waits in the queue and has no memory reads "queued", not
-  only after Retry: right after the first scan that is every existing song not yet handled.
+- **Decided (owner, 2026-12-02, "für den Moment"):** a song that waits in the queue and has no
+  memory reads "queued", not only after Retry, as built; right after the first scan that is
+  every existing song not yet handled. SPEC-app-shell, rule "Retry", says so.
 - **Not measured:** building the list for 724 rows (a memory query and a `checkBar` call each).
 
 ### app-shell-5: a song's state and Retry
@@ -601,6 +602,27 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
   permission). After process death the setup starts at step 1 again, granted steps shown as met.
 - **Not verified without the phone:** insets, predictive back, the look against the drawings,
   the real dialogs and system pages, the scan over real songs, the download from the consent.
+
+### app-shell-10: the list
+
+- **Done 2026-12-02** (Sonnet subagent, reviewed here). `shell/list/`: `ListScreen` and
+  `ListParts` (as drawn: top bar, filter chip, notices with their fix, the progress card with
+  Cancel, groups, rows with the strip of segments, the existing songs folded and unfolded; a lazy
+  list), `ListController`, `ListViewModel`, `ListRoute`, `ListWiring` (thumbnails decoded off the
+  main thread), `ListTexts`, `shell/BarItemText.kt`. `SongGroup.total` ("1 of 3 songs") and
+  `ListState.waitingForAlignment` are new. Tests: 43. Kotlin coverage 97.9 %.
+- **When the list rebuilds:** the index, the memory and the settings have no change signal, so:
+  when the list comes to the front (which also runs `IndexScan`, covering the first scan after a
+  skipped music permission), after the screen's own actions, and when the alignment's song
+  changes. A row the job changes while the list stays open shows only after leaving and
+  returning.
+- **Chosen:** the row's lyrics line wins over "Missing: …". With the consent given, the models
+  notice reads "Waiting for Wi-Fi" without a button. No existing songs → no card. An empty list
+  is a blank screen (the drawings have no empty state).
+- **New texts** (first wordings, English and German): the notices for the other requirements,
+  "Unknown artist", "Lyrics: queued", show/hide existing songs. German "Messlatte" for the bar.
+- **Not verified without the phone:** the look against the drawings, scrolling 724 rows, real
+  thumbnails, Cancel through the service, the fixes' dialogs and pages.
 
 ## lyrics (SPEC-lyrics.md)
 

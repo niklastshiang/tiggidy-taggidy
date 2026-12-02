@@ -1,0 +1,153 @@
+package ng.tshia.tiggidytaggidy.shell.list
+
+import android.net.Uri
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withContext
+import ng.tshia.tiggidytaggidy.pipeline.AligningNow
+import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+import ng.tshia.tiggidytaggidy.shell.index.ScanResult
+import ng.tshia.tiggidytaggidy.shell.settings.FoldStore
+import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import ng.tshia.tiggidytaggidy.shell.setup.Fix
+import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
+import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+
+/** Where the list's values come from; each is read off the main thread. */
+class ListSources(
+    val songs: () -> List<IndexedSong>,
+    val queued: () -> Set<Uri>,
+    val settings: () -> SettingsSnapshot,
+    val steps: () -> List<StepStatus>,
+)
+
+/**
+ * The state holder of the list screen, without Compose. It builds [ListState] with [builder] off
+ * the main thread (on [io]) from [sources], and builds it again when asked ([reload]), when the
+ * filter or the fold is toggled, when the app comes to the front ([cameToFront]: the index scan
+ * refreshes, then the state is rebuilt) and when `pipeline` starts or ends a song ([aligning]; the
+ * card's own numbers are read live from it without a rebuild). The index, the memory and the
+ * settings have no change signal; they are read again at those moments (SPEC-app-shell, *The
+ * index*). Requests that arrive while a build runs are merged into one more build.
+ */
+class ListController(
+    private val scope: CoroutineScope,
+    private val io: CoroutineDispatcher,
+    private val sources: ListSources,
+    private val builder: ListStateBuilder,
+    private val fold: FoldStore,
+    private val aligning: StateFlow<AligningNow?>,
+    private val scan: suspend () -> ScanResult,
+    private val cancelAlignment: () -> Unit,
+    private val recordRefusal: (SetupStep) -> Unit,
+) {
+    private val onlyMissing = MutableStateFlow(false)
+    private val requests = Channel<Unit>(Channel.CONFLATED)
+    private val built = MutableStateFlow<ListState?>(null)
+    private val scanning = Mutex()
+    private var asked: StepStatus? = null
+
+    /** The list to draw; null until the first build is done. */
+    val state: StateFlow<ListState?> =
+        combine(built, aligning) { state, now -> state?.copy(progress = now?.toCard()) }
+            .stateIn(scope, SharingStarted.Eagerly, null)
+
+    init {
+        scope.launch {
+            for (request in requests) {
+                built.value = withContext(io) { build() }
+            }
+        }
+        scope.launch {
+            aligning
+                .map { now -> now?.let { Triple(it.title, it.n, it.m) } }
+                .distinctUntilChanged()
+                .collect { reload() }
+        }
+    }
+
+    /** Builds the state again, soon. */
+    fun reload() {
+        requests.trySend(Unit)
+    }
+
+    /** The filter chip was pressed. */
+    fun toggleFilter() {
+        onlyMissing.update { !it }
+        reload()
+    }
+
+    /** The existing songs' card was pressed; the fold is kept across starts. */
+    fun toggleExisting() {
+        fold.existingFolded = !fold.existingFolded
+        reload()
+    }
+
+    /**
+     * The list came to the front: shows what is known, runs the index scan (it reads only songs
+     * whose stamp changed and drops gone ones), and builds again. A scan still running is not
+     * started twice.
+     */
+    fun cameToFront() {
+        reload()
+        scope.launch {
+            if (!scanning.tryLock()) return@launch
+            try {
+                withContext(io) { scan() }
+            } finally {
+                scanning.unlock()
+            }
+            reload()
+        }
+    }
+
+    /** Cancel on the progress card: the same as the notification's. */
+    fun cancel() = cancelAlignment()
+
+    /** A notice's button was pressed: remembers it, then [launch]es its fix. */
+    fun fix(status: StepStatus, launch: (Fix) -> Unit) {
+        asked = status
+        launch(status.fix)
+    }
+
+    /**
+     * The fix came back (the runtime dialog was answered, the consent was given): when the
+     * permission is still missing that was a refusal, which the setup counts too (after two the fix
+     * opens the app's settings). The state is built again.
+     */
+    fun fixReturned() {
+        val status = asked
+        asked = null
+        scope.launch {
+            if (status != null && status.fix is Fix.RequestPermission) {
+                val now = withContext(io) { sources.steps() }
+                if (now.any { it.step == status.step && !it.met }) recordRefusal(status.step)
+            }
+            reload()
+        }
+    }
+
+    private fun build(): ListState =
+        builder.build(
+            ListInput(
+                songs = sources.songs(),
+                queued = sources.queued(),
+                settings = sources.settings(),
+                steps = sources.steps(),
+                aligning = aligning.value,
+                onlyMissing = onlyMissing.value,
+                existingFolded = fold.existingFolded,
+            ),
+        )
+}

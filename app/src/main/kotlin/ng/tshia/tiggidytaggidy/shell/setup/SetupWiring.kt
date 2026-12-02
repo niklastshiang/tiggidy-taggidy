@@ -47,14 +47,18 @@ fun firstScan(context: Context): FirstScan {
  */
 fun setupFlow(context: Context): SetupFlow {
     val app = context.applicationContext
-    val models = modelStore(app)
     return SetupFlow(
         facts = { readSetupFacts(app) },
         store = setupStore(app),
         scan = firstScan(app),
-        giveConsent = {
-            models.consent()
-            ModelDownloadScheduler(WorkManager.getInstance(app), models).enqueue()
-        },
+        giveConsent = { consentToModels(app) },
     )
+}
+
+/** The user's consent to the model download: keeps it and schedules the download (Wi-Fi only). */
+fun consentToModels(context: Context) {
+    val app = context.applicationContext
+    val models = modelStore(app)
+    models.consent()
+    ModelDownloadScheduler(WorkManager.getInstance(app), models).enqueue()
 }

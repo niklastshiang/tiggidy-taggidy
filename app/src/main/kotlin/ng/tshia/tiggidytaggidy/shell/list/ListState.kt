@@ -24,8 +24,11 @@ data class SongRow(
     val lyrics: LyricsLine?,
 )
 
-/** A group of rows under one [label], newest first. */
-data class SongGroup(val label: GroupLabel, val rows: List<SongRow>)
+/**
+ * A group of rows under one [label], newest first. [total] is the number of songs the group has
+ * before the filter; with the filter on, [rows] may hold fewer ("1 of 3 songs").
+ */
+data class SongGroup(val label: GroupLabel, val rows: List<SongRow>, val total: Int = rows.size)
 
 /**
  * The folded line of the existing songs: [songs] in all, [meetingBar] of them meet the bar,
@@ -53,6 +56,8 @@ data class ListState(
     val onlyMissing: Boolean,
     val newSongs: List<SongGroup>,
     val existing: ExistingPart,
+    /** How many songs wait for their lyrics to be aligned; the battery notice says it. */
+    val waitingForAlignment: Int = 0,
 )
 
 internal fun AligningNow.toCard() = ProgressCard(title, n, m, done, total)

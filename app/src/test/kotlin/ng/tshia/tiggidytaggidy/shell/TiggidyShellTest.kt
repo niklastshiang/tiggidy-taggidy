@@ -17,7 +17,7 @@ class TiggidyShellTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     private fun show(navigator: Navigator) = compose.setContent {
-        TiggidyShell(navigator) { Text("the setup") }
+        TiggidyShell(navigator, setup = { Text("the setup") }, list = { Text("the list") })
     }
 
     @Test
@@ -26,7 +26,7 @@ class TiggidyShellTest {
         show(navigator)
         compose.onNodeWithText("the setup").assertExists()
         compose.runOnIdle { navigator.reset(Destination.List) }
-        compose.onNodeWithText("Songs").assertExists()
+        compose.onNodeWithText("the list").assertExists()
         compose.runOnIdle { navigator.open(Destination.Song("content://x/1".toUri())) }
         compose.onNodeWithText("Song").assertExists()
         compose.runOnIdle { navigator.open(Destination.Settings) }
@@ -39,7 +39,7 @@ class TiggidyShellTest {
         show(navigator)
         compose.onNodeWithText("Settings").assertExists()
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
-        compose.onNodeWithText("Songs").assertExists()
+        compose.onNodeWithText("the list").assertExists()
         assertEquals(listOf<Destination>(Destination.List), navigator.entries)
     }
 

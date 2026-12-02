@@ -1,0 +1,344 @@
+package ng.tshia.tiggidytaggidy.shell.list
+
+import android.graphics.Bitmap
+import android.net.Uri
+import android.text.format.Formatter
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import java.time.LocalDate
+import java.time.YearMonth
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.shell.LyricsLine
+import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.shell.setup.Fix
+import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
+import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w412dp-h2400dp-xhdpi")
+class ListScreenTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val opened = mutableListOf<Uri>()
+    private val fixed = mutableListOf<StepStatus>()
+    private var settings = 0
+    private var filter = 0
+    private var existing = 0
+    private var cancelled = 0
+    private val loaded = mutableListOf<String>()
+
+    private val loader = ThumbnailLoader { name ->
+        loaded += name
+        if (name == "t2.webp") {
+            Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).asImageBitmap()
+        } else {
+            null
+        }
+    }
+
+    private fun show(state: ListState, dark: Boolean = false) {
+        compose.setContent {
+            TiggidyTheme(darkTheme = dark) {
+                ListScreen(
+                    state,
+                    loader,
+                    onOpenSong = { opened += it },
+                    onOpenSettings = { settings++ },
+                    onToggleFilter = { filter++ },
+                    onToggleExisting = { existing++ },
+                    onFix = { fixed += it },
+                    onCancel = { cancelled++ },
+                )
+            }
+        }
+    }
+
+    @Test
+    fun theFoldedListShowsTheBarTheChipTheGroupsTheRowsAndTheExistingCard() {
+        show(mainState().copy(progress = null))
+        compose.onNodeWithText("Your songs").assertExists()
+        compose.onNodeWithContentDescription("Settings").assertExists()
+        compose.onNodeWithText("Only songs that miss something").assertExists()
+        compose.onNodeWithText("This week").assertExists()
+        compose.onNodeWithText("3 songs").assertExists()
+        compose.onNodeWithText("Last week").assertExists()
+        compose.onNodeWithText("2 songs").assertExists()
+        compose.onNodeWithText("Teardrop").assertExists()
+        compose.onNodeWithText("Massive Attack").assertExists()
+        compose.onNodeWithText("Lyrics: waiting for alignment").assertExists()
+        compose.onNodeWithText("Missing: mood, BPM").assertExists()
+        compose.onNodeWithText("Missing: cover, subgenre, mood, BPM").assertExists()
+        compose.onNodeWithText("Meets the bar").assertExists()
+        compose.onNodeWithText("Unknown artist").assertExists()
+        compose.onNodeWithText("Existing songs").assertExists()
+        compose
+            .onNodeWithText("724 songs · 310 meet the bar · most common gap: mood")
+            .assertExists()
+        compose.onNodeWithContentDescription("Show existing songs").assertExists()
+    }
+
+    @Test
+    fun theStripSaysHowManyItemsAreMet() {
+        show(mainState().copy(progress = null))
+        for (met in listOf(8, 9, 7, 11, 1)) {
+            compose.onNodeWithContentDescription("$met of 11 items of the bar met").assertExists()
+        }
+    }
+
+    @Test
+    fun aLyricsLineThatGivesUpIsFollowedByTheDayItIsAskedAgain() {
+        show(mainState().copy(progress = null))
+        compose.onNodeWithText("Lyrics: nothing found · asked again on Dec 9").assertExists()
+    }
+
+    @Test
+    fun theOtherLyricsLinesHaveTheirWords() {
+        val rows =
+            listOf(
+                row(1, "A", lyrics = LyricsLine.NothingFound(null), letters = "mmmmmmmmmmx"),
+                row(2, "B", lyrics = LyricsLine.Failed, letters = "mmmmmmmmmmx"),
+                row(3, "C", lyrics = LyricsLine.Queued, letters = "mmmmmmmmmmx"),
+            )
+        show(
+            mainState().copy(progress = null, newSongs = listOf(SongGroup(GroupLabel.Today, rows))),
+        )
+        compose.onNodeWithText("Lyrics: nothing found").assertExists()
+        compose.onNodeWithText("Lyrics: failed").assertExists()
+        compose.onNodeWithText("Lyrics: queued").assertExists()
+    }
+
+    @Test
+    fun theExistingCardUnfoldsOnATap() {
+        show(mainState().copy(progress = null))
+        compose.onNodeWithText("Existing songs").performClick()
+        assertEquals(1, existing)
+    }
+
+    @Test
+    fun theUnfoldedExistingSongsAreGroupedAndShowTheFilteredCount() {
+        val groups =
+            listOf(
+                SongGroup(
+                    GroupLabel.Week(47, 2026),
+                    listOf(row(10, "One More Time"), row(11, "Starboy")),
+                    total = 9,
+                ),
+                SongGroup(GroupLabel.Month(YearMonth.of(2026, 11)), listOf(row(12, "Old")), 1),
+            )
+        val state =
+            mainState()
+                .copy(
+                    progress = null,
+                    onlyMissing = true,
+                    existing = ExistingPart(false, ExistingSummary(10, 4, null), groups),
+                )
+        show(state)
+        compose.onNodeWithText("Week 47 · 2026").assertExists()
+        compose.onNodeWithText("2 of 9 songs").assertExists()
+        compose.onNodeWithText("November 2026").assertExists()
+        compose.onNodeWithText("1 song").assertExists()
+        compose.onNodeWithText("Starboy").assertExists()
+        compose.onNodeWithText("10 songs · 4 meet the bar").assertExists()
+        compose.onNodeWithContentDescription("Hide existing songs").assertExists()
+        compose.onNodeWithText("Only songs that miss something").assertIsSelected()
+    }
+
+    @Test
+    fun anUnfoldedCardWithoutRowsStillShowsItsHeader() {
+        val state =
+            mainState()
+                .copy(existing = ExistingPart(false, ExistingSummary(1, 1, null), emptyList()))
+        show(state)
+        compose.onNodeWithText("1 song · 1 meets the bar").assertExists()
+    }
+
+    @Test
+    fun withoutExistingSongsThereIsNoCard() {
+        show(mainState().copy(existing = emptyExisting))
+        compose.onAllNodesWithText("Existing songs").assertCountEquals(0)
+    }
+
+    @Test
+    fun dayGroupsAreNamedByTheirDay() {
+        val groups =
+            listOf(
+                SongGroup(GroupLabel.Today, listOf(row(1, "A"))),
+                SongGroup(GroupLabel.Yesterday, listOf(row(2, "B"))),
+                SongGroup(GroupLabel.Day(LocalDate.of(2026, 11, 3)), listOf(row(3, "C"))),
+            )
+        show(mainState().copy(newSongs = groups))
+        compose.onNodeWithText("Today").assertExists()
+        compose.onNodeWithText("Yesterday").assertExists()
+        compose.onNodeWithText("Nov 3, 2026").assertExists()
+    }
+
+    @Test
+    fun theProgressCardShowsTheSongTheCountAndCancel() {
+        show(mainState())
+        compose.onNodeWithText("Aligning lyrics · 1 of 3").assertExists()
+        compose.onNodeWithContentDescription("Progress: 33%").assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+        assertEquals(1, cancelled)
+    }
+
+    @Test
+    fun theProgressCardRunsIndeterminateBeforeTheStepsAreKnown() {
+        show(mainState().copy(progress = ProgressCard("Teardrop", 1, 3, 0, 0)))
+        compose.onNodeWithContentDescription("Progress: 0%").assertExists()
+    }
+
+    @Test
+    fun everyNoticeNamesItsRequirementAndOffersItsFix() {
+        val notices =
+            SetupStep.entries.map {
+                notice(
+                    it,
+                    if (it == SetupStep.MODELS) Fix.DownloadModels(441_000_000L, true, false)
+                    else Fix.AppSettings,
+                )
+            }
+        show(mainState().copy(notices = notices, waitingForAlignment = 3, progress = null))
+        for (title in
+            listOf(
+                "Music access needed",
+                "Media location needed",
+                "Media management needed",
+                "Notifications are off",
+                "Network is off",
+                "Battery setting needed",
+                "Lyrics models not downloaded",
+            )) {
+            compose.onNodeWithText(title).assertExists()
+        }
+        compose.onNodeWithText("3 songs wait for their lyrics to be aligned.").assertExists()
+        val size = Formatter.formatShortFileSize(RuntimeEnvironment.getApplication(), 441_000_000L)
+        compose.onNodeWithText("$size, over Wi-Fi only.").assertExists()
+        compose.onNodeWithText("Without it the app cannot see your songs.").assertExists()
+        compose.onNodeWithText("Needed to write into your songs without a question.").assertExists()
+        compose.onNodeWithText("Needed to write lyrics and tags in the background.").assertExists()
+        compose.onNodeWithText("The app cannot tell you what it is doing.").assertExists()
+        compose.onNodeWithText("Lyrics cannot be looked up or downloaded.").assertExists()
+        compose.onNodeWithText("Download").performClick()
+        assertEquals(SetupStep.MODELS, fixed.single().step)
+    }
+
+    @Test
+    fun theBatteryNoticeWithNobodyWaitingSaysWhatTheSettingIs() {
+        show(mainState().copy(notices = listOf(notice(SetupStep.BATTERY)), progress = null))
+        compose
+            .onNodeWithText("Lyrics are aligned only with the battery setting “Unrestricted”.")
+            .assertExists()
+        compose.onNodeWithText("Fix").performClick()
+        assertEquals(listOf(SetupStep.BATTERY), fixed.map { it.step })
+    }
+
+    @Test
+    fun aGivenConsentTurnsTheModelsNoticeIntoWaitingForWifi() {
+        val models = notice(SetupStep.MODELS, Fix.DownloadModels(441_000_000L, true, true))
+        show(mainState().copy(notices = listOf(models), progress = null))
+        compose.onNodeWithText("Waiting for Wi-Fi").assertExists()
+        compose.onAllNodesWithText("Download").assertCountEquals(0)
+    }
+
+    @Test
+    fun theButtonsReportTheirTaps() {
+        show(mainState().copy(progress = null))
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.onNodeWithText("Only songs that miss something").performClick()
+        compose.onNodeWithText("Around the World").performClick()
+        assertEquals(1, settings)
+        assertEquals(1, filter)
+        assertEquals(listOf(TestRows.uri(4)), opened)
+    }
+
+    @Test
+    fun thumbnailsAreLoadedByNameAndASongWithoutCoverGetsNoLoad() {
+        show(mainState().copy(progress = null))
+        compose.waitForIdle()
+        assertEquals(setOf("t2.webp", "t4.webp"), loaded.toSet())
+    }
+
+    @Test
+    fun onlyTheRowsOnScreenAreComposed() {
+        val many = (1..724).map { row(it, "Song $it") }
+        val state =
+            mainState()
+                .copy(
+                    progress = null,
+                    newSongs = emptyList(),
+                    existing =
+                        ExistingPart(
+                            false,
+                            ExistingSummary(724, 724, null),
+                            listOf(SongGroup(GroupLabel.Week(40, 2026), many)),
+                        ),
+                )
+        show(state)
+        val strips =
+            compose.onAllNodes(
+                hasContentDescription("11 of 11 items of the bar met", substring = true),
+            )
+        val shown = strips.fetchSemanticsNodes().size
+        assertTrue("composed $shown rows", shown in 1..60)
+        compose.onNodeWithText("Song 1").assertExists()
+    }
+
+    @Test
+    fun theDarkThemeDrawsTheSameTexts() {
+        show(mainState(), dark = true)
+        compose.onAllNodesWithText("Teardrop").assertCountEquals(2)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
+    fun theGermanListSpeaksGerman() {
+        val state =
+            mainState()
+                .copy(
+                    notices = listOf(notice(SetupStep.BATTERY)),
+                    waitingForAlignment = 1,
+                    existing =
+                        ExistingPart(true, ExistingSummary(724, 310, BarItem.MOOD), emptyList()),
+                )
+        show(state)
+        compose.onNodeWithText("Deine Songs").assertExists()
+        compose.onNodeWithText("Nur Songs mit Lücken").assertExists()
+        compose.onNodeWithText("Diese Woche").assertExists()
+        compose.onNodeWithText("Letzte Woche").assertExists()
+        compose.onNodeWithText("3 Songs").assertExists()
+        compose.onNodeWithText("Songtexte synchronisieren · 1 von 3").assertExists()
+        compose.onNodeWithText("Abbrechen").assertExists()
+        compose.onNodeWithText("Fehlt: Stimmung, BPM").assertExists()
+        compose.onNodeWithText("Erfüllt die Messlatte").assertExists()
+        compose.onNodeWithText("Songtext: wartet auf Synchronisierung").assertExists()
+        compose.onNodeWithText("Songtext: nichts gefunden · neue Suche am 9. Dez.").assertExists()
+        compose.onNodeWithText("Unbekannter Interpret").assertExists()
+        compose
+            .onNodeWithText("724 Songs · 310 erfüllen die Messlatte · häufigste Lücke: Stimmung")
+            .assertExists()
+        compose.onNodeWithText("Akkueinstellung nötig").assertExists()
+        compose
+            .onNodeWithText("1 Song wartet auf die Synchronisierung seines Songtexts.")
+            .assertExists()
+        compose.onNodeWithText("Beheben").assertExists()
+        compose
+            .onNodeWithContentDescription("8 von 11 Punkten der Messlatte erfüllt")
+            .assertExists()
+    }
+}

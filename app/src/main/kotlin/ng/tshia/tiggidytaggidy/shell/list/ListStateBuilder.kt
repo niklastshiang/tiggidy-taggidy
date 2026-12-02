@@ -11,6 +11,7 @@ import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.BarView
+import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.barView
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
@@ -56,25 +57,27 @@ class ListStateBuilder(
         val checked = sorted.map { it to barView(it, items, fillable) }
         val (existing, new) = checked.partition { it.first.origin == Origin.BACKLOG }
 
-        fun groups(songs: List<Pair<IndexedSong, BarView>>): List<SongGroup> {
-            val rows =
-                songs
-                    .filter { !input.onlyMissing || !it.second.meets }
-                    .map { (song, view) ->
-                        val date =
-                            Instant.ofEpochSecond(song.dateAdded).atZone(clock.zone).toLocalDate()
-                        groupLabel(input.settings.grouping, date, today) to row(song, view, input)
-                    }
-            return buildList {
-                for ((label, row) in rows) {
-                    if (lastOrNull()?.label == label) {
-                        this[lastIndex] = SongGroup(label, last().rows + row)
+        val lines = checked.associate { (song, view) -> song.uri to lyricsOf(song, view, input) }
+
+        fun groups(songs: List<Pair<IndexedSong, BarView>>): List<SongGroup> =
+            songs
+                .groupBy { (song, _) ->
+                    val date =
+                        Instant.ofEpochSecond(song.dateAdded).atZone(clock.zone).toLocalDate()
+                    groupLabel(input.settings.grouping, date, today)
+                }
+                .mapNotNull { (label, members) ->
+                    val shown = members.filter { !input.onlyMissing || !it.second.meets }
+                    if (shown.isEmpty()) {
+                        null
                     } else {
-                        add(SongGroup(label, listOf(row)))
+                        SongGroup(
+                            label,
+                            shown.map { (song, view) -> row(song, view, lines.getValue(song.uri)) },
+                            members.size,
+                        )
                     }
                 }
-            }
-        }
 
         val summary =
             ExistingSummary(
@@ -87,6 +90,11 @@ class ListStateBuilder(
             progress = input.aligning?.toCard(),
             onlyMissing = input.onlyMissing,
             newSongs = groups(new),
+            waitingForAlignment =
+                checked.count { (song, _) ->
+                    lines[song.uri] == LyricsLine.WaitingForAlignment &&
+                        (song.origin == Origin.NEW || input.settings.workOnExisting)
+                },
             existing =
                 ExistingPart(
                     input.existingFolded,
@@ -96,12 +104,18 @@ class ListStateBuilder(
         )
     }
 
-    private fun row(song: IndexedSong, view: BarView, input: ListInput): SongRow {
+    /** What `pipeline` is doing with [song]'s lyrics, null when nothing or lyrics are not open. */
+    private fun lyricsOf(song: IndexedSong, view: BarView, input: ListInput): LyricsLine? {
         val lyricsOpen =
             input.settings.lyricsWanted && view.stateOf(BarItem.SYNCED_LYRICS) != MarkState.MET
+        if (!lyricsOpen) return null
         val queued =
             song.uri in input.queued && (song.origin == Origin.NEW || input.settings.workOnExisting)
-        return SongRow(
+        return lyricsLine(recall(song.uri, song.stamp), queued)
+    }
+
+    private fun row(song: IndexedSong, view: BarView, lyrics: LyricsLine?) =
+        SongRow(
             uri = song.uri,
             title = song.title?.takeIf { it.isNotBlank() } ?: song.displayName,
             artist = song.artist?.takeIf { it.isNotBlank() },
@@ -109,9 +123,8 @@ class ListStateBuilder(
             marks = view.marks,
             meetsBar = view.meets,
             gaps = view.gaps,
-            lyrics = if (lyricsOpen) lyricsLine(recall(song.uri, song.stamp), queued) else null,
+            lyrics = lyrics,
         )
-    }
 
     private fun mostCommonGap(views: List<BarView>, items: List<BarItem>): BarItem? =
         items

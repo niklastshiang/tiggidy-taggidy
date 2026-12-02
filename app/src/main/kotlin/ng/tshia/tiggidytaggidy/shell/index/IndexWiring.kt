@@ -18,6 +18,9 @@ fun mediaStoreDateAdded(context: Context, uri: Uri): Long? =
         .query(uri, arrayOf(MediaStore.Audio.Media.DATE_ADDED), null, null, null)
         ?.use { if (it.moveToFirst()) it.getLong(0) else null }
 
+/** The folder of the list's thumbnails in the app's cache. */
+fun thumbnailFolder(context: Context) = File(context.cacheDir, "thumbnails")
+
 /** The indexer on the real library, media index, queue and the app's cache. */
 fun songIndexer(context: Context): SongIndexer {
     val database = QueueDatabase.shared(context)
@@ -27,7 +30,7 @@ fun songIndexer(context: Context): SongIndexer {
     return SongIndexer(
         MediaLibrary(files),
         SongIndex(database),
-        CacheThumbnails(File(context.cacheDir, "thumbnails"), sizePx),
+        CacheThumbnails(thumbnailFolder(context), sizePx),
         files::stamp,
         { mediaStoreDateAdded(context, it) },
         queue::origin,

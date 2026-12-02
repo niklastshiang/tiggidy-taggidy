@@ -101,7 +101,8 @@ missing item of the bar is marked as in the list. "Retry" shows for a song whose
   `library`'s queue (`requeue`, its place by origin as before: new songs before existing ones); it
   takes effect at the next run, which the button starts at once
   as a one-time job (the job's own rules still apply: plugged in for work, unmetered network for
-  lookups). The row shows "queued" until then.
+  lookups). The row shows "queued" until then. "Queued" also shows on every song that waits in
+  `library`'s queue and was never handled, not only after Retry (owner, 2026-12-02: for now).
 - **New or existing:** a song is "existing" when the first scan found it, "new" otherwise; this is
   the origin `library`'s queue already keeps (`BACKLOG`, `NEW`). A song that changes (new stamp)
   keeps its group.

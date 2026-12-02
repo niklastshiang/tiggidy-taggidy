@@ -1,0 +1,76 @@
+package ng.tshia.tiggidytaggidy.shell.list
+
+import android.content.Context
+import android.graphics.BitmapFactory
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import java.io.File
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
+import ng.tshia.tiggidytaggidy.pipeline.AlignmentService
+import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.shell.index.SongIndex
+import ng.tshia.tiggidytaggidy.shell.index.thumbnailFolder
+import ng.tshia.tiggidytaggidy.shell.settings.foldStore
+import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
+import ng.tshia.tiggidytaggidy.shell.settings.snapshot
+import ng.tshia.tiggidytaggidy.shell.setup.firstScan
+import ng.tshia.tiggidytaggidy.shell.setup.readSetupFacts
+import ng.tshia.tiggidytaggidy.shell.setup.setupStore
+import ng.tshia.tiggidytaggidy.shell.setup.stepStatuses
+
+/** The list's state holder on the real index, memory, settings and alignment service. */
+fun listController(
+    context: Context,
+    scope: CoroutineScope,
+    io: CoroutineDispatcher = Dispatchers.IO,
+): ListController {
+    val app = context.applicationContext
+    val database = QueueDatabase.shared(app)
+    val index = SongIndex(database)
+    val queue = SongQueue(database)
+    val memory = PipelineMemory(database)
+    val settings = settingsStore(app)
+    val setup = setupStore(app)
+    val scan = firstScan(app)
+    return ListController(
+        scope = scope,
+        io = io,
+        sources =
+            ListSources(
+                songs = index::all,
+                queued = queue::queuedUris,
+                settings = settings::snapshot,
+                steps = { stepStatuses(readSetupFacts(app), setup::refusals) },
+            ),
+        builder = ListStateBuilder(memory::recall),
+        fold = foldStore(app),
+        aligning = AlignmentProgress.now,
+        scan = scan::run,
+        cancelAlignment = { AlignmentService.cancelIntent(app).send() },
+        recordRefusal = setup::recordRefusal,
+    )
+}
+
+/** [ThumbnailLoader] on the cache folder: [BitmapFactory] decodes the small file on [io]. */
+class CacheThumbnailLoader(
+    private val folder: File,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+) : ThumbnailLoader {
+    override suspend fun load(name: String): ImageBitmap? =
+        withContext(io) {
+            File(folder, name)
+                .takeIf { it.isFile }
+                ?.let { BitmapFactory.decodeFile(it.path) }
+                ?.asImageBitmap()
+        }
+}
+
+/** The thumbnail loader on the real cache folder. */
+fun thumbnailLoader(context: Context): ThumbnailLoader =
+    CacheThumbnailLoader(thumbnailFolder(context))

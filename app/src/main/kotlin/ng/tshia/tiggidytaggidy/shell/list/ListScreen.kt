@@ -1,0 +1,180 @@
+package ng.tshia.tiggidytaggidy.shell.list
+
+import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+
+/**
+ * The list as drawn in `docs/drawings/Main.dc.html` and `ListUnfolded.dc.html`: the top bar with
+ * the settings button, the filter chip, then in one lazy column the notices, the progress card, the
+ * groups of new songs and the existing songs (folded to one card, or unfolded). Stateless: [state]
+ * says what to draw, the callbacks say what the user did; [thumbnails] loads a row's small cover
+ * (off the main thread). Only the rows on screen are composed.
+ */
+@Composable
+fun ListScreen(
+    state: ListState,
+    thumbnails: ThumbnailLoader,
+    onOpenSong: (Uri) -> Unit,
+    onOpenSettings: () -> Unit,
+    onToggleFilter: () -> Unit,
+    onToggleExisting: () -> Unit,
+    onFix: (StepStatus) -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier.fillMaxSize()) {
+        Row(
+            Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.list_title),
+                Modifier.weight(1f).semantics { heading() },
+                fontSize = 30.sp,
+                lineHeight = 36.sp,
+                fontWeight = FontWeight(650),
+                letterSpacing = (-0.3).sp,
+            )
+            IconButton(onClick = onOpenSettings) {
+                Icon(
+                    painterResource(R.drawable.ic_settings),
+                    contentDescription = stringResource(R.string.title_settings),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        FilterToggle(state.onlyMissing, onToggleFilter)
+        LazyColumn(Modifier.fillMaxSize()) {
+            items(state.notices, key = { "notice:${it.step}" }) {
+                Notice(it, state.waitingForAlignment, onFix)
+            }
+            state.progress?.let { card -> item(key = "progress") { ProgressCard(card, onCancel) } }
+            newSongs(state, thumbnails, onOpenSong)
+            existingSongs(state.existing, thumbnails, onOpenSong, onToggleExisting)
+            item(key = "end") { Spacer(Modifier.height(16.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun FilterToggle(selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = {
+            Text(
+                stringResource(R.string.list_filter),
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            )
+        },
+        modifier = Modifier.padding(start = 20.dp, top = 4.dp, bottom = 10.dp),
+        leadingIcon = {
+            Icon(
+                painterResource(if (selected) R.drawable.ic_check else R.drawable.ic_filter),
+                contentDescription = null,
+            )
+        },
+        shape = RoundedCornerShape(10.dp),
+        colors =
+            FilterChipDefaults.filterChipColors(
+                labelColor = colors.onSurfaceVariant,
+                iconColor = colors.onSurfaceVariant,
+                selectedContainerColor = colors.primaryContainer,
+                selectedLabelColor = colors.onPrimaryContainer,
+                selectedLeadingIconColor = colors.onPrimaryContainer,
+            ),
+        border =
+            FilterChipDefaults.filterChipBorder(
+                enabled = true,
+                selected = selected,
+                borderColor = colors.outline,
+                selectedBorderColor = colors.primaryContainer,
+            ),
+    )
+}
+
+private fun LazyListScope.newSongs(
+    state: ListState,
+    thumbnails: ThumbnailLoader,
+    onOpenSong: (Uri) -> Unit,
+) {
+    for (group in state.newSongs) {
+        item(key = "new:${group.label}") { GroupHeader(group, start = 20.dp, end = 20.dp) }
+        items(group.rows, key = { it.uri.toString() }) {
+            SongRowView(it, thumbnails, onOpenSong, start = 20.dp, end = 20.dp)
+        }
+    }
+}
+
+/** The existing songs: one card, folded to its summary or unfolded into its groups. */
+private fun LazyListScope.existingSongs(
+    existing: ExistingPart,
+    thumbnails: ThumbnailLoader,
+    onOpenSong: (Uri) -> Unit,
+    onToggle: () -> Unit,
+) {
+    if (existing.summary.songs == 0) return
+    val lastUri = existing.groups.lastOrNull()?.rows?.lastOrNull()?.uri
+    item(key = "existing") {
+        Box(Modifier.padding(top = 10.dp)) {
+            ExistingCard(existing, onToggle, closed = existing.folded || existing.groups.isEmpty())
+        }
+    }
+    for (group in existing.groups) {
+        item(key = "old:${group.label}") {
+            CardBody(last = false) { GroupHeader(group, start = 18.dp, end = 18.dp) }
+        }
+        items(group.rows, key = { it.uri.toString() }) {
+            CardBody(last = it.uri == lastUri) {
+                SongRowView(it, thumbnails, onOpenSong, start = 8.dp, end = 18.dp)
+            }
+        }
+    }
+}
+
+/** The tonal body of the existing songs' card around one lazy item; [last] rounds its bottom. */
+@Composable
+internal fun CardBody(last: Boolean, content: @Composable () -> Unit) {
+    val shape =
+        if (last) RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
+        else RoundedCornerShape(0.dp)
+    Box(
+        Modifier.padding(horizontal = 12.dp)
+            .background(MaterialTheme.colorScheme.surfaceContainer, shape)
+            .padding(bottom = if (last) 8.dp else 0.dp),
+    ) {
+        content()
+    }
+}
