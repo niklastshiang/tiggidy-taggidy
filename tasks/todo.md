@@ -317,9 +317,19 @@ Python alignment; no code changed):
 - **Host evaluation with the real models** (the table is in SPEC-lyrics): within 1 s 71 % → 78 %
   of all lines, within 2 s 77 % → 84 %; the lowest agreement of the 12 songs is 0.64. "Before"
   was rebuilt from the two passes with the old rule, not run with the old code.
-- **Open:** "Jay-Z - Run This Town" has 14 % within 1 s before and after although its passes
-  agree on 92 % of the lines: both passes are wrong together (a version mismatch with the
-  reference?). Not looked into.
+- **"Jay-Z - Run This Town", 14 % within 1 s although the passes agree on 92 %: the reference is
+  off, not the alignment** (looked into on 2026-12-02 with the spike's data). The alignment's
+  starts run ahead of LRCLIB's synced lyrics by a growing amount: about 1 s at 0:45, 3 s at
+  2:00, 5 s from 3:10 on (file and LRCLIB entry both 268 s long). The spike's four Whisper
+  transcriptions (base and tiny, mix and vocals) find 23 to 36 lines by their first three
+  words: Whisper's times lie within a median of 0.1 to 0.3 s of the alignment's and 3.2 to
+  3.5 s before the reference's, closer to the alignment for every single line. So the measured
+  accuracy understates the real one: without this song the 12-song figures would be about 79 %
+  → 87 % within 1 s (computed from the rounded table). **What it means for the product:**
+  LRCLIB's synced lyrics are written as they come (SPEC-pipeline criterion 2); for this file
+  they would run up to 5 s late. The spike looked at re-timing such lyrics
+  (`spikes/alignment-quality/retime.py`); whether to check or re-time LRCLIB's synced lyrics
+  against the audio is open, for the owner (it costs an alignment, about 10 min, per song).
 - Not run on the phone yet.
 
 ### pipeline-7: Phone check
