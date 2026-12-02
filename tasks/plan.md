@@ -63,7 +63,7 @@ the screens, the emulator checkpoint and the phone.
 - [x] app-shell-4: the list's state: groups by week, day, month (ISO weeks across a year end), the
       folded line's numbers, the filter, the row marks, the lyrics state from the memory
 - [x] app-shell-5: a song's state and Retry
-- [ ] app-shell-6: the setup's steps (skip, re-read on return, the settings-page fallback)
+- [x] app-shell-6: the setup's steps (skip, re-read on return, the settings-page fallback)
 
 ### Checkpoint: Data
 - [ ] `scripts/check.sh task` green; the index filled on the emulator from the debug build

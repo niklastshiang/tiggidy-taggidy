@@ -523,6 +523,22 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
 - **Not verified without the phone:** the real cover read; that the one-time job starts under
   its constraints after Retry.
 
+### app-shell-6: the setup's steps
+
+- **Done 2026-12-02** (Sonnet subagent, reviewed here). `shell/setup/`: `SetupFacts` (what the
+  device says), `SetupFlow` (the steps in order; `advance()` is Skip and Continue; every step
+  re-reads on return; after two refusals of a runtime dialog the fix becomes the app's settings
+  page, the count is kept; after the last step the first scan, then done), `SetupStore`
+  (finished, refusals). Tests: 15.
+- **Chosen:** step 5 (Network) shows when the device is GrapheneOS (`library`'s `isGrapheneOs`)
+  or the Network permission is off; the Storage Scopes hint only on GrapheneOS. The setup ends
+  in "done" even when the scan could not run for a missing permission; nothing blocks the list.
+- **For app-shell-9/-10:** after a skipped music permission the first scan has not run; the scan
+  on the return to the app must do it once the permission is there. The models step's download
+  is started by the caller's consent callback (`ModelDownloadScheduler`).
+- **Not verified without the phone:** GrapheneOS detection, the Network permission's state, the
+  two-refusals behaviour of Android 17's dialogs, the battery exemption.
+
 ### app-shell-7: the drawings
 
 - **Done and approved by the owner on 2026-12-02** ("Sieht gut aus", then "Perfekt"), drawn ahead

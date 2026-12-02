@@ -1,0 +1,77 @@
+package ng.tshia.tiggidytaggidy.shell.setup
+
+import android.content.Context
+import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.library.Library
+import ng.tshia.tiggidytaggidy.library.OpenedSong
+import ng.tshia.tiggidytaggidy.library.PermissionState
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.Requirement
+import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SongResult
+import ng.tshia.tiggidytaggidy.library.WriteOutcome
+import ng.tshia.tiggidytaggidy.models.modelStore
+import ng.tshia.tiggidytaggidy.shell.index.IndexScan
+import ng.tshia.tiggidytaggidy.shell.index.ScanResult
+import ng.tshia.tiggidytaggidy.shell.index.SongIndex
+import ng.tshia.tiggidytaggidy.shell.index.SongIndexer
+import ng.tshia.tiggidytaggidy.shell.index.Thumbnails
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+@RunWith(RobolectricTestRunner::class)
+class SetupFactsTest {
+    private val context: Context = RuntimeEnvironment.getApplication()
+
+    @Test
+    fun theFactsAreReadFromPermissionsBatteryAndTheModelStore() {
+        val state = PermissionState(mapOf(Requirement.READ_MEDIA_AUDIO to true), true)
+        val facts = readSetupFacts(context, { state }, { true })
+        assertEquals(state, facts.permissions)
+        assertTrue(facts.batteryExempt)
+        assertFalse(facts.modelsReady)
+        assertFalse(facts.modelsConsented)
+        assertEquals(441_314_679L, facts.modelBytes)
+        modelStore(context).consent()
+        assertTrue(readSetupFacts(context, { state }, { false }).modelsConsented)
+    }
+
+    @Test
+    fun theDefaultReadersAskTheSystem() {
+        val facts = readSetupFacts(context)
+        assertFalse(facts.permissions.granted.getValue(Requirement.READ_MEDIA_AUDIO))
+        assertFalse(facts.batteryExempt)
+    }
+
+    @Test
+    fun theIndexScanIsTheFirstScanAndReportsAMissingPermission() {
+        val db = QueueDatabase(context, null)
+        val indexer =
+            SongIndexer(
+                object : Library {
+                    override fun openForReading(song: Song): OpenedSong = error("unused")
+
+                    override suspend fun write(batch: List<SongResult>): WriteOutcome =
+                        error("unused")
+                },
+                SongIndex(db),
+                object : Thumbnails {
+                    override fun create(cover: ByteArray, name: String) = false
+
+                    override fun delete(name: String) = Unit
+                },
+                { null },
+                { null },
+                { null },
+            )
+        val scan = IndexScan({ null }, { emptyList() }, indexer).asFirstScan()
+        assertNull(scan.progress.value)
+        assertEquals(ScanResult.PERMISSION_MISSING, runBlocking { scan.run() })
+    }
+}
