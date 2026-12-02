@@ -138,7 +138,7 @@ drawings (owner, 2026-11-29; how: decision 8).
 
 Written after the decisions below, each as its own document:
 
-- **`tags`** (shipped; delta spec `SPEC-tags-bar.md`): `read_song_facts(fd)` returns, besides
+- **`tags`** (shipped; delta spec `SPEC-tags-bar.md`): `read_song_details(fd)` returns, besides
   today's `SongTags`, album artist, year (`ItemKey::Year`, else `RecordingDate`), track number,
   genre, mood (`ItemKey::Mood`), BPM (`IntegerBpm`, else `Bpm`), whether a front cover exists and
   its size (`PictureInformation`, PNG and JPEG; lofty 0.25.5, read on 2026-12-02), and the file's

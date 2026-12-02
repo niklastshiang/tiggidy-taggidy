@@ -3,7 +3,45 @@
 
 use super::fd::duplicate;
 use super::lrc::{self, Lrc};
-use super::{LyricsState, SongTags, TagsError, TimedLine, read_tags_from, write_synced_lyrics_to};
+use super::{
+    BarItem, BarResult, LyricsState, SongDetails, SongTags, TagsError, TimedLine, read_cover_from,
+    read_song_details_from, read_tags_from, write_synced_lyrics_to,
+};
+
+/// Reads everything the index keeps about the song behind descriptor `fd` (SPEC-tags-bar); the
+/// caller keeps the descriptor.
+///
+/// # Errors
+///
+/// The errors of `duplicate` and `read_song_details_from`.
+#[uniffi::export]
+pub fn read_song_details(fd: i32) -> Result<SongDetails, TagsError> {
+    read_song_details_from(&mut duplicate(fd)?)
+}
+
+/// The bytes of the song's chosen cover, `None` without a picture; the caller keeps `fd`.
+///
+/// # Errors
+///
+/// The errors of `duplicate` and `read_cover_from`.
+#[uniffi::export]
+pub fn read_cover(fd: i32) -> Result<Option<Vec<u8>>, TagsError> {
+    read_cover_from(&mut duplicate(fd)?)
+}
+
+/// Checks the chosen `items` of the bar against a song's details.
+#[uniffi::export]
+#[must_use]
+pub fn check_bar(details: &SongDetails, quality_met: bool, items: &[BarItem]) -> BarResult {
+    super::check_bar(details, quality_met, items)
+}
+
+/// The items this version of the app can fill in by itself.
+#[uniffi::export]
+#[must_use]
+pub fn fillable_items() -> Vec<BarItem> {
+    super::fillable_items()
+}
 
 /// Reads the tags of the song behind descriptor `fd`; the caller keeps the descriptor.
 ///

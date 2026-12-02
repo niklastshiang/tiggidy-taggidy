@@ -1,11 +1,17 @@
 //! Tags of a song: what it already has and the synchronised lyrics V1 writes.
 
+mod bar;
+mod details;
 pub(crate) mod fd;
 pub mod ffi;
 pub mod lrc;
 mod read;
 mod write;
 
+pub use bar::{BarItem, BarResult, ItemCheck, ItemState, check_bar, fillable_items};
+pub use details::{
+    Codec, CoverInfo, FileFacts, SongDetails, read_cover_from, read_song_details_from,
+};
 pub use read::{LyricsState, SongTags, TagsError, lyrics_done, read_tags_from};
 pub use write::write_synced_lyrics_to;
 

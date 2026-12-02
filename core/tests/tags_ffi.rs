@@ -7,9 +7,10 @@ use std::os::fd::AsRawFd;
 use std::path::PathBuf;
 
 use tiggidy_core::tags::ffi::{
-    format_lrc, instrumental_lrc, lyrics_done, parse_lrc, read_tags, write_synced_lyrics,
+    check_bar, fillable_items, format_lrc, instrumental_lrc, lyrics_done, parse_lrc, read_cover,
+    read_song_details, read_tags, write_synced_lyrics,
 };
-use tiggidy_core::tags::{LyricsState, TagsError, TimedLine};
+use tiggidy_core::tags::{BarItem, Codec, ItemState, LyricsState, TagsError, TimedLine};
 
 /// A unique temp file, removed on drop.
 struct Temp(PathBuf);
@@ -148,4 +149,28 @@ fn every_format_is_read_and_written_through_a_descriptor() {
             "{extension}"
         );
     }
+}
+
+#[test]
+fn song_details_and_the_cover_are_read_through_a_descriptor() {
+    let temp = Temp::new("details.flac", &support::flac());
+    let file = File::open(&temp.0).expect("opens");
+    let details = read_song_details(file.as_raw_fd()).expect("reads");
+    assert_eq!(details.file.codec, Codec::Flac);
+    assert_eq!(details.cover, None);
+    assert_eq!(read_cover(file.as_raw_fd()), Ok(None));
+    assert!(matches!(read_song_details(-1), Err(TagsError::Io(_))));
+    assert!(matches!(read_cover(-1), Err(TagsError::Io(_))));
+}
+
+#[test]
+fn the_bar_wrappers_answer_like_the_module() {
+    let temp = Temp::new("bar.mp3", &support::mp3());
+    let file = File::open(&temp.0).expect("opens");
+    let details = read_song_details(file.as_raw_fd()).expect("reads");
+    let result = check_bar(&details, true, &[BarItem::Title, BarItem::Quality]);
+    assert!(!result.meets);
+    assert_eq!(result.items[0].state, ItemState::Missing);
+    assert_eq!(result.items[1].state, ItemState::Met);
+    assert_eq!(fillable_items(), vec![BarItem::SyncedLyrics]);
 }

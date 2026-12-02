@@ -11,7 +11,7 @@ handling of SPEC-tags stay as they are.
 ## What changes
 
 ```rust
-pub struct SongFacts {
+pub struct SongDetails {
     pub tags: SongTags,                       // as today: title, artist, album, duration, lyrics
     pub album_artist: Option<String>,
     pub year: Option<u16>,
@@ -29,15 +29,16 @@ pub struct FileFacts {
     pub bit_depth: Option<u8>,
     pub channels: Option<u8>,
 }
-pub struct CoverInfo { pub width: Option<u32>, pub height: Option<u32>, pub mime: String }
+pub struct CoverInfo { pub width: Option<u32>, pub height: Option<u32>, pub mime: Option<String> }
 pub enum BarItem { Title, Artist, Album, Year, TrackNumber, Cover, Subgenre, Mood, Bpm,
                    SyncedLyrics, Quality }
 pub enum ItemState { Met, Missing }
-pub struct BarResult { pub items: Vec<(BarItem, ItemState)>, pub meets: bool }
+pub struct BarResult { pub items: Vec<ItemCheck>, pub meets: bool }
+pub struct ItemCheck { pub item: BarItem, pub state: ItemState }
 
-fn read_song_facts(fd: i32) -> Result<SongFacts, TagsError>;   // one read for the index
+fn read_song_details(fd: i32) -> Result<SongDetails, TagsError>;   // one read for the index
 fn read_cover(fd: i32) -> Result<Option<Vec<u8>>, TagsError>;  // the chosen picture's bytes
-fn check_bar(facts: SongFacts, quality_met: bool, items: Vec<BarItem>) -> BarResult;
+fn check_bar(details: &SongDetails, quality_met: bool, items: &[BarItem]) -> BarResult;
 fn fillable_items() -> Vec<BarItem>;                           // V1: SyncedLyrics only
 ```
 
@@ -81,7 +82,7 @@ round; `check_bar` gets the quality result as a plain `bool`).
 - `check_bar` per item at its edges: blank strings, "2019-05-03" as a date, track "0", a 999 px and
   a 1000 × 1021 cover, a JPEG and a WebP cover, "Electronic" alone, "Electronic; Hardstyle",
   "Folk, World, & Country" (not split at its commas), BPM 0.
-- `read_song_facts` and `read_cover` on generated files of all seven MIME types with every field set
+- `read_song_details` and `read_cover` on generated files of all seven MIME types with every field set
   and with none (the existing builders, extended with a picture and the new fields).
 - Coverage: Rust lines ≥ 95 %.
 

@@ -1,0 +1,235 @@
+//! What the owner's bar asks of a song beyond `SongTags` (SPEC-tags-bar): the other fields, the
+//! cover and the file's facts, read together in one pass over the file.
+
+use std::io::{Read, Seek, SeekFrom};
+
+use lofty::config::ParseOptions;
+use lofty::file::{AudioFile, FileType, TaggedFile, TaggedFileExt};
+use lofty::mp4::{Mp4Codec, Mp4File};
+use lofty::picture::{Picture, PictureInformation, PictureType};
+use lofty::tag::{Accessor, ItemKey};
+
+use super::read::{first_of, probe, song_tags, text_of};
+use super::{SongTags, TagsError};
+
+/// Everything the index keeps about a song, read once.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SongDetails {
+    /// Title, artist, album, duration and lyrics, as `read_tags` returns them.
+    pub tags: SongTags,
+    pub album_artist: Option<String>,
+    /// A four-digit year from the year or date fields.
+    pub year: Option<u16>,
+    pub track_number: Option<u32>,
+    pub genre: Option<String>,
+    pub mood: Option<String>,
+    /// Beats per minute, rounded; `None` when missing or not above zero.
+    pub bpm: Option<u32>,
+    /// The chosen cover: the front cover, else the first picture.
+    pub cover: Option<CoverInfo>,
+    /// What `quality` judges.
+    pub file: FileFacts,
+}
+
+/// The size and type of the chosen cover.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct CoverInfo {
+    /// Pixels; `None` when the picture is not a PNG or JPEG `lofty` can measure.
+    pub width: Option<u32>,
+    pub height: Option<u32>,
+    /// The picture's MIME type as the tag declares it.
+    pub mime: Option<String>,
+}
+
+/// The audio codec of a song, as far as the quality check cares.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum Codec {
+    Mp3,
+    Aac,
+    Vorbis,
+    Opus,
+    Flac,
+    Alac,
+    Other,
+}
+
+/// What the file says about its audio.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct FileFacts {
+    pub codec: Codec,
+    /// The audio bitrate in kbit/s (the average for VBR).
+    pub audio_bitrate_kbps: Option<u32>,
+    pub sample_rate_hz: Option<u32>,
+    pub bit_depth: Option<u8>,
+    pub channels: Option<u8>,
+}
+
+/// Reads a song's details from any seekable source.
+///
+/// # Errors
+///
+/// `TagsError::Unreadable` when `lofty` cannot read the content, `TagsError::Io` when the source
+/// fails.
+pub fn read_song_details_from<R: Read + Seek>(reader: &mut R) -> Result<SongDetails, TagsError> {
+    let file = probe(reader)?;
+    let tags = song_tags(reader, &file);
+    let codec = codec_of(reader, &file);
+    let properties = file.properties();
+    Ok(SongDetails {
+        tags,
+        album_artist: text_of(&file, ItemKey::AlbumArtist),
+        year: [ItemKey::Year, ItemKey::RecordingDate, ItemKey::ReleaseDate]
+            .into_iter()
+            .find_map(|key| text_of(&file, key).as_deref().and_then(year_of)),
+        track_number: file
+            .primary_tag()
+            .into_iter()
+            .chain(file.tags())
+            .find_map(Accessor::track),
+        genre: first_of(&file, Accessor::genre),
+        mood: text_of(&file, ItemKey::Mood),
+        bpm: bpm_of(
+            text_of(&file, ItemKey::IntegerBpm).as_deref(),
+            text_of(&file, ItemKey::Bpm).as_deref(),
+        ),
+        cover: chosen_cover(&file).map(cover_info),
+        file: FileFacts {
+            codec,
+            audio_bitrate_kbps: properties.audio_bitrate(),
+            sample_rate_hz: properties.sample_rate(),
+            bit_depth: properties.bit_depth(),
+            channels: properties.channels(),
+        },
+    })
+}
+
+/// The bytes of the chosen cover, for the song view and the thumbnail; `None` without a picture.
+///
+/// # Errors
+///
+/// As `read_song_details_from`.
+pub fn read_cover_from<R: Read + Seek>(reader: &mut R) -> Result<Option<Vec<u8>>, TagsError> {
+    let file = probe(reader)?;
+    Ok(chosen_cover(&file).map(|picture| picture.data().to_vec()))
+}
+
+/// The first four digits of a year or date text, when they start it ("2019", "2019-05-03").
+fn year_of(text: &str) -> Option<u16> {
+    let digits = text.trim().get(..4)?;
+    if digits.bytes().all(|b| b.is_ascii_digit()) {
+        digits.parse().ok()
+    } else {
+        None
+    }
+}
+
+/// The integer BPM, else the decimal one rounded; only values above zero count.
+fn bpm_of(integer: Option<&str>, decimal: Option<&str>) -> Option<u32> {
+    let from_integer = integer.and_then(|t| t.trim().parse::<u32>().ok());
+    let from_decimal = || {
+        decimal
+            .and_then(|t| t.trim().parse::<f64>().ok())
+            .filter(|bpm| bpm.is_finite() && *bpm >= 0.5 && *bpm < f64::from(u32::MAX))
+            .map(|bpm| {
+                // The filter keeps the value inside u32's range.
+                let rounded = bpm.round();
+                let whole = format!("{rounded:.0}");
+                whole.parse::<u32>().unwrap_or(0)
+            })
+    };
+    from_integer
+        .filter(|bpm| *bpm > 0)
+        .or_else(from_decimal)
+        .filter(|bpm| *bpm > 0)
+}
+
+/// The front cover of the first tag that has one, else the first picture of any tag.
+fn chosen_cover(file: &TaggedFile) -> Option<&Picture> {
+    let tags = || file.primary_tag().into_iter().chain(file.tags());
+    tags()
+        .find_map(|tag| tag.get_picture_type(PictureType::CoverFront))
+        .or_else(|| tags().find_map(|tag| tag.pictures().first()))
+}
+
+/// The size `lofty` can measure (PNG and JPEG) and the declared MIME type.
+fn cover_info(picture: &Picture) -> CoverInfo {
+    let info = PictureInformation::from_picture(picture).unwrap_or_default();
+    let measured = info.width > 0 && info.height > 0;
+    CoverInfo {
+        width: measured.then_some(info.width),
+        height: measured.then_some(info.height),
+        mime: picture.mime_type().map(|mime| mime.as_str().to_owned()),
+    }
+}
+
+/// The codec from the file type; for MP4 from the container's audio description.
+fn codec_of<R: Read + Seek>(reader: &mut R, file: &TaggedFile) -> Codec {
+    match file.file_type() {
+        FileType::Mpeg => Codec::Mp3,
+        FileType::Aac => Codec::Aac,
+        FileType::Vorbis => Codec::Vorbis,
+        FileType::Opus => Codec::Opus,
+        FileType::Flac => Codec::Flac,
+        FileType::Mp4 => mp4_codec(reader),
+        _ => Codec::Other,
+    }
+}
+
+/// Reads the MP4 again for its codec, which the generic properties leave out. Any problem means
+/// `Other`: the file was read fine a moment ago.
+fn mp4_codec<R: Read + Seek>(reader: &mut R) -> Codec {
+    let codec = reader
+        .seek(SeekFrom::Start(0))
+        .ok()
+        .and_then(|_| Mp4File::read_from(reader, ParseOptions::new()).ok())
+        .and_then(|mp4| mp4.properties().codec());
+    match codec {
+        Some(Mp4Codec::AAC) => Codec::Aac,
+        Some(Mp4Codec::ALAC) => Codec::Alac,
+        Some(Mp4Codec::MP3) => Codec::Mp3,
+        Some(Mp4Codec::FLAC) => Codec::Flac,
+        // `Mp4Codec` is non-exhaustive: a codec added later is "other" until it is mapped.
+        Some(_) | None => Codec::Other,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn year_from_years_and_dates() {
+        assert_eq!(year_of("2019"), Some(2019));
+        assert_eq!(year_of(" 2019-05-03T10:00 "), Some(2019));
+        assert_eq!(year_of("19"), None);
+        assert_eq!(year_of("May 2019"), None);
+        assert_eq!(year_of(""), None);
+        assert_eq!(year_of("20ä9"), None);
+    }
+
+    #[test]
+    fn bpm_prefers_the_integer_and_rounds_the_decimal() {
+        assert_eq!(bpm_of(Some("150"), Some("149.6")), Some(150));
+        assert_eq!(bpm_of(None, Some("149.6")), Some(150));
+        assert_eq!(bpm_of(Some("0"), Some("128.2")), Some(128));
+        assert_eq!(bpm_of(Some("abc"), None), None);
+        assert_eq!(bpm_of(None, Some("0.2")), None);
+        assert_eq!(bpm_of(None, Some("-5")), None);
+        assert_eq!(bpm_of(None, Some("NaN")), None);
+        assert_eq!(bpm_of(None, Some("1e12")), None);
+        assert_eq!(bpm_of(None, None), None);
+    }
+
+    #[test]
+    fn a_picture_without_a_known_format_has_no_size() {
+        let picture = Picture::unchecked(vec![0_u8; 16]).build();
+        assert_eq!(
+            cover_info(&picture),
+            CoverInfo {
+                width: None,
+                height: None,
+                mime: None
+            }
+        );
+    }
+}

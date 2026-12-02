@@ -69,35 +69,48 @@ impl std::error::Error for TagsError {}
 /// `TagsError::Unreadable` when `lofty` cannot read the content, `TagsError::Io` when the source
 /// fails.
 pub fn read_tags_from<R: Read + Seek>(reader: &mut R) -> Result<SongTags, TagsError> {
-    let file = Probe::new(&mut *reader)
+    let file = probe(reader)?;
+    Ok(song_tags(reader, &file))
+}
+
+/// Reads the whole file once with `lofty`, guessing its type from the content.
+pub(super) fn probe<R: Read + Seek>(reader: &mut R) -> Result<TaggedFile, TagsError> {
+    Probe::new(&mut *reader)
         .guess_file_type()
         .map_err(|e| TagsError::Io(e.to_string()))?
         .read()
-        .map_err(|e| TagsError::Unreadable(e.to_string()))?;
+        .map_err(|e| TagsError::Unreadable(e.to_string()))
+}
 
+/// The basic tags, duration and lyrics of a file `probe` read from `reader`.
+pub(super) fn song_tags<R: Read + Seek>(reader: &mut R, file: &TaggedFile) -> SongTags {
     let sylt = match file.file_type() {
         FileType::Mpeg | FileType::Aac => synced_from_sylt(reader, file.file_type()),
         _ => None,
     };
-    let text = |key: ItemKey| first_of(&file, |tag| tag.get_string(key).map(Cow::Borrowed));
     let lyrics = lyrics_state(
         sylt,
-        text(ItemKey::UnsyncLyrics)
-            .or_else(|| text(ItemKey::Lyrics))
+        text_of(file, ItemKey::UnsyncLyrics)
+            .or_else(|| text_of(file, ItemKey::Lyrics))
             .as_deref(),
     );
 
-    Ok(SongTags {
-        title: first_of(&file, Accessor::title),
-        artist: first_of(&file, Accessor::artist),
-        album: first_of(&file, Accessor::album),
+    SongTags {
+        title: first_of(file, Accessor::title),
+        artist: first_of(file, Accessor::artist),
+        album: first_of(file, Accessor::album),
         duration_ms: u64::try_from(file.properties().duration().as_millis()).unwrap_or(u64::MAX),
         lyrics,
-    })
+    }
+}
+
+/// The first non-blank text stored under `key`, asking the primary tag before the others.
+pub(super) fn text_of(file: &TaggedFile, key: ItemKey) -> Option<String> {
+    first_of(file, |tag| tag.get_string(key).map(Cow::Borrowed))
 }
 
 /// The first non-blank value of `get`, asking the primary tag before the others.
-fn first_of<'a>(
+pub(super) fn first_of<'a>(
     file: &'a TaggedFile,
     get: impl Fn(&'a Tag) -> Option<Cow<'a, str>>,
 ) -> Option<String> {

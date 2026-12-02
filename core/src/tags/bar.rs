@@ -1,0 +1,212 @@
+//! Whether a song meets the owner's bar (SPEC-tags-bar): one state per chosen item.
+
+use super::details::SongDetails;
+use super::read::lyrics_done;
+
+/// An item of the bar; the user chooses which of them count (SPEC-app-shell, settings).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, uniffi::Enum)]
+pub enum BarItem {
+    Title,
+    Artist,
+    Album,
+    Year,
+    TrackNumber,
+    Cover,
+    Subgenre,
+    Mood,
+    Bpm,
+    SyncedLyrics,
+    Quality,
+}
+
+/// Whether one item is met.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum ItemState {
+    Met,
+    Missing,
+}
+
+/// One chosen item and its state.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct ItemCheck {
+    pub item: BarItem,
+    pub state: ItemState,
+}
+
+/// The bar for one song: the chosen items in the order given, and whether all are met.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct BarResult {
+    pub items: Vec<ItemCheck>,
+    pub meets: bool,
+}
+
+/// The shorter side a cover needs, in pixels (decision 4a).
+const COVER_MIN_PX: u32 = 1000;
+/// How far the sides may differ, in percent of the longer one (decision 4a).
+const COVER_MAX_SKEW_PERCENT: u64 = 2;
+
+/// Genres that are only a top category (decision 3a): the 15 of Essentia's Discogs400 taxonomy
+/// (read on 2026-12-02 from <https://essentia.upf.edu/models.html>) and a few broad names, in
+/// lower case.
+const TOP_CATEGORIES: [&str; 22] = [
+    "blues",
+    "brass & military",
+    "children's",
+    "classical",
+    "electronic",
+    "folk, world, & country",
+    "funk / soul",
+    "hip hop",
+    "jazz",
+    "latin",
+    "non-music",
+    "pop",
+    "reggae",
+    "rock",
+    "stage & screen",
+    "dance",
+    "electronica",
+    "rap",
+    "r&b",
+    "metal",
+    "alternative",
+    "indie",
+];
+
+/// Checks the chosen `items` against a song's details; `quality_met` is `quality`'s answer
+/// (green or yellow), passed in so that `tags` does not depend on `quality`.
+#[must_use]
+pub fn check_bar(details: &SongDetails, quality_met: bool, items: &[BarItem]) -> BarResult {
+    let items: Vec<ItemCheck> = items
+        .iter()
+        .map(|&item| ItemCheck {
+            item,
+            state: if met(details, quality_met, item) {
+                ItemState::Met
+            } else {
+                ItemState::Missing
+            },
+        })
+        .collect();
+    let meets = items.iter().all(|check| check.state == ItemState::Met);
+    BarResult { items, meets }
+}
+
+/// The items this version of the app can fill in by itself.
+#[must_use]
+pub fn fillable_items() -> Vec<BarItem> {
+    vec![BarItem::SyncedLyrics]
+}
+
+fn met(details: &SongDetails, quality_met: bool, item: BarItem) -> bool {
+    let filled = |text: Option<&String>| text.is_some_and(|t| !t.trim().is_empty());
+    match item {
+        BarItem::Title => filled(details.tags.title.as_ref()),
+        BarItem::Artist => filled(details.tags.artist.as_ref()),
+        BarItem::Album => filled(details.tags.album.as_ref()),
+        BarItem::Year => details.year.is_some(),
+        BarItem::TrackNumber => details.track_number.is_some_and(|n| n >= 1),
+        BarItem::Cover => details
+            .cover
+            .as_ref()
+            .is_some_and(|c| cover_ok(c.width, c.height)),
+        BarItem::Subgenre => details.genre.as_deref().is_some_and(has_subgenre),
+        BarItem::Mood => filled(details.mood.as_ref()),
+        BarItem::Bpm => details.bpm.is_some_and(|bpm| bpm > 0),
+        BarItem::SyncedLyrics => lyrics_done(&details.tags.lyrics, None),
+        BarItem::Quality => quality_met,
+    }
+}
+
+/// The shorter side at least `COVER_MIN_PX`, the sides at most `COVER_MAX_SKEW_PERCENT` apart.
+fn cover_ok(width: Option<u32>, height: Option<u32>) -> bool {
+    let (Some(width), Some(height)) = (width, height) else {
+        return false;
+    };
+    let (short, long) = (u64::from(width.min(height)), u64::from(width.max(height)));
+    short >= u64::from(COVER_MIN_PX) && (long - short) * 100 <= COVER_MAX_SKEW_PERCENT * long
+}
+
+/// Whether one of the genre's values is more than a top category. Values are split at `\0` and
+/// `;`, then at `/` and `,`, except inside the top categories that contain those characters.
+fn has_subgenre(genre: &str) -> bool {
+    genre
+        .split(['\0', ';'])
+        .flat_map(|value| {
+            let mut rest = normalise(value);
+            for name in TOP_CATEGORIES.iter().filter(|n| n.contains(['/', ','])) {
+                rest = rest.replace(name, "/");
+            }
+            rest.split(['/', ','])
+                .map(normalise)
+                .filter(|part| !part.is_empty())
+                .collect::<Vec<_>>()
+        })
+        .any(|part| !TOP_CATEGORIES.contains(&part.as_str()))
+}
+
+/// Lower case, inner whitespace collapsed to one space, trimmed.
+fn normalise(text: &str) -> String {
+    text.split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_lowercase()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_cover_needs_1000_px_on_its_shorter_side_and_nearly_square() {
+        assert!(cover_ok(Some(1000), Some(1000)));
+        assert!(cover_ok(Some(3000), Some(3000)));
+        assert!(!cover_ok(Some(999), Some(999)));
+        assert!(!cover_ok(Some(999), Some(1000)));
+        // 2 % of the longer side: 1020 - 1000 = 20 <= 20.4.
+        assert!(cover_ok(Some(1000), Some(1020)));
+        assert!(!cover_ok(Some(1000), Some(1021)));
+        assert!(!cover_ok(Some(1021), Some(1000)));
+        assert!(!cover_ok(None, Some(1000)));
+        assert!(!cover_ok(Some(1000), None));
+    }
+
+    #[test]
+    fn a_top_category_alone_is_no_subgenre() {
+        for genre in [
+            "Electronic",
+            " electronic ",
+            "Pop; Rock",
+            "Folk, World, & Country",
+            "Funk / Soul",
+            "Hip  Hop",
+            "R&B",
+            "Electronic\0Dance",
+            "",
+            " ; / ",
+        ] {
+            assert!(!has_subgenre(genre), "{genre:?}");
+        }
+    }
+
+    #[test]
+    fn any_more_precise_value_is_a_subgenre() {
+        for genre in [
+            "Hardstyle",
+            "Electronic; Hardstyle",
+            "Electronic/Hardstyle",
+            "Rock, Grunge",
+            "Funk / Soul / Disco",
+            "Folk, World, & Country, Bluegrass",
+            "Electronic\0Hardstyle",
+            "Hip-Hop",
+        ] {
+            assert!(has_subgenre(genre), "{genre:?}");
+        }
+    }
+
+    #[test]
+    fn only_lyrics_can_be_filled_in_v1() {
+        assert_eq!(fillable_items(), vec![BarItem::SyncedLyrics]);
+    }
+}
