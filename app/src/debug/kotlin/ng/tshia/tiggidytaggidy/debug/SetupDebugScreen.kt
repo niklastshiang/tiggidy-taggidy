@@ -20,14 +20,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.work.WorkManager
-import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.library.GrantPath
-import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.PermissionState
 import ng.tshia.tiggidytaggidy.library.Requirement
 import ng.tshia.tiggidytaggidy.library.appSettingsIntent
-import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.manageMediaIntent
 import ng.tshia.tiggidytaggidy.library.readPermissionState
 import ng.tshia.tiggidytaggidy.pipeline.readBatteryExempt
@@ -35,7 +31,6 @@ import ng.tshia.tiggidytaggidy.pipeline.readBatteryExempt
 /** Debug screen: shows the permission state and asks for what is missing. */
 class SetupDebugActivity : ComponentActivity() {
     private var state by mutableStateOf(PermissionState(emptyMap(), false))
-    private var interval by mutableStateOf(CheckInterval.DEFAULT)
     private var debugSink by mutableStateOf(false)
     private var batteryExempt by mutableStateOf(false)
     private val request =
@@ -49,8 +44,6 @@ class SetupDebugActivity : ComponentActivity() {
                 SetupDebugScreen(
                     state,
                     ::grant,
-                    interval,
-                    ::changeInterval,
                     debugSink,
                     ::changeDebugSink,
                     batteryExempt,
@@ -68,7 +61,6 @@ class SetupDebugActivity : ComponentActivity() {
 
     private fun reload() {
         state = readPermissionState(this)
-        interval = checkIntervalStore(this).interval
         debugSink = debugSinkSwitch(this).on
         batteryExempt = readBatteryExempt(this)
     }
@@ -76,12 +68,6 @@ class SetupDebugActivity : ComponentActivity() {
     private fun changeDebugSink(on: Boolean) {
         debugSinkSwitch(this).on = on
         debugSink = on
-    }
-
-    private fun changeInterval(chosen: CheckInterval) {
-        LibraryScheduler(WorkManager.getInstance(this))
-            .changeInterval(checkIntervalStore(this), chosen)
-        interval = chosen
     }
 
     private fun grant(requirement: Requirement) {
@@ -95,15 +81,13 @@ class SetupDebugActivity : ComponentActivity() {
 
 /**
  * One row per requirement with a Grant button when missing, the battery setting for alignment (a
- * button to the app's Settings page while optimised), the GrapheneOS hint, and the check interval:
- * one button per choice, the current one marked "(selected)", then the debug sink toggle.
+ * button to the app's Settings page while optimised), the GrapheneOS hint and the debug sink toggle
+ * (the check interval is on the settings screen).
  */
 @Composable
 fun SetupDebugScreen(
     state: PermissionState,
     onGrant: (Requirement) -> Unit,
-    interval: CheckInterval = CheckInterval.DEFAULT,
-    onInterval: (CheckInterval) -> Unit = {},
     debugSink: Boolean = false,
     onDebugSink: (Boolean) -> Unit = {},
     batteryExempt: Boolean = false,
@@ -128,11 +112,6 @@ fun SetupDebugScreen(
                     Button(onClick = onBattery) { Text("Open battery setting") }
                 }
             }
-            Text("Check interval", Modifier.padding(top = 12.dp))
-            CheckInterval.entries.forEach { choice ->
-                val label = choice.label + if (choice == interval) " (selected)" else ""
-                Button(onClick = { onInterval(choice) }) { Text(label) }
-            }
             Button(onClick = { onDebugSink(!debugSink) }, Modifier.padding(top = 12.dp)) {
                 Text("Debug sink: ${if (debugSink) "on" else "off"}")
             }
@@ -146,13 +125,3 @@ fun SetupDebugScreen(
         }
     }
 }
-
-private val CheckInterval.label: String
-    get() =
-        when (this) {
-            CheckInterval.MIN_15 -> "15 min"
-            CheckInterval.MIN_30 -> "30 min"
-            CheckInterval.HOUR_1 -> "1 h"
-            CheckInterval.HOUR_2 -> "2 h"
-            CheckInterval.HOUR_4 -> "4 h"
-        }

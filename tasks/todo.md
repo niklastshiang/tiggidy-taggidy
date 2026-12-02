@@ -648,14 +648,12 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
   `Switch`, `SliderState`, `AlertDialog`, `FilterChip` carry no opt-in marker. The grouping is a
   row of `ToggleButton`s with the connected shapes. `Slider(value, …)` is deprecated in 1.5.0,
   so the `SliderState` overload is used; the interval is written when the finger lifts.
-- **Not done: the debug screen's interval control stays** (SPEC-library-existing-songs 4).
-  Removing it removes three existing tests (`SetupDebugScreenTest`: two, `SetupDebugActivityTest`:
-  one). Tried the same day and blocked: the floor guard reports their eight assertions as
-  `assertion-removed`, and no line in the commit message clears that (only a deleted test FILE
-  or a new Exceptions row can be approved there). What they assert is covered by
-  `SettingsWiringTest` and `SettingsScreenTest`. **Open, for the owner:** teach the guard a
-  reason line for removed assertions (as it learned `Test-deleted:` on 2026-11-30), or keep the
-  debug control. The change was put back; nothing of it is committed.
+- **The debug screen's interval control is gone** (SPEC-library-existing-songs 4), in its own
+  commit. Three tests went with it (`SetupDebugScreenTest`: two, `SetupDebugActivityTest`: one);
+  what they asserted is covered by `SettingsWiringTest` (stored, the periodic run scheduled
+  again) and `SettingsScreenTest` (the value shown, the released step reported). The floor guard
+  first blocked it (`assertion-removed` had no way through); the owner chose a reason line,
+  `Tests-removed: <path> - <reason>`, which the guard now reads (CONSTRAINTS.md, *Floor*).
 - **Decided (owner, 2026-12-02): one button.** The drawing has Delete on each of the two model
   rows, but `ModelStore.delete()` removes every file. Now the rows keep name, size, state and
   Download, and one "Delete models" button below them shows while a file (ready or partial) is
