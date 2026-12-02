@@ -44,7 +44,7 @@ the screens, the emulator checkpoint and the phone.
 - [x] quality-1: `quality_verdict` over the threshold table; UniFFI export
 
 ### Checkpoint: Rust
-- [ ] `scripts/check.sh task` green; the Kotlin side can call all three through UniFFI (one JVM
+- [x] `scripts/check.sh task` green; the Kotlin side can call all three through UniFFI (one JVM
       test each)
 
 ### Phase 2: Kotlin data
@@ -52,7 +52,7 @@ the screens, the emulator checkpoint and the phone.
       time (SPEC-library-existing-songs 1–3)
 - [x] pipeline-8: lyrics dropped → no lookup and no service start; new before existing in the
       service; `PipelineMemory.forget`; the service's progress state
-- [ ] app-shell-1: the settings store (bar items, grouping, existing songs, check interval) and its
+- [x] app-shell-1: the settings store (bar items, grouping, existing songs, check interval) and its
       effects on `library` and `pipeline`
 - [ ] app-shell-2: the index table, `QueueDatabase` upgrade 2 → 3 with songs in it, write and read
       by URI and stamp

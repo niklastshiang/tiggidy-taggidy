@@ -59,6 +59,32 @@
           "cache_write": 2982723
         }
       }
+    },
+    "2026-12-02": {
+      "active_minutes": 19,
+      "models": {
+        "claude-fable-5-2": {
+          "responses": 30,
+          "input": 68,
+          "output": 66995,
+          "cache_read": 4367356,
+          "cache_write": 178905
+        },
+        "claude-opus-5-5": {
+          "responses": 11,
+          "input": 24,
+          "output": 3025,
+          "cache_read": 562459,
+          "cache_write": 44869
+        },
+        "claude-sonnet-5-5": {
+          "responses": 19,
+          "input": 42,
+          "output": 15334,
+          "cache_read": 1212672,
+          "cache_write": 84144
+        }
+      }
     }
   }
 }

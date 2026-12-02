@@ -371,6 +371,32 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
   which the service wraps around its notifier. `lyricsWanted` stays `{ true }` in the app until
   app-shell-1's settings store exists. Tests: `ForAppShellTest` (5).
 
+### Checkpoint: Rust (2026-12-02) — passed
+
+- `BarCoreTest` (6 JVM tests) calls `readSongDetails`, `readCover`, `checkBar` with
+  `fillableItems()`, and `qualityVerdict` with `qualityMet` through UniFFI on a temp file;
+  `scripts/check.sh task` green. `readCover` is called only on a file without a cover (no JVM
+  fixture with a picture; the Rust tests cover that case).
+
+### app-shell-1: the settings store
+
+- **Done 2026-12-02** (built by a Sonnet subagent, reviewed here): `shell/settings/Settings.kt`:
+  `Grouping` (week by default, day, month) and `SettingsStore`: a switch per `BarItem` (all on by
+  default; "settings" preferences, keys `bar_<ITEM>` and `grouping`), `barItems` as `checkBar`
+  takes them, `lyricsWanted`; "Also work on existing songs" and the check interval are passed on
+  to `ExistingSongsStore` and `CheckIntervalStore`, so each setting has one home.
+  `LibraryWorkerFactory` hands `Pipeline` and `AfterRun` `lyricsWanted` from the store, read at
+  every call. Tests: `SettingsTest` (8). Kotlin coverage 98.1 %.
+- **Found in review:** the first test of the wiring passed with the wiring removed (a missing
+  file is `SKIPPED` either way). It now watches `Pipeline`'s "cannot open" log line: on, dropped,
+  on again; the `{ true }` mutant fails it.
+- **Not covered:** the one line that hands `lyricsWanted` to `AfterRun` in `LibraryWorker.kt`
+  (the factory's `afterRun` is only reached after a run with permissions, which Robolectric does
+  not grant); `AfterRun`'s own rule is tested in `ForAppShellTest` and `AfterRunTest`.
+- **Open, for the owner:** when synced lyrics are dropped while the alignment service already
+  runs, the service finishes its loop (the spec only says it "does not start"). Stop at once, or
+  let it finish?
+
 ### app-shell-7: the drawings
 
 - **Done and approved by the owner on 2026-12-02** ("Sieht gut aus", then "Perfekt"), drawn ahead
@@ -1229,6 +1255,22 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       optimisation saved to disk, XNNPACK or other execution providers again inside the app, a
       smaller or differently quantised separator, overlapping the two passes, reusing work between
       them. Results and options go to the owner.
+
+### Feature ideas for later (owner, 2026-12-02)
+
+Not specified, not in the capability map yet; each needs an interview or a spec first.
+
+- [ ] **A manual mode:** for a user who does not want the app to act on its own and hand out tags
+      or lyrics ("wenn jemand nicht will, dass die App automatisch vorgeht und Tags oder Lyrics
+      verteilt"). Open: per song or per item, what the app still does unasked (lookups only,
+      nothing at all), and how it sits with the settings' bar switches and with the later
+      editing by hand (`docs/intent/app-shell.md`, "Afterwards").
+- [ ] **A clean-up mode for lyrics:** remove the irrelevant extras that LRCLIB texts sometimes
+      carry ("so irrelevante Infos, die manchmal von LRCLib kommen"). Today `lyrics` only drops
+      empty lines and lines wholly in square brackets from the text given to the aligner
+      (SPEC-lyrics, "Text for MMS"); what is written to the file is LRCLIB's text as it came.
+      Open: which extras (credits, section labels, adverts, a title line), automatic or with a
+      preview, and whether it also runs over lyrics already in the files.
 
 ### Owner's tasks
 

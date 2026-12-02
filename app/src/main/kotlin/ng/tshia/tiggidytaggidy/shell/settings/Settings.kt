@@ -1,0 +1,85 @@
+package ng.tshia.tiggidytaggidy.shell.settings
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.core.content.edit
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.library.CheckInterval
+import ng.tshia.tiggidytaggidy.library.CheckIntervalStore
+import ng.tshia.tiggidytaggidy.library.ExistingSongsStore
+import ng.tshia.tiggidytaggidy.library.checkIntervalStore
+import ng.tshia.tiggidytaggidy.library.existingSongsStore
+
+/** How the list of new songs is grouped (SPEC-app-shell, *Settings*). */
+enum class Grouping {
+    DAY,
+    WEEK,
+    MONTH;
+
+    companion object {
+        /** The grouping before the owner chooses one. */
+        val DEFAULT = WEEK
+    }
+}
+
+/**
+ * The app's settings (SPEC-app-shell, *Settings*): the bar's items, the grouping of new songs, and,
+ * delegated to the stores that already hold them, "Also work on existing songs" and the check
+ * interval, so each setting has one source of truth. Every read goes to the preferences, so a
+ * change shows at the next run without a restart.
+ */
+class SettingsStore(
+    private val prefs: SharedPreferences,
+    private val existing: ExistingSongsStore,
+    private val checkInterval: CheckIntervalStore,
+) {
+
+    /** Whether [item] belongs to the bar; every item does until the owner drops it. */
+    fun isOnBar(item: BarItem): Boolean = prefs.getBoolean(barKey(item), true)
+
+    /** Puts [item] on the bar or drops it. */
+    fun setOnBar(item: BarItem, onBar: Boolean) = prefs.edit { putBoolean(barKey(item), onBar) }
+
+    /** The items on the bar, in the order of [BarItem]; what `checkBar` takes. */
+    val barItems: List<BarItem>
+        get() = BarItem.entries.filter(::isOnBar)
+
+    /** Whether synced lyrics belong to the bar; `pipeline` works on lyrics only then. */
+    val lyricsWanted: Boolean
+        get() = isOnBar(BarItem.SYNCED_LYRICS)
+
+    /** The grouping of new songs; anything unknown reads as [Grouping.DEFAULT]. */
+    var grouping: Grouping
+        get() =
+            Grouping.entries.firstOrNull { it.name == prefs.getString(GROUPING_KEY, null) }
+                ?: Grouping.DEFAULT
+        set(value) = prefs.edit { putString(GROUPING_KEY, value.name) }
+
+    /** Whether existing songs are worked on ([ExistingSongsStore]). */
+    var workOnExisting: Boolean
+        get() = existing.workOnExisting
+        set(value) {
+            existing.workOnExisting = value
+        }
+
+    /** How often the periodic run looks for new songs ([CheckIntervalStore]). */
+    var interval: CheckInterval
+        get() = checkInterval.interval
+        set(value) {
+            checkInterval.interval = value
+        }
+
+    private fun barKey(item: BarItem) = "bar_${item.name}"
+
+    private companion object {
+        const val GROUPING_KEY = "grouping"
+    }
+}
+
+/** The store on the app's "settings" preferences and the library's stores. */
+fun settingsStore(context: Context) =
+    SettingsStore(
+        context.getSharedPreferences("settings", Context.MODE_PRIVATE),
+        existingSongsStore(context),
+        checkIntervalStore(context),
+    )

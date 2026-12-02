@@ -21,6 +21,7 @@ import ng.tshia.tiggidytaggidy.pipeline.BatteryNotifier
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.readBatteryExempt
+import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 
 /**
  * The background job: one [LibraryRun], a follow-up run when the work budget cut it short, then the
@@ -93,7 +94,12 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     private val memory by lazy { PipelineMemory(database) }
     private val pipeline by lazy {
         val lrclib = LrclibClient(HttpLrclibHttp())
-        Pipeline(MediaLibrary(MediaStoreFiles(context)), lrclib::lookup, memory)
+        Pipeline(
+            MediaLibrary(MediaStoreFiles(context)),
+            lrclib::lookup,
+            memory,
+            lyricsWanted = { settingsStore(context).lyricsWanted },
+        )
     }
     private val afterRun by lazy {
         AfterRun(
@@ -105,6 +111,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             { readPluggedIn(context) },
             { modelStore(context).state().values.all { it == FileState.Ready } },
             { AlignmentService.start(context) },
+            { settingsStore(context).lyricsWanted },
         )
     }
 
