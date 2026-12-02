@@ -46,12 +46,17 @@ internal val Grouping.label: Int
             Grouping.MONTH -> R.string.settings_grouping_month
         }
 
-/** The colour source's button text. */
+/** The colour source's name: the swatch's description, Material You's label. */
 @get:StringRes
 internal val ColourSource.label: Int
     get() =
         when (this) {
-            ColourSource.APP -> R.string.settings_colours_app
+            ColourSource.APP -> R.string.settings_colours_violet
+            ColourSource.BLUE -> R.string.settings_colours_blue
+            ColourSource.TEAL -> R.string.settings_colours_teal
+            ColourSource.GREEN -> R.string.settings_colours_green
+            ColourSource.ORANGE -> R.string.settings_colours_orange
+            ColourSource.GRAPHITE -> R.string.settings_colours_graphite
             ColourSource.MATERIAL_YOU -> R.string.settings_colours_material_you
         }
 

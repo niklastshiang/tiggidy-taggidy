@@ -141,7 +141,7 @@ class ThemeTest {
                 LightTiggidyColors to LightColorScheme,
                 DarkTiggidyColors to DarkColorScheme,
             )) {
-            val derived = dynamicTiggidyColors(own, scheme)
+            val derived = derivedTiggidyColors(own, scheme)
             assertEquals(own.copy(cardTrack = derived.cardTrack), derived)
             val expected = scheme.primary.copy(alpha = 0.35f).compositeOver(scheme.primaryContainer)
             assertEquals(expected, derived.cardTrack)

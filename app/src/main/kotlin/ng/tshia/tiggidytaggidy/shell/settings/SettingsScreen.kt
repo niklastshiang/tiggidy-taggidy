@@ -3,6 +3,8 @@ package ng.tshia.tiggidytaggidy.shell.settings
 import android.text.format.Formatter
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +15,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -61,11 +65,12 @@ import ng.tshia.tiggidytaggidy.shell.setup.texts
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 
 /**
- * The settings as drawn in `docs/drawings/Settings.dc.html`: the bar's switches, the grouping and
- * the colours as connected button groups, the work settings with the check interval, the models and
- * the setup's requirements. Stateless: every change is reported at once ([onBar], [onGrouping], …);
- * only the unreleased slider position and the consent dialog are kept here. [onDownload] is called
- * when the user agreed (at once when [SettingsState.modelsConsented], else after the dialog).
+ * The settings as drawn in `docs/drawings/Settings.dc.html`: the bar's switches, the grouping as a
+ * connected button group, the colours as swatches, the work settings with the check interval, the
+ * models and the setup's requirements. Stateless: every change is reported at once ([onBar],
+ * [onGrouping], …); only the unreleased slider position and the consent dialog are kept here.
+ * [onDownload] is called when the user agreed (at once when [SettingsState.modelsConsented], else
+ * after the dialog).
  */
 @Composable
 fun SettingsScreen(
@@ -135,13 +140,7 @@ fun SettingsScreen(
             onGrouping,
         )
         Section(R.string.settings_colours_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
-        ChoiceButtons(
-            R.string.settings_colours_title,
-            ColourSource.entries,
-            state.colours,
-            { it.label },
-            onColours,
-        )
+        ColourChoice(state.colours, onColours)
         Section(R.string.settings_work_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
         Card {
             SwitchRow(
@@ -290,6 +289,92 @@ private fun <T> ChoiceButtons(
                     stringResource(label(option)),
                     fontSize = 15.sp,
                     fontWeight = if (option == selected) FontWeight(650) else FontWeight(550),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The app's colour: the six given colours as round swatches in a row, the chosen one marked with a
+ * ring and a check, and Material You as its own option below them. Each option is one radio button
+ * of a group named like the section.
+ */
+@Composable
+private fun ColourChoice(selected: ColourSource, onChange: (ColourSource) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val dark = isSystemInDarkTheme()
+    val description = stringResource(R.string.settings_colours_title)
+    Column(
+        Modifier.fillMaxWidth().selectableGroup().semantics { contentDescription = description },
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            for (source in ColourSource.GIVEN) {
+                val on = source == selected
+                val name = stringResource(source.label)
+                Box(
+                    Modifier.size(48.dp)
+                        .selectable(
+                            selected = on,
+                            onClick = { if (!on) onChange(source) },
+                            role = Role.RadioButton,
+                        )
+                        .semantics { contentDescription = name },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val fill = source.scheme(dark)!!
+                    Box(
+                        Modifier.size(if (on) 44.dp else 36.dp)
+                            .then(
+                                if (on) Modifier.border(2.5.dp, colors.onSurface, CircleShape)
+                                else Modifier,
+                            )
+                            .padding(if (on) 4.dp else 0.dp)
+                            .background(fill.primary, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (on) {
+                            Icon(
+                                painterResource(R.drawable.ic_check),
+                                contentDescription = null,
+                                Modifier.size(20.dp),
+                                tint = fill.onPrimary,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        val dynamic = selected == ColourSource.MATERIAL_YOU
+        Row(
+            Modifier.fillMaxWidth()
+                .heightIn(min = 52.dp)
+                .background(
+                    if (dynamic) colors.primaryContainer else colors.surfaceContainerHigh,
+                    RoundedCornerShape(26.dp),
+                )
+                .selectable(
+                    selected = dynamic,
+                    onClick = { if (!dynamic) onChange(ColourSource.MATERIAL_YOU) },
+                    role = Role.RadioButton,
+                )
+                .padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(ColourSource.MATERIAL_YOU.label),
+                Modifier.weight(1f),
+                color = if (dynamic) colors.onPrimaryContainer else colors.onSurface,
+                fontSize = 15.sp,
+                fontWeight = if (dynamic) FontWeight(650) else FontWeight(550),
+            )
+            if (dynamic) {
+                Icon(
+                    painterResource(R.drawable.ic_check),
+                    contentDescription = null,
+                    Modifier.size(20.dp),
+                    tint = colors.onPrimaryContainer,
                 )
             }
         }

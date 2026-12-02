@@ -256,7 +256,12 @@
     <string name="settings_grouping_day">Tag</string>
     <string name="settings_grouping_month">Monat</string>
     <string name="settings_colours_title">Farben</string>
-    <string name="settings_colours_app">Tiggidy Taggidy</string>
+    <string name="settings_colours_violet">Violett</string>
+    <string name="settings_colours_blue">Blau</string>
+    <string name="settings_colours_teal">Türkis</string>
+    <string name="settings_colours_green">Grün</string>
+    <string name="settings_colours_orange">Orange</string>
+    <string name="settings_colours_graphite">Graphit</string>
     <string name="settings_colours_material_you">Material You</string>
     <string name="settings_work_title">Arbeit</string>
     <string name="settings_work_existing">Auch vorhandene Songs bearbeiten</string>

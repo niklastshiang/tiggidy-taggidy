@@ -3,8 +3,10 @@ package ng.tshia.tiggidytaggidy.shell.settings
 import android.text.format.Formatter
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -158,15 +160,54 @@ class SettingsScreenTest {
         assertEquals(emptyList<Grouping>(), groupings)
     }
 
+    private val swatches =
+        listOf(
+            "Violet" to ColourSource.APP,
+            "Blue" to ColourSource.BLUE,
+            "Teal" to ColourSource.TEAL,
+            "Green" to ColourSource.GREEN,
+            "Orange" to ColourSource.ORANGE,
+            "Graphite" to ColourSource.GRAPHITE,
+        )
+
     @Test
-    fun theColoursAreAConnectedGroupWithTheChosenOneOn() {
-        show(state(colours = ColourSource.MATERIAL_YOU))
+    fun theColoursAreSixSwatchesAndMaterialYouWithTheChosenOneSelected() {
+        show(state(colours = ColourSource.BLUE))
         compose.onNodeWithText("Colours").assertExists()
-        compose.onNodeWithText("Material You").assertIsOn()
-        compose.onNodeWithText("Tiggidy Taggidy").assertIsOff()
-        compose.onNodeWithText("Tiggidy Taggidy").performClick()
+        for ((name, source) in swatches) {
+            val node = compose.onNodeWithContentDescription(name)
+            if (source == ColourSource.BLUE) node.assertIsSelected() else node.assertIsNotSelected()
+        }
+        compose.onNodeWithText("Material You").assertIsNotSelected()
+    }
+
+    @Test
+    fun aTapOnASwatchChoosesItAndTheChosenOneChangesNothing() {
+        show(state(colours = ColourSource.APP))
+        compose.onNodeWithContentDescription("Violet").performClick()
+        assertEquals(emptyList<ColourSource>(), coloursChosen)
+        for ((name, _) in swatches.drop(1)) compose
+            .onNodeWithContentDescription(name)
+            .performClick()
+        assertEquals(swatches.drop(1).map { it.second }, coloursChosen)
+    }
+
+    @Test
+    fun materialYouIsItsOwnOptionAndTheSwatchesThenShowNoSelection() {
+        show(state(colours = ColourSource.MATERIAL_YOU))
+        compose.onNodeWithText("Material You").assertIsSelected()
+        for ((name, _) in swatches) compose.onNodeWithContentDescription(name).assertIsNotSelected()
         compose.onNodeWithText("Material You").performClick()
-        assertEquals(listOf(ColourSource.APP), coloursChosen)
+        assertEquals(emptyList<ColourSource>(), coloursChosen)
+        compose.onNodeWithContentDescription("Teal").performClick()
+        assertEquals(listOf(ColourSource.TEAL), coloursChosen)
+    }
+
+    @Test
+    fun aTapOnMaterialYouChoosesIt() {
+        show(state(colours = ColourSource.GREEN))
+        compose.onNodeWithText("Material You").performClick()
+        assertEquals(listOf(ColourSource.MATERIAL_YOU), coloursChosen)
     }
 
     @Test
@@ -342,6 +383,11 @@ class SettingsScreenTest {
         compose.onNodeWithText("Synchronisierte Songtexte").assertExists()
         compose.onNodeWithText("Neue Songs gruppieren nach").assertExists()
         compose.onNodeWithText("Woche").assertExists()
+        compose.onNodeWithText("Farben").assertExists()
+        for (name in listOf("Violett", "Blau", "Türkis", "Grün", "Orange", "Graphit")) {
+            compose.onNodeWithContentDescription(name).assertExists()
+        }
+        compose.onNodeWithText("Material You").assertExists()
         compose.onNodeWithText("Auch vorhandene Songs bearbeiten").assertExists()
         compose.onNodeWithText("Nach neuen Songs suchen alle").assertExists()
         compose.onAllNodesWithText("1 Std.").assertCountEquals(1)

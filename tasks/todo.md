@@ -687,9 +687,16 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
       gesture, the previous one shows behind it; `android:enableOnBackInvokedCallback="true"`
       set explicitly (believed to be the default from target SDK 36, not re-read online). The
       gesture's feel is for the owner to judge on the phone.
-- [ ] The app's colour as a setting ("man soll die Farbe der App einstellen können"). Decided
+- [x] The app's colour as a setting ("man soll die Farbe der App einstellen können"). Decided
       (owner): a few given colours, no library. Six: violet (default), blue, teal, green,
-      orange and, instead of the pink I first proposed (owner: "Pink ersetzen"), graphite.
+      orange and, instead of the pink I first proposed (owner: "Pink ersetzen"), graphite. **Done:**
+      `shell/theme/GivenSchemes.kt` holds the schemes as constants, made outside the repo by
+      rotating every colour of the violet scheme in OKLCH to the target hue (blue 255, teal 195,
+      green 145, orange 50, graphite 250 with less chroma) and then moving lightness until each
+      on-role has 4.6:1 (the method is in the file's comment); `GivenSchemesTest` checks 4.5:1
+      for all 12 schemes. Settings: six round swatches and Material You as its own row. Stored
+      `APP` still means violet. Not seen on the phone yet; the light orange is dark and brownish
+      (white text on it needs that).
 - [ ] The strip of segments under a song is not self-explaining. Decided (owner): a tap on the
       strip opens an explanation (SPEC-app-shell, "What the marks mean").
 - [ ] "Synchronise now" ("Es gibt auch keinen Jetzt Synchronisieren-Button, oder?"). Decided
