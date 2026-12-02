@@ -3,7 +3,6 @@
     <string name="app_name">Tiggidy Taggidy</string>
 
     <!-- Titles of the four destinations -->
-    <string name="title_song">Song</string>
     <string name="title_settings">Einstellungen</string>
 
     <!-- Names of the requirements, as the notices list them -->
@@ -183,4 +182,64 @@
     <string name="bar_item_bpm">BPM</string>
     <string name="bar_item_synced_lyrics">synchronisierte Songtexte</string>
     <string name="bar_item_quality">Qualität</string>
+
+    <!-- A song -->
+    <string name="song_back">Zurück</string>
+    <string name="song_tag_album_artist">Album-Interpret</string>
+    <string name="song_tag_genre">Genre</string>
+    <string name="song_missing_value">Fehlt</string>
+    <string name="song_cover_size">%1$d × %2$d px</string>
+    <string name="song_cover_size_unknown">Größe unbekannt</string>
+    <string name="song_mark_met">Erfüllt</string>
+    <string name="song_mark_missing">Fehlt</string>
+    <string name="song_mark_missing_unfillable">Fehlt, in dieser Version nicht ergänzbar</string>
+    <string name="song_bar_count">%1$d von %2$d</string>
+    <string name="song_bar_meets">erfüllt die Messlatte</string>
+    <plurals name="song_bar_unfillable">
+        <item quantity="one">%1$s lässt sich in dieser Version noch nicht ergänzen</item>
+        <item quantity="other">%1$s lassen sich in dieser Version noch nicht ergänzen</item>
+    </plurals>
+    <plurals name="song_lyrics_counts">
+        <item quantity="one">%1$d Zeile, %2$d mit Zeit</item>
+        <item quantity="other">%1$d Zeilen, %2$d mit Zeit</item>
+    </plurals>
+    <string name="song_lyrics_waiting">Wartet auf Synchronisierung</string>
+    <string name="song_lyrics_nothing">Nichts gefunden</string>
+    <string name="song_lyrics_nothing_again">Nichts gefunden · neue Suche am %1$s</string>
+    <string name="song_lyrics_failed">Fehlgeschlagen</string>
+    <string name="song_lyrics_queued">Für den nächsten Lauf eingereiht</string>
+    <string name="song_lyrics_instrumental">Instrumental</string>
+    <string name="song_lyrics_plain">Songtext ohne Zeiten</string>
+    <string name="song_lyrics_none">Kein Songtext</string>
+    <plurals name="song_lyrics_show_all">
+        <item quantity="one">Zeile anzeigen</item>
+        <item quantity="other">Alle %1$d Zeilen anzeigen</item>
+    </plurals>
+    <string name="song_lyrics_show_fewer">Weniger Zeilen anzeigen</string>
+    <string name="song_retry">Nochmal versuchen</string>
+    <string name="song_quality_good">Gut</string>
+    <string name="song_quality_ok">OK</string>
+    <string name="song_quality_low">Niedrig</string>
+    <string name="song_quality_show">Details anzeigen</string>
+    <string name="song_quality_hide">Details ausblenden</string>
+    <plurals name="song_unit_bit">
+        <item quantity="one">%1$d Bit</item>
+        <item quantity="other">%1$d Bit</item>
+    </plurals>
+    <string name="song_unit_khz">%1$s kHz</string>
+    <string name="song_unit_kbps">%1$d kbit/s</string>
+    <string name="song_codec_other">Andere</string>
+    <string name="song_fact_format">Format</string>
+    <string name="song_fact_codec">Codec</string>
+    <string name="song_fact_bitrate">Bitrate</string>
+    <string name="song_fact_sample_rate">Abtastrate</string>
+    <string name="song_fact_bit_depth">Bittiefe</string>
+    <string name="song_fact_channels">Kanäle</string>
+    <string name="song_fact_duration">Dauer</string>
+    <string name="song_fact_size">Dateigröße</string>
+    <string name="song_fact_path">Pfad</string>
+    <string name="song_fact_unknown">—</string>
+    <string name="song_channels_mono">1 (Mono)</string>
+    <string name="song_channels_stereo">2 (Stereo)</string>
+    <string name="song_deep_check">Beschädigung und hochgerechnete Transcodes: noch nicht geprüft</string>
 </resources>

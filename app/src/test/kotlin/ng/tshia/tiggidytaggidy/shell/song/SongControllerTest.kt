@@ -1,0 +1,131 @@
+package ng.tshia.tiggidytaggidy.shell.song
+
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class SongControllerTest {
+    private var row: IndexedSong? = TestRows.bare(1)
+    private var entry: Song? = Song(TestRows.uri(1), "Music/", "file1.flac", "audio/flac", 1L, 1L)
+    private var queued = false
+    private var coverBytes: ByteArray? = byteArrayOf(1)
+    private var memory: Memory = Memory.Failed
+    private val covers = mutableListOf<Song>()
+    private val decoded = mutableListOf<Int>()
+    private val retried = mutableListOf<Song>()
+    private val bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888).asImageBitmap()
+    private var decodes: ImageBitmap? = bitmap
+
+    private val controller by lazy {
+        SongController(
+            scope = CoroutineScope(Dispatchers.Unconfined),
+            io = Dispatchers.Unconfined,
+            uri = TestRows.uri(1),
+            sources =
+                SongSources(
+                    row = { row },
+                    entry = { entry },
+                    queued = { queued },
+                    settings = { SettingsSnapshot() },
+                ),
+            builder = SongStateBuilder { _: Uri, _: FileStamp -> memory },
+            covers =
+                object : CoverSource {
+                    override suspend fun cover(song: Song): ByteArray? {
+                        covers += song
+                        return coverBytes
+                    }
+                },
+            decode = { _, width ->
+                decoded += width
+                decodes
+            },
+            retry = { retried += it },
+        )
+    }
+
+    @Test
+    fun theStateIsNullUntilTheScreenIsShown() {
+        assertNull(controller.state.value)
+        assertNull(controller.cover.value)
+    }
+
+    @Test
+    fun showingTheScreenBuildsTheStateAndLoadsTheCoverOnceAtTheScreensWidth() {
+        row = TestRows.complete(1)
+        controller.show(1080)
+        assertEquals("Title 1", controller.state.value!!.heading)
+        assertEquals(bitmap, controller.cover.value)
+        assertEquals(listOf(1080), decoded)
+        controller.show(1080)
+        assertEquals(1, covers.size)
+    }
+
+    @Test
+    fun aSongWithoutACoverLoadsNone() {
+        controller.show(1080)
+        assertNotNull(controller.state.value)
+        assertEquals(emptyList<Song>(), covers)
+        assertNull(controller.cover.value)
+    }
+
+    @Test
+    fun aCoverThatCannotBeReadOrDecodedLeavesTheTile() {
+        row = TestRows.complete(1)
+        coverBytes = null
+        controller.show(1080)
+        assertNull(controller.cover.value)
+        assertEquals(emptyList<Int>(), decoded)
+    }
+
+    @Test
+    fun aSongTheQueueNoLongerHoldsHasNoCover() {
+        row = TestRows.complete(1)
+        entry = null
+        controller.show(1080)
+        assertNull(controller.state.value)
+        assertNull(controller.cover.value)
+    }
+
+    @Test
+    fun aSongThatIsNotInTheIndexHasNoState() {
+        row = null
+        controller.show(1080)
+        assertNull(controller.state.value)
+    }
+
+    @Test
+    fun retryClearsAndQueuesTheSongAndThenBuildsAgain() {
+        controller.show(1080)
+        assertTrue(controller.state.value!!.canRetry)
+        memory = Memory.New
+        queued = true
+        controller.retry(1080)
+        assertEquals(listOf(entry), retried)
+        assertTrue(!controller.state.value!!.canRetry)
+    }
+
+    @Test
+    fun retryOfASongTheQueueDoesNotHoldDoesNothing() {
+        entry = null
+        controller.retry(1080)
+        assertEquals(emptyList<Song>(), retried)
+    }
+}

@@ -73,16 +73,20 @@ data class QualityView(
     val deepCheck: DeepCheck,
 )
 
+/** The cover's size in pixels, as the tags report it. */
+data class CoverSize(val width: Int, val height: Int)
+
 /**
  * Everything a song's screen draws except the large cover, which is loaded separately
  * ([CoverSource]). [heading] is the title, else the file name; [thumbnail] is the cache file of the
- * small cover (shown while the large one loads); [hasCover] says whether there is one to load.
- * [canRetry] is true for "nothing found" and "failed" only.
+ * small cover; [hasCover] says whether there is one to load, [coverSize] how large it is (null when
+ * the file does not say). [canRetry] is true for "nothing found" and "failed" only.
  */
 data class SongState(
     val uri: Uri,
     val heading: String,
     val hasCover: Boolean,
+    val coverSize: CoverSize?,
     val thumbnail: String?,
     val tags: SongTagsView,
     val lyrics: LyricsView,

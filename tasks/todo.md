@@ -624,6 +624,19 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
 - **Not verified without the phone:** the look against the drawings, scrolling 724 rows, real
   thumbnails, Cancel through the service, the fixes' dialogs and pages.
 
+### app-shell-11: a song's screen
+
+- **Done 2026-12-02** (Sonnet subagent, reviewed here). `shell/song/`: `SongScreen`, `SongParts`,
+  `SongTexts`, `SongFormat`, `CoverDecoding` (sampled to the screen's width), `SongController`,
+  `SongRoute`, `SongWiring`. Tests: 44. Kotlin coverage 98.3 %.
+- **Chosen:** the lyrics part shows the first 3 lines and "Show all N lines" (the drawing shows
+  only the unfolded state); plain lyrics are listed as untimed lines. The quality card shows the
+  word and the line; the reasons are not shown. A song no longer in the index is a blank screen
+  with Back. The queue has no lookup by URI, so the screen reads the whole queue once.
+- **Differs from the drawing:** the Format row shows the MIME type ("audio/flac"), not "FLAC";
+  the back button sits below the status bar, the cover does not run under it.
+- **Not verified without the phone:** real cover decoding and memory; Retry's one-time job.
+
 ## lyrics (SPEC-lyrics.md)
 
 Plan: `tasks/plan.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Spike data:

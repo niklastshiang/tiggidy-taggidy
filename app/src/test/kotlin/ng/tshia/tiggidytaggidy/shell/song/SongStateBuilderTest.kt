@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.shell.song
 import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Codec
+import ng.tshia.tiggidytaggidy.core.CoverInfo
 import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.FileFacts
 import ng.tshia.tiggidytaggidy.core.Light
@@ -47,6 +48,7 @@ class SongStateBuilderTest {
         assertEquals("Title 1", state.heading)
         assertEquals(row.uri, state.uri)
         assertTrue(state.hasCover)
+        assertEquals(CoverSize(1200, 1200), state.coverSize)
         assertEquals("thumb1.webp", state.thumbnail)
         assertEquals(
             SongTagsView(
@@ -74,6 +76,7 @@ class SongStateBuilderTest {
         val state = state(TestRows.bare(2))
         assertEquals("file2.flac", state.heading)
         assertFalse(state.hasCover)
+        assertNull(state.coverSize)
         assertEquals(SongTagsView(null, null, null, null, null, null, null, null, null), state.tags)
         assertEquals(LyricsStatus.NONE, state.lyrics.kind)
         assertNull(state.lyrics.synced)
@@ -174,5 +177,13 @@ class SongStateBuilderTest {
             ),
             details,
         )
+    }
+
+    @Test
+    fun aCoverWithoutASizeHasNoCoverSize() {
+        val row = TestRows.complete(1).copy(cover = CoverInfo(null, null, "image/png"))
+        val state = state(row)
+        assertTrue(state.hasCover)
+        assertNull(state.coverSize)
     }
 }

@@ -49,6 +49,10 @@ class SongStateBuilder(private val recall: (Uri, FileStamp) -> Memory) {
             uri = row.uri,
             heading = row.title?.takeIf { it.isNotBlank() } ?: row.displayName,
             hasCover = row.cover != null,
+            coverSize =
+                row.cover?.let { c ->
+                    c.width?.let { w -> c.height?.let { h -> CoverSize(w.toInt(), h.toInt()) } }
+                },
             thumbnail = row.thumbnail,
             tags =
                 SongTagsView(

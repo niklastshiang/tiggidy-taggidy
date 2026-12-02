@@ -299,26 +299,35 @@ private fun RowNote(row: SongRow, modifier: Modifier) {
 
 /**
  * One segment per chosen item of the bar: filled when met, a red outline when missing and fillable,
- * a dashed grey outline when missing and not fillable in this version.
+ * a dashed grey outline when missing and not fillable in this version. [description] is what a
+ * screen reader says; by default "n of m items of the bar met".
  */
 @Composable
-internal fun Strip(marks: List<Mark>, modifier: Modifier = Modifier) {
+internal fun Strip(
+    marks: List<Mark>,
+    modifier: Modifier = Modifier,
+    height: Dp = 7.dp,
+    gap: Dp = 3.dp,
+    description: String? = null,
+) {
     val colors = MaterialTheme.colorScheme
     val met = marks.count { it.state == MarkState.MET }
-    val description =
-        pluralStringResource(R.plurals.row_bar_description, marks.size, met, marks.size)
+    val said =
+        description
+            ?: pluralStringResource(R.plurals.row_bar_description, marks.size, met, marks.size)
     Row(
-        modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = said },
+        horizontalArrangement = Arrangement.spacedBy(gap),
     ) {
         for (mark in marks) {
-            val segment = Modifier.weight(1f).height(7.dp)
+            val segment = Modifier.weight(1f).height(height)
+            val corner = height / 2 + 0.5.dp
             when (mark.state) {
-                MarkState.MET -> Box(segment.background(colors.primary, RoundedCornerShape(4.dp)))
+                MarkState.MET -> Box(segment.background(colors.primary, RoundedCornerShape(corner)))
                 MarkState.MISSING_FILLABLE ->
-                    Box(segment.border(2.dp, colors.error, RoundedCornerShape(4.dp)))
+                    Box(segment.border(2.dp, colors.error, RoundedCornerShape(corner)))
                 MarkState.MISSING_NOT_FILLABLE ->
-                    Box(segment.dashedOutline(colors.outline, 1.5.dp, 4.dp))
+                    Box(segment.dashedOutline(colors.outline, 1.5.dp, corner))
             }
         }
     }

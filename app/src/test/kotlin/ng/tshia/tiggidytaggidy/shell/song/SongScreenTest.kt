@@ -1,0 +1,294 @@
+package ng.tshia.tiggidytaggidy.shell.song
+
+import android.graphics.Bitmap
+import android.text.format.Formatter
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import java.time.LocalDate
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.core.Codec
+import ng.tshia.tiggidytaggidy.core.CoverInfo
+import ng.tshia.tiggidytaggidy.core.FileFacts
+import ng.tshia.tiggidytaggidy.core.Light
+import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
+import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w412dp-h2400dp-xhdpi")
+class SongScreenTest {
+    @get:Rule val compose = createComposeRule()
+
+    private var backs = 0
+    private var retries = 0
+
+    private fun show(state: SongState, dark: Boolean = false, withCover: Boolean = false) {
+        val cover =
+            if (withCover) Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).asImageBitmap()
+            else null
+        compose.setContent {
+            TiggidyTheme(darkTheme = dark) {
+                SongScreen(state, cover, onBack = { backs++ }, onRetry = { retries++ })
+            }
+        }
+    }
+
+    @Test
+    fun aSyncedSongShowsItsTagsItsLyricsAndItsQuality() {
+        show(songState(teardrop()))
+        compose.onAllNodesWithText("Teardrop").assertCountEquals(2)
+        compose.onAllNodesWithText("Massive Attack").assertCountEquals(2)
+        compose.onNodeWithText("Mezzanine").assertExists()
+        compose.onNodeWithText("Album artist").assertExists()
+        compose.onNodeWithText("1998").assertExists()
+        compose.onNodeWithText("3").assertExists()
+        compose.onNodeWithText("Trip Hop").assertExists()
+        compose.onNodeWithText("1200 × 1200 px").assertExists()
+        compose.onNodeWithText("38 lines, 37 timed").assertExists()
+        compose.onNodeWithText("Synced lyrics").assertExists()
+        compose.onNodeWithText("Quality").assertExists()
+        compose.onNodeWithText("Good").assertExists()
+        compose.onNodeWithText(" · FLAC 16 bit / 44.1 kHz").assertExists()
+        compose.onNodeWithText("Damage and upscaled transcodes: not checked yet").assertExists()
+        compose.onAllNodesWithText("Retry").assertCountEquals(0)
+    }
+
+    @Test
+    fun theMissingValuesAreSaidAndTheMarksAreOnlyThereForItemsOnTheBar() {
+        show(songState(teardrop()))
+        compose.onAllNodesWithText("Missing").assertCountEquals(3)
+        compose.onAllNodesWithContentDescription("Met").assertCountEquals(8)
+        compose
+            .onAllNodesWithContentDescription("Missing, cannot be filled in this version")
+            .assertCountEquals(2)
+        compose
+            .onNodeWithContentDescription(
+                "9 of 11 · mood and BPM cannot be filled in this version yet",
+            )
+            .assertExists()
+    }
+
+    @Test
+    fun anItemDroppedFromTheBarHasNoMarkButKeepsItsValue() {
+        val settings = SettingsSnapshot(barItems = BarItem.entries - BarItem.MOOD - BarItem.BPM)
+        show(songState(teardrop(), settings = settings))
+        compose
+            .onAllNodesWithContentDescription("Missing, cannot be filled in this version")
+            .assertCountEquals(0)
+        compose.onAllNodesWithText("Missing").assertCountEquals(3)
+        compose.onNodeWithContentDescription("9 of 9 · meets the bar").assertExists()
+    }
+
+    @Test
+    fun theDetailsUnfoldFromTheQualityCard() {
+        show(songState(teardrop()))
+        compose.onAllNodesWithText("Sample rate").assertCountEquals(0)
+        compose.onNodeWithContentDescription("Show details").performClick()
+        compose.onNodeWithContentDescription("Hide details").assertExists()
+        val size =
+            Formatter.formatShortFileSize(RuntimeEnvironment.getApplication(), TestRows.stamp.size)
+        for (text in
+            listOf(
+                "Format",
+                "audio/flac",
+                "Codec",
+                "FLAC",
+                "Bitrate",
+                "884 kbps",
+                "Sample rate",
+                "44.1 kHz",
+                "Bit depth",
+                "16 bit",
+                "Channels",
+                "2 (stereo)",
+                "Duration",
+                "3:35",
+                "File size",
+                size,
+                "Path",
+                "Music/Massive Attack/Mezzanine/file1.flac",
+            )) {
+            compose.onNodeWithText(text).assertExists()
+        }
+        compose.onNodeWithContentDescription("Hide details").performClick()
+        compose.onAllNodesWithText("Sample rate").assertCountEquals(0)
+    }
+
+    @Test
+    fun theSyncedLinesUnfoldAndUntimedOnesHaveNoTime() {
+        show(songState(teardrop()))
+        compose.onNodeWithText("Line 2").assertExists()
+        compose.onAllNodesWithText("Line 3").assertCountEquals(0)
+        compose.onNodeWithText("0:39.2").assertExists()
+        compose.onNodeWithText("Show all 38 lines").performClick()
+        compose.onNodeWithText("Line 3").assertExists()
+        compose.onNodeWithText("—").assertExists()
+        compose.onNodeWithText("Show fewer lines").performClick()
+        compose.onAllNodesWithText("Line 3").assertCountEquals(0)
+    }
+
+    @Test
+    fun aSongWithThreeLinesNeedsNoUnfolding() {
+        val row = teardrop().copy(syncedLines = teardrop().syncedLines!!.take(3))
+        show(songState(row))
+        compose.onNodeWithText("3 lines, 3 timed").assertExists()
+        compose.onAllNodesWithText("Show all 3 lines").assertCountEquals(0)
+    }
+
+    private fun missingLyrics() =
+        teardrop().copy(lyrics = LyricsStatus.NONE, syncedLines = null, plainText = null)
+
+    @Test
+    fun aWaitingSongShowsItsStateWithoutRetry() {
+        show(songState(missingLyrics(), Memory.Waiting("text")))
+        compose.onNodeWithText("Waiting for alignment").assertExists()
+        compose.onAllNodesWithText("Retry").assertCountEquals(0)
+        compose.onNodeWithContentDescription("Missing").assertExists()
+    }
+
+    @Test
+    fun aSongWithNothingFoundSaysWhenItIsAskedAgainAndOffersRetry() {
+        val memory = Memory.NoLyrics(1u, LocalDate.of(2026, 12, 2).toEpochDay())
+        show(songState(missingLyrics(), memory))
+        compose.onNodeWithText("Nothing found · asked again on Dec 9").assertExists()
+        compose.onNodeWithText("Retry").performClick()
+        assertEquals(1, retries)
+    }
+
+    @Test
+    fun aSongThatIsNotAskedAnyMoreJustSaysNothingFound() {
+        show(songState(missingLyrics(), Memory.NoLyrics(3u, 20_000)))
+        compose.onNodeWithText("Nothing found").assertExists()
+        compose.onNodeWithText("Retry").assertExists()
+    }
+
+    @Test
+    fun aFailedSongOffersRetryAndAQueuedOneDoesNot() {
+        show(songState(missingLyrics(), Memory.Failed))
+        compose.onNodeWithText("Failed").assertExists()
+        compose.onNodeWithText("Retry").assertExists()
+    }
+
+    @Test
+    fun aQueuedSongSaysSo() {
+        show(songState(missingLyrics(), Memory.New, queued = true))
+        compose.onNodeWithText("Queued for the next run").assertExists()
+        compose.onAllNodesWithText("Retry").assertCountEquals(0)
+    }
+
+    @Test
+    fun theOtherKindsOfLyricsHaveTheirWords() {
+        show(songState(missingLyrics().copy(lyrics = LyricsStatus.INSTRUMENTAL)))
+        compose.onNodeWithText("Instrumental").assertExists()
+    }
+
+    @Test
+    fun plainLyricsAreListedWithoutTimes() {
+        show(
+            songState(missingLyrics().copy(lyrics = LyricsStatus.PLAIN, plainText = "alpha\nbeta")),
+        )
+        compose.onNodeWithText("Plain lyrics, not synced").assertExists()
+        compose.onNodeWithText("alpha").assertExists()
+        compose.onNodeWithText("beta").assertExists()
+    }
+
+    @Test
+    fun aSongWithoutLyricsSaysNoLyrics() {
+        show(songState(missingLyrics()))
+        compose.onNodeWithText("No lyrics").assertExists()
+    }
+
+    @Test
+    fun theQualityCardHasAWordPerLight() {
+        val ok =
+            teardrop()
+                .copy(
+                    file = FileFacts(Codec.MP3, 192u, 44_100u, null, 1u.toUByte()),
+                    light = Light.YELLOW,
+                )
+        show(songState(ok))
+        compose.onNodeWithText("OK").assertExists()
+        compose.onNodeWithText(" · MP3 192 kbps").assertExists()
+    }
+
+    @Test
+    fun aLowQualityLooksLowAndAnUnknownCodecIsOther() {
+        val low =
+            TestRows.bare(2)
+                .copy(title = "Low", file = FileFacts(Codec.OTHER, null, null, null, 6u.toUByte()))
+        show(songState(low))
+        compose.onAllNodesWithText("Low").assertCountEquals(3)
+        compose.onNodeWithText(" · Other").assertExists()
+        compose.onNodeWithContentDescription("Show details").performClick()
+        compose.onNodeWithText("6").assertExists()
+        compose.onAllNodesWithText("—").assertCountEquals(3)
+    }
+
+    @Test
+    fun aSongWithoutTagsHasItsFileNameAndNoCover() {
+        show(songState(TestRows.bare(3).copy(displayName = "track07_final.mp3")))
+        compose.onNodeWithText("track07_final.mp3").assertExists()
+        compose.onNodeWithText("Unknown artist").assertExists()
+    }
+
+    @Test
+    fun aCoverWithoutASizeIsStillCountedAsThere() {
+        show(songState(teardrop().copy(cover = CoverInfo(null, null, "image/png"))))
+        compose.onNodeWithText("Size not known").assertExists()
+    }
+
+    @Test
+    fun backAndTheCoverAreThere() {
+        show(songState(teardrop()), dark = true, withCover = true)
+        compose.onNodeWithContentDescription("Back").performClick()
+        assertEquals(1, backs)
+    }
+
+    @Test
+    fun theMonoAndMultichannelCounts() {
+        val mono =
+            teardrop()
+                .copy(file = FileFacts(Codec.FLAC, 500u, 96_000u, 24u.toUByte(), 1u.toUByte()))
+        show(songState(mono.copy(origin = Origin.BACKLOG)))
+        compose.onNodeWithContentDescription("Show details").performClick()
+        compose.onNodeWithText("1 (mono)").assertExists()
+        compose.onNodeWithText("96 kHz").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
+    fun theGermanSongScreenSpeaksGerman() {
+        val memory = Memory.NoLyrics(1u, LocalDate.of(2026, 12, 2).toEpochDay())
+        show(songState(missingLyrics(), memory))
+        compose.onNodeWithContentDescription("Zurück").assertExists()
+        compose.onNodeWithText("Album-Interpret").assertExists()
+        compose.onAllNodesWithText("Fehlt").assertCountEquals(3)
+        compose.onNodeWithText("Nichts gefunden · neue Suche am 9. Dez.").assertExists()
+        compose.onNodeWithText("Nochmal versuchen").assertExists()
+        compose.onNodeWithText("Gut").assertExists()
+        compose
+            .onNodeWithText("Beschädigung und hochgerechnete Transcodes: noch nicht geprüft")
+            .assertExists()
+        compose.onNodeWithContentDescription("Details anzeigen").performClick()
+        compose.onNodeWithText("Abtastrate").assertExists()
+        compose.onNodeWithText("44,1 kHz").assertExists()
+        compose.onNodeWithText("2 (Stereo)").assertExists()
+        compose.onNodeWithText("Stimmung und BPM", substring = true).assertExists()
+    }
+}

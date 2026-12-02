@@ -1,0 +1,67 @@
+package ng.tshia.tiggidytaggidy.shell.song
+
+import android.app.Application
+import android.content.Context
+import android.net.Uri
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.work.WorkManager
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import ng.tshia.tiggidytaggidy.library.LibraryScheduler
+import ng.tshia.tiggidytaggidy.library.MediaLibrary
+import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.shell.index.SongIndex
+import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
+import ng.tshia.tiggidytaggidy.shell.settings.snapshot
+
+/** One song's state holder on the real index, queue, memory and library. */
+fun songController(
+    context: Context,
+    uri: Uri,
+    scope: CoroutineScope,
+    io: CoroutineDispatcher = Dispatchers.IO,
+): SongController {
+    val app = context.applicationContext
+    val database = QueueDatabase.shared(app)
+    val index = SongIndex(database)
+    val queue = SongQueue(database)
+    val memory = PipelineMemory(database)
+    val settings = settingsStore(app)
+    val retry = SongRetry(memory, queue, LibraryScheduler(WorkManager.getInstance(app)))
+    return SongController(
+        scope = scope,
+        io = io,
+        uri = uri,
+        sources =
+            SongSources(
+                row = index::get,
+                entry = { wanted -> queue.all().firstOrNull { it.uri == wanted } },
+                queued = { it in queue.queuedUris() },
+                settings = settings::snapshot,
+            ),
+        builder = SongStateBuilder(memory::recall),
+        covers = LibraryCoverSource(MediaLibrary(MediaStoreFiles(app))),
+        decode = ::decodeCover,
+        retry = retry::retry,
+    )
+}
+
+/** Holds the screen's [SongController] across a turn of the screen; one song at a time. */
+class SongViewModel(application: Application) : AndroidViewModel(application) {
+    private var current: Pair<Uri, SongController>? = null
+
+    /** The controller of [uri]; the one of the song before is dropped. */
+    fun controller(uri: Uri): SongController {
+        current
+            ?.takeIf { it.first == uri }
+            ?.let {
+                return it.second
+            }
+        return songController(getApplication(), uri, viewModelScope).also { current = uri to it }
+    }
+}

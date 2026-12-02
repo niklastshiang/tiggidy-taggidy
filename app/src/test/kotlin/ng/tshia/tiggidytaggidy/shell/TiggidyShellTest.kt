@@ -17,7 +17,12 @@ class TiggidyShellTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     private fun show(navigator: Navigator) = compose.setContent {
-        TiggidyShell(navigator, setup = { Text("the setup") }, list = { Text("the list") })
+        TiggidyShell(
+            navigator,
+            setup = { Text("the setup") },
+            list = { Text("the list") },
+            song = { Text("a song: ${it.uri}") },
+        )
     }
 
     @Test
@@ -28,7 +33,7 @@ class TiggidyShellTest {
         compose.runOnIdle { navigator.reset(Destination.List) }
         compose.onNodeWithText("the list").assertExists()
         compose.runOnIdle { navigator.open(Destination.Song("content://x/1".toUri())) }
-        compose.onNodeWithText("Song").assertExists()
+        compose.onNodeWithText("a song: content://x/1").assertExists()
         compose.runOnIdle { navigator.open(Destination.Settings) }
         compose.onNodeWithText("Settings").assertExists()
     }
