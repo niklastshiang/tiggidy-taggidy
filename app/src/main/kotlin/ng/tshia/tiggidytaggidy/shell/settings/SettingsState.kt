@@ -6,6 +6,7 @@ import ng.tshia.tiggidytaggidy.models.FileState
 import ng.tshia.tiggidytaggidy.models.Manifest
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 
 /** One switch of the bar: whether [item] belongs to it. */
 data class BarSwitch(val item: BarItem, val on: Boolean)
@@ -44,6 +45,7 @@ data class ModelRow(val group: ModelGroup, val bytes: Long, val condition: Model
 data class SettingsState(
     val bar: List<BarSwitch>,
     val grouping: Grouping,
+    val colours: ColourSource,
     val workOnExisting: Boolean,
     val interval: CheckInterval,
     val models: List<ModelRow>,
@@ -104,6 +106,7 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
     return SettingsState(
         bar = BarItem.entries.map { BarSwitch(it, it in input.settings.barItems) },
         grouping = input.settings.grouping,
+        colours = input.settings.colours,
         workOnExisting = input.settings.workOnExisting,
         interval = input.interval,
         models = models,

@@ -255,6 +255,9 @@
     <string name="settings_grouping_week">Week</string>
     <string name="settings_grouping_day">Day</string>
     <string name="settings_grouping_month">Month</string>
+    <string name="settings_colours_title">Colours</string>
+    <string name="settings_colours_app">Tiggidy Taggidy</string>
+    <string name="settings_colours_material_you">Material You</string>
     <string name="settings_work_title">Work</string>
     <string name="settings_work_existing">Also work on existing songs</string>
     <string name="settings_work_existing_sub">New songs always come first.</string>

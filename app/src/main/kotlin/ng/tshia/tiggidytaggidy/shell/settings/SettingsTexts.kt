@@ -9,6 +9,7 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
+import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 
 /** The sub-line under an item's switch (the drawing's wording, per item). */
 @get:StringRes
@@ -43,6 +44,15 @@ internal val Grouping.label: Int
             Grouping.WEEK -> R.string.settings_grouping_week
             Grouping.DAY -> R.string.settings_grouping_day
             Grouping.MONTH -> R.string.settings_grouping_month
+        }
+
+/** The colour source's button text. */
+@get:StringRes
+internal val ColourSource.label: Int
+    get() =
+        when (this) {
+            ColourSource.APP -> R.string.settings_colours_app
+            ColourSource.MATERIAL_YOU -> R.string.settings_colours_material_you
         }
 
 /** The requirement's name in the setup list. */

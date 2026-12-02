@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.settings
 
 import android.text.format.Formatter
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,13 +58,14 @@ import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.nameRes
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.setup.texts
+import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 
 /**
- * The settings as drawn in `docs/drawings/Settings.dc.html`: the bar's switches, the grouping as a
- * connected button group, the work settings with the check interval, the models and the setup's
- * requirements. Stateless: every change is reported at once ([onBar], [onGrouping], …); only the
- * unreleased slider position and the consent dialog are kept here. [onDownload] is called when the
- * user agreed (at once when [SettingsState.modelsConsented], else after the dialog).
+ * The settings as drawn in `docs/drawings/Settings.dc.html`: the bar's switches, the grouping and
+ * the colours as connected button groups, the work settings with the check interval, the models and
+ * the setup's requirements. Stateless: every change is reported at once ([onBar], [onGrouping], …);
+ * only the unreleased slider position and the consent dialog are kept here. [onDownload] is called
+ * when the user agreed (at once when [SettingsState.modelsConsented], else after the dialog).
  */
 @Composable
 fun SettingsScreen(
@@ -71,6 +73,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onBar: (BarItem, Boolean) -> Unit,
     onGrouping: (Grouping) -> Unit,
+    onColours: (ColourSource) -> Unit,
     onWorkOnExisting: (Boolean) -> Unit,
     onInterval: (CheckInterval) -> Unit,
     onDownload: () -> Unit,
@@ -124,7 +127,21 @@ fun SettingsScreen(
             }
         }
         Section(R.string.settings_grouping_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
-        GroupingButtons(state.grouping, onGrouping)
+        ChoiceButtons(
+            R.string.settings_grouping_title,
+            listOf(Grouping.WEEK, Grouping.DAY, Grouping.MONTH),
+            state.grouping,
+            { it.label },
+            onGrouping,
+        )
+        Section(R.string.settings_colours_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
+        ChoiceButtons(
+            R.string.settings_colours_title,
+            ColourSource.entries,
+            state.colours,
+            { it.label },
+            onColours,
+        )
         Section(R.string.settings_work_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
         Card {
             SwitchRow(
@@ -234,26 +251,31 @@ private fun SwitchRow(title: String, sub: String, checked: Boolean, onChange: (B
     }
 }
 
-/** Week, Day, Month as a connected group of toggle buttons; the chosen one is a pill. */
+/** The [options] as a connected group of toggle buttons; the chosen one is a pill. */
 @Composable
-private fun GroupingButtons(selected: Grouping, onChange: (Grouping) -> Unit) {
+private fun <T> ChoiceButtons(
+    @StringRes title: Int,
+    options: List<T>,
+    selected: T,
+    label: (T) -> Int,
+    onChange: (T) -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
-    val label = stringResource(R.string.settings_grouping_title)
+    val description = stringResource(title)
     Row(
-        Modifier.fillMaxWidth().semantics { contentDescription = label },
+        Modifier.fillMaxWidth().semantics { contentDescription = description },
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
-        val groupings = listOf(Grouping.WEEK, Grouping.DAY, Grouping.MONTH)
-        groupings.forEachIndexed { i, grouping ->
+        options.forEachIndexed { i, option ->
             val shapes =
                 when (i) {
                     0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    groupings.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 }
             ToggleButton(
-                checked = grouping == selected,
-                onCheckedChange = { if (it) onChange(grouping) },
+                checked = option == selected,
+                onCheckedChange = { if (it) onChange(option) },
                 Modifier.weight(1f).heightIn(min = 52.dp),
                 shapes = shapes,
                 colors =
@@ -265,9 +287,9 @@ private fun GroupingButtons(selected: Grouping, onChange: (Grouping) -> Unit) {
                     ),
             ) {
                 Text(
-                    stringResource(grouping.label),
+                    stringResource(label(option)),
                     fontSize = 15.sp,
-                    fontWeight = if (grouping == selected) FontWeight(650) else FontWeight(550),
+                    fontWeight = if (option == selected) FontWeight(650) else FontWeight(550),
                 )
             }
         }

@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewModelScope
 import ng.tshia.tiggidytaggidy.shell.Destination
 import ng.tshia.tiggidytaggidy.shell.TiggidyShell
@@ -36,7 +38,8 @@ class MainActivity : ComponentActivity() {
         val thumbnails = thumbnailLoader(this)
         val start = startDestination(setupStore(this).finished)
         setContent {
-            TiggidyTheme {
+            val colours by settings.controller.colours.collectAsState()
+            TiggidyTheme(colours = colours) {
                 val navigator = rememberNavigator(start)
                 TiggidyShell(
                     navigator,

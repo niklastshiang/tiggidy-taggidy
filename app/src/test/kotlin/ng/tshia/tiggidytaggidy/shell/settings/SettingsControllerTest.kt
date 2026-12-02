@@ -13,6 +13,7 @@ import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -102,6 +103,21 @@ class SettingsControllerTest {
         controller.setWorkOnExisting(false)
         assertFalse(store.workOnExisting)
         assertFalse(controller.state.value!!.workOnExisting)
+    }
+
+    @Test
+    fun theColoursAreStoredAndAnnouncedAtOnce() {
+        assertEquals(ColourSource.APP, controller.colours.value)
+        controller.setColours(ColourSource.MATERIAL_YOU)
+        assertEquals(ColourSource.MATERIAL_YOU, store.colours)
+        assertEquals(ColourSource.MATERIAL_YOU, controller.colours.value)
+        assertEquals(ColourSource.MATERIAL_YOU, controller.state.value!!.colours)
+    }
+
+    @Test
+    fun theColoursStartFromTheStore() {
+        store.colours = ColourSource.MATERIAL_YOU
+        assertEquals(ColourSource.MATERIAL_YOU, controller.colours.value)
     }
 
     @Test

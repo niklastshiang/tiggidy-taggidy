@@ -12,6 +12,7 @@ import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 
 /** What the settings screen does to the world; the real ones are in `SettingsWiring.kt`. */
 class SettingsActions(
@@ -43,6 +44,14 @@ class SettingsController(
     /** The settings to draw; null until the first build is done. */
     val state: StateFlow<SettingsState?> = built
 
+    private val chosenColours = MutableStateFlow(store.colours)
+
+    /**
+     * The source of the app's colours, known from the start and changed at once, so the theme can
+     * follow it without a restart of the activity.
+     */
+    val colours: StateFlow<ColourSource> = chosenColours
+
     init {
         scope.launch {
             for (request in requests) {
@@ -65,6 +74,13 @@ class SettingsController(
     /** A grouping was chosen. */
     fun setGrouping(grouping: Grouping) {
         store.grouping = grouping
+        reload()
+    }
+
+    /** A colour source was chosen. */
+    fun setColours(colours: ColourSource) {
+        store.colours = colours
+        chosenColours.value = colours
         reload()
     }
 

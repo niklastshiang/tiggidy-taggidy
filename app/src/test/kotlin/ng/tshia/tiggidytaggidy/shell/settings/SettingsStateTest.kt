@@ -8,6 +8,7 @@ import ng.tshia.tiggidytaggidy.models.ModelFile
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -40,9 +41,15 @@ class SettingsStateTest {
 
     @Test
     fun theOtherSettingsAreCarriedOver() {
-        val settings = SettingsSnapshot(grouping = Grouping.MONTH, workOnExisting = false)
+        val settings =
+            SettingsSnapshot(
+                grouping = Grouping.MONTH,
+                workOnExisting = false,
+                colours = ColourSource.MATERIAL_YOU,
+            )
         val state = buildSettingsState(input(settings = settings))
         assertEquals(Grouping.MONTH, state.grouping)
+        assertEquals(ColourSource.MATERIAL_YOU, state.colours)
         assertEquals(false, state.workOnExisting)
         assertEquals(CheckInterval.HOUR_1, state.interval)
         assertEquals(manifest.totalSize, state.modelBytes)

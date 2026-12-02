@@ -1,13 +1,20 @@
 package ng.tshia.tiggidytaggidy.shell.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 
 @RunWith(RobolectricTestRunner::class)
 class ThemeTest {
@@ -65,6 +72,82 @@ class ThemeTest {
         compose.waitForIdle()
         assertEquals(DarkColorScheme.primary, primary)
         assertEquals(DarkTiggidyColors.good, good)
+    }
+
+    private fun roles(scheme: ColorScheme) =
+        listOf(
+            scheme.primary,
+            scheme.primaryContainer,
+            scheme.secondaryContainer,
+            scheme.surface,
+            scheme.surfaceContainer,
+            scheme.onSurface,
+            scheme.error,
+        )
+
+    private fun materialYou(dark: Boolean): Pair<List<Color>, Color> {
+        var shown = emptyList<Color>()
+        var good = Color.Unspecified
+        compose.setContent {
+            TiggidyTheme(darkTheme = dark, colours = ColourSource.MATERIAL_YOU) {
+                shown = roles(MaterialTheme.colorScheme)
+                good = LocalTiggidyColors.current.good
+            }
+        }
+        compose.waitForIdle()
+        return shown to good
+    }
+
+    @Test
+    fun materialYouTakesTheSystemsDynamicLightScheme() {
+        val (shown, good) = materialYou(dark = false)
+        assertEquals(roles(dynamicLightColorScheme(RuntimeEnvironment.getApplication())), shown)
+        assertEquals(LightTiggidyColors.good, good)
+    }
+
+    @Test
+    fun materialYouTakesTheSystemsDynamicDarkScheme() {
+        val (shown, good) = materialYou(dark = true)
+        assertEquals(roles(dynamicDarkColorScheme(RuntimeEnvironment.getApplication())), shown)
+        assertEquals(DarkTiggidyColors.good, good)
+    }
+
+    @Test
+    fun theColourSourceChangesAtOnceWithoutRecreatingTheHost() {
+        val source = mutableStateOf(ColourSource.APP)
+        var primary = Color.Unspecified
+        compose.setContent {
+            TiggidyTheme(darkTheme = false, colours = source.value) {
+                primary = MaterialTheme.colorScheme.primary
+            }
+        }
+        compose.waitForIdle()
+        assertEquals(LightColorScheme.primary, primary)
+        source.value = ColourSource.MATERIAL_YOU
+        compose.waitForIdle()
+        assertEquals(
+            dynamicLightColorScheme(RuntimeEnvironment.getApplication()).primary,
+            primary,
+        )
+        source.value = ColourSource.APP
+        compose.waitForIdle()
+        assertEquals(LightColorScheme.primary, primary)
+    }
+
+    @Test
+    fun onADynamicSchemeOnlyTheProgressTrackIsDerivedFromTheSchemeRoles() {
+        for ((own, scheme) in
+            listOf(
+                LightTiggidyColors to LightColorScheme,
+                DarkTiggidyColors to DarkColorScheme,
+            )) {
+            val derived = dynamicTiggidyColors(own, scheme)
+            assertEquals(own.copy(cardTrack = derived.cardTrack), derived)
+            val expected = scheme.primary.copy(alpha = 0.35f).compositeOver(scheme.primaryContainer)
+            assertEquals(expected, derived.cardTrack)
+            assertNotEquals(scheme.primaryContainer, derived.cardTrack)
+            assertNotEquals(scheme.primary, derived.cardTrack)
+        }
     }
 
     @Test

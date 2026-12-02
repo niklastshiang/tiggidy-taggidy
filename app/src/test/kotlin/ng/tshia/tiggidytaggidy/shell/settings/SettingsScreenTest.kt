@@ -17,6 +17,7 @@ import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -33,6 +34,7 @@ class SettingsScreenTest {
 
     private val bar = mutableListOf<Pair<BarItem, Boolean>>()
     private val groupings = mutableListOf<Grouping>()
+    private val coloursChosen = mutableListOf<ColourSource>()
     private val existing = mutableListOf<Boolean>()
     private val intervals = mutableListOf<CheckInterval>()
     private var downloads = 0
@@ -53,6 +55,7 @@ class SettingsScreenTest {
     private fun state(
         off: Set<BarItem> = setOf(BarItem.BPM),
         grouping: Grouping = Grouping.WEEK,
+        colours: ColourSource = ColourSource.APP,
         consented: Boolean = true,
         onDisk: Boolean = true,
         models: List<ModelRow> =
@@ -64,6 +67,7 @@ class SettingsScreenTest {
         SettingsState(
             bar = BarItem.entries.map { BarSwitch(it, it !in off) },
             grouping = grouping,
+            colours = colours,
             workOnExisting = true,
             interval = CheckInterval.HOUR_1,
             models = models,
@@ -81,6 +85,7 @@ class SettingsScreenTest {
                     onBack = { backs++ },
                     onBar = { item, on -> bar += item to on },
                     onGrouping = { groupings += it },
+                    onColours = { coloursChosen += it },
                     onWorkOnExisting = { existing += it },
                     onInterval = { intervals += it },
                     onDownload = { downloads++ },
@@ -151,6 +156,17 @@ class SettingsScreenTest {
         show(state(grouping = Grouping.WEEK))
         compose.onNodeWithText("Week").performClick()
         assertEquals(emptyList<Grouping>(), groupings)
+    }
+
+    @Test
+    fun theColoursAreAConnectedGroupWithTheChosenOneOn() {
+        show(state(colours = ColourSource.MATERIAL_YOU))
+        compose.onNodeWithText("Colours").assertExists()
+        compose.onNodeWithText("Material You").assertIsOn()
+        compose.onNodeWithText("Tiggidy Taggidy").assertIsOff()
+        compose.onNodeWithText("Tiggidy Taggidy").performClick()
+        compose.onNodeWithText("Material You").performClick()
+        assertEquals(listOf(ColourSource.APP), coloursChosen)
     }
 
     @Test

@@ -10,6 +10,7 @@ import ng.tshia.tiggidytaggidy.library.SinkResult
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
+import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -82,15 +83,34 @@ class SettingsTest {
     }
 
     @Test
+    fun coloursDefaultToTheAppSchemeRoundTripAndUnknownReadsAsDefault() {
+        val settings = store()
+        assertEquals(ColourSource.APP, settings.colours)
+        assertEquals(ColourSource.APP, ColourSource.DEFAULT)
+        ColourSource.entries.forEach {
+            settings.colours = it
+            assertEquals(it, settings.colours)
+        }
+        context
+            .getSharedPreferences("settings", Context.MODE_PRIVATE)
+            .edit()
+            .putString("colours", "NEON")
+            .commit()
+        assertEquals(ColourSource.DEFAULT, settings.colours)
+    }
+
+    @Test
     fun everythingSurvivesANewStoreObject() {
         val first = store()
         first.setOnBar(BarItem.MOOD, false)
         first.grouping = Grouping.MONTH
+        first.colours = ColourSource.MATERIAL_YOU
         first.workOnExisting = false
         first.interval = CheckInterval.HOUR_4
         val second = store()
         assertEquals(BarItem.entries - BarItem.MOOD, second.barItems)
         assertEquals(Grouping.MONTH, second.grouping)
+        assertEquals(ColourSource.MATERIAL_YOU, second.colours)
         assertFalse(second.workOnExisting)
         assertEquals(CheckInterval.HOUR_4, second.interval)
     }

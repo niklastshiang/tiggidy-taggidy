@@ -9,6 +9,7 @@ import ng.tshia.tiggidytaggidy.library.CheckIntervalStore
 import ng.tshia.tiggidytaggidy.library.ExistingSongsStore
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
+import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 
 /** How the list of new songs is grouped (SPEC-app-shell, *Settings*). */
 enum class Grouping {
@@ -23,10 +24,10 @@ enum class Grouping {
 }
 
 /**
- * The app's settings (SPEC-app-shell, *Settings*): the bar's items, the grouping of new songs, and,
- * delegated to the stores that already hold them, "Also work on existing songs" and the check
- * interval, so each setting has one source of truth. Every read goes to the preferences, so a
- * change shows at the next run without a restart.
+ * The app's settings (SPEC-app-shell, *Settings*): the bar's items, the grouping of new songs, the
+ * source of the colours, and, delegated to the stores that already hold them, "Also work on
+ * existing songs" and the check interval, so each setting has one source of truth. Every read goes
+ * to the preferences, so a change shows at the next run without a restart.
  */
 class SettingsStore(
     private val prefs: SharedPreferences,
@@ -55,6 +56,13 @@ class SettingsStore(
                 ?: Grouping.DEFAULT
         set(value) = prefs.edit { putString(GROUPING_KEY, value.name) }
 
+    /** The source of the app's colours; anything unknown reads as [ColourSource.DEFAULT]. */
+    var colours: ColourSource
+        get() =
+            ColourSource.entries.firstOrNull { it.name == prefs.getString(COLOURS_KEY, null) }
+                ?: ColourSource.DEFAULT
+        set(value) = prefs.edit { putString(COLOURS_KEY, value.name) }
+
     /** Whether existing songs are worked on ([ExistingSongsStore]). */
     var workOnExisting: Boolean
         get() = existing.workOnExisting
@@ -73,6 +81,7 @@ class SettingsStore(
 
     private companion object {
         const val GROUPING_KEY = "grouping"
+        const val COLOURS_KEY = "colours"
     }
 }
 

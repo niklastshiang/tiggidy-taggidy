@@ -676,8 +676,11 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
       steps are my choice; 30 min and 2 h went). SPEC-library, SPEC-app-shell. **Done:**
       `CheckInterval` has the six values (a stored removed name reads as the default);
       WorkManager gets each exactly, its default flex equals the interval (tested for all six).
-- [ ] A setting for the system's Material You colours ("Style soll sich auch an Material You
-      Farben orientieren können"). SPEC-app-shell, "Settings".
+- [x] A setting for the system's Material You colours ("Style soll sich auch an Material You
+      Farben orientieren können"). SPEC-app-shell, "Settings". **Done:** `ColourSource` (the app's,
+      Material You) in the settings, after the grouping; `dynamicLight/DarkColorScheme` (no
+      opt-in in material3 1.5.0); it takes effect at once. The progress card's track is derived
+      from scheme roles under Material You. Not seen on a real wallpaper yet.
 - [ ] The predictive back gesture with its animation ("diese hübsche Zurück-Geste"): today the
       shell uses a plain `BackHandler`. SPEC-app-shell, "Look".
 - [ ] The app's colour as a setting ("man soll die Farbe der App einstellen können"). Decided
