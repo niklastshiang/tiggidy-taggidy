@@ -84,6 +84,34 @@ class SongQueue(private val db: QueueDatabase) {
                 }
             }
 
+    /** Every song the queue holds, in any state: the in-scope songs the app knows of. */
+    fun all(): List<Song> =
+        db.readableDatabase
+            .rawQuery(
+                """
+                SELECT uri, relative_path, display_name, mime_type, duration_ms, generation_added
+                FROM songs ORDER BY generation_added, uri
+                """
+                    .trimIndent(),
+                null,
+            )
+            .use { cursor ->
+                buildList {
+                    while (cursor.moveToNext()) {
+                        add(
+                            Song(
+                                Uri.parse(cursor.getString(0)),
+                                cursor.getString(1),
+                                cursor.getString(2),
+                                cursor.getString(3),
+                                cursor.getLong(4),
+                                cursor.getLong(5),
+                            ),
+                        )
+                    }
+                }
+            }
+
     /** Marks [song] as processed. */
     fun markDone(song: Song) = setState(song, QueueState.DONE)
 

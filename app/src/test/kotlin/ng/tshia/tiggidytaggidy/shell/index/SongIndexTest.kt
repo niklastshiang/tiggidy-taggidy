@@ -10,6 +10,7 @@ import ng.tshia.tiggidytaggidy.core.FileFacts
 import ng.tshia.tiggidytaggidy.core.ItemState
 import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.core.checkBar
 import ng.tshia.tiggidytaggidy.core.qualityMet
 import ng.tshia.tiggidytaggidy.core.qualityVerdict
@@ -73,6 +74,8 @@ class SongIndexTest {
             durationMs = 215_000uL,
             cover = CoverInfo(1200u, 1180u, "image/jpeg"),
             lyrics = LyricsStatus.SYNCED,
+            syncedLines = listOf(TimedLine(1000u, "one"), TimedLine(null, "two")),
+            plainText = "one\ntwo",
             file = FileFacts(Codec.FLAC, 900u, 44_100u, 16u.toUByte(), 2u.toUByte()),
             light = Light.GREEN,
             dateAdded = dateAdded,
@@ -96,6 +99,8 @@ class SongIndexTest {
             durationMs = 0uL,
             cover = null,
             lyrics = LyricsStatus.NONE,
+            syncedLines = null,
+            plainText = null,
             file = FileFacts(Codec.OTHER, null, null, null, null),
             light = Light.RED,
             dateAdded = 5L,
@@ -211,15 +216,40 @@ class SongIndexTest {
         assertEquals(215_000uL, details.tags.durationMs)
         assertEquals(1999u.toUShort(), details.year)
         assertEquals(CoverInfo(1200u, 1180u, "image/jpeg"), details.cover)
-        assertEquals(emptyList<Any>(), details.tags.lyrics.synced)
+        assertEquals(full(1).syncedLines, details.tags.lyrics.synced)
+        assertEquals("one\ntwo", details.tags.lyrics.plain)
+        assertFalse(details.tags.lyrics.instrumental)
         assertNull(bare(1).toDetails().tags.lyrics.synced)
-        assertTrue(
-            LyricsStatus.INSTRUMENTAL.let { full(1).copy(lyrics = it).toDetails() }
-                .tags
-                .lyrics
-                .instrumental,
-        )
-        assertEquals("", full(1).copy(lyrics = LyricsStatus.PLAIN).toDetails().tags.lyrics.plain)
+        val instrumental = full(1).copy(lyrics = LyricsStatus.INSTRUMENTAL).toDetails()
+        assertTrue(instrumental.tags.lyrics.instrumental)
+    }
+
+    @Test
+    fun linesRoundTripExactlyWhateverTheyHold() {
+        val odd =
+            listOf(
+                TimedLine(0u, ""),
+                TimedLine(UInt.MAX_VALUE, "quote \" backslash \\ newline\n tab\t émoji 🎵"),
+                TimedLine(null, "[00:01.00] looks like lrc"),
+            )
+        index.put(full(1).copy(syncedLines = odd, plainText = "plain \"text\"\r\n"))
+        val back = checkNotNull(index.get(uri(1)))
+        assertEquals(odd, back.syncedLines)
+        assertEquals("plain \"text\"\r\n", back.plainText)
+    }
+
+    @Test
+    fun aLongTextOfAFewHundredLinesRoundTrips() {
+        val lines =
+            List(400) {
+                TimedLine(if (it % 50 == 0) null else it.toUInt() * 1500u, "line number $it")
+            }
+        val text = lines.joinToString("\n") { it.text }
+        index.put(full(1).copy(syncedLines = lines, plainText = text))
+        val back = checkNotNull(index.get(uri(1)))
+        assertEquals(lines, back.syncedLines)
+        assertEquals(text, back.plainText)
+        assertEquals(lines, back.toDetails().tags.lyrics.synced)
     }
 
     @Test

@@ -22,6 +22,8 @@ import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
+import ng.tshia.tiggidytaggidy.shell.index.IndexingLibrary
+import ng.tshia.tiggidytaggidy.shell.index.songIndexer
 
 /** [Aligner] on the core's `align_lyrics` with the model files in [modelsDir]. */
 fun coreAligner(modelsDir: File) = Aligner { fd, hint, text, progress, cancel ->
@@ -82,7 +84,7 @@ open class AlignmentService : Service() {
     /** The loop with the real library, memory, aligner and plug state; a seam for tests. */
     internal open fun newLoop(handle: CancelHandle, notice: AlignmentNotice): AlignmentLoop =
         AlignmentLoop(
-            MediaLibrary(MediaStoreFiles(this)),
+            IndexingLibrary(MediaLibrary(MediaStoreFiles(this)), songIndexer(this)),
             PipelineMemory(QueueDatabase.shared(this)),
             coreAligner(File(filesDir, "models")),
             { readPluggedIn(this) },

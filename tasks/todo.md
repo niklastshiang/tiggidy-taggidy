@@ -458,6 +458,36 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
   lieber im Index behalten"), so the song view needs no second read. Version 3's table is changed
   in place (never installed anywhere); built with app-shell-3. SPEC-app-shell, "The index".
 
+### app-shell-3: filling the index
+
+- **Done 2026-12-02** (Sonnet subagent, reviewed here; tests first). In `shell/index/`:
+  - `SongIndexer`: `update(song)` takes the file's stamp (none → the row and its thumbnail go),
+    leaves a current row alone, else opens the song through `library`, reads `readSongDetails`
+    once and the cover when there is one, computes the light, writes the row and removes the old
+    thumbnail; one song at a time, on `Dispatchers.IO`. `sync(songs)` does it for a list, with a
+    count after each, and removes rows of songs no longer in the queue.
+  - `IndexRowListener` (library-11's listener: changed → read, gone → removed), installed in
+    `LibraryWorkerFactory`; `IndexingLibrary`, a `Library` wrapper that reads a song again after
+    `pipeline` wrote it, around the job's `Pipeline` and the service's loop (no change in
+    `pipeline`); `IndexScan` with `progress` (`ScanProgress(done, total)`) for the first scan and
+    for the return to the app (refresh, then only changed stamps are read, gone rows dropped).
+  - `Thumbnails` / `CacheThumbnails`: `BitmapFactory` with `inSampleSize`, a centre square scaled
+    to 64 dp, lossy WebP (quality 80) in `cacheDir/thumbnails`, named by a hash of URI and stamp.
+  - `library`: only `SongQueue.all()` is new (the scan resumes from the whole queue, since
+    `refresh()` returns only rows changed since the stored generation). `DATE_ADDED` comes from a
+    MediaStore query by URI; `Song` is unchanged.
+- **The lyric lines in the index** (owner's decision, see app-shell-2): columns `synced_lines` (a
+  JSON array of `[start or null, text]`, so a line without a time round-trips) and
+  `plain_lyrics`; `IndexedSong.syncedLines` / `plainText`; `toDetails()` passes the real lines.
+- Tests: `SongIndexerTest` (16), `CacheThumbnailsTest` (5), `SongIndexTest` now 18. Kotlin
+  coverage 97.4 %.
+- **For app-shell-9:** nothing calls `IndexScan` yet. The first scan must run its `refresh()` on a
+  `LibraryRun` without the row listener, or the listener indexes everything inside the lock and
+  the progress never shows.
+- **Not verified** (Robolectric's bitmap shadows decode anything): real decoding, the crop, the
+  thumbnail's size on disk (about 5 KB expected), a broken cover; the time for 724 songs. All
+  phone checks (app-shell-13).
+
 ### app-shell-7: the drawings
 
 - **Done and approved by the owner on 2026-12-02** ("Sieht gut aus", then "Perfekt"), drawn ahead
@@ -1326,6 +1356,13 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       verteilt"). Open: per song or per item, what the app still does unasked (lookups only,
       nothing at all), and how it sits with the settings' bar switches and with the later
       editing by hand (`docs/intent/app-shell.md`, "Afterwards").
+- [ ] **Permission to overwrite existing tags:** a switch that lets Tiggidy Taggidy overwrite
+      tags a file already has, or else the app must make it obvious to anyone who opens it what
+      it changes ("so klar, dass jeder, der die App öffnet, es direkt weiß"). Belongs with the
+      manual mode above. Today the question does not arise: V1 writes lyrics only, and only when
+      the song has none synced (SPEC-pipeline, `AlreadyDone`); it becomes real with `identify`,
+      `cover` and `genre-mood`, which fill tags. Open: one switch or one per item, the default
+      (off = fill gaps only), and where the app says it (setup, settings, the song view).
 - [ ] **A clean-up mode for lyrics:** remove the irrelevant extras that LRCLIB texts sometimes
       carry ("so irrelevante Infos, die manchmal von LRCLib kommen"). Today `lyrics` only drops
       empty lines and lines wholly in square brackets from the text given to the aligner

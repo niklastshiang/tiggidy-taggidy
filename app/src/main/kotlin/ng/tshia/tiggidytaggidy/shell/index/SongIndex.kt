@@ -11,11 +11,14 @@ import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.core.LyricsState
 import ng.tshia.tiggidytaggidy.core.SongDetails
 import ng.tshia.tiggidytaggidy.core.SongTags
+import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import org.json.JSONArray
+import org.json.JSONObject
 
-/** Which lyrics a song carries; the lines themselves are not kept in the index. */
+/** Which lyrics a song carries; the list reads this without parsing the lines. */
 enum class LyricsStatus {
     /** Synchronised lyrics (or an LRC text in a tag). */
     SYNCED,
@@ -30,8 +33,9 @@ enum class LyricsStatus {
 /**
  * One row of the index (SPEC-app-shell, *The index*): what reading the song once gave (`tags`
  * details, `quality` facts and light), valid for [stamp]. The bar result is not kept; it is decided
- * from [toDetails] and the settings when drawn. [thumbnail] is the name of a file in the app's
- * cache.
+ * from [toDetails] and the settings when drawn. [syncedLines] and [plainText] are the lyrics
+ * themselves (owner, 2026-12-02), so the song view shows them without reading the file; they are
+ * null when the song has none of that kind. [thumbnail] is the name of a file in the app's cache.
  */
 data class IndexedSong(
     val uri: Uri,
@@ -48,16 +52,15 @@ data class IndexedSong(
     val durationMs: ULong,
     val cover: CoverInfo?,
     val lyrics: LyricsStatus,
+    val syncedLines: List<TimedLine>?,
+    val plainText: String?,
     val file: FileFacts,
     val light: Light,
     val dateAdded: Long,
     val origin: Origin,
     val thumbnail: String?,
 ) {
-    /**
-     * The row as `check_bar` takes it. The lyrics lines are not stored: synced lyrics read as an
-     * empty list of lines and plain ones as an empty text, which is all the bar looks at.
-     */
+    /** The row as `check_bar` and the song view take it. */
     fun toDetails(): SongDetails =
         SongDetails(
             tags =
@@ -67,8 +70,8 @@ data class IndexedSong(
                     album,
                     durationMs,
                     LyricsState(
-                        synced = if (lyrics == LyricsStatus.SYNCED) emptyList() else null,
-                        plain = if (lyrics == LyricsStatus.PLAIN) "" else null,
+                        synced = syncedLines,
+                        plain = plainText,
                         instrumental = lyrics == LyricsStatus.INSTRUMENTAL,
                     ),
                 ),
@@ -108,6 +111,8 @@ class SongIndex(private val db: QueueDatabase) {
         row.put("cover_height", song.cover?.height?.toLong())
         row.put("cover_mime", song.cover?.mime)
         row.put("lyrics", song.lyrics.name)
+        row.put("synced_lines", song.syncedLines?.let(::encodeLines))
+        row.put("plain_lyrics", song.plainText)
         row.put("codec", song.file.codec.name)
         row.put("bitrate_kbps", song.file.audioBitrateKbps?.toLong())
         row.put("sample_rate_hz", song.file.sampleRateHz?.toLong())
@@ -195,6 +200,8 @@ class SongIndex(private val db: QueueDatabase) {
                     null
                 },
             lyrics = LyricsStatus.valueOf(text("lyrics")),
+            syncedLines = text("synced_lines")?.let(::decodeLines),
+            plainText = text("plain_lyrics"),
             file =
                 FileFacts(
                     Codec.valueOf(text("codec")),
@@ -212,5 +219,25 @@ class SongIndex(private val db: QueueDatabase) {
 
     private companion object {
         const val TABLE = "song_index"
+
+        /** The lines as a JSON array of `[start or null, text]` pairs; exact in both fields. */
+        fun encodeLines(lines: List<TimedLine>): String {
+            val array = JSONArray()
+            for (line in lines) {
+                array.put(JSONArray().put(line.startMs?.toLong() ?: JSONObject.NULL).put(line.text))
+            }
+            return array.toString()
+        }
+
+        fun decodeLines(json: String): List<TimedLine> {
+            val array = JSONArray(json)
+            return List(array.length()) {
+                val pair = array.getJSONArray(it)
+                TimedLine(
+                    if (pair.isNull(0)) null else pair.getLong(0).toUInt(),
+                    pair.getString(1),
+                )
+            }
+        }
     }
 }

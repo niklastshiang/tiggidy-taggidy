@@ -1,0 +1,35 @@
+package ng.tshia.tiggidytaggidy.shell.index
+
+import android.content.Context
+import android.net.Uri
+import android.provider.MediaStore
+import java.io.File
+import ng.tshia.tiggidytaggidy.library.MediaLibrary
+import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.SongQueue
+
+/** The side of a list thumbnail in dp (SPEC-app-shell, decision 9). */
+const val THUMBNAIL_DP = 64
+
+/** The `DATE_ADDED` of [uri] in the media index (seconds), or null when there is no row. */
+fun mediaStoreDateAdded(context: Context, uri: Uri): Long? =
+    context.contentResolver
+        .query(uri, arrayOf(MediaStore.Audio.Media.DATE_ADDED), null, null, null)
+        ?.use { if (it.moveToFirst()) it.getLong(0) else null }
+
+/** The indexer on the real library, media index, queue and the app's cache. */
+fun songIndexer(context: Context): SongIndexer {
+    val database = QueueDatabase.shared(context)
+    val queue = SongQueue(database)
+    val files = MediaStoreFiles(context)
+    val sizePx = (THUMBNAIL_DP * context.resources.displayMetrics.density).toInt()
+    return SongIndexer(
+        MediaLibrary(files),
+        SongIndex(database),
+        CacheThumbnails(File(context.cacheDir, "thumbnails"), sizePx),
+        files::stamp,
+        { mediaStoreDateAdded(context, it) },
+        queue::origin,
+    )
+}

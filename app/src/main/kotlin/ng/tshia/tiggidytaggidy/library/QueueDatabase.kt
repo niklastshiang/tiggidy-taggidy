@@ -93,6 +93,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 cover_height INTEGER,
                 cover_mime TEXT,
                 lyrics TEXT NOT NULL,
+                synced_lines TEXT,
+                plain_lyrics TEXT,
                 codec TEXT NOT NULL,
                 bitrate_kbps INTEGER,
                 sample_rate_hz INTEGER,

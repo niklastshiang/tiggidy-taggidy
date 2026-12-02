@@ -56,7 +56,7 @@ the screens, the emulator checkpoint and the phone.
       effects on `library` and `pipeline`
 - [x] app-shell-2: the index table, `QueueDatabase` upgrade 2 → 3 with songs in it, write and read
       by URI and stamp
-- [ ] app-shell-3: filling the index: the first scan with progress, the `RowListener`, after
+- [x] app-shell-3: filling the index: the first scan with progress, the `RowListener`, after
       `pipeline` writes, on return to the app; thumbnails into the cache
 
 ### Phase 3: Screen states (no Compose)

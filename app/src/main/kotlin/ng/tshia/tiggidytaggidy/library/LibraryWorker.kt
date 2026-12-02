@@ -21,6 +21,9 @@ import ng.tshia.tiggidytaggidy.pipeline.BatteryNotifier
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.readBatteryExempt
+import ng.tshia.tiggidytaggidy.shell.index.IndexRowListener
+import ng.tshia.tiggidytaggidy.shell.index.IndexingLibrary
+import ng.tshia.tiggidytaggidy.shell.index.songIndexer
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 
 /**
@@ -92,10 +95,11 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     private val notice by lazy { PermissionNotifier(context) }
     private val mediaSource by lazy { MediaStoreSource(context) }
     private val memory by lazy { PipelineMemory(database) }
+    private val indexer by lazy { songIndexer(context) }
     private val pipeline by lazy {
         val lrclib = LrclibClient(HttpLrclibHttp())
         Pipeline(
-            MediaLibrary(MediaStoreFiles(context)),
+            IndexingLibrary(MediaLibrary(MediaStoreFiles(context)), indexer),
             lrclib::lookup,
             memory,
             lyricsWanted = { settingsStore(context).lyricsWanted },
@@ -135,6 +139,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
                 { WorkBudget(SystemClock::elapsedRealtime) },
                 progress,
                 { existingSongsStore(context).workOnExisting },
+                IndexRowListener(indexer),
             )
         }
         return LibraryWorker(
