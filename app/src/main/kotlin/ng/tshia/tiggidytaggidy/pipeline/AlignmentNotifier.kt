@@ -26,17 +26,17 @@ class AlignmentNotifier(private val context: Context, private val cancel: Pendin
     private var title = ""
 
     /** The notification the service starts in the foreground with, before the first song. */
-    fun starting(): Notification = build("Aligning lyrics", 0, 0)
+    fun starting(): Notification = build(context.getString(R.string.notification_aligning), 0, 0)
 
     override fun aligning(title: String, n: Int, m: Int) {
-        this.title = "Aligning lyrics: $title ($n of $m)"
+        this.title = context.getString(R.string.notification_aligning_song, title, n, m)
         post(build(this.title, 0, 0))
     }
 
     override fun progress(done: Int, total: Int) = post(build(title, done, total))
 
     override fun modelProblem(reason: String) {
-        val text = "The lyrics models are missing or broken: $reason"
+        val text = context.getString(R.string.notification_models_text, reason)
         val granted =
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
@@ -45,13 +45,17 @@ class AlignmentNotifier(private val context: Context, private val cancel: Pendin
             return
         }
         manager.createNotificationChannel(
-            NotificationChannel(NOTICES, "Notices", NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(
+                NOTICES,
+                context.getString(R.string.channel_notices),
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ),
         )
         manager.notify(
             MODEL_ID,
             NotificationCompat.Builder(context, NOTICES)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setContentTitle("Alignment stopped")
+                .setContentTitle(context.getString(R.string.notification_models_title))
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setOnlyAlertOnce(true)
@@ -64,7 +68,11 @@ class AlignmentNotifier(private val context: Context, private val cancel: Pendin
 
     private fun build(title: String, done: Int, total: Int): Notification {
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Alignment", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(
+                CHANNEL,
+                context.getString(R.string.channel_alignment),
+                NotificationManager.IMPORTANCE_LOW,
+            ),
         )
         return NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
@@ -72,7 +80,7 @@ class AlignmentNotifier(private val context: Context, private val cancel: Pendin
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setProgress(total, done, total == 0)
-            .addAction(0, "Cancel", cancel)
+            .addAction(0, context.getString(R.string.notification_cancel), cancel)
             .build()
     }
 

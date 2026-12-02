@@ -1,0 +1,187 @@
+package ng.tshia.tiggidytaggidy.shell.setup
+
+import android.app.Application
+import android.content.Context
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.core.app.ActivityOptionsCompat
+import androidx.lifecycle.Lifecycle
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import ng.tshia.tiggidytaggidy.library.PermissionState
+import ng.tshia.tiggidytaggidy.library.Requirement
+import ng.tshia.tiggidytaggidy.shell.index.ScanProgress
+import ng.tshia.tiggidytaggidy.shell.index.ScanResult
+import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+
+private class GatedScan : FirstScan {
+    val gate = CompletableDeferred<Unit>()
+    override val progress = MutableStateFlow<ScanProgress?>(null)
+    var started = false
+
+    override suspend fun run(): ScanResult {
+        started = true
+        progress.value = ScanProgress(312, 724)
+        gate.await()
+        progress.value = null
+        return ScanResult.DONE
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+class SetupRouteTest {
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val app: Application = RuntimeEnvironment.getApplication()
+    private val prefs = app.getSharedPreferences("route-test", Context.MODE_PRIVATE)
+    private val granted = mutableSetOf<Requirement>()
+    private var batteryExempt = false
+    private var consents = 0
+    private val scan = GatedScan()
+    private val asked = mutableListOf<String>()
+    private var done = 0
+
+    /** Answers every runtime dialog with "refused". */
+    private val registry =
+        object : ActivityResultRegistry() {
+            override fun <I, O> onLaunch(
+                requestCode: Int,
+                contract: ActivityResultContract<I, O>,
+                input: I,
+                options: ActivityOptionsCompat?,
+            ) {
+                asked += input as String
+                dispatchResult(requestCode, false)
+            }
+        }
+
+    private val flow by lazy {
+        SetupFlow(
+            facts = {
+                SetupFacts(
+                    PermissionState(Requirement.entries.associateWith { it in granted }, false),
+                    batteryExempt,
+                    modelsReady = false,
+                    modelsConsented = false,
+                    modelBytes = 441_000_000L,
+                )
+            },
+            store = SetupStore(prefs),
+            scan = scan,
+            giveConsent = { consents++ },
+        )
+    }
+
+    @Before fun clean() = prefs.edit().clear().commit().let {}
+
+    private fun show() {
+        compose.setContent {
+            CompositionLocalProvider(
+                LocalActivityResultRegistryOwner provides
+                    object : ActivityResultRegistryOwner {
+                        override val activityResultRegistry = registry
+                    },
+            ) {
+                TiggidyTheme(darkTheme = false) {
+                    SetupRoute(flow, CoroutineScope(Dispatchers.Unconfined), onDone = { done++ })
+                }
+            }
+        }
+    }
+
+    @Test
+    fun skipMovesOnThroughTheSteps() {
+        show()
+        compose.onNodeWithText("Find your songs").assertExists()
+        compose.onNodeWithText("Skip").performClick()
+        compose.onNodeWithText("Write without asking, part 1").assertExists()
+    }
+
+    @Test
+    fun aRefusedDialogIsCountedAndTheSecondOneTurnsTheButtonIntoTheSettingsPage() {
+        show()
+        compose.onNodeWithText("Allow music access").performClick()
+        assertEquals(listOf("android.permission.READ_MEDIA_AUDIO"), asked)
+        assertEquals(1, SetupStore(prefs).refusals(SetupStep.READ_MEDIA_AUDIO))
+        compose.onNodeWithText("Allow music access").performClick()
+        assertEquals(2, SetupStore(prefs).refusals(SetupStep.READ_MEDIA_AUDIO))
+        compose.onNodeWithText("Open the app’s settings").performClick()
+        val page = shadowOf(compose.activity).nextStartedActivity
+        assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, page.action)
+        assertEquals("package:${app.packageName}", page.dataString)
+        assertEquals(2, asked.size)
+    }
+
+    @Test
+    fun theMediaManagementStepOpensItsSystemPage() {
+        show()
+        repeat(2) { compose.onNodeWithText("Skip").performClick() }
+        compose.onNodeWithText("Open the setting").performClick()
+        assertEquals(
+            Settings.ACTION_REQUEST_MANAGE_MEDIA,
+            shadowOf(compose.activity).nextStartedActivity.action,
+        )
+    }
+
+    @Test
+    fun theModelsStepRecordsTheConsent() {
+        show()
+        repeat(6) { compose.onNodeWithText("Skip").performClick() }
+        compose.onNodeWithText("Get the lyrics models").assertExists()
+        compose.onNodeWithText("Download over Wi-Fi").performClick()
+        assertEquals(1, consents)
+    }
+
+    @Test
+    fun comingBackToTheAppReadsTheStateAgain() {
+        show()
+        compose.onNodeWithText("Allow music access").assertExists()
+        granted += Requirement.READ_MEDIA_AUDIO
+        compose.runOnUiThread {
+            compose.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
+        }
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        compose.onNodeWithText("Allowed").assertExists()
+        compose.onNodeWithText("Continue").assertExists()
+    }
+
+    @Test
+    fun afterTheLastStepTheScanShowsItsProgressAndThenTheSetupIsDone() {
+        show()
+        repeat(7) { compose.onNodeWithText(if (it == 0) "Skip" else "Skip").performClick() }
+        assertTrue(scan.started)
+        compose.onNodeWithText("312").assertExists()
+        compose.onNodeWithText("of 724").assertExists()
+        assertEquals(0, done)
+        scan.gate.complete(Unit)
+        compose.waitForIdle()
+        assertEquals(1, done)
+    }
+
+    @Test
+    fun aFinishedSetupIsDoneAtOnce() {
+        SetupStore(prefs).finished = true
+        show()
+        compose.waitForIdle()
+        assertEquals(1, done)
+    }
+}

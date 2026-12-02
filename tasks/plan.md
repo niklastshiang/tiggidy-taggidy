@@ -75,9 +75,9 @@ the screens, the emulator checkpoint and the phone.
       **Approved by the owner on 2026-12-02** (`tasks/todo.md`, app-shell-7).
 
 ### Phase 5: Screens
-- [ ] app-shell-8: theme (`MaterialExpressiveTheme`, `MotionScheme`), navigation with back stack
+- [x] app-shell-8: theme (`MaterialExpressiveTheme`, `MotionScheme`), navigation with back stack
       and predictive back, insets, strings in English and German (the notification texts move in)
-- [ ] app-shell-9: the setup screens and the first scan's progress
+- [x] app-shell-9: the setup screens and the first scan's progress
 - [ ] app-shell-10: the list with notices and the progress card
 - [ ] app-shell-11: a song's screen
 - [ ] app-shell-12: the settings screen; the debug screen's interval control goes

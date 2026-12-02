@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 412px; height: 1840px; box-sizing: border-box; display: flex; flex-direction: column; background: {{c.bg}}; color: {{c.on}}; font-family: 'Roboto Flex', Roboto, system-ui, sans-serif; padding: 44px 12px 32px 12px">
+
+  <!-- top app bar -->
+  <div style="display: flex; align-items: center; gap: 4px; padding: 8px 0 8px 0">
+    <a href="Main.dc.html" aria-label="Back" style="width: 48px; height: 48px; border-radius: 24px; color: {{c.on}}; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 650; letter-spacing: -0.3px">Settings</h1>
+  </div>
+
+  <!-- the bar -->
+  <h2 style="margin: 12px 8px 2px 8px; font-size: 14px; line-height: 20px; font-weight: 650; color: {{c.prim}}">Your bar</h2>
+  <p style="margin: 0 8px 8px 8px; font-size: 13px; line-height: 18px; color: {{c.onVar}}">What a song needs to count as done. What you switch off is neither counted nor worked on.</p>
+  <div style="padding: 4px 0; border-radius: 24px; background: {{c.cont}}; display: flex; flex-direction: column">
+    <sc-for list="{{items}}" as="it" hint-placeholder-count="11">
+      <label style="min-height: 52px; box-sizing: border-box; padding: 6px 16px; display: flex; align-items: center; gap: 12px">
+        <div style="flex: 1; display: flex; flex-direction: column">
+          <span style="font-size: 16px; line-height: 22px">{{it.name}}</span>
+          <span style="font-size: 12px; line-height: 16px; color: {{c.onVar}}">{{it.sub}}</span>
+        </div>
+        <button role="switch" aria-checked="{{it.checked}}" aria-label="{{it.name}}" style="width: 52px; height: 32px; flex: none; box-sizing: border-box; padding: 0 {{it.pad}}; border-radius: 16px; border: 2px solid {{it.border}}; background: {{it.track}}; display: flex; align-items: center; justify-content: {{it.justify}}">
+          <span style="width: {{it.thumb}}; height: {{it.thumb}}; border-radius: 12px; background: {{it.thumbBg}}; display: block"></span>
+        </button>
+      </label>
+    </sc-for>
+  </div>
+
+  <!-- grouping -->
+  <h2 style="margin: 24px 8px 8px 8px; font-size: 14px; line-height: 20px; font-weight: 650; color: {{c.prim}}">Group new songs by</h2>
+  <div role="group" aria-label="Group new songs by" style="display: flex; gap: 6px">
+    <button aria-pressed="true" style="flex: 1.3; height: 52px; border: none; border-radius: 26px; background: {{c.prim}}; color: {{c.onPrim}}; font: 650 15px/20px 'Roboto Flex', sans-serif">Week</button>
+    <button aria-pressed="false" style="flex: 1; height: 52px; border: none; border-radius: 14px; background: {{c.contHi}}; color: {{c.on}}; font: 550 15px/20px 'Roboto Flex', sans-serif">Day</button>
+    <button aria-pressed="false" style="flex: 1; height: 52px; border: none; border-radius: 14px; background: {{c.contHi}}; color: {{c.on}}; font: 550 15px/20px 'Roboto Flex', sans-serif">Month</button>
+  </div>
+
+  <!-- work -->
+  <h2 style="margin: 24px 8px 8px 8px; font-size: 14px; line-height: 20px; font-weight: 650; color: {{c.prim}}">Work</h2>
+  <div style="border-radius: 24px; background: {{c.cont}}; display: flex; flex-direction: column">
+    <label style="padding: 12px 16px; display: flex; align-items: center; gap: 12px">
+      <div style="flex: 1; display: flex; flex-direction: column">
+        <span style="font-size: 16px; line-height: 22px">Also work on existing songs</span>
+        <span style="font-size: 12px; line-height: 16px; color: {{c.onVar}}">New songs always come first.</span>
+      </div>
+      <button role="switch" aria-checked="true" aria-label="Also work on existing songs" style="width: 52px; height: 32px; flex: none; box-sizing: border-box; padding: 0 2px; border-radius: 16px; border: 2px solid {{c.prim}}; background: {{c.prim}}; display: flex; align-items: center; justify-content: flex-end">
+        <span style="width: 24px; height: 24px; border-radius: 12px; background: {{c.onPrim}}; display: block"></span>
+      </button>
+    </label>
+    <div style="padding: 12px 16px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between">
+        <span style="font-size: 16px; line-height: 22px">Check for new songs every</span>
+        <span style="font-size: 16px; line-height: 22px; font-weight: 650; color: {{c.prim}}">1 h</span>
+      </div>
+      <div role="img" aria-label="Slider at 1 hour, from 15 minutes to 4 hours" style="display: flex; align-items: center; gap: 6px; height: 44px">
+        <div style="width: 96px; height: 16px; border-radius: 8px 3px 3px 8px; background: {{c.prim}}"></div>
+        <div style="width: 4px; height: 44px; border-radius: 2px; background: {{c.prim}}"></div>
+        <div style="flex: 1; height: 16px; border-radius: 3px 8px 8px 3px; background: {{c.track}}"></div>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 12px; line-height: 16px; color: {{c.onVar}}"><span>15 min</span><span>4 h</span></div>
+    </div>
+  </div>
+
+  <!-- models -->
+  <h2 style="margin: 24px 8px 8px 8px; font-size: 14px; line-height: 20px; font-weight: 650; color: {{c.prim}}">Lyrics models</h2>
+  <div style="padding: 4px 0; border-radius: 24px; background: {{c.cont}}; display: flex; flex-direction: column">
+    <div style="padding: 10px 8px 10px 16px; display: flex; align-items: center; gap: 12px">
+      <div style="flex: 1; display: flex; flex-direction: column">
+        <span style="font-size: 16px; line-height: 22px">Aligner (MMS)</span>
+        <span style="font-size: 12px; line-height: 16px; color: {{c.onVar}}">356 MB · Ready</span>
+      </div>
+      <button style="height: 44px; padding: 0 16px; border: none; border-radius: 22px; background: transparent; color: {{c.err}}; font: 600 14px/20px 'Roboto Flex', sans-serif">Delete</button>
+    </div>
+    <div style="padding: 10px 8px 10px 16px; display: flex; align-items: center; gap: 12px">
+      <div style="flex: 1; display: flex; flex-direction: column">
+        <span style="font-size: 16px; line-height: 22px">Vocal separation (Demucs)</span>
+        <span style="font-size: 12px; line-height: 16px; color: {{c.onVar}}">85 MB · Not downloaded</span>
+      </div>
+      <button style="height: 44px; padding: 0 18px; border: none; border-radius: 22px; background: {{c.primC}}; color: {{c.onPrimC}}; font: 650 14px/20px 'Roboto Flex', sans-serif">Download</button>
+    </div>
+  </div>
+
+  <!-- setup -->
+  <h2 style="margin: 24px 8px 8px 8px; font-size: 14px; line-height: 20px; font-weight: 650; color: {{c.prim}}">Setup</h2>
+  <div style="padding: 4px 0; border-radius: 24px; background: {{c.cont}}; display: flex; flex-direction: column">
+    <sc-for list="{{reqs}}" as="r" hint-placeholder-count="6">
+      <div style="min-height: 56px; box-sizing: border-box; padding: 6px 8px 6px 16px; display: flex; align-items: center; gap: 12px">
+        <div style="flex: 1; display: flex; flex-direction: column">
+          <span style="font-size: 16px; line-height: 22px">{{r.name}}</span>
+          <span style="font-size: 12px; line-height: 16px; color: {{r.color}}; font-weight: {{r.weight}}">{{r.state}}</span>
+        </div>
+        <sc-if value="{{r.ok}}" hint-placeholder-val="{{ true }}">
+          <div role="img" aria-label="Done" style="width: 22px; height: 22px; margin-right: 10px; flex: none; border-radius: 11px; background: {{c.prim}}; color: {{c.onPrim}}; display: flex; align-items: center; justify-content: center">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.500"></path></svg>
+          </div>
+        </sc-if>
+        <sc-if value="{{r.fix}}" hint-placeholder-val="{{ false }}">
+          <button style="height: 44px; padding: 0 18px; border: none; border-radius: 22px; background: {{c.primC}}; color: {{c.onPrimC}}; font: 650 14px/20px 'Roboto Flex', sans-serif">Fix</button>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":412,"height":1840}}'>
+class Component extends DCLogic {
+  pal(d) {
+    return d
+      ? { bg: '#141318', cont: '#201F25', contHi: '#2B292F', on: '#E5E1E9', onVar: '#C9C5D0', outline: '#938F99', prim: '#C6BFFF', onPrim: '#2D1F88', primC: '#44399F', onPrimC: '#E4DFFF', track: '#48464F', err: '#FFB4AB' }
+      : { bg: '#FCF8FF', cont: '#F0ECF9', contHi: '#E5E0EE', on: '#1C1B21', onVar: '#48464F', outline: '#79767F', prim: '#5B4AB8', onPrim: '#FFFFFF', primC: '#E4DFFF', onPrimC: '#2A1C85', track: '#D5CFF0', err: '#BA1A1A' };
+  }
+  renderVals() {
+    const c = this.pal(this.props.dark ?? false);
+    const item = (name, sub, on) => ({
+      name, sub, checked: on ? 'true' : 'false',
+      track: on ? c.prim : c.contHi, border: on ? c.prim : c.outline,
+      thumbBg: on ? c.onPrim : c.outline, thumb: on ? '24px' : '16px', pad: on ? '2px' : '6px',
+      justify: on ? 'flex-end' : 'flex-start',
+    });
+    const later = 'Shown only; the app cannot fill it yet';
+    const items = [
+      item('Title', later, true), item('Artist', later, true), item('Album', later, true),
+      item('Year', later, true), item('Track number', later, true),
+      item('Cover', 'Square, 1000 px or more · shown only', true),
+      item('Subgenre', 'More exact than “Electronic” · shown only', true),
+      item('Mood', later, true), item('BPM', later, false),
+      item('Synced lyrics', 'Looked up, or timed on the phone', true),
+      item('Quality', 'Low quality does not meet the bar', true),
+    ];
+    const req = (name, state, ok) => ({ name, state, ok, fix: !ok, color: ok ? c.onVar : c.err, weight: ok ? 400 : 600 });
+    const reqs = [
+      req('Music access', 'Allowed', true),
+      req('Media location', 'Allowed', true),
+      req('Media management', 'Switched off', false),
+      req('Notifications', 'Allowed', true),
+      req('Network', 'On', true),
+      req('Battery', 'Optimised · needs “Unrestricted”', false),
+    ];
+    return { c, items, reqs };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+package ng.tshia.tiggidytaggidy.shell.setup
+
+import android.content.Context
+import android.os.SystemClock
+import androidx.work.WorkManager
+import ng.tshia.tiggidytaggidy.library.LibraryRun
+import ng.tshia.tiggidytaggidy.library.MediaIndex
+import ng.tshia.tiggidytaggidy.library.MediaStoreSource
+import ng.tshia.tiggidytaggidy.library.ProgressNotifier
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.SinkResult
+import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.WorkBudget
+import ng.tshia.tiggidytaggidy.library.readPermissionState
+import ng.tshia.tiggidytaggidy.library.readPluggedIn
+import ng.tshia.tiggidytaggidy.models.ModelDownloadScheduler
+import ng.tshia.tiggidytaggidy.models.modelStore
+import ng.tshia.tiggidytaggidy.shell.index.IndexScan
+import ng.tshia.tiggidytaggidy.shell.index.songIndexer
+
+/**
+ * The first scan on the real library. Its `refresh()` runs on a [LibraryRun] without the row
+ * listener: with the listener the run would index every song inside the run's lock and the progress
+ * would never show (app-shell-3). The run's sink is never asked, `refresh()` hands nothing over.
+ */
+fun firstScan(context: Context): FirstScan {
+    val database = QueueDatabase.shared(context)
+    val queue = SongQueue(database)
+    val source = MediaStoreSource(context)
+    val run =
+        LibraryRun(
+            MediaIndex(source, queue),
+            queue,
+            { SinkResult.NOT_READY },
+            source::exists,
+            { readPermissionState(context) },
+            { readPluggedIn(context) },
+            { WorkBudget(SystemClock::elapsedRealtime) },
+            ProgressNotifier(context),
+        )
+    return IndexScan({ run.refresh() }, queue::all, songIndexer(context)).asFirstScan()
+}
+
+/**
+ * The setup flow on the real system: the facts from the device, its store, the first scan, and a
+ * consent that is kept and schedules the model download (Wi-Fi only, `models`).
+ */
+fun setupFlow(context: Context): SetupFlow {
+    val app = context.applicationContext
+    val models = modelStore(app)
+    return SetupFlow(
+        facts = { readSetupFacts(app) },
+        store = setupStore(app),
+        scan = firstScan(app),
+        giveConsent = {
+            models.consent()
+            ModelDownloadScheduler(WorkManager.getInstance(app), models).enqueue()
+        },
+    )
+}

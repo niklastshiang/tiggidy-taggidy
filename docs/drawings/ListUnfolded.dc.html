@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Song list with notices, existing songs unfolded</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 412px; height: 915px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: {{c.bg}}; color: {{c.on}}; font-family: 'Roboto Flex', Roboto, system-ui, sans-serif; padding-top: 44px">
+
+  <!-- top app bar -->
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 4px 20px">
+    <h1 style="margin: 0; font-size: 30px; line-height: 36px; font-weight: 650; letter-spacing: -0.3px">Your songs</h1>
+    <a href="Settings.dc.html" aria-label="Settings" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 24px; color: {{c.onVar}}">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+    </a>
+  </div>
+
+  <!-- filter chip, selected -->
+  <div style="display: flex; padding: 4px 20px 10px 20px">
+    <button aria-pressed="true" style="height: 36px; padding: 0 16px 0 10px; display: flex; align-items: center; gap: 8px; border-radius: 10px; border: none; background: {{c.primC}}; color: {{c.onPrimC}}; font: 600 14px/20px 'Roboto Flex', sans-serif">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.500"></path></svg>
+      Only songs that miss something
+    </button>
+  </div>
+
+  <!-- notices -->
+  <div style="display: flex; flex-direction: column; gap: 6px; padding: 0 12px 4px 12px">
+    <div style="padding: 10px 8px 10px 16px; border-radius: 20px; background: {{c.warnC}}; color: {{c.onWarnC}}; display: flex; align-items: center; gap: 10px">
+      <div style="flex: 1; display: flex; flex-direction: column">
+        <span style="font-size: 15px; line-height: 20px; font-weight: 650">Battery setting needed</span>
+        <span style="font-size: 13px; line-height: 18px">3 songs wait for their lyrics to be aligned.</span>
+      </div>
+      <button style="height: 44px; padding: 0 18px; border: none; border-radius: 22px; background: {{c.onWarnC}}; color: {{c.warnC}}; font: 650 14px/20px 'Roboto Flex', sans-serif">Fix</button>
+    </div>
+    <div style="padding: 10px 8px 10px 16px; border-radius: 20px; background: {{c.warnC}}; color: {{c.onWarnC}}; display: flex; align-items: center; gap: 10px">
+      <div style="flex: 1; display: flex; flex-direction: column">
+        <span style="font-size: 15px; line-height: 20px; font-weight: 650">Lyrics models not downloaded</span>
+        <span style="font-size: 13px; line-height: 18px">441 MB, over Wi-Fi only.</span>
+      </div>
+      <button style="height: 44px; padding: 0 18px; border: none; border-radius: 22px; background: {{c.onWarnC}}; color: {{c.warnC}}; font: 650 14px/20px 'Roboto Flex', sans-serif">Download</button>
+    </div>
+  </div>
+
+  <!-- new songs -->
+  <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 12px 20px 4px 20px">
+    <h2 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 650; color: {{c.prim}}">This week</h2>
+    <span style="font-size: 12px; line-height: 16px; color: {{c.onVar}}">1 of 3 songs</span>
+  </div>
+  <sc-for list="{{fresh}}" as="s" hint-placeholder-count="1">
+    <a href="Song.dc.html" style="display: flex; align-items: center; gap: 14px; padding: 8px 20px; text-decoration: none; color: {{c.on}}">
+      <div style="width: 64px; height: 64px; flex: none; box-sizing: border-box; border-radius: 16px; background: {{s.tile}}; border: {{s.tileBorder}}; color: {{s.tileOn}}; display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg>
+      </div>
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 16px; line-height: 22px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.title}}</span>
+        <span style="font-size: 13px; line-height: 18px; color: {{c.onVar}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.artist}}</span>
+        <div role="img" aria-label="{{s.barLabel}}" style="display: flex; gap: 3px; margin-top: 5px">
+          <sc-for list="{{s.segs}}" as="seg" hint-placeholder-count="11">
+            <div style="flex: 1; height: 7px; box-sizing: border-box; border-radius: 4px; background: {{seg.bg}}; border: {{seg.border}}"></div>
+          </sc-for>
+        </div>
+        <span style="font-size: 12px; line-height: 16px; margin-top: 3px; color: {{s.noteColor}}; font-weight: {{s.noteWeight}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.note}}</span>
+      </div>
+    </a>
+  </sc-for>
+
+  <!-- existing songs, unfolded -->
+  <div style="margin: 10px 12px 0 12px; border-radius: 24px 24px 0 0; background: {{c.cont}}; display: flex; flex-direction: column; flex: 1">
+    <button aria-expanded="true" style="padding: 14px 12px 10px 18px; border: none; background: transparent; color: {{c.on}}; display: flex; align-items: center; gap: 12px; text-align: left; font-family: 'Roboto Flex', sans-serif">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 16px; line-height: 22px; font-weight: 650">Existing songs</span>
+        <span style="font-size: 13px; line-height: 18px; color: {{c.onVar}}">724 songs · 310 meet the bar · most common gap: mood</span>
+      </div>
+      <div style="width: 40px; height: 40px; border-radius: 20px; background: {{c.contHi}}; display: flex; align-items: center; justify-content: center; color: {{c.onVar}}">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg>
+      </div>
+    </button>
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+      <div style="display: flex; flex-direction: column">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 8px 18px 2px 18px">
+          <h2 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 650; color: {{c.prim}}">{{g.name}}</h2>
+          <span style="font-size: 12px; line-height: 16px; color: {{c.onVar}}">{{g.count}}</span>
+        </div>
+        <sc-for list="{{g.songs}}" as="s" hint-placeholder-count="2">
+          <a href="Song.dc.html" style="display: flex; align-items: center; gap: 14px; padding: 8px 18px 8px 8px; text-decoration: none; color: {{c.on}}">
+            <div style="width: 64px; height: 64px; flex: none; box-sizing: border-box; border-radius: 16px; background: {{s.tile}}; border: {{s.tileBorder}}; color: {{s.tileOn}}; display: flex; align-items: center; justify-content: center">
+              <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg>
+            </div>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 16px; line-height: 22px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.title}}</span>
+              <span style="font-size: 13px; line-height: 18px; color: {{c.onVar}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.artist}}</span>
+              <div role="img" aria-label="{{s.barLabel}}" style="display: flex; gap: 3px; margin-top: 5px">
+                <sc-for list="{{s.segs}}" as="seg" hint-placeholder-count="11">
+                  <div style="flex: 1; height: 7px; box-sizing: border-box; border-radius: 4px; background: {{seg.bg}}; border: {{seg.border}}"></div>
+                </sc-for>
+              </div>
+              <span style="font-size: 12px; line-height: 16px; margin-top: 3px; color: {{s.noteColor}}; font-weight: {{s.noteWeight}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.note}}</span>
+            </div>
+          </a>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+  pal(d) {
+    return d
+      ? { bg: '#141318', cont: '#201F25', contHi: '#2B292F', on: '#E5E1E9', onVar: '#C9C5D0', outline: '#938F99', prim: '#C6BFFF', primC: '#44399F', onPrimC: '#E4DFFF', err: '#FFB4AB', good: '#86D6A0', warnC: '#5A4300', onWarnC: '#FFDFA0' }
+      : { bg: '#FCF8FF', cont: '#F0ECF9', contHi: '#E5E0EE', on: '#1C1B21', onVar: '#48464F', outline: '#79767F', prim: '#5B4AB8', primC: '#E4DFFF', onPrimC: '#2A1C85', err: '#BA1A1A', good: '#1B6E3C', warnC: '#FFDFA0', onWarnC: '#3F2E00' };
+  }
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const c = this.pal(dark);
+    // m = met, x = missing (the app can fill it), g = missing (no module in this version)
+    const seg = (k) => k === 'm'
+      ? { bg: c.prim, border: 'none' }
+      : k === 'x' ? { bg: 'transparent', border: '2px solid ' + c.err } : { bg: 'transparent', border: '1.5px dashed ' + c.outline };
+    const tiles = dark ? ['#4A3F6B', '#5F3B4E', '#3B4A5F', '#3F5A4A'] : ['#D9D2F5', '#FFD8E8', '#D3E3F8', '#CFEBD9'];
+    const tileOn = dark ? '#E5E1E9' : '#2A2540';
+    const song = (title, artist, marks, note, kind, tile) => {
+      const ks = marks.split('');
+      return {
+        title, artist, note,
+        segs: ks.map(seg),
+        barLabel: ks.filter((k) => k === 'm').length + ' of 11 items of the bar met',
+        noteColor: kind === 'ok' ? c.good : kind === 'err' ? c.err : c.onVar,
+        noteWeight: kind === 'plain' ? 400 : 600,
+        tile: tile < 0 ? 'transparent' : tiles[tile],
+        tileBorder: tile < 0 ? '1.5px dashed ' + c.outline : 'none',
+        tileOn: tile < 0 ? c.onVar : tileOn,
+      };
+    };
+    const fresh = [song('Teardrop', 'Massive Attack', 'mmmmmmmggxm', 'Lyrics: waiting for alignment', 'plain', 2)];
+    const groups = [
+      { name: 'Week 47 · 2026', count: '2 of 9 songs', songs: [
+        song('One More Time', 'Daft Punk', 'mmmmmmmggxm', 'Lyrics: failed', 'err', 0),
+        song('Starboy', 'The Weeknd', 'mmmmmgmggmm', 'Missing: cover, mood, BPM', 'plain', -1),
+      ] },
+      { name: 'Week 45 · 2026', count: '1 of 4 songs', songs: [
+        song('Unfinished Sympathy', 'Massive Attack', 'mmmgmmmggxm', 'Lyrics: nothing found · asked again on 9 Dec', 'err', 3),
+      ] },
+    ];
+    return { c, fresh, groups };
+  }
+}
+</script>
+</body>
+</html>

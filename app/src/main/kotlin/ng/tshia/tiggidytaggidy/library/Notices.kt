@@ -32,13 +32,24 @@ class ProgressNotifier(private val context: Context) : Progress {
                 PackageManager.PERMISSION_GRANTED
         if (!granted) return
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Progress", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(
+                CHANNEL,
+                context.getString(R.string.channel_progress),
+                NotificationManager.IMPORTANCE_LOW,
+            ),
         )
         val notification: Notification =
             NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setContentTitle("Tagging songs")
-                .setContentText("$done done, $left left")
+                .setContentTitle(context.getString(R.string.notification_progress_title))
+                .setContentText(
+                    context.resources.getQuantityString(
+                        R.plurals.notification_progress_text,
+                        done,
+                        done,
+                        left,
+                    ),
+                )
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .build()
@@ -70,7 +81,8 @@ class PermissionNotifier(private val context: Context) : PermissionNotice {
     private val manager = NotificationManagerCompat.from(context)
 
     override fun show(missing: List<Requirement>) {
-        val text = "Missing: " + missing.joinToString(", ") { it.name }
+        val names = missing.joinToString(", ") { context.getString(it.label) }
+        val text = context.getString(R.string.notification_paused_text, names)
         val granted =
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
@@ -79,12 +91,16 @@ class PermissionNotifier(private val context: Context) : PermissionNotice {
             return
         }
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Notices", NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(
+                CHANNEL,
+                context.getString(R.string.channel_notices),
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ),
         )
         val builder =
             NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setContentTitle("Tiggidy Taggidy is paused")
+                .setContentTitle(context.getString(R.string.notification_paused_title))
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setAutoCancel(true)

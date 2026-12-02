@@ -1,0 +1,54 @@
+package ng.tshia.tiggidytaggidy.shell.setup
+
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import ng.tshia.tiggidytaggidy.shell.index.ScanProgress
+import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+class ScanScreenTest {
+    @get:Rule val compose = createComposeRule()
+
+    private fun show(progress: ScanProgress) {
+        compose.setContent { TiggidyTheme(darkTheme = false) { ScanScreen(progress) } }
+    }
+
+    @Test
+    fun showsTheNumbersTheBarAndTheTwoTexts() {
+        show(ScanProgress(312, 724))
+        compose.onNodeWithText("Reading songs").assertExists()
+        compose.onNodeWithText("312").assertExists()
+        compose.onNodeWithText("of 724").assertExists()
+        compose.onNodeWithContentDescription("Progress: 312 of 724").assertExists()
+        compose
+            .onNodeWithText(
+                "The app looks into every song in Music and Download once",
+                substring = true,
+            )
+            .assertExists()
+        compose.onNodeWithText("You can leave the app.", substring = true).assertExists()
+    }
+
+    @Test
+    fun beforeTheTotalIsKnownTheBarRunsIndeterminate() {
+        show(ScanProgress(0, 0))
+        compose.onNodeWithText("of 0").assertExists()
+        compose.onNodeWithContentDescription("Progress: 0 of 0").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun theTextsAreGermanWithTheGermanLocale() {
+        show(ScanProgress(312, 724))
+        compose.onNodeWithText("Songs werden gelesen").assertExists()
+        compose.onNodeWithText("von 724").assertExists()
+        compose.onNodeWithContentDescription("Fortschritt: 312 von 724").assertExists()
+        compose.onNodeWithText("Du kannst die App verlassen.", substring = true).assertExists()
+    }
+}

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tiggidy Taggidy</string>
+
+    <!-- Titles of the four destinations -->
+    <string name="title_list">Songs</string>
+    <string name="title_song">Song</string>
+    <string name="title_settings">Einstellungen</string>
+
+    <!-- Names of the requirements, as the notices list them -->
+    <string name="requirement_read_media_audio">Zugriff auf Musik</string>
+    <string name="requirement_access_media_location">Medienstandort</string>
+    <string name="requirement_manage_media">Medienverwaltung</string>
+    <string name="requirement_post_notifications">Benachrichtigungen</string>
+    <string name="requirement_internet">Netzwerk</string>
+
+    <!-- Notifications of library and pipeline -->
+    <string name="channel_progress">Fortschritt</string>
+    <string name="channel_notices">Hinweise</string>
+    <string name="channel_alignment">Synchronisierung</string>
+    <string name="notification_progress_title">Songs werden getaggt</string>
+    <plurals name="notification_progress_text">
+        <item quantity="one">%1$d fertig, %2$d übrig</item>
+        <item quantity="other">%1$d fertig, %2$d übrig</item>
+    </plurals>
+    <string name="notification_paused_title">Tiggidy Taggidy pausiert</string>
+    <string name="notification_paused_text">Fehlt: %1$s</string>
+    <plurals name="notification_battery_title">
+        <item quantity="one">Akkueinstellung nötig, um %1$d Song zu synchronisieren</item>
+        <item quantity="other">Akkueinstellung nötig, um %1$d Songs zu synchronisieren</item>
+    </plurals>
+    <string name="notification_battery_text">Einstellungen → Apps → Tiggidy Taggidy → Akku: Uneingeschränkt</string>
+    <string name="notification_aligning">Songtexte werden synchronisiert</string>
+    <string name="notification_aligning_song">Songtexte synchronisieren: %1$s (%2$d von %3$d)</string>
+    <string name="notification_cancel">Abbrechen</string>
+    <string name="notification_models_title">Synchronisierung gestoppt</string>
+    <string name="notification_models_text">Die Modelle für die Songtexte fehlen oder sind defekt: %1$s</string>
+
+    <!-- Setup: the frame of every step -->
+    <string name="setup_step_count">Schritt %1$d von %2$d</string>
+    <string name="setup_skip">Überspringen</string>
+    <string name="setup_continue">Weiter</string>
+    <string name="setup_action_app_settings">App-Einstellungen öffnen</string>
+
+    <!-- Setup step 1: music access -->
+    <string name="setup_music_title">Finde deine Songs</string>
+    <string name="setup_music_text">Tiggidy Taggidy liest die Songs in Music und Download, um zu sehen, was jedem fehlt.</string>
+    <string name="setup_music_action">Musikzugriff erlauben</string>
+    <string name="setup_music_state_off">Noch nicht erlaubt</string>
+    <string name="setup_music_state_on">Erlaubt</string>
+
+    <!-- Setup step 2: media location -->
+    <string name="setup_location_title">Ohne Nachfrage schreiben, Teil 1</string>
+    <string name="setup_location_text">Zusammen mit dem nächsten Schritt kann die App Songtexte in deine Songs schreiben, ohne bei jeder Datei zu fragen.</string>
+    <string name="setup_location_hint_label">Was Android zeigt</string>
+    <string name="setup_location_hint">Der Dialog fragt nach „Fotos und Videos“. So nennt Android diese Berechtigung; die App fasst nur Songs an.</string>
+    <string name="setup_location_action">Erlauben</string>
+    <string name="setup_location_state_off">Noch nicht erlaubt</string>
+    <string name="setup_location_state_on">Erlaubt</string>
+
+    <!-- Setup step 3: media management -->
+    <string name="setup_manage_title">Ohne Nachfrage schreiben, Teil 2</string>
+    <string name="setup_manage_text">Schalte „Medienverwaltung“ für Tiggidy Taggidy ein, damit Songtexte und Tags im Hintergrund geschrieben werden.</string>
+    <string name="setup_manage_hint_label">Auf GrapheneOS</string>
+    <string name="setup_manage_hint">GrapheneOS zeigt zuerst einen eigenen Dialog. Bestätige ihn und schalte die App dann in der Liste ein.</string>
+    <string name="setup_manage_action">Einstellung öffnen</string>
+    <string name="setup_manage_state_off">Ausgeschaltet</string>
+    <string name="setup_manage_state_on">Eingeschaltet</string>
+
+    <!-- Setup step 4: notifications -->
+    <string name="setup_notifications_title">Zeig, was gerade läuft</string>
+    <string name="setup_notifications_text">Eine Benachrichtigung erscheint, während Songtexte synchronisiert werden, und sagt dir, wenn eine Einstellung fehlt.</string>
+    <string name="setup_notifications_action">Benachrichtigungen erlauben</string>
+    <string name="setup_notifications_state_off">Noch nicht erlaubt</string>
+    <string name="setup_notifications_state_on">Erlaubt</string>
+
+    <!-- Setup step 5: network (GrapheneOS) -->
+    <string name="setup_network_title">Netzwerkzugriff zulassen</string>
+    <string name="setup_network_text">Songtexte werden bei LRCLIB gesucht, und die Modelle für die Songtexte werden einmal heruntergeladen. Lass die Netzwerkberechtigung eingeschaltet.</string>
+    <string name="setup_network_hint_label">Nur auf GrapheneOS</string>
+    <string name="setup_network_hint">Storage Scopes funktioniert mit dieser App nicht. Lass es ausgeschaltet.</string>
+    <string name="setup_network_state_off">Netzwerk: aus</string>
+    <string name="setup_network_state_on">Netzwerk: an</string>
+
+    <!-- Setup step 6: battery -->
+    <string name="setup_battery_title">Arbeiten, während das Handy lädt</string>
+    <string name="setup_battery_text">Das Synchronisieren der Songtexte dauert etwa 12 Minuten pro Song. Android erlaubt das im Hintergrund nur mit der Akkueinstellung „Uneingeschränkt“.</string>
+    <string name="setup_battery_action">Auf „Uneingeschränkt“ stellen</string>
+    <string name="setup_battery_state_off">Akku: Optimiert</string>
+    <string name="setup_battery_state_on">Akku: Uneingeschränkt</string>
+
+    <!-- Setup step 7: models -->
+    <string name="setup_models_title">Modelle für die Songtexte laden</string>
+    <string name="setup_models_text">Um Songtexte auf dem Handy selbst zu synchronisieren, lädt die App einmal zwei Modelle herunter: %1$s, nur über WLAN.</string>
+    <string name="setup_models_action">Über WLAN laden</string>
+    <string name="setup_models_state_off">Nicht geladen</string>
+    <string name="setup_models_state_waiting">Wartet auf WLAN</string>
+    <string name="setup_models_state_on">Geladen</string>
+
+    <!-- The first scan -->
+    <string name="scan_title">Songs werden gelesen</string>
+    <string name="scan_of">von %1$d</string>
+    <string name="scan_progress">Fortschritt: %1$d von %2$d</string>
+    <string name="scan_text">Die App sieht sich einmal jeden Song in Music und Download an, um zu sehen, was er hat und was ihm fehlt.</string>
+    <string name="scan_hint">Du kannst die App verlassen. Das Lesen läuft im Hintergrund weiter, und die Liste ist da, wenn du zurückkommst.</string>
+</resources>

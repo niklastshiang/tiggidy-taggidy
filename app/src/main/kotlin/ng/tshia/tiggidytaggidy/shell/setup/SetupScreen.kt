@@ -1,0 +1,239 @@
+package ng.tshia.tiggidytaggidy.shell.setup
+
+import android.text.format.Formatter
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.library.GrantPath
+import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
+
+/**
+ * One step of the setup, drawn as `docs/drawings/Setup.dc.html`: the step indicator, the tilted
+ * tonal shape with the step's icon, headline, sentence, the optional hint card, the state line,
+ * Skip and the large primary button. Stateless: [onFix] is called with the step's fix when the
+ * button is pressed while the step is not met; [onAdvance] for Skip, and for the button once the
+ * step is met ("Continue").
+ */
+@Composable
+fun SetupStepScreen(
+    state: SetupState.AtStep,
+    onFix: (Fix) -> Unit,
+    onAdvance: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val status = state.current
+    val texts = status.step.texts
+    val fix = status.fix
+    val size =
+        (fix as? Fix.DownloadModels)
+            ?.let { Formatter.formatShortFileSize(LocalContext.current, it.totalBytes) }
+            .orEmpty()
+    Column(
+        modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 16.dp),
+    ) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            StepIndicator(index = state.index, count = state.statuses.size)
+            Spacer(Modifier.height(44.dp))
+            IconShape(texts.icon)
+            Text(
+                stringResource(texts.title),
+                Modifier.padding(top = 36.dp).semantics { heading() },
+                style =
+                    MaterialTheme.typography.headlineLarge.copy(
+                        fontSize = 34.sp,
+                        lineHeight = 40.sp,
+                        fontWeight = FontWeight(680),
+                        letterSpacing = (-0.4).sp,
+                    ),
+            )
+            Text(
+                stringResource(texts.text, size),
+                Modifier.padding(top = 14.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 17.sp,
+                lineHeight = 25.sp,
+            )
+            val hint = texts.hint
+            val hintLabel = texts.hintLabel
+            if (hint != null && hintLabel != null && status.step.showsHint(state.grapheneOs)) {
+                HintCard(stringResource(hintLabel), stringResource(hint))
+            }
+        }
+        StateLine(
+            met = status.met,
+            text =
+                stringResource(
+                    when {
+                        status.met -> texts.stateOn
+                        fix is Fix.DownloadModels && fix.consented ->
+                            R.string.setup_models_state_waiting
+                        else -> texts.stateOff
+                    },
+                ),
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (!status.met) {
+                TextButton(onClick = onAdvance, Modifier.height(56.dp)) {
+                    Text(
+                        stringResource(R.string.setup_skip),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+            }
+            Button(
+                onClick = { if (status.met) onAdvance() else onFix(fix) },
+                Modifier.weight(1f).height(64.dp),
+                shape = RoundedCornerShape(32.dp),
+            ) {
+                Text(
+                    stringResource(
+                        when {
+                            status.met -> R.string.setup_continue
+                            fix is Fix.AppSettings && status.step.askedByDialog ->
+                                R.string.setup_action_app_settings
+                            else -> texts.action
+                        },
+                    ),
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight(650),
+                )
+            }
+        }
+    }
+}
+
+/** The steps whose button opens the app's settings once Android no longer shows the dialog. */
+private val SetupStep.askedByDialog: Boolean
+    get() = requirement?.grant == GrantPath.RUNTIME_DIALOG
+
+@Composable
+private fun StepIndicator(index: Int, count: Int) {
+    val label = stringResource(R.string.setup_step_count, index + 1, count)
+    Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            Modifier.fillMaxWidth().semantics { contentDescription = label },
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            repeat(count) { i ->
+                Box(
+                    Modifier.weight(1f)
+                        .height(6.dp)
+                        .background(
+                            if (i <= index) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.outlineVariant,
+                            RoundedCornerShape(3.dp),
+                        ),
+                )
+            }
+        }
+        Text(
+            label,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
+}
+
+@Composable
+private fun IconShape(icon: Int) {
+    Box(
+        Modifier.size(148.dp)
+            .rotate(-6f)
+            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(52.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painterResource(icon),
+            contentDescription = null,
+            Modifier.size(68.dp).rotate(6f),
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+    }
+}
+
+@Composable
+private fun HintCard(label: String, hint: String) {
+    Row(
+        Modifier.padding(top = 20.dp)
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(20.dp))
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_setup_info),
+            contentDescription = null,
+            Modifier.padding(top = 1.dp).size(20.dp),
+            tint = MaterialTheme.colorScheme.primary,
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                label.uppercase(),
+                color = MaterialTheme.colorScheme.primary,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                fontWeight = FontWeight(650),
+                letterSpacing = 0.4.sp,
+            )
+            Text(hint, fontSize = 14.sp, lineHeight = 20.sp)
+        }
+    }
+}
+
+@Composable
+private fun StateLine(met: Boolean, text: String) {
+    Row(
+        Modifier.padding(bottom = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        val dot = Modifier.size(10.dp)
+        Box(
+            if (met) dot.background(LocalTiggidyColors.current.good, CircleShape)
+            else dot.border(2.dp, MaterialTheme.colorScheme.outline, CircleShape),
+        )
+        Text(
+            text,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+        )
+    }
+}

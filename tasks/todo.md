@@ -559,6 +559,49 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
   app-shell-8. The song titles are sample data, the lyric lines placeholders, the covers plain
   tiles. The drawings were not checked as rendered by me; the owner looked at them.
 
+### app-shell-8: theme, navigation, insets, strings
+
+- **Done 2026-12-02** (Sonnet subagent, reviewed here). `shell/theme/` (`MaterialExpressiveTheme`
+  with `MotionScheme.expressive()`, a fixed light and dark scheme from the drawings' palettes,
+  `TiggidyColors` for the notice's amber, the three quality tints and "good"; the platform font),
+  `shell/Navigation.kt` (`Navigator`: a saved back stack, `open`, `back`, `reset`),
+  `shell/TiggidyShell.kt` (edge to edge, `safeDrawingPadding()`, placeholders for list, song and
+  settings until their tasks), `themes.xml` (`Theme.Tiggidy` on `DeviceDefault.DayNight`, so
+  light mode does not flash dark). Strings in English and German (`values-de`); the
+  notification texts of `library` and `pipeline` moved into resources, and the "paused" notice
+  now names requirements by their labels ("Missing: Media management, Notifications").
+  `StringsTest` holds both languages to the same names, plurals and placeholders. Tests: 22.
+- **Material APIs checked** in `material3-1.5.0.aar` (the version the BOM resolves):
+  `MaterialExpressiveTheme`, `MotionScheme.expressive()`, `LinearWavyProgressIndicator` carry no
+  opt-in marker (`MaterialShapes` does, and is not used). No opt-in, no new dependency.
+- The drawings' sources are in `docs/drawings/` (with a README) as the reference to build from.
+- **German:** a first wording for the owner to read. "Aligning" is "synchronisieren" (changed in
+  review from the subagent's "abgleichen"). Unsure: "Medienverwaltung" and "Medienstandort"
+  against Android's own German labels, the battery path's wording.
+
+### app-shell-9: the setup screens and the first scan
+
+- **Done 2026-12-02** (Sonnet subagent, reviewed here). `shell/setup/`: `SetupScreen` (a step as
+  drawn), `ScanScreen` (the wavy bar; indeterminate while the total is 0), `SetupTexts`,
+  `FixLauncher` (dialogs through the Activity Result API, the system pages, the app's settings
+  page, the consent), `SetupRoute`, `SetupViewModel` (the flow survives rotation), `SetupWiring`
+  (the first scan on a `LibraryRun` without the row listener); eight vector drawables.
+  Tests: 35 (Compose under Robolectric, also with the `de` qualifier). Kotlin coverage 98.0 %.
+- **One commit with app-shell-8:** both tasks changed `MainActivity`, the two `strings.xml` and
+  `MainActivityTest`, and the state between them was not kept.
+- **Texts the drawing did not have** (first wordings): the met states ("Allowed", "Switched on",
+  "Network: on", "Battery: Unrestricted", "Downloaded"), "Waiting for Wi-Fi", "Continue" once a
+  step is met (Skip is hidden then), "Open the app's settings" after two refusals. The step
+  count is "Step n of m" with m = the steps that apply (6 without the Network step). The models'
+  size is formatted from the real byte count.
+- **Chosen:** the battery button opens the app's settings page, as the notification does; no
+  `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` permission was added. The media-location hint always
+  shows, the other two hints only on GrapheneOS.
+- **Open for app-shell-10:** the scan on the return to the app (needed after a skipped music
+  permission). After process death the setup starts at step 1 again, granted steps shown as met.
+- **Not verified without the phone:** insets, predictive back, the look against the drawings,
+  the real dialogs and system pages, the scan over real songs, the download from the consent.
+
 ## lyrics (SPEC-lyrics.md)
 
 Plan: `tasks/plan.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Spike data:

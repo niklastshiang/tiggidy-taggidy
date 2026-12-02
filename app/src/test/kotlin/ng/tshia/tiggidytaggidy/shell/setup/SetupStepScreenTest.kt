@@ -1,0 +1,228 @@
+package ng.tshia.tiggidytaggidy.shell.setup
+
+import android.text.format.Formatter
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import ng.tshia.tiggidytaggidy.library.PermissionState
+import ng.tshia.tiggidytaggidy.library.Requirement
+import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+/** A step with nothing granted: the statuses `SetupFlow` would give, one step current. */
+internal fun stepState(
+    step: SetupStep,
+    met: Boolean = false,
+    grapheneOs: Boolean = false,
+    consented: Boolean = false,
+    fix: Fix? = null,
+    steps: List<SetupStep> = SetupStep.entries,
+): SetupState.AtStep {
+    val facts =
+        SetupFacts(
+            permissions = PermissionState(Requirement.entries.associateWith { false }, grapheneOs),
+            batteryExempt = false,
+            modelsReady = false,
+            modelsConsented = consented,
+            modelBytes = 441_000_000L,
+        )
+    val statuses =
+        stepStatuses(facts)
+            .filter { it.step in steps }
+            .map {
+                if (it.step == step) it.copy(met = met, fix = fix ?: it.fix) else it
+            }
+    return SetupState.AtStep(statuses, statuses.indexOfFirst { it.step == step }, grapheneOs)
+}
+
+@RunWith(RobolectricTestRunner::class)
+class SetupStepScreenTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val fixes = mutableListOf<Fix>()
+    private var advanced = 0
+
+    private fun show(state: SetupState.AtStep) {
+        compose.setContent {
+            TiggidyTheme(darkTheme = false) {
+                SetupStepScreen(state, onFix = { fixes += it }, onAdvance = { advanced++ })
+            }
+        }
+    }
+
+    @Test
+    fun aStepWithoutHintShowsItsTextsTheStateAndTheTwoButtons() {
+        show(stepState(SetupStep.READ_MEDIA_AUDIO))
+        compose.onNodeWithText("Step 1 of 7").assertExists()
+        compose.onNodeWithContentDescription("Step 1 of 7").assertExists()
+        compose.onNodeWithText("Find your songs").assertExists()
+        compose.onNodeWithText("Tiggidy Taggidy reads the songs", substring = true).assertExists()
+        compose.onNodeWithText("Not allowed yet").assertExists()
+        compose.onNodeWithText("Skip").assertExists()
+        compose.onNodeWithText("Allow music access").assertExists()
+        compose.onAllNodesWithText("WHAT ANDROID SHOWS").assertCountEquals(0)
+    }
+
+    @Test
+    fun theMediaLocationStepAlwaysShowsItsHintCard() {
+        show(stepState(SetupStep.ACCESS_MEDIA_LOCATION))
+        compose.onNodeWithText("Step 2 of 7").assertExists()
+        compose.onNodeWithText("WHAT ANDROID SHOWS").assertExists()
+        compose.onNodeWithText("Photos and videos", substring = true).assertExists()
+        compose.onNodeWithText("Allow").assertExists()
+    }
+
+    @Test
+    fun theGrapheneOsHintsShowOnlyOnGrapheneOs() {
+        show(stepState(SetupStep.MANAGE_MEDIA, grapheneOs = true))
+        compose.onNodeWithText("ON GRAPHENEOS").assertExists()
+        compose
+            .onNodeWithText("GrapheneOS shows its own dialog first", substring = true)
+            .assertExists()
+    }
+
+    @Test
+    fun withoutGrapheneOsTheManageMediaStepHasNoHint() {
+        show(stepState(SetupStep.MANAGE_MEDIA, grapheneOs = false))
+        compose.onNodeWithText("Switched off").assertExists()
+        compose.onNodeWithText("Open the setting").assertExists()
+        compose.onAllNodesWithText("ON GRAPHENEOS").assertCountEquals(0)
+    }
+
+    @Test
+    fun theNetworkStepShowsItsHintOnGrapheneOs() {
+        show(stepState(SetupStep.NETWORK, grapheneOs = true))
+        compose.onNodeWithText("ON GRAPHENEOS ONLY").assertExists()
+        compose.onNodeWithText("Network: off").assertExists()
+        compose.onNodeWithText("Open the app’s settings").assertExists()
+    }
+
+    @Test
+    fun theNetworkStepHasNoHintElsewhere() {
+        show(stepState(SetupStep.NETWORK, grapheneOs = false))
+        compose.onAllNodesWithText("ON GRAPHENEOS ONLY").assertCountEquals(0)
+    }
+
+    @Test
+    fun theBatteryStepNamesTheSetting() {
+        show(stepState(SetupStep.BATTERY))
+        compose.onNodeWithText("Battery: Optimised").assertExists()
+        compose.onNodeWithText("Set to Unrestricted").assertExists()
+        compose.onNodeWithText("Step 6 of 7").assertExists()
+    }
+
+    @Test
+    fun theNotificationsStepHasItsTexts() {
+        show(stepState(SetupStep.POST_NOTIFICATIONS))
+        compose.onNodeWithText("Show what is going on").assertExists()
+        compose.onNodeWithText("Allow notifications").assertExists()
+    }
+
+    @Test
+    fun theModelsStepSaysTheSizeFromTheFix() {
+        show(stepState(SetupStep.MODELS))
+        val size = Formatter.formatShortFileSize(RuntimeEnvironment.getApplication(), 441_000_000L)
+        compose
+            .onNodeWithText("two models once: $size, over Wi-Fi only.", substring = true)
+            .assertExists()
+        compose.onNodeWithText("Not downloaded").assertExists()
+        compose.onNodeWithText("Download over Wi-Fi").assertExists()
+    }
+
+    @Test
+    fun aConsentedDownloadThatIsNotReadyWaitsForWifi() {
+        show(stepState(SetupStep.MODELS, consented = true))
+        compose.onNodeWithText("Waiting for Wi-Fi").assertExists()
+    }
+
+    @Test
+    fun aMetStepShowsContinueInsteadOfSkipAndTheMetState() {
+        show(stepState(SetupStep.READ_MEDIA_AUDIO, met = true))
+        compose.onNodeWithText("Allowed").assertExists()
+        compose.onNodeWithText("Continue").assertExists()
+        compose.onAllNodesWithText("Skip").assertCountEquals(0)
+        compose.onAllNodesWithText("Allow music access").assertCountEquals(0)
+    }
+
+    @Test
+    fun afterTwoRefusalsTheButtonOpensTheAppsSettingsPage() {
+        show(stepState(SetupStep.READ_MEDIA_AUDIO, fix = Fix.AppSettings))
+        compose.onNodeWithText("Open the app’s settings").assertExists()
+        compose.onAllNodesWithText("Allow music access").assertCountEquals(0)
+    }
+
+    @Test
+    fun theBatteryButtonKeepsItsOwnLabelWhileItOpensTheSettings() {
+        show(stepState(SetupStep.BATTERY, fix = Fix.AppSettings))
+        compose.onNodeWithText("Set to Unrestricted").assertExists()
+    }
+
+    @Test
+    fun theCountFollowsTheStepsThatApply() {
+        val steps = SetupStep.entries - SetupStep.NETWORK
+        show(stepState(SetupStep.BATTERY, steps = steps))
+        compose.onNodeWithText("Step 5 of 6").assertExists()
+    }
+
+    @Test
+    fun skipAndContinueCallBack() {
+        show(stepState(SetupStep.READ_MEDIA_AUDIO))
+        compose.onNodeWithText("Skip").performClick()
+        assertEquals(1, advanced)
+    }
+
+    @Test
+    fun continueCallsBackWhenTheStepIsMet() {
+        show(stepState(SetupStep.MANAGE_MEDIA, met = true))
+        compose.onNodeWithText("Continue").performClick()
+        assertEquals(1, advanced)
+        assertEquals(emptyList<Fix>(), fixes)
+    }
+
+    @Test
+    fun thePrimaryButtonHandsOverTheStepsFix() {
+        val state = stepState(SetupStep.READ_MEDIA_AUDIO)
+        show(state)
+        compose.onNodeWithText("Allow music access").performClick()
+        assertEquals(listOf(state.current.fix), fixes)
+        assertEquals(0, advanced)
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun theTextsAreGermanWithTheGermanLocale() {
+        show(stepState(SetupStep.READ_MEDIA_AUDIO))
+        compose.onNodeWithText("Schritt 1 von 7").assertExists()
+        compose.onNodeWithText("Finde deine Songs").assertExists()
+        compose.onNodeWithText("Noch nicht erlaubt").assertExists()
+        compose.onNodeWithText("Überspringen").assertExists()
+        compose.onNodeWithText("Musikzugriff erlauben").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun theGermanHintLabelIsUpperCase() {
+        show(stepState(SetupStep.ACCESS_MEDIA_LOCATION))
+        compose.onNodeWithText("WAS ANDROID ZEIGT").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "night")
+    fun theDarkThemeDrawsTheSameStep() {
+        compose.setContent {
+            TiggidyTheme {
+                SetupStepScreen(stepState(SetupStep.BATTERY), onFix = {}, onAdvance = {})
+            }
+        }
+        compose.onNodeWithText("Let it work while charging").assertExists()
+    }
+}

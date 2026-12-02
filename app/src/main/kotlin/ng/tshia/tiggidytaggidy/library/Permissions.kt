@@ -10,8 +10,10 @@ import android.provider.Settings
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
+import androidx.annotation.StringRes
 import androidx.core.net.toUri
 import java.io.FileDescriptor
+import ng.tshia.tiggidytaggidy.R
 
 /** Where the user grants a [Requirement]. */
 enum class GrantPath {
@@ -25,18 +27,45 @@ enum class GrantPath {
     APP_SETTINGS,
 }
 
-/** A permission the app needs, and the way the user grants it ([grant]). */
-enum class Requirement(val permission: String, val grant: GrantPath) {
-    READ_MEDIA_AUDIO(Manifest.permission.READ_MEDIA_AUDIO, GrantPath.RUNTIME_DIALOG),
-    ACCESS_MEDIA_LOCATION(Manifest.permission.ACCESS_MEDIA_LOCATION, GrantPath.RUNTIME_DIALOG),
-    MANAGE_MEDIA("android.permission.MANAGE_MEDIA", GrantPath.MANAGE_MEDIA_SETTINGS),
-    POST_NOTIFICATIONS(Manifest.permission.POST_NOTIFICATIONS, GrantPath.RUNTIME_DIALOG),
+/**
+ * A permission the app needs, the way the user grants it ([grant]) and the string that names it to
+ * the user ([label]).
+ */
+enum class Requirement(
+    val permission: String,
+    val grant: GrantPath,
+    @StringRes val label: Int,
+) {
+    READ_MEDIA_AUDIO(
+        Manifest.permission.READ_MEDIA_AUDIO,
+        GrantPath.RUNTIME_DIALOG,
+        R.string.requirement_read_media_audio,
+    ),
+    ACCESS_MEDIA_LOCATION(
+        Manifest.permission.ACCESS_MEDIA_LOCATION,
+        GrantPath.RUNTIME_DIALOG,
+        R.string.requirement_access_media_location,
+    ),
+    MANAGE_MEDIA(
+        "android.permission.MANAGE_MEDIA",
+        GrantPath.MANAGE_MEDIA_SETTINGS,
+        R.string.requirement_manage_media,
+    ),
+    POST_NOTIFICATIONS(
+        Manifest.permission.POST_NOTIFICATIONS,
+        GrantPath.RUNTIME_DIALOG,
+        R.string.requirement_post_notifications,
+    ),
 
     /**
      * GrapheneOS's Network permission. Without it no job with a network constraint starts (see
      * spikes/job-start).
      */
-    INTERNET(Manifest.permission.INTERNET, GrantPath.APP_SETTINGS),
+    INTERNET(
+        Manifest.permission.INTERNET,
+        GrantPath.APP_SETTINGS,
+        R.string.requirement_internet,
+    ),
 }
 
 /** Which requirements are granted, and whether the device runs GrapheneOS. */

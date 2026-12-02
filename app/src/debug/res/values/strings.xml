@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="queue_debug_label">Tiggidy queue (debug)</string>
-    <string name="setup_debug_label">Tiggidy setup (debug)</string>
-    <string name="model_bench_label">Tiggidy model bench (debug)</string>
-    <string name="model_bench_running">running %1$s…</string>
-    <string name="models_debug_label">Tiggidy models (debug)</string>
-    <string name="lyrics_debug_label">Tiggidy lyrics (debug)</string>
-    <string name="models_consent">Consent</string>
-    <string name="models_download">Download (Wi-Fi job)</string>
-    <string name="models_download_now">Download now (any network)</string>
-    <string name="models_delete">Delete</string>
-    <string name="models_run">Run models</string>
+    <string name="queue_debug_label" translatable="false">Tiggidy queue (debug)</string>
+    <string name="setup_debug_label" translatable="false">Tiggidy setup (debug)</string>
+    <string name="model_bench_label" translatable="false">Tiggidy model bench (debug)</string>
+    <string name="model_bench_running" translatable="false">running %1$s…</string>
+    <string name="models_debug_label" translatable="false">Tiggidy models (debug)</string>
+    <string name="lyrics_debug_label" translatable="false">Tiggidy lyrics (debug)</string>
+    <string name="models_consent" translatable="false">Consent</string>
+    <string name="models_download" translatable="false">Download (Wi-Fi job)</string>
+    <string name="models_download_now" translatable="false">Download now (any network)</string>
+    <string name="models_delete" translatable="false">Delete</string>
+    <string name="models_run" translatable="false">Run models</string>
     <item name="models_state" type="id" />
     <item name="models_job" type="id" />
     <item name="models_consent" type="id" />

@@ -43,11 +43,11 @@ class PermissionNotifierTest {
         assertEquals("notices", notification.channelId)
         assertEquals("Tiggidy Taggidy is paused", text(notification, "android.title"))
         assertEquals(
-            "Missing: MANAGE_MEDIA, POST_NOTIFICATIONS",
+            "Missing: Media management, Notifications",
             text(notification, "android.text"),
         )
         assertEquals(
-            "Missing: MANAGE_MEDIA, POST_NOTIFICATIONS",
+            "Missing: Media management, Notifications",
             text(notification, "android.bigText"),
         )
         assertTrue(notification.flags and Notification.FLAG_AUTO_CANCEL != 0)
@@ -89,7 +89,7 @@ class PermissionNotifierTest {
         grant()
         notifier.show(listOf(Requirement.MANAGE_MEDIA, Requirement.POST_NOTIFICATIONS))
         notifier.show(listOf(Requirement.READ_MEDIA_AUDIO))
-        assertEquals("Missing: READ_MEDIA_AUDIO", text(posted().single(), "android.text"))
+        assertEquals("Missing: Music access", text(posted().single(), "android.text"))
     }
 
     @Test

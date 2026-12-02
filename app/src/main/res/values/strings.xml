@@ -1,5 +1,106 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Tiggidy Taggidy</string>
-    <string name="day_one">Day 1: release %1$d, Rust core %2$d</string>
+
+    <!-- Titles of the four destinations -->
+    <string name="title_list">Songs</string>
+    <string name="title_song">Song</string>
+    <string name="title_settings">Settings</string>
+
+    <!-- Names of the requirements, as the notices list them -->
+    <string name="requirement_read_media_audio">Music access</string>
+    <string name="requirement_access_media_location">Media location</string>
+    <string name="requirement_manage_media">Media management</string>
+    <string name="requirement_post_notifications">Notifications</string>
+    <string name="requirement_internet">Network</string>
+
+    <!-- Notifications of library and pipeline -->
+    <string name="channel_progress">Progress</string>
+    <string name="channel_notices">Notices</string>
+    <string name="channel_alignment">Alignment</string>
+    <string name="notification_progress_title">Tagging songs</string>
+    <plurals name="notification_progress_text">
+        <item quantity="one">%1$d done, %2$d left</item>
+        <item quantity="other">%1$d done, %2$d left</item>
+    </plurals>
+    <string name="notification_paused_title">Tiggidy Taggidy is paused</string>
+    <string name="notification_paused_text">Missing: %1$s</string>
+    <plurals name="notification_battery_title">
+        <item quantity="one">Battery setting needed to align %1$d song</item>
+        <item quantity="other">Battery setting needed to align %1$d songs</item>
+    </plurals>
+    <string name="notification_battery_text">Settings → Apps → Tiggidy Taggidy → Battery: Unrestricted</string>
+    <string name="notification_aligning">Aligning lyrics</string>
+    <string name="notification_aligning_song">Aligning lyrics: %1$s (%2$d of %3$d)</string>
+    <string name="notification_cancel">Cancel</string>
+    <string name="notification_models_title">Alignment stopped</string>
+    <string name="notification_models_text">The lyrics models are missing or broken: %1$s</string>
+
+    <!-- Setup: the frame of every step -->
+    <string name="setup_step_count">Step %1$d of %2$d</string>
+    <string name="setup_skip">Skip</string>
+    <string name="setup_continue">Continue</string>
+    <string name="setup_action_app_settings">Open the app’s settings</string>
+
+    <!-- Setup step 1: music access -->
+    <string name="setup_music_title">Find your songs</string>
+    <string name="setup_music_text">Tiggidy Taggidy reads the songs in Music and Download to see what each one is missing.</string>
+    <string name="setup_music_action">Allow music access</string>
+    <string name="setup_music_state_off">Not allowed yet</string>
+    <string name="setup_music_state_on">Allowed</string>
+
+    <!-- Setup step 2: media location -->
+    <string name="setup_location_title">Write without asking, part 1</string>
+    <string name="setup_location_text">Together with the next step, this lets the app write lyrics into your songs without a question for every file.</string>
+    <string name="setup_location_hint_label">What Android shows</string>
+    <string name="setup_location_hint">The dialog asks about “Photos and videos”. That is how Android words this permission; the app only touches songs.</string>
+    <string name="setup_location_action">Allow</string>
+    <string name="setup_location_state_off">Not allowed yet</string>
+    <string name="setup_location_state_on">Allowed</string>
+
+    <!-- Setup step 3: media management -->
+    <string name="setup_manage_title">Write without asking, part 2</string>
+    <string name="setup_manage_text">Switch on “Media management” for Tiggidy Taggidy, so lyrics and tags are written in the background.</string>
+    <string name="setup_manage_hint_label">On GrapheneOS</string>
+    <string name="setup_manage_hint">GrapheneOS shows its own dialog first. Confirm it, then switch the app on in the list.</string>
+    <string name="setup_manage_action">Open the setting</string>
+    <string name="setup_manage_state_off">Switched off</string>
+    <string name="setup_manage_state_on">Switched on</string>
+
+    <!-- Setup step 4: notifications -->
+    <string name="setup_notifications_title">Show what is going on</string>
+    <string name="setup_notifications_text">A notification shows while lyrics are aligned, and tells you when a setting is missing.</string>
+    <string name="setup_notifications_action">Allow notifications</string>
+    <string name="setup_notifications_state_off">Not allowed yet</string>
+    <string name="setup_notifications_state_on">Allowed</string>
+
+    <!-- Setup step 5: network (GrapheneOS) -->
+    <string name="setup_network_title">Let it reach the network</string>
+    <string name="setup_network_text">Lyrics are looked up at LRCLIB, and the lyrics models are downloaded once. Keep the Network permission on.</string>
+    <string name="setup_network_hint_label">On GrapheneOS only</string>
+    <string name="setup_network_hint">Storage Scopes does not work with this app. Leave it off.</string>
+    <string name="setup_network_state_off">Network: off</string>
+    <string name="setup_network_state_on">Network: on</string>
+
+    <!-- Setup step 6: battery -->
+    <string name="setup_battery_title">Let it work while charging</string>
+    <string name="setup_battery_text">Aligning lyrics takes about 12 minutes per song. Android allows that in the background only with the battery setting “Unrestricted”.</string>
+    <string name="setup_battery_action">Set to Unrestricted</string>
+    <string name="setup_battery_state_off">Battery: Optimised</string>
+    <string name="setup_battery_state_on">Battery: Unrestricted</string>
+
+    <!-- Setup step 7: models -->
+    <string name="setup_models_title">Get the lyrics models</string>
+    <string name="setup_models_text">To time lyrics on the phone itself, the app downloads two models once: %1$s, over Wi-Fi only.</string>
+    <string name="setup_models_action">Download over Wi-Fi</string>
+    <string name="setup_models_state_off">Not downloaded</string>
+    <string name="setup_models_state_waiting">Waiting for Wi-Fi</string>
+    <string name="setup_models_state_on">Downloaded</string>
+
+    <!-- The first scan -->
+    <string name="scan_title">Reading songs</string>
+    <string name="scan_of">of %1$d</string>
+    <string name="scan_progress">Progress: %1$d of %2$d</string>
+    <string name="scan_text">The app looks into every song in Music and Download once, to see what it has and what it lacks.</string>
+    <string name="scan_hint">You can leave the app. The reading goes on in the background, and the list is here when you come back.</string>
 </resources>

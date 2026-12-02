@@ -43,7 +43,11 @@ class BatteryNotifier(private val context: Context) : BatteryNotice {
 
     override fun show(waiting: Int) {
         val title =
-            "Battery setting needed to align $waiting ${if (waiting == 1) "song" else "songs"}"
+            context.resources.getQuantityString(
+                R.plurals.notification_battery_title,
+                waiting,
+                waiting,
+            )
         val granted =
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
@@ -52,9 +56,13 @@ class BatteryNotifier(private val context: Context) : BatteryNotice {
             return
         }
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Notices", NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(
+                CHANNEL,
+                context.getString(R.string.channel_notices),
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ),
         )
-        val text = "Settings → Apps → Tiggidy Taggidy → Battery: Unrestricted"
+        val text = context.getString(R.string.notification_battery_text)
         val notification =
             NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)

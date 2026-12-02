@@ -1,0 +1,44 @@
+package ng.tshia.tiggidytaggidy.shell
+
+import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import ng.tshia.tiggidytaggidy.R
+
+/**
+ * The frame of the four destinations: the system's back gesture (predictive back) pops
+ * [navigator]'s stack, and every destination sits inside the safe area, so nothing is drawn under
+ * the status bar, the navigation bar, the display cutout or the keyboard. [setup] draws the setup;
+ * the other destinations are placeholders until their screens are built.
+ */
+@Composable
+fun TiggidyShell(navigator: Navigator, setup: @Composable () -> Unit) {
+    BackHandler(enabled = navigator.canGoBack) { navigator.back() }
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+            when (navigator.current) {
+                Destination.Setup -> setup()
+                Destination.List -> PlaceholderScreen(R.string.title_list)
+                is Destination.Song -> PlaceholderScreen(R.string.title_song)
+                Destination.Settings -> PlaceholderScreen(R.string.title_settings)
+            }
+        }
+    }
+}
+
+/** A destination that is not built yet: only its title. */
+@Composable
+fun PlaceholderScreen(@StringRes title: Int) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(stringResource(title), style = MaterialTheme.typography.headlineMedium)
+    }
+}
