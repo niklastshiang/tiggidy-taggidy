@@ -24,7 +24,8 @@ const MMS_FILE: &str = "mms.onnx";
 ///
 /// `NoText` for text without alignable lines (before anything is read); `Audio` when the
 /// descriptor cannot be duplicated or the song not decoded; `Model` for a missing model file, a
-/// runtime that does not load or a network that fails; `Cancelled` when `cancel` is set.
+/// runtime that does not load or a network that fails; `LowConfidence` when the song's mean
+/// confidence is below the floor; `Cancelled` when `cancel` is set.
 pub fn align_with_library(
     library: &Path,
     fd: i32,
@@ -35,7 +36,7 @@ pub fn align_with_library(
     cancel: &CancelToken,
 ) -> Result<Aligned, LyricsError> {
     align_passes_with_library(library, fd, hint, text, models_dir, progress, cancel)
-        .map(|passes| passes.aligned)
+        .and_then(Passes::into_aligned)
 }
 
 /// As `align_with_library`, with each pass's start per line next to the result (for the host

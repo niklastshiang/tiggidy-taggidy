@@ -298,6 +298,15 @@ Python alignment; no code changed):
   written). Verify: `scripts/check.sh task`. Files: `core/src/lyrics/`, `pipeline/AlignmentLoop.kt`,
   their tests. Before pipeline-7. Size: S
 
+- **Done 2026-12-02** (Sonnet subagent, reviewed here; tests first): `core/src/lyrics/align.rs`:
+  `CONFIDENCE_FLOOR` 0.05, `LyricsError::LowConfidence`, the pure `confidence_below_floor` (mean
+  of pass A's confidence over the lines that were aligned), `Passes::low_confidence` and
+  `into_aligned`, so `align_lyrics` reports the error while the evaluation tooling still gets
+  both passes. No aligned line at all counts as low (practically unreachable after `NoText`).
+  `AlignmentLoop` treats it as `NoText`. Tests: 4 in `core/tests/lyrics_align.rs`, 1 in
+  `AlignmentLoopTest`. Rust coverage 96.5 %. Not run on the phone with a silent song yet
+  (pipeline-7).
+
 ### pipeline-7: Phone check
 
 - Acceptance: success criteria 2, 3 and 5 of the spec on the Pixel 6 (real downloads; time, peak

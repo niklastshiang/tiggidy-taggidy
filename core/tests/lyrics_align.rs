@@ -9,7 +9,8 @@ use std::sync::{Arc, Mutex};
 
 use tiggidy_core::audio::Pcm;
 use tiggidy_core::lyrics::align::{
-    Aligned, CancelToken, LyricsError, Progress, SpeechNetwork, align_decoded, align_decoded_passes,
+    Aligned, CancelToken, LyricsError, Passes, Progress, SpeechNetwork, align_decoded,
+    align_decoded_passes, confidence_below_floor,
 };
 use tiggidy_core::lyrics::ctc::LABELS;
 use tiggidy_core::lyrics::separate::{
@@ -530,5 +531,64 @@ fn the_error_texts_say_what_failed() {
     assert!(LyricsError::Audio("x".into()).to_string().contains('x'));
     assert!(LyricsError::Model("y".into()).to_string().contains('y'));
     assert_ne!(LyricsError::NoText.to_string(), "");
+    assert_ne!(LyricsError::LowConfidence.to_string(), "");
     assert_ne!(LyricsError::Cancelled.to_string(), "");
+}
+
+#[test]
+fn the_floor_is_at_a_mean_of_0_05() {
+    assert!(confidence_below_floor([Some(0.049)]));
+    assert!(!confidence_below_floor([Some(0.05)]));
+    // The mean decides, not a single line.
+    assert!(!confidence_below_floor([Some(0.0), Some(0.2)]));
+    assert!(confidence_below_floor([Some(0.0), Some(0.09)]));
+}
+
+#[test]
+fn lines_without_text_do_not_count_and_no_aligned_line_is_low() {
+    assert!(!confidence_below_floor([None, Some(0.05), None]));
+    assert!(confidence_below_floor([None, Some(0.049), None]));
+    assert!(confidence_below_floor([None, None]));
+    assert!(confidence_below_floor(std::iter::empty()));
+}
+
+#[test]
+fn a_low_mean_gives_low_confidence_and_no_timestamps() {
+    let passes = |low_confidence| Passes {
+        aligned: Aligned {
+            lines: Vec::new(),
+            timed_share: 0.0,
+        },
+        low_confidence,
+        vocals_ms: Vec::new(),
+        mix_ms: Vec::new(),
+    };
+    assert_eq!(passes(true).into_aligned(), Err(LyricsError::LowConfidence));
+    assert!(passes(false).into_aligned().is_ok());
+}
+
+#[test]
+fn a_song_without_speech_is_low_confidence_but_the_passes_are_still_there() {
+    let silent = || Script::new([Vec::new(), Vec::new()], 2);
+    let error = align_decoded(
+        song(TWELVE_SECONDS),
+        0,
+        &lines(TEXT),
+        Echo::new(),
+        || Ok(silent()),
+        &recorder(None),
+        &CancelToken::new(),
+    );
+    assert_eq!(error, Err(LyricsError::LowConfidence));
+    let passes = align_decoded_passes(
+        song(TWELVE_SECONDS),
+        0,
+        &lines(TEXT),
+        Echo::new(),
+        || Ok(silent()),
+        &recorder(None),
+        &CancelToken::new(),
+    )
+    .expect("the passes");
+    assert!(passes.low_confidence);
 }

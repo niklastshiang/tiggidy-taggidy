@@ -67,8 +67,8 @@ enum class LoopEnd {
  * The foreground service's work (SPEC-pipeline, *The service's loop*): the songs the memory marks
  * as waiting, one at a time, each tried at most once per loop; the plug state is read again before
  * every song. An aligned song is written like synced lyrics, lines without a time as plain text
- * (decision 3a). `NoText` counts as nothing found, `Audio` as a failed file, `Model` stops the
- * loop.
+ * (decision 3a). `NoText` and `LowConfidence` count as nothing found, `Audio` as a failed file,
+ * `Model` stops the loop.
  */
 class AlignmentLoop(
     private val library: Library,
@@ -164,7 +164,8 @@ class AlignmentLoop(
     private fun failed(waiting: WaitingSong, e: LyricsException): LoopEnd? {
         Log.i(TAG, "${waiting.song.displayName}: ${e.javaClass.simpleName} ${e.message}")
         return when (e) {
-            is LyricsException.NoText -> {
+            is LyricsException.NoText,
+            is LyricsException.LowConfidence -> {
                 memory.remember(waiting.song.uri, waiting.stamp, Memory.NoLyrics(1u, today()))
                 null
             }

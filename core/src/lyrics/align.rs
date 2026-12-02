@@ -24,6 +24,9 @@ pub const PIECE_SAMPLES: usize = 160_000;
 pub const MIN_PIECE_SAMPLES: usize = 400;
 /// Two starts at most this far apart (in milliseconds, inclusive) agree.
 pub const AGREEMENT_MS: u64 = 1000;
+/// A song whose mean confidence over its aligned lines is below this gets no timestamps
+/// (SPEC-lyrics, "The floor on the song's confidence"; the silent test song has 0.01).
+pub const CONFIDENCE_FLOOR: f64 = 0.05;
 /// Added to the variance of a piece before the square root (the spike's `1e-7`).
 const VARIANCE_EPSILON: f32 = 1e-7;
 
@@ -36,6 +39,8 @@ pub enum LyricsError {
     Model(String),
     /// The text has nothing to align, or is too long for the song.
     NoText,
+    /// The mean confidence over the aligned lines is below `CONFIDENCE_FLOOR`: no timestamps.
+    LowConfidence,
     /// The caller cancelled.
     Cancelled,
 }
@@ -46,6 +51,7 @@ impl fmt::Display for LyricsError {
             Self::Audio(why) => write!(f, "audio: {why}"),
             Self::Model(why) => write!(f, "model: {why}"),
             Self::NoText => write!(f, "the lyrics cannot be aligned with this song"),
+            Self::LowConfidence => write!(f, "the song's alignment confidence is too low"),
             Self::Cancelled => write!(f, "alignment was cancelled"),
         }
     }
@@ -103,11 +109,41 @@ pub struct Aligned {
 pub struct Passes {
     /// What `align_decoded` returns.
     pub aligned: Aligned,
+    /// Whether the song's mean confidence is below `CONFIDENCE_FLOOR`; `into_aligned` turns it
+    /// into `LowConfidence`. The evaluation tooling reads the passes whatever it says.
+    pub low_confidence: bool,
     /// Pass A's (vocals) start per line in milliseconds, `leading_offset_ms` subtracted, agreed or
     /// not; `None` for a line without letters.
     pub vocals_ms: Vec<Option<u32>>,
     /// Pass B's (mix) start per line, as `vocals_ms`.
     pub mix_ms: Vec<Option<u32>>,
+}
+
+impl Passes {
+    /// The result, or `LowConfidence` when the song's mean confidence is below the floor.
+    ///
+    /// # Errors
+    ///
+    /// `LowConfidence`, as above.
+    pub fn into_aligned(self) -> Result<Aligned, LyricsError> {
+        if self.low_confidence {
+            Err(LyricsError::LowConfidence)
+        } else {
+            Ok(self.aligned)
+        }
+    }
+}
+
+/// Whether the mean of the confidences of the aligned lines (`Some`; a line with no text left for
+/// MMS is `None` and does not count) is below `CONFIDENCE_FLOOR`. With no aligned line at all
+/// there is nothing to trust, which counts as low, as `NoText` does for text with nothing to align.
+#[must_use]
+pub fn confidence_below_floor(confidences: impl IntoIterator<Item = Option<f64>>) -> bool {
+    let (sum, count) = confidences
+        .into_iter()
+        .flatten()
+        .fold((0.0_f64, 0_u32), |(sum, count), c| (sum + c, count + 1));
+    count == 0 || sum / f64::from(count) < CONFIDENCE_FLOOR
 }
 
 /// Where a long run reports to; Kotlin implements it.
@@ -254,7 +290,7 @@ fn agreed(a: u64, b: u64) -> bool {
 /// # Errors
 ///
 /// `Audio` for audio that is not 44.1 kHz stereo; `Model` when a network fails; `NoText` when the
-/// text needs more frames than the song has; `Cancelled` when `cancel` is set between two steps.
+/// text needs more frames than the song has; `LowConfidence` below the floor; `Cancelled` when `cancel` is set between two steps.
 pub fn align_decoded<N: Network, S: SpeechNetwork>(
     decoded: Pcm,
     leading_offset_ms: u32,
@@ -273,7 +309,7 @@ pub fn align_decoded<N: Network, S: SpeechNetwork>(
         progress,
         cancel,
     )
-    .map(|passes| passes.aligned)
+    .and_then(Passes::into_aligned)
 }
 
 /// As `align_decoded`, with each pass's start per line next to the result (the host evaluation
@@ -349,7 +385,10 @@ pub fn align_decoded_passes<N: Network, S: SpeechNetwork>(
         })
         .collect();
     let timed = result.iter().filter(|l| l.start_ms.is_some()).count();
+    let low_confidence =
+        confidence_below_floor(aligned_a.iter().map(|a| a.as_ref().map(|a| a.confidence)));
     Ok(Passes {
+        low_confidence,
         aligned: Aligned {
             timed_share: count_f32(timed) / count_f32(result.len()),
             lines: result,
