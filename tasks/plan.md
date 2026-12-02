@@ -54,7 +54,7 @@ the screens, the emulator checkpoint and the phone.
       service; `PipelineMemory.forget`; the service's progress state
 - [x] app-shell-1: the settings store (bar items, grouping, existing songs, check interval) and its
       effects on `library` and `pipeline`
-- [ ] app-shell-2: the index table, `QueueDatabase` upgrade 2 → 3 with songs in it, write and read
+- [x] app-shell-2: the index table, `QueueDatabase` upgrade 2 → 3 with songs in it, write and read
       by URI and stamp
 - [ ] app-shell-3: filling the index: the first scan with progress, the `RowListener`, after
       `pipeline` writes, on return to the app; thumbnails into the cache

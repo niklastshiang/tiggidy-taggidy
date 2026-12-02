@@ -6,7 +6,8 @@ import android.database.sqlite.SQLiteOpenHelper
 
 /**
  * SQLite file behind the song queue and `pipeline`'s memory; a null [name] gives an in-memory
- * database. Version 2 (pipeline-2) adds the `pipeline` table.
+ * database. Version 2 (pipeline-2) adds the `pipeline` table, version 3 (app-shell-2) the
+ * `song_index` table.
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -32,10 +33,12 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
             "CREATE TABLE generations (volume TEXT PRIMARY KEY, generation INTEGER NOT NULL)",
         )
         createPipeline(db)
+        createIndex(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) createPipeline(db)
+        if (oldVersion < 3) createIndex(db)
     }
 
     /**
@@ -62,10 +65,54 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         )
     }
 
+    /**
+     * The app's index (SPEC-app-shell, *The index*): per in-scope song the facts of its file, read
+     * once, so the list, the bar and the song view are drawn without opening it. Keyed by URI and
+     * valid for the stamp it holds.
+     */
+    private fun createIndex(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE song_index (
+                uri TEXT PRIMARY KEY,
+                size INTEGER NOT NULL,
+                date_modified INTEGER NOT NULL,
+                generation_modified INTEGER NOT NULL,
+                title TEXT,
+                artist TEXT,
+                album TEXT,
+                album_artist TEXT,
+                year INTEGER,
+                track_number INTEGER,
+                genre TEXT,
+                mood TEXT,
+                bpm INTEGER,
+                duration_ms INTEGER NOT NULL,
+                has_cover INTEGER NOT NULL,
+                cover_width INTEGER,
+                cover_height INTEGER,
+                cover_mime TEXT,
+                lyrics TEXT NOT NULL,
+                codec TEXT NOT NULL,
+                bitrate_kbps INTEGER,
+                sample_rate_hz INTEGER,
+                bit_depth INTEGER,
+                channels INTEGER,
+                light TEXT NOT NULL,
+                date_added INTEGER NOT NULL,
+                origin TEXT NOT NULL,
+                thumbnail TEXT
+            )
+            """
+                .trimIndent(),
+        )
+        db.execSQL("CREATE INDEX song_index_date_added ON song_index (date_added)")
+    }
+
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 2
+        private const val VERSION = 3
 
         @Volatile private var shared: QueueDatabase? = null
 

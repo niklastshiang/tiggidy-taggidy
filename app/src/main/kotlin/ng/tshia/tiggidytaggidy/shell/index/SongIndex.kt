@@ -1,0 +1,216 @@
+package ng.tshia.tiggidytaggidy.shell.index
+
+import android.content.ContentValues
+import android.database.Cursor
+import android.database.sqlite.SQLiteDatabase
+import android.net.Uri
+import ng.tshia.tiggidytaggidy.core.Codec
+import ng.tshia.tiggidytaggidy.core.CoverInfo
+import ng.tshia.tiggidytaggidy.core.FileFacts
+import ng.tshia.tiggidytaggidy.core.Light
+import ng.tshia.tiggidytaggidy.core.LyricsState
+import ng.tshia.tiggidytaggidy.core.SongDetails
+import ng.tshia.tiggidytaggidy.core.SongTags
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+
+/** Which lyrics a song carries; the lines themselves are not kept in the index. */
+enum class LyricsStatus {
+    /** Synchronised lyrics (or an LRC text in a tag). */
+    SYNCED,
+    /** The instrumental marker. */
+    INSTRUMENTAL,
+    /** Plain lyrics only. */
+    PLAIN,
+    /** No lyrics. */
+    NONE,
+}
+
+/**
+ * One row of the index (SPEC-app-shell, *The index*): what reading the song once gave (`tags`
+ * details, `quality` facts and light), valid for [stamp]. The bar result is not kept; it is decided
+ * from [toDetails] and the settings when drawn. [thumbnail] is the name of a file in the app's
+ * cache.
+ */
+data class IndexedSong(
+    val uri: Uri,
+    val stamp: FileStamp,
+    val title: String?,
+    val artist: String?,
+    val album: String?,
+    val albumArtist: String?,
+    val year: UShort?,
+    val trackNumber: UInt?,
+    val genre: String?,
+    val mood: String?,
+    val bpm: UInt?,
+    val durationMs: ULong,
+    val cover: CoverInfo?,
+    val lyrics: LyricsStatus,
+    val file: FileFacts,
+    val light: Light,
+    val dateAdded: Long,
+    val origin: Origin,
+    val thumbnail: String?,
+) {
+    /**
+     * The row as `check_bar` takes it. The lyrics lines are not stored: synced lyrics read as an
+     * empty list of lines and plain ones as an empty text, which is all the bar looks at.
+     */
+    fun toDetails(): SongDetails =
+        SongDetails(
+            tags =
+                SongTags(
+                    title,
+                    artist,
+                    album,
+                    durationMs,
+                    LyricsState(
+                        synced = if (lyrics == LyricsStatus.SYNCED) emptyList() else null,
+                        plain = if (lyrics == LyricsStatus.PLAIN) "" else null,
+                        instrumental = lyrics == LyricsStatus.INSTRUMENTAL,
+                    ),
+                ),
+            albumArtist = albumArtist,
+            year = year,
+            trackNumber = trackNumber,
+            genre = genre,
+            mood = mood,
+            bpm = bpm,
+            cover = cover,
+            file = file,
+        )
+}
+
+/** The index table in the queue's database: one row per in-scope song, keyed by URI. */
+class SongIndex(private val db: QueueDatabase) {
+
+    /** Writes [song], replacing the row of the same URI. */
+    fun put(song: IndexedSong) {
+        val row = ContentValues()
+        row.put("uri", song.uri.toString())
+        row.put("size", song.stamp.size)
+        row.put("date_modified", song.stamp.dateModified)
+        row.put("generation_modified", song.stamp.generationModified)
+        row.put("title", song.title)
+        row.put("artist", song.artist)
+        row.put("album", song.album)
+        row.put("album_artist", song.albumArtist)
+        row.put("year", song.year?.toLong())
+        row.put("track_number", song.trackNumber?.toLong())
+        row.put("genre", song.genre)
+        row.put("mood", song.mood)
+        row.put("bpm", song.bpm?.toLong())
+        row.put("duration_ms", song.durationMs.toLong())
+        row.put("has_cover", if (song.cover != null) 1 else 0)
+        row.put("cover_width", song.cover?.width?.toLong())
+        row.put("cover_height", song.cover?.height?.toLong())
+        row.put("cover_mime", song.cover?.mime)
+        row.put("lyrics", song.lyrics.name)
+        row.put("codec", song.file.codec.name)
+        row.put("bitrate_kbps", song.file.audioBitrateKbps?.toLong())
+        row.put("sample_rate_hz", song.file.sampleRateHz?.toLong())
+        row.put("bit_depth", song.file.bitDepth?.toLong())
+        row.put("channels", song.file.channels?.toLong())
+        row.put("light", song.light.name)
+        row.put("date_added", song.dateAdded)
+        row.put("origin", song.origin.name)
+        row.put("thumbnail", song.thumbnail)
+        db.writableDatabase.insertWithOnConflict(
+            TABLE,
+            null,
+            row,
+            SQLiteDatabase.CONFLICT_REPLACE,
+        )
+    }
+
+    /** The row of [uri], or null. */
+    fun get(uri: Uri): IndexedSong? =
+        db.readableDatabase
+            .rawQuery("SELECT * FROM $TABLE WHERE uri = ?", arrayOf(uri.toString()))
+            .use { if (it.moveToFirst()) it.toSong() else null }
+
+    /** Every row, the most recently added song first. */
+    fun all(): List<IndexedSong> =
+        db.readableDatabase
+            .rawQuery("SELECT * FROM $TABLE ORDER BY date_added DESC, uri", null)
+            .use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.toSong()) } }
+
+    /** Removes the row of [uri] (the song is gone); an unknown URI is ignored. */
+    fun delete(uri: Uri) {
+        db.writableDatabase.delete(TABLE, "uri = ?", arrayOf(uri.toString()))
+    }
+
+    /** Whether a row of [uri] exists and was read for exactly [stamp]; false means read again. */
+    fun isCurrent(uri: Uri, stamp: FileStamp): Boolean =
+        db.readableDatabase
+            .rawQuery(
+                """
+                SELECT 1 FROM $TABLE
+                WHERE uri = ? AND size = ? AND date_modified = ? AND generation_modified = ?
+                """
+                    .trimIndent(),
+                arrayOf(
+                    uri.toString(),
+                    stamp.size.toString(),
+                    stamp.dateModified.toString(),
+                    stamp.generationModified.toString(),
+                ),
+            )
+            .use { it.moveToFirst() }
+
+    private fun Cursor.toSong(): IndexedSong {
+        fun text(name: String) = getString(getColumnIndexOrThrow(name))
+
+        fun long(name: String): Long? =
+            getColumnIndexOrThrow(name).let { if (isNull(it)) null else getLong(it) }
+
+        return IndexedSong(
+            uri = Uri.parse(text("uri")),
+            stamp =
+                FileStamp(
+                    getLong(getColumnIndexOrThrow("size")),
+                    getLong(getColumnIndexOrThrow("date_modified")),
+                    getLong(getColumnIndexOrThrow("generation_modified")),
+                ),
+            title = text("title"),
+            artist = text("artist"),
+            album = text("album"),
+            albumArtist = text("album_artist"),
+            year = long("year")?.toUShort(),
+            trackNumber = long("track_number")?.toUInt(),
+            genre = text("genre"),
+            mood = text("mood"),
+            bpm = long("bpm")?.toUInt(),
+            durationMs = checkNotNull(long("duration_ms")).toULong(),
+            cover =
+                if (checkNotNull(long("has_cover")) == 1L) {
+                    CoverInfo(
+                        long("cover_width")?.toUInt(),
+                        long("cover_height")?.toUInt(),
+                        text("cover_mime"),
+                    )
+                } else {
+                    null
+                },
+            lyrics = LyricsStatus.valueOf(text("lyrics")),
+            file =
+                FileFacts(
+                    Codec.valueOf(text("codec")),
+                    long("bitrate_kbps")?.toUInt(),
+                    long("sample_rate_hz")?.toUInt(),
+                    long("bit_depth")?.toUByte(),
+                    long("channels")?.toUByte(),
+                ),
+            light = Light.valueOf(text("light")),
+            dateAdded = checkNotNull(long("date_added")),
+            origin = Origin.valueOf(text("origin")),
+            thumbnail = text("thumbnail"),
+        )
+    }
+
+    private companion object {
+        const val TABLE = "song_index"
+    }
+}

@@ -427,6 +427,25 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
   already runs, the service finishes its loop, as built; stopping the running alignment is the
   user's own act (Cancel). SPEC-app-shell, rule "A dropped item is not worked on", says so.
 
+### app-shell-2: the index table
+
+- **Done 2026-12-02** (Sonnet subagent, reviewed here; tests first): `QueueDatabase` version 3
+  with `song_index` (created on a fresh file, added by `onUpgrade` from 1 and from 2, the other
+  tables untouched) and an index on `date_added`. `shell/index/SongIndex.kt`: `IndexedSong` (the
+  row: `FileStamp`, the tags, duration, `CoverInfo`, `LyricsStatus`, `FileFacts`, `Light`,
+  `DATE_ADDED`, origin, the thumbnail's file name), `SongIndex` (`put`, `get`, `all` newest
+  first, `delete`, `isCurrent(uri, stamp)`). Tests: `SongIndexTest` (16), with the upgrades from
+  hand-built version 1 and version 2 files (queue, generation and waiting text kept). Kotlin
+  coverage 98.2 %.
+- **Chosen where the spec left the shape open:** the row is flat and holds no lyric lines, only
+  `LyricsStatus` (synced, instrumental, plain, none); `toDetails()` rebuilds what `checkBar`
+  takes, so the bar is decided from the row and the settings without the file. The song view's
+  synced lines (app-shell-5) therefore need the file read again. The light is stored, its reasons
+  are recomputed from the stored facts. A cover can exist with unknown size (`has_cover`).
+  `DATE_ADDED` is not on `Song`: the scan (app-shell-3) supplies it. The origin is a copy of the
+  queue's.
+- **Not measured:** writing and reading 724 rows (phone, criterion 3).
+
 ### app-shell-7: the drawings
 
 - **Done and approved by the owner on 2026-12-02** ("Sieht gut aus", then "Perfekt"), drawn ahead

@@ -1,0 +1,319 @@
+package ng.tshia.tiggidytaggidy.shell.index
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.net.Uri
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.core.Codec
+import ng.tshia.tiggidytaggidy.core.CoverInfo
+import ng.tshia.tiggidytaggidy.core.FileFacts
+import ng.tshia.tiggidytaggidy.core.ItemState
+import ng.tshia.tiggidytaggidy.core.Light
+import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.core.checkBar
+import ng.tshia.tiggidytaggidy.core.qualityMet
+import ng.tshia.tiggidytaggidy.core.qualityVerdict
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.pipeline.WaitingSong
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+@RunWith(RobolectricTestRunner::class)
+class SongIndexTest {
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val name = "index-test-${System.nanoTime()}.db"
+    private lateinit var db: QueueDatabase
+    private lateinit var index: SongIndex
+
+    @Before
+    fun open() {
+        db = QueueDatabase(context, name)
+        index = SongIndex(db)
+    }
+
+    @After
+    fun cleanUp() {
+        db.close()
+        context.deleteDatabase(name)
+    }
+
+    private fun uri(id: Int): Uri = Uri.parse("content://media/external/audio/media/$id")
+
+    private fun song(id: Int) =
+        Song(uri(id), "Download/", "song$id.mp3", "audio/mpeg", 180_000L, id.toLong())
+
+    private val stamp = FileStamp(1_000, 1_700_000_000, 42)
+
+    private fun full(id: Int, dateAdded: Long = 1_700_000_000L + id) =
+        IndexedSong(
+            uri = uri(id),
+            stamp = stamp,
+            title = "Title $id",
+            artist = "Artist",
+            album = "Album",
+            albumArtist = "Album Artist",
+            year = 1999u.toUShort(),
+            trackNumber = 7u,
+            genre = "Rock/Shoegaze",
+            mood = "Calm",
+            bpm = 120u,
+            durationMs = 215_000uL,
+            cover = CoverInfo(1200u, 1180u, "image/jpeg"),
+            lyrics = LyricsStatus.SYNCED,
+            file = FileFacts(Codec.FLAC, 900u, 44_100u, 16u.toUByte(), 2u.toUByte()),
+            light = Light.GREEN,
+            dateAdded = dateAdded,
+            origin = Origin.NEW,
+            thumbnail = "thumb-$id.jpg",
+        )
+
+    private fun bare(id: Int) =
+        IndexedSong(
+            uri = uri(id),
+            stamp = stamp,
+            title = null,
+            artist = null,
+            album = null,
+            albumArtist = null,
+            year = null,
+            trackNumber = null,
+            genre = null,
+            mood = null,
+            bpm = null,
+            durationMs = 0uL,
+            cover = null,
+            lyrics = LyricsStatus.NONE,
+            file = FileFacts(Codec.OTHER, null, null, null, null),
+            light = Light.RED,
+            dateAdded = 5L,
+            origin = Origin.BACKLOG,
+            thumbnail = null,
+        )
+
+    @Test
+    fun aFullRowRoundTrips() {
+        index.put(full(1))
+        assertEquals(full(1), index.get(uri(1)))
+    }
+
+    @Test
+    fun aRowWithEveryOptionalFieldMissingRoundTrips() {
+        index.put(bare(1))
+        assertEquals(bare(1), index.get(uri(1)))
+    }
+
+    @Test
+    fun aCoverWithoutKnownSizeRoundTrips() {
+        val row = full(1).copy(cover = CoverInfo(null, null, null))
+        index.put(row)
+        assertEquals(row, index.get(uri(1)))
+    }
+
+    @Test
+    fun everyLyricsStatusAndOriginRoundTrips() {
+        LyricsStatus.entries.forEachIndexed { i, status ->
+            index.put(full(i).copy(lyrics = status))
+            assertEquals(status, index.get(uri(i))!!.lyrics)
+        }
+        Origin.entries.forEachIndexed { i, origin ->
+            index.put(full(i).copy(origin = origin))
+            assertEquals(origin, index.get(uri(i))!!.origin)
+        }
+    }
+
+    @Test
+    fun anUnknownUriReadsAsNull() {
+        assertNull(index.get(uri(9)))
+    }
+
+    @Test
+    fun putReplacesTheRowOfTheSameUri() {
+        index.put(full(1))
+        val changed = full(1).copy(title = "New", stamp = FileStamp(2, 3, 4), thumbnail = null)
+        index.put(changed)
+        assertEquals(changed, index.get(uri(1)))
+        assertEquals(listOf(changed), index.all())
+    }
+
+    @Test
+    fun aNewStampIsDetected() {
+        assertFalse(index.isCurrent(uri(1), stamp))
+        index.put(full(1))
+        assertTrue(index.isCurrent(uri(1), stamp))
+        assertFalse(index.isCurrent(uri(1), stamp.copy(size = 1_001)))
+        assertFalse(index.isCurrent(uri(1), stamp.copy(dateModified = 1)))
+        assertFalse(index.isCurrent(uri(1), stamp.copy(generationModified = 43)))
+        assertFalse(index.isCurrent(uri(2), stamp))
+    }
+
+    @Test
+    fun deleteRemovesTheRowAndIgnoresUnknownUris() {
+        index.put(full(1))
+        index.put(full(2))
+        index.delete(uri(1))
+        index.delete(uri(9))
+        assertNull(index.get(uri(1)))
+        assertEquals(listOf(full(2)), index.all())
+    }
+
+    @Test
+    fun allIsOrderedByDateAddedNewestFirst() {
+        index.put(full(1, dateAdded = 100))
+        index.put(full(2, dateAdded = 300))
+        index.put(full(3, dateAdded = 200))
+        assertEquals(listOf(2, 3, 1), index.all().map { it.uri.lastPathSegment!!.toInt() })
+    }
+
+    @Test
+    fun allIsEmptyWithoutRows() {
+        assertEquals(emptyList<IndexedSong>(), index.all())
+    }
+
+    @Test
+    fun rowsSurviveANewDatabaseObjectOnTheSameFile() {
+        index.put(full(1))
+        index.put(bare(2))
+        db.close()
+        db = QueueDatabase(context, name)
+        index = SongIndex(db)
+        assertEquals(listOf(full(1), bare(2)).sortedByDescending { it.dateAdded }, index.all())
+    }
+
+    @Test
+    fun theBarCanBeCheckedFromARowWithoutTheFile() {
+        val details = full(1).toDetails()
+        val verdict = qualityVerdict(details.file)
+        assertEquals(Light.GREEN, verdict.light)
+        val result = checkBar(details, qualityMet(verdict), BarItem.entries)
+        assertTrue(result.meets)
+        val missing = checkBar(bare(1).toDetails(), false, BarItem.entries)
+        assertFalse(missing.meets)
+        assertTrue(missing.items.all { it.state == ItemState.MISSING })
+    }
+
+    @Test
+    fun theDetailsOfARowCarryEveryStoredFact() {
+        val details = full(1).toDetails()
+        assertEquals("Title 1", details.tags.title)
+        assertEquals(215_000uL, details.tags.durationMs)
+        assertEquals(1999u.toUShort(), details.year)
+        assertEquals(CoverInfo(1200u, 1180u, "image/jpeg"), details.cover)
+        assertEquals(emptyList<Any>(), details.tags.lyrics.synced)
+        assertNull(bare(1).toDetails().tags.lyrics.synced)
+        assertTrue(
+            LyricsStatus.INSTRUMENTAL.let { full(1).copy(lyrics = it).toDetails() }
+                .tags
+                .lyrics
+                .instrumental,
+        )
+        assertEquals("", full(1).copy(lyrics = LyricsStatus.PLAIN).toDetails().tags.lyrics.plain)
+    }
+
+    @Test
+    fun aFreshFileHasTheEmptyIndexTable() {
+        assertEquals(0, count(db.readableDatabase, "song_index"))
+    }
+
+    @Test
+    fun theUpgradeFromVersionTwoKeepsQueueGenerationsAndMemory() {
+        val file = freshFile()
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { v2 ->
+            createVersionOne(v2)
+            createPipelineTable(v2)
+            v2.execSQL(
+                "INSERT INTO pipeline VALUES ('${uri(1)}', 1000, 1700000000, 42, " +
+                    "'waiting', 0, 0, 'words', 1)",
+            )
+            v2.version = 2
+        }
+        val upgraded = QueueDatabase(context, name)
+        db = upgraded
+        assertKept(upgraded)
+        assertEquals(0, count(upgraded.readableDatabase, "song_index"))
+        SongIndex(upgraded).put(full(1))
+        assertEquals(full(1), SongIndex(upgraded).get(uri(1)))
+    }
+
+    @Test
+    fun theUpgradeFromVersionOneKeepsTheQueueAndAddsMemoryAndIndex() {
+        val file = freshFile()
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { v1 ->
+            createVersionOne(v1)
+            v1.version = 1
+        }
+        val upgraded = QueueDatabase(context, name)
+        db = upgraded
+        assertEquals(listOf(song(1)), SongQueue(upgraded).next(10))
+        assertEquals(7L, SongQueue(upgraded).storedGeneration("external_primary"))
+        assertEquals(0, count(upgraded.readableDatabase, "song_index"))
+        assertEquals(0, count(upgraded.readableDatabase, "pipeline"))
+        SongIndex(upgraded).put(bare(1))
+        assertEquals(bare(1), SongIndex(upgraded).get(uri(1)))
+    }
+
+    private fun assertKept(upgraded: QueueDatabase) {
+        assertEquals(listOf(song(1)), SongQueue(upgraded).next(10))
+        assertEquals(7L, SongQueue(upgraded).storedGeneration("external_primary"))
+        assertEquals(
+            listOf(WaitingSong(song(1), stamp, "words")),
+            PipelineMemory(upgraded).waiting(),
+        )
+        assertEquals(Memory.Waiting("words"), PipelineMemory(upgraded).recall(uri(1), stamp))
+    }
+
+    private fun freshFile(): java.io.File {
+        db.close()
+        context.deleteDatabase(name)
+        val file = context.getDatabasePath(name)
+        file.parentFile!!.mkdirs()
+        return file
+    }
+
+    private fun createVersionOne(v: SQLiteDatabase) {
+        v.execSQL(
+            """
+            CREATE TABLE songs (uri TEXT PRIMARY KEY, volume TEXT NOT NULL, relative_path TEXT,
+                display_name TEXT, mime_type TEXT, duration_ms INTEGER, generation_added INTEGER,
+                origin TEXT NOT NULL, state TEXT NOT NULL)
+            """
+                .trimIndent(),
+        )
+        v.execSQL("CREATE TABLE generations (volume TEXT PRIMARY KEY, generation INTEGER NOT NULL)")
+        v.execSQL(
+            "INSERT INTO songs VALUES ('${uri(1)}', 'external_primary', 'Download/', " +
+                "'song1.mp3', 'audio/mpeg', 180000, 1, 'BACKLOG', 'QUEUED')",
+        )
+        v.execSQL("INSERT INTO generations VALUES ('external_primary', 7)")
+    }
+
+    private fun createPipelineTable(v: SQLiteDatabase) {
+        v.execSQL(
+            """
+            CREATE TABLE pipeline (uri TEXT PRIMARY KEY, size INTEGER NOT NULL,
+                date_modified INTEGER NOT NULL, generation_modified INTEGER NOT NULL,
+                outcome TEXT NOT NULL, misses INTEGER NOT NULL DEFAULT 0,
+                last_day INTEGER NOT NULL DEFAULT 0, text TEXT, since INTEGER NOT NULL DEFAULT 0)
+            """
+                .trimIndent(),
+        )
+    }
+
+    private fun count(readable: SQLiteDatabase, table: String): Int =
+        readable.rawQuery("SELECT COUNT(*) FROM $table", null).use {
+            it.moveToFirst()
+            it.getInt(0)
+        }
+}
