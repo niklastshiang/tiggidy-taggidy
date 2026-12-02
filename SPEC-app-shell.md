@@ -93,7 +93,9 @@ missing item of the bar is marked as in the list. "Retry" shows for a song whose
   gap" and the marks.
 - **A dropped item is not worked on** (owner, 2026-12-02): with "synced lyrics" dropped, `pipeline`
   neither asks LRCLIB nor aligns, and its service does not start; songs already waiting keep their
-  memory and continue when the item is switched on again. In later versions the same holds for
+  memory and continue when the item is switched on again. A service that already runs when the
+  item is dropped finishes its loop (owner, 2026-12-02: whoever wants the running alignment
+  stopped cancels it themselves, with Cancel on the progress card or the notification). In later versions the same holds for
   their items (no mood model with mood dropped).
 - **Retry** clears the song's memory in `pipeline` (nothing found, failed) and queues it again in
   `library`'s queue (`requeue`, its place by origin as before: new songs before existing ones); it

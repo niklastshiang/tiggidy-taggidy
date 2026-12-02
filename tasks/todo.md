@@ -393,9 +393,9 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
 - **Not covered:** the one line that hands `lyricsWanted` to `AfterRun` in `LibraryWorker.kt`
   (the factory's `afterRun` is only reached after a run with permissions, which Robolectric does
   not grant); `AfterRun`'s own rule is tested in `ForAppShellTest` and `AfterRunTest`.
-- **Open, for the owner:** when synced lyrics are dropped while the alignment service already
-  runs, the service finishes its loop (the spec only says it "does not start"). Stop at once, or
-  let it finish?
+- **Decided (owner, 2026-12-02):** when synced lyrics are dropped while the alignment service
+  already runs, the service finishes its loop, as built; stopping the running alignment is the
+  user's own act (Cancel). SPEC-app-shell, rule "A dropped item is not worked on", says so.
 
 ### app-shell-7: the drawings
 
