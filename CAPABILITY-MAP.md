@@ -12,7 +12,7 @@ index of what exists.
 | `library` *(Kotlin)* | Notice new songs in the media index (`Music/`, `Download/`); the permissions from ADR 0007; the background job; open songs for reading; write tags and `.lrc` files back | — | V1 |
 | `lyrics` | Fetch lyrics from LRCLIB; align plain lyrics with MMS (Demucs only when the first pass is unsure); a confidence per line | `audio`, `models` | V1 |
 | `pipeline` | Per song, decide what is missing, run the modules in order, write the result, remember what was done | `tags`, `lyrics`, `library` | V1 |
-| `app-shell` *(Kotlin)* | The interface: songs and their state, progress, settings, setup of permissions and the model download | `pipeline` | V1 |
+| `app-shell` *(Kotlin)* | The interface: songs and their state, progress, settings, setup of permissions and the model download | `pipeline`, `quality` | V1 |
 | `identify` | Chromaprint fingerprint, AcoustID, MusicBrainz; the basic tags; a text search as the fallback | `audio`, `tags` | later |
 | `cover` | A cover from the Cover Art Archive, scaled to about 1000 px | `identify` | later |
 | `genre-mood` | Subgenre and mood from the Essentia models on one shared backbone | `audio`, `models` | later |

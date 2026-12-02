@@ -1,0 +1,92 @@
+# Spec: quality — V1 (thresholds)
+
+Status: approved by the owner on 2026-12-02, with SPEC-app-shell (decisions 1a, 2a). Nothing is
+built on it yet.
+
+Module `quality` from `CAPABILITY-MAP.md`, split on 2026-12-02 (owner): the thresholds part is V1,
+the check for damage and upscaled transcodes comes later. Rust, in `core/`, exported through
+UniFFI. Depends on `tags` for the file's facts; `app-shell` shows the result.
+
+## Objective
+
+One traffic light per song that says whether the file is all right, from what the file itself
+says: its format, codec, bitrate, sample rate and bit depth. It answers the bar's item "the file
+passes the quality check" (`docs/intent/tiggidy-taggidy.md`) as far as V1 can: a low bitrate or
+sample rate is found; a file that claims a high bitrate but was upscaled from a low one is not,
+until the later part.
+
+### What it provides
+
+```rust
+use crate::tags::FileFacts;            // codec, audio bitrate, sample rate, bit depth, channels;
+                                       // read by `tags`' read_song_facts (SPEC-tags-bar)
+pub enum Light { Green, Yellow, Red }
+pub struct Verdict { pub light: Light, pub reasons: Vec<Reason>, pub deep_check: DeepCheck }
+pub enum Reason { LowBitrate { kbps: u32 }, LowSampleRate { hz: u32 }, LowBitDepth { bits: u8 },
+                  Unknown { what: String } }
+pub enum DeepCheck { NotChecked }      // damage, upscaled transcode: the later part
+
+fn quality_verdict(facts: FileFacts) -> Verdict;
+```
+
+## Rules (tested)
+
+- **Bitrate** (lossy codecs, the audio bitrate `lofty` reports; for VBR the average):
+
+  | Codec | Green | Yellow | Red |
+  |---|---|---|---|
+  | MP3 | ≥ 220 kbps | 160–219 | < 160 |
+  | AAC, Vorbis | ≥ 192 kbps | 128–191 | < 128 |
+  | Opus | ≥ 128 kbps | 96–127 | < 96 |
+
+- **Lossless** (FLAC, ALAC in MP4): green at ≥ 16 bit, red below; no bitrate rule.
+- **Sample rate**, every codec: ≥ 44.1 kHz no effect; 32 kHz up to below 44.1 kHz → at most
+  yellow; < 32 kHz → red.
+- **The light is the worst** of the rules that apply; every rule that lowered it adds its reason.
+- **Unknown facts:** a fact `lofty` does not report is not judged; when no rule can be applied at
+  all (no bitrate for a lossy file, no bit depth for a lossless one, no sample rate), the light is
+  yellow with `Unknown`. `Other` codecs are yellow with `Unknown`.
+- **Mono** is reported (`channels`), not judged.
+- **Fixed in V1** (decision 1a): the thresholds are constants, not settings.
+- **As an item of the bar** (decision 2a): met when the light is green or yellow, not when red; the
+  item can be dropped in the settings like the others. `tags`' `check_bar` takes "quality met" as a
+  fact (so `tags` does not depend on `quality`).
+
+## Tech Stack
+
+Rust 1.100.1, UniFFI 0.33.0. No new dependency: the facts come from `lofty` through `tags`.
+
+## Project Structure
+
+```
+core/src/quality/mod.rs     FileFacts, Verdict, quality_verdict, the UniFFI exports
+```
+
+## Testing Strategy
+
+- Table-driven tests over every codec and every boundary (219/220 kbps for MP3, 191/192 for AAC,
+  95/96 and 127/128 for Opus, 15/16 bit, 31 999/32 000 and 44 099/44 100 Hz), the worst-of rule with
+  several reasons, unknown facts, `Other`.
+- One test through `tags`' reading on generated files (MP3, FLAC, Opus) that the facts arrive
+  (SPEC-tags-bar).
+- Coverage: Rust lines ≥ 95 %.
+
+## Boundaries
+
+- **Always:** judge only what the file reports; say why a light is not green.
+- **Ask first:** other thresholds; thresholds as settings; decoding audio for the check (the later
+  part).
+- **Never:** change or re-encode a file; call a file damaged or transcoded in V1.
+
+## Success Criteria
+
+1. `quality_verdict` follows the table at every boundary (tests).
+2. On the Pixel 6, the song view shows a plausible light for the owner's songs (a 320 kbps MP3
+   green, a 128 kbps one red, a FLAC green), checked with a few known files.
+3. `scripts/check.sh task` green; coverage ≥ 95 %.
+
+## Out of Scope (Deferred)
+
+- Damage (decoding errors, truncated files) and upscaled transcodes (spectral cut-off): the later
+  part of `quality`, with a spike first.
+- Thresholds as settings.

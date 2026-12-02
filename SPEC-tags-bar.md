@@ -1,0 +1,96 @@
+# Delta spec: tags — the bar's facts
+
+Status: approved by the owner on 2026-12-02, with SPEC-app-shell (decisions 3a, 4a, 5a). Nothing is
+built on it yet.
+
+Changes the shipped module `tags` (`SPEC-tags.md`). Reason: `app-shell` shows every song against
+the owner's whole bar (`docs/intent/app-shell.md`), and `CAPABILITY-MAP.md` gives "decide whether
+a song meets the bar" to `tags`. Reading only: the write path, the LRC rules and the descriptor
+handling of SPEC-tags stay as they are.
+
+## What changes
+
+```rust
+pub struct SongFacts {
+    pub tags: SongTags,                       // as today: title, artist, album, duration, lyrics
+    pub album_artist: Option<String>,
+    pub year: Option<u16>,
+    pub track_number: Option<u32>,
+    pub genre: Option<String>,
+    pub mood: Option<String>,
+    pub bpm: Option<u32>,
+    pub cover: Option<CoverInfo>,             // the chosen picture, see "Rules"
+    pub file: FileFacts,                      // what `quality` judges (SPEC-quality)
+}
+pub struct FileFacts {
+    pub codec: Codec,                         // Mp3, Aac, Vorbis, Opus, Flac, Alac, Other
+    pub audio_bitrate_kbps: Option<u32>,
+    pub sample_rate_hz: Option<u32>,
+    pub bit_depth: Option<u8>,
+    pub channels: Option<u8>,
+}
+pub struct CoverInfo { pub width: Option<u32>, pub height: Option<u32>, pub mime: String }
+pub enum BarItem { Title, Artist, Album, Year, TrackNumber, Cover, Subgenre, Mood, Bpm,
+                   SyncedLyrics, Quality }
+pub enum ItemState { Met, Missing }
+pub struct BarResult { pub items: Vec<(BarItem, ItemState)>, pub meets: bool }
+
+fn read_song_facts(fd: i32) -> Result<SongFacts, TagsError>;   // one read for the index
+fn read_cover(fd: i32) -> Result<Option<Vec<u8>>, TagsError>;  // the chosen picture's bytes
+fn check_bar(facts: SongFacts, quality_met: bool, items: Vec<BarItem>) -> BarResult;
+fn fillable_items() -> Vec<BarItem>;                           // V1: SyncedLyrics only
+```
+
+`read_tags` stays for `pipeline`. `FileFacts` is defined here because `tags` reads it; `quality`
+takes it as its input (`quality` depends on `tags`, as in `CAPABILITY-MAP.md`, not the other way
+round; `check_bar` gets the quality result as a plain `bool`).
+
+## Rules (tested)
+
+- **Fields** (`lofty` 0.25.5, read on 2026-12-02 at docs.rs): album artist `ItemKey::AlbumArtist`;
+  year from `ItemKey::Year`, else the first four digits of `RecordingDate`, else of
+  `ReleaseDate`; track number `TrackNumber`; genre `Genre`; mood `Mood`; BPM `IntegerBpm`, else
+  `Bpm` rounded; the primary tag first, then the others, as `read_tags` does.
+- **File facts:** `FileProperties` (`audio_bitrate`, `sample_rate`, `bit_depth`, `channels`); the
+  codec from `lofty`'s file type (MPEG → MP3, FLAC, Vorbis, Opus, AAC) and, for MP4, from its
+  properties' codec (AAC or ALAC; the exact API is checked against the docs when built; anything
+  else → `Other`).
+- **The chosen cover:** the picture of type `CoverFront`, else the first picture. Its size from
+  `PictureInformation::from_picture` (PNG and JPEG); for other formats the size is `None`.
+- **Each item** (decisions 3a, 4a, 5a):
+  - Title, artist, album: non-empty after trimming.
+  - Year: a four-digit year as above. Track number: a number ≥ 1; the total is not required.
+  - Cover: the shorter side ≥ 1000 px and the sides differ by at most 2 % of the longer one; an
+    unknown size does not meet it.
+  - Subgenre: at least one value of the genre field (split at `;`, `/`, `,` only where the value is
+    not itself one of the names below, and at `\0` for ID3v2.4 lists) that is not a top category.
+    Top categories, compared without case: the 15 of Essentia's Discogs400 taxonomy (read on
+    2026-12-02 from <https://essentia.upf.edu/models.html>; Discogs' own pages refuse automated
+    reading): Blues, Brass & Military, Children's, Classical, Electronic, Folk, World, & Country,
+    Funk / Soul, Hip Hop, Jazz, Latin, Non-Music, Pop, Reggae, Rock, Stage & Screen; plus Dance,
+    Electronica, Rap, R&B, Metal, Alternative, Indie.
+  - Mood: non-empty. BPM: > 0.
+  - Synced lyrics: `lyrics_done` for the embedded lyrics (the `.lrc` is not read, as in
+    SPEC-pipeline).
+  - Quality: `quality_met` (SPEC-quality: green or yellow).
+- **The result:** one state per chosen item, in the order given; `meets` when every chosen item is
+  met. Items not chosen are left out.
+
+## Testing Strategy
+
+- `check_bar` per item at its edges: blank strings, "2019-05-03" as a date, track "0", a 999 px and
+  a 1000 × 1021 cover, a JPEG and a WebP cover, "Electronic" alone, "Electronic; Hardstyle",
+  "Folk, World, & Country" (not split at its commas), BPM 0.
+- `read_song_facts` and `read_cover` on generated files of all seven MIME types with every field set
+  and with none (the existing builders, extended with a picture and the new fields).
+- Coverage: Rust lines ≥ 95 %.
+
+## Success Criteria
+
+1. Every rule above passes its tests; `scripts/check.sh task` green.
+2. On the Pixel 6 the index reads the owner's songs with these facts (SPEC-app-shell criterion 3),
+   and a few songs checked by hand show the same fields as another tag editor.
+
+## Boundaries
+
+Unchanged from SPEC-tags; in addition, **ask first** before changing the list of top categories.

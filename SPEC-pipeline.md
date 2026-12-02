@@ -85,6 +85,19 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
 - **Errors:** `LyricsError::NoText` → no lyrics (as nothing found); `Audio` (file unreadable) →
   `failed`, skipped for good until the file changes; `Model` → the run stops, a notice.
 
+### For app-shell (owner, 2026-12-02; SPEC-app-shell)
+
+- **Lyrics dropped from the bar:** when the setting drops "synced lyrics", `Pipeline.process`
+  answers `SKIPPED` without a lookup, and `AfterRun` does not start the service; the memory stays
+  as it is, so waiting songs continue when the item is switched on again.
+- **New before existing:** the service aligns waiting songs of origin `NEW` before those of origin
+  `BACKLOG` (`library`'s queue), and none of origin `BACKLOG` while "Also work on existing songs"
+  is off (SPEC-library-existing-songs).
+- **Retry:** `PipelineMemory.forget(uri)` drops the song's outcome (`no_lyrics`, `failed`), so the
+  next run treats it as new.
+- **Progress for the app:** the service publishes its current song and `n` of `m` in the process
+  (a state the app's list reads while it is open); the notification stays as it is.
+
 ## Tech Stack
 
 Kotlin (WorkManager 2.12.0, a `mediaProcessing` foreground service, SQLite as `library` uses it)

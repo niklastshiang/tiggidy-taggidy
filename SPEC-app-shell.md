@@ -1,0 +1,283 @@
+# Spec: app-shell — V1
+
+Status: approved by the owner on 2026-12-02 (decisions 1–9: option a). Nothing is built on it yet.
+Intent: `docs/intent/app-shell.md` (confirmed by the owner on 2026-12-02).
+
+Module `app-shell` from `CAPABILITY-MAP.md`. Kotlin, Jetpack Compose with Material 3 Expressive,
+in `app/`. Depends on `pipeline` and, through it, on `library`, `tags` and `models`; from V1 also
+on `quality` (thresholds part, `CAPABILITY-MAP.md`, 2026-12-02). Decisions about a song (does it
+meet the bar, what is its quality) are made in Rust by `tags` and `quality`; `app-shell` gathers,
+stores and draws them.
+
+## Objective
+
+`app-shell` is what the owner sees. After a guided first setup, it shows every song in `Music/`
+and `Download/` against the owner's bar: new songs on top, grouped by calendar week, the songs that
+were there at the setup below them, foldable into one line. A song opens to its cover, its tags and
+a quality traffic light. The settings say what belongs to the bar, and what the user drops is
+neither counted nor worked on. The only action in V1 is "Retry" for a song with nothing found or a
+failure.
+
+The user opens the app to check, not to work: the work happens in the background (`library`'s job,
+`pipeline`'s service). Success is that the owner, after a fresh setup on the Pixel 6, sees their
+724 songs with their bar, and that a new download appears in the current week and gets its lyrics
+without a tap.
+
+## Screens
+
+### First start (setup)
+
+A guided setup, one step per screen, each with one sentence on what it is for and a button that
+opens the dialog or the system page (`library`'s `PermissionState` and intents, SPEC-library
+"Setup"):
+
+1. `READ_MEDIA_AUDIO`; 2. `ACCESS_MEDIA_LOCATION` (the text says that Android asks for "Photos and
+videos" here, library-5 on the phone); 3. `MANAGE_MEDIA` (on GrapheneOS its own dialog comes
+first); 4. `POST_NOTIFICATIONS`; 5. on GrapheneOS only: the Network permission, and the hint that
+Storage Scopes does not work with this app; 6. the battery setting "Unrestricted" (SPEC-pipeline
+decision 1); 7. the consent to the model download, with its size (441 MB) and "Wi-Fi only"
+(SPEC-models).
+
+- A step can be skipped. A skipped or later revoked requirement shows as a notice at the top of
+  the list, with the button that fixes it; nothing blocks the list.
+- After two refusals Android no longer shows a runtime dialog (library-5): the button then opens
+  the app's settings page.
+- Every step re-reads its state when the app returns to it (as the debug setup screen does).
+- After the last step the app reads every in-scope song once (see "The index") with visible
+  progress ("Reading songs: 312 of 724") and then shows the list.
+
+### The list
+
+- **Top:** notices (missing requirements, "models not downloaded"), then, while `pipeline`'s
+  service runs, a progress card "Aligning lyrics: <title> (<n> of <m>)" with Cancel (decision 6).
+- **New songs:** songs added after the first scan, newest first, in groups by calendar week (ISO
+  weeks, Monday first; "This week", "Last week", then "Week 47 · 2026"). The setting can switch
+  the grouping to days ("Today", "Yesterday", then the date) or months ("December 2026"). The
+  date is the song's `DATE_ADDED` in the media index.
+- **Existing songs:** the songs found by the first scan, one group below the new ones. Folded, it
+  is one line: "<n> songs · <k> meet the bar · most common gap: <item>"; a tap unfolds it. Unfolded,
+  it is sorted like the new songs. The folded state is kept across starts.
+- **A row:** title (else the file name), artist, a small cover (decision 9), and one mark per item
+  of the bar: met, missing, or missing and greyed when no module of this version can fill it yet
+  (V1: everything but lyrics). The row's lyrics state also shows "waiting for alignment", "nothing
+  found (asked again on <date>)" and "failed".
+- **Filter:** "Only songs that miss something" (off by default).
+
+### A song
+
+Top to bottom: the cover, as large as the width allows; the tags (title, artist, album, album
+artist, year, track number, genre, mood, BPM, and the lyrics state with the synced lines in a part
+that unfolds); the song's quality: the traffic light with one line ("Good · FLAC 16 bit / 44.1 kHz",
+"Low · MP3 128 kbps"), unfolding to the details (format, codec, bitrate, sample rate, bit depth,
+channels, duration, file size, path) and "Damage and upscaled transcodes: not checked yet". A
+missing item of the bar is marked as in the list. "Retry" shows for a song whose lyrics state is
+"nothing found" or "failed".
+
+### Settings
+
+- **The bar:** a switch per item (title, artist, album, year, track number, cover, subgenre, mood,
+  BPM, synced lyrics, quality if decision 2 makes it an item); all on by default.
+- **Grouping of new songs:** week (default), day, month.
+- **Also work on existing songs:** on by default (the `library` delta below).
+- **Check interval:** 15 min to 4 h (SPEC-library; moves here from the debug screen).
+- **Models:** state per file, size, "Download" (with the consent) and "Delete".
+- **Setup:** the list of requirements with their state, to fix one later.
+
+## Rules (tested)
+
+- **The bar for a song** is decided by `tags` in Rust from the song's facts and the chosen items
+  (`tags` delta below); per item: met, missing, or not fillable in this version. A song meets the
+  bar when every chosen item is met. Dropped items are left out of the count, the "most common
+  gap" and the marks.
+- **A dropped item is not worked on** (owner, 2026-12-02): with "synced lyrics" dropped, `pipeline`
+  neither asks LRCLIB nor aligns, and its service does not start; songs already waiting keep their
+  memory and continue when the item is switched on again. In later versions the same holds for
+  their items (no mood model with mood dropped).
+- **Retry** clears the song's memory in `pipeline` (nothing found, failed) and queues it again in
+  `library`'s queue (`requeue`, its place by origin as before: new songs before existing ones); it
+  takes effect at the next run, which the button starts at once
+  as a one-time job (the job's own rules still apply: plugged in for work, unmetered network for
+  lookups). The row shows "queued" until then.
+- **New or existing:** a song is "existing" when the first scan found it, "new" otherwise; this is
+  the origin `library`'s queue already keeps (`BACKLOG`, `NEW`). A song that changes (new stamp)
+  keeps its group.
+- **The index is refreshed** when a run of `library`'s job finds new or changed rows, after
+  `pipeline` writes a song, and when the app comes to the front (rows whose stamp changed since
+  they were read). Gone songs leave the index.
+- **Texts:** in string resources, English and German (decision 7); the notification texts of
+  `library` and `pipeline` move into the same resources.
+
+## The index
+
+A table in `QueueDatabase` (version 3, with an upgrade step from 2), one row per in-scope song,
+keyed by URI and stamp: title, artist, album, album artist, year, track number, genre, mood, BPM,
+cover size (width, height) and whether a cover exists, the lyrics state from `tags`, the quality
+facts and light from `quality`, `DATE_ADDED`, new or existing, and a small cover thumbnail file in
+the app's cache (decision 9). Filled by reading each song once through `library.openForReading`
+and one Rust call that returns tags, cover size and quality facts together (`tags` delta). The
+lyrics state shown combines this row with `pipeline`'s memory.
+
+- The first scan runs while the app is open, with progress, and continues in `library`'s job if the
+  app is left; it reads no audio data beyond what `lofty` needs for its properties. How long it
+  takes for 724 songs is measured on the phone (success criterion 3); the emulator checks only the
+  behaviour.
+
+## Look
+
+Material 3 Expressive from compose-material3 1.5.0 (stable since 2026-11-18, ADR 0002; read
+again on 2026-12-02: 1.5.0 is the newest stable, 1.6.0-alpha01 the newest alpha). Only stable
+APIs: `MaterialExpressiveTheme`, `MotionScheme`, `ButtonGroup`, the wavy progress indicators, the
+flexible top app bars, `FloatingToolbar` (named as stable in the 1.5.0 notes; each is checked
+against the API reference when it is first used). `LoadingIndicator` and `MaterialShapes` are still
+experimental and are not used without the owner (Boundaries). Edge to edge with insets handled on
+every screen (library-5 found the debug screens drawing under the status bar). Light and dark
+follow the system. The screens are drawn first and built only after the owner approved the
+drawings (owner, 2026-11-29; how: decision 8).
+
+## Changes in other modules
+
+Written after the decisions below, each as its own document:
+
+- **`tags`** (shipped; delta spec `SPEC-tags-bar.md`): `read_song_facts(fd)` returns, besides
+  today's `SongTags`, album artist, year (`ItemKey::Year`, else `RecordingDate`), track number,
+  genre, mood (`ItemKey::Mood`), BPM (`IntegerBpm`, else `Bpm`), whether a front cover exists and
+  its size (`PictureInformation`, PNG and JPEG; lofty 0.25.5, read on 2026-12-02), and the file's
+  properties (`FileProperties`: duration, audio bitrate, sample rate, bit depth, channels);
+  `read_cover(fd)` returns the cover's bytes for the song view and the thumbnail; `check_bar(facts,
+  quality_met, items) -> BarResult` decides the bar (decision 3 for the subgenre rule, decision 4
+  for the cover). Reading only; the write path is unchanged.
+- **`quality`** (new, V1 part; `SPEC-quality.md`): `quality_verdict(facts) -> Verdict` (green,
+  yellow, red, with the reasons) from the thresholds of decision 1; pure, in Rust.
+- **`library`** (shipped; delta spec `SPEC-library-existing-songs.md`): the setting "Also work on
+  existing songs": off → songs of origin `BACKLOG` are not handed to `pipeline` (they stay queued
+  and shown); on again → handed over behind the new songs, as today. The check interval's setting
+  moves to `app-shell`'s settings.
+- **`pipeline`** (living spec, not shipped): the rule "a dropped item is not worked on" for lyrics;
+  a source of the progress card (the service's current song, `n` of `m`, as a flow the app reads);
+  "Retry" clears the memory; the service aligns waiting new songs before waiting existing ones, and
+  existing ones not at all while the setting is off.
+
+## Tech Stack
+
+Kotlin, Jetpack Compose (BOM 2026.11.01, material3 1.5.0), `activity-compose` (`BackHandler`,
+predictive back), SQLite as `library` uses it, `SharedPreferences` for settings. **No new
+dependency:** navigation between the four screens is a small state holder with the back stack in a
+`rememberSaveable` list (no navigation library); the cover is decoded with `BitmapFactory` from
+the bytes Rust returns (no image library).
+
+## Commands
+
+```sh
+scripts/check.sh fast        # after every change
+scripts/check.sh task        # before every commit (also the hook)
+scripts/run.sh               # build, install on the phone, start
+./gradlew -Ptiggidy.emulator=true :app:assembleDebug   # the emulator build
+```
+
+## Project Structure
+
+```
+app/src/main/kotlin/ng/tshia/tiggidytaggidy/shell/      screens, navigation, theme
+app/src/main/kotlin/ng/tshia/tiggidytaggidy/shell/index/ the index table, scan, refresh
+app/src/main/kotlin/ng/tshia/tiggidytaggidy/shell/settings/ settings and their effects
+app/src/main/res/values/, values-de/                     strings (decision 7)
+core/src/tags/bar.rs, core/src/quality/                   the Rust side (delta specs)
+```
+
+## Code Style
+
+ktfmt as enforced by Spotless. Screens are stateless composables that take a UI state and
+callbacks; the state comes from plain classes that take the index, `pipeline`'s memory and the
+settings and return values, tested without Compose. Android calls stay in thin adapters.
+
+## Testing Strategy
+
+- **Rust:** `check_bar` over every item and its edge cases (empty strings, a top-level genre, a
+  999 px cover, a 1000 × 1010 cover), `quality_light` over the threshold table; the new reading on
+  generated files of all seven MIME types (as `tags` does).
+- **Kotlin, JVM (Robolectric):** the index (scan, refresh by stamp, gone songs, the upgrade 2 → 3
+  with songs in it), grouping by week, day and month (ISO weeks across a year end), the folded
+  line's numbers, the filter, the settings' effects (a dropped item not counted, lyrics dropped →
+  `pipeline` asked for nothing), Retry, the setup's step state.
+- **Compose UI tests** (`ui-test-junit4` under Robolectric, already in the build): each screen with
+  fake states: the setup steps and skipping, the list folded and unfolded, a song's view, the
+  settings switches; texts in English and German.
+- **Coverage:** ≥ 95 % for Kotlin and Rust (CONSTRAINTS.md).
+- **Emulator:** the setup run through on stock Android 17, the list with test songs, Retry, the
+  settings' effects. **Phone:** criteria 2 to 4.
+
+## Boundaries
+
+- **Always:** draw from the index, never read files on the main thread; handle insets; keep every
+  text in resources; check each screen against its approved drawing.
+- **Ask first:** a new dependency (navigation, image loading); an experimental Material API
+  (`@OptIn(ExperimentalMaterial3ExpressiveApi::class)`); an action beyond Retry; a new setting.
+- **Never:** edit tags, lyrics or covers by hand in V1; start alignment from the app outside
+  `pipeline`'s rules; touch a song outside `library`'s scope.
+
+## Success Criteria
+
+1. The rules above pass their tests; `scripts/check.sh task` green, coverage ≥ 95 %.
+2. On the Pixel 6, a fresh install runs through the setup (every step, GrapheneOS's own dialogs
+   included) and ends in the list; a skipped step shows as a notice and can be fixed from there.
+3. The first scan reads the owner's 724 songs, with its time recorded, and the list shows them as
+   existing songs with their bar; the folded line's numbers match.
+4. A song downloaded afterwards appears in the current week within the check interval and gets its
+   lyrics without a tap; the progress card shows while it is aligned.
+5. Dropping an item in the settings changes which songs meet the bar at once; dropping lyrics stops
+   lyrics work (no lookup in the next run).
+6. Retry on a song with nothing found asks LRCLIB again in the next run.
+7. The screens match the drawings the owner approved, in light and dark, in English and German.
+
+## Out of Scope (Deferred)
+
+- Editing tags, lyrics or covers; rejecting an LRCLIB match (intent: later).
+- Choosing the scanned folders and excluding folders inside them (owner, 2026-12-02: later).
+- The real quality check (damage, upscaled transcodes): `quality`, later.
+- Running lyrics as progress (an idea, `docs/intent/tiggidy-taggidy.md`).
+- Search, sorting by other fields, a player.
+
+## Decisions (owner, 2026-12-02)
+
+1a to 9a. The options as they were put:
+
+1. **Quality thresholds** (`quality`). Proposal, per codec, by the audio bitrate (average for VBR):
+
+   | Codec | Green | Yellow | Red |
+   |---|---|---|---|
+   | MP3 | ≥ 220 kbps (V0 and 320 CBR) | 160–219 | < 160 |
+   | AAC, Vorbis | ≥ 192 kbps | 128–191 | < 128 |
+   | Opus | ≥ 128 kbps | 96–127 | < 96 |
+   | FLAC | always, if ≥ 16 bit | — | < 16 bit |
+
+   Plus for every codec: sample rate < 44.1 kHz → at most yellow, < 32 kHz → red; mono is shown,
+   not judged. (a, recommended) these numbers, fixed in V1; (b) the same numbers, adjustable in the
+   settings; (c) other numbers.
+2. **Quality as an item of the bar.** The intent's bar ("the file passes the quality check") and
+   the interview's list differ. (a, recommended) quality is an item that can be dropped like the
+   others; red does not meet the bar, yellow and green do; (b) shown only in the song view, never
+   counted.
+3. **What counts as a subgenre.** (a, recommended) a genre value that is not only one of a fixed
+   list of top categories: Discogs' genres (the taxonomy the `genre-mood` models use; the list is
+   read from Discogs on the day it is written down) plus a few broad names ("Dance", "Electronica",
+   "Rap", "R&B", "Metal", "Alternative", "Indie"); several values separated by `;` or `/` meet it
+   when one of them is a subgenre; (b) any non-empty genre counts in V1, the real rule comes with
+   `genre-mood`.
+4. **Cover rule.** (a, recommended) a front cover whose shorter side is ≥ 1000 px and whose sides
+   differ by at most 2 %; (b) ≥ 900 px ("roughly 1000"); (c) other.
+5. **Year and track number.** (a, recommended) year met by a 4-digit year in `Year` or the date
+   field; track number met by a number ≥ 1 (a total is not required); (b) the track total required
+   as well.
+6. **Progress in the app.** (a, recommended) the card at the top of the list while the service
+   runs, with Cancel, plus "waiting for alignment" on each waiting song; (b) only the notification
+   and the row states.
+7. **Language.** (a, recommended) English and German in V1 (Android picks by the system language);
+   the notification texts move with them; (b) English only in V1.
+8. **How the drawings are made.** (a, recommended) I draw each screen as a static page (light and
+   dark, real proportions, the Material 3 Expressive components named) and publish it privately
+   for the owner's comments; once approved they are the reference for the Compose screens;
+   (b) Compose previews rendered on the emulator as screenshots (closer to the result, slower to
+   change); (c) the owner sketches, I build.
+9. **Covers in the list.** (a, recommended) a small thumbnail per row (64 dp, cut from the cover at
+   scan time into the app's cache, about 5 KB per song, about 4 MB for 724 songs); (b) no cover in
+   the list, only in the song view.

@@ -299,6 +299,20 @@ speech. The 10 untimed lines are the ones the text cleaning left empty, not disa
 - Phone-only, still: timings, memory and heat (SPEC-pipeline criterion 3), GrapheneOS's own
   permissions and dialogs, the owner's library.
 
+## app-shell (SPEC-app-shell.md)
+
+**State on 2026-12-02:** interview done and confirmed (`docs/intent/app-shell.md`); the owner's
+decisions changed the map (`tempo` added after V1, `quality` split with its thresholds part in V1).
+Specs approved by the owner the same day (all decisions option a): `SPEC-app-shell.md`,
+`SPEC-quality.md`, the delta specs `SPEC-tags-bar.md` and `SPEC-library-existing-songs.md`, and
+the section "For app-shell" in `SPEC-pipeline.md`. No plan yet: written on a current checkout
+after pipeline's plan is closed (lyrics-7, pipeline-7), or earlier if the owner says so. The first
+task after the plan is the drawings (decision 8), since every screen waits for them.
+
+- Noted while writing the delta spec for `library`: the index listener also runs in unplugged runs
+  (reading tags is cheap), which SPEC-library did not do before; the owner sees it in the delta
+  spec.
+
 ## lyrics (SPEC-lyrics.md)
 
 Plan: `tasks/plan.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Spike data:

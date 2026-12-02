@@ -1,7 +1,7 @@
 # Intent: app-shell
 
-Confirmed by the owner on 2026-12-02 (interview). The spec is `SPEC-app-shell.md` (not written
-yet).
+Confirmed by the owner on 2026-12-02 (interview). The spec is `SPEC-app-shell.md` (approved
+2026-12-02), with `SPEC-quality.md`, `SPEC-tags-bar.md` and `SPEC-library-existing-songs.md`.
 
 The interview corrected two guesses. The app is not only a setup screen and a "did my new songs
 get their lyrics?" list: it is a check against the owner's whole bar, for every song, with a look
@@ -57,6 +57,8 @@ and what they drop is neither counted nor filled in.
   - ~~The songs found at the first setup: worked on, or only shown?~~ Decided 2026-12-02 (owner):
     worked on too, always after the new songs: LRCLIB lookups in the normal job, alignment only
     while charging and when no new song waits; a setting "Also work on existing songs", on by
-    default. `library` queues only new songs today, so this is a delta spec for `library`.
+    default. Correction found while writing the spec (2026-12-02): `library` already queues the
+    existing songs once as the backlog, new songs first (SPEC-library, scope rules); only the
+    setting is new, a delta spec for `library`.
   - Reading every song's tags at the first setup: how long it takes for 724 songs, and where the
     list's facts are kept between starts.
