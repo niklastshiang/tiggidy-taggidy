@@ -147,6 +147,9 @@ the app's cache (decision 9). Filled by reading each song once through `library.
 and one Rust call that returns tags, cover size and quality facts together (`tags` delta). The
 lyrics state shown combines this row with `pipeline`'s memory.
 
+- A row also keeps the version of the reading it came from (`INDEX_READ_VERSION`; owner,
+  2026-12-02): when an update changes what reading the same file gives, the version is raised
+  and every song is read once more, although no file changed. `QueueDatabase` version 4.
 - The first scan runs while the app is open, with progress, and continues in `library`'s job if the
   app is left; it reads no audio data beyond what `lofty` needs for its properties. How long it
   takes for 724 songs is measured on the phone (success criterion 3); the emulator checks only the

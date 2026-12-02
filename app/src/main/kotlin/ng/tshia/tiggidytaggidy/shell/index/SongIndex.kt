@@ -88,8 +88,15 @@ data class IndexedSong(
         )
 }
 
-/** The index table in the queue's database: one row per in-scope song, keyed by URI. */
-class SongIndex(private val db: QueueDatabase) {
+/**
+ * The index table in the queue's database: one row per in-scope song, keyed by URI. Each row keeps
+ * the [readVersion] it was written with; a row of another version is not current (see
+ * [INDEX_READ_VERSION]). Tests pass another version to stand for an older or newer app.
+ */
+class SongIndex(
+    private val db: QueueDatabase,
+    private val readVersion: Int = INDEX_READ_VERSION,
+) {
 
     /** Writes [song], replacing the row of the same URI. */
     fun put(song: IndexedSong) {
@@ -125,6 +132,7 @@ class SongIndex(private val db: QueueDatabase) {
         row.put("date_added", song.dateAdded)
         row.put("origin", song.origin.name)
         row.put("thumbnail", song.thumbnail)
+        row.put("read_version", readVersion)
         db.writableDatabase.insertWithOnConflict(
             TABLE,
             null,
@@ -150,13 +158,23 @@ class SongIndex(private val db: QueueDatabase) {
         db.writableDatabase.delete(TABLE, "uri = ?", arrayOf(uri.toString()))
     }
 
-    /** Whether a row of [uri] exists and was read for exactly [stamp]; false means read again. */
+    /** The read version the row of [uri] was written with, or null when there is no row. */
+    fun readVersionOf(uri: Uri): Int? =
+        db.readableDatabase
+            .rawQuery("SELECT read_version FROM $TABLE WHERE uri = ?", arrayOf(uri.toString()))
+            .use { if (it.moveToFirst()) it.getInt(0) else null }
+
+    /**
+     * Whether a row of [uri] exists, was read for exactly [stamp] and with this index's read
+     * version; false means read again.
+     */
     fun isCurrent(uri: Uri, stamp: FileStamp): Boolean =
         db.readableDatabase
             .rawQuery(
                 """
                 SELECT 1 FROM $TABLE
                 WHERE uri = ? AND size = ? AND date_modified = ? AND generation_modified = ?
+                  AND read_version = ?
                 """
                     .trimIndent(),
                 arrayOf(
@@ -164,6 +182,7 @@ class SongIndex(private val db: QueueDatabase) {
                     stamp.size.toString(),
                     stamp.dateModified.toString(),
                     stamp.generationModified.toString(),
+                    readVersion.toString(),
                 ),
             )
             .use { it.moveToFirst() }

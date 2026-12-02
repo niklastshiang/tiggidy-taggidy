@@ -27,6 +27,14 @@ import ng.tshia.tiggidytaggidy.library.SongResult
 import ng.tshia.tiggidytaggidy.library.WriteOutcome
 import ng.tshia.tiggidytaggidy.library.WriteResult
 
+/**
+ * The version of what reading a song gives. Every row of the index keeps the version it was read
+ * with, and a row of another version counts as not current. Raise it whenever a change in the core
+ * or in [SongIndexer] changes what reading the same file gives; the next scan or job run then reads
+ * every song once more. Rows written before the version existed count as version 1.
+ */
+const val INDEX_READ_VERSION = 2
+
 /** What [SongIndexer.update] did for one song. */
 enum class IndexResult {
     /** The song was read and its row written. */
@@ -62,7 +70,10 @@ class SongIndexer(
 ) {
     private val lock = Mutex()
 
-    /** Reads [song] when its row is missing or for another stamp; a gone song's row is removed. */
+    /**
+     * Reads [song] when its row is missing, for another stamp or of an older read version; a gone
+     * song's row is removed.
+     */
     suspend fun update(song: Song): IndexResult = lock.withLock {
         withContext(io) {
             try {

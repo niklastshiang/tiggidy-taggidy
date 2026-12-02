@@ -335,6 +335,14 @@ Python alignment; no code changed):
     and `UNSYNCEDLYRICS`; the read took `UNSYNCEDLYRICS` first, saw no timestamps, the song
     counted as not done, was marked waiting again and the service started on it again (the app
     was force-stopped at 17:58 to stop that). Now any lyrics field with timestamps counts.
+  - **Stale index rows (fixed the same day, owner's approval):** rows read by the old code stay
+    wrong until the file changes. The index now keeps a read version (`INDEX_READ_VERSION` = 2,
+    `QueueDatabase` version 4 with an upgrade step from 3, which is on the phone); an older row
+    is read again at the next scan (the list coming to the front) or job run.
+  - **The four FLACs in `Music/Telegram/`** compared with the owner's files on the PC: not the
+    same files (raw Telegram downloads against the owner's later tagged versions: other albums,
+    barcodes, no MusicBrainz or Essentia fields), so what the old write cost them cannot be
+    told. The owner asked to replace them with the PC versions.
   - **Still to do:** the same run again with the fix (a fresh copy of the FLAC: no field lost,
     reads as synced, not queued again); criterion 5 (unplugging between songs, a restart).
 

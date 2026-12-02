@@ -247,6 +247,35 @@ class SongIndexerTest {
     }
 
     @Test
+    fun aRowOfAnOlderReadVersionIsReadAgainAndThenCurrent() {
+        val song = song(1)
+        update(song)
+        SongIndex(db, readVersion = 1).put(index.get(song.uri)!!)
+        assertEquals(1, index.readVersionOf(song.uri))
+        detailsOf = { details().copy(mood = "Fixed") }
+        assertEquals(IndexResult.INDEXED, update(song))
+        assertEquals("Fixed", index.get(song.uri)!!.mood)
+        assertEquals(INDEX_READ_VERSION, index.readVersionOf(song.uri))
+        assertEquals(setOf(index.get(song.uri)!!.thumbnail), thumbnails.files)
+        assertEquals(IndexResult.CURRENT, update(song))
+    }
+
+    @Test
+    fun aScanReadsOldVersionRowsOfUnchangedSongsAgain() {
+        val songs = listOf(song(1), song(2))
+        songs.forEach { update(it) }
+        val old = SongIndex(db, readVersion = 1)
+        songs.forEach { old.put(index.get(it.uri)!!) }
+        val opened = library.opened
+        runBlocking { IndexScan({ songs }, { songs }, indexer).run() }
+        assertEquals(opened + 2, library.opened)
+        assertEquals(
+            listOf(INDEX_READ_VERSION, INDEX_READ_VERSION),
+            songs.map { index.readVersionOf(it.uri) },
+        )
+    }
+
+    @Test
     fun aMissingDateOrOriginFallsBackToTheOldRowThenToDefaults() {
         val song = song(1)
         dates.remove(song.uri)

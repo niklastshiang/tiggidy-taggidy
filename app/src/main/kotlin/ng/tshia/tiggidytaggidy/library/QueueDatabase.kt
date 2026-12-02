@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper
 /**
  * SQLite file behind the song queue and `pipeline`'s memory; a null [name] gives an in-memory
  * database. Version 2 (pipeline-2) adds the `pipeline` table, version 3 (app-shell-2) the
- * `song_index` table.
+ * `song_index` table, version 4 its `read_version` column.
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -38,7 +38,11 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) createPipeline(db)
-        if (oldVersion < 3) createIndex(db)
+        if (oldVersion < 3) {
+            createIndex(db)
+        } else if (oldVersion < 4) {
+            db.execSQL("ALTER TABLE song_index ADD COLUMN read_version INTEGER NOT NULL DEFAULT 1")
+        }
     }
 
     /**
@@ -68,7 +72,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     /**
      * The app's index (SPEC-app-shell, *The index*): per in-scope song the facts of its file, read
      * once, so the list, the bar and the song view are drawn without opening it. Keyed by URI and
-     * valid for the stamp it holds.
+     * valid for the stamp and read version it holds.
      */
     private fun createIndex(db: SQLiteDatabase) {
         db.execSQL(
@@ -104,7 +108,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 light TEXT NOT NULL,
                 date_added INTEGER NOT NULL,
                 origin TEXT NOT NULL,
-                thumbnail TEXT
+                thumbnail TEXT,
+                read_version INTEGER NOT NULL DEFAULT 1
             )
             """
                 .trimIndent(),
@@ -115,7 +120,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 3
+        private const val VERSION = 4
 
         @Volatile private var shared: QueueDatabase? = null
 

@@ -167,6 +167,24 @@ class SongIndexTest {
     }
 
     @Test
+    fun aRowOfAnotherReadVersionIsNotCurrent() {
+        SongIndex(db, readVersion = 1).put(full(1))
+        assertFalse(index.isCurrent(uri(1), stamp))
+        assertTrue(SongIndex(db, readVersion = 1).isCurrent(uri(1), stamp))
+        index.put(full(1))
+        assertTrue(index.isCurrent(uri(1), stamp))
+        assertFalse(SongIndex(db, readVersion = 3).isCurrent(uri(1), stamp))
+    }
+
+    @Test
+    fun rowsAreWrittenWithTheCurrentReadVersionByDefault() {
+        assertEquals(2, INDEX_READ_VERSION)
+        index.put(full(1))
+        assertEquals(INDEX_READ_VERSION, index.readVersionOf(uri(1)))
+        assertNull(index.readVersionOf(uri(9)))
+    }
+
+    @Test
     fun deleteRemovesTheRowAndIgnoresUnknownUris() {
         index.put(full(1))
         index.put(full(2))
@@ -255,8 +273,43 @@ class SongIndexTest {
     }
 
     @Test
-    fun aFreshFileHasTheEmptyIndexTable() {
+    fun aFreshFileHasTheEmptyIndexTableWithTheVersionColumn() {
         assertEquals(0, count(db.readableDatabase, "song_index"))
+        db.readableDatabase.rawQuery("SELECT read_version FROM song_index", null).use {
+            assertEquals(0, it.count)
+        }
+    }
+
+    @Test
+    fun theUpgradeFromVersionThreeKeepsEverythingAndMarksOldRowsVersionOne() {
+        val file = freshFile()
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { v3 ->
+            createVersionOne(v3)
+            createPipelineTable(v3)
+            v3.execSQL(
+                "INSERT INTO pipeline VALUES ('${uri(1)}', 1000, 1700000000, 42, " +
+                    "'waiting', 0, 0, 'words', 1)",
+            )
+            createVersionThreeIndex(v3)
+            v3.execSQL(
+                "INSERT INTO song_index (uri, size, date_modified, generation_modified, " +
+                    "display_name, duration_ms, has_cover, lyrics, codec, light, date_added, " +
+                    "origin) VALUES ('${uri(1)}', 1000, 1700000000, 42, 'song1.mp3', 1, 0, " +
+                    "'NONE', 'MP3', 'GREEN', 5, 'NEW')",
+            )
+            v3.version = 3
+        }
+        val upgraded = QueueDatabase(context, name)
+        db = upgraded
+        assertKept(upgraded)
+        assertEquals(1, count(upgraded.readableDatabase, "song_index"))
+        val old = SongIndex(upgraded)
+        assertEquals("song1.mp3", checkNotNull(old.get(uri(1))).displayName)
+        assertEquals(1, old.readVersionOf(uri(1)))
+        assertFalse(old.isCurrent(uri(1), stamp))
+        old.put(full(1))
+        assertEquals(INDEX_READ_VERSION, old.readVersionOf(uri(1)))
+        assertTrue(old.isCurrent(uri(1), stamp))
     }
 
     @Test
@@ -329,6 +382,25 @@ class SongIndexTest {
                 "'song1.mp3', 'audio/mpeg', 180000, 1, 'BACKLOG', 'QUEUED')",
         )
         v.execSQL("INSERT INTO generations VALUES ('external_primary', 7)")
+    }
+
+    private fun createVersionThreeIndex(v: SQLiteDatabase) {
+        v.execSQL(
+            """
+            CREATE TABLE song_index (uri TEXT PRIMARY KEY, size INTEGER NOT NULL,
+                date_modified INTEGER NOT NULL, generation_modified INTEGER NOT NULL,
+                display_name TEXT NOT NULL, title TEXT, artist TEXT, album TEXT,
+                album_artist TEXT, year INTEGER, track_number INTEGER, genre TEXT, mood TEXT,
+                bpm INTEGER, duration_ms INTEGER NOT NULL, has_cover INTEGER NOT NULL,
+                cover_width INTEGER, cover_height INTEGER, cover_mime TEXT,
+                lyrics TEXT NOT NULL, synced_lines TEXT, plain_lyrics TEXT, codec TEXT NOT NULL,
+                bitrate_kbps INTEGER, sample_rate_hz INTEGER, bit_depth INTEGER,
+                channels INTEGER, light TEXT NOT NULL, date_added INTEGER NOT NULL,
+                origin TEXT NOT NULL, thumbnail TEXT)
+            """
+                .trimIndent(),
+        )
+        v.execSQL("CREATE INDEX song_index_date_added ON song_index (date_added)")
     }
 
     private fun createPipelineTable(v: SQLiteDatabase) {
