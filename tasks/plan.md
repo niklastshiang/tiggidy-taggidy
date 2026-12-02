@@ -48,9 +48,9 @@ the screens, the emulator checkpoint and the phone.
       test each)
 
 ### Phase 2: Kotlin data
-- [ ] library-11: the setting "Also work on existing songs", the `RowListener`, one refresh at a
+- [x] library-11: the setting "Also work on existing songs", the `RowListener`, one refresh at a
       time (SPEC-library-existing-songs 1–3)
-- [ ] pipeline-8: lyrics dropped → no lookup and no service start; new before existing in the
+- [x] pipeline-8: lyrics dropped → no lookup and no service start; new before existing in the
       service; `PipelineMemory.forget`; the service's progress state
 - [ ] app-shell-1: the settings store (bar items, grouping, existing songs, check interval) and its
       effects on `library` and `pipeline`

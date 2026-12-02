@@ -38,9 +38,10 @@ class MediaIndex(private val source: MediaSource, private val queue: SongQueue) 
 
     /**
      * Queues the in-scope rows modified since the last run, per volume. The generation is read
-     * before the query, so a change made in between is found again next time.
+     * before the query, so a change made in between is found again next time. Returns the in-scope
+     * songs it saw: new ones and known ones whose row changed.
      */
-    fun refresh() {
+    fun refresh(): List<Song> = buildList {
         for (volume in source.volumes()) {
             val generation = source.generation(volume)
             val stored = queue.storedGeneration(volume)
@@ -59,6 +60,7 @@ class MediaIndex(private val source: MediaSource, private val queue: SongQueue) 
                         )
                     }
             queue.enqueue(volume, songs, generation)
+            addAll(songs)
         }
     }
 }

@@ -13,9 +13,11 @@ class AfterRun(
     private val pluggedIn: () -> Boolean,
     private val modelsReady: () -> Boolean,
     private val startService: () -> Unit,
+    private val lyricsWanted: () -> Boolean = { true },
 ) {
-    /** Runs the step; true when the service was started. */
+    /** Runs the step; true when the service was started. Nothing while lyrics are dropped. */
     fun run(): Boolean {
+        if (!lyricsWanted()) return false
         if (!battery.update()) return false
         if (!pluggedIn()) return false
         if (!modelsReady()) {

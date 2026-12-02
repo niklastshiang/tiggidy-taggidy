@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.core.database.sqlite.transaction
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 
@@ -61,19 +62,35 @@ class PipelineMemory(private val db: QueueDatabase) {
         }
     }
 
-    /** The songs waiting for alignment, the longest waiting first; only songs still queued. */
-    fun waiting(): List<WaitingSong> =
+    /**
+     * Forgets what is remembered for [uri] (Retry, SPEC-pipeline "For app-shell"): the next run
+     * treats the song as new. A waiting text goes too.
+     */
+    fun forget(uri: Uri) {
+        db.writableDatabase.delete(TABLE, "uri = ?", arrayOf(uri.toString()))
+    }
+
+    /**
+     * The songs waiting for alignment: new songs before existing ones, each the longest waiting
+     * first; without [includeBacklog] new songs only (SPEC-pipeline, "For app-shell").
+     */
+    fun waiting(includeBacklog: Boolean = true): List<WaitingSong> =
         db.readableDatabase
             .rawQuery(
                 """
                 SELECT s.uri, s.relative_path, s.display_name, s.mime_type, s.duration_ms,
                        s.generation_added, p.size, p.date_modified, p.generation_modified, p.text
                 FROM pipeline p JOIN songs s ON s.uri = p.uri
-                WHERE p.outcome = ?
-                ORDER BY p.since, p.uri
+                WHERE p.outcome = ? AND (s.origin = ? OR ? = '1')
+                ORDER BY CASE s.origin WHEN ? THEN 0 ELSE 1 END, p.since, p.uri
                 """
                     .trimIndent(),
-                arrayOf(WAITING),
+                arrayOf(
+                    WAITING,
+                    Origin.NEW.name,
+                    if (includeBacklog) "1" else "0",
+                    Origin.NEW.name,
+                ),
             )
             .use { cursor ->
                 buildList {

@@ -127,6 +127,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
                 { readPluggedIn(context) },
                 { WorkBudget(SystemClock::elapsedRealtime) },
                 progress,
+                { existingSongsStore(context).workOnExisting },
             )
         }
         return LibraryWorker(

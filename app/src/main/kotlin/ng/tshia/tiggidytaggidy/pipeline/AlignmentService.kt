@@ -19,6 +19,7 @@ import ng.tshia.tiggidytaggidy.core.alignLyrics
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.existingSongsStore
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
 
@@ -61,7 +62,7 @@ open class AlignmentService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        val loop = newLoop(handle, notifier)
+        val loop = newLoop(handle, PublishingNotice(notifier))
         running = scope.launch {
             val end = loop.run()
             Log.i(TAG, "alignment loop ended: $end")
@@ -87,6 +88,7 @@ open class AlignmentService : Service() {
             { readPluggedIn(this) },
             notice,
             handle,
+            includeBacklog = { existingSongsStore(this).workOnExisting },
         )
 
     /** The system ends a mediaProcessing service after its time limit: cancel and stop at once. */

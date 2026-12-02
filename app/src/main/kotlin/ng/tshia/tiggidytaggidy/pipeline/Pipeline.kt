@@ -45,9 +45,12 @@ class Pipeline(
     private val readTags: (fd: Int) -> SongTags = ::readTags,
     private val today: () -> Long = { LocalDate.now().toEpochDay() },
     private val decide: (SongFacts) -> Step = ::nextStep,
+    private val lyricsWanted: () -> Boolean = { true },
 ) : SongSink {
 
     override suspend fun process(song: Song): SinkResult {
+        // Lyrics dropped from the bar: no lookup, the memory stays (SPEC-pipeline "For app-shell").
+        if (!lyricsWanted()) return SinkResult.SKIPPED
         val (tags, stamp, remembered) =
             when (val read = read(song)) {
                 is ReadOutcome.Read -> read

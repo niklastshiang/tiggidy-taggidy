@@ -344,6 +344,33 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
 - tags-9, tags-10 and quality-1 went into two commits instead of three (time before the PC
   switched off; `tags/mod.rs` and `tags/ffi.rs` are shared by tags-9 and tags-10).
 
+### library-11: existing songs as a setting, the row listener, the refresh from the app
+
+- **Done 2026-12-02:** `library/ExistingSongs.kt` (`ExistingSongsStore`, "library" preferences,
+  on by default), `library/RowListener.kt` (`RowListener.NONE` until the index exists);
+  `SongQueue.next(limit, includeBacklog)`; `MediaIndex.refresh()` returns the in-scope songs it
+  saw; `LibraryRun` takes `includeBacklog` and `rows`, tells the listener after every queue update
+  (also unplugged) and when a gone song leaves the queue, logs a failing listener and goes on, and
+  has `refresh()` for the app's first scan under the same process-wide lock as `run()`. The worker
+  passes the setting. Tests: `ExistingSongsTest` (10).
+- **Open:** SPEC-library-existing-songs 4 (the check interval on the settings screen) is
+  app-shell-12's. Gone songs reach the listener only when their turn in the queue comes (the media
+  index reports no deletions to a generation query); app-shell-3 also drops rows whose file is
+  gone when the app comes to the front. A test that a `run()` waits for a running `refresh()` was
+  written and dropped: the Gradle run with it hung for over 30 minutes on the laptop, and there was
+  no time left to find out whether the test or the run was at fault; the lock itself is the one
+  `LibraryRunTest` already covers for overlapping runs.
+
+### pipeline-8: for app-shell
+
+- **Done 2026-12-02:** `Pipeline` and `AfterRun` take `lyricsWanted` (dropped → `SKIPPED` without
+  a lookup, no service start; the memory stays); `PipelineMemory.waiting(includeBacklog)` orders
+  new songs before existing ones and can leave existing ones out; `PipelineMemory.forget(uri)` for
+  Retry; `AlignmentLoop` takes `includeBacklog`, the service passes the setting;
+  `pipeline/AlignmentProgress.kt`: `AlignmentProgress.now` (a `StateFlow`) and `PublishingNotice`,
+  which the service wraps around its notifier. `lyricsWanted` stays `{ true }` in the app until
+  app-shell-1's settings store exists. Tests: `ForAppShellTest` (5).
+
 ## lyrics (SPEC-lyrics.md)
 
 Plan: `tasks/plan.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Spike data:

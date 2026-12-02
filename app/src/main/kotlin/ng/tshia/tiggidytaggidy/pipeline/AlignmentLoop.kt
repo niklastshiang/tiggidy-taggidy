@@ -78,6 +78,7 @@ class AlignmentLoop(
     private val notice: AlignmentNotice,
     private val cancel: CancelHandle,
     private val today: () -> Long = { LocalDate.now().toEpochDay() },
+    private val includeBacklog: () -> Boolean = { true },
 ) {
     /** Runs until no song waits, the phone is unplugged, Cancel is pressed or a run must stop. */
     suspend fun run(): LoopEnd {
@@ -87,7 +88,8 @@ class AlignmentLoop(
             while (true) {
                 if (cancel.isCancelled) return LoopEnd.CANCELLED
                 if (!pluggedIn()) return LoopEnd.UNPLUGGED
-                val waiting = memory.waiting().filter { it.song.uri.toString() !in tried }
+                val waiting =
+                    memory.waiting(includeBacklog()).filter { it.song.uri.toString() !in tried }
                 val next = waiting.firstOrNull() ?: return LoopEnd.EMPTY
                 tried += next.song.uri.toString()
                 n++

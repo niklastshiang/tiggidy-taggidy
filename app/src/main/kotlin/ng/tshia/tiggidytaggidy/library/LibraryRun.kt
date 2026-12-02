@@ -1,6 +1,8 @@
 package ng.tshia.tiggidytaggidy.library
 
 import android.net.Uri
+import android.util.Log
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -41,12 +43,14 @@ class LibraryRun(
     private val pluggedIn: () -> Boolean,
     private val budget: () -> WorkBudget,
     private val progress: Progress,
+    private val includeBacklog: () -> Boolean = { true },
+    private val rows: RowListener = RowListener.NONE,
 ) {
     /** Runs once; runs of all instances in the process never overlap. */
     suspend fun run(): RunOutcome = lock.withLock {
         val state = permissions()
         if (!state.complete) return RunOutcome.PermissionMissing(state.missing)
-        index.refresh()
+        tell(index.refresh(), emptyList())
         queue.requeueSkipped()
         if (!pluggedIn()) return RunOutcome.QueuedOnly
         val work = budget()
@@ -67,10 +71,11 @@ class LibraryRun(
         while (true) {
             if (!pluggedIn()) return StopReason.UNPLUGGED
             if (!work.mayStartAnotherSong()) return StopReason.BUDGET
-            val song = queue.next(1).firstOrNull() ?: return StopReason.EMPTY
+            val song = queue.next(1, includeBacklog()).firstOrNull() ?: return StopReason.EMPTY
             if (!exists(song.uri)) {
                 // The file is gone: the song would stay queued for ever otherwise.
                 queue.remove(song)
+                tell(emptyList(), listOf(song.uri))
                 continue
             }
             when (sink.process(song)) {
@@ -81,6 +86,28 @@ class LibraryRun(
                 SinkResult.SKIPPED -> queue.markSkipped(song)
                 SinkResult.NOT_READY -> return StopReason.SINK_NOT_READY
             }
+        }
+    }
+
+    /**
+     * Only the queue update, for `app-shell`'s first scan while the app is open
+     * (SPEC-library-existing-songs, 3): the same rules and the same lock as [run], so a run that
+     * starts meanwhile waits. Returns the songs it saw, or null when a permission is missing.
+     */
+    suspend fun refresh(): List<Song>? = lock.withLock {
+        if (!permissions().complete) return null
+        index.refresh().also { tell(it, emptyList()) }
+    }
+
+    /** Tells the row listener; its failure is logged and never stops the run. */
+    private suspend fun tell(changed: List<Song>, gone: List<Uri>) {
+        if (changed.isEmpty() && gone.isEmpty()) return
+        try {
+            rows.rowsChanged(changed, gone)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("TiggidyLibrary", "row listener failed: $e")
         }
     }
 

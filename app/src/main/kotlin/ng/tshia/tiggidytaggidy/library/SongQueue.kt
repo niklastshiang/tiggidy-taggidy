@@ -45,18 +45,27 @@ class SongQueue(private val db: QueueDatabase) {
         }
     }
 
-    /** Up to [limit] queued songs: all new before any backlog, oldest generation first. */
-    fun next(limit: Int): List<Song> =
+    /**
+     * Up to [limit] queued songs: all new before any backlog, oldest generation first; without
+     * [includeBacklog], new songs only (SPEC-library-existing-songs, 1).
+     */
+    fun next(limit: Int, includeBacklog: Boolean = true): List<Song> =
         db.readableDatabase
             .rawQuery(
                 """
                 SELECT uri, relative_path, display_name, mime_type, duration_ms, generation_added
-                FROM songs WHERE state = ?
+                FROM songs WHERE state = ? AND (origin = ? OR ? = '1')
                 ORDER BY CASE origin WHEN ? THEN 0 ELSE 1 END, generation_added, uri
                 LIMIT ?
                 """
                     .trimIndent(),
-                arrayOf(QueueState.QUEUED.name, Origin.NEW.name, limit.toString()),
+                arrayOf(
+                    QueueState.QUEUED.name,
+                    Origin.NEW.name,
+                    if (includeBacklog) "1" else "0",
+                    Origin.NEW.name,
+                    limit.toString(),
+                ),
             )
             .use { cursor ->
                 buildList {
