@@ -157,4 +157,20 @@ class SettingsStateTest {
             state.requirements.map { it.step },
         )
     }
+
+    @Test
+    fun modelsAreOnDiskWhenAFileIsReadyOrPartial() {
+        assertEquals(false, buildSettingsState(input()).modelsOnDisk)
+        assertEquals(
+            false,
+            buildSettingsState(input(states = mapOf("mms.onnx" to FileState.Failed("x"))))
+                .modelsOnDisk,
+        )
+        assertEquals(
+            true,
+            buildSettingsState(input(states = mapOf("htdemucs.onnx" to FileState.Partial(5))))
+                .modelsOnDisk,
+        )
+        assertEquals(true, buildSettingsState(input(states = allReady)).modelsOnDisk)
+    }
 }

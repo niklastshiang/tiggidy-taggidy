@@ -51,6 +51,8 @@ data class SettingsState(
     val modelsConsented: Boolean,
     /** The total size of all model files, for the consent. */
     val modelBytes: Long,
+    /** At least one model file (or part of one) is on the disk, so "Delete models" has work. */
+    val modelsOnDisk: Boolean,
     /** The requirements of the setup (without the models) with their state and fix. */
     val requirements: List<StepStatus>,
 )
@@ -107,6 +109,14 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
         models = models,
         modelsConsented = input.consented,
         modelBytes = input.manifest.totalSize,
+        modelsOnDisk =
+            input.manifest.files.any {
+                when (input.files[it.name]) {
+                    FileState.Ready,
+                    is FileState.Partial -> true
+                    else -> false
+                }
+            },
         requirements = input.steps.filter { it.step != SetupStep.MODELS },
     )
 }

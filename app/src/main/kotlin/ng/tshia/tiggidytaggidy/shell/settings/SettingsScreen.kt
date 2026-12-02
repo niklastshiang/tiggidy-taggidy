@@ -141,8 +141,20 @@ fun SettingsScreen(
                 ModelRowView(
                     row,
                     onDownload = { if (state.modelsConsented) onDownload() else asking = true },
-                    onDelete = onDeleteModels,
                 )
+            }
+            if (state.modelsOnDisk) {
+                TextButton(
+                    onClick = onDeleteModels,
+                    Modifier.align(Alignment.End).padding(end = 8.dp).heightIn(min = 44.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.settings_model_delete),
+                        color = MaterialTheme.colorScheme.error,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
             }
         }
         Section(R.string.settings_setup_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
@@ -321,7 +333,7 @@ private fun IntervalSlider(interval: CheckInterval, onChange: (CheckInterval) ->
 }
 
 @Composable
-private fun ModelRowView(row: ModelRow, onDownload: () -> Unit, onDelete: () -> Unit) {
+private fun ModelRowView(row: ModelRow, onDownload: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(
         Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
@@ -337,16 +349,7 @@ private fun ModelRowView(row: ModelRow, onDownload: () -> Unit, onDelete: () -> 
                 lineHeight = 16.sp,
             )
         }
-        if (row.condition == ModelCondition.Ready) {
-            TextButton(onClick = onDelete, Modifier.heightIn(min = 44.dp)) {
-                Text(
-                    stringResource(R.string.settings_model_delete),
-                    color = colors.error,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-        } else {
+        if (row.condition != ModelCondition.Ready) {
             Button(
                 onClick = onDownload,
                 Modifier.heightIn(min = 44.dp),

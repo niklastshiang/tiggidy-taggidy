@@ -54,6 +54,7 @@ class SettingsScreenTest {
         off: Set<BarItem> = setOf(BarItem.BPM),
         grouping: Grouping = Grouping.WEEK,
         consented: Boolean = true,
+        onDisk: Boolean = true,
         models: List<ModelRow> =
             listOf(
                 ModelRow(ModelGroup.ALIGNER, 356_188_273L, ModelCondition.Ready),
@@ -68,6 +69,7 @@ class SettingsScreenTest {
             models = models,
             modelsConsented = consented,
             modelBytes = 441_000_000L,
+            modelsOnDisk = onDisk,
             requirements = requirements,
         )
 
@@ -185,10 +187,37 @@ class SettingsScreenTest {
         compose.onNodeWithText("Vocal separation (Demucs)").assertExists()
         compose.onNodeWithText("${size(356_188_273L)} · Ready").assertExists()
         compose.onNodeWithText("${size(85_126_406L)} · Not downloaded").assertExists()
-        compose.onNodeWithText("Delete").performClick()
+        compose.onNodeWithText("Delete models").performClick()
         compose.onNodeWithText("Download").performClick()
         assertEquals(1, deletes)
         assertEquals(1, downloads)
+    }
+
+    @Test
+    fun oneDeleteButtonBelowTheRowsAndNoneInTheRows() {
+        val ready =
+            listOf(
+                ModelRow(ModelGroup.ALIGNER, 356_188_273L, ModelCondition.Ready),
+                ModelRow(ModelGroup.SEPARATION, 85_126_406L, ModelCondition.Ready),
+            )
+        show(state(models = ready))
+        compose.onAllNodesWithText("Delete").assertCountEquals(0)
+        compose.onAllNodesWithText("Download").assertCountEquals(0)
+        compose.onAllNodesWithText("Delete models").assertCountEquals(1)
+        compose.onNodeWithText("Delete models").performClick()
+        assertEquals(1, deletes)
+    }
+
+    @Test
+    fun theDeleteButtonIsOnlyThereWhenAModelFileExists() {
+        show(
+            state(
+                onDisk = false,
+                models = state().models.map { it.copy(condition = ModelCondition.Missing) },
+            ),
+        )
+        compose.onAllNodesWithText("Delete models").assertCountEquals(0)
+        compose.onAllNodesWithText("Download").assertCountEquals(2)
     }
 
     @Test
@@ -282,7 +311,7 @@ class SettingsScreenTest {
         compose.onAllNodesWithText("1 Std.").assertCountEquals(1)
         compose.onNodeWithText("Songtext-Modelle").assertExists()
         compose.onNodeWithText("${size(356_188_273L)} · Bereit").assertExists()
-        compose.onNodeWithText("Löschen").assertExists()
+        compose.onNodeWithText("Modelle löschen").assertExists()
         compose.onNodeWithText("Einrichtung").assertExists()
         compose.onNodeWithText("Akku").assertExists()
         compose.onAllNodesWithText("Beheben").assertCountEquals(2)

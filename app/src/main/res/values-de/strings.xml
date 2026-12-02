@@ -272,7 +272,7 @@
     <string name="settings_model_missing">Nicht geladen</string>
     <string name="settings_model_partial">%1$s von %2$s geladen</string>
     <string name="settings_model_failed">Fehlgeschlagen: %1$s</string>
-    <string name="settings_model_delete">Löschen</string>
+    <string name="settings_model_delete">Modelle löschen</string>
     <string name="settings_consent_title">Songtext-Modelle laden?</string>
     <string name="settings_consent_text">%1$s, nur über WLAN. Das Laden beginnt, sobald ein WLAN da ist.</string>
     <string name="settings_setup_title">Einrichtung</string>

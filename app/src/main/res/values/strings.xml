@@ -272,7 +272,7 @@
     <string name="settings_model_missing">Not downloaded</string>
     <string name="settings_model_partial">%1$s of %2$s downloaded</string>
     <string name="settings_model_failed">Failed: %1$s</string>
-    <string name="settings_model_delete">Delete</string>
+    <string name="settings_model_delete">Delete models</string>
     <string name="settings_consent_title">Download the lyrics models?</string>
     <string name="settings_consent_text">%1$s, over Wi-Fi only. The download starts as soon as a Wi-Fi network is there.</string>
     <string name="settings_setup_title">Setup</string>

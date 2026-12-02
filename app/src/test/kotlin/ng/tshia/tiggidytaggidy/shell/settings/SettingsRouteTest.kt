@@ -156,7 +156,7 @@ class SettingsRouteTest {
     @Test
     fun theModelsRowsReachDownloadAndDelete() {
         show()
-        compose.onNodeWithText("Delete").performClick()
+        compose.onNodeWithText("Delete models").performClick()
         compose.onNodeWithText("Download").performClick()
         assertEquals(1, deletes)
         assertEquals(1, downloads)

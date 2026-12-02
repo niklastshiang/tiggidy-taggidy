@@ -656,9 +656,11 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
   `SettingsWiringTest` and `SettingsScreenTest`. **Open, for the owner:** teach the guard a
   reason line for removed assertions (as it learned `Test-deleted:` on 2026-11-30), or keep the
   debug control. The change was put back; nothing of it is committed.
-- **Open, for the owner:** the drawing has two model rows (aligner, vocal separation), each with
-  Delete, but `ModelStore.delete()` removes every file: Delete on one row deletes both models.
-  Per-row delete needs a change in `models`.
+- **Decided (owner, 2026-12-02): one button.** The drawing has Delete on each of the two model
+  rows, but `ModelStore.delete()` removes every file. Now the rows keep name, size, state and
+  Download, and one "Delete models" button below them shows while a file (ready or partial) is
+  on disk. Differs from the drawing on purpose; SPEC-app-shell, "Settings", says so. 3 tests
+  added; written after the code this time.
 - **Chosen:** Download asks for the consent in a small dialog when none was given. The
   requirement rows use the setup's state texts ("Battery: Optimised"), not the drawing's
   ("Optimised · needs “Unrestricted”"). Model progress has no live signal: the screen refreshes

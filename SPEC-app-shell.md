@@ -82,7 +82,9 @@ missing item of the bar is marked as in the list. "Retry" shows for a song whose
 - **Grouping of new songs:** week (default), day, month.
 - **Also work on existing songs:** on by default (the `library` delta below).
 - **Check interval:** 15 min to 4 h (SPEC-library; moves here from the debug screen).
-- **Models:** state per file, size, "Download" (with the consent) and "Delete".
+- **Models:** a row per model (the aligner, the vocal separation) with its state and size and
+  "Download" (with the consent); one button below them, "Delete models", deletes all of them
+  (owner, 2026-12-02: one button, since the alignment needs both).
 - **Setup:** the list of requirements with their state, to fix one later.
 
 ## Rules (tested)
