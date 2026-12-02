@@ -95,6 +95,11 @@ missing item of the bar is marked as in the list. "Retry" shows for a song whose
 
 - **The bar:** a switch per item (title, artist, album, year, track number, cover, subgenre, mood,
   BPM, synced lyrics, quality if decision 2 makes it an item); all on by default.
+- **Cover quality** (owner, 2026-12-02): how large a cover must be to meet the bar: 600 × 600
+  ("ganz nett", the default), 800 × 800 ("scharf") or 1000 × 1000 ("episch"); the names are the
+  owner's German ones, the English ones a first wording ("quite nice", "sharp", "epic"). The
+  shorter side counts, the sides still differ by at most 2 % (SPEC-tags-bar). Until now the
+  rule was a fixed 1000 px: with the new default more songs meet the bar.
 - **Grouping of new songs:** week (default), day, month.
 - **Also work on existing songs:** on by default (the `library` delta below).
 - **Check interval:** 15 min, 1 h, 4 h, 12 h, 1 day or 1 week (SPEC-library; moves here from

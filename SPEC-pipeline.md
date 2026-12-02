@@ -85,7 +85,8 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
   job's own starts keep the rule.
 - **Models:** no alignment without the downloaded files; a song that needs them waits. Asking for
   the download is `app-shell`'s (the consent screen).
-- **Errors:** `LyricsError::NoText` and `LowConfidence` (owner, 2026-12-02: option a) → no lyrics
+- **Errors:** `LyricsError::NoText`, `LowConfidence` (owner, 2026-12-02: option a) and
+  `LowAgreement` (owner, 2026-12-02) → no lyrics
   (as nothing found: the text is not written, the 7/30-day rule and Retry apply); `Audio` (file unreadable) →
   `failed`, skipped for good until the file changes; `Model` → the run stops, a notice.
 

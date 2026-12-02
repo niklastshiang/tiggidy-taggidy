@@ -335,6 +335,15 @@ class AlignmentLoopTest {
     }
 
     @Test
+    fun lowAgreementCountsAsNothingFoundAndWritesNothing() {
+        waiting(1)
+        failure = LyricsException.LowAgreement()
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(Memory.NoLyrics(1u, DAY), recall(1))
+        assertEquals(0, files.batches.size)
+    }
+
+    @Test
     fun aModelProblemStopsTheLoopWithANotice() {
         waiting(1, 2)
         failure = LyricsException.Model("mms.onnx missing")

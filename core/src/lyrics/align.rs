@@ -1,6 +1,7 @@
 //! The alignment pipeline of `align_lyrics` on audio that is already decoded: two passes of MMS
 //! (on the mix and on the vocals separated by htdemucs), forced alignment of the text over both,
-//! and the agreement rule (SPEC-lyrics, *Two passes*, *Which lines get a time*).
+//! and the song's agreement check (SPEC-lyrics, *Two passes*, *Which lines get a time*, *The text
+//! must fit the song*).
 //!
 //! The networks sit behind traits so the pipeline runs on the host with fakes; `ffi.rs` opens the
 //! real file and sessions and calls `align_decoded`.
@@ -27,6 +28,9 @@ pub const AGREEMENT_MS: u64 = 1000;
 /// A song whose mean confidence over its aligned lines is below this gets no timestamps
 /// (SPEC-lyrics, "The floor on the song's confidence"; the silent test song has 0.01).
 pub const CONFIDENCE_FLOOR: f64 = 0.05;
+/// A song whose agreement (the share of aligned lines on which pass A and pass B agree) is below
+/// this is taken not to match its text: no timestamps (SPEC-lyrics, "The text must fit the song").
+pub const AGREEMENT_FLOOR: f32 = 0.4;
 /// Added to the variance of a piece before the square root (the spike's `1e-7`).
 const VARIANCE_EPSILON: f32 = 1e-7;
 
@@ -41,6 +45,9 @@ pub enum LyricsError {
     NoText,
     /// The mean confidence over the aligned lines is below `CONFIDENCE_FLOOR`: no timestamps.
     LowConfidence,
+    /// The agreement of the two passes is below `AGREEMENT_FLOOR`: the text does not fit the song,
+    /// no timestamps.
+    LowAgreement,
     /// The caller cancelled.
     Cancelled,
 }
@@ -52,6 +59,7 @@ impl fmt::Display for LyricsError {
             Self::Model(why) => write!(f, "model: {why}"),
             Self::NoText => write!(f, "the lyrics cannot be aligned with this song"),
             Self::LowConfidence => write!(f, "the song's alignment confidence is too low"),
+            Self::LowAgreement => write!(f, "the lyrics do not fit the song"),
             Self::Cancelled => write!(f, "alignment was cancelled"),
         }
     }
@@ -89,7 +97,7 @@ impl From<CtcError> for LyricsError {
 pub struct AlignedLine {
     /// The line as written.
     pub text: String,
-    /// Where it starts, or `None` when the two passes did not agree or it has no letters.
+    /// Pass A's start, or `None` when the line has no letters.
     pub start_ms: Option<u32>,
     /// Pass A's mean character probability (0.0 for a line without letters).
     pub confidence: f64,
@@ -100,8 +108,9 @@ pub struct AlignedLine {
 pub struct Aligned {
     /// Every line of the cleaned text, in order.
     pub lines: Vec<AlignedLine>,
-    /// The share of lines that got a time.
-    pub timed_share: f32,
+    /// The song's agreement: the share of aligned lines (those with letters) whose pass A and
+    /// pass B starts are at most 1 s apart. At least `AGREEMENT_FLOOR` in any result.
+    pub agreement: f32,
 }
 
 /// The result with both passes' starts next to it, for measuring each pass on its own.
@@ -112,6 +121,9 @@ pub struct Passes {
     /// Whether the song's mean confidence is below `CONFIDENCE_FLOOR`; `into_aligned` turns it
     /// into `LowConfidence`. The evaluation tooling reads the passes whatever it says.
     pub low_confidence: bool,
+    /// Whether the song's agreement is below `AGREEMENT_FLOOR`; `into_aligned` turns it into
+    /// `LowAgreement` (after `LowConfidence`). The passes are there whatever it says.
+    pub low_agreement: bool,
     /// Pass A's (vocals) start per line in milliseconds, `leading_offset_ms` subtracted, agreed or
     /// not; `None` for a line without letters.
     pub vocals_ms: Vec<Option<u32>>,
@@ -120,14 +132,17 @@ pub struct Passes {
 }
 
 impl Passes {
-    /// The result, or `LowConfidence` when the song's mean confidence is below the floor.
+    /// The result, or `LowConfidence` when the song's mean confidence is below the floor, or else
+    /// `LowAgreement` when its agreement is.
     ///
     /// # Errors
     ///
-    /// `LowConfidence`, as above.
+    /// `LowConfidence` or `LowAgreement`, as above.
     pub fn into_aligned(self) -> Result<Aligned, LyricsError> {
         if self.low_confidence {
             Err(LyricsError::LowConfidence)
+        } else if self.low_agreement {
+            Err(LyricsError::LowAgreement)
         } else {
             Ok(self.aligned)
         }
@@ -144,6 +159,27 @@ pub fn confidence_below_floor(confidences: impl IntoIterator<Item = Option<f64>>
         .flatten()
         .fold((0.0_f64, 0_u32), |(sum, count), c| (sum + c, count + 1));
     count == 0 || sum / f64::from(count) < CONFIDENCE_FLOOR
+}
+
+/// The song's agreement: the share of aligned lines whose two starts (pass A's and pass B's, in
+/// milliseconds; a line with no text left for MMS has `None` and does not count) are at most
+/// `AGREEMENT_MS` apart. `None` when no line was aligned.
+#[must_use]
+pub fn agreement_share(pairs: impl IntoIterator<Item = (Option<u64>, Option<u64>)>) -> Option<f32> {
+    let (agreeing, count) = pairs
+        .into_iter()
+        .filter_map(|(a, b)| a.zip(b))
+        .fold((0_usize, 0_usize), |(agreeing, count), (a, b)| {
+            (agreeing + usize::from(agreed(a, b)), count + 1)
+        });
+    (count > 0).then(|| count_f32(agreeing) / count_f32(count))
+}
+
+/// Whether the agreement is below `AGREEMENT_FLOOR`. With no aligned line at all there is nothing
+/// to agree on, which counts as low, as for `confidence_below_floor`.
+#[must_use]
+pub fn agreement_below_floor(pairs: impl IntoIterator<Item = (Option<u64>, Option<u64>)>) -> bool {
+    agreement_share(pairs).is_none_or(|share| share < AGREEMENT_FLOOR)
 }
 
 /// Where a long run reports to; Kotlin implements it.
@@ -290,7 +326,8 @@ fn agreed(a: u64, b: u64) -> bool {
 /// # Errors
 ///
 /// `Audio` for audio that is not 44.1 kHz stereo; `Model` when a network fails; `NoText` when the
-/// text needs more frames than the song has; `LowConfidence` below the floor; `Cancelled` when `cancel` is set between two steps.
+/// text needs more frames than the song has; `LowConfidence` below the confidence floor;
+/// `LowAgreement` below the agreement floor; `Cancelled` when `cancel` is set between two steps.
 pub fn align_decoded<N: Network, S: SpeechNetwork>(
     decoded: Pcm,
     leading_offset_ms: u32,
@@ -365,6 +402,7 @@ pub fn align_decoded_passes<N: Network, S: SpeechNetwork>(
     let shifted = |ms: Option<u64>| ms.and_then(|ms| u32::try_from(ms.saturating_sub(offset)).ok());
     let mut vocals_ms = Vec::with_capacity(lines.len());
     let mut mix_ms = Vec::with_capacity(lines.len());
+    let mut starts = Vec::with_capacity(lines.len());
     let result: Vec<AlignedLine> = lines
         .iter()
         .zip(aligned_a.iter().zip(&aligned_b))
@@ -373,24 +411,22 @@ pub fn align_decoded_passes<N: Network, S: SpeechNetwork>(
             let b_ms = start_ms(b.as_ref(), &frames_b);
             vocals_ms.push(shifted(a_ms));
             mix_ms.push(shifted(b_ms));
-            let start = match (a_ms, b_ms) {
-                (Some(a), Some(b)) if agreed(a, b) => shifted(Some(a)),
-                _ => None,
-            };
+            starts.push((a_ms, b_ms));
             AlignedLine {
                 text: line.text.clone(),
-                start_ms: start,
+                start_ms: shifted(a_ms),
                 confidence: a.as_ref().map_or(0.0, |a| a.confidence),
             }
         })
         .collect();
-    let timed = result.iter().filter(|l| l.start_ms.is_some()).count();
     let low_confidence =
         confidence_below_floor(aligned_a.iter().map(|a| a.as_ref().map(|a| a.confidence)));
+    let low_agreement = agreement_below_floor(starts.iter().copied());
     Ok(Passes {
         low_confidence,
+        low_agreement,
         aligned: Aligned {
-            timed_share: count_f32(timed) / count_f32(result.len()),
+            agreement: agreement_share(starts).unwrap_or(0.0),
             lines: result,
         },
         vocals_ms,

@@ -220,7 +220,7 @@ class LyricsDebugTest {
         assertEquals("action=align step 1/2 at 1.5", lines[1])
         assertEquals("action=align step 2/2 at 1.5", lines[2])
         assertEquals(
-            "action=align song=a.mp3 done total_s=1.5 peak_mb=2000 timed_share=0.667 lines=3",
+            "action=align song=a.mp3 done total_s=1.5 peak_mb=2000 agreement=0.667 lines=3",
             lines[3],
         )
         assertEquals("action=align line 0 ref=1000 got=1500 conf=0.900", lines[4])

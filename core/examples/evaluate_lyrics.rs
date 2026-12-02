@@ -7,7 +7,9 @@
 //! `ORT_DYLIB_PATH` naming the host's `libonnxruntime.so` (`scripts/onnxruntime.sh`). `eval.tsv`
 //! comes from `spikes/alignment-quality/export_eval.py`. Output per song, `<out_dir>/<id>.tsv`:
 //! `T<TAB>key<TAB>seconds` rows, then `R<TAB>line<TAB>start_ms|-<TAB>confidence<TAB>a_ms|-<TAB>b_ms|-`
-//! per reference line (the agreed start, pass A's and pass B's).
+//! per reference line (the start the app would write, which is pass A's, then pass A's and pass B's).
+//! The `T` rows also hold `agreement` (the song's agreement), `low_agreement` and `low_confidence`
+//! (1 when the song would be refused with `LowAgreement` or `LowConfidence`, else 0).
 
 use std::error::Error;
 use std::fmt::Write as _;
@@ -18,7 +20,7 @@ use std::sync::Mutex;
 use std::time::Instant;
 
 use tiggidy_core::audio::{Target, decode};
-use tiggidy_core::lyrics::align::{CancelToken, Progress};
+use tiggidy_core::lyrics::align::{CancelToken, Passes, Progress};
 use tiggidy_core::lyrics::ctc::LABELS;
 use tiggidy_core::lyrics::ffi::align_passes_with_library;
 use tiggidy_core::lyrics::text::clean_lines;
@@ -112,6 +114,20 @@ fn ms(value: Option<u32>) -> String {
     value.map_or_else(|| "-".to_owned(), |v| v.to_string())
 }
 
+/// The line printed after each song.
+fn print_summary(passes: &Passes, total_s: f64, duration: f64) {
+    println!(
+        "  total {total_s:.1} s for {duration:.0} s of audio, agreement {:.2}{}{}",
+        passes.aligned.agreement,
+        if passes.low_agreement { " (LOW)" } else { "" },
+        if passes.low_confidence {
+            " (LOW CONFIDENCE)"
+        } else {
+            ""
+        }
+    );
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = std::env::args().collect();
     let [_, eval, models, out_dir, only @ ..] = &args[..] else {
@@ -179,6 +195,9 @@ fn main() -> Result<(), Box<dyn Error>> {
             ("mms_pass_b", b_end - a_end),
             ("alignment_and_rest", total_s - b_end),
             ("total", total_s),
+            ("agreement", f64::from(passes.aligned.agreement)),
+            ("low_agreement", f64::from(u8::from(passes.low_agreement))),
+            ("low_confidence", f64::from(u8::from(passes.low_confidence))),
             ("windows", f64::from(windows)),
             ("pieces", f64::from(pieces)),
         ] {
@@ -208,10 +227,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             }
         }
         std::fs::write(Path::new(out_dir).join(format!("{}.tsv", song.id)), out)?;
-        println!(
-            "  total {total_s:.1} s for {:.0} s of audio, timed share {:.2}",
-            song.duration, passes.aligned.timed_share
-        );
+        print_summary(&passes, total_s, song.duration);
     }
     Ok(())
 }

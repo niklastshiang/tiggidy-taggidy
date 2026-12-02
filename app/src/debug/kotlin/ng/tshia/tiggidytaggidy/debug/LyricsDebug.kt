@@ -344,7 +344,7 @@ class LyricsDebugController(
         val peak = hooks.status()?.let { parseStatusMb(it, "VmHWM") }
         say(
             "action=align song=$song done total_s=${seconds(tookMs)} " +
-                "peak_mb=${peak ?: "unknown"} timed_share=${number(aligned.timedShare.toDouble())} " +
+                "peak_mb=${peak ?: "unknown"} agreement=${number(aligned.agreement.toDouble())} " +
                 "lines=${aligned.lines.size}",
         )
         val got = aligned.lines.map { it.startMs?.toLong() }

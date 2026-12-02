@@ -61,8 +61,9 @@ round; `check_bar` gets the quality result as a plain `bool`).
 - **Each item** (decisions 3a, 4a, 5a):
   - Title, artist, album: non-empty after trimming.
   - Year: a four-digit year as above. Track number: a number ≥ 1; the total is not required.
-  - Cover: the shorter side ≥ 1000 px and the sides differ by at most 2 % of the longer one; an
-    unknown size does not meet it.
+  - Cover: the shorter side ≥ the minimum the caller passes (owner, 2026-12-02: a setting, 600,
+    800 or 1000 px, 600 by default; a fixed 1000 px before) and the sides differ by at most 2 %
+    of the longer one; an unknown size does not meet it.
   - Subgenre: at least one value of the genre field (split at `;`, `/`, `,` only where the value is
     not itself one of the names below, and at `\0` for ID3v2.4 lists) that is not a top category.
     Top categories, compared without case: the 15 of Essentia's Discogs400 taxonomy (read on

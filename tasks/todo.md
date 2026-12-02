@@ -307,6 +307,21 @@ Python alignment; no code changed):
   `AlignmentLoopTest`. Rust coverage 96.5 %. Not run on the phone with a silent song yet
   (pipeline-7).
 
+### lyrics-9: every aligned line gets a time; the text must fit the song (owner, 2026-12-02)
+
+- **Done 2026-12-02** (Sonnet subagent, reviewed here; Rust tests red first). `align.rs`: every
+  aligned line gets pass A's start; `agreement_share` / `agreement_below_floor`
+  (`AGREEMENT_FLOOR` 0.4); `LyricsError::LowAgreement`, checked after `NoText` and
+  `LowConfidence`; `Aligned.timed_share` renamed `agreement` (Rust, UniFFI, Kotlin).
+  `AlignmentLoop` treats `LowAgreement` as nothing found. Rust coverage 97.0 %, Kotlin 98.5 %.
+- **Host evaluation with the real models** (the table is in SPEC-lyrics): within 1 s 71 % → 78 %
+  of all lines, within 2 s 77 % → 84 %; the lowest agreement of the 12 songs is 0.64. "Before"
+  was rebuilt from the two passes with the old rule, not run with the old code.
+- **Open:** "Jay-Z - Run This Town" has 14 % within 1 s before and after although its passes
+  agree on 92 % of the lines: both passes are wrong together (a version mismatch with the
+  reference?). Not looked into.
+- Not run on the phone yet.
+
 ### pipeline-7: Phone check
 
 - Acceptance: success criteria 2, 3 and 5 of the spec on the Pixel 6 (real downloads; time, peak
@@ -365,8 +380,23 @@ Python alignment; no code changed):
   - A memory row of the deleted first test copy was left in `pipeline` (`waiting`, its song
     gone). Fixed with the change above: `SongQueue.remove` takes the memory row with it, and
     every run first drops memory rows whose song the queue no longer knows.
-  - **Still to do:** criterion 5 (unplugging between songs, a restart); why "Superstars" got
-    only 19 % of its lines timed.
+  - **Criterion 5, 2026-12-02** (two fresh test copies waiting, the service started at
+    18:37:50; unplugging simulated with `dumpsys battery unplug` at 18:38:41): the song in work
+    was finished and written at 18:46:01 (every line timed), the loop ended `UNPLUGGED`, the
+    service stopped, the second song stayed waiting: **met**. Restart: the app's process was
+    killed and the app installed again and started (not a reboot of the phone); the waiting
+    song and its text were still in the memory: **met for a process restart**. Plugged in again
+    (`dumpsys battery reset`, 18:46:39): the work did not go on until the next periodic run;
+    WorkManager refuses to run a periodic work before its time ("executed before schedule").
+    **Decided (owner): a run that starts when the charger comes** (SPEC-library, "Work that
+    waits for the charger"), to build.
+  - **"Superstars", 19 % timed: the text does not belong to the recording.** Recomputed on the
+    host with the same code: passes A and B are 2 to 12 s apart on most lines. Whisper (base) on
+    the recording finds 4 of the text's 127 longer words and hears another chorus four times;
+    LRCLIB has this text in seven entries for the title, so either the owner's file holds
+    another song under this name or LRCLIB's text is wrong (owner: "Ich vermute, der Text ist
+    falsch"). Led to two decisions (SPEC-lyrics): every aligned line gets pass A's start, and a
+    song whose passes agree on fewer than 0.4 of the lines gets nothing (`LowAgreement`).
 
 ### Spike fgs-speed (done 2026-11-29 on the Pixel 6): `spikes/fgs-speed/RESULTS.md`
 
@@ -792,6 +822,10 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
       aligns and the existing notices show; with lyrics dropped from the bar the dialog still
       describes alignment.
 
+- [ ] A setting for the cover's quality ("600^2 (mittlere Qualität), 800^2 (hoch) und 1000²
+      (episch)"): the bar's cover item takes the chosen minimum instead of the fixed 1000 px;
+      `check_bar` gets it as a parameter. SPEC-app-shell, "Settings". Names and default
+      (owner): 600 "ganz nett" (the default), 800 "scharf", 1000 "episch".
 - **Seen by the owner on the phone:** "Raw To The Floor" (Evil Activities, a Dutch act) shows a
   Cyrillic genre and album artist. Read from the phone's index: the file itself carries
   `genre` "Электронная музыка" ("electronic music") and `album_artist` "Разные исполнители"
@@ -1685,6 +1719,15 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       danceability/energy, instrumental or vocal; from the file: unsynced lyrics.
       Open: which of them have a reliable source, and that the bar's settings then need an
       "off by default" state per item (today every item is on by default).
+- [ ] **Noticing a text that is incomplete** (owner, 2026-12-02): "Space Jesus - Trillionaire
+      Club" (4:30) has a text of 14 lines, all timed within the first 42 s; the owner believes
+      the same content repeats many times later in the song, which the text does not write out.
+      The app times what the text holds and cannot see what is missing; the "text must fit"
+      check does not catch it (the 14 lines fit). Ideas to weigh when it is taken up: after the
+      last line, measure how much of the separated vocals still carries voice (the alignment's
+      `*` stretches with vocal energy); when a long stretch does, try the text again from there
+      (repeats), or mark the song "lyrics may be incomplete" in the app instead of done. Needs
+      measuring on songs with known repeats before any rule.
 - [ ] **A clean-up mode for lyrics:** remove the irrelevant extras that LRCLIB texts sometimes
       carry ("so irrelevante Infos, die manchmal von LRCLib kommen"). Today `lyrics` only drops
       empty lines and lines wholly in square brackets from the text given to the aligner

@@ -102,6 +102,12 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
   Plugged in, it also hands queued songs to `pipeline`. A run the user started with "Synchronise now"
   (SPEC-app-shell; owner, 2026-12-02) hands them over unplugged too and does not stop when unplugged. The stored generation moves only after the
   rows are queued.
+- **Work that waits for the charger starts when it comes** (owner, 2026-12-02; found in
+  pipeline-7: after plugging in, the work went on only at the next periodic run, which with the
+  check interval up to a week could be a week away). A run that ends unplugged with work left
+  (queued songs, or songs waiting for alignment) queues one one-time run that requires charging
+  (WorkManager's charging constraint, with the job's network rule as for every run; one at a
+  time, kept if one already waits). It does what a plugged-in run does. The periodic run stays.
 - **Long work in job pieces:** Android does not let the job start a foreground service from the
   background (spike, question b). Long work (alignment takes minutes per song) therefore runs
   inside the job, in pieces that end well before JobScheduler's 10-minute limit per run; while

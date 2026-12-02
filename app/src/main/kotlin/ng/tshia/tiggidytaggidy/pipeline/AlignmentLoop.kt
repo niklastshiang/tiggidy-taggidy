@@ -85,8 +85,8 @@ const val LOW_BATTERY_PERCENT = 20
  * stops instead when [batteryPercent] (read before every song, only while unplugged) is
  * [LOW_BATTERY_PERCENT] or less; plugged in, the charge does not matter. The loop's own starts keep
  * the rule "never unplugged". An aligned song is written like synced lyrics, lines without a time
- * as plain text (decision 3a). `NoText` and `LowConfidence` count as nothing found, `Audio` as a
- * failed file, `Model` stops the loop.
+ * as plain text (decision 3a). `NoText`, `LowConfidence` and `LowAgreement` count as nothing found,
+ * `Audio` as a failed file, `Model` stops the loop.
  */
 class AlignmentLoop(
     private val library: Library,
@@ -173,7 +173,7 @@ class AlignmentLoop(
                 ),
             )
         val written = outcome.results.getValue(song.uri)
-        Log.i(TAG, "${song.displayName}: aligned (${aligned.timedShare}), $written")
+        Log.i(TAG, "${song.displayName}: aligned (agreement ${aligned.agreement}), $written")
         return when (written) {
             WriteResult.WRITTEN,
             WriteResult.CHANGED,
@@ -194,7 +194,8 @@ class AlignmentLoop(
         Log.i(TAG, "${waiting.song.displayName}: ${e.javaClass.simpleName} ${e.message}")
         return when (e) {
             is LyricsException.NoText,
-            is LyricsException.LowConfidence -> {
+            is LyricsException.LowConfidence,
+            is LyricsException.LowAgreement -> {
                 memory.remember(waiting.song.uri, waiting.stamp, Memory.NoLyrics(1u, today()))
                 null
             }

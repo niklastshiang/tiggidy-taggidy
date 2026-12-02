@@ -9,8 +9,8 @@ use std::sync::{Arc, Mutex};
 
 use tiggidy_core::audio::Pcm;
 use tiggidy_core::lyrics::align::{
-    Aligned, CancelToken, LyricsError, Passes, Progress, SpeechNetwork, align_decoded,
-    align_decoded_passes, confidence_below_floor,
+    Aligned, CancelToken, LyricsError, Passes, Progress, SpeechNetwork, agreement_below_floor,
+    agreement_share, align_decoded, align_decoded_passes, confidence_below_floor,
 };
 use tiggidy_core::lyrics::ctc::LABELS;
 use tiggidy_core::lyrics::separate::{
@@ -206,17 +206,18 @@ fn run(offset: u32, progress: &Recorder) -> Result<Aligned, LyricsError> {
 }
 
 #[test]
-fn lines_agreed_on_get_pass_a_start_and_the_others_none() {
+fn every_aligned_line_gets_pass_a_start_and_the_one_without_letters_none() {
     let progress = recorder(None);
     let aligned = run(0, &progress).expect("aligns");
     let starts: Vec<Option<u32>> = aligned.lines.iter().map(|l| l.start_ms).collect();
-    // Line 1: frame 50 is 1000 ms. Line 2: more than 1 s apart, none. Line 3: piece 1, frame
-    // 520 - 499 = 21 is 10,000 + 420 ms, and exactly 1000 ms apart still agrees. Line 4 has no
-    // letters.
-    assert_eq!(starts, [Some(1000), None, Some(10_420), None]);
+    // Line 1: frame 50 is 1000 ms. Line 2: more than 1 s apart, pass A's start all the same
+    // (piece 1, frame 505 - 499 = 6 is 10,000 + 120 ms). Line 3: piece 1, frame 520 - 499 = 21
+    // is 10,000 + 420 ms. Line 4 has no letters.
+    assert_eq!(starts, [Some(1000), Some(10_120), Some(10_420), None]);
     let texts: Vec<&str> = aligned.lines.iter().map(|l| l.text.as_str()).collect();
     assert_eq!(texts, ["ant", "dog", "hug", "1234"]);
-    assert!((aligned.timed_share - 0.5).abs() < 1e-6);
+    // Two of the three aligned lines agree within 1 s (exactly 1000 ms still agrees).
+    assert!((aligned.agreement - 2.0 / 3.0).abs() < 1e-6);
     assert!(aligned.lines[0].confidence > 0.99);
     assert!(aligned.lines[2].confidence > 0.99);
     assert!(aligned.lines[3].confidence.abs() < f64::EPSILON);
@@ -252,8 +253,59 @@ fn the_passes_are_returned_with_their_own_starts_and_the_offset_subtracted() {
         passes.mix_ms,
         [Some(1200), Some(10_840), Some(11_120), None]
     );
-    assert_eq!(passes.aligned.lines[1].start_ms, None);
+    assert_eq!(passes.aligned.lines[1].start_ms, Some(9820));
     assert_eq!(passes.aligned.lines[0].start_ms, Some(700));
+    assert!(!passes.low_agreement);
+    assert!(!passes.low_confidence);
+}
+
+#[test]
+fn the_starts_do_not_decrease_from_line_to_line() {
+    let aligned = run(0, &recorder(None)).expect("aligns");
+    let starts: Vec<u32> = aligned.lines.iter().filter_map(|l| l.start_ms).collect();
+    assert_eq!(starts.len(), 3);
+    assert!(starts.windows(2).all(|w| w[0] <= w[1]), "{starts:?}");
+}
+
+/// Pass A as in `script()`; pass B puts every line more than 1 s from pass A's.
+fn disagreeing_script() -> Script {
+    let mut a = vec![0; TOTAL_FRAMES];
+    let mut b = vec![0; TOTAL_FRAMES];
+    put(&mut a, 50, "ant");
+    put(&mut a, 505, "dog");
+    put(&mut a, 520, "hug");
+    put(&mut b, 200, "ant");
+    put(&mut b, 300, "dog");
+    put(&mut b, 400, "hug");
+    Script::new([a, b], 2)
+}
+
+#[test]
+fn a_song_where_the_passes_never_agree_is_low_agreement_and_the_passes_are_still_there() {
+    let error = align_decoded(
+        song(TWELVE_SECONDS),
+        0,
+        &lines(TEXT),
+        Echo::new(),
+        || Ok(disagreeing_script()),
+        &recorder(None),
+        &CancelToken::new(),
+    );
+    assert_eq!(error, Err(LyricsError::LowAgreement));
+    let passes = align_decoded_passes(
+        song(TWELVE_SECONDS),
+        0,
+        &lines(TEXT),
+        Echo::new(),
+        || Ok(disagreeing_script()),
+        &recorder(None),
+        &CancelToken::new(),
+    )
+    .expect("the passes");
+    assert!(passes.low_agreement);
+    assert!(!passes.low_confidence);
+    assert!(passes.aligned.agreement.abs() < f32::EPSILON);
+    assert_eq!(passes.aligned.lines[1].start_ms, Some(10_120));
 }
 
 #[test]
@@ -275,7 +327,7 @@ fn a_frame_in_the_second_piece_counts_from_its_start_not_from_499_times_20() {
     )
     .expect("aligns");
     assert_eq!(aligned.lines[0].start_ms, Some(10_220));
-    assert!((aligned.timed_share - 1.0).abs() < 1e-6);
+    assert!((aligned.agreement - 1.0).abs() < 1e-6);
 }
 
 #[test]
@@ -532,6 +584,11 @@ fn the_error_texts_say_what_failed() {
     assert!(LyricsError::Model("y".into()).to_string().contains('y'));
     assert_ne!(LyricsError::NoText.to_string(), "");
     assert_ne!(LyricsError::LowConfidence.to_string(), "");
+    assert_ne!(LyricsError::LowAgreement.to_string(), "");
+    assert_ne!(
+        LyricsError::LowAgreement.to_string(),
+        LyricsError::LowConfidence.to_string()
+    );
     assert_ne!(LyricsError::Cancelled.to_string(), "");
 }
 
@@ -554,17 +611,59 @@ fn lines_without_text_do_not_count_and_no_aligned_line_is_low() {
 
 #[test]
 fn a_low_mean_gives_low_confidence_and_no_timestamps() {
-    let passes = |low_confidence| Passes {
+    let passes = |low_confidence, low_agreement| Passes {
         aligned: Aligned {
             lines: Vec::new(),
-            timed_share: 0.0,
+            agreement: 0.0,
         },
         low_confidence,
+        low_agreement,
         vocals_ms: Vec::new(),
         mix_ms: Vec::new(),
     };
-    assert_eq!(passes(true).into_aligned(), Err(LyricsError::LowConfidence));
-    assert!(passes(false).into_aligned().is_ok());
+    assert_eq!(
+        passes(true, false).into_aligned(),
+        Err(LyricsError::LowConfidence)
+    );
+    assert_eq!(
+        passes(false, true).into_aligned(),
+        Err(LyricsError::LowAgreement)
+    );
+    // Confidence is checked first.
+    assert_eq!(
+        passes(true, true).into_aligned(),
+        Err(LyricsError::LowConfidence)
+    );
+    assert!(passes(false, false).into_aligned().is_ok());
+}
+
+/// `agreeing` of `total` aligned lines with starts 0 ms (A) and 1000 ms or 1001 ms (B).
+fn pairs(agreeing: usize, total: usize) -> Vec<(Option<u64>, Option<u64>)> {
+    (0..total)
+        .map(|i| (Some(0), Some(if i < agreeing { 1000 } else { 1001 })))
+        .collect()
+}
+
+#[test]
+fn the_song_needs_an_agreement_of_0_4() {
+    assert!(agreement_below_floor(pairs(39, 100)));
+    assert!(!agreement_below_floor(pairs(40, 100)));
+    assert!(!agreement_below_floor(pairs(2, 5)));
+    assert!(agreement_below_floor(pairs(1, 5)));
+    assert_eq!(agreement_share(pairs(39, 100)), Some(0.39));
+    assert_eq!(agreement_share(pairs(100, 100)), Some(1.0));
+}
+
+#[test]
+fn lines_without_text_do_not_count_for_the_agreement_and_no_aligned_line_is_low() {
+    let mut with_gaps = pairs(2, 5);
+    with_gaps.insert(1, (None, None));
+    with_gaps.push((None, None));
+    assert!(!agreement_below_floor(with_gaps.clone()));
+    assert_eq!(agreement_share(with_gaps), Some(0.4));
+    assert!(agreement_below_floor([(None, None), (None, None)]));
+    assert!(agreement_below_floor(std::iter::empty()));
+    assert_eq!(agreement_share(std::iter::empty()), None);
 }
 
 #[test]

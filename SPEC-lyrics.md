@@ -52,10 +52,10 @@ pub enum Found { Synced(Vec<TimedLine>), Plain(String), Instrumental, NotFound }
 pub fn align_lyrics(fd: i32, hint: Option<String>, text: String, models_dir: String,
                     progress: Arc<dyn Progress>, cancel: Arc<CancelToken>)
     -> Result<Aligned, LyricsError>;
-pub struct Aligned { pub lines: Vec<AlignedLine>, pub timed_share: f32 }
+pub struct Aligned { pub lines: Vec<AlignedLine>, pub agreement: f32 }  // `timed_share` until 2026-12-02
 pub struct AlignedLine { pub text: String, pub start_ms: Option<u32>, pub confidence: f64 }
 pub trait Progress { fn step(&self, done: u32, total: u32); }   // UniFFI callback interface
-pub enum LyricsError { Audio(String), Model(String), NoText, LowConfidence, Cancelled }
+pub enum LyricsError { Audio(String), Model(String), NoText, LowConfidence, LowAgreement, Cancelled }
 ```
 
 `TimedLine` is `tags`' type; `Aligned` turns into it one to one (`text`, `start_ms`). Kotlin gets a
@@ -99,9 +99,25 @@ request rules are tested with a fake.
   start is the first frame of its first character, minus `audio`'s `leading_offset_ms` (AAC). Memory:
   back-pointers one byte per frame and CTC state (2 × tokens + 1; a 6-minute song with 3000 tokens:
   about 108 MB, corrected in lyrics-1), scores two rows.
-- **Which lines get a time:** a line gets pass A's start when A and B place it within 1 s of each
-  other; otherwise it gets no timestamp. `confidence` is A's mean character probability (shown
-  later by `app-shell`, not used to decide for a single line). `timed_share` is the share of lines
+- **Which lines get a time** (changed by the owner on 2026-12-02: "lieber Lyrics, die ein
+  bisschen schlecht synchronisiert sind, als Zeilen, die komplett fehlen"): every aligned line
+  gets pass A's start, also where A and B disagree. Before: only where they placed it within 1 s
+  of each other. On the spike's 12 songs (687 lines) the agreeing lines (84 %) are within 1 s of
+  the reference for 83 %; the disagreeing ones (16 %) are, with A's start, within 1 s for 44 %,
+  within 2 s for 54 %, within 5 s for 72 % (median error 1.3 s; B's 3.6 s).
+- **The text must fit the song** (owner, 2026-12-02): the share of aligned lines that A and B
+  place within 1 s of each other is the song's agreement. Below 0.4 the text is taken not to
+  belong to the recording: no timestamps, `align_lyrics` reports `LowAgreement`, and `pipeline`
+  treats it as nothing found. The spike's songs have 0.59 to 1.0; the song that showed the case
+  on the phone had 0.19 (LRCLIB's text for "Superstars" against a recording in which Whisper
+  heard 4 of the text's 127 longer words).
+- Formerly: a line got pass A's start when A and B placed it within 1 s of each
+  other; otherwise it got no timestamp.
+- **Measured with the Rust code on the host, 2026-12-02** (12 songs, 687 lines, against the
+  reference times; an untimed line counts as a miss): within 1 s 71 % before and 78 % after,
+  within 2 s 77 % and 84 %. Agreement per song 0.64 to 1.0, none flagged. "Run This Town" is far
+  off in both (14 % within 1 s), not looked into. Pass A's starts never decrease. `confidence` is A's mean character probability (shown
+  later by `app-shell`, not used to decide for a single line). `timed_share` was the share of lines
   with a time.
 - **The floor on the song's confidence** (owner, 2026-12-02, lyrics-7): when the mean `confidence`
   over the lines that were aligned (those with text left for MMS) is below 0.05, the song gets no
@@ -161,7 +177,8 @@ app/src/main/…/lyrics/        LrclibClient (HTTP), a fake for tests
 
 ## Boundaries
 
-- **Always:** a line not agreed on stays without a timestamp; no request without title and artist;
+- **Always:** a song whose passes agree on fewer than 0.4 of its lines gets no timestamps (until
+  2026-12-02: a line not agreed on stayed without a timestamp); no request without title and artist;
   LRCLIB's rate rules; read the song only.
 - **Ask first:** another lyrics source; publishing to LRCLIB; changing the 1 s rule or the order of
   sources; another model setting; a new dependency.
