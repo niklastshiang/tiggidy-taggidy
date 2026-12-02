@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.theme
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -8,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Rule
@@ -42,6 +45,39 @@ class ThemeTest {
         assertEquals(Color(0xFF40221F), DarkTiggidyColors.lowContainer)
         assertEquals(Color(0xFF1B6E3C), LightTiggidyColors.good)
         assertEquals(Color(0xFF86D6A0), DarkTiggidyColors.good)
+    }
+
+    @Test
+    fun textHasNoLetterSpacingUnlessAScreenSetsIt() {
+        var plain = TextStyle.Default
+        var styles = emptyList<TextStyle>()
+        compose.setContent {
+            TiggidyTheme(darkTheme = false) {
+                plain = LocalTextStyle.current
+                val type = MaterialTheme.typography
+                styles =
+                    listOf(
+                        type.displayLarge,
+                        type.displayMedium,
+                        type.displaySmall,
+                        type.headlineLarge,
+                        type.headlineMedium,
+                        type.headlineSmall,
+                        type.titleLarge,
+                        type.titleMedium,
+                        type.titleSmall,
+                        type.bodyLarge,
+                        type.bodyMedium,
+                        type.bodySmall,
+                        type.labelLarge,
+                        type.labelMedium,
+                        type.labelSmall,
+                    )
+            }
+        }
+        compose.waitForIdle()
+        assertEquals(0.sp, plain.letterSpacing)
+        assertEquals(List(15) { 0.sp }, styles.map { it.letterSpacing })
     }
 
     @Test

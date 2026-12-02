@@ -4,12 +4,15 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
 
 /** How much of the primary colour the progress card's track takes on a dynamic scheme. */
 private const val TRACK_STRENGTH = 0.35f
@@ -25,6 +28,33 @@ internal fun derivedTiggidyColors(base: TiggidyColors, scheme: ColorScheme): Tig
         cardTrack =
             scheme.primary.copy(alpha = TRACK_STRENGTH).compositeOver(scheme.primaryContainer),
     )
+
+/**
+ * Material's type scale without its letter spacing. The drawings space letters only where a screen
+ * says so (the large titles, the small capitals); Material's scale adds up to 0.5 sp to every
+ * style, which makes the small text look stretched next to them.
+ */
+internal val TiggidyTypography: Typography =
+    Typography().run {
+        fun TextStyle.unspaced() = copy(letterSpacing = 0.sp)
+        copy(
+            displayLarge = displayLarge.unspaced(),
+            displayMedium = displayMedium.unspaced(),
+            displaySmall = displaySmall.unspaced(),
+            headlineLarge = headlineLarge.unspaced(),
+            headlineMedium = headlineMedium.unspaced(),
+            headlineSmall = headlineSmall.unspaced(),
+            titleLarge = titleLarge.unspaced(),
+            titleMedium = titleMedium.unspaced(),
+            titleSmall = titleSmall.unspaced(),
+            bodyLarge = bodyLarge.unspaced(),
+            bodyMedium = bodyMedium.unspaced(),
+            bodySmall = bodySmall.unspaced(),
+            labelLarge = labelLarge.unspaced(),
+            labelMedium = labelMedium.unspaced(),
+            labelSmall = labelSmall.unspaced(),
+        )
+    }
 
 /**
  * The app's theme (SPEC-app-shell, *Look*): Material 3 Expressive with the expressive motion
@@ -59,7 +89,11 @@ fun TiggidyTheme(
             extra = derivedTiggidyColors(own, scheme)
         }
     }
-    MaterialExpressiveTheme(colorScheme = scheme, motionScheme = MotionScheme.expressive()) {
+    MaterialExpressiveTheme(
+        colorScheme = scheme,
+        motionScheme = MotionScheme.expressive(),
+        typography = TiggidyTypography,
+    ) {
         CompositionLocalProvider(LocalTiggidyColors provides extra, content = content)
     }
 }
