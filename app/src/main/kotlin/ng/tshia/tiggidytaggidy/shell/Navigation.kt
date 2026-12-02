@@ -42,6 +42,10 @@ class Navigator(start: List<Destination>) {
     val current: Destination
         get() = stack.last()
 
+    /** The destination [back] leads to, or null on the first one. */
+    val previous: Destination?
+        get() = stack.getOrNull(stack.lastIndex - 1)
+
     /** True when [back] has an entry to go back to. */
     val canGoBack: Boolean
         get() = stack.size > 1

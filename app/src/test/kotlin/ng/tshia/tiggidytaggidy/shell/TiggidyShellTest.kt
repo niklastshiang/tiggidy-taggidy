@@ -1,5 +1,6 @@
 package ng.tshia.tiggidytaggidy.shell
 
+import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Text
 import androidx.compose.ui.res.stringResource
@@ -48,6 +49,67 @@ class TiggidyShellTest {
         compose.onNodeWithText("the settings").assertExists()
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithText("the list").assertExists()
+        assertEquals(listOf<Destination>(Destination.List), navigator.entries)
+    }
+
+    private fun gesture(progress: Float, edge: Int = BackEventCompat.EDGE_LEFT) =
+        BackEventCompat(0.1f, 0.5f, progress, edge)
+
+    @Test
+    fun whileTheGestureIsInProgressThePreviousScreenShowsBehindTheLeavingOne() {
+        val navigator = Navigator(listOf(Destination.List, Destination.Settings))
+        show(navigator)
+        compose.onNodeWithText("the list").assertDoesNotExist()
+        val dispatcher = compose.activity.onBackPressedDispatcher
+        compose.runOnUiThread {
+            dispatcher.dispatchOnBackStarted(gesture(0f))
+            dispatcher.dispatchOnBackProgressed(gesture(0.4f, BackEventCompat.EDGE_RIGHT))
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText("the list").assertExists()
+        compose.onNodeWithText("the settings").assertExists()
+        assertEquals(2, navigator.entries.size)
+    }
+
+    @Test
+    fun aCancelledGestureSettlesBackAndKeepsTheStack() {
+        val navigator = Navigator(listOf(Destination.List, Destination.Settings))
+        show(navigator)
+        val dispatcher = compose.activity.onBackPressedDispatcher
+        compose.runOnUiThread {
+            dispatcher.dispatchOnBackStarted(gesture(0f))
+            dispatcher.dispatchOnBackProgressed(gesture(0.6f))
+        }
+        compose.waitForIdle()
+        compose.runOnUiThread { dispatcher.dispatchOnBackCancelled() }
+        compose.waitForIdle()
+        compose.onNodeWithText("the list").assertDoesNotExist()
+        compose.onNodeWithText("the settings").assertExists()
+        assertEquals(listOf(Destination.List, Destination.Settings), navigator.entries)
+    }
+
+    @Test
+    fun aReleasedGestureFinishesLeavingAndGoesBack() {
+        val navigator = Navigator(listOf(Destination.List, Destination.Settings))
+        show(navigator)
+        val dispatcher = compose.activity.onBackPressedDispatcher
+        compose.runOnUiThread {
+            dispatcher.dispatchOnBackStarted(gesture(0f))
+            dispatcher.dispatchOnBackProgressed(gesture(0.5f))
+            dispatcher.onBackPressed()
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText("the list").assertExists()
+        compose.onNodeWithText("the settings").assertDoesNotExist()
+        assertEquals(listOf<Destination>(Destination.List), navigator.entries)
+    }
+
+    @Test
+    fun onTheFirstDestinationBackIsLeftToTheSystem() {
+        val navigator = Navigator(listOf(Destination.List))
+        show(navigator)
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
         assertEquals(listOf<Destination>(Destination.List), navigator.entries)
     }
 

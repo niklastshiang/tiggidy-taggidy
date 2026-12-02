@@ -4,6 +4,7 @@ import androidx.compose.runtime.saveable.SaverScope
 import androidx.core.net.toUri
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,11 +25,14 @@ class NavigationTest {
         val navigator = Navigator(listOf(Destination.List))
         assertEquals(Destination.List, navigator.current)
         assertFalse(navigator.canGoBack)
+        assertNull(navigator.previous)
         navigator.open(song)
         assertEquals(song, navigator.current)
+        assertEquals(Destination.List, navigator.previous)
         assertTrue(navigator.canGoBack)
         assertTrue(navigator.back())
         assertEquals(Destination.List, navigator.current)
+        assertNull(navigator.previous)
     }
 
     @Test

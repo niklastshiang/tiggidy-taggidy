@@ -681,8 +681,12 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
       Material You) in the settings, after the grouping; `dynamicLight/DarkColorScheme` (no
       opt-in in material3 1.5.0); it takes effect at once. The progress card's track is derived
       from scheme roles under Material You. Not seen on a real wallpaper yet.
-- [ ] The predictive back gesture with its animation ("diese hübsche Zurück-Geste"): today the
-      shell uses a plain `BackHandler`. SPEC-app-shell, "Look".
+- [x] The predictive back gesture with its animation ("diese hübsche Zurück-Geste"): today the
+      shell uses a plain `BackHandler`. SPEC-app-shell, "Look". **Done:** `PredictiveBackHandler`
+      (stable in activity-compose 1.13.0): the leaving screen shrinks and shifts with the
+      gesture, the previous one shows behind it; `android:enableOnBackInvokedCallback="true"`
+      set explicitly (believed to be the default from target SDK 36, not re-read online). The
+      gesture's feel is for the owner to judge on the phone.
 - [ ] The app's colour as a setting ("man soll die Farbe der App einstellen können"). Decided
       (owner): a few given colours, no library. Six: violet (default), blue, teal, green,
       orange and, instead of the pink I first proposed (owner: "Pink ersetzen"), graphite.
