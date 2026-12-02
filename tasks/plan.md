@@ -80,7 +80,7 @@ the screens, the emulator checkpoint and the phone.
 - [x] app-shell-9: the setup screens and the first scan's progress
 - [x] app-shell-10: the list with notices and the progress card
 - [x] app-shell-11: a song's screen
-- [ ] app-shell-12: the settings screen; the debug screen's interval control goes
+- [x] app-shell-12: the settings screen; the debug screen's interval control goes
 
 ### Checkpoint: Emulator
 - [ ] Setup through on stock Android 17, the list with test songs, Retry, the settings' effects;

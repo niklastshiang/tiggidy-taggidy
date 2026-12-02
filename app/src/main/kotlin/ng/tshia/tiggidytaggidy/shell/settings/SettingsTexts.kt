@@ -1,0 +1,94 @@
+package ng.tshia.tiggidytaggidy.shell.settings
+
+import android.text.format.Formatter
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.library.CheckInterval
+import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
+
+/** The sub-line under an item's switch (the drawing's wording, per item). */
+@get:StringRes
+internal val BarItem.subLine: Int
+    get() =
+        when (this) {
+            BarItem.COVER -> R.string.settings_sub_cover
+            BarItem.SUBGENRE -> R.string.settings_sub_subgenre
+            BarItem.SYNCED_LYRICS -> R.string.settings_sub_lyrics
+            BarItem.QUALITY -> R.string.settings_sub_quality
+            else -> R.string.settings_sub_later
+        }
+
+/** The interval as the slider and its end labels write it. */
+@get:StringRes
+internal val CheckInterval.label: Int
+    get() =
+        when (this) {
+            CheckInterval.MIN_15 -> R.string.settings_interval_15
+            CheckInterval.MIN_30 -> R.string.settings_interval_30
+            CheckInterval.HOUR_1 -> R.string.settings_interval_60
+            CheckInterval.HOUR_2 -> R.string.settings_interval_120
+            CheckInterval.HOUR_4 -> R.string.settings_interval_240
+        }
+
+/** The grouping's button text. */
+@get:StringRes
+internal val Grouping.label: Int
+    get() =
+        when (this) {
+            Grouping.WEEK -> R.string.settings_grouping_week
+            Grouping.DAY -> R.string.settings_grouping_day
+            Grouping.MONTH -> R.string.settings_grouping_month
+        }
+
+/** The requirement's name in the setup list. */
+@get:StringRes
+internal val SetupStep.requirementName: Int
+    get() =
+        when (this) {
+            SetupStep.READ_MEDIA_AUDIO -> R.string.requirement_read_media_audio
+            SetupStep.ACCESS_MEDIA_LOCATION -> R.string.requirement_access_media_location
+            SetupStep.MANAGE_MEDIA -> R.string.requirement_manage_media
+            SetupStep.POST_NOTIFICATIONS -> R.string.requirement_post_notifications
+            SetupStep.NETWORK -> R.string.requirement_internet
+            SetupStep.BATTERY -> R.string.settings_requirement_battery
+            SetupStep.MODELS -> R.string.settings_models_title
+        }
+
+/** A model's name. */
+@get:StringRes
+internal val ModelGroup.nameRes: Int
+    get() =
+        when (this) {
+            ModelGroup.ALIGNER -> R.string.settings_model_aligner
+            ModelGroup.SEPARATION -> R.string.settings_model_separation
+        }
+
+/** "356 MB · Ready", "85 MB · Not downloaded": the size, then where the model stands. */
+@Composable
+internal fun ModelRow.line(): String {
+    val context = LocalContext.current
+    val condition = condition
+    val state =
+        when (condition) {
+            ModelCondition.Ready -> stringResource(R.string.settings_model_ready)
+            ModelCondition.Missing -> stringResource(R.string.settings_model_missing)
+            ModelCondition.Waiting -> stringResource(R.string.setup_models_state_waiting)
+            is ModelCondition.Partial ->
+                stringResource(
+                    R.string.settings_model_partial,
+                    Formatter.formatShortFileSize(context, condition.done),
+                    Formatter.formatShortFileSize(context, condition.total),
+                )
+            is ModelCondition.Failed ->
+                stringResource(R.string.settings_model_failed, condition.reason)
+        }
+    return stringResource(
+        R.string.settings_model_line,
+        Formatter.formatShortFileSize(context, bytes),
+        state,
+    )
+}

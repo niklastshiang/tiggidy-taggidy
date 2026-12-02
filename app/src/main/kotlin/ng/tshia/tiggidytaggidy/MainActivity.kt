@@ -12,6 +12,8 @@ import ng.tshia.tiggidytaggidy.shell.list.ListRoute
 import ng.tshia.tiggidytaggidy.shell.list.ListViewModel
 import ng.tshia.tiggidytaggidy.shell.list.thumbnailLoader
 import ng.tshia.tiggidytaggidy.shell.rememberNavigator
+import ng.tshia.tiggidytaggidy.shell.settings.SettingsRoute
+import ng.tshia.tiggidytaggidy.shell.settings.SettingsViewModel
 import ng.tshia.tiggidytaggidy.shell.setup.SetupRoute
 import ng.tshia.tiggidytaggidy.shell.setup.SetupViewModel
 import ng.tshia.tiggidytaggidy.shell.setup.consentToModels
@@ -26,6 +28,7 @@ class MainActivity : ComponentActivity() {
     private val setup: SetupViewModel by viewModels()
     private val list: ListViewModel by viewModels()
     private val songs: SongViewModel by viewModels()
+    private val settings: SettingsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,6 +58,9 @@ class MainActivity : ComponentActivity() {
                     },
                     song = { destination ->
                         SongRoute(songs.controller(destination.uri), onBack = { navigator.back() })
+                    },
+                    settings = {
+                        SettingsRoute(settings.controller, onBack = { navigator.back() })
                     },
                 )
             }

@@ -1,0 +1,106 @@
+package ng.tshia.tiggidytaggidy.shell.settings
+
+import android.app.Application
+import androidx.work.WorkManager
+import androidx.work.testing.WorkManagerTestInitHelper
+import java.io.File
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.library.CheckInterval
+import ng.tshia.tiggidytaggidy.library.LibraryScheduler
+import ng.tshia.tiggidytaggidy.library.checkIntervalStore
+import ng.tshia.tiggidytaggidy.models.ModelDownloadScheduler
+import ng.tshia.tiggidytaggidy.models.modelStore
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+@RunWith(RobolectricTestRunner::class)
+class SettingsWiringTest {
+    private val app: Application = RuntimeEnvironment.getApplication()
+
+    private fun controller() =
+        settingsController(app, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
+
+    @Test
+    fun theFirstStateHasEverySwitchTheModelsAndTheRequirementsWithoutTheModelsStep() {
+        val controller = controller()
+        controller.reload()
+        val state = controller.state.value!!
+        assertEquals(BarItem.entries.size, state.bar.size)
+        assertTrue(state.bar.all { it.on })
+        assertEquals(
+            listOf(ModelGroup.ALIGNER, ModelGroup.SEPARATION),
+            state.models.map { it.group },
+        )
+        assertTrue(state.requirements.isNotEmpty())
+        assertFalse(state.modelsConsented)
+    }
+
+    @Test
+    fun aSwitchIsWrittenToTheRealPreferences() {
+        val controller = controller()
+        controller.setOnBar(BarItem.MOOD, false)
+        assertFalse(settingsStore(app).isOnBar(BarItem.MOOD))
+        controller.setGrouping(Grouping.MONTH)
+        assertEquals(Grouping.MONTH, settingsStore(app).grouping)
+        controller.setWorkOnExisting(false)
+        assertFalse(settingsStore(app).workOnExisting)
+    }
+
+    @Test
+    fun theIntervalIsStoredAndThePeriodicRunScheduledAgain() {
+        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        LibraryScheduler(WorkManager.getInstance(app)).start(CheckInterval.DEFAULT)
+        controller().setInterval(CheckInterval.HOUR_2)
+        assertEquals(CheckInterval.HOUR_2, checkIntervalStore(app).interval)
+        val info =
+            WorkManager.getInstance(app)
+                .getWorkInfosForUniqueWork(LibraryScheduler.PERIODIC_WORK)
+                .get()
+                .single()
+        assertEquals(TimeUnit.HOURS.toMillis(2), info.periodicityInfo!!.repeatIntervalMillis)
+    }
+
+    @Test
+    fun downloadKeepsTheConsentAndSchedulesTheDownload() {
+        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        val controller = controller()
+        controller.download()
+        assertTrue(modelStore(app).hasConsent)
+        assertEquals(
+            1,
+            WorkManager.getInstance(app)
+                .getWorkInfosForUniqueWork(ModelDownloadScheduler.WORK)
+                .get()
+                .size,
+        )
+        assertTrue(controller.state.value!!.modelsConsented)
+    }
+
+    @Test
+    fun deleteRemovesTheModelFilesAndTheStateShowsThemMissing() {
+        val dir = File(app.filesDir, "models").also { it.mkdirs() }
+        File(dir, "htdemucs.onnx").writeText("x")
+        val controller = controller()
+        controller.reload()
+        val before = controller.state.value!!.models.single { it.group == ModelGroup.SEPARATION }
+        assertEquals(ModelCondition.Ready, before.condition)
+        controller.deleteModels()
+        assertFalse(File(dir, "htdemucs.onnx").exists())
+        val after = controller.state.value!!.models.single { it.group == ModelGroup.SEPARATION }
+        assertEquals(ModelCondition.Missing, after.condition)
+    }
+
+    @Test
+    fun theViewModelHoldsTheController() {
+        assertNotNull(SettingsViewModel(app).controller)
+    }
+}

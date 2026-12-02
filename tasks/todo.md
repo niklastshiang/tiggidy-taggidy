@@ -637,6 +637,28 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
   the back button sits below the status bar, the cover does not run under it.
 - **Not verified without the phone:** real cover decoding and memory; Retry's one-time job.
 
+### app-shell-12: the settings screen
+
+- **Done 2026-12-02** (Sonnet subagent, reviewed here). `shell/settings/`: `SettingsScreen`,
+  `SettingsState`, `SettingsController`, `SettingsTexts`, `SettingsRoute`, `SettingsWiring`;
+  `shell/setup/FixTracker.kt` (refused dialogs counted, shared with the list). Tests: 40. Kotlin
+  coverage 98.4 %.
+- **Material APIs checked** in `material3-1.5.0.aar`: `ToggleButton`, `ButtonGroupDefaults`,
+  `Switch`, `SliderState`, `AlertDialog`, `FilterChip` carry no opt-in marker. The grouping is a
+  row of `ToggleButton`s with the connected shapes. `Slider(value, …)` is deprecated in 1.5.0,
+  so the `SliderState` overload is used; the interval is written when the finger lifts.
+- **Not done: the debug screen's interval control stays** (SPEC-library-existing-songs 4).
+  Removing it removes three existing tests (`SetupDebugScreenTest`: two, `SetupDebugActivityTest`:
+  one), which the floor allows only with a reason in the commit message; left for its own commit.
+- **Open, for the owner:** the drawing has two model rows (aligner, vocal separation), each with
+  Delete, but `ModelStore.delete()` removes every file: Delete on one row deletes both models.
+  Per-row delete needs a change in `models`.
+- **Chosen:** Download asks for the consent in a small dialog when none was given. The
+  requirement rows use the setup's state texts ("Battery: Optimised"), not the drawing's
+  ("Optimised · needs “Unrestricted”"). Model progress has no live signal: the screen refreshes
+  on return and after actions.
+- **Not verified without the phone:** the look, the download from the consent, the fixes.
+
 ## lyrics (SPEC-lyrics.md)
 
 Plan: `tasks/plan.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Spike data:

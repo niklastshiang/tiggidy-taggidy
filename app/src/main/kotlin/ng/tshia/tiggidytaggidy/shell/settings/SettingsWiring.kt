@@ -1,0 +1,63 @@
+package ng.tshia.tiggidytaggidy.shell.settings
+
+import android.app.Application
+import android.content.Context
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.work.WorkManager
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import ng.tshia.tiggidytaggidy.library.LibraryScheduler
+import ng.tshia.tiggidytaggidy.library.checkIntervalStore
+import ng.tshia.tiggidytaggidy.models.Manifest
+import ng.tshia.tiggidytaggidy.models.modelStore
+import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
+import ng.tshia.tiggidytaggidy.shell.setup.consentToModels
+import ng.tshia.tiggidytaggidy.shell.setup.readSetupFacts
+import ng.tshia.tiggidytaggidy.shell.setup.setupStore
+import ng.tshia.tiggidytaggidy.shell.setup.stepStatuses
+
+/** The settings' state holder on the real stores, scheduler and model files. */
+fun settingsController(
+    context: Context,
+    scope: CoroutineScope,
+    io: CoroutineDispatcher = Dispatchers.IO,
+): SettingsController {
+    val app = context.applicationContext
+    val store = settingsStore(app)
+    val intervals = checkIntervalStore(app)
+    val models = modelStore(app)
+    val setup = setupStore(app)
+    val steps = { stepStatuses(readSetupFacts(app), setup::refusals) }
+    return SettingsController(
+        scope = scope,
+        io = io,
+        store = store,
+        read = {
+            SettingsInput(
+                settings = store.snapshot(),
+                interval = store.interval,
+                files = models.state(),
+                consented = models.hasConsent,
+                manifest = Manifest.PINNED,
+                steps = steps(),
+            )
+        },
+        actions =
+            SettingsActions(
+                changeInterval = {
+                    LibraryScheduler(WorkManager.getInstance(app)).changeInterval(intervals, it)
+                },
+                download = { consentToModels(app) },
+                deleteModels = { models.delete() },
+            ),
+        fixes = FixTracker(steps, setup::recordRefusal),
+    )
+}
+
+/** Holds the [SettingsController] across a turn of the screen. */
+class SettingsViewModel(application: Application) : AndroidViewModel(application) {
+    /** The settings on the real system. */
+    val controller: SettingsController = settingsController(application, viewModelScope)
+}

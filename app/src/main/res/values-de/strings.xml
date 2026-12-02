@@ -242,4 +242,40 @@
     <string name="song_channels_mono">1 (Mono)</string>
     <string name="song_channels_stereo">2 (Stereo)</string>
     <string name="song_deep_check">Beschädigung und hochgerechnete Transcodes: noch nicht geprüft</string>
+
+    <!-- Settings -->
+    <string name="settings_bar_title">Deine Messlatte</string>
+    <string name="settings_bar_hint">Was ein Song haben muss, um als fertig zu gelten. Was du ausschaltest, wird weder gezählt noch bearbeitet.</string>
+    <string name="settings_sub_later">Nur angezeigt; die App kann es noch nicht ergänzen</string>
+    <string name="settings_sub_cover">Quadratisch, 1000 px oder mehr · nur angezeigt</string>
+    <string name="settings_sub_subgenre">Genauer als „Electronic“ · nur angezeigt</string>
+    <string name="settings_sub_lyrics">Wird gesucht oder auf dem Handy synchronisiert</string>
+    <string name="settings_sub_quality">Niedrige Qualität erfüllt die Messlatte nicht</string>
+    <string name="settings_grouping_title">Neue Songs gruppieren nach</string>
+    <string name="settings_grouping_week">Woche</string>
+    <string name="settings_grouping_day">Tag</string>
+    <string name="settings_grouping_month">Monat</string>
+    <string name="settings_work_title">Arbeit</string>
+    <string name="settings_work_existing">Auch vorhandene Songs bearbeiten</string>
+    <string name="settings_work_existing_sub">Neue Songs kommen immer zuerst.</string>
+    <string name="settings_interval_title">Nach neuen Songs suchen alle</string>
+    <string name="settings_interval_15">15 Min.</string>
+    <string name="settings_interval_30">30 Min.</string>
+    <string name="settings_interval_60">1 Std.</string>
+    <string name="settings_interval_120">2 Std.</string>
+    <string name="settings_interval_240">4 Std.</string>
+    <string name="settings_models_title">Songtext-Modelle</string>
+    <string name="settings_model_aligner">Synchronisierung (MMS)</string>
+    <string name="settings_model_separation">Stimmentrennung (Demucs)</string>
+    <string name="settings_model_line">%1$s · %2$s</string>
+    <string name="settings_model_ready">Bereit</string>
+    <string name="settings_model_missing">Nicht geladen</string>
+    <string name="settings_model_partial">%1$s von %2$s geladen</string>
+    <string name="settings_model_failed">Fehlgeschlagen: %1$s</string>
+    <string name="settings_model_delete">Löschen</string>
+    <string name="settings_consent_title">Songtext-Modelle laden?</string>
+    <string name="settings_consent_text">%1$s, nur über WLAN. Das Laden beginnt, sobald ein WLAN da ist.</string>
+    <string name="settings_setup_title">Einrichtung</string>
+    <string name="settings_requirement_done">Erledigt</string>
+    <string name="settings_requirement_battery">Akku</string>
 </resources>

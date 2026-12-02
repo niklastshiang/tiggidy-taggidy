@@ -1,0 +1,136 @@
+package ng.tshia.tiggidytaggidy.shell.settings
+
+import android.content.Context
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.library.CheckInterval
+import ng.tshia.tiggidytaggidy.library.CheckIntervalStore
+import ng.tshia.tiggidytaggidy.library.ExistingSongsStore
+import ng.tshia.tiggidytaggidy.models.FileState
+import ng.tshia.tiggidytaggidy.models.Manifest
+import ng.tshia.tiggidytaggidy.shell.setup.Fix
+import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
+import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
+import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+@RunWith(RobolectricTestRunner::class)
+class SettingsControllerTest {
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val prefs = context.getSharedPreferences("settings-controller", Context.MODE_PRIVATE)
+    private val libraryPrefs =
+        context.getSharedPreferences("settings-library", Context.MODE_PRIVATE)
+    private val store =
+        SettingsStore(prefs, ExistingSongsStore(libraryPrefs), CheckIntervalStore(libraryPrefs))
+    private var reads = 0
+    private var steps = emptyList<StepStatus>()
+    private val intervals = mutableListOf<CheckInterval>()
+    private var downloads = 0
+    private var deletes = 0
+    private val refusals = mutableListOf<SetupStep>()
+
+    @Before
+    fun clean() {
+        prefs.edit().clear().commit()
+        libraryPrefs.edit().clear().commit()
+    }
+
+    private val controller by lazy {
+        SettingsController(
+            scope = CoroutineScope(Dispatchers.Unconfined),
+            io = Dispatchers.Unconfined,
+            store = store,
+            read = {
+                reads++
+                SettingsInput(
+                    store.snapshot(),
+                    store.interval,
+                    emptyMap<String, FileState>(),
+                    false,
+                    Manifest.PINNED,
+                    steps,
+                )
+            },
+            actions =
+                SettingsActions(
+                    changeInterval = {
+                        intervals += it
+                        store.interval = it
+                    },
+                    download = { downloads++ },
+                    deleteModels = { deletes++ },
+                ),
+            fixes = FixTracker({ steps }, { refusals += it }),
+        )
+    }
+
+    @Test
+    fun theStateIsNullUntilTheFirstBuild() {
+        assertNull(controller.state.value)
+        controller.reload()
+        assertEquals(1, reads)
+        assertEquals(BarItem.entries.size, controller.state.value!!.bar.size)
+    }
+
+    @Test
+    fun aSwitchTakesEffectAtOnceInTheStoreAndTheState() {
+        controller.setOnBar(BarItem.MOOD, false)
+        assertFalse(store.isOnBar(BarItem.MOOD))
+        assertEquals(
+            false,
+            controller.state.value!!.bar.single { it.item == BarItem.MOOD }.on,
+        )
+        assertFalse(BarItem.MOOD in store.barItems)
+        controller.setOnBar(BarItem.MOOD, true)
+        assertTrue(store.isOnBar(BarItem.MOOD))
+    }
+
+    @Test
+    fun theGroupingAndTheExistingSongsAreStored() {
+        controller.setGrouping(Grouping.DAY)
+        assertEquals(Grouping.DAY, store.grouping)
+        assertEquals(Grouping.DAY, controller.state.value!!.grouping)
+        controller.setWorkOnExisting(false)
+        assertFalse(store.workOnExisting)
+        assertFalse(controller.state.value!!.workOnExisting)
+    }
+
+    @Test
+    fun theIntervalGoesThroughTheSchedulerAction() {
+        controller.setInterval(CheckInterval.HOUR_2)
+        assertEquals(listOf(CheckInterval.HOUR_2), intervals)
+        assertEquals(CheckInterval.HOUR_2, controller.state.value!!.interval)
+    }
+
+    @Test
+    fun downloadAndDeleteRunTheirActionAndBuildAgain() {
+        controller.reload()
+        val before = reads
+        controller.download()
+        controller.deleteModels()
+        assertEquals(1, downloads)
+        assertEquals(1, deletes)
+        assertEquals(before + 2, reads)
+    }
+
+    @Test
+    fun aRefusedDialogIsCountedWhenTheFixComesBack() {
+        val music = StepStatus(SetupStep.READ_MEDIA_AUDIO, false, Fix.RequestPermission("p"))
+        steps = listOf(music)
+        val launched = mutableListOf<Fix>()
+        controller.fix(music) { launched += it }
+        assertEquals(listOf(music.fix), launched)
+        controller.fixReturned()
+        assertEquals(listOf(SetupStep.READ_MEDIA_AUDIO), refusals)
+        assertTrue(controller.state.value != null)
+    }
+}

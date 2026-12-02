@@ -1,0 +1,112 @@
+package ng.tshia.tiggidytaggidy.shell.settings
+
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.library.CheckInterval
+import ng.tshia.tiggidytaggidy.models.FileState
+import ng.tshia.tiggidytaggidy.models.Manifest
+import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
+import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+
+/** One switch of the bar: whether [item] belongs to it. */
+data class BarSwitch(val item: BarItem, val on: Boolean)
+
+/** The two models the screen lists; each is one or more files of the manifest. */
+enum class ModelGroup {
+    /** `mms.onnx` and its vocabulary. */
+    ALIGNER,
+
+    /** `htdemucs.onnx`. */
+    SEPARATION,
+}
+
+/** How a model stands on the disk and in the download. */
+sealed interface ModelCondition {
+    /** Every file of the model is ready. */
+    data object Ready : ModelCondition
+
+    /** Nothing is on the disk and no download was agreed to. */
+    data object Missing : ModelCondition
+
+    /** The user agreed to the download; it waits for Wi-Fi (or runs, the store does not say). */
+    data object Waiting : ModelCondition
+
+    /** [done] of [total] bytes of the model's files are on the disk. */
+    data class Partial(val done: Long, val total: Long) : ModelCondition
+
+    /** The last attempt failed with [reason]. */
+    data class Failed(val reason: String) : ModelCondition
+}
+
+/** A model with its size in bytes and its [condition]. */
+data class ModelRow(val group: ModelGroup, val bytes: Long, val condition: ModelCondition)
+
+/** Everything the settings screen draws (SPEC-app-shell, *Settings*). */
+data class SettingsState(
+    val bar: List<BarSwitch>,
+    val grouping: Grouping,
+    val workOnExisting: Boolean,
+    val interval: CheckInterval,
+    val models: List<ModelRow>,
+    /** The user agreed to the model download. */
+    val modelsConsented: Boolean,
+    /** The total size of all model files, for the consent. */
+    val modelBytes: Long,
+    /** The requirements of the setup (without the models) with their state and fix. */
+    val requirements: List<StepStatus>,
+)
+
+/** The values one [SettingsState] is built from; none of them needs Android. */
+data class SettingsInput(
+    val settings: SettingsSnapshot,
+    val interval: CheckInterval,
+    val files: Map<String, FileState>,
+    val consented: Boolean,
+    val manifest: Manifest,
+    val steps: List<StepStatus>,
+)
+
+private fun groupOf(file: String) =
+    if (file == "htdemucs.onnx") ModelGroup.SEPARATION else ModelGroup.ALIGNER
+
+/**
+ * The state of the settings screen from [input]: a switch for every item of the bar in its order,
+ * the models grouped as the screen lists them (a failure beats everything, then "all ready", then
+ * bytes already on the disk, then the consent), and the setup's requirements without the models.
+ */
+fun buildSettingsState(input: SettingsInput): SettingsState {
+    val models =
+        ModelGroup.entries.mapNotNull { group ->
+            val files = input.manifest.files.filter { groupOf(it.name) == group }
+            if (files.isEmpty()) return@mapNotNull null
+            val states = files.map { input.files[it.name] ?: FileState.Missing }
+            val total = files.sumOf { it.size }
+            val onDisk =
+                files.zip(states).sumOf { (file, state) ->
+                    when (state) {
+                        FileState.Ready -> file.size
+                        is FileState.Partial -> state.bytes
+                        else -> 0L
+                    }
+                }
+            val failed = states.filterIsInstance<FileState.Failed>().firstOrNull()
+            val condition =
+                when {
+                    failed != null -> ModelCondition.Failed(failed.reason)
+                    states.all { it == FileState.Ready } -> ModelCondition.Ready
+                    onDisk > 0 -> ModelCondition.Partial(onDisk, total)
+                    input.consented -> ModelCondition.Waiting
+                    else -> ModelCondition.Missing
+                }
+            ModelRow(group, total, condition)
+        }
+    return SettingsState(
+        bar = BarItem.entries.map { BarSwitch(it, it in input.settings.barItems) },
+        grouping = input.settings.grouping,
+        workOnExisting = input.settings.workOnExisting,
+        interval = input.interval,
+        models = models,
+        modelsConsented = input.consented,
+        modelBytes = input.manifest.totalSize,
+        requirements = input.steps.filter { it.step != SetupStep.MODELS },
+    )
+}

@@ -21,6 +21,7 @@ import ng.tshia.tiggidytaggidy.shell.index.ScanResult
 import ng.tshia.tiggidytaggidy.shell.settings.FoldStore
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
+import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 
@@ -50,13 +51,13 @@ class ListController(
     private val aligning: StateFlow<AligningNow?>,
     private val scan: suspend () -> ScanResult,
     private val cancelAlignment: () -> Unit,
-    private val recordRefusal: (SetupStep) -> Unit,
+    recordRefusal: (SetupStep) -> Unit,
 ) {
     private val onlyMissing = MutableStateFlow(false)
     private val requests = Channel<Unit>(Channel.CONFLATED)
     private val built = MutableStateFlow<ListState?>(null)
     private val scanning = Mutex()
-    private var asked: StepStatus? = null
+    private val fixes = FixTracker(sources.steps, recordRefusal)
 
     /** The list to draw; null until the first build is done. */
     val state: StateFlow<ListState?> =
@@ -117,7 +118,7 @@ class ListController(
 
     /** A notice's button was pressed: remembers it, then [launch]es its fix. */
     fun fix(status: StepStatus, launch: (Fix) -> Unit) {
-        asked = status
+        fixes.started(status)
         launch(status.fix)
     }
 
@@ -127,13 +128,8 @@ class ListController(
      * opens the app's settings). The state is built again.
      */
     fun fixReturned() {
-        val status = asked
-        asked = null
         scope.launch {
-            if (status != null && status.fix is Fix.RequestPermission) {
-                val now = withContext(io) { sources.steps() }
-                if (now.any { it.step == status.step && !it.met }) recordRefusal(status.step)
-            }
+            withContext(io) { fixes.returned() }
             reload()
         }
     }

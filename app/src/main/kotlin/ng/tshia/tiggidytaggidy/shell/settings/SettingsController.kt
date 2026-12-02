@@ -1,0 +1,112 @@
+package ng.tshia.tiggidytaggidy.shell.settings
+
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.library.CheckInterval
+import ng.tshia.tiggidytaggidy.shell.setup.Fix
+import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
+import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+
+/** What the settings screen does to the world; the real ones are in `SettingsWiring.kt`. */
+class SettingsActions(
+    /** Stores the interval and schedules the periodic run again. */
+    val changeInterval: (CheckInterval) -> Unit,
+    /** Records the consent and schedules the model download (Wi-Fi only). */
+    val download: () -> Unit,
+    /** Deletes every model file. */
+    val deleteModels: () -> Unit,
+)
+
+/**
+ * The state holder of the settings screen, without Compose. A change is written at once (so the
+ * list's counts change when the user goes back) and the state is built again off the main thread
+ * from [read]; it is built again when the screen comes to the front ([reload]), because the model
+ * download and the system settings have no change signal.
+ */
+class SettingsController(
+    private val scope: CoroutineScope,
+    private val io: CoroutineDispatcher,
+    private val store: SettingsStore,
+    private val read: () -> SettingsInput,
+    private val actions: SettingsActions,
+    private val fixes: FixTracker,
+) {
+    private val requests = Channel<Unit>(Channel.CONFLATED)
+    private val built = MutableStateFlow<SettingsState?>(null)
+
+    /** The settings to draw; null until the first build is done. */
+    val state: StateFlow<SettingsState?> = built
+
+    init {
+        scope.launch {
+            for (request in requests) {
+                built.value = withContext(io) { buildSettingsState(read()) }
+            }
+        }
+    }
+
+    /** Builds the state again, soon. */
+    fun reload() {
+        requests.trySend(Unit)
+    }
+
+    /** The switch of [item] was turned. */
+    fun setOnBar(item: BarItem, on: Boolean) {
+        store.setOnBar(item, on)
+        reload()
+    }
+
+    /** A grouping was chosen. */
+    fun setGrouping(grouping: Grouping) {
+        store.grouping = grouping
+        reload()
+    }
+
+    /** "Also work on existing songs" was turned. */
+    fun setWorkOnExisting(on: Boolean) {
+        store.workOnExisting = on
+        reload()
+    }
+
+    /** The interval slider was released at [interval]. */
+    fun setInterval(interval: CheckInterval) {
+        actions.changeInterval(interval)
+        reload()
+    }
+
+    /** Download was pressed (and, if it was needed, the consent given). */
+    fun download() {
+        scope.launch {
+            withContext(io) { actions.download() }
+            reload()
+        }
+    }
+
+    /** Delete was pressed. */
+    fun deleteModels() {
+        scope.launch {
+            withContext(io) { actions.deleteModels() }
+            reload()
+        }
+    }
+
+    /** A requirement's Fix was pressed: remembers it, then [launch]es it. */
+    fun fix(status: StepStatus, launch: (Fix) -> Unit) {
+        fixes.started(status)
+        launch(status.fix)
+    }
+
+    /** The fix came back: a refused dialog is counted, the state is built again. */
+    fun fixReturned() {
+        scope.launch {
+            withContext(io) { fixes.returned() }
+            reload()
+        }
+    }
+}

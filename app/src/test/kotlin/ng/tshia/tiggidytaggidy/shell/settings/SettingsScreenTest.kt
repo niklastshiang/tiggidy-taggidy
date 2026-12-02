@@ -1,0 +1,291 @@
+package ng.tshia.tiggidytaggidy.shell.settings
+
+import android.text.format.Formatter
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.library.CheckInterval
+import ng.tshia.tiggidytaggidy.shell.setup.Fix
+import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
+import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w412dp-h3200dp-xhdpi")
+class SettingsScreenTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val bar = mutableListOf<Pair<BarItem, Boolean>>()
+    private val groupings = mutableListOf<Grouping>()
+    private val existing = mutableListOf<Boolean>()
+    private val intervals = mutableListOf<CheckInterval>()
+    private var downloads = 0
+    private var deletes = 0
+    private var backs = 0
+    private val fixed = mutableListOf<StepStatus>()
+
+    private val requirements =
+        listOf(
+            StepStatus(SetupStep.READ_MEDIA_AUDIO, true, Fix.AppSettings),
+            StepStatus(SetupStep.ACCESS_MEDIA_LOCATION, true, Fix.AppSettings),
+            StepStatus(SetupStep.MANAGE_MEDIA, false, Fix.ManageMediaSettings),
+            StepStatus(SetupStep.POST_NOTIFICATIONS, true, Fix.AppSettings),
+            StepStatus(SetupStep.NETWORK, true, Fix.AppSettings),
+            StepStatus(SetupStep.BATTERY, false, Fix.AppSettings),
+        )
+
+    private fun state(
+        off: Set<BarItem> = setOf(BarItem.BPM),
+        grouping: Grouping = Grouping.WEEK,
+        consented: Boolean = true,
+        models: List<ModelRow> =
+            listOf(
+                ModelRow(ModelGroup.ALIGNER, 356_188_273L, ModelCondition.Ready),
+                ModelRow(ModelGroup.SEPARATION, 85_126_406L, ModelCondition.Missing),
+            ),
+    ) =
+        SettingsState(
+            bar = BarItem.entries.map { BarSwitch(it, it !in off) },
+            grouping = grouping,
+            workOnExisting = true,
+            interval = CheckInterval.HOUR_1,
+            models = models,
+            modelsConsented = consented,
+            modelBytes = 441_000_000L,
+            requirements = requirements,
+        )
+
+    private fun show(state: SettingsState, dark: Boolean = false) {
+        compose.setContent {
+            TiggidyTheme(darkTheme = dark) {
+                SettingsScreen(
+                    state,
+                    onBack = { backs++ },
+                    onBar = { item, on -> bar += item to on },
+                    onGrouping = { groupings += it },
+                    onWorkOnExisting = { existing += it },
+                    onInterval = { intervals += it },
+                    onDownload = { downloads++ },
+                    onDeleteModels = { deletes++ },
+                    onFix = { fixed += it },
+                )
+            }
+        }
+    }
+
+    private fun size(bytes: Long) =
+        Formatter.formatShortFileSize(RuntimeEnvironment.getApplication(), bytes)
+
+    @Test
+    fun theBarHasASwitchPerItemWithItsSubLine() {
+        show(state())
+        compose.onNodeWithText("Settings").assertExists()
+        compose.onNodeWithText("Your bar").assertExists()
+        compose
+            .onNodeWithText("What a song needs to count as done", substring = true)
+            .assertExists()
+        for (name in
+            listOf(
+                "Title",
+                "Artist",
+                "Album",
+                "Year",
+                "Track number",
+                "Cover",
+                "Subgenre",
+                "Mood",
+                "BPM",
+                "Synced lyrics",
+                "Quality",
+            )) {
+            compose.onNodeWithText(name).assertExists()
+        }
+        compose.onAllNodesWithText("Shown only; the app cannot fill it yet").assertCountEquals(7)
+        compose.onNodeWithText("Square, 1000 px or more · shown only").assertExists()
+        compose.onNodeWithText("More exact than “Electronic” · shown only").assertExists()
+        compose.onNodeWithText("Looked up, or timed on the phone").assertExists()
+        compose.onNodeWithText("Low quality does not meet the bar").assertExists()
+    }
+
+    @Test
+    fun aSwitchIsOnOrOffAndTurningItIsReported() {
+        show(state())
+        compose.onNodeWithText("Mood").assertIsOn()
+        compose.onNodeWithText("BPM").assertIsOff()
+        compose.onNodeWithText("BPM").performClick()
+        compose.onNodeWithText("Mood").performClick()
+        assertEquals(listOf(BarItem.BPM to true, BarItem.MOOD to false), bar)
+    }
+
+    @Test
+    fun theGroupingIsAConnectedGroupWithTheChosenOneOn() {
+        show(state(grouping = Grouping.DAY))
+        compose.onNodeWithText("Group new songs by").assertExists()
+        compose.onNodeWithText("Day").assertIsOn()
+        compose.onNodeWithText("Week").assertIsOff()
+        compose.onNodeWithText("Month").performClick()
+        compose.onNodeWithText("Week").performClick()
+        assertEquals(listOf(Grouping.MONTH, Grouping.WEEK), groupings)
+    }
+
+    @Test
+    fun choosingTheChosenGroupingAgainChangesNothing() {
+        show(state(grouping = Grouping.WEEK))
+        compose.onNodeWithText("Week").performClick()
+        assertEquals(emptyList<Grouping>(), groupings)
+    }
+
+    @Test
+    fun alsoWorkOnExistingSongsIsASwitch() {
+        show(state())
+        compose.onNodeWithText("New songs always come first.").assertExists()
+        compose.onNodeWithText("Also work on existing songs").assertIsOn()
+        compose.onNodeWithText("Also work on existing songs").performClick()
+        assertEquals(listOf(false), existing)
+    }
+
+    @Test
+    fun theIntervalSliderShowsItsValueAndReportsTheReleasedStep() {
+        show(state())
+        compose.onNodeWithText("Check for new songs every").assertExists()
+        compose.onAllNodesWithText("1 h").assertCountEquals(1)
+        compose.onNodeWithText("15 min").assertExists()
+        compose.onNodeWithText("4 h").assertExists()
+        compose.onNodeWithContentDescription("Check for new songs every").performSemanticsAction(
+            SemanticsActions.SetProgress,
+        ) {
+            it(3f)
+        }
+        compose.waitForIdle()
+        assertEquals(CheckInterval.HOUR_2, intervals.lastOrNull())
+        compose.onAllNodesWithText("2 h").assertCountEquals(1)
+    }
+
+    @Test
+    fun theModelsShowSizeAndStateWithTheRightButton() {
+        show(state())
+        compose.onNodeWithText("Lyrics models").assertExists()
+        compose.onNodeWithText("Aligner (MMS)").assertExists()
+        compose.onNodeWithText("Vocal separation (Demucs)").assertExists()
+        compose.onNodeWithText("${size(356_188_273L)} · Ready").assertExists()
+        compose.onNodeWithText("${size(85_126_406L)} · Not downloaded").assertExists()
+        compose.onNodeWithText("Delete").performClick()
+        compose.onNodeWithText("Download").performClick()
+        assertEquals(1, deletes)
+        assertEquals(1, downloads)
+    }
+
+    @Test
+    fun withoutConsentDownloadAsksFirstAndCancelAsksNothingMore() {
+        show(state(consented = false))
+        compose.onNodeWithText("Download").performClick()
+        compose.onNodeWithText("Download the lyrics models?").assertExists()
+        compose
+            .onNodeWithText("${size(441_000_000L)}, over Wi-Fi only.", substring = true)
+            .assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+        assertEquals(0, downloads)
+        compose.onAllNodesWithText("Download the lyrics models?").assertCountEquals(0)
+    }
+
+    @Test
+    fun withoutConsentTheDialogsDownloadStartsTheDownload() {
+        show(state(consented = false))
+        compose.onNodeWithText("Download").performClick()
+        compose.onAllNodesWithText("Download").assertCountEquals(2)
+        compose.onAllNodesWithText("Download")[1].performClick()
+        assertEquals(1, downloads)
+        compose.onAllNodesWithText("Download the lyrics models?").assertCountEquals(0)
+    }
+
+    @Test
+    fun everyKindOfModelStateHasItsWords() {
+        val models =
+            listOf(
+                ModelRow(
+                    ModelGroup.ALIGNER,
+                    356_000_000L,
+                    ModelCondition.Partial(100_000_000L, 356_000_000L),
+                ),
+                ModelRow(
+                    ModelGroup.SEPARATION,
+                    85_000_000L,
+                    ModelCondition.Failed("hash mismatch"),
+                ),
+            )
+        show(state(models = models))
+        compose
+            .onNodeWithText(
+                "${size(356_000_000L)} · ${size(100_000_000L)} of ${size(356_000_000L)} downloaded",
+            )
+            .assertExists()
+        compose.onNodeWithText("${size(85_000_000L)} · Failed: hash mismatch").assertExists()
+    }
+
+    @Test
+    fun aModelThatWaitsForWifiSaysSo() {
+        val waiting = listOf(ModelRow(ModelGroup.ALIGNER, 1_000_000L, ModelCondition.Waiting))
+        show(state(models = waiting))
+        compose.onNodeWithText("${size(1_000_000L)} · Waiting for Wi-Fi").assertExists()
+    }
+
+    @Test
+    fun theRequirementsShowTheirStateAndFixOnlyTheMissingOnes() {
+        show(state())
+        compose.onNodeWithText("Setup").assertExists()
+        compose.onNodeWithText("Music access").assertExists()
+        compose.onNodeWithText("Media management").assertExists()
+        compose.onNodeWithText("Battery").assertExists()
+        compose.onNodeWithText("Switched off").assertExists()
+        compose.onNodeWithText("Battery: Optimised").assertExists()
+        compose.onAllNodesWithText("Fix").assertCountEquals(2)
+        compose.onAllNodesWithContentDescription("Done").assertCountEquals(4)
+        compose.onAllNodesWithText("Fix")[1].performClick()
+        assertEquals(listOf(SetupStep.BATTERY), fixed.map { it.step })
+    }
+
+    @Test
+    fun backGoesBack() {
+        show(state(), dark = true)
+        compose.onNodeWithContentDescription("Back").performClick()
+        assertEquals(1, backs)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
+    fun theGermanSettingsSpeakGerman() {
+        show(state(consented = false))
+        compose.onNodeWithText("Einstellungen").assertExists()
+        compose.onNodeWithText("Deine Messlatte").assertExists()
+        compose.onNodeWithText("Titel").assertExists()
+        compose.onNodeWithText("Synchronisierte Songtexte").assertExists()
+        compose.onNodeWithText("Neue Songs gruppieren nach").assertExists()
+        compose.onNodeWithText("Woche").assertExists()
+        compose.onNodeWithText("Auch vorhandene Songs bearbeiten").assertExists()
+        compose.onNodeWithText("Nach neuen Songs suchen alle").assertExists()
+        compose.onAllNodesWithText("1 Std.").assertCountEquals(1)
+        compose.onNodeWithText("Songtext-Modelle").assertExists()
+        compose.onNodeWithText("${size(356_188_273L)} · Bereit").assertExists()
+        compose.onNodeWithText("Löschen").assertExists()
+        compose.onNodeWithText("Einrichtung").assertExists()
+        compose.onNodeWithText("Akku").assertExists()
+        compose.onAllNodesWithText("Beheben").assertCountEquals(2)
+        compose.onAllNodesWithText("Fix").assertCountEquals(0)
+    }
+}
