@@ -1,0 +1,178 @@
+package ng.tshia.tiggidytaggidy.shell.song
+
+import android.net.Uri
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.core.Codec
+import ng.tshia.tiggidytaggidy.core.DeepCheck
+import ng.tshia.tiggidytaggidy.core.FileFacts
+import ng.tshia.tiggidytaggidy.core.Light
+import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.core.Reason
+import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.shell.LyricsLine
+import ng.tshia.tiggidytaggidy.shell.MarkState
+import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
+import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class SongStateBuilderTest {
+    private val memories = mutableMapOf<Uri, Memory>()
+    private val builder = SongStateBuilder { uri, _: FileStamp -> memories[uri] ?: Memory.New }
+
+    private fun queueEntry(row: IndexedSong) =
+        Song(row.uri, "Music/Rock/", row.displayName, "audio/flac", 215_000L, 1L)
+
+    private fun state(
+        row: IndexedSong,
+        queued: Boolean = false,
+        settings: SettingsSnapshot = SettingsSnapshot(),
+    ) = builder.build(row, queueEntry(row), queued, settings)
+
+    @Test
+    fun theTagsAndTheLyricsLinesComeFromTheRow() {
+        val row = TestRows.complete(1).copy(plainText = "one\ntwo")
+        val state = state(row)
+        assertEquals("Title 1", state.heading)
+        assertEquals(row.uri, state.uri)
+        assertTrue(state.hasCover)
+        assertEquals("thumb1.webp", state.thumbnail)
+        assertEquals(
+            SongTagsView(
+                "Title 1",
+                "Artist 1",
+                "Album",
+                "Album Artist",
+                1999,
+                7,
+                "Shoegaze",
+                "Calm",
+                120,
+            ),
+            state.tags,
+        )
+        assertEquals(LyricsStatus.SYNCED, state.lyrics.kind)
+        assertEquals(listOf(TimedLine(1000u, "one"), TimedLine(4000u, "two")), state.lyrics.synced)
+        assertEquals("one\ntwo", state.lyrics.plain)
+        assertNull(state.lyrics.line)
+        assertFalse(state.canRetry)
+    }
+
+    @Test
+    fun aSongWithoutTagsHasTheFileNameAsHeadingAndEmptyFields() {
+        val state = state(TestRows.bare(2))
+        assertEquals("file2.flac", state.heading)
+        assertFalse(state.hasCover)
+        assertEquals(SongTagsView(null, null, null, null, null, null, null, null, null), state.tags)
+        assertEquals(LyricsStatus.NONE, state.lyrics.kind)
+        assertNull(state.lyrics.synced)
+    }
+
+    @Test
+    fun theBarMarksFollowTheSettings() {
+        val row = TestRows.bare(1)
+        val all = state(row)
+        assertEquals(BarItem.entries, all.marks.map { it.item })
+        assertEquals(BarItem.entries, all.gaps)
+        assertFalse(all.meetsBar)
+        assertEquals(
+            MarkState.MISSING_FILLABLE,
+            all.marks.single { it.item == BarItem.SYNCED_LYRICS }.state,
+        )
+        val dropped = state(row, settings = SettingsSnapshot(barItems = listOf(BarItem.TITLE)))
+        assertEquals(listOf(BarItem.TITLE), dropped.gaps)
+        assertTrue(state(TestRows.complete(3)).meetsBar)
+    }
+
+    @Test
+    fun retryIsOfferedForNothingFoundAndFailedOnly() {
+        val row = TestRows.bare(1)
+        fun canRetry(memory: Memory, queued: Boolean = false): Boolean {
+            memories[row.uri] = memory
+            return state(row, queued).canRetry
+        }
+        assertTrue(canRetry(Memory.NoLyrics(1u, 20_000)))
+        assertTrue(canRetry(Memory.NoLyrics(3u, 20_000)))
+        assertTrue(canRetry(Memory.Failed))
+        assertFalse(canRetry(Memory.Waiting("text")))
+        assertFalse(canRetry(Memory.New))
+        assertFalse(canRetry(Memory.New, queued = true))
+        assertEquals(LyricsLine.Queued, state(row, queued = true).lyrics.line)
+    }
+
+    @Test
+    fun theLyricsLineIsLeftOutWhileLyricsAreDroppedOrAQueuedExistingSongIsNotWorkedOn() {
+        val row = TestRows.bare(1, origin = Origin.BACKLOG)
+        memories[row.uri] = Memory.Failed
+        val dropped = SettingsSnapshot(barItems = BarItem.entries - BarItem.SYNCED_LYRICS)
+        assertNull(state(row, settings = dropped).lyrics.line)
+        assertFalse(state(row, settings = dropped).canRetry)
+        memories.clear()
+        val off = SettingsSnapshot(workOnExisting = false)
+        assertNull(state(row, queued = true, settings = off).lyrics.line)
+        assertEquals(LyricsLine.Queued, state(row, queued = true).lyrics.line)
+    }
+
+    @Test
+    fun aLosslessSongsQualityLineHasBitDepthAndSampleRate() {
+        val quality = state(TestRows.complete(1)).quality
+        assertEquals(Light.GREEN, quality.light)
+        assertEquals(QualityLine(Codec.FLAC, 16, 44_100, null), quality.line)
+        assertEquals(emptyList<Reason>(), quality.reasons)
+        assertEquals(DeepCheck.NOT_CHECKED, quality.deepCheck)
+    }
+
+    @Test
+    fun aLossySongsQualityLineHasTheBitrateAndTheReasonsComeFromTheStoredFacts() {
+        val quality = state(TestRows.bare(1)).quality
+        assertEquals(Light.RED, quality.light)
+        assertEquals(QualityLine(Codec.MP3, null, null, 128), quality.line)
+        assertEquals(listOf<Reason>(Reason.LowBitrate(128u)), quality.reasons)
+    }
+
+    @Test
+    fun aFileThatReportsNothingHasNullPartsAndAnUnknownReason() {
+        val row = TestRows.bare(1).copy(file = FileFacts(Codec.OTHER, null, null, null, null))
+        val quality = state(row).quality
+        assertEquals(QualityLine(Codec.OTHER, null, null, null), quality.line)
+        assertTrue(quality.reasons.single() is Reason.Unknown)
+        val lossless =
+            state(
+                    TestRows.complete(1)
+                        .copy(file = FileFacts(Codec.ALAC, null, 48_000u, null, null)),
+                )
+                .quality
+        assertEquals(QualityLine(Codec.ALAC, null, 48_000, null), lossless.line)
+    }
+
+    @Test
+    fun theDetailsHaveTheFileFactsTheSizeFromTheStampAndThePathFromTheQueue() {
+        val row = TestRows.complete(1)
+        val details = state(row).quality.details
+        assertEquals(
+            FileDetails(
+                format = "audio/flac",
+                codec = Codec.FLAC,
+                bitrateKbps = 900,
+                sampleRateHz = 44_100,
+                bitDepth = 16,
+                channels = 2,
+                durationMs = 215_000L,
+                sizeBytes = TestRows.stamp.size,
+                path = "Music/Rock/file1.flac",
+            ),
+            details,
+        )
+    }
+}

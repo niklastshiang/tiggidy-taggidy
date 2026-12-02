@@ -1,0 +1,101 @@
+package ng.tshia.tiggidytaggidy.shell.song
+
+import android.content.Context
+import androidx.work.Configuration
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.testing.SynchronousExecutor
+import androidx.work.testing.WorkManagerTestInitHelper
+import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.library.LibraryScheduler
+import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.QueueState
+import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.shell.LyricsLine
+import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+@RunWith(RobolectricTestRunner::class)
+class SongRetryTest {
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val name = "retry-test-${System.nanoTime()}.db"
+    private lateinit var db: QueueDatabase
+    private lateinit var memory: PipelineMemory
+    private lateinit var queue: SongQueue
+    private lateinit var manager: WorkManager
+    private lateinit var retry: SongRetry
+
+    private val row = TestRows.bare(1, origin = Origin.BACKLOG)
+    private val song = Song(row.uri, "Download/", row.displayName, "audio/mpeg", 180_000L, 1L)
+
+    @Before
+    fun open() {
+        db = QueueDatabase(context, name)
+        memory = PipelineMemory(db)
+        queue = SongQueue(db)
+        val config = Configuration.Builder().setExecutor(SynchronousExecutor()).build()
+        WorkManagerTestInitHelper.initializeTestWorkManager(context, config)
+        manager = WorkManager.getInstance(context)
+        retry = SongRetry(memory, queue, LibraryScheduler(manager))
+        queue.enqueue("external_primary", listOf(song), 1)
+        queue.markDone(song)
+    }
+
+    @After
+    fun cleanUp() {
+        db.close()
+        context.deleteDatabase(name)
+    }
+
+    private fun state() =
+        SongStateBuilder(memory::recall)
+            .build(row, song, song.uri in queue.queuedUris(), SettingsSnapshot())
+
+    @Test
+    fun retryClearsTheMemoryRequeuesTheSongAndStartsOneRun() {
+        memory.remember(song.uri, row.stamp, Memory.NoLyrics(1u, 20_000))
+        assertTrue(state().canRetry)
+
+        retry.retry(song)
+
+        assertEquals(Memory.New, memory.recall(song.uri, row.stamp))
+        assertEquals(QueueState.QUEUED, queue.state(song))
+        assertEquals(Origin.BACKLOG, queue.origin(song))
+        val work = manager.getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK).get().single()
+        assertTrue(work.state == WorkInfo.State.ENQUEUED || work.state == WorkInfo.State.BLOCKED)
+        val after = state()
+        assertEquals(LyricsLine.Queued, after.lyrics.line)
+        assertFalse(after.canRetry)
+    }
+
+    @Test
+    fun aSecondRetryDoesNotStackRuns() {
+        memory.remember(song.uri, row.stamp, Memory.Failed)
+        retry.retry(song)
+        memory.remember(song.uri, row.stamp, Memory.Failed)
+        retry.retry(song)
+        assertEquals(
+            1,
+            manager.getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK).get().size,
+        )
+    }
+
+    @Test
+    fun aWaitingTextGoesToo() {
+        memory.remember(song.uri, row.stamp, Memory.Waiting("la la"))
+        retry.retry(song)
+        assertTrue(memory.waiting().isEmpty())
+    }
+}

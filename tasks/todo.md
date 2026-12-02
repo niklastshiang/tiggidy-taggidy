@@ -511,6 +511,18 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
   only after Retry: right after the first scan that is every existing song not yet handled.
 - **Not measured:** building the list for 724 rows (a memory query and a `checkBar` call each).
 
+### app-shell-5: a song's state and Retry
+
+- **Done 2026-12-02** (Sonnet subagent, reviewed here). `shell/song/`: `SongState` and
+  `SongStateBuilder` (from the index row and the queue's `Song`: tags, lyrics with their lines,
+  marks, the light with the line's parts and the reasons recomputed from the stored facts, the
+  details; format = the MIME type, path = relative path and file name), `CoverSource` (the large
+  cover's bytes through `library` and `readCover`, off the main thread), `SongRetry` (`forget`,
+  `requeue`, then `LibraryScheduler.enqueueFollowUp(KEEP)`: a one-time run, a second Retry does
+  not stack runs). Tests: 16.
+- **Not verified without the phone:** the real cover read; that the one-time job starts under
+  its constraints after Retry.
+
 ### app-shell-7: the drawings
 
 - **Done and approved by the owner on 2026-12-02** ("Sieht gut aus", then "Perfekt"), drawn ahead

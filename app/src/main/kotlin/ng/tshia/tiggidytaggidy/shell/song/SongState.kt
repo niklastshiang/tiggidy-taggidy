@@ -1,0 +1,94 @@
+package ng.tshia.tiggidytaggidy.shell.song
+
+import android.net.Uri
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.core.Codec
+import ng.tshia.tiggidytaggidy.core.DeepCheck
+import ng.tshia.tiggidytaggidy.core.Light
+import ng.tshia.tiggidytaggidy.core.Reason
+import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.shell.LyricsLine
+import ng.tshia.tiggidytaggidy.shell.Mark
+import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
+
+/** The tags a song's screen lists (SPEC-app-shell, *A song*), as the index row holds them. */
+data class SongTagsView(
+    val title: String?,
+    val artist: String?,
+    val album: String?,
+    val albumArtist: String?,
+    val year: Int?,
+    val trackNumber: Int?,
+    val genre: String?,
+    val mood: String?,
+    val bpm: Int?,
+)
+
+/**
+ * The lyrics of a song: which [kind] it carries, the lines themselves (timed and untimed lines in
+ * [synced], the text without times in [plain]; each null when there are none), and [line], what
+ * `pipeline` is doing with them.
+ */
+data class LyricsView(
+    val kind: LyricsStatus,
+    val synced: List<TimedLine>?,
+    val plain: String?,
+    val line: LyricsLine?,
+)
+
+/**
+ * The one line of the quality card ("FLAC 16 bit / 44.1 kHz", "MP3 128 kbps"): the [codec], then
+ * for a lossless codec [bitDepth] and [sampleRateHz], for a lossy one [bitrateKbps]; the parts the
+ * file did not report are null.
+ */
+data class QualityLine(
+    val codec: Codec,
+    val bitDepth: Int?,
+    val sampleRateHz: Int?,
+    val bitrateKbps: Int?,
+)
+
+/** What the details unfold to. [path] is the relative path and the file name. */
+data class FileDetails(
+    val format: String,
+    val codec: Codec,
+    val bitrateKbps: Int?,
+    val sampleRateHz: Int?,
+    val bitDepth: Int?,
+    val channels: Int?,
+    val durationMs: Long,
+    val sizeBytes: Long,
+    val path: String,
+)
+
+/**
+ * The quality card: the [light], its one [line], the [reasons] it is not green, and the details.
+ */
+data class QualityView(
+    val light: Light,
+    val line: QualityLine,
+    val reasons: List<Reason>,
+    val details: FileDetails,
+    /** Damage and upscaled transcodes: [DeepCheck.NOT_CHECKED] in this version. */
+    val deepCheck: DeepCheck,
+)
+
+/**
+ * Everything a song's screen draws except the large cover, which is loaded separately
+ * ([CoverSource]). [heading] is the title, else the file name; [thumbnail] is the cache file of the
+ * small cover (shown while the large one loads); [hasCover] says whether there is one to load.
+ * [canRetry] is true for "nothing found" and "failed" only.
+ */
+data class SongState(
+    val uri: Uri,
+    val heading: String,
+    val hasCover: Boolean,
+    val thumbnail: String?,
+    val tags: SongTagsView,
+    val lyrics: LyricsView,
+    val marks: List<Mark>,
+    val gaps: List<BarItem>,
+    val meetsBar: Boolean,
+    val quality: QualityView,
+    val canRetry: Boolean,
+)
