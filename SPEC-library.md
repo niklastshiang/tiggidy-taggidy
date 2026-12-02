@@ -70,6 +70,13 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
   `GENERATION_MODIFIED` moves; a query by `GENERATION_ADDED` would lose it once a run has stored a
   later generation. Known URIs (songs already queued, done or skipped, also after the app wrote
   their tags) stay as they are (2026-11-29, found while planning library-4).
+- **A known song whose file changed is looked at again** (owner, 2026-12-02, found on the phone:
+  four songs replaced by retagged files without lyrics stayed "done" for good). A known URI
+  among the rows above the stored generation whose state is done is queued again, with its
+  origin kept (a new song stays new, an existing one existing); `pipeline` then decides as for
+  any song, so a song that still has everything is read once and is done again without a write.
+  The app's own write also moves the generation: that one extra read is accepted. A song that
+  is gone takes its entry in `pipeline`'s memory with it.
 - **The existing library once, then only new songs** (owner, 2026-11-28): on the first run after
   the setup, every in-scope song already on the phone is queued as the backlog. From then on only
   new songs are queued. New songs go before the backlog. At minutes per song the backlog takes

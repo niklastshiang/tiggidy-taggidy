@@ -14,24 +14,29 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
-/** A media index of [count] songs `track1.mp3` …, all in `Music/`. */
+/**
+ * A media index of [count] songs `track1.mp3` …, all in `Music/`; song `n` was last modified at
+ * generation `n`.
+ */
 private class Tracks(var count: Int) : MediaSource {
     override fun volumes() = setOf("external_primary")
 
     override fun generation(volume: String) = count.toLong()
 
     override fun rowsModifiedAbove(volume: String, generation: Long?): List<MediaRow> =
-        (1..count).map {
-            MediaRow(
-                Uri.parse("content://media/external/audio/media/$it"),
-                "Music/",
-                "track$it.mp3",
-                "audio/mpeg",
-                1_000L,
-                it.toLong(),
-                false,
-            )
-        }
+        (1..count)
+            .filter { it > (generation ?: 0L) }
+            .map {
+                MediaRow(
+                    Uri.parse("content://media/external/audio/media/$it"),
+                    "Music/",
+                    "track$it.mp3",
+                    "audio/mpeg",
+                    1_000L,
+                    it.toLong(),
+                    false,
+                )
+            }
 
     override fun exists(uri: Uri) = true
 }

@@ -57,6 +57,7 @@ class LibraryRun(
         if (!state.complete) return RunOutcome.PermissionMissing(state.missing)
         tell(index.refresh(), emptyList())
         queue.requeueSkipped()
+        queue.forgetOrphanedMemory()
         if (!plugged()) return RunOutcome.QueuedOnly
         val work = budget()
         var done = 0

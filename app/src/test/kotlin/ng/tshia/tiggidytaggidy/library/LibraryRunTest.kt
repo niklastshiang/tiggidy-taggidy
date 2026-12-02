@@ -27,6 +27,7 @@ private class CountingSource(private val count: Int) : MediaSource {
 
     override fun rowsModifiedAbove(volume: String, generation: Long?): List<MediaRow> {
         refreshes++
+        if (generation != null && generation >= 10L) return emptyList()
         return (1..count).map {
             MediaRow(
                 Uri.parse("content://media/external/audio/media/$it"),
@@ -39,6 +40,41 @@ private class CountingSource(private val count: Int) : MediaSource {
             )
         }
     }
+
+    override fun exists(uri: Uri) = true
+}
+
+/**
+ * A media index that follows generations: every change of a row moves the volume's generation, and
+ * a query returns the rows modified above the one asked for.
+ */
+private class ChangingSource(private val ids: List<Int>) : MediaSource {
+    private var generation = 10L
+    private val modified = ids.associateWith { 10L }.toMutableMap()
+
+    /** Moves [id]'s row, as a write to the file does. */
+    fun touch(id: Int) {
+        generation++
+        modified[id] = generation
+    }
+
+    override fun volumes() = setOf("external_primary")
+
+    override fun generation(volume: String) = generation
+
+    override fun rowsModifiedAbove(volume: String, generation: Long?): List<MediaRow> =
+        ids.filter { generation == null || modified.getValue(it) > generation }
+            .map {
+                MediaRow(
+                    Uri.parse("content://media/external/audio/media/$it"),
+                    "Music/",
+                    "track$it.mp3",
+                    "audio/mpeg",
+                    1_000L * it,
+                    it.toLong(),
+                    false,
+                )
+            }
 
     override fun exists(uri: Uri) = true
 }
@@ -108,6 +144,7 @@ class LibraryRunTest {
         pluggedIn: () -> Boolean = { true },
         cutoffMs: Long = 1_000L,
         exists: (Uri) -> Boolean = { true },
+        includeBacklog: Boolean = true,
     ) =
         LibraryRun(
             MediaIndex(source, queue),
@@ -118,7 +155,10 @@ class LibraryRunTest {
             pluggedIn,
             { WorkBudget({ clock }, cutoffMs) },
             progress,
+            { includeBacklog },
         )
+
+    private fun songOf(id: Int) = queue.skippedSong("track$id.mp3")
 
     @Test
     fun missingPermissionTouchesNothing() = runBlocking {
@@ -383,4 +423,93 @@ class LibraryRunTest {
         listOf(first, second).awaitAll()
         assertEquals(1, maxInside)
     }
+
+    @Test
+    fun aChangedDoneSongIsLookedAtOnceAndTheAppsOwnWriteDoesNotLoop() = runBlocking {
+        val source = ChangingSource(listOf(1))
+        var lyrics = false
+        var writes = 0
+        var processed = 0
+        val sink = SongSink {
+            processed++
+            if (!lyrics) {
+                lyrics = true
+                writes++
+                source.touch(1)
+            }
+            SinkResult.DONE
+        }
+        run(source, sink).run()
+        assertEquals(1, processed)
+        assertEquals(QueueState.DONE, queue.state(songOf(1)))
+        // The write moved the generation: the second run reads the song again, writes nothing.
+        run(source, sink).run()
+        assertEquals(2, processed)
+        assertEquals(1, writes)
+        assertEquals(QueueState.DONE, queue.state(songOf(1)))
+        // The generation did not move again: the third run finds nothing.
+        val third = run(source, sink).run()
+        assertEquals(RunOutcome.HandedOver(0, StopReason.EMPTY), third)
+        assertEquals(2, processed)
+        assertEquals(1, writes)
+        assertEquals(0, queue.queuedCount())
+    }
+
+    @Test
+    fun aChangedDoneSongIsQueuedAgainWhileUnpluggedAndHandedOverWhenPlugged() = runBlocking {
+        val source = ChangingSource(listOf(1))
+        val sink = RecordingSink()
+        run(source, sink).run()
+        source.touch(1)
+        val unplugged = run(source, sink, pluggedIn = { false }).run()
+        assertEquals(RunOutcome.QueuedOnly, unplugged)
+        assertEquals(QueueState.QUEUED, queue.state(songOf(1)))
+        assertEquals(1, sink.seen.size)
+        run(source, sink).run()
+        assertEquals(2, sink.seen.size)
+        assertEquals(QueueState.DONE, queue.state(songOf(1)))
+    }
+
+    @Test
+    fun aChangedExistingSongStaysQueuedWithoutTheExistingSongsSetting() = runBlocking {
+        val source = ChangingSource(listOf(1))
+        val sink = RecordingSink()
+        run(source, sink).run()
+        source.touch(1)
+        val outcome = run(source, sink, includeBacklog = false).run()
+        assertEquals(RunOutcome.HandedOver(0, StopReason.EMPTY), outcome)
+        assertEquals(1, sink.seen.size)
+        assertEquals(QueueState.QUEUED, queue.state(songOf(1)))
+        assertEquals(Origin.BACKLOG, queue.origin(songOf(1)))
+    }
+
+    @Test
+    fun aGoneSongTakesItsMemoryRowWithIt() = runBlocking {
+        remember(1)
+        remember(2)
+        val sink = RecordingSink { SinkResult.SKIPPED }
+        run(CountingSource(2), sink, exists = { it.lastPathSegment == "2" }).run()
+        assertNull(queue.state(songOf(1)))
+        assertEquals(listOf("content://media/external/audio/media/2"), memoryUris())
+    }
+
+    @Test
+    fun aRunDropsMemoryRowsOfSongsTheQueueDoesNotKnow() = runBlocking {
+        remember(77)
+        remember(1)
+        run(CountingSource(1), RecordingSink()).run()
+        assertEquals(listOf("content://media/external/audio/media/1"), memoryUris())
+    }
+
+    private fun remember(id: Int) {
+        db.writableDatabase.execSQL(
+            "INSERT INTO pipeline (uri, size, date_modified, generation_modified, outcome) " +
+                "VALUES ('content://media/external/audio/media/$id', 1, 1, 1, 'failed')",
+        )
+    }
+
+    private fun memoryUris(): List<String> =
+        db.readableDatabase.rawQuery("SELECT uri FROM pipeline ORDER BY uri", null).use {
+            buildList { while (it.moveToNext()) add(it.getString(0)) }
+        }
 }

@@ -85,18 +85,18 @@ class SongQueueTest {
     }
 
     @Test
-    fun laterFillQueuesUnknownUrisAsNewAndKeepsKnownOnes() {
+    fun laterFillQueuesUnknownUrisAsNewAndKeepsTheOriginOfKnownOnes() {
         queue.enqueue(primary, listOf(song(1, 5)), 5)
         queue.markDone(song(1, 5))
         // Song 2 is unknown with a low generationAdded (a download pending during an earlier run);
-        // song 1 is known and comes back as modified.
+        // song 1 is known and done and comes back as modified: it is queued again.
         queue.enqueue(primary, listOf(song(1, 5), song(2, 3), song(3, 9)), 9)
         assertEquals(9L, queue.storedGeneration(primary))
         assertEquals(Origin.NEW, queue.origin(song(2, 3)))
         assertEquals(Origin.NEW, queue.origin(song(3, 9)))
         assertEquals(Origin.BACKLOG, queue.origin(song(1, 5)))
-        assertEquals(QueueState.DONE, queue.state(song(1, 5)))
-        assertEquals(2, queue.queuedCount())
+        assertEquals(QueueState.QUEUED, queue.state(song(1, 5)))
+        assertEquals(3, queue.queuedCount())
     }
 
     @Test
@@ -174,13 +174,14 @@ class SongQueueTest {
     }
 
     @Test
-    fun duplicateUriIsNotInsertedTwiceAndKeepsItsState() {
+    fun duplicateUriIsNotInsertedTwiceAndKeepsItsOrigin() {
         queue.enqueue(primary, listOf(song(1, 1)), 1)
         queue.markDone(song(1, 1))
         queue.enqueue(sdCard, listOf(song(1, 1)), 1)
-        assertEquals(QueueState.DONE, queue.state(song(1, 1)))
+        assertEquals(1, queue.all().size)
+        assertEquals(QueueState.QUEUED, queue.state(song(1, 1)))
         assertEquals(Origin.BACKLOG, queue.origin(song(1, 1)))
-        assertEquals(0, queue.queuedCount())
+        assertEquals(1, queue.queuedCount())
     }
 
     @Test
@@ -214,5 +215,61 @@ class SongQueueTest {
         assertEquals(setOf(song(3, 3).uri), queue.queuedUris())
         queue.requeue(song(1, 1))
         assertEquals(setOf(song(1, 1).uri, song(3, 3).uri), queue.queuedUris())
+    }
+
+    @Test
+    fun aKnownDoneSongAmongTheChangedRowsIsQueuedAgainWithItsOrigin() {
+        queue.enqueue(primary, listOf(song(1, 5)), 5)
+        queue.enqueue(primary, listOf(song(2, 6)), 6)
+        queue.markDone(song(1, 5))
+        queue.markDone(song(2, 6))
+        queue.enqueue(primary, listOf(song(1, 5), song(2, 6)), 9)
+        assertEquals(QueueState.QUEUED, queue.state(song(1, 5)))
+        assertEquals(QueueState.QUEUED, queue.state(song(2, 6)))
+        assertEquals(Origin.BACKLOG, queue.origin(song(1, 5)))
+        assertEquals(Origin.NEW, queue.origin(song(2, 6)))
+    }
+
+    @Test
+    fun aKnownSkippedSongStaysSkippedAndOthersAreNotTouched() {
+        queue.enqueue(primary, listOf(song(1, 1), song(2, 2), song(3, 3)), 3)
+        queue.markSkipped(song(1, 1))
+        queue.markDone(song(3, 3))
+        queue.enqueue(primary, listOf(song(1, 1), song(2, 2)), 9)
+        assertEquals(QueueState.SKIPPED, queue.state(song(1, 1)))
+        assertEquals(QueueState.QUEUED, queue.state(song(2, 2)))
+        assertEquals(QueueState.DONE, queue.state(song(3, 3)))
+    }
+
+    private fun remember(vararg ids: Int) {
+        for (id in ids) {
+            db.writableDatabase.execSQL(
+                "INSERT INTO pipeline (uri, size, date_modified, generation_modified, outcome) " +
+                    "VALUES ('content://media/external/audio/media/$id', 1, 1, 1, 'failed')",
+            )
+        }
+    }
+
+    private fun remembered(): List<Int> =
+        db.readableDatabase.rawQuery("SELECT uri FROM pipeline ORDER BY uri", null).use {
+            buildList {
+                while (it.moveToNext()) add(it.getString(0).substringAfterLast('/').toInt())
+            }
+        }
+
+    @Test
+    fun removingASongTakesItsMemoryWithIt() {
+        queue.enqueue(primary, listOf(song(1, 1), song(2, 2)), 2)
+        remember(1, 2)
+        queue.remove(song(1, 1))
+        assertEquals(listOf(2), remembered())
+    }
+
+    @Test
+    fun forgetOrphanedMemoryDropsRowsOfUnknownSongsOnly() {
+        queue.enqueue(primary, listOf(song(1, 1)), 1)
+        remember(1, 8, 9)
+        queue.forgetOrphanedMemory()
+        assertEquals(listOf(1), remembered())
     }
 }

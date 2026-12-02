@@ -30,8 +30,10 @@ class SongQueue(private val db: QueueDatabase) {
     /**
      * Queues [songs] of [volume] and moves the stored generation to [newGeneration], in one
      * transaction. The first fill is all backlog; on later fills every song whose URI is unknown is
-     * new, whatever its generationAdded (a download that was pending in an earlier run). Known URIs
-     * are left untouched.
+     * new, whatever its generationAdded (a download that was pending in an earlier run). A known
+     * URI whose song is done is queued again, its origin kept: its file changed, and `pipeline`
+     * looks at it once more (SPEC-library, "A known song whose file changed"). Queued and skipped
+     * songs stay as they are.
      */
     fun enqueue(volume: String, songs: List<Song>, newGeneration: Long) {
         db.writableDatabase.transaction {
@@ -118,9 +120,24 @@ class SongQueue(private val db: QueueDatabase) {
     /** Marks [song] as skipped. */
     fun markSkipped(song: Song) = setState(song, QueueState.SKIPPED)
 
-    /** Deletes [song] from the queue; its state and origin then read as null. */
+    /**
+     * Deletes [song] from the queue, and `pipeline`'s memory of it; its state and origin then read
+     * as null.
+     */
     fun remove(song: Song) {
-        db.writableDatabase.delete("songs", "uri = ?", arrayOf(song.uri.toString()))
+        val uri = arrayOf(song.uri.toString())
+        db.writableDatabase.transaction {
+            delete("songs", "uri = ?", uri)
+            delete("pipeline", "uri = ?", uri)
+        }
+    }
+
+    /**
+     * Drops `pipeline`'s memory rows of songs the queue does not know (left by songs that went
+     * before the memory left with them). The two share the database, not their classes.
+     */
+    fun forgetOrphanedMemory() {
+        db.writableDatabase.execSQL("DELETE FROM pipeline WHERE uri NOT IN (SELECT uri FROM songs)")
     }
 
     /** Puts [song] back in the queue; its origin stays. */
@@ -167,7 +184,18 @@ class SongQueue(private val db: QueueDatabase) {
         row.put("generation_added", song.generationAdded)
         row.put("origin", origin.name)
         row.put("state", QueueState.QUEUED.name)
-        writable.insertWithOnConflict("songs", null, row, SQLiteDatabase.CONFLICT_IGNORE)
+        val inserted =
+            writable.insertWithOnConflict("songs", null, row, SQLiteDatabase.CONFLICT_IGNORE)
+        if (inserted == -1L) {
+            val again = ContentValues()
+            again.put("state", QueueState.QUEUED.name)
+            writable.update(
+                "songs",
+                again,
+                "uri = ? AND state = ?",
+                arrayOf(song.uri.toString(), QueueState.DONE.name),
+            )
+        }
     }
 
     private fun setState(song: Song, state: QueueState) {

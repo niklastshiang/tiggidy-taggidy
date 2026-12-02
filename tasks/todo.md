@@ -357,9 +357,14 @@ Python alignment; no code changed):
     Gabber"). **Found:** their queue state stays `DONE` and they are not looked at again,
     although the new files carry no embedded lyrics: `SongQueue.enqueue` leaves known URIs
     untouched (SPEC-library), so a known song whose file is replaced or retagged never gets its
-    lyrics again. Open, for the owner.
-  - A memory row of the deleted first test copy is left in `pipeline` (`waiting`, its song
-    gone); it is not listed anywhere (the waiting list joins the queue) but is never removed.
+    lyrics again. **Decided (owner, 2026-12-02): looked at again, and built:**
+    `SongQueue.enqueue` sets a known DONE song among the changed rows to QUEUED (origin kept);
+    `pipeline` finds a song that still has its lyrics done again without a write, so the app's
+    own write costs one extra read and no loop (a test over three runs). Not run on the phone
+    yet.
+  - A memory row of the deleted first test copy was left in `pipeline` (`waiting`, its song
+    gone). Fixed with the change above: `SongQueue.remove` takes the memory row with it, and
+    every run first drops memory rows whose song the queue no longer knows.
   - **Still to do:** criterion 5 (unplugging between songs, a restart); why "Superstars" got
     only 19 % of its lines timed.
 
