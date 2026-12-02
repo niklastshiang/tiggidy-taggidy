@@ -11,8 +11,9 @@ import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
 
 /**
- * Registers the library's two background jobs: a one-time run on a content-URI trigger and a
- * periodic run. Both need an unmetered network, never charging (SPEC-library).
+ * Registers the library's background jobs: a one-time run on a content-URI trigger and a periodic
+ * run, both on an unmetered network and never charging, and the one-time runs after them: a
+ * follow-up, and one that waits for the charger (SPEC-library).
  */
 class LibraryScheduler(private val workManager: WorkManager) {
 
@@ -50,6 +51,26 @@ class LibraryScheduler(private val workManager: WorkManager) {
         workManager.enqueueUniqueWork(FOLLOW_UP_WORK, policy, request)
     }
 
+    /**
+     * Registers the one-time run that waits for the charger (SPEC-library, *Work that waits for the
+     * charger starts when it comes*), with the job's network rule; [policy] KEEP leaves a waiting
+     * one alone. A charging run that queues its successor passes APPEND_OR_REPLACE, as the trigger
+     * run does, because a running unique work must not be replaced by itself.
+     */
+    fun enqueueWhenCharging(policy: ExistingWorkPolicy = ExistingWorkPolicy.KEEP) {
+        val constraints =
+            Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.UNMETERED)
+                .setRequiresCharging(true)
+                .build()
+        val request =
+            OneTimeWorkRequestBuilder<LibraryWorker>()
+                .setConstraints(constraints)
+                .addTag(CHARGING_TAG)
+                .build()
+        workManager.enqueueUniqueWork(CHARGING_WORK, policy, request)
+    }
+
     /** Registers the periodic run at [interval]. */
     fun schedulePeriodic(interval: CheckInterval, policy: ExistingPeriodicWorkPolicy) {
         val constraints =
@@ -82,6 +103,12 @@ class LibraryScheduler(private val workManager: WorkManager) {
 
         /** Unique name of the follow-up run. */
         const val FOLLOW_UP_WORK = "library-follow-up"
+
+        /** Unique name of the run that waits for the charger. */
+        const val CHARGING_WORK = "library-charging"
+
+        /** Tag that marks a run as coming from the work that waits for the charger. */
+        const val CHARGING_TAG = "library-charging"
 
         /** Tag that marks a one-time run as started by the owner's "Synchronise now". */
         const val MANUAL_TAG = "library-manual"

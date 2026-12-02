@@ -400,7 +400,12 @@ Python alignment; no code changed):
     (`dumpsys battery reset`, 18:46:39): the work did not go on until the next periodic run;
     WorkManager refuses to run a periodic work before its time ("executed before schedule").
     **Decided (owner): a run that starts when the charger comes** (SPEC-library, "Work that
-    waits for the charger"), to build.
+    waits for the charger"). **Built the same day:** `LibraryScheduler.enqueueWhenCharging`
+    (unique, kept, charging and unmetered); the worker queues it after a run that was not
+    manual, ends unplugged and leaves work (queued songs, or waiting ones while lyrics are
+    wanted). The tests were written with the code, not red first. Known and left: with the
+    models or the battery setting missing, one charging run is queued that finds nothing to
+    do. Not run on the phone yet (does the charging constraint fire on GrapheneOS?).
   - **"Superstars", 19 % timed: the text does not belong to the recording.** Recomputed on the
     host with the same code: passes A and B are 2 to 12 s apart on most lines. Whisper (base) on
     the recording finds 4 of the text's 127 longer words and hears another chorus four times;

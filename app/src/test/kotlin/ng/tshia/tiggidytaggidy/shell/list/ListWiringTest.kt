@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.shell.list
 import android.Manifest
 import android.app.Application
 import android.graphics.Bitmap
+import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
 import java.nio.file.Files
 import kotlinx.coroutines.CoroutineScope
@@ -15,6 +16,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -25,6 +27,12 @@ import org.robolectric.Shadows.shadowOf
 class ListWiringTest {
     private val app: Application = RuntimeEnvironment.getApplication()
     private val folder = Files.createTempDirectory("thumbs").toFile()
+
+    @Before
+    fun initWorkManager() {
+        // The controller reaches WorkManager; no other test class may have set it up first.
+        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+    }
 
     @After
     fun cleanUp() {

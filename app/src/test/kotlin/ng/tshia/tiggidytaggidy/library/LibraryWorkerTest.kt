@@ -91,6 +91,7 @@ class LibraryWorkerTest {
     private var lastParams: WorkerParameters? = null
     private var afterRuns = 0
     private val manualFlags = mutableListOf<Boolean>()
+    private var workLeft = false
 
     @Before
     fun setUp() {
@@ -137,6 +138,8 @@ class LibraryWorkerTest {
                             },
                             LibraryScheduler(manager),
                             notice,
+                            { plugged },
+                            { workLeft },
                         ) { manual ->
                             afterRuns++
                             manualFlags += manual
@@ -259,6 +262,118 @@ class LibraryWorkerTest {
                 .build()
         assertEquals(ListenableWorker.Result.success(), worker.doWork())
         assertEquals(1, triggers().size)
+    }
+
+    private fun chargingRuns() =
+        manager.getWorkInfosForUniqueWork(LibraryScheduler.CHARGING_WORK).get()
+
+    @Test
+    fun aRunThatEndsUnpluggedWithWorkLeftQueuesOneRunForTheCharger() = runBlocking {
+        plugged = false
+        workLeft = true
+        build().doWork()
+        val first = chargingRuns().single()
+        assertTrue(first.constraints.requiresCharging())
+        assertTrue(LibraryScheduler.CHARGING_TAG in first.tags)
+        build(LibraryScheduler.TRIGGER_TAG).doWork()
+        assertEquals(first.id, chargingRuns().single().id)
+    }
+
+    @Test
+    fun noRunForTheChargerWhenPluggedInOrWhenNothingIsLeft() = runBlocking {
+        workLeft = true
+        build().doWork()
+        plugged = false
+        workLeft = false
+        build().doWork()
+        assertEquals(0, chargingRuns().size)
+    }
+
+    @Test
+    fun aRunThatWasPluggedInButEndedUnpluggedWithWorkLeftQueuesOne() = runBlocking {
+        source = FiveSongs()
+        workLeft = true
+        sink = SongSink {
+            plugged = false
+            SinkResult.DONE
+        }
+        build().doWork()
+        assertEquals(1, chargingRuns().size)
+    }
+
+    @Test
+    fun aManualRunQueuesNoRunForTheCharger() = runBlocking {
+        plugged = false
+        workLeft = true
+        build(LibraryScheduler.MANUAL_TAG).doWork()
+        build(LibraryScheduler.FOLLOW_UP_TAG, LibraryScheduler.MANUAL_TAG).doWork()
+        assertEquals(0, chargingRuns().size)
+    }
+
+    @Test
+    fun noRunForTheChargerWhileAPermissionIsMissingOrTheRunFailed() = runBlocking {
+        plugged = false
+        workLeft = true
+        permissions = PermissionState(emptyMap(), false)
+        build().doWork()
+        permissions = PermissionState(Requirement.entries.associateWith { true }, false)
+        failing = true
+        build().doWork()
+        assertEquals(0, chargingRuns().size)
+    }
+
+    @Test
+    fun theChargingRunQueuesNothingWhenItEndsPluggedInAndOneMoreWhenUnplugged() = runBlocking {
+        workLeft = true
+        build(LibraryScheduler.CHARGING_TAG).doWork()
+        assertEquals(0, chargingRuns().size)
+        plugged = false
+        build(LibraryScheduler.CHARGING_TAG).doWork()
+        assertEquals(1, chargingRuns().size)
+    }
+
+    @Test
+    fun workIsLeftWhenSongsAreQueuedOrWaitForAlignmentAndRespectsTheBacklogSetting() {
+        val song = { id: Int ->
+            Song(
+                android.net.Uri.parse("content://media/external/audio/media/$id"),
+                "Music/",
+                "t$id.mp3",
+                "audio/mpeg",
+                1_000L,
+                1L,
+            )
+        }
+        assertFalse(workLeft(queue, true) { 0 })
+        queue.enqueue("v", listOf(song(1)), 1L)
+        assertTrue(workLeft(queue, true) { 0 })
+        // The first fill is backlog: without existing songs nothing is left of it.
+        assertFalse(workLeft(queue, false) { 0 })
+        assertTrue(workLeft(queue, false) { 2 })
+        queue.markDone(song(1))
+        assertFalse(workLeft(queue, true) { 0 })
+        assertTrue(workLeft(queue, true) { 1 })
+    }
+
+    @Test
+    fun theFactoryAsksTheQueueAndTheMemoryOfTheGivenDatabaseForWork() {
+        val factory = LibraryWorkerFactory(context)
+        assertFalse(factory.workLeft(db))
+        queue.enqueue(
+            "v",
+            listOf(
+                Song(
+                    android.net.Uri.parse("content://media/external/audio/media/1"),
+                    "Music/",
+                    "t1.mp3",
+                    "audio/mpeg",
+                    1_000L,
+                    1L,
+                ),
+            ),
+            1L,
+        )
+        assertTrue(factory.workLeft(db))
     }
 
     private fun followUps() =

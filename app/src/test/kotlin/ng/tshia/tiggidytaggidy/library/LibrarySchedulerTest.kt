@@ -138,6 +138,28 @@ class LibrarySchedulerTest {
     }
 
     @Test
+    fun theChargingRunIsUniqueRequiresChargingAndKeepsTheJobsNetworkRule() {
+        scheduler.enqueueWhenCharging()
+        val first = infos(LibraryScheduler.CHARGING_WORK).single()
+        scheduler.enqueueWhenCharging()
+        val info = infos(LibraryScheduler.CHARGING_WORK).single()
+        assertEquals(first.id, info.id)
+        assertTrue(LibraryScheduler.CHARGING_TAG in info.tags)
+        assertFalse(LibraryScheduler.MANUAL_TAG in info.tags)
+        assertTrue(info.constraints.requiresCharging())
+        assertEquals(NetworkType.UNMETERED, info.constraints.requiredNetworkType)
+        assertTrue(info.constraints.contentUriTriggers.isEmpty())
+        assertEquals(WorkInfo.State.ENQUEUED, info.state)
+    }
+
+    @Test
+    fun aChargingRunQueuesBehindTheOneThatIsRunning() {
+        scheduler.enqueueWhenCharging()
+        scheduler.enqueueWhenCharging(ExistingWorkPolicy.APPEND_OR_REPLACE)
+        assertEquals(2, infos(LibraryScheduler.CHARGING_WORK).size)
+    }
+
+    @Test
     fun aPlainFollowUpIsNotManual() {
         scheduler.enqueueFollowUp(ExistingWorkPolicy.KEEP)
         assertFalse(

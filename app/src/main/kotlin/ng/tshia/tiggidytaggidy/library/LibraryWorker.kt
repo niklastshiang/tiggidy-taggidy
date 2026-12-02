@@ -22,8 +22,11 @@ import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 
 /**
  * The background job: one [LibraryRun], a follow-up run when the work budget cut it short, then the
- * trigger is registered again. A failed run is logged and still ends in success: the next trigger
- * run is appended to this one and would be dropped with it otherwise.
+ * trigger is registered again. An automatic run that ends unplugged with [workLeft] queues one run
+ * that waits for the charger. [pluggedIn] is read after the run, not taken from the run's own
+ * reading, because the phone may have been unplugged meanwhile. A failed run is logged and still
+ * ends in success: the next trigger run is appended to this one and would be dropped with it
+ * otherwise.
  */
 class LibraryWorker(
     context: Context,
@@ -31,6 +34,8 @@ class LibraryWorker(
     private val newRun: () -> LibraryRun,
     private val scheduler: LibraryScheduler,
     private val notice: PermissionNotice,
+    private val pluggedIn: () -> Boolean,
+    private val workLeft: () -> Boolean,
     private val afterRun: (manual: Boolean) -> Unit = {},
 ) : CoroutineWorker(context, params) {
 
@@ -51,6 +56,16 @@ class LibraryWorker(
                 notice.clear()
                 // `pipeline`'s step after a run: the battery notice, the alignment service.
                 afterRun(manual)
+                if (!manual && !pluggedIn() && workLeft()) {
+                    // Running now, the charging run must not be replaced by itself.
+                    val policy =
+                        if (LibraryScheduler.CHARGING_TAG in tags) {
+                            ExistingWorkPolicy.APPEND_OR_REPLACE
+                        } else {
+                            ExistingWorkPolicy.KEEP
+                        }
+                    scheduler.enqueueWhenCharging(policy)
+                }
             }
         }
         if (outcome is RunOutcome.HandedOver && outcome.stop == StopReason.BUDGET) {
@@ -102,6 +117,17 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     }
     private val afterRun by lazy { alignmentStep(context, memory) }
 
+    /**
+     * Whether work is left that only a charger lets go on: queued songs the run could not hand
+     * over, or songs waiting for alignment while lyrics are wanted ([workLeft]).
+     */
+    internal fun workLeft(db: QueueDatabase = database): Boolean {
+        val backlog = existingSongsStore(context).workOnExisting
+        return workLeft(SongQueue(db), backlog) {
+            if (settingsStore(context).lyricsWanted) PipelineMemory(db).waiting(backlog).size else 0
+        }
+    }
+
     /** The variant sink (debug switch on) or `pipeline`; read again for every new run. */
     internal fun currentSink(): SongSink = variantSongSink(context) ?: pipeline
 
@@ -131,8 +157,17 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             newRun,
             LibraryScheduler(WorkManager.getInstance(context)),
             notice,
+            { readPluggedIn(context) },
+            { workLeft() },
         ) { manual ->
             afterRun.run(manual)
         }
     }
 }
+
+/**
+ * Whether songs are left for a run that has a charger: any song queued (new ones only without
+ * [includeBacklog]), or [waitingForAlignment] songs, which `pipeline` counts.
+ */
+fun workLeft(queue: SongQueue, includeBacklog: Boolean, waitingForAlignment: () -> Int): Boolean =
+    queue.next(1, includeBacklog).isNotEmpty() || waitingForAlignment() > 0
