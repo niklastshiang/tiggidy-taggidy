@@ -633,8 +633,9 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
   only the unfolded state); plain lyrics are listed as untimed lines. The quality card shows the
   word and the line; the reasons are not shown. A song no longer in the index is a blank screen
   with Back. The queue has no lookup by URI, so the screen reads the whole queue once.
-- **Differs from the drawing:** the Format row shows the MIME type ("audio/flac"), not "FLAC";
-  the back button sits below the status bar, the cover does not run under it.
+- **Differs from the drawing:** the back button sits below the status bar, the cover does not
+  run under it. (The Format row first showed the MIME type; a follow-up the same day gives the
+  seven in-scope types their names: MP3, FLAC, Ogg, Opus, MP4, M4A, AAC.)
 - **Not verified without the phone:** real cover decoding and memory; Retry's one-time job.
 
 ### app-shell-12: the settings screen
@@ -649,7 +650,12 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
   so the `SliderState` overload is used; the interval is written when the finger lifts.
 - **Not done: the debug screen's interval control stays** (SPEC-library-existing-songs 4).
   Removing it removes three existing tests (`SetupDebugScreenTest`: two, `SetupDebugActivityTest`:
-  one), which the floor allows only with a reason in the commit message; left for its own commit.
+  one). Tried the same day and blocked: the floor guard reports their eight assertions as
+  `assertion-removed`, and no line in the commit message clears that (only a deleted test FILE
+  or a new Exceptions row can be approved there). What they assert is covered by
+  `SettingsWiringTest` and `SettingsScreenTest`. **Open, for the owner:** teach the guard a
+  reason line for removed assertions (as it learned `Test-deleted:` on 2026-11-30), or keep the
+  debug control. The change was put back; nothing of it is committed.
 - **Open, for the owner:** the drawing has two model rows (aligner, vocal separation), each with
   Delete, but `ModelStore.delete()` removes every file: Delete on one row deletes both models.
   Per-row delete needs a change in `models`.

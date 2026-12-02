@@ -34,3 +34,19 @@ fun formatDuration(ms: Long): String {
 /** [hz] in kilohertz with at most one decimal, written the way [locale] writes numbers. */
 fun formatKilohertz(hz: Int, locale: Locale): String =
     DecimalFormat("0.#", DecimalFormatSymbols(locale)).format(hz / 1000.0)
+
+/**
+ * The name of a file format for the song's details: the app's seven MIME types by name, anything
+ * else as the MIME type itself.
+ */
+fun formatName(mimeType: String): String =
+    when (mimeType.lowercase()) {
+        "audio/mpeg" -> "MP3"
+        "audio/flac" -> "FLAC"
+        "audio/ogg" -> "Ogg"
+        "audio/opus" -> "Opus"
+        "audio/mp4" -> "MP4"
+        "audio/x-m4a" -> "M4A"
+        "audio/aac" -> "AAC"
+        else -> mimeType
+    }

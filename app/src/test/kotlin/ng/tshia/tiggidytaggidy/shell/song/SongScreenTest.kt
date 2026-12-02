@@ -106,9 +106,7 @@ class SongScreenTest {
         for (text in
             listOf(
                 "Format",
-                "audio/flac",
                 "Codec",
-                "FLAC",
                 "Bitrate",
                 "884 kbps",
                 "Sample rate",
@@ -126,6 +124,9 @@ class SongScreenTest {
             )) {
             compose.onNodeWithText(text).assertExists()
         }
+        // The format's name and the codec are both "FLAC"; the MIME type itself is not shown.
+        compose.onAllNodesWithText("FLAC").assertCountEquals(2)
+        compose.onAllNodesWithText("audio/flac").assertCountEquals(0)
         compose.onNodeWithContentDescription("Hide details").performClick()
         compose.onAllNodesWithText("Sample rate").assertCountEquals(0)
     }

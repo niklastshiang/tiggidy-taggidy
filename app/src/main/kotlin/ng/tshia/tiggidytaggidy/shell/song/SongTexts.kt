@@ -140,7 +140,7 @@ internal fun FileDetails.facts(): List<Pair<String, String>> {
     val unknown = stringResource(R.string.song_fact_unknown)
     val size = Formatter.formatShortFileSize(LocalContext.current, sizeBytes)
     return listOf(
-        stringResource(R.string.song_fact_format) to format,
+        stringResource(R.string.song_fact_format) to formatName(format),
         stringResource(R.string.song_fact_codec) to codec.label(),
         stringResource(R.string.song_fact_bitrate) to
             (bitrateKbps?.let { kbpsText(it) } ?: unknown),
