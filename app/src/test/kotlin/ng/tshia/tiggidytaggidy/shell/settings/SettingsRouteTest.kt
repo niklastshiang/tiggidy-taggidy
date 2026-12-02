@@ -131,6 +131,8 @@ class SettingsRouteTest {
         assertFalse(store.isOnBar(BarItem.MOOD))
         compose.onNodeWithText("Day").performClick()
         assertEquals(Grouping.DAY, store.grouping)
+        compose.onNodeWithText("Sharp").performClick()
+        assertEquals(CoverQuality.SHARP, store.coverQuality)
         compose.onNodeWithText("Also work on existing songs").performClick()
         assertFalse(store.workOnExisting)
         compose.onNodeWithContentDescription("Back").performClick()

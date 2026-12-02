@@ -83,6 +83,25 @@ class SettingsTest {
     }
 
     @Test
+    fun coverQualityDefaultsToNiceRoundTripsAndUnknownReadsAsDefault() {
+        val settings = store()
+        assertEquals(CoverQuality.NICE, settings.coverQuality)
+        assertEquals(CoverQuality.NICE, CoverQuality.DEFAULT)
+        assertEquals(listOf(600, 800, 1000), CoverQuality.entries.map { it.minPx })
+        CoverQuality.entries.forEach {
+            settings.coverQuality = it
+            assertEquals(it, settings.coverQuality)
+            assertEquals(it, settings.snapshot().coverQuality)
+        }
+        context
+            .getSharedPreferences("settings", Context.MODE_PRIVATE)
+            .edit()
+            .putString("cover_quality", "HUGE")
+            .commit()
+        assertEquals(CoverQuality.DEFAULT, settings.coverQuality)
+    }
+
+    @Test
     fun coloursDefaultToTheAppSchemeRoundTripAndUnknownReadsAsDefault() {
         val settings = store()
         assertEquals(ColourSource.APP, settings.colours)
@@ -104,12 +123,14 @@ class SettingsTest {
         val first = store()
         first.setOnBar(BarItem.MOOD, false)
         first.grouping = Grouping.MONTH
+        first.coverQuality = CoverQuality.EPIC
         first.colours = ColourSource.MATERIAL_YOU
         first.workOnExisting = false
         first.interval = CheckInterval.HOUR_4
         val second = store()
         assertEquals(BarItem.entries - BarItem.MOOD, second.barItems)
         assertEquals(Grouping.MONTH, second.grouping)
+        assertEquals(CoverQuality.EPIC, second.coverQuality)
         assertEquals(ColourSource.MATERIAL_YOU, second.colours)
         assertFalse(second.workOnExisting)
         assertEquals(CheckInterval.HOUR_4, second.interval)

@@ -36,6 +36,7 @@ class SettingsScreenTest {
 
     private val bar = mutableListOf<Pair<BarItem, Boolean>>()
     private val groupings = mutableListOf<Grouping>()
+    private val qualities = mutableListOf<CoverQuality>()
     private val coloursChosen = mutableListOf<ColourSource>()
     private val existing = mutableListOf<Boolean>()
     private val intervals = mutableListOf<CheckInterval>()
@@ -57,6 +58,7 @@ class SettingsScreenTest {
     private fun state(
         off: Set<BarItem> = setOf(BarItem.BPM),
         grouping: Grouping = Grouping.WEEK,
+        coverQuality: CoverQuality = CoverQuality.NICE,
         colours: ColourSource = ColourSource.APP,
         consented: Boolean = true,
         onDisk: Boolean = true,
@@ -69,6 +71,7 @@ class SettingsScreenTest {
         SettingsState(
             bar = BarItem.entries.map { BarSwitch(it, it !in off) },
             grouping = grouping,
+            coverQuality = coverQuality,
             colours = colours,
             workOnExisting = true,
             interval = CheckInterval.HOUR_1,
@@ -87,6 +90,7 @@ class SettingsScreenTest {
                     onBack = { backs++ },
                     onBar = { item, on -> bar += item to on },
                     onGrouping = { groupings += it },
+                    onCoverQuality = { qualities += it },
                     onColours = { coloursChosen += it },
                     onWorkOnExisting = { existing += it },
                     onInterval = { intervals += it },
@@ -126,7 +130,7 @@ class SettingsScreenTest {
             compose.onNodeWithText(name).assertExists()
         }
         compose.onAllNodesWithText("Shown only; the app cannot fill it yet").assertCountEquals(7)
-        compose.onNodeWithText("Square, 1000 px or more · shown only").assertExists()
+        compose.onNodeWithText("Square, 600 px or more · shown only").assertExists()
         compose.onNodeWithText("More exact than “Electronic” · shown only").assertExists()
         compose.onNodeWithText("Looked up, or timed on the phone").assertExists()
         compose.onNodeWithText("Low quality does not meet the bar").assertExists()
@@ -151,6 +155,28 @@ class SettingsScreenTest {
         compose.onNodeWithText("Month").performClick()
         compose.onNodeWithText("Week").performClick()
         assertEquals(listOf(Grouping.MONTH, Grouping.WEEK), groupings)
+    }
+
+    @Test
+    fun theCoverQualityIsAConnectedGroupWithNamesAndSizes() {
+        show(state(coverQuality = CoverQuality.SHARP))
+        compose.onNodeWithText("Cover quality").assertExists()
+        compose.onNodeWithText("Sharp").assertIsOn()
+        compose.onNodeWithText("Quite nice").assertIsOff()
+        compose.onNodeWithText("Epic").assertIsOff()
+        compose.onNodeWithText("600 × 600").assertExists()
+        compose.onNodeWithText("800 × 800").assertExists()
+        compose.onNodeWithText("1000 × 1000").assertExists()
+        compose.onNodeWithText("Epic").performClick()
+        compose.onNodeWithText("Sharp").performClick()
+        compose.onNodeWithText("Quite nice").performClick()
+        assertEquals(listOf(CoverQuality.EPIC, CoverQuality.NICE), qualities)
+    }
+
+    @Test
+    fun theCoverSwitchsSubLineFollowsTheChosenSize() {
+        show(state(coverQuality = CoverQuality.EPIC))
+        compose.onNodeWithText("Square, 1000 px or more · shown only").assertExists()
     }
 
     @Test

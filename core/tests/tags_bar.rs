@@ -56,13 +56,16 @@ fn complete() -> SongDetails {
     }
 }
 
+/// The minimum the tests use unless a test is about the minimum itself.
+const COVER_MIN: u32 = 1000;
+
 fn state(details: &SongDetails, quality_met: bool, item: BarItem) -> ItemState {
-    check_bar(details, quality_met, &[item]).items[0].state
+    check_bar(details, quality_met, &[item], COVER_MIN).items[0].state
 }
 
 #[test]
 fn a_complete_song_meets_every_item() {
-    let result = check_bar(&complete(), true, &ALL);
+    let result = check_bar(&complete(), true, &ALL, COVER_MIN);
     assert!(result.meets);
     assert_eq!(result.items.len(), ALL.len());
     assert!(result.items.iter().all(|c| c.state == ItemState::Met));
@@ -87,7 +90,7 @@ fn an_empty_song_misses_every_item() {
     empty.genre = None;
     empty.mood = Some(String::new());
     empty.bpm = None;
-    let result = check_bar(&empty, false, &ALL);
+    let result = check_bar(&empty, false, &ALL, COVER_MIN);
     assert!(!result.meets);
     assert!(result.items.iter().all(|c| c.state == ItemState::Missing));
 }
@@ -97,7 +100,7 @@ fn only_chosen_items_count() {
     let mut song = complete();
     song.mood = None;
     let without_mood = [BarItem::Title, BarItem::SyncedLyrics];
-    let result = check_bar(&song, false, &without_mood);
+    let result = check_bar(&song, false, &without_mood, COVER_MIN);
     assert!(result.meets);
     assert_eq!(
         result.items,
@@ -112,7 +115,7 @@ fn only_chosen_items_count() {
             },
         ]
     );
-    assert!(check_bar(&song, false, &[]).meets);
+    assert!(check_bar(&song, false, &[], COVER_MIN).meets);
 }
 
 #[test]
@@ -130,6 +133,29 @@ fn the_cover_rule() {
     assert_eq!(cover(Some(999), Some(999)), ItemState::Missing);
     assert_eq!(cover(Some(1000), Some(1021)), ItemState::Missing);
     assert_eq!(cover(None, None), ItemState::Missing);
+}
+
+#[test]
+fn the_cover_minimum_is_the_callers() {
+    let mut song = complete();
+    for (min, below, at) in [(600, 599, 600), (800, 799, 800), (1000, 999, 1000)] {
+        for (side, expected) in [(below, ItemState::Missing), (at, ItemState::Met)] {
+            song.cover = Some(CoverInfo {
+                width: Some(side),
+                height: Some(side),
+                mime: None,
+            });
+            let result = check_bar(&song, true, &[BarItem::Cover], min);
+            assert_eq!(result.items[0].state, expected, "{side} px, minimum {min}");
+        }
+    }
+    // The 2 % rule does not depend on the minimum.
+    song.cover = Some(CoverInfo {
+        width: Some(600),
+        height: Some(613),
+        mime: None,
+    });
+    assert!(!check_bar(&song, true, &[BarItem::Cover], 600).meets);
 }
 
 #[test]

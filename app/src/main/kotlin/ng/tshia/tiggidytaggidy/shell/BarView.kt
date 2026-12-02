@@ -7,6 +7,7 @@ import ng.tshia.tiggidytaggidy.core.fillableItems
 import ng.tshia.tiggidytaggidy.core.qualityMet
 import ng.tshia.tiggidytaggidy.core.qualityVerdict
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+import ng.tshia.tiggidytaggidy.shell.settings.CoverQuality
 
 /** How one chosen item of the bar stands for a song (SPEC-app-shell, *A row*). */
 enum class MarkState {
@@ -39,14 +40,22 @@ data class BarView(val marks: List<Mark>, val meets: Boolean) {
 /**
  * Decides the bar for [song] from its row alone: `checkBar` (Rust) on [IndexedSong.toDetails], the
  * quality's met flag from the stored facts, and [fillable] (`fillableItems()`) for the marks of
- * missing items. [items] are the chosen items; `checkBar` leaves the others out.
+ * missing items. [items] are the chosen items; `checkBar` leaves the others out. [coverQuality] is
+ * the cover's minimum size.
  */
 fun barView(
     song: IndexedSong,
     items: List<BarItem>,
+    coverQuality: CoverQuality,
     fillable: Set<BarItem> = fillableItems().toSet(),
 ): BarView {
-    val result = checkBar(song.toDetails(), qualityMet(qualityVerdict(song.file)), items)
+    val result =
+        checkBar(
+            song.toDetails(),
+            qualityMet(qualityVerdict(song.file)),
+            items,
+            coverQuality.minPx.toUInt(),
+        )
     val marks =
         result.items.map {
             val state =

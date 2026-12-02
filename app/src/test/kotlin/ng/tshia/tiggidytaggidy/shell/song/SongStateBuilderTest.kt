@@ -18,6 +18,7 @@ import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
+import ng.tshia.tiggidytaggidy.shell.settings.CoverQuality
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -96,6 +97,25 @@ class SongStateBuilderTest {
         val dropped = state(row, settings = SettingsSnapshot(barItems = listOf(BarItem.TITLE)))
         assertEquals(listOf(BarItem.TITLE), dropped.gaps)
         assertTrue(state(TestRows.complete(3)).meetsBar)
+    }
+
+    @Test
+    fun theCoverMarkFollowsTheCoverQualityButTheTagRowShowsTheRealSize() {
+        val row = TestRows.complete(1).copy(cover = CoverInfo(700u, 700u, "image/jpeg"))
+        fun cover(quality: CoverQuality) =
+            state(row, settings = SettingsSnapshot(coverQuality = quality))
+        assertEquals(
+            MarkState.MET,
+            cover(CoverQuality.NICE).marks.single { it.item == BarItem.COVER }.state,
+        )
+        val sharp = cover(CoverQuality.SHARP)
+        assertEquals(
+            MarkState.MISSING_NOT_FILLABLE,
+            sharp.marks.single { it.item == BarItem.COVER }.state,
+        )
+        assertTrue(BarItem.COVER in sharp.gaps)
+        assertFalse(sharp.meetsBar)
+        assertEquals(CoverSize(700, 700), sharp.coverSize)
     }
 
     @Test

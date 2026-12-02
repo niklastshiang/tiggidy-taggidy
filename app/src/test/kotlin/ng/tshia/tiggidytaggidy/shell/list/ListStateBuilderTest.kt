@@ -7,6 +7,7 @@ import java.time.LocalDateTime
 import java.time.YearMonth
 import java.time.ZoneId
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.core.CoverInfo
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
@@ -16,6 +17,7 @@ import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+import ng.tshia.tiggidytaggidy.shell.settings.CoverQuality
 import ng.tshia.tiggidytaggidy.shell.settings.Grouping
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
@@ -190,6 +192,36 @@ class ListStateBuilderTest {
         assertEquals(10, row.marks.size)
         val allDropped = builder.build(input(existing, SettingsSnapshot(barItems = emptyList())))
         assertEquals(ExistingSummary(2, 2, null), allDropped.existing.summary)
+    }
+
+    @Test
+    fun theCoverQualityDecidesTheCountsTheGapAndTheMarks() {
+        val existing =
+            listOf(
+                TestRows.complete(1, origin = Origin.BACKLOG)
+                    .copy(cover = CoverInfo(700u, 700u, "image/jpeg")),
+                TestRows.complete(2, origin = Origin.BACKLOG)
+                    .copy(cover = CoverInfo(900u, 900u, "image/jpeg")),
+            )
+        fun state(quality: CoverQuality) =
+            builder.build(input(existing, SettingsSnapshot(coverQuality = quality)))
+        assertEquals(ExistingSummary(2, 2, null), state(CoverQuality.NICE).existing.summary)
+        val sharp = state(CoverQuality.SHARP).existing
+        assertEquals(ExistingSummary(2, 1, BarItem.COVER), sharp.summary)
+        assertEquals(
+            MarkState.MISSING_NOT_FILLABLE,
+            sharp.groups
+                .single()
+                .rows
+                .single { it.uri == existing[0].uri }
+                .marks
+                .single { it.item == BarItem.COVER }
+                .state,
+        )
+        assertEquals(
+            ExistingSummary(2, 0, BarItem.COVER),
+            state(CoverQuality.EPIC).existing.summary,
+        )
     }
 
     @Test

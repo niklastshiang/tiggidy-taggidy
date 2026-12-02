@@ -77,6 +77,12 @@ class SettingsController(
         reload()
     }
 
+    /** A cover quality was chosen. */
+    fun setCoverQuality(quality: CoverQuality) {
+        store.coverQuality = quality
+        reload()
+    }
+
     /** A colour source was chosen. */
     fun setColours(colours: ColourSource) {
         store.colours = colours

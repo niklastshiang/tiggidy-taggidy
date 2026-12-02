@@ -106,6 +106,13 @@ class SettingsControllerTest {
     }
 
     @Test
+    fun theCoverQualityIsStoredAndTheStateFollows() {
+        controller.setCoverQuality(CoverQuality.EPIC)
+        assertEquals(CoverQuality.EPIC, store.coverQuality)
+        assertEquals(CoverQuality.EPIC, controller.state.value!!.coverQuality)
+    }
+
+    @Test
     fun theColoursAreStoredAndAnnouncedAtOnce() {
         assertEquals(ColourSource.APP, controller.colours.value)
         controller.setColours(ColourSource.MATERIAL_YOU)

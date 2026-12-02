@@ -272,10 +272,15 @@
     <string name="settings_bar_title">Your bar</string>
     <string name="settings_bar_hint">What a song needs to count as done. What you switch off is neither counted nor worked on.</string>
     <string name="settings_sub_later">Shown only; the app cannot fill it yet</string>
-    <string name="settings_sub_cover">Square, 1000 px or more · shown only</string>
+    <string name="settings_sub_cover">Square, %1$d px or more · shown only</string>
     <string name="settings_sub_subgenre">More exact than “Electronic” · shown only</string>
     <string name="settings_sub_lyrics">Looked up, or timed on the phone</string>
     <string name="settings_sub_quality">Low quality does not meet the bar</string>
+    <string name="settings_cover_title">Cover quality</string>
+    <string name="settings_cover_nice">Quite nice</string>
+    <string name="settings_cover_sharp">Sharp</string>
+    <string name="settings_cover_epic">Epic</string>
+    <string name="settings_cover_size">%1$d × %1$d</string>
     <string name="settings_grouping_title">Group new songs by</string>
     <string name="settings_grouping_week">Week</string>
     <string name="settings_grouping_day">Day</string>

@@ -10,6 +10,7 @@ import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 data class SettingsSnapshot(
     val barItems: List<BarItem> = BarItem.entries,
     val grouping: Grouping = Grouping.DEFAULT,
+    val coverQuality: CoverQuality = CoverQuality.DEFAULT,
     val workOnExisting: Boolean = true,
     val colours: ColourSource = ColourSource.DEFAULT,
 ) {
@@ -19,4 +20,5 @@ data class SettingsSnapshot(
 }
 
 /** The current values of the store. */
-fun SettingsStore.snapshot() = SettingsSnapshot(barItems, grouping, workOnExisting, colours)
+fun SettingsStore.snapshot() =
+    SettingsSnapshot(barItems, grouping, coverQuality, workOnExisting, colours)

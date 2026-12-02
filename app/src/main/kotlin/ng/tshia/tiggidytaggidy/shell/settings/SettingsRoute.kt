@@ -45,6 +45,7 @@ fun SettingsRoute(
             onBack = onBack,
             onBar = controller::setOnBar,
             onGrouping = controller::setGrouping,
+            onCoverQuality = controller::setCoverQuality,
             onColours = controller::setColours,
             onWorkOnExisting = controller::setWorkOnExisting,
             onInterval = controller::setInterval,

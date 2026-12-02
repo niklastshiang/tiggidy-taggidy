@@ -44,11 +44,13 @@ class SettingsStateTest {
         val settings =
             SettingsSnapshot(
                 grouping = Grouping.MONTH,
+                coverQuality = CoverQuality.SHARP,
                 workOnExisting = false,
                 colours = ColourSource.MATERIAL_YOU,
             )
         val state = buildSettingsState(input(settings = settings))
         assertEquals(Grouping.MONTH, state.grouping)
+        assertEquals(CoverQuality.SHARP, state.coverQuality)
         assertEquals(ColourSource.MATERIAL_YOU, state.colours)
         assertEquals(false, state.workOnExisting)
         assertEquals(CheckInterval.HOUR_1, state.interval)

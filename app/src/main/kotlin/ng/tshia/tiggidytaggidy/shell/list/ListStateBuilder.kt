@@ -54,7 +54,7 @@ class ListStateBuilder(
             input.songs.sortedWith(
                 compareByDescending<IndexedSong> { it.dateAdded }.thenBy { it.uri.toString() },
             )
-        val checked = sorted.map { it to barView(it, items, fillable) }
+        val checked = sorted.map { it to barView(it, items, input.settings.coverQuality, fillable) }
         val (existing, new) = checked.partition { it.first.origin == Origin.BACKLOG }
 
         val lines = checked.associate { (song, view) -> song.uri to lyricsOf(song, view, input) }

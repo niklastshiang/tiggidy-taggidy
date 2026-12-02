@@ -74,7 +74,7 @@ class BarCoreTest {
     @Test
     fun checkBarMarksWhatTheFileLacks() {
         val details = reading { readSongDetails(it) }
-        val result = checkBar(details, true, listOf(BarItem.TITLE, BarItem.COVER))
+        val result = checkBar(details, true, listOf(BarItem.TITLE, BarItem.COVER), 600u)
         assertEquals(
             listOf(
                 ItemCheck(BarItem.TITLE, ItemState.MISSING),
@@ -83,7 +83,7 @@ class BarCoreTest {
             result.items.map { ItemCheck(it.item, it.state) },
         )
         assertFalse(result.meets)
-        assertTrue(checkBar(details, true, emptyList()).meets)
+        assertTrue(checkBar(details, true, emptyList(), 600u).meets)
     }
 
     @Test
@@ -91,11 +91,11 @@ class BarCoreTest {
         val details = reading { readSongDetails(it) }
         val items = fillableItems()
         assertEquals(listOf(BarItem.SYNCED_LYRICS), items)
-        assertEquals(items, checkBar(details, true, items).items.map { it.item })
-        val quality = checkBar(details, false, listOf(BarItem.QUALITY))
+        assertEquals(items, checkBar(details, true, items, 600u).items.map { it.item })
+        val quality = checkBar(details, false, listOf(BarItem.QUALITY), 600u)
         assertEquals(ItemState.MISSING, quality.items.single().state)
         assertFalse(quality.meets)
-        assertTrue(checkBar(details, true, listOf(BarItem.QUALITY)).meets)
+        assertTrue(checkBar(details, true, listOf(BarItem.QUALITY), 600u).meets)
     }
 
     @Test

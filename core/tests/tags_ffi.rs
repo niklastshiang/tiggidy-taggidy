@@ -168,7 +168,7 @@ fn the_bar_wrappers_answer_like_the_module() {
     let temp = Temp::new("bar.mp3", &support::mp3());
     let file = File::open(&temp.0).expect("opens");
     let details = read_song_details(file.as_raw_fd()).expect("reads");
-    let result = check_bar(&details, true, &[BarItem::Title, BarItem::Quality]);
+    let result = check_bar(&details, true, &[BarItem::Title, BarItem::Quality], 600);
     assert!(!result.meets);
     assert_eq!(result.items[0].state, ItemState::Missing);
     assert_eq!(result.items[1].state, ItemState::Met);

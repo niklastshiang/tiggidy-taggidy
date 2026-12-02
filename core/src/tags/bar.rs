@@ -40,8 +40,6 @@ pub struct BarResult {
     pub meets: bool,
 }
 
-/// The shorter side a cover needs, in pixels (decision 4a).
-const COVER_MIN_PX: u32 = 1000;
 /// How far the sides may differ, in percent of the longer one (decision 4a).
 const COVER_MAX_SKEW_PERCENT: u64 = 2;
 
@@ -74,14 +72,20 @@ const TOP_CATEGORIES: [&str; 22] = [
 ];
 
 /// Checks the chosen `items` against a song's details; `quality_met` is `quality`'s answer
-/// (green or yellow), passed in so that `tags` does not depend on `quality`.
+/// (green or yellow), passed in so that `tags` does not depend on `quality`. `cover_min_px` is
+/// the shorter side a cover needs, in pixels (the owner's setting, SPEC-tags-bar).
 #[must_use]
-pub fn check_bar(details: &SongDetails, quality_met: bool, items: &[BarItem]) -> BarResult {
+pub fn check_bar(
+    details: &SongDetails,
+    quality_met: bool,
+    items: &[BarItem],
+    cover_min_px: u32,
+) -> BarResult {
     let items: Vec<ItemCheck> = items
         .iter()
         .map(|&item| ItemCheck {
             item,
-            state: if met(details, quality_met, item) {
+            state: if met(details, quality_met, item, cover_min_px) {
                 ItemState::Met
             } else {
                 ItemState::Missing
@@ -98,7 +102,7 @@ pub fn fillable_items() -> Vec<BarItem> {
     vec![BarItem::SyncedLyrics]
 }
 
-fn met(details: &SongDetails, quality_met: bool, item: BarItem) -> bool {
+fn met(details: &SongDetails, quality_met: bool, item: BarItem, cover_min_px: u32) -> bool {
     let filled = |text: Option<&String>| text.is_some_and(|t| !t.trim().is_empty());
     match item {
         BarItem::Title => filled(details.tags.title.as_ref()),
@@ -109,7 +113,7 @@ fn met(details: &SongDetails, quality_met: bool, item: BarItem) -> bool {
         BarItem::Cover => details
             .cover
             .as_ref()
-            .is_some_and(|c| cover_ok(c.width, c.height)),
+            .is_some_and(|c| cover_ok(c.width, c.height, cover_min_px)),
         BarItem::Subgenre => details.genre.as_deref().is_some_and(has_subgenre),
         BarItem::Mood => filled(details.mood.as_ref()),
         BarItem::Bpm => details.bpm.is_some_and(|bpm| bpm > 0),
@@ -118,13 +122,13 @@ fn met(details: &SongDetails, quality_met: bool, item: BarItem) -> bool {
     }
 }
 
-/// The shorter side at least `COVER_MIN_PX`, the sides at most `COVER_MAX_SKEW_PERCENT` apart.
-fn cover_ok(width: Option<u32>, height: Option<u32>) -> bool {
+/// The shorter side at least `min_px`, the sides at most `COVER_MAX_SKEW_PERCENT` apart.
+fn cover_ok(width: Option<u32>, height: Option<u32>, min_px: u32) -> bool {
     let (Some(width), Some(height)) = (width, height) else {
         return false;
     };
     let (short, long) = (u64::from(width.min(height)), u64::from(width.max(height)));
-    short >= u64::from(COVER_MIN_PX) && (long - short) * 100 <= COVER_MAX_SKEW_PERCENT * long
+    short >= u64::from(min_px) && (long - short) * 100 <= COVER_MAX_SKEW_PERCENT * long
 }
 
 /// Whether one of the genre's values is more than a top category. Values are split at `\0` and
@@ -158,17 +162,19 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_cover_needs_1000_px_on_its_shorter_side_and_nearly_square() {
-        assert!(cover_ok(Some(1000), Some(1000)));
-        assert!(cover_ok(Some(3000), Some(3000)));
-        assert!(!cover_ok(Some(999), Some(999)));
-        assert!(!cover_ok(Some(999), Some(1000)));
+    fn a_cover_needs_the_minimum_on_its_shorter_side_and_nearly_square() {
+        assert!(cover_ok(Some(1000), Some(1000), 1000));
+        assert!(cover_ok(Some(3000), Some(3000), 1000));
+        assert!(!cover_ok(Some(999), Some(999), 1000));
+        assert!(!cover_ok(Some(999), Some(1000), 1000));
+        assert!(cover_ok(Some(600), Some(600), 600));
+        assert!(!cover_ok(Some(599), Some(599), 600));
         // 2 % of the longer side: 1020 - 1000 = 20 <= 20.4.
-        assert!(cover_ok(Some(1000), Some(1020)));
-        assert!(!cover_ok(Some(1000), Some(1021)));
-        assert!(!cover_ok(Some(1021), Some(1000)));
-        assert!(!cover_ok(None, Some(1000)));
-        assert!(!cover_ok(Some(1000), None));
+        assert!(cover_ok(Some(1000), Some(1020), 1000));
+        assert!(!cover_ok(Some(1000), Some(1021), 1000));
+        assert!(!cover_ok(Some(1021), Some(1000), 1000));
+        assert!(!cover_ok(None, Some(1000), 1000));
+        assert!(!cover_ok(Some(1000), None, 1000));
     }
 
     #[test]

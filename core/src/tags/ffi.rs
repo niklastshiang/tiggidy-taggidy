@@ -29,11 +29,17 @@ pub fn read_cover(fd: i32) -> Result<Option<Vec<u8>>, TagsError> {
     read_cover_from(&mut duplicate(fd)?)
 }
 
-/// Checks the chosen `items` of the bar against a song's details.
+/// Checks the chosen `items` of the bar against a song's details; `cover_min_px` is the
+/// shorter side a cover needs.
 #[uniffi::export]
 #[must_use]
-pub fn check_bar(details: &SongDetails, quality_met: bool, items: &[BarItem]) -> BarResult {
-    super::check_bar(details, quality_met, items)
+pub fn check_bar(
+    details: &SongDetails,
+    quality_met: bool,
+    items: &[BarItem],
+    cover_min_px: u32,
+) -> BarResult {
+    super::check_bar(details, quality_met, items, cover_min_px)
 }
 
 /// The items this version of the app can fill in by itself.

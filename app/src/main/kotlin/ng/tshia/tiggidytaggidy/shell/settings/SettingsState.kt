@@ -45,6 +45,7 @@ data class ModelRow(val group: ModelGroup, val bytes: Long, val condition: Model
 data class SettingsState(
     val bar: List<BarSwitch>,
     val grouping: Grouping,
+    val coverQuality: CoverQuality,
     val colours: ColourSource,
     val workOnExisting: Boolean,
     val interval: CheckInterval,
@@ -106,6 +107,7 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
     return SettingsState(
         bar = BarItem.entries.map { BarSwitch(it, it in input.settings.barItems) },
         grouping = input.settings.grouping,
+        coverQuality = input.settings.coverQuality,
         colours = input.settings.colours,
         workOnExisting = input.settings.workOnExisting,
         interval = input.interval,

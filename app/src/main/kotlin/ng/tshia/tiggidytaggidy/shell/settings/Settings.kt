@@ -24,6 +24,21 @@ enum class Grouping {
 }
 
 /**
+ * How large a cover must be to meet the bar (SPEC-app-shell, *Settings*): the shorter side in
+ * pixels, [minPx]. The names are the owner's; the texts are in `SettingsTexts`.
+ */
+enum class CoverQuality(val minPx: Int) {
+    NICE(600),
+    SHARP(800),
+    EPIC(1000);
+
+    companion object {
+        /** The quality before the owner chooses one. */
+        val DEFAULT = NICE
+    }
+}
+
+/**
  * The app's settings (SPEC-app-shell, *Settings*): the bar's items, the grouping of new songs, the
  * source of the colours, and, delegated to the stores that already hold them, "Also work on
  * existing songs" and the check interval, so each setting has one source of truth. Every read goes
@@ -56,6 +71,13 @@ class SettingsStore(
                 ?: Grouping.DEFAULT
         set(value) = prefs.edit { putString(GROUPING_KEY, value.name) }
 
+    /** The cover's minimum size; anything unknown reads as [CoverQuality.DEFAULT]. */
+    var coverQuality: CoverQuality
+        get() =
+            CoverQuality.entries.firstOrNull { it.name == prefs.getString(COVER_QUALITY_KEY, null) }
+                ?: CoverQuality.DEFAULT
+        set(value) = prefs.edit { putString(COVER_QUALITY_KEY, value.name) }
+
     /** The source of the app's colours; anything unknown reads as [ColourSource.DEFAULT]. */
     var colours: ColourSource
         get() =
@@ -82,6 +104,7 @@ class SettingsStore(
     private companion object {
         const val GROUPING_KEY = "grouping"
         const val COLOURS_KEY = "colours"
+        const val COVER_QUALITY_KEY = "cover_quality"
     }
 }
 

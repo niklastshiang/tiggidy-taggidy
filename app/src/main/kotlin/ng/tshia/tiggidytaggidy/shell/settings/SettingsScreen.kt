@@ -78,6 +78,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onBar: (BarItem, Boolean) -> Unit,
     onGrouping: (Grouping) -> Unit,
+    onCoverQuality: (CoverQuality) -> Unit,
     onColours: (ColourSource) -> Unit,
     onWorkOnExisting: (Boolean) -> Unit,
     onInterval: (CheckInterval) -> Unit,
@@ -125,11 +126,21 @@ fun SettingsScreen(
             for (switch in state.bar) {
                 SwitchRow(
                     switch.item.label(),
-                    stringResource(switch.item.subLine),
+                    switch.item.subLineText(state.coverQuality),
                     switch.on,
                     onChange = { onBar(switch.item, it) },
                 )
             }
+        }
+        Section(R.string.settings_cover_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
+        ChoiceButtons(
+            R.string.settings_cover_title,
+            CoverQuality.entries,
+            state.coverQuality,
+            { it.label },
+            onCoverQuality,
+        ) {
+            it.sizeText()
         }
         Section(R.string.settings_grouping_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
         ChoiceButtons(
@@ -250,7 +261,10 @@ private fun SwitchRow(title: String, sub: String, checked: Boolean, onChange: (B
     }
 }
 
-/** The [options] as a connected group of toggle buttons; the chosen one is a pill. */
+/**
+ * The [options] as a connected group of toggle buttons; the chosen one is a pill. [sizeLine], when
+ * given, writes a second line under each name.
+ */
 @Composable
 private fun <T> ChoiceButtons(
     @StringRes title: Int,
@@ -258,6 +272,7 @@ private fun <T> ChoiceButtons(
     selected: T,
     label: (T) -> Int,
     onChange: (T) -> Unit,
+    sizeLine: (@Composable (T) -> String)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val description = stringResource(title)
@@ -285,11 +300,17 @@ private fun <T> ChoiceButtons(
                         checkedContentColor = colors.onPrimary,
                     ),
             ) {
-                Text(
-                    stringResource(label(option)),
-                    fontSize = 15.sp,
-                    fontWeight = if (option == selected) FontWeight(650) else FontWeight(550),
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        stringResource(label(option)),
+                        fontSize = 15.sp,
+                        fontWeight = if (option == selected) FontWeight(650) else FontWeight(550),
+                        maxLines = 1,
+                    )
+                    if (sizeLine != null) {
+                        Text(sizeLine(option), fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1)
+                    }
+                }
             }
         }
     }

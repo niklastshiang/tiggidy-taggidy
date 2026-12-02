@@ -272,10 +272,15 @@
     <string name="settings_bar_title">Deine Messlatte</string>
     <string name="settings_bar_hint">Was ein Song haben muss, um als fertig zu gelten. Was du ausschaltest, wird weder gezählt noch bearbeitet.</string>
     <string name="settings_sub_later">Nur angezeigt; die App kann es noch nicht ergänzen</string>
-    <string name="settings_sub_cover">Quadratisch, 1000 px oder mehr · nur angezeigt</string>
+    <string name="settings_sub_cover">Quadratisch, %1$d px oder mehr · nur angezeigt</string>
     <string name="settings_sub_subgenre">Genauer als „Electronic“ · nur angezeigt</string>
     <string name="settings_sub_lyrics">Wird gesucht oder auf dem Handy synchronisiert</string>
     <string name="settings_sub_quality">Niedrige Qualität erfüllt die Messlatte nicht</string>
+    <string name="settings_cover_title">Cover-Qualität</string>
+    <string name="settings_cover_nice">Ganz nett</string>
+    <string name="settings_cover_sharp">Scharf</string>
+    <string name="settings_cover_epic">Episch</string>
+    <string name="settings_cover_size">%1$d × %1$d</string>
     <string name="settings_grouping_title">Neue Songs gruppieren nach</string>
     <string name="settings_grouping_week">Woche</string>
     <string name="settings_grouping_day">Tag</string>

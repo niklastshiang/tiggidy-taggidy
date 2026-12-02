@@ -32,7 +32,7 @@ class SongStateBuilder(private val recall: (Uri, FileStamp) -> Memory) {
         queued: Boolean,
         settings: SettingsSnapshot,
     ): SongState {
-        val view = barView(row, settings.barItems)
+        val view = barView(row, settings.barItems, settings.coverQuality)
         val lyricsOpen =
             settings.lyricsWanted && view.stateOf(BarItem.SYNCED_LYRICS) != MarkState.MET
         val line =

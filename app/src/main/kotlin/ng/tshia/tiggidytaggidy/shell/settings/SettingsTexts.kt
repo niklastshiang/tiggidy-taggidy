@@ -23,6 +23,15 @@ internal val BarItem.subLine: Int
             else -> R.string.settings_sub_later
         }
 
+/** The sub-line of [item]'s switch; the cover's names the minimum size [quality] asks for. */
+@Composable
+internal fun BarItem.subLineText(quality: CoverQuality): String =
+    if (this == BarItem.COVER) stringResource(subLine, quality.minPx) else stringResource(subLine)
+
+/** The size under a cover quality's name, "800 × 800". */
+@Composable
+internal fun CoverQuality.sizeText(): String = stringResource(R.string.settings_cover_size, minPx)
+
 /** The interval as the slider and its end labels write it. */
 @get:StringRes
 internal val CheckInterval.label: Int
@@ -44,6 +53,16 @@ internal val Grouping.label: Int
             Grouping.WEEK -> R.string.settings_grouping_week
             Grouping.DAY -> R.string.settings_grouping_day
             Grouping.MONTH -> R.string.settings_grouping_month
+        }
+
+/** The cover quality's name on its button; the size is [CoverQuality.minPx]. */
+@get:StringRes
+internal val CoverQuality.label: Int
+    get() =
+        when (this) {
+            CoverQuality.NICE -> R.string.settings_cover_nice
+            CoverQuality.SHARP -> R.string.settings_cover_sharp
+            CoverQuality.EPIC -> R.string.settings_cover_epic
         }
 
 /** The colour source's name: the swatch's description, Material You's label. */

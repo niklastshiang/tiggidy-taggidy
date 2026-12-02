@@ -222,9 +222,9 @@ class SongIndexTest {
         val details = full(1).toDetails()
         val verdict = qualityVerdict(details.file)
         assertEquals(Light.GREEN, verdict.light)
-        val result = checkBar(details, qualityMet(verdict), BarItem.entries)
+        val result = checkBar(details, qualityMet(verdict), BarItem.entries, 600u)
         assertTrue(result.meets)
-        val missing = checkBar(bare(1).toDetails(), false, BarItem.entries)
+        val missing = checkBar(bare(1).toDetails(), false, BarItem.entries, 600u)
         assertFalse(missing.meets)
         assertTrue(missing.items.all { it.state == ItemState.MISSING })
     }

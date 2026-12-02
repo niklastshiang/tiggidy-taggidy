@@ -327,9 +327,10 @@ Python alignment; no code changed):
   accuracy understates the real one: without this song the 12-song figures would be about 79 %
   → 87 % within 1 s (computed from the rounded table). **What it means for the product:**
   LRCLIB's synced lyrics are written as they come (SPEC-pipeline criterion 2); for this file
-  they would run up to 5 s late. The spike looked at re-timing such lyrics
-  (`spikes/alignment-quality/retime.py`); whether to check or re-time LRCLIB's synced lyrics
-  against the audio is open, for the owner (it costs an alignment, about 10 min, per song).
+  they would run up to 5 s late. (Corrected: I first wrote that the spike had looked at re-timing such lyrics; its `retime.py`
+  only measures run times.) **Decided (owner, 2026-12-02): an option in the settings, off by
+  default, that checks LRCLIB's synced lyrics against the audio on the phone**; how exactly is
+  proposed to the owner before anything is built.
 - Not run on the phone yet.
 
 ### pipeline-7: Phone check
@@ -832,10 +833,13 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
       aligns and the existing notices show; with lyrics dropped from the bar the dialog still
       describes alignment.
 
-- [ ] A setting for the cover's quality ("600^2 (mittlere Qualität), 800^2 (hoch) und 1000²
+- [x] A setting for the cover's quality ("600^2 (mittlere Qualität), 800^2 (hoch) und 1000²
       (episch)"): the bar's cover item takes the chosen minimum instead of the fixed 1000 px;
       `check_bar` gets it as a parameter. SPEC-app-shell, "Settings". Names and default
-      (owner): 600 "ganz nett" (the default), 800 "scharf", 1000 "episch".
+      (owner): 600 "ganz nett" (the default), 800 "scharf", 1000 "episch". **Done:** `check_bar`
+      takes the minimum (Rust, UniFFI); `CoverQuality` in the settings store and snapshot; three
+      connected buttons with name and size under the bar card ("Cover-Qualität" as the German
+      title is my wording). Whether the labels fit on the phone is not checked.
 - **Seen by the owner on the phone:** "Raw To The Floor" (Evil Activities, a Dutch act) shows a
   Cyrillic genre and album artist. Read from the phone's index: the file itself carries
   `genre` "Электронная музыка" ("electronic music") and `album_artist` "Разные исполнители"
