@@ -1,8 +1,6 @@
 package ng.tshia.tiggidytaggidy.shell
 
-import androidx.activity.BackEventCompat
 import androidx.activity.compose.PredictiveBackHandler
-import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,99 +9,207 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/** How much smaller the leaving screen gets at the end of the gesture. */
-private const val SHRINK = 0.1f
-
-/**
- * How far, as a share of its width, the leaving screen moves towards the swiped edge's far side.
- */
-private const val SHIFT = 0.08f
+/** What the back handler needs to remember between two gestures; never read in composition. */
+private class BackJobs {
+    var settling: Job? = null
+    var committing = false
+}
 
 /**
  * The frame of the four destinations: the system's back gesture (predictive back) pops
  * [navigator]'s stack, and every destination sits inside the safe area, so nothing is drawn under
- * the status bar, the navigation bar, the display cutout or the keyboard. While the gesture is in
- * progress the leaving screen shrinks and moves with it and the previous screen shows behind it;
- * released, it finishes leaving and the stack is popped, cancelled, it settles back. [setup] draws
- * the setup, [list] the list, [song] a song and [settings] the settings.
+ * the status bar, the navigation bar, the display cutout or the keyboard.
+ *
+ * The destination below the top of the stack stays composed under the current one, each destination
+ * under a saveable-state key, so its state (the list's scroll position, the fold, a dialog)
+ * survives going forward and back and the first frames of a gesture have a finished screen to show.
+ * While the gesture is not running that screen is not drawn, gets no pointer input and is hidden
+ * from accessibility and from tests' semantics; each screen is told whether it is on top, so it can
+ * do again what it does when it comes to the front.
+ *
+ * Everything a gesture drives (progress, edge, the touch's vertical offset) is read only inside
+ * `graphicsLayer {}` and draw lambdas, so nothing recomposes while it runs. Released, the leaving
+ * screen finishes leaving in [EXIT_MILLIS] and the stack is popped, with everything reset in the
+ * same frame; cancelled, it settles back in [SETTLE_MILLIS]. A back that is no gesture (the back
+ * button, an in-app arrow calling the activity's back dispatcher) takes the same exit. [setup]
+ * draws the setup, [list] the list, [song] a song and [settings] the settings; each is given
+ * whether it is on top.
  */
 @Composable
 fun TiggidyShell(
     navigator: Navigator,
-    setup: @Composable () -> Unit,
-    list: @Composable () -> Unit,
-    song: @Composable (Destination.Song) -> Unit,
-    settings: @Composable () -> Unit,
+    setup: @Composable (onTop: Boolean) -> Unit,
+    list: @Composable (onTop: Boolean) -> Unit,
+    song: @Composable (Destination.Song, onTop: Boolean) -> Unit,
+    settings: @Composable (onTop: Boolean) -> Unit,
 ) {
-    val progress = remember { Animatable(0f) }
-    var edge by remember { mutableIntStateOf(BackEventCompat.EDGE_LEFT) }
+    val motion = remember { BackMotion() }
+    val jobs = remember { BackJobs() }
     val scope = rememberCoroutineScope()
-    val spec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    val view = LocalView.current
+    val density = LocalDensity.current
     PredictiveBackHandler(enabled = navigator.canGoBack) { events ->
+        if (jobs.committing) {
+            events.collect {}
+            return@PredictiveBackHandler
+        }
+        jobs.settling?.cancel()
+        val insets = view.rootWindowInsets
+        val fallback = with(density) { FALLBACK_CORNER_DP.dp.toPx() }
+        motion.begin(
+            RoundedCornerShape(displayCornerRadius({ insets?.getRoundedCorner(it) }, fallback)),
+        )
+        var first = true
         try {
             events.collect {
-                edge = it.swipeEdge
-                progress.snapTo(it.progress)
+                motion.track(it, first)
+                first = false
             }
-            progress.animateTo(1f, spec)
-            navigator.back()
-            progress.snapTo(0f)
         } catch (cancelled: CancellationException) {
-            scope.launch { progress.animateTo(0f, spec) }
+            jobs.settling = scope.launch { motion.settle() }
             throw cancelled
+        }
+        jobs.committing = true
+        try {
+            motion.commit()
+            navigator.back()
+            motion.reset()
+        } finally {
+            jobs.committing = false
         }
     }
 
-    @Composable
-    fun Screen(destination: Destination) {
-        when (destination) {
-            Destination.Setup -> setup()
-            Destination.List -> list()
-            is Destination.Song -> song(destination)
-            Destination.Settings -> settings()
-        }
+    val states = rememberSaveableStateHolder()
+    val entries = navigator.entries
+    val keys = entries.mapIndexed { index, destination -> "$index:$destination" }
+    val known = remember { mutableSetOf<String>() }
+    SideEffect {
+        (known - keys.toSet()).forEach(states::removeState)
+        known.clear()
+        known.addAll(keys)
     }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(Modifier.fillMaxSize()) {
-            val behind = navigator.previous
-            if (behind != null && progress.value > 0f) {
-                Box(Modifier.fillMaxSize().safeDrawingPadding()) { Screen(behind) }
-            }
-            val moving = progress.value > 0f
-            Box(
-                Modifier.fillMaxSize()
-                    .graphicsLayer {
-                        val p = progress.value
-                        val side = if (edge == BackEventCompat.EDGE_RIGHT) -1f else 1f
-                        scaleX = 1f - SHRINK * p
-                        scaleY = 1f - SHRINK * p
-                        translationX = side * SHIFT * size.width * p
+            for (index in maxOf(0, entries.lastIndex - 1)..entries.lastIndex) {
+                key(keys[index]) {
+                    val onTop = index == entries.lastIndex
+                    Layer(motion, onTop) {
+                        states.SaveableStateProvider(keys[index]) {
+                            when (val destination = entries[index]) {
+                                Destination.Setup -> setup(onTop)
+                                Destination.List -> list(onTop)
+                                is Destination.Song -> song(destination, onTop)
+                                Destination.Settings -> settings(onTop)
+                            }
+                        }
                     }
-                    .then(
-                        if (moving) {
-                            Modifier.clip(RoundedCornerShape(28.dp))
-                                .background(MaterialTheme.colorScheme.background)
-                        } else {
-                            Modifier
-                        },
-                    )
-                    .safeDrawingPadding(),
-            ) {
-                Screen(navigator.current)
+                }
             }
         }
     }
+}
+
+/**
+ * One screen of the stack inside the safe area. The modifier chain is the same for the screen on
+ * top and the one below it, except for the semantics of the one below (it is swapped when the
+ * screens change roles, never during a gesture): the layer ([onTop] picks its motion), the draw
+ * that skips a hidden screen and paints the scrim over a previous one, the background and the input
+ * block. The screen below is never interactive and cleared from the semantics tree; the one on top
+ * gets no input while a back is running.
+ */
+@Composable
+private fun Layer(motion: BackMotion, onTop: Boolean, content: @Composable () -> Unit) {
+    val running by remember(motion) { derivedStateOf { motion.running } }
+    Box(
+        Modifier.fillMaxSize()
+            .graphicsLayer { if (onTop) leavingLayer(motion) else previousLayer(motion) }
+            .drawWithContent {
+                if (onTop || motion.running) {
+                    drawContent()
+                    if (!onTop) {
+                        drawRect(Color.Black, alpha = SCRIM_ALPHA * (1f - motion.exit))
+                    }
+                }
+            }
+            .background(MaterialTheme.colorScheme.background)
+            .then(
+                if (onTop) Modifier else Modifier.clearAndSetSemantics { hideFromAccessibility() },
+            )
+            .blockInput(!onTop || running)
+            .safeDrawingPadding(),
+    ) {
+        content()
+    }
+}
+
+/**
+ * Keeps pointer events from the screen's content while [blocked] (it consumes them before the
+ * content sees them). The node is there while not blocked, too: a layer with a pointer-input node
+ * is hit wherever it is, so an event never falls through to the layer below it.
+ */
+private fun Modifier.blockInput(blocked: Boolean): Modifier =
+    pointerInput(blocked) {
+        if (blocked) {
+            awaitPointerEventScope {
+                while (true) {
+                    awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+                }
+            }
+        }
+    }
+
+/** The leaving screen: shrinks and moves away from the swiped edge, then moves on and fades. */
+private fun GraphicsLayerScope.leavingLayer(motion: BackMotion) {
+    val progress = easedProgress(motion.progress)
+    val margin = 8.dp.toPx()
+    val side = sideOf(motion.edge)
+    val offset = easedOffset(motion.touchY, motion.startY, size.height)
+    scaleX = scaleAt(progress)
+    scaleY = scaleAt(progress)
+    translationX =
+        leavingShiftX(progress, side, size.width, margin) + side * size.width / 5f * motion.exit
+    translationY = shiftY(progress, offset, size.height, margin)
+    alpha = 1f - motion.exit
+    clip = motion.running
+    shape = motion.shape
+}
+
+/** The previous screen: a fifth of the width to the left, then it goes to its rest values. */
+private fun GraphicsLayerScope.previousLayer(motion: BackMotion) {
+    val progress = easedProgress(motion.progress)
+    val exit = motion.exit
+    val offset = easedOffset(motion.touchY, motion.startY, size.height)
+    val scale = lerp(scaleAt(progress), 1f, exit)
+    scaleX = scale
+    scaleY = scale
+    translationX = lerp(-size.width / 5f, 0f, exit)
+    translationY = lerp(shiftY(progress, offset, size.height, 8.dp.toPx()), 0f, exit)
+    alpha = 1f
+    clip = motion.running
+    shape = motion.shape
 }

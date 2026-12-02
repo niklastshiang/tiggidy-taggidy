@@ -60,11 +60,14 @@ decision 1); 7. the consent to the model download, with its size (441 MB) and "W
 - **Synchronise now** (owner, 2026-12-02): a button in the list's top bar. It asks first, in a
   dialog that says what happens and what it costs (how many songs wait, about 12 minutes of
   work per song, also without the charger: battery and heat); after "Start" it runs the job's
-  work at once (new songs found, lyrics looked up) and then aligns the waiting songs in
+  work at once (new songs found, lyrics looked up, unplugged too: owner, 2026-12-02) and then aligns the waiting songs in
   `pipeline`'s service whether the phone is plugged in or not (SPEC-pipeline, "The service's
   loop"). It ends when no song waits, on Cancel (the progress card, the notification), or when
   the battery falls to 20 % while unplugged (confirmed by the owner, 2026-12-02: with hundreds
-  of existing songs waiting an unattended run would otherwise drain the phone).
+  of existing songs waiting an unattended run would otherwise drain the phone). When it
+  stops for the battery, a notice says so and how many songs still wait. The dialog also names
+  what is missing for alignment (the battery setting "Unrestricted", the models, lyrics dropped
+  from the bar), so the user knows what "Start" will and will not do (owner, 2026-12-02).
 - **A row:** title (else the file name), artist, a small cover (decision 9), and one mark per item
   of the bar: met, missing, or missing and greyed when no module of this version can fill it yet
   (V1: everything but lyrics). The row's lyrics state also shows "waiting for alignment", "nothing

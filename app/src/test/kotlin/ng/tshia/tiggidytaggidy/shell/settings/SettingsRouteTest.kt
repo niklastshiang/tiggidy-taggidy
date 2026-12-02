@@ -109,7 +109,9 @@ class SettingsRouteTest {
                         override val activityResultRegistry = registry
                     },
             ) {
-                TiggidyTheme(darkTheme = false) { SettingsRoute(controller, onBack = { backs++ }) }
+                TiggidyTheme(darkTheme = false) {
+                    SettingsRoute(controller, onBack = { backs++ }, onTop = true)
+                }
             }
         }
     }

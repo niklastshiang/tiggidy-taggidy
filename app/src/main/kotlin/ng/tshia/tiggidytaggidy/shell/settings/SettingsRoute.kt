@@ -8,19 +8,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
+import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.setup.FixLauncher
 
 /**
  * The settings as the app shows them: [controller]'s state drawn by [SettingsScreen], the
  * requirements' fixes carried out through [FixLauncher] (the models' consent is part of Download),
- * and the state read again each time the screen comes to the front.
+ * and the state read again each time the screen comes to the front. [onTop] says whether the screen
+ * is the one on top: the shell keeps the previous screen composed under it, and a screen only comes
+ * to the front when it is on top.
  */
 @Composable
 fun SettingsRoute(
     controller: SettingsController,
     onBack: () -> Unit,
+    onTop: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -34,7 +36,7 @@ fun SettingsRoute(
                 controller.download()
             }
         }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { controller.reload() }
+    ComesToFrontEffect(onTop) { controller.reload() }
 
     val state by controller.state.collectAsState()
     state?.let { shown ->

@@ -687,6 +687,18 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
       gesture, the previous one shows behind it; `android:enableOnBackInvokedCallback="true"`
       set explicitly (believed to be the default from target SDK 36, not re-read online). The
       gesture's feel is for the owner to judge on the phone.
+      **Reworked the same day** (owner: "Zurück-Geste ruckelt", look at the Mastodon app): the
+      first version composed the previous screen only when the gesture began, read the progress
+      in composition and attached the clip while moving. Now, after Mastodon's
+      `FragmentStackActivity` (appkit; read on 2026-12-02): the screen below the top stays
+      composed (not drawn, no input, no semantics; state kept by a `SaveableStateHolder`, so the
+      list keeps its scroll position), the gesture only changes layer properties
+      (`shell/BackMotion.kt`: eased progress, both screens to 0.9, the previous one at -width/5
+      under a 50 % scrim, the display's corner radius), commit in 200 ms, cancel settles in
+      100 ms. The in-app back arrows take the same path. Routes get `onTop` and
+      `ComesToFrontEffect`, so the list still rebuilds when it is on top again. Open: a hardware
+      keyboard could still move focus into the hidden screen. Whether it is smooth now is the
+      owner's to judge.
 - [x] The app's colour as a setting ("man soll die Farbe der App einstellen können"). Decided
       (owner): a few given colours, no library. Six: violet (default), blue, teal, green,
       orange and, instead of the pink I first proposed (owner: "Pink ersetzen"), graphite. **Done:**
@@ -713,7 +725,9 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
       on unplugged and ends with `BATTERY_LOW` at 20 % or less (`library/Power.kt`,
       `batteryPercent`; an unknown charge reads as 0). The waiting songs start at once; songs
       whose text arrives in the same run are aligned in it. About 35 tests.
-      **Open, for the owner:** (1) unplugged, the manual run does not look lyrics up for new
+      **Decided (owner, 2026-12-02): yes to all three; to build:** (1) lookups unplugged in a
+      manual run, (2) a notice when it stops at 20 %, (3) the dialog names what is missing.
+      As found: (1) unplugged, the manual run does not look lyrics up for new
       songs: `LibraryRun` hands songs to lookups only when plugged in, and the specs name only
       the alignment as the exception; the dialog says lookups happen. (2) Nothing tells the user
       that the run stopped at 20 %. (3) Without the battery setting or the models nothing

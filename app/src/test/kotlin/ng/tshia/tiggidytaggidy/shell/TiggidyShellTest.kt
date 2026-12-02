@@ -2,13 +2,31 @@ package ng.tshia.tiggidytaggidy.shell
 
 import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Button
 import androidx.compose.material3.Text
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ActivityScenario
 import ng.tshia.tiggidytaggidy.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,7 +42,7 @@ class TiggidyShellTest {
             navigator,
             setup = { Text("the setup") },
             list = { Text("the list") },
-            song = { Text("a song: ${it.uri}") },
+            song = { destination, _ -> Text("a song: ${destination.uri}") },
             settings = { Text("the settings") },
         )
     }
@@ -56,19 +74,288 @@ class TiggidyShellTest {
         BackEventCompat(0.1f, 0.5f, progress, edge)
 
     @Test
-    fun whileTheGestureIsInProgressThePreviousScreenShowsBehindTheLeavingOne() {
+    fun thePreviousScreenIsComposedBeforeAnyGestureButHiddenFromSemantics() {
         val navigator = Navigator(listOf(Destination.List, Destination.Settings))
-        show(navigator)
+        var listComposed = false
+        compose.setContent {
+            TiggidyShell(
+                navigator,
+                setup = {},
+                list = {
+                    SideEffect { listComposed = true }
+                    Text("the list")
+                },
+                song = { _, _ -> },
+                settings = { Text("the settings") },
+            )
+        }
+        compose.waitForIdle()
+        assertTrue(listComposed)
         compose.onNodeWithText("the list").assertDoesNotExist()
+        compose.onNodeWithText("the settings").assertExists()
+    }
+
+    @Test
+    fun thePreviousScreenGetsNoPointerInputEvenWhereTheScreenOnTopHasNone() {
+        val navigator = Navigator(listOf(Destination.List, Destination.Settings))
+        var below = 0
+        compose.setContent {
+            TiggidyShell(
+                navigator,
+                setup = {},
+                list = { Box(Modifier.fillMaxSize().clickable { below++ }) { Text("the list") } },
+                song = { _, _ -> },
+                settings = { Text("the settings") },
+            )
+        }
+        compose.onRoot().performTouchInput { click() }
+        compose.waitForIdle()
+        assertEquals(0, below)
+    }
+
+    @Test
+    fun theScreenOnTopStillTakesInputAtRestButNotWhileItIsLeaving() {
+        val navigator = Navigator(listOf(Destination.List, Destination.Settings))
+        var taps = 0
+        compose.setContent {
+            TiggidyShell(
+                navigator,
+                setup = {},
+                list = { Text("the list") },
+                song = { _, _ -> },
+                settings = {
+                    Box(Modifier.fillMaxSize().clickable { taps++ }) { Text("settings") }
+                },
+            )
+        }
+        compose.onRoot().performTouchInput { click() }
+        compose.waitForIdle()
+        assertEquals(1, taps)
+        compose.mainClock.autoAdvance = false
         val dispatcher = compose.activity.onBackPressedDispatcher
         compose.runOnUiThread {
             dispatcher.dispatchOnBackStarted(gesture(0f))
-            dispatcher.dispatchOnBackProgressed(gesture(0.4f, BackEventCompat.EDGE_RIGHT))
+            dispatcher.dispatchOnBackProgressed(gesture(0.5f))
+            dispatcher.onBackPressed()
+        }
+        compose.mainClock.advanceTimeBy(50)
+        compose.onRoot().performTouchInput { click() }
+        compose.mainClock.advanceTimeBy(50)
+        assertEquals(1, taps)
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(listOf<Destination>(Destination.List), navigator.entries)
+    }
+
+    @Test
+    fun theScrollPositionOfAScreenSurvivesGoingForwardAndBack() {
+        val navigator = Navigator(listOf(Destination.List))
+        compose.setContent {
+            TiggidyShell(
+                navigator,
+                setup = {},
+                list = {
+                    var count by rememberSaveable { mutableIntStateOf(0) }
+                    Button(onClick = { count++ }) { Text("count $count") }
+                },
+                song = { _, _ -> Text("a song") },
+                settings = { Text("the settings") },
+            )
+        }
+        compose.onNodeWithText("count 0").performClick()
+        compose.onNodeWithText("count 1").assertExists()
+        compose.runOnIdle { navigator.open(Destination.Settings) }
+        compose.onNodeWithText("count 1").assertDoesNotExist()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        compose.onNodeWithText("count 1").assertExists()
+    }
+
+    @Test
+    fun aScreenThatLeftTheCompositionComesBackWithItsSavedState() {
+        val song = Destination.Song("content://x/1".toUri())
+        val navigator = Navigator(listOf(Destination.List))
+        compose.setContent {
+            TiggidyShell(
+                navigator,
+                setup = {},
+                list = {
+                    var count by rememberSaveable { mutableIntStateOf(0) }
+                    Button(onClick = { count++ }) { Text("count $count") }
+                },
+                song = { _, _ -> Text("a song") },
+                settings = { Text("the settings") },
+            )
+        }
+        compose.onNodeWithText("count 0").performClick()
+        compose.runOnIdle {
+            navigator.open(song)
+            navigator.open(Destination.Settings)
         }
         compose.waitForIdle()
-        compose.onNodeWithText("the list").assertExists()
-        compose.onNodeWithText("the settings").assertExists()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        compose.onNodeWithText("count 1").assertExists()
+    }
+
+    @Test
+    fun aPoppedScreenDoesNotKeepItsStateForTheNextOneAtThatPlace() {
+        val navigator = Navigator(listOf(Destination.List))
+        compose.setContent {
+            TiggidyShell(
+                navigator,
+                setup = {},
+                list = { Text("the list") },
+                song = { _, _ -> Text("a song") },
+                settings = {
+                    var count by rememberSaveable { mutableIntStateOf(0) }
+                    Button(onClick = { count++ }) { Text("settings $count") }
+                },
+            )
+        }
+        compose.runOnIdle { navigator.open(Destination.Settings) }
+        compose.onNodeWithText("settings 0").performClick()
+        compose.onNodeWithText("settings 1").assertExists()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        compose.runOnIdle { navigator.open(Destination.Settings) }
+        compose.onNodeWithText("settings 0").assertExists()
+    }
+
+    @Test
+    fun theScreensAreToldWhichOneIsOnTopAndComeToTheFrontAgainAfterABack() {
+        val navigator = Navigator(listOf(Destination.List, Destination.Settings))
+        var listFronts = 0
+        var settingsFronts = 0
+        compose.setContent {
+            TiggidyShell(
+                navigator,
+                setup = {},
+                list = { onTop ->
+                    ComesToFrontEffect(onTop) { listFronts++ }
+                    Text("the list")
+                },
+                song = { _, _ -> },
+                settings = { onTop ->
+                    ComesToFrontEffect(onTop) { settingsFronts++ }
+                    Text("the settings")
+                },
+            )
+        }
+        compose.waitForIdle()
+        assertEquals(0, listFronts)
+        assertEquals(1, settingsFronts)
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        assertEquals(1, listFronts)
+        assertEquals(1, settingsFronts)
+    }
+
+    @Test
+    fun onlyTheScreenOnTopComesToTheFrontWhenTheActivityIsResumedAgain() {
+        val navigator = Navigator(listOf(Destination.List, Destination.Settings))
+        var listFronts = 0
+        var settingsFronts = 0
+        compose.setContent {
+            TiggidyShell(
+                navigator,
+                setup = {},
+                list = { onTop ->
+                    ComesToFrontEffect(onTop) { listFronts++ }
+                    Text("the list")
+                },
+                song = { _, _ -> },
+                settings = { onTop ->
+                    ComesToFrontEffect(onTop) { settingsFronts++ }
+                    Text("the settings")
+                },
+            )
+        }
+        compose.waitForIdle()
+        val scenario: ActivityScenario<ComponentActivity> = compose.activityRule.scenario
+        scenario.moveToState(Lifecycle.State.STARTED)
+        scenario.moveToState(Lifecycle.State.RESUMED)
+        compose.waitForIdle()
+        assertEquals(0, listFronts)
+        assertEquals(2, settingsFronts)
+    }
+
+    @Test
+    fun anInAppBackTakesTheSameExitAsTheGestureAndTheStackIsPoppedAfterIt() {
+        val navigator = Navigator(listOf(Destination.List, Destination.Settings))
+        compose.setContent {
+            TiggidyShell(
+                navigator,
+                setup = {},
+                list = { Text("the list") },
+                song = { _, _ -> },
+                settings = {
+                    Button(
+                        onClick = { compose.activity.onBackPressedDispatcher.onBackPressed() },
+                    ) {
+                        Text("arrow")
+                    }
+                },
+            )
+        }
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithText("arrow").performClick()
+        compose.mainClock.advanceTimeBy(100)
         assertEquals(2, navigator.entries.size)
+        compose.mainClock.advanceTimeBy(300)
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(listOf<Destination>(Destination.List), navigator.entries)
+        compose.onNodeWithText("the list").assertExists()
+    }
+
+    @Test
+    fun aGestureWithTheTouchMovingUpAndDownFromTheRightEdgeStillPopsOnRelease() {
+        val navigator = Navigator(listOf(Destination.List, Destination.Settings))
+        show(navigator)
+        val dispatcher = compose.activity.onBackPressedDispatcher
+        compose.runOnUiThread {
+            dispatcher.dispatchOnBackStarted(
+                BackEventCompat(0.9f, 0.2f, 0f, BackEventCompat.EDGE_RIGHT),
+            )
+            dispatcher.dispatchOnBackProgressed(
+                BackEventCompat(0.5f, 0.9f, 0.4f, BackEventCompat.EDGE_RIGHT),
+            )
+            dispatcher.dispatchOnBackProgressed(
+                BackEventCompat(0.4f, 0.0f, 0.7f, BackEventCompat.EDGE_RIGHT),
+            )
+        }
+        compose.waitForIdle()
+        assertEquals(2, navigator.entries.size)
+        compose.onNodeWithText("the settings").assertExists()
+        compose.runOnUiThread { dispatcher.onBackPressed() }
+        compose.waitForIdle()
+        assertEquals(listOf<Destination>(Destination.List), navigator.entries)
+        compose.onNodeWithText("the list").assertExists()
+    }
+
+    @Test
+    fun aSecondBackWhileTheExitRunsIsIgnored() {
+        val navigator =
+            Navigator(
+                listOf(
+                    Destination.List,
+                    Destination.Song("content://x/1".toUri()),
+                    Destination.Settings,
+                ),
+            )
+        show(navigator)
+        compose.mainClock.autoAdvance = false
+        val dispatcher = compose.activity.onBackPressedDispatcher
+        compose.runOnUiThread { dispatcher.onBackPressed() }
+        compose.mainClock.advanceTimeBy(60)
+        compose.runOnUiThread { dispatcher.onBackPressed() }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(2, navigator.entries.size)
+        assertFalse(navigator.entries.contains(Destination.Settings))
     }
 
     @Test
@@ -121,7 +408,7 @@ class TiggidyShellTest {
                 Navigator(listOf(Destination.Settings)),
                 setup = {},
                 list = {},
-                song = {},
+                song = { _, _ -> },
                 settings = { Text(stringResource(R.string.title_settings)) },
             )
         }

@@ -5,17 +5,23 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
+import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 
 /**
  * One song as the app shows it: [controller]'s state drawn by [SongScreen]; it is read again each
- * time the screen comes to the front, and the cover is sampled to the width of the screen.
+ * time the screen comes to the front, and the cover is sampled to the width of the screen. [onTop]
+ * says whether the screen is the one on top: the shell keeps the previous screen composed under it,
+ * and a screen only comes to the front when it is on top.
  */
 @Composable
-fun SongRoute(controller: SongController, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun SongRoute(
+    controller: SongController,
+    onBack: () -> Unit,
+    onTop: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val widthPx = LocalResources.current.displayMetrics.widthPixels
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { controller.show(widthPx) }
+    ComesToFrontEffect(onTop) { controller.show(widthPx) }
     val state by controller.state.collectAsState()
     val cover by controller.cover.collectAsState()
     state?.let { shown ->

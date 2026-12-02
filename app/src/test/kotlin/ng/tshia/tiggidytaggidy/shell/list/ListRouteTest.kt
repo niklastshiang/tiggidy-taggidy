@@ -9,6 +9,9 @@ import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -101,6 +104,8 @@ class ListRouteTest {
 
     @Before fun clean() = prefs.edit().clear().commit().let {}
 
+    private var onTop by mutableStateOf(true)
+
     private fun show() {
         compose.setContent {
             CompositionLocalProvider(
@@ -116,6 +121,7 @@ class ListRouteTest {
                         consent = { consents++ },
                         onOpenSong = { opened += it },
                         onOpenSettings = { settings++ },
+                        onTop = onTop,
                     )
                 }
             }
@@ -128,6 +134,17 @@ class ListRouteTest {
         compose.waitForIdle()
         compose.onNodeWithText("Your songs").assertExists()
         compose.onNodeWithText("Title 1").assertExists()
+        assertEquals(1, scans)
+    }
+
+    @Test
+    fun aListKeptBelowAnotherScreenScansOnlyOnceItIsOnTopAgain() {
+        onTop = false
+        show()
+        compose.waitForIdle()
+        assertEquals(0, scans)
+        compose.runOnIdle { onTop = true }
+        compose.waitForIdle()
         assertEquals(1, scans)
     }
 

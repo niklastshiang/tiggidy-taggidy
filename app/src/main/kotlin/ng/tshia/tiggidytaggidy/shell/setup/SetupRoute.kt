@@ -9,23 +9,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.index.ScanProgress
 
 /**
  * The setup as the app shows it: [flow]'s state drawn as a step or as the first scan, the fixes
  * carried out through [FixLauncher], every step read again when the app comes back to the front
  * (SPEC-app-shell, *First start*), and [onDone] once the setup is over. [scope] outlives the
- * composition (the scan must not stop when the screen turns); [advance] moves on with it.
+ * composition (the scan must not stop when the screen turns); [advance] moves on with it. [onTop]
+ * says whether the screen is the one on top: the shell keeps the previous screen composed under it,
+ * and a screen only comes to the front when it is on top.
  */
 @Composable
 fun SetupRoute(
     flow: SetupFlow,
     scope: CoroutineScope,
     onDone: () -> Unit,
+    onTop: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -37,7 +39,7 @@ fun SetupRoute(
         remember(flow, context, dialog) {
             FixLauncher(context.packageName, dialog::launch, context::startActivity, flow::consent)
         }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { flow.reread() }
+    ComesToFrontEffect(onTop) { flow.reread() }
 
     val state by flow.current.collectAsState()
     val progress by flow.scanProgress.collectAsState()

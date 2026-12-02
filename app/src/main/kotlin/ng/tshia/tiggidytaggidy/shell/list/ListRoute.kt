@@ -9,14 +9,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
+import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.setup.FixLauncher
 
 /**
  * The list as the app shows it: [controller]'s state drawn by [ListScreen], the notices' fixes
  * carried out through [FixLauncher] ([consent] records the consent and starts the download), and
  * the index scan run again each time the list comes to the front (SPEC-app-shell, *The index*).
+ * [onTop] says whether the screen is the one on top: the shell keeps the previous screen composed
+ * under it, and a screen only comes to the front when it is on top.
  */
 @Composable
 fun ListRoute(
@@ -25,6 +26,7 @@ fun ListRoute(
     consent: () -> Unit,
     onOpenSong: (Uri) -> Unit,
     onOpenSettings: () -> Unit,
+    onTop: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -39,7 +41,7 @@ fun ListRoute(
                 controller.fixReturned()
             }
         }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { controller.cameToFront() }
+    ComesToFrontEffect(onTop) { controller.cameToFront() }
 
     val state by controller.state.collectAsState()
     state?.let { shown ->

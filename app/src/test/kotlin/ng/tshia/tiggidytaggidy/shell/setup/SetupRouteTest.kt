@@ -102,7 +102,12 @@ class SetupRouteTest {
                     },
             ) {
                 TiggidyTheme(darkTheme = false) {
-                    SetupRoute(flow, CoroutineScope(Dispatchers.Unconfined), onDone = { done++ })
+                    SetupRoute(
+                        flow,
+                        CoroutineScope(Dispatchers.Unconfined),
+                        onDone = { done++ },
+                        onTop = true,
+                    )
                 }
             }
         }

@@ -92,7 +92,8 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
 - **Plugged in or not:** each run reads the plug state itself (`ACTION_BATTERY_CHANGED`,
   `EXTRA_PLUGGED`; any of AC, USB, wireless counts). Unplugged, it only updates the queue: it
   re-registers the trigger, queries rows above the stored generation and queues them, then ends.
-  Plugged in, it also hands queued songs to `pipeline`. The stored generation moves only after the
+  Plugged in, it also hands queued songs to `pipeline`. A run the user started with "Synchronise now"
+  (SPEC-app-shell; owner, 2026-12-02) hands them over unplugged too and does not stop when unplugged. The stored generation moves only after the
   rows are queued.
 - **Long work in job pieces:** Android does not let the job start a foreground service from the
   background (spike, question b). Long work (alignment takes minutes per song) therefore runs

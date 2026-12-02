@@ -54,7 +54,9 @@ class SongRouteTest {
     @Test
     fun theSongIsReadWhenTheScreenComesToTheFrontAndRetryReachesTheController() {
         compose.setContent {
-            TiggidyTheme(darkTheme = false) { SongRoute(controller, onBack = { backs++ }) }
+            TiggidyTheme(darkTheme = false) {
+                SongRoute(controller, onBack = { backs++ }, onTop = true)
+            }
         }
         compose.waitForIdle()
         compose.onNodeWithText("Failed").assertExists()

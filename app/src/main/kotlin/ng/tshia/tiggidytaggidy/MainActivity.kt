@@ -36,6 +36,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val thumbnails = thumbnailLoader(this)
+        val backs = onBackPressedDispatcher
         val start = startDestination(setupStore(this).finished)
         setContent {
             val colours by settings.controller.colours.collectAsState()
@@ -43,27 +44,37 @@ class MainActivity : ComponentActivity() {
                 val navigator = rememberNavigator(start)
                 TiggidyShell(
                     navigator,
-                    setup = {
+                    setup = { onTop ->
                         SetupRoute(
                             setup.flow,
                             setup.viewModelScope,
                             onDone = { navigator.reset(Destination.List) },
+                            onTop = onTop,
                         )
                     },
-                    list = {
+                    list = { onTop ->
                         ListRoute(
                             list.controller,
                             thumbnails,
                             consent = { consentToModels(this) },
                             onOpenSong = { navigator.open(Destination.Song(it)) },
                             onOpenSettings = { navigator.open(Destination.Settings) },
+                            onTop = onTop,
                         )
                     },
-                    song = { destination ->
-                        SongRoute(songs.controller(destination.uri), onBack = { navigator.back() })
+                    song = { destination, onTop ->
+                        SongRoute(
+                            songs.controller(destination.uri),
+                            onBack = backs::onBackPressed,
+                            onTop = onTop,
+                        )
                     },
-                    settings = {
-                        SettingsRoute(settings.controller, onBack = { navigator.back() })
+                    settings = { onTop ->
+                        SettingsRoute(
+                            settings.controller,
+                            onBack = backs::onBackPressed,
+                            onTop = onTop,
+                        )
                     },
                 )
             }
