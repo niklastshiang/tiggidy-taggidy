@@ -305,9 +305,10 @@ speech. The 10 untimed lines are the ones the text cleaning left empty, not disa
 decisions changed the map (`tempo` added after V1, `quality` split with its thresholds part in V1).
 Specs approved by the owner the same day (all decisions option a): `SPEC-app-shell.md`,
 `SPEC-quality.md`, the delta specs `SPEC-tags-bar.md` and `SPEC-library-existing-songs.md`, and
-the section "For app-shell" in `SPEC-pipeline.md`. No plan yet: written on a current checkout
-after pipeline's plan is closed (lyrics-7, pipeline-7), or earlier if the owner says so. The first
-task after the plan is the drawings (decision 8), since every screen waits for them.
+the section "For app-shell" in `SPEC-pipeline.md`. Plan: `tasks/plan.md` (2026-12-02, `/build
+auto`; pipeline's plan archived as `tasks/plan-pipeline.md`, its lyrics-7 and pipeline-7 stay open
+above). The owner asked to go as far as possible before the PC switches off; the Rust tasks came
+first. The tasks and their acceptance are in the plan; each gets its own entry here when built.
 
 - Noted while writing the delta spec for `library`: the index listener also runs in unplugged runs
   (reading tags is cheap), which SPEC-library did not do before; the owner sees it in the delta

@@ -1,87 +1,96 @@
-# Implementation Plan: pipeline
+# Implementation Plan: app-shell
 
-Source spec: `SPEC-pipeline.md` (approved 2026-11-30; decisions 1–4: option a, 5: texts as
-proposed). Module `pipeline` of `CAPABILITY-MAP.md`. Tasks are in `tasks/todo.md`, named
-`pipeline-N`. Earlier plans: `tasks/plan-library.md`, `tasks/plan-tags.md`, `tasks/plan-audio.md`,
-`tasks/plan-models.md`, `tasks/plan-lyrics.md`.
+Source spec: `SPEC-app-shell.md` (approved 2026-12-02, decisions 1–9: option a), with
+`SPEC-quality.md`, the delta specs `SPEC-tags-bar.md` and `SPEC-library-existing-songs.md`, and
+`SPEC-pipeline.md` section "For app-shell". Module `app-shell` of `CAPABILITY-MAP.md`, and the
+changes it needs in `tags`, `quality`, `library` and `pipeline`. Tasks are in `tasks/todo.md`,
+named by their module (`tags-9`, `quality-1`, `library-11`, `pipeline-8`, `app-shell-1`, …).
+Earlier plans: `tasks/plan-pipeline.md` (its lyrics-7 and pipeline-7 are still open),
+`tasks/plan-library.md`, `tasks/plan-tags.md`, `tasks/plan-audio.md`, `tasks/plan-models.md`,
+`tasks/plan-lyrics.md`.
 
-Status: approved by the owner on 2026-11-30.
+Status: written on 2026-12-02 for `/build auto`; the owner asked to go as far as possible before
+the PC switches off ("Mach, so weit du kommst und committe dann"), so the run started with the
+Rust tasks, which need no drawing and no decision beyond the approved specs. The owner reviews
+the plan at the next session.
 
 ## Overview
 
-`pipeline` replaces `library`'s placeholder sink. In the job it reads each song's tags, asks LRCLIB
-once, writes synced lyrics or the instrumental marker at once, and marks a song that needs
-alignment as waiting. A `mediaProcessing` foreground service, started by the job while plugged in
-and only with battery optimisation off, aligns the waiting songs one at a time and writes them. A
-memory next to `library`'s queue keeps what was done, so nothing is asked twice and "nothing found"
-is asked again after 7 and 30 days only.
+The Rust side first (what a song has, the bar, the quality light), then the Kotlin data (settings,
+the index, the changes in `library` and `pipeline`), then the screens' states, tested without
+Compose. Then the drawings, which the owner approves before any screen is built (decision 8), then
+the screens, the emulator checkpoint and the phone.
 
 ## Architecture Decisions
 
-- **The rules are one pure Rust function:** `next_step(SongFacts) -> Step`, table-tested over every
-  combination; the retry clock (7 days, then 30, then never) is part of it, with "now" passed in.
-  Kotlin only gathers the facts and carries out the step.
-- **Waiting songs leave the run:** `library`'s run stops at the first `NOT_READY`, so a song that
-  needs alignment is returned as `SKIPPED` and marked as waiting in the memory (spec amended
-  2026-11-30). `NOT_READY` stays for "try later" (LRCLIB 429, 5xx, network) and missing models
-  only.
-- **Memory in the queue's database:** a second table in `QueueDatabase` (version 2, with an
-  upgrade step), keyed by URI and file stamp; the waiting text is stored there. A new stamp starts
-  the song over.
-- **Seams for tests:** `Pipeline` takes `Library`, a lookup (`LrclibClient` behind an interface), an
-  aligner (wrapping `align_lyrics`), the memory, the model state and a clock. The service's loop is
-  a plain class with the plug state, the cancel signal and the notifier passed in, so Robolectric
-  tests drive it without starting a real service; the `Service` itself is a thin shell.
-- **The emulator before the phone:** the x86_64 emulator build (2026-11-30) checks the job, the
-  service start rules, unplugging (`dumpsys battery unplug`) and the battery exemption
-  (`dumpsys deviceidle whitelist`) on stock Android 17. Times, memory and heat, and GrapheneOS,
-  stay phone steps.
+- **Decisions in Rust, drawing in Kotlin:** `check_bar` (`tags`) and `quality_verdict` (`quality`)
+  are pure functions; Kotlin stores their results in the index and draws them.
+- **One read per song:** `read_song_facts` returns everything the index needs in one call; the
+  cover's bytes are read separately and only for the thumbnail and the song view.
+- **`FileFacts` lives in `tags`**, `quality` takes it as input (the map's dependency direction).
+- **The index in `QueueDatabase`** (version 3), next to the queue and `pipeline`'s memory, so one
+  process-wide database serves the job, the service and the app (`QueueDatabase.shared`).
+- **Screen states are plain classes** (UI state in, callbacks out); Compose UI tests cover the
+  drawing under Robolectric.
+- **No new dependency** (no navigation or image library).
 
 ## Task List
 
-### Phase 1: The decision
-- [x] pipeline-1: `next_step` in Rust: `SongFacts` (tags' `lyrics_done`, own plain lyrics, the
-      LRCLIB answer or none yet, models ready, the memory's last outcome, attempts and date, now)
-      and `Step`; the rules of the spec and the 7/30/never clock; table-driven tests; UniFFI export
+### Phase 1: Rust
+- [ ] tags-9: `read_song_facts` (album artist, year, track, genre, mood, BPM, the chosen cover's
+      size and type, `FileFacts`) and `read_cover`; the test builders extended; UniFFI export
+- [ ] tags-10: `check_bar`, `BarItem`, `ItemState`, `BarResult`, `fillable_items`; the rules per
+      item and the top-category list; UniFFI export
+- [ ] quality-1: `quality_verdict` over the threshold table; UniFFI export
 
-### Phase 2: In the job
-- [x] pipeline-2: The memory: table, `QueueDatabase` upgrade 1 → 2, read and write by URI and
-      stamp, the waiting list with texts, survives a restart (Robolectric)
-- [x] pipeline-3: `Pipeline : SongSink` for the job: open and read tags (the `.lrc` next to the
-      song is not read, see todo), one LRCLIB lookup, write synced lyrics or the marker in one `library.write` batch (tags'
-      `write_synced_lyrics`, `.lrc` from `format_lrc`), mark waiting songs, map every outcome to
-      `SinkResult`; replaces `PlaceholderSongSink` in the release build, the debug sink switch stays
-- [x] pipeline-4: The battery state: `isIgnoringBatteryOptimizations`, the notice "Battery setting
-      needed to align <n> songs" (decision 2a), a row on the debug setup screen
+### Checkpoint: Rust
+- [ ] `scripts/check.sh task` green; the Kotlin side can call all three through UniFFI (one JVM
+      test each)
 
-### Checkpoint: Lookups (emulator)
-- [x] On the emulator: a downloaded song with synced lyrics on LRCLIB gets them without a tap; a
-      song with only plain lyrics is marked waiting; one without lyrics is not asked again in the
-      same week (clock moved in a test, not on the emulator) — passed 2026-12-01 (tasks/todo.md)
+### Phase 2: Kotlin data
+- [ ] library-11: the setting "Also work on existing songs", the `RowListener`, one refresh at a
+      time (SPEC-library-existing-songs 1–3)
+- [ ] pipeline-8: lyrics dropped → no lookup and no service start; new before existing in the
+      service; `PipelineMemory.forget`; the service's progress state
+- [ ] app-shell-1: the settings store (bar items, grouping, existing songs, check interval) and its
+      effects on `library` and `pipeline`
+- [ ] app-shell-2: the index table, `QueueDatabase` upgrade 2 → 3 with songs in it, write and read
+      by URI and stamp
+- [ ] app-shell-3: filling the index: the first scan with progress, the `RowListener`, after
+      `pipeline` writes, on return to the app; thumbnails into the cache
 
-### Phase 3: The foreground service
-- [x] pipeline-5: The service's loop: waiting songs one at a time, `align_lyrics` with the models'
-      directory, untimed lines written as plain text (decision 3a), the plug state re-read between
-      songs, cancel; the notification "Aligning lyrics: <title> (<n> of <m>)" with Cancel; errors
-      as the spec says (`NoText`, `Audio`, `Model`)
-- [x] pipeline-6: The start from the job: plugged in, songs waiting, models ready, exemption
-      granted; manifest (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PROCESSING`, the service
-      with `foregroundServiceType="mediaProcessing"`) moved from the debug manifest to the main one
+### Phase 3: Screen states (no Compose)
+- [ ] app-shell-4: the list's state: groups by week, day, month (ISO weeks across a year end), the
+      folded line's numbers, the filter, the row marks, the lyrics state from the memory
+- [ ] app-shell-5: a song's state and Retry
+- [ ] app-shell-6: the setup's steps (skip, re-read on return, the settings-page fallback)
 
-### Checkpoint: Alignment (emulator)
-- [x] On the emulator with the exemption: a waiting song is aligned in the service and written;
-      `dumpsys battery unplug` stops it between songs; without the exemption the notice shows and
-      nothing starts; a restart keeps the waiting list — passed 2026-12-01 (tasks/todo.md)
+### Checkpoint: Data
+- [ ] `scripts/check.sh task` green; the index filled on the emulator from the debug build
+      (a debug screen lists its rows)
 
-### Phase 4: The phone
-- [ ] lyrics-7 (before pipeline-7, owner 2026-12-01): read from the spike's predictions on the 11
-      songs whether a floor on a song's mean confidence (about 0.05) separates them from silence
-      (0.01, tasks/todo.md "Finding: alignment on silence"); a proposal for the owner, no code yet
-- [ ] pipeline-7: Phone check on the Pixel 6 (success criteria 2, 3, 5): real downloads, time, peak
-      memory and heat of one alignment in the service, unplugging, a restart
+### Phase 4: Look
+- [ ] app-shell-7: drawings of every screen (setup steps, list folded and unfolded, a song, the
+      settings), light and dark, English; published privately for the owner's comments.
+      **Stops here until the owner approves them.**
+
+### Phase 5: Screens
+- [ ] app-shell-8: theme (`MaterialExpressiveTheme`, `MotionScheme`), navigation with back stack
+      and predictive back, insets, strings in English and German (the notification texts move in)
+- [ ] app-shell-9: the setup screens and the first scan's progress
+- [ ] app-shell-10: the list with notices and the progress card
+- [ ] app-shell-11: a song's screen
+- [ ] app-shell-12: the settings screen; the debug screen's interval control goes
+
+### Checkpoint: Emulator
+- [ ] Setup through on stock Android 17, the list with test songs, Retry, the settings' effects;
+      screens against the drawings
+
+### Phase 6: Phone
+- [ ] app-shell-13: phone check, SPEC-app-shell criteria 2–7 (with pipeline-7 when possible)
 
 ### Checkpoint: Complete
-- [ ] Every success criterion of SPEC-pipeline checked (2, 3 and 5 on the phone)
+- [ ] Every success criterion of SPEC-app-shell, SPEC-quality and the delta specs checked
 - [ ] `scripts/check.sh task` green, CI green
 - [ ] Review with the owner
 
@@ -89,12 +98,12 @@ is asked again after 7 and 30 days only.
 
 | Risk | Impact | Mitigation |
 |------|--------|------------|
-| JobScheduler did not start the jobs by themselves on the phone (library-6, still open) | High | The emulator shows whether it is the phone or the app; the service needs a running job, so this is looked at again in pipeline-6 |
-| A `mediaProcessing` service has 6 h per 24 h for all its services; the 2.6 GB alignment may be killed under memory pressure | Medium | One song at a time; the memory keeps the song waiting, so a killed alignment starts over next time; pipeline-7 measures the peak |
-| Alignment in the emulator is slow (x86_64 ONNX Runtime on the laptop's CPU) | Low | The emulator checks behaviour with one short song; times come only from the phone |
-| The `QueueDatabase` upgrade loses the queue | Medium | An upgrade test from a version 1 file with songs in it |
-| Many skipped songs make every run long (skipped songs are requeued at each start) | Low | A memory hit decides without a request; measured on the 724-song backlog in pipeline-7 |
+| The first scan is slow for 724 songs over the media index | Medium | One `lofty` read per song, covers only for thumbnails; measured on the phone (criterion 3); it continues in the job if the app is left |
+| `lofty` reports no MP4 codec or no bitrate for some files | Low | Unknown facts are yellow with `Unknown` (SPEC-quality); the API is checked when tags-9 is built |
+| Compose UI tests and 95 % Kotlin coverage | Medium | Screens stateless; states tested as plain classes; UI tests under Robolectric as `MainActivityTest` does |
+| The `QueueDatabase` upgrade loses the queue or the memory | Medium | An upgrade test from a version 2 file with songs, memory and waiting texts in it |
+| Builds on `/mnt/c` take ~15 min per commit on the laptop | Low | Focused `cargo test` while working, the task tier once per commit |
 
 ## Open Questions
 
-None.
+None in the specs. The plan itself is the owner's to review.
