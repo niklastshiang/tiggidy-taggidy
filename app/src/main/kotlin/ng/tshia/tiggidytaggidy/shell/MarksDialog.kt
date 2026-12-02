@@ -47,7 +47,7 @@ fun MarksDialog(songTitle: String, marks: List<Mark>, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.marks_close)) }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.dialog_close)) }
         },
         title = { Text(stringResource(R.string.marks_title)) },
         text = {

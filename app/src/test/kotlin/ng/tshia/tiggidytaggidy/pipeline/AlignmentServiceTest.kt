@@ -35,9 +35,15 @@ private object NoFiles : Library {
 open class GatedAlignmentService : AlignmentService() {
     val release = CountDownLatch(1)
     var loops = 0
+    var manual = false
 
-    override fun newLoop(handle: CancelHandle, notice: AlignmentNotice): AlignmentLoop {
+    override fun newLoop(
+        handle: CancelHandle,
+        notice: AlignmentNotice,
+        manual: Boolean,
+    ): AlignmentLoop {
         loops++
+        this.manual = manual
         val memory = PipelineMemory(QueueDatabase(this, null))
         return AlignmentLoop(
             NoFiles,
@@ -96,6 +102,22 @@ class AlignmentServiceTest {
     }
 
     @Test
+    fun aPlainStartIsNotManualAndTheOwnersStartIs() {
+        assertEquals(false, start().manual)
+        val manual =
+            Robolectric.buildService(
+                    GatedAlignmentService::class.java,
+                    Intent(app, AlignmentService::class.java)
+                        .putExtra(AlignmentService.EXTRA_MANUAL, true),
+                )
+                .create()
+                .startCommand(0, 1)
+                .get()
+        assertEquals(true, manual.manual)
+        manual.release.countDown()
+    }
+
+    @Test
     fun aSecondStartWhileTheLoopRunsIsIgnored() {
         val service = start()
         service.onStartCommand(Intent(app, AlignmentService::class.java), 0, 2)
@@ -149,5 +171,14 @@ class AlignmentServiceTest {
         AlignmentService.start(app)
         val intent = shadowOf(app).nextStartedService
         assertEquals(AlignmentService::class.java.name, intent.component?.className)
+        assertEquals(false, intent.getBooleanExtra(AlignmentService.EXTRA_MANUAL, true))
+    }
+
+    @Test
+    fun theOwnersStartSaysSoInTheIntentAndNothingIsStored() {
+        AlignmentService.start(app, manual = true)
+        val intent = shadowOf(app).nextStartedService
+        assertEquals(true, intent.getBooleanExtra(AlignmentService.EXTRA_MANUAL, false))
+        assertEquals(emptyMap<String, Any?>(), app.getSharedPreferences("alignment", 0).all)
     }
 }

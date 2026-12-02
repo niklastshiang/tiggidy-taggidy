@@ -703,10 +703,22 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
       `MarksDialog`: the song's chosen items with their state and mark, then the legend. A
       dialog, not a sheet: `ModalBottomSheet` is `@ExperimentalMaterial3Api` in material3 1.5.0
       (the spec says "sheet"; an experimental API needs the owner).
-- [ ] "Synchronise now" ("Es gibt auch keinen Jetzt Synchronisieren-Button, oder?"). Decided
+- [x] "Synchronise now" ("Es gibt auch keinen Jetzt Synchronisieren-Button, oder?"). Decided
       (owner): a button that also aligns without the charger, with a warning about the duration
       (SPEC-app-shell, "Synchronise now"; SPEC-pipeline, the service's loop). It stops at 20 % battery while
-      unplugged (my addition, confirmed by the owner).
+      unplugged (my addition, confirmed by the owner). **Done:** the button and its dialog in
+      the list; `pipeline/ManualSync.kt`. "Manual" is not a stored flag: it is a tag on the
+      one-time job run (passed on to its follow-ups) and an extra on the service's start, so it
+      ends by itself. `AfterRun.run(manual)` skips the plug check; `AlignmentLoop(manual)` goes
+      on unplugged and ends with `BATTERY_LOW` at 20 % or less (`library/Power.kt`,
+      `batteryPercent`; an unknown charge reads as 0). The waiting songs start at once; songs
+      whose text arrives in the same run are aligned in it. About 35 tests.
+      **Open, for the owner:** (1) unplugged, the manual run does not look lyrics up for new
+      songs: `LibraryRun` hands songs to lookups only when plugged in, and the specs name only
+      the alignment as the exception; the dialog says lookups happen. (2) Nothing tells the user
+      that the run stopped at 20 %. (3) Without the battery setting or the models nothing
+      aligns and the existing notices show; with lyrics dropped from the bar the dialog still
+      describes alignment.
 
 - **Seen by the owner on the phone:** "Raw To The Floor" (Evil Activities, a Dutch act) shows a
   Cyrillic genre and album artist. Read from the phone's index: the file itself carries

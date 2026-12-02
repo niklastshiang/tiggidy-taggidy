@@ -126,4 +126,31 @@ class LibrarySchedulerTest {
         assertFalse(info.constraints.requiresCharging())
         assertTrue(info.constraints.contentUriTriggers.isEmpty())
     }
+
+    @Test
+    fun aManualFollowUpCarriesItsTagAndKeepsTheJobsNetworkRules() {
+        scheduler.enqueueFollowUp(ExistingWorkPolicy.APPEND_OR_REPLACE, manual = true)
+        val info = infos(LibraryScheduler.FOLLOW_UP_WORK).single()
+        assertTrue(LibraryScheduler.MANUAL_TAG in info.tags)
+        assertTrue(LibraryScheduler.FOLLOW_UP_TAG in info.tags)
+        assertEquals(NetworkType.UNMETERED, info.constraints.requiredNetworkType)
+        assertFalse(info.constraints.requiresCharging())
+    }
+
+    @Test
+    fun aPlainFollowUpIsNotManual() {
+        scheduler.enqueueFollowUp(ExistingWorkPolicy.KEEP)
+        assertFalse(
+            LibraryScheduler.MANUAL_TAG in infos(LibraryScheduler.FOLLOW_UP_WORK).single().tags,
+        )
+    }
+
+    @Test
+    fun aManualFollowUpQueuesBehindARunningOrWaitingOne() {
+        scheduler.enqueueFollowUp(ExistingWorkPolicy.KEEP)
+        scheduler.enqueueFollowUp(ExistingWorkPolicy.APPEND_OR_REPLACE, manual = true)
+        val infos = infos(LibraryScheduler.FOLLOW_UP_WORK)
+        assertEquals(2, infos.size)
+        assertEquals(1, infos.count { LibraryScheduler.MANUAL_TAG in it.tags })
+    }
 }

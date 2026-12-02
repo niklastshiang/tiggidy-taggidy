@@ -190,8 +190,21 @@
     <string name="song_missing_value">Fehlt</string>
     <string name="song_cover_size">%1$d × %2$d px</string>
     <string name="song_cover_size_unknown">Größe unbekannt</string>
+    <string name="sync_button">Jetzt synchronisieren</string>
+    <string name="sync_title">Jetzt synchronisieren</string>
+    <string name="sync_what">Die App sucht nach neuen Songs, sucht ihre Songtexte und synchronisiert die Songtexte der wartenden Songs.</string>
+    <plurals name="sync_waiting">
+        <item quantity="one">%1$d Song wartet auf die Synchronisierung.</item>
+        <item quantity="other">%1$d Songs warten auf die Synchronisierung.</item>
+    </plurals>
+    <string name="sync_none">Noch wartet kein Song auf die Synchronisierung.</string>
+    <string name="sync_cost">Jeder Song dauert etwa 12 Minuten, auch ohne Ladegerät. Das kostet Akku und macht das Handy warm.</string>
+    <string name="sync_stop">Bei %1$d %% Akku hört es auf, wenn das Handy nicht lädt.</string>
+    <string name="sync_no_models">Die Songtext-Modelle sind nicht heruntergeladen. Ohne sie geht keine Synchronisierung, nur die Suche nach neuen Songs und die Songtext-Suche laufen.</string>
+    <string name="sync_running">Gerade werden Songs synchronisiert. Mit Abbrechen auf der Fortschrittskarte oder in der Benachrichtigung hörst du auf.</string>
+    <string name="sync_start">Starten</string>
+    <string name="dialog_close">Schließen</string>
     <string name="marks_title">Was die Markierungen bedeuten</string>
-    <string name="marks_close">Schließen</string>
     <string name="marks_legend">Legende</string>
     <string name="marks_fillable">Fehlt, die App ergänzt es</string>
     <string name="marks_unfillable">Fehlt, das kann diese Version noch nicht ergänzen</string>

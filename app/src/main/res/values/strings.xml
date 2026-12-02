@@ -190,8 +190,21 @@
     <string name="song_missing_value">Missing</string>
     <string name="song_cover_size">%1$d × %2$d px</string>
     <string name="song_cover_size_unknown">Size not known</string>
+    <string name="sync_button">Synchronise now</string>
+    <string name="sync_title">Synchronise now</string>
+    <string name="sync_what">The app looks for new songs, looks up their lyrics and aligns the lyrics of the songs that wait for it.</string>
+    <plurals name="sync_waiting">
+        <item quantity="one">%1$d song is waiting for alignment.</item>
+        <item quantity="other">%1$d songs are waiting for alignment.</item>
+    </plurals>
+    <string name="sync_none">No song is waiting for alignment yet.</string>
+    <string name="sync_cost">Each song takes about 12 minutes, also without the charger. That uses battery and warms the phone.</string>
+    <string name="sync_stop">It stops when the battery reaches %1$d %% and the phone is not charging.</string>
+    <string name="sync_no_models">The lyrics models are not downloaded. Alignment needs them, so only the search for new songs and the lookups run.</string>
+    <string name="sync_running">Songs are being aligned right now. Stop it with Cancel on the progress card or in the notification.</string>
+    <string name="sync_start">Start</string>
+    <string name="dialog_close">Close</string>
     <string name="marks_title">What the marks mean</string>
-    <string name="marks_close">Close</string>
     <string name="marks_legend">Legend</string>
     <string name="marks_fillable">Missing, the app fills it</string>
     <string name="marks_unfillable">Missing, this version cannot fill it yet</string>

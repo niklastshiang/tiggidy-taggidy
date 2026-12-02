@@ -48,6 +48,7 @@ class ListRouteTest {
     private val aligning = MutableStateFlow<AligningNow?>(null)
     private var scans = 0
     private var cancels = 0
+    private var syncs = 0
     private var consents = 0
     private val refusals = mutableListOf<SetupStep>()
     private val asked = mutableListOf<String>()
@@ -93,6 +94,7 @@ class ListRouteTest {
                 ScanResult.DONE
             },
             cancelAlignment = { cancels++ },
+            synchroniseNow = { syncs++ },
             recordRefusal = { refusals += it },
         )
     }
@@ -147,6 +149,16 @@ class ListRouteTest {
         compose.waitForIdle()
         compose.onNodeWithText("Cancel").performClick()
         assertEquals(1, cancels)
+    }
+
+    @Test
+    fun theSyncButtonAsksFirstAndStartTheRun() {
+        show()
+        compose.onNodeWithContentDescription("Synchronise now").performClick()
+        assertEquals(0, syncs)
+        compose.onNodeWithText("Start").performClick()
+        compose.waitForIdle()
+        assertEquals(1, syncs)
     }
 
     @Test

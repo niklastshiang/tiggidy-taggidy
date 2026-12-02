@@ -13,6 +13,7 @@ import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -89,6 +90,7 @@ class LibraryWorkerTest {
     private val notice = RecordingNotice()
     private var lastParams: WorkerParameters? = null
     private var afterRuns = 0
+    private val manualFlags = mutableListOf<Boolean>()
 
     @Before
     fun setUp() {
@@ -135,8 +137,9 @@ class LibraryWorkerTest {
                             },
                             LibraryScheduler(manager),
                             notice,
-                        ) {
+                        ) { manual ->
                             afterRuns++
+                            manualFlags += manual
                         }
                     }
                 },
@@ -168,6 +171,28 @@ class LibraryWorkerTest {
         failing = true
         build().doWork()
         assertEquals(2, afterRuns)
+    }
+
+    @Test
+    fun theStepAfterARunKnowsWhetherTheOwnerStartedIt() = runBlocking {
+        build().doWork()
+        build(LibraryScheduler.FOLLOW_UP_TAG).doWork()
+        build(LibraryScheduler.FOLLOW_UP_TAG, LibraryScheduler.MANUAL_TAG).doWork()
+        assertEquals(listOf(false, false, true), manualFlags)
+    }
+
+    @Test
+    fun theFollowUpOfAManualRunThatRanOutOfBudgetIsManualToo() = runBlocking {
+        budgetRunsOut()
+        build(LibraryScheduler.FOLLOW_UP_TAG, LibraryScheduler.MANUAL_TAG).doWork()
+        assertTrue(LibraryScheduler.MANUAL_TAG in followUps().single().tags)
+    }
+
+    @Test
+    fun theFollowUpOfAnAutomaticRunIsNotManual() = runBlocking {
+        budgetRunsOut()
+        build().doWork()
+        assertFalse(LibraryScheduler.MANUAL_TAG in followUps().single().tags)
     }
 
     @Test

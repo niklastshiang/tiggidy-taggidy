@@ -43,6 +43,7 @@ class ListControllerTest {
     private var scanGate: CompletableDeferred<Unit>? = null
     private var scans = 0
     private var cancels = 0
+    private var syncs = 0
     private val refusals = mutableListOf<SetupStep>()
 
     private val controller by lazy {
@@ -69,6 +70,7 @@ class ListControllerTest {
                 ScanResult.DONE
             },
             cancelAlignment = { cancels++ },
+            synchroniseNow = { syncs++ },
             recordRefusal = { refusals += it },
         )
     }
@@ -146,6 +148,15 @@ class ListControllerTest {
     fun cancelGoesToTheService() {
         controller.cancel()
         assertEquals(1, cancels)
+    }
+
+    @Test
+    fun startingTheSyncRunsItOffTheMainThreadAndBuildsAgain() {
+        controller.reload()
+        val before = reads
+        controller.startSync()
+        assertEquals(1, syncs)
+        assertTrue(reads > before)
     }
 
     private val music = StepStatus(SetupStep.READ_MEDIA_AUDIO, false, Fix.RequestPermission("p"))

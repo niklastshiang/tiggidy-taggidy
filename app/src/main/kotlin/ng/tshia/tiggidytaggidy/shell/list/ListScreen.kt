@@ -39,10 +39,11 @@ import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 
 /**
  * The list as drawn in `docs/drawings/Main.dc.html` and `ListUnfolded.dc.html`: the top bar with
- * the settings button, the filter chip, then in one lazy column the notices, the progress card, the
- * groups of new songs and the existing songs (folded to one card, or unfolded). Stateless: [state]
- * says what to draw, the callbacks say what the user did; [thumbnails] loads a row's small cover
- * (off the main thread). Only the rows on screen are composed.
+ * the "Synchronise now" and settings buttons, the filter chip, then in one lazy column the notices,
+ * the progress card, the groups of new songs and the existing songs (folded to one card, or
+ * unfolded). Stateless: [state] says what to draw, the callbacks say what the user did;
+ * [thumbnails] loads a row's small cover (off the main thread). Only the rows on screen are
+ * composed.
  */
 @Composable
 fun ListScreen(
@@ -54,9 +55,21 @@ fun ListScreen(
     onToggleExisting: () -> Unit,
     onFix: (StepStatus) -> Unit,
     onCancel: () -> Unit,
+    onStartSync: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
+    var syncing by remember { mutableStateOf(false) }
+    if (syncing) {
+        SyncDialog(
+            state,
+            onStart = {
+                syncing = false
+                onStartSync()
+            },
+            onDismiss = { syncing = false },
+        )
+    }
     explained?.let { MarksDialog(it.title, it.marks) { explained = null } }
     Column(modifier.fillMaxSize()) {
         Row(
@@ -71,6 +84,13 @@ fun ListScreen(
                 fontWeight = FontWeight(650),
                 letterSpacing = (-0.3).sp,
             )
+            IconButton(onClick = { syncing = true }) {
+                Icon(
+                    painterResource(R.drawable.ic_sync),
+                    contentDescription = stringResource(R.string.sync_button),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             IconButton(onClick = onOpenSettings) {
                 Icon(
                     painterResource(R.drawable.ic_settings),

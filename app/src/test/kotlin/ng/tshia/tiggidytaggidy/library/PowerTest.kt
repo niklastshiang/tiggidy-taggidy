@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.library
 import android.content.Context
 import android.content.Intent
 import android.os.BatteryManager
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -49,5 +50,37 @@ class PowerTest {
         assertTrue(readPluggedIn(context))
         sendSticky(context, status(0))
         assertFalse(readPluggedIn(context))
+    }
+
+    private fun charge(level: Int?, scale: Int?) =
+        Intent(Intent.ACTION_BATTERY_CHANGED).apply {
+            level?.let { putExtra(BatteryManager.EXTRA_LEVEL, it) }
+            scale?.let { putExtra(BatteryManager.EXTRA_SCALE, it) }
+        }
+
+    @Test
+    fun theChargeIsLevelOverScaleInWholePercentRoundedDown() {
+        assertEquals(20, batteryPercent(charge(20, 100)))
+        assertEquals(21, batteryPercent(charge(21, 100)))
+        assertEquals(49, batteryPercent(charge(127, 255)))
+        assertEquals(100, batteryPercent(charge(255, 255)))
+        assertEquals(0, batteryPercent(charge(0, 100)))
+        assertEquals(100, batteryPercent(charge(300, 100)))
+    }
+
+    @Test
+    fun anUnknownChargeReadsAsZeroSoARunThatStopsAtALowChargeStops() {
+        assertEquals(0, batteryPercent(null))
+        assertEquals(0, batteryPercent(Intent(Intent.ACTION_BATTERY_CHANGED)))
+        assertEquals(0, batteryPercent(charge(50, null)))
+        assertEquals(0, batteryPercent(charge(null, 100)))
+        assertEquals(0, batteryPercent(charge(50, 0)))
+    }
+
+    @Test
+    fun readsTheChargeFromTheStickyBroadcast() {
+        val context = RuntimeEnvironment.getApplication()
+        sendSticky(context, charge(37, 100))
+        assertEquals(37, readBatteryPercent(context))
     }
 }

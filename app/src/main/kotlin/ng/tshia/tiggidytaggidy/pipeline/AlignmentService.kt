@@ -20,6 +20,7 @@ import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
+import ng.tshia.tiggidytaggidy.library.readBatteryPercent
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
 import ng.tshia.tiggidytaggidy.shell.index.IndexingLibrary
@@ -34,7 +35,7 @@ fun coreAligner(modelsDir: File) = Aligner { fd, hint, text, progress, cancel ->
  * The `mediaProcessing` foreground service that runs [AlignmentLoop] (SPEC-pipeline, decision 1a).
  * The job starts it (pipeline-6); it stops itself when the loop ends, on Cancel in its
  * notification, and when the system's time limit for the service type is reached. A second start
- * while it runs is ignored.
+ * while it runs is ignored; whether the run is manual is the first start's.
  */
 open class AlignmentService : Service() {
     /** The cancel request of this service's loop. */
@@ -64,7 +65,8 @@ open class AlignmentService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        val loop = newLoop(handle, PublishingNotice(notifier))
+        val manual = intent?.getBooleanExtra(EXTRA_MANUAL, false) ?: false
+        val loop = newLoop(handle, PublishingNotice(notifier), manual)
         running = scope.launch {
             val end = loop.run()
             Log.i(TAG, "alignment loop ended: $end")
@@ -82,7 +84,11 @@ open class AlignmentService : Service() {
         )
 
     /** The loop with the real library, memory, aligner and plug state; a seam for tests. */
-    internal open fun newLoop(handle: CancelHandle, notice: AlignmentNotice): AlignmentLoop =
+    internal open fun newLoop(
+        handle: CancelHandle,
+        notice: AlignmentNotice,
+        manual: Boolean,
+    ): AlignmentLoop =
         AlignmentLoop(
             IndexingLibrary(MediaLibrary(MediaStoreFiles(this)), songIndexer(this)),
             PipelineMemory(QueueDatabase.shared(this)),
@@ -91,6 +97,8 @@ open class AlignmentService : Service() {
             notice,
             handle,
             includeBacklog = { existingSongsStore(this).workOnExisting },
+            batteryPercent = { readBatteryPercent(this) },
+            manual = manual,
         )
 
     /** The system ends a mediaProcessing service after its time limit: cancel and stop at once. */
@@ -116,6 +124,13 @@ open class AlignmentService : Service() {
         const val ACTION_CANCEL = "ng.tshia.tiggidytaggidy.pipeline.CANCEL_ALIGNMENT"
         private const val TAG = "TiggidyPipeline"
 
+        /**
+         * The boolean extra of the start intent that says the owner started this run with
+         * "Synchronise now": the loop then goes on unplugged (until the charge is low). It lives
+         * only as long as the service; nothing is stored.
+         */
+        const val EXTRA_MANUAL = "ng.tshia.tiggidytaggidy.pipeline.MANUAL"
+
         /** What the notification's Cancel button sends. */
         fun cancelIntent(context: Context): PendingIntent =
             PendingIntent.getService(
@@ -125,9 +140,14 @@ open class AlignmentService : Service() {
                 PendingIntent.FLAG_IMMUTABLE,
             )
 
-        /** Starts the service in the foreground; throws when the system does not allow it. */
-        fun start(context: Context) {
-            context.startForegroundService(Intent(context, AlignmentService::class.java))
+        /**
+         * Starts the service in the foreground; throws when the system does not allow it. A
+         * [manual] start comes from "Synchronise now" and aligns unplugged too.
+         */
+        fun start(context: Context, manual: Boolean = false) {
+            context.startForegroundService(
+                Intent(context, AlignmentService::class.java).putExtra(EXTRA_MANUAL, manual),
+            )
         }
     }
 }

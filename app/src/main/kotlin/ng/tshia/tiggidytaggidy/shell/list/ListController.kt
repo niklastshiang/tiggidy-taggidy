@@ -51,6 +51,7 @@ class ListController(
     private val aligning: StateFlow<AligningNow?>,
     private val scan: suspend () -> ScanResult,
     private val cancelAlignment: () -> Unit,
+    private val synchroniseNow: () -> Unit,
     recordRefusal: (SetupStep) -> Unit,
 ) {
     private val onlyMissing = MutableStateFlow(false)
@@ -115,6 +116,17 @@ class ListController(
 
     /** Cancel on the progress card: the same as the notification's. */
     fun cancel() = cancelAlignment()
+
+    /**
+     * "Start" in the "Synchronise now" dialog: the owner's run begins ([synchroniseNow] on [io]),
+     * then the state is built again.
+     */
+    fun startSync() {
+        scope.launch {
+            withContext(io) { synchroniseNow() }
+            reload()
+        }
+    }
 
     /** A notice's button was pressed: remembers it, then [launch]es its fix. */
     fun fix(status: StepStatus, launch: (Fix) -> Unit) {

@@ -46,6 +46,7 @@ class ListScreenTest {
     private var filter = 0
     private var existing = 0
     private var cancelled = 0
+    private var syncs = 0
     private val loaded = mutableListOf<String>()
 
     private val loader = ThumbnailLoader { name ->
@@ -69,6 +70,7 @@ class ListScreenTest {
                     onToggleExisting = { existing++ },
                     onFix = { fixed += it },
                     onCancel = { cancelled++ },
+                    onStartSync = { syncs++ },
                 )
             }
         }
@@ -384,6 +386,112 @@ class ListScreenTest {
             .onAllNodesWithText("Fehlt, das kann diese Version noch nicht ergänzen")
             .assertCountEquals(3)
         compose.onNodeWithText("Schließen").performClick()
+    }
+
+    private fun openSync(state: ListState = mainState().copy(progress = null)) {
+        show(state)
+        compose.onNodeWithContentDescription("Synchronise now").performClick()
+    }
+
+    @Test
+    fun theSyncButtonSitsLeftOfSettingsAndOpensTheDialogWithoutStarting() {
+        openSync(mainState().copy(progress = null, waitingForAlignment = 3))
+        compose.onNodeWithContentDescription("Settings").assertExists()
+        compose.onNodeWithText("Synchronise now").assertExists()
+        assertEquals(0, syncs)
+    }
+
+    @Test
+    fun theDialogSaysWhatHappensWhatItCostsAndWhenItStops() {
+        openSync(mainState().copy(progress = null, waitingForAlignment = 3))
+        compose
+            .onNodeWithText(
+                "The app looks for new songs, looks up their lyrics and aligns the lyrics of the songs that wait for it.",
+            )
+            .assertExists()
+        compose.onNodeWithText("3 songs are waiting for alignment.").assertExists()
+        compose
+            .onNodeWithText(
+                "Each song takes about 12 minutes, also without the charger. That uses battery and warms the phone.",
+            )
+            .assertExists()
+        compose
+            .onNodeWithText("It stops when the battery reaches 20 % and the phone is not charging.")
+            .assertExists()
+        compose.onAllNodesWithText("The lyrics models", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun oneWaitingSongIsInTheSingular() {
+        openSync(mainState().copy(progress = null, waitingForAlignment = 1))
+        compose.onNodeWithText("1 song is waiting for alignment.").assertExists()
+    }
+
+    @Test
+    fun withNoSongWaitingTheDialogSaysSoInsteadOfACount() {
+        openSync(mainState().copy(progress = null, waitingForAlignment = 0))
+        compose.onNodeWithText("No song is waiting for alignment yet.").assertExists()
+        compose
+            .onAllNodesWithText("are waiting for alignment", substring = true)
+            .assertCountEquals(0)
+    }
+
+    @Test
+    fun withTheModelsMissingTheDialogSaysAlignmentNeedsThem() {
+        val models = notice(SetupStep.MODELS, Fix.DownloadModels(441_000_000L, true, false))
+        openSync(mainState().copy(progress = null, notices = listOf(models)))
+        compose
+            .onNodeWithText(
+                "The lyrics models are not downloaded. Alignment needs them, so only the search for new songs and the lookups run.",
+            )
+            .assertExists()
+    }
+
+    @Test
+    fun startStartsTheRunAndClosesTheDialog() {
+        openSync()
+        compose.onNodeWithText("Start").performClick()
+        assertEquals(1, syncs)
+        compose.onAllNodesWithText("Each song takes", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun cancelClosesTheDialogWithoutStarting() {
+        openSync()
+        compose.onAllNodesWithText("Cancel")[0].performClick()
+        assertEquals(0, syncs)
+        compose.onAllNodesWithText("Each song takes", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun whileAnAlignmentRunsTheDialogSaysSoAndOffersNothingToStart() {
+        openSync(mainState())
+        compose
+            .onNodeWithText("Songs are being aligned right now.", substring = true)
+            .assertExists()
+        compose.onAllNodesWithText("Start").assertCountEquals(0)
+        compose.onNodeWithText("Close").performClick()
+        assertEquals(0, syncs)
+        compose
+            .onAllNodesWithText("Songs are being aligned right now.", substring = true)
+            .assertCountEquals(0)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
+    fun theGermanDialogSpeaksGerman() {
+        val models = notice(SetupStep.MODELS, Fix.DownloadModels(441_000_000L, true, false))
+        show(mainState().copy(progress = null, notices = listOf(models), waitingForAlignment = 2))
+        compose.onNodeWithContentDescription("Jetzt synchronisieren").performClick()
+        compose.onNodeWithText("2 Songs warten auf die Synchronisierung.").assertExists()
+        compose
+            .onNodeWithText("Bei 20 % Akku hört es auf, wenn das Handy nicht lädt.")
+            .assertExists()
+        compose
+            .onNodeWithText("Songtext-Modelle sind nicht heruntergeladen", substring = true)
+            .assertExists()
+        compose.onNodeWithText("Starten").assertExists()
+        compose.onAllNodesWithText("Abbrechen")[0].performClick()
     }
 
     @Test

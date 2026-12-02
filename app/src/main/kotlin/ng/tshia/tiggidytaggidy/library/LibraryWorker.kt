@@ -12,15 +12,9 @@ import androidx.work.WorkerParameters
 import kotlinx.coroutines.CancellationException
 import ng.tshia.tiggidytaggidy.lyrics.HttpLrclibHttp
 import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
-import ng.tshia.tiggidytaggidy.models.FileState
-import ng.tshia.tiggidytaggidy.models.modelStore
-import ng.tshia.tiggidytaggidy.pipeline.AfterRun
-import ng.tshia.tiggidytaggidy.pipeline.AlignmentService
-import ng.tshia.tiggidytaggidy.pipeline.BatteryCheck
-import ng.tshia.tiggidytaggidy.pipeline.BatteryNotifier
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
-import ng.tshia.tiggidytaggidy.pipeline.readBatteryExempt
+import ng.tshia.tiggidytaggidy.pipeline.alignmentStep
 import ng.tshia.tiggidytaggidy.shell.index.IndexRowListener
 import ng.tshia.tiggidytaggidy.shell.index.IndexingLibrary
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
@@ -37,10 +31,11 @@ class LibraryWorker(
     private val newRun: () -> LibraryRun,
     private val scheduler: LibraryScheduler,
     private val notice: PermissionNotice,
-    private val afterRun: () -> Unit = {},
+    private val afterRun: (manual: Boolean) -> Unit = {},
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        val manual = LibraryScheduler.MANUAL_TAG in tags
         var outcome: RunOutcome? = null
         try {
             outcome = newRun().run()
@@ -54,8 +49,8 @@ class LibraryWorker(
             is RunOutcome.PermissionMissing -> notice.show(outcome.missing)
             else -> {
                 notice.clear()
-                // `pipeline`'s step after a run: the battery notice (later the alignment service).
-                afterRun()
+                // `pipeline`'s step after a run: the battery notice, the alignment service.
+                afterRun(manual)
             }
         }
         if (outcome is RunOutcome.HandedOver && outcome.stop == StopReason.BUDGET) {
@@ -66,7 +61,7 @@ class LibraryWorker(
                 } else {
                     ExistingWorkPolicy.KEEP
                 }
-            scheduler.enqueueFollowUp(policy)
+            scheduler.enqueueFollowUp(policy, manual)
         }
         if (LibraryScheduler.TRIGGER_TAG in tags) {
             // The trigger work is running now, so it must not be replaced by itself.
@@ -105,19 +100,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             lyricsWanted = { settingsStore(context).lyricsWanted },
         )
     }
-    private val afterRun by lazy {
-        AfterRun(
-            BatteryCheck(
-                { memory.waiting().size },
-                { readBatteryExempt(context) },
-                BatteryNotifier(context),
-            ),
-            { readPluggedIn(context) },
-            { modelStore(context).state().values.all { it == FileState.Ready } },
-            { AlignmentService.start(context) },
-            { settingsStore(context).lyricsWanted },
-        )
-    }
+    private val afterRun by lazy { alignmentStep(context, memory) }
 
     /** The variant sink (debug switch on) or `pipeline`; read again for every new run. */
     internal fun currentSink(): SongSink = variantSongSink(context) ?: pipeline
@@ -148,8 +131,8 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             newRun,
             LibraryScheduler(WorkManager.getInstance(context)),
             notice,
-        ) {
-            afterRun.run()
+        ) { manual ->
+            afterRun.run(manual)
         }
     }
 }

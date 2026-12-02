@@ -32,17 +32,21 @@ class LibraryScheduler(private val workManager: WorkManager) {
     }
 
     /**
-     * Registers a one-time run for the songs a budget-limited run left; [policy] as for the
-     * trigger.
+     * Registers a one-time run for the songs a budget-limited run left, for Retry and for
+     * "Synchronise now"; [policy] as for the trigger. A [manual] run, the owner's "Synchronise
+     * now", carries [MANUAL_TAG] (a tag belongs to this request only), and the worker's step after
+     * the run then lets the alignment service start unplugged too; a follow-up of a manual run is
+     * manual as well.
      */
-    fun enqueueFollowUp(policy: ExistingWorkPolicy) {
+    fun enqueueFollowUp(policy: ExistingWorkPolicy, manual: Boolean = false) {
         val constraints =
             Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build()
-        val request =
+        val builder =
             OneTimeWorkRequestBuilder<LibraryWorker>()
                 .setConstraints(constraints)
                 .addTag(FOLLOW_UP_TAG)
-                .build()
+        if (manual) builder.addTag(MANUAL_TAG)
+        val request = builder.build()
         workManager.enqueueUniqueWork(FOLLOW_UP_WORK, policy, request)
     }
 
@@ -78,6 +82,9 @@ class LibraryScheduler(private val workManager: WorkManager) {
 
         /** Unique name of the follow-up run. */
         const val FOLLOW_UP_WORK = "library-follow-up"
+
+        /** Tag that marks a one-time run as started by the owner's "Synchronise now". */
+        const val MANUAL_TAG = "library-manual"
 
         /** Tag that marks a run as coming from the follow-up work. */
         const val FOLLOW_UP_TAG = "library-follow-up"

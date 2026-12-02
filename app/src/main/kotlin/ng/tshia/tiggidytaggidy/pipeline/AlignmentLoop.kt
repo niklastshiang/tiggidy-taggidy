@@ -53,6 +53,9 @@ enum class LoopEnd {
     /** The phone was unplugged; the next song waits for the next start. */
     UNPLUGGED,
 
+    /** A run the owner started unplugged and the charge fell to [LOW_BATTERY_PERCENT] or less. */
+    BATTERY_LOW,
+
     /** The owner pressed Cancel. */
     CANCELLED,
 
@@ -64,11 +67,20 @@ enum class LoopEnd {
 }
 
 /**
+ * The charge, in percent, at or below which a manual run stops while the phone is not charging
+ * (SPEC-pipeline, *The service's loop*).
+ */
+const val LOW_BATTERY_PERCENT = 20
+
+/**
  * The foreground service's work (SPEC-pipeline, *The service's loop*): the songs the memory marks
  * as waiting, one at a time, each tried at most once per loop; the plug state is read again before
- * every song. An aligned song is written like synced lyrics, lines without a time as plain text
- * (decision 3a). `NoText` and `LowConfidence` count as nothing found, `Audio` as a failed file,
- * `Model` stops the loop.
+ * every song. A [manual] loop, started by the owner with "Synchronise now", goes on unplugged and
+ * stops instead when [batteryPercent] (read before every song, only while unplugged) is
+ * [LOW_BATTERY_PERCENT] or less; plugged in, the charge does not matter. The loop's own starts keep
+ * the rule "never unplugged". An aligned song is written like synced lyrics, lines without a time
+ * as plain text (decision 3a). `NoText` and `LowConfidence` count as nothing found, `Audio` as a
+ * failed file, `Model` stops the loop.
  */
 class AlignmentLoop(
     private val library: Library,
@@ -79,15 +91,23 @@ class AlignmentLoop(
     private val cancel: CancelHandle,
     private val today: () -> Long = { LocalDate.now().toEpochDay() },
     private val includeBacklog: () -> Boolean = { true },
+    private val batteryPercent: () -> Int = { 100 },
+    private val manual: Boolean = false,
 ) {
-    /** Runs until no song waits, the phone is unplugged, Cancel is pressed or a run must stop. */
+    /**
+     * Runs until no song waits, the phone is unplugged (a manual loop: the charge is low), Cancel
+     * is pressed or a run must stop.
+     */
     suspend fun run(): LoopEnd {
         val tried = mutableSetOf<String>()
         var n = 0
         try {
             while (true) {
                 if (cancel.isCancelled) return LoopEnd.CANCELLED
-                if (!pluggedIn()) return LoopEnd.UNPLUGGED
+                if (!pluggedIn()) {
+                    if (!manual) return LoopEnd.UNPLUGGED
+                    if (batteryPercent() <= LOW_BATTERY_PERCENT) return LoopEnd.BATTERY_LOW
+                }
                 val waiting =
                     memory.waiting(includeBacklog()).filter { it.song.uri.toString() !in tried }
                 val next = waiting.firstOrNull() ?: return LoopEnd.EMPTY

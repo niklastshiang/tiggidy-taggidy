@@ -123,7 +123,10 @@ class AlignmentLoopTest {
         ids.forEach { memory.remember(song(it).uri, STAMP, Memory.Waiting("text $it")) }
     }
 
-    private fun run(): LoopEnd {
+    private var level = mutableListOf<Int>()
+    private val levelsRead = mutableListOf<Int>()
+
+    private fun run(manual: Boolean = false, onAlign: (String) -> Unit = {}): LoopEnd {
         val loop =
             AlignmentLoop(
                 files,
@@ -131,6 +134,7 @@ class AlignmentLoopTest {
                 { fd, hint, text, progress, _ ->
                     check(fd >= 0 && hint == "audio/mpeg")
                     aligned += text
+                    onAlign(text)
                     progress.step(1u, 2u)
                     failure?.let { throw it }
                     result
@@ -139,6 +143,10 @@ class AlignmentLoopTest {
                 notices,
                 cancel,
                 { DAY },
+                batteryPercent = {
+                    (level.removeFirstOrNull() ?: 100).also { levelsRead += it }
+                },
+                manual = manual,
             )
         return runBlocking { loop.run() }
     }
@@ -180,6 +188,79 @@ class AlignmentLoopTest {
         assertEquals(LoopEnd.UNPLUGGED, run())
         assertEquals(listOf("text 1"), aligned)
         assertEquals(Memory.Waiting("text 2"), recall(2))
+    }
+
+    @Test
+    fun anAutomaticLoopNeverLooksAtTheChargeAndStopsWhenUnplugged() {
+        waiting(1, 2)
+        plugged = mutableListOf(true, false)
+        assertEquals(LoopEnd.UNPLUGGED, run(manual = false))
+        assertEquals(emptyList<Int>(), levelsRead)
+        assertEquals(listOf("text 1"), aligned)
+    }
+
+    @Test
+    fun aManualLoopGoesOnUnpluggedUntilNoSongWaits() {
+        waiting(1, 2, 3)
+        plugged = mutableListOf(false, false, false, false)
+        level = mutableListOf(80, 79, 78, 77)
+        assertEquals(LoopEnd.EMPTY, run(manual = true))
+        assertEquals(listOf("text 1", "text 2", "text 3"), aligned)
+        assertEquals(emptyList<WaitingSong>(), memory.waiting())
+        // The charge is read before each song, and once more before the loop sees nothing waits.
+        assertEquals(listOf(80, 79, 78, 77), levelsRead)
+    }
+
+    @Test
+    fun aManualLoopStopsBeforeASongWhenTheChargeIsTwentyOrLessAndUnplugged() {
+        waiting(1, 2, 3)
+        plugged = mutableListOf(false, false, false)
+        level = mutableListOf(21, 20)
+        assertEquals(LoopEnd.BATTERY_LOW, run(manual = true))
+        assertEquals(listOf("text 1"), aligned)
+        assertEquals(Memory.Waiting("text 2"), recall(2))
+        assertEquals(Memory.Waiting("text 3"), recall(3))
+        assertEquals(listOf("clear"), notices.calls.takeLast(1))
+    }
+
+    @Test
+    fun aManualLoopThatStartsWithALowChargeAlignsNothing() {
+        waiting(1)
+        plugged = mutableListOf(false)
+        level = mutableListOf(5)
+        assertEquals(LoopEnd.BATTERY_LOW, run(manual = true))
+        assertEquals(emptyList<String>(), aligned)
+    }
+
+    @Test
+    fun pluggedInTheChargeDoesNotMatterAndIsNotRead() {
+        waiting(1, 2)
+        plugged = mutableListOf(true, true, true)
+        level = mutableListOf(3, 3, 3)
+        assertEquals(LoopEnd.EMPTY, run(manual = true))
+        assertEquals(listOf("text 1", "text 2"), aligned)
+        assertEquals(emptyList<Int>(), levelsRead)
+    }
+
+    @Test
+    fun aManualLoopStillStopsOnCancel() {
+        waiting(1, 2)
+        plugged = mutableListOf(false, false)
+        assertEquals(LoopEnd.CANCELLED, run(manual = true) { cancel.cancel() })
+        assertEquals(listOf("text 1"), aligned)
+    }
+
+    @Test
+    fun aSongThatGetsItsTextDuringTheRunIsAlignedInTheSameManualRunUnplugged() {
+        waiting(1)
+        plugged = mutableListOf(false, false, false)
+        // While song 1 is aligned, the job's lookups hand song 2 over as waiting.
+        val end =
+            run(manual = true) { text ->
+                if (text == "text 1") waiting(2)
+            }
+        assertEquals(LoopEnd.EMPTY, end)
+        assertEquals(listOf("text 1", "text 2"), aligned)
     }
 
     @Test
