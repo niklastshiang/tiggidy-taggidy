@@ -260,10 +260,11 @@
     <string name="settings_work_existing_sub">New songs always come first.</string>
     <string name="settings_interval_title">Check for new songs every</string>
     <string name="settings_interval_15">15 min</string>
-    <string name="settings_interval_30">30 min</string>
     <string name="settings_interval_60">1 h</string>
-    <string name="settings_interval_120">2 h</string>
     <string name="settings_interval_240">4 h</string>
+    <string name="settings_interval_720">12 h</string>
+    <string name="settings_interval_1440">1 day</string>
+    <string name="settings_interval_10080">1 week</string>
     <string name="settings_models_title">Lyrics models</string>
     <string name="settings_model_aligner">Aligner (MMS)</string>
     <string name="settings_model_separation">Vocal separation (Demucs)</string>

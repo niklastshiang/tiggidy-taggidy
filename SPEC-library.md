@@ -83,7 +83,9 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
   not use the constraint "charging". (The library-1 spike blamed "charging" for a job that did not
   start; the job-start spike found the real cause: the app had no `INTERNET` permission.)
 - **Check interval, a setting** (owner, 2026-11-29): the periodic run's interval is set by the
-  user: 15 minutes (the default, WorkManager's minimum), 30 minutes, 1 hour, 2 hours or 4 hours.
+  user: 15 minutes (the default, WorkManager's minimum), 1 hour, 4 hours, 12 hours, 1 day or 1 week
+  (owner, 2026-12-02: up to once a week, fewer steps; 30 minutes and 2 hours went, a stored one
+  reads as the default).
   A shorter interval means work starts sooner after the phone is plugged in; a longer one means
   fewer wake-ups while it is not. Changing it re-schedules the periodic run at once
   (`ExistingPeriodicWorkPolicy.UPDATE`); the value survives restarts.

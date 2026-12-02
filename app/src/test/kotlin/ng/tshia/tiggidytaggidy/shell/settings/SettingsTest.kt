@@ -103,9 +103,9 @@ class SettingsTest {
         assertFalse(existingSongsStore(context).workOnExisting)
         assertEquals(CheckInterval.HOUR_1, checkIntervalStore(context).interval)
         existingSongsStore(context).workOnExisting = true
-        checkIntervalStore(context).interval = CheckInterval.MIN_30
+        checkIntervalStore(context).interval = CheckInterval.HOUR_4
         assertTrue(settings.workOnExisting)
-        assertEquals(CheckInterval.MIN_30, settings.interval)
+        assertEquals(CheckInterval.HOUR_4, settings.interval)
     }
 
     @Test

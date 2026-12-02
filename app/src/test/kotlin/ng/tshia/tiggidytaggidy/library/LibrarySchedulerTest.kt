@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.library
 import android.content.Context
 import android.provider.MediaStore
 import androidx.work.Configuration
+import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.WorkInfo
@@ -45,7 +46,7 @@ class LibrarySchedulerTest {
 
     @Test
     fun startCreatesBothUniqueWorks() {
-        scheduler.start(CheckInterval.MIN_30)
+        scheduler.start(CheckInterval.HOUR_1)
         assertEquals(1, infos(LibraryScheduler.TRIGGER_WORK).size)
         assertEquals(1, infos(LibraryScheduler.PERIODIC_WORK).size)
     }
@@ -64,13 +65,24 @@ class LibrarySchedulerTest {
 
     @Test
     fun periodicRunsAtTheIntervalOnUnmeteredWithoutCharging() {
-        scheduler.start(CheckInterval.HOUR_2)
+        scheduler.start(CheckInterval.HOUR_12)
         val info = infos(LibraryScheduler.PERIODIC_WORK).single()
-        assertEquals(TimeUnit.HOURS.toMillis(2), repeatMillis())
+        assertEquals(TimeUnit.HOURS.toMillis(12), repeatMillis())
         assertEquals(NetworkType.UNMETERED, info.constraints.requiredNetworkType)
         assertFalse(info.constraints.requiresCharging())
         assertTrue(info.constraints.contentUriTriggers.isEmpty())
         assertFalse(LibraryScheduler.TRIGGER_TAG in info.tags)
+    }
+
+    @Test
+    fun everyIntervalReachesWorkManagerExactlyWithoutAFlex() {
+        CheckInterval.entries.forEach { interval ->
+            scheduler.schedulePeriodic(interval, ExistingPeriodicWorkPolicy.UPDATE)
+            val info = infos(LibraryScheduler.PERIODIC_WORK).single().periodicityInfo!!
+            assertEquals(TimeUnit.MINUTES.toMillis(interval.minutes), info.repeatIntervalMillis)
+            assertEquals(info.repeatIntervalMillis, info.flexIntervalMillis)
+        }
+        assertEquals(TimeUnit.DAYS.toMillis(7), repeatMillis())
     }
 
     @Test

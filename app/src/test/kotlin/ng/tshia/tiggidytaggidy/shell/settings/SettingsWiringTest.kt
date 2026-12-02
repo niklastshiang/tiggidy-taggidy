@@ -59,14 +59,14 @@ class SettingsWiringTest {
     fun theIntervalIsStoredAndThePeriodicRunScheduledAgain() {
         WorkManagerTestInitHelper.initializeTestWorkManager(app)
         LibraryScheduler(WorkManager.getInstance(app)).start(CheckInterval.DEFAULT)
-        controller().setInterval(CheckInterval.HOUR_2)
-        assertEquals(CheckInterval.HOUR_2, checkIntervalStore(app).interval)
+        controller().setInterval(CheckInterval.HOUR_12)
+        assertEquals(CheckInterval.HOUR_12, checkIntervalStore(app).interval)
         val info =
             WorkManager.getInstance(app)
                 .getWorkInfosForUniqueWork(LibraryScheduler.PERIODIC_WORK)
                 .get()
                 .single()
-        assertEquals(TimeUnit.HOURS.toMillis(2), info.periodicityInfo!!.repeatIntervalMillis)
+        assertEquals(TimeUnit.HOURS.toMillis(12), info.periodicityInfo!!.repeatIntervalMillis)
     }
 
     @Test

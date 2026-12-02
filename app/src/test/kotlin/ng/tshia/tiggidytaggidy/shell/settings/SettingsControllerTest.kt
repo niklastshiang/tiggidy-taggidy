@@ -106,9 +106,9 @@ class SettingsControllerTest {
 
     @Test
     fun theIntervalGoesThroughTheSchedulerAction() {
-        controller.setInterval(CheckInterval.HOUR_2)
-        assertEquals(listOf(CheckInterval.HOUR_2), intervals)
-        assertEquals(CheckInterval.HOUR_2, controller.state.value!!.interval)
+        controller.setInterval(CheckInterval.HOUR_12)
+        assertEquals(listOf(CheckInterval.HOUR_12), intervals)
+        assertEquals(CheckInterval.HOUR_12, controller.state.value!!.interval)
     }
 
     @Test

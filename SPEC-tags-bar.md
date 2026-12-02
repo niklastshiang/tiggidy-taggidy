@@ -70,6 +70,8 @@ round; `check_bar` gets the quality result as a plain `bool`).
     reading): Blues, Brass & Military, Children's, Classical, Electronic, Folk, World, & Country,
     Funk / Soul, Hip Hop, Jazz, Latin, Non-Music, Pop, Reggae, Rock, Stage & Screen; plus Dance,
     Electronica, Rap, R&B, Metal, Alternative, Indie.
+    Known gap (owner, 2026-12-02: left until `genre-mood`): the list is English only, so a top
+    category in another language ("Электронная музыка", "Elektronisch") counts as a subgenre.
   - Mood: non-empty. BPM: > 0.
   - Synced lyrics: `lyrics_done` for the embedded lyrics (the `.lrc` is not read, as in
     SPEC-pipeline).

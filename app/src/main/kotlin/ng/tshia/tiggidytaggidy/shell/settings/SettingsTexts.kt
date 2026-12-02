@@ -28,10 +28,11 @@ internal val CheckInterval.label: Int
     get() =
         when (this) {
             CheckInterval.MIN_15 -> R.string.settings_interval_15
-            CheckInterval.MIN_30 -> R.string.settings_interval_30
             CheckInterval.HOUR_1 -> R.string.settings_interval_60
-            CheckInterval.HOUR_2 -> R.string.settings_interval_120
             CheckInterval.HOUR_4 -> R.string.settings_interval_240
+            CheckInterval.HOUR_12 -> R.string.settings_interval_720
+            CheckInterval.DAY_1 -> R.string.settings_interval_1440
+            CheckInterval.WEEK_1 -> R.string.settings_interval_10080
         }
 
 /** The grouping's button text. */

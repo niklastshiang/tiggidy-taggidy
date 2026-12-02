@@ -15,7 +15,7 @@ stores and draws them.
 and `Download/` against the owner's bar: new songs on top, grouped by calendar week, the songs that
 were there at the setup below them, foldable into one line. A song opens to its cover, its tags and
 a quality traffic light. The settings say what belongs to the bar, and what the user drops is
-neither counted nor worked on. The only action in V1 is "Retry" for a song with nothing found or a
+neither counted nor worked on. The actions in V1 are "Synchronise now" (owner, 2026-12-02) and "Retry" for a song with nothing found or a
 failure.
 
 The user opens the app to check, not to work: the work happens in the background (`library`'s job,
@@ -57,10 +57,23 @@ decision 1); 7. the consent to the model download, with its size (441 MB) and "W
 - **Existing songs:** the songs found by the first scan, one group below the new ones. Folded, it
   is one line: "<n> songs · <k> meet the bar · most common gap: <item>"; a tap unfolds it. Unfolded,
   it is sorted like the new songs. The folded state is kept across starts.
+- **Synchronise now** (owner, 2026-12-02): a button in the list's top bar. It asks first, in a
+  dialog that says what happens and what it costs (how many songs wait, about 12 minutes of
+  work per song, also without the charger: battery and heat); after "Start" it runs the job's
+  work at once (new songs found, lyrics looked up) and then aligns the waiting songs in
+  `pipeline`'s service whether the phone is plugged in or not (SPEC-pipeline, "The service's
+  loop"). It ends when no song waits, on Cancel (the progress card, the notification), or when
+  the battery falls to 20 % while unplugged (confirmed by the owner, 2026-12-02: with hundreds
+  of existing songs waiting an unattended run would otherwise drain the phone).
 - **A row:** title (else the file name), artist, a small cover (decision 9), and one mark per item
   of the bar: met, missing, or missing and greyed when no module of this version can fill it yet
   (V1: everything but lyrics). The row's lyrics state also shows "waiting for alignment", "nothing
   found (asked again on <date>)" and "failed".
+- **What the marks mean** (owner, 2026-12-02: the strip is not self-explaining): a tap on a
+  row's strip and its line opens a sheet with every chosen item of the bar and its state for
+  this song, and the legend of the three marks (met; missing, the app fills it; missing, this
+  version cannot fill it yet). The rest of the row opens the song as before; the song view's
+  strip opens the same sheet.
 - **Filter:** "Only songs that miss something" (off by default).
 
 ### A song
@@ -81,7 +94,12 @@ missing item of the bar is marked as in the list. "Retry" shows for a song whose
   BPM, synced lyrics, quality if decision 2 makes it an item); all on by default.
 - **Grouping of new songs:** week (default), day, month.
 - **Also work on existing songs:** on by default (the `library` delta below).
-- **Check interval:** 15 min to 4 h (SPEC-library; moves here from the debug screen).
+- **Check interval:** 15 min, 1 h, 4 h, 12 h, 1 day or 1 week (SPEC-library; moves here from
+  the debug screen; owner, 2026-12-02: up to once a week, fewer steps).
+- **Colours** (owner, 2026-12-02): the app's colour, one of six given ones (violet, the
+  default, blue, teal, green, orange, graphite; each with a prepared light and dark scheme, no
+  library that derives schemes), or the system's Material You colours. The quality tints and
+  the notice's amber stay as they are in all of them.
 - **Models:** a row per model (the aligner, the vocal separation) with its state and size and
   "Download" (with the consent); one button below them, "Delete models", deletes all of them
   (owner, 2026-12-02: one button, since the alignment needs both).
@@ -140,7 +158,8 @@ flexible top app bars, `FloatingToolbar` (named as stable in the 1.5.0 notes; ea
 against the API reference when it is first used). `LoadingIndicator` and `MaterialShapes` are still
 experimental and are not used without the owner (Boundaries). Edge to edge with insets handled on
 every screen (library-5 found the debug screens drawing under the status bar). Light and dark
-follow the system. The screens are drawn first and built only after the owner approved the
+follow the system. Back is the system's predictive back gesture, with the
+previous screen showing behind the one that leaves (owner, 2026-12-02). The screens are drawn first and built only after the owner approved the
 drawings (owner, 2026-11-29; how: decision 8).
 
 ## Changes in other modules
@@ -221,7 +240,7 @@ settings and return values, tested without Compose. Android calls stay in thin a
   text in resources; check each screen against its approved drawing.
 - **Ask first:** a new dependency (navigation, image loading); an experimental Material API
   (`@OptIn(ExperimentalMaterial3ExpressiveApi::class)`); an action beyond Retry; a new setting.
-- **Never:** edit tags, lyrics or covers by hand in V1; start alignment from the app outside
+- **Never:** edit tags, lyrics or covers by hand in V1; start alignment from the app outside "Synchronise now" and
   `pipeline`'s rules; touch a song outside `library`'s scope.
 
 ## Success Criteria

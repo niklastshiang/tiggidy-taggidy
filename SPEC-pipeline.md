@@ -79,7 +79,10 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
 - **The service's loop:** the job starts the service when it is plugged in, songs need alignment,
   the models are ready and the start is allowed; the service takes the songs the memory marks as
   waiting, one at a time, re-reads the plug state between songs, and stops when the queue has none left, the phone is
-  unplugged, or after the cancel button in its notification. It never runs while unplugged.
+  unplugged, or after the cancel button in its notification. It never runs while unplugged, with one exception (owner,
+  2026-12-02): a run the user started with "Synchronise now" in the app (SPEC-app-shell) aligns
+  unplugged too, until no song waits, Cancel, or the battery falls to 20 % while unplugged; the
+  job's own starts keep the rule.
 - **Models:** no alignment without the downloaded files; a song that needs them waits. Asking for
   the download is `app-shell`'s (the consent screen).
 - **Errors:** `LyricsError::NoText` and `LowConfidence` (owner, 2026-12-02: option a) → no lyrics

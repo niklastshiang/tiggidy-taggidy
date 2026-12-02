@@ -168,15 +168,35 @@ class SettingsScreenTest {
         compose.onNodeWithText("Check for new songs every").assertExists()
         compose.onAllNodesWithText("1 h").assertCountEquals(1)
         compose.onNodeWithText("15 min").assertExists()
-        compose.onNodeWithText("4 h").assertExists()
+        compose.onNodeWithText("1 week").assertExists()
         compose.onNodeWithContentDescription("Check for new songs every").performSemanticsAction(
             SemanticsActions.SetProgress,
         ) {
-            it(3f)
+            it(2f)
         }
         compose.waitForIdle()
-        assertEquals(CheckInterval.HOUR_2, intervals.lastOrNull())
-        compose.onAllNodesWithText("2 h").assertCountEquals(1)
+        assertEquals(CheckInterval.HOUR_4, intervals.lastOrNull())
+        compose.onAllNodesWithText("4 h").assertCountEquals(1)
+    }
+
+    @Test
+    fun theIntervalSliderCoversAllSixStepsWithALabelEach() {
+        show(state())
+        val labels = listOf("15 min", "1 h", "4 h", "12 h", "1 day", "1 week")
+        labels.forEachIndexed { step, label ->
+            compose
+                .onNodeWithContentDescription("Check for new songs every")
+                .performSemanticsAction(
+                    SemanticsActions.SetProgress,
+                ) {
+                    it(step.toFloat())
+                }
+            compose.waitForIdle()
+            assertEquals(CheckInterval.entries[step], intervals.lastOrNull())
+            compose
+                .onAllNodesWithText(label)
+                .assertCountEquals(if (step == 0 || step == 5) 2 else 1)
+        }
     }
 
     @Test

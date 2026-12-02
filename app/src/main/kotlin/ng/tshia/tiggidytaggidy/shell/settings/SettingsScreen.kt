@@ -274,7 +274,10 @@ private fun GroupingButtons(selected: Grouping, onChange: (Grouping) -> Unit) {
     }
 }
 
-/** "Check for new songs every": the interval chosen on a slider with five steps. */
+/**
+ * "Check for new songs every": the interval chosen on a slider with a step for every
+ * [CheckInterval].
+ */
 @Composable
 private fun IntervalSlider(interval: CheckInterval, onChange: (CheckInterval) -> Unit) {
     val entries = CheckInterval.entries

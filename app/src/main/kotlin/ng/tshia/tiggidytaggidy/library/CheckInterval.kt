@@ -4,13 +4,17 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 
-/** How often the periodic run looks for new songs (SPEC-library, "Check interval"). */
+/**
+ * How often the periodic run looks for new songs (SPEC-library, "Check interval"): 15 minutes up to
+ * one week. The names are stored, so existing ones never change.
+ */
 enum class CheckInterval(val minutes: Long) {
     MIN_15(15),
-    MIN_30(30),
     HOUR_1(60),
-    HOUR_2(120),
-    HOUR_4(240);
+    HOUR_4(240),
+    HOUR_12(720),
+    DAY_1(1_440),
+    WEEK_1(10_080);
 
     companion object {
         /** WorkManager's minimum. */

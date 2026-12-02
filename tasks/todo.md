@@ -665,6 +665,43 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
   on return and after actions.
 - **Not verified without the phone:** the look, the download from the consent, the fixes.
 
+### Owner's changes while trying the app on the Pixel 6 (2026-12-02)
+
+The app was installed over the old debug build (the database went from version 2 to 3 on the
+phone) and the owner went through the setup to the list and a song; a screenshot of the song view
+shows a real cover, the strip and the tags as drawn. Asked for, in the owner's words:
+
+- [x] The check interval's slider up to once a week ("den Regler bis 1 x pro Woche"), then
+      fewer steps ("können auch etwas weniger sein"): 15 min, 1 h, 4 h, 12 h, 1 day, 1 week (the
+      steps are my choice; 30 min and 2 h went). SPEC-library, SPEC-app-shell. **Done:**
+      `CheckInterval` has the six values (a stored removed name reads as the default);
+      WorkManager gets each exactly, its default flex equals the interval (tested for all six).
+- [ ] A setting for the system's Material You colours ("Style soll sich auch an Material You
+      Farben orientieren können"). SPEC-app-shell, "Settings".
+- [ ] The predictive back gesture with its animation ("diese hübsche Zurück-Geste"): today the
+      shell uses a plain `BackHandler`. SPEC-app-shell, "Look".
+- [ ] The app's colour as a setting ("man soll die Farbe der App einstellen können"). Decided
+      (owner): a few given colours, no library. Six: violet (default), blue, teal, green,
+      orange and, instead of the pink I first proposed (owner: "Pink ersetzen"), graphite.
+- [ ] The strip of segments under a song is not self-explaining. Decided (owner): a tap on the
+      strip opens an explanation (SPEC-app-shell, "What the marks mean").
+- [ ] "Synchronise now" ("Es gibt auch keinen Jetzt Synchronisieren-Button, oder?"). Decided
+      (owner): a button that also aligns without the charger, with a warning about the duration
+      (SPEC-app-shell, "Synchronise now"; SPEC-pipeline, the service's loop). It stops at 20 % battery while
+      unplugged (my addition, confirmed by the owner).
+
+- **Seen by the owner on the phone:** "Raw To The Floor" (Evil Activities, a Dutch act) shows a
+  Cyrillic genre and album artist. Read from the phone's index: the file itself carries
+  `genre` "Электронная музыка" ("electronic music") and `album_artist` "Разные исполнители"
+  ("various artists"), valid Russian, so the tags were written that way by wherever the file
+  came from; the app reads them correctly. The flaw it exposes is in the bar: the subgenre rule
+  (SPEC-tags-bar) only knows the English top categories, so "electronic music" in Russian
+  counts as a subgenre and the item reads as met. **Decided (owner, 2026-12-02): left as it
+  is until `genre-mood`**, which finds the genre itself; whether it may replace such a tag is
+  the backlog's "Permission to overwrite existing tags".
+- **The Pixel 6 holds 4 songs in scope**, not the owner's 724: the first scan's time
+  (criterion 3) cannot be measured on it. The queue still has 13 rows of songs that are gone.
+
 ## lyrics (SPEC-lyrics.md)
 
 Plan: `tasks/plan.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Spike data:
@@ -1520,6 +1557,32 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       the song has none synced (SPEC-pipeline, `AlreadyDone`); it becomes real with `identify`,
       `cover` and `genre-mood`, which fill tags. Open: one switch or one per item, the default
       (off = fill gaps only), and where the app says it (setup, settings, the song view).
+- [ ] **Several covers in one file:** when a song carries more than one picture, the song view
+      lets the user swipe through them, clearly marked, and pick another one as the cover ("per
+      Wischen durchwechseln, um ein anderes festzulegen"). The owner does not know whether such
+      files exist in the library. Picking one writes the file, which is editing by hand (out of
+      V1, SPEC-app-shell "Out of Scope"); `tags` reads only the chosen front cover today
+      (`read_cover`), so it would first have to count and return all pictures. Open: whether
+      looking through them (without picking) should come earlier; how many of the owner's songs
+      have several pictures (a count over the library answers it).
+- [ ] **The synced lyrics in Material 3 Expressive style** (owner, 2026-12-02: "der Stil der
+      synchronisierten Songtexte soll auch im Material 3 Expressive sein"). Today the song view
+      lists the lines plainly, a time and the text. Open: what "expressive" means here (type,
+      shapes, emphasis of timed against untimed lines, motion when the part unfolds), and whether
+      it goes together with the idea of running lyrics (`docs/intent/tiggidy-taggidy.md`); it
+      gets a drawing first, as the other screens did.
+- [ ] **More tags as optional items of the bar** (owner, 2026-12-02): find out, as a best
+      guess, what else songs carry as tags and what of it the app could work out, and offer
+      those as further items the user can switch on, not on by default ("als mögliches Kriterium
+      noch aufnehmen, aber nicht unbedingt als Standardeinstellung"). Not researched yet; a first
+      list from memory, to be checked against real sources (MusicBrainz, the Essentia models,
+      the tag formats `lofty` writes) when it is taken up:
+      from a lookup (`identify`): album artist, disc number, the full release date, composer,
+      label, ISRC, the MusicBrainz ids, the release type, explicit; from the audio (`tempo`,
+      `genre-mood` and their kind): key, ReplayGain/loudness, language of the lyrics,
+      danceability/energy, instrumental or vocal; from the file: unsynced lyrics.
+      Open: which of them have a reliable source, and that the bar's settings then need an
+      "off by default" state per item (today every item is on by default).
 - [ ] **A clean-up mode for lyrics:** remove the irrelevant extras that LRCLIB texts sometimes
       carry ("so irrelevante Infos, die manchmal von LRCLib kommen"). Today `lyrics` only drops
       empty lines and lines wholly in square brackets from the text given to the aligner
