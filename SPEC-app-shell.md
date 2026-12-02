@@ -107,10 +107,17 @@ missing item of the bar is marked as in the list. "Retry" shows for a song whose
 - **Also work on existing songs:** on by default (the `library` delta below).
 - **Check interval:** 15 min, 1 h, 4 h, 12 h, 1 day or 1 week (SPEC-library; moves here from
   the debug screen; owner, 2026-12-02: up to once a week, fewer steps).
-- **Colours** (owner, 2026-12-02): the app's colour, one of six given ones (violet, the
-  default, blue, teal, green, orange, graphite; each with a prepared light and dark scheme, no
-  library that derives schemes), or the system's Material You colours. The quality tints and
-  the notice's amber stay as they are in all of them.
+- **Colours** (owner, 2026-12-02, changed the same day: "Ich mochte die Einstellung von der
+  Farbe vorher mehr"): three choices in one control: the original style (the app's violet
+  scheme, the default), the system's Material You colours, or an own colour. The own colour is
+  picked on a hue slider that moves in fixed blocks, not freely (owner: "feste Blöcke von
+  Farben"): twelve hues around the colour circle (OKLCH hue 15.5 + 30 × i, so the app's violet,
+  285.5, is one of them), each block shown in its colour. The scheme for
+  a block, light and dark, is derived in the app from the violet scheme by rotating the hue in
+  OKLCH and then holding every text role to a contrast of 4.5:1, the method the six given
+  colours of the first version were prepared with; no library. The six given colours (blue,
+  teal, green, orange, graphite) are gone; a stored one becomes the own colour's nearest block.
+  The quality tints and the notice's amber stay as they are in all of them.
 - **Models:** a row per model (the aligner, the vocal separation) with its state and size and
   "Download" (with the consent); one button below them, "Delete models", deletes all of them
   (owner, 2026-12-02: one button, since the alignment needs both).

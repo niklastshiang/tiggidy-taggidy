@@ -1,24 +1,30 @@
 package ng.tshia.tiggidytaggidy.shell.settings
 
 import android.text.format.Formatter
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.unit.dp
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
@@ -38,6 +44,7 @@ class SettingsScreenTest {
     private val groupings = mutableListOf<Grouping>()
     private val qualities = mutableListOf<CoverQuality>()
     private val coloursChosen = mutableListOf<ColourSource>()
+    private val blocksChosen = mutableListOf<Int>()
     private val existing = mutableListOf<Boolean>()
     private val checks = mutableListOf<Boolean>()
     private val intervals = mutableListOf<CheckInterval>()
@@ -60,7 +67,8 @@ class SettingsScreenTest {
         off: Set<BarItem> = setOf(BarItem.BPM),
         grouping: Grouping = Grouping.WEEK,
         coverQuality: CoverQuality = CoverQuality.NICE,
-        colours: ColourSource = ColourSource.APP,
+        colours: ColourSource = ColourSource.ORIGINAL,
+        colourBlock: Int = ColourBlocks.VIOLET,
         checkLyrics: Boolean = false,
         consented: Boolean = true,
         onDisk: Boolean = true,
@@ -75,6 +83,7 @@ class SettingsScreenTest {
             grouping = grouping,
             coverQuality = coverQuality,
             colours = colours,
+            colourBlock = colourBlock,
             workOnExisting = true,
             checkLyrics = checkLyrics,
             interval = CheckInterval.HOUR_1,
@@ -95,6 +104,7 @@ class SettingsScreenTest {
                     onGrouping = { groupings += it },
                     onCoverQuality = { qualities += it },
                     onColours = { coloursChosen += it },
+                    onColourBlock = { blocksChosen += it },
                     onWorkOnExisting = { existing += it },
                     onCheckLyrics = { checks += it },
                     onInterval = { intervals += it },
@@ -190,54 +200,143 @@ class SettingsScreenTest {
         assertEquals(emptyList<Grouping>(), groupings)
     }
 
-    private val swatches =
+    private val blockNames =
         listOf(
-            "Violet" to ColourSource.APP,
-            "Blue" to ColourSource.BLUE,
-            "Teal" to ColourSource.TEAL,
-            "Green" to ColourSource.GREEN,
-            "Orange" to ColourSource.ORANGE,
-            "Graphite" to ColourSource.GRAPHITE,
+            "Red",
+            "Orange",
+            "Amber",
+            "Olive",
+            "Green",
+            "Mint",
+            "Teal",
+            "Cyan",
+            "Blue",
+            "Violet",
+            "Purple",
+            "Pink",
         )
 
-    @Test
-    fun theColoursAreSixSwatchesAndMaterialYouWithTheChosenOneSelected() {
-        show(state(colours = ColourSource.BLUE))
-        compose.onNodeWithText("Colours").assertExists()
-        for ((name, source) in swatches) {
-            val node = compose.onNodeWithContentDescription(name)
-            if (source == ColourSource.BLUE) node.assertIsSelected() else node.assertIsNotSelected()
+    private fun pick(block: Int, description: String = "Own colour") =
+        compose.onNodeWithContentDescription(description).performSemanticsAction(
+            SemanticsActions.SetProgress,
+        ) {
+            it(block.toFloat())
         }
-        compose.onNodeWithText("Material You").assertIsNotSelected()
-    }
 
     @Test
-    fun aTapOnASwatchChoosesItAndTheChosenOneChangesNothing() {
-        show(state(colours = ColourSource.APP))
-        compose.onNodeWithContentDescription("Violet").performClick()
-        assertEquals(emptyList<ColourSource>(), coloursChosen)
-        for ((name, _) in swatches.drop(1)) compose
-            .onNodeWithContentDescription(name)
-            .performClick()
-        assertEquals(swatches.drop(1).map { it.second }, coloursChosen)
-    }
-
-    @Test
-    fun materialYouIsItsOwnOptionAndTheSwatchesThenShowNoSelection() {
+    fun theColoursAreThreeConnectedButtonsWithTheChosenOneOn() {
         show(state(colours = ColourSource.MATERIAL_YOU))
-        compose.onNodeWithText("Material You").assertIsSelected()
-        for ((name, _) in swatches) compose.onNodeWithContentDescription(name).assertIsNotSelected()
-        compose.onNodeWithText("Material You").performClick()
-        assertEquals(emptyList<ColourSource>(), coloursChosen)
-        compose.onNodeWithContentDescription("Teal").performClick()
-        assertEquals(listOf(ColourSource.TEAL), coloursChosen)
+        compose.onNodeWithText("Colours").assertExists()
+        compose.onNodeWithText("Original").assertIsOff()
+        compose.onNodeWithText("Material You").assertIsOn()
+        compose.onNodeWithText("Own colour").assertIsOff()
     }
 
     @Test
-    fun aTapOnMaterialYouChoosesIt() {
-        show(state(colours = ColourSource.GREEN))
+    fun aTapOnAButtonChoosesItAndTheChosenOneChangesNothing() {
+        show(state(colours = ColourSource.ORIGINAL))
+        compose.onNodeWithText("Original").performClick()
+        assertEquals(emptyList<ColourSource>(), coloursChosen)
         compose.onNodeWithText("Material You").performClick()
-        assertEquals(listOf(ColourSource.MATERIAL_YOU), coloursChosen)
+        compose.onNodeWithText("Own colour").performClick()
+        assertEquals(listOf(ColourSource.MATERIAL_YOU, ColourSource.OWN), coloursChosen)
+    }
+
+    private fun assertNoPicker() {
+        compose.onAllNodesWithContentDescription("Own colour").assertCountEquals(0)
+        compose.onAllNodesWithTag("hue-thumb", useUnmergedTree = true).assertCountEquals(0)
+        compose.onNodeWithText("Violet").assertDoesNotExist()
+    }
+
+    @Test
+    fun thereIsNoPickerWithTheOriginalStyle() {
+        show(state(colours = ColourSource.ORIGINAL))
+        assertNoPicker()
+    }
+
+    @Test
+    fun thereIsNoPickerWithMaterialYou() {
+        show(state(colours = ColourSource.MATERIAL_YOU))
+        assertNoPicker()
+    }
+
+    @Test
+    fun thePickerIsOneSliderWhoseStateNamesTheChosenColour() {
+        show(state(colours = ColourSource.OWN, colourBlock = ColourBlocks.VIOLET))
+        compose.onAllNodesWithContentDescription("Own colour").assertCountEquals(1)
+        compose
+            .onNodeWithContentDescription("Own colour")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Violet"))
+            .assert(
+                SemanticsMatcher.expectValue(
+                    SemanticsProperties.ProgressBarRangeInfo,
+                    ProgressBarRangeInfo(ColourBlocks.VIOLET.toFloat(), 0f..11f, 10),
+                ),
+            )
+        // The name is also written next to the slider, and the chosen block is marked by a thumb
+        // with a check, so the choice is not carried by colour alone.
+        compose.onNodeWithText("Violet").assertExists()
+        compose.onAllNodesWithTag("hue-thumb", useUnmergedTree = true).assertCountEquals(1)
+    }
+
+    @Test
+    fun everyBlockIsReachedByTheSliderAndReportedWithItsName() {
+        show(state(colours = ColourSource.OWN, colourBlock = 0))
+        assertEquals(12, blockNames.size)
+        for ((block, name) in blockNames.withIndex()) {
+            if (block != 0) pick(block)
+            compose.waitForIdle()
+            if (block != 0) assertEquals(block, blocksChosen.last())
+            compose
+                .onNodeWithContentDescription("Own colour")
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, name))
+        }
+        assertEquals((1..11).toList(), blocksChosen)
+    }
+
+    @Test
+    fun theSliderStepsWithTheAccessibilityIncreaseAndDecreaseActions() {
+        show(state(colours = ColourSource.OWN, colourBlock = 5))
+        compose.onNodeWithContentDescription("Own colour").performSemanticsAction(
+            SemanticsActions.SetProgress,
+        ) {
+            it(6f)
+        }
+        compose.onNodeWithContentDescription("Own colour").performSemanticsAction(
+            SemanticsActions.SetProgress,
+        ) {
+            it(5f)
+        }
+        compose.waitForIdle()
+        assertEquals(listOf(6, 5), blocksChosen)
+    }
+
+    @Test
+    fun aValueBetweenTwoBlocksSnapsToABlock() {
+        show(state(colours = ColourSource.OWN, colourBlock = 0))
+        compose.onNodeWithContentDescription("Own colour").performSemanticsAction(
+            SemanticsActions.SetProgress,
+        ) {
+            it(3.4f)
+        }
+        compose.waitForIdle()
+        assertEquals(listOf(3), blocksChosen)
+    }
+
+    @Test
+    fun theSliderIsAtLeast48DpHighAndTheEndsAreReachable() {
+        show(state(colours = ColourSource.OWN, colourBlock = 11))
+        compose.onNodeWithContentDescription("Own colour").assertHeightIsAtLeast(48.dp)
+        pick(0)
+        compose.waitForIdle()
+        assertEquals(listOf(0), blocksChosen)
+    }
+
+    @Test
+    fun theTrackOffersEveryBlocksOwnColourInTheDarkThemeToo() {
+        show(state(colours = ColourSource.OWN, colourBlock = 4), dark = true)
+        compose.onAllNodesWithTag("hue-thumb", useUnmergedTree = true).assertCountEquals(1)
+        compose.onNodeWithText("Green").assertExists()
     }
 
     @Test
@@ -429,10 +528,9 @@ class SettingsScreenTest {
         compose.onNodeWithText("Neue Songs gruppieren nach").assertExists()
         compose.onNodeWithText("Woche").assertExists()
         compose.onNodeWithText("Farben").assertExists()
-        for (name in listOf("Violett", "Blau", "Türkis", "Grün", "Orange", "Graphit")) {
-            compose.onNodeWithContentDescription(name).assertExists()
-        }
+        compose.onNodeWithText("Original").assertExists()
         compose.onNodeWithText("Material You").assertExists()
+        compose.onNodeWithText("Eigene Farbe").assertExists()
         compose.onNodeWithText("Auch vorhandene Songs bearbeiten").assertExists()
         compose.onNodeWithText("Songtexte von LRCLIB am Handy prüfen").assertExists()
         compose.onNodeWithText("Etwa 10 Minuten pro Song, nur am Ladekabel").assertExists()
@@ -445,5 +543,33 @@ class SettingsScreenTest {
         compose.onNodeWithText("Akku").assertExists()
         compose.onAllNodesWithText("Beheben").assertCountEquals(2)
         compose.onAllNodesWithText("Fix").assertCountEquals(0)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
+    fun theGermanPickerNamesTheColoursInGerman() {
+        val names =
+            listOf(
+                "Rot",
+                "Orange",
+                "Bernstein",
+                "Oliv",
+                "Grün",
+                "Mint",
+                "Türkis",
+                "Cyan",
+                "Blau",
+                "Violett",
+                "Lila",
+                "Rosa",
+            )
+        show(state(colours = ColourSource.OWN, colourBlock = 0))
+        for ((block, name) in names.withIndex()) {
+            if (block != 0) pick(block, "Eigene Farbe")
+            compose.waitForIdle()
+            compose
+                .onNodeWithContentDescription("Eigene Farbe")
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, name))
+        }
     }
 }

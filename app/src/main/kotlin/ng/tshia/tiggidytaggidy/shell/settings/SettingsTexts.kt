@@ -9,6 +9,7 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
+import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 
 /** The sub-line under an item's switch (the drawing's wording, per item). */
@@ -65,19 +66,35 @@ internal val CoverQuality.label: Int
             CoverQuality.EPIC -> R.string.settings_cover_epic
         }
 
-/** The colour source's name: the swatch's description, Material You's label. */
+/** The colour source's name on its button. */
 @get:StringRes
 internal val ColourSource.label: Int
     get() =
         when (this) {
-            ColourSource.APP -> R.string.settings_colours_violet
-            ColourSource.BLUE -> R.string.settings_colours_blue
-            ColourSource.TEAL -> R.string.settings_colours_teal
-            ColourSource.GREEN -> R.string.settings_colours_green
-            ColourSource.ORANGE -> R.string.settings_colours_orange
-            ColourSource.GRAPHITE -> R.string.settings_colours_graphite
+            ColourSource.ORIGINAL -> R.string.settings_colours_original
             ColourSource.MATERIAL_YOU -> R.string.settings_colours_material_you
+            ColourSource.OWN -> R.string.settings_colours_own
         }
+
+/**
+ * The names of the own colour's twelve blocks, in the order of [ColourBlocks], as the picker's
+ * state description and the label next to it say them.
+ */
+internal val colourBlockNames: List<Int> =
+    listOf(
+        R.string.settings_hue_red,
+        R.string.settings_hue_orange,
+        R.string.settings_hue_amber,
+        R.string.settings_hue_olive,
+        R.string.settings_hue_green,
+        R.string.settings_hue_mint,
+        R.string.settings_hue_teal,
+        R.string.settings_hue_cyan,
+        R.string.settings_hue_blue,
+        R.string.settings_hue_violet,
+        R.string.settings_hue_purple,
+        R.string.settings_hue_pink,
+    )
 
 /** The requirement's name in the setup list. */
 @get:StringRes

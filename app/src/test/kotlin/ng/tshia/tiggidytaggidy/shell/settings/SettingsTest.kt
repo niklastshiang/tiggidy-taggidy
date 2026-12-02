@@ -10,6 +10,8 @@ import ng.tshia.tiggidytaggidy.library.SinkResult
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
+import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
+import ng.tshia.tiggidytaggidy.shell.theme.ColourChoice
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -102,21 +104,99 @@ class SettingsTest {
         assertEquals(CoverQuality.DEFAULT, settings.coverQuality)
     }
 
+    private fun prefs() = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
     @Test
-    fun coloursDefaultToTheAppSchemeRoundTripAndUnknownReadsAsDefault() {
+    fun coloursDefaultToTheOriginalStyleRoundTripAndUnknownReadsAsDefault() {
         val settings = store()
-        assertEquals(ColourSource.APP, settings.colours)
-        assertEquals(ColourSource.APP, ColourSource.DEFAULT)
+        assertEquals(ColourSource.ORIGINAL, settings.colours)
+        assertEquals(ColourSource.ORIGINAL, ColourSource.DEFAULT)
         ColourSource.entries.forEach {
             settings.colours = it
             assertEquals(it, settings.colours)
         }
-        context
-            .getSharedPreferences("settings", Context.MODE_PRIVATE)
-            .edit()
-            .putString("colours", "NEON")
-            .commit()
+        prefs().edit().putString("colour_source", "NEON").commit()
         assertEquals(ColourSource.DEFAULT, settings.colours)
+    }
+
+    @Test
+    fun theOwnColoursBlockDefaultsToVioletRoundTripsAndStaysWhenTheSourceChanges() {
+        val settings = store()
+        assertEquals(ColourBlocks.VIOLET, settings.colourBlock)
+        for (block in 0 until ColourBlocks.COUNT) {
+            settings.colourBlock = block
+            assertEquals(block, settings.colourBlock)
+            assertEquals(block, settings.snapshot().colourBlock)
+        }
+        settings.colourBlock = 4
+        settings.colours = ColourSource.OWN
+        settings.colours = ColourSource.MATERIAL_YOU
+        settings.colours = ColourSource.ORIGINAL
+        assertEquals(4, settings.colourBlock)
+        settings.colours = ColourSource.OWN
+        assertEquals(4, settings.colourBlock)
+        assertEquals(ColourChoice(ColourSource.OWN, 4), settings.snapshot().colourChoice)
+    }
+
+    @Test
+    fun aStoredBlockOutsideTheRangeIsBroughtBackIntoIt() {
+        val settings = store()
+        prefs().edit().putInt("colour_block", 99).commit()
+        assertEquals(ColourBlocks.COUNT - 1, settings.colourBlock)
+        prefs().edit().putInt("colour_block", -1).commit()
+        assertEquals(0, settings.colourBlock)
+    }
+
+    private fun migrated(stored: String?): SettingsStore {
+        prefs().edit().clear().apply { if (stored != null) putString("colours", stored) }.commit()
+        return store()
+    }
+
+    @Test
+    fun theEarlierBuildsStoredValuesAreMigratedToTheNewChoices() {
+        val table =
+            mapOf(
+                "APP" to (ColourSource.ORIGINAL to ColourBlocks.VIOLET),
+                "MATERIAL_YOU" to (ColourSource.MATERIAL_YOU to ColourBlocks.VIOLET),
+                "BLUE" to (ColourSource.OWN to 8),
+                "TEAL" to (ColourSource.OWN to 6),
+                "GREEN" to (ColourSource.OWN to 4),
+                "ORANGE" to (ColourSource.OWN to 1),
+                "GRAPHITE" to (ColourSource.OWN to 8),
+                "NEON" to (ColourSource.ORIGINAL to ColourBlocks.VIOLET),
+            )
+        for ((stored, expected) in table) {
+            val settings = migrated(stored)
+            assertEquals(stored, expected.first, settings.colours)
+            assertEquals(stored, expected.second, settings.colourBlock)
+            assertFalse(stored, prefs().contains("colours"))
+        }
+    }
+
+    @Test
+    fun aMigratedChoiceIsStoredOnceSoLaterChangesAreNotUndone() {
+        val first = migrated("TEAL")
+        first.colours = ColourSource.ORIGINAL
+        val second = store()
+        assertEquals(ColourSource.ORIGINAL, second.colours)
+        assertEquals(6, second.colourBlock)
+        second.colours = ColourSource.OWN
+        assertEquals(6, store().colourBlock)
+    }
+
+    @Test
+    fun aChoiceAlreadyMadeWithTheNewControlWinsOverALeftoverOldValue() {
+        prefs()
+            .edit()
+            .clear()
+            .putString("colours", "BLUE")
+            .putString("colour_source", "MATERIAL_YOU")
+            .putInt("colour_block", 2)
+            .commit()
+        val settings = store()
+        assertEquals(ColourSource.MATERIAL_YOU, settings.colours)
+        assertEquals(2, settings.colourBlock)
+        assertFalse(prefs().contains("colours"))
     }
 
     @Test
@@ -125,7 +205,8 @@ class SettingsTest {
         first.setOnBar(BarItem.MOOD, false)
         first.grouping = Grouping.MONTH
         first.coverQuality = CoverQuality.EPIC
-        first.colours = ColourSource.MATERIAL_YOU
+        first.colours = ColourSource.OWN
+        first.colourBlock = 7
         first.workOnExisting = false
         first.checkLyrics = true
         first.interval = CheckInterval.HOUR_4
@@ -133,7 +214,8 @@ class SettingsTest {
         assertEquals(BarItem.entries - BarItem.MOOD, second.barItems)
         assertEquals(Grouping.MONTH, second.grouping)
         assertEquals(CoverQuality.EPIC, second.coverQuality)
-        assertEquals(ColourSource.MATERIAL_YOU, second.colours)
+        assertEquals(ColourSource.OWN, second.colours)
+        assertEquals(7, second.colourBlock)
         assertFalse(second.workOnExisting)
         assertTrue(second.checkLyrics)
         assertEquals(CheckInterval.HOUR_4, second.interval)

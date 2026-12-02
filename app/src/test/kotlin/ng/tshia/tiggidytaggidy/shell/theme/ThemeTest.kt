@@ -89,7 +89,7 @@ class ThemeTest {
         var shown = emptyList<Color>()
         var good = Color.Unspecified
         compose.setContent {
-            TiggidyTheme(darkTheme = dark, colours = ColourSource.MATERIAL_YOU) {
+            TiggidyTheme(darkTheme = dark, colours = ColourChoice(ColourSource.MATERIAL_YOU)) {
                 shown = roles(MaterialTheme.colorScheme)
                 good = LocalTiggidyColors.current.good
             }
@@ -114,7 +114,7 @@ class ThemeTest {
 
     @Test
     fun theColourSourceChangesAtOnceWithoutRecreatingTheHost() {
-        val source = mutableStateOf(ColourSource.APP)
+        val source = mutableStateOf(ColourChoice(ColourSource.ORIGINAL))
         var primary = Color.Unspecified
         compose.setContent {
             TiggidyTheme(darkTheme = false, colours = source.value) {
@@ -123,13 +123,13 @@ class ThemeTest {
         }
         compose.waitForIdle()
         assertEquals(LightColorScheme.primary, primary)
-        source.value = ColourSource.MATERIAL_YOU
+        source.value = ColourChoice(ColourSource.MATERIAL_YOU)
         compose.waitForIdle()
         assertEquals(
             dynamicLightColorScheme(RuntimeEnvironment.getApplication()).primary,
             primary,
         )
-        source.value = ColourSource.APP
+        source.value = ColourChoice(ColourSource.ORIGINAL)
         compose.waitForIdle()
         assertEquals(LightColorScheme.primary, primary)
     }
@@ -156,5 +156,54 @@ class ThemeTest {
         compose.setContent { TiggidyTheme { primary = MaterialTheme.colorScheme.primary } }
         compose.waitForIdle()
         assertEquals(LightColorScheme.primary, primary)
+    }
+
+    @Test
+    fun anOwnColourReachesTheThemeAtOnceForEveryBlockAndKeepsTheOriginalOnTheWayBack() {
+        val choice = mutableStateOf(ColourChoice(ColourSource.ORIGINAL))
+        var primary = Color.Unspecified
+        var track = Color.Unspecified
+        compose.setContent {
+            TiggidyTheme(darkTheme = false, colours = choice.value) {
+                primary = MaterialTheme.colorScheme.primary
+                track = LocalTiggidyColors.current.cardTrack
+            }
+        }
+        compose.waitForIdle()
+        assertEquals(LightTiggidyColors.cardTrack, track)
+        for (block in 0 until ColourBlocks.COUNT) {
+            choice.value = ColourChoice(ColourSource.OWN, block)
+            compose.waitForIdle()
+            val scheme = schemeFor(ColourBlocks.hue(block), dark = false)
+            assertEquals(scheme.primary, primary)
+            assertEquals(derivedTiggidyColors(LightTiggidyColors, scheme).cardTrack, track)
+        }
+        choice.value = ColourChoice(ColourSource.ORIGINAL, block = 3)
+        compose.waitForIdle()
+        assertEquals(LightColorScheme.primary, primary)
+        assertEquals(LightTiggidyColors.cardTrack, track)
+    }
+
+    @Test
+    fun theDarkThemeTakesTheDarkSchemeOfTheOwnColour() {
+        var primary = Color.Unspecified
+        compose.setContent {
+            TiggidyTheme(darkTheme = true, colours = ColourChoice(ColourSource.OWN, block = 6)) {
+                primary = MaterialTheme.colorScheme.primary
+            }
+        }
+        compose.waitForIdle()
+        assertEquals(schemeFor(ColourBlocks.hue(6), dark = true).primary, primary)
+    }
+
+    @Test
+    fun theDefaultChoiceIsTheOriginalStyleWithTheVioletBlockReadyForTheOwnColour() {
+        assertEquals(ColourSource.ORIGINAL, ColourChoice.DEFAULT.source)
+        assertEquals(ColourBlocks.VIOLET, ColourChoice.DEFAULT.block)
+        assertEquals(ColourSource.ORIGINAL, ColourSource.DEFAULT)
+        assertEquals(
+            listOf(ColourSource.ORIGINAL, ColourSource.MATERIAL_YOU, ColourSource.OWN),
+            ColourSource.entries,
+        )
     }
 }

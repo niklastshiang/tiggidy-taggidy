@@ -877,6 +877,18 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
       takes the minimum (Rust, UniFFI); `CoverQuality` in the settings store and snapshot; three
       connected buttons with name and size under the bar card ("Cover-Qualität" as the German
       title is my wording). Whether the labels fit on the phone is not checked.
+- [x] The colour setting again (owner, later the same day): three choices, the original style,
+      Material You, or an own colour; the own colour on a hue slider in fixed blocks (twelve
+      hues; the number is my choice). Replaces the six swatches. SPEC-app-shell, "Settings".
+      **Done:** `theme/Oklch.kt`, `ColourBlocks.kt`, `SchemeFor.kt` (`schemeFor(hue, dark)`,
+      derived in the app; it reproduces the four old given schemes within one 8-bit step, held
+      by a test), `settings/HuePicker.kt` (Material's `Slider` with a track of twelve blocks
+      and a thumb one block wide). `GivenSchemes.kt` and its test are gone (the entry above
+      about them is history). Names of the blocks (Red, Orange, Amber, Olive, Green, Mint, Teal,
+      Cyan, Blue, Violet, Purple, Pink; German likewise) are the subagent's. Stored old values
+      are migrated; graphite becomes the blue block. Tests written first but not run red. The
+      artifact was not inspected for opt-in markers this time: the slider's slots compile
+      without opt-in. Look and feel of the picker: for the owner on the phone.
 - **Seen by the owner on the phone:** "Raw To The Floor" (Evil Activities, a Dutch act) shows a
   Cyrillic genre and album artist. Read from the phone's index: the file itself carries
   `genre` "Электронная музыка" ("electronic music") and `album_artist` "Разные исполнители"

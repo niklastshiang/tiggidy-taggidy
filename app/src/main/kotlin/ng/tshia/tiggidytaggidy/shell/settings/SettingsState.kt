@@ -47,6 +47,8 @@ data class SettingsState(
     val grouping: Grouping,
     val coverQuality: CoverQuality,
     val colours: ColourSource,
+    /** The own colour's block, kept while another source is chosen. */
+    val colourBlock: Int,
     val workOnExisting: Boolean,
     /** LRCLIB's synced lyrics are checked on the phone. */
     val checkLyrics: Boolean,
@@ -111,6 +113,7 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
         grouping = input.settings.grouping,
         coverQuality = input.settings.coverQuality,
         colours = input.settings.colours,
+        colourBlock = input.settings.colourBlock,
         workOnExisting = input.settings.workOnExisting,
         checkLyrics = input.settings.checkLyrics,
         interval = input.interval,

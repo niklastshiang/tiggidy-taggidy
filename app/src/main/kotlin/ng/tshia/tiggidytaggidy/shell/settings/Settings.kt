@@ -9,6 +9,7 @@ import ng.tshia.tiggidytaggidy.library.CheckIntervalStore
 import ng.tshia.tiggidytaggidy.library.ExistingSongsStore
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
+import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 
 /** How the list of new songs is grouped (SPEC-app-shell, *Settings*). */
@@ -50,6 +51,9 @@ class SettingsStore(
     private val existing: ExistingSongsStore,
     private val checkInterval: CheckIntervalStore,
 ) {
+    init {
+        migrateColours()
+    }
 
     /** Whether [item] belongs to the bar; every item does until the owner drops it. */
     fun isOnBar(item: BarItem): Boolean = prefs.getBoolean(barKey(item), true)
@@ -82,9 +86,33 @@ class SettingsStore(
     /** The source of the app's colours; anything unknown reads as [ColourSource.DEFAULT]. */
     var colours: ColourSource
         get() =
-            ColourSource.entries.firstOrNull { it.name == prefs.getString(COLOURS_KEY, null) }
+            ColourSource.entries.firstOrNull { it.name == prefs.getString(COLOUR_SOURCE_KEY, null) }
                 ?: ColourSource.DEFAULT
-        set(value) = prefs.edit { putString(COLOURS_KEY, value.name) }
+        set(value) = prefs.edit { putString(COLOUR_SOURCE_KEY, value.name) }
+
+    /**
+     * The own colour's block (0 until [ColourBlocks.COUNT]), kept apart from [colours] so that
+     * switching between the sources does not forget it.
+     */
+    var colourBlock: Int
+        get() = ColourBlocks.valid(prefs.getInt(COLOUR_BLOCK_KEY, ColourBlocks.DEFAULT))
+        set(value) = prefs.edit { putInt(COLOUR_BLOCK_KEY, ColourBlocks.valid(value)) }
+
+    /**
+     * Earlier builds stored one value under `colours`: a [LegacyColour] name. It is turned into the
+     * source and the block once, and removed; a choice already made with the new control wins.
+     */
+    private fun migrateColours() {
+        val legacy = prefs.getString(LEGACY_COLOURS_KEY, null) ?: return
+        val (source, block) = LegacyColour.migrate(legacy)
+        prefs.edit {
+            remove(LEGACY_COLOURS_KEY)
+            if (!prefs.contains(COLOUR_SOURCE_KEY)) {
+                putString(COLOUR_SOURCE_KEY, source.name)
+                if (block != null) putInt(COLOUR_BLOCK_KEY, block)
+            }
+        }
+    }
 
     /** Whether existing songs are worked on ([ExistingSongsStore]). */
     var workOnExisting: Boolean
@@ -113,9 +141,41 @@ class SettingsStore(
 
     private companion object {
         const val GROUPING_KEY = "grouping"
-        const val COLOURS_KEY = "colours"
+        const val LEGACY_COLOURS_KEY = "colours"
+        const val COLOUR_SOURCE_KEY = "colour_source"
+        const val COLOUR_BLOCK_KEY = "colour_block"
         const val COVER_QUALITY_KEY = "cover_quality"
         const val CHECK_LYRICS_KEY = "check_lyrics"
+    }
+}
+
+/**
+ * The values the first version's colour setting stored (SPEC-app-shell, *Settings*, "Colours"): the
+ * app's violet, Material You and five given colours with a target hue. They are only read, to
+ * migrate a stored value to the own colour's nearest block; the given colours themselves are gone.
+ */
+private enum class LegacyColour(val hue: Double?) {
+    APP(null),
+    BLUE(255.0),
+    TEAL(195.0),
+    GREEN(145.0),
+    ORANGE(50.0),
+    GRAPHITE(250.0),
+    MATERIAL_YOU(null);
+
+    companion object {
+        /**
+         * The source and (for a given colour) the block a stored [name] becomes: `APP` the original
+         * style, `MATERIAL_YOU` Material You, a given colour the own colour at the block nearest
+         * its hue, anything unknown the original style.
+         */
+        fun migrate(name: String): Pair<ColourSource, Int?> =
+            when (val legacy = entries.firstOrNull { it.name == name }) {
+                MATERIAL_YOU -> ColourSource.MATERIAL_YOU to null
+                null,
+                APP -> ColourSource.ORIGINAL to null
+                else -> ColourSource.OWN to ColourBlocks.nearest(legacy.hue!!)
+            }
     }
 }
 

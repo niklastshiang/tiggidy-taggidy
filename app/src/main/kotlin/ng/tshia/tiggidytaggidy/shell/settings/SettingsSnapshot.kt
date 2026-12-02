@@ -1,6 +1,8 @@
 package ng.tshia.tiggidytaggidy.shell.settings
 
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
+import ng.tshia.tiggidytaggidy.shell.theme.ColourChoice
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 
 /**
@@ -13,13 +15,26 @@ data class SettingsSnapshot(
     val coverQuality: CoverQuality = CoverQuality.DEFAULT,
     val workOnExisting: Boolean = true,
     val colours: ColourSource = ColourSource.DEFAULT,
+    val colourBlock: Int = ColourBlocks.DEFAULT,
     val checkLyrics: Boolean = false,
 ) {
     /** Whether synced lyrics belong to the bar. */
     val lyricsWanted: Boolean
         get() = BarItem.SYNCED_LYRICS in barItems
+
+    /** What the theme needs of the colour setting. */
+    val colourChoice: ColourChoice
+        get() = ColourChoice(colours, colourBlock)
 }
 
 /** The current values of the store. */
 fun SettingsStore.snapshot() =
-    SettingsSnapshot(barItems, grouping, coverQuality, workOnExisting, colours, checkLyrics)
+    SettingsSnapshot(
+        barItems,
+        grouping,
+        coverQuality,
+        workOnExisting,
+        colours,
+        colourBlock,
+        checkLyrics,
+    )

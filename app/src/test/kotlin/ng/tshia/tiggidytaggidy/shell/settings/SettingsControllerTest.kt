@@ -13,6 +13,7 @@ import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.theme.ColourChoice
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -124,17 +125,31 @@ class SettingsControllerTest {
 
     @Test
     fun theColoursAreStoredAndAnnouncedAtOnce() {
-        assertEquals(ColourSource.APP, controller.colours.value)
+        assertEquals(ColourChoice(ColourSource.ORIGINAL), controller.colours.value)
         controller.setColours(ColourSource.MATERIAL_YOU)
         assertEquals(ColourSource.MATERIAL_YOU, store.colours)
-        assertEquals(ColourSource.MATERIAL_YOU, controller.colours.value)
+        assertEquals(ColourChoice(ColourSource.MATERIAL_YOU), controller.colours.value)
         assertEquals(ColourSource.MATERIAL_YOU, controller.state.value!!.colours)
     }
 
     @Test
+    fun theOwnColoursBlockIsStoredAndAnnouncedAtOnceAndKeptWhenTheSourceChanges() {
+        controller.setColours(ColourSource.OWN)
+        controller.setColourBlock(2)
+        assertEquals(2, store.colourBlock)
+        assertEquals(ColourChoice(ColourSource.OWN, 2), controller.colours.value)
+        assertEquals(2, controller.state.value!!.colourBlock)
+        controller.setColours(ColourSource.ORIGINAL)
+        assertEquals(ColourChoice(ColourSource.ORIGINAL, 2), controller.colours.value)
+        controller.setColours(ColourSource.OWN)
+        assertEquals(ColourChoice(ColourSource.OWN, 2), controller.colours.value)
+    }
+
+    @Test
     fun theColoursStartFromTheStore() {
-        store.colours = ColourSource.MATERIAL_YOU
-        assertEquals(ColourSource.MATERIAL_YOU, controller.colours.value)
+        store.colours = ColourSource.OWN
+        store.colourBlock = 10
+        assertEquals(ColourChoice(ColourSource.OWN, 10), controller.colours.value)
     }
 
     @Test

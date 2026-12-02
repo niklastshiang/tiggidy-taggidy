@@ -12,6 +12,8 @@ import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
+import ng.tshia.tiggidytaggidy.shell.theme.ColourChoice
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 
 /** What the settings screen does to the world; the real ones are in `SettingsWiring.kt`. */
@@ -44,13 +46,13 @@ class SettingsController(
     /** The settings to draw; null until the first build is done. */
     val state: StateFlow<SettingsState?> = built
 
-    private val chosenColours = MutableStateFlow(store.colours)
+    private val chosenColours = MutableStateFlow(ColourChoice(store.colours, store.colourBlock))
 
     /**
-     * The source of the app's colours, known from the start and changed at once, so the theme can
-     * follow it without a restart of the activity.
+     * The colour setting, known from the start and changed at once, so the theme can follow it
+     * without a restart of the activity.
      */
-    val colours: StateFlow<ColourSource> = chosenColours
+    val colours: StateFlow<ColourChoice> = chosenColours
 
     init {
         scope.launch {
@@ -86,7 +88,15 @@ class SettingsController(
     /** A colour source was chosen. */
     fun setColours(colours: ColourSource) {
         store.colours = colours
-        chosenColours.value = colours
+        chosenColours.value = chosenColours.value.copy(source = colours)
+        reload()
+    }
+
+    /** A block of the own colour was chosen. */
+    fun setColourBlock(block: Int) {
+        val valid = ColourBlocks.valid(block)
+        store.colourBlock = valid
+        chosenColours.value = chosenColours.value.copy(block = valid)
         reload()
     }
 

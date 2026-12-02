@@ -47,6 +47,7 @@ fun SettingsRoute(
             onGrouping = controller::setGrouping,
             onCoverQuality = controller::setCoverQuality,
             onColours = controller::setColours,
+            onColourBlock = controller::setColourBlock,
             onWorkOnExisting = controller::setWorkOnExisting,
             onCheckLyrics = controller::setCheckLyrics,
             onInterval = controller::setInterval,
