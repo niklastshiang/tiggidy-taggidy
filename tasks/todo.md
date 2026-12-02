@@ -307,6 +307,15 @@ Python alignment; no code changed):
   `AlignmentLoopTest`. Rust coverage 96.5 %. Not run on the phone with a silent song yet
   (pipeline-7).
 
+### Phone, 19:28 on 2026-12-02: the evening's fixes on the owner's four tagged FLACs
+
+- With 1f6b59b installed the four files in `Music/Telegram/` were pushed once more so that
+  their generation moved. All four were queued again by themselves (the new rule for changed
+  songs). Three got LRCLIB's synced lyrics within 20 s; read back and compared with the PC's
+  originals: no field lost, none changed, only `LYRICS` added (42 → 43 fields for "BWL").
+  "Raw To The Floor" with its new tags: nothing found at LRCLIB (memory `no_lyrics`, 1 miss).
+  The three written songs were queued once more by their own write, as expected.
+
 ### lyrics-9: every aligned line gets a time; the text must fit the song (owner, 2026-12-02)
 
 - **Done 2026-12-02** (Sonnet subagent, reviewed here; Rust tests red first). `align.rs`: every
@@ -329,8 +338,10 @@ Python alignment; no code changed):
   LRCLIB's synced lyrics are written as they come (SPEC-pipeline criterion 2); for this file
   they would run up to 5 s late. (Corrected: I first wrote that the spike had looked at re-timing such lyrics; its `retime.py`
   only measures run times.) **Decided (owner, 2026-12-02): an option in the settings, off by
-  default, that checks LRCLIB's synced lyrics against the audio on the phone**; how exactly is
-  proposed to the owner before anything is built.
+  default, that checks LRCLIB's synced lyrics against the audio on the phone**; the rule (keep
+  LRCLIB's unless the median difference to the alignment is above 1.5 s; never replace when
+  the alignment is unsure) was proposed and accepted ("So wie vorgeschlagen") and is in
+  SPEC-pipeline, "Checking LRCLIB's synced lyrics on the phone". To build (pipeline-9).
 - Not run on the phone yet.
 
 ### pipeline-7: Phone check

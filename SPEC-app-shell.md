@@ -100,6 +100,9 @@ missing item of the bar is marked as in the list. "Retry" shows for a song whose
   owner's German ones, the English ones a first wording ("quite nice", "sharp", "epic"). The
   shorter side counts, the sides still differ by at most 2 % (SPEC-tags-bar). Until now the
   rule was a fixed 1000 px: with the new default more songs meet the bar.
+- **Check lyrics from LRCLIB on the phone** (owner, 2026-12-02; off by default): a switch with
+  the line "about 10 minutes per song, only while charging" (SPEC-pipeline, "Checking LRCLIB's
+  synced lyrics on the phone").
 - **Grouping of new songs:** week (default), day, month.
 - **Also work on existing songs:** on by default (the `library` delta below).
 - **Check interval:** 15 min, 1 h, 4 h, 12 h, 1 day or 1 week (SPEC-library; moves here from

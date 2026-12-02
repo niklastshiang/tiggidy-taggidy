@@ -90,6 +90,31 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
   (as nothing found: the text is not written, the 7/30-day rule and Retry apply); `Audio` (file unreadable) →
   `failed`, skipped for good until the file changes; `Model` → the run stops, a notice.
 
+### Checking LRCLIB's synced lyrics on the phone (owner, 2026-12-02)
+
+Found with the spike's songs: for one of twelve ("Run This Town") LRCLIB's synced lyrics run up
+to 5 s late against the owner's file, while the alignment and four Whisper transcriptions agree
+with each other (`tasks/todo.md`, lyrics-9). An option in the settings, **off by default**
+(SPEC-app-shell, "Settings"), lets the phone check them:
+
+- **Written first, as always:** a song with synced lyrics on LRCLIB gets them at once (criterion
+  2), whatever the option says.
+- **Then checked, when the option is on:** the song is remembered for a check (outcome `check` in
+  the memory, with the file's stamp after the write) and the alignment service aligns the same
+  lines' text against the recording, after the songs that wait for their first lyrics, under the
+  service's rules (plugged in, or "Synchronise now"; models, battery setting, lyrics on the bar).
+- **Replaced only on a clear contradiction:** over the lines that have a time in both, the median
+  of the absolute difference between LRCLIB's start and the alignment's is taken. Above 1.5 s the
+  alignment's starts are written (the same text, the lines in the same order); otherwise LRCLIB's
+  stay. On the spike's songs the eleven good references have 0.0 to 0.7 s, the faulty one 2.9 s.
+- **Not replaced when the alignment itself is unsure:** `NoText`, `LowConfidence`,
+  `LowAgreement`, an audio error or a file that changed meanwhile leave LRCLIB's lyrics as they
+  are. Either way the check is over for this file: the memory row goes, and the song is not
+  checked again unless LRCLIB's lyrics are written to it again.
+- **Not checked:** lyrics the song already had, lyrics the app aligned itself, songs written
+  while the option was off (switching it on later checks only what is written from then on).
+- The decision (keep or replace) is a pure function in Rust, tested with the two cases above.
+
 ### For app-shell (owner, 2026-12-02; SPEC-app-shell)
 
 - **Lyrics dropped from the bar:** when the setting drops "synced lyrics", `Pipeline.process`
