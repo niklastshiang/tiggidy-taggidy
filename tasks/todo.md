@@ -905,6 +905,46 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
 - **The Pixel 6 holds 4 songs in scope**, not the owner's 724: the first scan's time
   (criterion 3) cannot be measured on it. The queue still has 13 rows of songs that are gone.
 
+### app-shell-13: phone check (Pixel 6, 2026-12-02 evening, fresh install approved by the owner)
+
+- **Criterion 2: met.** Uninstalled, installed, all seven steps walked through with adb taps,
+  GrapheneOS's own dialogs included; notifications skipped on purpose. The setup ended in the
+  list with the notice "Benachrichtigungen sind aus"; "Beheben" opened the dialog, and after
+  "Allow" the notice went and the four songs appeared at once. Found on the way:
+  - Step 7 said "Wartet auf WLAN" during and after the download (441 MB in 33 s on this Wi-Fi)
+    until the app was left and opened again: app-shell-14.
+  - With a requirement skipped the first scan reads nothing (`LibraryRun.refresh` needs every
+    permission, notifications included: required, owner 2026-11-28), so the list was empty
+    under the notice, and the notice's text does not say that nothing is read. **Open, for the
+    owner:** a sentence for the empty list or a stronger notice.
+  - Step 2's dialog offers "Eingeschränkten Zugriff zulassen" and "Vollen Zugriff erlauben";
+    the hint does not say which. Full access was chosen; what limited access does to the app
+    is not tested. **Open.**
+  - Step 3's hint says "switch the app on in the list"; GrapheneOS opens the app's own page
+    with one switch. A wording detail. **Open.**
+  - Android's app info page showed "Uneingeschränkt" under battery use before it was set; the
+    app's own reading ("Optimiert") was the right one (`deviceidle whitelist`).
+  - The log showed ONNX Runtime's telemetry client: see `models`.
+- **Criterion 4: met**, with the LRCLIB check on. "Linkin Park - Papercut.flac" (3:05, no
+  lyrics) pushed to `Music/Telegram/` at 21:25:58 while the app was open: in "Diese Woche"
+  and with LRCLIB's synced lyrics in its `LYRICS` field 10 s later, no tap; the progress card
+  showed "Songtexte synchronisieren · 1 von 1" while the check ran.
+- **The LRCLIB check, end to end (pipeline-9): works.** The check row was written with the
+  lyrics, the service started by itself (USB power), aligned the text and logged "checked
+  (agreement 0.836), Keep" at 21:32:48, 6 min 50 s after the push; the row went, LRCLIB's
+  lines stayed in the file. The run also shows the models load without the telemetry provider
+  and lyrics-9's agreement on the phone. A "Replace" verdict was not seen on the phone (it
+  needs a song whose LRCLIB times are wrong). The log prints the verdict as an object
+  (`CheckVerdict$Keep@f4bb6bf`), a detail.
+- **Criterion 3** (724 songs): not possible on this phone, it holds five songs.
+- **Still open:** criteria 5, 6 and 7, the run that starts when the charger comes, "Synchronise
+  now" without power down to 20 %, Material You on a real wallpaper.
+- **Small type (owner: "sieht noch ein bisschen fehl am Platz aus"):** the app set no type
+  scale, so every text took Material's letter spacing (up to 0.5 sp), which the drawings do not
+  have. `TiggidyTypography` is Material's scale without it; the eight places where a screen
+  sets a spacing are the drawings'. On the phone for the owner to compare; one commit, easy to
+  take back.
+
 ## lyrics (SPEC-lyrics.md)
 
 Plan: `tasks/plan.md`. Phone: Pixel 6 (8 GB), Android 17, GrapheneOS. Spike data:
