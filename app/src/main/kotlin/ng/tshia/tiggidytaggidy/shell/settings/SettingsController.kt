@@ -96,6 +96,12 @@ class SettingsController(
         reload()
     }
 
+    /** "Check lyrics from LRCLIB on the phone" was turned. */
+    fun setCheckLyrics(on: Boolean) {
+        store.checkLyrics = on
+        reload()
+    }
+
     /** The interval slider was released at [interval]. */
     fun setInterval(interval: CheckInterval) {
         actions.changeInterval(interval)

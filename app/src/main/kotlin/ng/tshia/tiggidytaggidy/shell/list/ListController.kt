@@ -31,6 +31,8 @@ class ListSources(
     val queued: () -> Set<Uri>,
     val settings: () -> SettingsSnapshot,
     val steps: () -> List<StepStatus>,
+    /** How many songs wait for their check; 0 by default. */
+    val toCheck: () -> Int = { 0 },
 )
 
 /**
@@ -156,6 +158,7 @@ class ListController(
                 aligning = aligning.value,
                 onlyMissing = onlyMissing.value,
                 existingFolded = fold.existingFolded,
+                toCheck = sources.toCheck(),
             ),
         )
 }

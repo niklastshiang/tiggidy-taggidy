@@ -48,6 +48,7 @@ fun SettingsRoute(
             onCoverQuality = controller::setCoverQuality,
             onColours = controller::setColours,
             onWorkOnExisting = controller::setWorkOnExisting,
+            onCheckLyrics = controller::setCheckLyrics,
             onInterval = controller::setInterval,
             onDownload = controller::download,
             onDeleteModels = controller::deleteModels,

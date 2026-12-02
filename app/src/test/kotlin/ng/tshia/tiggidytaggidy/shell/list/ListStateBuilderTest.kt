@@ -54,7 +54,8 @@ class ListStateBuilderTest {
         aligning: AligningNow? = null,
         onlyMissing: Boolean = false,
         folded: Boolean = false,
-    ) = ListInput(songs, queued, settings, steps, aligning, onlyMissing, folded)
+        toCheck: Int = 0,
+    ) = ListInput(songs, queued, settings, steps, aligning, onlyMissing, folded, toCheck)
 
     private fun build(songs: List<IndexedSong>, onlyMissing: Boolean = false) =
         builder.build(input(songs, onlyMissing = onlyMissing))
@@ -338,6 +339,27 @@ class ListStateBuilderTest {
         val done = TestRows.complete(2)
         memories[done.uri] = Memory.Waiting("stale")
         assertNull(build(listOf(done)).newSongs.single().rows.single().lyrics)
+    }
+
+    @Test
+    fun theSongsToCheckCountAsWaitingForAlignmentWhileLyricsAreWanted() {
+        val waiting = TestRows.bare(1)
+        memories[waiting.uri] = Memory.Waiting("text")
+        val songs = listOf(waiting, TestRows.complete(2), TestRows.complete(3))
+        assertEquals(1, builder.build(input(songs)).waitingForAlignment)
+        assertEquals(3, builder.build(input(songs, toCheck = 2)).waitingForAlignment)
+        val dropped = SettingsSnapshot(barItems = BarItem.entries - BarItem.SYNCED_LYRICS)
+        assertEquals(0, builder.build(input(songs, dropped, toCheck = 2)).waitingForAlignment)
+    }
+
+    @Test
+    fun aSongToCheckHasItsLyricsAndReadsAsDoneWithoutALyricsLine() {
+        // A check row reads as `Memory.New` (the job's view), and the song's lyrics are met.
+        val checked = TestRows.complete(1)
+        val state = builder.build(input(listOf(checked), toCheck = 1))
+        val row = state.newSongs.single().rows.single()
+        assertNull(row.lyrics)
+        assertTrue(row.meetsBar)
     }
 
     @Test

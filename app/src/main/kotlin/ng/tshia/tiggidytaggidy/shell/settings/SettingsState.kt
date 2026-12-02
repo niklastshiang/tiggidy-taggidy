@@ -48,6 +48,8 @@ data class SettingsState(
     val coverQuality: CoverQuality,
     val colours: ColourSource,
     val workOnExisting: Boolean,
+    /** LRCLIB's synced lyrics are checked on the phone. */
+    val checkLyrics: Boolean,
     val interval: CheckInterval,
     val models: List<ModelRow>,
     /** The user agreed to the model download. */
@@ -110,6 +112,7 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
         coverQuality = input.settings.coverQuality,
         colours = input.settings.colours,
         workOnExisting = input.settings.workOnExisting,
+        checkLyrics = input.settings.checkLyrics,
         interval = input.interval,
         models = models,
         modelsConsented = input.consented,

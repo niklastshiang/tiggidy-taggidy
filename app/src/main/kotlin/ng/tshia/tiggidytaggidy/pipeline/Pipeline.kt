@@ -35,8 +35,10 @@ fun interface Lookup {
  * `pipeline` in the job (SPEC-pipeline): reads a song's tags, asks LRCLIB at most once, and writes
  * synced lyrics or the instrumental marker at once. A song that needs alignment is remembered as
  * waiting and handed back as skipped, so it does not stop the run; the foreground service aligns
- * it. The `.lrc` next to a song is not read: other apps' files are invisible to the app
- * (library-9), and its own exist only next to tags it wrote.
+ * it. With the setting on, LRCLIB's synced lyrics, once written, are also remembered for a check on
+ * the phone ([PipelineMemory.rememberCheck]); the service makes it. The `.lrc` next to a song is
+ * not read: other apps' files are invisible to the app (library-9), and its own exist only next to
+ * tags it wrote.
  */
 class Pipeline(
     private val library: Library,
@@ -46,6 +48,7 @@ class Pipeline(
     private val today: () -> Long = { LocalDate.now().toEpochDay() },
     private val decide: (SongFacts) -> Step = ::nextStep,
     private val lyricsWanted: () -> Boolean = { true },
+    private val checkWanted: () -> Boolean = { false },
 ) : SongSink {
 
     override suspend fun process(song: Song): SinkResult {
@@ -137,10 +140,11 @@ class Pipeline(
     ): SinkResult =
         when (step) {
             Step.AlreadyDone -> {
-                memory.remember(song.uri, stamp, Memory.New)
+                // A check waiting for the service stays; everything else is over.
+                memory.settle(song.uri, stamp)
                 SinkResult.DONE
             }
-            is Step.Write -> write(song, stamp, step.lines, formatLrc(step.lines))
+            is Step.Write -> write(song, stamp, step.lines, formatLrc(step.lines), checkable = true)
             Step.WriteInstrumental -> {
                 val text = instrumentalLrc()
                 write(song, stamp, checkNotNull(parseLrc(text)).lines, text)
@@ -167,6 +171,7 @@ class Pipeline(
         stamp: FileStamp,
         lines: List<TimedLine>,
         lrc: String,
+        checkable: Boolean = false,
     ): SinkResult {
         val outcome =
             library.write(listOf(SongResult(song, stamp, syncedLyricsEdit(lines), lrc = lrc)))
@@ -175,6 +180,7 @@ class Pipeline(
         return when (written) {
             WriteResult.WRITTEN -> {
                 memory.remember(song.uri, stamp, Memory.New)
+                if (checkable && checkWanted()) rememberCheck(song, lines)
                 SinkResult.DONE
             }
             WriteResult.CHANGED,
@@ -186,6 +192,23 @@ class Pipeline(
                 SinkResult.SKIPPED
             }
         }
+    }
+
+    /**
+     * Remembers [lines], just written, for a check. The row is for the file as it is now, which the
+     * write changed, so the stamp is read again; a file that cannot be read again is not checked.
+     */
+    private fun rememberCheck(song: Song, lines: List<TimedLine>) {
+        val after =
+            try {
+                library.openForReading(song).use { it.stamp }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.i(TAG, "not checked, cannot read ${song.displayName} again: $e")
+                return
+            }
+        memory.rememberCheck(song.uri, after, lines)
     }
 
     private companion object {

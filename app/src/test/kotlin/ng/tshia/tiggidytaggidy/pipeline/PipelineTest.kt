@@ -14,12 +14,14 @@ import ng.tshia.tiggidytaggidy.core.TagsException
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.core.formatLrc
 import ng.tshia.tiggidytaggidy.core.instrumentalLrc
+import ng.tshia.tiggidytaggidy.core.nextStep
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.OpenedSong
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SinkResult
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.SongResult
 import ng.tshia.tiggidytaggidy.library.WriteOutcome
 import ng.tshia.tiggidytaggidy.library.WriteResult
@@ -36,12 +38,18 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
 private val STAMP = FileStamp(10, 20, 30)
+private val AFTER_WRITE = FileStamp(11, 21, 31)
 private const val DAY = 20_000L
 
 private class FakeLibrary(private val folder: File) : Library {
     var openFails = false
     var outcome = WriteResult.WRITTEN
     var opened = 0
+
+    /** What the file's stamp reads as now; a successful write moves it to [stampAfterWrite]. */
+    var stamp = STAMP
+    var stampAfterWrite = AFTER_WRITE
+    var openFailsAfterWrite = false
     val batches = mutableListOf<List<SongResult>>()
 
     override fun openForReading(song: Song): OpenedSong {
@@ -49,11 +57,15 @@ private class FakeLibrary(private val folder: File) : Library {
         check(!openFails) { "gone: ${song.uri}" }
         val file = File(folder, "song.mp3").apply { writeBytes(byteArrayOf(1)) }
         val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-        return OpenedSong(song, descriptor, STAMP)
+        return OpenedSong(song, descriptor, stamp)
     }
 
     override suspend fun write(batch: List<SongResult>): WriteOutcome {
         batches += batch
+        if (outcome == WriteResult.WRITTEN) {
+            stamp = stampAfterWrite
+            openFails = openFailsAfterWrite
+        }
         return WriteOutcome(mapOf(batch.single().song.uri to outcome))
     }
 }
@@ -119,12 +131,18 @@ class PipelineTest {
         plain: String? = null,
     ) = SongTags(title, artist, "Album", 183_400u, LyricsState(synced, plain, false))
 
+    private var checkWanted = false
+
     private fun pipeline(decide: ((ng.tshia.tiggidytaggidy.core.SongFacts) -> Step)? = null) =
-        if (decide == null) {
-            Pipeline(library, lrclib, memory, ::readTags, { today })
-        } else {
-            Pipeline(library, lrclib, memory, ::readTags, { today }, decide)
-        }
+        Pipeline(
+            library,
+            lrclib,
+            memory,
+            ::readTags,
+            { today },
+            decide ?: ::nextStep,
+            checkWanted = { checkWanted },
+        )
 
     private fun readTags(fd: Int): SongTags {
         assertTrue(fd >= 0)
@@ -150,6 +168,93 @@ class PipelineTest {
         assertEquals(STAMP, written.stamp)
         assertEquals(formatLrc(lines), written.lrc)
         assertEquals(Memory.New, remembered())
+    }
+
+    private fun queueTheSong() =
+        SongQueue(db).enqueue("external_primary", listOf(song), song.generationAdded)
+
+    @Test
+    fun withTheOptionOffNoCheckIsRemembered() {
+        queueTheSong()
+        lrclib.answer = LookupResult.Answer(Found.Synced(lines))
+        assertEquals(SinkResult.DONE, process())
+        assertEquals(emptyList<CheckSong>(), memory.checks())
+    }
+
+    @Test
+    fun withTheOptionOnLrclibsLinesAreRememberedForACheckWithTheStampAfterTheWrite() {
+        queueTheSong()
+        checkWanted = true
+        lrclib.answer = LookupResult.Answer(Found.Synced(lines))
+        assertEquals(SinkResult.DONE, process())
+        assertEquals(listOf(CheckSong(song, AFTER_WRITE, lines)), memory.checks())
+        // The stamp the next reader sees is the one the row is for.
+        assertEquals(AFTER_WRITE, library.stamp)
+        assertEquals(Memory.New, memory.recall(song.uri, AFTER_WRITE))
+    }
+
+    @Test
+    fun noCheckIsRememberedForTheMarkerOrAWriteThatDidNotHappenOrAFileThatCannotBeReadAgain() {
+        queueTheSong()
+        checkWanted = true
+        lrclib.answer = LookupResult.Answer(Found.Instrumental)
+        process()
+        assertEquals(emptyList<CheckSong>(), memory.checks())
+
+        lrclib.answer = LookupResult.Answer(Found.Synced(lines))
+        library.outcome = WriteResult.CHANGED
+        process()
+        assertEquals(emptyList<CheckSong>(), memory.checks())
+
+        library.outcome = WriteResult.WRITTEN
+        library.openFailsAfterWrite = true
+        assertEquals(SinkResult.DONE, process())
+        assertEquals(emptyList<CheckSong>(), memory.checks())
+    }
+
+    @Test
+    fun theJobLeavesACheckAloneAndMarksTheSongDone() {
+        queueTheSong()
+        library.stamp = AFTER_WRITE
+        memory.rememberCheck(song.uri, AFTER_WRITE, lines)
+        tags = tags(synced = lines)
+        checkWanted = true
+        assertEquals(SinkResult.DONE, process())
+        assertEquals(emptyList<Any>(), lrclib.asked)
+        assertEquals(emptyList<Any>(), library.batches)
+        assertEquals(listOf(CheckSong(song, AFTER_WRITE, lines)), memory.checks())
+    }
+
+    @Test
+    fun aCheckOfAnOlderFileIsDroppedWhenTheSongIsDone() {
+        queueTheSong()
+        memory.rememberCheck(song.uri, STAMP, lines)
+        library.stamp = AFTER_WRITE
+        tags = tags(synced = lines)
+        assertEquals(SinkResult.DONE, process())
+        assertEquals(emptyList<CheckSong>(), memory.checks())
+    }
+
+    @Test
+    fun afterAReplaceTheSongIsQueuedFoundDoneAndNotCheckedAgain() {
+        queueTheSong()
+        checkWanted = true
+        // Run 1: LRCLIB's lyrics are written and remembered for a check.
+        lrclib.answer = LookupResult.Answer(Found.Synced(lines))
+        assertEquals(SinkResult.DONE, process())
+        assertEquals(1, memory.checks().size)
+        // The service replaces them: it writes (the stamp moves) and drops the row.
+        library.stamp = FileStamp(12, 22, 32)
+        memory.remember(song.uri, AFTER_WRITE, Memory.New)
+        // Runs 2 and 3: the song is queued again, found done, and nothing is remembered.
+        tags = tags(synced = lines)
+        lrclib.asked.clear()
+        repeat(2) {
+            assertEquals(SinkResult.DONE, process())
+            assertEquals(emptyList<CheckSong>(), memory.checks())
+        }
+        assertEquals(emptyList<Any>(), lrclib.asked)
+        assertEquals(1, library.batches.size)
     }
 
     @Test

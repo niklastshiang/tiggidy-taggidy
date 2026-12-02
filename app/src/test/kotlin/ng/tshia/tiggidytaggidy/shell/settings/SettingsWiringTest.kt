@@ -53,6 +53,8 @@ class SettingsWiringTest {
         assertEquals(Grouping.MONTH, settingsStore(app).grouping)
         controller.setWorkOnExisting(false)
         assertFalse(settingsStore(app).workOnExisting)
+        controller.setCheckLyrics(true)
+        assertTrue(settingsStore(app).checkLyrics)
     }
 
     @Test

@@ -28,6 +28,7 @@ import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -135,6 +136,8 @@ class SettingsRouteTest {
         assertEquals(CoverQuality.SHARP, store.coverQuality)
         compose.onNodeWithText("Also work on existing songs").performClick()
         assertFalse(store.workOnExisting)
+        compose.onNodeWithText("Check lyrics from LRCLIB on the phone").performClick()
+        assertTrue(store.checkLyrics)
         compose.onNodeWithContentDescription("Back").performClick()
         assertEquals(1, backs)
     }

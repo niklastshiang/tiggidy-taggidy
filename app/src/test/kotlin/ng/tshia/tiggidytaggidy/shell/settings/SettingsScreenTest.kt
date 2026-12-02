@@ -39,6 +39,7 @@ class SettingsScreenTest {
     private val qualities = mutableListOf<CoverQuality>()
     private val coloursChosen = mutableListOf<ColourSource>()
     private val existing = mutableListOf<Boolean>()
+    private val checks = mutableListOf<Boolean>()
     private val intervals = mutableListOf<CheckInterval>()
     private var downloads = 0
     private var deletes = 0
@@ -60,6 +61,7 @@ class SettingsScreenTest {
         grouping: Grouping = Grouping.WEEK,
         coverQuality: CoverQuality = CoverQuality.NICE,
         colours: ColourSource = ColourSource.APP,
+        checkLyrics: Boolean = false,
         consented: Boolean = true,
         onDisk: Boolean = true,
         models: List<ModelRow> =
@@ -74,6 +76,7 @@ class SettingsScreenTest {
             coverQuality = coverQuality,
             colours = colours,
             workOnExisting = true,
+            checkLyrics = checkLyrics,
             interval = CheckInterval.HOUR_1,
             models = models,
             modelsConsented = consented,
@@ -93,6 +96,7 @@ class SettingsScreenTest {
                     onCoverQuality = { qualities += it },
                     onColours = { coloursChosen += it },
                     onWorkOnExisting = { existing += it },
+                    onCheckLyrics = { checks += it },
                     onInterval = { intervals += it },
                     onDownload = { downloads++ },
                     onDeleteModels = { deletes++ },
@@ -243,6 +247,21 @@ class SettingsScreenTest {
         compose.onNodeWithText("Also work on existing songs").assertIsOn()
         compose.onNodeWithText("Also work on existing songs").performClick()
         assertEquals(listOf(false), existing)
+    }
+
+    @Test
+    fun checkingLyricsFromLrclibIsAnOffSwitchInTheWorkSection() {
+        show(state())
+        compose.onNodeWithText("Check lyrics from LRCLIB on the phone").assertIsOff()
+        compose.onNodeWithText("About 10 minutes per song, only while charging").assertExists()
+        compose.onNodeWithText("Check lyrics from LRCLIB on the phone").performClick()
+        assertEquals(listOf(true), checks)
+    }
+
+    @Test
+    fun theLyricsCheckSwitchShowsItsState() {
+        show(state(checkLyrics = true))
+        compose.onNodeWithText("Check lyrics from LRCLIB on the phone").assertIsOn()
     }
 
     @Test
@@ -415,6 +434,8 @@ class SettingsScreenTest {
         }
         compose.onNodeWithText("Material You").assertExists()
         compose.onNodeWithText("Auch vorhandene Songs bearbeiten").assertExists()
+        compose.onNodeWithText("Songtexte von LRCLIB am Handy prüfen").assertExists()
+        compose.onNodeWithText("Etwa 10 Minuten pro Song, nur am Ladekabel").assertExists()
         compose.onNodeWithText("Nach neuen Songs suchen alle").assertExists()
         compose.onAllNodesWithText("1 Std.").assertCountEquals(1)
         compose.onNodeWithText("Songtext-Modelle").assertExists()

@@ -4,6 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
@@ -147,5 +148,91 @@ class PipelineMemoryTest {
         memory = PipelineMemory(db)
         memory.remember(song(1).uri, stamp, Memory.Waiting("after the upgrade"))
         assertEquals(listOf(WaitingSong(song(1), stamp, "after the upgrade")), memory.waiting())
+    }
+
+    private val theirs =
+        listOf(TimedLine(1_500u, "one"), TimedLine(null, "two"), TimedLine(9_000u, ""))
+
+    @Test
+    fun aCheckHoldsLrclibsLinesForTheFileAsItIs() {
+        SongQueue(db).enqueue("external_primary", listOf(song(1)), 1)
+        memory.rememberCheck(song(1).uri, stamp, theirs)
+
+        assertEquals(listOf(CheckSong(song(1), stamp, theirs)), memory.checks())
+    }
+
+    @Test
+    fun aCheckReadsAsNewToTheJobAndIsNeitherWaitingNorForAChangedFile() {
+        SongQueue(db).enqueue("external_primary", listOf(song(1)), 1)
+        memory.rememberCheck(song(1).uri, stamp, theirs)
+
+        assertEquals(Memory.New, memory.recall(song(1).uri, stamp))
+        assertEquals(emptyList<WaitingSong>(), memory.waiting())
+        // Another stamp is another file: the check is not for it (the loop looks at the stamp).
+        assertEquals(Memory.New, memory.recall(song(1).uri, stamp.copy(generationModified = 43)))
+    }
+
+    @Test
+    fun theChecksListNewSongsFirstThenTheLongestWaitingAndLeavesOutTheBacklogOnRequest() {
+        val queue = SongQueue(db)
+        queue.enqueue("external_primary", listOf(song(1), song(2)), 2)
+        queue.enqueue("external_primary", listOf(song(3), song(4)), 4)
+        memory.rememberCheck(song(1).uri, stamp, theirs)
+        memory.rememberCheck(song(4).uri, stamp, theirs)
+        memory.rememberCheck(song(3).uri, stamp, theirs)
+        memory.rememberCheck(song(2).uri, stamp, theirs)
+        // Not in the queue: not listed.
+        memory.rememberCheck(song(9).uri, stamp, theirs)
+
+        assertEquals(listOf(4, 3, 1, 2), memory.checks().map { it.song.generationAdded.toInt() })
+        assertEquals(
+            listOf(4, 3),
+            memory
+                .checks(includeBacklog = false)
+                .map { it.song.uri }
+                .map {
+                    it.lastPathSegment!!.toInt()
+                },
+        )
+    }
+
+    @Test
+    fun settlingDropsAMemoryButKeepsACheckOfTheFileAsItIs() {
+        SongQueue(db).enqueue("external_primary", listOf(song(1), song(2)), 2)
+        memory.rememberCheck(song(1).uri, stamp, theirs)
+        memory.remember(song(2).uri, stamp, Memory.NoLyrics(1u, 20_000))
+
+        memory.settle(song(1).uri, stamp)
+        memory.settle(song(2).uri, stamp)
+        assertEquals(listOf(CheckSong(song(1), stamp, theirs)), memory.checks())
+        assertEquals(Memory.New, memory.recall(song(2).uri, stamp))
+
+        // A check of an older file goes.
+        memory.settle(song(1).uri, stamp.copy(size = 2_000))
+        assertEquals(emptyList<CheckSong>(), memory.checks())
+    }
+
+    @Test
+    fun aCheckIsForgottenLikeAnyMemoryAndReplacedByAnotherOutcome() {
+        SongQueue(db).enqueue("external_primary", listOf(song(1), song(2)), 2)
+        memory.rememberCheck(song(1).uri, stamp, theirs)
+        memory.rememberCheck(song(2).uri, stamp, theirs)
+        memory.forget(song(1).uri)
+        memory.remember(song(2).uri, stamp, Memory.Failed)
+        assertEquals(emptyList<CheckSong>(), memory.checks())
+    }
+
+    @Test
+    fun theWorkToAlignCountsWaitingSongsAndChecks() {
+        val queue = SongQueue(db)
+        queue.enqueue("external_primary", listOf(song(1), song(2)), 2)
+        queue.enqueue("external_primary", listOf(song(3), song(4)), 4)
+        memory.remember(song(1).uri, stamp, Memory.Waiting("old"))
+        memory.rememberCheck(song(2).uri, stamp, theirs)
+        memory.remember(song(3).uri, stamp, Memory.Waiting("new"))
+        memory.rememberCheck(song(4).uri, stamp, theirs)
+
+        assertEquals(4, memory.toAlign())
+        assertEquals(2, memory.toAlign(includeBacklog = false))
     }
 }

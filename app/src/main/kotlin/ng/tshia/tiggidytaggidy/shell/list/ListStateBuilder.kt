@@ -34,6 +34,8 @@ data class ListInput(
     val aligning: AligningNow?,
     val onlyMissing: Boolean,
     val existingFolded: Boolean,
+    /** The songs to check on the phone (LRCLIB's lyrics written, the check still to make). */
+    val toCheck: Int = 0,
 )
 
 /**
@@ -90,11 +92,12 @@ class ListStateBuilder(
             progress = input.aligning?.toCard(),
             onlyMissing = input.onlyMissing,
             newSongs = groups(new),
+            // The songs to check have their lyrics and read as done; the service aligns them too.
             waitingForAlignment =
                 checked.count { (song, _) ->
                     lines[song.uri] == LyricsLine.WaitingForAlignment &&
                         (song.origin == Origin.NEW || input.settings.workOnExisting)
-                },
+                } + if (input.settings.lyricsWanted) input.toCheck else 0,
             lyricsWanted = input.settings.lyricsWanted,
             existing =
                 ExistingPart(

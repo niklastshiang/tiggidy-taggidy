@@ -106,6 +106,16 @@ class SettingsControllerTest {
     }
 
     @Test
+    fun theLyricsCheckIsStoredAndTheStateFollows() {
+        assertFalse(store.checkLyrics)
+        controller.setCheckLyrics(true)
+        assertTrue(store.checkLyrics)
+        assertTrue(controller.state.value!!.checkLyrics)
+        controller.setCheckLyrics(false)
+        assertFalse(controller.state.value!!.checkLyrics)
+    }
+
+    @Test
     fun theCoverQualityIsStoredAndTheStateFollows() {
         controller.setCoverQuality(CoverQuality.EPIC)
         assertEquals(CoverQuality.EPIC, store.coverQuality)

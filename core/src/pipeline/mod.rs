@@ -1,6 +1,10 @@
 //! The pure decision of `pipeline` for one song (SPEC-pipeline, *Rules*). Kotlin gathers the facts
 //! (tags, the `.lrc` next to the song, the LRCLIB answer, the memory) and carries out the step.
 
+mod check;
+
+pub use check::{CheckVerdict, check_lyrics};
+
 use crate::lyrics::lrclib::Found;
 use crate::tags::TimedLine;
 

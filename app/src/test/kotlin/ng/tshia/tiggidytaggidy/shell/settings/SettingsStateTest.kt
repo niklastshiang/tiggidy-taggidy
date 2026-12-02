@@ -46,6 +46,7 @@ class SettingsStateTest {
                 grouping = Grouping.MONTH,
                 coverQuality = CoverQuality.SHARP,
                 workOnExisting = false,
+                checkLyrics = true,
                 colours = ColourSource.MATERIAL_YOU,
             )
         val state = buildSettingsState(input(settings = settings))
@@ -53,6 +54,8 @@ class SettingsStateTest {
         assertEquals(CoverQuality.SHARP, state.coverQuality)
         assertEquals(ColourSource.MATERIAL_YOU, state.colours)
         assertEquals(false, state.workOnExisting)
+        assertEquals(true, state.checkLyrics)
+        assertEquals(false, buildSettingsState(input()).checkLyrics)
         assertEquals(CheckInterval.HOUR_1, state.interval)
         assertEquals(manifest.totalSize, state.modelBytes)
     }

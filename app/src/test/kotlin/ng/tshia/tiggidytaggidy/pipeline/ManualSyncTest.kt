@@ -5,8 +5,12 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
+import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SongQueue
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -81,5 +85,30 @@ class ManualSyncTest {
             manager.getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK).get().size,
         )
         assertNull(shadowOf(context).nextStartedService)
+    }
+
+    @Test
+    fun theRealWiringCountsSongsToCheckAsWorkLikeWaitingSongs() {
+        // Without the battery exemption the notice names the songs that need alignment.
+        shadowOf(context).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        val song =
+            Song(
+                android.net.Uri.parse("content://media/external/audio/media/1"),
+                "Music/",
+                "t1.mp3",
+                "audio/mpeg",
+                1_000L,
+                1L,
+            )
+        SongQueue(db).enqueue("v", listOf(song), 1L)
+        val memory = PipelineMemory(db)
+        val step = alignmentStep(context, memory)
+        step.run(manual = true)
+        val manager = context.getSystemService(android.app.NotificationManager::class.java)
+        assertEquals(0, shadowOf(manager).allNotifications.size)
+
+        memory.rememberCheck(song.uri, FileStamp(1, 2, 3), listOf(TimedLine(1_000u, "la")))
+        step.run(manual = true)
+        assertEquals(1, shadowOf(manager).allNotifications.size)
     }
 }

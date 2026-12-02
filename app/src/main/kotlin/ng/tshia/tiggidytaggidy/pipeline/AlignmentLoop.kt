@@ -4,10 +4,13 @@ import android.util.Log
 import java.time.LocalDate
 import kotlin.coroutines.cancellation.CancellationException
 import ng.tshia.tiggidytaggidy.core.Aligned
+import ng.tshia.tiggidytaggidy.core.AlignedLine
+import ng.tshia.tiggidytaggidy.core.CheckVerdict
 import ng.tshia.tiggidytaggidy.core.LyricsException
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.Progress
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.checkLyrics
 import ng.tshia.tiggidytaggidy.core.formatLrc
 import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.SongResult
@@ -86,7 +89,9 @@ const val LOW_BATTERY_PERCENT = 20
  * [LOW_BATTERY_PERCENT] or less; plugged in, the charge does not matter. The loop's own starts keep
  * the rule "never unplugged". An aligned song is written like synced lyrics, lines without a time
  * as plain text (decision 3a). `NoText`, `LowConfidence` and `LowAgreement` count as nothing found,
- * `Audio` as a failed file, `Model` stops the loop.
+ * `Audio` as a failed file, `Model` stops the loop. After the waiting songs it takes the songs to
+ * check (LRCLIB's synced lyrics written while the setting was on, [PipelineMemory.checks]): it
+ * aligns their text and lets [decide] keep or replace the lyrics.
  */
 class AlignmentLoop(
     private val library: Library,
@@ -99,6 +104,7 @@ class AlignmentLoop(
     private val includeBacklog: () -> Boolean = { true },
     private val batteryPercent: () -> Int = { 100 },
     private val manual: Boolean = false,
+    private val decide: (List<TimedLine>, List<AlignedLine>) -> CheckVerdict = ::checkLyrics,
 ) {
     /**
      * Runs until no song waits, the phone is unplugged (a manual loop: the charge is low), Cancel
@@ -113,23 +119,28 @@ class AlignmentLoop(
                 if (!pluggedIn()) {
                     if (!manual) return LoopEnd.UNPLUGGED
                     if (batteryPercent() <= LOW_BATTERY_PERCENT) {
-                        notice.batteryLow(memory.waiting(includeBacklog()).size)
+                        notice.batteryLow(memory.toAlign(includeBacklog()))
                         return LoopEnd.BATTERY_LOW
                     }
                 }
                 val waiting =
                     memory.waiting(includeBacklog()).filter { it.song.uri.toString() !in tried }
-                val next = waiting.firstOrNull() ?: return LoopEnd.EMPTY
-                tried += next.song.uri.toString()
+                val checks =
+                    memory.checks(includeBacklog()).filter { it.song.uri.toString() !in tried }
+                // Songs waiting for their first lyrics come before the checks.
+                val song = waiting.firstOrNull()?.song ?: checks.firstOrNull()?.song
+                if (song == null) return LoopEnd.EMPTY
+                tried += song.uri.toString()
                 n++
                 notice.aligning(
-                    next.song.displayName.substringBeforeLast('.'),
+                    song.displayName.substringBeforeLast('.'),
                     n,
-                    n - 1 + waiting.size,
+                    n - 1 + waiting.size + checks.size,
                 )
-                alignOne(next)?.let {
-                    return it
-                }
+                val end =
+                    if (waiting.isNotEmpty()) alignOne(waiting.first())
+                    else checkOne(checks.first())
+                if (end != null) return end
             }
         } finally {
             notice.clear()
@@ -187,6 +198,73 @@ class AlignmentLoop(
                 memory.remember(song.uri, waiting.stamp, Memory.Failed)
                 null
             }
+        }
+    }
+
+    /**
+     * Aligns the text of one song's LRCLIB lyrics and keeps or replaces them (SPEC-pipeline,
+     * "Checking LRCLIB's synced lyrics"); null to go on, else why the loop ends. Whatever the
+     * answer, the check is over afterwards, except when the loop ends for a reason that is not the
+     * song's (a model problem, Cancel, no write access): then it is made next time.
+     */
+    private suspend fun checkOne(check: CheckSong): LoopEnd? {
+        val song = check.song
+        val opened =
+            try {
+                library.openForReading(song)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.i(TAG, "cannot open ${song.displayName} to check it: $e")
+                return over(check)
+            }
+        val aligned = opened.use {
+            // A file that changed since LRCLIB's lyrics were written is no longer what was checked.
+            if (it.stamp != check.stamp) return over(check)
+            try {
+                val text = check.lines.joinToString("\n") { line -> line.text }
+                aligner.align(it.descriptor.fd, song.mimeType, text, progress(), cancel)
+            } catch (e: LyricsException) {
+                return checkFailed(check, e)
+            }
+        }
+        val verdict = decide(check.lines, aligned.lines)
+        Log.i(TAG, "${song.displayName}: checked (agreement ${aligned.agreement}), $verdict")
+        if (verdict !is CheckVerdict.Replace) return over(check)
+        val outcome =
+            library.write(
+                listOf(
+                    SongResult(
+                        song,
+                        check.stamp,
+                        syncedLyricsEdit(verdict.lines),
+                        lrc = formatLrc(verdict.lines),
+                    ),
+                ),
+            )
+        val written = outcome.results.getValue(song.uri)
+        Log.i(TAG, "${song.displayName}: replaced, $written")
+        return if (written == WriteResult.REFUSED) LoopEnd.NOT_READY else over(check)
+    }
+
+    /** The check of [check] is over; the loop goes on. */
+    private fun over(check: CheckSong): LoopEnd? {
+        memory.remember(check.song.uri, check.stamp, Memory.New)
+        return null
+    }
+
+    private fun checkFailed(check: CheckSong, e: LyricsException): LoopEnd? {
+        Log.i(TAG, "${check.song.displayName}: check: ${e.javaClass.simpleName} ${e.message}")
+        return when (e) {
+            is LyricsException.NoText,
+            is LyricsException.LowConfidence,
+            is LyricsException.LowAgreement,
+            is LyricsException.Audio -> over(check)
+            is LyricsException.Model -> {
+                notice.modelProblem(e.v1)
+                LoopEnd.MODEL
+            }
+            is LyricsException.Cancelled -> LoopEnd.CANCELLED
         }
     }
 

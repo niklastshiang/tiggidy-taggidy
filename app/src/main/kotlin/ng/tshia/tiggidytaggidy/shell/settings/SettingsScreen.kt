@@ -81,6 +81,7 @@ fun SettingsScreen(
     onCoverQuality: (CoverQuality) -> Unit,
     onColours: (ColourSource) -> Unit,
     onWorkOnExisting: (Boolean) -> Unit,
+    onCheckLyrics: (Boolean) -> Unit,
     onInterval: (CheckInterval) -> Unit,
     onDownload: () -> Unit,
     onDeleteModels: () -> Unit,
@@ -159,6 +160,12 @@ fun SettingsScreen(
                 stringResource(R.string.settings_work_existing_sub),
                 state.workOnExisting,
                 onChange = onWorkOnExisting,
+            )
+            SwitchRow(
+                stringResource(R.string.settings_work_check),
+                stringResource(R.string.settings_work_check_sub),
+                state.checkLyrics,
+                onChange = onCheckLyrics,
             )
             IntervalSlider(state.interval, onInterval)
         }

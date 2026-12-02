@@ -13,6 +13,7 @@ data class SettingsSnapshot(
     val coverQuality: CoverQuality = CoverQuality.DEFAULT,
     val workOnExisting: Boolean = true,
     val colours: ColourSource = ColourSource.DEFAULT,
+    val checkLyrics: Boolean = false,
 ) {
     /** Whether synced lyrics belong to the bar. */
     val lyricsWanted: Boolean
@@ -21,4 +22,4 @@ data class SettingsSnapshot(
 
 /** The current values of the store. */
 fun SettingsStore.snapshot() =
-    SettingsSnapshot(barItems, grouping, coverQuality, workOnExisting, colours)
+    SettingsSnapshot(barItems, grouping, coverQuality, workOnExisting, colours, checkLyrics)

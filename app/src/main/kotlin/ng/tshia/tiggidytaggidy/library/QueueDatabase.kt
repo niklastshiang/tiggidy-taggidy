@@ -48,7 +48,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     /**
      * `pipeline`'s memory (SPEC-pipeline, *Memory*): per song the file stamp it is about, the
      * outcome, the misses and the day of the last one, the text waiting for alignment, and when it
-     * started waiting.
+     * started waiting. An outcome `check` (SPEC-pipeline, "Checking LRCLIB's synced lyrics") keeps
+     * LRCLIB's lines as LRC text in the text column; it needs no column of its own.
      */
     private fun createPipeline(db: SQLiteDatabase) {
         db.execSQL(

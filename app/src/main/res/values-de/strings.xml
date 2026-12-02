@@ -296,6 +296,8 @@
     <string name="settings_work_title">Arbeit</string>
     <string name="settings_work_existing">Auch vorhandene Songs bearbeiten</string>
     <string name="settings_work_existing_sub">Neue Songs kommen immer zuerst.</string>
+    <string name="settings_work_check">Songtexte von LRCLIB am Handy prüfen</string>
+    <string name="settings_work_check_sub">Etwa 10 Minuten pro Song, nur am Ladekabel</string>
     <string name="settings_interval_title">Nach neuen Songs suchen alle</string>
     <string name="settings_interval_15">15 Min.</string>
     <string name="settings_interval_60">1 Std.</string>

@@ -344,6 +344,27 @@ Python alignment; no code changed):
   SPEC-pipeline, "Checking LRCLIB's synced lyrics on the phone". To build (pipeline-9).
 - Not run on the phone yet.
 
+### pipeline-9: checking LRCLIB's synced lyrics on the phone (owner, 2026-12-02)
+
+- **Done 2026-12-02** (Sonnet subagent, reviewed here). The spec is SPEC-pipeline, "Checking
+  LRCLIB's synced lyrics on the phone". Rust: `core/src/pipeline/check.rs`, `check_lyrics`
+  (median of the absolute differences in whole milliseconds; above 1.5 s → `Replace` with the
+  new lines, else `Keep`), 12 tests, seen red first. Kotlin: the switch "Check lyrics from
+  LRCLIB on the phone" in the settings' "Work" section (off by default); a `check` row in the
+  existing `pipeline` table (the stamp after the write, LRCLIB's lines as LRC text; no database
+  change); `Pipeline` remembers it after writing LRCLIB's synced lyrics; `AlignmentLoop` takes
+  checks after the waiting songs. Rust coverage 97.0 %, Kotlin 98.5 %.
+- **Not red first:** the Kotlin tests were written before the code but first run after it; one
+  mutation was tried instead (dropping the row at `AlreadyDone` again fails a test).
+- **Chosen where the spec was silent:** the lines are paired in order after skipping the lines
+  the aligner drops (empty, `[Chorus]`); if the counts then differ, LRCLIB's lyrics stay. On a
+  replace, a line that keeps LRCLIB's time is clamped between its new neighbours so the order
+  holds. Rows remembered before the option is switched off are still checked. A song that
+  cannot be opened or whose write fails has its check dropped. The battery notice and the
+  "Synchronise now" dialog count songs to check with the waiting ones. Retry drops a check row.
+- **Not verified without the phone:** that the stamp read after a real write is the one the
+  next run sees; a real check from start to end.
+
 ### pipeline-7: Phone check
 
 - Acceptance: success criteria 2, 3 and 5 of the spec on the Pixel 6 (real downloads; time, peak

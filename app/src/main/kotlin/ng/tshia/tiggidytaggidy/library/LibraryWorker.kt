@@ -113,18 +113,19 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             lrclib::lookup,
             memory,
             lyricsWanted = { settingsStore(context).lyricsWanted },
+            checkWanted = { settingsStore(context).checkLyrics },
         )
     }
     private val afterRun by lazy { alignmentStep(context, memory) }
 
     /**
      * Whether work is left that only a charger lets go on: queued songs the run could not hand
-     * over, or songs waiting for alignment while lyrics are wanted ([workLeft]).
+     * over, or songs waiting for alignment or to check while lyrics are wanted ([workLeft]).
      */
     internal fun workLeft(db: QueueDatabase = database): Boolean {
         val backlog = existingSongsStore(context).workOnExisting
         return workLeft(SongQueue(db), backlog) {
-            if (settingsStore(context).lyricsWanted) PipelineMemory(db).waiting(backlog).size else 0
+            if (settingsStore(context).lyricsWanted) PipelineMemory(db).toAlign(backlog) else 0
         }
     }
 
@@ -167,7 +168,8 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
 
 /**
  * Whether songs are left for a run that has a charger: any song queued (new ones only without
- * [includeBacklog]), or [waitingForAlignment] songs, which `pipeline` counts.
+ * [includeBacklog]), or [waitingForAlignment] songs, which `pipeline` counts (the songs waiting for
+ * their lyrics and those to check).
  */
 fun workLeft(queue: SongQueue, includeBacklog: Boolean, waitingForAlignment: () -> Int): Boolean =
     queue.next(1, includeBacklog).isNotEmpty() || waitingForAlignment() > 0

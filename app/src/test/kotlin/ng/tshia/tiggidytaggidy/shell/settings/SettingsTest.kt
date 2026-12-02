@@ -35,6 +35,7 @@ class SettingsTest {
         assertEquals(Grouping.WEEK, settings.grouping)
         assertEquals(Grouping.WEEK, Grouping.DEFAULT)
         assertTrue(settings.workOnExisting)
+        assertFalse(settings.checkLyrics)
         assertEquals(CheckInterval.DEFAULT, settings.interval)
     }
 
@@ -126,6 +127,7 @@ class SettingsTest {
         first.coverQuality = CoverQuality.EPIC
         first.colours = ColourSource.MATERIAL_YOU
         first.workOnExisting = false
+        first.checkLyrics = true
         first.interval = CheckInterval.HOUR_4
         val second = store()
         assertEquals(BarItem.entries - BarItem.MOOD, second.barItems)
@@ -133,6 +135,7 @@ class SettingsTest {
         assertEquals(CoverQuality.EPIC, second.coverQuality)
         assertEquals(ColourSource.MATERIAL_YOU, second.colours)
         assertFalse(second.workOnExisting)
+        assertTrue(second.checkLyrics)
         assertEquals(CheckInterval.HOUR_4, second.interval)
     }
 

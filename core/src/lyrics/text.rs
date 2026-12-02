@@ -54,7 +54,7 @@ pub fn clean_lines(plain: &str) -> Result<Vec<Line>, TextError> {
 }
 
 /// A trimmed line that starts with `[` and ends with `]`.
-fn is_section_label(line: &str) -> bool {
+pub(crate) fn is_section_label(line: &str) -> bool {
     line.starts_with('[') && line.ends_with(']')
 }
 

@@ -95,7 +95,7 @@ class AlignmentLoopTest {
     private val aligned = mutableListOf<String>()
     private var failure: LyricsException? = null
 
-    private val result =
+    private var result =
         Aligned(listOf(AlignedLine("one", 1_000u, 0.9), AlignedLine("two", null, 0.1)), 0.5f)
     private val lines = listOf(TimedLine(1_000u, "one"), TimedLine(null, "two"))
 
@@ -130,6 +130,8 @@ class AlignmentLoopTest {
     private var level = mutableListOf<Int>()
     private val levelsRead = mutableListOf<Int>()
 
+    private var backlog = true
+
     private fun run(manual: Boolean = false, onAlign: (String) -> Unit = {}): LoopEnd {
         val loop =
             AlignmentLoop(
@@ -147,6 +149,7 @@ class AlignmentLoopTest {
                 notices,
                 cancel,
                 { DAY },
+                includeBacklog = { backlog },
                 batteryPercent = {
                     (level.removeFirstOrNull() ?: 100).also { levelsRead += it }
                 },
@@ -378,5 +381,175 @@ class AlignmentLoopTest {
             assertEquals("$written", end, run())
             assertEquals("$written", remembered, recall(1))
         }
+    }
+
+    // The check of LRCLIB's synced lyrics (SPEC-pipeline, "Checking LRCLIB's synced lyrics").
+
+    private val theirs = listOf(TimedLine(10_000u, "one"), TimedLine(20_000u, "two"))
+
+    private fun checking(vararg ids: Int, queue: Boolean = true) {
+        if (queue) SongQueue(db).enqueue("external_primary", ids.map(::song), 10)
+        ids.forEach { memory.rememberCheck(song(it).uri, STAMP, theirs) }
+    }
+
+    /** The alignment of [theirs] [early] milliseconds before LRCLIB's starts. */
+    private fun alignedEarlier(early: UInt) {
+        result =
+            Aligned(
+                theirs.map { AlignedLine(it.text, it.startMs!! - early, 0.9) },
+                0.9f,
+            )
+    }
+
+    @Test
+    fun aCheckAlignsLrclibsTextAndKeepsTheLyricsWhenTheMedianIsSmall() {
+        checking(1)
+        alignedEarlier(700u)
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(listOf("one\ntwo"), aligned)
+        assertEquals(0, files.batches.size)
+        assertEquals(emptyList<CheckSong>(), memory.checks())
+        assertEquals(Memory.New, recall(1))
+        assertEquals(listOf("aligning song1 1/1", "progress 1/2", "clear"), notices.calls)
+    }
+
+    @Test
+    fun aCheckReplacesTheLyricsWithTheAlignmentsStartsWhenTheMedianIsLarge() {
+        checking(1)
+        alignedEarlier(2_900u)
+        assertEquals(LoopEnd.EMPTY, run())
+        val new = listOf(TimedLine(7_100u, "one"), TimedLine(17_100u, "two"))
+        val written = files.batches.single()
+        assertEquals(song(1), written.song)
+        assertEquals(STAMP, written.stamp)
+        assertEquals(formatLrc(new), written.lrc)
+        assertEquals(emptyList<CheckSong>(), memory.checks())
+        assertEquals(Memory.New, recall(1))
+    }
+
+    @Test
+    fun songsWaitingForTheirFirstLyricsComeBeforeTheChecks() {
+        checking(1)
+        waiting(2)
+        alignedEarlier(0u)
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(listOf("text 2", "one\ntwo"), aligned)
+        assertEquals(
+            listOf("aligning song2 1/2", "progress 1/2", "aligning song1 2/2", "progress 1/2"),
+            notices.calls.dropLast(1),
+        )
+    }
+
+    @Test
+    fun newSongsAreCheckedBeforeExistingOnesAndExistingOnesOnlyWithTheSetting() {
+        val queue = SongQueue(db)
+        queue.enqueue("external_primary", listOf(song(1)), 1)
+        queue.enqueue("external_primary", listOf(song(2)), 2)
+        checking(1, 2, queue = false)
+        alignedEarlier(0u)
+        backlog = false
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(1, aligned.size)
+        assertEquals(listOf(song(1)), memory.checks().map { it.song })
+
+        backlog = true
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(2, aligned.size)
+        assertEquals(emptyList<CheckSong>(), memory.checks())
+    }
+
+    @Test
+    fun anUnsureAlignmentWritesNothingAndTheCheckIsOver() {
+        val unsure =
+            listOf(
+                LyricsException.NoText(),
+                LyricsException.LowConfidence(),
+                LyricsException.LowAgreement(),
+                LyricsException.Audio("cannot decode"),
+            )
+        for (error in unsure) {
+            checking(1)
+            failure = error
+            assertEquals("$error", LoopEnd.EMPTY, run())
+            assertEquals("$error", emptyList<CheckSong>(), memory.checks())
+            // Nothing is remembered against the song: its lyrics are fine as they are.
+            assertEquals("$error", Memory.New, recall(1))
+        }
+        assertEquals(0, files.batches.size)
+    }
+
+    @Test
+    fun aChangedOrGoneFileIsNotCheckedAndTheCheckIsOver() {
+        checking(1, 2)
+        files.stamp = STAMP.copy(size = 11)
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(emptyList<String>(), aligned)
+        assertEquals(emptyList<CheckSong>(), memory.checks())
+
+        checking(1, queue = false)
+        files.stamp = STAMP
+        files.openFails = true
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(emptyList<String>(), aligned)
+        assertEquals(emptyList<CheckSong>(), memory.checks())
+        assertEquals(0, files.batches.size)
+    }
+
+    @Test
+    fun aModelProblemOrACancelEndsTheLoopAndLeavesTheCheckForNextTime() {
+        checking(1, 2)
+        failure = LyricsException.Model("mms.onnx missing")
+        assertEquals(LoopEnd.MODEL, run())
+        assertEquals(true, "model mms.onnx missing" in notices.calls)
+        assertEquals(2, memory.checks().size)
+
+        failure = LyricsException.Cancelled()
+        assertEquals(LoopEnd.CANCELLED, run())
+        assertEquals(2, memory.checks().size)
+    }
+
+    @Test
+    fun unpluggingAndCancelLeaveTheChecksAlone() {
+        checking(1, 2)
+        alignedEarlier(0u)
+        plugged = mutableListOf(true, false)
+        assertEquals(LoopEnd.UNPLUGGED, run())
+        assertEquals(1, memory.checks().size)
+
+        cancel.cancel()
+        assertEquals(LoopEnd.CANCELLED, run())
+        assertEquals(1, memory.checks().size)
+    }
+
+    @Test
+    fun everyWriteResultOfAReplaceMapsToWhatTheLoopNeeds() {
+        // (write result, how the loop ends, whether the check stays)
+        val table =
+            listOf(
+                Triple(WriteResult.WRITTEN, LoopEnd.EMPTY, false),
+                Triple(WriteResult.CHANGED, LoopEnd.EMPTY, false),
+                Triple(WriteResult.GONE, LoopEnd.EMPTY, false),
+                Triple(WriteResult.FAILED, LoopEnd.EMPTY, false),
+                Triple(WriteResult.REFUSED, LoopEnd.NOT_READY, true),
+            )
+        alignedEarlier(5_000u)
+        for ((written, end, stays) in table) {
+            memory.remember(song(1).uri, STAMP, Memory.New)
+            checking(1)
+            files.outcome = written
+            assertEquals("$written", end, run())
+            assertEquals("$written", stays, memory.checks().isNotEmpty())
+            assertEquals("$written", Memory.New, recall(1))
+        }
+    }
+
+    @Test
+    fun theLowBatteryNoticeCountsTheChecksToo() {
+        checking(1, 2)
+        waiting(3)
+        plugged = mutableListOf(false)
+        level = mutableListOf(20)
+        assertEquals(LoopEnd.BATTERY_LOW, run(manual = true))
+        assertEquals(listOf("batteryLow 3", "clear"), notices.calls.takeLast(2))
     }
 }

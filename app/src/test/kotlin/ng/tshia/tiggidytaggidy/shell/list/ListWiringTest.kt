@@ -3,13 +3,20 @@ package ng.tshia.tiggidytaggidy.shell.list
 import android.Manifest
 import android.app.Application
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
 import java.nio.file.Files
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentService
+import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.shell.index.thumbnailFolder
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -48,6 +55,27 @@ class ListWiringTest {
         assertEquals(emptyList<SongGroup>(), state.newSongs)
         assertEquals(0, state.existing.summary.songs)
         assertTrue(state.notices.isNotEmpty())
+    }
+
+    @Test
+    fun theSongsToCheckInTheRealMemoryCountAsWaitingForAlignment() {
+        val song =
+            Song(
+                Uri.parse("content://media/external/audio/media/501"),
+                "Music/",
+                "check.mp3",
+                "audio/mpeg",
+                1_000L,
+                1L,
+            )
+        val database = QueueDatabase.shared(app)
+        SongQueue(database).enqueue("wiring-test", listOf(song), 1L)
+        PipelineMemory(database)
+            .rememberCheck(song.uri, FileStamp(1, 2, 3), listOf(TimedLine(1_000u, "la")))
+        val controller =
+            listController(app, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
+        controller.reload()
+        assertEquals(1, controller.state.value!!.waitingForAlignment)
     }
 
     @Test

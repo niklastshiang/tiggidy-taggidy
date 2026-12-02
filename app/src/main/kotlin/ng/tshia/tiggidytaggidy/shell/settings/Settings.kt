@@ -40,9 +40,10 @@ enum class CoverQuality(val minPx: Int) {
 
 /**
  * The app's settings (SPEC-app-shell, *Settings*): the bar's items, the grouping of new songs, the
- * source of the colours, and, delegated to the stores that already hold them, "Also work on
- * existing songs" and the check interval, so each setting has one source of truth. Every read goes
- * to the preferences, so a change shows at the next run without a restart.
+ * source of the colours, whether LRCLIB's lyrics are checked, and, delegated to the stores that
+ * already hold them, "Also work on existing songs" and the check interval, so each setting has one
+ * source of truth. Every read goes to the preferences, so a change shows at the next run without a
+ * restart.
  */
 class SettingsStore(
     private val prefs: SharedPreferences,
@@ -92,6 +93,15 @@ class SettingsStore(
             existing.workOnExisting = value
         }
 
+    /**
+     * Whether LRCLIB's synced lyrics are checked against the audio on the phone after they are
+     * written (SPEC-pipeline, "Checking LRCLIB's synced lyrics on the phone"); off until the owner
+     * turns it on.
+     */
+    var checkLyrics: Boolean
+        get() = prefs.getBoolean(CHECK_LYRICS_KEY, false)
+        set(value) = prefs.edit { putBoolean(CHECK_LYRICS_KEY, value) }
+
     /** How often the periodic run looks for new songs ([CheckIntervalStore]). */
     var interval: CheckInterval
         get() = checkInterval.interval
@@ -105,6 +115,7 @@ class SettingsStore(
         const val GROUPING_KEY = "grouping"
         const val COLOURS_KEY = "colours"
         const val COVER_QUALITY_KEY = "cover_quality"
+        const val CHECK_LYRICS_KEY = "check_lyrics"
     }
 }
 

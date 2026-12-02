@@ -48,6 +48,7 @@ fun listController(
                 queued = queue::queuedUris,
                 settings = settings::snapshot,
                 steps = { stepStatuses(readSetupFacts(app), setup::refusals) },
+                toCheck = { memory.checks(settings.workOnExisting).size },
             ),
         builder = ListStateBuilder(memory::recall),
         fold = foldStore(app),

@@ -10,7 +10,11 @@ import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
+import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -374,6 +378,32 @@ class LibraryWorkerTest {
             1L,
         )
         assertTrue(factory.workLeft(db))
+    }
+
+    @Test
+    fun aSongToCheckIsWorkLeftForTheChargerWhileLyricsAreWanted() {
+        val song =
+            Song(
+                android.net.Uri.parse("content://media/external/audio/media/1"),
+                "Music/",
+                "t1.mp3",
+                "audio/mpeg",
+                1_000L,
+                1L,
+            )
+        queue.enqueue("v", listOf(song), 1L)
+        queue.markDone(song)
+        val factory = LibraryWorkerFactory(context)
+        assertFalse(factory.workLeft(db))
+        PipelineMemory(db)
+            .rememberCheck(song.uri, FileStamp(1, 2, 3), listOf(TimedLine(1_000u, "la")))
+        assertTrue(factory.workLeft(db))
+        // The existing songs are left alone when the setting says so (the first fill is backlog).
+        existingSongsStore(context).workOnExisting = false
+        assertFalse(factory.workLeft(db))
+        existingSongsStore(context).workOnExisting = true
+        settingsStore(context).setOnBar(BarItem.SYNCED_LYRICS, false)
+        assertFalse(factory.workLeft(db))
     }
 
     private fun followUps() =

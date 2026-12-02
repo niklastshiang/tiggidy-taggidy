@@ -16,7 +16,7 @@ import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 fun alignmentStep(context: Context, memory: PipelineMemory): AfterRun =
     AfterRun(
         BatteryCheck(
-            { memory.waiting().size },
+            memory::toAlign,
             { readBatteryExempt(context) },
             BatteryNotifier(context),
         ),

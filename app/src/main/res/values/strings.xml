@@ -296,6 +296,8 @@
     <string name="settings_work_title">Work</string>
     <string name="settings_work_existing">Also work on existing songs</string>
     <string name="settings_work_existing_sub">New songs always come first.</string>
+    <string name="settings_work_check">Check lyrics from LRCLIB on the phone</string>
+    <string name="settings_work_check_sub">About 10 minutes per song, only while charging</string>
     <string name="settings_interval_title">Check for new songs every</string>
     <string name="settings_interval_15">15 min</string>
     <string name="settings_interval_60">1 h</string>
