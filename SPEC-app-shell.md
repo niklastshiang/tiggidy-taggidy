@@ -115,7 +115,9 @@ missing item of the bar is marked as in the list. "Retry" shows for a song whose
 
 A table in `QueueDatabase` (version 3, with an upgrade step from 2), one row per in-scope song,
 keyed by URI and stamp: title, artist, album, album artist, year, track number, genre, mood, BPM,
-cover size (width, height) and whether a cover exists, the lyrics state from `tags`, the quality
+cover size (width, height) and whether a cover exists, the lyrics state from `tags` with the
+lyric lines themselves (owner, 2026-12-02: the song view shows them without reading the file
+again), the quality
 facts and light from `quality`, `DATE_ADDED`, new or existing, and a small cover thumbnail file in
 the app's cache (decision 9). Filled by reading each song once through `library.openForReading`
 and one Rust call that returns tags, cover size and quality facts together (`tags` delta). The

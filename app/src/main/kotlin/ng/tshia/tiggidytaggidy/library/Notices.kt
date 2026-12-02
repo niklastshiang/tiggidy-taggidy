@@ -84,7 +84,7 @@ class PermissionNotifier(private val context: Context) : PermissionNotice {
         val builder =
             NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setContentTitle("Tiggidy-Taggidy is paused")
+                .setContentTitle("Tiggidy Taggidy is paused")
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setAutoCancel(true)

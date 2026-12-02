@@ -93,7 +93,7 @@ class DebugSongSinkTest {
         val sent = library.batches.single().single()
         assertEquals(STAMP, sent.stamp)
         assertEquals(formatLrc(TEST_LINES), sent.lrc)
-        assertEquals("[00:00.00]Tiggidy-Taggidy debug sink\n[00:02.00]second line\n", sent.lrc)
+        assertEquals("[00:00.00]Tiggidy Taggidy debug sink\n[00:02.00]second line\n", sent.lrc)
         assertEquals("tiggidy-test-1.mp3", sent.song.displayName)
         assertNotNull(sent.edit)
         val logs = ShadowLog.getLogsForTag("TiggidySink").map { it.msg }

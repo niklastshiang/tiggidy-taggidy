@@ -13,7 +13,7 @@ import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.library.syncedLyricsEdit
 
 internal val TEST_LINES =
-    listOf(TimedLine(0u, "Tiggidy-Taggidy debug sink"), TimedLine(2000u, "second line"))
+    listOf(TimedLine(0u, "Tiggidy Taggidy debug sink"), TimedLine(2000u, "second line"))
 
 internal const val TEST_PREFIX = "tiggidy-test"
 private const val TAG = "TiggidySink"

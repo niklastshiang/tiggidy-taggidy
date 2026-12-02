@@ -54,7 +54,7 @@ class BatteryNotifier(private val context: Context) : BatteryNotice {
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, "Notices", NotificationManager.IMPORTANCE_DEFAULT),
         )
-        val text = "Settings → Apps → Tiggidy-Taggidy → Battery: Unrestricted"
+        val text = "Settings → Apps → Tiggidy Taggidy → Battery: Unrestricted"
         val notification =
             NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)

@@ -41,7 +41,7 @@ class PermissionNotifierTest {
         notifier.show(listOf(Requirement.MANAGE_MEDIA, Requirement.POST_NOTIFICATIONS))
         val notification = posted().single()
         assertEquals("notices", notification.channelId)
-        assertEquals("Tiggidy-Taggidy is paused", text(notification, "android.title"))
+        assertEquals("Tiggidy Taggidy is paused", text(notification, "android.title"))
         assertEquals(
             "Missing: MANAGE_MEDIA, POST_NOTIFICATIONS",
             text(notification, "android.text"),

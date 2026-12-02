@@ -74,7 +74,7 @@ class BatteryTest {
         assertEquals("notices", notification.channelId)
         assertEquals("Battery setting needed to align 4 songs", text(notification, "android.title"))
         assertEquals(
-            "Settings → Apps → Tiggidy-Taggidy → Battery: Unrestricted",
+            "Settings → Apps → Tiggidy Taggidy → Battery: Unrestricted",
             text(notification, "android.text"),
         )
         assertTrue(notification.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0)

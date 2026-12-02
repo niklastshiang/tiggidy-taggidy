@@ -169,7 +169,7 @@ Mornye's "audio quality label" turned out to be a display of metadata only: form
 depth, sample rate and bitrate, with "Hi-Res" from 24 bit and "Lossless" below. It does not
 analyse the audio.
 
-Tiggidy-Taggidy should do three things, all as warnings:
+Tiggidy Taggidy should do three things, all as warnings:
 
 1. **Metadata**, as Mornye does, against thresholds the owner sets.
 2. **Damage:** decode the whole file and check FLAC's built-in checksum.

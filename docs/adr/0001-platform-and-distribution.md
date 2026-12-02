@@ -6,7 +6,7 @@
 
 ## Context
 
-Tiggidy-Taggidy tags new songs on the phone. The timing spike (`spikes/alignment-phone/RESULTS.md`)
+Tiggidy Taggidy tags new songs on the phone. The timing spike (`spikes/alignment-phone/RESULTS.md`)
 showed that the owner's Pixel 9 Pro XL runs the full model chain itself, so the platform is
 Android alone, with no PC app. This ADR records how users get the app, who signs it, what they
 see on first install and how an update reaches them.

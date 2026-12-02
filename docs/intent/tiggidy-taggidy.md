@@ -1,4 +1,4 @@
-# Intent: Tiggidy-Taggidy
+# Intent: Tiggidy Taggidy
 
 Confirmed by the owner on 2026-11-28 (interview). There is no spec yet; the evaluation in
 `docs/evaluation.md` comes first.

@@ -7,7 +7,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
-description = "The Rust core of Tiggidy-Taggidy: tags, models and logic beneath the Android interface"
+description = "The Rust core of Tiggidy Taggidy: tags, models and logic beneath the Android interface"
 
 [lib]
 name = "tiggidy_core"

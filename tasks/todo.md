@@ -445,6 +445,9 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
   `DATE_ADDED` is not on `Song`: the scan (app-shell-3) supplies it. The origin is a copy of the
   queue's.
 - **Not measured:** writing and reading 724 rows (phone, criterion 3).
+- **Changed by the owner (2026-12-02):** the lyric lines are kept in the index after all ("Zeilen
+  lieber im Index behalten"), so the song view needs no second read. Version 3's table is changed
+  in place (never installed anywhere); built with app-shell-3. SPEC-app-shell, "The index".
 
 ### app-shell-7: the drawings
 
@@ -1242,7 +1245,7 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       byte-identical. The next song, one of the owner's, was not touched ("not a test file,
       stopping"; its `date_modified` stayed in August).
 - [x] library-10 notice (2026-11-29): with "Media management apps" switched off in Settings, a run
-      paused and posted "Tiggidy-Taggidy is paused / Missing: MANAGE_MEDIA" (channel `notices`,
+      paused and posted "Tiggidy Taggidy is paused / Missing: MANAGE_MEDIA" (channel `notices`,
       ONLY_ALERT_ONCE, AUTO_CANCEL); switched on again, the next run handed songs over and the
       notice was gone. (`appops set` without `--uid` does not revoke it: the uid mode wins.)
 - [x] library-9 (2026-11-29): `.lrc` CREATED next to the songs in `Download/` and in
@@ -1323,9 +1326,9 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
 
 ### Owner's tasks
 
-- [ ] On the Pixel 6: switch "Media management apps" back on for Tiggidy-Taggidy (Settings → Apps →
+- [ ] On the Pixel 6: switch "Media management apps" back on for Tiggidy Taggidy (Settings → Apps →
       Special app access → Media management apps), reset by the fgs-speed clean-up on 2026-11-29.
-- [ ] On the Pixel 6, optional: Settings → Apps → Tiggidy-Taggidy → Storage → Clear storage removes
+- [ ] On the Pixel 6, optional: Settings → Apps → Tiggidy Taggidy → Storage → Clear storage removes
       the 3 KB `files/lyrics-debug/` file left by the lyrics-6 check (and the queue and settings).
 - [ ] Create the signing key (ADR 0006) and back it up; then add the four `tiggidy.signing.*`
       entries to `~/.gradle/gradle.properties`.

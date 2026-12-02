@@ -77,7 +77,7 @@ for Rust (cargo-llvm-cov) and Kotlin (Kover) separately; or another number.
   the release workflow is built. Losing the key means a new application id: the backup is the
   owner's task.
 - Checked on 2026-11-28 after the owner created the key: debug and release APKs are signed with
-  it (`apksigner verify`: signer `CN=Tiggidy-Taggidy`). They carry signature scheme v3 only,
+  it (`apksigner verify`: signer `CN=Tiggidy Taggidy`). They carry signature scheme v3 only,
   although `enableV1Signing` and `enableV2Signing` are set: with `minSdk` 33 the build leaves out
   v1 and v2, since every supported device verifies v3 (supported from Android 9, API 28). ADR
   0001's "v1, v2 and v3" is therefore met by v3 alone for this app.

@@ -1,4 +1,4 @@
-<h1 align="center">Tiggidy-Taggidy</h1>
+<h1 align="center">Tiggidy Taggidy</h1>
 
 <p align="center">An Android app that finishes the tags of the songs you download, on the phone, without being asked.</p>
 
@@ -9,7 +9,7 @@
 ## What this is
 
 New songs often arrive half-tagged: no synchronised lyrics, a vague genre, no mood, a small cover.
-Tiggidy-Taggidy is meant to notice such songs on the phone and fix them by itself. Its core is
+Tiggidy Taggidy is meant to notice such songs on the phone and fix them by itself. Its core is
 synchronised lyrics. When none can be found, it fetches the plain text and aligns it with the song
 using a model that runs on the phone, so every line gets a timestamp. It also adds moods, a
 precise subgenre ("Hardstyle", not "Electronic"), the basic tags and a good cover.

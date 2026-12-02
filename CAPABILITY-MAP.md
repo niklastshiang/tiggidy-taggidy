@@ -1,4 +1,4 @@
-# Capability Map: Tiggidy-Taggidy
+# Capability Map: Tiggidy Taggidy
 
 Approved by the owner on 2026-11-28. Module ids are fixed for the life of the project. Each module
 gets its own spec, `SPEC-<module id>.md` next to this file; this map, not the file list, is the
