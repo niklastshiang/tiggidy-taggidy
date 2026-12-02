@@ -8,15 +8,18 @@ use lofty::TextEncoding;
 use lofty::aac::AacFile;
 use lofty::config::{ParseOptions, WriteOptions};
 use lofty::file::FileType;
+use lofty::flac::FlacFile;
 use lofty::id3::v2::{
     BinaryFrame, Frame, FrameId, Id3v2Tag, Id3v2Version, SyncTextContentType,
     SynchronizedTextFrame, TimestampFormat, UnsynchronizedTextFrame,
 };
 use lofty::io::FileLike;
+use lofty::mp4::{Atom, AtomData, AtomIdent, Mp4File};
 use lofty::mpeg::MpegFile;
+use lofty::ogg::tag::VorbisComments;
+use lofty::ogg::{OpusFile, SpeexFile, VorbisFile};
 use lofty::prelude::*;
 use lofty::probe::Probe;
-use lofty::tag::{ItemKey, Tag};
 
 use super::TimedLine;
 use super::lrc::format_lrc;
@@ -63,8 +66,12 @@ pub fn write_synced_lyrics_to<F: FileLike>(
     match file_type {
         Some(FileType::Mpeg | FileType::Aac) => write_id3v2(file, file_type, content),
         Some(
-            FileType::Flac | FileType::Vorbis | FileType::Opus | FileType::Speex | FileType::Mp4,
-        ) => write_lyrics_field(file, &content),
+            kind @ (FileType::Flac
+            | FileType::Vorbis
+            | FileType::Opus
+            | FileType::Speex
+            | FileType::Mp4),
+        ) => write_lyrics_field(file, kind, &content),
         Some(other) => Err(TagsError::Unsupported(format!("{other:?} file"))),
         None => Err(TagsError::Unreadable("unknown file type".to_owned())),
     }
@@ -114,25 +121,73 @@ fn write_id3v2<F: FileLike>(
         .map_err(|e| TagsError::Io(e.to_string()))
 }
 
+/// The native key of the lyrics field in Vorbis comments.
+const LYRICS_KEY: &str = "LYRICS";
+
+/// The MP4 atom of the lyrics field: `©lyr`.
+const LYR: [u8; 4] = *b"\xa9lyr";
+
 /// FLAC, Ogg Vorbis, Opus, Speex and MP4: the LRC text as the `LYRICS` or `©lyr` value, replacing
 /// the old one.
+///
+/// The format's own tag is edited (Vorbis comments, `ilst`), never lofty's generic `Tag`, whose
+/// conversion drops unknown keys and renames or merges others. Everything but the lyrics field
+/// stays as read; the file's own `save_to` also keeps the pictures that FLAC stores apart.
 fn write_lyrics_field<F: FileLike>(
     file: &mut F,
+    file_type: FileType,
     content: &[(u32, String)],
 ) -> Result<(), TagsError> {
-    let tagged = Probe::new(&mut *file)
-        .guess_file_type()
-        .map_err(|e| TagsError::Io(e.to_string()))?
-        .read()
-        .map_err(|e| TagsError::Unreadable(e.to_string()))?;
-    let mut tag = tagged
-        .primary_tag()
-        .cloned()
-        .unwrap_or_else(|| Tag::new(tagged.file_type().primary_tag_type()));
-    tag.insert_text(ItemKey::Lyrics, lrc_text(content));
+    let text = lrc_text(content);
+    let options = ParseOptions::new();
+    let unreadable = |e: lofty::error::FileParseError| TagsError::Unreadable(e.to_string());
+    match file_type {
+        FileType::Flac => {
+            let mut parsed = FlacFile::read_from(&mut *file, options).map_err(unreadable)?;
+            let mut tag = parsed.vorbis_comments().cloned().unwrap_or_default();
+            set_vorbis_lyrics(&mut tag, text);
+            parsed.set_vorbis_comments(tag);
+            save(file, |f, o| parsed.save_to(f, o))
+        }
+        FileType::Vorbis => {
+            let mut parsed = VorbisFile::read_from(&mut *file, options).map_err(unreadable)?;
+            set_vorbis_lyrics(parsed.vorbis_comments_mut(), text);
+            save(file, |f, o| parsed.save_to(f, o))
+        }
+        FileType::Opus => {
+            let mut parsed = OpusFile::read_from(&mut *file, options).map_err(unreadable)?;
+            set_vorbis_lyrics(parsed.vorbis_comments_mut(), text);
+            save(file, |f, o| parsed.save_to(f, o))
+        }
+        FileType::Speex => {
+            let mut parsed = SpeexFile::read_from(&mut *file, options).map_err(unreadable)?;
+            set_vorbis_lyrics(parsed.vorbis_comments_mut(), text);
+            save(file, |f, o| parsed.save_to(f, o))
+        }
+        _ => {
+            let mut parsed = Mp4File::read_from(&mut *file, options).map_err(unreadable)?;
+            let mut ilst = parsed.ilst().cloned().unwrap_or_default();
+            // `retain` keeps the order of the other atoms; `Ilst::remove` would shuffle it.
+            ilst.retain(|atom| *atom.ident() != AtomIdent::Fourcc(LYR));
+            ilst.insert(Atom::new(AtomIdent::Fourcc(LYR), AtomData::UTF8(text)));
+            parsed.set_ilst(ilst);
+            save(file, |f, o| parsed.save_to(f, o))
+        }
+    }
+}
+
+/// Replaces every `LYRICS` item (any case) by one holding `text`.
+fn set_vorbis_lyrics(tag: &mut VorbisComments, text: String) {
+    tag.insert(LYRICS_KEY.to_owned(), text);
+}
+
+/// Rewinds, then writes the parsed file back.
+fn save<F: FileLike>(
+    file: &mut F,
+    write: impl FnOnce(&mut F, WriteOptions) -> Result<(), lofty::error::FileEncodingError>,
+) -> Result<(), TagsError> {
     rewind(file)?;
-    tag.save_to(file, WriteOptions::new())
-        .map_err(|e| TagsError::Io(e.to_string()))
+    write(file, WriteOptions::new()).map_err(|e| TagsError::Io(e.to_string()))
 }
 
 /// The file's `ID3v2` tag, empty when it has none.

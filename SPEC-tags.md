@@ -63,7 +63,10 @@ writing.
   skipped, never written.
 - **Synced lyrics found** when: an ID3v2 `SYLT` frame with millisecond timestamps (MP3), or a
   `LYRICS` Vorbis comment (FLAC, Ogg, Opus), `©lyr` (MP4) or `USLT` (MP3) whose text parses as
-  LRC with at least one timestamped line. Several sources: `SYLT` first.
+  LRC with at least one timestamped line. Several sources: `SYLT` first, then any lyrics field
+  with timestamps, `LYRICS` before `UNSYNCEDLYRICS` and every `USLT` frame looked at (found on the
+  phone, 2026-12-02: a FLAC with plain text in `UNSYNCEDLYRICS` hid the LRC written to `LYRICS`
+  and was aligned again at every run). Header lines alone (`[ti:…]`) are not timestamps.
 - **LRC:** `[mm:ss.xx]text` lines, also `[mm:ss.xxx]` and `[mm:ss]` when parsing; header tags
   (`[ar:…]`, `[ti:…]`, `[offset:…]`) are read (offset applied) and not written; several
   timestamps on one line give several lines; `format_lrc` writes `[mm:ss.xx]` sorted by time,
@@ -132,7 +135,12 @@ Plain functions on values; `lofty` and the descriptor stay at the edges. Errors 
 
 - **Always:** leave the audio data untouched; write only the lyrics field and `SYLT` (MP3); keep
   every other field's value; skip a file `lofty` cannot read; round-trip tests before any change
-  to the write path.
+  to the write path. "Every other field" means the format's native tag is edited, never
+  `lofty`'s generic `Tag` (a lossy copy: on 2026-12-02 a FLAC written on the phone lost
+  `ESSENTIA_MOOD`, `ESSENTIA_GENRE`, `RELEASESTATUS`, `TOTALTRACKS`, `TOTALDISCS`,
+  `ORIGINALYEAR` and `ORGANIZATION`); `core/tests/tags_keep_fields.rs` holds every format to
+  it with unknown fields, both spellings of totals, multi-valued fields and a picture.
+  `UNSYNCEDLYRICS` is the user's field and is not touched.
 - **Ask first:** writing anything else into files (other frames, other formats, cover, basic
   tags); a new dependency; changing the LRC format written.
 - **Never:** re-encode or repair audio; write a file that failed to read; panic across UniFFI.

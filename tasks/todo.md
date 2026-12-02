@@ -313,6 +313,31 @@ Python alignment; no code changed):
   memory and heat of one alignment; unplugging; a restart), recorded here.
 - Dependencies: the emulator checkpoints. Size: S
 
+- **First run, 2026-12-02** (Pixel 6, Android 17, GrapheneOS, on USB power, battery setting
+  "Unrestricted", models on the phone; three songs from the owner's `~/Musik/Sync` copied to
+  `Music/TiggidyTest/`, the media index rescanned at 17:37:26):
+  - **Criterion 2: met.** "Missy Elliott - Get Ur Freak On (LP Version).mp3": synced lyrics from
+    LRCLIB written at 17:37:42, 16 s after the scan, no tap; the `.lrc` created; no tag lost.
+  - **Criterion 3: met, with two bugs found.** The job started the `mediaProcessing` service by
+    itself at 17:37:43. "Space Jesus - Trillionaire Club.flac" (4:30): aligned and written at
+    17:47:26 (9 min 43 s, with loading the models), every line timed. "Trailerpark -
+    Superstars.mp3" (3:10): written at 17:56:30 (9 min 3 s), `timed_share` 0.19: only a fifth of
+    its lines got a time (not looked into yet: German rap; the text is LRCLIB's plain one).
+    Peak memory (VmHWM) 2755 MB. Battery temperature 28.3 → 37.1 °C; the big cores up to 93 °C.
+  - **Bug 1, data loss (fixed the same day):** writing the lyrics into the FLAC dropped or
+    renamed other fields (the list is in SPEC-tags, "Always"). `write_lyrics_field` saved
+    `lofty`'s generic `Tag`. Now the native tag is edited (`VorbisComments`, `Ilst`); MP3/AAC
+    always did. `core/tests/tags_keep_fields.rs` failed first, with the phone's list. Hit by it:
+    every non-MP3 file the app wrote into before the fix, as far as known the four FLACs in
+    `Music/Telegram/` on the Pixel 6 and the test copy; the owner's originals on the PC are
+    untouched.
+  - **Bug 2, endless re-alignment (fixed the same day):** the FLAC had plain text in `LYRICS`
+    and `UNSYNCEDLYRICS`; the read took `UNSYNCEDLYRICS` first, saw no timestamps, the song
+    counted as not done, was marked waiting again and the service started on it again (the app
+    was force-stopped at 17:58 to stop that). Now any lyrics field with timestamps counts.
+  - **Still to do:** the same run again with the fix (a fresh copy of the FLAC: no field lost,
+    reads as synced, not queued again); criterion 5 (unplugging between songs, a restart).
+
 ### Spike fgs-speed (done 2026-11-29 on the Pixel 6): `spikes/fgs-speed/RESULTS.md`
 
 - A job may start a `mediaProcessing` foreground service only when battery optimisation is off for

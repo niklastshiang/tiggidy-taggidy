@@ -84,16 +84,13 @@ pub(super) fn probe<R: Read + Seek>(reader: &mut R) -> Result<TaggedFile, TagsEr
 
 /// The basic tags, duration and lyrics of a file `probe` read from `reader`.
 pub(super) fn song_tags<R: Read + Seek>(reader: &mut R, file: &TaggedFile) -> SongTags {
-    let sylt = match file.file_type() {
-        FileType::Mpeg | FileType::Aac => synced_from_sylt(reader, file.file_type()),
+    let id3 = match file.file_type() {
+        FileType::Mpeg | FileType::Aac => id3v2_lyrics(reader, file.file_type()),
         _ => None,
     };
-    let lyrics = lyrics_state(
-        sylt,
-        text_of(file, ItemKey::UnsyncLyrics)
-            .or_else(|| text_of(file, ItemKey::Lyrics))
-            .as_deref(),
-    );
+    let (sylt, mut unsynced) = id3.unwrap_or_default();
+    unsynced.splice(0..0, texts_of(file, ItemKey::UnsyncLyrics));
+    let lyrics = lyrics_state(sylt, &texts_of(file, ItemKey::Lyrics), &unsynced);
 
     SongTags {
         title: first_of(file, Accessor::title),
@@ -109,6 +106,17 @@ pub(super) fn text_of(file: &TaggedFile, key: ItemKey) -> Option<String> {
     first_of(file, |tag| tag.get_string(key).map(Cow::Borrowed))
 }
 
+/// Every non-blank text stored under `key`, the primary tag first, a repeated field once per value.
+fn texts_of(file: &TaggedFile, key: ItemKey) -> Vec<String> {
+    file.primary_tag()
+        .into_iter()
+        .chain(file.tags())
+        .flat_map(|tag| tag.get_strings(key))
+        .filter(|text| !text.trim().is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
 /// The first non-blank value of `get`, asking the primary tag before the others.
 pub(super) fn first_of<'a>(
     file: &'a TaggedFile,
@@ -122,17 +130,29 @@ pub(super) fn first_of<'a>(
         .map(Cow::into_owned)
 }
 
-/// Reads the `ID3v2` tag again as an MP3 or AAC file, because the generic tag drops `SYLT`.
-/// Any problem means "no `SYLT`": the file was read fine a moment ago.
-fn synced_from_sylt<R: Read + Seek>(reader: &mut R, file_type: FileType) -> Option<Vec<TimedLine>> {
+/// Reads the `ID3v2` tag again as an MP3 or AAC file, because the generic tag drops `SYLT` and
+/// keeps only one `USLT`: the lines of the first `SYLT`, and the text of every `USLT` frame.
+/// Any problem means "nothing": the file was read fine a moment ago.
+fn id3v2_lyrics<R: Read + Seek>(
+    reader: &mut R,
+    file_type: FileType,
+) -> Option<(Option<Vec<TimedLine>>, Vec<String>)> {
     reader.seek(SeekFrom::Start(0)).ok()?;
     let options = ParseOptions::new();
     let id3 = if file_type == FileType::Mpeg {
         MpegFile::read_from(reader, options).ok()?.id3v2().cloned()
     } else {
         AacFile::read_from(reader, options).ok()?.id3v2().cloned()
-    };
-    sylt_lines(&id3?)
+    }?;
+    let texts = id3
+        .iter()
+        .filter_map(|frame| match frame {
+            Frame::UnsynchronizedText(uslt) => Some(uslt.content.to_string()),
+            _ => None,
+        })
+        .filter(|text| !text.trim().is_empty())
+        .collect();
+    Some((sylt_lines(&id3), texts))
 }
 
 /// The lines of the first `SYLT` frame that has millisecond timestamps and any text.
@@ -165,16 +185,25 @@ fn sylt_to_lines(sylt: &SynchronizedTextFrame<'_>) -> Option<Vec<TimedLine>> {
     (!lines.is_empty()).then_some(lines)
 }
 
-/// Combines a `SYLT` result with the lyrics text field. `SYLT` wins; LRC text is synced; any
-/// other text is plain.
-fn lyrics_state(sylt: Option<Vec<TimedLine>>, text: Option<&str>) -> LyricsState {
-    let text = text.filter(|t| !t.trim().is_empty());
-    let parsed = text.and_then(parse_lrc);
+/// Combines a `SYLT` result with the lyrics texts. `SYLT` wins, then the first text holding LRC
+/// with timestamps (`lyrics` before `unsynced`: `LYRICS` is the field this app writes); header
+/// lines alone do not make a text LRC. The first text that is not LRC is the plain lyrics
+/// (`unsynced` before `lyrics`), even next to synced ones.
+fn lyrics_state(
+    sylt: Option<Vec<TimedLine>>,
+    lyrics: &[String],
+    unsynced: &[String],
+) -> LyricsState {
+    let parsed = lyrics
+        .iter()
+        .chain(unsynced)
+        .find_map(|text| parse_lrc(text));
     let instrumental = parsed.as_ref().is_some_and(|lrc| lrc.instrumental);
-    let plain = match (&parsed, text) {
-        (None, Some(text)) => Some(text.to_owned()),
-        _ => None,
-    };
+    let plain = unsynced
+        .iter()
+        .chain(lyrics)
+        .find(|text| parse_lrc(text).is_none())
+        .cloned();
     LyricsState {
         synced: sylt.or_else(|| parsed.map(|lrc| lrc.lines)),
         plain,
@@ -273,22 +302,31 @@ mod tests {
             start_ms: Some(1),
             text: "s".into(),
         }]);
-        let none = lyrics_state(None, None);
+        let owned = |texts: &[&str]| texts.iter().map(|t| (*t).to_owned()).collect::<Vec<_>>();
+        let none = lyrics_state(None, &[], &[]);
         assert_eq!(
             (none.synced, none.plain, none.instrumental),
             (None, None, false)
         );
-        assert_eq!(lyrics_state(None, Some("  \n")).plain, None);
+        assert_eq!(lyrics_state(None, &[], &[]).plain, None);
         assert_eq!(
-            lyrics_state(None, Some("words")).plain.as_deref(),
+            lyrics_state(None, &owned(&["words"]), &[]).plain.as_deref(),
             Some("words")
         );
-        let both = lyrics_state(sylt.clone(), Some("words"));
+        let both = lyrics_state(sylt.clone(), &[], &owned(&["words"]));
         assert_eq!(
             (both.synced.clone(), both.plain.as_deref()),
             (sylt, Some("words"))
         );
-        assert!(lyrics_state(None, Some(&instrumental_lrc())).instrumental);
+        assert!(lyrics_state(None, &owned(&[&instrumental_lrc()]), &[]).instrumental);
+        // Header lines alone are plain text; LRC in either field is synced and LYRICS wins.
+        let headers = lyrics_state(None, &owned(&["[ti:x]\nwords"]), &[]);
+        assert_eq!((headers.synced, headers.plain.is_some()), (None, true));
+        let old_lrc = owned(&["[00:09.00]stale"]);
+        let new_lrc = owned(&["[00:01.00]fresh"]);
+        let result = lyrics_state(None, &new_lrc, &old_lrc);
+        assert_eq!(result.synced.expect("synced")[0].text, "fresh");
+        assert_eq!(result.plain, None);
     }
 
     /// A source whose every read fails.
