@@ -78,6 +78,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 size INTEGER NOT NULL,
                 date_modified INTEGER NOT NULL,
                 generation_modified INTEGER NOT NULL,
+                display_name TEXT NOT NULL,
                 title TEXT,
                 artist TEXT,
                 album TEXT,

@@ -60,7 +60,7 @@ the screens, the emulator checkpoint and the phone.
       `pipeline` writes, on return to the app; thumbnails into the cache
 
 ### Phase 3: Screen states (no Compose)
-- [ ] app-shell-4: the list's state: groups by week, day, month (ISO weeks across a year end), the
+- [x] app-shell-4: the list's state: groups by week, day, month (ISO weeks across a year end), the
       folded line's numbers, the filter, the row marks, the lyrics state from the memory
 - [ ] app-shell-5: a song's state and Retry
 - [ ] app-shell-6: the setup's steps (skip, re-read on return, the settings-page fallback)

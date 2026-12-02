@@ -113,6 +113,7 @@ class SongIndexer(
             IndexedSong(
                 uri = song.uri,
                 stamp = read.stamp,
+                displayName = song.displayName,
                 title = read.details.tags.title,
                 artist = read.details.tags.artist,
                 album = read.details.tags.album,

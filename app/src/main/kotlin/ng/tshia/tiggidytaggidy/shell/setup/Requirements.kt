@@ -1,0 +1,105 @@
+package ng.tshia.tiggidytaggidy.shell.setup
+
+import ng.tshia.tiggidytaggidy.library.GrantPath
+import ng.tshia.tiggidytaggidy.library.PermissionState
+import ng.tshia.tiggidytaggidy.library.Requirement
+
+/** The seven steps of the first setup, in order (SPEC-app-shell, *First start*). */
+enum class SetupStep(val requirement: Requirement?) {
+    READ_MEDIA_AUDIO(Requirement.READ_MEDIA_AUDIO),
+    ACCESS_MEDIA_LOCATION(Requirement.ACCESS_MEDIA_LOCATION),
+    MANAGE_MEDIA(Requirement.MANAGE_MEDIA),
+    POST_NOTIFICATIONS(Requirement.POST_NOTIFICATIONS),
+
+    /** GrapheneOS's Network permission. */
+    NETWORK(Requirement.INTERNET),
+
+    /** The battery setting "Unrestricted". */
+    BATTERY(null),
+
+    /** The consent to the model download. */
+    MODELS(null),
+}
+
+/** What the setup reads from the system; the one input of [stepStatuses]. */
+data class SetupFacts(
+    /** `library`'s state of the permissions, and whether the device runs GrapheneOS. */
+    val permissions: PermissionState,
+    /** Battery optimisation is off for the app. */
+    val batteryExempt: Boolean,
+    /** Every model file is ready. */
+    val modelsReady: Boolean,
+    /** The user agreed to the model download. */
+    val modelsConsented: Boolean,
+    /** The size of all model files in bytes (441 MB). */
+    val modelBytes: Long,
+)
+
+/** What the button of a step does. The screen starts the dialog or opens the page. */
+sealed interface Fix {
+    /** Ask for [permission] in the system's runtime dialog. */
+    data class RequestPermission(val permission: String) : Fix
+
+    /** Open Settings, "Media management apps". */
+    data object ManageMediaSettings : Fix
+
+    /**
+     * Open the app's own Settings page: for the Network permission and the battery setting, and for
+     * a runtime permission Android no longer asks for after two refusals.
+     */
+    data object AppSettings : Fix
+
+    /**
+     * Ask for the consent to download [totalBytes] bytes of models, on Wi-Fi only ([wifiOnly]);
+     * [consented] when the user already agreed and the download is yet to finish.
+     */
+    data class DownloadModels(
+        val totalBytes: Long,
+        val wifiOnly: Boolean,
+        val consented: Boolean,
+    ) : Fix
+}
+
+/** One step of the setup: whether it is [met] and what its button does ([fix]). */
+data class StepStatus(val step: SetupStep, val met: Boolean, val fix: Fix)
+
+/** After this many refusals Android no longer shows a runtime dialog (library-5). */
+const val REFUSALS_BEFORE_SETTINGS = 2
+
+/**
+ * The state of every step that applies, in order, from [facts]; [refusals] says how often the user
+ * refused a step's runtime dialog. The setup's steps and the list's notices both read this, so they
+ * cannot disagree (SPEC-app-shell).
+ *
+ * The Network step applies on GrapheneOS and wherever the permission is off (nothing in the code
+ * says more than `library`'s GrapheneOS check, which rests on one system package, so a phone that
+ * check misses still gets the step when it matters).
+ */
+fun stepStatuses(facts: SetupFacts, refusals: (SetupStep) -> Int = { 0 }): List<StepStatus> =
+    SetupStep.entries.mapNotNull { step ->
+        val requirement = step.requirement
+        val met =
+            when (step) {
+                SetupStep.BATTERY -> facts.batteryExempt
+                SetupStep.MODELS -> facts.modelsReady
+                else -> facts.permissions.granted[requirement] == true
+            }
+        if (step == SetupStep.NETWORK && !facts.permissions.grapheneOs && met) {
+            return@mapNotNull null
+        }
+        val fix: Fix =
+            when {
+                step == SetupStep.BATTERY -> Fix.AppSettings
+                step == SetupStep.MODELS ->
+                    Fix.DownloadModels(facts.modelBytes, wifiOnly = true, facts.modelsConsented)
+                requirement == null -> Fix.AppSettings
+                requirement.grant == GrantPath.MANAGE_MEDIA_SETTINGS -> Fix.ManageMediaSettings
+                requirement.grant == GrantPath.APP_SETTINGS -> Fix.AppSettings
+                refusals(step) >= REFUSALS_BEFORE_SETTINGS -> Fix.AppSettings
+                else -> Fix.RequestPermission(requirement.permission)
+            }
+        StepStatus(step, met, fix)
+    }
+
+/** The steps that are not met: the list's notices, each with what fixes it. */
+fun missingSteps(statuses: List<StepStatus>): List<StepStatus> = statuses.filter { !it.met }

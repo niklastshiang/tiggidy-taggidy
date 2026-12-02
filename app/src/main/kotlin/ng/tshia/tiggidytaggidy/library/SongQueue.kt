@@ -139,6 +139,14 @@ class SongQueue(private val db: QueueDatabase) {
     /** The origin of [song], or null when it is unknown. */
     fun origin(song: Song): Origin? = column(song, "origin")?.let(Origin::valueOf)
 
+    /** The URIs of the songs waiting in the queue (the app marks them "queued"). */
+    fun queuedUris(): Set<Uri> =
+        db.readableDatabase
+            .rawQuery("SELECT uri FROM songs WHERE state = ?", arrayOf(QueueState.QUEUED.name))
+            .use { cursor ->
+                buildSet { while (cursor.moveToNext()) add(Uri.parse(cursor.getString(0))) }
+            }
+
     /** Number of songs waiting in the queue. */
     fun queuedCount(): Int =
         db.readableDatabase

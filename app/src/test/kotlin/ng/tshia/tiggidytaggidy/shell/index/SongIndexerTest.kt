@@ -154,6 +154,7 @@ class SongIndexerTest {
         assertEquals(IndexResult.INDEXED, update(song))
         val row = checkNotNull(index.get(song.uri))
         assertEquals(library.stamps[song.uri], row.stamp)
+        assertEquals(song.displayName, row.displayName)
         assertEquals("T", row.title)
         assertEquals("AA", row.albumArtist)
         assertEquals(200_000uL, row.durationMs)

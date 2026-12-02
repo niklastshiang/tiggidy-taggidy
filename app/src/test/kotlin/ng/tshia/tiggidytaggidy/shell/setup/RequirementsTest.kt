@@ -1,0 +1,107 @@
+package ng.tshia.tiggidytaggidy.shell.setup
+
+import ng.tshia.tiggidytaggidy.library.PermissionState
+import ng.tshia.tiggidytaggidy.library.Requirement
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class RequirementsTest {
+    private fun facts(
+        missing: Set<Requirement> = emptySet(),
+        grapheneOs: Boolean = false,
+        battery: Boolean = true,
+        modelsReady: Boolean = true,
+        consented: Boolean = false,
+    ) =
+        SetupFacts(
+            PermissionState(Requirement.entries.associateWith { it !in missing }, grapheneOs),
+            battery,
+            modelsReady,
+            consented,
+            441_000_000L,
+        )
+
+    private fun byStep(statuses: List<StepStatus>) = statuses.associateBy { it.step }
+
+    @Test
+    fun everythingMetOnStockAndroidHasSixStepsWithoutTheNetworkStep() {
+        val statuses = stepStatuses(facts())
+        assertEquals(SetupStep.entries - SetupStep.NETWORK, statuses.map { it.step })
+        assertTrue(statuses.all { it.met })
+        assertEquals(emptyList<StepStatus>(), missingSteps(statuses))
+    }
+
+    @Test
+    fun theNetworkStepAppliesOnGrapheneOsAndWhereThePermissionIsOff() {
+        assertEquals(SetupStep.entries, stepStatuses(facts(grapheneOs = true)).map { it.step })
+        val off = stepStatuses(facts(missing = setOf(Requirement.INTERNET)))
+        assertEquals(SetupStep.entries, off.map { it.step })
+        assertFalse(byStep(off).getValue(SetupStep.NETWORK).met)
+        assertEquals(Fix.AppSettings, byStep(off).getValue(SetupStep.NETWORK).fix)
+    }
+
+    @Test
+    fun eachMissingStepHasItsFix() {
+        val all = Requirement.entries.toSet()
+        val statuses =
+            byStep(stepStatuses(facts(missing = all, battery = false, modelsReady = false)))
+        assertEquals(
+            Fix.RequestPermission(Requirement.READ_MEDIA_AUDIO.permission),
+            statuses.getValue(SetupStep.READ_MEDIA_AUDIO).fix,
+        )
+        assertEquals(
+            Fix.RequestPermission(Requirement.ACCESS_MEDIA_LOCATION.permission),
+            statuses.getValue(SetupStep.ACCESS_MEDIA_LOCATION).fix,
+        )
+        assertEquals(Fix.ManageMediaSettings, statuses.getValue(SetupStep.MANAGE_MEDIA).fix)
+        assertEquals(
+            Fix.RequestPermission(Requirement.POST_NOTIFICATIONS.permission),
+            statuses.getValue(SetupStep.POST_NOTIFICATIONS).fix,
+        )
+        assertEquals(Fix.AppSettings, statuses.getValue(SetupStep.BATTERY).fix)
+        assertEquals(
+            Fix.DownloadModels(441_000_000L, wifiOnly = true, consented = false),
+            statuses.getValue(SetupStep.MODELS).fix,
+        )
+        assertTrue(statuses.values.none { it.met })
+    }
+
+    @Test
+    fun theModelStepRemembersTheConsent() {
+        val status =
+            byStep(stepStatuses(facts(modelsReady = false, consented = true)))
+                .getValue(SetupStep.MODELS)
+        assertFalse(status.met)
+        assertEquals(Fix.DownloadModels(441_000_000L, true, true), status.fix)
+    }
+
+    @Test
+    fun afterTwoRefusalsARuntimePermissionOpensTheAppsSettings() {
+        val missing = setOf(Requirement.READ_MEDIA_AUDIO, Requirement.MANAGE_MEDIA)
+        fun fix(refusals: Int) = byStep(stepStatuses(facts(missing = missing)) { refusals })
+        assertEquals(
+            Fix.RequestPermission(Requirement.READ_MEDIA_AUDIO.permission),
+            fix(1).getValue(SetupStep.READ_MEDIA_AUDIO).fix,
+        )
+        assertEquals(Fix.AppSettings, fix(2).getValue(SetupStep.READ_MEDIA_AUDIO).fix)
+        assertEquals(Fix.ManageMediaSettings, fix(5).getValue(SetupStep.MANAGE_MEDIA).fix)
+    }
+
+    @Test
+    fun theStepsAreInTheSpecsOrder() {
+        assertEquals(
+            listOf(
+                SetupStep.READ_MEDIA_AUDIO,
+                SetupStep.ACCESS_MEDIA_LOCATION,
+                SetupStep.MANAGE_MEDIA,
+                SetupStep.POST_NOTIFICATIONS,
+                SetupStep.NETWORK,
+                SetupStep.BATTERY,
+                SetupStep.MODELS,
+            ),
+            SetupStep.entries,
+        )
+    }
+}

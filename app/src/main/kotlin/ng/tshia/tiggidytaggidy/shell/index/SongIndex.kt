@@ -35,11 +35,13 @@ enum class LyricsStatus {
  * details, `quality` facts and light), valid for [stamp]. The bar result is not kept; it is decided
  * from [toDetails] and the settings when drawn. [syncedLines] and [plainText] are the lyrics
  * themselves (owner, 2026-12-02), so the song view shows them without reading the file; they are
- * null when the song has none of that kind. [thumbnail] is the name of a file in the app's cache.
+ * null when the song has none of that kind. [displayName] is the file name, the list's title when
+ * the song has none. [thumbnail] is the name of a file in the app's cache.
  */
 data class IndexedSong(
     val uri: Uri,
     val stamp: FileStamp,
+    val displayName: String,
     val title: String?,
     val artist: String?,
     val album: String?,
@@ -96,6 +98,7 @@ class SongIndex(private val db: QueueDatabase) {
         row.put("size", song.stamp.size)
         row.put("date_modified", song.stamp.dateModified)
         row.put("generation_modified", song.stamp.generationModified)
+        row.put("display_name", song.displayName)
         row.put("title", song.title)
         row.put("artist", song.artist)
         row.put("album", song.album)
@@ -179,6 +182,7 @@ class SongIndex(private val db: QueueDatabase) {
                     getLong(getColumnIndexOrThrow("date_modified")),
                     getLong(getColumnIndexOrThrow("generation_modified")),
                 ),
+            displayName = text("display_name"),
             title = text("title"),
             artist = text("artist"),
             album = text("album"),

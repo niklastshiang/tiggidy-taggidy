@@ -1,0 +1,122 @@
+package ng.tshia.tiggidytaggidy.shell.list
+
+import android.net.Uri
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.core.fillableItems
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.pipeline.AligningNow
+import ng.tshia.tiggidytaggidy.shell.BarView
+import ng.tshia.tiggidytaggidy.shell.MarkState
+import ng.tshia.tiggidytaggidy.shell.barView
+import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+import ng.tshia.tiggidytaggidy.shell.lyricsLine
+import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.setup.missingSteps
+
+/** The values one [ListState] is built from. */
+data class ListInput(
+    /** Every row of the index. */
+    val songs: List<IndexedSong>,
+    /** The URIs `library`'s queue still holds as queued. */
+    val queued: Set<Uri>,
+    val settings: SettingsSnapshot,
+    /**
+     * The state of every step that applies ([ng.tshia.tiggidytaggidy.shell.setup.stepStatuses]).
+     */
+    val steps: List<StepStatus>,
+    val aligning: AligningNow?,
+    val onlyMissing: Boolean,
+    val existingFolded: Boolean,
+)
+
+/**
+ * Builds the list's state from the index, `pipeline`'s memory ([recall]), the settings and a clock;
+ * no Android type is involved apart from [Uri], so it is tested without Compose. Days and weeks are
+ * those of [clock]'s time zone.
+ */
+class ListStateBuilder(
+    private val recall: (Uri, FileStamp) -> Memory,
+    private val clock: Clock = Clock.systemDefaultZone(),
+) {
+    /** The list's state for [input]. */
+    fun build(input: ListInput): ListState {
+        val today = LocalDate.now(clock)
+        val fillable = fillableItems().toSet()
+        val items = input.settings.barItems
+        val sorted =
+            input.songs.sortedWith(
+                compareByDescending<IndexedSong> { it.dateAdded }.thenBy { it.uri.toString() },
+            )
+        val checked = sorted.map { it to barView(it, items, fillable) }
+        val (existing, new) = checked.partition { it.first.origin == Origin.BACKLOG }
+
+        fun groups(songs: List<Pair<IndexedSong, BarView>>): List<SongGroup> {
+            val rows =
+                songs
+                    .filter { !input.onlyMissing || !it.second.meets }
+                    .map { (song, view) ->
+                        val date =
+                            Instant.ofEpochSecond(song.dateAdded).atZone(clock.zone).toLocalDate()
+                        groupLabel(input.settings.grouping, date, today) to row(song, view, input)
+                    }
+            return buildList {
+                for ((label, row) in rows) {
+                    if (lastOrNull()?.label == label) {
+                        this[lastIndex] = SongGroup(label, last().rows + row)
+                    } else {
+                        add(SongGroup(label, listOf(row)))
+                    }
+                }
+            }
+        }
+
+        val summary =
+            ExistingSummary(
+                existing.size,
+                existing.count { it.second.meets },
+                mostCommonGap(existing.map { it.second }, items),
+            )
+        return ListState(
+            notices = missingSteps(input.steps),
+            progress = input.aligning?.toCard(),
+            onlyMissing = input.onlyMissing,
+            newSongs = groups(new),
+            existing =
+                ExistingPart(
+                    input.existingFolded,
+                    summary,
+                    if (input.existingFolded) emptyList() else groups(existing),
+                ),
+        )
+    }
+
+    private fun row(song: IndexedSong, view: BarView, input: ListInput): SongRow {
+        val lyricsOpen =
+            input.settings.lyricsWanted && view.stateOf(BarItem.SYNCED_LYRICS) != MarkState.MET
+        val queued =
+            song.uri in input.queued && (song.origin == Origin.NEW || input.settings.workOnExisting)
+        return SongRow(
+            uri = song.uri,
+            title = song.title?.takeIf { it.isNotBlank() } ?: song.displayName,
+            artist = song.artist?.takeIf { it.isNotBlank() },
+            thumbnail = song.thumbnail,
+            marks = view.marks,
+            meetsBar = view.meets,
+            gaps = view.gaps,
+            lyrics = if (lyricsOpen) lyricsLine(recall(song.uri, song.stamp), queued) else null,
+        )
+    }
+
+    private fun mostCommonGap(views: List<BarView>, items: List<BarItem>): BarItem? =
+        items
+            .map { item -> item to views.count { item in it.gaps } }
+            .filter { it.second > 0 }
+            .maxByOrNull { it.second }
+            ?.first
+}

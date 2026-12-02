@@ -488,6 +488,29 @@ first. The tasks and their acceptance are in the plan; each gets its own entry h
   thumbnail's size on disk (about 5 KB expected), a broken cover; the time for 724 songs. All
   phone checks (app-shell-13).
 
+### app-shell-4: the list's state
+
+- **Done 2026-12-02** (Sonnet subagent, reviewed here). `shell/list/`: `GroupLabel` (this week,
+  last week, week and ISO week-year; today, yesterday, date; month), `ListState` and
+  `ListStateBuilder` (notices, the progress card's data, new songs grouped by the setting in the
+  clock's time zone, the existing part with the folded line's numbers, rows, the filter).
+  Shared: `shell/BarView.kt` (a mark per chosen item: met, missing and fillable, missing and not
+  fillable), `shell/LyricsLine.kt` (waiting, nothing found with the day it is asked again,
+  failed, queued), `shell/setup/Requirements.kt` (`stepStatuses(facts)`: one source for the
+  setup's steps and the list's notices), `settings/FoldStore.kt` (folded by default, kept across
+  starts), `settings/SettingsSnapshot.kt`. The index row gained `displayName` (column in version
+  3's table, in place); `SongQueue.queuedUris()` is new. States carry enums and values, no text.
+  Tests: 33 new. Kotlin coverage 97.8 %.
+- **Not red first:** the tests were written before the code but not run red one by one (a Gradle
+  run takes minutes); the first run after the task was their first.
+- **Chosen:** the lyrics line shows only while lyrics are on the bar and not met. The ask-again
+  day (7, 30, never) is a Kotlin copy of the core's private `wait_after`, checked against
+  `nextStep` by `SharedStateTest`; exporting it from Rust would be the cleaner way. Month groups
+  have no "this month". The filter is an input, not stored.
+- **Open, for the owner:** a song that waits in the queue and has no memory reads "queued", not
+  only after Retry: right after the first scan that is every existing song not yet handled.
+- **Not measured:** building the list for 724 rows (a memory query and a `checkBar` call each).
+
 ### app-shell-7: the drawings
 
 - **Done and approved by the owner on 2026-12-02** ("Sieht gut aus", then "Perfekt"), drawn ahead

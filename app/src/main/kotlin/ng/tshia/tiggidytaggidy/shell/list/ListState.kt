@@ -1,0 +1,58 @@
+package ng.tshia.tiggidytaggidy.shell.list
+
+import android.net.Uri
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.pipeline.AligningNow
+import ng.tshia.tiggidytaggidy.shell.LyricsLine
+import ng.tshia.tiggidytaggidy.shell.Mark
+import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+
+/**
+ * One row of the list (SPEC-app-shell, *A row*). [title] is the song's title, else its file name;
+ * [thumbnail] is the name of a file in the app's cache, if the song has a cover. [marks] are one
+ * per chosen bar item in the bar's order; [gaps] names the missing ones; [lyrics] is what
+ * `pipeline` is doing with the lyrics, null when nothing.
+ */
+data class SongRow(
+    val uri: Uri,
+    val title: String,
+    val artist: String?,
+    val thumbnail: String?,
+    val marks: List<Mark>,
+    val meetsBar: Boolean,
+    val gaps: List<BarItem>,
+    val lyrics: LyricsLine?,
+)
+
+/** A group of rows under one [label], newest first. */
+data class SongGroup(val label: GroupLabel, val rows: List<SongRow>)
+
+/**
+ * The folded line of the existing songs: [songs] in all, [meetingBar] of them meet the bar,
+ * [mostCommonGap] is the item most of them miss (ties go to the earlier item of the bar), null when
+ * every song meets the bar. Always over all existing songs, whatever the filter says.
+ */
+data class ExistingSummary(val songs: Int, val meetingBar: Int, val mostCommonGap: BarItem?)
+
+/** The existing songs: the [summary], and the [groups] only when not [folded]. */
+data class ExistingPart(
+    val folded: Boolean,
+    val summary: ExistingSummary,
+    val groups: List<SongGroup>,
+)
+
+/** The progress card while the alignment service runs: song [n] of [m], [done] of [total] steps. */
+data class ProgressCard(val title: String, val n: Int, val m: Int, val done: Int, val total: Int)
+
+/** Everything the list screen draws, top to bottom. */
+data class ListState(
+    /** Missing requirements, each with what fixes it; "models not downloaded" is one of them. */
+    val notices: List<StepStatus>,
+    val progress: ProgressCard?,
+    /** The filter "only songs that miss something". */
+    val onlyMissing: Boolean,
+    val newSongs: List<SongGroup>,
+    val existing: ExistingPart,
+)
+
+internal fun AligningNow.toCard() = ProgressCard(title, n, m, done, total)

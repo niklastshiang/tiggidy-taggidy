@@ -62,6 +62,7 @@ class SongIndexTest {
         IndexedSong(
             uri = uri(id),
             stamp = stamp,
+            displayName = "song$id.mp3",
             title = "Title $id",
             artist = "Artist",
             album = "Album",
@@ -87,6 +88,7 @@ class SongIndexTest {
         IndexedSong(
             uri = uri(id),
             stamp = stamp,
+            displayName = "bare$id.mp3",
             title = null,
             artist = null,
             album = null,

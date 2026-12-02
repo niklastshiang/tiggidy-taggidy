@@ -1,0 +1,20 @@
+package ng.tshia.tiggidytaggidy.shell.settings
+
+import ng.tshia.tiggidytaggidy.core.BarItem
+
+/**
+ * The settings the screens' states depend on, read once, so a state is built from one consistent
+ * set of values and tested without preferences.
+ */
+data class SettingsSnapshot(
+    val barItems: List<BarItem> = BarItem.entries,
+    val grouping: Grouping = Grouping.DEFAULT,
+    val workOnExisting: Boolean = true,
+) {
+    /** Whether synced lyrics belong to the bar. */
+    val lyricsWanted: Boolean
+        get() = BarItem.SYNCED_LYRICS in barItems
+}
+
+/** The current values of the store. */
+fun SettingsStore.snapshot() = SettingsSnapshot(barItems, grouping, workOnExisting)

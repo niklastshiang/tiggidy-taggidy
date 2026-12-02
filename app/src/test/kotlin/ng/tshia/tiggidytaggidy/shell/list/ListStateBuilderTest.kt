@@ -1,0 +1,330 @@
+package ng.tshia.tiggidytaggidy.shell.list
+
+import android.net.Uri
+import java.time.Clock
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.YearMonth
+import java.time.ZoneId
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.pipeline.AligningNow
+import ng.tshia.tiggidytaggidy.shell.LyricsLine
+import ng.tshia.tiggidytaggidy.shell.Mark
+import ng.tshia.tiggidytaggidy.shell.MarkState
+import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+import ng.tshia.tiggidytaggidy.shell.settings.Grouping
+import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import ng.tshia.tiggidytaggidy.shell.setup.Fix
+import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
+import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class ListStateBuilderTest {
+    private val berlin = ZoneId.of("Europe/Berlin")
+
+    /** Wednesday 2026-12-02, noon in Berlin. */
+    private val clock =
+        Clock.fixed(LocalDateTime.of(2026, 12, 2, 12, 0).atZone(berlin).toInstant(), berlin)
+
+    private val memories = mutableMapOf<Uri, Memory>()
+    private val builder =
+        ListStateBuilder({ uri, _: FileStamp -> memories[uri] ?: Memory.New }, clock)
+
+    private fun at(date: String, time: String = "12:00") =
+        LocalDateTime.parse("${date}T$time").atZone(berlin).toEpochSecond()
+
+    private fun input(
+        songs: List<IndexedSong>,
+        settings: SettingsSnapshot = SettingsSnapshot(),
+        queued: Set<Uri> = emptySet(),
+        steps: List<StepStatus> = emptyList(),
+        aligning: AligningNow? = null,
+        onlyMissing: Boolean = false,
+        folded: Boolean = false,
+    ) = ListInput(songs, queued, settings, steps, aligning, onlyMissing, folded)
+
+    private fun build(songs: List<IndexedSong>, onlyMissing: Boolean = false) =
+        builder.build(input(songs, onlyMissing = onlyMissing))
+
+    @Test
+    fun newSongsAreNewestFirstAndGroupedByWeek() {
+        val songs =
+            listOf(
+                TestRows.complete(1, at("2026-11-20")),
+                TestRows.complete(2, at("2026-12-02", "09:00")),
+                TestRows.complete(3, at("2026-11-26")),
+                TestRows.complete(4, at("2026-12-01")),
+            )
+        val groups = build(songs).newSongs
+        assertEquals(
+            listOf(GroupLabel.ThisWeek, GroupLabel.LastWeek, GroupLabel.Week(47, 2026)),
+            groups.map { it.label },
+        )
+        assertEquals(listOf(listOf(2, 4), listOf(3), listOf(1)), groups.map { g -> ids(g) })
+    }
+
+    private fun ids(group: SongGroup) = group.rows.map { it.uri.lastPathSegment!!.toInt() }
+
+    @Test
+    fun aYearEndWeekIsOneGroupInTheSystemTimeZone() {
+        val later =
+            ListStateBuilder(
+                { _, _ -> Memory.New },
+                Clock.fixed(LocalDateTime.of(2027, 2, 1, 12, 0).atZone(berlin).toInstant(), berlin),
+            )
+        val songs =
+            listOf(
+                TestRows.complete(1, at("2026-12-28", "00:30")),
+                TestRows.complete(2, at("2027-01-03", "23:30")),
+                // an hour later it is Monday in Berlin, though still Sunday in UTC
+                TestRows.complete(3, at("2027-01-03", "23:30") + 3_600),
+            )
+        val groups = later.build(input(songs)).newSongs
+        assertEquals(
+            listOf(GroupLabel.Week(1, 2027), GroupLabel.Week(53, 2026)),
+            groups.map { it.label },
+        )
+        assertEquals(listOf(listOf(3), listOf(2, 1)), groups.map { ids(it) })
+    }
+
+    @Test
+    fun byDayAndByMonth() {
+        val songs =
+            listOf(
+                TestRows.complete(1, at("2026-12-02")),
+                TestRows.complete(2, at("2026-12-01")),
+                TestRows.complete(3, at("2026-11-30")),
+                TestRows.complete(4, at("2026-11-02")),
+            )
+        val days = builder.build(input(songs, SettingsSnapshot(grouping = Grouping.DAY))).newSongs
+        assertEquals(
+            listOf(
+                GroupLabel.Today,
+                GroupLabel.Yesterday,
+                GroupLabel.Day(LocalDate.of(2026, 11, 30)),
+                GroupLabel.Day(LocalDate.of(2026, 11, 2)),
+            ),
+            days.map { it.label },
+        )
+        val months =
+            builder.build(input(songs, SettingsSnapshot(grouping = Grouping.MONTH))).newSongs
+        assertEquals(
+            listOf(
+                GroupLabel.Month(YearMonth.of(2026, 12)),
+                GroupLabel.Month(YearMonth.of(2026, 11)),
+            ),
+            months.map { it.label },
+        )
+        assertEquals(listOf(2, 2), months.map { it.rows.size })
+    }
+
+    @Test
+    fun existingSongsAreOneGroupBelowAndGroupedTheSameWhenUnfolded() {
+        val songs =
+            listOf(
+                TestRows.complete(1, at("2026-12-02")),
+                TestRows.complete(2, at("2026-11-20"), Origin.BACKLOG),
+                TestRows.complete(3, at("2026-12-01"), Origin.BACKLOG),
+            )
+        val unfolded = build(songs)
+        assertEquals(listOf(listOf(1)), unfolded.newSongs.map { ids(it) })
+        assertFalse(unfolded.existing.folded)
+        assertEquals(
+            listOf(GroupLabel.ThisWeek, GroupLabel.Week(47, 2026)),
+            unfolded.existing.groups.map { it.label },
+        )
+        val folded = builder.build(input(songs, folded = true)).existing
+        assertTrue(folded.folded)
+        assertEquals(emptyList<SongGroup>(), folded.groups)
+        assertEquals(ExistingSummary(2, 2, null), folded.summary)
+    }
+
+    @Test
+    fun theFoldedLineCountsSongsMeetingTheBarAndTheMostCommonGap() {
+        val existing =
+            listOf(
+                TestRows.complete(1, origin = Origin.BACKLOG),
+                TestRows.bare(2, origin = Origin.BACKLOG),
+                TestRows.complete(3, origin = Origin.BACKLOG).copy(mood = null),
+                TestRows.complete(4, origin = Origin.BACKLOG).copy(mood = null, bpm = null),
+                TestRows.bare(5), // new: not counted
+            )
+        val summary = build(existing).existing.summary
+        // Mood is missing on 3 songs (2, 3, 4); BPM on 2; title, artist and others on 1 each
+        assertEquals(ExistingSummary(4, 1, BarItem.MOOD), summary)
+    }
+
+    @Test
+    fun tiesInTheMostCommonGapGoToTheEarlierItemOfTheBar() {
+        val existing =
+            listOf(
+                TestRows.complete(1, origin = Origin.BACKLOG).copy(bpm = null),
+                TestRows.complete(2, origin = Origin.BACKLOG).copy(album = " "),
+            )
+        assertEquals(BarItem.ALBUM, build(existing).existing.summary.mostCommonGap)
+    }
+
+    @Test
+    fun droppedItemsAreLeftOutOfMarksCountsAndTheMostCommonGap() {
+        val existing =
+            listOf(
+                TestRows.complete(1, origin = Origin.BACKLOG).copy(mood = null),
+                TestRows.complete(2, origin = Origin.BACKLOG).copy(mood = null, bpm = null),
+            )
+        val dropped = SettingsSnapshot(barItems = BarItem.entries - BarItem.MOOD)
+        val state = builder.build(input(existing, dropped))
+        assertEquals(ExistingSummary(2, 1, BarItem.BPM), state.existing.summary)
+        val row = state.existing.groups.single().rows[0]
+        assertFalse(row.marks.any { it.item == BarItem.MOOD })
+        assertEquals(10, row.marks.size)
+        val allDropped = builder.build(input(existing, SettingsSnapshot(barItems = emptyList())))
+        assertEquals(ExistingSummary(2, 2, null), allDropped.existing.summary)
+    }
+
+    @Test
+    fun theFilterHidesSongsThatMeetTheBarInBothPartsButNotFromTheFoldedLine() {
+        val songs =
+            listOf(
+                TestRows.complete(1),
+                TestRows.bare(2),
+                TestRows.complete(3, origin = Origin.BACKLOG),
+                TestRows.bare(4, origin = Origin.BACKLOG),
+            )
+        val state = build(songs, onlyMissing = true)
+        assertTrue(state.onlyMissing)
+        assertEquals(listOf(listOf(2)), state.newSongs.map { ids(it) })
+        assertEquals(listOf(listOf(4)), state.existing.groups.map { ids(it) })
+        assertEquals(ExistingSummary(2, 1, BarItem.TITLE), state.existing.summary)
+        val onlyComplete = build(listOf(TestRows.complete(1)), onlyMissing = true)
+        assertEquals(emptyList<SongGroup>(), onlyComplete.newSongs)
+    }
+
+    @Test
+    fun aRowCarriesTitleArtistThumbnailAndTheMarksInTheBarsOrder() {
+        val row = build(listOf(TestRows.bare(1))).newSongs.single().rows.single()
+        assertEquals("file1.flac", row.title)
+        assertNull(row.artist)
+        assertNull(row.thumbnail)
+        assertFalse(row.meetsBar)
+        assertEquals(BarItem.entries, row.marks.map { it.item })
+        assertEquals(
+            Mark(BarItem.SYNCED_LYRICS, MarkState.MISSING_FILLABLE),
+            row.marks.single { it.item == BarItem.SYNCED_LYRICS },
+        )
+        assertEquals(
+            Mark(BarItem.TITLE, MarkState.MISSING_NOT_FILLABLE),
+            row.marks.first(),
+        )
+        assertEquals(
+            Mark(BarItem.QUALITY, MarkState.MISSING_NOT_FILLABLE),
+            row.marks.last(),
+        )
+        assertEquals(BarItem.entries, row.gaps)
+
+        val full = build(listOf(TestRows.complete(2))).newSongs.single().rows.single()
+        assertEquals("Title 2", full.title)
+        assertEquals("Artist 2", full.artist)
+        assertEquals("thumb2.webp", full.thumbnail)
+        assertTrue(full.meetsBar)
+        assertTrue(full.marks.all { it.state == MarkState.MET })
+        assertEquals(emptyList<BarItem>(), full.gaps)
+        assertNull(full.lyrics)
+    }
+
+    @Test
+    fun aBlankTitleFallsBackToTheFileNameAndABlankArtistIsDropped() {
+        val song = TestRows.complete(1).copy(title = "  ", artist = "")
+        val row = build(listOf(song)).newSongs.single().rows.single()
+        assertEquals("file1.flac", row.title)
+        assertNull(row.artist)
+    }
+
+    @Test
+    fun theLyricsLineCombinesTheRowWithPipelinesMemory() {
+        val songs = (1..5).map { TestRows.bare(it) }
+        memories[songs[0].uri] = Memory.Waiting("text")
+        memories[songs[1].uri] = Memory.NoLyrics(1u, LocalDate.of(2026, 11, 30).toEpochDay())
+        memories[songs[2].uri] = Memory.NoLyrics(3u, LocalDate.of(2026, 11, 30).toEpochDay())
+        memories[songs[3].uri] = Memory.Failed
+        val rows =
+            builder
+                .build(input(songs, queued = setOf(songs[4].uri)))
+                .newSongs
+                .single()
+                .rows
+                .associateBy { it.uri }
+        assertEquals(LyricsLine.WaitingForAlignment, rows[songs[0].uri]!!.lyrics)
+        assertEquals(
+            LyricsLine.NothingFound(LocalDate.of(2026, 12, 7)),
+            rows[songs[1].uri]!!.lyrics,
+        )
+        assertEquals(LyricsLine.NothingFound(null), rows[songs[2].uri]!!.lyrics)
+        assertEquals(LyricsLine.Failed, rows[songs[3].uri]!!.lyrics)
+        assertEquals(LyricsLine.Queued, rows[songs[4].uri]!!.lyrics)
+    }
+
+    @Test
+    fun aQueuedExistingSongReadsQueuedOnlyWhileExistingSongsAreWorkedOn() {
+        val song = TestRows.bare(1, origin = Origin.BACKLOG)
+        fun lyrics(work: Boolean) =
+            builder
+                .build(
+                    input(
+                        listOf(song),
+                        SettingsSnapshot(workOnExisting = work),
+                        queued = setOf(song.uri),
+                    ),
+                )
+                .existing
+                .groups
+                .single()
+                .rows
+                .single()
+                .lyrics
+        assertEquals(LyricsLine.Queued, lyrics(true))
+        assertNull(lyrics(false))
+    }
+
+    @Test
+    fun noLyricsLineWhenLyricsAreDroppedOrAlreadyThere() {
+        val bare = TestRows.bare(1)
+        memories[bare.uri] = Memory.Failed
+        val dropped = SettingsSnapshot(barItems = BarItem.entries - BarItem.SYNCED_LYRICS)
+        val droppedRow = builder.build(input(listOf(bare), dropped)).newSongs.single().rows.single()
+        assertNull(droppedRow.lyrics)
+        val done = TestRows.complete(2)
+        memories[done.uri] = Memory.Waiting("stale")
+        assertNull(build(listOf(done)).newSongs.single().rows.single().lyrics)
+    }
+
+    @Test
+    fun noticesAndTheProgressCardComeFromTheirInputs() {
+        val met = StepStatus(SetupStep.READ_MEDIA_AUDIO, true, Fix.AppSettings)
+        val missing = StepStatus(SetupStep.BATTERY, false, Fix.AppSettings)
+        val state =
+            builder.build(
+                input(
+                    emptyList(),
+                    steps = listOf(met, missing),
+                    aligning = AligningNow("Song", 2, 5, 3, 10),
+                ),
+            )
+        assertEquals(listOf(missing), state.notices)
+        assertEquals(ProgressCard("Song", 2, 5, 3, 10), state.progress)
+        val idle = builder.build(input(emptyList()))
+        assertEquals(emptyList<StepStatus>(), idle.notices)
+        assertNull(idle.progress)
+        assertEquals(ExistingSummary(0, 0, null), idle.existing.summary)
+    }
+}

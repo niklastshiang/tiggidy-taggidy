@@ -205,4 +205,14 @@ class SongQueueTest {
         memory.enqueue(primary, listOf(song(1, 1)), 1)
         assertEquals(1, memory.queuedCount())
     }
+
+    @Test
+    fun queuedUrisAreTheSongsStillWaiting() {
+        queue.enqueue(primary, listOf(song(1, 1), song(2, 2), song(3, 3)), 3)
+        queue.markDone(song(1, 1))
+        queue.markSkipped(song(2, 2))
+        assertEquals(setOf(song(3, 3).uri), queue.queuedUris())
+        queue.requeue(song(1, 1))
+        assertEquals(setOf(song(1, 1).uri, song(3, 3).uri), queue.queuedUris())
+    }
 }
