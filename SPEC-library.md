@@ -14,7 +14,7 @@ apps put into `Music/` or `Download/`, opens them for reading, and writes the re
 into the song itself, and a `.lrc` file next to it. It also owns the one-time setup of the
 permissions and the background job that runs the work.
 
-The user is the owner, on a Pixel 9 Pro XL with GrapheneOS; other users on Android 16 or newer (ADR 0008)
+The user is the owner, on a Pixel 9 Pro XL with GrapheneOS (until 2026-11-29; since then a Pixel 6, Android 17, GrapheneOS); other users on Android 16 or newer (ADR 0008)
 come later. Success means: after the setup, a song the owner downloads is picked up and written
 back without the owner doing anything. The spike showed that Android allows the write from the
 background on the owner's phone, so no notification tap is needed (ADR 0007).

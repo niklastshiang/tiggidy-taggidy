@@ -76,6 +76,20 @@ CI, for the scaffold:
 | actions-rust-lang/setup-rust-toolchain | v2.0.1 | `a188e68d0fd2bd36ad51dccb2b07ba6e75105f30` |
 | gitleaks | v8.30.1 | `83d9cd684c87d95d656c1458ef04895a7f1cbd8e` |
 
+## Checked again
+
+- **2026-12-03, before release 1** (registries and release pages read that day; the full table
+  with its sources is in `tasks/todo.md`, "release 1"). Every pinned version is the newest stable
+  one except: Kotlin 2.5.0 (released 2026-12-02, one day old; it would also allow Gradle up to
+  9.8.1 and AGP up to 9.4.1), Compose BOM 2026.12.00 (2026-12-02; its material3 is still 1.5.0),
+  Gradle 9.9.3 and AGP 9.5.3 (outside what Kotlin 2.4.21 and 2.5.0 support), `onnxruntime-android`
+  1.32.0 (`ort` has no release after rc.15, which targets 1.31; its telemetry files are the same
+  as in 1.31.1) and SDK platform 37.2. Nothing is updated for release 1: the two new ones are a
+  day old, the others are held for the reasons above. No advisory in OSV for any pinned version;
+  two crates in `Cargo.lock` are marked unmaintained (`basic-toml`, RUSTSEC-2026-0374; `paste`,
+  RUSTSEC-2024-0436); the full tier with `cargo deny` is green in CI all the same. Rust 1.100.1 was released on
+  2026-11-27, not on 2026-11-25 as the table says.
+
 ## Consequences
 
 - Each version is pinned in the file its tool reads: `gradle/wrapper/gradle-wrapper.properties`

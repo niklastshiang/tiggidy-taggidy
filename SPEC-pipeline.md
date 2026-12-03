@@ -1,7 +1,7 @@
 # Spec: pipeline — V1
 
 Status: approved by the owner on 2026-11-30 (decisions 1–4: option a; decision 5: the texts as
-proposed). Drafted on 2026-11-29 while the owner was away. Nothing is built on it yet.
+proposed). Drafted on 2026-11-29 while the owner was away. Built and checked on the Pixel 6 (2026-12-02 and 2026-12-03; `tasks/todo.md`).
 
 Module `pipeline` from `CAPABILITY-MAP.md`. Depends on `tags`, `lyrics` and `library` (and on
 `models` for the files). The rules that decide what happens to a song are pure and live in Rust;

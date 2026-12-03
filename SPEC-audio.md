@@ -9,8 +9,8 @@ uses it (in Rust, so the samples never cross UniFFI).
 ## Objective
 
 `audio` turns a song into samples a model can use: it decodes the file and resamples it to what
-the model expects. MMS (alignment) wants 16 kHz mono; Demucs (vocal separation, only when MMS is
-unsure, CAPABILITY-MAP assumption 2) works at 44.1 kHz stereo. Nothing is written; the song is only
+the model expects. MMS (alignment) wants 16 kHz mono; Demucs (vocal separation, on every song,
+CAPABILITY-MAP assumption 2 as amended) works at 44.1 kHz stereo. Nothing is written; the song is only
 read.
 
 ### What it provides

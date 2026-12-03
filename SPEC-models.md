@@ -9,8 +9,8 @@ sessions). Depends on no other module; `lyrics` uses it.
 ## Objective
 
 `models` gets the two networks of V1 onto the phone and runs them: MMS for forced alignment
-(16 kHz mono in, per-frame character scores out) and htdemucs for vocal separation (used only when
-MMS is unsure, CAPABILITY-MAP assumption 2). The models are not in the APK: after the user's
+(16 kHz mono in, per-frame character scores out) and htdemucs for vocal separation (used on every
+song, CAPABILITY-MAP assumption 2 as amended). The models are not in the APK: after the user's
 consent the app downloads them once (CAPABILITY-MAP assumption 5), checks each file against a
 pinned SHA-256 and keeps them in the app's own storage. The licences were accepted by the owner on
 2026-11-28 (`docs/intent/tiggidy-taggidy.md`: non-commercial weights are acceptable).

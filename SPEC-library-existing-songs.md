@@ -1,6 +1,6 @@
 # Delta spec: library — existing songs as a setting, and what app-shell needs
 
-Status: approved by the owner on 2026-12-02, with SPEC-app-shell. Nothing is built on it yet.
+Status: approved by the owner on 2026-12-02, with SPEC-app-shell. Built and checked on the Pixel 6 (2026-12-02 and 2026-12-03; `tasks/todo.md`).
 
 Changes the shipped module `library` (`SPEC-library.md`). Reason: the app-shell interview
 (`docs/intent/app-shell.md`, 2026-12-02): the songs already on the phone are worked on too, after

@@ -107,7 +107,7 @@ core/src/tags/lrc.rs      parse_lrc, format_lrc
 core/src/tags/fd.rs       the song file behind Kotlin's descriptor: a rewound duplicate
 core/fd/                  tiggidy-fd: duplicate a borrowed descriptor number (the one `unsafe`, E1)
 core/tests/tags_*.rs      round trips on generated files
-app/…/library/            SongResult.edit calls write_synced_lyrics for MP3 (one call site)
+app/…/library/            SongResult.edit calls write_synced_lyrics for every format (one call site)
 ```
 
 ## Code Style

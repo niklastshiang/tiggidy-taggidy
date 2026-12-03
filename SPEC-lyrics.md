@@ -183,7 +183,9 @@ app/src/main/…/lyrics/        LrclibClient (HTTP), a fake for tests
 - **Ask first:** another lyrics source; publishing to LRCLIB; changing the 1 s rule or the order of
   sources; another model setting; a new dependency.
 - **Never:** Genius or the bundled sources of other players (unofficial Musixmatch, KuGou, …);
-  send anything about the user; guess a timestamp for a line that was not agreed on.
+  send anything about the user; write timestamps for a song whose two passes agree on fewer than
+  0.4 of its lines (until 2026-12-02: guess a timestamp for a line that was not agreed on; such a
+  line now gets pass A's start, see Rules).
 
 ## Success Criteria
 
@@ -210,7 +212,9 @@ app/src/main/…/lyrics/        LrclibClient (HTTP), a fake for tests
 ## Decisions (owner, 2026-11-29)
 
 1. **Both passes on every song** (option a): MMS on the mix and on the vocals separated by
-   htdemucs; a line whose two starts differ by more than 1 s gets no timestamp. Spike data: 1.2 % of
+   htdemucs; a line whose two starts differ by more than 1 s gets no timestamp (changed on
+   2026-12-02, lyrics-9: it gets pass A's start, and the song gets none below 0.4 agreement; see
+   Rules). Spike data: 1.2 % of
    timed lines more than 3 s off, 16 % untimed; on the Pixel 6 about 4–6 min for a 4-minute song
    while charging, 2.6 GB. This amends assumption 2 of `CAPABILITY-MAP.md`. Not chosen: MMS on the
    mix only (b: about 1 min, 10 % of lines grossly wrong and not flagged), Demucs only when MMS is

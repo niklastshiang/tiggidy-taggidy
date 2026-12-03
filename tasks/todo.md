@@ -1827,6 +1827,67 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       another app (the shell), invisible to the app, was KEPT_FOREIGN: unchanged, no `(1)` copy
       left. Not seen on the phone: UPDATED for the app's own `.lrc` (JVM tests only).
 
+## release 1 (owner, 2026-12-03: prepare the first version; `docs/release-checklist.md`)
+
+- [x] Lessons read through (`docs/lessons.md`, five entries, four of them rules in `CLAUDE.md`).
+- [x] Release checklist written (`docs/release-checklist.md`).
+- [x] Versions checked on 2026-12-03 (Sonnet subagent; registries read that day): nothing to
+      update, ADR 0003 "Checked again" has the exceptions and why they are held. No advisory in
+      OSV for a pinned version.
+- [x] The app's connections, on the Pixel 6 through a proxy on the PC that logs host names
+      (owner's yes, 2026-12-03; `settings put global http_proxy` over `adb reverse`, removed
+      afterwards and checked): from the app's start through one lookup, the write and a whole
+      check of "Disturbed - Never Wrong.flac" (4 min 51 s, agreement 0.97, Keep) the app opened
+      one connection, to `lrclib.net`. Not covered: a connection that ignores the system's proxy
+      setting; the model download (the models were there). The log also held two hosts of other
+      apps and was deleted.
+- [x] ONNX Runtime's telemetry, from the packages themselves (Sonnet subagent, 2026-12-03): in
+      `onnxruntime-android` since 1.29.0, the same files in 1.32.0; the Java part collects the
+      app's package name and version, language, time zone, OS build, device class, power and
+      network state and can send to `mobile.events.data.microsoft.com/OneCollector/1.0`; meant
+      to be switched off with `ORT_DISABLE_TELEMETRY=1` or the API the core now calls. What was
+      sent from earlier installs is not known. No official page on it could be read.
+- [x] Documents against the code (Sonnet subagent, 2026-12-03; the spot checks that held are in
+      its report, summarised: versions in `CLAUDE.md`, every threshold of `CONSTRAINTS.md`, the
+      sampled rules of every module spec). Fixed here: stale status lines of five specs, "Demucs
+      only when MMS is unsure" in four places, the lyrics spec's boundary that contradicted
+      lyrics-9, "from their original sources" in the capability map, the phone named in
+      SPEC-library, one line of SPEC-tags.
+- [ ] **README** is still the one of Day 1 ("nothing to install", moods and covers as if they
+      were there, nothing on writing into the files, no undo, what goes to LRCLIB, 441 MB,
+      minutes per song, arm64 only; Demucs licence "unclear" against "MIT" in SPEC-models; two
+      spikes named of seven). Rewritten for the owner to read before it goes in.
+- [ ] In-app "over Wi-Fi only": the job asks for an unmetered network, which is not the same
+      (metered Wi-Fi is left out, unmetered mobile data would do). Wording, for the owner.
+- **Code review before the release (fresh-context reviewer, 2026-12-03; by reading, nothing
+  run). Verdict: changes needed.**
+  - [ ] **1. Writing lyrics into an MP3 with an ID3v2.3 tag drops frames.** Confirmed here in
+        lofty 0.25.5 (`id3/v2/write/frame.rs`, `create_items_v3`): `TSOA`, `TSOP`, `TSOT`,
+        `TMOO`, `TSST`, `RVA2`, `TDRL`, `TDEN`, `TDTG`, `TPRO`, `ASPI`, `EQU2`, `SEEK`, `SIGN`
+        are discarded with a log line when a tag is written as v2.3, which the app does to keep
+        the tag's version. Sort names and the mood are common in v2.3 files. The keep-fields
+        test has no such frame. Also: v2.2 frames without a v2.4 name, and frames lofty skips
+        on reading. **Owner's decision how to write such files.**
+  - [ ] **2. The write changes the file in place, with no copy and no check afterwards.** For
+        Ogg and MP4 lofty truncates the file and writes it back; a full disk or a killed
+        process in that moment leaves a fragment. **Owner's decision (a copy before each
+        write).**
+  - [ ] **3. One song can crash the service at every start or block the job's queue for
+        good**: nothing catches around the service's loop or `library.write` (a song deleted
+        during its alignment throws `FileNotFoundException` out of `openWrite`); a song that
+        answers "not ready" every time (an I/O error, an HTTP status other than 200/404/429)
+        stays first in the queue.
+  - [ ] **4. No limit on a song's length in the alignment** (an hour-long mix is decoded whole;
+        several GB). **Owner's decision on the limit.**
+  - [ ] **5. Every run queues every skipped song again**, ahead of songs never looked at; with
+        thousands of skipped songs the five-minute budget may never reach the rest, and after
+        "Synchronise now" the follow-up runs go on without power.
+  - [ ] **6. A renamed or moved song keeps its old name and folder in the queue**: its `.lrc`
+        goes to the old place; a song moved out of scope is still written.
+  - [ ] Smaller: no retry after a transient LRCLIB failure until the next run; the check's
+        stamp read right after the write; "Delete models" against a running download;
+        `RunSignal` may drop one signal; `Song.mp3` and `Song.flac` share one `.lrc`.
+
 ## Backlog from the kickoff
 
 ### Open questions for the owner (from `docs/evaluation.md`)

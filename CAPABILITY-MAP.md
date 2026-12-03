@@ -8,9 +8,9 @@ index of what exists.
 |---|---|---|---|
 | `audio` | Decode a song (Symphonia; Opus through MediaCodec or libopus after a spike) and resample to 16 kHz mono | — | V1 |
 | `tags` | Read and write tags (lofty), `SYLT` in MP3 and the `.lrc` text; decide whether a song meets the bar | — | V1 |
-| `models` | Load ONNX Runtime; download the model files after the user's consent from their original sources, check them against pinned SHA-256 sums, store them | — | V1 |
+| `models` | Load ONNX Runtime; download the model files after the user's consent from a pinned source (a conversion on Hugging Face at a fixed commit, SPEC-models decision 1: the original authors publish no ONNX files), check them against pinned SHA-256 sums, store them | — | V1 |
 | `library` *(Kotlin)* | Notice new songs in the media index (`Music/`, `Download/`); the permissions from ADR 0007; the background job; open songs for reading; write tags and `.lrc` files back | — | V1 |
-| `lyrics` | Fetch lyrics from LRCLIB; align plain lyrics with MMS (Demucs only when the first pass is unsure); a confidence per line | `audio`, `models` | V1 |
+| `lyrics` | Fetch lyrics from LRCLIB; align plain lyrics with MMS on the mix and on the vocals Demucs separates, on every song (assumption 2 as amended); a confidence per line | `audio`, `models` | V1 |
 | `pipeline` | Per song, decide what is missing, run the modules in order, write the result, remember what was done | `tags`, `lyrics`, `library` | V1 |
 | `app-shell` *(Kotlin)* | The interface: songs and their state, progress, settings, setup of permissions and the model download | `pipeline`, `quality` | V1 |
 | `identify` | Chromaprint fingerprint, AcoustID, MusicBrainz; the basic tags; a text search as the fallback | `audio`, `tags` | later |
@@ -39,6 +39,8 @@ confirmed on 2026-11-28:
    *Amended 2026-11-29 (owner, SPEC-lyrics decision 1): MMS confidence gives no rule for "unsure",
    so both passes (mix and separated vocals) run on every song; a line whose two starts differ by
    more than 1 s gets no timestamp.*
+   *Amended 2026-12-02 (owner, lyrics-9): such a line gets the first pass's start; a song whose
+   passes agree on fewer than 0.4 of its lines gets no timestamps at all.*
 3. The result is a `.lrc` file next to the song and, for MP3, a `SYLT` frame as well. *Amended
    2026-11-29 (owner, SPEC-tags): the LRC text also goes into the file's lyrics field in every
    format, because common players read synced lyrics only from there.*

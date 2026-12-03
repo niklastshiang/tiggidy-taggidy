@@ -1,6 +1,6 @@
 # Spec: app-shell — V1
 
-Status: approved by the owner on 2026-12-02 (decisions 1–9: option a). Nothing is built on it yet.
+Status: approved by the owner on 2026-12-02 (decisions 1–9: option a). Built and checked on the Pixel 6 (2026-12-02 and 2026-12-03; `tasks/todo.md`). Criterion 3 (the first scan of 724 songs) is open.
 Intent: `docs/intent/app-shell.md` (confirmed by the owner on 2026-12-02).
 
 Module `app-shell` from `CAPABILITY-MAP.md`. Kotlin, Jetpack Compose with Material 3 Expressive,
@@ -226,7 +226,7 @@ Written after the decisions below, each as its own document:
   existing songs": off → songs of origin `BACKLOG` are not handed to `pipeline` (they stay queued
   and shown); on again → handed over behind the new songs, as today. The check interval's setting
   moves to `app-shell`'s settings.
-- **`pipeline`** (living spec, not shipped): the rule "a dropped item is not worked on" for lyrics;
+- **`pipeline`** (living spec; built since): the rule "a dropped item is not worked on" for lyrics;
   a source of the progress card (the service's current song, `n` of `m`, as a flow the app reads);
   "Retry" clears the memory; the service aligns waiting new songs before waiting existing ones, and
   existing ones not at all while the setting is off.
