@@ -1949,9 +1949,17 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
     - Five tests red with the three fixes switched off; one more
       (`aCopyThatFailsBecauseTheRoomWentWhileCopyingIsStillNoRoom`) guards the old case and
       passes without the fix. Tests and code were written together, then the code switched off.
-    - [ ] D. Three songs next to each other in the queue with a lasting I/O error end every run
-          at the same place (pipeline-11's rule has no way out for this case). Plausible, not
-          traced. **For the owner.**
+    - [x] D. Three songs next to each other in the queue with a lasting I/O error ended every
+          run at the same place. Confirmed in a test on 2026-12-03 (three such songs before a
+          good one, four runs: the good one was never handed over). **Owner, 2026-12-03: set
+          them aside** (pipeline-13): the stop sets the three aside, the next run starts behind
+          them, the first finished song brings them back and from then on their errors count
+          (SPEC-pipeline, "Those three are set aside"); `QueueDatabase` version 8, a column
+          `set_aside`. Five tests of the run red before the run used the rule; the queue's two
+          tests were written with its code. Claude's own choices: "the system works" is the
+          sink's `DONE` only (a skipped song may never have been read), and after a finished
+          song three errors in a row no longer end the run. Not on the phone: no file there
+          gives an I/O error on demand.
     - [ ] E. A raw AAC file whose tag gets smaller by the write fails the check (the duration
           `lofty` estimates may only grow); the song is then `failed`, its file as before.
     - [ ] F. `core/src/tags/guard.rs`: the count of the app's own `SYLT` reads the byte after
@@ -2077,9 +2085,16 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 Not specified, not in the capability map yet; each needs an interview or a spec first.
 
 - [ ] **Undo, for release 2** (owner, 2026-12-03: "Die nächste Version braucht dringend ein
-      Undo"): take back what the app wrote into a file. library-15's copy before each write is
-      the ground for it (kept longer, offered in the song view). Open: how long copies are kept
-      and how much room they may take; undo per song or per run.
+      Undo"): take back what the app wrote into a file. **Owner's decisions, 2026-12-03:**
+      (1) not the whole song is kept ("Muss man den kompletten Song behalten oder reichen nicht
+      die Tags?"): only the part of the file the write changed, with a checksum of the file
+      before, so that taking it back gives the file byte for byte (Claude's proposal: what lies
+      between the common start and the common end of the old and the new file; library-15's
+      whole copy stays what it is, the guard during the write); (2) the undo data is kept
+      without a time limit, the settings show the room it takes and a button deletes it;
+      (3) undo per song and per run. Before the spec: measure the size of that part on real
+      files of every format (Ogg may renumber its pages, then it is as large as the song);
+      `docs/intent/undo.md` for the owner to confirm.
 - [ ] **A louder look, for release 2** (owner, 2026-12-03): `docs/intent/expressive-look.md`,
       to be confirmed; an evaluation first.
 - [ ] **A manual mode:** for a user who does not want the app to act on its own and hand out tags

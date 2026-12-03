@@ -57,14 +57,15 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
 
     /**
      * Up to [limit] queued songs: all new before any backlog, oldest generation first; without
-     * [includeBacklog], new songs only (SPEC-library-existing-songs, 1).
+     * [includeBacklog], new songs only (SPEC-library-existing-songs, 1). Songs that are [setAside]
+     * are left out.
      */
     fun next(limit: Int, includeBacklog: Boolean = true): List<Song> =
         db.readableDatabase
             .rawQuery(
                 """
                 SELECT uri, relative_path, display_name, mime_type, duration_ms, generation_added
-                FROM songs WHERE state = ? AND (origin = ? OR ? = '1')
+                FROM songs WHERE state = ? AND set_aside = 0 AND (origin = ? OR ? = '1')
                 ORDER BY CASE origin WHEN ? THEN 0 ELSE 1 END, generation_added, uri
                 LIMIT ?
                 """
@@ -146,6 +147,26 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
      */
     fun forgetOrphanedMemory() {
         db.writableDatabase.execSQL("DELETE FROM pipeline WHERE uri NOT IN (SELECT uri FROM songs)")
+    }
+
+    /**
+     * Sets [songs] aside: they stay queued, but [next] leaves them out until [returnSetAside]
+     * (SPEC-pipeline, "Those three are set aside").
+     */
+    fun setAside(songs: List<Song>) {
+        val row = ContentValues()
+        row.put("state", QueueState.QUEUED.name)
+        row.put("set_aside", 1)
+        db.writableDatabase.transaction {
+            for (song in songs) update("songs", row, "uri = ?", arrayOf(song.uri.toString()))
+        }
+    }
+
+    /** Brings every song that was set aside back; says how many there were. */
+    fun returnSetAside(): Int {
+        val row = ContentValues()
+        row.put("set_aside", 0)
+        return db.writableDatabase.update("songs", row, "set_aside = 1", null)
     }
 
     /** Puts [song] back in the queue; its origin stays. */

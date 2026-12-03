@@ -432,12 +432,73 @@ class LibraryRunTest {
         assertEquals(RunOutcome.HandedOver(0, StopReason.SINK_NOT_READY), outcome)
         assertEquals(listOf("track1.mp3", "track2.mp3", "track3.mp3"), sink.seen)
         assertEquals(listOf("track1.mp3", "track2.mp3", "track3.mp3"), takenBack)
-        // The first two are skipped as any skipped song; the third stays queued, as when a sink
-        // is not ready for a song.
-        assertEquals(QueueState.SKIPPED, queue.state(songOf(1)))
-        assertEquals(QueueState.SKIPPED, queue.state(songOf(2)))
-        assertEquals("track3.mp3", queue.next(1).first().displayName)
+        // All three are set aside: still queued, but the next run starts behind them.
+        assertEquals(QueueState.QUEUED, queue.state(songOf(1)))
+        assertEquals(QueueState.QUEUED, queue.state(songOf(2)))
+        assertEquals("track4.mp3", queue.next(1).first().displayName)
         assertEquals(listOf("clear"), progress.events)
+    }
+
+    @Test
+    fun threeSongsWithALastingIoErrorDoNotKeepTheSongsBehindThemWaitingForEver() = runBlocking {
+        val sink = RecordingSink {
+            if (it.displayName in setOf("track1.mp3", "track2.mp3", "track3.mp3")) {
+                SinkResult.IO_ERROR
+            } else {
+                SinkResult.DONE
+            }
+        }
+        for (i in 1..4) run(CountingSource(5), sink).run()
+        assertEquals("track4.mp3 was handed over in four runs", true, "track4.mp3" in sink.seen)
+    }
+
+    private val lasting = setOf("track1.mp3", "track2.mp3", "track3.mp3")
+
+    @Test
+    fun onceASongIsFinishedTheSongsSetAsideComeBackAndTheirErrorsAreTheirOwn() = runBlocking {
+        val sink = RecordingSink {
+            if (it.displayName in lasting) SinkResult.IO_ERROR else SinkResult.DONE
+        }
+        val takenBack = mutableListOf<String>()
+        run(CountingSource(5), sink, takeBack = { takenBack += it.displayName }).run()
+        sink.seen.clear()
+        val second = run(CountingSource(5), sink, takeBack = { takenBack += it.displayName }).run()
+        // Behind the three first; the first finished song brings them back, they fail again,
+        // and this time the run goes on and nothing is taken back.
+        assertEquals(RunOutcome.HandedOver(2, StopReason.EMPTY), second)
+        assertEquals(
+            listOf("track4.mp3", "track1.mp3", "track2.mp3", "track3.mp3", "track5.mp3"),
+            sink.seen,
+        )
+        assertEquals(lasting.toList(), takenBack)
+        for (id in 1..3) assertEquals(QueueState.SKIPPED, queue.state(songOf(id)))
+        assertEquals(0, queue.returnSetAside())
+    }
+
+    @Test
+    fun withNothingElseQueuedTheSongsSetAsideAreTriedAgainOncePerRun() = runBlocking {
+        val sink = RecordingSink { SinkResult.IO_ERROR }
+        val takenBack = mutableListOf<String>()
+        run(CountingSource(3), sink, takeBack = { takenBack += it.displayName }).run()
+        val second = run(CountingSource(3), sink, takeBack = { takenBack += it.displayName }).run()
+        assertEquals(RunOutcome.HandedOver(0, StopReason.SINK_NOT_READY), second)
+        assertEquals(lasting.toList() + lasting.toList(), sink.seen)
+        assertEquals(lasting.toList() + lasting.toList(), takenBack)
+        assertEquals(emptyList<Song>(), queue.next(1))
+        assertEquals(3, queue.returnSetAside())
+    }
+
+    @Test
+    fun afterAFinishedSongThreeIoErrorsInARowDoNotEndTheRun() = runBlocking {
+        val sink = RecordingSink {
+            if (it.displayName == "track1.mp3") SinkResult.DONE else SinkResult.IO_ERROR
+        }
+        val takenBack = mutableListOf<String>()
+        val outcome = run(CountingSource(5), sink, takeBack = { takenBack += it.displayName }).run()
+        assertEquals(RunOutcome.HandedOver(1, StopReason.EMPTY), outcome)
+        assertEquals(5, sink.seen.size)
+        assertEquals(emptyList<String>(), takenBack)
+        assertEquals(0, queue.returnSetAside())
     }
 
     @Test

@@ -106,9 +106,23 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
     step ends, whatever its result. A song found with three counted attempts (the process died
     three times in its step, or it threw three times) is `failed` until its file changes or
     the user asks for Retry.
-  - Three songs in a row with an I/O error in one run are a fault of the system, not of the
-    songs (a storage that is not there, a descriptor the core cannot use): the run ends, and
-    the attempts of those three are not counted.
+  - Three songs in a row with an I/O error in one run, before any song of that run was
+    finished, are taken for a fault of the system, not of the songs (a storage that is not
+    there, a descriptor the core cannot use): the run ends, and the attempts of those three are
+    not counted.
+  - **Those three are set aside** (owner, 2026-12-03; second review, finding D: three songs
+    with a lasting error ended every run at the same place and everything behind them waited
+    for ever). The next run starts behind them. The first song a run finishes (the sink's
+    `DONE`: the core read the file) shows that the system works: the songs set aside come back
+    into the queue, and from then on in that run an I/O error is the song's own, its attempt
+    stays counted, the song is skipped and the run goes on, however many come in a row; the
+    third counted attempt parks the song as any other. When nothing else is queued, the songs
+    set aside are tried again, once per run, so that they are not forgotten when the fault was
+    the system's after all. Who can set a song aside: only the run, at that stop. Who brings it
+    back: only the run, in the two cases above; `requeueSkipped`, Retry and a changed file do
+    not touch the mark, and a song that is gone takes it with it. A song set aside still reads
+    as queued everywhere else (the list, the counts); "work left" does not count it, so it does
+    not ask for follow-up runs.
   - LRCLIB statuses: 200 and 404 as before; 429, 5xx and network errors are `TryLater` (the
     run stops handing over, as before); any other status (400, 414, a redirect) says something
     about this song's request, counts as nothing found, and the run goes on.

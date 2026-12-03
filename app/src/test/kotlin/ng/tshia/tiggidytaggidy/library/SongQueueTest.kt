@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.library
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -387,5 +388,50 @@ class SongQueueTest {
         remember(1, 8, 9)
         queue.forgetOrphanedMemory()
         assertEquals(listOf(1), remembered())
+    }
+
+    @Test
+    fun aSongSetAsideStaysQueuedButIsNotHandedOutUntilItIsBroughtBack() {
+        queue.enqueue(primary, listOf(song(1, 1), song(2, 2), song(3, 3)), 3)
+        queue.markSkipped(song(1, 1))
+        queue.setAside(listOf(song(1, 1), song(2, 2)))
+        assertEquals(listOf(3), uris(queue.next(10)))
+        assertEquals(QueueState.QUEUED, queue.state(song(1, 1)))
+        assertEquals(3, queue.queuedCount())
+        // Queueing the skipped songs again does not bring it back.
+        queue.requeueSkipped()
+        assertEquals(listOf(3), uris(queue.next(10)))
+        assertEquals(2, queue.returnSetAside())
+        assertEquals(listOf(1, 2, 3), uris(queue.next(10)))
+        assertEquals(0, queue.returnSetAside())
+    }
+
+    @Test
+    fun theUpgradeFromVersionSevenKeepsTheSongsAndNoneIsSetAside() {
+        db.close()
+        context.deleteDatabase(name)
+        val file = context.getDatabasePath(name)
+        file.parentFile!!.mkdirs()
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { v7 ->
+            v7.execSQL(
+                """
+                CREATE TABLE songs (uri TEXT PRIMARY KEY, volume TEXT NOT NULL, relative_path TEXT,
+                    display_name TEXT, mime_type TEXT, duration_ms INTEGER, generation_added INTEGER,
+                    origin TEXT NOT NULL, state TEXT NOT NULL, kept_size INTEGER,
+                    kept_date_modified INTEGER, kept_generation_modified INTEGER)
+                """
+                    .trimIndent(),
+            )
+            v7.execSQL(
+                "INSERT INTO songs VALUES ('${song(1, 1).uri}', 'external_primary', 'Music/', " +
+                    "'track1.mp3', 'audio/mpeg', 1000, 1, 'NEW', 'QUEUED', NULL, NULL, NULL)",
+            )
+            v7.version = 7
+        }
+        db = QueueDatabase(context, name)
+        queue = SongQueue(db)
+        assertEquals(listOf(1), uris(queue.next(10)))
+        queue.setAside(queue.next(10))
+        assertEquals(emptyList<Song>(), queue.next(10))
     }
 }

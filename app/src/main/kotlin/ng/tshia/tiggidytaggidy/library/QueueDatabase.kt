@@ -30,7 +30,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 state TEXT NOT NULL,
                 kept_size INTEGER,
                 kept_date_modified INTEGER,
-                kept_generation_modified INTEGER
+                kept_generation_modified INTEGER,
+                set_aside INTEGER NOT NULL DEFAULT 0
             )
             """
                 .trimIndent(),
@@ -59,6 +60,9 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
             db.execSQL("ALTER TABLE pipeline ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0")
         }
         if (oldVersion < 7) createSafety(db)
+        if (oldVersion < 8) {
+            db.execSQL("ALTER TABLE songs ADD COLUMN set_aside INTEGER NOT NULL DEFAULT 0")
+        }
     }
 
     /**
@@ -166,7 +170,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 7
+        private const val VERSION = 8
 
         @Volatile private var shared: QueueDatabase? = null
 

@@ -56,10 +56,12 @@ class LibraryRun(
      * [continuation] is the follow-up of a run the work budget cut short: it goes on with the same
      * work, so skipped songs stay skipped (SPEC-library, "What it provides to `pipeline`").
      *
-     * Three songs in a row with an I/O error end the run (SPEC-pipeline, "One song never stops the
-     * others"): that is a fault of the system, not of the songs, so the attempts of those three are
-     * handed to [takeBack], the third stays queued, and the stop reason is
-     * [StopReason.SINK_NOT_READY].
+     * Three songs in a row with an I/O error, before any song of this run was finished, end the run
+     * (SPEC-pipeline, "One song never stops the others"): that is taken for a fault of the system,
+     * not of the songs, so the attempts of those three are handed to [takeBack], the three are set
+     * aside, and the stop reason is [StopReason.SINK_NOT_READY]. The next run starts behind them;
+     * its first finished song brings them back, and from then on an I/O error is the song's own
+     * ("Those three are set aside").
      */
     suspend fun run(manual: Boolean = false, continuation: Boolean = false): RunOutcome =
         lock.withLock {
@@ -92,10 +94,21 @@ class LibraryRun(
         finished: () -> Unit,
     ): StopReason {
         val ioErrors = mutableListOf<Song>()
+        // A song of this run was finished: the system works, and an I/O error is a song's own.
+        var systemWorks = false
+        // The songs set aside were brought back because nothing else was queued: once per run.
+        var triedAgain = false
         while (true) {
             if (!plugged()) return StopReason.UNPLUGGED
             if (!work.mayStartAnotherSong()) return StopReason.BUDGET
-            val song = queue.next(1, includeBacklog()).firstOrNull() ?: return StopReason.EMPTY
+            val song = queue.next(1, includeBacklog()).firstOrNull()
+            if (song == null) {
+                if (triedAgain || systemWorks || queue.returnSetAside() == 0) {
+                    return StopReason.EMPTY
+                }
+                triedAgain = true
+                continue
+            }
             if (!exists(song.uri)) {
                 // The file is gone: the song would stay queued for ever otherwise.
                 queue.remove(song)
@@ -108,13 +121,18 @@ class LibraryRun(
                 SinkResult.DONE -> {
                     queue.markDone(song)
                     finished()
+                    if (!systemWorks) {
+                        systemWorks = true
+                        queue.returnSetAside()
+                    }
                 }
                 SinkResult.SKIPPED -> queue.markSkipped(song)
                 SinkResult.IO_ERROR -> {
                     ioErrors += song
-                    if (ioErrors.size >= IO_ERRORS_IN_A_ROW) {
+                    if (!systemWorks && ioErrors.size >= IO_ERRORS_IN_A_ROW) {
                         Log.w("TiggidyLibrary", "$IO_ERRORS_IN_A_ROW I/O errors in a row, run ends")
                         ioErrors.forEach(takeBack)
+                        queue.setAside(ioErrors)
                         return StopReason.SINK_NOT_READY
                     }
                     queue.markSkipped(song)
