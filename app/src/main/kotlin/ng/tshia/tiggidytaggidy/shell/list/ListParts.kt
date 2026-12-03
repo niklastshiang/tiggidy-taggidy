@@ -2,10 +2,15 @@ package ng.tshia.tiggidytaggidy.shell.list
 
 import android.net.Uri
 import android.text.format.Formatter
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,8 +30,10 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,12 +45,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -57,11 +65,21 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.nameRes
+import ng.tshia.tiggidytaggidy.shell.parts.CookieShape
+import ng.tshia.tiggidytaggidy.shell.parts.DONE_MARK
+import ng.tshia.tiggidytaggidy.shell.parts.Highlighted
+import ng.tshia.tiggidytaggidy.shell.parts.PRESS_SHRINK
+import ng.tshia.tiggidytaggidy.shell.parts.PressCorner
+import ng.tshia.tiggidytaggidy.shell.parts.RowCorners
+import ng.tshia.tiggidytaggidy.shell.parts.StripFill
+import ng.tshia.tiggidytaggidy.shell.parts.pressProgress
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
@@ -281,30 +299,53 @@ internal fun SongCardView(
     thumbnails: ThumbnailLoader,
     onOpen: (Uri) -> Unit,
     onMarks: (SongRow) -> Unit,
+    justDone: Set<Int>? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val marksLabel = stringResource(R.string.marks_title)
+    val interaction = remember { MutableInteractionSource() }
+    val press by pressProgress(interaction)
+    val surface by
+        animateColorAsState(
+            if (justDone != null) colors.primaryContainer else colors.surfaceContainer,
+            MaterialTheme.motionScheme.defaultEffectsSpec(),
+            label = "surface",
+        )
     Row(
         Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(32.dp))
-            .background(colors.surfaceContainer)
-            .clickable(role = Role.Button) { onOpen(row.uri) }
+            .graphicsLayer {
+                scaleX = 1f - PRESS_SHRINK * press
+                scaleY = 1f - PRESS_SHRINK * press
+            }
+            .clip(RoundedCornerShape(32.dp + PressCorner * press))
+            .background(surface)
+            .semantics { this[Highlighted] = justDone != null }
+            .clickable(interaction, LocalIndication.current, role = Role.Button) {
+                onOpen(row.uri)
+            }
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Thumbnail(row.thumbnail, thumbnails, size = 108.dp, corner = 26.dp, icon = 40.dp)
         Column(Modifier.weight(1f)) {
-            Text(
-                row.title,
-                fontSize = 22.sp,
-                lineHeight = 28.sp,
-                fontWeight = FontWeight(720),
-                letterSpacing = (-0.2).sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    row.title,
+                    Modifier.weight(1f),
+                    fontSize = 22.sp,
+                    lineHeight = 28.sp,
+                    fontWeight = FontWeight(720),
+                    letterSpacing = (-0.2).sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (row.meetsBar) DoneMark(morphIn = justDone != null)
+            }
             Text(
                 row.artist ?: stringResource(R.string.row_unknown_artist),
                 color = colors.onSurfaceVariant,
@@ -322,7 +363,7 @@ internal fun SongCardView(
                 },
                 verticalArrangement = Arrangement.Center,
             ) {
-                Strip(row.marks, height = 10.dp, gap = 4.dp)
+                Strip(row.marks, height = 10.dp, gap = 4.dp, filling = justDone.orEmpty())
                 RowNote(row, Modifier.padding(top = 6.dp), size = 13.sp)
             }
         }
@@ -339,18 +380,36 @@ internal fun SongRowView(
     thumbnails: ThumbnailLoader,
     onOpen: (Uri) -> Unit,
     onMarks: (SongRow) -> Unit,
-    shape: Shape,
+    corners: RowCorners,
     container: Color = MaterialTheme.colorScheme.surfaceContainer,
+    justDone: Set<Int>? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val marksLabel = stringResource(R.string.marks_title)
+    val interaction = remember { MutableInteractionSource() }
+    val press by pressProgress(interaction)
+    val surface by
+        animateColorAsState(
+            if (justDone != null) colors.primaryContainer else container,
+            MaterialTheme.motionScheme.defaultEffectsSpec(),
+            label = "surface",
+        )
+    val top = corners.top + PressCorner * press
+    val bottom = corners.bottom + PressCorner * press
     Row(
         Modifier.padding(horizontal = 12.dp)
             .padding(bottom = 3.dp)
             .fillMaxWidth()
-            .clip(shape)
-            .background(container)
-            .clickable(role = Role.Button) { onOpen(row.uri) }
+            .graphicsLayer {
+                scaleX = 1f - PRESS_SHRINK * press
+                scaleY = 1f - PRESS_SHRINK * press
+            }
+            .clip(RoundedCornerShape(top, top, bottom, bottom))
+            .background(surface)
+            .semantics { this[Highlighted] = justDone != null }
+            .clickable(interaction, LocalIndication.current, role = Role.Button) {
+                onOpen(row.uri)
+            }
             .padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -383,7 +442,7 @@ internal fun SongRowView(
                 },
                 verticalArrangement = Arrangement.Center,
             ) {
-                Strip(row.marks, height = 6.dp)
+                Strip(row.marks, height = 6.dp, filling = justDone.orEmpty())
                 RowNote(row, Modifier.padding(top = 4.dp))
             }
         }
@@ -391,6 +450,31 @@ internal fun SongRowView(
 }
 
 /** The line below the strip: the lyrics line, else "Meets the bar", else what is missing. */
+/**
+ * The cookie on a card whose song meets the bar. With [morphIn] (the song just became done) it
+ * grows out of a circle; else it is simply there.
+ */
+@Composable
+private fun DoneMark(morphIn: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val progress = remember { Animatable(if (morphIn) 0f else 1f) }
+    LaunchedEffect(Unit) { if (progress.value < 1f) progress.animateTo(1f, spec) }
+    Box(
+        Modifier.size(28.dp)
+            .testTag(DONE_MARK)
+            .background(colors.primary, CookieShape(progress.value.coerceIn(0f, 1f))),
+        Alignment.Center,
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_check),
+            contentDescription = null,
+            Modifier.size(16.dp),
+            tint = colors.onPrimary,
+        )
+    }
+}
+
 @Composable
 private fun RowNote(row: SongRow, modifier: Modifier, size: TextUnit = 12.sp) {
     val colors = MaterialTheme.colorScheme
@@ -443,18 +527,40 @@ internal fun Strip(
     height: Dp = 7.dp,
     gap: Dp = 3.dp,
     description: String? = null,
+    filling: Set<Int> = emptySet(),
 ) {
     val met = marks.count { it.state == MarkState.MET }
     val said =
         description
             ?: pluralStringResource(R.plurals.row_bar_description, marks.size, met, marks.size)
+    // The segments in [filling] fill one after the other; the caller decides whether anything
+    // may move (SPEC-expressive-look, 7).
+    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val fills = remember(filling) { filling.sorted().map { it to Animatable(0f) } }
+    LaunchedEffect(fills) {
+        fills.forEachIndexed { order, (_, fill) ->
+            launch {
+                delay(FILL_STEP_MS * order)
+                fill.animateTo(1f, spec)
+            }
+        }
+    }
     Row(
-        modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = said },
+        modifier.fillMaxWidth().clearAndSetSemantics {
+            contentDescription = said
+            this[StripFill] = fills.minOfOrNull { it.second.value.coerceIn(0f, 1f) } ?: 1f
+        },
         horizontalArrangement = Arrangement.spacedBy(gap),
     ) {
-        for (mark in marks) MarkSegment(mark.state, Modifier.weight(1f), height)
+        marks.forEachIndexed { index, mark ->
+            val fill = fills.firstOrNull { it.first == index }?.second
+            MarkSegment(mark.state, Modifier.weight(1f), height, fill)
+        }
     }
 }
+
+/** The time between two segments that start to fill. */
+private const val FILL_STEP_MS = 60L
 
 /**
  * One mark of the bar as the strip draws it: a filled pill when met, a red outline when missing and
@@ -462,12 +568,34 @@ internal fun Strip(
  * the marks mean" draws the same.
  */
 @Composable
-internal fun MarkSegment(state: MarkState, modifier: Modifier, height: Dp = 7.dp) {
+internal fun MarkSegment(
+    state: MarkState,
+    modifier: Modifier,
+    height: Dp = 7.dp,
+    fill: Animatable<Float, AnimationVector1D>? = null,
+) {
     val colors = MaterialTheme.colorScheme
     val segment = modifier.height(height)
     val corner = height / 2 + 0.5.dp
     when (state) {
-        MarkState.MET -> Box(segment.background(colors.primary, RoundedCornerShape(corner)))
+        MarkState.MET ->
+            if (fill == null) {
+                Box(segment.background(colors.primary, RoundedCornerShape(corner)))
+            } else {
+                // Filling: a faint track, and the colour growing from the start. Read while
+                // drawing, so that a frame of the animation draws and does not compose.
+                Box(
+                    segment.drawBehind {
+                        val radius = CornerRadius(size.height / 2)
+                        drawRoundRect(colors.primary.copy(alpha = 0.25f), cornerRadius = radius)
+                        drawRoundRect(
+                            colors.primary,
+                            size = Size(size.width * fill.value.coerceIn(0f, 1f), size.height),
+                            cornerRadius = radius,
+                        )
+                    },
+                )
+            }
         MarkState.MISSING_FILLABLE ->
             Box(segment.border(2.dp, colors.error, RoundedCornerShape(corner)))
         MarkState.MISSING_NOT_FILLABLE -> Box(segment.dashedOutline(colors.outline, 1.5.dp, corner))

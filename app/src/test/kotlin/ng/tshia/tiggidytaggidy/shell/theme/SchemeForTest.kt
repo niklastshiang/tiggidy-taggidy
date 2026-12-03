@@ -66,6 +66,14 @@ class SchemeForTest {
                         ),
                         // A gap among the tags.
                         Triple("onGapContainer/gapContainer", own.onGapContainer, own.gapContainer),
+                        // A song that just became done: its card in primaryContainer.
+                        Triple("onSurface/primaryContainer", s.onSurface, s.primaryContainer),
+                        Triple(
+                            "onSurfaceVariant/primaryContainer",
+                            s.onSurfaceVariant,
+                            s.primaryContainer,
+                        ),
+                        Triple("good/primaryContainer", own.good, s.primaryContainer),
                         // The large titles.
                         Triple("primary/background", s.primary, s.background),
                         Triple("primary/surfaceContainer", s.primary, s.surfaceContainer),

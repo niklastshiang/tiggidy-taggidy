@@ -1,18 +1,23 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
 import android.graphics.Bitmap
+import android.provider.Settings
 import android.text.format.Formatter
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertTopPositionInRootIsEqualTo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
@@ -31,6 +36,7 @@ import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.hasClickLabel
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
+import ng.tshia.tiggidytaggidy.shell.parts.StripFill
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
@@ -476,5 +482,48 @@ class SongScreenTest {
         show(songState(teardrop().copy(cover = null)))
         compose.onNodeWithText("Noch kein Cover").assertExists()
         compose.onAllNodesWithText("Lücke").assertCountEquals(3)
+    }
+
+    private fun stripFill() =
+        compose
+            .onAllNodes(SemanticsMatcher.keyIsDefined(StripFill))
+            .fetchSemanticsNodes()
+            .single()
+            .config[StripFill]
+
+    @Test
+    fun onOpeningTheMetSegmentsFillOneAfterTheOther() {
+        compose.mainClock.autoAdvance = false
+        show(songState(teardrop()))
+        repeat(3) { compose.mainClock.advanceTimeByFrame() }
+        assertTrue("fill ${stripFill()}", stripFill() < 1f)
+        compose.mainClock.advanceTimeBy(3_000)
+        assertEquals(1f, stripFill())
+    }
+
+    @Test
+    fun withAnimationsRemovedTheStripIsFullAtOnce() {
+        Settings.Global.putFloat(
+            RuntimeEnvironment.getApplication().contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            0f,
+        )
+        compose.mainClock.autoAdvance = false
+        show(songState(teardrop()))
+        repeat(2) { compose.mainClock.advanceTimeByFrame() }
+        assertEquals(1f, stripFill())
+    }
+
+    @Test
+    fun theCoverReachesUnderTheStatusBarAndBackStaysBelowIt() {
+        // Owner, 2026-12-03: the bar above the cover was plain and did not show the cover.
+        compose.setContent {
+            TiggidyTheme(darkTheme = false) {
+                SongScreen(songState(teardrop()), null, onBack = {}, onRetry = {}, topInset = 30.dp)
+            }
+        }
+        compose.onNodeWithTag("cover").assertTopPositionInRootIsEqualTo(0.dp)
+        compose.onNodeWithContentDescription("Back").assertTopPositionInRootIsEqualTo(38.dp)
+        compose.onNodeWithTag("status-scrim").assertHeightIsEqualTo(30.dp)
     }
 }

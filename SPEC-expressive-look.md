@@ -59,7 +59,8 @@ sheets (owner, 2026-12-03; backlog).
 
 8. **The top (the loud one, owner's choice).** The title "Your songs" as hero type on two
    lines; the filter chip filled (`secondaryContainer`, 48 dp, weight 650); the icons as today,
-   "Take back the last run" included.
+   "Take back the last run" included; its place is kept when it is not shown, so that the title
+   breaks the same way with and without it.
 9. **The progress card** in `primary`: the song's number in 72 sp ("1/3"), "Aligning lyrics"
    and the title (26 sp) beside it, a wavy progress line 6 dp thick (`LinearWavyProgressIndicator`,
    no experimental annotation in 1.5.0), Cancel as a tonal 48 dp button. Its numbers and its
@@ -87,7 +88,8 @@ sheets (owner, 2026-12-03; backlog).
     with the fast spatial spring.
 14. **Rows that change place** when the owner toggles the filter or the fold move with
     `Modifier.animateItem()` (no experimental annotation in foundation 1.13.0, seen in the
-    artifact). A rebuild from the background places rows without animation (7).
+    artifact), for 700 ms after the tap. A rebuild from the background places rows without
+    animation (7): the placement is then a snap.
 
 ### The song view
 
@@ -96,7 +98,11 @@ sheets (owner, 2026-12-03; backlog).
     colour source, Material You included). Light and dark both. The scheme applies to the song
     view only; going back restores the app's. How it is generated is the spike below
     (Claude's choice 2); until the spike is read, this item is not built.
-16. **The cover** full width as today, its bottom corners 44 dp; the back button 56 dp. Without
+16. **The cover** full width as today, its bottom corners 44 dp; the back button 56 dp. The
+    cover starts at the very top of the screen, under the status bar (owner, 2026-12-03: "die
+    Leiste oben … zeigt nicht das Cover an. Sieht seltsam aus"); a thin veil in the background
+    colour keeps the clock readable and becomes the background once the cover has scrolled
+    away. The other screens stay inside the safe area. Without
     a cover: the cookie shape in `primaryContainer` with the note symbol and "No cover yet".
 17. **Title and bar:** the title as hero type, the artist 22 sp, the segments 14 dp high, the
     line below as today's text. When the view opens, the met segments fill one after the other

@@ -2025,6 +2025,45 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
         stamp read right after the write; "Delete models" against a running download;
         `RunSignal` may drop one signal; `Song.mp3` and `Song.flac` share one `.lrc`.
 
+- [x] app-shell-32 (2026-12-03): motion in the list and on opening a song. `Done.kt`:
+      `becameDone` and `DoneTracker` find the songs that did not meet the bar in the last state
+      and do now; their newly met segments fill 60 ms apart (`Strip(filling)`), the card or row
+      takes `primaryContainer` for 4 s, a card whose song meets the bar carries the cookie mark
+      (morphing in only when the song just became done). A pressed card or row shrinks by 2 %
+      and its corners grow by 4 dp. Rows move to a new place for 700 ms after the owner's tap
+      on the filter or the fold, else they are placed with a snap. The song view's met segments
+      fill when it opens.
+      Who can cause "became done": `pipeline` (a run, the alignment service) and Retry, through
+      the list's rebuild; the list's own taps (filter, fold) change which rows are listed, not
+      a row, and a row that is new to the list never starts (tested: a rebuild that changes
+      nothing, a list that is not on top, animations removed).
+      Tests (`ListMotionTest`, eight; two in `SongScreenTest`): five red against inert
+      plumbing; the three "nothing moves" tests and the song view's "animations removed" were
+      red against the animation built without its guards. Not seen red:
+      `aRebuildThatChangesNothingAboutASongMovesNothing` (nothing in either stage could move
+      there), and the three contrast pairs for the highlighted card (green at once).
+      Found on the way: an item of a lazy list that gets its placement spec in the very frame
+      in which it moves starts from a wrong place; the spec is therefore always there and is a
+      snap when nothing may move.
+      Seen on the Pixel 6: Omen becoming done with the list on screen (the card highlighted,
+      the mark, "Erfüllt die Messlatte"), the progress card during the check of Hero. For that
+      the cover was taken off the bar in the phone's settings and put back (read on a
+      screenshot).
+- [x] Two things seen on the phone, 2026-12-03, each with a test red first:
+      the list's title broke into two lines when the "take back" button came and back into one
+      when it left: the button's place is kept (`ListLoudTest`, native graphics);
+      the owner: the status bar above a song's cover was plain. The shell leaves the top inset
+      of the song screen to the screen, the cover starts at the top, the back button stays
+      below the bar, a veil keeps the clock readable (`SongScreen(topInset)`, tested; that the
+      shell passes the real inset is seen on the phone only).
+
+## For later (owner)
+
+- [ ] Wording (owner, 2026-12-03: "Wording bisschen lustiger, auf Leute mit Musik-Faible oder so
+      anpassen"): the app's texts a little funnier, written for people with a soft spot for
+      music. Both languages. A change of texts: the owner sees the new wording before it is
+      built.
+
 ## Backlog from the kickoff
 
 ### Open questions for the owner (from `docs/evaluation.md`)

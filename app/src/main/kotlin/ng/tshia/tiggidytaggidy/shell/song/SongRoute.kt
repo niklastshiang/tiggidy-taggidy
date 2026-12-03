@@ -1,5 +1,8 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,6 +37,9 @@ fun SongRoute(
             modifier = modifier,
             undoResult = undoResult,
             onTakeBack = { controller.takeBack(widthPx) },
+            // The shell leaves the top of this screen to it (the cover goes under the status
+            // bar); what it has consumed elsewhere reads as zero here.
+            topInset = WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding(),
         )
     }
 }

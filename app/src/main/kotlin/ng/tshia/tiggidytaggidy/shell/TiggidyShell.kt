@@ -3,8 +3,13 @@ package ng.tshia.tiggidytaggidy.shell
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -118,7 +123,7 @@ fun TiggidyShell(
             for (index in maxOf(0, entries.lastIndex - 1)..entries.lastIndex) {
                 key(keys[index]) {
                     val onTop = index == entries.lastIndex
-                    Layer(motion, onTop) {
+                    Layer(motion, onTop, underStatusBar = entries[index] is Destination.Song) {
                         states.SaveableStateProvider(keys[index]) {
                             when (val destination = entries[index]) {
                                 Destination.Setup -> setup(onTop)
@@ -143,7 +148,24 @@ fun TiggidyShell(
  * gets no input while a back is running.
  */
 @Composable
-private fun Layer(motion: BackMotion, onTop: Boolean, content: @Composable () -> Unit) {
+private fun Layer(
+    motion: BackMotion,
+    onTop: Boolean,
+    underStatusBar: Boolean,
+    content: @Composable () -> Unit,
+) {
+    // A song's cover reaches under the status bar: that screen gets the top inset to deal with
+    // itself, every other screen stays inside the safe area.
+    val safe =
+        if (underStatusBar) {
+            Modifier.windowInsetsPadding(
+                WindowInsets.safeDrawing.only(
+                    WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
+                ),
+            )
+        } else {
+            Modifier.safeDrawingPadding()
+        }
     val running by remember(motion) { derivedStateOf { motion.running } }
     Box(
         Modifier.fillMaxSize()
@@ -161,7 +183,7 @@ private fun Layer(motion: BackMotion, onTop: Boolean, content: @Composable () ->
                 if (onTop) Modifier else Modifier.clearAndSetSemantics { hideFromAccessibility() },
             )
             .blockInput(!onTop || running)
-            .safeDrawingPadding(),
+            .then(safe),
     ) {
         content()
     }

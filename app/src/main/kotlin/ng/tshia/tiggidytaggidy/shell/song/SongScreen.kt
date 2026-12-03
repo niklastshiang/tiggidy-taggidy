@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,21 +31,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
+import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.MarksDialog
 import ng.tshia.tiggidytaggidy.shell.list.Strip
 import ng.tshia.tiggidytaggidy.shell.parts.CookieShape
 import ng.tshia.tiggidytaggidy.shell.parts.HeroText
+import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
 
 /**
  * A song as drawn in `docs/drawings/Song.dc.html`: the cover as large as the width allows with the
@@ -61,83 +69,136 @@ fun SongScreen(
     modifier: Modifier = Modifier,
     undoResult: TakeBackResult? = null,
     onTakeBack: () -> Unit = {},
+    topInset: Dp = 0.dp,
 ) {
     val colors = MaterialTheme.colorScheme
     var explaining by remember { mutableStateOf(false) }
     if (explaining) MarksDialog(state.heading, state.marks) { explaining = false }
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
-            Box(
-                Modifier.fillMaxSize()
-                    .clip(RoundedCornerShape(bottomStart = 44.dp, bottomEnd = 44.dp))
-                    .background(colors.surfaceContainerHigh),
-                contentAlignment = Alignment.Center,
-            ) {
-                when {
-                    cover != null ->
-                        Image(
-                            cover,
-                            contentDescription = null,
-                            Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
-                        )
-                    // Not while a cover is still being loaded: only a song that has none.
-                    !state.hasCover -> NoCover()
+    val scroll = rememberScrollState()
+    Box(modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+            // The cover starts at the very top, under the status bar ([topInset] high); only the
+            // back button keeps clear of it (owner, 2026-12-03).
+            Box(Modifier.fillMaxWidth().aspectRatio(1f).testTag("cover")) {
+                Box(
+                    Modifier.fillMaxSize()
+                        .clip(RoundedCornerShape(bottomStart = 44.dp, bottomEnd = 44.dp))
+                        .background(colors.surfaceContainerHigh),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    when {
+                        cover != null ->
+                            Image(
+                                cover,
+                                contentDescription = null,
+                                Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop,
+                            )
+                        // Not while a cover is still being loaded: only a song that has none.
+                        !state.hasCover -> NoCover()
+                    }
+                }
+                IconButton(
+                    onClick = onBack,
+                    Modifier.align(Alignment.TopStart)
+                        .padding(start = 12.dp, top = 8.dp + topInset)
+                        .size(56.dp),
+                    colors =
+                        IconButtonDefaults.iconButtonColors(containerColor = colors.background),
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_back),
+                        contentDescription = stringResource(R.string.song_back),
+                        tint = colors.onBackground,
+                    )
                 }
             }
-            IconButton(
-                onClick = onBack,
-                Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 8.dp).size(56.dp),
-                colors = IconButtonDefaults.iconButtonColors(containerColor = colors.background),
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_back),
-                    contentDescription = stringResource(R.string.song_back),
-                    tint = colors.onBackground,
+            Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
+                HeroText(state.heading, steps = SongTitleSteps, weight = 820)
+                Text(
+                    state.tags.artist?.takeIf { it.isNotBlank() }
+                        ?: stringResource(R.string.row_unknown_artist),
+                    Modifier.padding(top = 2.dp),
+                    fontSize = 22.sp,
+                    lineHeight = 30.sp,
+                    fontWeight = FontWeight(550),
                 )
             }
-        }
-        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
-            HeroText(state.heading, steps = SongTitleSteps, weight = 820)
-            Text(
-                state.tags.artist?.takeIf { it.isNotBlank() }
-                    ?: stringResource(R.string.row_unknown_artist),
-                Modifier.padding(top = 2.dp),
-                fontSize = 22.sp,
-                lineHeight = 30.sp,
-                fontWeight = FontWeight(550),
-            )
-        }
-        val summary = barSummary(state.marks)
-        Column(
-            Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 4.dp)
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .clickable(
-                    onClickLabel = stringResource(R.string.marks_title),
-                    role = Role.Button,
-                ) {
-                    explaining = true
+            val summary = barSummary(state.marks)
+            // Opening the view is the owner's event: the segments met at that moment fill one after
+            // the other (SPEC-expressive-look, 17). Remembered, so that a later rebuild of the
+            // state
+            // does not start them again.
+            val context = LocalContext.current
+            val opening =
+                remember(state.uri) {
+                    if (motionAllowed(context)) {
+                        state.marks.indices
+                            .filter { state.marks[it].state == MarkState.MET }
+                            .toSet()
+                    } else {
+                        emptySet()
+                    }
                 }
-                .padding(horizontal = 8.dp),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Strip(state.marks, height = 14.dp, gap = 5.dp, description = summary)
-            Text(
-                summary,
-                Modifier.padding(top = 8.dp),
-                color = colors.onSurfaceVariant,
-                fontSize = 14.sp,
-                lineHeight = 20.sp,
-            )
+            Column(
+                Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 4.dp)
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clickable(
+                        onClickLabel = stringResource(R.string.marks_title),
+                        role = Role.Button,
+                    ) {
+                        explaining = true
+                    }
+                    .padding(horizontal = 8.dp),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Strip(
+                    state.marks,
+                    height = 14.dp,
+                    gap = 5.dp,
+                    description = summary,
+                    filling = opening,
+                )
+                Text(
+                    summary,
+                    Modifier.padding(top = 8.dp),
+                    color = colors.onSurfaceVariant,
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                )
+            }
+            LyricsCard(state, onRetry)
+            TagsCard(state)
+            UndoCard(state.undoWrittenAt, undoResult, onTakeBack)
+            QualityCard(state.quality)
+            Spacer(Modifier.height(16.dp))
         }
-        LyricsCard(state, onRetry)
-        TagsCard(state)
-        UndoCard(state.undoWrittenAt, undoResult, onTakeBack)
-        QualityCard(state.quality)
-        Spacer(Modifier.height(16.dp))
+        StatusScrim(topInset, scroll)
     }
 }
+
+/**
+ * A veil over the status bar's place, so that the clock and the icons stay readable: thin over the
+ * cover, and the screen's background once the cover has scrolled away under it.
+ */
+@Composable
+private fun StatusScrim(height: Dp, scroll: ScrollState) {
+    val background = MaterialTheme.colorScheme.background
+    Box(
+        Modifier.fillMaxWidth().height(height).testTag("status-scrim").drawBehind {
+            val away = if (size.width > 0f) (scroll.value / size.width).coerceIn(0f, 1f) else 0f
+            val top = SCRIM_OVER_COVER + (1f - SCRIM_OVER_COVER) * away
+            drawRect(
+                Brush.verticalGradient(
+                    listOf(background.copy(alpha = top), background.copy(alpha = away)),
+                ),
+            )
+        },
+    )
+}
+
+private const val SCRIM_OVER_COVER = 0.45f
 
 /** The song's title: 52 sp, shrinking like the other hero titles (SPEC-expressive-look, 1). */
 private val SongTitleSteps = listOf(52.sp, 45.sp, 40.sp, 34.sp)

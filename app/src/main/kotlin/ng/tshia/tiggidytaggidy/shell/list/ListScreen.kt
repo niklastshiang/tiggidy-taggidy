@@ -1,6 +1,8 @@
 package ng.tshia.tiggidytaggidy.shell.list
 
 import android.net.Uri
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -28,18 +31,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.MarksDialog
 import ng.tshia.tiggidytaggidy.shell.parts.HeroText
-import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
+import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
+import ng.tshia.tiggidytaggidy.shell.parts.segmentedCorners
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 
 /**
@@ -63,6 +73,7 @@ fun ListScreen(
     onStartSync: () -> Unit,
     modifier: Modifier = Modifier,
     onTakeBackLastRun: () -> Unit = {},
+    onTop: Boolean = true,
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
     var syncing by remember { mutableStateOf(false) }
@@ -102,6 +113,10 @@ fun ListScreen(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            } else {
+                // The button's place is kept, so that the title does not break differently
+                // when the button comes and goes.
+                Spacer(Modifier.size(48.dp))
             }
             IconButton(onClick = { syncing = true }) {
                 Icon(
@@ -118,7 +133,25 @@ fun ListScreen(
                 )
             }
         }
-        FilterToggle(state.onlyMissing, onToggleFilter)
+        // Rows move to their new place only when the owner changed what is listed (14); a
+        // rebuild from the background just places them (7). "Just places" is a snap and not "no
+        // spec": an item that gets its spec in the frame in which it moves starts from a wrong
+        // place.
+        val context = LocalContext.current
+        val scope = rememberCoroutineScope()
+        var moving by remember { mutableStateOf<Job?>(null) }
+        fun byOwner(action: () -> Unit): () -> Unit = {
+            moving?.cancel()
+            moving = scope.launch {
+                delay(MOVE_MS)
+                moving = null
+            }
+            action()
+        }
+        val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+        val placement = if (moving != null && motionAllowed(context)) spatial else snap()
+        val justDone = rememberJustDone(state, onTop)
+        FilterToggle(state.onlyMissing, byOwner(onToggleFilter))
         // What is above the songs: when it grows while the list stands at its top (a notice, the
         // progress card), the list goes to its start, so that it is seen. A lazy list keeps the
         // row it showed first in place, and the new part came in above it, out of sight (found on
@@ -140,7 +173,7 @@ fun ListScreen(
         }
         LazyColumn(Modifier.fillMaxSize(), state = list) {
             item(key = "head") {
-                Column {
+                Column(Modifier.animateItem(null, placement, null)) {
                     for (notice in state.notices) {
                         key(notice.step) { Notice(notice, state.waitingForAlignment, onFix) }
                     }
@@ -150,8 +183,9 @@ fun ListScreen(
                     state.progress?.let { card -> ProgressCard(card, onCancel) }
                 }
             }
-            newSongs(state, thumbnails, onOpenSong) { explained = it }
-            existingSongs(state.existing, thumbnails, onOpenSong, onToggleExisting) {
+            val look = RowLook(placement, justDone)
+            newSongs(state, thumbnails, look, onOpenSong) { explained = it }
+            existingSongs(state.existing, thumbnails, look, onOpenSong, byOwner(onToggleExisting)) {
                 explained = it
             }
             item(key = "end") { Spacer(Modifier.height(16.dp)) }
@@ -198,34 +232,54 @@ private fun FilterToggle(selected: Boolean, onClick: () -> Unit) {
 private fun LazyListScope.newSongs(
     state: ListState,
     thumbnails: ThumbnailLoader,
+    look: RowLook,
     onOpenSong: (Uri) -> Unit,
     onMarks: (SongRow) -> Unit,
 ) {
     for (group in state.newSongs) {
-        item(key = "new:${group.label}") { GroupHeader(group, start = 20.dp, end = 20.dp) }
+        item(key = "new:${group.label}") {
+            Box(Modifier.animateItem(null, look.placement, null)) {
+                GroupHeader(group, start = 20.dp, end = 20.dp)
+            }
+        }
         if (group.large) {
             items(group.rows, key = { it.uri.toString() }) {
-                SongCardView(it, thumbnails, onOpenSong, onMarks)
+                Box(Modifier.animateItem(null, look.placement, null)) {
+                    SongCardView(it, thumbnails, onOpenSong, onMarks, look.justDone[it.uri])
+                }
             }
         } else {
             val count = group.rows.size
             itemsIndexed(group.rows, key = { _, row -> row.uri.toString() }) { index, row ->
-                SongRowView(
-                    row,
-                    thumbnails,
-                    onOpenSong,
-                    onMarks,
-                    segmentedShape(index, count, outer = 20.dp),
-                )
+                Box(Modifier.animateItem(null, look.placement, null)) {
+                    SongRowView(
+                        row,
+                        thumbnails,
+                        onOpenSong,
+                        onMarks,
+                        segmentedCorners(index, count, outer = 20.dp),
+                        justDone = look.justDone[row.uri],
+                    )
+                }
             }
         }
     }
 }
 
+/** How the rows move: where they are placed with animation, and which just became done. */
+private class RowLook(
+    val placement: FiniteAnimationSpec<IntOffset>,
+    val justDone: Map<Uri, Set<Int>>,
+)
+
+/** How long after the owner's tap rows may still move to a new place. */
+private const val MOVE_MS = 700L
+
 /** The existing songs: one card, folded to its summary or unfolded into its groups. */
 private fun LazyListScope.existingSongs(
     existing: ExistingPart,
     thumbnails: ThumbnailLoader,
+    look: RowLook,
     onOpenSong: (Uri) -> Unit,
     onToggle: () -> Unit,
     onMarks: (SongRow) -> Unit,
@@ -233,27 +287,32 @@ private fun LazyListScope.existingSongs(
     if (existing.summary.songs == 0) return
     val lastUri = existing.groups.lastOrNull()?.rows?.lastOrNull()?.uri
     item(key = "existing") {
-        Box(Modifier.padding(top = 10.dp)) {
+        Box(Modifier.animateItem(null, look.placement, null).padding(top = 10.dp)) {
             ExistingCard(existing, onToggle, closed = existing.folded || existing.groups.isEmpty())
         }
     }
     for (group in existing.groups) {
         item(key = "old:${group.label}") {
-            CardBody(last = false) { GroupHeader(group, start = 18.dp, end = 18.dp) }
+            Box(Modifier.animateItem(null, look.placement, null)) {
+                CardBody(last = false) { GroupHeader(group, start = 18.dp, end = 18.dp) }
+            }
         }
         val count = group.rows.size
         itemsIndexed(group.rows, key = { _, row -> row.uri.toString() }) { index, row ->
-            CardBody(last = row.uri == lastUri) {
-                // Inside the card the rows take the next higher surface, so each still reads
-                // as its own.
-                SongRowView(
-                    row,
-                    thumbnails,
-                    onOpenSong,
-                    onMarks,
-                    segmentedShape(index, count, outer = 20.dp),
-                    MaterialTheme.colorScheme.surfaceContainerHigh,
-                )
+            Box(Modifier.animateItem(null, look.placement, null)) {
+                CardBody(last = row.uri == lastUri) {
+                    // Inside the card the rows take the next higher surface, so each still reads
+                    // as its own.
+                    SongRowView(
+                        row,
+                        thumbnails,
+                        onOpenSong,
+                        onMarks,
+                        segmentedCorners(index, count, outer = 20.dp),
+                        MaterialTheme.colorScheme.surfaceContainerHigh,
+                        look.justDone[row.uri],
+                    )
+                }
             }
         }
     }
