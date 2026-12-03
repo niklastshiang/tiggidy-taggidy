@@ -109,8 +109,8 @@ the screens, the emulator checkpoint and the phone.
 - [ ] library-15: a copy before every write, a check after it, the copy restored when a write did not end (owner, 2026-12-03)
 - [ ] release-1: README after Stickler's (owner, 2026-12-03): badges script, screenshots and overview with free-licensed songs, a diagram
 
-### Release 2: undo (SPEC-undo; waits for the owner's approval of the spec)
-- [ ] library-16: a step per write: the part, the checksums, the `.lrc`'s state; the table (version 9); no step, no write
+### Release 2: undo (SPEC-undo, approved by the owner on 2026-12-03)
+- [x] library-16: a step per write: the part, the checksums, the `.lrc`'s state; the table (version 9); no step, no write
 - [ ] library-17: `takeBack`: the checksum decides, the file before is put together and written over the song, the `.lrc`; the stamp is kept as the app's own
 - [ ] library-18: the run counter, `takeBackLastRun`, what makes steps go, the room they take
 - [ ] pipeline-14: a song taken back is remembered and left alone until Retry or a change from outside

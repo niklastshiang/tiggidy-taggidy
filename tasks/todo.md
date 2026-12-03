@@ -2097,8 +2097,19 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       148 kB (M4A), nine in ten under 260 kB, 216 MB together; Opus: the whole song (3 of 3).
       `docs/intent/undo.md` confirmed by the owner on 2026-12-03, with three more answers
       (step by step; the last run only; the part is not shrunk further). `SPEC-undo.md` is
-      drafted and waits for the owner's approval; the tasks are library-16 to -18, pipeline-14,
+      approved by the owner on 2026-12-03; the tasks are library-16 to -18, pipeline-14,
       app-shell-25 to -27 (`tasks/plan.md`).
+    - [x] library-16 (2026-12-03): a write leaves a step (`Undo.kt`: the difference of two
+          files, the parts in `filesDir/undo/`, the table `undo` and `counters`, version 9);
+          the `.lrc`'s change and the stamp after go on it. Seven tests of the write red
+          before the wiring (six: no step; one: room for the copy alone was enough). Not red:
+          the seven of `UndoStoreTest`, written with their code; two of them were wrong in
+          their own data at first (a common end the test had not meant). Added to the spec
+          while building: the room for copy and part is asked for before the edit, so a song
+          is not written and then put back for lack of room; the putting back stays for the
+          case that the step still cannot be stored. Known and left: after such a putting
+          back the song has a new stamp that is not kept, so it reads as changed at the next
+          run. Not on the phone yet.
 - [ ] **A test that failed once in CI** (2026-12-03, run 47144164192 on d922675: "1130 tests
       completed, 1 failed" in `:app:testDebugUnitTest`; the two runs after it, with the same
       Kotlin code, were green, and so was the task tier before each commit). Which test is not

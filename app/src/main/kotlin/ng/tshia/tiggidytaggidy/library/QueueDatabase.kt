@@ -42,6 +42,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         createPipeline(db)
         createIndex(db)
         createSafety(db)
+        createUndo(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -63,6 +64,35 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         if (oldVersion < 8) {
             db.execSQL("ALTER TABLE songs ADD COLUMN set_aside INTEGER NOT NULL DEFAULT 0")
         }
+        if (oldVersion < 9) createUndo(db)
+    }
+
+    /** The steps a write can be taken back by, and the counters of runs (SPEC-undo, 8). */
+    private fun createUndo(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE undo (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                uri TEXT NOT NULL,
+                part TEXT,
+                prefix INTEGER NOT NULL,
+                size_before INTEGER NOT NULL,
+                size_after INTEGER NOT NULL,
+                sha_before TEXT NOT NULL,
+                sha_after TEXT NOT NULL,
+                after_size INTEGER,
+                after_date_modified INTEGER,
+                after_generation_modified INTEGER,
+                lrc TEXT NOT NULL,
+                lrc_text TEXT,
+                run INTEGER NOT NULL,
+                created_at INTEGER NOT NULL
+            )
+            """
+                .trimIndent(),
+        )
+        db.execSQL("CREATE INDEX undo_uri ON undo (uri)")
+        db.execSQL("CREATE TABLE counters (name TEXT PRIMARY KEY, value INTEGER NOT NULL)")
     }
 
     /**
@@ -170,7 +200,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 8
+        private const val VERSION = 9
 
         @Volatile private var shared: QueueDatabase? = null
 

@@ -55,11 +55,28 @@ class WriteGuard(
     private val inspect: (ParcelFileDescriptor) -> SongDetails,
     private val storageShort: StorageShort? = null,
     private val active: ActiveWrites = ActiveWrites.PROCESS,
+    /** Where a write's step goes (SPEC-undo); null only in tests of the guard alone. */
+    internal val undo: UndoStore? = null,
 ) {
     /** A write between its row and its end. */
     inner class Ticket internal constructor(private val row: Long, private val copy: String) {
         /** The song as it was before the edit; null when the core could not read it then. */
         internal var before: SongDetails? = null
+
+        /**
+         * Keeps what the write changed, while the copy is still there (SPEC-undo, 1): the id of the
+         * step, or null when this guard keeps none. When the room for it is short, the storage
+         * notice shows.
+         *
+         * @throws IOException when the step cannot be stored; the caller writes the copy back.
+         */
+        fun keepStep(uri: Uri, descriptor: ParcelFileDescriptor): Long? =
+            try {
+                undo?.record(uri, copies.file(copy), descriptor)
+            } catch (e: NoRoomForUndo) {
+                storageShort?.isShort = true
+                throw e
+            }
 
         /** The write is over and the file is as it should be: the row and the copy go. */
         fun done() {
@@ -97,8 +114,11 @@ class WriteGuard(
      *   (it cannot be read to its end), not a matter of storage. Nothing is left behind.
      */
     fun begin(uri: Uri, descriptor: ParcelFileDescriptor, stamp: FileStamp): Ticket? {
-        if (!copies.hasRoomFor(stamp.size))
-            return refused(uri, "no room for a copy of ${stamp.size} B")
+        // With undo, the part of the step needs room too, at most the song's size once more:
+        // asked for before the edit, so that a song is not written and then put back for it.
+        val needed = if (undo != null) 2 * stamp.size else stamp.size
+        if (!copies.hasRoomFor(needed))
+            return refused(uri, "no room for a copy of ${stamp.size} B and the undo part")
         val name = copies.newName()
         // Copy, row and registration in one step: a restore never sees a copy without its row.
         val row =
@@ -307,6 +327,16 @@ fun writeGuard(context: Context): WriteGuard {
         SafetyRows(QueueDatabase.shared(context)),
         ::inspectWithCore,
         storageShort(context),
+        undo = undoStore(context),
+    )
+}
+
+/** The real undo store: parts in `filesDir/undo/`, steps in the queue database. */
+fun undoStore(context: Context): UndoStore {
+    val folder = File(context.filesDir, "undo")
+    return UndoStore(
+        UndoParts(folder) { allocatableBytes(context, folder) },
+        UndoSteps(QueueDatabase.shared(context)),
     )
 }
 

@@ -1,0 +1,351 @@
+package ng.tshia.tiggidytaggidy.library
+
+import android.content.ContentValues
+import android.database.sqlite.SQLiteDatabase
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.IOException
+import java.nio.ByteBuffer
+import java.nio.channels.FileChannel
+import java.security.MessageDigest
+
+/** What a write did to the `.lrc` next to the song. */
+enum class LrcChange {
+    /** The write did not touch it. */
+    NONE,
+
+    /** The write created it: taking the write back deletes it. */
+    CREATED,
+
+    /** The write changed the app's own file: taking the write back gives it its text again. */
+    CHANGED,
+}
+
+/**
+ * One write of the app that can be taken back (SPEC-undo, 1): the file before is the song's first
+ * [prefix] bytes, then the [part], then the song's last `sizeBefore - prefix - part length` bytes.
+ */
+data class UndoStep(
+    val id: Long,
+    val uri: Uri,
+    /** The name of the part in the undo folder; null for a write of the `.lrc` alone. */
+    val part: String?,
+    val prefix: Long,
+    val sizeBefore: Long,
+    val sizeAfter: Long,
+    /** SHA-256 of the file before the write, hex; empty without a part. */
+    val shaBefore: String,
+    /** SHA-256 of the file after the write, hex; empty without a part. */
+    val shaAfter: String,
+    val lrc: LrcChange,
+    /** The text the `.lrc` had before, for [LrcChange.CHANGED]. */
+    val lrcText: String?,
+    /** The number of the run that wrote (SPEC-undo, 5). */
+    val run: Long,
+    val createdAt: Long,
+)
+
+/** What two files have in common and what tells them apart. */
+data class Difference(
+    /** The length of the common start. */
+    val prefix: Long,
+    /** The length of the common end, which does not overlap the common start in either file. */
+    val suffix: Long,
+    val sizeBefore: Long,
+    val sizeAfter: Long,
+    val shaBefore: String,
+    val shaAfter: String,
+)
+
+private const val CHUNK = 64 * 1024
+
+/** Fills [buffer] from [channel] at [position]; the bytes read, fewer only at the file's end. */
+private fun FileChannel.readAt(buffer: ByteBuffer, position: Long): Int {
+    buffer.clear()
+    var at = position
+    while (buffer.hasRemaining()) {
+        val read = read(buffer, at)
+        if (read <= 0) break
+        at += read
+    }
+    buffer.flip()
+    return buffer.limit()
+}
+
+/** SHA-256 of the whole of [channel], hex; read by position, so its offset stays. */
+fun sha256(channel: FileChannel): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    val buffer = ByteBuffer.allocate(CHUNK)
+    var position = 0L
+    while (true) {
+        val read = channel.readAt(buffer, position)
+        if (read == 0) break
+        digest.update(buffer)
+        position += read
+    }
+    return digest.digest().joinToString("") { "%02x".format(it) }
+}
+
+/** The length of the common start of [a] and [b]. */
+internal fun commonStart(a: FileChannel, b: FileChannel): Long {
+    val one = ByteBuffer.allocate(CHUNK)
+    val two = ByteBuffer.allocate(CHUNK)
+    var position = 0L
+    while (true) {
+        val n = minOf(a.readAt(one, position), b.readAt(two, position))
+        for (i in 0 until n) if (one[i] != two[i]) return position + i
+        if (n < CHUNK) return position + n
+        position += n
+    }
+}
+
+/** The length of the common end of [a] and [b], at most [limit] bytes. */
+internal fun commonEnd(a: FileChannel, b: FileChannel, limit: Long): Long {
+    val one = ByteBuffer.allocate(CHUNK)
+    val two = ByteBuffer.allocate(CHUNK)
+    val (sizeA, sizeB) = a.size() to b.size()
+    var same = 0L
+    while (same < limit) {
+        val n = minOf(CHUNK.toLong(), limit - same).toInt()
+        one.clear().limit(n)
+        two.clear().limit(n)
+        a.readAtExactly(one, sizeA - same - n)
+        b.readAtExactly(two, sizeB - same - n)
+        for (i in n - 1 downTo 0) if (one[i] != two[i]) return same + (n - 1 - i)
+        same += n
+    }
+    return same
+}
+
+private fun FileChannel.readAtExactly(buffer: ByteBuffer, position: Long) {
+    var at = position
+    while (buffer.hasRemaining()) {
+        val read = read(buffer, at)
+        if (read <= 0) throw IOException("short read at $at")
+        at += read
+    }
+    buffer.flip()
+}
+
+/** How [before] and [after] differ. */
+fun difference(before: FileChannel, after: FileChannel): Difference {
+    val prefix = commonStart(before, after)
+    val suffix = commonEnd(before, after, minOf(before.size(), after.size()) - prefix)
+    return Difference(
+        prefix,
+        suffix,
+        before.size(),
+        after.size(),
+        sha256(before),
+        sha256(after),
+    )
+}
+
+/**
+ * The parts of the files before a write, in [folder] (`filesDir/undo/`); [free] is the space the
+ * folder's volume can give.
+ */
+class UndoParts(private val folder: File, private val free: () -> Long) {
+    /** Whether [size] bytes and the reserve fit. */
+    fun hasRoomFor(size: Long): Boolean = free() >= size + SafetyCopies.RESERVE_BYTES
+
+    /** A name no other part has. */
+    fun newName(): String = "${System.nanoTime()}-${(Math.random() * 1e9).toLong()}.part"
+
+    /**
+     * Stores [length] bytes of [from], starting at [start], as the part [name]; the part is deleted
+     * again when it cannot be made.
+     */
+    fun store(from: FileChannel, start: Long, length: Long, name: String) {
+        folder.mkdirs()
+        val target = File(folder, name)
+        try {
+            FileOutputStream(target).channel.use { out ->
+                var position = start
+                val end = start + length
+                while (position < end) {
+                    val moved = from.transferTo(position, end - position, out)
+                    if (moved <= 0) throw IOException("short read at $position")
+                    position += moved
+                }
+                out.force(true)
+            }
+            if (target.length() != length) throw IOException("part has ${target.length()}")
+        } catch (e: IOException) {
+            target.delete()
+            throw e
+        }
+    }
+
+    /** The part [name] as a file. */
+    fun file(name: String): File = File(folder, name)
+
+    /** Deletes the part [name]; nothing happens when it is not there. */
+    fun delete(name: String) {
+        File(folder, name).delete()
+    }
+
+    /** The names of the files in the folder. */
+    fun names(): List<String> = folder.list()?.toList().orEmpty()
+
+    /** The bytes every part takes together. */
+    fun bytes(): Long = folder.listFiles()?.sumOf { it.length() } ?: 0L
+}
+
+/** The `undo` table of [QueueDatabase] and its counters (SPEC-undo, 8). */
+class UndoSteps(
+    private val db: QueueDatabase,
+    private val now: () -> Long = System::currentTimeMillis,
+) {
+    /** Writes a step and returns its id; it carries the run as the counter stands. */
+    fun add(uri: Uri, part: String?, difference: Difference?): Long {
+        val row = ContentValues()
+        row.put("uri", uri.toString())
+        row.put("part", part)
+        row.put("prefix", difference?.prefix ?: 0)
+        row.put("size_before", difference?.sizeBefore ?: 0)
+        row.put("size_after", difference?.sizeAfter ?: 0)
+        row.put("sha_before", difference?.shaBefore.orEmpty())
+        row.put("sha_after", difference?.shaAfter.orEmpty())
+        row.put("lrc", LrcChange.NONE.name)
+        row.put("run", counter(RUN))
+        row.put("created_at", now())
+        return db.writableDatabase.insertOrThrow(TABLE, null, row)
+    }
+
+    /** Says what the write of step [id] did to the `.lrc`. */
+    fun setLrc(id: Long, change: LrcChange, textBefore: String?) {
+        val row = ContentValues()
+        row.put("lrc", change.name)
+        row.put("lrc_text", textBefore)
+        db.writableDatabase.update(TABLE, row, "id = ?", arrayOf(id.toString()))
+    }
+
+    /** Says which stamp the song had after the write of step [id]. */
+    fun setAfter(id: Long, stamp: FileStamp) {
+        val row = ContentValues()
+        row.put("after_size", stamp.size)
+        row.put("after_date_modified", stamp.dateModified)
+        row.put("after_generation_modified", stamp.generationModified)
+        db.writableDatabase.update(TABLE, row, "id = ?", arrayOf(id.toString()))
+    }
+
+    /** The newest step of [uri], or null. */
+    fun newest(uri: Uri): UndoStep? =
+        query("WHERE uri = ? ORDER BY id DESC LIMIT 1", arrayOf(uri.toString())).firstOrNull()
+
+    /** Every step, oldest first. */
+    fun all(): List<UndoStep> = query("ORDER BY id", null)
+
+    /** Deletes the step [id]. */
+    fun delete(id: Long) {
+        db.writableDatabase.delete(TABLE, "id = ?", arrayOf(id.toString()))
+    }
+
+    /** The value of the counter [name], 0 when it was never set. */
+    fun counter(name: String): Long =
+        db.readableDatabase
+            .rawQuery("SELECT value FROM counters WHERE name = ?", arrayOf(name))
+            .use { if (it.moveToFirst()) it.getLong(0) else 0L }
+
+    /** Sets the counter [name]. */
+    fun setCounter(name: String, value: Long) {
+        val row = ContentValues()
+        row.put("name", name)
+        row.put("value", value)
+        db.writableDatabase.insertWithOnConflict(
+            "counters",
+            null,
+            row,
+            SQLiteDatabase.CONFLICT_REPLACE,
+        )
+    }
+
+    private fun query(tail: String, args: Array<String>?): List<UndoStep> =
+        db.readableDatabase
+            .rawQuery(
+                """
+                SELECT id, uri, part, prefix, size_before, size_after, sha_before, sha_after, lrc,
+                    lrc_text, run, created_at
+                FROM $TABLE $tail
+                """
+                    .trimIndent(),
+                args,
+            )
+            .use {
+                buildList {
+                    while (it.moveToNext()) {
+                        add(
+                            UndoStep(
+                                it.getLong(0),
+                                Uri.parse(it.getString(1)),
+                                it.getString(2),
+                                it.getLong(3),
+                                it.getLong(4),
+                                it.getLong(5),
+                                it.getString(6),
+                                it.getString(7),
+                                LrcChange.valueOf(it.getString(8)),
+                                it.getString(9),
+                                it.getLong(10),
+                                it.getLong(11),
+                            ),
+                        )
+                    }
+                }
+            }
+
+    companion object {
+        /** The counter of runs: every step carries its value (SPEC-undo, 5). */
+        const val RUN = "run"
+        private const val TABLE = "undo"
+    }
+}
+
+/** A step could not be stored: there is no room for its part. */
+class NoRoomForUndo(size: Long) : IOException("no room for an undo part of $size B")
+
+/**
+ * Keeps what a write changed (SPEC-undo, 1): [record] is called with the copy made before the write
+ * and the song after it, before the copy goes.
+ */
+class UndoStore(private val parts: UndoParts, private val steps: UndoSteps) {
+    /**
+     * Stores the step of a write of [uri]: [before] is the file before, [after] the song now. The
+     * part goes first and the row second, so a step never points at a part that is not there.
+     *
+     * @throws IOException when the part cannot be stored; [NoRoomForUndo] when the room is short.
+     *   Nothing is left behind.
+     */
+    fun record(uri: Uri, before: File, after: ParcelFileDescriptor): Long =
+        FileInputStream(before).channel.use { old ->
+            // Not closed: closing the channel would close the descriptor under the caller.
+            val new = FileInputStream(after.fileDescriptor).channel
+            val difference = difference(old, new)
+            val length = difference.sizeBefore - difference.prefix - difference.suffix
+            if (!parts.hasRoomFor(length)) throw NoRoomForUndo(length)
+            val name = parts.newName()
+            parts.store(old, difference.prefix, length, name)
+            try {
+                steps.add(uri, name, difference)
+            } catch (e: RuntimeException) {
+                parts.delete(name)
+                throw e
+            }
+        }
+
+    /**
+     * Says what the write did to the `.lrc` of [uri]: on the step [id] of that write, or, when the
+     * tags were not written ([id] null), on a step of its own without a part.
+     */
+    fun recordLrc(uri: Uri, id: Long?, change: LrcChange, textBefore: String?) {
+        if (change == LrcChange.NONE) return
+        steps.setLrc(id ?: steps.add(uri, null, null), change, textBefore)
+    }
+
+    /** Says which stamp the song had after the write of step [id]. */
+    fun stampAfter(id: Long, stamp: FileStamp) = steps.setAfter(id, stamp)
+}

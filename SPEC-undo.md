@@ -1,6 +1,7 @@
 # Delta spec: undo — what the app wrote can be taken back
 
-Status: draft of 2026-12-03, for the owner to approve. Intent: `docs/intent/undo.md` (confirmed
+Status: approved by the owner on 2026-12-03 ("freigegeben"), with Claude's five choices below.
+Being built (`tasks/plan.md`). Intent: `docs/intent/undo.md` (confirmed
 by the owner on 2026-12-03).
 
 Changes the shipped modules `library` (it keeps what a write changed and takes a write back),
@@ -29,9 +30,12 @@ write and the check after it (SPEC-library); the scope rules; the bar.
    For Ogg and Opus the part is nearly the whole song, because the write renumbers every page;
    nothing special is done for them. A write of the `.lrc` alone (the instrumental marker)
    leaves a step without a part.
-2. **Without the step, no write.** When the step cannot be stored (no room for the part plus
-   50 MB, or an error), the copy is written back over the song, the song is skipped and tried
-   again in a later run, and the storage notice shows, as when there is no room for the copy.
+2. **Without the step, no write.** The room is asked for before the edit: the copy and the
+   part together need at most twice the song's size, plus 50 MB; without that the song is not
+   touched, it is skipped and tried again in a later run, and the storage notice shows
+   (SPEC-library's rule for the copy, with the larger figure). Should the step still not be
+   stored after the edit (the room went meanwhile, or an error), the copy is written back over
+   the song and the song is skipped in the same way.
 3. **Taking a step back** (`Library.takeBack(song)`), always the song's newest step:
    - The song's SHA-256 is compared with the step's "after". Equal: go on. Equal to the step's
      "before": the step was already taken back (an interrupted undo that went through); only

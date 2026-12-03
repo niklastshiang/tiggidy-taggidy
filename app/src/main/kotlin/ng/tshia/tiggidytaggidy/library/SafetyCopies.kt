@@ -11,7 +11,7 @@ import java.io.IOException
  * before every write, a check after it"). A copy is made and written back by streaming: songs are
  * tens of MB. [free] is the space the folder's volume can give.
  */
-class SafetyCopies(private val folder: File, private val free: () -> Long) {
+open class SafetyCopies(private val folder: File, private val free: () -> Long) {
     /** Whether [size] bytes and [RESERVE_BYTES] more fit. */
     fun hasRoomFor(size: Long): Boolean = free() >= size + RESERVE_BYTES
 
@@ -24,7 +24,7 @@ class SafetyCopies(private val folder: File, private val free: () -> Long) {
      *
      * @throws IOException when reading or writing fails, or the copy's length is not the source's.
      */
-    fun copy(from: ParcelFileDescriptor, name: String): Long {
+    open fun copy(from: ParcelFileDescriptor, name: String): Long {
         folder.mkdirs()
         val target = File(folder, name)
         try {
@@ -82,6 +82,9 @@ class SafetyCopies(private val folder: File, private val free: () -> Long) {
         File(folder, name)
             .takeIf { it.isFile }
             ?.let { ParcelFileDescriptor.open(it, ParcelFileDescriptor.MODE_READ_ONLY) }
+
+    /** The copy [name] as a file. */
+    fun file(name: String): File = File(folder, name)
 
     /** Whether the copy [name] is there. */
     fun exists(name: String): Boolean = File(folder, name).isFile

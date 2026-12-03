@@ -15,6 +15,7 @@ import java.io.Closeable
 import java.io.FileInputStream
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
+import java.io.IOException
 import java.nio.ByteBuffer
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.delay
@@ -166,6 +167,9 @@ interface MediaFiles {
 
     /** Replaces the text of the `.lrc` at [uri] with [text] (UTF-8). */
     fun updateLrc(uri: Uri, text: String)
+
+    /** The text of the `.lrc` at [uri] (UTF-8), or null when it cannot be read. */
+    fun readLrc(uri: Uri): String? = null
 }
 
 /**
@@ -191,7 +195,8 @@ class MediaLibrary(
         if (batch.isEmpty()) return WriteOutcome(emptyMap())
         files.requestWriteAccess(batch.map { it.song.uri })
         val after = mutableMapOf<Uri, FileStamp>()
-        val results = batch.associate { it.song.uri to writeOne(it, after) }
+        val steps = mutableMapOf<Uri, Long>()
+        val results = batch.associate { it.song.uri to writeOne(it, after, steps) }
         val lrc =
             batch
                 // The core's refusal leaves the file alone; the `.lrc` is still written
@@ -200,21 +205,37 @@ class MediaLibrary(
                     results.getValue(it.song.uri) in
                         setOf(WriteResult.WRITTEN, WriteResult.UNSUPPORTED)
                 }
-                .mapNotNull { r -> r.lrc?.let { r.song.uri to placeLrc(r.song, it) } }
+                .mapNotNull { r -> r.lrc?.let { r.song.uri to placeLrc(r.song, it, steps) } }
                 .toMap()
         return WriteOutcome(results, lrc, after)
     }
 
-    private fun placeLrc(song: Song, text: String): LrcResult =
+    /**
+     * Writes the `.lrc` next to [song]. What that did to the file goes on the step of this write
+     * ([steps]), or on a step of its own when the tags were not written (SPEC-undo, 1); the text
+     * the app's own file had is read before it is replaced.
+     */
+    private fun placeLrc(song: Song, text: String, steps: Map<Uri, Long>): LrcResult =
         try {
             val placement = lrcPlacement(song)
             val existing = files.findLrc(placement)
+            val undo = guard.undo
+            val step = steps[song.uri]
             when {
                 existing == null ->
-                    if (files.createLrc(placement, text) != null) LrcResult.CREATED
-                    else LrcResult.KEPT_FOREIGN
+                    if (files.createLrc(placement, text) != null) {
+                        undo?.recordLrc(song.uri, step, LrcChange.CREATED, null)
+                        LrcResult.CREATED
+                    } else {
+                        LrcResult.KEPT_FOREIGN
+                    }
                 existing.ownedByApp -> {
+                    val before = if (undo != null) files.readLrc(existing.uri) else null
                     files.updateLrc(existing.uri, text)
+                    // A text that could not be read cannot be given back: no change is kept.
+                    if (before != null) {
+                        undo?.recordLrc(song.uri, step, LrcChange.CHANGED, before)
+                    }
                     LrcResult.UPDATED
                 }
                 else -> LrcResult.KEPT_FOREIGN
@@ -229,6 +250,7 @@ class MediaLibrary(
     private suspend fun writeOne(
         result: SongResult,
         after: MutableMap<Uri, FileStamp>,
+        steps: MutableMap<Uri, Long>,
     ): WriteResult {
         val uri = result.song.uri
         val descriptor =
@@ -245,12 +267,15 @@ class MediaLibrary(
             when {
                 now == null -> WriteResult.GONE
                 now != result.stamp -> WriteResult.CHANGED
-                else -> guarded(result, descriptor, now)
+                else -> guarded(result, descriptor, now, steps)
             }
         }
         // A restored file has a new stamp too, and it is the app's own doing, not a change.
         if (written == WriteResult.WRITTEN || written == WriteResult.FAILED) {
-            keepStampOfWrite(uri, result.stamp)?.let { after[uri] = it }
+            keepStampOfWrite(uri, result.stamp)?.let { stamp ->
+                after[uri] = stamp
+                steps[uri]?.let { guard.undo?.stampAfter(it, stamp) }
+            }
         }
         return written
     }
@@ -288,6 +313,7 @@ class MediaLibrary(
         result: SongResult,
         descriptor: ParcelFileDescriptor,
         at: FileStamp,
+        steps: MutableMap<Uri, Long>,
     ): WriteResult {
         val ticket = guard.begin(result.song.uri, descriptor, at) ?: return WriteResult.NO_ROOM
         val written =
@@ -302,10 +328,20 @@ class MediaLibrary(
                 ticket.untouched()
                 written
             }
-            written == WriteResult.WRITTEN && guard.checks(ticket, descriptor, result.lyrics) -> {
-                ticket.done()
-                written
-            }
+            written == WriteResult.WRITTEN && guard.checks(ticket, descriptor, result.lyrics) ->
+                try {
+                    ticket.keepStep(result.song.uri, descriptor)?.let {
+                        steps[result.song.uri] = it
+                    }
+                    ticket.done()
+                    written
+                } catch (e: IOException) {
+                    // Without the step, no write (SPEC-undo, 2): the song is as it was and is
+                    // tried again in a later run.
+                    Log.w(TAG, "no undo step for ${result.song.uri}, the write is undone: $e")
+                    ticket.restore(descriptor)
+                    WriteResult.NO_ROOM
+                }
             else -> {
                 ticket.restore(descriptor)
                 WriteResult.FAILED
@@ -456,6 +492,14 @@ class MediaStoreFiles(private val context: Context) : MediaFiles {
     }
 
     override fun updateLrc(uri: Uri, text: String) = resolver.writeText(uri, text)
+
+    override fun readLrc(uri: Uri): String? =
+        try {
+            resolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+        } catch (e: IOException) {
+            Log.w("TiggidyLibrary", "the .lrc $uri cannot be read: $e")
+            null
+        }
 
     private fun displayNameOf(uri: Uri): String? =
         resolver.query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)?.use {
