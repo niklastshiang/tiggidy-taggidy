@@ -2099,6 +2099,12 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       (step by step; the last run only; the part is not shrunk further). `SPEC-undo.md` is
       drafted and waits for the owner's approval; the tasks are library-16 to -18, pipeline-14,
       app-shell-25 to -27 (`tasks/plan.md`).
+- [ ] **A test that failed once in CI** (2026-12-03, run 47144164192 on d922675: "1130 tests
+      completed, 1 failed" in `:app:testDebugUnitTest`; the two runs after it, with the same
+      Kotlin code, were green, and so was the task tier before each commit). Which test is not
+      known: the log did not name it and CI keeps no report. From now on a failed test is
+      named in the log (`app/build.gradle.kts`, `testLogging`); the next such failure says
+      which test it is.
 - [x] **Real files the core refused** (found by that measurement, 2026-12-03; owner: "Vor Undo
       beheben"; tags-13; SPEC-tags, "Files from elsewhere"):
     - [x] 17 of 493 FLAC files start with an ID3v2 tag in front of `fLaC`; the write failed

@@ -165,6 +165,12 @@ tasks.withType<Test>().configureEach {
         "jna.library.path",
         rootProject.layout.projectDirectory.dir("target/debug").asFile.path,
     )
+    // A failed test is named in the log with its message: CI keeps no report (2026-12-03, a run
+    // failed with "1130 tests completed, 1 failed" and nothing said which).
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
 }
 
 androidComponents {
