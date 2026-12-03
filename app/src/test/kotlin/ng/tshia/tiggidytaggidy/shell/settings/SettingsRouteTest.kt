@@ -137,7 +137,9 @@ class SettingsRouteTest {
         compose.mainClock.advanceTimeBy(100)
         val size = { bytes: Long -> Formatter.formatShortFileSize(app, bytes) }
         val total = Manifest.PINNED.files.filter { it.name.startsWith("mms") }.sumOf { it.size }
-        compose.onAllNodesWithText("${size(total)} · Waiting for Wi-Fi").assertCountEquals(1)
+        compose
+            .onAllNodesWithText("${size(total)} · Waiting for a network without a data limit")
+            .assertCountEquals(1)
 
         files =
             mapOf(

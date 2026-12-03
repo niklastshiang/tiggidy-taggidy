@@ -505,7 +505,10 @@ class SettingsScreenTest {
         compose.onNodeWithText("Download").performClick()
         compose.onNodeWithText("Download the lyrics models?").assertExists()
         compose
-            .onNodeWithText("${size(441_000_000L)}, over Wi-Fi only.", substring = true)
+            .onNodeWithText(
+                "${size(441_000_000L)}, only on a network without a data limit (usually Wi-Fi).",
+                substring = true,
+            )
             .assertExists()
         // The consent names the licences, as its own text under the first one (app-shell-20).
         compose
@@ -557,7 +560,9 @@ class SettingsScreenTest {
     fun aModelThatWaitsForWifiSaysSo() {
         val waiting = listOf(ModelRow(ModelGroup.ALIGNER, 1_000_000L, ModelCondition.Waiting))
         show(state(models = waiting))
-        compose.onNodeWithText("${size(1_000_000L)} · Waiting for Wi-Fi").assertExists()
+        compose
+            .onNodeWithText("${size(1_000_000L)} · Waiting for a network without a data limit")
+            .assertExists()
     }
 
     @Test

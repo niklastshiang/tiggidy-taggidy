@@ -162,7 +162,7 @@ class SetupRouteTest {
         show()
         repeat(6) { compose.onNodeWithText("Skip").performClick() }
         compose.onNodeWithText("Get the lyrics models").assertExists()
-        compose.onNodeWithText("Download over Wi-Fi").performClick()
+        compose.onNodeWithText("Download").performClick()
         assertEquals(1, consents)
     }
 
@@ -170,14 +170,14 @@ class SetupRouteTest {
     fun theModelDownloadIsFollowedEverySecondFromTheConsentToTheEnd() {
         show()
         repeat(6) { compose.onNodeWithText("Skip").performClick() }
-        compose.onNodeWithText("Download over Wi-Fi").performClick()
+        compose.onNodeWithText("Download").performClick()
         compose.mainClock.autoAdvance = false
         compose.mainClock.advanceTimeBy(100)
-        compose.onNodeWithText("Waiting for Wi-Fi").assertExists()
+        compose.onNodeWithText("Waiting for a network without a data limit").assertExists()
 
         // Nothing arrived yet: still waiting for Wi-Fi.
         compose.mainClock.advanceTimeBy(1_000)
-        compose.onNodeWithText("Waiting for Wi-Fi").assertExists()
+        compose.onNodeWithText("Waiting for a network without a data limit").assertExists()
 
         onDisk = 120_000_000L
         compose.mainClock.advanceTimeBy(1_000)

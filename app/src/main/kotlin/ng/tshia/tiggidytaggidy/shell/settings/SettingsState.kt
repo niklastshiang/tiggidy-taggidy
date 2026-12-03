@@ -28,7 +28,10 @@ sealed interface ModelCondition {
     /** Nothing is on the disk and no download was agreed to. */
     data object Missing : ModelCondition
 
-    /** The user agreed to the download; it waits for Wi-Fi (or runs, the store does not say). */
+    /**
+     * The user agreed to the download; it waits for an unmetered network (or runs, the store does
+     * not say).
+     */
     data object Waiting : ModelCondition
 
     /** [done] of [total] bytes of the model's files are on the disk. */

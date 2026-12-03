@@ -207,7 +207,7 @@ class ListRouteTest {
         show()
         compose.mainClock.autoAdvance = false
         compose.mainClock.advanceTimeBy(100)
-        compose.onNodeWithText("Waiting for Wi-Fi").assertExists()
+        compose.onNodeWithText("Waiting for a network without a data limit").assertExists()
 
         steps =
             listOf(
@@ -258,7 +258,7 @@ class ListRouteTest {
                 ),
             )
         compose.mainClock.advanceTimeBy(3_000)
-        compose.onNodeWithText("Waiting for Wi-Fi").assertExists()
+        compose.onNodeWithText("Waiting for a network without a data limit").assertExists()
     }
 
     @Test

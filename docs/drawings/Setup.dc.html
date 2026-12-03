@@ -91,8 +91,8 @@ class Component extends DCLogic {
         text: 'Aligning lyrics takes about 12 minutes per song. Android allows that in the background only with the battery setting “Unrestricted”.',
         action: 'Set to Unrestricted', state: 'Battery: Optimised' },
       { title: 'Get the lyrics models', icon: 'M12 4v11 M7 11l5 5 5-5 M5 20h14',
-        text: 'To time lyrics on the phone itself, the app downloads two models once: 441 MB, over Wi-Fi only.',
-        action: 'Download over Wi-Fi', state: 'Not downloaded' },
+        text: 'To time lyrics on the phone itself, the app downloads two models once: 441 MB, only on a network without a data limit (usually Wi-Fi).',
+        action: 'Download', state: 'Not downloaded' },
     ];
     const first = Math.min(7, Math.max(1, this.props.step ?? 1));
     const n = this.state && this.state.step ? this.state.step : first;

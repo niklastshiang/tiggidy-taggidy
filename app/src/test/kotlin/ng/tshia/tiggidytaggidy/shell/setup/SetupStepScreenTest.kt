@@ -133,10 +133,13 @@ class SetupStepScreenTest {
         show(stepState(SetupStep.MODELS))
         val size = Formatter.formatShortFileSize(RuntimeEnvironment.getApplication(), 441_000_000L)
         compose
-            .onNodeWithText("two models once: $size, over Wi-Fi only.", substring = true)
+            .onNodeWithText(
+                "two models once: $size, only on a network without a data limit (usually Wi-Fi).",
+                substring = true,
+            )
             .assertExists()
         compose.onNodeWithText("Not downloaded").assertExists()
-        compose.onNodeWithText("Download over Wi-Fi").assertExists()
+        compose.onNodeWithText("Download").assertExists()
     }
 
     @Test
@@ -155,7 +158,7 @@ class SetupStepScreenTest {
     @Test
     fun aConsentedDownloadThatIsNotReadyWaitsForWifi() {
         show(stepState(SetupStep.MODELS, consented = true))
-        compose.onNodeWithText("Waiting for Wi-Fi").assertExists()
+        compose.onNodeWithText("Waiting for a network without a data limit").assertExists()
     }
 
     @Test
@@ -172,7 +175,9 @@ class SetupStepScreenTest {
         compose
             .onNodeWithText("Downloading: ${size(120_000_000L)} of ${size(441_000_000L)}")
             .assertExists()
-        compose.onAllNodesWithText("Waiting for Wi-Fi").assertCountEquals(0)
+        compose
+            .onAllNodesWithText("Waiting for a network without a data limit")
+            .assertCountEquals(0)
     }
 
     @Test

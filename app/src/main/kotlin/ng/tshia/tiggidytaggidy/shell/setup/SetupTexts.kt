@@ -120,7 +120,8 @@ internal fun SetupStep.showsHint(grapheneOs: Boolean): Boolean =
 
 /**
  * Where a consented download stands: "Failed: <reason>", "Downloading: 120 MB of 441 MB" once bytes
- * are on the disk, "Waiting for Wi-Fi" while none have arrived (SPEC-app-shell, *First start*).
+ * are on the disk, "Waiting for a network without a data limit" while none have arrived
+ * (SPEC-app-shell, *First start*).
  */
 @Composable
 fun Fix.DownloadModels.progressText(): String {

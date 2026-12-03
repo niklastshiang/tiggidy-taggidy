@@ -43,7 +43,7 @@ fun firstScan(context: Context): FirstScan {
 
 /**
  * The setup flow on the real system: the facts from the device, its store, the first scan, and a
- * consent that is kept and schedules the model download (Wi-Fi only, `models`).
+ * consent that is kept and schedules the model download (on an unmetered network, `models`).
  */
 fun setupFlow(context: Context): SetupFlow {
     val app = context.applicationContext
@@ -55,7 +55,10 @@ fun setupFlow(context: Context): SetupFlow {
     )
 }
 
-/** The user's consent to the model download: keeps it and schedules the download (Wi-Fi only). */
+/**
+ * The user's consent to the model download: keeps it and schedules the download (on an unmetered
+ * network).
+ */
 fun consentToModels(context: Context) {
     val app = context.applicationContext
     val models = modelStore(app)

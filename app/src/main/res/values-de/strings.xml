@@ -94,10 +94,10 @@
 
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Modelle für die Songtexte laden</string>
-    <string name="setup_models_text">Um Songtexte auf dem Handy selbst zu synchronisieren, lädt die App einmal zwei Modelle herunter: %1$s, nur über WLAN.</string>
-    <string name="setup_models_action">Über WLAN laden</string>
+    <string name="setup_models_text">Um Songtexte auf dem Handy selbst zu synchronisieren, lädt die App einmal zwei Modelle herunter: %1$s, nur in einem Netz ohne Datenlimit (meist WLAN).</string>
+    <string name="setup_models_action">Laden</string>
     <string name="setup_models_state_off">Nicht geladen</string>
-    <string name="setup_models_state_waiting">Wartet auf WLAN</string>
+    <string name="setup_models_state_waiting">Wartet auf ein Netz ohne Datenlimit</string>
     <string name="setup_models_state_downloading">Lädt: %1$s von %2$s</string>
     <string name="setup_models_state_on">Geladen</string>
 
@@ -137,7 +137,7 @@
         <item quantity="other">%1$d Songs warten auf die Synchronisierung ihrer Songtexte.</item>
     </plurals>
     <string name="notice_models_title">Songtext-Modelle nicht geladen</string>
-    <string name="notice_models_text">%1$s, nur über WLAN.</string>
+    <string name="notice_models_text">%1$s, nur in einem Netz ohne Datenlimit (meist WLAN).</string>
 
     <!-- Groups and rows of the list -->
     <string name="group_this_week">Diese Woche</string>
@@ -327,7 +327,7 @@
     <string name="settings_model_failed">Fehlgeschlagen: %1$s</string>
     <string name="settings_model_delete">Modelle löschen</string>
     <string name="settings_consent_title">Songtext-Modelle laden?</string>
-    <string name="settings_consent_text">%1$s, nur über WLAN. Das Laden beginnt, sobald ein WLAN da ist.</string>
+    <string name="settings_consent_text">%1$s, nur in einem Netz ohne Datenlimit (meist WLAN). Das Laden beginnt, sobald ein solches Netz da ist.</string>
     <string name="notice_storage_short">Speicher knapp: Songtexte können nicht geschrieben werden</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, nicht kommerziell. htdemucs: Code MIT, Gewichte ungeklärt, möglicherweise nicht kommerziell.</string>
     <string name="settings_delete_title">Songtext-Modelle löschen?</string>

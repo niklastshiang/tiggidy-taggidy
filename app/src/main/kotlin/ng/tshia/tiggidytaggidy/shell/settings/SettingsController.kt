@@ -20,7 +20,7 @@ import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 class SettingsActions(
     /** Stores the interval and schedules the periodic run again. */
     val changeInterval: (CheckInterval) -> Unit,
-    /** Records the consent and schedules the model download (Wi-Fi only). */
+    /** Records the consent and schedules the model download (on an unmetered network). */
     val download: () -> Unit,
     /** Cancels the download job, deletes every model file and takes the consent back. */
     val deleteModels: () -> Unit,

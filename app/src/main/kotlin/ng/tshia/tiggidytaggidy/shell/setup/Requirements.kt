@@ -54,9 +54,9 @@ sealed interface Fix {
     data object AppSettings : Fix
 
     /**
-     * Ask for the consent to download [totalBytes] bytes of models, on Wi-Fi only ([wifiOnly]);
-     * [consented] when the user already agreed and the download is yet to finish; then [onDisk]
-     * bytes say whether any have arrived, and [failure] why the last attempt failed.
+     * Ask for the consent to download [totalBytes] bytes of models, on an unmetered network only
+     * ([wifiOnly]); [consented] when the user already agreed and the download is yet to finish;
+     * then [onDisk] bytes say whether any have arrived, and [failure] why the last attempt failed.
      */
     data class DownloadModels(
         val totalBytes: Long,

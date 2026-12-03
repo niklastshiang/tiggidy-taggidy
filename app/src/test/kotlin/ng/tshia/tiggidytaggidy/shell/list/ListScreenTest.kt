@@ -311,7 +311,9 @@ class ListScreenTest {
         }
         compose.onNodeWithText("3 songs wait for their lyrics to be aligned.").assertExists()
         val size = Formatter.formatShortFileSize(RuntimeEnvironment.getApplication(), 441_000_000L)
-        compose.onNodeWithText("$size, over Wi-Fi only.").assertExists()
+        compose
+            .onNodeWithText("$size, only on a network without a data limit (usually Wi-Fi).")
+            .assertExists()
         compose.onNodeWithText("Without it the app cannot see your songs.").assertExists()
         compose.onNodeWithText("Needed to write into your songs without a question.").assertExists()
         compose.onNodeWithText("Needed to write lyrics and tags in the background.").assertExists()
@@ -335,7 +337,7 @@ class ListScreenTest {
     fun aGivenConsentTurnsTheModelsNoticeIntoWaitingForWifi() {
         val models = notice(SetupStep.MODELS, Fix.DownloadModels(441_000_000L, true, true))
         show(mainState().copy(notices = listOf(models), progress = null))
-        compose.onNodeWithText("Waiting for Wi-Fi").assertExists()
+        compose.onNodeWithText("Waiting for a network without a data limit").assertExists()
         compose.onAllNodesWithText("Download").assertCountEquals(0)
     }
 

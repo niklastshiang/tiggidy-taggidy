@@ -36,8 +36,11 @@ videos" here, library-5 on the phone, and to choose "Allow all" there: the dialo
 limited access, which is not tested with this app; owner, 2026-12-03); 3. `MANAGE_MEDIA` (on GrapheneOS its own dialog comes
 first); 4. `POST_NOTIFICATIONS`; 5. on GrapheneOS only: the Network permission, and the hint that
 Storage Scopes does not work with this app; 6. the battery setting "Unrestricted" (SPEC-pipeline
-decision 1); 7. the consent to the model download, with its size (441 MB) and "Wi-Fi only"
-(SPEC-models).
+decision 1); 7. the consent to the model download, with its size (441 MB) and "only on a network without a data
+limit (usually Wi-Fi)" (SPEC-models; owner, 2026-12-03: the job asks for an unmetered network,
+which leaves out a metered Wi-Fi and would take unmetered mobile data, so the texts say that and
+no longer "Wi-Fi only"; the button reads "Download", the waiting state "Waiting for a network
+without a data limit").
 
 - A step can be skipped. A skipped or later revoked requirement shows as a notice at the top of
   the list, with the button that fixes it; nothing blocks the list.
@@ -47,7 +50,7 @@ decision 1); 7. the consent to the model download, with its size (441 MB) and "W
 - The model download is followed while it runs (found on the phone, 2026-12-02: the step said
   "Waiting for Wi-Fi" during and after a download of 33 s, until the app was left and opened
   again): from the consent until the models are ready, the step reads the state again every
-  second and says "Waiting for Wi-Fi" only while no byte has arrived, "Downloading: 120 MB of 441 MB"
+  second and says "Waiting for a network without a data limit" only while no byte has arrived, "Downloading: 120 MB of 441 MB"
   while they arrive, a failure with its reason, and "Downloaded" with "Continue" at the end. The
   list's notice and the settings' model rows follow the download the same way.
 - After the last step the app reads every in-scope song once (see "The index") with visible

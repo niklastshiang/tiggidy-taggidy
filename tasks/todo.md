@@ -1864,8 +1864,12 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       were there, nothing on writing into the files, no undo, what goes to LRCLIB, 441 MB,
       minutes per song, arm64 only; Demucs licence "unclear" against "MIT" in SPEC-models; two
       spikes named of seven). Rewritten for the owner to read before it goes in.
-- [ ] In-app "over Wi-Fi only": the job asks for an unmetered network, which is not the same
-      (metered Wi-Fi is left out, unmetered mobile data would do). Wording, for the owner.
+- [x] In-app "over Wi-Fi only": the job asks for an unmetered network, which is not the same
+      (metered Wi-Fi is left out, unmetered mobile data would do). **Owner, 2026-12-03: the
+      texts change**, the behaviour stays: "only on a network without a data limit (usually
+      Wi-Fi)", the button "Download", the state "Waiting for a network without a data limit"
+      (German: "nur in einem Netz ohne Datenlimit (meist WLAN)", "Laden", "Wartet auf ein Netz
+      ohne Datenlimit"). The wording is mine. Eleven tests red with the old strings.
 - **Code review before the release (fresh-context reviewer, 2026-12-03; by reading, nothing
   run). Verdict: changes needed.**
   - [x] **1. Writing lyrics into an MP3 with an ID3v2.3 tag drops frames.** Confirmed here in

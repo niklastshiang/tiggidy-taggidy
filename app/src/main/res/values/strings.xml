@@ -94,10 +94,10 @@
 
     <!-- Setup step 7: models -->
     <string name="setup_models_title">Get the lyrics models</string>
-    <string name="setup_models_text">To time lyrics on the phone itself, the app downloads two models once: %1$s, over Wi-Fi only.</string>
-    <string name="setup_models_action">Download over Wi-Fi</string>
+    <string name="setup_models_text">To time lyrics on the phone itself, the app downloads two models once: %1$s, only on a network without a data limit (usually Wi-Fi).</string>
+    <string name="setup_models_action">Download</string>
     <string name="setup_models_state_off">Not downloaded</string>
-    <string name="setup_models_state_waiting">Waiting for Wi-Fi</string>
+    <string name="setup_models_state_waiting">Waiting for a network without a data limit</string>
     <string name="setup_models_state_downloading">Downloading: %1$s of %2$s</string>
     <string name="setup_models_state_on">Downloaded</string>
 
@@ -137,7 +137,7 @@
         <item quantity="other">%1$d songs wait for their lyrics to be aligned.</item>
     </plurals>
     <string name="notice_models_title">Lyrics models not downloaded</string>
-    <string name="notice_models_text">%1$s, over Wi-Fi only.</string>
+    <string name="notice_models_text">%1$s, only on a network without a data limit (usually Wi-Fi).</string>
 
     <!-- Groups and rows of the list -->
     <string name="group_this_week">This week</string>
@@ -327,7 +327,7 @@
     <string name="settings_model_failed">Failed: %1$s</string>
     <string name="settings_model_delete">Delete models</string>
     <string name="settings_consent_title">Download the lyrics models?</string>
-    <string name="settings_consent_text">%1$s, over Wi-Fi only. The download starts as soon as a Wi-Fi network is there.</string>
+    <string name="settings_consent_text">%1$s, only on a network without a data limit (usually Wi-Fi). The download starts as soon as such a network is there.</string>
     <string name="notice_storage_short">Storage is short: lyrics cannot be written</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, non-commercial. htdemucs: code MIT, weights not clear, possibly non-commercial.</string>
     <string name="settings_delete_title">Delete the lyrics models?</string>
