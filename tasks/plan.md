@@ -93,8 +93,8 @@ the screens, the emulator checkpoint and the phone.
 - [x] app-shell-16: an empty list says why (owner, 2026-12-03)
 - [x] app-shell-17: step 2's hint names "Allow all" (owner, 2026-12-03)
 - [x] app-shell-18: "Delete models" asks first and takes the consent back (owner, 2026-12-03)
-- [ ] app-shell-19: cover quality in four steps, "riesig" instead of "episch", new "schon okay" 500 × 500 (owner, 2026-12-03)
-- [ ] library-12: the app's own write does not queue the song again (owner, 2026-12-03)
+- [x] app-shell-19: cover quality in four steps, "riesig" instead of "episch", new "schon okay" 500 × 500 (owner, 2026-12-03)
+- [x] library-12: the app's own write does not queue the song again (owner, 2026-12-03)
 
 ### Checkpoint: Complete
 - [ ] Every success criterion of SPEC-app-shell, SPEC-quality and the delta specs checked

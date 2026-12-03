@@ -984,7 +984,31 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
   98.35 %. Of my own making in the specs: the delete takes the consent back; two sentences for
   the empty list. The spec commit 7fc9c73 was made with `--no-verify` (documents only), against
   the rule.
-- **Still open:** Material You on a real wallpaper; the phone look at app-shell-15 to -18.
+- **On the phone, 2026-12-03:** 15: with the list open and the LRCLIB check off, a pushed song
+  was on top of "Diese Woche" (5 Songs) without the app being left. 18: the question shows;
+  cancelled. 16 and 17 were not seen on the phone (they need another fresh install). The
+  English interface was read through (list, song view, settings): no German left, nothing
+  missing.
+- **app-shell-19, done 2026-12-03** (owner: "Riesig" instead of "Episch", a new step "Schon
+  okay" 500 × 500; Sonnet subagent, reviewed here): `CoverQuality` is `OKAY(500)`, `NICE(600)`,
+  `SHARP(800)`, `HUGE(1000)`; a stored "EPIC" reads as `HUGE`. Two rows of two buttons: measured
+  in a test with real glyph widths at 412 dp, four in a row leave 127 px per text, "Schon okay"
+  needs 156 px and "Quite nice" 136 px. English "Okay" and "Huge" are first wordings. Seen on
+  the phone. The step tests were red only at compile time; the layout test was red for the
+  one-row layout.
+- **library-12, done 2026-12-03** (owner; the "song still queued after its lyrics were written"
+  of the 19 % test): the cause was the rule of 2026-12-02 that queues a done song again when its
+  file changed, which the app's own write also triggered; with power the next run set it done
+  again within seconds, without power it stayed queued. Now `MediaLibrary` keeps the stamp its
+  write left on the song's queue row (`QueueDatabase` version 5, `kept_*` columns; read after
+  the file is closed, up to four times 250 ms apart), and only a different stamp queues the
+  song again. On the phone: a pushed song was written and stayed `DONE`, its kept stamp equal
+  to the media index's (size, date, generation). Not seen on the phone: a foreign change after
+  an own write (held by a test). The subagent notes that `Pipeline`'s check row reads the
+  stamp right after the write without waiting for the index; the checks ran on the phone
+  yesterday, so it has held so far.
+- **Still open:** Material You on a real wallpaper. On the phone the LRCLIB check is off again
+  (switched off for the test of 15); six test songs of mine are in `Music/Telegram/`.
 - The phone now holds four test songs of mine in `Music/Telegram/` (Papercut, Down with the
   Sickness, Temperature, Wildes Ding), with `.lrc` files next to them.
 - **app-shell-14, done 2026-12-02** (Sonnet subagent, reviewed here): `shell/FollowWhile.kt`
