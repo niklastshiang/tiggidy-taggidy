@@ -24,6 +24,8 @@ class SettingsActions(
     val download: () -> Unit,
     /** Cancels the download job, deletes every model file and takes the consent back. */
     val deleteModels: () -> Unit,
+    /** Deletes every undo step and its part: nothing can be taken back afterwards. */
+    val deleteUndo: () -> Unit = {},
 )
 
 /**
@@ -130,6 +132,14 @@ class SettingsController(
     fun deleteModels() {
         scope.launch {
             withContext(io) { actions.deleteModels() }
+            reload()
+        }
+    }
+
+    /** "Delete undo data" was confirmed. */
+    fun deleteUndo() {
+        scope.launch {
+            withContext(io) { actions.deleteUndo() }
             reload()
         }
     }

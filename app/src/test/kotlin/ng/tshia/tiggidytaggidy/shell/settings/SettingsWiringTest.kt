@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.settings
 
 import android.app.Application
+import android.net.Uri
 import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
@@ -10,12 +11,18 @@ import kotlinx.coroutines.Dispatchers
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
+import ng.tshia.tiggidytaggidy.library.LrcChange
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
+import ng.tshia.tiggidytaggidy.library.undoStore
+import ng.tshia.tiggidytaggidy.models.Manifest
 import ng.tshia.tiggidytaggidy.models.ModelDownloadScheduler
 import ng.tshia.tiggidytaggidy.models.modelStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -124,6 +131,42 @@ class SettingsWiringTest {
         assertFalse(File(dir, "htdemucs.onnx").exists())
         val after = controller.state.value!!.models.single { it.group == ModelGroup.SEPARATION }
         assertEquals(ModelCondition.Missing, after.condition)
+    }
+
+    @Test
+    fun theUndoDataIsCountedAndDeletedWithItsParts() {
+        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        val store = undoStore(app)
+        val uri = Uri.parse("content://media/external/audio/media/7")
+        store.recordLrc(uri, null, LrcChange.CREATED, null)
+        val parts = File(app.filesDir, "undo").also { it.mkdirs() }
+        File(parts, "left-over.part").writeText("12345")
+        val controller = controller()
+        controller.reload()
+        assertEquals(1, controller.state.value!!.undoSteps)
+        assertEquals(5L, controller.state.value!!.undoBytes)
+        controller.deleteUndo()
+        assertEquals(0, controller.state.value!!.undoSteps)
+        assertEquals(0L, controller.state.value!!.undoBytes)
+        assertEquals(emptyList<String>(), parts.list()!!.toList())
+        assertNull(UndoSteps(QueueDatabase.shared(app)).newest(uri))
+    }
+
+    @Test
+    fun theStateBuilderCarriesTheUndoFigures() {
+        val input =
+            SettingsInput(
+                SettingsSnapshot(),
+                CheckInterval.HOUR_1,
+                emptyMap(),
+                false,
+                Manifest.PINNED,
+                emptyList(),
+                undoSteps = 3,
+                undoBytes = 9,
+            )
+        assertEquals(3, buildSettingsState(input).undoSteps)
+        assertEquals(9L, buildSettingsState(input).undoBytes)
     }
 
     @Test

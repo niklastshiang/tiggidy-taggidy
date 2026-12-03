@@ -84,9 +84,11 @@ fun SettingsScreen(
     onDeleteModels: () -> Unit,
     onFix: (StepStatus) -> Unit,
     modifier: Modifier = Modifier,
+    onDeleteUndo: () -> Unit = {},
 ) {
     var asking by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
+    var deletingUndo by rememberSaveable { mutableStateOf(false) }
     Column(
         modifier
             .fillMaxSize()
@@ -189,10 +191,66 @@ fun SettingsScreen(
                 }
             }
         }
+        Section(R.string.settings_undo_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
+        Card {
+            Text(
+                if (state.undoSteps == 0) {
+                    stringResource(R.string.settings_undo_none)
+                } else {
+                    stringResource(
+                        R.string.settings_undo_room,
+                        Formatter.formatShortFileSize(LocalContext.current, state.undoBytes),
+                    )
+                },
+                Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 16.sp,
+                lineHeight = 22.sp,
+            )
+            if (state.undoSteps > 0) {
+                TextButton(
+                    onClick = { deletingUndo = true },
+                    Modifier.align(Alignment.End).padding(end = 8.dp).heightIn(min = 48.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.settings_undo_delete),
+                        color = MaterialTheme.colorScheme.error,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+        }
         Section(R.string.settings_setup_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
         Card {
             for (status in state.requirements) RequirementRow(status, onFix)
         }
+    }
+    if (deletingUndo) {
+        val size = Formatter.formatShortFileSize(LocalContext.current, state.undoBytes)
+        AlertDialog(
+            onDismissRequest = { deletingUndo = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        deletingUndo = false
+                        onDeleteUndo()
+                    },
+                ) {
+                    Text(
+                        stringResource(R.string.settings_delete_confirm),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deletingUndo = false }) {
+                    Text(stringResource(R.string.list_cancel))
+                }
+            },
+            title = { Text(stringResource(R.string.settings_undo_delete_title)) },
+            text = { Text(stringResource(R.string.settings_undo_delete_text, size)) },
+        )
     }
     if (deleting) {
         val size = Formatter.formatShortFileSize(LocalContext.current, state.modelBytes)

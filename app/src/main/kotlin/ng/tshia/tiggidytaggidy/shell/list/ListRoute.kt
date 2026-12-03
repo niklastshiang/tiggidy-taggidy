@@ -62,6 +62,7 @@ fun ListRoute(
             onCancel = controller::cancel,
             onStartSync = controller::startSync,
             modifier = modifier,
+            onTakeBackLastRun = controller::takeBackLastRun,
         )
     }
 }

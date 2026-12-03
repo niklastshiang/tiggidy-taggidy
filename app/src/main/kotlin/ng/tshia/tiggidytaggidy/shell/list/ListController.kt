@@ -37,6 +37,8 @@ class ListSources(
     val toCheck: () -> Int = { 0 },
     /** Whether the last write was refused for lack of room; false by default. */
     val storageShort: () -> Boolean = { false },
+    /** How many songs the last run's undo would take back; 0 by default. */
+    val lastRunSongs: () -> Int = { 0 },
 )
 
 /**
@@ -61,7 +63,18 @@ class ListController(
     private val synchroniseNow: () -> Unit,
     recordRefusal: (SetupStep) -> Unit,
     private val runs: Flow<Unit> = RunSignal.ended,
+    private val takeBackLastRun: suspend () -> LastRunResult = { LastRunResult(0, 0) },
 ) {
+    private val lastRun = MutableStateFlow<LastRunResult?>(null)
+
+    /** "Take back the last run" was confirmed: carries it out, then builds again. */
+    fun takeBackLastRun() {
+        scope.launch {
+            lastRun.value = withContext(io) { takeBackLastRun.invoke() }
+            reload()
+        }
+    }
+
     private val onlyMissing = MutableStateFlow(false)
     private val requests = Channel<Unit>(Channel.CONFLATED)
     private val built = MutableStateFlow<ListState?>(null)
@@ -168,6 +181,8 @@ class ListController(
                 existingFolded = fold.existingFolded,
                 toCheck = sources.toCheck(),
                 storageShort = sources.storageShort(),
+                lastRunSongs = sources.lastRunSongs(),
+                lastRunResult = lastRun.value,
             ),
         )
 }

@@ -40,8 +40,11 @@ class ListStateBuilderTest {
         Clock.fixed(LocalDateTime.of(2026, 12, 2, 12, 0).atZone(berlin).toInstant(), berlin)
 
     private val memories = mutableMapOf<Uri, Memory>()
+    private val takenBack = mutableSetOf<Uri>()
     private val builder =
-        ListStateBuilder({ uri, _: FileStamp -> memories[uri] ?: Memory.New }, clock)
+        ListStateBuilder({ uri, _: FileStamp -> memories[uri] ?: Memory.New }, clock) { uri, _ ->
+            uri in takenBack
+        }
 
     private fun at(date: String, time: String = "12:00") =
         LocalDateTime.parse("${date}T$time").atZone(berlin).toEpochSecond()
@@ -477,5 +480,19 @@ class ListStateBuilderTest {
         val steps = listOf(missing(SetupStep.MANAGE_MEDIA))
         assertNull(builder.build(input(songs, steps = steps)).emptyReason)
         assertNull(build(songs, onlyMissing = true).emptyReason)
+    }
+
+    @Test
+    fun aSongTheOwnerTookBackReadsTakenBackAndAFailedOneFailed() {
+        val songs = listOf(TestRows.bare(1), TestRows.bare(2))
+        memories[TestRows.uri(1)] = Memory.Failed
+        memories[TestRows.uri(2)] = Memory.Failed
+        takenBack += TestRows.uri(1)
+        val rows =
+            builder.build(input(songs)).let { state ->
+                (state.newSongs + state.existing.groups).flatMap { it.rows }
+            }
+        assertEquals(LyricsLine.TakenBack, rows.single { it.uri == TestRows.uri(1) }.lyrics)
+        assertEquals(LyricsLine.Failed, rows.single { it.uri == TestRows.uri(2) }.lyrics)
     }
 }

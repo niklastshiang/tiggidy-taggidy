@@ -9,7 +9,10 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
+import ng.tshia.tiggidytaggidy.library.undoStore
 import ng.tshia.tiggidytaggidy.models.Manifest
 import ng.tshia.tiggidytaggidy.models.ModelDownloadScheduler
 import ng.tshia.tiggidytaggidy.models.modelStore
@@ -31,6 +34,8 @@ fun settingsController(
     val models = modelStore(app)
     val setup = setupStore(app)
     val steps = { stepStatuses(readSetupFacts(app), setup::refusals) }
+    val undo = undoStore(app)
+    val undoSteps = UndoSteps(QueueDatabase.shared(app))
     return SettingsController(
         scope = scope,
         io = io,
@@ -43,6 +48,8 @@ fun settingsController(
                 consented = models.hasConsent,
                 manifest = Manifest.PINNED,
                 steps = steps(),
+                undoSteps = undoSteps.all().size,
+                undoBytes = undo.bytes(),
             )
         },
         actions =
@@ -56,6 +63,7 @@ fun settingsController(
                     ModelDownloadScheduler(WorkManager.getInstance(app), models).cancel()
                     models.delete()
                 },
+                deleteUndo = undo::clear,
             ),
         fixes = FixTracker(steps, setup::recordRefusal),
     )

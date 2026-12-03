@@ -2138,6 +2138,24 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
           rightly, the service was checking that song's lyrics; after it the tap took the
           change back: SHA-256 bcdb896a… again, the `.lrc` gone, the view says so. Screenshots
           read. Not yet seen there: that the next run leaves the song alone, and Retry.
+    - [x] app-shell-26 (2026-12-03): the list's icon "Take back the last run" (`ic_undo`, only
+          while the last run has steps), `LastRunDialog`, the one-line result, `LastRunUndo`
+          (takes back, has `pipeline` remember each song, reads them into the index again),
+          "taken back" in the row through `ListStateBuilder`. Seven tests red against inert
+          plumbing; green from the start: "without steps of a last run the list does not offer
+          it" (a guard).
+    - [x] app-shell-27 (2026-12-03): the settings' section "Undo": the room, or that there is no
+          undo data, and "Delete undo data" behind a dialog (`UndoStore.clear`). A step without
+          a part counts as undo data (the figure is then 0 B). Seven tests red against inert
+          plumbing, none green from the start.
+          **On the Pixel 6** (both tasks): two fresh songs pushed; the run wrote "Swansong"
+          (SHA-256 32117457… before, 17a249b7… after) and left "Gravity", taken back before,
+          alone (bcdb896a… still). "Take back the last run" named 1 song, said "1 song taken
+          back", the file was 32117457… again, its `.lrc` gone, both rows read "taken back".
+          Retry on "Swansong" wrote it again (17a249b7…). The settings said 263 B (the song has
+          no cover, its old tag is that small); "Delete undo data" emptied it, and the song
+          view then offered nothing. Screenshots read. Not seen there: a last run with a song
+          that could not be taken back; FLAC, M4A (the checkpoint's part).
 - [ ] **A test that failed once in CI** (2026-12-03, run 47144164192 on d922675: "1130 tests
       completed, 1 failed" in `:app:testDebugUnitTest`; the two runs after it, with the same
       Kotlin code, were green, and so was the task tier before each commit). Which test is not

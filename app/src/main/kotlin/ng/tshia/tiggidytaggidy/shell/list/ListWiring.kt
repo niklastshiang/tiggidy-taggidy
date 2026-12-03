@@ -12,11 +12,13 @@ import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.storageShort
+import ng.tshia.tiggidytaggidy.library.undoTaker
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentService
 import ng.tshia.tiggidytaggidy.pipeline.ManualSync
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
+import ng.tshia.tiggidytaggidy.shell.index.songIndexer
 import ng.tshia.tiggidytaggidy.shell.index.thumbnailFolder
 import ng.tshia.tiggidytaggidy.shell.settings.foldStore
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
@@ -41,6 +43,9 @@ fun listController(
     val setup = setupStore(app)
     val scan = firstScan(app)
     val short = storageShort(app)
+    val taker = undoTaker(app) { AlignmentProgress.now.value != null }
+    val indexer = songIndexer(app)
+    val lastRun = LastRunUndo(taker::takeBackLastRun, queue::all, memory) { indexer.update(it) }
     return ListController(
         scope = scope,
         io = io,
@@ -52,14 +57,16 @@ fun listController(
                 steps = { stepStatuses(readSetupFacts(app), setup::refusals) },
                 toCheck = { memory.checks(settings.workOnExisting).size },
                 storageShort = short::isShort,
+                lastRunSongs = taker::songsOfLastRun,
             ),
-        builder = ListStateBuilder(memory::recall),
+        builder = ListStateBuilder(memory::recall, takenBack = memory::isTakenBack),
         fold = foldStore(app),
         aligning = AlignmentProgress.now,
         scan = scan::run,
         cancelAlignment = { AlignmentService.cancelIntent(app).send() },
         synchroniseNow = ManualSync.of(app, memory)::start,
         recordRefusal = setup::recordRefusal,
+        takeBackLastRun = lastRun::takeBack,
     )
 }
 

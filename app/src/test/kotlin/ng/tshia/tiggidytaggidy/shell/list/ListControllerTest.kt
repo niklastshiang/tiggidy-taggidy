@@ -45,6 +45,7 @@ class ListControllerTest {
     private var scanGate: CompletableDeferred<Unit>? = null
     private var scans = 0
     private var short = false
+    private var lastRunSongs = 0
     private var cancels = 0
     private var syncs = 0
     private val refusals = mutableListOf<SetupStep>()
@@ -64,6 +65,7 @@ class ListControllerTest {
                     settings = { SettingsSnapshot() },
                     steps = { steps },
                     storageShort = { short },
+                    lastRunSongs = { lastRunSongs },
                 ),
             builder = ListStateBuilder({ _, _ -> Memory.New }),
             fold = fold,
@@ -77,7 +79,22 @@ class ListControllerTest {
             synchroniseNow = { syncs++ },
             recordRefusal = { refusals += it },
             runs = runs,
+            takeBackLastRun = {
+                lastRunSongs = 0
+                LastRunResult(2, 1)
+            },
         )
+    }
+
+    @Test
+    fun theLastRunIsOfferedTakenBackAndItsResultIsSaid() {
+        lastRunSongs = 3
+        controller.reload()
+        assertEquals(3, controller.state.value!!.lastRunSongs)
+        assertNull(controller.state.value!!.lastRunResult)
+        controller.takeBackLastRun()
+        assertEquals(LastRunResult(2, 1), controller.state.value!!.lastRunResult)
+        assertEquals(0, controller.state.value!!.lastRunSongs)
     }
 
     @Test

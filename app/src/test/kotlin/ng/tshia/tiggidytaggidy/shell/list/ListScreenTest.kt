@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -61,6 +62,8 @@ class ListScreenTest {
         }
     }
 
+    private var lastRuns = 0
+
     private fun show(state: ListState, dark: Boolean = false) {
         compose.setContent {
             TiggidyTheme(darkTheme = dark) {
@@ -74,6 +77,7 @@ class ListScreenTest {
                     onFix = { fixed += it },
                     onCancel = { cancelled++ },
                     onStartSync = { syncs++ },
+                    onTakeBackLastRun = { lastRuns++ },
                 )
             }
         }
@@ -712,5 +716,56 @@ class ListScreenTest {
         compose
             .onNodeWithContentDescription("8 von 11 Punkten der Messlatte erfüllt")
             .assertExists()
+    }
+
+    @Test
+    fun withoutStepsOfALastRunTheListDoesNotOfferToTakeItBack() {
+        show(mainState().copy(progress = null))
+        compose.onAllNodesWithContentDescription("Take back the last run").assertCountEquals(0)
+    }
+
+    @Test
+    fun theLastRunIsTakenBackOnlyAfterTheDialogNamedItsSongs() {
+        show(mainState().copy(progress = null, lastRunSongs = 12))
+        compose.onNodeWithContentDescription("Take back the last run").performClick()
+        compose.onNodeWithText("Take back the last run?").assertExists()
+        compose
+            .onNodeWithText(
+                "12 songs become what they were before the last run. The app then leaves " +
+                    "them alone until you tap Retry on them.",
+            )
+            .assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+        assertEquals(0, lastRuns)
+        compose.onNodeWithContentDescription("Take back the last run").performClick()
+        compose.onNodeWithText("Take back").performClick()
+        assertEquals(1, lastRuns)
+        compose.onAllNodesWithText("Take back the last run?").assertCountEquals(0)
+    }
+
+    @Test
+    fun whatBecameOfTheLastRunIsSaidInOneLine() {
+        show(mainState().copy(progress = null, lastRunResult = LastRunResult(12, 1)))
+        compose.onNodeWithText("12 songs taken back, 1 could not be").assertExists()
+    }
+
+    @Test
+    fun aLastRunThatWentBackWholeSaysOnlyThat() {
+        show(mainState().copy(progress = null, lastRunResult = LastRunResult(1, 0)))
+        compose.onNodeWithText("1 song taken back").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
+    fun theLastRunIsInGermanToo() {
+        show(
+            mainState()
+                .copy(progress = null, lastRunSongs = 1, lastRunResult = LastRunResult(3, 2)),
+        )
+        compose
+            .onNodeWithText("3 Songs zurückgenommen, 2 ließen sich nicht zurücknehmen")
+            .assertExists()
+        compose.onNodeWithContentDescription("Letzten Lauf zurücknehmen").performClick()
+        compose.onNodeWithText("Letzten Lauf zurücknehmen?").assertExists()
     }
 }

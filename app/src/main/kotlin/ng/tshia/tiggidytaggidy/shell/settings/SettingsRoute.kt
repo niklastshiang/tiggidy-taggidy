@@ -59,6 +59,7 @@ fun SettingsRoute(
             onInterval = controller::setInterval,
             onDownload = controller::download,
             onDeleteModels = controller::deleteModels,
+            onDeleteUndo = controller::deleteUndo,
             onFix = { status -> controller.fix(status, launcher::launch) },
             modifier = modifier,
         )

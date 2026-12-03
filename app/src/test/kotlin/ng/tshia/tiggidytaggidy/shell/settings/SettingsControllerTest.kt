@@ -38,6 +38,7 @@ class SettingsControllerTest {
     private val intervals = mutableListOf<CheckInterval>()
     private var downloads = 0
     private var deletes = 0
+    private var undoDeletes = 0
     private val refusals = mutableListOf<SetupStep>()
 
     @Before
@@ -70,6 +71,7 @@ class SettingsControllerTest {
                     },
                     download = { downloads++ },
                     deleteModels = { deletes++ },
+                    deleteUndo = { undoDeletes++ },
                 ),
             fixes = FixTracker({ steps }, { refusals += it }),
         )
@@ -157,6 +159,16 @@ class SettingsControllerTest {
         controller.setInterval(CheckInterval.HOUR_12)
         assertEquals(listOf(CheckInterval.HOUR_12), intervals)
         assertEquals(CheckInterval.HOUR_12, controller.state.value!!.interval)
+    }
+
+    @Test
+    fun deletingTheUndoDataRunsItsActionAndBuildsAgain() {
+        controller.reload()
+        val before = reads
+        controller.deleteUndo()
+        assertEquals(1, undoDeletes)
+        assertEquals(0, deletes)
+        assertEquals(before + 1, reads)
     }
 
     @Test

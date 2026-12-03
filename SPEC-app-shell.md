@@ -161,7 +161,11 @@ missing item of the bar is marked as in the list. "Retry" shows for a song whose
 - **Undo** (owner, 2026-12-03; SPEC-undo, 10 to 12): a song the app wrote shows a card "Undo"
   with the day of the write and "Take back change", which asks once; what became of it is said
   on the card. A song taken back reads "Taken back. The app leaves this song alone." on its
-  lyrics card, not in the error colour, with Retry.
+  lyrics card, not in the error colour, with Retry. The list's bar has "Take back the last run"
+  (an icon, only while the last run has steps); its dialog names the number of songs, the result
+  is one line above the songs, and a song taken back reads "Lyrics: taken back" in its row. The
+  settings have a section "Undo": the room the undo data takes, or that there is none, and
+  "Delete undo data" behind a dialog.
 - **Retry** clears the song's memory in `pipeline` (nothing found, failed) and queues it again in
   `library`'s queue (`requeue`, its place by origin as before: new songs before existing ones); it
   takes effect at the next run, which the button starts at once

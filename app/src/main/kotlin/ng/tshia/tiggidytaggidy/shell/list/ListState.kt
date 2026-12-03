@@ -73,6 +73,13 @@ data class ListState(
     val emptyReason: EmptyReason? = null,
     /** The last write was refused for lack of room for the safety copy (library-15). */
     val storageShort: Boolean = false,
+    /** How many songs "Take back the last run" would take back; 0: it is not offered. */
+    val lastRunSongs: Int = 0,
+    /** What became of the last "Take back the last run" on this screen; null before the first. */
+    val lastRunResult: LastRunResult? = null,
 )
+
+/** [takenBack] songs are what they were before the last run, [not] could not be taken back. */
+data class LastRunResult(val takenBack: Int, val not: Int)
 
 internal fun AligningNow.toCard() = ProgressCard(title, n, m, done, total)

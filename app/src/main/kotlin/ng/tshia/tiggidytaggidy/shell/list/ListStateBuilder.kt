@@ -38,6 +38,10 @@ data class ListInput(
     val toCheck: Int = 0,
     /** The last write was refused for lack of room for the safety copy. */
     val storageShort: Boolean = false,
+    /** How many songs the last run's undo would take back. */
+    val lastRunSongs: Int = 0,
+    /** What became of the last "Take back the last run" on this screen. */
+    val lastRunResult: LastRunResult? = null,
 )
 
 /**
@@ -48,6 +52,8 @@ data class ListInput(
 class ListStateBuilder(
     private val recall: (Uri, FileStamp) -> Memory,
     private val clock: Clock = Clock.systemDefaultZone(),
+    /** Whether the memory of a song is that of a write the owner took back. */
+    private val takenBack: (Uri, FileStamp) -> Boolean = { _, _ -> false },
 ) {
     /** The list's state for [input]. */
     fun build(input: ListInput): ListState {
@@ -103,6 +109,8 @@ class ListStateBuilder(
             lyricsWanted = input.settings.lyricsWanted,
             emptyReason = emptyReason(input),
             storageShort = input.storageShort,
+            lastRunSongs = input.lastRunSongs,
+            lastRunResult = input.lastRunResult,
             existing =
                 ExistingPart(
                     input.existingFolded,
@@ -132,7 +140,7 @@ class ListStateBuilder(
         if (!lyricsOpen) return null
         val queued =
             song.uri in input.queued && (song.origin == Origin.NEW || input.settings.workOnExisting)
-        return lyricsLine(recall(song.uri, song.stamp), queued)
+        return lyricsLine(recall(song.uri, song.stamp), queued, takenBack(song.uri, song.stamp))
     }
 
     private fun row(song: IndexedSong, view: BarView, lyrics: LyricsLine?) =

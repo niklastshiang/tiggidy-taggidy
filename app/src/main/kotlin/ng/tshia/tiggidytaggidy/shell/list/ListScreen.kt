@@ -61,6 +61,7 @@ fun ListScreen(
     onCancel: () -> Unit,
     onStartSync: () -> Unit,
     modifier: Modifier = Modifier,
+    onTakeBackLastRun: () -> Unit = {},
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
     var syncing by remember { mutableStateOf(false) }
@@ -72,6 +73,17 @@ fun ListScreen(
                 onStartSync()
             },
             onDismiss = { syncing = false },
+        )
+    }
+    var takingBack by remember { mutableStateOf(false) }
+    if (takingBack) {
+        LastRunDialog(
+            state.lastRunSongs,
+            onConfirm = {
+                takingBack = false
+                onTakeBackLastRun()
+            },
+            onDismiss = { takingBack = false },
         )
     }
     explained?.let { MarksDialog(it.title, it.marks) { explained = null } }
@@ -88,6 +100,15 @@ fun ListScreen(
                 fontWeight = FontWeight(650),
                 letterSpacing = (-0.3).sp,
             )
+            if (state.lastRunSongs > 0) {
+                IconButton(onClick = { takingBack = true }) {
+                    Icon(
+                        painterResource(R.drawable.ic_undo),
+                        contentDescription = stringResource(R.string.last_run_button),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             IconButton(onClick = { syncing = true }) {
                 Icon(
                     painterResource(R.drawable.ic_sync),
@@ -111,7 +132,12 @@ fun ListScreen(
         val list = rememberLazyListState()
         val above =
             state.notices.size +
-                listOf(state.storageShort, state.emptyReason != null, state.progress != null)
+                listOf(
+                        state.storageShort,
+                        state.lastRunResult != null,
+                        state.emptyReason != null,
+                        state.progress != null,
+                    )
                     .count { it }
         LaunchedEffect(above) {
             if (list.firstVisibleItemIndex <= 1 && list.firstVisibleItemScrollOffset == 0) {
@@ -125,6 +151,7 @@ fun ListScreen(
                         key(notice.step) { Notice(notice, state.waitingForAlignment, onFix) }
                     }
                     if (state.storageShort) StorageShortNotice()
+                    state.lastRunResult?.let { result -> LastRunLine(result) }
                     state.emptyReason?.let { reason -> EmptyText(reason) }
                     state.progress?.let { card -> ProgressCard(card, onCancel) }
                 }

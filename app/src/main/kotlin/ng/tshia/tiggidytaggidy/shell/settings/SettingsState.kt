@@ -65,6 +65,10 @@ data class SettingsState(
     val modelsOnDisk: Boolean,
     /** The requirements of the setup (without the models) with their state and fix. */
     val requirements: List<StepStatus>,
+    /** How many writes can still be taken back; 0: there is no undo data. */
+    val undoSteps: Int = 0,
+    /** The room the undo data takes. */
+    val undoBytes: Long = 0,
 )
 
 /** The values one [SettingsState] is built from; none of them needs Android. */
@@ -75,6 +79,8 @@ data class SettingsInput(
     val consented: Boolean,
     val manifest: Manifest,
     val steps: List<StepStatus>,
+    val undoSteps: Int = 0,
+    val undoBytes: Long = 0,
 )
 
 private fun groupOf(file: String) =
@@ -132,5 +138,7 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
                 }
             },
         requirements = input.steps.filter { it.step != SetupStep.MODELS },
+        undoSteps = input.undoSteps,
+        undoBytes = input.undoBytes,
     )
 }

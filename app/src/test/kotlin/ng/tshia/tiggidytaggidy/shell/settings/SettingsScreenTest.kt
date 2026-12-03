@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
@@ -97,6 +98,8 @@ class SettingsScreenTest {
             requirements = requirements,
         )
 
+    private var undoDeletes = 0
+
     private fun show(state: SettingsState, dark: Boolean = false) {
         compose.setContent {
             TiggidyTheme(darkTheme = dark) {
@@ -114,6 +117,7 @@ class SettingsScreenTest {
                     onDownload = { downloads++ },
                     onDeleteModels = { deletes++ },
                     onFix = { fixed += it },
+                    onDeleteUndo = { undoDeletes++ },
                 )
             }
         }
@@ -663,5 +667,56 @@ class SettingsScreenTest {
                 .onNodeWithContentDescription("Eigene Farbe")
                 .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, name))
         }
+    }
+
+    @Test
+    fun withoutUndoDataTheSectionSaysSoAndOffersNoDelete() {
+        show(state())
+        compose.onNodeWithText("Undo").assertExists()
+        compose.onNodeWithText("No undo data. Nothing can be taken back.").assertExists()
+        compose.onAllNodesWithText("Delete undo data").assertCountEquals(0)
+    }
+
+    @Test
+    fun theUndoSectionSaysTheRoomAndDeletesOnlyAfterTheDialog() {
+        val bytes = 216_000_000L
+        show(state().copy(undoSteps = 40, undoBytes = bytes))
+        compose
+            .onNodeWithText("The data for taking changes back takes ${size(bytes)}.")
+            .assertExists()
+        compose.onNodeWithText("Delete undo data").performScrollTo().performClick()
+        compose.onNodeWithText("Delete the undo data?").assertExists()
+        compose
+            .onNodeWithText(
+                "${size(bytes)} are freed. What the app changed so far can no longer be " +
+                    "taken back.",
+            )
+            .assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+        assertEquals(0, undoDeletes)
+        compose.onNodeWithText("Delete undo data").performClick()
+        compose.onNodeWithText("Delete").performClick()
+        assertEquals(1, undoDeletes)
+        assertEquals(0, deletes)
+        compose.onAllNodesWithText("Delete the undo data?").assertCountEquals(0)
+    }
+
+    @Test
+    fun aStepWithoutAPartStillCountsAsUndoData() {
+        show(state().copy(undoSteps = 1, undoBytes = 0))
+        compose.onNodeWithText("Delete undo data").assertExists()
+        compose.onAllNodesWithText("No undo data. Nothing can be taken back.").assertCountEquals(0)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
+    fun theUndoSectionIsInGermanToo() {
+        show(state().copy(undoSteps = 2, undoBytes = 1_000_000L))
+        compose.onNodeWithText("Rückgängig").assertExists()
+        compose
+            .onNodeWithText("Die Daten zum Zurücknehmen belegen ${size(1_000_000L)}.")
+            .assertExists()
+        compose.onNodeWithText("Rückgängig-Daten löschen").performScrollTo().performClick()
+        compose.onNodeWithText("Rückgängig-Daten löschen?").assertExists()
     }
 }
