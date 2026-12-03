@@ -7,7 +7,9 @@ import ng.tshia.tiggidytaggidy.debug.debugSinkSwitch
 /** The debug sink while the debug switch is on, else null (the regular sink takes the songs). */
 fun variantSongSink(context: Context): SongSink? =
     if (debugSinkSwitch(context).on) {
-        DebugSongSink(MediaLibrary(MediaStoreFiles(context)))
+        DebugSongSink(
+            MediaLibrary(MediaStoreFiles(context), SongQueue(QueueDatabase.shared(context))),
+        )
     } else {
         null
     }

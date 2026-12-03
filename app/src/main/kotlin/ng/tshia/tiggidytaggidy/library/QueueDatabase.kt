@@ -7,7 +7,8 @@ import android.database.sqlite.SQLiteOpenHelper
 /**
  * SQLite file behind the song queue and `pipeline`'s memory; a null [name] gives an in-memory
  * database. Version 2 (pipeline-2) adds the `pipeline` table, version 3 (app-shell-2) the
- * `song_index` table, version 4 its `read_version` column.
+ * `song_index` table, version 4 its `read_version` column, version 5 (library-12) the `kept_*`
+ * columns of `songs`: the file stamp the app's own write left.
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -24,7 +25,10 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 duration_ms INTEGER,
                 generation_added INTEGER,
                 origin TEXT NOT NULL,
-                state TEXT NOT NULL
+                state TEXT NOT NULL,
+                kept_size INTEGER,
+                kept_date_modified INTEGER,
+                kept_generation_modified INTEGER
             )
             """
                 .trimIndent(),
@@ -42,6 +46,11 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
             createIndex(db)
         } else if (oldVersion < 4) {
             db.execSQL("ALTER TABLE song_index ADD COLUMN read_version INTEGER NOT NULL DEFAULT 1")
+        }
+        if (oldVersion < 5) {
+            for (column in listOf("size", "date_modified", "generation_modified")) {
+                db.execSQL("ALTER TABLE songs ADD COLUMN kept_$column INTEGER")
+            }
         }
     }
 
@@ -121,7 +130,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 4
+        private const val VERSION = 5
 
         @Volatile private var shared: QueueDatabase? = null
 

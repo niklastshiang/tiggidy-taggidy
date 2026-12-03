@@ -281,6 +281,38 @@ class SongIndexTest {
     }
 
     @Test
+    fun theUpgradeFromVersionFourKeepsEverythingAndLeavesNoKeptStamps() {
+        val file = freshFile()
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { v4 ->
+            createVersionOne(v4)
+            createPipelineTable(v4)
+            v4.execSQL(
+                "INSERT INTO pipeline VALUES ('${uri(1)}', 1000, 1700000000, 42, " +
+                    "'waiting', 0, 0, 'words', 1)",
+            )
+            createVersionThreeIndex(v4)
+            v4.execSQL("ALTER TABLE song_index ADD COLUMN read_version INTEGER NOT NULL DEFAULT 1")
+            v4.execSQL(
+                "INSERT INTO song_index (uri, size, date_modified, generation_modified, " +
+                    "display_name, duration_ms, has_cover, lyrics, codec, light, date_added, " +
+                    "origin, read_version) VALUES ('${uri(1)}', 1000, 1700000000, 42, " +
+                    "'song1.mp3', 1, 0, 'NONE', 'MP3', 'GREEN', 5, 'NEW', 1)",
+            )
+            v4.version = 4
+        }
+        val upgraded = QueueDatabase(context, name)
+        db = upgraded
+        assertKept(upgraded)
+        assertEquals(1, count(upgraded.readableDatabase, "song_index"))
+        assertEquals(1, SongIndex(upgraded).readVersionOf(uri(1)))
+        val queue = SongQueue(upgraded)
+        assertNull(queue.keptStamp(uri(1)))
+        queue.keep(uri(1), stamp)
+        assertEquals(stamp, queue.keptStamp(uri(1)))
+        assertEquals(listOf(song(1)), queue.next(10))
+    }
+
+    @Test
     fun theUpgradeFromVersionThreeKeepsEverythingAndMarksOldRowsVersionOne() {
         val file = freshFile()
         SQLiteDatabase.openOrCreateDatabase(file, null).use { v3 ->

@@ -45,7 +45,7 @@ fun songController(
                 settings = settings::snapshot,
             ),
         builder = SongStateBuilder(memory::recall),
-        covers = LibraryCoverSource(MediaLibrary(MediaStoreFiles(app))),
+        covers = LibraryCoverSource(MediaLibrary(MediaStoreFiles(app), queue)),
         decode = ::decodeCover,
         retry = retry::retry,
     )

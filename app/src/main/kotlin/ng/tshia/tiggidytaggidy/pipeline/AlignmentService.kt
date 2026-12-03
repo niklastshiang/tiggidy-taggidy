@@ -19,6 +19,7 @@ import ng.tshia.tiggidytaggidy.core.alignLyrics
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
 import ng.tshia.tiggidytaggidy.library.readBatteryPercent
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
@@ -90,7 +91,10 @@ open class AlignmentService : Service() {
         manual: Boolean,
     ): AlignmentLoop =
         AlignmentLoop(
-            IndexingLibrary(MediaLibrary(MediaStoreFiles(this)), songIndexer(this)),
+            IndexingLibrary(
+                MediaLibrary(MediaStoreFiles(this), SongQueue(QueueDatabase.shared(this))),
+                songIndexer(this),
+            ),
             PipelineMemory(QueueDatabase.shared(this)),
             coreAligner(File(filesDir, "models")),
             { readPluggedIn(this) },

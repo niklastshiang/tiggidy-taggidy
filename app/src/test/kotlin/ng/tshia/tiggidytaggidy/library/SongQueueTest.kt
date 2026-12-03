@@ -241,6 +241,83 @@ class SongQueueTest {
         assertEquals(QueueState.DONE, queue.state(song(3, 3)))
     }
 
+    private val own = FileStamp(5_000, 1_700_000_000, 80)
+
+    private fun stampsOf(vararg pairs: Pair<Song, FileStamp>) = pairs.associate { (song, stamp) ->
+        song.uri to stamp
+    }
+
+    private fun doneWithKeptStamp(id: Int = 1) {
+        queue.enqueue(primary, listOf(song(id, 5)), 5)
+        queue.markDone(song(id, 5))
+        queue.keep(song(id, 5).uri, own)
+    }
+
+    @Test
+    fun aKeptStampRoundTripsAndNullClearsIt() {
+        queue.enqueue(primary, listOf(song(1, 5)), 5)
+        assertNull(queue.keptStamp(song(1, 5).uri))
+        queue.keep(song(1, 5).uri, own)
+        assertEquals(own, queue.keptStamp(song(1, 5).uri))
+        queue.keep(song(1, 5).uri, null)
+        assertNull(queue.keptStamp(song(1, 5).uri))
+        queue.keep(song(9, 5).uri, own)
+        assertNull(queue.keptStamp(song(9, 5).uri))
+    }
+
+    @Test
+    fun aDoneSongWhoseStampIsTheKeptOneStaysDoneAmongTheChangedRows() {
+        doneWithKeptStamp()
+        queue.enqueue(primary, listOf(song(1, 5)), 9, stampsOf(song(1, 5) to own))
+        assertEquals(QueueState.DONE, queue.state(song(1, 5)))
+        assertEquals(0, queue.queuedCount())
+        assertEquals(9L, queue.storedGeneration(primary))
+    }
+
+    @Test
+    fun aDoneSongWhoseStampDiffersInAnyPartIsQueuedAgain() {
+        val foreign =
+            listOf(
+                own.copy(size = own.size + 1),
+                own.copy(dateModified = own.dateModified + 1),
+                own.copy(generationModified = own.generationModified + 1),
+            )
+        for ((i, stamp) in foreign.withIndex()) {
+            val id = i + 1
+            doneWithKeptStamp(id)
+            val origin = queue.origin(song(id, 5))
+            queue.enqueue(primary, listOf(song(id, 5)), 9, stampsOf(song(id, 5) to stamp))
+            assertEquals("variant $i", QueueState.QUEUED, queue.state(song(id, 5)))
+            assertEquals(origin, queue.origin(song(id, 5)))
+        }
+    }
+
+    @Test
+    fun aDoneSongWithoutAKeptStampIsQueuedAgainAsBefore() {
+        queue.enqueue(primary, listOf(song(1, 5)), 5)
+        queue.markDone(song(1, 5))
+        queue.enqueue(primary, listOf(song(1, 5)), 9, stampsOf(song(1, 5) to own))
+        assertEquals(QueueState.QUEUED, queue.state(song(1, 5)))
+    }
+
+    @Test
+    fun aDoneSongWhoseCurrentStampIsUnknownIsQueuedAgain() {
+        doneWithKeptStamp()
+        queue.enqueue(primary, listOf(song(1, 5)), 9)
+        assertEquals(QueueState.QUEUED, queue.state(song(1, 5)))
+    }
+
+    @Test
+    fun theKeptStampOnlyHoldsBackASongThatIsDone() {
+        queue.enqueue(primary, listOf(song(1, 5), song(2, 6)), 6)
+        queue.markSkipped(song(1, 5))
+        queue.keep(song(1, 5).uri, own)
+        queue.keep(song(2, 6).uri, own)
+        queue.enqueue(primary, listOf(song(1, 5), song(2, 6)), 9, stampsOf(song(1, 5) to own))
+        assertEquals(QueueState.SKIPPED, queue.state(song(1, 5)))
+        assertEquals(QueueState.QUEUED, queue.state(song(2, 6)))
+    }
+
     private fun remember(vararg ids: Int) {
         for (id in ids) {
             db.writableDatabase.execSQL(

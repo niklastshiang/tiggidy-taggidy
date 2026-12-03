@@ -28,7 +28,7 @@ fun songIndexer(context: Context): SongIndexer {
     val files = MediaStoreFiles(context)
     val sizePx = (THUMBNAIL_DP * context.resources.displayMetrics.density).toInt()
     return SongIndexer(
-        MediaLibrary(files),
+        MediaLibrary(files, queue),
         SongIndex(database),
         CacheThumbnails(thumbnailFolder(context), sizePx),
         files::stamp,

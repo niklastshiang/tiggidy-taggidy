@@ -112,7 +112,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     private val pipeline by lazy {
         val lrclib = LrclibClient(HttpLrclibHttp())
         Pipeline(
-            IndexingLibrary(MediaLibrary(MediaStoreFiles(context)), indexer),
+            IndexingLibrary(MediaLibrary(MediaStoreFiles(context), queue), indexer),
             lrclib::lookup,
             memory,
             lyricsWanted = { settingsStore(context).lyricsWanted },

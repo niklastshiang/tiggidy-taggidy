@@ -22,6 +22,15 @@ import kotlinx.coroutines.delay
  */
 data class FileStamp(val size: Long, val dateModified: Long, val generationModified: Long)
 
+/**
+ * Where [MediaLibrary] keeps a song's [FileStamp] as its own write left it (SPEC-library, "The
+ * app's own write does not queue the song again"); [SongQueue] keeps it on the song's queue row.
+ * Null clears the kept stamp.
+ */
+fun interface WrittenStamps {
+    fun keep(uri: Uri, stamp: FileStamp?)
+}
+
 /** A song opened read-only, with its [stamp] at that moment; [close] closes the descriptor. */
 class OpenedSong(val song: Song, val descriptor: ParcelFileDescriptor, val stamp: FileStamp) :
     Closeable {
@@ -120,9 +129,15 @@ interface MediaFiles {
     fun updateLrc(uri: Uri, text: String)
 }
 
-/** [Library] on top of [MediaFiles]; [pause] waits between tries to open for writing. */
+/**
+ * [Library] on top of [MediaFiles]; [pause] waits between tries to open for writing. After every
+ * successful write the file's new stamp goes to [stamps], so no caller can forget it; [settle]
+ * waits for the media index to report the write (see [keepStampOfWrite]).
+ */
 class MediaLibrary(
     private val files: MediaFiles,
+    private val stamps: WrittenStamps,
+    private val settle: suspend (Long) -> Unit = { delay(it) },
     private val pause: suspend (Long) -> Unit = { delay(it) },
 ) : Library {
 
@@ -167,7 +182,7 @@ class MediaLibrary(
     private suspend fun writeOne(result: SongResult): WriteResult {
         val uri = result.song.uri
         val descriptor = openWithRetries(uri) ?: return WriteResult.REFUSED
-        return descriptor.use {
+        val written = descriptor.use {
             val now = files.stamp(uri)
             when {
                 now == null -> WriteResult.GONE
@@ -175,6 +190,30 @@ class MediaLibrary(
                 else -> edit(result, descriptor)
             }
         }
+        if (written == WriteResult.WRITTEN) keepStampOfWrite(uri, result.stamp)
+        return written
+    }
+
+    /**
+     * Keeps the stamp the write left, read after the descriptor is closed (the media index learns
+     * of a write when the file is closed, so earlier the row still shows the old file). The row may
+     * need a moment: while the stamp is still [before] it is read again, up to [STAMP_TRIES] times.
+     * A stamp that never moves, or a file that is gone, keeps null, which clears an older stamp and
+     * leaves the song behaving as before. A stamp read too early only differs from the final one,
+     * which queues the song again: a false "changed", never a false "unchanged".
+     */
+    private suspend fun keepStampOfWrite(uri: Uri, before: FileStamp) {
+        var after: FileStamp? = null
+        for (attempt in 1..STAMP_TRIES) {
+            val now = files.stamp(uri)
+            if (now == null) break
+            if (now != before) {
+                after = now
+                break
+            }
+            if (attempt < STAMP_TRIES) settle(STAMP_RETRY_MS)
+        }
+        stamps.keep(uri, after)
     }
 
     private fun edit(result: SongResult, descriptor: ParcelFileDescriptor): WriteResult =
@@ -203,6 +242,8 @@ class MediaLibrary(
         const val TAG = "TiggidyLibrary"
         const val TRIES = 10
         const val RETRY_MS = 1000L
+        const val STAMP_TRIES = 4
+        const val STAMP_RETRY_MS = 250L
     }
 }
 

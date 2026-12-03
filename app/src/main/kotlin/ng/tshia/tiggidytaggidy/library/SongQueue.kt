@@ -19,7 +19,7 @@ enum class QueueState {
 }
 
 /** The persistent song queue: new songs first, then the backlog (SPEC-library). */
-class SongQueue(private val db: QueueDatabase) {
+class SongQueue(private val db: QueueDatabase) : WrittenStamps {
 
     /** The generation stored for [volume], or null when it was never filled. */
     fun storedGeneration(volume: String): Long? =
@@ -32,14 +32,21 @@ class SongQueue(private val db: QueueDatabase) {
      * transaction. The first fill is all backlog; on later fills every song whose URI is unknown is
      * new, whatever its generationAdded (a download that was pending in an earlier run). A known
      * URI whose song is done is queued again, its origin kept: its file changed, and `pipeline`
-     * looks at it once more (SPEC-library, "A known song whose file changed"). Queued and skipped
-     * songs stay as they are.
+     * looks at it once more (SPEC-library, "A known song whose file changed"), unless its current
+     * stamp in [stamps] is the one the app's own write left (see [keep]). A song without a kept
+     * stamp, or without a current one in [stamps], is queued again. Queued and skipped songs stay
+     * as they are.
      */
-    fun enqueue(volume: String, songs: List<Song>, newGeneration: Long) {
+    fun enqueue(
+        volume: String,
+        songs: List<Song>,
+        newGeneration: Long,
+        stamps: Map<Uri, FileStamp> = emptyMap(),
+    ) {
         db.writableDatabase.transaction {
             val stored = storedGeneration(volume)
             val origin = if (stored == null) Origin.BACKLOG else Origin.NEW
-            for (song in songs) insert(this, volume, song, origin)
+            for (song in songs) insert(this, volume, song, origin, stamps[song.uri])
             val row = ContentValues()
             row.put("volume", volume)
             row.put("generation", newGeneration)
@@ -173,7 +180,38 @@ class SongQueue(private val db: QueueDatabase) {
                 it.getInt(0)
             }
 
-    private fun insert(writable: SQLiteDatabase, volume: String, song: Song, origin: Origin) {
+    /**
+     * Keeps [stamp], the file's stamp as the app's own write left it, on the row of [uri]; null
+     * clears it. A song the queue does not know keeps nothing.
+     */
+    override fun keep(uri: Uri, stamp: FileStamp?) {
+        val row = ContentValues()
+        row.put("kept_size", stamp?.size)
+        row.put("kept_date_modified", stamp?.dateModified)
+        row.put("kept_generation_modified", stamp?.generationModified)
+        db.writableDatabase.update("songs", row, "uri = ?", arrayOf(uri.toString()))
+    }
+
+    /** The stamp kept for [uri] by [keep], or null when there is none. */
+    fun keptStamp(uri: Uri): FileStamp? =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT kept_size, kept_date_modified, kept_generation_modified " +
+                    "FROM songs WHERE uri = ? AND kept_size IS NOT NULL",
+                arrayOf(uri.toString()),
+            )
+            .use {
+                if (it.moveToFirst()) FileStamp(it.getLong(0), it.getLong(1), it.getLong(2))
+                else null
+            }
+
+    private fun insert(
+        writable: SQLiteDatabase,
+        volume: String,
+        song: Song,
+        origin: Origin,
+        current: FileStamp?,
+    ) {
         val row = ContentValues()
         row.put("uri", song.uri.toString())
         row.put("volume", volume)
@@ -189,11 +227,25 @@ class SongQueue(private val db: QueueDatabase) {
         if (inserted == -1L) {
             val again = ContentValues()
             again.put("state", QueueState.QUEUED.name)
+            // IS NOT compares with NULL as a value: a row without a kept stamp is queued again.
+            val unlessOwn =
+                if (current == null) ""
+                else
+                    " AND (kept_size IS NOT ? OR kept_date_modified IS NOT ? OR " +
+                        "kept_generation_modified IS NOT ?)"
+            val args =
+                listOfNotNull(
+                    song.uri.toString(),
+                    QueueState.DONE.name,
+                    current?.size?.toString(),
+                    current?.dateModified?.toString(),
+                    current?.generationModified?.toString(),
+                )
             writable.update(
                 "songs",
                 again,
-                "uri = ? AND state = ?",
-                arrayOf(song.uri.toString(), QueueState.DONE.name),
+                "uri = ? AND state = ?$unlessOwn",
+                args.toTypedArray(),
             )
         }
     }

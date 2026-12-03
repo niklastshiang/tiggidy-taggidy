@@ -93,7 +93,7 @@ class QueueDebugActivity : ComponentActivity() {
             val result = runBlocking {
                 runTestWrite(
                     queue.next(1).firstOrNull(),
-                    MediaLibrary(MediaStoreFiles(this@QueueDebugActivity)),
+                    MediaLibrary(MediaStoreFiles(this@QueueDebugActivity), queue),
                 )
             }
             runOnUiThread { testWriteResult = result }
@@ -103,7 +103,7 @@ class QueueDebugActivity : ComponentActivity() {
 
     private fun probe() {
         Thread {
-            val library = MediaLibrary(MediaStoreFiles(this@QueueDebugActivity))
+            val library = MediaLibrary(MediaStoreFiles(this@QueueDebugActivity), queue)
             val lines =
                 probeTestSongs(queue.next(LIMIT)) { song ->
                     library.openForReading(song).use { probeAudio(it.descriptor.fd) }

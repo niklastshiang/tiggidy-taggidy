@@ -119,8 +119,19 @@ class MediaStoreSourceTest {
     fun rowsAreMappedWithNullColumnsAsEmptyOrZero() {
         provider.cursorRows =
             listOf(
-                arrayOf(5L, "Music/", "a.mp3", "audio/mpeg", 1234L, 3L, 0),
-                arrayOf(6L, null, null, null, null, 4L, 1),
+                arrayOf(
+                    5L,
+                    "Music/",
+                    "a.mp3",
+                    "audio/mpeg",
+                    1234L,
+                    3L,
+                    0,
+                    4_000L,
+                    1_700_000_000L,
+                    21L,
+                ),
+                arrayOf(6L, null, null, null, null, 4L, 1, 0L, 0L, 0L),
             )
         val rows = source.rowsModifiedAbove("v2", null)
         assertEquals(
@@ -128,10 +139,22 @@ class MediaStoreSourceTest {
             rows[0].uri,
         )
         assertEquals(
-            MediaRow(rows[0].uri, "Music/", "a.mp3", "audio/mpeg", 1234L, 3L, false),
+            MediaRow(
+                rows[0].uri,
+                "Music/",
+                "a.mp3",
+                "audio/mpeg",
+                1234L,
+                3L,
+                false,
+                FileStamp(4_000L, 1_700_000_000L, 21L),
+            ),
             rows[0],
         )
-        assertEquals(MediaRow(rows[1].uri, "", "", "", 0L, 4L, true), rows[1])
+        assertEquals(
+            MediaRow(rows[1].uri, "", "", "", 0L, 4L, true, FileStamp(0L, 0L, 0L)),
+            rows[1],
+        )
     }
 
     @Test
@@ -150,6 +173,9 @@ class MediaStoreSourceTest {
                 MediaStore.Audio.Media.DURATION,
                 MediaStore.Audio.Media.GENERATION_ADDED,
                 MediaStore.Audio.Media.IS_PENDING,
+                MediaStore.Audio.Media.SIZE,
+                MediaStore.Audio.Media.DATE_MODIFIED,
+                MediaStore.Audio.Media.GENERATION_MODIFIED,
             ),
             provider.projection!!.toList(),
         )

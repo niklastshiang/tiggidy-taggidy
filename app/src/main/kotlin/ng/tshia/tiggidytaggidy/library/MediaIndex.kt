@@ -16,6 +16,8 @@ data class MediaRow(
     val durationMs: Long,
     val generationAdded: Long,
     val isPending: Boolean,
+    /** SIZE, DATE_MODIFIED and GENERATION_MODIFIED of the row; null when not known. */
+    val stamp: FileStamp? = null,
 )
 
 /** Where [MediaIndex] reads the media index from. */
@@ -45,21 +47,22 @@ class MediaIndex(private val source: MediaSource, private val queue: SongQueue) 
         for (volume in source.volumes()) {
             val generation = source.generation(volume)
             val stored = queue.storedGeneration(volume)
-            val songs =
-                source
-                    .rowsModifiedAbove(volume, stored)
-                    .filter { inScope(it.relativePath, it.mimeType, it.isPending) }
-                    .map {
-                        Song(
-                            it.uri,
-                            it.relativePath,
-                            it.displayName,
-                            it.mimeType,
-                            it.durationMs,
-                            it.generationAdded,
-                        )
-                    }
-            queue.enqueue(volume, songs, generation)
+            val rows =
+                source.rowsModifiedAbove(volume, stored).filter {
+                    inScope(it.relativePath, it.mimeType, it.isPending)
+                }
+            val songs = rows.map {
+                Song(
+                    it.uri,
+                    it.relativePath,
+                    it.displayName,
+                    it.mimeType,
+                    it.durationMs,
+                    it.generationAdded,
+                )
+            }
+            val stamps = rows.mapNotNull { row -> row.stamp?.let { row.uri to it } }.toMap()
+            queue.enqueue(volume, songs, generation, stamps)
             addAll(songs)
         }
     }
@@ -105,6 +108,7 @@ class MediaStoreSource(private val context: Context) : MediaSource {
                             rows.getLong(4),
                             rows.getLong(5),
                             rows.getInt(6) != 0,
+                            FileStamp(rows.getLong(7), rows.getLong(8), rows.getLong(9)),
                         ),
                     )
                 }
@@ -135,6 +139,9 @@ class MediaStoreSource(private val context: Context) : MediaSource {
                 MediaStore.Audio.Media.DURATION,
                 MediaStore.Audio.Media.GENERATION_ADDED,
                 MediaStore.Audio.Media.IS_PENDING,
+                MediaStore.Audio.Media.SIZE,
+                MediaStore.Audio.Media.DATE_MODIFIED,
+                MediaStore.Audio.Media.GENERATION_MODIFIED,
             )
     }
 }

@@ -60,6 +60,7 @@ class MediaIndexTest {
         path: String = "Music/",
         mime: String = "audio/mpeg",
         pending: Boolean = false,
+        stamp: FileStamp? = null,
     ) =
         MediaRow(
             Uri.parse("content://media/external/audio/media/$id"),
@@ -69,6 +70,7 @@ class MediaIndexTest {
             1_000L * id,
             generation,
             pending,
+            stamp,
         )
 
     private fun song(id: Int, generation: Long) =
@@ -121,6 +123,25 @@ class MediaIndexTest {
         assertEquals(Origin.NEW, queue.origin(song(2, 3)))
         assertEquals(Origin.BACKLOG, queue.origin(song(1, 2)))
         assertEquals(9L, queue.storedGeneration(primary))
+    }
+
+    @Test
+    fun aDoneSongKeepingItsOwnWritesStampIsNotQueuedAgainButAForeignChangeIs() {
+        val own = FileStamp(5_000, 1_700_000_000, 80)
+        source.generations[primary] = 5
+        source.rows[primary] = listOf(row(1, 3), row(2, 3))
+        index.refresh()
+        queue.markDone(song(1, 3))
+        queue.markDone(song(2, 3))
+        queue.keep(song(1, 3).uri, own)
+        queue.keep(song(2, 3).uri, own)
+
+        source.generations[primary] = 9
+        source.rows[primary] =
+            listOf(row(1, 3, stamp = own), row(2, 3, stamp = own.copy(generationModified = 90)))
+        index.refresh()
+        assertEquals(QueueState.DONE, queue.state(song(1, 3)))
+        assertEquals(QueueState.QUEUED, queue.state(song(2, 3)))
     }
 
     @Test

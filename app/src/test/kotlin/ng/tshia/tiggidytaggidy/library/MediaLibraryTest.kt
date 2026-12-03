@@ -16,6 +16,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.shadows.ShadowLog
 
 private class FakeFiles(private val folder: TemporaryFolder) : MediaFiles {
@@ -88,7 +89,12 @@ class MediaLibraryTest {
 
     private val files by lazy { FakeFiles(folder) }
     private val pauses = mutableListOf<Long>()
-    private val library by lazy { MediaLibrary(files) { pauses += it } }
+    private val kept = mutableMapOf<Uri, FileStamp?>()
+    private val settles = mutableListOf<Long>()
+    private val keeper = WrittenStamps { uri, stamp -> kept[uri] = stamp }
+    private val library by lazy {
+        MediaLibrary(files, keeper, settle = { settles += it }) { pauses += it }
+    }
     private val stamp = FileStamp(100, 200, 300)
 
     private fun song(id: Int) =
@@ -140,6 +146,128 @@ class MediaLibraryTest {
         assertEquals(emptyList<Long>(), pauses)
     }
 
+    private val afterWrite = FileStamp(130, 201, 301)
+
+    @Test
+    fun afterAWriteTheStampAsTheWriteLeftItIsKept() = runBlocking {
+        present(1)
+        val outcome = library.write(listOf(result(1) { files.stamps[song(1).uri] = afterWrite }))
+        assertEquals(WriteResult.WRITTEN, outcome.results.getValue(song(1).uri))
+        assertEquals(mapOf<Uri, FileStamp?>(song(1).uri to afterWrite), kept)
+        assertEquals(emptyList<Long>(), settles)
+    }
+
+    @Test
+    fun theStampIsReadAfterTheDescriptorIsClosed() = runBlocking {
+        present(1)
+        var open: Boolean? = null
+        val spy =
+            object : MediaFiles by files {
+                override fun stamp(uri: Uri): FileStamp? {
+                    open = files.opened.any { !closed(it) }
+                    return files.stamp(uri)
+                }
+            }
+        MediaLibrary(spy, keeper, settle = {}).write(listOf(result(1)))
+        assertEquals(false, open)
+    }
+
+    @Test
+    fun aStampThatNeedsAMomentToChangeIsWaitedFor() = runBlocking {
+        present(1)
+        var polls = 0
+        val late =
+            MediaLibrary(
+                files,
+                keeper,
+                settle = {
+                    settles += it
+                    if (++polls == 2) files.stamps[song(1).uri] = afterWrite
+                },
+            )
+        late.write(listOf(result(1)))
+        assertEquals(listOf(250L, 250L), settles)
+        assertEquals(mapOf<Uri, FileStamp?>(song(1).uri to afterWrite), kept)
+    }
+
+    @Test
+    fun aStampThatDoesNotChangeKeepsNothingAndClearsAnOlderOne() = runBlocking {
+        present(1)
+        kept[song(1).uri] = FileStamp(1, 1, 1)
+        library.write(listOf(result(1)))
+        assertEquals(listOf(250L, 250L, 250L), settles)
+        assertEquals(mapOf<Uri, FileStamp?>(song(1).uri to null), kept)
+    }
+
+    @Test
+    fun aSongThatVanishesAfterTheWriteKeepsNothing() = runBlocking {
+        present(1)
+        library.write(listOf(result(1) { files.stamps[song(1).uri] = null }))
+        assertEquals(mapOf<Uri, FileStamp?>(song(1).uri to null), kept)
+    }
+
+    @Test
+    fun nothingIsKeptForSongsThatWereNotWritten() = runBlocking {
+        files.stamps[song(1).uri] = stamp.copy(size = 1)
+        files.stamps[song(2).uri] = null
+        present(3, 4)
+        files.refusals[song(3).uri] = null
+        library.write(
+            listOf(result(1), result(2), result(3), result(4) { error("the edit failed") }),
+        )
+        assertEquals(emptyMap<Uri, FileStamp?>(), kept)
+    }
+
+    @Test
+    fun theDefaultSettleReallyWaits() = runBlocking {
+        present(1)
+        val start = System.nanoTime()
+        MediaLibrary(files, keeper).write(listOf(result(1)))
+        assertTrue(System.nanoTime() - start >= 700_000_000L)
+        assertEquals(mapOf<Uri, FileStamp?>(song(1).uri to null), kept)
+    }
+
+    @Test
+    fun anOwnWriteIsNotQueuedAgainByTheNextRunButAForeignChangeAfterItIs() = runBlocking {
+        val queueDb = QueueDatabase(RuntimeEnvironment.getApplication(), null)
+        val queue = SongQueue(queueDb)
+        val uri = song(1).uri
+        val known = song(1)
+        queue.enqueue("external_primary", listOf(known), 5)
+        present(1)
+        MediaLibrary(files, queue, settle = {})
+            .write(listOf(result(1) { files.stamps[uri] = afterWrite }))
+        queue.markDone(known)
+
+        fun media(stamp: FileStamp) =
+            object : MediaSource {
+                override fun volumes() = setOf("external_primary")
+
+                override fun generation(volume: String) = 9L
+
+                override fun rowsModifiedAbove(volume: String, generation: Long?) =
+                    listOf(
+                        MediaRow(
+                            uri,
+                            known.relativePath,
+                            known.displayName,
+                            known.mimeType,
+                            known.durationMs,
+                            known.generationAdded,
+                            false,
+                            stamp,
+                        ),
+                    )
+
+                override fun exists(uri: Uri) = true
+            }
+        MediaIndex(media(afterWrite), queue).refresh()
+        assertEquals(QueueState.DONE, queue.state(known))
+        MediaIndex(media(afterWrite.copy(generationModified = 400)), queue).refresh()
+        assertEquals(QueueState.QUEUED, queue.state(known))
+        queueDb.close()
+    }
+
     @Test
     fun aChangedStampIsNotEditedAndTheDescriptorIsClosed() = runBlocking {
         val variants =
@@ -188,7 +316,7 @@ class MediaLibraryTest {
         present(1)
         files.refusals[song(1).uri] = 1
         val start = System.nanoTime()
-        val outcome = MediaLibrary(files).write(listOf(result(1)))
+        val outcome = MediaLibrary(files, keeper).write(listOf(result(1)))
         assertEquals(mapOf(song(1).uri to WriteResult.WRITTEN), outcome.results)
         assertTrue(System.nanoTime() - start >= 900_000_000L)
     }
