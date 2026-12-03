@@ -4,6 +4,10 @@ import android.content.Context
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.core.Aligned
 import ng.tshia.tiggidytaggidy.core.AlignedLine
@@ -15,6 +19,7 @@ import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.OpenedSong
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.SongResult
@@ -186,6 +191,17 @@ class AlignmentLoopTest {
             ),
             notices.calls,
         )
+    }
+
+    @Test
+    fun everyFinishedSongTellsTheOpenScreens() {
+        waiting(1, 2)
+        var ended = 0
+        val scope = CoroutineScope(Dispatchers.Unconfined)
+        scope.launch { RunSignal.ended.collect { ended++ } }
+        run()
+        scope.cancel()
+        assertEquals(2, ended)
     }
 
     @Test

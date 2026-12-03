@@ -13,6 +13,7 @@ import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.core.checkLyrics
 import ng.tshia.tiggidytaggidy.core.formatLrc
 import ng.tshia.tiggidytaggidy.library.Library
+import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.SongResult
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.library.syncedLyricsEdit
@@ -140,6 +141,8 @@ class AlignmentLoop(
                 val end =
                     if (waiting.isNotEmpty()) alignOne(waiting.first())
                     else checkOne(checks.first())
+                // The song is written and its index row refreshed; open screens read again.
+                RunSignal.emit()
                 if (end != null) return end
             }
         } finally {

@@ -9,6 +9,8 @@ import androidx.work.WorkerParameters
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.TimedLine
@@ -162,6 +164,23 @@ class LibraryWorkerTest {
         assertEquals(ListenableWorker.Result.success(), build().doWork())
         permissions = PermissionState(emptyMap(), false)
         assertEquals(ListenableWorker.Result.success(), build().doWork())
+    }
+
+    @Test
+    fun everyRunThatEndsTellsTheOpenScreensOnce() = runBlocking {
+        var ended = 0
+        val job =
+            launch(start = CoroutineStart.UNDISPATCHED) { RunSignal.ended.collect { ended++ } }
+        build().doWork()
+        assertEquals(1, ended)
+        permissions = PermissionState(emptyMap(), false)
+        build().doWork()
+        assertEquals(2, ended)
+        permissions = PermissionState(Requirement.entries.associateWith { true }, false)
+        failing = true
+        build().doWork()
+        assertEquals(3, ended)
+        job.cancel()
     }
 
     @Test

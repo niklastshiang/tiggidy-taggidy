@@ -4,6 +4,7 @@ import android.net.Uri
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
+import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.ScanResult
@@ -38,11 +40,12 @@ class ListSources(
 /**
  * The state holder of the list screen, without Compose. It builds [ListState] with [builder] off
  * the main thread (on [io]) from [sources], and builds it again when asked ([reload]), when the
- * filter or the fold is toggled, when the app comes to the front ([cameToFront]: the index scan
- * refreshes, then the state is rebuilt) and when `pipeline` starts or ends a song ([aligning]; the
- * card's own numbers are read live from it without a rebuild). The index, the memory and the
- * settings have no change signal; they are read again at those moments (SPEC-app-shell, *The
- * index*). Requests that arrive while a build runs are merged into one more build.
+ * filter or the fold is toggled, when a run of the job or the alignment service ends ([runs]), when
+ * the app comes to the front ([cameToFront]: the index scan refreshes, then the state is rebuilt)
+ * and when `pipeline` starts or ends a song ([aligning]; the card's own numbers are read live from
+ * it without a rebuild). The index, the memory and the settings have no change signal; they are
+ * read again at those moments (SPEC-app-shell, *The index*). Requests that arrive while a build
+ * runs are merged into one more build.
  */
 class ListController(
     private val scope: CoroutineScope,
@@ -55,6 +58,7 @@ class ListController(
     private val cancelAlignment: () -> Unit,
     private val synchroniseNow: () -> Unit,
     recordRefusal: (SetupStep) -> Unit,
+    private val runs: Flow<Unit> = RunSignal.ended,
 ) {
     private val onlyMissing = MutableStateFlow(false)
     private val requests = Channel<Unit>(Channel.CONFLATED)
@@ -79,6 +83,8 @@ class ListController(
                 .distinctUntilChanged()
                 .collect { reload() }
         }
+        // A finished run: a plain rebuild, no scan; the run's row listener refreshed the index.
+        scope.launch { runs.collect { reload() } }
     }
 
     /** Builds the state again, soon. */

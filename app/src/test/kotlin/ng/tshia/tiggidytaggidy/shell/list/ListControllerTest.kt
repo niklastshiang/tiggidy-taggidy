@@ -5,6 +5,7 @@ import android.net.Uri
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.Origin
@@ -40,6 +41,7 @@ class ListControllerTest {
     private var reads = 0
     private var steps = emptyList<StepStatus>()
     private val aligning = MutableStateFlow<AligningNow?>(null)
+    private val runs = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private var scanGate: CompletableDeferred<Unit>? = null
     private var scans = 0
     private var cancels = 0
@@ -72,6 +74,7 @@ class ListControllerTest {
             cancelAlignment = { cancels++ },
             synchroniseNow = { syncs++ },
             recordRefusal = { refusals += it },
+            runs = runs,
         )
     }
 
@@ -122,6 +125,18 @@ class ListControllerTest {
         aligning.value = null
         assertNull(controller.state.value!!.progress)
         assertEquals(before + 3, reads)
+    }
+
+    @Test
+    fun aFinishedRunBuildsTheListAgainWithoutScanning() {
+        controller.reload()
+        assertEquals(2, controller.state.value!!.newSongs.single().rows.size)
+        val before = reads
+        songs = songs + TestRows.complete(4)
+        runs.tryEmit(Unit)
+        assertEquals(before + 1, reads)
+        assertEquals(3, controller.state.value!!.newSongs.single().rows.size)
+        assertEquals(0, scans)
     }
 
     @Test

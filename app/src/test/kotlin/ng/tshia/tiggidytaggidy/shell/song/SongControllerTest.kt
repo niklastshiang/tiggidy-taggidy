@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Song
@@ -33,6 +34,8 @@ class SongControllerTest {
     private val bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888).asImageBitmap()
     private var decodes: ImageBitmap? = bitmap
 
+    private val runs = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
     private val controller by lazy {
         SongController(
             scope = CoroutineScope(Dispatchers.Unconfined),
@@ -58,6 +61,7 @@ class SongControllerTest {
                 decodes
             },
             retry = { retried += it },
+            runs = runs,
         )
     }
 
@@ -102,6 +106,22 @@ class SongControllerTest {
         controller.show(1080)
         assertNull(controller.state.value)
         assertNull(controller.cover.value)
+    }
+
+    @Test
+    fun aFinishedRunBuildsTheOpenSongAgain() {
+        controller.show(1080)
+        val before = controller.state.value!!
+        row = TestRows.complete(1)
+        runs.tryEmit(Unit)
+        assertEquals("Title 1", controller.state.value!!.heading)
+        assertTrue(controller.state.value != before)
+    }
+
+    @Test
+    fun aRunThatEndsBeforeTheScreenWasShownBuildsNothing() {
+        runs.tryEmit(Unit)
+        assertNull(controller.state.value)
     }
 
     @Test

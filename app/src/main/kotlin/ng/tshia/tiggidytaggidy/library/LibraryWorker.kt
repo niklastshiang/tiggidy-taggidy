@@ -48,6 +48,9 @@ class LibraryWorker(
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "library run failed: ${e.message}", e)
+        } finally {
+            // The index is refreshed by now (the run's row listener); open screens read again.
+            RunSignal.emit()
         }
         when (outcome) {
             null -> Unit
