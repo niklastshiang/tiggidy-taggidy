@@ -24,6 +24,7 @@ fun SongRoute(
     ComesToFrontEffect(onTop) { controller.show(widthPx) }
     val state by controller.state.collectAsState()
     val cover by controller.cover.collectAsState()
+    val undoResult by controller.undoResult.collectAsState()
     state?.let { shown ->
         SongScreen(
             shown,
@@ -31,6 +32,8 @@ fun SongRoute(
             onBack = onBack,
             onRetry = { controller.retry(widthPx) },
             modifier = modifier,
+            undoResult = undoResult,
+            onTakeBack = { controller.takeBack(widthPx) },
         )
     }
 }

@@ -14,9 +14,13 @@ import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.UndoSteps
+import ng.tshia.tiggidytaggidy.library.undoTaker
 import ng.tshia.tiggidytaggidy.library.writeGuard
+import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
+import ng.tshia.tiggidytaggidy.shell.index.songIndexer
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.shell.settings.snapshot
 
@@ -45,10 +49,28 @@ fun songController(
                 queued = { it in queue.queuedUris() },
                 settings = settings::snapshot,
             ),
-        builder = SongStateBuilder(memory::recall),
+        builder =
+            SongStateBuilder(
+                takenBack = memory::isTakenBack,
+                undoWrittenAt = { UndoSteps(database).newest(it)?.createdAt },
+                recall = memory::recall,
+            ),
         covers = LibraryCoverSource(MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))),
         decode = ::decodeCover,
         retry = retry::retry,
+        takeBack = songUndo(app)::takeBack,
+    )
+}
+
+/** "Take back change" on the real files, memory and index; the list's action uses it too. */
+fun songUndo(context: Context): SongUndo {
+    val app = context.applicationContext
+    val taker = undoTaker(app) { AlignmentProgress.now.value != null }
+    val indexer = songIndexer(app)
+    return SongUndo(
+        taker::takeBack,
+        PipelineMemory(QueueDatabase.shared(app)),
+        { indexer.update(it) },
     )
 }
 

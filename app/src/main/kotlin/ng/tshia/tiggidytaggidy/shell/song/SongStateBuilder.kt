@@ -20,7 +20,13 @@ import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
  * index*), `pipeline`'s memory ([recall]) and the settings. The queue's [Song] gives the path and
  * the MIME type, which the index does not keep.
  */
-class SongStateBuilder(private val recall: (Uri, FileStamp) -> Memory) {
+class SongStateBuilder(
+    /** Whether the memory of a song is that of a write the owner took back. */
+    private val takenBack: (Uri, FileStamp) -> Boolean = { _, _ -> false },
+    /** When the newest write of a song that can be taken back was made, or null. */
+    private val undoWrittenAt: (Uri) -> Long? = { null },
+    private val recall: (Uri, FileStamp) -> Memory,
+) {
 
     /**
      * The state of [row]; [queued] says the song waits in `library`'s queue, [song] is its queue
@@ -40,6 +46,7 @@ class SongStateBuilder(private val recall: (Uri, FileStamp) -> Memory) {
                 lyricsLine(
                     recall(row.uri, row.stamp),
                     queued && (row.origin == Origin.NEW || settings.workOnExisting),
+                    takenBack(row.uri, row.stamp),
                 )
             } else {
                 null
@@ -89,7 +96,11 @@ class SongStateBuilder(private val recall: (Uri, FileStamp) -> Memory) {
                         ),
                     deepCheck = qualityVerdict(file).deepCheck,
                 ),
-            canRetry = line is LyricsLine.NothingFound || line is LyricsLine.Failed,
+            canRetry =
+                line is LyricsLine.NothingFound ||
+                    line is LyricsLine.Failed ||
+                    line is LyricsLine.TakenBack,
+            undoWrittenAt = undoWrittenAt(row.uri),
         )
     }
 

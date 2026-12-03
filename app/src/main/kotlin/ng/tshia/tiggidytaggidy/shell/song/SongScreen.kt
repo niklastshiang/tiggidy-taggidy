@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.shell.MarksDialog
 import ng.tshia.tiggidytaggidy.shell.list.Strip
 
@@ -55,6 +56,8 @@ fun SongScreen(
     onBack: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    undoResult: TakeBackResult? = null,
+    onTakeBack: () -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     var explaining by remember { mutableStateOf(false) }
@@ -133,6 +136,7 @@ fun SongScreen(
         }
         TagsCard(state)
         LyricsCard(state, onRetry)
+        UndoCard(state.undoWrittenAt, undoResult, onTakeBack)
         QualityCard(state.quality)
         Spacer(Modifier.height(16.dp))
     }

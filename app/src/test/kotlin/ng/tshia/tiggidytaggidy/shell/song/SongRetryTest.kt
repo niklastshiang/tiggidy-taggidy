@@ -60,7 +60,7 @@ class SongRetryTest {
     }
 
     private fun state() =
-        SongStateBuilder(memory::recall)
+        SongStateBuilder(recall = memory::recall)
             .build(row, song, song.uri in queue.queuedUris(), SettingsSnapshot())
 
     @Test

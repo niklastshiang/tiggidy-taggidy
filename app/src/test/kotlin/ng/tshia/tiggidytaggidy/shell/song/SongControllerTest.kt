@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
@@ -31,6 +32,8 @@ class SongControllerTest {
     private val covers = mutableListOf<Song>()
     private val decoded = mutableListOf<Int>()
     private val retried = mutableListOf<Song>()
+    private val takenBack = mutableListOf<Song>()
+    private var takeBackAnswer = TakeBackResult.TAKEN_BACK
     private val bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888).asImageBitmap()
     private var decodes: ImageBitmap? = bitmap
 
@@ -62,7 +65,23 @@ class SongControllerTest {
             },
             retry = { retried += it },
             runs = runs,
+            takeBack = {
+                takenBack += it
+                takeBackAnswer
+            },
         )
+    }
+
+    @Test
+    fun takingBackCarriesItOutSaysWhatBecameOfItAndBuildsAgain() {
+        controller.show(1080)
+        assertNull(controller.undoResult.value)
+        row = TestRows.bare(1).copy(title = "Before")
+        takeBackAnswer = TakeBackResult.CHANGED_OUTSIDE
+        controller.takeBack(1080)
+        assertEquals(listOf(entry), takenBack)
+        assertEquals(TakeBackResult.CHANGED_OUTSIDE, controller.undoResult.value)
+        assertEquals("Before", controller.state.value!!.heading)
     }
 
     @Test

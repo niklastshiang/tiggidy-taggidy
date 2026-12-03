@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 
@@ -40,7 +41,23 @@ class SongController(
     private val decode: (ByteArray, Int) -> ImageBitmap?,
     private val retry: (Song) -> Unit,
     private val runs: Flow<Unit> = RunSignal.ended,
+    private val takeBack: suspend (Song) -> TakeBackResult = { TakeBackResult.NOTHING },
 ) {
+    private val undone = MutableStateFlow<TakeBackResult?>(null)
+
+    /** What became of the last "Take back change" on this screen; null before the first. */
+    val undoResult: StateFlow<TakeBackResult?> = undone
+
+    /** "Take back change" was confirmed: takes the newest write back, then builds again. */
+    fun takeBack(widthPx: Int) {
+        scope.launch {
+            undone.value =
+                withContext(io) { sources.entry(uri)?.let { takeBack(it) } }
+                    ?: TakeBackResult.NOTHING
+            show(widthPx)
+        }
+    }
+
     private val requests = Channel<Int>(Channel.CONFLATED)
     private val built = MutableStateFlow<SongState?>(null)
     private val large = MutableStateFlow<ImageBitmap?>(null)

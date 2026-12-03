@@ -2127,6 +2127,17 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
           and it replaces a waiting text or a check. Three tests red against stubs; a fourth
           (a failed song is not "taken back") was green from the start, it guards the
           difference. Who calls it is app-shell's part (app-shell-25, -26).
+    - [x] app-shell-25 (2026-12-03): the song view's card "Undo" (`UndoCard`), the dialog, the
+          six results in both languages, `LyricsLine.TakenBack`, `SongUndo` (takes back, has
+          `pipeline` remember it, reads the song into the index again, tells the screens).
+          Nine tests red against inert plumbing; green from the start: "a song without a step
+          offers no undo" and "when nothing was changed nothing else happens" (guards).
+          **On the Pixel 6** (debug build over release 1, the database went from version 7 to
+          9): a fresh copy of "Gravity" got LRCLIB's lyrics (SHA-256 bcdb896a… before,
+          7df670e3… after); the first tap answered "the app is working on songs right now",
+          rightly, the service was checking that song's lyrics; after it the tap took the
+          change back: SHA-256 bcdb896a… again, the `.lrc` gone, the view says so. Screenshots
+          read. Not yet seen there: that the next run leaves the song alone, and Retry.
 - [ ] **A test that failed once in CI** (2026-12-03, run 47144164192 on d922675: "1130 tests
       completed, 1 failed" in `:app:testDebugUnitTest`; the two runs after it, with the same
       Kotlin code, were green, and so was the task tier before each commit). Which test is not

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -23,6 +24,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,6 +43,8 @@ import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Light
+import ng.tshia.tiggidytaggidy.library.TakeBackResult
+import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.list.dashedOutline
@@ -248,12 +252,14 @@ internal fun LyricsCard(state: SongState, onRetry: () -> Unit) {
                     lineHeight = 16.sp,
                     fontWeight = FontWeight(550),
                 )
+                // An error only where something went wrong: taking back was the owner's choice.
+                val wrong = state.canRetry && lyrics.line != LyricsLine.TakenBack
                 Text(
                     lyrics.text(),
-                    color = if (state.canRetry) colors.error else colors.onSurface,
+                    color = if (wrong) colors.error else colors.onSurface,
                     fontSize = 16.sp,
                     lineHeight = 22.sp,
-                    fontWeight = if (state.canRetry) FontWeight.SemiBold else FontWeight.Normal,
+                    fontWeight = if (wrong) FontWeight.SemiBold else FontWeight.Normal,
                 )
             }
             MarkDot(mark)
@@ -430,5 +436,86 @@ internal fun QualityCard(quality: QualityView) {
             fontSize = 13.sp,
             lineHeight = 18.sp,
         )
+    }
+}
+
+/**
+ * Undo (SPEC-undo, 10): when the app last changed the file ([writtenAt], null: nothing to take
+ * back) with "Take back change", which asks once before [onTakeBack]; and what became of the last
+ * time ([result]). Nothing is drawn when there is neither.
+ */
+@Composable
+internal fun UndoCard(writtenAt: Long?, result: TakeBackResult?, onTakeBack: () -> Unit) {
+    if (writtenAt == null && result == null) return
+    val colors = MaterialTheme.colorScheme
+    val date = writtenAt?.let { undoDate(it) }
+    var asking by remember { mutableStateOf(false) }
+    if (asking && date != null) {
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        asking = false
+                        onTakeBack()
+                    },
+                ) {
+                    Text(stringResource(R.string.song_undo_confirm), color = colors.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { asking = false }) {
+                    Text(stringResource(R.string.song_undo_cancel))
+                }
+            },
+            title = { Text(stringResource(R.string.song_undo_title)) },
+            text = { Text(stringResource(R.string.song_undo_text, date)) },
+        )
+    }
+    Column(
+        Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)
+            .fillMaxWidth()
+            .background(colors.surfaceContainer, RoundedCornerShape(24.dp))
+            .padding(start = 16.dp, end = 14.dp, top = 14.dp, bottom = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            stringResource(R.string.song_undo_label),
+            color = colors.onSurfaceVariant,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            fontWeight = FontWeight(550),
+        )
+        if (result != null) {
+            Text(
+                result.text(),
+                color = if (result == TakeBackResult.TAKEN_BACK) colors.onSurface else colors.error,
+                fontSize = 16.sp,
+                lineHeight = 22.sp,
+            )
+        }
+        if (date != null) {
+            Text(
+                stringResource(R.string.song_undo_written, date),
+                color = colors.onSurface,
+                fontSize = 16.sp,
+                lineHeight = 22.sp,
+            )
+            Button(
+                onClick = { asking = true },
+                Modifier.align(Alignment.Start).heightIn(min = 48.dp),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = colors.primaryContainer,
+                        contentColor = colors.onPrimaryContainer,
+                    ),
+            ) {
+                Text(
+                    stringResource(R.string.song_undo_action),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight(650),
+                )
+            }
+        }
     }
 }

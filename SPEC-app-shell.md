@@ -158,6 +158,10 @@ missing item of the bar is marked as in the list. "Retry" shows for a song whose
   item is dropped finishes its loop (owner, 2026-12-02: whoever wants the running alignment
   stopped cancels it themselves, with Cancel on the progress card or the notification). In later versions the same holds for
   their items (no mood model with mood dropped).
+- **Undo** (owner, 2026-12-03; SPEC-undo, 10 to 12): a song the app wrote shows a card "Undo"
+  with the day of the write and "Take back change", which asks once; what became of it is said
+  on the card. A song taken back reads "Taken back. The app leaves this song alone." on its
+  lyrics card, not in the error colour, with Retry.
 - **Retry** clears the song's memory in `pipeline` (nothing found, failed) and queues it again in
   `library`'s queue (`requeue`, its place by origin as before: new songs before existing ones); it
   takes effect at the next run, which the button starts at once

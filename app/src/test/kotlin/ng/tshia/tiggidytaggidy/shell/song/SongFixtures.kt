@@ -18,22 +18,23 @@ internal fun songState(
     memory: Memory = Memory.New,
     queued: Boolean = false,
     settings: SettingsSnapshot = SettingsSnapshot(),
-): SongState = SongStateBuilder { _: Uri, _: FileStamp ->
-    memory
-}
-    .build(
-        row,
-        Song(
-            row.uri,
-            "Music/Massive Attack/Mezzanine/",
-            row.displayName,
-            "audio/flac",
-            331_000L,
-            1L,
-        ),
-        queued,
-        settings,
-    )
+    takenBack: Boolean = false,
+    undoWrittenAt: Long? = null,
+): SongState =
+    SongStateBuilder({ _, _ -> takenBack }, { undoWrittenAt }) { _: Uri, _: FileStamp -> memory }
+        .build(
+            row,
+            Song(
+                row.uri,
+                "Music/Massive Attack/Mezzanine/",
+                row.displayName,
+                "audio/flac",
+                331_000L,
+                1L,
+            ),
+            queued,
+            settings,
+        )
 
 /** Teardrop of `Song.dc.html`: everything but mood and BPM, 38 lines of which 37 are timed. */
 internal fun teardrop(): IndexedSong =

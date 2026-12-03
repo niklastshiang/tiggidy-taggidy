@@ -80,7 +80,7 @@ data class CoverSize(val width: Int, val height: Int)
  * Everything a song's screen draws except the large cover, which is loaded separately
  * ([CoverSource]). [heading] is the title, else the file name; [thumbnail] is the cache file of the
  * small cover; [hasCover] says whether there is one to load, [coverSize] how large it is (null when
- * the file does not say). [canRetry] is true for "nothing found" and "failed" only.
+ * the file does not say). [canRetry] is true for "nothing found", "failed" and "taken back" only.
  */
 data class SongState(
     val uri: Uri,
@@ -95,4 +95,9 @@ data class SongState(
     val meetsBar: Boolean,
     val quality: QualityView,
     val canRetry: Boolean,
+    /**
+     * When the app last wrote the file in a way that can be taken back (epoch milliseconds); null
+     * when there is nothing to take back (SPEC-undo, 10).
+     */
+    val undoWrittenAt: Long? = null,
 )

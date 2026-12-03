@@ -10,6 +10,7 @@ import java.util.Locale
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.Light
+import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.MarkState
@@ -100,6 +101,7 @@ private fun LyricsLine.cardText(locale: Locale): String =
             } ?: stringResource(R.string.song_lyrics_nothing)
         LyricsLine.Failed -> stringResource(R.string.song_lyrics_failed)
         LyricsLine.Queued -> stringResource(R.string.song_lyrics_queued)
+        LyricsLine.TakenBack -> stringResource(R.string.song_lyrics_taken_back)
     }
 
 /** "7 of 11 · mood and BPM cannot be filled in this version yet" (what [marks] say). */
@@ -153,3 +155,25 @@ internal fun FileDetails.facts(): List<Pair<String, String>> {
         stringResource(R.string.song_fact_path) to path,
     )
 }
+
+/** The day of [epochMs] as the undo card names it: "Dec 3, 2026", "3. Dez. 2026". */
+@Composable
+internal fun undoDate(epochMs: Long): String =
+    java.time.Instant.ofEpochMilli(epochMs)
+        .atZone(java.time.ZoneId.systemDefault())
+        .toLocalDate()
+        .format(formatter("dMMMy", currentLocale()))
+
+/** What the undo card says about the last "Take back change". */
+@Composable
+internal fun TakeBackResult.text(): String =
+    stringResource(
+        when (this) {
+            TakeBackResult.TAKEN_BACK -> R.string.song_undo_done
+            TakeBackResult.CHANGED_OUTSIDE -> R.string.song_undo_changed
+            TakeBackResult.NO_ROOM -> R.string.song_undo_no_room
+            TakeBackResult.BUSY -> R.string.song_undo_busy
+            TakeBackResult.FAILED,
+            TakeBackResult.NOTHING -> R.string.song_undo_failed
+        },
+    )

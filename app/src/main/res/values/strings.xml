@@ -173,6 +173,7 @@
     <string name="row_lyrics_nothing_again">Lyrics: nothing found · asked again on %1$s</string>
     <string name="row_lyrics_failed">Lyrics: failed</string>
     <string name="row_lyrics_queued">Lyrics: queued</string>
+    <string name="row_lyrics_taken_back">Lyrics: taken back</string>
     <plurals name="row_bar_description">
         <item quantity="one">%1$d of %2$d item of the bar met</item>
         <item quantity="other">%1$d of %2$d items of the bar met</item>
@@ -244,7 +245,20 @@
         <item quantity="other">Show all %1$d lines</item>
     </plurals>
     <string name="song_lyrics_show_fewer">Show fewer lines</string>
+    <string name="song_lyrics_taken_back">Taken back. The app leaves this song alone.</string>
     <string name="song_retry">Retry</string>
+    <string name="song_undo_label">Undo</string>
+    <string name="song_undo_written">The app changed this file on %1$s.</string>
+    <string name="song_undo_action">Take back change</string>
+    <string name="song_undo_title">Take back the change?</string>
+    <string name="song_undo_text">The file becomes what it was before %1$s.</string>
+    <string name="song_undo_confirm">Take back</string>
+    <string name="song_undo_cancel">Cancel</string>
+    <string name="song_undo_done">Taken back. The file is what it was before.</string>
+    <string name="song_undo_changed">The file was changed outside the app, it cannot be taken back.</string>
+    <string name="song_undo_no_room">Not enough storage to take the change back.</string>
+    <string name="song_undo_failed">Could not be taken back.</string>
+    <string name="song_undo_busy">The app is working on songs right now. Try again afterwards.</string>
     <string name="song_quality_good">Good</string>
     <string name="song_quality_ok">OK</string>
     <string name="song_quality_low">Low</string>

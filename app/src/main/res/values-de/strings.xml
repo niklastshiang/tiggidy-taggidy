@@ -173,6 +173,7 @@
     <string name="row_lyrics_nothing_again">Songtext: nichts gefunden · neue Suche am %1$s</string>
     <string name="row_lyrics_failed">Songtext: fehlgeschlagen</string>
     <string name="row_lyrics_queued">Songtext: eingereiht</string>
+    <string name="row_lyrics_taken_back">Songtext: zurückgenommen</string>
     <plurals name="row_bar_description">
         <item quantity="one">%1$d von %2$d Punkt der Messlatte erfüllt</item>
         <item quantity="other">%1$d von %2$d Punkten der Messlatte erfüllt</item>
@@ -244,7 +245,20 @@
         <item quantity="other">Alle %1$d Zeilen anzeigen</item>
     </plurals>
     <string name="song_lyrics_show_fewer">Weniger Zeilen anzeigen</string>
+    <string name="song_lyrics_taken_back">Zurückgenommen. Die App lässt diesen Song in Ruhe.</string>
     <string name="song_retry">Nochmal versuchen</string>
+    <string name="song_undo_label">Rückgängig</string>
+    <string name="song_undo_written">Die App hat diese Datei am %1$s geändert.</string>
+    <string name="song_undo_action">Änderung zurücknehmen</string>
+    <string name="song_undo_title">Änderung zurücknehmen?</string>
+    <string name="song_undo_text">Die Datei wird wieder so, wie sie vor dem %1$s war.</string>
+    <string name="song_undo_confirm">Zurücknehmen</string>
+    <string name="song_undo_cancel">Abbrechen</string>
+    <string name="song_undo_done">Zurückgenommen. Die Datei ist wieder wie vorher.</string>
+    <string name="song_undo_changed">Die Datei wurde außerhalb der App geändert und lässt sich nicht zurücknehmen.</string>
+    <string name="song_undo_no_room">Nicht genug Speicher, um die Änderung zurückzunehmen.</string>
+    <string name="song_undo_failed">Ließ sich nicht zurücknehmen.</string>
+    <string name="song_undo_busy">Die App arbeitet gerade an Songs. Versuch es danach noch einmal.</string>
     <string name="song_quality_good">Gut</string>
     <string name="song_quality_ok">OK</string>
     <string name="song_quality_low">Niedrig</string>

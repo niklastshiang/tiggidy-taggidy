@@ -81,7 +81,8 @@ class UndoTaker(
         if (busy() || active.hasUri(song.uri)) return TakenBack(TakeBackResult.BUSY)
         if (step.part == null) {
             finish(song, step)
-            return TakenBack(TakeBackResult.TAKEN_BACK)
+            // The song itself was not touched: its stamp is the one it has.
+            return TakenBack(TakeBackResult.TAKEN_BACK, files.stamp(song.uri))
         }
         val before = files.stamp(song.uri)
         val descriptor =

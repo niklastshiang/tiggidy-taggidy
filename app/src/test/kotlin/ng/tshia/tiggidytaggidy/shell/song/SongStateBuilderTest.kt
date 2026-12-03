@@ -206,4 +206,19 @@ class SongStateBuilderTest {
         assertTrue(state.hasCover)
         assertNull(state.coverSize)
     }
+
+    @Test
+    fun aSongTheOwnerTookBackSaysSoAndCanBeRetried() {
+        val state = songState(TestRows.bare(1), Memory.Failed, takenBack = true)
+        assertEquals(LyricsLine.TakenBack, state.lyrics.line)
+        assertEquals(true, state.canRetry)
+        // Without the note it is a failed song as before.
+        assertEquals(LyricsLine.Failed, songState(TestRows.bare(1), Memory.Failed).lyrics.line)
+    }
+
+    @Test
+    fun aSongWithAStepCarriesWhenItWasWritten() {
+        assertEquals(null, songState(TestRows.complete(1)).undoWrittenAt)
+        assertEquals(77L, songState(TestRows.complete(1), undoWrittenAt = 77L).undoWrittenAt)
+    }
 }

@@ -271,7 +271,7 @@ class UndoTakeBackTest {
         val untouched = file.readBytes()
         disk.lrc = "[00:01.00]one"
         UndoStore(parts, steps).recordLrc(uri, null, LrcChange.CREATED, null)
-        assertEquals(TakeBackResult.TAKEN_BACK, takeBack().result)
+        assertEquals(TakenBack(TakeBackResult.TAKEN_BACK, disk.stamp(uri)), takeBack())
         assertNull(disk.lrc)
         assertEquals(untouched.toList(), file.readBytes().toList())
         assertNull(steps.newest(uri))

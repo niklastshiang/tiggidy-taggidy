@@ -22,6 +22,9 @@ sealed interface LyricsLine {
 
     /** The song is queued again (after Retry) and waits for the next run. */
     data object Queued : LyricsLine
+
+    /** The owner took the app's write back: the app leaves the song alone (SPEC-undo, 9). */
+    data object TakenBack : LyricsLine
 }
 
 /**
@@ -40,12 +43,13 @@ fun askAgainOn(misses: UInt, lastDay: Long): LocalDate? =
 
 /**
  * The line for a song with [memory]; [queued] says the song waits in `library`'s queue (so a song
- * with no memory reads "queued"). Null when there is nothing to say.
+ * with no memory reads "queued"). [takenBack] says the memory is the one of a write the owner took
+ * back, which `pipeline` reads as failed. Null when there is nothing to say.
  */
-fun lyricsLine(memory: Memory, queued: Boolean): LyricsLine? =
+fun lyricsLine(memory: Memory, queued: Boolean, takenBack: Boolean = false): LyricsLine? =
     when (memory) {
         is Memory.Waiting -> LyricsLine.WaitingForAlignment
         is Memory.NoLyrics -> LyricsLine.NothingFound(askAgainOn(memory.misses, memory.lastDay))
-        is Memory.Failed -> LyricsLine.Failed
+        is Memory.Failed -> if (takenBack) LyricsLine.TakenBack else LyricsLine.Failed
         is Memory.New -> if (queued) LyricsLine.Queued else null
     }

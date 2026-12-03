@@ -2,6 +2,9 @@ package ng.tshia.tiggidytaggidy.shell.song
 
 import android.graphics.Bitmap
 import android.text.format.Formatter
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -20,6 +23,7 @@ import ng.tshia.tiggidytaggidy.core.FileFacts
 import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.hasClickLabel
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
@@ -41,13 +45,27 @@ class SongScreenTest {
     private var backs = 0
     private var retries = 0
 
-    private fun show(state: SongState, dark: Boolean = false, withCover: Boolean = false) {
+    private var takeBacks = 0
+
+    private fun show(
+        state: SongState,
+        dark: Boolean = false,
+        withCover: Boolean = false,
+        undoResult: TakeBackResult? = null,
+    ) {
         val cover =
             if (withCover) Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).asImageBitmap()
             else null
         compose.setContent {
             TiggidyTheme(darkTheme = dark) {
-                SongScreen(state, cover, onBack = { backs++ }, onRetry = { retries++ })
+                SongScreen(
+                    state,
+                    cover,
+                    onBack = { backs++ },
+                    onRetry = { retries++ },
+                    undoResult = undoResult,
+                    onTakeBack = { takeBacks++ },
+                )
             }
         }
     }
@@ -306,5 +324,90 @@ class SongScreenTest {
         compose.onNodeWithText("44,1 kHz").assertExists()
         compose.onNodeWithText("2 (Stereo)").assertExists()
         compose.onNodeWithText("Stimmung und BPM", substring = true).assertExists()
+    }
+
+    @Test
+    fun aSongWithoutAStepOffersNoUndo() {
+        show(songState(teardrop()))
+        compose.onAllNodesWithText("Take back change").assertCountEquals(0)
+        compose.onAllNodesWithText("Undo").assertCountEquals(0)
+    }
+
+    @Test
+    fun aSongTheAppWroteOffersToTakeTheChangeBackAndAsksOnce() {
+        // 3 December 2026, noon UTC.
+        show(songState(teardrop(), undoWrittenAt = 1_796_299_200_000))
+        compose.onNodeWithText("The app changed this file on Dec 3, 2026.").assertExists()
+        compose.onNodeWithText("Take back change").assertHeightIsAtLeast(48.dp).performClick()
+        compose.onNodeWithText("Take back the change?").assertExists()
+        compose.onNodeWithText("The file becomes what it was before Dec 3, 2026.").assertExists()
+        assertEquals(0, takeBacks)
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onAllNodesWithText("Take back the change?").assertCountEquals(0)
+        assertEquals(0, takeBacks)
+        compose.onNodeWithText("Take back change").performClick()
+        compose.onNodeWithText("Take back").performClick()
+        assertEquals(1, takeBacks)
+        compose.onAllNodesWithText("Take back the change?").assertCountEquals(0)
+    }
+
+    @Test
+    fun everyResultOfTakingBackIsSaid() {
+        val texts =
+            mapOf(
+                TakeBackResult.TAKEN_BACK to "Taken back. The file is what it was before.",
+                TakeBackResult.CHANGED_OUTSIDE to
+                    "The file was changed outside the app, it cannot be taken back.",
+                TakeBackResult.NO_ROOM to "Not enough storage to take the change back.",
+                TakeBackResult.FAILED to "Could not be taken back.",
+                TakeBackResult.NOTHING to "Could not be taken back.",
+                TakeBackResult.BUSY to
+                    "The app is working on songs right now. Try again afterwards.",
+            )
+        var result by mutableStateOf<TakeBackResult?>(null)
+        compose.setContent {
+            TiggidyTheme {
+                SongScreen(
+                    songState(teardrop()),
+                    null,
+                    onBack = {},
+                    onRetry = {},
+                    undoResult = result,
+                )
+            }
+        }
+        for ((value, text) in texts) {
+            result = value
+            compose.onNodeWithText(text).assertExists()
+        }
+    }
+
+    @Test
+    fun aSongTakenBackSaysThatTheAppLeavesItAloneAndOffersRetry() {
+        show(songState(missingLyrics(), Memory.Failed, takenBack = true))
+        compose.onNodeWithText("Taken back. The app leaves this song alone.").assertExists()
+        compose.onNodeWithText("Retry").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
+    fun theUndoIsInGermanToo() {
+        show(
+            songState(
+                missingLyrics(),
+                Memory.Failed,
+                takenBack = true,
+                undoWrittenAt = 1_796_299_200_000,
+            ),
+            undoResult = TakeBackResult.CHANGED_OUTSIDE,
+        )
+        compose.onNodeWithText("Die App hat diese Datei am 3. Dez. 2026 geändert.").assertExists()
+        compose.onNodeWithText("Änderung zurücknehmen").assertExists()
+        compose.onNodeWithText("Zurückgenommen. Die App lässt diesen Song in Ruhe.").assertExists()
+        compose
+            .onNodeWithText(
+                "Die Datei wurde außerhalb der App geändert und lässt sich nicht zurücknehmen.",
+            )
+            .assertExists()
     }
 }
