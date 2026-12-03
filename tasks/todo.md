@@ -2007,6 +2007,12 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       holds for the code before 642d47c; no commit since touches a network call
       (`git diff 7febbb2..HEAD --stat` shows none in `lyrics/Lrclib*` or the downloader).
     - Not possible yet: Obtainium (the repository is private).
+  - **Published 2026-12-03** (owner: "Ja, Tag und Release"): release commit ffe1b0f, CI green
+    on it, tag `1`, GitHub release with `tiggidy-taggidy-1.apk` (66,218,842 bytes, SHA-256
+    `87d76619…f306857a`, signer digest as in ADR 0006), built from that commit and installed on
+    the Pixel 6. Open for the owner: the README's four texts and its title, finding D, the
+    icon; Obtainium once the repository is public. The six test songs are still in
+    `Music/TiggidyTest/` on the phone.
   - [ ] Smaller: no retry after a transient LRCLIB failure until the next run; the check's
         stamp read right after the write; "Delete models" against a running download;
         `RunSignal` may drop one signal; `Song.mp3` and `Song.flac` share one `.lrc`.
