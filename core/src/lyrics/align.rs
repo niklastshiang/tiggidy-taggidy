@@ -31,6 +31,9 @@ pub const CONFIDENCE_FLOOR: f64 = 0.05;
 /// A song whose agreement (the share of aligned lines on which pass A and pass B agree) is below
 /// this is taken not to match its text: no timestamps (SPEC-lyrics, "The text must fit the song").
 pub const AGREEMENT_FLOOR: f32 = 0.4;
+/// A song longer than this (20 minutes, in milliseconds) is not aligned: the whole song is decoded
+/// into memory, and an hour-long mix needs several GB (SPEC-lyrics, "Boundaries").
+pub const MAX_SONG_MS: u64 = 20 * 60 * 1000;
 /// Added to the variance of a piece before the square root (the spike's `1e-7`).
 const VARIANCE_EPSILON: f32 = 1e-7;
 
@@ -48,6 +51,8 @@ pub enum LyricsError {
     /// The agreement of the two passes is below `AGREEMENT_FLOOR`: the text does not fit the song,
     /// no timestamps.
     LowAgreement,
+    /// The song is longer than [`MAX_SONG_MS`]: it is not decoded, let alone aligned.
+    TooLong,
     /// The caller cancelled.
     Cancelled,
 }
@@ -60,6 +65,7 @@ impl fmt::Display for LyricsError {
             Self::NoText => write!(f, "the lyrics cannot be aligned with this song"),
             Self::LowConfidence => write!(f, "the song's alignment confidence is too low"),
             Self::LowAgreement => write!(f, "the lyrics do not fit the song"),
+            Self::TooLong => write!(f, "the song is longer than 20 minutes"),
             Self::Cancelled => write!(f, "alignment was cancelled"),
         }
     }

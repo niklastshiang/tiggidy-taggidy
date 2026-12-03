@@ -349,6 +349,15 @@ class AlignmentLoopTest {
     }
 
     @Test
+    fun aSongThatIsTooLongIsAFailedFileLikeAudioAndWritesNothing() {
+        waiting(1)
+        failure = LyricsException.TooLong()
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(Memory.Failed, recall(1))
+        assertEquals(0, files.batches.size)
+    }
+
+    @Test
     fun lowConfidenceCountsAsNothingFoundAndWritesNothing() {
         waiting(1)
         failure = LyricsException.LowConfidence()
@@ -594,6 +603,7 @@ class AlignmentLoopTest {
                 LyricsException.LowConfidence(),
                 LyricsException.LowAgreement(),
                 LyricsException.Audio("cannot decode"),
+                LyricsException.TooLong(),
             )
         for (error in unsure) {
             checking(1)

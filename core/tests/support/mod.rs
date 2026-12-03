@@ -252,10 +252,32 @@ pub fn flac_sine_damaged(
     channels: u16,
     damaged: usize,
 ) -> (Vec<u8>, Vec<i16>) {
+    flac_sine_damaged_frames(freq_hz, seconds, rate, channels, &[damaged])
+}
+
+/// Like `flac_sine_damaged`, with every frame in `damaged` flipped.
+#[must_use]
+pub fn flac_sine_damaged_frames(
+    freq_hz: f64,
+    seconds: f64,
+    rate: u32,
+    channels: u16,
+    damaged: &[usize],
+) -> (Vec<u8>, Vec<i16>) {
     let (mut frames, samples, total) = flac_sine_frames(freq_hz, seconds, rate, channels);
-    let middle = frames[damaged].len() / 2;
-    frames[damaged][middle] ^= 0xFF;
+    for &index in damaged {
+        let middle = frames[index].len() / 2;
+        frames[index][middle] ^= 0xFF;
+    }
     (flac_file(&frames, total, rate, channels), samples)
+}
+
+/// A mono 8 kHz FLAC with one real frame whose STREAMINFO claims `claimed_samples` samples: a
+/// file whose properties say it is long, without the bytes of a long file.
+#[must_use]
+pub fn flac_claiming(claimed_samples: usize) -> Vec<u8> {
+    let (frames, _, _) = flac_sine_frames(440.0, 0.1, 8000, 1);
+    flac_file(&frames, claimed_samples, 8000, 1)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -581,6 +603,7 @@ fn every_builder_builds_a_file() {
         flac(),
         flac_sine(440.0, 0.1, 8000, 1).0,
         flac_sine_damaged(440.0, 0.1, 8000, 2, 0).0,
+        flac_claiming(8000),
         ogg_vorbis(),
         opus(),
         mp4(),

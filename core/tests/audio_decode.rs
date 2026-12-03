@@ -57,6 +57,21 @@ fn a_damaged_flac_frame_is_skipped_and_filled_with_silence() {
 }
 
 #[test]
+fn the_holes_of_a_file_are_filled_with_at_most_sixty_seconds_of_silence_in_total() {
+    // 8 kHz, mono: a frame of 4096 samples is 0.512 s. Every second frame is damaged, so every
+    // one of them leaves a hole of one frame; 118 holes are 60.4 s, more than the sixty seconds.
+    let damaged: Vec<usize> = (1..=118).map(|n| n * 2 - 1).collect();
+    let (bytes, expected) = support::flac_sine_damaged_frames(440.0, 125.0, 8000, 1, &damaged);
+    let source = decode(bytes, Some("flac")).expect("decodes");
+    let missing = expected.len() - source.pcm.samples.len();
+    assert!(missing > 0, "the last hole did not fit and was not filled");
+    assert!(
+        missing <= support::FLAC_BLOCK,
+        "only the one hole that did not fit is missing: {missing}"
+    );
+}
+
+#[test]
 fn silent_mp3_decodes() {
     let source = decode(support::mp3(), Some("mp3")).expect("decodes");
     assert_eq!(source.pcm.rate, 44_100);

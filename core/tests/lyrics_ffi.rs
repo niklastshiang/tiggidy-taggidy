@@ -72,6 +72,25 @@ fn a_bad_descriptor_and_a_file_that_is_no_audio_are_audio_errors() {
 }
 
 #[test]
+fn a_song_longer_than_twenty_minutes_is_too_long_before_anything_is_decoded() {
+    let dir = Dir::new("toolong");
+    // 20 minutes and one millisecond by the properties; the bytes are one tenth of a second.
+    let file = File::open(dir.put("a.flac", &support::flac_claiming(9_600_008))).expect("opens");
+    // No model files either: the length is checked before they are looked for.
+    let result = call(file.as_raw_fd(), "la la la", &dir.0);
+    assert_eq!(result, Err(LyricsError::TooLong));
+    assert!(LyricsError::TooLong.to_string().contains("20 minutes"));
+}
+
+#[test]
+fn a_song_of_exactly_twenty_minutes_is_not_too_long() {
+    let dir = Dir::new("twenty");
+    let file = File::open(dir.put("a.flac", &support::flac_claiming(9_600_000))).expect("opens");
+    let result = call(file.as_raw_fd(), "la la la", &dir.0);
+    assert!(matches!(&result, Err(LyricsError::Model(_))), "{result:?}");
+}
+
+#[test]
 fn missing_model_files_are_a_model_error_before_any_work() {
     let dir = Dir::new("nomodels");
     let (bytes, _) = support::flac_sine(440.0, 1.0, 44_100, 2);

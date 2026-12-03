@@ -114,9 +114,10 @@ pub struct Decoded {
 /// The priming of an AAC-LC encoder in samples, when the file does not say (SPEC-audio, *Timing*).
 const AAC_LC_DELAY: u32 = 2112;
 
-/// The longest hole in the timestamps that is filled with silence: a bigger one is taken for a
-/// broken timestamp, not for missing audio, and must not make the song gigantic.
-const MAX_GAP_SECONDS: u64 = 600;
+/// The most silence, in total, that holes in a file's timestamps are filled with: a bigger hole is
+/// taken for a broken timestamp, not for missing audio, and must not make the song gigantic
+/// (SPEC-lyrics, "Boundaries": 60 s in all, since release 1; before, 600 s for each hole).
+const MAX_GAP_SECONDS: u64 = 60;
 
 /// Adapts any seekable reader to what Symphonia reads from.
 struct Input<R>(R);
@@ -158,15 +159,12 @@ fn frames_of(ticks: u64, time_base: Option<TimeBase>, rate: u32) -> u64 {
 }
 
 /// The frames missing between where the last packet ended (`expected`) and where this one starts
-/// (`pts`), both in ticks; 0 when there is no hole or it is too long to be believed.
-fn gap_frames(expected: i64, pts: i64, time_base: Option<TimeBase>, rate: u32) -> u64 {
+/// (`pts`), both in ticks; 0 when there is no hole or it is longer than the `left` frames of silence
+/// the song may still be given.
+fn gap_frames(expected: i64, pts: i64, time_base: Option<TimeBase>, rate: u32, left: u64) -> u64 {
     let ticks = u64::try_from(pts.saturating_sub(expected)).unwrap_or(0);
     let frames = frames_of(ticks, time_base, rate);
-    if frames > u64::from(rate) * MAX_GAP_SECONDS {
-        0
-    } else {
-        frames
-    }
+    if frames > left { 0 } else { frames }
 }
 
 /// Appends `frames` frames of silence.
@@ -238,6 +236,7 @@ pub fn decode_source<R: Read + Seek + Send + Sync + 'static>(
     let mut decoded_any = false;
     let mut skipped_packets = 0_u32;
     let mut expected_pts: Option<i64> = None;
+    let mut gap_left = u64::from(rate) * MAX_GAP_SECONDS;
     // Anything but the end of the stream ends decoding with what has been read so far.
     while let Ok(Some(packet)) = format.next_packet() {
         if packet.track_id != track_id {
@@ -246,10 +245,11 @@ pub fn decode_source<R: Read + Seek + Send + Sync + 'static>(
         let packet_frames = frames_of(packet.dur.get(), time_base, rate);
         let block = i64::try_from(packet.block_dur().get()).unwrap_or(0);
         if let Some(expected) = expected_pts {
-            let missing = gap_frames(expected, packet.pts.get(), time_base, rate);
+            let missing = gap_frames(expected, packet.pts.get(), time_base, rate, gap_left);
             if missing > 0 {
                 skipped_packets +=
                     u32::try_from(missing.div_ceil(packet_frames.max(1))).unwrap_or(u32::MAX);
+                gap_left -= missing;
                 push_silence(&mut samples, missing, channels);
             }
         }
@@ -354,21 +354,27 @@ mod tests {
 
     #[test]
     fn a_hole_is_the_distance_between_expected_and_actual_start() {
-        assert_eq!(gap_frames(100, 4196, Some(base(1, 44_100)), 44_100), 4096);
-        assert_eq!(gap_frames(100, 100, None, 44_100), 0);
+        let all = u64::MAX;
         assert_eq!(
-            gap_frames(200, 100, None, 44_100),
+            gap_frames(100, 4196, Some(base(1, 44_100)), 44_100, all),
+            4096
+        );
+        assert_eq!(gap_frames(100, 100, None, 44_100, all), 0);
+        assert_eq!(
+            gap_frames(200, 100, None, 44_100, all),
             0,
             "overlap is not a hole"
         );
-        assert_eq!(gap_frames(i64::MAX, i64::MIN, None, 44_100), 0);
+        assert_eq!(gap_frames(i64::MAX, i64::MIN, None, 44_100, all), 0);
     }
 
     #[test]
-    fn a_hole_longer_than_ten_minutes_is_not_believed() {
-        let ten_minutes = 600 * 44_100;
-        assert_eq!(gap_frames(0, ten_minutes, None, 44_100), 600 * 44_100);
-        assert_eq!(gap_frames(0, ten_minutes + 1, None, 44_100), 0);
+    fn a_hole_that_does_not_fit_what_is_left_of_the_sixty_seconds_is_not_believed() {
+        let minute: i64 = 60 * 44_100;
+        let left = u64::try_from(minute).expect("positive");
+        assert_eq!(gap_frames(0, minute, None, 44_100, left), left);
+        assert_eq!(gap_frames(0, minute + 1, None, 44_100, left), 0);
+        assert_eq!(gap_frames(0, 10, None, 44_100, 9), 0);
     }
 
     #[test]

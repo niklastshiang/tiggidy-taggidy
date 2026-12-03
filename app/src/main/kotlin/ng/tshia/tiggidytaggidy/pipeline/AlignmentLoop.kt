@@ -306,7 +306,8 @@ class AlignmentLoop(
             is LyricsException.NoText,
             is LyricsException.LowConfidence,
             is LyricsException.LowAgreement,
-            is LyricsException.Audio -> over(check)
+            is LyricsException.Audio,
+            is LyricsException.TooLong -> over(check)
             is LyricsException.Model -> {
                 notice.modelProblem(e.v1)
                 LoopEnd.MODEL
@@ -324,7 +325,8 @@ class AlignmentLoop(
                 memory.remember(waiting.song.uri, waiting.stamp, Memory.NoLyrics(1u, today()))
                 null
             }
-            is LyricsException.Audio -> {
+            is LyricsException.Audio,
+            is LyricsException.TooLong -> {
                 memory.remember(waiting.song.uri, waiting.stamp, Memory.Failed)
                 null
             }
