@@ -5,16 +5,17 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -30,12 +31,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -48,6 +50,8 @@ import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.list.dashedOutline
+import ng.tshia.tiggidytaggidy.shell.parts.MainButton
+import ng.tshia.tiggidytaggidy.shell.parts.segmentedCorners
 import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
 
 /** The lyric lines shown before the part is unfolded. */
@@ -128,66 +132,113 @@ private fun tagCells(state: SongState): List<TagCell> {
     )
 }
 
-/** The tags in two columns, a mark per item of the bar. */
+/**
+ * The tags as segmented rows (SPEC-expressive-look, 19): two short ones share a row. A missing item
+ * of the bar is tinted and carries the pill "Gap".
+ */
 @Composable
 internal fun TagsCard(state: SongState) {
     val cells = tagCells(state)
+    val rows = mutableListOf<List<TagCell>>()
+    var i = 0
+    while (i < cells.size) {
+        val alone = cells[i].wide || i + 1 == cells.size || cells[i + 1].wide
+        rows += if (alone) listOf(cells[i]) else listOf(cells[i], cells[i + 1])
+        i += if (alone) 1 else 2
+    }
     Column(
-        Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp)
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(24.dp))
-            .padding(vertical = 6.dp),
+        Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp).fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        var i = 0
-        while (i < cells.size) {
-            val cell = cells[i]
-            if (cell.wide || i + 1 == cells.size || cells[i + 1].wide) {
-                TagCellView(cell, Modifier.fillMaxWidth())
-                i += 1
+        rows.forEachIndexed { index, row ->
+            val (top, bottom) = segmentedCorners(index, rows.size)
+            if (row.size == 1) {
+                TagCellView(
+                    row[0],
+                    Modifier.fillMaxWidth(),
+                    RoundedCornerShape(top, top, bottom, bottom),
+                )
             } else {
-                Row(Modifier.fillMaxWidth()) {
-                    TagCellView(cell, Modifier.weight(1f))
-                    TagCellView(cells[i + 1], Modifier.weight(1f))
+                Row(
+                    Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    TagCellView(
+                        row[0],
+                        Modifier.weight(1f).fillMaxHeight(),
+                        RoundedCornerShape(top, INNER, INNER, bottom),
+                    )
+                    TagCellView(
+                        row[1],
+                        Modifier.weight(1f).fillMaxHeight(),
+                        RoundedCornerShape(INNER, top, bottom, INNER),
+                    )
                 }
-                i += 2
             }
         }
     }
 }
 
+private val INNER = 6.dp
+
 @Composable
-private fun TagCellView(cell: TagCell, modifier: Modifier) {
+private fun TagCellView(cell: TagCell, modifier: Modifier, shape: Shape) {
     val colors = MaterialTheme.colorScheme
-    val missing = cell.value == null
+    val own = LocalTiggidyColors.current
+    val gap = cell.mark != null && cell.mark != MarkState.MET
+    val text = if (gap) own.onGapContainer else colors.onSurface
+    val soft = if (gap) own.onGapContainer else colors.onSurfaceVariant
     Row(
         modifier
-            .heightIn(min = 56.dp)
-            .padding(start = 16.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
+            .heightIn(min = 64.dp)
+            .background(if (gap) own.gapContainer else colors.surfaceContainer, shape)
+            .padding(start = 18.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Column(Modifier.weight(1f)) {
             Text(
                 cell.label,
-                color = colors.onSurfaceVariant,
+                color = soft,
                 fontSize = 12.sp,
                 lineHeight = 16.sp,
-                fontWeight = FontWeight(550),
+                fontWeight = FontWeight(600),
             )
             Text(
                 cell.value ?: stringResource(R.string.song_missing_value),
-                color =
-                    when {
-                        !missing -> colors.onSurface
-                        cell.mark == MarkState.MISSING_FILLABLE -> colors.error
-                        else -> colors.onSurfaceVariant
-                    },
-                fontSize = 16.sp,
-                lineHeight = 22.sp,
+                color = if (cell.value == null) soft else text,
+                fontSize = 17.sp,
+                lineHeight = 24.sp,
+                fontWeight = FontWeight(550),
             )
         }
-        MarkDot(cell.mark)
+        if (gap) GapPill(cell.mark == MarkState.MISSING_FILLABLE) else MarkDot(cell.mark)
     }
+}
+
+/**
+ * The pill of a missing item: filled when the app can still fill it ([fillable]), outlined when
+ * this version cannot. A screen reader hears what the mark said before.
+ */
+@Composable
+private fun GapPill(fillable: Boolean) {
+    val own = LocalTiggidyColors.current
+    val said =
+        stringResource(
+            if (fillable) R.string.song_mark_missing else R.string.song_mark_missing_unfillable,
+        )
+    val shape = RoundedCornerShape(12.dp)
+    Text(
+        stringResource(R.string.song_gap),
+        (if (fillable) Modifier.background(own.onGapContainer, shape)
+            else Modifier.border(1.5.dp, own.onGapContainer, shape))
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .semantics { contentDescription = said },
+        color = if (fillable) own.gapContainer else own.onGapContainer,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        fontWeight = FontWeight(700),
+    )
 }
 
 /** The round mark of a bar item: filled check, red ring, or dashed ring; nothing when null. */
@@ -225,7 +276,10 @@ internal fun MarkDot(state: MarkState?) {
     }
 }
 
-/** The lyrics: their state, the lines in a part that unfolds, and Retry where it applies. */
+/**
+ * The lyrics, the view's second act (SPEC-expressive-look, 18): their state, the lines in a part
+ * that unfolds, and Retry where it applies.
+ */
 @Composable
 internal fun LyricsCard(state: SongState, onRetry: () -> Unit) {
     val colors = MaterialTheme.colorScheme
@@ -234,11 +288,11 @@ internal fun LyricsCard(state: SongState, onRetry: () -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     val mark = state.mark(BarItem.SYNCED_LYRICS)
     Column(
-        Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)
+        Modifier.padding(start = 12.dp, end = 12.dp, top = 18.dp)
             .fillMaxWidth()
-            .background(colors.surfaceContainer, RoundedCornerShape(24.dp))
-            .padding(start = 16.dp, end = 14.dp, top = 14.dp, bottom = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .background(colors.primaryContainer, RoundedCornerShape(36.dp))
+            .padding(start = 20.dp, end = 18.dp, top = 20.dp, bottom = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -247,16 +301,17 @@ internal fun LyricsCard(state: SongState, onRetry: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(
                     BarItem.SYNCED_LYRICS.label(),
-                    color = colors.onSurfaceVariant,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                    fontWeight = FontWeight(550),
+                    color = colors.onPrimaryContainer,
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                    fontWeight = FontWeight(700),
+                    letterSpacing = 0.3.sp,
                 )
                 // An error only where something went wrong: taking back was the owner's choice.
                 val wrong = state.canRetry && lyrics.line != LyricsLine.TakenBack
                 Text(
                     lyrics.text(),
-                    color = if (wrong) colors.error else colors.onSurface,
+                    color = if (wrong) colors.error else colors.onPrimaryContainer,
                     fontSize = 16.sp,
                     lineHeight = 22.sp,
                     fontWeight = if (wrong) FontWeight.SemiBold else FontWeight.Normal,
@@ -266,76 +321,61 @@ internal fun LyricsCard(state: SongState, onRetry: () -> Unit) {
         }
         if (lines.isNotEmpty()) {
             val shown = if (open) lines else lines.take(FOLDED_LINES)
-            Column(
-                Modifier.fillMaxWidth()
-                    .background(colors.background, RoundedCornerShape(16.dp))
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                for (line in shown) LyricLineView(line)
-                if (lines.size > FOLDED_LINES) {
-                    TextButton(
-                        onClick = { open = !open },
-                        Modifier.align(Alignment.Start).heightIn(min = 44.dp),
-                    ) {
-                        Text(
-                            if (open) stringResource(R.string.song_lyrics_show_fewer)
-                            else
-                                pluralStringResource(
-                                    R.plurals.song_lyrics_show_all,
-                                    lines.size,
-                                    lines.size,
-                                ),
-                            color = colors.primary,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                shown.forEachIndexed { index, line -> LyricLineView(line, index) }
+            }
+            if (lines.size > FOLDED_LINES) {
+                MainButton(
+                    if (open) stringResource(R.string.song_lyrics_show_fewer)
+                    else
+                        pluralStringResource(
+                            R.plurals.song_lyrics_show_all,
+                            lines.size,
+                            lines.size,
+                        ),
+                    onClick = { open = !open },
+                )
             }
         }
         if (state.canRetry) {
-            Button(
-                onClick = onRetry,
-                Modifier.align(Alignment.Start).heightIn(min = 48.dp),
-                colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = colors.primaryContainer,
-                        contentColor = colors.onPrimaryContainer,
-                    ),
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_retry),
-                    contentDescription = null,
-                    Modifier.size(20.dp),
-                )
-                Text(
-                    stringResource(R.string.song_retry),
-                    Modifier.padding(start = 8.dp),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight(650),
-                )
-            }
+            MainButton(
+                stringResource(R.string.song_retry),
+                onRetry,
+                icon = painterResource(R.drawable.ic_retry),
+            )
         }
     }
 }
 
+/** A line with its time as a pill; the first is the largest, the next two large. */
 @Composable
-private fun LyricLineView(line: LyricLine) {
+private fun LyricLineView(line: LyricLine, index: Int) {
     val colors = MaterialTheme.colorScheme
+    val (size, height, weight) =
+        when {
+            index == 0 -> Triple(26.sp, 32.sp, 750)
+            index < FOLDED_LINES -> Triple(22.sp, 28.sp, 600)
+            else -> Triple(18.sp, 24.sp, 500)
+        }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             line.startMs?.let { formatLineTime(it) } ?: stringResource(R.string.song_fact_unknown),
-            color = colors.onSurfaceVariant,
-            fontSize = 14.sp,
-            lineHeight = 20.sp,
-            fontFamily = FontFamily.Monospace,
+            Modifier.alignByBaseline()
+                .background(colors.surface, RoundedCornerShape(12.dp))
+                .padding(horizontal = 10.dp, vertical = 3.dp),
+            color = colors.onSurface,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+            fontWeight = FontWeight(650),
         )
         Text(
             line.text,
-            color = if (line.startMs == null) colors.onSurfaceVariant else colors.onSurface,
-            fontSize = 14.sp,
-            lineHeight = 20.sp,
+            Modifier.alignByBaseline(),
+            color = colors.onPrimaryContainer,
+            fontSize = size,
+            lineHeight = height,
+            fontWeight = FontWeight(weight),
+            letterSpacing = (-0.2).sp,
         )
     }
 }
@@ -357,7 +397,7 @@ internal fun QualityCard(quality: QualityView) {
     Column(
         Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)
             .fillMaxWidth()
-            .background(container, RoundedCornerShape(24.dp))
+            .background(container, RoundedCornerShape(28.dp))
             .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -475,9 +515,9 @@ internal fun UndoCard(writtenAt: Long?, result: TakeBackResult?, onTakeBack: () 
     Column(
         Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)
             .fillMaxWidth()
-            .background(colors.surfaceContainer, RoundedCornerShape(24.dp))
-            .padding(start = 16.dp, end = 14.dp, top = 14.dp, bottom = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .background(colors.surfaceContainer, RoundedCornerShape(28.dp))
+            .padding(start = 20.dp, end = 18.dp, top = 18.dp, bottom = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
             stringResource(R.string.song_undo_label),
@@ -501,21 +541,12 @@ internal fun UndoCard(writtenAt: Long?, result: TakeBackResult?, onTakeBack: () 
                 fontSize = 16.sp,
                 lineHeight = 22.sp,
             )
-            Button(
+            MainButton(
+                stringResource(R.string.song_undo_action),
                 onClick = { asking = true },
-                Modifier.align(Alignment.Start).heightIn(min = 48.dp),
-                colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = colors.primaryContainer,
-                        contentColor = colors.onPrimaryContainer,
-                    ),
-            ) {
-                Text(
-                    stringResource(R.string.song_undo_action),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight(650),
-                )
-            }
+                container = colors.secondaryContainer,
+                content = colors.onSecondaryContainer,
+            )
         }
     }
 }

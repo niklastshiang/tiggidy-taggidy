@@ -75,6 +75,9 @@ data class TiggidyColors(
     val good: Color,
     /** The track of the progress bar inside the list's progress card. */
     val cardTrack: Color,
+    /** A missing item of the bar among a song's tags (SPEC-expressive-look, 19). */
+    val gapContainer: Color,
+    val onGapContainer: Color,
 )
 
 /** The extra colours for the light theme. */
@@ -90,6 +93,8 @@ val LightTiggidyColors =
         onLowContainer = Color(0xFFA3261C),
         good = Color(0xFF1B6E3C),
         cardTrack = Color(0xFFBDB4F2),
+        gapContainer = Color(0xFFF8E7BE),
+        onGapContainer = Color(0xFF3C2F00),
     )
 
 /** The extra colours for the dark theme. */
@@ -105,6 +110,8 @@ val DarkTiggidyColors =
         onLowContainer = Color(0xFFFFB4AB),
         good = Color(0xFF86D6A0),
         cardTrack = Color(0xFF6A60C0),
+        gapContainer = Color(0xFF4A3A1C),
+        onGapContainer = Color(0xFFF5DFA6),
     )
 
 /** The extra colours of the current theme; read them as `LocalTiggidyColors.current`. */

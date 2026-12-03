@@ -2278,4 +2278,15 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       **Not yet seen on the Pixel 6** (both tasks): the phone was checking the undo test files'
       lyrics, and an install would have stopped that. To do before the owner is told they are
       done.
+- [x] app-shell-33 (2026-12-03): the song view: the cover's bottom corners 44 dp, back 56 dp,
+      a song without a cover as the cookie with "No cover yet" (only when the song has none,
+      not while one loads); the title as hero type from 52 sp; the strip 14 dp; the lyrics card
+      in `primaryContainer` above the tags, lines 26 / 22 / 18 sp with the time as a pill;
+      tags as segmented rows, a missing bar item tinted (`gapContainer`, new in the app's
+      colours) with the pill "Gap"; "Show all lines", "Retry" and "Take back change" as main
+      buttons. Eight tests red first; a contrast test for the new pairs in all twelve blocks
+      and both themes (red against a stub colour); `SongLoudTest` in native graphics mode
+      (long title, long tag value) was green at once, a guard.
+      Not built, for the owner: the drawing's heading "Tags" (a new text). The fill of the segments on opening (17) comes with
+      app-shell-32. **Not yet seen on the Pixel 6.**
 

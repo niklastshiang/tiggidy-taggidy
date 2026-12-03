@@ -128,7 +128,7 @@ Numbers in brackets are the spec's items. Each task ends with its screens read o
 - [x] app-shell-31: the current group as large cards, the others as segmented rows, group
       headers (10, 11)
 - [ ] app-shell-32: a song becoming done; the press; rows changing place (12-14)
-- [ ] app-shell-33: the song view: cover, hero title, bar, lyrics card, tags, cards (16-20, 23)
+- [x] app-shell-33: the song view: cover, hero title, bar, lyrics card, tags, cards (16-20, 23)
 - [ ] app-shell-34: opening a song: the shared cover (21)
 - [ ] app-shell-35: the settings, lightly (22)
 - [ ] spike cover-colours: three ways on twenty covers, RESULTS.md for the owner (choice 2)

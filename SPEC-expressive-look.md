@@ -102,13 +102,16 @@ sheets (owner, 2026-12-03; backlog).
     line below as today's text. When the view opens, the met segments fill one after the other
     (as in 12).
 18. **Lyrics as the second act:** the card in `primaryContainer`, 36 dp corners; the first line
-    26 sp weight 750, the next two 22 sp; time stamps as pills; "Show all lines" as a main
-    button. Every state the card has today (nothing found, failed, taken back, waiting, being
+    26 sp weight 750, the next two 22 sp, the unfolded rest 18 sp; time stamps as pills; "Show
+    all lines" as a main button. The card stands above the tags. Every state the card has today (nothing found, failed, taken back, waiting, being
     aligned, instrumental) keeps its text and its Retry, in the new sizes. The full text opens
     as it does today.
 19. **Tags as segmented rows;** a missing item of the bar is a row in a tinted container
     (a warm tone, `gapContainer` in the app's colours) with what the screen says about it today
-    and a pill "Gap". Album artist and other fields outside the bar stay plain rows.
+    and a pill "Gap" (filled when the app can still fill the item, outlined when this version
+    cannot; a screen reader hears what the mark said before). A met item keeps its check. Album
+    artist and other fields outside the bar stay plain rows. The drawing's heading "Tags" is
+    not built: it would be a new text (owner's to decide).
 20. **Undo and quality cards** keep their content; buttons as in 4. The quality card keeps its
     three tints.
 21. **Opening a song:** the row's cover grows into the view's cover and back

@@ -214,6 +214,8 @@
     <string name="song_tag_album_artist">Album artist</string>
     <string name="song_tag_genre">Genre</string>
     <string name="song_missing_value">Missing</string>
+    <string name="song_no_cover">No cover yet</string>
+    <string name="song_gap">Gap</string>
     <string name="song_cover_size">%1$d × %2$d px</string>
     <string name="song_cover_size_unknown">Size not known</string>
     <string name="sync_button">Synchronise now</string>

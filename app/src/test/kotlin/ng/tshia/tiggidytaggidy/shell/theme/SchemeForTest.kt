@@ -48,6 +48,39 @@ class SchemeForTest {
     private fun scheme(block: Int, dark: Boolean) = schemeFor(ColourBlocks.hue(block), dark)
 
     @Test
+    fun theLouderLooksPairsHaveEnoughContrastInEveryBlockAndBothThemes() {
+        for (block in blocks) {
+            for (dark in listOf(false, true)) {
+                val s = scheme(block, dark)
+                val own = if (dark) DarkTiggidyColors else LightTiggidyColors
+                val pairs =
+                    listOf(
+                        // The lyrics card: a failed state's text, the time pills.
+                        Triple("error/primaryContainer", s.error, s.primaryContainer),
+                        Triple("onSurface/surface", s.onSurface, s.surface),
+                        // The tonal buttons on the progress card and the undo card.
+                        Triple(
+                            "onSecondaryContainer/secondaryContainer",
+                            s.onSecondaryContainer,
+                            s.secondaryContainer,
+                        ),
+                        // A gap among the tags.
+                        Triple("onGapContainer/gapContainer", own.onGapContainer, own.gapContainer),
+                        // The large titles.
+                        Triple("primary/background", s.primary, s.background),
+                        Triple("primary/surfaceContainer", s.primary, s.surfaceContainer),
+                    )
+                for ((name, on, role) in pairs) {
+                    assertTrue(
+                        "block $block dark=$dark $name: ${contrastRatio(on, role)}",
+                        contrastRatio(on, role) >= 4.5,
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
     fun everyOnRoleHasEnoughContrastAgainstItsRoleInEveryBlockAndBothThemes() {
         for (block in blocks) {
             for (dark in listOf(false, true)) {

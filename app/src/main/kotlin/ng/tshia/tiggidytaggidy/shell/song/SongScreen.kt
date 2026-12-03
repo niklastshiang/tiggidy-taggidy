@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,13 +29,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,6 +43,8 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.shell.MarksDialog
 import ng.tshia.tiggidytaggidy.shell.list.Strip
+import ng.tshia.tiggidytaggidy.shell.parts.CookieShape
+import ng.tshia.tiggidytaggidy.shell.parts.HeroText
 
 /**
  * A song as drawn in `docs/drawings/Song.dc.html`: the cover as large as the width allows with the
@@ -63,28 +66,28 @@ fun SongScreen(
     var explaining by remember { mutableStateOf(false) }
     if (explaining) MarksDialog(state.heading, state.marks) { explaining = false }
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Box(
-            Modifier.fillMaxWidth().aspectRatio(1f).background(colors.surfaceContainerHigh),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (cover != null) {
-                Image(
-                    cover,
-                    contentDescription = null,
-                    Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                )
-            } else {
-                Icon(
-                    painterResource(R.drawable.ic_setup_music),
-                    contentDescription = null,
-                    Modifier.size(96.dp),
-                    tint = colors.onSurfaceVariant,
-                )
+        Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
+            Box(
+                Modifier.fillMaxSize()
+                    .clip(RoundedCornerShape(bottomStart = 44.dp, bottomEnd = 44.dp))
+                    .background(colors.surfaceContainerHigh),
+                contentAlignment = Alignment.Center,
+            ) {
+                when {
+                    cover != null ->
+                        Image(
+                            cover,
+                            contentDescription = null,
+                            Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop,
+                        )
+                    // Not while a cover is still being loaded: only a song that has none.
+                    !state.hasCover -> NoCover()
+                }
             }
             IconButton(
                 onClick = onBack,
-                Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 8.dp).size(48.dp),
+                Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 8.dp).size(56.dp),
                 colors = IconButtonDefaults.iconButtonColors(containerColor = colors.background),
             ) {
                 Icon(
@@ -94,26 +97,20 @@ fun SongScreen(
                 )
             }
         }
-        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp)) {
-            Text(
-                state.heading,
-                Modifier.semantics { heading() },
-                fontSize = 32.sp,
-                lineHeight = 38.sp,
-                fontWeight = FontWeight(680),
-                letterSpacing = (-0.4).sp,
-            )
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
+            HeroText(state.heading, steps = SongTitleSteps, weight = 820)
             Text(
                 state.tags.artist?.takeIf { it.isNotBlank() }
                     ?: stringResource(R.string.row_unknown_artist),
-                color = colors.onSurfaceVariant,
-                fontSize = 17.sp,
-                lineHeight = 24.sp,
+                Modifier.padding(top = 2.dp),
+                fontSize = 22.sp,
+                lineHeight = 30.sp,
+                fontWeight = FontWeight(550),
             )
         }
         val summary = barSummary(state.marks)
         Column(
-            Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp)
+            Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 4.dp)
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .clickable(
@@ -125,19 +122,51 @@ fun SongScreen(
                 .padding(horizontal = 8.dp),
             verticalArrangement = Arrangement.Center,
         ) {
-            Strip(state.marks, height = 9.dp, gap = 4.dp, description = summary)
+            Strip(state.marks, height = 14.dp, gap = 5.dp, description = summary)
             Text(
                 summary,
-                Modifier.padding(top = 6.dp),
+                Modifier.padding(top = 8.dp),
                 color = colors.onSurfaceVariant,
-                fontSize = 13.sp,
-                lineHeight = 18.sp,
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
             )
         }
-        TagsCard(state)
         LyricsCard(state, onRetry)
+        TagsCard(state)
         UndoCard(state.undoWrittenAt, undoResult, onTakeBack)
         QualityCard(state.quality)
         Spacer(Modifier.height(16.dp))
+    }
+}
+
+/** The song's title: 52 sp, shrinking like the other hero titles (SPEC-expressive-look, 1). */
+private val SongTitleSteps = listOf(52.sp, 45.sp, 40.sp, 34.sp)
+
+/** The place of a cover the song does not have: the cookie with the note, and the words. */
+@Composable
+private fun NoCover() {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(
+            Modifier.size(200.dp).background(colors.primaryContainer, CookieShape()),
+            Alignment.Center,
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_setup_music),
+                contentDescription = null,
+                Modifier.size(80.dp),
+                tint = colors.onPrimaryContainer,
+            )
+        }
+        Text(
+            stringResource(R.string.song_no_cover),
+            color = colors.onSurfaceVariant,
+            fontSize = 15.sp,
+            lineHeight = 20.sp,
+            fontWeight = FontWeight(650),
+        )
     }
 }

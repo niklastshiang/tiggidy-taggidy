@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -14,7 +15,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Codec
@@ -30,6 +34,7 @@ import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -409,5 +414,67 @@ class SongScreenTest {
                 "Die Datei wurde außerhalb der App geändert und lässt sich nicht zurücknehmen.",
             )
             .assertExists()
+    }
+
+    private fun sizesOf(text: String): List<TextUnit> =
+        compose.onAllNodesWithText(text, useUnmergedTree = true).fetchSemanticsNodes().map {
+            val results = mutableListOf<TextLayoutResult>()
+            it.config[SemanticsActions.GetTextLayoutResult].action!!(results)
+            results.single().layoutInput.style.fontSize
+        }
+
+    @Test
+    fun theTitleIsHeroTypeAndTheArtistLarge() {
+        show(songState(teardrop()))
+        assertTrue(52.sp in sizesOf("Teardrop"))
+        assertTrue(22.sp in sizesOf("Massive Attack"))
+    }
+
+    @Test
+    fun aSongWithoutACoverSaysSoAndOneWithACoverDoesNot() {
+        show(songState(TestRows.bare(3).copy(cover = null)))
+        compose.onNodeWithText("No cover yet").assertExists()
+    }
+
+    @Test
+    fun aSongWithACoverDoesNotSayNoCoverEvenWhileItLoads() {
+        show(songState(teardrop()))
+        compose.onAllNodesWithText("No cover yet").assertCountEquals(0)
+        compose.onNodeWithContentDescription("Back").assertHeightIsAtLeast(56.dp)
+    }
+
+    @Test
+    fun aMissingItemOfTheBarIsAGapAndOneOffTheBarIsNot() {
+        show(songState(teardrop()))
+        // Mood and BPM; the album artist is missing too, but is not on the bar.
+        compose.onAllNodesWithText("Gap").assertCountEquals(2)
+        compose.onAllNodesWithText("Missing").assertCountEquals(3)
+    }
+
+    @Test
+    fun theFirstLyricLineIsTheLargestAndTheMainButtonsAre56dp() {
+        show(
+            songState(teardrop(), undoWrittenAt = 1_796_300_000_000L),
+        )
+        assertEquals(listOf(26.sp), sizesOf("Line 0"))
+        assertEquals(listOf(22.sp), sizesOf("Line 1"))
+        assertEquals(listOf(22.sp), sizesOf("Line 2"))
+        compose.onNodeWithText("Show all 38 lines").assertHeightIsAtLeast(56.dp)
+        compose.onNodeWithText("Take back change").assertHeightIsAtLeast(56.dp)
+    }
+
+    @Test
+    fun retryIsAMainButton() {
+        show(songState(missingLyrics(), Memory.Failed))
+        compose.onNodeWithText("Retry").assertHeightIsAtLeast(56.dp).performClick()
+        assertEquals(1, retries)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
+    fun theNewWordsAreInGermanToo() {
+        show(songState(teardrop().copy(cover = null)))
+        compose.onNodeWithText("Noch kein Cover").assertExists()
+        compose.onAllNodesWithText("Lücke").assertCountEquals(3)
     }
 }
