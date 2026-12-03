@@ -1,0 +1,279 @@
+package ng.tshia.tiggidytaggidy.library
+
+import android.net.Uri
+import java.io.File
+import java.nio.file.Files
+import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.minimalFlacBytes
+import ng.tshia.tiggidytaggidy.silentMp3Bytes
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+/** Taking a write back (SPEC-undo, 3 and 4); the writes are the real core's. */
+@RunWith(RobolectricTestRunner::class)
+class UndoTakeBackTest {
+    private val context = RuntimeEnvironment.getApplication()
+    private val dir = Files.createTempDirectory("tiggidy-take-back").toFile()
+    private val db = QueueDatabase(context, null)
+    private val queue = SongQueue(db)
+    private val uri = Uri.parse("content://media/external/audio/media/1")
+    private val song = Song(uri, "Music/", "a.mp3", "audio/mpeg", 1, 1)
+    private val file = File(dir, "a.mp3")
+    private var copyRoom = Long.MAX_VALUE
+    private val parts = UndoParts(File(dir, "undo")) { Long.MAX_VALUE }
+    private val copies = SafetyCopies(File(dir, "safety")) { copyRoom }
+    private val steps = UndoSteps(db)
+    private val rows = SafetyRows(db)
+
+    /** The song as a real file whose stamp moves with every change, and an `.lrc` in memory. */
+    private inner class Disk : MediaFiles by ContentFiles(mutableMapOf(uri to file)) {
+        var lrc: String? = null
+        var lrcIsOurs = true
+        private val lrcUri = Uri.parse("content://media/external/file/900")
+
+        override fun stamp(uri: Uri): FileStamp? =
+            file
+                .takeIf { it.exists() }
+                ?.let {
+                    FileStamp(it.length(), it.readBytes().contentHashCode().toLong(), 1)
+                }
+
+        override fun findLrc(placement: LrcPlacement): LrcFile? = lrc?.let {
+            LrcFile(lrcUri, lrcIsOurs)
+        }
+
+        override fun createLrc(placement: LrcPlacement, text: String): Uri? {
+            lrc = text
+            return lrcUri
+        }
+
+        override fun updateLrc(uri: Uri, text: String) {
+            lrc = text
+        }
+
+        override fun readLrc(uri: Uri): String? = lrc
+
+        override fun deleteLrc(uri: Uri) {
+            lrc = null
+        }
+    }
+
+    private val disk = Disk()
+
+    @After
+    fun tearDown() {
+        db.close()
+        dir.deleteRecursively()
+    }
+
+    private fun write(lines: List<TimedLine>, lrc: String) = runBlocking {
+        val library =
+            MediaLibrary(
+                disk,
+                queue,
+                WriteGuard(
+                    copies,
+                    rows,
+                    ::inspectWithCore,
+                    active = ActiveWrites(),
+                    undo = UndoStore(parts, steps),
+                ),
+                settle = {},
+                pause = {},
+            )
+        val result = SongResult(song, disk.stamp(uri)!!, syncedLyricsEdit(lines), lrc, lines)
+        assertEquals(WriteResult.WRITTEN, library.write(listOf(result)).results.getValue(uri))
+    }
+
+    private fun taker(active: ActiveWrites = ActiveWrites()) =
+        UndoTaker(disk, steps, parts, copies, rows, queue, active, settle = {}, pause = {})
+
+    private fun takeBack() = runBlocking { taker().takeBack(song) }
+
+    private val one = listOf(TimedLine(1_000u, "one"))
+    private val two = listOf(TimedLine(1_000u, "one"), TimedLine(2_000u, "two, another line"))
+
+    private fun leftovers() =
+        File(dir, "safety").list().orEmpty().toList() + File(dir, "undo").list().orEmpty().toList()
+
+    @Test
+    fun aWriteTakenBackGivesTheFileByteForByteAndItsLrcGoes() {
+        for (bytes in listOf(silentMp3Bytes(), minimalFlacBytes())) {
+            file.writeBytes(bytes)
+            write(one, "[00:01.00]one")
+            assertFalse(bytes.contentEquals(file.readBytes()))
+            val taken = takeBack()
+            assertEquals(TakeBackResult.TAKEN_BACK, taken.result)
+            assertEquals(bytes.toList(), file.readBytes().toList())
+            assertNull(disk.lrc)
+            assertNull(steps.newest(uri))
+            assertEquals(emptyList<String>(), leftovers())
+            assertEquals(emptyList<SafetyRow>(), rows.writing())
+            assertEquals(disk.stamp(uri), taken.after)
+        }
+    }
+
+    @Test
+    fun twoWritesAreTakenBackOneAfterTheOther() {
+        val original = silentMp3Bytes()
+        file.writeBytes(original)
+        write(one, "[00:01.00]one")
+        val between = file.readBytes()
+        write(two, "[00:01.00]one\n[00:02.00]two")
+        assertEquals(TakeBackResult.TAKEN_BACK, takeBack().result)
+        assertEquals(between.toList(), file.readBytes().toList())
+        assertEquals("[00:01.00]one", disk.lrc)
+        assertEquals(TakeBackResult.TAKEN_BACK, takeBack().result)
+        assertEquals(original.toList(), file.readBytes().toList())
+        assertNull(disk.lrc)
+        assertEquals(TakeBackResult.NOTHING, takeBack().result)
+    }
+
+    @Test
+    fun aFileChangedOutsideIsLeftAsItIsAndEveryStepOfItGoes() {
+        file.writeBytes(silentMp3Bytes())
+        write(one, "[00:01.00]one")
+        write(two, "[00:01.00]one\n[00:02.00]two")
+        val theirs = file.readBytes().also { it[it.size - 1] = (it[it.size - 1] + 1).toByte() }
+        file.writeBytes(theirs)
+        assertEquals(TakeBackResult.CHANGED_OUTSIDE, takeBack().result)
+        assertEquals(theirs.toList(), file.readBytes().toList())
+        assertEquals(emptyList<UndoStep>(), steps.all())
+        assertEquals(emptyList<String>(), leftovers())
+        // The `.lrc` is not touched either.
+        assertEquals("[00:01.00]one\n[00:02.00]two", disk.lrc)
+    }
+
+    @Test
+    fun anUndoThatWentThroughButWasNotBookedIsSeenByTheChecksum() {
+        val original = silentMp3Bytes()
+        file.writeBytes(original)
+        write(one, "[00:01.00]one")
+        // The process died after the file was written back: the step is still there.
+        file.writeBytes(original)
+        val taken = takeBack()
+        assertEquals(TakeBackResult.TAKEN_BACK, taken.result)
+        assertEquals(original.toList(), file.readBytes().toList())
+        assertNull(steps.newest(uri))
+        assertNull(disk.lrc)
+    }
+
+    @Test
+    fun anUndoThatDiedWhileWritingIsFinishedAtTheNextStartAndBookedAtTheNextTap() = runBlocking {
+        val original = silentMp3Bytes()
+        file.writeBytes(original)
+        write(one, "[00:01.00]one")
+        // What a dead undo leaves: the file before as the song's safety copy with its row, and
+        // a fragment where the song was.
+        val name = copies.newName()
+        copies.file(name).also { it.parentFile!!.mkdirs() }.writeBytes(original)
+        rows.begin(uri, name, disk.stamp(uri)!!)
+        file.writeBytes(original.copyOf(100))
+        WriteGuard(copies, rows, ::inspectWithCore, active = ActiveWrites())
+            .restoreInterrupted(disk)
+        assertEquals(original.toList(), file.readBytes().toList())
+        assertEquals(TakeBackResult.TAKEN_BACK, taker().takeBack(song).result)
+        assertNull(steps.newest(uri))
+        assertNull(disk.lrc)
+        assertEquals(emptyList<String>(), leftovers())
+    }
+
+    @Test
+    fun withoutRoomForTheFileBeforeNothingChanges() {
+        file.writeBytes(silentMp3Bytes())
+        write(one, "[00:01.00]one")
+        val written = file.readBytes()
+        copyRoom = 0
+        assertEquals(TakeBackResult.NO_ROOM, takeBack().result)
+        assertEquals(written.toList(), file.readBytes().toList())
+        assertTrue(steps.newest(uri) != null)
+        copyRoom = Long.MAX_VALUE
+        assertEquals(TakeBackResult.TAKEN_BACK, takeBack().result)
+    }
+
+    @Test
+    fun aPartThatDoesNotGiveTheFileBeforeLeavesTheSongAloneAndGoes() {
+        file.writeBytes(silentMp3Bytes())
+        write(one, "[00:01.00]one")
+        val written = file.readBytes()
+        val part = parts.file(steps.newest(uri)!!.part!!)
+        // (The part of an MP3 that had no tag is empty: a byte too many spoils it.)
+        part.appendBytes(byteArrayOf(1))
+        assertEquals(TakeBackResult.FAILED, takeBack().result)
+        assertEquals(written.toList(), file.readBytes().toList())
+        assertNull(steps.newest(uri))
+        assertEquals(emptyList<String>(), leftovers())
+    }
+
+    @Test
+    fun aForeignLrcIsNeverTouched() {
+        file.writeBytes(silentMp3Bytes())
+        write(one, "[00:01.00]one")
+        // Since the write someone replaced the app's file by their own.
+        disk.lrc = "[00:05.00]theirs"
+        disk.lrcIsOurs = false
+        assertEquals(TakeBackResult.TAKEN_BACK, takeBack().result)
+        assertEquals("[00:05.00]theirs", disk.lrc)
+    }
+
+    @Test
+    fun aSongThatIsBeingWrittenIsNotTakenBack() {
+        file.writeBytes(silentMp3Bytes())
+        write(one, "[00:01.00]one")
+        val written = file.readBytes()
+        val active = ActiveWrites().also { it.add(7, uri) }
+        assertEquals(TakeBackResult.BUSY, runBlocking { taker(active).takeBack(song) }.result)
+        assertEquals(written.toList(), file.readBytes().toList())
+    }
+
+    @Test
+    fun aSongWithoutWriteAccessIsNotTakenBackAndKeepsItsStep() {
+        file.writeBytes(silentMp3Bytes())
+        write(one, "[00:01.00]one")
+        val locked =
+            object : MediaFiles by disk {
+                override fun openWrite(uri: Uri) = null
+            }
+        val taker = UndoTaker(locked, steps, parts, copies, rows, queue, ActiveWrites(), {}, {})
+        assertEquals(TakeBackResult.FAILED, runBlocking { taker.takeBack(song) }.result)
+        assertTrue(steps.newest(uri) != null)
+    }
+
+    @Test
+    fun theStampAfterAnUndoIsKeptAsTheAppsOwnSoTheSongIsNotNewAgain() {
+        file.writeBytes(silentMp3Bytes())
+        queue.enqueue("external_primary", listOf(song), 1)
+        queue.markDone(song)
+        write(one, "[00:01.00]one")
+        val taken = takeBack()
+        assertEquals(disk.stamp(uri), queue.keptStamp(uri))
+        assertEquals(taken.after, queue.keptStamp(uri))
+        // The media index reports the row as modified: with the kept stamp it is the app's own.
+        queue.enqueue("external_primary", listOf(song), 2, mapOf(uri to disk.stamp(uri)!!))
+        assertEquals(QueueState.DONE, queue.state(song))
+        // A change from outside makes it new again.
+        file.appendBytes(byteArrayOf(1))
+        queue.enqueue("external_primary", listOf(song), 3, mapOf(uri to disk.stamp(uri)!!))
+        assertEquals(QueueState.QUEUED, queue.state(song))
+    }
+
+    @Test
+    fun aStepOfTheLrcAloneTakesOnlyTheLrcBack() {
+        file.writeBytes(silentMp3Bytes())
+        val untouched = file.readBytes()
+        disk.lrc = "[00:01.00]one"
+        UndoStore(parts, steps).recordLrc(uri, null, LrcChange.CREATED, null)
+        assertEquals(TakeBackResult.TAKEN_BACK, takeBack().result)
+        assertNull(disk.lrc)
+        assertEquals(untouched.toList(), file.readBytes().toList())
+        assertNull(steps.newest(uri))
+    }
+}

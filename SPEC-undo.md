@@ -36,7 +36,7 @@ write and the check after it (SPEC-library); the scope rules; the bar.
    (SPEC-library's rule for the copy, with the larger figure). Should the step still not be
    stored after the edit (the room went meanwhile, or an error), the copy is written back over
    the song and the song is skipped in the same way.
-3. **Taking a step back** (`Library.takeBack(song)`), always the song's newest step:
+3. **Taking a step back** (`UndoTaker.takeBack(song)`), always the song's newest step:
    - The song's SHA-256 is compared with the step's "after". Equal: go on. Equal to the step's
      "before": the step was already taken back (an interrupted undo that went through); only
      the bookkeeping below is done. Anything else: the file was changed outside the app, it is

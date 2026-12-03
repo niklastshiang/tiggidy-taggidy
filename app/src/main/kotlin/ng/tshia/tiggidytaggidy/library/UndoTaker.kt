@@ -1,0 +1,241 @@
+package ng.tshia.tiggidytaggidy.library
+
+import android.content.Context
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import android.util.Log
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileNotFoundException
+import java.io.IOException
+import kotlinx.coroutines.delay
+
+/** What became of taking a write back. */
+enum class TakeBackResult {
+    /** The file is what it was before the write. */
+    TAKEN_BACK,
+
+    /** The file is not the one the app wrote: it was left as it is, and its steps are gone. */
+    CHANGED_OUTSIDE,
+
+    /** No room for the file before (its size and 50 MB): nothing was changed. */
+    NO_ROOM,
+
+    /** The file before could not be put together or written; see the log. */
+    FAILED,
+
+    /** The song has no step. */
+    NOTHING,
+
+    /** The song is being written right now. */
+    BUSY,
+}
+
+/** The result of [UndoTaker.takeBack], and the stamp the song has after it when it was changed. */
+data class TakenBack(val result: TakeBackResult, val after: FileStamp? = null)
+
+/**
+ * Takes back the newest write of a song (SPEC-undo, 3 and 4). The song's checksum decides: only a
+ * file that is the one the app wrote is changed, and the file before is checked by its checksum
+ * before it is written over the song.
+ */
+class UndoTaker(
+    private val files: MediaFiles,
+    private val steps: UndoSteps,
+    private val parts: UndoParts,
+    private val copies: SafetyCopies,
+    private val rows: SafetyRows,
+    private val stamps: WrittenStamps,
+    private val active: ActiveWrites = ActiveWrites.PROCESS,
+    private val settle: suspend (Long) -> Unit = { delay(it) },
+    private val pause: suspend (Long) -> Unit = { delay(it) },
+) {
+    /** Takes back the newest step of [song]. */
+    suspend fun takeBack(song: Song): TakenBack {
+        val step = steps.newest(song.uri) ?: return TakenBack(TakeBackResult.NOTHING)
+        if (active.hasUri(song.uri)) return TakenBack(TakeBackResult.BUSY)
+        if (step.part == null) {
+            finish(song, step)
+            return TakenBack(TakeBackResult.TAKEN_BACK)
+        }
+        val before = files.stamp(song.uri)
+        val descriptor =
+            try {
+                files.requestWriteAccess(listOf(song.uri))
+                openWithRetries(song.uri)
+            } catch (e: FileNotFoundException) {
+                Log.w(TAG, "${song.uri} cannot be opened to be taken back: $e")
+                null
+            } ?: return TakenBack(TakeBackResult.FAILED)
+        val result =
+            try {
+                descriptor.use { restore(song.uri, step, it) }
+            } catch (e: IOException) {
+                Log.w(TAG, "${song.uri} could not be taken back: $e")
+                TakeBackResult.FAILED
+            }
+        return when (result) {
+            TakeBackResult.TAKEN_BACK -> {
+                finish(song, step)
+                TakenBack(result, keepStamp(song.uri, before))
+            }
+            TakeBackResult.CHANGED_OUTSIDE -> {
+                forget(song.uri)
+                TakenBack(result)
+            }
+            else -> TakenBack(result)
+        }
+    }
+
+    /** Every step of [uri] and its part go. */
+    fun forget(uri: Uri) {
+        for (step in steps.all().filter { it.uri == uri }) drop(step)
+    }
+
+    private fun drop(step: UndoStep) {
+        steps.delete(step.id)
+        step.part?.let(parts::delete)
+    }
+
+    /** The file before is written over the song behind [descriptor], when the song is the app's. */
+    private fun restore(
+        uri: Uri,
+        step: UndoStep,
+        descriptor: ParcelFileDescriptor,
+    ): TakeBackResult {
+        // Not closed: closing the channel would close the descriptor under the caller.
+        val song = FileInputStream(descriptor.fileDescriptor).channel
+        val now = sha256(song)
+        // An undo that did not end, but went through: only the bookkeeping is left.
+        if (now == step.shaBefore && song.size() == step.sizeBefore)
+            return TakeBackResult.TAKEN_BACK
+        if (now != step.shaAfter || song.size() != step.sizeAfter) {
+            return TakeBackResult.CHANGED_OUTSIDE
+        }
+        if (!copies.hasRoomFor(step.sizeBefore)) return TakeBackResult.NO_ROOM
+        val name = copies.newName()
+        val built = copies.file(name)
+        val part = parts.file(checkNotNull(step.part))
+        if (!putTogether(song, step, part, built)) {
+            // The step cannot give the file before: it is of no use.
+            built.delete()
+            drop(step)
+            return TakeBackResult.FAILED
+        }
+        // From here on the file before is the song's safety copy: an undo that does not end is
+        // settled like a write that does not end (SPEC-library).
+        val stamp = files.stamp(uri) ?: FileStamp(step.sizeAfter, 0, 0)
+        val row = synchronized(active) { rows.begin(uri, name, stamp).also { active.add(it, uri) } }
+        val back = copies.copyBack(name, descriptor) && sha256(song) == step.shaBefore
+        active.remove(row)
+        if (!back) {
+            Log.w(TAG, "$uri: the file before was not written whole, its copy stays")
+            return TakeBackResult.FAILED
+        }
+        rows.delete(row)
+        copies.delete(name)
+        return TakeBackResult.TAKEN_BACK
+    }
+
+    /**
+     * Writes the file before into [target]: the song's common start, the part, the song's common
+     * end. True when its checksum is the step's.
+     */
+    private fun putTogether(
+        song: java.nio.channels.FileChannel,
+        step: UndoStep,
+        part: File,
+        target: File,
+    ): Boolean {
+        if (!part.isFile) return false
+        val suffix = step.sizeBefore - step.prefix - part.length()
+        if (suffix < 0 || step.prefix + suffix > song.size()) return false
+        target.parentFile?.mkdirs()
+        java.io.FileOutputStream(target).channel.use { out ->
+            transfer(song, 0, step.prefix, out)
+            FileInputStream(part).channel.use { transfer(it, 0, it.size(), out) }
+            transfer(song, song.size() - suffix, suffix, out)
+            out.force(true)
+        }
+        return FileInputStream(target).channel.use { sha256(it) } == step.shaBefore
+    }
+
+    private fun transfer(
+        from: java.nio.channels.FileChannel,
+        start: Long,
+        length: Long,
+        to: java.nio.channels.FileChannel,
+    ) {
+        var position = start
+        val end = start + length
+        while (position < end) {
+            val moved = from.transferTo(position, end - position, to)
+            if (moved <= 0) throw IOException("short read at $position")
+            position += moved
+        }
+    }
+
+    /** The `.lrc` goes back to what it was, then the step and its part go. */
+    private fun finish(song: Song, step: UndoStep) {
+        try {
+            val own = files.findLrc(lrcPlacement(song))?.takeIf { it.ownedByApp }
+            when (step.lrc) {
+                LrcChange.CREATED -> own?.let { files.deleteLrc(it.uri) }
+                LrcChange.CHANGED -> own?.let { files.updateLrc(it.uri, step.lrcText.orEmpty()) }
+                LrcChange.NONE -> Unit
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "the .lrc of ${song.uri} could not be taken back: $e")
+        }
+        drop(step)
+    }
+
+    /**
+     * Keeps the stamp the undo left as the app's own (SPEC-undo, 4), read after the descriptor is
+     * closed, as after a write.
+     */
+    private suspend fun keepStamp(uri: Uri, before: FileStamp?): FileStamp? {
+        var after: FileStamp? = null
+        for (attempt in 1..STAMP_TRIES) {
+            val now = files.stamp(uri) ?: break
+            after = now
+            if (now != before) break
+            if (attempt < STAMP_TRIES) settle(STAMP_RETRY_MS)
+        }
+        stamps.keep(uri, after)
+        return after
+    }
+
+    private suspend fun openWithRetries(uri: Uri): ParcelFileDescriptor? {
+        repeat(TRIES) { attempt ->
+            files.openWrite(uri)?.let {
+                return it
+            }
+            if (attempt < TRIES - 1) pause(RETRY_MS)
+        }
+        return null
+    }
+
+    private companion object {
+        const val TAG = "TiggidyLibrary"
+        const val TRIES = 10
+        const val RETRY_MS = 1000L
+        const val STAMP_TRIES = 4
+        const val STAMP_RETRY_MS = 250L
+    }
+}
+
+/** The real taker, on the app's files. */
+fun undoTaker(context: Context): UndoTaker {
+    val db = QueueDatabase.shared(context)
+    val safety = File(context.filesDir, "safety")
+    val undo = File(context.filesDir, "undo")
+    return UndoTaker(
+        MediaStoreFiles(context),
+        UndoSteps(db),
+        UndoParts(undo) { allocatableBytes(context, undo) },
+        SafetyCopies(safety) { allocatableBytes(context, safety) },
+        SafetyRows(db),
+        SongQueue(db),
+    )
+}

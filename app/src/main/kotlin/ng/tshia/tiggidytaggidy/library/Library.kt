@@ -170,6 +170,9 @@ interface MediaFiles {
 
     /** The text of the `.lrc` at [uri] (UTF-8), or null when it cannot be read. */
     fun readLrc(uri: Uri): String? = null
+
+    /** Deletes the `.lrc` at [uri]. */
+    fun deleteLrc(uri: Uri) = Unit
 }
 
 /**
@@ -492,6 +495,10 @@ class MediaStoreFiles(private val context: Context) : MediaFiles {
     }
 
     override fun updateLrc(uri: Uri, text: String) = resolver.writeText(uri, text)
+
+    override fun deleteLrc(uri: Uri) {
+        resolver.delete(uri, null, null)
+    }
 
     override fun readLrc(uri: Uri): String? =
         try {

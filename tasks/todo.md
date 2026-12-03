@@ -2110,6 +2110,12 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
           case that the step still cannot be stored. Known and left: after such a putting
           back the song has a new stamp that is not kept, so it reads as changed at the next
           run. Not on the phone yet.
+    - [x] library-17 (2026-12-03): `UndoTaker.takeBack` (a class of its own, not a function of
+          `Library`, whose fakes would all have had to learn it). Eleven tests red against a
+          taker that answered "nothing"; the twelfth (an undo that died while writing) was
+          written afterwards and was green at once. The fixtures are MP3 and FLAC through the
+          real core and plain bytes of every shape; M4A and Opus have no fixture on the Kotlin
+          side and are left to the real files before the release. Not on the phone yet.
 - [ ] **A test that failed once in CI** (2026-12-03, run 47144164192 on d922675: "1130 tests
       completed, 1 failed" in `:app:testDebugUnitTest`; the two runs after it, with the same
       Kotlin code, were green, and so was the task tier before each commit). Which test is not
