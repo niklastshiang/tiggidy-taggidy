@@ -16,6 +16,9 @@ internal fun hasClickLabel(label: String) =
 
 /**
  * Taps the corner of a row, away from its strip: the centre of a row now lies on the strip's own
- * tap target ("What the marks mean"), so a tap there would not open the song.
+ * tap target ("What the marks mean"), so a tap there would not open the song. Not the very corner:
+ * rows and cards are rounded, and a touch outside the rounding does not reach them.
  */
-internal fun SemanticsNodeInteraction.clickTopLeft() = performTouchInput { click(Offset(8f, 8f)) }
+internal fun SemanticsNodeInteraction.clickTopLeft() = performTouchInput {
+    click(Offset(width / 4f, 8f))
+}

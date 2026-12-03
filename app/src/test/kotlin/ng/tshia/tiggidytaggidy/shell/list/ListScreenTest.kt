@@ -6,6 +6,7 @@ import android.text.format.Formatter
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -18,7 +19,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.YearMonth
 import ng.tshia.tiggidytaggidy.core.BarItem
@@ -204,11 +208,51 @@ class ListScreenTest {
 
     @Test
     fun theProgressCardShowsTheSongTheCountAndCancel() {
-        show(mainState())
-        compose.onNodeWithText("Aligning lyrics · 1 of 3").assertExists()
+        show(aligningAngel())
+        // The count is the card's largest text; a screen reader hears the sentence it stands for.
+        compose.onNodeWithContentDescription("Aligning lyrics · 1 of 3").assertExists()
+        compose.onNodeWithText("1/3", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Aligning lyrics").assertExists()
+        compose.onNodeWithText("Angel").assertExists()
         compose.onNodeWithContentDescription("Progress: 33%").assertExists()
-        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithText("Cancel").assertHeightIsAtLeast(48.dp).performClick()
         assertEquals(1, cancelled)
+    }
+
+    /** The main state with a song on the card that is in no row. */
+    private fun aligningAngel() =
+        mainState().let { it.copy(progress = it.progress!!.copy(title = "Angel")) }
+
+    private fun sizeOf(text: String): TextUnit {
+        val results = mutableListOf<TextLayoutResult>()
+        compose
+            .onNodeWithText(text, useUnmergedTree = true)
+            .fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult]
+            .action!!(results)
+        return results.single().layoutInput.style.fontSize
+    }
+
+    @Test
+    fun theTopIsLoudTheTitleInHeroTypeTheCountTheLargestOnTheCard() {
+        show(aligningAngel())
+        assertTrue(sizeOf("Your songs") >= 34.sp)
+        assertEquals(72.sp, sizeOf("1/3"))
+        assertEquals(26.sp, sizeOf("Angel"))
+    }
+
+    @Test
+    fun theFilterIsATargetOf48dp() {
+        show(mainState())
+        compose.onNodeWithText("Only songs that miss something").assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
+    fun theProgressCardIsInGermanToo() {
+        show(mainState())
+        compose.onNodeWithContentDescription("Songtexte synchronisieren · 1 von 3").assertExists()
+        compose.onNodeWithText("Songtexte synchronisieren").assertExists()
     }
 
     private fun emptyState(reason: EmptyReason?) =
@@ -698,7 +742,7 @@ class ListScreenTest {
         compose.onNodeWithText("Diese Woche").assertExists()
         compose.onNodeWithText("Letzte Woche").assertExists()
         compose.onNodeWithText("3 Songs").assertExists()
-        compose.onNodeWithText("Songtexte synchronisieren · 1 von 3").assertExists()
+        compose.onNodeWithContentDescription("Songtexte synchronisieren · 1 von 3").assertExists()
         compose.onNodeWithText("Abbrechen").assertExists()
         compose.onNodeWithText("Fehlt: Stimmung, BPM").assertExists()
         compose.onNodeWithText("Erfüllt die Messlatte").assertExists()
@@ -767,5 +811,42 @@ class ListScreenTest {
             .assertExists()
         compose.onNodeWithContentDescription("Letzten Lauf zurücknehmen").performClick()
         compose.onNodeWithText("Letzten Lauf zurücknehmen?").assertExists()
+    }
+
+    @Test
+    fun theCurrentGroupIsLargeCardsEverythingElseCompactRows() {
+        show(mainState().copy(progress = null))
+        // This week: card titles and the larger header.
+        assertEquals(22.sp, sizeOf("Blinding Lights"))
+        assertEquals(24.sp, sizeOf("This week"))
+        // Last week: compact rows under a smaller header.
+        assertEquals(16.sp, sizeOf("Around the World"))
+        assertEquals(18.sp, sizeOf("Last week"))
+        // Both keep the strip's own target and every text.
+        compose.onNodeWithText("The Weeknd").assertExists()
+        compose.onNodeWithText("Daft Punk").assertExists()
+        compose.onAllNodes(hasClickLabel("What the marks mean"))[0].assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun aLargeCardOpensItsSongAndItsStripOpensTheMarks() {
+        show(mainState().copy(progress = null))
+        compose.onNodeWithText("Blinding Lights").clickTopLeft()
+        assertEquals(listOf(TestRows.uri(2)), opened)
+        compose.onAllNodes(hasClickLabel("What the marks mean"))[1].performClick()
+        compose.onNodeWithText("Legend").assertExists()
+    }
+
+    @Test
+    fun theExistingSongsUnfoldedAreCompactRows() {
+        val existing =
+            ExistingPart(
+                false,
+                ExistingSummary(1, 0, BarItem.MOOD),
+                listOf(SongGroup(GroupLabel.ThisWeek, listOf(row(9, "Old one", "Someone")))),
+            )
+        show(mainState().copy(progress = null, newSongs = emptyList(), existing = existing))
+        assertEquals(16.sp, sizeOf("Old one"))
+        assertEquals(18.sp, sizeOf("This week"))
     }
 }

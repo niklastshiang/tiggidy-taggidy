@@ -2265,4 +2265,17 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       its centre (a fit to the bounds squashes nine lobes); `TiggidyLoading` around
       material3's `LoadingIndicator`, the only opt-in. Four tests, red against stubs first.
       Not yet on a screen, so nothing to read on the phone; that comes with app-shell-30.
+- [x] app-shell-30 (2026-12-03): the list's top: `HeroText` for the title, the filter filled
+      and 48 dp, the progress card in `primary` with the count in 72 sp ("1/3", its content
+      description today's sentence), the label alone as a new text, a 6 dp wavy line, Cancel as
+      a tonal 48 dp button. Four tests red first.
+- [x] app-shell-31 (2026-12-03): `SongGroup.large` (the builder marks the new songs' current
+      week, day or month: `GroupLabel.isCurrent`), `SongCardView` for those, `SongRowView` as a
+      segmented row for the rest, the header 24 or 18 sp with the count as a pill. Four tests
+      red first. Two findings: a rounded, clipped row does not take a touch outside its
+      rounding, so the tests' corner tap moved inwards (`clickTopLeft`); the compact row keeps
+      the artist's line (spec 10 corrected).
+      **Not yet seen on the Pixel 6** (both tasks): the phone was checking the undo test files'
+      lyrics, and an install would have stopped that. To do before the owner is told they are
+      done.
 

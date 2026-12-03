@@ -118,6 +118,8 @@
     <string name="list_empty_none">No songs in Music or Download yet.</string>
     <string name="list_progress_title">Aligning lyrics · %1$d of %2$d</string>
     <string name="list_progress_description">Progress: %1$d%%</string>
+    <string name="list_progress_label">Aligning lyrics</string>
+    <string name="list_progress_count">%1$d/%2$d</string>
 
     <!-- Notices on the list: a title and one line per requirement -->
     <string name="notice_music_title">Music access needed</string>

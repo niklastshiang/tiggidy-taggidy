@@ -495,4 +495,40 @@ class ListStateBuilderTest {
         assertEquals(LyricsLine.TakenBack, rows.single { it.uri == TestRows.uri(1) }.lyrics)
         assertEquals(LyricsLine.Failed, rows.single { it.uri == TestRows.uri(2) }.lyrics)
     }
+
+    @Test
+    fun onlyTheCurrentGroupOfTheNewSongsIsLargeWhateverTheGrouping() {
+        // The clock: Wednesday 2026-12-02.
+        val songs =
+            listOf(
+                TestRows.complete(1, at("2026-12-02")),
+                TestRows.complete(2, at("2026-12-01")),
+                TestRows.complete(3, at("2026-11-25")),
+                TestRows.complete(4, at("2026-12-02")).copy(origin = Origin.BACKLOG),
+            )
+        fun large(grouping: Grouping) =
+            builder.build(input(songs, SettingsSnapshot(grouping = grouping))).let { state ->
+                state.newSongs.map { it.label to it.large } to
+                    state.existing.groups.map { it.large }
+            }
+        assertEquals(
+            listOf(GroupLabel.ThisWeek to true, GroupLabel.LastWeek to false) to listOf(false),
+            large(Grouping.WEEK),
+        )
+        assertEquals(
+            listOf(
+                GroupLabel.Today to true,
+                GroupLabel.Yesterday to false,
+                GroupLabel.Day(LocalDate.of(2026, 11, 25)) to false,
+            ) to listOf(false),
+            large(Grouping.DAY),
+        )
+        assertEquals(
+            listOf(
+                GroupLabel.Month(YearMonth.of(2026, 12)) to true,
+                GroupLabel.Month(YearMonth.of(2026, 11)) to false,
+            ) to listOf(false),
+            large(Grouping.MONTH),
+        )
+    }
 }

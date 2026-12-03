@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
@@ -32,13 +33,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.MarksDialog
+import ng.tshia.tiggidytaggidy.shell.parts.HeroText
+import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 
 /**
@@ -89,17 +90,10 @@ fun ListScreen(
     explained?.let { MarksDialog(it.title, it.marks) { explained = null } }
     Column(modifier.fillMaxSize()) {
         Row(
-            Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            Modifier.padding(start = 20.dp, end = 8.dp, top = 16.dp),
+            verticalAlignment = Alignment.Top,
         ) {
-            Text(
-                stringResource(R.string.list_title),
-                Modifier.weight(1f).semantics { heading() },
-                fontSize = 30.sp,
-                lineHeight = 36.sp,
-                fontWeight = FontWeight(650),
-                letterSpacing = (-0.3).sp,
-            )
+            HeroText(stringResource(R.string.list_title), Modifier.weight(1f))
             if (state.lastRunSongs > 0) {
                 IconButton(onClick = { takingBack = true }) {
                     Icon(
@@ -174,34 +168,30 @@ private fun FilterToggle(selected: Boolean, onClick: () -> Unit) {
         label = {
             Text(
                 stringResource(R.string.list_filter),
-                fontSize = 14.sp,
+                fontSize = 15.sp,
                 lineHeight = 20.sp,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                fontWeight = FontWeight(650),
             )
         },
-        modifier = Modifier.padding(start = 20.dp, top = 4.dp, bottom = 10.dp),
+        modifier = Modifier.padding(start = 20.dp, top = 14.dp, bottom = 14.dp).height(48.dp),
         leadingIcon = {
             Icon(
                 painterResource(if (selected) R.drawable.ic_check else R.drawable.ic_filter),
                 contentDescription = null,
             )
         },
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(24.dp),
+        // Filled either way (SPEC-expressive-look, 8); switched on, it takes the stronger colour.
         colors =
             FilterChipDefaults.filterChipColors(
-                labelColor = colors.onSurfaceVariant,
-                iconColor = colors.onSurfaceVariant,
-                selectedContainerColor = colors.primaryContainer,
-                selectedLabelColor = colors.onPrimaryContainer,
-                selectedLeadingIconColor = colors.onPrimaryContainer,
+                containerColor = colors.secondaryContainer,
+                labelColor = colors.onSecondaryContainer,
+                iconColor = colors.onSecondaryContainer,
+                selectedContainerColor = colors.primary,
+                selectedLabelColor = colors.onPrimary,
+                selectedLeadingIconColor = colors.onPrimary,
             ),
-        border =
-            FilterChipDefaults.filterChipBorder(
-                enabled = true,
-                selected = selected,
-                borderColor = colors.outline,
-                selectedBorderColor = colors.primaryContainer,
-            ),
+        border = null,
     )
 }
 
@@ -213,8 +203,21 @@ private fun LazyListScope.newSongs(
 ) {
     for (group in state.newSongs) {
         item(key = "new:${group.label}") { GroupHeader(group, start = 20.dp, end = 20.dp) }
-        items(group.rows, key = { it.uri.toString() }) {
-            SongRowView(it, thumbnails, onOpenSong, onMarks, start = 20.dp, end = 20.dp)
+        if (group.large) {
+            items(group.rows, key = { it.uri.toString() }) {
+                SongCardView(it, thumbnails, onOpenSong, onMarks)
+            }
+        } else {
+            val count = group.rows.size
+            itemsIndexed(group.rows, key = { _, row -> row.uri.toString() }) { index, row ->
+                SongRowView(
+                    row,
+                    thumbnails,
+                    onOpenSong,
+                    onMarks,
+                    segmentedShape(index, count, outer = 20.dp),
+                )
+            }
         }
     }
 }
@@ -238,9 +241,19 @@ private fun LazyListScope.existingSongs(
         item(key = "old:${group.label}") {
             CardBody(last = false) { GroupHeader(group, start = 18.dp, end = 18.dp) }
         }
-        items(group.rows, key = { it.uri.toString() }) {
-            CardBody(last = it.uri == lastUri) {
-                SongRowView(it, thumbnails, onOpenSong, onMarks, start = 8.dp, end = 18.dp)
+        val count = group.rows.size
+        itemsIndexed(group.rows, key = { _, row -> row.uri.toString() }) { index, row ->
+            CardBody(last = row.uri == lastUri) {
+                // Inside the card the rows take the next higher surface, so each still reads
+                // as its own.
+                SongRowView(
+                    row,
+                    thumbnails,
+                    onOpenSong,
+                    onMarks,
+                    segmentedShape(index, count, outer = 20.dp),
+                    MaterialTheme.colorScheme.surfaceContainerHigh,
+                )
             }
         }
     }

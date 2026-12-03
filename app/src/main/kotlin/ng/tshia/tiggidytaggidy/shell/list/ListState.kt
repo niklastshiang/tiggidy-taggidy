@@ -28,7 +28,13 @@ data class SongRow(
  * A group of rows under one [label], newest first. [total] is the number of songs the group has
  * before the filter; with the filter on, [rows] may hold fewer ("1 of 3 songs").
  */
-data class SongGroup(val label: GroupLabel, val rows: List<SongRow>, val total: Int = rows.size)
+data class SongGroup(
+    val label: GroupLabel,
+    val rows: List<SongRow>,
+    val total: Int = rows.size,
+    /** The current week, day or month of the new songs: drawn as large cards. */
+    val large: Boolean = false,
+)
 
 /**
  * The folded line of the existing songs: [songs] in all, [meetingBar] of them meet the bar,

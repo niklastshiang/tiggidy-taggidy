@@ -29,6 +29,15 @@ sealed interface GroupLabel {
     data class Month(val month: YearMonth) : GroupLabel
 }
 
+/** Whether this is the group [today] falls into, whatever the grouping. */
+fun GroupLabel.isCurrent(today: LocalDate): Boolean =
+    when (this) {
+        GroupLabel.ThisWeek,
+        GroupLabel.Today -> true
+        is GroupLabel.Month -> month == YearMonth.from(today)
+        else -> false
+    }
+
 /**
  * The group of a song added on [date] when [today] is today: ISO weeks (Monday first, the week-year
  * of the week's Thursday, so 2026-12-28 to 2027-01-03 is week 53 of 2026), days or months.

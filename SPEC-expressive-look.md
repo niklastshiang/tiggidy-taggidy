@@ -68,8 +68,10 @@ sheets (owner, 2026-12-03; backlog).
     week (day, month: the current one, as the grouping is set)* are cards: cover 108 dp with
     26 dp corners, the title as card title, the artist 15 sp, the segments 10 dp high, the line
     below 13 sp. Every other group and the existing songs are compact segmented rows (cover
-    52 dp, title 16 sp, segments 6 dp, artist and line in one row of text). With the filter on,
-    the same rule holds for what is left.
+    52 dp, title 16 sp, segments 6 dp; the artist keeps its own line, other than in the drawing,
+    so that the strip and its line stay the 48 dp target they are today). Inside the existing
+    songs' card the rows take `surfaceContainerHigh`. With the filter on, the same rule holds
+    for what is left.
 11. **Group headers:** section title (the current group 24 sp, others 18 sp), the count as a
     tonal pill.
 12. **A song becoming done.** When a rebuild shows that a song which did not meet the bar now
@@ -122,8 +124,10 @@ sheets (owner, 2026-12-03; backlog).
 
 ### Texts
 
-23. One new text in both languages: "No cover yet" / "Noch kein Cover" (16), and the pill "Gap"
-    / "Lücke" (19). Every other text is today's.
+23. New texts in both languages: "No cover yet" / "Noch kein Cover" (16), the pill "Gap" /
+    "Lücke" (19), and the progress card's label without its count, "Aligning lyrics" /
+    "Songtexte synchronisieren" (9; the count stands beside it as "1/3", and a screen reader
+    hears today's sentence "Aligning lyrics · 1 of 3"). Every other text is today's.
 
 ## Claude's choices, for the owner
 

@@ -124,8 +124,8 @@ Numbers in brackets are the spec's items. Each task ends with its screens read o
 - [x] app-shell-28: the building blocks: type roles, shapes in one call, segmented rows, the
       56 dp button with pressed corners, the motion rule's switch ("remove animations") (1-4, 7)
 - [x] app-shell-29: the cookie shape through graphics-shapes; `TiggidyLoading` (5, 6)
-- [ ] app-shell-30: the list's loud top and the progress card (8, 9)
-- [ ] app-shell-31: the current group as large cards, the others as segmented rows, group
+- [x] app-shell-30: the list's loud top and the progress card (8, 9)
+- [x] app-shell-31: the current group as large cards, the others as segmented rows, group
       headers (10, 11)
 - [ ] app-shell-32: a song becoming done; the press; rows changing place (12-14)
 - [ ] app-shell-33: the song view: cover, hero title, bar, lyrics card, tags, cards (16-20, 23)

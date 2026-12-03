@@ -69,7 +69,10 @@ class ListStateBuilder(
 
         val lines = checked.associate { (song, view) -> song.uri to lyricsOf(song, view, input) }
 
-        fun groups(songs: List<Pair<IndexedSong, BarView>>): List<SongGroup> =
+        fun groups(
+            songs: List<Pair<IndexedSong, BarView>>,
+            new: Boolean = false,
+        ): List<SongGroup> =
             songs
                 .groupBy { (song, _) ->
                     val date =
@@ -85,6 +88,7 @@ class ListStateBuilder(
                             label,
                             shown.map { (song, view) -> row(song, view, lines.getValue(song.uri)) },
                             members.size,
+                            large = new && label.isCurrent(today),
                         )
                     }
                 }
@@ -99,7 +103,7 @@ class ListStateBuilder(
             notices = missingSteps(input.steps),
             progress = input.aligning?.toCard(),
             onlyMissing = input.onlyMissing,
-            newSongs = groups(new),
+            newSongs = groups(new, new = true),
             // The songs to check have their lyrics and read as done; the service aligns them too.
             waitingForAlignment =
                 checked.count { (song, _) ->

@@ -24,7 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -39,9 +38,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -52,6 +54,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
@@ -152,90 +155,183 @@ internal fun ProgressCard(card: ProgressCard, onCancel: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val percent = if (card.total > 0) card.done * 100 / card.total else 0
     val description = stringResource(R.string.list_progress_description, percent)
+    val sentence = stringResource(R.string.list_progress_title, card.n, card.m)
     Column(
         Modifier.padding(horizontal = 12.dp, vertical = 3.dp)
             .fillMaxWidth()
-            .background(colors.primaryContainer, RoundedCornerShape(24.dp))
-            .padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .background(colors.primary, RoundedCornerShape(36.dp))
+            .padding(start = 22.dp, end = 20.dp, top = 20.dp, bottom = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(
+                stringResource(R.string.list_progress_count, card.n, card.m),
+                Modifier.semantics { contentDescription = sentence },
+                color = colors.onPrimary,
+                fontSize = 72.sp,
+                lineHeight = 72.sp,
+                fontWeight = FontWeight(850),
+                letterSpacing = (-2).sp,
+                maxLines = 1,
+            )
             Column(Modifier.weight(1f)) {
                 Text(
-                    stringResource(R.string.list_progress_title, card.n, card.m),
-                    color = colors.onPrimaryContainer,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    stringResource(R.string.list_progress_label),
+                    color = colors.onPrimary,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    fontWeight = FontWeight(650),
                     letterSpacing = 0.4.sp,
                 )
                 Text(
                     card.title,
-                    color = colors.onPrimaryContainer,
-                    fontSize = 18.sp,
-                    lineHeight = 24.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
+                    color = colors.onPrimary,
+                    fontSize = 26.sp,
+                    lineHeight = 32.sp,
+                    fontWeight = FontWeight(750),
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            TextButton(onClick = onCancel, Modifier.height(44.dp)) {
-                Text(
-                    stringResource(R.string.list_cancel),
-                    color = colors.onPrimaryContainer,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
         }
-        val bar =
-            Modifier.fillMaxWidth().padding(end = 8.dp).semantics {
-                contentDescription = description
-            }
+        val bar = Modifier.fillMaxWidth().semantics { contentDescription = description }
+        val stroke = with(LocalDensity.current) { Stroke(6.dp.toPx(), cap = StrokeCap.Round) }
+        val track = colors.onPrimary.copy(alpha = TRACK_ALPHA)
         if (card.total > 0) {
             LinearWavyProgressIndicator(
                 progress = { card.done.toFloat() / card.total },
                 modifier = bar,
-                color = colors.primary,
-                trackColor = LocalTiggidyColors.current.cardTrack,
+                color = colors.onPrimary,
+                trackColor = track,
+                stroke = stroke,
+                trackStroke = stroke,
             )
         } else {
             LinearWavyProgressIndicator(
                 modifier = bar,
-                color = colors.primary,
-                trackColor = LocalTiggidyColors.current.cardTrack,
+                color = colors.onPrimary,
+                trackColor = track,
+                stroke = stroke,
+                trackStroke = stroke,
+            )
+        }
+        Button(
+            onClick = onCancel,
+            Modifier.heightIn(min = 48.dp),
+            colors =
+                ButtonDefaults.buttonColors(
+                    containerColor = colors.primaryContainer,
+                    contentColor = colors.onPrimaryContainer,
+                ),
+            contentPadding = PaddingValues(horizontal = 24.dp),
+        ) {
+            Text(
+                stringResource(R.string.list_cancel),
+                fontSize = 15.sp,
+                fontWeight = FontWeight(650),
             )
         }
     }
 }
 
-/** A group's label on the left, its count on the right. */
+private const val TRACK_ALPHA = 0.35f
+
+/**
+ * A group's label on the left, its count as a tonal pill on the right. The current group of the new
+ * songs ([SongGroup.large]) has the larger label (SPEC-expressive-look, 11).
+ */
 @Composable
 internal fun GroupHeader(group: SongGroup, start: Dp, end: Dp) {
+    val colors = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().padding(start = start, end = end, top = 12.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.Bottom,
+        Modifier.fillMaxWidth().padding(start = start, end = end, top = 18.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             group.label.text(),
             Modifier.weight(1f),
-            color = MaterialTheme.colorScheme.primary,
-            fontSize = 14.sp,
-            lineHeight = 20.sp,
-            fontWeight = FontWeight(650),
+            color = colors.primary,
+            fontSize = if (group.large) 24.sp else 18.sp,
+            lineHeight = if (group.large) 30.sp else 24.sp,
+            fontWeight = FontWeight(720),
         )
         Text(
             group.countText(),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 12.sp,
-            lineHeight = 16.sp,
+            Modifier.background(colors.secondaryContainer, RoundedCornerShape(14.dp))
+                .padding(horizontal = 12.dp, vertical = 5.dp),
+            color = colors.onSecondaryContainer,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+            fontWeight = FontWeight(650),
         )
     }
 }
 
 /**
- * One song: thumbnail, title, artist, the strip of marks and the line below. A tap on the strip and
- * its line calls [onMarks] ("What the marks mean"), a tap anywhere else [onOpen].
+ * A song of the current group as a large card (SPEC-expressive-look, 10): the cover 108 dp, the
+ * title as card title, the strip thicker. It opens the song; the strip and its line are a target of
+ * their own, as in a row.
+ */
+@Composable
+internal fun SongCardView(
+    row: SongRow,
+    thumbnails: ThumbnailLoader,
+    onOpen: (Uri) -> Unit,
+    onMarks: (SongRow) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val marksLabel = stringResource(R.string.marks_title)
+    Row(
+        Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(32.dp))
+            .background(colors.surfaceContainer)
+            .clickable(role = Role.Button) { onOpen(row.uri) }
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Thumbnail(row.thumbnail, thumbnails, size = 108.dp, corner = 26.dp, icon = 40.dp)
+        Column(Modifier.weight(1f)) {
+            Text(
+                row.title,
+                fontSize = 22.sp,
+                lineHeight = 28.sp,
+                fontWeight = FontWeight(720),
+                letterSpacing = (-0.2).sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                row.artist ?: stringResource(R.string.row_unknown_artist),
+                color = colors.onSurfaceVariant,
+                fontSize = 15.sp,
+                lineHeight = 20.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Column(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(
+                    onClickLabel = marksLabel,
+                    role = Role.Button,
+                ) {
+                    onMarks(row)
+                },
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Strip(row.marks, height = 10.dp, gap = 4.dp)
+                RowNote(row, Modifier.padding(top = 6.dp), size = 13.sp)
+            }
+        }
+    }
+}
+
+/**
+ * A song as a compact, segmented row (SPEC-expressive-look, 3 and 10): its own surface
+ * ([container]) in [shape], 3 dp from the next row of its group.
  */
 @Composable
 internal fun SongRowView(
@@ -243,25 +339,29 @@ internal fun SongRowView(
     thumbnails: ThumbnailLoader,
     onOpen: (Uri) -> Unit,
     onMarks: (SongRow) -> Unit,
-    start: Dp,
-    end: Dp,
+    shape: Shape,
+    container: Color = MaterialTheme.colorScheme.surfaceContainer,
 ) {
     val colors = MaterialTheme.colorScheme
     val marksLabel = stringResource(R.string.marks_title)
     Row(
-        Modifier.fillMaxWidth()
+        Modifier.padding(horizontal = 12.dp)
+            .padding(bottom = 3.dp)
+            .fillMaxWidth()
+            .clip(shape)
+            .background(container)
             .clickable(role = Role.Button) { onOpen(row.uri) }
-            .padding(start = start, end = end, top = 8.dp, bottom = 8.dp),
+            .padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Thumbnail(row.thumbnail, thumbnails)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Thumbnail(row.thumbnail, thumbnails, size = 52.dp, corner = 14.dp, icon = 22.dp)
+        Column(Modifier.weight(1f)) {
             Text(
                 row.title,
                 fontSize = 16.sp,
                 lineHeight = 22.sp,
-                fontWeight = FontWeight(550),
+                fontWeight = FontWeight(600),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -283,8 +383,8 @@ internal fun SongRowView(
                 },
                 verticalArrangement = Arrangement.Center,
             ) {
-                Strip(row.marks)
-                RowNote(row, Modifier.padding(top = 3.dp))
+                Strip(row.marks, height = 6.dp)
+                RowNote(row, Modifier.padding(top = 4.dp))
             }
         }
     }
@@ -292,7 +392,7 @@ internal fun SongRowView(
 
 /** The line below the strip: the lyrics line, else "Meets the bar", else what is missing. */
 @Composable
-private fun RowNote(row: SongRow, modifier: Modifier) {
+private fun RowNote(row: SongRow, modifier: Modifier, size: TextUnit = 12.sp) {
     val colors = MaterialTheme.colorScheme
     val lyrics = row.lyrics
     val gaps = row.gaps.map { stringResource(it.nameRes) }
@@ -323,8 +423,8 @@ private fun RowNote(row: SongRow, modifier: Modifier) {
         text,
         modifier,
         color = color,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
+        fontSize = size,
+        lineHeight = size * NOTE_LINE,
         fontWeight = FontWeight(weight),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -386,42 +486,41 @@ internal fun Modifier.dashedOutline(color: Color, width: Dp, radius: Dp): Modifi
     )
 }
 
-/**
- * The 64 dp thumbnail: the cache file [name] once decoded, a tile with a note while it loads or
- * when it cannot be read, a dashed empty tile when the song has no cover.
- */
+private const val NOTE_LINE = 1.35f
+
+/** A song's cover from the cache, else the note symbol in a dashed outline. */
 @Composable
-private fun Thumbnail(name: String?, loader: ThumbnailLoader) {
+private fun Thumbnail(name: String?, loader: ThumbnailLoader, size: Dp, corner: Dp, icon: Dp) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(corner)
     if (name == null) {
-        Box(Modifier.size(64.dp).dashedOutline(colors.outline, 1.5.dp, 16.dp), Alignment.Center) {
-            NoteIcon(colors.onSurfaceVariant)
+        Box(Modifier.size(size).dashedOutline(colors.outline, 1.5.dp, corner), Alignment.Center) {
+            NoteIcon(colors.onSurfaceVariant, icon)
         }
         return
     }
     val image by produceState<ImageBitmap?>(null, name) { value = loader.load(name) }
     Box(
-        Modifier.size(64.dp).clip(shape).background(colors.surfaceContainerHigh),
+        Modifier.size(size).clip(shape).background(colors.surfaceContainerHigh),
         Alignment.Center,
     ) {
         image?.let {
             Image(
                 it,
                 contentDescription = null,
-                Modifier.size(64.dp),
+                Modifier.size(size),
                 contentScale = ContentScale.Crop,
             )
-        } ?: NoteIcon(colors.onSurfaceVariant)
+        } ?: NoteIcon(colors.onSurfaceVariant, icon)
     }
 }
 
 @Composable
-private fun NoteIcon(tint: Color) {
+private fun NoteIcon(tint: Color, size: Dp) {
     Icon(
         painterResource(R.drawable.ic_setup_music),
         contentDescription = null,
-        Modifier.size(26.dp),
+        Modifier.size(size),
         tint = tint,
     )
 }

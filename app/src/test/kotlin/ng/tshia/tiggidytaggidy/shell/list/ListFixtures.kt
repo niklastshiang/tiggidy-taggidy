@@ -63,23 +63,25 @@ internal fun mainState() =
             listOf(
                 SongGroup(
                     GroupLabel.ThisWeek,
-                    listOf(
-                        row(
-                            1,
-                            "Teardrop",
-                            "Massive Attack",
-                            "mmmmmmmggxm",
-                            LyricsLine.WaitingForAlignment,
+                    large = true,
+                    rows =
+                        listOf(
+                            row(
+                                1,
+                                "Teardrop",
+                                "Massive Attack",
+                                "mmmmmmmggxm",
+                                LyricsLine.WaitingForAlignment,
+                            ),
+                            row(
+                                2,
+                                "Blinding Lights",
+                                "The Weeknd",
+                                "mmmmmmmggmm",
+                                thumbnail = "t2.webp",
+                            ),
+                            row(3, "Tilidin", "Capital Bra & Samra", "mmmmmggggmm"),
                         ),
-                        row(
-                            2,
-                            "Blinding Lights",
-                            "The Weeknd",
-                            "mmmmmmmggmm",
-                            thumbnail = "t2.webp",
-                        ),
-                        row(3, "Tilidin", "Capital Bra & Samra", "mmmmmggggmm"),
-                    ),
                 ),
                 SongGroup(
                     GroupLabel.LastWeek,
