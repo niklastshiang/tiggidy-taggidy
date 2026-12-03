@@ -47,6 +47,7 @@ class LibraryRun(
     private val includeBacklog: () -> Boolean = { true },
     private val rows: RowListener = RowListener.NONE,
     private val batteryPercent: () -> Int = { 100 },
+    private val takeBack: (Song) -> Unit = {},
 ) {
     /**
      * Runs once; runs of all instances in the process never overlap. A [manual] run, the owner's
@@ -54,6 +55,11 @@ class LibraryRun(
      * only while unplugged, as the alignment does); an automatic run works only while plugged in. A
      * [continuation] is the follow-up of a run the work budget cut short: it goes on with the same
      * work, so skipped songs stay skipped (SPEC-library, "What it provides to `pipeline`").
+     *
+     * Three songs in a row with an I/O error end the run (SPEC-pipeline, "One song never stops the
+     * others"): that is a fault of the system, not of the songs, so the attempts of those three are
+     * handed to [takeBack], the third stays queued, and the stop reason is
+     * [StopReason.SINK_NOT_READY].
      */
     suspend fun run(manual: Boolean = false, continuation: Boolean = false): RunOutcome =
         lock.withLock {
@@ -85,6 +91,7 @@ class LibraryRun(
         plugged: () -> Boolean,
         finished: () -> Unit,
     ): StopReason {
+        val ioErrors = mutableListOf<Song>()
         while (true) {
             if (!plugged()) return StopReason.UNPLUGGED
             if (!work.mayStartAnotherSong()) return StopReason.BUDGET
@@ -95,12 +102,23 @@ class LibraryRun(
                 tell(emptyList(), listOf(song.uri))
                 continue
             }
-            when (process(song)) {
+            val result = process(song)
+            if (result != SinkResult.IO_ERROR) ioErrors.clear()
+            when (result) {
                 SinkResult.DONE -> {
                     queue.markDone(song)
                     finished()
                 }
                 SinkResult.SKIPPED -> queue.markSkipped(song)
+                SinkResult.IO_ERROR -> {
+                    ioErrors += song
+                    if (ioErrors.size >= IO_ERRORS_IN_A_ROW) {
+                        Log.w("TiggidyLibrary", "$IO_ERRORS_IN_A_ROW I/O errors in a row, run ends")
+                        ioErrors.forEach(takeBack)
+                        return StopReason.SINK_NOT_READY
+                    }
+                    queue.markSkipped(song)
+                }
                 SinkResult.NOT_READY -> return StopReason.SINK_NOT_READY
             }
         }
@@ -143,6 +161,9 @@ class LibraryRun(
     }
 
     private companion object {
+        /** Songs in a row with an I/O error that end a run. */
+        const val IO_ERRORS_IN_A_ROW = 3
+
         val lock = Mutex()
     }
 }

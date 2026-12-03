@@ -146,6 +146,7 @@ class LibraryRunTest {
         exists: (Uri) -> Boolean = { true },
         includeBacklog: Boolean = true,
         batteryPercent: () -> Int = { 100 },
+        takeBack: (Song) -> Unit = {},
     ) =
         LibraryRun(
             MediaIndex(source, queue),
@@ -158,6 +159,7 @@ class LibraryRunTest {
             progress,
             { includeBacklog },
             batteryPercent = batteryPercent,
+            takeBack = takeBack,
         )
 
     private fun songOf(id: Int) = queue.skippedSong("track$id.mp3")
@@ -420,6 +422,44 @@ class LibraryRunTest {
         assertEquals(QueueState.SKIPPED, queue.state(queue.skippedSong("track1.mp3")))
         assertEquals(0, queue.queuedCount())
         assertEquals(listOf("update(1,0)", "clear"), progress.events)
+    }
+
+    @Test
+    fun threeSongsInARowWithAnIoErrorEndTheRunAndTheirAttemptsAreTakenBack() = runBlocking {
+        val sink = RecordingSink { SinkResult.IO_ERROR }
+        val takenBack = mutableListOf<String>()
+        val outcome = run(CountingSource(5), sink, takeBack = { takenBack += it.displayName }).run()
+        assertEquals(RunOutcome.HandedOver(0, StopReason.SINK_NOT_READY), outcome)
+        assertEquals(listOf("track1.mp3", "track2.mp3", "track3.mp3"), sink.seen)
+        assertEquals(listOf("track1.mp3", "track2.mp3", "track3.mp3"), takenBack)
+        // The first two are skipped as any skipped song; the third stays queued, as when a sink
+        // is not ready for a song.
+        assertEquals(QueueState.SKIPPED, queue.state(songOf(1)))
+        assertEquals(QueueState.SKIPPED, queue.state(songOf(2)))
+        assertEquals("track3.mp3", queue.next(1).first().displayName)
+        assertEquals(listOf("clear"), progress.events)
+    }
+
+    @Test
+    fun aSongThatIsNotAnIoErrorBreaksTheRowAndTheCountStartsOver() = runBlocking {
+        val sink = RecordingSink {
+            if (it.displayName in setOf("track3.mp3", "track6.mp3")) SinkResult.DONE
+            else SinkResult.IO_ERROR
+        }
+        val takenBack = mutableListOf<String>()
+        val outcome = run(CountingSource(6), sink, takeBack = { takenBack += it.displayName }).run()
+        assertEquals(RunOutcome.HandedOver(2, StopReason.EMPTY), outcome)
+        assertEquals(emptyList<String>(), takenBack)
+        assertEquals(6, sink.seen.size)
+    }
+
+    @Test
+    fun theRowOfIoErrorsIsCountedPerRun() = runBlocking {
+        val sink = RecordingSink { SinkResult.IO_ERROR }
+        val takenBack = mutableListOf<String>()
+        run(CountingSource(2), sink, takeBack = { takenBack += it.displayName }).run()
+        run(CountingSource(2), sink, takeBack = { takenBack += it.displayName }).run()
+        assertEquals(emptyList<String>(), takenBack)
     }
 
     @Test

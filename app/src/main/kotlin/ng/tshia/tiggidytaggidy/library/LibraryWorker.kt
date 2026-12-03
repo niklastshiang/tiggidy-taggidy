@@ -156,6 +156,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
                 { existingSongsStore(context).workOnExisting },
                 IndexRowListener(indexer),
                 { readBatteryPercent(context) },
+                { memory.takeBackAttempt(it.uri) },
             )
         }
         return LibraryWorker(

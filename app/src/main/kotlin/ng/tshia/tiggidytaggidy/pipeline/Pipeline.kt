@@ -64,6 +64,12 @@ class Pipeline(
             } catch (e: CancellationException) {
                 memory.endAttempt(song.uri)
                 throw e
+            } catch (e: TagsException.Io) {
+                // Counted as an attempt of this song; whether it is the song's fault or the
+                // system's is for the run to see, when three such songs come in a row.
+                Log.w(TAG, "${song.displayName}: I/O error, left for the next run: $e")
+                memory.attemptFailed(song.uri, stamp)
+                return SinkResult.IO_ERROR
             } catch (e: Exception) {
                 // One song never stops the others (SPEC-pipeline): its attempt stays counted, and
                 // the third one parks it. Whatever the core threw, a panic included, ends here.

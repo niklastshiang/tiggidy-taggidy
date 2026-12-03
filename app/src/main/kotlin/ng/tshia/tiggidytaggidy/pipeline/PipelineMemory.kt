@@ -128,6 +128,35 @@ class PipelineMemory(private val db: QueueDatabase) {
         if (counted != null && counted >= MAX_ATTEMPTS) remember(uri, stamp, Memory.Failed)
     }
 
+    /**
+     * Takes back the attempt just counted for [uri], which ended in an I/O error that proved to be
+     * the system's fault, not the song's (SPEC-pipeline, "One song never stops the others"). A row
+     * that only held the count goes; a song that this very attempt parked as [Memory.Failed] reads
+     * as [Memory.New] again with two attempts counted (what it was remembered as before is not kept
+     * once it is parked). Only for a song whose step ended in an I/O error: a song that is
+     * [Memory.Failed] for another reason is not one.
+     */
+    fun takeBackAttempt(uri: Uri) {
+        db.writableDatabase.transaction {
+            val args = arrayOf(uri.toString())
+            val (outcome, counted) =
+                rawQuery("SELECT outcome, attempts FROM $TABLE WHERE uri = ?", args).use {
+                    if (it.moveToFirst()) it.getString(0) to it.getInt(1) else return@transaction
+                }
+            // A parked song lost its count when it was parked; the attempt that parked it was the
+            // last one allowed.
+            val left = if (outcome == FAILED) MAX_ATTEMPTS - 1 else maxOf(counted - 1, 0)
+            if (left == 0 && (outcome == TRYING || outcome == FAILED)) {
+                delete(TABLE, "uri = ?", args)
+                return@transaction
+            }
+            val row = ContentValues()
+            row.put("attempts", left)
+            if (outcome == FAILED) row.put("outcome", TRYING)
+            update(TABLE, row, "uri = ?", args)
+        }
+    }
+
     /** The attempts counted for [uri] as the file is ([stamp]); null when there is no row. */
     private fun attempts(uri: Uri, stamp: FileStamp): Int? =
         db.readableDatabase

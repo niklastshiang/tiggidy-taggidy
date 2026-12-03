@@ -10,6 +10,13 @@ enum class SinkResult {
 
     /** The sink cannot take songs yet; the song stays queued and the run ends. */
     NOT_READY,
+
+    /**
+     * The song's step hit an I/O error (a storage that is not there, a descriptor the core cannot
+     * use): the song is skipped and its attempt counted, but three such songs in a row in one run
+     * end the run (SPEC-pipeline, "One song never stops the others").
+     */
+    IO_ERROR,
 }
 
 /** Where the library hands a song to be processed; `pipeline` implements it. */

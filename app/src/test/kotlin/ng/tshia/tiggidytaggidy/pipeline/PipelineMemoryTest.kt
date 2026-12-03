@@ -386,4 +386,43 @@ class PipelineMemoryTest {
         assertEquals(true, memory.beginAttempt(song(1).uri, stamp))
         assertEquals(1, attempts(1))
     }
+
+    @Test
+    fun anAttemptTakenBackIsNotCounted() {
+        val uri = song(1).uri
+        memory.beginAttempt(uri, stamp)
+        memory.takeBackAttempt(uri)
+        // Nothing is left of it: three more attempts are allowed.
+        repeat(3) { assertEquals(true, memory.beginAttempt(uri, stamp)) }
+        assertEquals(false, memory.beginAttempt(uri, stamp))
+    }
+
+    @Test
+    fun takingBackKeepsWhatIsRememberedForTheSong() {
+        val uri = song(1).uri
+        memory.remember(uri, stamp, Memory.NoLyrics(1u, 20_000))
+        memory.beginAttempt(uri, stamp)
+        memory.takeBackAttempt(uri)
+        assertEquals(Memory.NoLyrics(1u, 20_000), memory.recall(uri, stamp))
+        repeat(3) { assertEquals(true, memory.beginAttempt(uri, stamp)) }
+    }
+
+    @Test
+    fun theAttemptThatParkedTheSongIsTakenBackAndTheSongIsNewAgain() {
+        val uri = song(1).uri
+        repeat(3) { memory.beginAttempt(uri, stamp) }
+        memory.attemptFailed(uri, stamp)
+        assertEquals(Memory.Failed, memory.recall(uri, stamp))
+        memory.takeBackAttempt(uri)
+        assertEquals(Memory.New, memory.recall(uri, stamp))
+        // Two attempts remain counted: one more is allowed, then the song is parked.
+        assertEquals(true, memory.beginAttempt(uri, stamp))
+        assertEquals(false, memory.beginAttempt(uri, stamp))
+    }
+
+    @Test
+    fun takingBackForAnUnknownSongDoesNothing() {
+        memory.takeBackAttempt(song(9).uri)
+        assertEquals(Memory.New, memory.recall(song(9).uri, stamp))
+    }
 }

@@ -368,9 +368,9 @@ class PipelineTest {
     }
 
     @Test
-    fun anIoErrorSkipsTheSongAndTheRunGoesOn() {
+    fun anIoErrorIsReportedForThatSongAndItsAttemptIsCounted() {
         tagsFail = TagsException.Io("Permission denied (os error 13)")
-        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(SinkResult.IO_ERROR, process())
         assertEquals(Memory.New, remembered())
         tagsFail = null
         lrclib.answer = LookupResult.Answer(Found.Synced(lines))
@@ -381,12 +381,13 @@ class PipelineTest {
     fun anIoErrorThatKeepsComingParksTheSongAfterThreeAttempts() {
         tagsFail = TagsException.Io("Permission denied (os error 13)")
         repeat(2) {
-            assertEquals(SinkResult.SKIPPED, process())
+            assertEquals(SinkResult.IO_ERROR, process())
             assertEquals(Memory.New, remembered())
         }
-        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(SinkResult.IO_ERROR, process())
         assertEquals(Memory.Failed, remembered())
         assertEquals(3, tagsRead)
+        // Parked: left alone without reading, so no I/O error any more.
         assertEquals(SinkResult.SKIPPED, process())
         assertEquals(3, tagsRead)
     }
