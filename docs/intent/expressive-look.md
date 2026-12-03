@@ -1,7 +1,7 @@
 # Intent: a louder look (Material 3 Expressive in the list and the song view)
 
-Not yet confirmed by the owner; written from the interview of 2026-12-03 and put to the owner
-for a yes. There is no spec yet: an evaluation comes first, after release 1.
+Confirmed by the owner on 2026-12-03 ("Bestätigt, Auswertung starten"); written from the
+interview of the same day. There is no spec yet: the evaluation comes first, then drawings.
 
 The owner on 2026-12-03: the setup is a success, "in der allgemeinen App-Ansicht fehlt mir die
 Loudness".
@@ -28,5 +28,7 @@ Loudness".
 - **Success:** the owner looks at the list and the song view on the phone and finds them as loud
   as the setup.
 - **Out of scope:** a change of what the screens do; the settings and the setup (they may follow).
-- **Open:** how loud the progress card and the top of the list should be (not chosen as loudest
-  moments); what "motion" means for a list that updates in the background.
+- **Decided on 2026-12-03 (owner):** how loud the progress card and the top of the list become
+  is proposed by the evaluation (two levels drawn, the owner chooses on the drawings). Motion
+  only at an event the owner sees: a song becoming done, a song being opened, a tap. An update
+  in the background moves nothing with animation.
