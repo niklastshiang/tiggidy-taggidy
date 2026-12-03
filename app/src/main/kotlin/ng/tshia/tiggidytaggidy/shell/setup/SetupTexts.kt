@@ -19,6 +19,8 @@ internal data class StepTexts(
     @StringRes val hintLabel: Int?,
     @StringRes val hint: Int?,
     @DrawableRes val icon: Int,
+    /** A sentence of its own under [text], for the steps that need one. */
+    @StringRes val note: Int? = null,
 )
 
 internal val SetupStep.texts: StepTexts
@@ -100,6 +102,7 @@ internal val SetupStep.texts: StepTexts
                     null,
                     null,
                     R.drawable.ic_setup_models,
+                    R.string.models_licences,
                 )
         }
 

@@ -238,7 +238,12 @@ fun SettingsScreen(
                 }
             },
             title = { Text(stringResource(R.string.settings_consent_title)) },
-            text = { Text(stringResource(R.string.settings_consent_text, size)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.settings_consent_text, size))
+                    Text(stringResource(R.string.models_licences))
+                }
+            },
         )
     }
 }

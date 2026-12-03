@@ -507,6 +507,13 @@ class SettingsScreenTest {
         compose
             .onNodeWithText("${size(441_000_000L)}, over Wi-Fi only.", substring = true)
             .assertExists()
+        // The consent names the licences, as its own text under the first one (app-shell-20).
+        compose
+            .onNodeWithText(
+                "MMS: CC BY-NC 4.0, non-commercial. htdemucs: code MIT, weights not clear, " +
+                    "possibly non-commercial.",
+            )
+            .assertExists()
         compose.onNodeWithText("Cancel").performClick()
         assertEquals(0, downloads)
         compose.onAllNodesWithText("Download the lyrics models?").assertCountEquals(0)

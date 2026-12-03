@@ -140,6 +140,19 @@ class SetupStepScreenTest {
     }
 
     @Test
+    fun onlyTheModelsStepNamesTheLicences() {
+        show(stepState(SetupStep.MODELS))
+        compose.onNodeWithText(LICENCES).assertExists()
+        compose.onNodeWithText("MMS: CC BY-NC 4.0", substring = true).assertExists()
+    }
+
+    @Test
+    fun otherStepsDoNotNameTheLicences() {
+        show(stepState(SetupStep.BATTERY))
+        compose.onAllNodesWithText("CC BY-NC", substring = true).assertCountEquals(0)
+    }
+
+    @Test
     fun aConsentedDownloadThatIsNotReadyWaitsForWifi() {
         show(stepState(SetupStep.MODELS, consented = true))
         compose.onNodeWithText("Waiting for Wi-Fi").assertExists()
@@ -258,3 +271,7 @@ class SetupStepScreenTest {
         compose.onNodeWithText("Let it work while charging").assertExists()
     }
 }
+
+private const val LICENCES =
+    "MMS: CC BY-NC 4.0, non-commercial. htdemucs: code MIT, weights not clear, possibly " +
+        "non-commercial."

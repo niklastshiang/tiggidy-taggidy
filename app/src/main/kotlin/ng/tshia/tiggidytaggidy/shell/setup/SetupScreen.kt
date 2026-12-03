@@ -86,6 +86,15 @@ fun SetupStepScreen(
                 fontSize = 17.sp,
                 lineHeight = 25.sp,
             )
+            texts.note?.let {
+                Text(
+                    stringResource(it),
+                    Modifier.padding(top = 12.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 15.sp,
+                    lineHeight = 22.sp,
+                )
+            }
             val hint = texts.hint
             val hintLabel = texts.hintLabel
             if (hint != null && hintLabel != null && status.step.showsHint(state.grapheneOs)) {
