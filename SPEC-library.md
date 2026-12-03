@@ -75,8 +75,15 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
   among the rows above the stored generation whose state is done is queued again, with its
   origin kept (a new song stays new, an existing one existing); `pipeline` then decides as for
   any song, so a song that still has everything is read once and is done again without a write.
-  The app's own write also moves the generation: that one extra read is accepted. A song that
-  is gone takes its entry in `pipeline`'s memory with it.
+  A song that is gone takes its entry in `pipeline`'s memory with it.
+- **The app's own write does not queue the song again** (owner, 2026-12-03; before, the one
+  extra read was accepted, and on the phone a song whose lyrics had just been written without
+  power read "queued" until the charger came). After a write through `library`, the song's
+  queue row keeps the file's stamp as the write left it (size, modification time and the media
+  index's generation, read again after the write). A known, done song among the changed rows is
+  queued again only when its stamp differs from the kept one; a change by anyone else moves the
+  stamp and queues it as before. A row without a kept stamp (written before this rule) behaves
+  as before.
 - **The existing library once, then only new songs** (owner, 2026-11-28): on the first run after
   the setup, every in-scope song already on the phone is queued as the backlog. From then on only
   new songs are queued. New songs go before the backlog. At minutes per song the backlog takes

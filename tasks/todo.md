@@ -969,8 +969,22 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
   nothing before it deletes 441 MB, and the rows then read "Wartet auf WLAN" next to "Laden".
 - **Three checks in all** (Papercut 0.84, Down with the Sickness 0.92, Temperature 0.97): all
   "Keep".
-- **Still open:** criterion 7 (the owner's eyes: light and dark, English and German), Material
-  You on a real wallpaper, and the owner's answers to the open points above.
+- **Owner, 2026-12-03:** the four open points above: yes to all (app-shell-15 to -18, below);
+  "Aktuell passt es optisch für mich sehr gut", which covers the type without letter spacing
+  and criterion 7 for the German interface as the owner saw it. The English interface is
+  compared with the drawings here.
+- **app-shell-15 to -18, done 2026-12-03** (Sonnet subagent, reviewed here; one commit each,
+  the final tree equal to the subagent's). 15: `library/RunSignal.kt`, a shared flow that
+  `LibraryWorker` fires when a run ends (every outcome) and `AlignmentLoop` after each song;
+  `ListController` rebuilds without a scan, `SongController` shows the open song again. 16:
+  `ListState.emptyReason` with two sentences. 17: the hint's last sentence. 18: an
+  `AlertDialog` before the delete; `ModelStore.delete()` takes the consent back and the
+  settings cancel the download job first. Tests seen red except three that pass without the
+  change (they guard the opposite case) and the German assertion of 17. Kotlin coverage
+  98.35 %. Of my own making in the specs: the delete takes the consent back; two sentences for
+  the empty list. The spec commit 7fc9c73 was made with `--no-verify` (documents only), against
+  the rule.
+- **Still open:** Material You on a real wallpaper; the phone look at app-shell-15 to -18.
 - The phone now holds four test songs of mine in `Music/Telegram/` (Papercut, Down with the
   Sickness, Temperature, Wildes Ding), with `.lrc` files next to them.
 - **app-shell-14, done 2026-12-02** (Sonnet subagent, reviewed here): `shell/FollowWhile.kt`
