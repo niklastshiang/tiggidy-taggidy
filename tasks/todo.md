@@ -2092,9 +2092,20 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       between the common start and the common end of the old and the new file; library-15's
       whole copy stays what it is, the guard during the write); (2) the undo data is kept
       without a time limit, the settings show the room it takes and a button deletes it;
-      (3) undo per song and per run. Before the spec: measure the size of that part on real
-      files of every format (Ogg may renumber its pages, then it is as large as the song);
-      `docs/intent/undo.md` for the owner to confirm.
+      (3) undo per song and per run. Measured on 2026-12-03 over the owner's local music (a
+      lyrics write in memory; 1,756 of 1,797 files written): median 95 kB (MP3), 125 kB (FLAC),
+      148 kB (M4A), nine in ten under 260 kB, 216 MB together; Opus: the whole song (3 of 3).
+      `docs/intent/undo.md` is written and waits for the owner.
+- [ ] **Real files the core refuses** (found by that measurement, 2026-12-03; not specified
+      yet, the owner decides what each should become):
+    - [ ] 17 of 493 FLAC files start with an ID3v2 tag in front of `fLaC`. They are read, but
+          the write fails ("attempted to write a tag to a format that does not support it")
+          and is reported as `TagsError::Io`: a refusal counted as a fault of the system
+          (pipeline-11, pipeline-13). At the least it is the wrong kind of error.
+    - [ ] 20 of 1,281 MP3 files are "unknown file type": an ID3v2.4 tag, then about 1 kB of
+          zero bytes that the tag's size does not count, then the audio. lofty's probe gives
+          up before the first frame.
+    - [ ] 1 MP3 is unreadable for one frame (`TDRC` with a space): the whole file is refused.
 - [ ] **A louder look, for release 2** (owner, 2026-12-03): `docs/intent/expressive-look.md`,
       to be confirmed; an evaluation first.
 - [ ] **A manual mode:** for a user who does not want the app to act on its own and hand out tags
