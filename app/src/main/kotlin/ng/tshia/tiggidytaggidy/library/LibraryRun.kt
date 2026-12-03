@@ -5,6 +5,7 @@ import android.util.Log
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import ng.tshia.tiggidytaggidy.pipeline.isBatteryLow
 
 /** What one [LibraryRun] did. */
 sealed interface RunOutcome {
@@ -45,33 +46,39 @@ class LibraryRun(
     private val progress: Progress,
     private val includeBacklog: () -> Boolean = { true },
     private val rows: RowListener = RowListener.NONE,
+    private val batteryPercent: () -> Int = { 100 },
 ) {
     /**
      * Runs once; runs of all instances in the process never overlap. A [manual] run, the owner's
-     * "Synchronise now", hands songs over unplugged too and does not stop between songs when the
-     * phone is unplugged; an automatic run works only while plugged in.
+     * "Synchronise now", hands songs over unplugged too, until the charge is [isBatteryLow] (read
+     * only while unplugged, as the alignment does); an automatic run works only while plugged in. A
+     * [continuation] is the follow-up of a run the work budget cut short: it goes on with the same
+     * work, so skipped songs stay skipped (SPEC-library, "What it provides to `pipeline`").
      */
-    suspend fun run(manual: Boolean = false): RunOutcome = lock.withLock {
-        val plugged: () -> Boolean = { manual || pluggedIn() }
-        val state = permissions()
-        if (!state.complete) return RunOutcome.PermissionMissing(state.missing)
-        tell(index.refresh(), emptyList())
-        queue.requeueSkipped()
-        queue.forgetOrphanedMemory()
-        if (!plugged()) return RunOutcome.QueuedOnly
-        val work = budget()
-        var done = 0
-        try {
-            val stop =
-                handOver(work, plugged) {
-                    done++
-                    progress.update(done, queue.queuedCount())
-                }
-            RunOutcome.HandedOver(done, stop)
-        } finally {
-            progress.clear()
+    suspend fun run(manual: Boolean = false, continuation: Boolean = false): RunOutcome =
+        lock.withLock {
+            val plugged: () -> Boolean = {
+                pluggedIn() || (manual && !isBatteryLow(batteryPercent()))
+            }
+            val state = permissions()
+            if (!state.complete) return RunOutcome.PermissionMissing(state.missing)
+            tell(index.refresh(), emptyList())
+            if (!continuation) queue.requeueSkipped()
+            queue.forgetOrphanedMemory()
+            if (!plugged()) return RunOutcome.QueuedOnly
+            val work = budget()
+            var done = 0
+            try {
+                val stop =
+                    handOver(work, plugged) {
+                        done++
+                        progress.update(done, queue.queuedCount())
+                    }
+                RunOutcome.HandedOver(done, stop)
+            } finally {
+                progress.clear()
+            }
         }
-    }
 
     private suspend fun handOver(
         work: WorkBudget,

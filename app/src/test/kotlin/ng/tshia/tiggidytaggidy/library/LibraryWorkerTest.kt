@@ -230,6 +230,64 @@ class LibraryWorkerTest {
     }
 
     @Test
+    fun theFollowUpAfterARunThatRanOutOfBudgetContinuesIt() = runBlocking {
+        budgetRunsOut()
+        build().doWork()
+        val tags = followUps().single().tags
+        assertTrue(LibraryScheduler.CONTINUATION_TAG in tags)
+        assertFalse(LibraryScheduler.MANUAL_TAG in tags)
+    }
+
+    @Test
+    fun theContinuationOfAManualRunStaysManual() = runBlocking {
+        budgetRunsOut()
+        build(LibraryScheduler.MANUAL_TAG).doWork()
+        val tags = followUps().single().tags
+        assertTrue(LibraryScheduler.CONTINUATION_TAG in tags)
+        assertTrue(LibraryScheduler.MANUAL_TAG in tags)
+    }
+
+    @Test
+    fun retryAndSynchroniseNowFollowUpsAreNoContinuationAndQueueSkippedSongsAgain() = runBlocking {
+        source = FiveSongs()
+        var handed = 0
+        sink = SongSink {
+            handed++
+            SinkResult.SKIPPED
+        }
+        build().doWork()
+        assertEquals(5, handed)
+        build(LibraryScheduler.FOLLOW_UP_TAG).doWork()
+        assertEquals(10, handed)
+        build(LibraryScheduler.FOLLOW_UP_TAG, LibraryScheduler.MANUAL_TAG).doWork()
+        assertEquals(15, handed)
+    }
+
+    @Test
+    fun aContinuationDoesNotQueueSkippedSongsAgain() = runBlocking {
+        source = FiveSongs()
+        val handed = mutableListOf<String>()
+        sink = SongSink {
+            handed += it.displayName
+            SinkResult.SKIPPED
+        }
+        build().doWork()
+        handed.clear()
+        build(LibraryScheduler.FOLLOW_UP_TAG, LibraryScheduler.CONTINUATION_TAG).doWork()
+        assertEquals(emptyList<String>(), handed)
+        build(
+                LibraryScheduler.FOLLOW_UP_TAG,
+                LibraryScheduler.CONTINUATION_TAG,
+                LibraryScheduler.MANUAL_TAG,
+            )
+            .doWork()
+        assertEquals(emptyList<String>(), handed)
+        // The next run that is no continuation queues them again.
+        build().doWork()
+        assertEquals(5, handed.size)
+    }
+
+    @Test
     fun theFollowUpOfAnAutomaticRunIsNotManual() = runBlocking {
         budgetRunsOut()
         build().doWork()

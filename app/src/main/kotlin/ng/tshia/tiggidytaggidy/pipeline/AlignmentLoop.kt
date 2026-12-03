@@ -85,6 +85,12 @@ enum class LoopEnd {
 const val LOW_BATTERY_PERCENT = 20
 
 /**
+ * Whether a manual run, unplugged, must stop at [percent] (SPEC-pipeline, *The service's loop*):
+ * the rule of the alignment and of the job's runs, in one place.
+ */
+fun isBatteryLow(percent: Int): Boolean = percent <= LOW_BATTERY_PERCENT
+
+/**
  * The foreground service's work (SPEC-pipeline, *The service's loop*): the songs the memory marks
  * as waiting, one at a time, each tried at most once per loop; the plug state is read again before
  * every song. A [manual] loop, started by the owner with "Synchronise now", goes on unplugged and
@@ -121,7 +127,7 @@ class AlignmentLoop(
                 if (cancel.isCancelled) return LoopEnd.CANCELLED
                 if (!pluggedIn()) {
                     if (!manual) return LoopEnd.UNPLUGGED
-                    if (batteryPercent() <= LOW_BATTERY_PERCENT) {
+                    if (isBatteryLow(batteryPercent())) {
                         notice.batteryLow(memory.toAlign(includeBacklog()))
                         return LoopEnd.BATTERY_LOW
                     }

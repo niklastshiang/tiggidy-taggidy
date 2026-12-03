@@ -145,6 +145,7 @@ class LibraryRunTest {
         cutoffMs: Long = 1_000L,
         exists: (Uri) -> Boolean = { true },
         includeBacklog: Boolean = true,
+        batteryPercent: () -> Int = { 100 },
     ) =
         LibraryRun(
             MediaIndex(source, queue),
@@ -156,6 +157,7 @@ class LibraryRunTest {
             { WorkBudget({ clock }, cutoffMs) },
             progress,
             { includeBacklog },
+            batteryPercent = batteryPercent,
         )
 
     private fun songOf(id: Int) = queue.skippedSong("track$id.mp3")
@@ -237,6 +239,43 @@ class LibraryRunTest {
     }
 
     @Test
+    fun aContinuationDoesNotQueueSkippedSongsAgain() = runBlocking {
+        val skipping = RecordingSink {
+            if (it.displayName == "track1.mp3") SinkResult.SKIPPED else SinkResult.DONE
+        }
+        val source = CountingSource(2)
+        run(source, skipping).run()
+        val second = RecordingSink()
+        val outcome = run(source, second).run(continuation = true)
+        assertEquals(RunOutcome.HandedOver(0, StopReason.EMPTY), outcome)
+        assertEquals(emptyList<String>(), second.seen)
+        assertEquals(QueueState.SKIPPED, queue.state(queue.skippedSong("track1.mp3")))
+    }
+
+    @Test
+    fun followUpsReachTheSongsBehindMoreSkippedSongsThanOneRunHandles() = runBlocking {
+        // Two songs the sink always skips, then three it finishes; a run has room for three songs.
+        val source = CountingSource(5)
+        val seen = mutableListOf<String>()
+        val ticking = SongSink {
+            clock += 400L
+            seen += it.displayName
+            if (it.displayName in listOf("track1.mp3", "track2.mp3")) SinkResult.SKIPPED
+            else SinkResult.DONE
+        }
+        val first = run(source, ticking).run()
+        assertEquals(RunOutcome.HandedOver(1, StopReason.BUDGET), first)
+        clock = 0L
+        val second = run(source, ticking).run(continuation = true)
+        assertEquals(RunOutcome.HandedOver(2, StopReason.EMPTY), second)
+        assertEquals(
+            listOf("track1.mp3", "track2.mp3", "track3.mp3", "track4.mp3", "track5.mp3"),
+            seen,
+        )
+        assertEquals(0, queue.queuedCount())
+    }
+
+    @Test
     fun skippedSongsAreRequeuedBeforeThePlugCheck() = runBlocking {
         run(CountingSource(1), RecordingSink { SinkResult.SKIPPED }).run()
         assertEquals(0, queue.queuedCount())
@@ -287,6 +326,49 @@ class LibraryRunTest {
         val denied = run(CountingSource(1), sink, permissions = missing, pluggedIn = { false })
         assertEquals(RunOutcome.PermissionMissing(missing.missing), denied.run(manual = true))
         assertEquals(emptyList<String>(), sink.seen)
+    }
+
+    @Test
+    fun aManualRunUnpluggedStopsBetweenSongsAtTwentyPercentOrLess() = runBlocking {
+        // Read once at the start and before every song.
+        val levels = mutableListOf(80, 80, 21, 20)
+        val sink = RecordingSink()
+        val outcome =
+            run(
+                    CountingSource(4),
+                    sink,
+                    pluggedIn = { false },
+                    batteryPercent = { levels.removeAt(0) },
+                )
+                .run(manual = true)
+        assertEquals(RunOutcome.HandedOver(2, StopReason.UNPLUGGED), outcome)
+        assertEquals(listOf("track1.mp3", "track2.mp3"), sink.seen)
+        assertEquals(2, queue.queuedCount())
+    }
+
+    @Test
+    fun aManualRunThatStartsUnpluggedAtALowChargeOnlyFillsTheQueue() = runBlocking {
+        val sink = RecordingSink()
+        val outcome =
+            run(CountingSource(2), sink, pluggedIn = { false }, batteryPercent = { 20 })
+                .run(manual = true)
+        assertEquals(RunOutcome.QueuedOnly, outcome)
+        assertEquals(emptyList<String>(), sink.seen)
+        assertEquals(2, queue.queuedCount())
+    }
+
+    @Test
+    fun theChargeIsNotReadWhilePluggedInOrInAnAutomaticRun() = runBlocking {
+        var reads = 0
+        val level = {
+            reads++
+            5
+        }
+        run(CountingSource(2), RecordingSink(), pluggedIn = { true }, batteryPercent = level)
+            .run(manual = true)
+        run(CountingSource(2), RecordingSink(), pluggedIn = { false }, batteryPercent = level)
+            .run(manual = false)
+        assertEquals(0, reads)
     }
 
     @Test

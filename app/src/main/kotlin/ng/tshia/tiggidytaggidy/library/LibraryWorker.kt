@@ -21,12 +21,13 @@ import ng.tshia.tiggidytaggidy.shell.index.songIndexer
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 
 /**
- * The background job: one [LibraryRun], a follow-up run when the work budget cut it short, then the
- * trigger is registered again. An automatic run that ends unplugged with [workLeft] queues one run
- * that waits for the charger. [pluggedIn] is read after the run, not taken from the run's own
- * reading, because the phone may have been unplugged meanwhile. A failed run is logged and still
- * ends in success: the next trigger run is appended to this one and would be dropped with it
- * otherwise.
+ * The background job: one [LibraryRun], a follow-up run when the work budget cut it short (a
+ * continuation, tagged [LibraryScheduler.CONTINUATION_TAG]: skipped songs are not queued again, and
+ * a manual run's follow-up stays manual), then the trigger is registered again. An automatic run
+ * that ends unplugged with [workLeft] queues one run that waits for the charger. [pluggedIn] is
+ * read after the run, not taken from the run's own reading, because the phone may have been
+ * unplugged meanwhile. A failed run is logged and still ends in success: the next trigger run is
+ * appended to this one and would be dropped with it otherwise.
  */
 class LibraryWorker(
     context: Context,
@@ -41,9 +42,10 @@ class LibraryWorker(
 
     override suspend fun doWork(): Result {
         val manual = LibraryScheduler.MANUAL_TAG in tags
+        val continuation = LibraryScheduler.CONTINUATION_TAG in tags
         var outcome: RunOutcome? = null
         try {
-            outcome = newRun().run(manual)
+            outcome = newRun().run(manual, continuation)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -79,7 +81,7 @@ class LibraryWorker(
                 } else {
                     ExistingWorkPolicy.KEEP
                 }
-            scheduler.enqueueFollowUp(policy, manual)
+            scheduler.enqueueFollowUp(policy, manual, continuation = true)
         }
         if (LibraryScheduler.TRIGGER_TAG in tags) {
             // The trigger work is running now, so it must not be replaced by itself.
@@ -153,6 +155,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
                 progress,
                 { existingSongsStore(context).workOnExisting },
                 IndexRowListener(indexer),
+                { readBatteryPercent(context) },
             )
         }
         return LibraryWorker(

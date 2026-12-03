@@ -39,7 +39,11 @@ class LibraryScheduler(private val workManager: WorkManager) {
      * the run then lets the alignment service start unplugged too; a follow-up of a manual run is
      * manual as well.
      */
-    fun enqueueFollowUp(policy: ExistingWorkPolicy, manual: Boolean = false) {
+    fun enqueueFollowUp(
+        policy: ExistingWorkPolicy,
+        manual: Boolean = false,
+        continuation: Boolean = false,
+    ) {
         val constraints =
             Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build()
         val builder =
@@ -47,6 +51,7 @@ class LibraryScheduler(private val workManager: WorkManager) {
                 .setConstraints(constraints)
                 .addTag(FOLLOW_UP_TAG)
         if (manual) builder.addTag(MANUAL_TAG)
+        if (continuation) builder.addTag(CONTINUATION_TAG)
         val request = builder.build()
         workManager.enqueueUniqueWork(FOLLOW_UP_WORK, policy, request)
     }
@@ -112,6 +117,12 @@ class LibraryScheduler(private val workManager: WorkManager) {
 
         /** Tag that marks a one-time run as started by the owner's "Synchronise now". */
         const val MANUAL_TAG = "library-manual"
+
+        /**
+         * Tag that marks a follow-up run as the continuation of a run the work budget cut short:
+         * the same work goes on, so skipped songs are not queued again (SPEC-library).
+         */
+        const val CONTINUATION_TAG = "library-continuation"
 
         /** Tag that marks a run as coming from the follow-up work. */
         const val FOLLOW_UP_TAG = "library-follow-up"

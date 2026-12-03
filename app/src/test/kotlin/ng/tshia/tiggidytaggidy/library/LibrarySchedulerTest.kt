@@ -175,4 +175,30 @@ class LibrarySchedulerTest {
         assertEquals(2, infos.size)
         assertEquals(1, infos.count { LibraryScheduler.MANUAL_TAG in it.tags })
     }
+
+    @Test
+    fun aContinuationFollowUpSaysSoAndOnlyThatOne() {
+        scheduler.enqueueFollowUp(ExistingWorkPolicy.KEEP, continuation = true)
+        val tags = infos(LibraryScheduler.FOLLOW_UP_WORK).single().tags
+        assertTrue(LibraryScheduler.CONTINUATION_TAG in tags)
+        assertTrue(LibraryScheduler.FOLLOW_UP_TAG in tags)
+        assertFalse(LibraryScheduler.MANUAL_TAG in tags)
+    }
+
+    @Test
+    fun aPlainOrManualFollowUpIsNoContinuation() {
+        scheduler.enqueueFollowUp(ExistingWorkPolicy.KEEP)
+        scheduler.enqueueFollowUp(ExistingWorkPolicy.APPEND_OR_REPLACE, manual = true)
+        for (info in infos(LibraryScheduler.FOLLOW_UP_WORK)) {
+            assertFalse(LibraryScheduler.CONTINUATION_TAG in info.tags)
+        }
+    }
+
+    @Test
+    fun aManualContinuationKeepsBothTags() {
+        scheduler.enqueueFollowUp(ExistingWorkPolicy.KEEP, manual = true, continuation = true)
+        val tags = infos(LibraryScheduler.FOLLOW_UP_WORK).single().tags
+        assertTrue(LibraryScheduler.MANUAL_TAG in tags)
+        assertTrue(LibraryScheduler.CONTINUATION_TAG in tags)
+    }
 }
