@@ -211,9 +211,12 @@ class UndoSteps(
         row.put("sha_before", difference?.shaBefore.orEmpty())
         row.put("sha_after", difference?.shaAfter.orEmpty())
         row.put("lrc", LrcChange.NONE.name)
-        row.put("run", counter(RUN))
+        val run = counter(RUN)
+        row.put("run", run)
         row.put("created_at", now())
-        return db.writableDatabase.insertOrThrow(TABLE, null, row)
+        return db.writableDatabase.insertOrThrow(TABLE, null, row).also {
+            setCounter(LAST_RUN, run)
+        }
     }
 
     /** Says what the write of step [id] did to the `.lrc`. */
@@ -243,6 +246,15 @@ class UndoSteps(
     /** Deletes the step [id]. */
     fun delete(id: Long) {
         db.writableDatabase.delete(TABLE, "id = ?", arrayOf(id.toString()))
+    }
+
+    /** A new run begins: the counter goes up by one. */
+    fun nextRun() = setCounter(RUN, counter(RUN) + 1)
+
+    /** The newest step of every song that has a step of the last run (SPEC-undo, 5). */
+    fun ofLastRun(): List<UndoStep> {
+        val last = counter(LAST_RUN)
+        return all().groupBy { it.uri }.values.map { it.last() }.filter { it.run == last }
     }
 
     /** The value of the counter [name], 0 when it was never set. */
@@ -301,6 +313,9 @@ class UndoSteps(
     companion object {
         /** The counter of runs: every step carries its value (SPEC-undo, 5). */
         const val RUN = "run"
+
+        /** The highest run a step ever carried: it stays when its steps are taken back. */
+        const val LAST_RUN = "last_run"
         private const val TABLE = "undo"
     }
 }
@@ -348,4 +363,39 @@ class UndoStore(private val parts: UndoParts, private val steps: UndoSteps) {
 
     /** Says which stamp the song had after the write of step [id]. */
     fun stampAfter(id: Long, stamp: FileStamp) = steps.setAfter(id, stamp)
+
+    /**
+     * What makes steps go without the owner (SPEC-undo, 7): the steps of songs the media index no
+     * longer shows (only while the app can see its songs), a step whose part is missing, a part
+     * without a step.
+     */
+    fun sweep(files: MediaFiles) {
+        val all = steps.all()
+        val seen = files.canSee()
+        for ((uri, ofSong) in all.groupBy { it.uri }) {
+            val gone = seen && files.stamp(uri) == null
+            // A step without its part cuts off every older step of the song too.
+            val broken = ofSong.any { it.part != null && !parts.file(it.part).isFile }
+            if (gone || broken) forget(uri)
+        }
+        val known = steps.all().mapNotNull { it.part }.toSet()
+        for (name in parts.names()) if (name !in known) parts.delete(name)
+    }
+
+    /** Every step of [uri] and its part go. */
+    fun forget(uri: Uri) {
+        for (step in steps.all().filter { it.uri == uri }) {
+            steps.delete(step.id)
+            step.part?.let(parts::delete)
+        }
+    }
+
+    /** The owner's "Delete undo data": every step and every part go. */
+    fun clear() {
+        for (step in steps.all()) steps.delete(step.id)
+        for (name in parts.names()) parts.delete(name)
+    }
+
+    /** The bytes the undo data takes. */
+    fun bytes(): Long = parts.bytes()
 }

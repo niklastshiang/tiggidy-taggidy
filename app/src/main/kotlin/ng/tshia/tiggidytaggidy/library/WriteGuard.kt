@@ -363,4 +363,10 @@ suspend fun restoreInterruptedWrites(context: Context) {
     writeGuard(context).restoreInterrupted(MediaStoreFiles(context)) {
         kotlinx.coroutines.delay(it)
     }
+    // After the unfinished writes: an undo that died is settled first (SPEC-undo, 7).
+    try {
+        undoStore(context).sweep(MediaStoreFiles(context))
+    } catch (e: RuntimeException) {
+        Log.w("TiggidyLibrary", "the undo data could not be swept: $e")
+    }
 }

@@ -31,6 +31,12 @@ enum class TakeBackResult {
     BUSY,
 }
 
+/**
+ * What became of the last run: [takenBack] songs are what they were, [not] could not be taken back;
+ * [after] holds the stamp of each song that went back.
+ */
+data class LastRunTakenBack(val takenBack: Int, val not: Int, val after: Map<Uri, FileStamp?>)
+
 /** The result of [UndoTaker.takeBack], and the stamp the song has after it when it was changed. */
 data class TakenBack(val result: TakeBackResult, val after: FileStamp? = null)
 
@@ -49,11 +55,30 @@ class UndoTaker(
     private val active: ActiveWrites = ActiveWrites.PROCESS,
     private val settle: suspend (Long) -> Unit = { delay(it) },
     private val pause: suspend (Long) -> Unit = { delay(it) },
+    /** Whether a run of the job or the alignment is at work: nothing is taken back then. */
+    private val busy: () -> Boolean = { false },
 ) {
+    /**
+     * Takes back the newest step of every song that has a step of the last run, one song after the
+     * other (SPEC-undo, 5); [songOf] gives the song of a URI, null when it is not known.
+     */
+    suspend fun takeBackLastRun(songOf: (Uri) -> Song?): LastRunTakenBack {
+        val after = mutableMapOf<Uri, FileStamp?>()
+        var not = 0
+        for (step in steps.ofLastRun()) {
+            val taken = songOf(step.uri)?.let { takeBack(it) }
+            if (taken?.result == TakeBackResult.TAKEN_BACK) after[step.uri] = taken.after else not++
+        }
+        return LastRunTakenBack(after.size, not, after)
+    }
+
+    /** How many songs "Take back the last run" would take back. */
+    fun songsOfLastRun(): Int = steps.ofLastRun().size
+
     /** Takes back the newest step of [song]. */
     suspend fun takeBack(song: Song): TakenBack {
         val step = steps.newest(song.uri) ?: return TakenBack(TakeBackResult.NOTHING)
-        if (active.hasUri(song.uri)) return TakenBack(TakeBackResult.BUSY)
+        if (busy() || active.hasUri(song.uri)) return TakenBack(TakeBackResult.BUSY)
         if (step.part == null) {
             finish(song, step)
             return TakenBack(TakeBackResult.TAKEN_BACK)
@@ -225,8 +250,11 @@ class UndoTaker(
     }
 }
 
-/** The real taker, on the app's files. */
-fun undoTaker(context: Context): UndoTaker {
+/**
+ * The real taker, on the app's files; [working] says whether the alignment is at work (the library
+ * does not know `pipeline`).
+ */
+fun undoTaker(context: Context, working: () -> Boolean): UndoTaker {
     val db = QueueDatabase.shared(context)
     val safety = File(context.filesDir, "safety")
     val undo = File(context.filesDir, "undo")
@@ -237,5 +265,6 @@ fun undoTaker(context: Context): UndoTaker {
         SafetyCopies(safety) { allocatableBytes(context, safety) },
         SafetyRows(db),
         SongQueue(db),
+        busy = { LibraryRun.isRunning() || working() },
     )
 }

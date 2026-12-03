@@ -2116,6 +2116,12 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
           written afterwards and was green at once. The fixtures are MP3 and FLAC through the
           real core and plain bytes of every shape; M4A and Opus have no fixture on the Kotlin
           side and are left to the real files before the release. Not on the phone yet.
+    - [x] library-18 (2026-12-03): the run counter (a run of the job that may hand over and is
+          no continuation), the last run remembered apart, `takeBackLastRun`, nothing taken
+          back while a run or the alignment works, `UndoStore.sweep` at every start (gone
+          songs, a step without its part, a part without a step), `clear` and `bytes`. Eight
+          tests red against stubs, none left out. The alignment service writes under the
+          counter as it stands (it has no run of its own). Not on the phone yet.
 - [ ] **A test that failed once in CI** (2026-12-03, run 47144164192 on d922675: "1130 tests
       completed, 1 failed" in `:app:testDebugUnitTest`; the two runs after it, with the same
       Kotlin code, were green, and so was the task tier before each commit). Which test is not

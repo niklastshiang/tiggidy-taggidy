@@ -64,7 +64,7 @@ write and the check after it (SPEC-library); the scope rules; the bar.
    run included; the alignment service uses the counter as it stands when it writes. Every step
    carries it. *The last run* is the highest number any step ever carried; it is remembered
    apart, so that taking the last run back does not make the run before it the last one.
-   `Library.takeBackLastRun()` takes back the newest step of every song that has a step of the
+   `UndoTaker.takeBackLastRun()` takes back the newest step of every song that has a step of the
    last run, one song after the other, and answers how many went back and how many could not
    (changed outside, no room, failed).
 6. **Not during work.** A song that is being written is not taken back at that moment, and

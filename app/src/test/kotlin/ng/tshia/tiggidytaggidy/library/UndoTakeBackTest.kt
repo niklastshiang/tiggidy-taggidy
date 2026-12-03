@@ -276,4 +276,136 @@ class UndoTakeBackTest {
         assertEquals(untouched.toList(), file.readBytes().toList())
         assertNull(steps.newest(uri))
     }
+
+    private val second =
+        Song(
+            Uri.parse("content://media/external/audio/media/2"),
+            "Music/",
+            "b.mp3",
+            "audio/mpeg",
+            1,
+            1,
+        )
+
+    /** A step of [of] without a part, as a write of its `.lrc` alone leaves it. */
+    private fun lrcStep(of: Song) =
+        UndoStore(parts, steps).recordLrc(of.uri, null, LrcChange.CREATED, null)
+
+    private fun songOf(uri: Uri) = listOf(song, second).firstOrNull { it.uri == uri }
+
+    @Test
+    fun theRunCounterGoesUpAndAStepMakesItsRunTheLastRun() {
+        assertEquals(0L, steps.counter(UndoSteps.RUN))
+        steps.nextRun()
+        steps.nextRun()
+        assertEquals(2L, steps.counter(UndoSteps.RUN))
+        assertEquals(0L, steps.counter(UndoSteps.LAST_RUN))
+        lrcStep(song)
+        assertEquals(2L, steps.counter(UndoSteps.LAST_RUN))
+        steps.nextRun()
+        // A run that wrote nothing is not the last run.
+        assertEquals(2L, steps.counter(UndoSteps.LAST_RUN))
+    }
+
+    @Test
+    fun theLastRunIsTakenBackAndTheRunBeforeItIsNotOfferedAfterwards() = runBlocking {
+        file.writeBytes(silentMp3Bytes())
+        val original = file.readBytes()
+        steps.nextRun()
+        write(one, "[00:01.00]one")
+        val afterFirstRun = file.readBytes()
+        steps.nextRun()
+        write(two, "[00:01.00]one\n[00:02.00]two")
+        lrcStep(second)
+        assertEquals(2, taker().songsOfLastRun())
+        val result = taker().takeBackLastRun(::songOf)
+        assertEquals(2, result.takenBack)
+        assertEquals(0, result.not)
+        assertEquals(setOf(uri, second.uri), result.after.keys)
+        assertEquals(afterFirstRun.toList(), file.readBytes().toList())
+        // The first run's step is still there, but that run is not the last one.
+        assertEquals(1, steps.all().size)
+        assertEquals(0, taker().songsOfLastRun())
+        assertEquals(LastRunTakenBack(0, 0, emptyMap()), taker().takeBackLastRun(::songOf))
+        // It can still be taken back for the song alone.
+        assertEquals(TakeBackResult.TAKEN_BACK, taker().takeBack(song).result)
+        assertEquals(original.toList(), file.readBytes().toList())
+    }
+
+    @Test
+    fun aSongOfTheLastRunThatCannotBeTakenBackIsCountedAndTheOthersStillGo() = runBlocking {
+        file.writeBytes(silentMp3Bytes())
+        steps.nextRun()
+        write(one, "[00:01.00]one")
+        lrcStep(second)
+        file.appendBytes(byteArrayOf(1))
+        val result = taker().takeBackLastRun(::songOf)
+        assertEquals(1, result.takenBack)
+        assertEquals(1, result.not)
+        // A song the queue no longer knows is one that could not be taken back.
+        lrcStep(second)
+        assertEquals(LastRunTakenBack(0, 1, emptyMap()), taker().takeBackLastRun { null })
+    }
+
+    @Test
+    fun nothingIsTakenBackWhileARunOrTheAlignmentIsAtWork() = runBlocking {
+        file.writeBytes(silentMp3Bytes())
+        write(one, "[00:01.00]one")
+        val written = file.readBytes()
+        val busy =
+            UndoTaker(disk, steps, parts, copies, rows, queue, ActiveWrites(), {}, {}) { true }
+        assertEquals(TakeBackResult.BUSY, busy.takeBack(song).result)
+        assertEquals(LastRunTakenBack(0, 1, emptyMap()), busy.takeBackLastRun(::songOf))
+        assertEquals(written.toList(), file.readBytes().toList())
+        assertEquals(1, steps.all().size)
+    }
+
+    @Test
+    fun stepsOfAGoneSongGoButOnlyWhileTheAppCanSeeItsSongs() {
+        file.writeBytes(silentMp3Bytes())
+        write(one, "[00:01.00]one")
+        val store = UndoStore(parts, steps)
+        val files = ContentFiles(mutableMapOf(uri to file))
+        store.sweep(files)
+        assertEquals(1, steps.all().size)
+        file.delete()
+        files.visible = false
+        store.sweep(files)
+        assertEquals(1, steps.all().size)
+        files.visible = true
+        store.sweep(files)
+        assertEquals(emptyList<UndoStep>(), steps.all())
+        assertEquals(emptyList<String>(), leftovers())
+    }
+
+    @Test
+    fun aPartWithoutAStepAndAStepWithoutItsPartGo() {
+        file.writeBytes(silentMp3Bytes())
+        write(one, "[00:01.00]one")
+        write(two, "[00:01.00]one\n[00:02.00]two")
+        val store = UndoStore(parts, steps)
+        val stray = parts.file("stray.part").also { it.writeBytes(byteArrayOf(1, 2, 3)) }
+        parts.delete(steps.newest(uri)!!.part!!)
+        store.sweep(ContentFiles(mutableMapOf(uri to file)))
+        assertFalse(stray.exists())
+        // The newer step lost its part: it goes, and with it the older one, which could only
+        // be reached through it.
+        assertEquals(emptyList<UndoStep>(), steps.all())
+        assertEquals(emptyList<String>(), leftovers())
+    }
+
+    @Test
+    fun theOwnerCanDeleteAllUndoDataAndSeeTheRoomItTakes() {
+        file.writeBytes(silentMp3Bytes())
+        write(one, "[00:01.00]one")
+        write(two, "[00:01.00]one\n[00:02.00]two")
+        val store = UndoStore(parts, steps)
+        val expected = File(dir, "undo").listFiles()!!.sumOf { it.length() }
+        assertTrue(expected > 0)
+        assertEquals(expected, store.bytes())
+        store.clear()
+        assertEquals(0L, store.bytes())
+        assertEquals(emptyList<UndoStep>(), steps.all())
+        assertEquals(TakeBackResult.NOTHING, takeBack().result)
+    }
 }

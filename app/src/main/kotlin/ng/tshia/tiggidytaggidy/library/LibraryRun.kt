@@ -48,6 +48,8 @@ class LibraryRun(
     private val rows: RowListener = RowListener.NONE,
     private val batteryPercent: () -> Int = { 100 },
     private val takeBack: (Song) -> Unit = {},
+    /** Called when a run starts that may hand songs over and is no continuation (SPEC-undo, 5). */
+    private val newRun: () -> Unit = {},
 ) {
     /**
      * Runs once; runs of all instances in the process never overlap. A [manual] run, the owner's
@@ -74,6 +76,7 @@ class LibraryRun(
             if (!continuation) queue.requeueSkipped()
             queue.forgetOrphanedMemory()
             if (!plugged()) return RunOutcome.QueuedOnly
+            if (!continuation) newRun()
             val work = budget()
             var done = 0
             try {
@@ -178,10 +181,13 @@ class LibraryRun(
         }
     }
 
-    private companion object {
+    companion object {
         /** Songs in a row with an I/O error that end a run. */
-        const val IO_ERRORS_IN_A_ROW = 3
+        private const val IO_ERRORS_IN_A_ROW = 3
 
-        val lock = Mutex()
+        private val lock = Mutex()
+
+        /** Whether a run of the job is at work in this process. */
+        fun isRunning(): Boolean = lock.isLocked
     }
 }

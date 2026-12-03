@@ -177,6 +177,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
                 IndexRowListener(indexer),
                 { readBatteryPercent(context) },
                 { memory.takeBackAttempt(it.uri) },
+                { UndoSteps(database).nextRun() },
             )
         }
         return LibraryWorker(

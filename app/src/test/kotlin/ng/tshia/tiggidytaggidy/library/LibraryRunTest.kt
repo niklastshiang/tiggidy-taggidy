@@ -147,6 +147,7 @@ class LibraryRunTest {
         includeBacklog: Boolean = true,
         batteryPercent: () -> Int = { 100 },
         takeBack: (Song) -> Unit = {},
+        newRun: () -> Unit = {},
     ) =
         LibraryRun(
             MediaIndex(source, queue),
@@ -160,6 +161,7 @@ class LibraryRunTest {
             { includeBacklog },
             batteryPercent = batteryPercent,
             takeBack = takeBack,
+            newRun = newRun,
         )
 
     private fun songOf(id: Int) = queue.skippedSong("track$id.mp3")
@@ -450,6 +452,22 @@ class LibraryRunTest {
         }
         for (i in 1..4) run(CountingSource(5), sink).run()
         assertEquals("track4.mp3 was handed over in four runs", true, "track4.mp3" in sink.seen)
+    }
+
+    @Test
+    fun aRunThatMayHandOverIsANewRunAndAContinuationOrAnUnpluggedOneIsNot() = runBlocking {
+        var runs = 0
+        val sink = RecordingSink()
+        run(CountingSource(2), sink, newRun = { runs++ }).run()
+        assertEquals(1, runs)
+        run(CountingSource(2), sink, newRun = { runs++ }).run(continuation = true)
+        assertEquals(1, runs)
+        run(CountingSource(2), sink, pluggedIn = { false }, newRun = { runs++ }).run()
+        assertEquals(1, runs)
+        run(CountingSource(2), sink, pluggedIn = { false }, newRun = { runs++ }).run(manual = true)
+        assertEquals(2, runs)
+        run(CountingSource(2), sink, state(Requirement.MANAGE_MEDIA), newRun = { runs++ }).run()
+        assertEquals(2, runs)
     }
 
     private val lasting = setOf("track1.mp3", "track2.mp3", "track3.mp3")
