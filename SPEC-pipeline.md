@@ -110,6 +110,9 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
     finished, are taken for a fault of the system, not of the songs (a storage that is not
     there, a descriptor the core cannot use): the run ends, and the attempts of those three are
     not counted.
+  - A song whose write the owner took back is remembered as `taken back` under the stamp it
+    has then and is left alone like a `failed` one, until its file changes or the owner asks
+    for Retry (SPEC-undo, 9; owner, 2026-12-03).
   - **Those three are set aside** (owner, 2026-12-03; second review, finding D: three songs
     with a lasting error ended every run at the same place and everything behind them waited
     for ever). The next run starts behind them. The first song a run finishes (the sink's

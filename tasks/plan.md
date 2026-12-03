@@ -113,7 +113,7 @@ the screens, the emulator checkpoint and the phone.
 - [x] library-16: a step per write: the part, the checksums, the `.lrc`'s state; the table (version 9); no step, no write
 - [x] library-17: `takeBack`: the checksum decides, the file before is put together and written over the song, the `.lrc`; the stamp is kept as the app's own
 - [x] library-18: the run counter, `takeBackLastRun`, what makes steps go, the room they take
-- [ ] pipeline-14: a song taken back is remembered and left alone until Retry or a change from outside
+- [x] pipeline-14: a song taken back is remembered and left alone until Retry or a change from outside
 - [ ] app-shell-25: the song view's "Take back change" and its results
 - [ ] app-shell-26: the list's "Take back the last run"; "taken back" in the list
 - [ ] app-shell-27: the settings' "Undo" section: room and "Delete undo data"

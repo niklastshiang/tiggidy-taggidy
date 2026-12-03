@@ -368,6 +368,18 @@ class PipelineTest {
     }
 
     @Test
+    fun aSongTheOwnerTookBackIsNeitherReadNorLookedUp() {
+        memory.rememberTakenBack(song.uri, STAMP)
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(0, tagsRead)
+        assertEquals(emptyList<Any>(), lrclib.asked)
+        // Retry: the memory is cleared and the song is worked on again.
+        memory.forget(song.uri)
+        process()
+        assertEquals(1, tagsRead)
+    }
+
+    @Test
     fun anUnreadableSongIsRememberedAsFailedAndNotReadAgain() {
         tagsFail = TagsException.Unreadable("not audio")
         assertEquals(SinkResult.SKIPPED, process())

@@ -2122,6 +2122,11 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
           songs, a step without its part, a part without a step), `clear` and `bytes`. Eight
           tests red against stubs, none left out. The alignment service writes under the
           counter as it stands (it has no run of its own). Not on the phone yet.
+    - [x] pipeline-14 (2026-12-03): `PipelineMemory.rememberTakenBack` and `isTakenBack`; the
+          row reads as `failed` for the job and the service, so nothing else had to learn it,
+          and it replaces a waiting text or a check. Three tests red against stubs; a fourth
+          (a failed song is not "taken back") was green from the start, it guards the
+          difference. Who calls it is app-shell's part (app-shell-25, -26).
 - [ ] **A test that failed once in CI** (2026-12-03, run 47144164192 on d922675: "1130 tests
       completed, 1 failed" in `:app:testDebugUnitTest`; the two runs after it, with the same
       Kotlin code, were green, and so was the task tier before each commit). Which test is not

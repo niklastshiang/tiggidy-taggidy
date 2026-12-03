@@ -49,6 +49,42 @@ class PipelineMemoryTest {
     private val stamp = FileStamp(1_000, 1_700_000_000, 42)
 
     @Test
+    fun aSongTakenBackIsLeftAloneUntilItChangesOrIsForgotten() {
+        val uri = song(1).uri
+        memory.rememberTakenBack(uri, stamp)
+        assertEquals(Memory.Failed, memory.recall(uri, stamp))
+        assertEquals(true, memory.isTakenBack(uri, stamp))
+        // A change of the file from outside: new again.
+        val changed = stamp.copy(generationModified = 43)
+        assertEquals(Memory.New, memory.recall(uri, changed))
+        assertEquals(false, memory.isTakenBack(uri, changed))
+        // Retry forgets.
+        memory.forget(uri)
+        assertEquals(Memory.New, memory.recall(uri, stamp))
+        assertEquals(false, memory.isTakenBack(uri, stamp))
+    }
+
+    @Test
+    fun aSongTakenBackIsNotTheSameAsAFailedOne() {
+        memory.remember(song(1).uri, stamp, Memory.Failed)
+        assertEquals(false, memory.isTakenBack(song(1).uri, stamp))
+    }
+
+    @Test
+    fun takingASongBackDropsItsWaitingTextAndItsCheck() {
+        val queue = SongQueue(db)
+        queue.enqueue("external_primary", listOf(song(1), song(2)), 2)
+        memory.remember(song(1).uri, stamp, Memory.Waiting("la la"))
+        memory.rememberCheck(song(2).uri, stamp, listOf(TimedLine(1_000u, "one")))
+        assertEquals(2, memory.toAlign())
+        memory.rememberTakenBack(song(1).uri, stamp.copy(size = 900))
+        memory.rememberTakenBack(song(2).uri, stamp.copy(size = 900))
+        assertEquals(0, memory.toAlign())
+        assertEquals(emptyList<WaitingSong>(), memory.waiting())
+        assertEquals(emptyList<CheckSong>(), memory.checks())
+    }
+
+    @Test
     fun anUnknownSongIsNew() {
         assertEquals(Memory.New, memory.recall(song(1).uri, stamp))
     }

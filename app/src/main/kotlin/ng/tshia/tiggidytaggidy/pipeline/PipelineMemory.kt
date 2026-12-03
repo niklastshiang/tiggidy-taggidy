@@ -25,7 +25,7 @@ data class CheckSong(val song: Song, val stamp: FileStamp, val lines: List<Timed
 /**
  * What `pipeline` remembers per song (SPEC-pipeline, *Memory*), in the queue's database. An entry
  * holds for the file as it was ([FileStamp]); a changed file reads as [Memory.New]. The outcomes
- * are `no_lyrics`, `waiting`, `failed` and `check`.
+ * are `no_lyrics`, `waiting`, `failed`, `check` and `taken_back`.
  */
 class PipelineMemory(private val db: QueueDatabase) {
 
@@ -204,6 +204,46 @@ class PipelineMemory(private val db: QueueDatabase) {
     }
 
     /**
+     * Remembers that the owner took the app's write of [uri] back, for the file as it is after that
+     * ([stamp]) (SPEC-undo, 9). The job and the service read the row as [Memory.Failed], so the
+     * song is left alone until it changes or the owner asks for Retry; a waiting text or a check of
+     * the song goes with the row it replaces.
+     */
+    fun rememberTakenBack(uri: Uri, stamp: FileStamp) {
+        val row = ContentValues()
+        row.put("uri", uri.toString())
+        row.put("size", stamp.size)
+        row.put("date_modified", stamp.dateModified)
+        row.put("generation_modified", stamp.generationModified)
+        row.put("outcome", TAKEN_BACK)
+        db.writableDatabase.insertWithOnConflict(
+            TABLE,
+            null,
+            row,
+            SQLiteDatabase.CONFLICT_REPLACE,
+        )
+    }
+
+    /** Whether [uri], as the file is ([stamp]), is remembered as taken back. */
+    fun isTakenBack(uri: Uri, stamp: FileStamp): Boolean =
+        db.readableDatabase
+            .rawQuery(
+                """
+                SELECT 1 FROM $TABLE WHERE uri = ? AND outcome = ? AND size = ?
+                    AND date_modified = ? AND generation_modified = ?
+                """
+                    .trimIndent(),
+                arrayOf(
+                    uri.toString(),
+                    TAKEN_BACK,
+                    stamp.size.toString(),
+                    stamp.dateModified.toString(),
+                    stamp.generationModified.toString(),
+                ),
+            )
+            .use { it.moveToFirst() }
+
+    /**
      * Drops what is remembered for [uri], except a check of the file as it is ([stamp]): a song
      * found done keeps its check until the service has made it (a check of an older file goes).
      */
@@ -319,5 +359,8 @@ class PipelineMemory(private val db: QueueDatabase) {
         private const val CHECK = "check"
         private const val FAILED = "failed"
         private const val TRYING = "trying"
+
+        /** The owner took the app's write back; read as [Memory.Failed] (SPEC-undo, 9). */
+        private const val TAKEN_BACK = "taken_back"
     }
 }
