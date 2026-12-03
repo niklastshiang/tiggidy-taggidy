@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  <!-- The launcher icon as the app draws it (ic_launcher.xml): the placeholder of Day 1. -->
+  <rect width="108" height="108" rx="24" fill="#5B4AB8"/>
+  <path fill="#FFFFFF" fill-rule="evenodd" d="M36,38 L58,38 L76,56 L58,74 L36,74 Z M46,50 A4,4 0 1,0 46,58 A4,4 0 1,0 46,50 Z"/>
+</svg>

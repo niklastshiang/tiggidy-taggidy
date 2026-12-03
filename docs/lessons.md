@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: acf7693 (2026-12-03). The commits up to 2026-12-01 were read by their subjects
+Read through: 8af19de (2026-12-03). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -11,7 +11,9 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 
 ## A rule that reacts to "the file changed" must know the app's own changes
 
-- **Seen:** 2026-12-02, 4acf9da, eea8f39, f05f345; and again 2026-12-03, d2dee2b
+- **Seen:** 2026-12-02, 4acf9da, eea8f39, f05f345; and again 2026-12-03, d2dee2b; and a third
+  time 2026-12-03, 862aa3b (the copy written back after a failed write changed the stamp, and
+  the song read as new in every run; found by a reviewer, the test doubles' stamps did not move)
 - **What happened:** the fix for the lost tags (4acf9da) left index rows that the old reader had
   written, which needed a read version (eea8f39). Songs replaced by retagged files stayed "done",
   which needed "a changed song is looked at again" (f05f345). That rule then also fired on the
@@ -70,3 +72,41 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Next time:** before telling the owner what exists, what was decided or what a spike found,
   open the file that says so.
 - **Became a rule:** 2026-12-03, `CLAUDE.md` ("Facts about this project").
+
+## A rule that undoes something reads the state it finds first
+
+- **Seen:** 2026-12-03, d4885ee and 642d47c
+- **What happened:** the copy before every write came with the rule "a row found at the start
+  means the write did not end: write the copy back". The row is also there when the write went
+  through and the process died before the row was deleted, and when another app changed the
+  file afterwards; in both cases the first build would have put older content over a healthy
+  file. The spec had named one cause of the state, not all of them. Found by reading on the
+  same day, before it reached a release.
+- **Next time:** a rule that restores, deletes or overwrites lists in its spec every way the
+  state it reacts to can come about, and acts only after it has read what is there now. This is
+  the "Triggers" rule seen from the other side.
+- **Became a rule:** not yet.
+
+## A draft that waits for the owner is a file
+
+- **Seen:** 2026-12-03 (the README for release 1)
+- **What happened:** the README draft in Stickler's shape was written in a session and handed
+  to the owner in the conversation. The next session found it nowhere and wrote it again.
+- **Next time:** a text that waits for the owner's reading is committed, or kept as a file that
+  the task list names, before the session ends.
+- **Became a rule:** not yet.
+
+## A write is tried on files from elsewhere before the release, not only on built ones
+
+- **Seen:** 2026-12-03 (tags-11 from the review, tags-12 from the phone)
+- **What happened:** every test file of the tag writer was built by the tests themselves, so it
+  held only what the builders knew of. Twice in one day a real property of files from other
+  programs broke the write: v2.4-only frames in a v2.3 tag (found by reading), and a `COMM`
+  frame with zero bytes as its language (found when the sixth song from the web was aligned
+  for five minutes and then not written). The second was found only because the screenshots
+  needed free-licensed songs.
+- **Next time:** a module that writes into files others made keeps a small set of real files
+  from several sources (free-licensed, or the owner's own outside the repository) and runs its
+  write over each before a release; what breaks becomes a built fixture.
+- **Became a rule:** 2026-12-03, in `CLAUDE.md` ("Files from elsewhere") and as a line of the
+  release checklist, because it was seen twice.

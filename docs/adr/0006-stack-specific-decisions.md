@@ -81,6 +81,10 @@ for Rust (cargo-llvm-cov) and Kotlin (Kover) separately; or another number.
   although `enableV1Signing` and `enableV2Signing` are set: with `minSdk` 33 the build leaves out
   v1 and v2, since every supported device verifies v3 (supported from Android 9, API 28). ADR
   0001's "v1, v2 and v3" is therefore met by v3 alone for this app.
+- Checked again on 2026-12-03 on the APK of release 1: the signer reads `CN=Tiggidy-Taggidy`
+  (with the hyphen; the line above gives it with a space), and the certificate's SHA-256 digest
+  is `af2d151e42c67ecec6552d180ed76ff1bd22053fc03fd2343fb2ffc92dccdfd4`. It is public, every
+  APK carries it; the release checklist compares it at every release.
 - 95 % of the whole project is a high bar. Interface code (Compose) needs Robolectric or Compose tests
   to reach it; code that cannot be tested without a device (for example, the model run on the
   phone) has to sit behind a thin layer, and anything excluded from coverage is listed in

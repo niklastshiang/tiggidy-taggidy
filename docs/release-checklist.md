@@ -35,6 +35,8 @@ that matters adds a line under "Tried by hand".
       them back.
 - [ ] The app's connections during one run: only LRCLIB and the models' host.
 - [ ] Light and dark, German and English, each main screen once.
+- [ ] The tag writer run over real files from several sources (other programs' tags), not only
+      the built fixtures; each compared before and after.
 
 ## The tag
 

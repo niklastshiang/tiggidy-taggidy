@@ -1871,10 +1871,13 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
   `> SUPPORT MY WORK` and the closing line are the owner's to write. The licence line in the
   consent dialog: yes (app-shell-20). Demucs' weights: read at the source, "not clear"
   (SPEC-models).
-- [ ] **README** is still the one of Day 1 ("nothing to install", moods and covers as if they
-      were there, nothing on writing into the files, no undo, what goes to LRCLIB, 441 MB,
-      minutes per song, arm64 only; Demucs licence "unclear" against "MIT" in SPEC-models; two
-      spikes named of seven). Rewritten for the owner to read before it goes in.
+- [x] **README** rewritten in Stickler's shape (icon, badges from `scripts/badges.py`, `> SECTION`
+      headings, three screenshots from the phone with songs by Josh Woodward, CC BY 4.0, licence
+      read on joshwoodward.com on 2026-12-03; warnings and limits, results, models, origin with
+      the AI's cost). **Owner, 2026-12-03:** it ships without the second tagline, `> WHY`,
+      `> SUPPORT MY WORK` and the closing line, which are the owner's to write; screenshots as a
+      showcase row, no animation. The title `TIGGIDY://TAGGIDY` is Claude's choice, for the
+      owner to confirm.
 - [x] In-app "over Wi-Fi only": the job asks for an unmetered network, which is not the same
       (metered Wi-Fi is left out, unmetered mobile data would do). **Owner, 2026-12-03: the
       texts change**, the behaviour stays: "only on a network without a data limit (usually
@@ -1974,6 +1977,36 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
     2026-12-03: fix it now** (tags-12): such a frame is written with the language `XXX`
     ("unknown" in ID3v2), the rest of it stays (SPEC-tags). Two tests red with the write's
     error; `a_comment_with_a_language_keeps_it` is a guard and was not red.
+  - **Tried by hand on the Pixel 6 (GrapheneOS, Android 17) with the release APK, 2026-12-03**
+    (`docs/release-checklist.md`; six songs by Josh Woodward in `Music/TiggidyTest/`, taps
+    over adb, every screen read from a screenshot):
+    - Install over release 0: the app started, the list had its 13 songs, settings kept.
+    - A song without lyrics copied in ("Swansong"): LRCLIB's synced lyrics 12 s after the scan,
+      no tap; `.lrc` next to it; every other frame as before, the audio bytes equal. Three more
+      the same way.
+    - Plain text only ("Airplane Mode"): aligned by the service while charging in about nine
+      minutes (agreement 0.94), written; frames before all kept, `USLT` and `SYLT` added, audio
+      bytes equal; progress card and notification shown; Cancel on the card ended the loop
+      (`CANCELLED`). "Bombs Away" failed at the write (tags-12, above), then went through
+      with the fix after "Retry": `COMM` kept with the language `XXX`, audio bytes equal.
+    - "Synchronise now" without power (simulated with `dumpsys battery unplug`): the dialog
+      names the 20 % stop, the run started; with the charge set to 19 % the loop ended after the
+      song it was on (`BATTERY_LOW`), as specified ("read before every song"). The notification
+      of that stop was not captured: the next install removed it before it was read.
+    - Settings: mood off changed the list's "Missing" line at once and back; cover quality
+      (500 made a 500 px cover count; three buttons in one row after app-shell-23); Material You
+      and back; "Delete models" asked (the button red after app-shell-24), deleted, and
+      "Download" with the consent brought both back.
+    - Light and dark, German and English: list, song and settings each read once.
+    - Fresh install (in German): the seven steps with GrapheneOS's own dialogs; step 4
+      (notifications) denied and skipped, shown as a notice in the list with "Songs werden
+      gelesen, sobald alles oben erlaubt ist", fixed from the notice, then 23 songs listed. The
+      models loaded in the setup (441 MB). The owner's settings were set again afterwards (BPM
+      off, the LRCLIB check on, 4 h); the app's memory of earlier lookups is new.
+    - Connections: not measured again. The measurement of this morning (only `lrclib.net`)
+      holds for the code before 642d47c; no commit since touches a network call
+      (`git diff 7febbb2..HEAD --stat` shows none in `lyrics/Lrclib*` or the downloader).
+    - Not possible yet: Obtainium (the repository is private).
   - [ ] Smaller: no retry after a transient LRCLIB failure until the next run; the check's
         stamp read right after the write; "Delete models" against a running download;
         `RunSignal` may drop one signal; `Song.mp3` and `Song.flac` share one `.lrc`.
