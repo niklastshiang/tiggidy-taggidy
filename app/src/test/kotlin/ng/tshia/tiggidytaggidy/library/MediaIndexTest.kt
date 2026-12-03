@@ -5,6 +5,7 @@ import android.net.Uri
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -167,4 +168,95 @@ class MediaIndexTest {
         assertEquals(6L, queue.storedGeneration(primary))
         assertEquals(2L, queue.storedGeneration(sdCard))
     }
+
+    private fun uri(id: Int) = Uri.parse("content://media/external/audio/media/$id")
+
+    private fun rowNamed(id: Int, generation: Long, name: String, path: String) =
+        row(id, generation, path = path).copy(displayName = name)
+
+    private fun firstFill() {
+        source.generations[primary] = 5
+        source.rows[primary] = listOf(row(1, 3), row(2, 4))
+        index.refresh()
+    }
+
+    @Test
+    fun aKnownSongRenamedOrMovedInScopeTakesItsNewFolderAndName() {
+        firstFill()
+        source.generations[primary] = 9
+        source.rows[primary] = listOf(rowNamed(1, 9, "renamed.mp3", "Download/Mixes/"))
+        val changes = index.refresh()
+        val now = queue.all().single { it.uri == uri(1) }
+        assertEquals("Download/Mixes/", now.relativePath)
+        assertEquals("renamed.mp3", now.displayName)
+        assertEquals(listOf("renamed.mp3"), changes.songs.map { it.displayName })
+        assertEquals(emptyList<Uri>(), changes.gone)
+        assertEquals(Origin.BACKLOG, queue.origin(song(1, 3)))
+        // The other song is as it was.
+        assertEquals("track2.mp3", queue.all().single { it.uri == uri(2) }.displayName)
+    }
+
+    @Test
+    fun aKnownSongMovedOutOfScopeLeavesTheQueueTheMemoryAndIsReportedGone() {
+        firstFill()
+        val memory = PipelineMemoryProbe(db)
+        memory.remember(uri(1))
+        source.generations[primary] = 9
+        source.rows[primary] = listOf(row(1, 9, path = "Podcasts/"), row(2, 9, mime = "audio/wav"))
+        val changes = index.refresh()
+        assertEquals(listOf(uri(1), uri(2)), changes.gone)
+        assertEquals(emptyList<Song>(), changes.songs)
+        assertNull(queue.state(song(1, 3)))
+        assertNull(queue.state(song(2, 4)))
+        assertEquals(0, queue.queuedCount())
+        assertEquals(0, memory.rows())
+        assertEquals(9L, queue.storedGeneration(primary))
+    }
+
+    @Test
+    fun aSongOutOfScopeThatTheQueueNeverKnewIsNotReportedGone() {
+        source.generations[primary] = 5
+        source.rows[primary] = listOf(row(1, 3, path = "Podcasts/"), row(2, 3, mime = "audio/wav"))
+        assertEquals(IndexChanges(emptyList(), emptyList()), index.refresh())
+    }
+
+    @Test
+    fun aKnownSongThatIsPendingForNowStaysWhereItIs() {
+        firstFill()
+        source.generations[primary] = 9
+        // Another app is rewriting the file: pending is no move out of scope.
+        source.rows[primary] = listOf(row(1, 9, pending = true))
+        val changes = index.refresh()
+        assertEquals(emptyList<Uri>(), changes.gone)
+        assertEquals(QueueState.QUEUED, queue.state(song(1, 3)))
+    }
+
+    @Test
+    fun aSongThatComesBackIntoScopeIsNewAgain() {
+        firstFill()
+        source.generations[primary] = 9
+        source.rows[primary] = listOf(row(1, 9, path = "Podcasts/"))
+        index.refresh()
+        source.generations[primary] = 12
+        source.rows[primary] = listOf(row(1, 12))
+        val changes = index.refresh()
+        assertTrue(changes.songs.single().uri == uri(1))
+        assertEquals(Origin.NEW, queue.origin(song(1, 3)))
+    }
+}
+
+/** Reads and writes `pipeline`'s rows by their table, as the queue and the memory share a file. */
+private class PipelineMemoryProbe(private val db: QueueDatabase) {
+    fun remember(uri: Uri) {
+        db.writableDatabase.execSQL(
+            "INSERT INTO pipeline (uri, size, date_modified, generation_modified, outcome) " +
+                "VALUES ('$uri', 1, 2, 3, 'waiting')",
+        )
+    }
+
+    fun rows(): Int =
+        db.readableDatabase.rawQuery("SELECT COUNT(*) FROM pipeline", null).use {
+            it.moveToFirst()
+            it.getInt(0)
+        }
 }

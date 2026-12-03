@@ -62,7 +62,7 @@ class LibraryRun(
             }
             val state = permissions()
             if (!state.complete) return RunOutcome.PermissionMissing(state.missing)
-            tell(index.refresh(), emptyList())
+            index.refresh().let { tell(it.songs, it.gone) }
             if (!continuation) queue.requeueSkipped()
             queue.forgetOrphanedMemory()
             if (!plugged()) return RunOutcome.QueuedOnly
@@ -127,7 +127,7 @@ class LibraryRun(
      */
     suspend fun refresh(): List<Song>? = lock.withLock {
         if (!permissions().complete) return null
-        index.refresh().also { tell(it, emptyList()) }
+        index.refresh().also { tell(it.songs, it.gone) }.songs
     }
 
     /** Tells the row listener; its failure is logged and never stops the run. */

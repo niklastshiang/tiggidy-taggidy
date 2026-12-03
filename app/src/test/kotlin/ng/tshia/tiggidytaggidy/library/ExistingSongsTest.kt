@@ -19,18 +19,22 @@ import org.robolectric.RuntimeEnvironment
  * generation `n`.
  */
 private class Tracks(var count: Int) : MediaSource {
+    /** Rows that were moved or renamed: id to (folder, name); [touched] ones are reported again. */
+    var moved = emptyMap<Int, Pair<String, String>>()
+    var touched = emptySet<Int>()
+
     override fun volumes() = setOf("external_primary")
 
     override fun generation(volume: String) = count.toLong()
 
     override fun rowsModifiedAbove(volume: String, generation: Long?): List<MediaRow> =
         (1..count)
-            .filter { it > (generation ?: 0L) }
+            .filter { it > (generation ?: 0L) || it in touched }
             .map {
                 MediaRow(
                     Uri.parse("content://media/external/audio/media/$it"),
-                    "Music/",
-                    "track$it.mp3",
+                    moved[it]?.first ?: "Music/",
+                    moved[it]?.second ?: "track$it.mp3",
                     "audio/mpeg",
                     1_000L,
                     it.toLong(),
@@ -149,6 +153,27 @@ class ExistingSongsTest {
         val heard = Heard()
         run(Tracks(2), rows = heard, pluggedIn = false).run()
         assertEquals(listOf(listOf("track1.mp3", "track2.mp3") to emptyList<String>()), heard.calls)
+    }
+
+    @Test
+    fun theListenerHearsAMovedSongAsChangedAndOneThatLeftTheScopeAsGone() = runBlocking {
+        val heard = Heard()
+        val source = Tracks(2)
+        run(source, rows = heard, pluggedIn = false).run()
+        heard.calls.clear()
+        source.moved =
+            mapOf(1 to ("Download/" to "renamed.mp3"), 2 to ("Podcasts/" to "track2.mp3"))
+        source.count = 4 // a change moves the volume's generation; rows 3 and 4 are new
+        source.touched = setOf(1, 2)
+        run(source, rows = heard, pluggedIn = false).run()
+        assertEquals(
+            listOf(listOf("renamed.mp3", "track3.mp3", "track4.mp3") to listOf("2")),
+            heard.calls,
+        )
+        assertEquals(
+            listOf("renamed.mp3", "track3.mp3", "track4.mp3"),
+            queue.all().map { it.displayName }.sorted(),
+        )
     }
 
     @Test

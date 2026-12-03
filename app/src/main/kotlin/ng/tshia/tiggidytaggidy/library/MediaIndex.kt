@@ -35,38 +35,50 @@ interface MediaSource {
     fun exists(uri: Uri): Boolean
 }
 
+/**
+ * What one [MediaIndex.refresh] found: the in-scope [songs] it saw, new ones and known ones whose
+ * row changed, and the known songs that [gone] left the queue because they moved out of scope.
+ */
+data class IndexChanges(val songs: List<Song>, val gone: List<Uri>)
+
 /** Reads the media index into the song queue (SPEC-library, scope rules). */
 class MediaIndex(private val source: MediaSource, private val queue: SongQueue) {
 
     /**
      * Queues the in-scope rows modified since the last run, per volume. The generation is read
-     * before the query, so a change made in between is found again next time. Returns the in-scope
-     * songs it saw: new ones and known ones whose row changed.
+     * before the query, so a change made in between is found again next time. A known song whose
+     * row now lies outside the scope (another folder or type; a pending row is no such move) leaves
+     * the queue and `pipeline`'s memory, as a deleted one does. Returns the in-scope songs it saw,
+     * new ones and known ones whose row changed (a moved or renamed one with its new folder and
+     * name), and the known songs that left.
      */
-    fun refresh(): List<Song> = buildList {
+    fun refresh(): IndexChanges {
+        val seen = mutableListOf<Song>()
+        val gone = mutableListOf<Uri>()
         for (volume in source.volumes()) {
             val generation = source.generation(volume)
             val stored = queue.storedGeneration(volume)
-            val rows =
-                source.rowsModifiedAbove(volume, stored).filter {
-                    inScope(it.relativePath, it.mimeType, it.isPending)
-                }
-            val songs = rows.map {
-                Song(
-                    it.uri,
-                    it.relativePath,
-                    it.displayName,
-                    it.mimeType,
-                    it.durationMs,
-                    it.generationAdded,
-                )
+            val all = source.rowsModifiedAbove(volume, stored)
+            val rows = all.filter { inScope(it.relativePath, it.mimeType, it.isPending) }
+            for (row in all) {
+                // Only the folder and the type take a known song out of scope, not "pending".
+                if (row.isPending || inScope(row.relativePath, row.mimeType, false)) continue
+                val song = row.toSong()
+                if (queue.state(song) == null) continue
+                queue.remove(song)
+                gone += song.uri
             }
+            val songs = rows.map { it.toSong() }
             val stamps = rows.mapNotNull { row -> row.stamp?.let { row.uri to it } }.toMap()
             queue.enqueue(volume, songs, generation, stamps)
-            addAll(songs)
+            seen += songs
         }
+        return IndexChanges(seen, gone)
     }
 }
+
+private fun MediaRow.toSong() =
+    Song(uri, relativePath, displayName, mimeType, durationMs, generationAdded)
 
 /** The media index of the phone, through MediaStore. */
 class MediaStoreSource(private val context: Context) : MediaSource {

@@ -35,7 +35,8 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
      * looks at it once more (SPEC-library, "A known song whose file changed"), unless its current
      * stamp in [stamps] is the one the app's own write left (see [keep]). A song without a kept
      * stamp, or without a current one in [stamps], is queued again. Queued and skipped songs stay
-     * as they are.
+     * as they are. A known URI takes the folder, name and type of its row (SPEC-library, "A known
+     * song that moved or was renamed"); its state, origin and `generationAdded` stay.
      */
     fun enqueue(
         volume: String,
@@ -225,6 +226,13 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
         val inserted =
             writable.insertWithOnConflict("songs", null, row, SQLiteDatabase.CONFLICT_IGNORE)
         if (inserted == -1L) {
+            // A known song may have moved or been renamed: it takes the row's folder, name and
+            // type, so the `.lrc` goes where the file is now. State, origin and generation stay.
+            val place = ContentValues()
+            place.put("relative_path", song.relativePath)
+            place.put("display_name", song.displayName)
+            place.put("mime_type", song.mimeType)
+            writable.update("songs", place, "uri = ?", arrayOf(song.uri.toString()))
             val again = ContentValues()
             again.put("state", QueueState.QUEUED.name)
             // IS NOT compares with NULL as a value: a row without a kept stamp is queued again.

@@ -241,6 +241,45 @@ class SongQueueTest {
         assertEquals(QueueState.DONE, queue.state(song(3, 3)))
     }
 
+    private fun moved(id: Int, generation: Long) =
+        song(id, generation)
+            .copy(
+                relativePath = "Download/Albums/",
+                displayName = "new$id.flac",
+                mimeType = "audio/flac",
+            )
+
+    @Test
+    fun aKnownUriAmongTheChangedRowsTakesTheRowsFolderNameAndType() {
+        queue.enqueue(primary, listOf(song(1, 1), song(2, 2), song(3, 3)), 3)
+        queue.markSkipped(song(1, 1))
+        queue.markDone(song(3, 3))
+        queue.enqueue(primary, listOf(moved(1, 1), moved(2, 2), moved(3, 3)), 9)
+        val all = queue.all().associateBy { it.uri }
+        for (id in 1..3) {
+            val now = all.getValue(song(id, 0).uri)
+            assertEquals("Download/Albums/", now.relativePath)
+            assertEquals("new$id.flac", now.displayName)
+            assertEquals("audio/flac", now.mimeType)
+        }
+    }
+
+    @Test
+    fun aMovedSongKeepsItsStateOriginAndGenerationAddedAndIsHandedOverFromTheNewPlace() {
+        queue.enqueue(primary, listOf(song(1, 1)), 1)
+        queue.enqueue(primary, listOf(song(2, 2)), 2)
+        queue.markSkipped(song(1, 1))
+        queue.enqueue(primary, listOf(moved(1, 7), moved(2, 7)), 9)
+        assertEquals(QueueState.SKIPPED, queue.state(song(1, 1)))
+        assertEquals(Origin.BACKLOG, queue.origin(song(1, 1)))
+        assertEquals(Origin.NEW, queue.origin(song(2, 2)))
+        val next = queue.next(1).single()
+        assertEquals(moved(2, 2), next)
+        // The `.lrc` goes next to the file where it is now.
+        assertEquals("Download/Albums/", lrcPlacement(next).relativePath)
+        assertEquals("new2.lrc", lrcPlacement(next).displayName)
+    }
+
     private val own = FileStamp(5_000, 1_700_000_000, 80)
 
     private fun stampsOf(vararg pairs: Pair<Song, FileStamp>) = pairs.associate { (song, stamp) ->
