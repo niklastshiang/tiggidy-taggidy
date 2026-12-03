@@ -1853,6 +1853,13 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       only when MMS is unsure" in four places, the lyrics spec's boundary that contradicted
       lyrics-9, "from their original sources" in the capability map, the phone named in
       SPEC-library, one line of SPEC-tags.
+- **Owner, 2026-12-03:** the README draft "passt"; then "Orientiere dich mit der README an
+  Stickler" (its structure and style: overview animation, icon, title in code style, badges from
+  a script, `> SECTION` headings, screenshots with free-licensed songs, origin with the AI's
+  cost, a closing line). The draft in that shape is with the owner; the second tagline, `> WHY`,
+  `> SUPPORT MY WORK` and the closing line are the owner's to write. The licence line in the
+  consent dialog: yes (app-shell-20). Demucs' weights: read at the source, "not clear"
+  (SPEC-models).
 - [ ] **README** is still the one of Day 1 ("nothing to install", moods and covers as if they
       were there, nothing on writing into the files, no undo, what goes to LRCLIB, 441 MB,
       minutes per song, arm64 only; Demucs licence "unclear" against "MIT" in SPEC-models; two
@@ -1872,18 +1879,33 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
         Ogg and MP4 lofty truncates the file and writes it back; a full disk or a killed
         process in that moment leaves a fragment. **Owner's decision (a copy before each
         write).**
-  - [ ] **3. One song can crash the service at every start or block the job's queue for
+  - [x] **3. One song can crash the service at every start or block the job's queue for
         good**: nothing catches around the service's loop or `library.write` (a song deleted
         during its alignment throws `FileNotFoundException` out of `openWrite`); a song that
         answers "not ready" every time (an I/O error, an HTTP status other than 200/404/429)
         stays first in the queue.
   - [ ] **4. No limit on a song's length in the alignment** (an hour-long mix is decoded whole;
         several GB). **Owner's decision on the limit.**
-  - [ ] **5. Every run queues every skipped song again**, ahead of songs never looked at; with
+  - [x] **5. Every run queues every skipped song again**, ahead of songs never looked at; with
         thousands of skipped songs the five-minute budget may never reach the rest, and after
         "Synchronise now" the follow-up runs go on without power.
-  - [ ] **6. A renamed or moved song keeps its old name and folder in the queue**: its `.lrc`
+  - [x] **6. A renamed or moved song keeps its old name and folder in the queue**: its `.lrc`
         goes to the old place; a song moved out of scope is still written.
+  - **Fixed 2026-12-03** (3, 5, 6; Sonnet subagent, diff read here, one commit each: addee90,
+    925b16f, ee9ed6c; every claim of the review held in the code): pipeline-10 (`QueueDatabase`
+    version 6, an attempt count in the memory; `PipelineMemory.beginAttempt/endAttempt`; a throw
+    is caught per song in `Pipeline`, `LibraryRun`, `AlignmentLoop` and `AlignmentService`; a
+    file gone at open-for-write is `GONE`; LRCLIB statuses other than 429/5xx are nothing
+    found), library-13 (a continuation tag on the worker's own follow-up; the 20 % rule for
+    every manual run, one function), library-14 (a known URI takes the row's folder, name and
+    type; out of scope → removed and reported gone). Kotlin coverage 98.37 %. Tests seen red
+    except named guards; three old tests replaced (named in addee90). The subagent's own
+    choices: a third thrown attempt parks at once; the 20 % rule holds for the first manual run
+    too. Not on the phone yet. Noticed: with a descriptor the core cannot use, every song would
+    be parked after three runs → pipeline-11.
+  - **Owner, 2026-12-03, on 1, 2 and 4:** such tags are written as v2.4 (tags-11); a copy before
+    every write and a check after it (library-15); no alignment above 20 minutes (lyrics-10).
+    "Die nächste Version braucht dringend ein Undo" → backlog, first item of release 2.
   - [ ] Smaller: no retry after a transient LRCLIB failure until the next run; the check's
         stamp read right after the write; "Delete models" against a running download;
         `RunSignal` may drop one signal; `Song.mp3` and `Song.flac` share one `.lrc`.
@@ -1947,6 +1969,12 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 
 Not specified, not in the capability map yet; each needs an interview or a spec first.
 
+- [ ] **Undo, for release 2** (owner, 2026-12-03: "Die nächste Version braucht dringend ein
+      Undo"): take back what the app wrote into a file. library-15's copy before each write is
+      the ground for it (kept longer, offered in the song view). Open: how long copies are kept
+      and how much room they may take; undo per song or per run.
+- [ ] **A louder look, for release 2** (owner, 2026-12-03): `docs/intent/expressive-look.md`,
+      to be confirmed; an evaluation first.
 - [ ] **A manual mode:** for a user who does not want the app to act on its own and hand out tags
       or lyrics ("wenn jemand nicht will, dass die App automatisch vorgeht und Tags oder Lyrics
       verteilt"). Open: per song or per item, what the app still does unasked (lookups only,

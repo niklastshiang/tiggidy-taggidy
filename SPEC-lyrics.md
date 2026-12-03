@@ -177,6 +177,13 @@ app/src/main/…/lyrics/        LrclibClient (HTTP), a fake for tests
 
 ## Boundaries
 
+- **Always:** a song longer than 20 minutes is not aligned (owner, 2026-12-03; review before
+  release 1: the whole song is decoded into memory, and an hour-long mix needs several GB). The
+  length comes from the file's properties before anything is decoded; the outcome is
+  `LyricsError::TooLong`, which `pipeline` treats as `Audio` (failed until the file changes; no
+  retry). LRCLIB's synced lyrics are still written for such a song, only the timing on the phone
+  is left out. Silence the decoder inserts for gaps in a file's timestamps is limited to 60 s in
+  total for the same reason.
 - **Always:** a song whose passes agree on fewer than 0.4 of its lines gets no timestamps (until
   2026-12-02: a line not agreed on stayed without a timestamp); no request without title and artist;
   LRCLIB's rate rules; read the song only.

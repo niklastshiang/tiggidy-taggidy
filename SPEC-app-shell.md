@@ -129,7 +129,9 @@ missing item of the bar is marked as in the list. "Retry" shows for a song whose
   teal, green, orange, graphite) are gone; a stored one becomes the own colour's nearest block.
   The quality tints and the notice's amber stay as they are in all of them.
 - **Models:** a row per model (the aligner, the vocal separation) with its state and size and
-  "Download" (with the consent); one button below them, "Delete models", asks first ("Delete the lyrics models? 441 MB are
+  "Download" (with the consent, which names the models' licences: "MMS: CC BY-NC 4.0,
+  non-commercial. htdemucs: code MIT, weights not clear, possibly non-commercial."; owner,
+  2026-12-03, as ADR 0004 asks; the setup's last step says the same); one button below them, "Delete models", asks first ("Delete the lyrics models? 441 MB are
   freed. Lyrics cannot be synchronised on the phone until they are downloaded again.", Delete or
   Cancel) and then deletes all of them and takes the consent back, so the rows read "Not
   downloaded" with "Download" and nothing is followed or fetched until the user asks again

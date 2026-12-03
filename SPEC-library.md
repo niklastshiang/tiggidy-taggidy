@@ -138,6 +138,23 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
   once a second for up to 10 seconds while the grant arrives, and edited in place. Before editing,
   the song's stamp is compared with the one from reading; if it differs or the song is gone, the
   song is skipped.
+- **A copy before every write, a check after it** (owner, 2026-12-03; review before release 1:
+  the edit changes the file in place, for Ogg and MP4 by emptying it and writing it back, so a
+  full disk or a killed process in that moment left a fragment):
+  - Before the edit the song is copied into the app's own storage (`filesDir/safety/`), and a
+    row in `QueueDatabase` says which copy belongs to which URI, with the stamp at reading.
+    Without room for the copy (the file's size plus 50 MB free) the song is not written: it is
+    skipped and tried again in a later run, and a notice says that storage is short.
+  - After the edit the file is read again with `tags`: it must open, its audio facts (codec,
+    duration, sample rate, channels) must equal those from before, and its lyrics must be the
+    ones written. If so, the row and the copy go. If not, the copy is written back over the
+    file, the row goes, and the song is `failed` for this stamp.
+  - A row found when the app or the job starts means a write did not end: the copy is written
+    back over the file (when the file still exists), then row and copy go. This happens before
+    any other work.
+  - The copy is kept only for the moments of the write. Keeping it longer, so that a write can
+    be taken back by the user, is release 2's undo (backlog); the table and the folder are laid
+    out so that it can build on them.
 - **`.lrc`:** created through the media index next to the song, same base name. In `Music/…` with
   MIME type `application/lrc`; in `Download/…` as a download (`MediaStore.Downloads`). An existing
   `.lrc` that the app did not create is never overwritten; one it created may be updated.

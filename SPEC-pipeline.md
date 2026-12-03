@@ -101,6 +101,9 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
     step ends, whatever its result. A song found with three counted attempts (the process died
     three times in its step, or it threw three times) is `failed` until its file changes or
     the user asks for Retry.
+  - Three songs in a row with an I/O error in one run are a fault of the system, not of the
+    songs (a storage that is not there, a descriptor the core cannot use): the run ends, and
+    the attempts of those three are not counted.
   - LRCLIB statuses: 200 and 404 as before; 429, 5xx and network errors are `TryLater` (the
     run stops handing over, as before); any other status (400, 414, a redirect) says something
     about this song's request, counts as nothing found, and the run goes on.

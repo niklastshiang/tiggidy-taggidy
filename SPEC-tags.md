@@ -77,6 +77,21 @@ writing.
   UTF-8 for v2.4 and UTF-16 for v2.3; language `und`; timestamp format milliseconds; content
   type lyrics; description empty. An existing `SYLT` with the same language and description is
   replaced; other frames stay untouched. Lines without a timestamp are left out of `SYLT`.
+- **No frame is lost by the write** (owner, 2026-12-03; found by the review before release 1:
+  lofty writes a v2.3 tag without the frames that belong to v2.4 only, `TSOA`, `TSOP`, `TSOT`,
+  `TMOO`, `TSST`, `RVA2`, `TDRL`, `TDEN`, `TDTG`, `TPRO`, `ASPI`, `EQU2`, `SEEK`, `SIGN`, and
+  only logs it; sort names and the mood are common in v2.3 files):
+  - A v2.3 tag that holds one of those frames is written as v2.4, so every frame stays. A v2.3
+    tag without them stays v2.3. (Not chosen: writing only the `.lrc` for such files; always
+    writing v2.4.)
+  - Before anything is saved, the frames the write would produce are compared, by frame id and
+    count, with the frames the file has (read raw, the app's own `USLT` with empty description
+    and `SYLT` apart). If one would be missing (a v2.2 frame without a v2.4 name, a frame lofty
+    cannot parse), the tag is not touched: the outcome is `Unsupported`, nothing is written
+    into the file, and the `.lrc` next to the song is still written. This last rule is Claude's
+    cautious choice, for the owner to confirm.
+  - The same comparison holds for the other formats (Vorbis comments by key and count, MP4
+    atoms by identifier and count): a write that would lose a field is not made.
 - **Instrumental marker** (owner, 2026-11-29): an `.lrc` holding exactly the line
   `[00:00.00]♪ Instrumental ♪` (`instrumental_lrc()` makes it; `parse_lrc` reports it as
   instrumental). No tag is written for it. Where the decision comes from is `lyrics`' (LRCLIB's

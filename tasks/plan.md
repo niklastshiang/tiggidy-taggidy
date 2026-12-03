@@ -95,9 +95,15 @@ the screens, the emulator checkpoint and the phone.
 - [x] app-shell-18: "Delete models" asks first and takes the consent back (owner, 2026-12-03)
 - [x] app-shell-19: cover quality in four steps, "riesig" instead of "episch", new "schon okay" 500 × 500 (owner, 2026-12-03)
 - [x] library-12: the app's own write does not queue the song again (owner, 2026-12-03)
-- [ ] pipeline-10: one song never stops the others (review before release 1, 2026-12-03)
-- [ ] library-13: skipped songs are not queued again in follow-up runs; manual follow-ups stop at 20 % (review)
-- [ ] library-14: a known song that moved or was renamed (review)
+- [x] pipeline-10: one song never stops the others (review before release 1, 2026-12-03)
+- [x] library-13: skipped songs are not queued again in follow-up runs; manual follow-ups stop at 20 % (review)
+- [x] library-14: a known song that moved or was renamed (review)
+- [ ] tags-11: no frame is lost by the write; ID3v2.3 with v2.4-only frames is written as v2.4 (owner, 2026-12-03)
+- [ ] lyrics-10: a song longer than 20 minutes is not aligned (owner, 2026-12-03)
+- [ ] pipeline-11: three I/O errors in a row end the run, uncounted
+- [ ] app-shell-20: the consent names the models' licences (owner, 2026-12-03)
+- [ ] library-15: a copy before every write, a check after it, the copy restored when a write did not end (owner, 2026-12-03)
+- [ ] release-1: README after Stickler's (owner, 2026-12-03): badges script, screenshots and overview with free-licensed songs, a diagram
 
 ### Checkpoint: Complete
 - [x] Every success criterion of SPEC-app-shell, SPEC-quality and the delta specs checked

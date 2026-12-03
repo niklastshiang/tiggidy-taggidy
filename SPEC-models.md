@@ -21,7 +21,15 @@ pinned SHA-256 and keeps them in the app's own storage. The licences were accept
 |---|---|---|---|---|
 | MMS forced aligner (from `torchaudio.pipelines.MMS_FA`, int8) | `mms.onnx` | 356,188,094 B | `63937a0b…aa2421` | CC BY-NC 4.0 |
 | MMS vocabulary (28 labels) | `mms_vocab.json` | 179 B | from the manifest | CC BY-NC 4.0 |
-| htdemucs inner network (int8; STFT/iSTFT outside) | `htdemucs.onnx` | 85,126,406 B | `bcb958a7…30216e` | MIT |
+| htdemucs inner network (int8; STFT/iSTFT outside) | `htdemucs.onnx` | 85,126,406 B | `bcb958a7…30216e` | code MIT; weights not clear (see below) |
+
+The licence of the htdemucs weights, read on 2026-12-03: the code is MIT
+(<https://github.com/facebookresearch/demucs>, `LICENSE`); the author's own repository says "The
+license of the weights is not clear: MusDB contains some data that were only usable for research
+purpose" (<https://github.com/adefossez/demucs>, README, "License"). The conversion's page calls
+the file MIT without a source and puts its repository as a whole under CC BY-NC 4.0. The app and
+the README say "not clear, possibly non-commercial". The owner accepted non-commercial weights
+on 2026-11-28.
 
 All from Hugging Face `Mes51/potlyrics-align` at commit `c30e0817def29f3689809105a268ead3450a17d9`
 (read 2026-11-29), URLs `https://huggingface.co/Mes51/potlyrics-align/resolve/<commit>/<file>`,
