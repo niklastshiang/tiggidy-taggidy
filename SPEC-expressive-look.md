@@ -120,10 +120,13 @@ sheets (owner, 2026-12-03; backlog).
     not built: it would be a new text (owner's to decide).
 20. **Undo and quality cards** keep their content; buttons as in 4. The quality card keeps its
     three tints.
-21. **Opening a song:** the row's cover grows into the view's cover and back
-    (`SharedTransitionLayout`, `sharedElement`; no experimental annotation in animation 1.13.0,
-    seen in the artifact). The clip's shape does not morph by itself; the corners are animated
-    alongside. With a song without a cover the placeholder is the shared element.
+21. **Opening a song:** the row's cover grows into the view's cover and back, built by hand
+    (owner, 2026-12-03: "Übergang von Hand bauen"): the cover is drawn from the row's measured
+    place to the view's full width, its corners animated alongside. Not with
+    `SharedTransitionLayout` / `sharedElement`: those need the screens inside an
+    `AnimatedContent`, and the shell's own stack with its approved back gesture
+    (SPEC-app-shell) would have to be rebuilt around them. The back gesture stays as it is.
+    With a song without a cover the placeholder grows.
 
 ### The settings, lightly
 

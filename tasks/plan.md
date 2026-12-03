@@ -130,7 +130,8 @@ Numbers in brackets are the spec's items. Each task ends with its screens read o
       headers (10, 11)
 - [x] app-shell-32: a song becoming done; the press; rows changing place (12-14)
 - [x] app-shell-33: the song view: cover, hero title, bar, lyrics card, tags, cards (16-20, 23)
-- [ ] app-shell-34: opening a song: the shared cover (21)
+- [ ] app-shell-34: opening a song: the cover grows from its row, built by hand (21; owner,
+      2026-12-03)
 - [x] app-shell-35: the settings, lightly (22)
 - [ ] spike cover-colours: three ways on twenty covers, RESULTS.md for the owner (choice 2)
 - [ ] app-shell-36: colours from the cover, as the owner picks from the spike (15)
