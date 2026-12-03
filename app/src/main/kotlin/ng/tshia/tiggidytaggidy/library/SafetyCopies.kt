@@ -77,6 +77,12 @@ class SafetyCopies(private val folder: File, private val free: () -> Long) {
         }
     }
 
+    /** The copy [name] opened for reading; null when it is not there. */
+    fun openRead(name: String): ParcelFileDescriptor? =
+        File(folder, name)
+            .takeIf { it.isFile }
+            ?.let { ParcelFileDescriptor.open(it, ParcelFileDescriptor.MODE_READ_ONLY) }
+
     /** Whether the copy [name] is there. */
     fun exists(name: String): Boolean = File(folder, name).isFile
 

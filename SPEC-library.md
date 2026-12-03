@@ -149,9 +149,14 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
     duration, sample rate, channels) must equal those from before, and its lyrics must be the
     ones written. If so, the row and the copy go. If not, the copy is written back over the
     file, the row goes, and the song is `failed` for this stamp.
-  - A row found when the app or the job starts means a write did not end: the copy is written
-    back over the file (when the file still exists), then row and copy go. This happens before
-    any other work.
+  - A row found when the app or the job starts means a write did not end. The file is read
+    first: when it opens with `tags` and its audio facts (codec, duration, sample rate,
+    channels, with the tolerance the check after a write has) equal the copy's, it is whole,
+    whether the write never began, went through, or someone changed the file since, and it is
+    left as it is; only row and copy go. Only a file that does not open, or whose audio facts
+    differ from the copy's, gets the copy written back over it. A healthy file is never
+    overwritten by an older copy (2026-12-03, after the first build wrote the copy back in
+    every case). This happens before any other work.
   - The copy is kept only for the moments of the write. Keeping it longer, so that a write can
     be taken back by the user, is release 2's undo (backlog); the table and the folder are laid
     out so that it can build on them.

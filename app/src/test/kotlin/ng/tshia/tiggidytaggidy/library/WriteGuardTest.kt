@@ -103,6 +103,45 @@ class WriteGuardTest {
         }
     }
 
+    /**
+     * The inspection by what the bytes are: a file whose first byte is 9 (what [damage] writes)
+     * does not open; any other opens as [fixedDetails], or as [facts] says.
+     */
+    private fun byBytes(descriptor: ParcelFileDescriptor): SongDetails =
+        byBytes(descriptor) {
+            fixedDetails
+        }
+
+    private fun byBytes(
+        descriptor: ParcelFileDescriptor,
+        facts: (ByteArray) -> SongDetails,
+    ): SongDetails {
+        val bytes =
+            java.io.FileInputStream(descriptor.fileDescriptor).channel.let { channel ->
+                val buffer = java.nio.ByteBuffer.allocate(channel.size().toInt())
+                channel.read(buffer, 0)
+                buffer.array()
+            }
+        if (bytes.isEmpty() || bytes[0] == 9.toByte()) throw TagsException.Unreadable("damaged")
+        return facts(bytes)
+    }
+
+    /** Leaves a row behind: the edit damages the file (appends, rewrites the start) and dies. */
+    private fun killedInTheEdit(edit: (ParcelFileDescriptor) -> Unit = ::damage) {
+        runCatching {
+            write(
+                guard(),
+                result { descriptor ->
+                    edit(descriptor)
+                    throw Error("killed")
+                },
+            )
+        }
+        assertEquals(1, rows().size)
+    }
+
+    private fun appended() = ByteArray(4_000) { 5 }
+
     private fun assertOriginal() = assertArrayEquals(original, song.readBytes())
 
     private fun assertNothingLeft() {
@@ -325,13 +364,105 @@ class WriteGuardTest {
         assertEquals(1, rows().size)
 
         // The new process: fresh objects on the same database and the same folder.
-        guard().restoreInterrupted(files)
+        guard(inspect = ::byBytes).restoreInterrupted(files)
 
         assertOriginal()
         assertNothingLeft()
         // A second call finds nothing to do.
-        guard().restoreInterrupted(files)
+        guard(inspect = ::byBytes).restoreInterrupted(files)
         assertOriginal()
+    }
+
+    @Test
+    fun aRowWhoseFileIsWholeAndAlreadyCarriesTheWriteLeavesTheFileAlone() = runBlocking {
+        // The write went through; the process died before the row was deleted.
+        killedInTheEdit { descriptor ->
+            java.io.FileOutputStream(descriptor.fileDescriptor).channel.apply {
+                position(size())
+                write(java.nio.ByteBuffer.wrap(appended()))
+            }
+        }
+        val written = song.readBytes()
+        assertEquals(original.size + 4_000, written.size)
+        val lyrics = listOf(TimedLine(1_000u, "new"))
+        val reads = mutableListOf<SongDetails>()
+        guard(
+                inspect = {
+                    byBytes(it) { bytes ->
+                        // The file holds the new lyrics, the copy does not.
+                        details(synced = lyrics.takeIf { bytes.size > original.size }).also {
+                            reads += it
+                        }
+                    }
+                },
+            )
+            .restoreInterrupted(files)
+        assertEquals(2, reads.size)
+        assertArrayEquals(written, song.readBytes())
+        assertNothingLeft()
+    }
+
+    @Test
+    fun aRowWhoseFileWasChangedByAnotherAppSinceLeavesTheFileAlone() = runBlocking {
+        killedInTheEdit { /* the edit never began */ }
+        // Someone else retagged the song: other bytes, the same audio.
+        val other = ByteArray(2_000_000) { 3 }
+        song.writeBytes(other)
+        guard(inspect = ::byBytes).restoreInterrupted(files)
+        assertArrayEquals(other, song.readBytes())
+        assertNothingLeft()
+    }
+
+    @Test
+    fun aRowWhoseFileDoesNotOpenGetsTheCopyBack() = runBlocking {
+        killedInTheEdit()
+        song.writeBytes(original.copyOf(1_000).also { it[0] = 9 }) // truncated, does not open
+        guard(inspect = ::byBytes).restoreInterrupted(files)
+        assertOriginal()
+        assertNothingLeft()
+    }
+
+    @Test
+    fun aRowWhoseFileOpensWithOtherAudioFactsGetsTheCopyBack() = runBlocking {
+        killedInTheEdit { descriptor ->
+            // Opens, but as another audio: the first byte stays, the rest is rewritten.
+            java.io.FileOutputStream(descriptor.fileDescriptor).channel.apply {
+                position(1)
+                write(java.nio.ByteBuffer.wrap(ByteArray(10) { 7 }))
+            }
+        }
+        assertNotEquals(original.toList(), song.readBytes().toList())
+        guard(
+                inspect = {
+                    byBytes(it) { bytes ->
+                        if (bytes.contentEquals(original)) fixedDetails
+                        else details(sampleRate = 22_050u)
+                    }
+                },
+            )
+            .restoreInterrupted(files)
+        assertOriginal()
+        assertNothingLeft()
+    }
+
+    @Test
+    fun aCopyThatCannotBeReadDoesNotGoOverAFileThatOpens() = runBlocking {
+        killedInTheEdit { /* the edit never began */ }
+        val broken = File(safety, rows().single().copy)
+        broken.writeBytes(ByteArray(100) { 9 })
+        guard(inspect = ::byBytes).restoreInterrupted(files)
+        assertOriginal()
+        assertNothingLeft()
+    }
+
+    @Test
+    fun aCopyThatCannotBeReadIsStillWrittenOverAFileThatDoesNotOpenEither() = runBlocking {
+        killedInTheEdit()
+        val bad = ByteArray(100) { 9 }
+        File(safety, rows().single().copy).writeBytes(bad)
+        guard(inspect = ::byBytes).restoreInterrupted(files)
+        assertArrayEquals(bad, song.readBytes())
+        assertNothingLeft()
     }
 
     @Test
@@ -340,7 +471,7 @@ class WriteGuardTest {
         guard(active = live)
             .begin(uri, files.openWrite(uri)!!, FileStamp(original.size.toLong(), 1, 1))
         assertEquals(1, rows().size)
-        guard().restoreInterrupted(files)
+        guard(inspect = ::byBytes).restoreInterrupted(files)
         assertOriginal()
         assertNothingLeft()
     }
@@ -374,7 +505,7 @@ class WriteGuardTest {
         }
         song.delete()
         files.opened.clear()
-        guard().restoreInterrupted(files)
+        guard(inspect = ::byBytes).restoreInterrupted(files)
         assertNothingLeft()
         assertEquals(emptyList<Uri>(), files.opened)
     }
@@ -392,13 +523,13 @@ class WriteGuardTest {
         }
         files.granted = false
         val pauses = mutableListOf<Long>()
-        guard().restoreInterrupted(files) { pauses += it }
+        guard(inspect = ::byBytes).restoreInterrupted(files) { pauses += it }
         assertEquals(1, rows().size)
         assertEquals(4, pauses.size)
         assertNotEquals(original.size, song.length().toInt())
 
         files.granted = true
-        guard().restoreInterrupted(files)
+        guard(inspect = ::byBytes).restoreInterrupted(files)
         assertOriginal()
         assertNothingLeft()
     }
@@ -416,7 +547,7 @@ class WriteGuardTest {
         }
         File(safety, rows().single().copy).delete()
         val damaged = song.readBytes()
-        guard().restoreInterrupted(files)
+        guard(inspect = ::byBytes).restoreInterrupted(files)
         assertEquals(emptyList<SafetyRow>(), rows())
         assertArrayEquals(damaged, song.readBytes())
     }
@@ -439,7 +570,7 @@ class WriteGuardTest {
             object : MediaFiles by files {
                 override fun openWrite(uri: Uri) = files.openRead(uri)
             }
-        guard().restoreInterrupted(readOnly)
+        guard(inspect = ::byBytes).restoreInterrupted(readOnly)
         assertEquals(1, rows().size)
         assertArrayEquals(bytes, copy.readBytes())
     }
@@ -448,7 +579,7 @@ class WriteGuardTest {
     fun aCopyWithoutARowIsDeletedByTheRestore() = runBlocking {
         safety.mkdirs()
         File(safety, "left-over.copy").writeText("x")
-        guard().restoreInterrupted(files)
+        guard(inspect = ::byBytes).restoreInterrupted(files)
         assertEquals(emptyList<String>(), SafetyCopies(safety) { Long.MAX_VALUE }.names())
     }
 
@@ -463,7 +594,11 @@ class WriteGuardTest {
                 },
             )
         }
-        (1..4).map { async(Dispatchers.Default) { guard().restoreInterrupted(files) } }.awaitAll()
+        (1..4)
+            .map {
+                async(Dispatchers.Default) { guard(inspect = ::byBytes).restoreInterrupted(files) }
+            }
+            .awaitAll()
         assertOriginal()
         assertNothingLeft()
     }

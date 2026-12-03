@@ -94,6 +94,36 @@ class WriteGuardCoreTest {
         assertEquals(bytes.toList(), song.readBytes().toList())
     }
 
+    @Test
+    fun aSongTheCoreWroteWholeIsLeftAloneByTheRestoreAndADamagedOneGetsItsCopy() = runBlocking {
+        val song = File(dir, "b.mp3").also { it.writeBytes(silentMp3Bytes()) }
+        val before = song.readBytes()
+        val files = ContentFiles(mutableMapOf(uri to song))
+        // A new process every time: its own list of live writes.
+        fun guard() =
+            WriteGuard(
+                SafetyCopies(File(dir, "safety")) { Long.MAX_VALUE },
+                SafetyRows(db),
+                ::inspectWithCore,
+                active = ActiveWrites(),
+            )
+        // The write went through, the process died before the row went.
+        guard().begin(uri, files.openWrite(uri)!!, files.stamp(uri)!!)
+        syncedLyricsEdit(lines)(files.openWrite(uri)!!)
+        val written = song.readBytes()
+        assertTrue(!written.contentEquals(before))
+        guard().restoreInterrupted(files)
+        assertEquals(written.toList(), song.readBytes().toList())
+        assertEquals(emptyList<SafetyRow>(), SafetyRows(db).writing())
+
+        // The write died half way: the file does not open, the copy goes back.
+        song.writeBytes(before)
+        guard().begin(uri, files.openWrite(uri)!!, files.stamp(uri)!!)
+        song.writeBytes(before.copyOf(40))
+        guard().restoreInterrupted(files)
+        assertEquals(before.toList(), song.readBytes().toList())
+    }
+
     private fun readTags(file: File) =
         android.os.ParcelFileDescriptor.open(file, android.os.ParcelFileDescriptor.MODE_READ_ONLY)
             .use { ng.tshia.tiggidytaggidy.core.readTags(it.fd) }

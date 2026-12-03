@@ -154,11 +154,12 @@ class WriteGuard(
     }
 
     /**
-     * Writes back the copy of every write that did not end (a row found at the start of the app or
-     * the job), when the file is still there, then deletes row and copy; a copy left without a row
-     * is deleted too. Called before any other work; safe to call again and from several threads at
-     * once: restores follow one another, and a row of a write that is going on in this process is
-     * left alone. A song that cannot be opened for writing (no grant yet) keeps its row for the
+     * Settles every write that did not end (a row found at the start of the app or the job): the
+     * copy is written back over the file only when the file does not open or its audio facts differ
+     * from the copy's, when the file is still there; then row and copy go; a copy left without a
+     * row is deleted too. Called before any other work; safe to call again and from several threads
+     * at once: restores follow one another, and a row of a write that is going on in this process
+     * is left alone. A song that cannot be opened for writing (no grant yet) keeps its row for the
      * next start.
      */
     suspend fun restoreInterrupted(files: MediaFiles, pause: suspend (Long) -> Unit = {}) =
@@ -204,14 +205,41 @@ class WriteGuard(
             Log.w(TAG, "${row.uri}: no write access, the copy stays for the next start")
             return
         }
-        val back = descriptor.use { copies.copyBack(row.copy, it) }
+        val back = descriptor.use {
+            if (isWhole(row, it)) {
+                Log.w(TAG, "${row.uri}: the file is whole, the copy is not written back")
+                true
+            } else {
+                copies.copyBack(row.copy, it).also { back ->
+                    if (back) Log.w(TAG, "${row.uri}: an unfinished write was undone")
+                }
+            }
+        }
         if (back) {
-            Log.w(TAG, "${row.uri}: an unfinished write was undone from its copy")
             rows.delete(row.id)
             copies.delete(row.copy)
         } else {
             Log.w(TAG, "${row.uri}: the copy could not be written back, it stays")
         }
+    }
+
+    /**
+     * Whether the file behind [descriptor] opens with the core and has the audio facts of the copy
+     * of [row] (the check after a write, [sameAudio]): then it is left as it is, whether the write
+     * never began, went through, or someone changed the file since. A file that does not open, or
+     * differs, is not whole. When the copy itself cannot be read, a file that opens is whole all
+     * the same: it is not overwritten by a copy that cannot be vouched for; a file that does not
+     * open then gets the copy, the best there is.
+     */
+    private fun isWhole(row: SafetyRow, descriptor: ParcelFileDescriptor): Boolean {
+        val file = runCatching { inspect(descriptor) }.getOrNull() ?: return false
+        val copy =
+            runCatching { copies.openRead(row.copy)?.use { inspect(it) } }.getOrNull()
+                ?: run {
+                    Log.w(TAG, "${row.uri}: the copy cannot be read, the file that opens stays")
+                    return true
+                }
+        return sameAudio(copy, file)
     }
 
     private companion object {

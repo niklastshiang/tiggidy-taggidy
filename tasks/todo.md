@@ -1868,14 +1868,14 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       (metered Wi-Fi is left out, unmetered mobile data would do). Wording, for the owner.
 - **Code review before the release (fresh-context reviewer, 2026-12-03; by reading, nothing
   run). Verdict: changes needed.**
-  - [ ] **1. Writing lyrics into an MP3 with an ID3v2.3 tag drops frames.** Confirmed here in
+  - [x] **1. Writing lyrics into an MP3 with an ID3v2.3 tag drops frames.** Confirmed here in
         lofty 0.25.5 (`id3/v2/write/frame.rs`, `create_items_v3`): `TSOA`, `TSOP`, `TSOT`,
         `TMOO`, `TSST`, `RVA2`, `TDRL`, `TDEN`, `TDTG`, `TPRO`, `ASPI`, `EQU2`, `SEEK`, `SIGN`
         are discarded with a log line when a tag is written as v2.3, which the app does to keep
         the tag's version. Sort names and the mood are common in v2.3 files. The keep-fields
         test has no such frame. Also: v2.2 frames without a v2.4 name, and frames lofty skips
         on reading. **Owner's decision how to write such files.**
-  - [ ] **2. The write changes the file in place, with no copy and no check afterwards.** For
+  - [x] **2. The write changes the file in place, with no copy and no check afterwards.** For
         Ogg and MP4 lofty truncates the file and writes it back; a full disk or a killed
         process in that moment leaves a fragment. **Owner's decision (a copy before each
         write).**
@@ -1884,7 +1884,7 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
         during its alignment throws `FileNotFoundException` out of `openWrite`); a song that
         answers "not ready" every time (an I/O error, an HTTP status other than 200/404/429)
         stays first in the queue.
-  - [ ] **4. No limit on a song's length in the alignment** (an hour-long mix is decoded whole;
+  - [x] **4. No limit on a song's length in the alignment** (an hour-long mix is decoded whole;
         several GB). **Owner's decision on the limit.**
   - [x] **5. Every run queues every skipped song again**, ahead of songs never looked at; with
         thousands of skipped songs the five-minute budget may never reach the rest, and after
@@ -1906,6 +1906,13 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
   - **Owner, 2026-12-03, on 1, 2 and 4:** such tags are written as v2.4 (tags-11); a copy before
     every write and a check after it (library-15); no alignment above 20 minutes (lyrics-10).
     "Die nächste Version braucht dringend ein Undo" → backlog, first item of release 2.
+  - **Built 2026-12-03** (1, 2, 4, one commit each: 30a4438, d4885ee, 49200f7; with them
+    pipeline-11, 2b94d4e, and app-shell-20, f9412d8). Corrected the same day in library-15: the
+    first build wrote the copy back over the file for every row found at a start, also when the
+    write had gone through or another app had changed the file since. Now the file is read
+    first and only one that does not open, or whose audio facts differ from the copy's, gets
+    the copy (SPEC-library). The four tests of the rule seen red with the rule switched off.
+    Not on the phone yet.
   - [ ] Smaller: no retry after a transient LRCLIB failure until the next run; the check's
         stamp read right after the write; "Delete models" against a running download;
         `RunSignal` may drop one signal; `Song.mp3` and `Song.flac` share one `.lrc`.
