@@ -500,6 +500,7 @@ class PipelineTest {
                 WriteResult.GONE to SinkResult.SKIPPED,
                 WriteResult.REFUSED to SinkResult.NOT_READY,
                 WriteResult.FAILED to SinkResult.SKIPPED,
+                WriteResult.UNSUPPORTED to SinkResult.SKIPPED,
             )
         for ((written, expected) in table) {
             memory.remember(song.uri, STAMP, Memory.New)

@@ -37,6 +37,46 @@ pub fn mp3() -> Vec<u8> {
     frame.repeat(39)
 }
 
+/// An MP3 whose `ID3v2` tag is assembled by hand from `frames` (id and body), in v2.3 (plain frame
+/// sizes) or v2.4 (synchsafe sizes). `lofty` refuses to write the v2.4-only frames into a v2.3 tag,
+/// so a v2.3 file that holds them can only be built like this. `padding` zero bytes close the tag.
+#[must_use]
+pub fn mp3_with_id3(version: u8, frames: &[(&str, &[u8])], padding: usize) -> Vec<u8> {
+    fn synchsafe(n: usize) -> [u8; 4] {
+        [
+            u8_of((n >> 21) & 0x7F),
+            u8_of((n >> 14) & 0x7F),
+            u8_of((n >> 7) & 0x7F),
+            u8_of(n & 0x7F),
+        ]
+    }
+    let mut body = Vec::new();
+    for (id, data) in frames {
+        body.extend_from_slice(id.as_bytes());
+        if version == 4 {
+            body.extend_from_slice(&synchsafe(data.len()));
+        } else {
+            body.extend_from_slice(&u32_of(data.len()).to_be_bytes());
+        }
+        body.extend_from_slice(&[0, 0]);
+        body.extend_from_slice(data);
+    }
+    body.extend(std::iter::repeat_n(0_u8, padding));
+    cat(&[
+        b"ID3",
+        &[version, 0, 0],
+        &synchsafe(body.len()),
+        &body,
+        &mp3(),
+    ])
+}
+
+/// The body of a text frame: ISO-8859-1 encoding byte, then the text.
+#[must_use]
+pub fn text_body(text: &str) -> Vec<u8> {
+    cat(&[&[0], text.as_bytes()])
+}
+
 // ---------------------------------------------------------------------------------------------
 // FLAC: `fLaC`, STREAMINFO (last block), one frame with a CONSTANT subframe.
 // ---------------------------------------------------------------------------------------------
@@ -537,6 +577,7 @@ pub fn aac() -> Vec<u8> {
 fn every_builder_builds_a_file() {
     let files = [
         mp3(),
+        mp3_with_id3(3, &[("TIT2", &text_body("T"))], 0),
         flac(),
         flac_sine(440.0, 0.1, 8000, 1).0,
         flac_sine_damaged(440.0, 0.1, 8000, 2, 0).0,

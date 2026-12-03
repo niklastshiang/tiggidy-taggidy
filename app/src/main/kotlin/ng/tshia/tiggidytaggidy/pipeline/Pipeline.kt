@@ -213,7 +213,8 @@ class Pipeline(
             WriteResult.GONE -> SinkResult.SKIPPED
             // Write access was not granted: the next songs would fare no better.
             WriteResult.REFUSED -> SinkResult.NOT_READY
-            WriteResult.FAILED -> {
+            WriteResult.FAILED,
+            WriteResult.UNSUPPORTED -> {
                 memory.remember(song.uri, stamp, Memory.Failed)
                 SinkResult.SKIPPED
             }

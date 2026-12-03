@@ -4,6 +4,7 @@ mod bar;
 mod details;
 pub(crate) mod fd;
 pub mod ffi;
+mod guard;
 pub mod lrc;
 mod read;
 mod write;

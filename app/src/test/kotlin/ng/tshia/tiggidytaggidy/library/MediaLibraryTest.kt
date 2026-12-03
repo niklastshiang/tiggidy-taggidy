@@ -507,6 +507,24 @@ class MediaLibraryTest {
     }
 
     @Test
+    fun anEditTheCoreRefusesIsUnsupportedAndTheLrcIsStillWritten() = runBlocking {
+        present(1)
+        val outcome =
+            library.write(
+                listOf(
+                    result(1, lrc = "a") {
+                        throw ng.tshia.tiggidytaggidy.core.TagsException.Unsupported("a field")
+                    },
+                ),
+            )
+        assertEquals(mapOf(song(1).uri to WriteResult.UNSUPPORTED), outcome.results)
+        assertEquals(mapOf(song(1).uri to LrcResult.CREATED), outcome.lrc)
+        assertEquals(listOf("a"), files.texts)
+        // The file was not written, so no stamp of an own write is kept.
+        assertTrue(kept.isEmpty())
+    }
+
+    @Test
     fun aFailingFindOrUpdateIsFailedToo() = runBlocking {
         present(1)
         files.lrcFailure = java.io.IOException("x")

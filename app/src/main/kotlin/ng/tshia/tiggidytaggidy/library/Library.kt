@@ -17,6 +17,7 @@ import java.io.FileOutputStream
 import java.nio.ByteBuffer
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.delay
+import ng.tshia.tiggidytaggidy.core.TagsException
 
 /**
  * What identifies a file's content at a moment: size, `DATE_MODIFIED` and `GENERATION_MODIFIED`.
@@ -65,6 +66,13 @@ enum class WriteResult {
 
     /** The edit threw. */
     FAILED,
+
+    /**
+     * The core refused the edit (`TagsException.Unsupported`: a kind of file it does not write, or
+     * a write that would lose a field, SPEC-tags): the file was not touched. The `.lrc` is still
+     * written.
+     */
+    UNSUPPORTED,
 }
 
 /** What became of the `.lrc` file of one song. */
@@ -156,7 +164,12 @@ class MediaLibrary(
         val results = batch.associate { it.song.uri to writeOne(it) }
         val lrc =
             batch
-                .filter { results.getValue(it.song.uri) == WriteResult.WRITTEN }
+                // The core's refusal leaves the file alone; the `.lrc` is still written
+                // (SPEC-tags).
+                .filter {
+                    results.getValue(it.song.uri) in
+                        setOf(WriteResult.WRITTEN, WriteResult.UNSUPPORTED)
+                }
                 .mapNotNull { r -> r.lrc?.let { r.song.uri to placeLrc(r.song, it) } }
                 .toMap()
         return WriteOutcome(results, lrc)
@@ -234,6 +247,9 @@ class MediaLibrary(
             WriteResult.WRITTEN
         } catch (e: CancellationException) {
             throw e
+        } catch (e: TagsException.Unsupported) {
+            Log.w(TAG, "edit of ${result.song.uri} refused: $e")
+            WriteResult.UNSUPPORTED
         } catch (e: Exception) {
             Log.w(TAG, "edit of ${result.song.uri} failed: $e")
             WriteResult.FAILED

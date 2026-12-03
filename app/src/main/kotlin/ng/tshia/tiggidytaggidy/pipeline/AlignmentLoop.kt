@@ -240,7 +240,8 @@ class AlignmentLoop(
                 null
             }
             WriteResult.REFUSED -> LoopEnd.NOT_READY
-            WriteResult.FAILED -> {
+            WriteResult.FAILED,
+            WriteResult.UNSUPPORTED -> {
                 memory.remember(song.uri, waiting.stamp, Memory.Failed)
                 null
             }

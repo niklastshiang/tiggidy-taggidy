@@ -392,6 +392,7 @@ class AlignmentLoopTest {
                 Triple(WriteResult.CHANGED, LoopEnd.EMPTY, Memory.New),
                 Triple(WriteResult.GONE, LoopEnd.EMPTY, Memory.New),
                 Triple(WriteResult.FAILED, LoopEnd.EMPTY, Memory.Failed),
+                Triple(WriteResult.UNSUPPORTED, LoopEnd.EMPTY, Memory.Failed),
                 Triple(WriteResult.REFUSED, LoopEnd.NOT_READY, Memory.Waiting("text 1")),
             )
         for ((written, end, remembered) in table) {
@@ -657,6 +658,7 @@ class AlignmentLoopTest {
                 Triple(WriteResult.CHANGED, LoopEnd.EMPTY, false),
                 Triple(WriteResult.GONE, LoopEnd.EMPTY, false),
                 Triple(WriteResult.FAILED, LoopEnd.EMPTY, false),
+                Triple(WriteResult.UNSUPPORTED, LoopEnd.EMPTY, false),
                 Triple(WriteResult.REFUSED, LoopEnd.NOT_READY, true),
             )
         alignedEarlier(5_000u)

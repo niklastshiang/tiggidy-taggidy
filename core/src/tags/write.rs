@@ -14,7 +14,7 @@ use lofty::id3::v2::{
     SynchronizedTextFrame, TimestampFormat, UnsynchronizedTextFrame,
 };
 use lofty::io::FileLike;
-use lofty::mp4::{Atom, AtomData, AtomIdent, Mp4File};
+use lofty::mp4::{Atom, AtomData, AtomIdent, Ilst, Mp4File};
 use lofty::mpeg::MpegFile;
 use lofty::ogg::tag::VorbisComments;
 use lofty::ogg::{OpusFile, SpeexFile, VorbisFile};
@@ -22,6 +22,7 @@ use lofty::prelude::*;
 use lofty::probe::Probe;
 
 use super::TimedLine;
+use super::guard;
 use super::lrc::format_lrc;
 use super::read::TagsError;
 
@@ -96,8 +97,19 @@ fn write_id3v2<F: FileLike>(
     content: Vec<(u32, String)>,
 ) -> Result<(), TagsError> {
     let mp3 = file_type == Some(FileType::Mpeg);
+    // The tag as the file has it, raw: the guard below compares it with what would be written.
+    let raw = guard::read_raw_tag(file)?;
+    rewind(file)?;
+    let holds_v24_only = match &raw {
+        Some(raw) => guard::walk(raw)?
+            .iter()
+            .any(|frame| guard::V24_ONLY.contains(&frame.id.as_str())),
+        None => false,
+    };
     let mut tag = read_id3v2(file, mp3)?;
-    let v23 = tag.original_version() == Id3v2Version::V3;
+    // v2.3 has no place for some frames of v2.4; `lofty` would drop them, so such a tag is
+    // written as v2.4.
+    let v23 = tag.original_version() == Id3v2Version::V3 && !holds_v24_only;
     let options = WriteOptions::new().use_id3v23(v23);
     let encoding = if v23 {
         TextEncoding::UTF16
@@ -115,6 +127,10 @@ fn write_id3v2<F: FileLike>(
     if mp3 {
         tag.insert(sylt_frame(content, encoding, options)?);
     }
+    let mut dumped = Vec::new();
+    tag.dump_to(&mut dumped, options)
+        .map_err(|e| TagsError::Io(e.to_string()))?;
+    guard::check_id3(raw.as_deref(), &dumped, mp3)?;
     // lofty looks for the old tag at the current position, which reading moved away from the start.
     rewind(file)?;
     tag.save_to(file, options)
@@ -145,40 +161,59 @@ fn write_lyrics_field<F: FileLike>(
         FileType::Flac => {
             let mut parsed = FlacFile::read_from(&mut *file, options).map_err(unreadable)?;
             let mut tag = parsed.vorbis_comments().cloned().unwrap_or_default();
-            set_vorbis_lyrics(&mut tag, text);
+            set_vorbis_lyrics(&mut tag, text)?;
             parsed.set_vorbis_comments(tag);
             save(file, |f, o| parsed.save_to(f, o))
         }
         FileType::Vorbis => {
             let mut parsed = VorbisFile::read_from(&mut *file, options).map_err(unreadable)?;
-            set_vorbis_lyrics(parsed.vorbis_comments_mut(), text);
+            set_vorbis_lyrics(parsed.vorbis_comments_mut(), text)?;
             save(file, |f, o| parsed.save_to(f, o))
         }
         FileType::Opus => {
             let mut parsed = OpusFile::read_from(&mut *file, options).map_err(unreadable)?;
-            set_vorbis_lyrics(parsed.vorbis_comments_mut(), text);
+            set_vorbis_lyrics(parsed.vorbis_comments_mut(), text)?;
             save(file, |f, o| parsed.save_to(f, o))
         }
         FileType::Speex => {
             let mut parsed = SpeexFile::read_from(&mut *file, options).map_err(unreadable)?;
-            set_vorbis_lyrics(parsed.vorbis_comments_mut(), text);
+            set_vorbis_lyrics(parsed.vorbis_comments_mut(), text)?;
             save(file, |f, o| parsed.save_to(f, o))
         }
         _ => {
             let mut parsed = Mp4File::read_from(&mut *file, options).map_err(unreadable)?;
             let mut ilst = parsed.ilst().cloned().unwrap_or_default();
             // `retain` keeps the order of the other atoms; `Ilst::remove` would shuffle it.
+            let keys = |ilst: &Ilst| {
+                guard::count_keys(
+                    ilst.clone()
+                        .into_iter()
+                        .filter(|atom| *atom.ident() != AtomIdent::Fourcc(LYR))
+                        .map(|atom| format!("{:?}", atom.ident())),
+                )
+            };
+            let before = keys(&ilst);
             ilst.retain(|atom| *atom.ident() != AtomIdent::Fourcc(LYR));
             ilst.insert(Atom::new(AtomIdent::Fourcc(LYR), AtomData::UTF8(text)));
+            guard::missing(&before, &keys(&ilst))?;
             parsed.set_ilst(ilst);
             save(file, |f, o| parsed.save_to(f, o))
         }
     }
 }
 
-/// Replaces every `LYRICS` item (any case) by one holding `text`.
-fn set_vorbis_lyrics(tag: &mut VorbisComments, text: String) {
+/// Replaces every `LYRICS` item (any case) by one holding `text`; every other key keeps its count.
+fn set_vorbis_lyrics(tag: &mut VorbisComments, text: String) -> Result<(), TagsError> {
+    let keys = |tag: &VorbisComments| {
+        guard::count_keys(
+            tag.items()
+                .map(|(key, _)| key.to_ascii_uppercase())
+                .filter(|key| key != LYRICS_KEY),
+        )
+    };
+    let before = keys(tag);
     tag.insert(LYRICS_KEY.to_owned(), text);
+    guard::missing(&before, &keys(tag))
 }
 
 /// Rewinds, then writes the parsed file back.
