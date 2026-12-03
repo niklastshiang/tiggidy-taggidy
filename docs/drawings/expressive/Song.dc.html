@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Song, colours from the cover</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..900&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 412px; height: 1640px; box-sizing: border-box; display: flex; flex-direction: column; background: {{c.bg}}; color: {{c.on}}; font-family: 'Roboto Flex', Roboto, system-ui, sans-serif">
+  <div style="position: relative; flex: none">
+    <div role="img" aria-label="The song’s cover" style="position: relative; width: 412px; height: 412px; flex: none; border-radius: 0 0 44px 44px; overflow: hidden; background: {{c.coverA}}">
+      <div style="position: absolute; left: 190px; top: 90px; width: 220px; height: 220px; border-radius: 110px; background: {{c.coverB}}"></div>
+      <span style="position: absolute; left: 20px; bottom: 16px; font-size: 13px; line-height: 18px; font-weight: 600; color: {{c.coverB}}">The song’s cover</span>
+    </div>
+    <a href="Main.dc.html" aria-label="Back" style="position: absolute; left: 12px; top: 52px; width: 56px; height: 56px; border-radius: 28px; background: {{c.bg}}; color: {{c.on}}; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+    </a>
+  </div>
+
+  <!-- title: the second largest thing on the screen -->
+  <div style="padding: 22px 20px 0 20px; display: flex; flex-direction: column">
+    <h1 style="margin: 0; font-size: 52px; line-height: 54px; font-weight: 820; letter-spacing: -1.2px; color: {{c.prim}}">Gravity</h1>
+    <span style="font-size: 22px; line-height: 30px; font-weight: 550; margin-top: 2px">Josh Woodward</span>
+    <div role="img" aria-label="8 of 10 items of the bar met" style="display: flex; gap: 5px; margin-top: 18px">
+      <sc-for list="{{segs}}" as="seg" hint-placeholder-count="10">
+        <div style="flex: 1; height: 14px; box-sizing: border-box; border-radius: 7px; background: {{seg.bg}}; border: {{seg.border}}"></div>
+      </sc-for>
+    </div>
+    <span style="font-size: 14px; line-height: 20px; color: {{c.onVar}}; margin-top: 8px">8 of 10 · subgenre and mood cannot be filled in this version yet</span>
+  </div>
+
+  <!-- lyrics: the second act -->
+  <div style="margin: 22px 12px 0 12px; padding: 20px 18px 18px 20px; border-radius: 36px; background: {{c.primC}}; color: {{c.onPrimC}}; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between">
+      <h2 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 700; letter-spacing: 0.3px">Synced lyrics</h2>
+      <span style="font-size: 14px; line-height: 20px">31 lines, 31 timed</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{lines}}" as="l" hint-placeholder-count="3">
+        <div style="display: flex; align-items: baseline; gap: 12px">
+          <span style="flex: none; font-size: 13px; line-height: 18px; font-weight: 650; padding: 3px 10px; border-radius: 12px; background: {{c.bg}}; color: {{c.on}}; font-variant-numeric: tabular-nums">{{l.t}}</span>
+          <span style="font-size: {{l.size}}; line-height: {{l.lh}}; font-weight: {{l.w}}; letter-spacing: -0.2px">{{l.text}}</span>
+        </div>
+      </sc-for>
+    </div>
+    <button style="align-self: flex-start; height: 56px; padding: 0 26px; border: none; border-radius: 28px; background: {{c.prim}}; color: {{c.onPrim}}; font: 650 16px/22px 'Roboto Flex', sans-serif">Show all 31 lines</button>
+  </div>
+
+  <!-- tags: segmented rows, the gaps tinted -->
+  <h2 style="margin: 26px 20px 10px 20px; font-size: 18px; line-height: 24px; font-weight: 700; color: {{c.prim}}">Tags</h2>
+  <div style="display: flex; flex-direction: column; gap: 3px; padding: 0 12px">
+    <sc-for list="{{tags}}" as="t" hint-placeholder-count="6">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 18px; min-height: 40px; border-radius: {{t.radius}}; background: {{t.bg}}; color: {{t.fg}}">
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+          <span style="font-size: 12px; line-height: 16px; font-weight: 600; color: {{t.sub}}">{{t.label}}</span>
+          <span style="font-size: 17px; line-height: 24px; font-weight: 550">{{t.value}}</span>
+        </div>
+        <sc-if value="{{t.gap}}">
+          <span style="flex: none; font-size: 12px; line-height: 16px; font-weight: 700; padding: 4px 10px; border-radius: 12px; border: 1.5px solid {{t.fg}}">Gap</span>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+
+  <!-- undo -->
+  <div style="margin: 16px 12px 0 12px; padding: 18px 18px 18px 20px; border-radius: 28px; background: {{c.cont}}; display: flex; flex-direction: column; gap: 12px">
+    <span style="font-size: 16px; line-height: 22px">The app changed this file on Dec 3, 2026.</span>
+    <button style="align-self: flex-start; height: 56px; padding: 0 26px; border: none; border-radius: 28px; background: {{c.secC}}; color: {{c.onSecC}}; font: 650 16px/22px 'Roboto Flex', sans-serif">Take back change</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":412,"height":1640}}'>
+class Component extends DCLogic {
+  pal(d) {
+    const cover = true;
+    if (cover) {
+      // a tonal scheme as it would be generated from a crimson cover
+      return d
+        ? { bg: '#1A1112', cont: '#271D1E', contHi: '#322829', on: '#F0DEDF', onVar: '#D7C1C3', outline: '#9F8C8E', prim: '#FFB2BA', onPrim: '#561D27', primC: '#72333C', onPrimC: '#FFD9DC', secC: '#5C3F42', onSecC: '#FFD9DC', gapC: '#4A3A1C', onGapC: '#F5DFA6', err: '#FFB4AB', good: '#86D6A0', coverA: '#8E1F33', coverB: '#F4EBDD' }
+        : { bg: '#FFF8F7', cont: '#FBEAEA', contHi: '#F3DDDE', on: '#22191A', onVar: '#524345', outline: '#857375', prim: '#8F4A52', onPrim: '#FFFFFF', primC: '#FFD9DC', onPrimC: '#3B0712', secC: '#F5DCDE', onSecC: '#2C1517', gapC: '#F8E7BE', onGapC: '#3C2F00', err: '#BA1A1A', good: '#1B6E3C', coverA: '#A3243B', coverB: '#F6EEE0' };
+    }
+    return d
+      ? { bg: '#141318', cont: '#201F25', contHi: '#2B292F', on: '#E5E1E9', onVar: '#C9C5D0', outline: '#938F99', prim: '#C6BFFF', onPrim: '#2D1F88', primC: '#44399F', onPrimC: '#E4DFFF', secC: '#48455A', onSecC: '#E5E0F9', gapC: '#4A3A1C', onGapC: '#F5DFA6', err: '#FFB4AB', good: '#86D6A0', coverA: '#44399F', coverB: '#C6BFFF' }
+      : { bg: '#FCF8FF', cont: '#F0ECF9', contHi: '#E5E0EE', on: '#1C1B21', onVar: '#48464F', outline: '#79767F', prim: '#5B4AB8', onPrim: '#FFFFFF', primC: '#E4DFFF', onPrimC: '#2A1C85', secC: '#E5E0F9', onSecC: '#1C1A2C', gapC: '#F8E7BE', onGapC: '#3C2F00', err: '#BA1A1A', good: '#1B6E3C', coverA: '#E4DFFF', coverB: '#5B4AB8' };
+  }
+  renderVals() {
+    const c = this.pal(this.props.dark ?? false);
+    const marks = 'mmmmmmggmm'.split('');
+    const segs = marks.map((k) => k === 'm'
+      ? { bg: c.prim, border: 'none' }
+      : k === 'x' ? { bg: 'transparent', border: '2px solid ' + c.err } : { bg: 'transparent', border: '1.5px dashed ' + c.outline });
+    const tag = (label, value, gap) => ({ label, value, gap: !!gap, bg: gap ? c.gapC : c.cont, fg: gap ? c.onGapC : c.on, sub: gap ? c.onGapC : c.onVar });
+    const tags = [
+      tag('Album', 'Dirty Wings'), tag('Year · Track', '2007 · 4'), tag('Genre', 'Rock'),
+      tag('Cover', '500 × 500 px'), tag('Subgenre', 'Cannot be filled in this version yet', true), tag('Mood', 'Cannot be filled in this version yet', true),
+    ];
+    const n = tags.length;
+    tags.forEach((t, i) => { t.radius = (i === 0 ? '24px 24px' : '6px 6px') + ' ' + (i === n - 1 ? '24px 24px' : '6px 6px'); });
+    const lines = [
+      { t: '0:20', text: 'Grace, I watched you sleeping', size: '26px', lh: '32px', w: 750 },
+      { t: '0:28', text: 'All worn out and dreaming', size: '22px', lh: '28px', w: 600 },
+      { t: '0:33', text: 'You slept through the fall', size: '22px', lh: '28px', w: 600 },
+    ];
+    return { c, segs, tags, lines };
+  }
+}
+</script>
+</body>
+</html>

@@ -27,7 +27,10 @@ Loudness".
 - **Distribution:** as the app.
 - **Success:** the owner looks at the list and the song view on the phone and finds them as loud
   as the setup.
-- **Out of scope:** a change of what the screens do; the settings and the setup (they may follow).
+- **Out of scope:** a change of what the screens do; the setup (it may follow). The settings
+  come along lightly (owner, 2026-12-03, "Mitnehmen, aber leicht"): the same building blocks
+  (the loud title, segmented rows on their own surface, larger section titles in colour, 56 dp
+  buttons); their structure and what they do stay.
 - **Decided on 2026-12-03 (owner):** how loud the progress card and the top of the list become
   is proposed by the evaluation (two levels drawn, the owner chooses on the drawings). Motion
   only at an event the owner sees: a song becoming done, a song being opened, a tap. An update

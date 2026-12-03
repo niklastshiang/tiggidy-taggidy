@@ -17,3 +17,11 @@ screens (SPEC-app-shell, success criterion 7): layout, sizes in dp (the files us
 Each file holds both palettes (`pal(d)` in its script: light and dark). The files only render on
 the canvas; here they are read as text. The song titles are sample data, the lyric lines
 placeholders, the covers plain tiles. Every text is a first wording.
+
+## The louder look (`expressive/`)
+
+Five screens for `SPEC-expressive-look.md`, copied from the private design canvas
+(https://claude.ai/artifact/FvNWhmGhNyxzqez3kDRrXv) on 2026-12-03: `ListQuiet.dc.html` and
+`ListLoud.dc.html` (the owner chose the loud top), `Song.dc.html` (colours from the cover),
+`SongNoCover.dc.html`, `Settings.dc.html`. The owner approved the first four on 2026-12-03; the
+settings' drawing was added afterwards. Motion is not drawn; it is in the spec.

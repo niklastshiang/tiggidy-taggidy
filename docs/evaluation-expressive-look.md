@@ -137,6 +137,19 @@ One known bug to keep in mind: in 1.5.0 `Shapes.copy()` resets `largeIncreased`,
 `extraLargeIncreased` and `extraExtraLarge` (fixed in 1.6.0-alpha02); a theme that sets those
 must build `Shapes` in one call.
 
+## The owner's decisions (2026-12-03)
+
+- The loading indicator: used, behind a wrapper of our own.
+- Special shapes and morphing: yes, in few places, built with `androidx.graphics.shapes`, not
+  with material3's `MaterialShapes`; the library's status is checked before the spec.
+- Bottom sheets: not now; they go to the backlog.
+- The song view takes its colours from the cover (S2), the app's colours when there is none.
+  How (a library or code of our own) is settled in the spec.
+- The drawings (four screens on the private design canvas
+  <https://claude.ai/artifact/FvNWhmGhNyxzqez3kDRrXv>: the list with a quiet and with a loud
+  top, the song with the cover's colours and without a cover) are approved ("Neues Design
+  gefällt mir"). The top of the list is the loud one (L6).
+
 ## What must hold
 
 - The owner's density decision: only the current week is large.
