@@ -78,6 +78,7 @@ class SetupStepScreenTest {
         compose.onNodeWithText("Step 2 of 7").assertExists()
         compose.onNodeWithText("WHAT ANDROID SHOWS").assertExists()
         compose.onNodeWithText("Photos and videos", substring = true).assertExists()
+        compose.onNodeWithText("Choose “Allow all” there.", substring = true).assertExists()
         compose.onNodeWithText("Allow").assertExists()
     }
 
@@ -241,6 +242,9 @@ class SetupStepScreenTest {
     fun theGermanHintLabelIsUpperCase() {
         show(stepState(SetupStep.ACCESS_MEDIA_LOCATION))
         compose.onNodeWithText("WAS ANDROID ZEIGT").assertExists()
+        compose
+            .onNodeWithText("Wähle dort „Vollen Zugriff erlauben“.", substring = true)
+            .assertExists()
     }
 
     @Test

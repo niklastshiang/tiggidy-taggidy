@@ -56,7 +56,7 @@
     <string name="setup_location_title">Write without asking, part 1</string>
     <string name="setup_location_text">Together with the next step, this lets the app write lyrics into your songs without a question for every file.</string>
     <string name="setup_location_hint_label">What Android shows</string>
-    <string name="setup_location_hint">The dialog asks about “Photos and videos”. That is how Android words this permission; the app only touches songs.</string>
+    <string name="setup_location_hint">The dialog asks about “Photos and videos”. That is how Android words this permission; the app only touches songs. Choose “Allow all” there.</string>
     <string name="setup_location_action">Allow</string>
     <string name="setup_location_state_off">Not allowed yet</string>
     <string name="setup_location_state_on">Allowed</string>

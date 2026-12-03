@@ -56,7 +56,7 @@
     <string name="setup_location_title">Ohne Nachfrage schreiben, Teil 1</string>
     <string name="setup_location_text">Zusammen mit dem nächsten Schritt kann die App Songtexte in deine Songs schreiben, ohne bei jeder Datei zu fragen.</string>
     <string name="setup_location_hint_label">Was Android zeigt</string>
-    <string name="setup_location_hint">Der Dialog fragt nach „Fotos und Videos“. So nennt Android diese Berechtigung; die App fasst nur Songs an.</string>
+    <string name="setup_location_hint">Der Dialog fragt nach „Fotos und Videos“. So nennt Android diese Berechtigung; die App fasst nur Songs an. Wähle dort „Vollen Zugriff erlauben“.</string>
     <string name="setup_location_action">Erlauben</string>
     <string name="setup_location_state_off">Noch nicht erlaubt</string>
     <string name="setup_location_state_on">Erlaubt</string>
