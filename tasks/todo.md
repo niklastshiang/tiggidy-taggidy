@@ -1004,6 +1004,9 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
   rows instead of one, the 900 px cover under the top step); not red, because they hold before
   and after: `SettingsStateTest`, `SettingsRouteTest` (a tap on "Huge") and
   `SongStateBuilderTest` (a 700 px cover under the top step).
+- **app-shell-24, done 2026-12-03** (owner, on the phone: "im Löschen-Dialog den Knopf mit
+  Löschen rot machen"): the dialog's "Delete" is drawn in the error colour, as "Delete models"
+  is. One test, red before the change (the colour was the primary one).
 - **library-12, done 2026-12-03** (owner; the "song still queued after its lyrics were written"
   of the 19 % test): the cause was the rule of 2026-12-02 that queues a done song again when its
   file changed, which the app's own write also triggered; with power the next run set it done

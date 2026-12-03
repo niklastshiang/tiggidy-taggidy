@@ -205,7 +205,10 @@ fun SettingsScreen(
                         onDeleteModels()
                     },
                 ) {
-                    Text(stringResource(R.string.settings_delete_confirm))
+                    Text(
+                        stringResource(R.string.settings_delete_confirm),
+                        color = MaterialTheme.colorScheme.error,
+                    )
                 }
             },
             dismissButton = {

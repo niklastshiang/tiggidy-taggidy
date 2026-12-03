@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.settings
 
 import android.text.format.Formatter
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
@@ -28,6 +30,7 @@ import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -442,6 +445,26 @@ class SettingsScreenTest {
         compose.onNodeWithText("Cancel").performClick()
         assertEquals(0, deletes)
         compose.onAllNodesWithText("Delete the lyrics models?").assertCountEquals(0)
+    }
+
+    /** The colour the text [text] is drawn in. */
+    private fun colourOf(text: String): Color {
+        val results = mutableListOf<TextLayoutResult>()
+        compose
+            .onNodeWithText(text, useUnmergedTree = true)
+            .fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult]
+            .action!!(results)
+        return results.single().layoutInput.style.color
+    }
+
+    @Test
+    fun theDialogsDeleteIsInTheErrorColourAndCancelIsNot() {
+        show(state())
+        val error = colourOf("Delete models")
+        compose.onNodeWithText("Delete models").performClick()
+        assertEquals(error, colourOf("Delete"))
+        assertNotEquals(error, colourOf("Cancel"))
     }
 
     @Test

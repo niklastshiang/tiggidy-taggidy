@@ -140,7 +140,7 @@ missing item of the bar is marked as in the list. "Retry" shows for a song whose
   non-commercial. htdemucs: code MIT, weights not clear, possibly non-commercial."; owner,
   2026-12-03, as ADR 0004 asks; the setup's last step says the same); one button below them, "Delete models", asks first ("Delete the lyrics models? 441 MB are
   freed. Lyrics cannot be synchronised on the phone until they are downloaded again.", Delete or
-  Cancel) and then deletes all of them and takes the consent back, so the rows read "Not
+  Cancel; "Delete" in the error colour, as the button that opens the dialog: owner, 2026-12-03) and then deletes all of them and takes the consent back, so the rows read "Not
   downloaded" with "Download" and nothing is followed or fetched until the user asks again
   (owner, 2026-12-03)
   (owner, 2026-12-02: one button, since the alignment needs both).
