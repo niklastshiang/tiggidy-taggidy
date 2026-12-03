@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.storageShort
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentService
 import ng.tshia.tiggidytaggidy.pipeline.ManualSync
@@ -39,6 +40,7 @@ fun listController(
     val settings = settingsStore(app)
     val setup = setupStore(app)
     val scan = firstScan(app)
+    val short = storageShort(app)
     return ListController(
         scope = scope,
         io = io,
@@ -49,6 +51,7 @@ fun listController(
                 settings = settings::snapshot,
                 steps = { stepStatuses(readSetupFacts(app), setup::refusals) },
                 toCheck = { memory.checks(settings.workOnExisting).size },
+                storageShort = short::isShort,
             ),
         builder = ListStateBuilder(memory::recall),
         fold = foldStore(app),

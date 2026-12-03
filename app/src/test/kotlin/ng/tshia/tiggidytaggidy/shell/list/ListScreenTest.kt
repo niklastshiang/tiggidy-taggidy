@@ -242,6 +242,29 @@ class ListScreenTest {
     }
 
     @Test
+    fun theNoticeForAShortStorageShowsWhenTheWriteWasRefused() {
+        show(mainState().copy(storageShort = true))
+        compose.onNodeWithText("Storage is short: lyrics cannot be written").assertExists()
+    }
+
+    @Test
+    fun noNoticeForAShortStorageWhenNothingWasRefused() {
+        show(mainState())
+        compose
+            .onAllNodesWithText("Storage is short: lyrics cannot be written")
+            .assertCountEquals(0)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
+    fun theGermanNoticeForAShortStorageSpeaksGerman() {
+        show(mainState().copy(storageShort = true))
+        compose
+            .onNodeWithText("Speicher knapp: Songtexte können nicht geschrieben werden")
+            .assertExists()
+    }
+
+    @Test
     @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
     fun theGermanEmptyListSpeaksGerman() {
         show(emptyState(EmptyReason.WAITING_FOR_PERMISSIONS))

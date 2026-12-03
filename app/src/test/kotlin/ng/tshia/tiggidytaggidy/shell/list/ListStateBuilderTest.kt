@@ -55,7 +55,19 @@ class ListStateBuilderTest {
         onlyMissing: Boolean = false,
         folded: Boolean = false,
         toCheck: Int = 0,
-    ) = ListInput(songs, queued, settings, steps, aligning, onlyMissing, folded, toCheck)
+        storageShort: Boolean = false,
+    ) =
+        ListInput(
+            songs,
+            queued,
+            settings,
+            steps,
+            aligning,
+            onlyMissing,
+            folded,
+            toCheck,
+            storageShort,
+        )
 
     private fun build(songs: List<IndexedSong>, onlyMissing: Boolean = false) =
         builder.build(input(songs, onlyMissing = onlyMissing))
@@ -351,6 +363,13 @@ class ListStateBuilderTest {
         assertEquals(3, builder.build(input(songs, toCheck = 2)).waitingForAlignment)
         val dropped = SettingsSnapshot(barItems = BarItem.entries - BarItem.SYNCED_LYRICS)
         assertEquals(0, builder.build(input(songs, dropped, toCheck = 2)).waitingForAlignment)
+    }
+
+    @Test
+    fun theStateSaysWhenTheLastWriteWasRefusedForLackOfRoom() {
+        val songs = listOf(TestRows.complete(1))
+        assertFalse(builder.build(input(songs)).storageShort)
+        assertTrue(builder.build(input(songs, storageShort = true)).storageShort)
     }
 
     @Test

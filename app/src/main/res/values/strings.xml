@@ -328,6 +328,7 @@
     <string name="settings_model_delete">Delete models</string>
     <string name="settings_consent_title">Download the lyrics models?</string>
     <string name="settings_consent_text">%1$s, over Wi-Fi only. The download starts as soon as a Wi-Fi network is there.</string>
+    <string name="notice_storage_short">Storage is short: lyrics cannot be written</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, non-commercial. htdemucs: code MIT, weights not clear, possibly non-commercial.</string>
     <string name="settings_delete_title">Delete the lyrics models?</string>
     <string name="settings_delete_text">%1$s are freed. Lyrics cannot be synchronised on the phone until they are downloaded again.</string>

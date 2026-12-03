@@ -1,7 +1,14 @@
 package ng.tshia.tiggidytaggidy
 
+import android.net.Uri
 import androidx.work.WorkManager
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.SafetyRows
+import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -26,5 +33,25 @@ class TiggidyAppTest {
     @Test
     fun workManagerUsesTheAppsWorkerFactory() {
         assertTrue(app.workManagerConfiguration.workerFactory is TiggidyWorkerFactory)
+    }
+
+    @Test
+    fun theUnfinishedWritesOfAnEarlierProcessAreHandledByTheOneFunctionTheStartsCall() {
+        // A row and a copy of a song the media store does not know (it is gone): both go.
+        val rows = SafetyRows(QueueDatabase.shared(app))
+        val folder = File(app.filesDir, "safety").apply { mkdirs() }
+        File(folder, "x.copy").writeText("bytes")
+        rows.begin(
+            Uri.parse("content://media/external/audio/media/404"),
+            "x.copy",
+            FileStamp(5, 1, 1),
+        )
+
+        runBlocking { restoreInterruptedWrites(app) }
+
+        assertEquals(emptyList<Any>(), rows.writing())
+        assertEquals(emptyList<String>(), folder.list().orEmpty().toList())
+        // And again: nothing to do.
+        runBlocking { restoreInterruptedWrites(app) }
     }
 }

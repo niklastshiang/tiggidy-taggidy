@@ -37,6 +37,7 @@ class LibraryWorker(
     private val notice: PermissionNotice,
     private val pluggedIn: () -> Boolean,
     private val workLeft: () -> Boolean,
+    private val restoreWrites: suspend () -> Unit = {},
     private val afterRun: (manual: Boolean) -> Unit = {},
 ) : CoroutineWorker(context, params) {
 
@@ -45,6 +46,7 @@ class LibraryWorker(
         val continuation = LibraryScheduler.CONTINUATION_TAG in tags
         var outcome: RunOutcome? = null
         try {
+            undoUnfinishedWrites()
             outcome = newRun().run(manual, continuation)
         } catch (e: CancellationException) {
             throw e
@@ -93,6 +95,21 @@ class LibraryWorker(
         return Result.success()
     }
 
+    /**
+     * A write that did not end is undone before any other work (SPEC-library, library-15). A
+     * failure here is logged: it must not stop the job for good, and the rows stay for the next
+     * start.
+     */
+    private suspend fun undoUnfinishedWrites() {
+        try {
+            restoreWrites()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "unfinished writes could not be undone: $e", e)
+        }
+    }
+
     private companion object {
         const val TAG = "TiggidyLibrary"
     }
@@ -114,7 +131,10 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     private val pipeline by lazy {
         val lrclib = LrclibClient(HttpLrclibHttp())
         Pipeline(
-            IndexingLibrary(MediaLibrary(MediaStoreFiles(context), queue), indexer),
+            IndexingLibrary(
+                MediaLibrary(MediaStoreFiles(context), queue, writeGuard(context)),
+                indexer,
+            ),
             lrclib::lookup,
             memory,
             lyricsWanted = { settingsStore(context).lyricsWanted },
@@ -167,6 +187,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             notice,
             { readPluggedIn(context) },
             { workLeft() },
+            { restoreInterruptedWrites(context) },
         ) { manual ->
             afterRun.run(manual)
         }

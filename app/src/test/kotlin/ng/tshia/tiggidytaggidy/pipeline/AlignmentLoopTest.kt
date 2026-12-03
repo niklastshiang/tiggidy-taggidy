@@ -403,6 +403,7 @@ class AlignmentLoopTest {
                 Triple(WriteResult.FAILED, LoopEnd.EMPTY, Memory.Failed),
                 Triple(WriteResult.UNSUPPORTED, LoopEnd.EMPTY, Memory.Failed),
                 Triple(WriteResult.REFUSED, LoopEnd.NOT_READY, Memory.Waiting("text 1")),
+                Triple(WriteResult.NO_ROOM, LoopEnd.NOT_READY, Memory.Waiting("text 1")),
             )
         for ((written, end, remembered) in table) {
             memory.remember(song(1).uri, STAMP, Memory.New)
@@ -670,6 +671,7 @@ class AlignmentLoopTest {
                 Triple(WriteResult.FAILED, LoopEnd.EMPTY, false),
                 Triple(WriteResult.UNSUPPORTED, LoopEnd.EMPTY, false),
                 Triple(WriteResult.REFUSED, LoopEnd.NOT_READY, true),
+                Triple(WriteResult.NO_ROOM, LoopEnd.NOT_READY, true),
             )
         alignedEarlier(5_000u)
         for ((written, end, stays) in table) {

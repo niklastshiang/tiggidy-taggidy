@@ -499,6 +499,7 @@ class PipelineTest {
             listOf(
                 WriteResult.CHANGED to SinkResult.SKIPPED,
                 WriteResult.GONE to SinkResult.SKIPPED,
+                WriteResult.NO_ROOM to SinkResult.SKIPPED,
                 WriteResult.REFUSED to SinkResult.NOT_READY,
                 WriteResult.FAILED to SinkResult.SKIPPED,
                 WriteResult.UNSUPPORTED to SinkResult.SKIPPED,

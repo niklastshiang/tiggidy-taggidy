@@ -14,6 +14,7 @@ import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.writeGuard
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
@@ -45,7 +46,7 @@ fun songController(
                 settings = settings::snapshot,
             ),
         builder = SongStateBuilder(memory::recall),
-        covers = LibraryCoverSource(MediaLibrary(MediaStoreFiles(app), queue)),
+        covers = LibraryCoverSource(MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))),
         decode = ::decodeCover,
         retry = retry::retry,
     )

@@ -1,0 +1,293 @@
+package ng.tshia.tiggidytaggidy.library
+
+import android.content.Context
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import android.os.storage.StorageManager
+import android.util.Log
+import java.io.File
+import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import ng.tshia.tiggidytaggidy.core.Codec
+import ng.tshia.tiggidytaggidy.core.LyricsState
+import ng.tshia.tiggidytaggidy.core.SongDetails
+import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.formatLrc
+import ng.tshia.tiggidytaggidy.core.parseLrc
+import ng.tshia.tiggidytaggidy.core.readSongDetails
+
+/** The writes of this process that have begun and not ended, by the id of their row. */
+class ActiveWrites {
+    private val uris = ConcurrentHashMap<Long, Uri>()
+
+    internal fun add(id: Long, uri: Uri) {
+        uris[id] = uri
+    }
+
+    internal fun remove(id: Long) {
+        uris.remove(id)
+    }
+
+    internal fun has(id: Long) = uris.containsKey(id)
+
+    internal fun hasUri(uri: Uri) = uris.containsValue(uri)
+
+    internal companion object {
+        /** What every guard of the process shares: the job and the service write in one process. */
+        val PROCESS = ActiveWrites()
+    }
+}
+
+/**
+ * The copy before every write and the check after it (SPEC-library, "A copy before every write, a
+ * check after it"). In order: the room is checked, the song is copied into the safety folder, a row
+ * says which copy belongs to which song, the edit is made, the file is read again and compared;
+ * only then do the row and the copy go. The row is written before the edit starts and deleted after
+ * the check passed, so a process that dies in between leaves what [restoreInterrupted] needs.
+ *
+ * [inspect] reads a song through a descriptor (the core's `read_song_details` in the app).
+ */
+class WriteGuard(
+    private val copies: SafetyCopies,
+    private val rows: SafetyRows,
+    private val inspect: (ParcelFileDescriptor) -> SongDetails,
+    private val storageShort: StorageShort? = null,
+    private val active: ActiveWrites = ActiveWrites.PROCESS,
+) {
+    /** A write between its row and its end. */
+    inner class Ticket internal constructor(private val row: Long, private val copy: String) {
+        /** The song as it was before the edit; null when the core could not read it then. */
+        internal var before: SongDetails? = null
+
+        /** The write is over and the file is as it should be: the row and the copy go. */
+        fun done() {
+            finish()
+            storageShort?.isShort = false
+        }
+
+        /** The edit did not touch the file: the row and the copy go. */
+        fun untouched() = finish()
+
+        /**
+         * The file may be damaged: the copy is written over it through [descriptor], then the row
+         * and the copy go. When that fails, both stay for [restoreInterrupted]. True when the file
+         * is back as it was.
+         */
+        fun restore(descriptor: ParcelFileDescriptor): Boolean {
+            val back = copies.copyBack(copy, descriptor)
+            if (back) finish() else Log.w(TAG, "the copy $copy could not be written back")
+            return back
+        }
+
+        private fun finish() {
+            rows.delete(row)
+            copies.delete(copy)
+            active.remove(row)
+        }
+    }
+
+    /**
+     * Makes the copy and its row for the song behind [descriptor] (opened for writing; [stamp] is
+     * its stamp at reading). Null when the room is short, or the copy cannot be made: nothing is
+     * left behind and the song is not written. The row is written before this returns.
+     */
+    fun begin(uri: Uri, descriptor: ParcelFileDescriptor, stamp: FileStamp): Ticket? {
+        if (!copies.hasRoomFor(stamp.size))
+            return refused(uri, "no room for a copy of ${stamp.size} B")
+        val name = copies.newName()
+        // Copy, row and registration in one step: a restore never sees a copy without its row.
+        val row =
+            synchronized(active) {
+                try {
+                    copies.copy(descriptor, name)
+                } catch (e: IOException) {
+                    return refused(uri, "the copy cannot be made: $e")
+                }
+                try {
+                    rows.begin(uri, name, stamp).also { active.add(it, uri) }
+                } catch (e: RuntimeException) {
+                    copies.delete(name)
+                    throw e
+                }
+            }
+        val ticket = Ticket(row, name)
+        // A song the core cannot read now is no reason to stop; the check then asks less.
+        ticket.before = runCatching { inspect(descriptor) }.getOrNull()
+        return ticket
+    }
+
+    private fun refused(uri: Uri, why: String): Ticket? {
+        Log.w(TAG, "$uri is not written: $why")
+        storageShort?.isShort = true
+        return null
+    }
+
+    /**
+     * Whether the file behind [descriptor], read again after the edit, is what it was and holds
+     * what was written: it opens; its codec, duration, sample rate and channels equal those of
+     * before (when before could be read); and its lyrics are [lyrics] ([null]: not compared).
+     */
+    fun checks(
+        ticket: Ticket,
+        descriptor: ParcelFileDescriptor,
+        lyrics: List<TimedLine>?,
+    ): Boolean {
+        val after =
+            try {
+                inspect(descriptor)
+            } catch (e: Exception) {
+                Log.w(TAG, "the song does not open after the write: $e")
+                return false
+            }
+        val before = ticket.before
+        if (before != null && !sameAudio(before, after)) {
+            Log.w(TAG, "the audio facts changed by the write: $before -> $after")
+            return false
+        }
+        if (lyrics != null && !holds(after.tags.lyrics, lyrics)) {
+            Log.w(TAG, "the lyrics read back are not the ones written")
+            return false
+        }
+        return true
+    }
+
+    /**
+     * Writes back the copy of every write that did not end (a row found at the start of the app or
+     * the job), when the file is still there, then deletes row and copy; a copy left without a row
+     * is deleted too. Called before any other work; safe to call again and from several threads at
+     * once: restores follow one another, and a row of a write that is going on in this process is
+     * left alone. A song that cannot be opened for writing (no grant yet) keeps its row for the
+     * next start.
+     */
+    suspend fun restoreInterrupted(files: MediaFiles, pause: suspend (Long) -> Unit = {}) =
+        lock.withLock {
+            val stale =
+                synchronized(active) {
+                    // A copy without a row: the process died between the two (a copy that is
+                    // being made holds this monitor, so none of those is live).
+                    val known = rows.copyNames()
+                    for (name in copies.names()) if (name !in known) copies.delete(name)
+                    rows.writing().filter { !active.has(it.id) && !active.hasUri(it.uri) }
+                }
+            for (row in stale) restoreOne(row, files, pause)
+        }
+
+    private suspend fun restoreOne(
+        row: SafetyRow,
+        files: MediaFiles,
+        pause: suspend (Long) -> Unit,
+    ) {
+        val gone = files.stamp(row.uri) == null
+        if (gone || !copies.exists(row.copy)) {
+            Log.w(TAG, "${row.uri}: ${if (gone) "gone" else "no copy"}, nothing to write back")
+            rows.delete(row.id)
+            copies.delete(row.copy)
+            return
+        }
+        val descriptor =
+            try {
+                files.requestWriteAccess(listOf(row.uri))
+                var opened: ParcelFileDescriptor? = null
+                for (attempt in 1..TRIES) {
+                    opened = files.openWrite(row.uri)
+                    if (opened != null) break
+                    if (attempt < TRIES) pause(RETRY_MS)
+                }
+                opened
+            } catch (e: IOException) {
+                Log.w(TAG, "${row.uri} cannot be opened to write the copy back: $e")
+                null
+            }
+        if (descriptor == null) {
+            Log.w(TAG, "${row.uri}: no write access, the copy stays for the next start")
+            return
+        }
+        val back = descriptor.use { copies.copyBack(row.copy, it) }
+        if (back) {
+            Log.w(TAG, "${row.uri}: an unfinished write was undone from its copy")
+            rows.delete(row.id)
+            copies.delete(row.copy)
+        } else {
+            Log.w(TAG, "${row.uri}: the copy could not be written back, it stays")
+        }
+    }
+
+    private companion object {
+        const val TAG = "TiggidyLibrary"
+        const val TRIES = 5
+        const val RETRY_MS = 1000L
+        val lock = Mutex()
+    }
+}
+
+/**
+ * Whether the audio facts of [a] and [b] are those of one and the same audio: codec, sample rate,
+ * channels and duration. A raw AAC (ADTS) file has no duration of its own, `lofty` estimates it
+ * from the file's size, so the tag the write adds lengthens it a little: for AAC the duration may
+ * differ by [AAC_DRIFT] of the first (the core's tests show the drift, `tags_no_frame_lost.rs`).
+ */
+internal fun sameAudio(a: SongDetails, b: SongDetails): Boolean {
+    val drift = if (a.file.codec == Codec.AAC) a.tags.durationMs / AAC_DRIFT else 0uL
+    val (low, high) = a.tags.durationMs to a.tags.durationMs + drift
+    return a.file.codec == b.file.codec &&
+        a.file.sampleRateHz == b.file.sampleRateHz &&
+        a.file.channels == b.file.channels &&
+        b.tags.durationMs in low..high
+}
+
+private const val AAC_DRIFT = 10u
+
+/**
+ * Whether [read] holds [written] as the core wrote it: only the lines with a start go into the tag;
+ * an MP3's `SYLT` keeps their exact milliseconds, any other field is LRC text, which reads back
+ * with centiseconds. Texts are compared trimmed.
+ */
+internal fun holds(read: LyricsState, written: List<TimedLine>): Boolean {
+    val got = read.synced?.map { it.startMs to it.text.trim() } ?: return false
+    val timed = written.filter { it.startMs != null }.sortedBy { it.startMs }
+    val asSylt = timed.map { it.startMs to it.text.trim() }
+    val asLrc = parseLrc(formatLrc(timed))?.lines?.map { it.startMs to it.text.trim() }
+    return got == asSylt || got == asLrc
+}
+
+/** What the core reads from the song behind [descriptor]: its details, lyrics and audio facts. */
+internal fun inspectWithCore(descriptor: ParcelFileDescriptor): SongDetails =
+    readSongDetails(descriptor.fd)
+
+/** The real guard, on the app's files: copies in `filesDir/safety/`, rows in the queue database. */
+fun writeGuard(context: Context): WriteGuard {
+    val folder = File(context.filesDir, "safety")
+    return WriteGuard(
+        SafetyCopies(folder) { allocatableBytes(context, folder) },
+        SafetyRows(QueueDatabase.shared(context)),
+        ::inspectWithCore,
+        storageShort(context),
+    )
+}
+
+/**
+ * What the volume of [folder] can give: its free space and the cached data of apps that Android
+ * would clear for it (the lint rule `UsableSpace` asks for this over `File.usableSpace`). When
+ * Android cannot say, nothing: the write is then refused, as for lack of room.
+ */
+internal fun allocatableBytes(context: Context, folder: File): Long =
+    try {
+        folder.mkdirs()
+        val storage = context.getSystemService(StorageManager::class.java)
+        storage.getAllocatableBytes(storage.getUuidForPath(folder))
+    } catch (e: IOException) {
+        Log.w("TiggidyLibrary", "the free space of $folder is not known: $e")
+        0L
+    }
+
+/**
+ * Writes back the writes that did not end (library-15): one function for every place where the app
+ * or a job starts, called before any other work. Safe to call twice.
+ */
+suspend fun restoreInterruptedWrites(context: Context) {
+    writeGuard(context).restoreInterrupted(MediaStoreFiles(context)) {
+        kotlinx.coroutines.delay(it)
+    }
+}

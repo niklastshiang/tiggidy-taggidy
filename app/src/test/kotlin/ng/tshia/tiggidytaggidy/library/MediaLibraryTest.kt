@@ -96,8 +96,16 @@ class MediaLibraryTest {
     private val kept = mutableMapOf<Uri, FileStamp?>()
     private val settles = mutableListOf<Long>()
     private val keeper = WrittenStamps { uri, stamp -> kept[uri] = stamp }
+    private val guard by lazy {
+        WriteGuard(
+            SafetyCopies(File(folder.root, "safety")) { Long.MAX_VALUE },
+            SafetyRows(QueueDatabase(RuntimeEnvironment.getApplication(), null)),
+            { fixedDetails },
+            active = ActiveWrites(),
+        )
+    }
     private val library by lazy {
-        MediaLibrary(files, keeper, settle = { settles += it }) { pauses += it }
+        MediaLibrary(files, keeper, guard, settle = { settles += it }) { pauses += it }
     }
     private val stamp = FileStamp(100, 200, 300)
 
@@ -172,7 +180,7 @@ class MediaLibraryTest {
                     return files.stamp(uri)
                 }
             }
-        MediaLibrary(spy, keeper, settle = {}).write(listOf(result(1)))
+        MediaLibrary(spy, keeper, guard, settle = {}).write(listOf(result(1)))
         assertEquals(false, open)
     }
 
@@ -184,6 +192,7 @@ class MediaLibraryTest {
             MediaLibrary(
                 files,
                 keeper,
+                guard,
                 settle = {
                     settles += it
                     if (++polls == 2) files.stamps[song(1).uri] = afterWrite
@@ -219,14 +228,16 @@ class MediaLibraryTest {
         library.write(
             listOf(result(1), result(2), result(3), result(4) { error("the edit failed") }),
         )
-        assertEquals(emptyMap<Uri, FileStamp?>(), kept)
+        // A failed edit may have touched the file (the copy was written back over it): that is the
+        // app's own doing too, so the stamp is kept (null: the file did not move) like a write's.
+        assertEquals(mapOf<Uri, FileStamp?>(song(4).uri to null), kept)
     }
 
     @Test
     fun theDefaultSettleReallyWaits() = runBlocking {
         present(1)
         val start = System.nanoTime()
-        MediaLibrary(files, keeper).write(listOf(result(1)))
+        MediaLibrary(files, keeper, guard).write(listOf(result(1)))
         assertTrue(System.nanoTime() - start >= 700_000_000L)
         assertEquals(mapOf<Uri, FileStamp?>(song(1).uri to null), kept)
     }
@@ -239,7 +250,7 @@ class MediaLibraryTest {
         val known = song(1)
         queue.enqueue("external_primary", listOf(known), 5)
         present(1)
-        MediaLibrary(files, queue, settle = {})
+        MediaLibrary(files, queue, guard, settle = {})
             .write(listOf(result(1) { files.stamps[uri] = afterWrite }))
         queue.markDone(known)
 
@@ -344,7 +355,7 @@ class MediaLibraryTest {
         present(1)
         files.refusals[song(1).uri] = 1
         val start = System.nanoTime()
-        val outcome = MediaLibrary(files, keeper).write(listOf(result(1)))
+        val outcome = MediaLibrary(files, keeper, guard).write(listOf(result(1)))
         assertEquals(mapOf(song(1).uri to WriteResult.WRITTEN), outcome.results)
         assertTrue(System.nanoTime() - start >= 900_000_000L)
     }

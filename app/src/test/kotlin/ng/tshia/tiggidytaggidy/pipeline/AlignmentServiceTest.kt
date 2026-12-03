@@ -35,6 +35,14 @@ private object NoFiles : Library {
 open class GatedAlignmentService : AlignmentService() {
     val release = CountDownLatch(1)
     var loops = 0
+    val events = java.util.Collections.synchronizedList(mutableListOf<String>())
+    var restoreFails = false
+
+    override suspend fun restoreWrites() {
+        events += "restore"
+        if (restoreFails) error("no grant")
+    }
+
     var manual = false
 
     override fun newLoop(
@@ -43,6 +51,7 @@ open class GatedAlignmentService : AlignmentService() {
         manual: Boolean,
     ): AlignmentLoop {
         loops++
+        events += "loop"
         this.manual = manual
         val memory = PipelineMemory(QueueDatabase(this, null))
         return AlignmentLoop(
@@ -50,6 +59,7 @@ open class GatedAlignmentService : AlignmentService() {
             memory,
             { _, _, _, _, _ -> error("not expected") },
             {
+                events += "run"
                 release.await(5, TimeUnit.SECONDS)
                 false
             },
@@ -116,6 +126,25 @@ class AlignmentServiceTest {
         awaitEnd(service)
         assertTrue(shadowOf(service).isStoppedBySelf)
         assertNull(service.onBind(null))
+    }
+
+    @Test
+    fun theUnfinishedWritesAreUndoneBeforeTheLoopStarts() {
+        val service = start()
+        service.release.countDown()
+        awaitEnd(service)
+        assertEquals(listOf("restore", "run"), service.events.filter { it != "loop" })
+    }
+
+    @Test
+    fun aRestoreThatFailsDoesNotCostTheLoop() {
+        val service = Robolectric.buildService(GatedAlignmentService::class.java).create().get()
+        service.restoreFails = true
+        service.onStartCommand(null, 0, 1)
+        service.release.countDown()
+        awaitEnd(service)
+        assertEquals(1, service.loops)
+        assertTrue(shadowOf(service).isStoppedBySelf)
     }
 
     @Test

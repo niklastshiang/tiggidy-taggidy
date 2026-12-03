@@ -36,6 +36,7 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.SongResult
 import ng.tshia.tiggidytaggidy.library.rewriteFirstByte
+import ng.tshia.tiggidytaggidy.library.writeGuard
 
 /** Debug screen: fills the queue from the media index and lists it. */
 class QueueDebugActivity : ComponentActivity() {
@@ -93,7 +94,11 @@ class QueueDebugActivity : ComponentActivity() {
             val result = runBlocking {
                 runTestWrite(
                     queue.next(1).firstOrNull(),
-                    MediaLibrary(MediaStoreFiles(this@QueueDebugActivity), queue),
+                    MediaLibrary(
+                        MediaStoreFiles(this@QueueDebugActivity),
+                        queue,
+                        writeGuard(this@QueueDebugActivity),
+                    ),
                 )
             }
             runOnUiThread { testWriteResult = result }
@@ -103,7 +108,12 @@ class QueueDebugActivity : ComponentActivity() {
 
     private fun probe() {
         Thread {
-            val library = MediaLibrary(MediaStoreFiles(this@QueueDebugActivity), queue)
+            val library =
+                MediaLibrary(
+                    MediaStoreFiles(this@QueueDebugActivity),
+                    queue,
+                    writeGuard(this@QueueDebugActivity),
+                )
             val lines =
                 probeTestSongs(queue.next(LIMIT)) { song ->
                     library.openForReading(song).use { probeAudio(it.descriptor.fd) }

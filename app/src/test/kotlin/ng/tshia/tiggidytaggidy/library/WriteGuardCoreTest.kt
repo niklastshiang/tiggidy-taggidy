@@ -1,0 +1,100 @@
+package ng.tshia.tiggidytaggidy.library
+
+import android.net.Uri
+import java.io.File
+import java.nio.file.Files
+import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.minimalFlacBytes
+import ng.tshia.tiggidytaggidy.silentMp3Bytes
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+/**
+ * The guard on the real core (the binding is real, `libtiggidy_core`): what `sameAudio` and `holds`
+ * compare is what the core reads from a file it has just written.
+ */
+@RunWith(RobolectricTestRunner::class)
+class WriteGuardCoreTest {
+    private val context = RuntimeEnvironment.getApplication()
+    private val dir = Files.createTempDirectory("tiggidy-guard").toFile()
+    private val db = QueueDatabase(context, null)
+    private val uri = Uri.parse("content://media/external/audio/media/1")
+    private val lines =
+        listOf(
+            TimedLine(1_000u, "one"),
+            TimedLine(2_550u, "two, a longer line"),
+            TimedLine(null, "a plain line"),
+            TimedLine(4_001u, ""),
+        )
+
+    @After
+    fun tearDown() {
+        db.close()
+        dir.deleteRecursively()
+    }
+
+    private fun written(bytes: ByteArray, name: String): Pair<WriteResult, File> {
+        val song = File(dir, name).also { it.writeBytes(bytes) }
+        val files = ContentFiles(mutableMapOf(uri to song))
+        val guard =
+            WriteGuard(
+                SafetyCopies(File(dir, "safety")) { Long.MAX_VALUE },
+                SafetyRows(db),
+                ::inspectWithCore,
+            )
+        val library = MediaLibrary(files, { _, _ -> }, guard, settle = {}, pause = {})
+        val outcome = runBlocking {
+            library
+                .write(
+                    listOf(
+                        SongResult(
+                            Song(uri, "Music/", name, "audio/mpeg", 1, 1),
+                            files.stamp(uri)!!,
+                            syncedLyricsEdit(lines),
+                            lyrics = lines,
+                        ),
+                    ),
+                )
+                .results
+                .getValue(uri)
+        }
+        return outcome to song
+    }
+
+    @Test
+    fun anMp3WrittenByTheCoreReadsBackAsWritten() {
+        val (outcome, song) = written(silentMp3Bytes(), "a.mp3")
+        assertEquals(WriteResult.WRITTEN, outcome)
+        assertTrue(readTags(song).lyrics.synced.orEmpty().size >= 3)
+        assertEquals(
+            emptyList<String>(),
+            File(context.filesDir, "safety").list().orEmpty().toList(),
+        )
+    }
+
+    @Test
+    fun aFlacWrittenByTheCoreReadsBackAsWritten() {
+        val (outcome, song) = written(minimalFlacBytes(), "a.flac")
+        assertEquals(WriteResult.WRITTEN, outcome)
+        assertTrue(readTags(song).lyrics.synced.orEmpty().isNotEmpty())
+    }
+
+    @Test
+    fun aFileTheCoreDoesNotWriteIsRefusedAndStaysAsItWas() {
+        val bytes = ByteArray(2_000) { (it * 31).toByte() }
+        val (outcome, song) = written(bytes, "a.bin")
+        // The core cannot even read it: the edit fails, the copy is written back.
+        assertTrue("$outcome", outcome == WriteResult.FAILED || outcome == WriteResult.UNSUPPORTED)
+        assertEquals(bytes.toList(), song.readBytes().toList())
+    }
+
+    private fun readTags(file: File) =
+        android.os.ParcelFileDescriptor.open(file, android.os.ParcelFileDescriptor.MODE_READ_ONLY)
+            .use { ng.tshia.tiggidytaggidy.core.readTags(it.fd) }
+}

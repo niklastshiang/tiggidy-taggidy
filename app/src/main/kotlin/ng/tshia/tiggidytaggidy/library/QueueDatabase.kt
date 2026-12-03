@@ -9,7 +9,8 @@ import android.database.sqlite.SQLiteOpenHelper
  * database. Version 2 (pipeline-2) adds the `pipeline` table, version 3 (app-shell-2) the
  * `song_index` table, version 4 its `read_version` column, version 5 (library-12) the `kept_*`
  * columns of `songs`: the file stamp the app's own write left, version 6 (pipeline-10) the
- * `attempts` column of `pipeline`: the attempts counted for a song's file.
+ * `attempts` column of `pipeline`: the attempts counted for a song's file, version 7 (library-15)
+ * the `safety` table: the copies made before a write ([SafetyRows]).
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -39,6 +40,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         )
         createPipeline(db)
         createIndex(db)
+        createSafety(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -56,6 +58,33 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         if (oldVersion in 2..5) {
             db.execSQL("ALTER TABLE pipeline ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0")
         }
+        if (oldVersion < 7) createSafety(db)
+    }
+
+    /**
+     * The copies made before a write (SPEC-library, "A copy before every write, a check after it"):
+     * per copy the song's URI, the name of the file in `filesDir/safety/`, the stamp the song had
+     * at reading and the [state] of the row. `writing` is a write that has not ended; release 2's
+     * undo keeps copies longer under another state (`kept`), so the table and the folder are laid
+     * out for that. A row of its own per copy, not per song, for the same reason.
+     */
+    private fun createSafety(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE safety (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                uri TEXT NOT NULL,
+                copy TEXT NOT NULL,
+                size INTEGER NOT NULL,
+                date_modified INTEGER NOT NULL,
+                generation_modified INTEGER NOT NULL,
+                state TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+            )
+            """
+                .trimIndent(),
+        )
+        db.execSQL("CREATE INDEX safety_uri ON safety (uri)")
     }
 
     /**
@@ -137,7 +166,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 6
+        private const val VERSION = 7
 
         @Volatile private var shared: QueueDatabase? = null
 

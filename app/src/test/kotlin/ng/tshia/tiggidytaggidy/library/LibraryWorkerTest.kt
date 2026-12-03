@@ -98,6 +98,8 @@ class LibraryWorkerTest {
     private var afterRuns = 0
     private val manualFlags = mutableListOf<Boolean>()
     private var workLeft = false
+    private val events = mutableListOf<String>()
+    private var restoreFails = false
 
     @Before
     fun setUp() {
@@ -146,6 +148,10 @@ class LibraryWorkerTest {
                             notice,
                             { plugged },
                             { workLeft },
+                            {
+                                events += "restore"
+                                if (restoreFails) error("no grant")
+                            },
                         ) { manual ->
                             afterRuns++
                             manualFlags += manual
@@ -164,6 +170,30 @@ class LibraryWorkerTest {
         assertEquals(ListenableWorker.Result.success(), build().doWork())
         permissions = PermissionState(emptyMap(), false)
         assertEquals(ListenableWorker.Result.success(), build().doWork())
+    }
+
+    @Test
+    fun theUnfinishedWritesAreUndoneBeforeAnyOtherWork() = runBlocking {
+        source = FiveSongs()
+        sink = SongSink {
+            events += "song ${it.displayName}"
+            SinkResult.DONE
+        }
+        build().doWork()
+        assertEquals("restore", events.first())
+        assertTrue(events.size > 1)
+    }
+
+    @Test
+    fun aRestoreThatFailsIsLoggedAndTheRunGoesOn() = runBlocking {
+        source = FiveSongs()
+        restoreFails = true
+        sink = SongSink {
+            events += "song"
+            SinkResult.DONE
+        }
+        assertEquals(ListenableWorker.Result.success(), build().doWork())
+        assertEquals(listOf("restore", "song"), events.take(2))
     }
 
     @Test

@@ -129,6 +129,23 @@ internal fun Notice(status: StepStatus, waiting: Int, onFix: (StepStatus) -> Uni
     }
 }
 
+/** The amber card for a write refused for lack of room: a sentence, no button to press. */
+@Composable
+internal fun StorageShortNotice() {
+    val colors = LocalTiggidyColors.current
+    Text(
+        stringResource(R.string.notice_storage_short),
+        Modifier.padding(horizontal = 12.dp, vertical = 3.dp)
+            .fillMaxWidth()
+            .background(colors.noticeContainer, RoundedCornerShape(20.dp))
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+        color = colors.onNoticeContainer,
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+        fontWeight = FontWeight(650),
+    )
+}
+
 /** The progress card while the alignment service runs, with Cancel. */
 @Composable
 internal fun ProgressCard(card: ProgressCard, onCancel: () -> Unit) {

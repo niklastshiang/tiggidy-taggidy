@@ -226,6 +226,7 @@ class AlignmentLoop(
                         waiting.stamp,
                         syncedLyricsEdit(lines),
                         lrc = formatLrc(lines),
+                        lyrics = lines,
                     ),
                 ),
             )
@@ -239,7 +240,10 @@ class AlignmentLoop(
                 memory.remember(song.uri, waiting.stamp, Memory.New)
                 null
             }
-            WriteResult.REFUSED -> LoopEnd.NOT_READY
+            // No write access, or no room for the safety copy: the next songs would fare no
+            // better. The song stays waiting, with its text, for a later loop.
+            WriteResult.REFUSED,
+            WriteResult.NO_ROOM -> LoopEnd.NOT_READY
             WriteResult.FAILED,
             WriteResult.UNSUPPORTED -> {
                 memory.remember(song.uri, waiting.stamp, Memory.Failed)
@@ -286,12 +290,17 @@ class AlignmentLoop(
                         check.stamp,
                         syncedLyricsEdit(verdict.lines),
                         lrc = formatLrc(verdict.lines),
+                        lyrics = verdict.lines,
                     ),
                 ),
             )
         val written = outcome.results.getValue(song.uri)
         Log.i(TAG, "${song.displayName}: replaced, $written")
-        return if (written == WriteResult.REFUSED) LoopEnd.NOT_READY else over(check)
+        return if (written == WriteResult.REFUSED || written == WriteResult.NO_ROOM) {
+            LoopEnd.NOT_READY
+        } else {
+            over(check)
+        }
     }
 
     /** The check of [check] is over; the loop goes on. */

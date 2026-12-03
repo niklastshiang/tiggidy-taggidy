@@ -71,6 +71,8 @@ data class ListState(
     val lyricsWanted: Boolean = true,
     /** Set only when the index holds no song at all. */
     val emptyReason: EmptyReason? = null,
+    /** The last write was refused for lack of room for the safety copy (library-15). */
+    val storageShort: Boolean = false,
 )
 
 internal fun AligningNow.toCard() = ProgressCard(title, n, m, done, total)

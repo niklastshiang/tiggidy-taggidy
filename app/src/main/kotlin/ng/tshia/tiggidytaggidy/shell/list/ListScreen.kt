@@ -105,6 +105,7 @@ fun ListScreen(
             items(state.notices, key = { "notice:${it.step}" }) {
                 Notice(it, state.waitingForAlignment, onFix)
             }
+            if (state.storageShort) item(key = "storage-short") { StorageShortNotice() }
             state.emptyReason?.let { reason -> item(key = "empty") { EmptyText(reason) } }
             state.progress?.let { card -> item(key = "progress") { ProgressCard(card, onCancel) } }
             newSongs(state, thumbnails, onOpenSong) { explained = it }

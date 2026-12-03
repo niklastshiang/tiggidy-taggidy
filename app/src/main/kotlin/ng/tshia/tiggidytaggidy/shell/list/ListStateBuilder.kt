@@ -36,6 +36,8 @@ data class ListInput(
     val existingFolded: Boolean,
     /** The songs to check on the phone (LRCLIB's lyrics written, the check still to make). */
     val toCheck: Int = 0,
+    /** The last write was refused for lack of room for the safety copy. */
+    val storageShort: Boolean = false,
 )
 
 /**
@@ -100,6 +102,7 @@ class ListStateBuilder(
                 } + if (input.settings.lyricsWanted) input.toCheck else 0,
             lyricsWanted = input.settings.lyricsWanted,
             emptyReason = emptyReason(input),
+            storageShort = input.storageShort,
             existing =
                 ExistingPart(
                     input.existingFolded,

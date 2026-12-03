@@ -8,6 +8,7 @@ import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.writeGuard
 
 /** The side of a list thumbnail in dp (SPEC-app-shell, decision 9). */
 const val THUMBNAIL_DP = 64
@@ -28,7 +29,7 @@ fun songIndexer(context: Context): SongIndexer {
     val files = MediaStoreFiles(context)
     val sizePx = (THUMBNAIL_DP * context.resources.displayMetrics.density).toInt()
     return SongIndexer(
-        MediaLibrary(files, queue),
+        MediaLibrary(files, queue, writeGuard(context)),
         SongIndex(database),
         CacheThumbnails(thumbnailFolder(context), sizePx),
         files::stamp,

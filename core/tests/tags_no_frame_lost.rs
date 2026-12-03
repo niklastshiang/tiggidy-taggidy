@@ -279,3 +279,48 @@ proptest! {
         let _ = write(bytes);
     }
 }
+
+/// The app compares codec, duration, sample rate and channels before and after a write
+/// (SPEC-library, "A copy before every write, a check after it"): a write must not move them,
+/// except the duration of a raw AAC (ADTS) file, which `lofty` estimates from the file's size.
+#[test]
+fn a_write_leaves_the_audio_facts_as_they_were() {
+    use tiggidy_core::tags::read_song_details_from;
+    let files = [
+        ("mp3", support::mp3()),
+        (
+            "mp3 with a v2.3 tag",
+            v23_with(&[("TPE1", support::text_body("A"))]),
+        ),
+        ("flac", support::flac()),
+        ("aac", support::aac()),
+        ("mp4", support::mp4()),
+        ("ogg", support::ogg_vorbis()),
+        ("opus", support::opus()),
+    ];
+    for (name, bytes) in files {
+        let facts = |bytes: &[u8]| {
+            let details = read_song_details_from(&mut Cursor::new(bytes.to_vec())).expect("reads");
+            (details.file, details.tags.duration_ms)
+        };
+        let before = facts(&bytes);
+        match write(bytes) {
+            Ok(after) => {
+                let after = facts(&after);
+                // The bitrate is derived from the file's size and is not compared.
+                assert_eq!(after.0.codec, before.0.codec, "{name}");
+                assert_eq!(after.0.sample_rate_hz, before.0.sample_rate_hz, "{name}");
+                assert_eq!(after.0.channels, before.0.channels, "{name}");
+                if name == "aac" {
+                    // An ADTS file has no duration of its own: `lofty` estimates it from the
+                    // file's size, tag included, so a bigger tag reads as a longer song.
+                    assert!(after.1 > before.1 && after.1 < before.1 + before.1 / 10);
+                } else {
+                    assert_eq!(after.1, before.1, "{name}: duration");
+                }
+            }
+            // Some stub files cannot be written to; the guard of the app never sees those.
+            Err((error, _)) => eprintln!("{name}: {error}"),
+        }
+    }
+}

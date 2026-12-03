@@ -1,0 +1,517 @@
+package ng.tshia.tiggidytaggidy.library
+
+import android.content.Context
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import java.io.File
+import java.io.IOException
+import java.util.Random
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.core.Codec
+import ng.tshia.tiggidytaggidy.core.SongDetails
+import ng.tshia.tiggidytaggidy.core.TagsException
+import ng.tshia.tiggidytaggidy.core.TimedLine
+import org.junit.After
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+@RunWith(RobolectricTestRunner::class)
+class WriteGuardTest {
+    @get:Rule val folder = TemporaryFolder()
+
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val dbName = "guard-test-${System.nanoTime()}.db"
+    private val dbs = mutableListOf<QueueDatabase>()
+    private lateinit var safety: File
+    private lateinit var song: File
+    private lateinit var original: ByteArray
+    private lateinit var files: ContentFiles
+    private val uri = Uri.parse("content://media/external/audio/media/1")
+    private val short by lazy {
+        StorageShort(context.getSharedPreferences("guard-test-${dbName}", Context.MODE_PRIVATE))
+    }
+
+    @Before
+    fun setUp() {
+        safety = File(folder.root, "safety")
+        song = folder.newFile("a.mp3")
+        // Larger than one copying buffer, and not all zeros.
+        original = ByteArray(3_000_000).also { Random(7).nextBytes(it) }
+        song.writeBytes(original)
+        files = ContentFiles(mutableMapOf(uri to song))
+    }
+
+    @After
+    fun tearDown() {
+        dbs.forEach { it.close() }
+        context.deleteDatabase(dbName)
+    }
+
+    /** A fresh set of objects on the same database and folder: what a new process has. */
+    private fun guard(
+        free: () -> Long = { Long.MAX_VALUE },
+        inspect: (ParcelFileDescriptor) -> SongDetails = { fixedDetails },
+        active: ActiveWrites = ActiveWrites(),
+        copiesFolder: File = safety,
+    ): WriteGuard {
+        val db = QueueDatabase(context, dbName).also { dbs += it }
+        return WriteGuard(SafetyCopies(copiesFolder, free), SafetyRows(db), inspect, short, active)
+    }
+
+    private fun rows() = SafetyRows(QueueDatabase(context, dbName).also { dbs += it }).writing()
+
+    private fun library(guard: WriteGuard) =
+        MediaLibrary(files, { _, _ -> }, guard, settle = {}, pause = {})
+
+    private fun result(
+        lyrics: List<TimedLine>? = null,
+        lrc: String? = null,
+        edit: (ParcelFileDescriptor) -> Unit,
+    ) =
+        SongResult(
+            Song(uri, "Music/", "a.mp3", "audio/mpeg", 1, 1),
+            FileStamp(original.size.toLong(), 1, 1),
+            edit,
+            lrc,
+            lyrics,
+        )
+
+    private fun write(guard: WriteGuard, r: SongResult) = runBlocking {
+        library(guard).write(listOf(r)).results.getValue(uri)
+    }
+
+    /** What an edit that really changes the file does: appends and rewrites the first bytes. */
+    private fun damage(descriptor: ParcelFileDescriptor) {
+        java.io.FileOutputStream(descriptor.fileDescriptor).channel.apply {
+            position(0)
+            write(java.nio.ByteBuffer.wrap(ByteArray(10) { 9 }))
+            position(size())
+            write(java.nio.ByteBuffer.wrap(ByteArray(4_000) { 5 }))
+        }
+    }
+
+    private fun assertOriginal() = assertArrayEquals(original, song.readBytes())
+
+    private fun assertNothingLeft() {
+        assertEquals(emptyList<SafetyRow>(), rows())
+        assertEquals(emptyList<String>(), SafetyCopies(safety) { Long.MAX_VALUE }.names())
+    }
+
+    @Test
+    fun theCopyAndTheRowExistBeforeTheEditStartsAndAreGoneAfterTheCheck() {
+        var seen = false
+        val outcome =
+            write(
+                guard(),
+                result { descriptor ->
+                    val row = rows().single()
+                    assertEquals(uri, row.uri)
+                    assertEquals(SafetyRows.WRITING, row.state)
+                    assertEquals(FileStamp(original.size.toLong(), 1, 1), row.stamp)
+                    assertArrayEquals(original, File(safety, row.copy).readBytes())
+                    assertOriginal() // the edit has not begun
+                    damage(descriptor)
+                    seen = true
+                },
+            )
+        assertTrue(seen)
+        assertEquals(WriteResult.WRITTEN, outcome)
+        assertNothingLeft()
+        assertNotEquals(original.size, song.length().toInt()) // the edit stays
+        assertFalse(short.isShort)
+    }
+
+    @Test
+    fun anEditThatThrowsAfterDamagingTheFileIsWrittenBackOverIt() {
+        val outcome =
+            write(
+                guard(),
+                result { descriptor ->
+                    damage(descriptor)
+                    throw IOException("disk full")
+                },
+            )
+        assertEquals(WriteResult.FAILED, outcome)
+        assertOriginal()
+        assertNothingLeft()
+    }
+
+    @Test
+    fun aFileThatChangedInTheAudioFactsIsWrittenBack() {
+        val reads = mutableListOf(details(), details(sampleRate = 22_050u))
+        val outcome = write(guard(inspect = { reads.removeAt(0) }), result { damage(it) })
+        assertEquals(WriteResult.FAILED, outcome)
+        assertOriginal()
+        assertNothingLeft()
+    }
+
+    @Test
+    fun everyAudioFactIsComparedAfterTheWrite() {
+        val changed =
+            listOf(
+                details(codec = Codec.FLAC),
+                details(durationMs = 2_000u),
+                details(sampleRate = 48_000u),
+                details(channels = 1u),
+                details(channels = null),
+            )
+        for (after in changed) {
+            val reads = mutableListOf(details(), after)
+            val outcome = write(guard(inspect = { reads.removeAt(0) }), result { damage(it) })
+            assertEquals("$after", WriteResult.FAILED, outcome)
+            assertOriginal()
+        }
+    }
+
+    @Test
+    fun aRawAacMayLookAShadeLongerAfterTheWriteButNotMuchLongerNorShorter() {
+        val aac = { ms: ULong -> details(codec = Codec.AAC, durationMs = ms) }
+        for ((after, expected) in
+            listOf(
+                1_000uL to WriteResult.WRITTEN,
+                1_008uL to WriteResult.WRITTEN,
+                1_100uL to WriteResult.WRITTEN,
+                1_101uL to WriteResult.FAILED,
+                999uL to WriteResult.FAILED,
+            )) {
+            song.writeBytes(original)
+            val reads = mutableListOf(aac(1_000uL), aac(after))
+            val outcome = write(guard(inspect = { reads.removeAt(0) }), result { damage(it) })
+            assertEquals("$after", expected, outcome)
+        }
+    }
+
+    @Test
+    fun aFileThatDoesNotOpenAfterTheWriteIsWrittenBack() {
+        var calls = 0
+        val outcome =
+            write(
+                guard(
+                    inspect = {
+                        if (calls++ == 0) fixedDetails else throw TagsException.Unreadable("x")
+                    },
+                ),
+                result { damage(it) },
+            )
+        assertEquals(WriteResult.FAILED, outcome)
+        assertOriginal()
+        assertNothingLeft()
+    }
+
+    @Test
+    fun aFileThatCouldNotBeReadBeforeIsStillCheckedAfterTheWrite() {
+        var calls = 0
+        val outcome =
+            write(
+                guard(
+                    inspect = { if (calls++ == 0) throw TagsException.Io("x") else fixedDetails },
+                ),
+                result { damage(it) },
+            )
+        assertEquals(WriteResult.WRITTEN, outcome)
+        assertNothingLeft()
+    }
+
+    @Test
+    fun theLyricsReadBackMustBeTheOnesWritten() {
+        val lines =
+            listOf(TimedLine(1_000u, "one "), TimedLine(2_550u, "two"), TimedLine(null, "plain"))
+        // An MP3's SYLT: the exact milliseconds, the lines without a time left out.
+        val sylt = details(synced = listOf(TimedLine(1_000u, "one"), TimedLine(2_550u, "two")))
+        assertEquals(
+            WriteResult.WRITTEN,
+            write(guard(inspect = { sylt }), result(lines) { damage(it) }),
+        )
+        // An LRC text: centiseconds; the line without a time is in no tag.
+        val lrc = details(synced = listOf(TimedLine(1_000u, "one"), TimedLine(2_550u, "two")))
+        song.writeBytes(original)
+        assertEquals(
+            WriteResult.WRITTEN,
+            write(guard(inspect = { lrc }), result(lines) { damage(it) }),
+        )
+    }
+
+    @Test
+    fun lyricsThatAreNotThereOrDifferAreWrittenBack() {
+        val lines = listOf(TimedLine(1_000u, "one"))
+        for (read in
+            listOf(
+                details(synced = null),
+                details(synced = listOf(TimedLine(1_000u, "other"))),
+                details(synced = listOf(TimedLine(1_500u, "one"))),
+                details(synced = listOf(TimedLine(1_000u, "one"), TimedLine(2_000u, "more"))),
+            )) {
+            val reads = mutableListOf(details(), read)
+            val outcome =
+                write(guard(inspect = { reads.removeAt(0) }), result(lines) { damage(it) })
+            assertEquals("$read", WriteResult.FAILED, outcome)
+            assertOriginal()
+            assertNothingLeft()
+        }
+    }
+
+    @Test
+    fun aRefusalOfTheCoreLeavesTheFileAloneAndTheLrcIsStillWritten() {
+        val before = song.lastModified()
+        val outcome =
+            write(
+                guard(),
+                result(lrc = "[00:01.00]a") { throw TagsException.Unsupported("a field") },
+            )
+        assertEquals(WriteResult.UNSUPPORTED, outcome)
+        assertOriginal()
+        assertEquals(before, song.lastModified())
+        assertNothingLeft()
+        assertEquals(1, files.lrcs)
+    }
+
+    @Test
+    fun withoutRoomNothingIsWrittenNothingIsLeftAndTheFactIsKept() {
+        var edited = false
+        val needed = original.size + SafetyCopies.RESERVE_BYTES
+        val outcome = write(guard(free = { needed - 1 }), result { edited = true })
+        assertEquals(WriteResult.NO_ROOM, outcome)
+        assertFalse(edited)
+        assertOriginal()
+        assertNothingLeft()
+        assertTrue(short.isShort)
+        // Exactly enough room is enough, and the next write that ends well clears the fact.
+        assertEquals(WriteResult.WRITTEN, write(guard(free = { needed }), result { damage(it) }))
+        assertFalse(short.isShort)
+    }
+
+    @Test
+    fun aWriteThatEndsInAFailureLeavesTheFactAlone() {
+        short.isShort = true
+        write(guard(), result { error("no") })
+        assertTrue(short.isShort)
+    }
+
+    @Test
+    fun aCopyThatCannotBeMadeIsNoWriteEither() {
+        val notAFolder = folder.newFile("not-a-folder")
+        val outcome = write(guard(copiesFolder = notAFolder), result { damage(it) })
+        assertEquals(WriteResult.NO_ROOM, outcome)
+        assertOriginal()
+        assertTrue(short.isShort)
+    }
+
+    @Test
+    fun aProcessThatDiesInTheEditLeavesWhatTheRestoreNeeds() = runBlocking {
+        val died = runCatching {
+            write(
+                guard(),
+                result { descriptor ->
+                    damage(descriptor)
+                    throw Error("killed")
+                },
+            )
+        }
+        assertTrue(died.exceptionOrNull() is Error)
+        assertNotEquals(original.size, song.length().toInt())
+        assertEquals(1, rows().size)
+
+        // The new process: fresh objects on the same database and the same folder.
+        guard().restoreInterrupted(files)
+
+        assertOriginal()
+        assertNothingLeft()
+        // A second call finds nothing to do.
+        guard().restoreInterrupted(files)
+        assertOriginal()
+    }
+
+    @Test
+    fun aProcessThatDiesBeforeTheEditLeavesAnUntouchedFileAndTheRestoreKeepsItSo() = runBlocking {
+        val live = ActiveWrites()
+        guard(active = live)
+            .begin(uri, files.openWrite(uri)!!, FileStamp(original.size.toLong(), 1, 1))
+        assertEquals(1, rows().size)
+        guard().restoreInterrupted(files)
+        assertOriginal()
+        assertNothingLeft()
+    }
+
+    @Test
+    fun theRestoreLeavesAWriteThatIsGoingOnInThisProcessAlone() = runBlocking {
+        val live = ActiveWrites()
+        val ticket =
+            guard(active = live)
+                .begin(uri, files.openWrite(uri)!!, FileStamp(original.size.toLong(), 1, 1))!!
+        damage(files.openWrite(uri)!!)
+        val damaged = song.readBytes()
+
+        guard(active = live).restoreInterrupted(files)
+        assertArrayEquals(damaged, song.readBytes())
+        assertEquals(1, rows().size)
+        ticket.done()
+        assertNothingLeft()
+    }
+
+    @Test
+    fun aSongThatIsGoneNeedsNoRestore() = runBlocking {
+        runCatching {
+            write(
+                guard(),
+                result { descriptor ->
+                    damage(descriptor)
+                    throw Error("killed")
+                },
+            )
+        }
+        song.delete()
+        files.opened.clear()
+        guard().restoreInterrupted(files)
+        assertNothingLeft()
+        assertEquals(emptyList<Uri>(), files.opened)
+    }
+
+    @Test
+    fun aSongThatCannotBeOpenedYetKeepsItsRowForTheNextStart() = runBlocking {
+        runCatching {
+            write(
+                guard(),
+                result { descriptor ->
+                    damage(descriptor)
+                    throw Error("killed")
+                },
+            )
+        }
+        files.granted = false
+        val pauses = mutableListOf<Long>()
+        guard().restoreInterrupted(files) { pauses += it }
+        assertEquals(1, rows().size)
+        assertEquals(4, pauses.size)
+        assertNotEquals(original.size, song.length().toInt())
+
+        files.granted = true
+        guard().restoreInterrupted(files)
+        assertOriginal()
+        assertNothingLeft()
+    }
+
+    @Test
+    fun aRowWhoseCopyIsMissingIsDroppedWithoutTouchingTheFile() = runBlocking {
+        runCatching {
+            write(
+                guard(),
+                result { descriptor ->
+                    damage(descriptor)
+                    throw Error("killed")
+                },
+            )
+        }
+        File(safety, rows().single().copy).delete()
+        val damaged = song.readBytes()
+        guard().restoreInterrupted(files)
+        assertEquals(emptyList<SafetyRow>(), rows())
+        assertArrayEquals(damaged, song.readBytes())
+    }
+
+    @Test
+    fun aCopyThatCannotBeWrittenBackStaysForTheNextStart() = runBlocking {
+        runCatching {
+            write(
+                guard(),
+                result { descriptor ->
+                    damage(descriptor)
+                    throw Error("killed")
+                },
+            )
+        }
+        val copy = File(safety, rows().single().copy)
+        val bytes = copy.readBytes()
+        // A read-only descriptor: writing back fails.
+        val readOnly =
+            object : MediaFiles by files {
+                override fun openWrite(uri: Uri) = files.openRead(uri)
+            }
+        guard().restoreInterrupted(readOnly)
+        assertEquals(1, rows().size)
+        assertArrayEquals(bytes, copy.readBytes())
+    }
+
+    @Test
+    fun aCopyWithoutARowIsDeletedByTheRestore() = runBlocking {
+        safety.mkdirs()
+        File(safety, "left-over.copy").writeText("x")
+        guard().restoreInterrupted(files)
+        assertEquals(emptyList<String>(), SafetyCopies(safety) { Long.MAX_VALUE }.names())
+    }
+
+    @Test
+    fun severalRestoresAtOnceLeaveTheFileAsItWas() = runBlocking {
+        runCatching {
+            write(
+                guard(),
+                result { descriptor ->
+                    damage(descriptor)
+                    throw Error("killed")
+                },
+            )
+        }
+        (1..4).map { async(Dispatchers.Default) { guard().restoreInterrupted(files) } }.awaitAll()
+        assertOriginal()
+        assertNothingLeft()
+    }
+
+    @Test
+    fun aCancelledEditIsWrittenBackBeforeTheCancelGoesOn() {
+        val outcome = runCatching {
+            write(
+                guard(),
+                result { descriptor ->
+                    damage(descriptor)
+                    throw kotlinx.coroutines.CancellationException("stop")
+                },
+            )
+        }
+        assertTrue(outcome.exceptionOrNull() is kotlinx.coroutines.CancellationException)
+        assertOriginal()
+        assertNothingLeft()
+    }
+
+    @Test
+    fun theCopyIsMadeInPiecesNotInOneArray() {
+        // A 40 MB file would not fit a test's heap as three arrays; the copy streams.
+        val big = folder.newFile("big.bin")
+        java.io.RandomAccessFile(big, "rw").use { it.setLength(40L * 1024 * 1024) }
+        val copies = SafetyCopies(safety) { Long.MAX_VALUE }
+        val length =
+            ParcelFileDescriptor.open(big, ParcelFileDescriptor.MODE_READ_WRITE).use {
+                copies.copy(it, "big.copy")
+            }
+        assertEquals(big.length(), length)
+        assertEquals(big.length(), copies.length("big.copy"))
+        assertTrue(copies.exists("big.copy"))
+        copies.delete("big.copy")
+        assertFalse(copies.exists("big.copy"))
+    }
+
+    @Test
+    @org.robolectric.annotation.Config(shadows = [ShadowRoomStorage::class])
+    fun theRoomIsWhatTheVolumeCanGiveAndNothingWhenAndroidCannotSay() {
+        ShadowRoomStorage.broken = false
+        ShadowRoomStorage.allocatable = 777L
+        assertEquals(777L, allocatableBytes(context, safety))
+        ShadowRoomStorage.broken = true
+        assertEquals(0L, allocatableBytes(context, safety))
+        // The real guard asks the same: without room nothing is written.
+        assertEquals(WriteResult.NO_ROOM, write(writeGuard(context), result { damage(it) }))
+        assertOriginal()
+        ShadowRoomStorage.broken = false
+    }
+}

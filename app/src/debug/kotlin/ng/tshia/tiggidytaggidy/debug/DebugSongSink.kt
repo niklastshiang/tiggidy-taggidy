@@ -61,7 +61,8 @@ class DebugSongSink(private val library: Library) : SongSink {
             WriteResult.GONE -> SinkResult.SKIPPED
             WriteResult.REFUSED,
             WriteResult.FAILED,
-            WriteResult.UNSUPPORTED -> SinkResult.NOT_READY
+            WriteResult.UNSUPPORTED,
+            WriteResult.NO_ROOM -> SinkResult.NOT_READY
         }
     }
 }

@@ -206,7 +206,11 @@ class Pipeline(
         checkable: Boolean = false,
     ): SinkResult {
         val outcome =
-            library.write(listOf(SongResult(song, stamp, syncedLyricsEdit(lines), lrc = lrc)))
+            library.write(
+                listOf(
+                    SongResult(song, stamp, syncedLyricsEdit(lines), lrc = lrc, lyrics = lines),
+                ),
+            )
         val written = outcome.results.getValue(song.uri)
         Log.i(TAG, "${song.displayName}: $written, lrc ${outcome.lrc[song.uri]}")
         return when (written) {
@@ -216,7 +220,9 @@ class Pipeline(
                 SinkResult.DONE
             }
             WriteResult.CHANGED,
-            WriteResult.GONE -> SinkResult.SKIPPED
+            WriteResult.GONE,
+            // No room for the safety copy: nothing is remembered, a later run tries again.
+            WriteResult.NO_ROOM -> SinkResult.SKIPPED
             // Write access was not granted: the next songs would fare no better.
             WriteResult.REFUSED -> SinkResult.NOT_READY
             WriteResult.FAILED,

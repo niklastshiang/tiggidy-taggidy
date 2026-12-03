@@ -24,6 +24,8 @@ import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
 import ng.tshia.tiggidytaggidy.library.readBatteryPercent
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
+import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
+import ng.tshia.tiggidytaggidy.library.writeGuard
 import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
 import ng.tshia.tiggidytaggidy.shell.index.IndexingLibrary
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
@@ -71,6 +73,7 @@ open class AlignmentService : Service() {
         val loop = newLoop(handle, PublishingNotice(notifier), manual)
         running = scope.launch {
             try {
+                undoUnfinishedWrites()
                 val end = loop.run()
                 Log.i(TAG, "alignment loop ended: $end")
             } catch (e: CancellationException) {
@@ -92,6 +95,23 @@ open class AlignmentService : Service() {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING,
         )
 
+    /**
+     * Writes back the writes that did not end, before the loop starts (library-15); a seam for
+     * tests.
+     */
+    internal open suspend fun restoreWrites() = restoreInterruptedWrites(this)
+
+    private suspend fun undoUnfinishedWrites() {
+        try {
+            restoreWrites()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The rows stay for the next start; the loop must not be lost over it.
+            Log.w(TAG, "unfinished writes could not be undone: $e", e)
+        }
+    }
+
     /** The loop with the real library, memory, aligner and plug state; a seam for tests. */
     internal open fun newLoop(
         handle: CancelHandle,
@@ -100,7 +120,11 @@ open class AlignmentService : Service() {
     ): AlignmentLoop =
         AlignmentLoop(
             IndexingLibrary(
-                MediaLibrary(MediaStoreFiles(this), SongQueue(QueueDatabase.shared(this))),
+                MediaLibrary(
+                    MediaStoreFiles(this),
+                    SongQueue(QueueDatabase.shared(this)),
+                    writeGuard(this),
+                ),
                 songIndexer(this),
             ),
             PipelineMemory(QueueDatabase.shared(this)),

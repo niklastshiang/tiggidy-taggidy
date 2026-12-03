@@ -18,6 +18,7 @@ import java.nio.ByteBuffer
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.delay
 import ng.tshia.tiggidytaggidy.core.TagsException
+import ng.tshia.tiggidytaggidy.core.TimedLine
 
 /**
  * What identifies a file's content at a moment: size, `DATE_MODIFIED` and `GENERATION_MODIFIED`.
@@ -42,12 +43,15 @@ class OpenedSong(val song: Song, val descriptor: ParcelFileDescriptor, val stamp
 /**
  * What `pipeline` wants written for [song]: [edit] changes the open read-write descriptor, [stamp]
  * is the one from reading, and [lrc] is the text of the `.lrc` file (null: none for this song).
+ * [lyrics] are the lines the edit writes, checked after it (SPEC-library, library-15).
  */
 class SongResult(
     val song: Song,
     val stamp: FileStamp,
     val edit: (ParcelFileDescriptor) -> Unit,
     val lrc: String? = null,
+    /** The lines [edit] writes, which the file must hold when it is read again; null: unchecked. */
+    val lyrics: List<TimedLine>? = null,
 )
 
 /** What became of one song of a batch. */
@@ -64,8 +68,18 @@ enum class WriteResult {
     /** Write access was not granted in time. */
     REFUSED,
 
-    /** The edit threw. */
+    /**
+     * The edit threw, or the file read again after it was not what it should be and the copy made
+     * before was written back over it (SPEC-library, "A copy before every write, a check after
+     * it").
+     */
     FAILED,
+
+    /**
+     * There is no room for the safety copy (the song's size and 50 MB free): nothing was written,
+     * the song is tried again in a later run.
+     */
+    NO_ROOM,
 
     /**
      * The core refused the edit (`TagsException.Unsupported`: a kind of file it does not write, or
@@ -144,11 +158,13 @@ interface MediaFiles {
 /**
  * [Library] on top of [MediaFiles]; [pause] waits between tries to open for writing. After every
  * successful write the file's new stamp goes to [stamps], so no caller can forget it; [settle]
- * waits for the media index to report the write (see [keepStampOfWrite]).
+ * waits for the media index to report the write (see [keepStampOfWrite]). Every edit is made inside
+ * [guard]: a copy before it, a check after it (SPEC-library, library-15).
  */
 class MediaLibrary(
     private val files: MediaFiles,
     private val stamps: WrittenStamps,
+    private val guard: WriteGuard,
     private val settle: suspend (Long) -> Unit = { delay(it) },
     private val pause: suspend (Long) -> Unit = { delay(it) },
 ) : Library {
@@ -212,10 +228,13 @@ class MediaLibrary(
             when {
                 now == null -> WriteResult.GONE
                 now != result.stamp -> WriteResult.CHANGED
-                else -> edit(result, descriptor)
+                else -> guarded(result, descriptor, now)
             }
         }
-        if (written == WriteResult.WRITTEN) keepStampOfWrite(uri, result.stamp)
+        // A restored file has a new stamp too, and it is the app's own doing, not a change.
+        if (written == WriteResult.WRITTEN || written == WriteResult.FAILED) {
+            keepStampOfWrite(uri, result.stamp)
+        }
         return written
     }
 
@@ -239,6 +258,41 @@ class MediaLibrary(
             if (attempt < STAMP_TRIES) settle(STAMP_RETRY_MS)
         }
         stamps.keep(uri, after)
+    }
+
+    /**
+     * The edit between the copy and the check. The row of the copy is written before the edit
+     * starts and goes after the check passed; when the edit throws (a failure, or a cancel), or the
+     * check does not pass, the copy is written back through the same descriptor. A refusal of the
+     * core leaves the file alone, so there is nothing to write back.
+     */
+    private fun guarded(
+        result: SongResult,
+        descriptor: ParcelFileDescriptor,
+        at: FileStamp,
+    ): WriteResult {
+        val ticket = guard.begin(result.song.uri, descriptor, at) ?: return WriteResult.NO_ROOM
+        val written =
+            try {
+                edit(result, descriptor)
+            } catch (e: CancellationException) {
+                ticket.restore(descriptor)
+                throw e
+            }
+        return when {
+            written == WriteResult.UNSUPPORTED -> {
+                ticket.untouched()
+                written
+            }
+            written == WriteResult.WRITTEN && guard.checks(ticket, descriptor, result.lyrics) -> {
+                ticket.done()
+                written
+            }
+            else -> {
+                ticket.restore(descriptor)
+                WriteResult.FAILED
+            }
+        }
     }
 
     private fun edit(result: SongResult, descriptor: ParcelFileDescriptor): WriteResult =

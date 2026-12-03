@@ -44,6 +44,7 @@ class ListControllerTest {
     private val runs = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private var scanGate: CompletableDeferred<Unit>? = null
     private var scans = 0
+    private var short = false
     private var cancels = 0
     private var syncs = 0
     private val refusals = mutableListOf<SetupStep>()
@@ -62,6 +63,7 @@ class ListControllerTest {
                     queued = { emptySet<Uri>() },
                     settings = { SettingsSnapshot() },
                     steps = { steps },
+                    storageShort = { short },
                 ),
             builder = ListStateBuilder({ _, _ -> Memory.New }),
             fold = fold,
@@ -83,6 +85,14 @@ class ListControllerTest {
         val state = controller.state.value!!
         assertEquals(2, state.newSongs.single().rows.size)
         assertEquals(1, state.existing.summary.songs)
+    }
+
+    @Test
+    fun theShortStorageIsReadWithEveryBuild() {
+        assertFalse(controller.state.value!!.storageShort)
+        short = true
+        controller.reload()
+        assertTrue(controller.state.value!!.storageShort)
     }
 
     @Test

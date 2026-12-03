@@ -35,6 +35,8 @@ class ListSources(
     val steps: () -> List<StepStatus>,
     /** How many songs wait for their check; 0 by default. */
     val toCheck: () -> Int = { 0 },
+    /** Whether the last write was refused for lack of room; false by default. */
+    val storageShort: () -> Boolean = { false },
 )
 
 /**
@@ -165,6 +167,7 @@ class ListController(
                 onlyMissing = onlyMissing.value,
                 existingFolded = fold.existingFolded,
                 toCheck = sources.toCheck(),
+                storageShort = sources.storageShort(),
             ),
         )
 }

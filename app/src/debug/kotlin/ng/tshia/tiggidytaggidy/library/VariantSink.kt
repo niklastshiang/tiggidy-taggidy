@@ -8,7 +8,11 @@ import ng.tshia.tiggidytaggidy.debug.debugSinkSwitch
 fun variantSongSink(context: Context): SongSink? =
     if (debugSinkSwitch(context).on) {
         DebugSongSink(
-            MediaLibrary(MediaStoreFiles(context), SongQueue(QueueDatabase.shared(context))),
+            MediaLibrary(
+                MediaStoreFiles(context),
+                SongQueue(QueueDatabase.shared(context)),
+                writeGuard(context),
+            ),
         )
     } else {
         null
