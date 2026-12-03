@@ -33,7 +33,8 @@ public, no token. Total about 441 MB.
   failed with reason), `consent()` recorded once, `download()` as a WorkManager job on an unmetered
   network (the same rule as the library job), resumable with HTTP `Range`, checked with SHA-256
   before it counts as ready (a wrong hash deletes the file and reports it), stored in
-  `filesDir/models/`. `delete()` frees the space. No download without consent.
+  `filesDir/models/`. `delete()` frees the space and takes the consent back (owner, 2026-12-03: after "Delete models"
+  nothing waits for Wi-Fi). No download without consent.
 - **Rust `models` (`core/src/models/`):** `Session::open(path)` for each model through `ort` with
   `load-dynamic` on the `libonnxruntime.so` from the official AAR; settings from the spike (CPU,
   4 threads; the lean-memory switches for Demucs); `run_mms(&[f32]) -> Logits` and

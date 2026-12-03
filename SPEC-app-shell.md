@@ -32,7 +32,8 @@ opens the dialog or the system page (`library`'s `PermissionState` and intents, 
 "Setup"):
 
 1. `READ_MEDIA_AUDIO`; 2. `ACCESS_MEDIA_LOCATION` (the text says that Android asks for "Photos and
-videos" here, library-5 on the phone); 3. `MANAGE_MEDIA` (on GrapheneOS its own dialog comes
+videos" here, library-5 on the phone, and to choose "Allow all" there: the dialog also offers
+limited access, which is not tested with this app; owner, 2026-12-03); 3. `MANAGE_MEDIA` (on GrapheneOS its own dialog comes
 first); 4. `POST_NOTIFICATIONS`; 5. on GrapheneOS only: the Network permission, and the hint that
 Storage Scopes does not work with this app; 6. the battery setting "Unrestricted" (SPEC-pipeline
 decision 1); 7. the consent to the model download, with its size (441 MB) and "Wi-Fi only"
@@ -125,7 +126,11 @@ missing item of the bar is marked as in the list. "Retry" shows for a song whose
   teal, green, orange, graphite) are gone; a stored one becomes the own colour's nearest block.
   The quality tints and the notice's amber stay as they are in all of them.
 - **Models:** a row per model (the aligner, the vocal separation) with its state and size and
-  "Download" (with the consent); one button below them, "Delete models", deletes all of them
+  "Download" (with the consent); one button below them, "Delete models", asks first ("Delete the lyrics models? 441 MB are
+  freed. Lyrics cannot be synchronised on the phone until they are downloaded again.", Delete or
+  Cancel) and then deletes all of them and takes the consent back, so the rows read "Not
+  downloaded" with "Download" and nothing is followed or fetched until the user asks again
+  (owner, 2026-12-03)
   (owner, 2026-12-02: one button, since the alignment needs both).
 - **Setup:** the list of requirements with their state, to fix one later.
 
@@ -153,6 +158,17 @@ missing item of the bar is marked as in the list. "Retry" shows for a song whose
 - **The index is refreshed** when a run of `library`'s job finds new or changed rows, after
   `pipeline` writes a song, and when the app comes to the front (rows whose stamp changed since
   they were read). Gone songs leave the index.
+- **The open screens follow a run** (owner, 2026-12-03; found on the phone: a new song that
+  needed no alignment showed only after the app was left and opened again, and the song view
+  kept "Queued for the next run" after the run was over). When a run of `library`'s job ends
+  (the periodic one, the one a new file starts, "Synchronise now", Retry's) and when the
+  alignment service finishes a song, the list and an open song view read their state again,
+  without the app being left. One signal inside the app's process is enough; a run in a process
+  without a screen has nobody to tell.
+- **An empty list says why** (owner, 2026-12-03): while a requirement the reading needs is
+  missing, nothing is read (SPEC-library), so a list without songs shows under the notices
+  "Songs are read as soon as everything above is allowed." With every requirement met and still
+  no song: "No songs in Music or Download yet."
 - **Texts:** in string resources, English and German (decision 7); the notification texts of
   `library` and `pipeline` move into the same resources.
 
