@@ -217,6 +217,16 @@ class ModelDownloadWorkerTest {
     }
 
     @Test
+    fun cancelStopsTheWaitingJob() {
+        val scheduler = ModelDownloadScheduler(manager, store)
+        store.consent()
+        scheduler.enqueue()
+        scheduler.cancel()
+        val info = manager.getWorkInfosForUniqueWork(ModelDownloadScheduler.WORK).get().single()
+        assertEquals(androidx.work.WorkInfo.State.CANCELLED, info.state)
+    }
+
+    @Test
     fun theFactoryBuildsOnlyTheDownloadWorker() {
         build()
         val factory = ModelDownloadWorkerFactory(context, served)

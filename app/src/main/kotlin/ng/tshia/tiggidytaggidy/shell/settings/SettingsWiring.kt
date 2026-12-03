@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.models.Manifest
+import ng.tshia.tiggidytaggidy.models.ModelDownloadScheduler
 import ng.tshia.tiggidytaggidy.models.modelStore
 import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
 import ng.tshia.tiggidytaggidy.shell.setup.consentToModels
@@ -50,7 +51,11 @@ fun settingsController(
                     LibraryScheduler(WorkManager.getInstance(app)).changeInterval(intervals, it)
                 },
                 download = { consentToModels(app) },
-                deleteModels = { models.delete() },
+                deleteModels = {
+                    // The job first, so it cannot write a part file after the delete.
+                    ModelDownloadScheduler(WorkManager.getInstance(app), models).cancel()
+                    models.delete()
+                },
             ),
         fixes = FixTracker(steps, setup::recordRefusal),
     )

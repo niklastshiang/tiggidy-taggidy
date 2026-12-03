@@ -327,6 +327,9 @@
     <string name="settings_model_delete">Modelle löschen</string>
     <string name="settings_consent_title">Songtext-Modelle laden?</string>
     <string name="settings_consent_text">%1$s, nur über WLAN. Das Laden beginnt, sobald ein WLAN da ist.</string>
+    <string name="settings_delete_title">Songtext-Modelle löschen?</string>
+    <string name="settings_delete_text">%1$s werden frei. Songtexte lassen sich erst wieder auf dem Handy synchronisieren, wenn die Modelle neu geladen sind.</string>
+    <string name="settings_delete_confirm">Löschen</string>
     <string name="settings_setup_title">Einrichtung</string>
     <string name="settings_requirement_done">Erledigt</string>
     <string name="settings_requirement_battery">Akku</string>

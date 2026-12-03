@@ -22,7 +22,7 @@ class SettingsActions(
     val changeInterval: (CheckInterval) -> Unit,
     /** Records the consent and schedules the model download (Wi-Fi only). */
     val download: () -> Unit,
-    /** Deletes every model file. */
+    /** Cancels the download job, deletes every model file and takes the consent back. */
     val deleteModels: () -> Unit,
 )
 

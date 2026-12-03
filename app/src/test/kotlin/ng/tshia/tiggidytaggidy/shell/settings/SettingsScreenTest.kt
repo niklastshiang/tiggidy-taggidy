@@ -419,9 +419,53 @@ class SettingsScreenTest {
         compose.onNodeWithText("${size(356_188_273L)} · Ready").assertExists()
         compose.onNodeWithText("${size(85_126_406L)} · Not downloaded").assertExists()
         compose.onNodeWithText("Delete models").performClick()
+        compose.onNodeWithText("Delete").performClick()
         compose.onNodeWithText("Download").performClick()
         assertEquals(1, deletes)
         assertEquals(1, downloads)
+    }
+
+    @Test
+    fun deleteModelsAsksFirstAndCancelDeletesNothing() {
+        show(state())
+        compose.onNodeWithText("Delete models").performClick()
+        assertEquals(0, deletes)
+        compose.onNodeWithText("Delete the lyrics models?").assertExists()
+        compose
+            .onNodeWithText(
+                "${size(state().modelBytes)} are freed. Lyrics cannot be synchronised on the " +
+                    "phone until they are downloaded again.",
+            )
+            .assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+        assertEquals(0, deletes)
+        compose.onAllNodesWithText("Delete the lyrics models?").assertCountEquals(0)
+    }
+
+    @Test
+    fun confirmingTheDialogDeletesOnce() {
+        show(state())
+        compose.onNodeWithText("Delete models").performClick()
+        compose.onNodeWithText("Delete").performClick()
+        assertEquals(1, deletes)
+        compose.onAllNodesWithText("Delete the lyrics models?").assertCountEquals(0)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
+    fun theGermanDeleteDialogSpeaksGerman() {
+        show(state())
+        compose.onNodeWithText("Modelle löschen").performClick()
+        compose.onNodeWithText("Songtext-Modelle löschen?").assertExists()
+        compose
+            .onNodeWithText(
+                "${size(state().modelBytes)} werden frei. Songtexte lassen sich erst wieder " +
+                    "auf dem Handy synchronisieren, wenn die Modelle neu geladen sind.",
+            )
+            .assertExists()
+        compose.onNodeWithText("Abbrechen").assertExists()
+        compose.onNodeWithText("Löschen").performClick()
+        assertEquals(1, deletes)
     }
 
     @Test
@@ -436,6 +480,7 @@ class SettingsScreenTest {
         compose.onAllNodesWithText("Download").assertCountEquals(0)
         compose.onAllNodesWithText("Delete models").assertCountEquals(1)
         compose.onNodeWithText("Delete models").performClick()
+        compose.onNodeWithText("Delete").performClick()
         assertEquals(1, deletes)
     }
 

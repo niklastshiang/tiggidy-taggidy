@@ -327,6 +327,9 @@
     <string name="settings_model_delete">Delete models</string>
     <string name="settings_consent_title">Download the lyrics models?</string>
     <string name="settings_consent_text">%1$s, over Wi-Fi only. The download starts as soon as a Wi-Fi network is there.</string>
+    <string name="settings_delete_title">Delete the lyrics models?</string>
+    <string name="settings_delete_text">%1$s are freed. Lyrics cannot be synchronised on the phone until they are downloaded again.</string>
+    <string name="settings_delete_confirm">Delete</string>
     <string name="settings_setup_title">Setup</string>
     <string name="settings_requirement_done">Done</string>
     <string name="settings_requirement_battery">Battery</string>

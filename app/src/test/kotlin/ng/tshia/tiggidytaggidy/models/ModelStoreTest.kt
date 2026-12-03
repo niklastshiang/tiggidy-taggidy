@@ -376,14 +376,14 @@ class ModelStoreTest {
     }
 
     @Test
-    fun deleteRemovesEverythingAndKeepsConsent() {
+    fun deleteRemovesEverythingAndTakesTheConsentBack() {
         val s = store()
         s.consent()
         s.download(FakeSource(data, breakAfter = 3_000))
         s.delete()
         assertEquals(0, dir.list()!!.size)
         assertTrue(s.state().values.all { it == FileState.Missing })
-        assertTrue(s.hasConsent)
+        assertFalse(s.hasConsent)
         assertNull(s.readyPath("small.json"))
     }
 

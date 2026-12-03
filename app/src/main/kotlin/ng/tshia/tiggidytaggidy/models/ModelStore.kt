@@ -79,13 +79,16 @@ class ModelStore(
         return finalFile(file).takeIf { stateOf(file) == FileState.Ready }
     }
 
-    /** Removes every model file and part and the failures; consent stays. */
+    /** Removes every model file and part and the failures, and takes the consent back. */
     fun delete() {
         manifest.files.forEach {
             finalFile(it).delete()
             partFile(it).delete()
         }
-        prefs.edit { manifest.files.forEach { remove(failureKey(it)) } }
+        prefs.edit {
+            manifest.files.forEach { remove(failureKey(it)) }
+            remove(CONSENT_KEY)
+        }
     }
 
     /**

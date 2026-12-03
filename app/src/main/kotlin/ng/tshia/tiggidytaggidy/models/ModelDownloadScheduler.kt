@@ -29,6 +29,11 @@ class ModelDownloadScheduler(
         return true
     }
 
+    /** Cancels a waiting or running download job. */
+    fun cancel() {
+        workManager.cancelUniqueWork(WORK)
+    }
+
     companion object {
         /** Unique name of the download job. */
         const val WORK = "models-download"

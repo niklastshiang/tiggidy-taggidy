@@ -197,7 +197,7 @@ class ModelsDebugTest {
     }
 
     @Test
-    fun deleteCancelsTheJobAndFreesTheFiles() {
+    fun deleteCancelsTheJobFreesTheFilesAndTakesTheConsentBack() {
         store.consent()
         controller().perform(ModelsAction.DOWNLOAD)
         putReady("mms.onnx")
@@ -207,7 +207,7 @@ class ModelsDebugTest {
             lines,
         )
         assertEquals(WorkInfo.State.CANCELLED, job().single().state)
-        assertTrue(store.hasConsent)
+        assertFalse(store.hasConsent)
     }
 
     @Test

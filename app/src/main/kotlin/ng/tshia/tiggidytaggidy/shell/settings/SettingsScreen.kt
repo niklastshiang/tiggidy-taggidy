@@ -65,8 +65,8 @@ import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
  * connected button group, the colours as a connected button group with the own colour's picker, the
  * work settings with the check interval, the models and the setup's requirements. Stateless: every
  * change is reported at once ([onBar], [onGrouping], …); only the unreleased slider position and
- * the consent dialog are kept here. [onDownload] is called when the user agreed (at once when
- * [SettingsState.modelsConsented], else after the dialog).
+ * the consent and delete dialogs are kept here. [onDownload] is called when the user agreed (at
+ * once when [SettingsState.modelsConsented], else after the dialog).
  */
 @Composable
 fun SettingsScreen(
@@ -86,6 +86,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     var asking by rememberSaveable { mutableStateOf(false) }
+    var deleting by rememberSaveable { mutableStateOf(false) }
     Column(
         modifier
             .fillMaxSize()
@@ -176,7 +177,7 @@ fun SettingsScreen(
             }
             if (state.modelsOnDisk) {
                 TextButton(
-                    onClick = onDeleteModels,
+                    onClick = { deleting = true },
                     Modifier.align(Alignment.End).padding(end = 8.dp).heightIn(min = 44.dp),
                 ) {
                     Text(
@@ -192,6 +193,29 @@ fun SettingsScreen(
         Card {
             for (status in state.requirements) RequirementRow(status, onFix)
         }
+    }
+    if (deleting) {
+        val size = Formatter.formatShortFileSize(LocalContext.current, state.modelBytes)
+        AlertDialog(
+            onDismissRequest = { deleting = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        deleting = false
+                        onDeleteModels()
+                    },
+                ) {
+                    Text(stringResource(R.string.settings_delete_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleting = false }) {
+                    Text(stringResource(R.string.list_cancel))
+                }
+            },
+            title = { Text(stringResource(R.string.settings_delete_title)) },
+            text = { Text(stringResource(R.string.settings_delete_text, size)) },
+        )
     }
     if (asking) {
         val size = Formatter.formatShortFileSize(LocalContext.current, state.modelBytes)

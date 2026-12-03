@@ -88,7 +88,32 @@ class SettingsWiringTest {
     }
 
     @Test
+    fun deleteTakesTheConsentBackCancelsTheDownloadAndDownloadAsksAgain() {
+        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        val controller = controller()
+        controller.download()
+        assertTrue(controller.state.value!!.modelsConsented)
+        controller.deleteModels()
+        assertFalse(modelStore(app).hasConsent)
+        assertFalse(controller.state.value!!.modelsConsented)
+        val work =
+            WorkManager.getInstance(app)
+                .getWorkInfosForUniqueWork(ModelDownloadScheduler.WORK)
+                .get()
+        assertTrue(work.all { it.state == androidx.work.WorkInfo.State.CANCELLED })
+        controller.download()
+        assertTrue(modelStore(app).hasConsent)
+        assertTrue(
+            WorkManager.getInstance(app)
+                .getWorkInfosForUniqueWork(ModelDownloadScheduler.WORK)
+                .get()
+                .any { !it.state.isFinished },
+        )
+    }
+
+    @Test
     fun deleteRemovesTheModelFilesAndTheStateShowsThemMissing() {
+        WorkManagerTestInitHelper.initializeTestWorkManager(app)
         val dir = File(app.filesDir, "models").also { it.mkdirs() }
         File(dir, "htdemucs.onnx").writeText("x")
         val controller = controller()
