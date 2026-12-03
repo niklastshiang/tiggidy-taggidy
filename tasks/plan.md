@@ -119,6 +119,22 @@ the screens, the emulator checkpoint and the phone.
 - [x] app-shell-27: the settings' "Undo" section: room and "Delete undo data"
 - [ ] Checkpoint undo: the spec's success criteria on the Pixel 6; real files from several sources
 
+### Release 2: a louder look (SPEC-expressive-look, approved by the owner on 2026-12-03)
+Numbers in brackets are the spec's items. Each task ends with its screens read on the Pixel 6.
+- [x] app-shell-28: the building blocks: type roles, shapes in one call, segmented rows, the
+      56 dp button with pressed corners, the motion rule's switch ("remove animations") (1-4, 7)
+- [x] app-shell-29: the cookie shape through graphics-shapes; `TiggidyLoading` (5, 6)
+- [ ] app-shell-30: the list's loud top and the progress card (8, 9)
+- [ ] app-shell-31: the current group as large cards, the others as segmented rows, group
+      headers (10, 11)
+- [ ] app-shell-32: a song becoming done; the press; rows changing place (12-14)
+- [ ] app-shell-33: the song view: cover, hero title, bar, lyrics card, tags, cards (16-20, 23)
+- [ ] app-shell-34: opening a song: the shared cover (21)
+- [ ] app-shell-35: the settings, lightly (22)
+- [ ] spike cover-colours: three ways on twenty covers, RESULTS.md for the owner (choice 2)
+- [ ] app-shell-36: colours from the cover, as the owner picks from the spike (15)
+- [ ] Checkpoint louder look: the spec's success criteria on the Pixel 6
+
 ### Checkpoint: Complete
 - [x] Every success criterion of SPEC-app-shell, SPEC-quality and the delta specs checked
       (2026-12-03; criterion 3, the first scan of 724 songs, is open: the Pixel 6 holds ten

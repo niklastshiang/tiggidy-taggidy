@@ -1,10 +1,11 @@
 # Delta spec: a louder look — the list, the song view and, lightly, the settings
 
-Status: draft, put to the owner on 2026-12-03. Not approved; nothing is built.
+Status: approved by the owner on 2026-12-03 ("passt"), with Claude's five choices below and the
+settings' drawing. Being built (`tasks/plan.md`).
 Intent: `docs/intent/expressive-look.md` (confirmed by the owner on 2026-12-03). Evaluation:
 `docs/evaluation-expressive-look.md`. Drawings: `docs/drawings/expressive/` (five screens,
-approved by the owner on 2026-12-03, "Neues Design gefällt mir"; the settings' drawing was added
-after that and is still to be looked at).
+approved by the owner on 2026-12-03, "Neues Design gefällt mir"; the settings' drawing with the
+spec, "passt").
 
 Changes the shipped module `app-shell` only: how the list, the song view and the settings look
 and move. For release 2, after undo.
@@ -19,8 +20,8 @@ sheets (owner, 2026-12-03; backlog).
 
 1. **Type.** Three new roles on top of today's: *hero* (the list's and the settings' title 45 sp
    weight 800; the song's title 52 sp weight 820; both in `primary`), *card title* (22 sp weight
-   720, the week's cards) and *section title* (20 to 24 sp weight 720, in `primary`). Roboto
-   Flex as today. A hero title that does not fit in two lines shrinks in steps to 34 sp, then
+   720, the week's cards) and *section title* (20 to 24 sp weight 720, in `primary`). The
+   platform's font as today (the drawings' Roboto Flex is not bundled). A hero title that does not fit in two lines shrinks in steps to 34 sp, then
    ends with an ellipsis; this is tested in native graphics mode (CLAUDE.md).
 2. **Shape.** Corners follow the drawings: 32 dp for the week's cards, 36 dp for the progress
    card and the lyrics card, 28 dp for cards and outer row corners, 6 dp for the inner corners
@@ -42,9 +43,11 @@ sheets (owner, 2026-12-03; backlog).
    in the song view.
 6. **Loading indicator.** material3's `LoadingIndicator` (still
    `@ExperimentalMaterial3ExpressiveApi` in 1.5.0, seen in the artifact) behind one composable
-   of our own, `TiggidyLoading`, the only place that opts in. It replaces the round progress
-   indicators of the first scan's and the song view's loading states. Where the app knows how
-   far it is (the progress card), the wavy line stays.
+   of our own, `TiggidyLoading`, the only place that opts in. It is shown where the app waits
+   without knowing how long: the first scan before the count is known (today a wavy line
+   without progress), and beside a song's lyrics line while that song is being aligned. Where
+   the app knows how far it is (the scan's count, the progress card), the wavy line stays.
+   (Corrected on 2026-12-03: the app has no round progress indicator to replace.)
 7. **Motion, the rule.** Every animation below runs only for an event the owner sees: a tap, a
    screen opening, a song becoming done while the list is on screen. A rebuild of a screen's
    state from the background moves nothing with animation. When the system's "remove

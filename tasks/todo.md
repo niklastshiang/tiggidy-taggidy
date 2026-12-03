@@ -2250,3 +2250,19 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
 - [ ] When Google's developer verification is announced for Germany: decide on registering
       (ADR 0001).
 - [ ] When the app works: make the repository public, after the history check in ADR 0005.
+
+## Release 2: a louder look (SPEC-expressive-look)
+
+- [x] app-shell-28 (2026-12-03): `shell/parts/Loud.kt`: `HeroText` (45, 40, 34 sp, the largest
+      that fits two lines, else 34 sp with an ellipsis; measured with a `TextMeasurer`, so the
+      chosen size can be read in a test), `segmentedCorners` / `segmentedShape`, `MainButton`
+      (56 dp, corners 28 to 16 dp while pressed), `motionAllowed` (animator duration scale 0 =
+      no motion). Six tests in native graphics mode, all red against stubs first.
+      `TextLayoutResult.hasVisualOverflow` is true for every text narrower than its maximum
+      width; the fit is judged by `didOverflowHeight`.
+- [x] app-shell-29 (2026-12-03): `CookieShape(progress)` through `androidx.graphics.shapes`
+      (named in the catalog at the version material3 brings, 1.0.1), centred and scaled around
+      its centre (a fit to the bounds squashes nine lobes); `TiggidyLoading` around
+      material3's `LoadingIndicator`, the only opt-in. Four tests, red against stubs first.
+      Not yet on a screen, so nothing to read on the phone; that comes with app-shell-30.
+

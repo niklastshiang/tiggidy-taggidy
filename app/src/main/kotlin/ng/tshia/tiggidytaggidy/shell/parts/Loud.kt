@@ -1,0 +1,150 @@
+package ng.tshia.tiggidytaggidy.shell.parts
+
+import android.content.Context
+import android.provider.Settings
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+
+/** The sizes a hero title tries, largest first (SPEC-expressive-look, 1). */
+internal val HeroSteps: List<TextUnit> = listOf(45.sp, 40.sp, 34.sp)
+
+private val InnerCorner = 6.dp
+
+/** The corners of one segmented row: [top] and [bottom], each for both of its sides. */
+data class RowCorners(val top: Dp, val bottom: Dp)
+
+/**
+ * The corners of row [index] of [count] in a group of segmented rows (SPEC-expressive-look, 3):
+ * [outer] where the group begins and ends, 6 dp between rows.
+ */
+fun segmentedCorners(index: Int, count: Int, outer: Dp = 28.dp): RowCorners =
+    RowCorners(
+        top = if (index == 0) outer else InnerCorner,
+        bottom = if (index == count - 1) outer else InnerCorner,
+    )
+
+/** [segmentedCorners] as a shape. */
+fun segmentedShape(index: Int, count: Int, outer: Dp = 28.dp): Shape =
+    segmentedCorners(index, count, outer).let {
+        RoundedCornerShape(it.top, it.top, it.bottom, it.bottom)
+    }
+
+/**
+ * Whether animations may run (SPEC-expressive-look, 7): not when the system's "remove animations"
+ * is on, which sets the animator duration scale to 0.
+ */
+fun motionAllowed(context: Context): Boolean =
+    Settings.Global.getFloat(
+        context.contentResolver,
+        Settings.Global.ANIMATOR_DURATION_SCALE,
+        1f,
+    ) > 0f
+
+/**
+ * A screen's title as hero type: in `primary`, on at most two lines, in the largest of [steps] that
+ * fits the width; when none fits, the smallest with an ellipsis.
+ */
+@Composable
+fun HeroText(
+    text: String,
+    modifier: Modifier = Modifier,
+    steps: List<TextUnit> = HeroSteps,
+    weight: Int = 800,
+) {
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier) {
+        val style = { size: TextUnit ->
+            TextStyle(
+                fontSize = size,
+                lineHeight = size * HERO_LINE,
+                fontWeight = FontWeight(weight),
+                letterSpacing = (-0.02).em,
+            )
+        }
+        val fits = { size: TextUnit ->
+            val measured =
+                measurer.measure(
+                    text,
+                    style(size),
+                    maxLines = HERO_LINES,
+                    constraints = Constraints(maxWidth = constraints.maxWidth),
+                )
+            // Too tall for two lines: the next size down.
+            !measured.didOverflowHeight
+        }
+        val size = steps.firstOrNull(fits) ?: steps.last()
+        Text(
+            text,
+            Modifier.semantics { heading() },
+            color = MaterialTheme.colorScheme.primary,
+            style = style(size),
+            maxLines = HERO_LINES,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+private const val HERO_LINES = 2
+private const val HERO_LINE = 1.12f
+
+/**
+ * A card's main action (SPEC-expressive-look, 4): 56 dp high with 28 dp corners that go to 16 dp
+ * while pressed.
+ */
+@Composable
+fun MainButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    container: Color = MaterialTheme.colorScheme.primary,
+    content: Color = MaterialTheme.colorScheme.onPrimary,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val target = if (pressed) 16.dp else 28.dp
+    val corner by
+        if (motionAllowed(LocalContext.current)) {
+            animateDpAsState(target, MaterialTheme.motionScheme.fastSpatialSpec(), label = "corner")
+        } else {
+            rememberUpdatedState(target)
+        }
+    Button(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 56.dp),
+        shape = RoundedCornerShape(corner),
+        colors = ButtonDefaults.buttonColors(containerColor = container, contentColor = content),
+        contentPadding = PaddingValues(horizontal = 26.dp),
+        interactionSource = interaction,
+    ) {
+        Text(text, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight(650))
+    }
+}

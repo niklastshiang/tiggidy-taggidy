@@ -23,5 +23,5 @@ placeholders, the covers plain tiles. Every text is a first wording.
 Five screens for `SPEC-expressive-look.md`, copied from the private design canvas
 (https://claude.ai/artifact/FvNWhmGhNyxzqez3kDRrXv) on 2026-12-03: `ListQuiet.dc.html` and
 `ListLoud.dc.html` (the owner chose the loud top), `Song.dc.html` (colours from the cover),
-`SongNoCover.dc.html`, `Settings.dc.html`. The owner approved the first four on 2026-12-03; the
-settings' drawing was added afterwards. Motion is not drawn; it is in the spec.
+`SongNoCover.dc.html`, `Settings.dc.html`. The owner approved the first four on 2026-12-03 and the
+settings' drawing with the spec on the same day. Motion is not drawn; it is in the spec.
