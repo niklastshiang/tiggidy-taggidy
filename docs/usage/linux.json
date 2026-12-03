@@ -94,14 +94,21 @@
       }
     },
     "2026-12-03": {
-      "active_minutes": 139,
+      "active_minutes": 290,
       "models": {
+        "<synthetic>": {
+          "responses": 1,
+          "input": 0,
+          "output": 0,
+          "cache_read": 0,
+          "cache_write": 0
+        },
         "claude-fable-5-2": {
-          "responses": 283,
-          "input": 574,
-          "output": 266448,
-          "cache_read": 58383006,
-          "cache_write": 1252257
+          "responses": 546,
+          "input": 1120,
+          "output": 640630,
+          "cache_read": 116426825,
+          "cache_write": 2330209
         }
       }
     }
