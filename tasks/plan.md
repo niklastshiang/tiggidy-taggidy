@@ -117,7 +117,8 @@ the screens, the emulator checkpoint and the phone.
 - [x] app-shell-25: the song view's "Take back change" and its results
 - [x] app-shell-26: the list's "Take back the last run"; "taken back" in the list
 - [x] app-shell-27: the settings' "Undo" section: room and "Delete undo data"
-- [ ] Checkpoint undo: the spec's success criteria on the Pixel 6; real files from several sources
+- [x] Checkpoint undo: the spec's success criteria on the Pixel 6; real files from several sources
+      (2026-12-03, `tasks/todo.md`)
 
 ### Release 2: a louder look (SPEC-expressive-look, approved by the owner on 2026-12-03)
 Numbers in brackets are the spec's items. Each task ends with its screens read on the Pixel 6.
@@ -130,7 +131,7 @@ Numbers in brackets are the spec's items. Each task ends with its screens read o
 - [ ] app-shell-32: a song becoming done; the press; rows changing place (12-14)
 - [x] app-shell-33: the song view: cover, hero title, bar, lyrics card, tags, cards (16-20, 23)
 - [ ] app-shell-34: opening a song: the shared cover (21)
-- [ ] app-shell-35: the settings, lightly (22)
+- [x] app-shell-35: the settings, lightly (22)
 - [ ] spike cover-colours: three ways on twenty covers, RESULTS.md for the owner (choice 2)
 - [ ] app-shell-36: colours from the cover, as the owner picks from the spike (15)
 - [ ] Checkpoint louder look: the spec's success criteria on the Pixel 6

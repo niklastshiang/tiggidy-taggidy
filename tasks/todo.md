@@ -2275,9 +2275,10 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       red first. Two findings: a rounded, clipped row does not take a touch outside its
       rounding, so the tests' corner tap moved inwards (`clickTopLeft`); the compact row keeps
       the artist's line (spec 10 corrected).
-      **Not yet seen on the Pixel 6** (both tasks): the phone was checking the undo test files'
-      lyrics, and an install would have stopped that. To do before the owner is told they are
-      done.
+      Seen on the Pixel 6 on 2026-12-03 (German, light and dark): the title, the filled
+      filter, the cards of this week, the compact rows inside the existing songs' card. The
+      progress card was not on screen (nothing was being aligned); it is read at the
+      checkpoint.
 - [x] app-shell-33 (2026-12-03): the song view: the cover's bottom corners 44 dp, back 56 dp,
       a song without a cover as the cookie with "No cover yet" (only when the song has none,
       not while one loads); the title as hero type from 52 sp; the strip 14 dp; the lyrics card
@@ -2288,5 +2289,25 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       and both themes (red against a stub colour); `SongLoudTest` in native graphics mode
       (long title, long tag value) was green at once, a guard.
       Not built, for the owner: the drawing's heading "Tags" (a new text). The fill of the segments on opening (17) comes with
-      app-shell-32. **Not yet seen on the Pixel 6.**
+      app-shell-32. Seen on the Pixel 6 on 2026-12-03 (German): a FLAC with a
+      cover, an MP3 without (the cookie), "taken back" with Retry, the lyrics lines in the
+      dark theme, a gap among the tags in both themes.
+- [x] app-shell-35 (2026-12-03): the settings, lightly: the title as hero type beside a 56 dp
+      back button, section titles 20 sp, the bar's switches and the requirements as segmented
+      rows, the cards 28 dp, "Fix" and "Download" 48 dp. Three tests red first. Seen on the
+      Pixel 6 (German, light).
+- [x] Checkpoint undo (2026-12-03, Pixel 6, the build of 3ffd2e9). Criterion 2 on an MP3
+      (app-shell-25's record). Criterion 3: one run wrote four songs from three sources and
+      three containers (two FLAC and an M4A of the owner's, a CC MP3 that was aligned on the
+      phone); "Take back the last run" said "4 Songs zurückgenommen", and the SHA-256 of
+      Hero.flac (3f72d498…), Omen.m4a (9059f2bb…) and Bombs.mp3 (e21fa910…) are the ones from
+      before, their `.lrc` files gone, the rows read "Songtext: zurückgenommen". Criterion 4:
+      app-shell-27's record; after this run the settings say there are no undo data.
+      Not exercised on the phone: `CHANGED_OUTSIDE`. The fourth song (In Da Club.flac) had been
+      overwritten from outside with its original, which is the step's "before": the spec
+      counts that as taken back (3, first bullet), and it did. A file changed to something
+      else is covered by the library's tests only.
+      Seen on the way: the line with the last result ("1 Song zurückgenommen") stays under the
+      filter until the next result or until the app is closed. Not a criterion; for the owner.
+      Test files left on the phone in `Music/TiggidyTest/` ("Undo Test - …", six songs).
 

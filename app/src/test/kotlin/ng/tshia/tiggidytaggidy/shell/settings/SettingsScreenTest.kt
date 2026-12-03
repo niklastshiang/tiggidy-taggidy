@@ -11,6 +11,8 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -21,7 +23,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
@@ -32,6 +36,7 @@ import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -718,5 +723,53 @@ class SettingsScreenTest {
             .assertExists()
         compose.onNodeWithText("Rückgängig-Daten löschen").performScrollTo().performClick()
         compose.onNodeWithText("Rückgängig-Daten löschen?").assertExists()
+    }
+
+    private fun sizeOf(text: String): TextUnit {
+        val results = mutableListOf<TextLayoutResult>()
+        compose
+            .onNodeWithText(text, useUnmergedTree = true)
+            .fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult]
+            .action!!(results)
+        return results.single().layoutInput.style.fontSize
+    }
+
+    @Test
+    fun theTitleIsHeroTypeBackIs56dpAndTheSectionsHaveSectionTitles() {
+        show(state())
+        assertTrue(sizeOf("Settings") >= 34.sp)
+        compose.onNodeWithContentDescription("Back").assertHeightIsAtLeast(56.dp)
+        assertEquals(20.sp, sizeOf("Your bar"))
+        assertEquals(20.sp, sizeOf("Setup"))
+    }
+
+    @Test
+    fun theBarsSwitchesAreSegmentedRowsThreeDpApart() {
+        show(state())
+        val first = compose.onNodeWithText("Title").fetchSemanticsNode().boundsInRoot
+        val second = compose.onNodeWithText("Artist").fetchSemanticsNode().boundsInRoot
+        val gap = with(compose.density) { (second.top - first.bottom).toDp() }
+        assertEquals(3.dp, gap)
+    }
+
+    @Test
+    fun theRequirementsAreSegmentedRowsAndTheirButtonsAre48dp() {
+        show(state())
+        val names = listOf("Fix", "Download")
+        for (name in names) {
+            compose.onAllNodesWithText(name, useUnmergedTree = true)[0].assertHeightIsAtLeast(20.dp)
+        }
+        val fix =
+            compose.onAllNodes(hasText("Fix") and hasClickAction()).fetchSemanticsNodes().first()
+        val height = with(compose.density) { fix.size.height.toDp() }
+        assertTrue("Fix is $height high", height >= 48.dp)
+        val tagged = compose.onAllNodesWithTag("requirement").fetchSemanticsNodes()
+        assertEquals(6, tagged.size)
+        val between =
+            with(compose.density) {
+                (tagged[1].boundsInRoot.top - tagged[0].boundsInRoot.bottom).toDp()
+            }
+        assertEquals(3.dp, between)
     }
 }

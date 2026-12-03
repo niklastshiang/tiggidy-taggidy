@@ -39,7 +39,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -56,6 +59,8 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.nameRes
+import ng.tshia.tiggidytaggidy.shell.parts.HeroText
+import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.setup.texts
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
@@ -100,20 +105,13 @@ fun SettingsScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            IconButton(onClick = onBack, Modifier.size(48.dp)) {
+            IconButton(onClick = onBack, Modifier.size(56.dp)) {
                 Icon(
                     painterResource(R.drawable.ic_back),
                     contentDescription = stringResource(R.string.song_back),
                 )
             }
-            Text(
-                stringResource(R.string.title_settings),
-                Modifier.semantics { heading() },
-                fontSize = 30.sp,
-                lineHeight = 36.sp,
-                fontWeight = FontWeight(650),
-                letterSpacing = (-0.3).sp,
-            )
+            HeroText(stringResource(R.string.title_settings), Modifier.weight(1f))
         }
         Section(R.string.settings_bar_title, Modifier.padding(top = 12.dp, bottom = 2.dp))
         Text(
@@ -123,13 +121,14 @@ fun SettingsScreen(
             fontSize = 13.sp,
             lineHeight = 18.sp,
         )
-        Card {
-            for (switch in state.bar) {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            state.bar.forEachIndexed { index, switch ->
                 SwitchRow(
                     switch.item.label(),
                     switch.item.subLineText(state.coverQuality),
                     switch.on,
                     onChange = { onBar(switch.item, it) },
+                    shape = segmentedShape(index, state.bar.size),
                 )
             }
         }
@@ -222,8 +221,10 @@ fun SettingsScreen(
             }
         }
         Section(R.string.settings_setup_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
-        Card {
-            for (status in state.requirements) RequirementRow(status, onFix)
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            state.requirements.forEachIndexed { index, status ->
+                RequirementRow(status, onFix, segmentedShape(index, state.requirements.size))
+            }
         }
     }
     if (deletingUndo) {
@@ -314,9 +315,9 @@ private fun Section(title: Int, modifier: Modifier) {
         stringResource(title),
         modifier.padding(horizontal = 8.dp).semantics { heading() },
         color = MaterialTheme.colorScheme.primary,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        fontWeight = FontWeight(650),
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
+        fontWeight = FontWeight(720),
     )
 }
 
@@ -324,19 +325,33 @@ private fun Section(title: Int, modifier: Modifier) {
 private fun Card(content: @Composable () -> Unit) {
     Column(
         Modifier.fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(28.dp))
             .padding(vertical = 4.dp),
     ) {
         content()
     }
 }
 
-/** A row that reads as one switch: its title and sub-line, and the switch at the end. */
+/**
+ * A row that reads as one switch: its title and sub-line, and the switch at the end. With a [shape]
+ * it is a segmented row with its own surface (SPEC-expressive-look, 22); without, a row inside a
+ * card.
+ */
 @Composable
-private fun SwitchRow(title: String, sub: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(
+    title: String,
+    sub: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    shape: Shape? = null,
+) {
+    val surface =
+        if (shape == null) Modifier
+        else Modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)
     Row(
         Modifier.fillMaxWidth()
-            .heightIn(min = 52.dp)
+            .then(surface)
+            .heightIn(min = if (shape == null) 52.dp else 60.dp)
             .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
             .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -530,7 +545,7 @@ private fun ModelRowView(row: ModelRow, onDownload: () -> Unit) {
         if (row.condition != ModelCondition.Ready) {
             Button(
                 onClick = onDownload,
-                Modifier.heightIn(min = 44.dp),
+                Modifier.heightIn(min = 48.dp),
                 colors =
                     ButtonDefaults.buttonColors(
                         containerColor = colors.primaryContainer,
@@ -548,13 +563,15 @@ private fun ModelRowView(row: ModelRow, onDownload: () -> Unit) {
 }
 
 @Composable
-private fun RequirementRow(status: StepStatus, onFix: (StepStatus) -> Unit) {
+private fun RequirementRow(status: StepStatus, onFix: (StepStatus) -> Unit, shape: Shape) {
     val colors = MaterialTheme.colorScheme
     val texts = status.step.texts
     Row(
         Modifier.fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+            .testTag("requirement")
+            .background(colors.surfaceContainer, shape)
+            .heightIn(min = 60.dp)
+            .padding(start = 16.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -587,7 +604,7 @@ private fun RequirementRow(status: StepStatus, onFix: (StepStatus) -> Unit) {
         } else {
             Button(
                 onClick = { onFix(status) },
-                Modifier.heightIn(min = 44.dp),
+                Modifier.heightIn(min = 48.dp),
                 colors =
                     ButtonDefaults.buttonColors(
                         containerColor = colors.primaryContainer,
