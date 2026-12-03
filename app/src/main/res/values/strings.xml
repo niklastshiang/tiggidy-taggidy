@@ -114,6 +114,8 @@
     <string name="list_fix">Fix</string>
     <string name="list_download">Download</string>
     <string name="list_cancel">Cancel</string>
+    <string name="list_empty_waiting">Songs are read as soon as everything above is allowed.</string>
+    <string name="list_empty_none">No songs in Music or Download yet.</string>
     <string name="list_progress_title">Aligning lyrics · %1$d of %2$d</string>
     <string name="list_progress_description">Progress: %1$d%%</string>
 

@@ -99,6 +99,7 @@ class ListStateBuilder(
                         (song.origin == Origin.NEW || input.settings.workOnExisting)
                 } + if (input.settings.lyricsWanted) input.toCheck else 0,
             lyricsWanted = input.settings.lyricsWanted,
+            emptyReason = emptyReason(input),
             existing =
                 ExistingPart(
                     input.existingFolded,
@@ -107,6 +108,19 @@ class ListStateBuilder(
                 ),
         )
     }
+
+    /**
+     * Why there is no song, null when there is one. Nothing is read while a permission is missing
+     * (`LibraryRun`: `PermissionState.complete`); those are the steps with a requirement, so the
+     * battery and the models do not count.
+     */
+    private fun emptyReason(input: ListInput): EmptyReason? =
+        when {
+            input.songs.isNotEmpty() -> null
+            input.steps.any { !it.met && it.step.requirement != null } ->
+                EmptyReason.WAITING_FOR_PERMISSIONS
+            else -> EmptyReason.NO_SONGS
+        }
 
     /** What `pipeline` is doing with [song]'s lyrics, null when nothing or lyrics are not open. */
     private fun lyricsOf(song: IndexedSong, view: BarView, input: ListInput): LyricsLine? {

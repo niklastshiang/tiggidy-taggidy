@@ -47,6 +47,15 @@ data class ExistingPart(
 /** The progress card while the alignment service runs: song [n] of [m], [done] of [total] steps. */
 data class ProgressCard(val title: String, val n: Int, val m: Int, val done: Int, val total: Int)
 
+/** Why a list without any song is empty (SPEC-app-shell, *An empty list says why*). */
+enum class EmptyReason {
+    /** A requirement the reading needs is missing, so nothing is read yet. */
+    WAITING_FOR_PERMISSIONS,
+
+    /** Everything is allowed and the phone has no song in Music or Download. */
+    NO_SONGS,
+}
+
 /** Everything the list screen draws, top to bottom. */
 data class ListState(
     /** Missing requirements, each with what fixes it; "models not downloaded" is one of them. */
@@ -60,6 +69,8 @@ data class ListState(
     val waitingForAlignment: Int = 0,
     /** Whether synced lyrics are on the bar; without them nothing is looked up or aligned. */
     val lyricsWanted: Boolean = true,
+    /** Set only when the index holds no song at all. */
+    val emptyReason: EmptyReason? = null,
 )
 
 internal fun AligningNow.toCard() = ProgressCard(title, n, m, done, total)

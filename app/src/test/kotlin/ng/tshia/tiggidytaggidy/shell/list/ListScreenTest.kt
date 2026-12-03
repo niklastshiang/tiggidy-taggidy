@@ -204,6 +204,59 @@ class ListScreenTest {
         assertEquals(1, cancelled)
     }
 
+    private fun emptyState(reason: EmptyReason?) =
+        mainState()
+            .copy(
+                progress = null,
+                newSongs = emptyList(),
+                existing = emptyExisting,
+                emptyReason = reason,
+            )
+
+    @Test
+    fun anEmptyListWaitingForPermissionsSaysSoUnderTheNotices() {
+        show(
+            emptyState(EmptyReason.WAITING_FOR_PERMISSIONS)
+                .copy(notices = listOf(notice(SetupStep.READ_MEDIA_AUDIO))),
+        )
+        compose.onNodeWithText("Music access needed").assertExists()
+        compose
+            .onNodeWithText("Songs are read as soon as everything above is allowed.")
+            .assertExists()
+        compose.onAllNodesWithText("No songs in Music or Download yet.").assertCountEquals(0)
+    }
+
+    @Test
+    fun anEmptyListWithEverythingAllowedSaysThereAreNoSongs() {
+        show(emptyState(EmptyReason.NO_SONGS))
+        compose.onNodeWithText("No songs in Music or Download yet.").assertExists()
+        compose
+            .onAllNodesWithText("Songs are read as soon as everything above is allowed.")
+            .assertCountEquals(0)
+    }
+
+    @Test
+    fun aListWithSongsSaysNothingAboutBeingEmpty() {
+        show(mainState().copy(progress = null))
+        compose.onAllNodesWithText("No songs in Music or Download yet.").assertCountEquals(0)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
+    fun theGermanEmptyListSpeaksGerman() {
+        show(emptyState(EmptyReason.WAITING_FOR_PERMISSIONS))
+        compose
+            .onNodeWithText("Songs werden gelesen, sobald alles oben erlaubt ist.")
+            .assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
+    fun theGermanListWithoutSongsSaysThereAreNone() {
+        show(emptyState(EmptyReason.NO_SONGS))
+        compose.onNodeWithText("Noch keine Songs in Music oder Download.").assertExists()
+    }
+
     @Test
     fun theProgressCardRunsIndeterminateBeforeTheStepsAreKnown() {
         show(mainState().copy(progress = ProgressCard("Teardrop", 1, 3, 0, 0)))

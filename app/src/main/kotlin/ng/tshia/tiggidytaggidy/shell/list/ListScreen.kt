@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -104,6 +105,7 @@ fun ListScreen(
             items(state.notices, key = { "notice:${it.step}" }) {
                 Notice(it, state.waitingForAlignment, onFix)
             }
+            state.emptyReason?.let { reason -> item(key = "empty") { EmptyText(reason) } }
             state.progress?.let { card -> item(key = "progress") { ProgressCard(card, onCancel) } }
             newSongs(state, thumbnails, onOpenSong) { explained = it }
             existingSongs(state.existing, thumbnails, onOpenSong, onToggleExisting) {
@@ -208,4 +210,21 @@ internal fun CardBody(last: Boolean, content: @Composable () -> Unit) {
     ) {
         content()
     }
+}
+
+/** The sentence of a list without songs, under the notices. */
+@Composable
+private fun EmptyText(reason: EmptyReason) {
+    Text(
+        stringResource(
+            when (reason) {
+                EmptyReason.WAITING_FOR_PERMISSIONS -> R.string.list_empty_waiting
+                EmptyReason.NO_SONGS -> R.string.list_empty_none
+            },
+        ),
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        fontSize = 16.sp,
+        lineHeight = 24.sp,
+    )
 }

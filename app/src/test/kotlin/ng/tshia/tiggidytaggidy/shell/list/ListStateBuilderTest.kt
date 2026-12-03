@@ -415,4 +415,43 @@ class ListStateBuilderTest {
         val noLyrics = SettingsSnapshot(barItems = BarItem.entries - BarItem.SYNCED_LYRICS)
         assertFalse(builder.build(input(songs, settings = noLyrics)).lyricsWanted)
     }
+
+    private fun missing(step: SetupStep) = StepStatus(step, false, Fix.AppSettings)
+
+    @Test
+    fun withoutSongsAndAMissingPermissionTheListSaysItWaitsForThem() {
+        for (step in
+            listOf(
+                SetupStep.READ_MEDIA_AUDIO,
+                SetupStep.ACCESS_MEDIA_LOCATION,
+                SetupStep.MANAGE_MEDIA,
+                SetupStep.POST_NOTIFICATIONS,
+                SetupStep.NETWORK,
+            )) {
+            val state = builder.build(input(emptyList(), steps = listOf(missing(step))))
+            assertEquals(step.name, EmptyReason.WAITING_FOR_PERMISSIONS, state.emptyReason)
+        }
+    }
+
+    @Test
+    fun theModelsAndTheBatteryDoNotBlockTheReading() {
+        val steps = listOf(missing(SetupStep.BATTERY), missing(SetupStep.MODELS))
+        assertEquals(
+            EmptyReason.NO_SONGS,
+            builder.build(input(emptyList(), steps = steps)).emptyReason,
+        )
+    }
+
+    @Test
+    fun withEverythingAllowedAndNoSongTheListSaysThereAreNone() {
+        assertEquals(EmptyReason.NO_SONGS, build(emptyList()).emptyReason)
+    }
+
+    @Test
+    fun withSongsThereIsNoEmptyReasonEvenWhenTheFilterHidesThemAll() {
+        val songs = listOf(TestRows.complete(1, at("2026-12-02")))
+        val steps = listOf(missing(SetupStep.MANAGE_MEDIA))
+        assertNull(builder.build(input(songs, steps = steps)).emptyReason)
+        assertNull(build(songs, onlyMissing = true).emptyReason)
+    }
 }
