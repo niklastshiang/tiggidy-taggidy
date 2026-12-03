@@ -92,6 +92,13 @@ writing.
     cautious choice, for the owner to confirm.
   - The same comparison holds for the other formats (Vorbis comments by key and count, MP4
     atoms by identifier and count): a write that would lose a field is not made.
+- **A language that is not one** (owner, 2026-12-03; found on the phone before release 1: a
+  song with a `COMM` frame whose language was three zero bytes was aligned for minutes and then
+  could not be written, because lofty refuses to write such a frame): a `COMM` or `USLT` frame
+  of the file whose language is not three ASCII letters is written with the language `XXX`,
+  which ID3v2 gives for "unknown"; its encoding, description and text stay. This is the one
+  place where the write changes a frame it does not own. (Not chosen: shipping it as known;
+  checking before the alignment and leaving such songs without lyrics.)
 - **Instrumental marker** (owner, 2026-11-29): an `.lrc` holding exactly the line
   `[00:00.00]♪ Instrumental ♪` (`instrumental_lrc()` makes it; `parse_lrc` reports it as
   instrumental). No tag is written for it. Where the decision comes from is `lyrics`' (LRCLIB's

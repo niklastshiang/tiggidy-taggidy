@@ -324,3 +324,72 @@ fn a_write_leaves_the_audio_facts_as_they_were() {
         }
     }
 }
+
+/// The body of the first frame with `id` in the tag at the start of the file (v2.3 or v2.4).
+fn body_of(bytes: &[u8], id: &str) -> Option<Vec<u8>> {
+    let version = bytes[3];
+    let size = bytes[6..10]
+        .iter()
+        .fold(0_usize, |acc, &b| (acc << 7) | usize::from(b));
+    let body = &bytes[10..10 + size];
+    let mut at = 0;
+    while at + 10 <= body.len() && body[at] != 0 {
+        let shift = if version == 4 { 7 } else { 8 };
+        let len = body[at + 4..at + 8]
+            .iter()
+            .fold(0_usize, |acc, &b| (acc << shift) | usize::from(b));
+        if &body[at..at + 4] == id.as_bytes() {
+            return Some(body[at + 10..at + 10 + len].to_vec());
+        }
+        at += 10 + len;
+    }
+    None
+}
+
+/// As a song from the web had it: Latin-1, three zero bytes as the language, a description.
+const COMMENT_WITHOUT_LANGUAGE: &[u8] = b"\x00\x00\x00\x00http\x00//www.example.org";
+
+#[test]
+fn a_comment_whose_language_is_zero_bytes_is_written_as_unknown_and_keeps_its_text() {
+    for version in [3, 4] {
+        let title = support::text_body("Title");
+        let file = support::mp3_with_id3(
+            version,
+            &[("COMM", COMMENT_WITHOUT_LANGUAGE), ("TIT2", &title)],
+            64,
+        );
+        let written = write(file).unwrap_or_else(|(e, _)| panic!("v2.{version}: {e:?}"));
+        assert_eq!(
+            body_of(&written, "COMM").as_deref(),
+            Some(b"\x00XXXhttp\x00//www.example.org".as_slice()),
+            "v2.{version}"
+        );
+        assert_eq!(body_of(&written, "TIT2"), Some(title.clone()));
+        let tags = read_tags_from(&mut Cursor::new(written)).expect("reads");
+        assert_eq!(tags.lyrics.synced, Some(lines()), "v2.{version}");
+    }
+}
+
+#[test]
+fn foreign_lyrics_whose_language_is_not_letters_are_written_as_unknown_and_stay() {
+    let foreign = b"\x00\x20\x20\x20other\x00words of another tool";
+    let file = support::mp3_with_id3(3, &[("USLT", foreign.as_slice())], 64);
+    let written = write(file).unwrap_or_else(|(e, _)| panic!("{e:?}"));
+    let bodies: Vec<String> = ids(&written);
+    assert_eq!(bodies.iter().filter(|id| *id == "USLT").count(), 2);
+    assert_eq!(
+        body_of(&written, "USLT").as_deref(),
+        Some(b"\x00XXXother\x00words of another tool".as_slice())
+    );
+}
+
+#[test]
+fn a_comment_with_a_language_keeps_it() {
+    let comment = b"\x00engnote\x00text";
+    let file = support::mp3_with_id3(3, &[("COMM", comment.as_slice())], 64);
+    let written = write(file).unwrap_or_else(|(e, _)| panic!("{e:?}"));
+    assert_eq!(
+        body_of(&written, "COMM").as_deref(),
+        Some(comment.as_slice())
+    );
+}

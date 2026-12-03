@@ -1963,6 +1963,14 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
     not show the fault, so the two new tests pass without the fix and only hold that the card
     and a notice are on screen; seen fixed on the Pixel 6 ("Synchronise now" with the list
     open, the card on top at once).
+  - **Found on the phone with the release APK, 2026-12-03: a song was aligned and then could
+    not be written** ("Josh Woodward - Bombs Away.mp3", agreement 0.88, `failed to write Id3v2
+    tag`). Its `COMM` frame has three zero bytes as the language, and lofty 0.25.5 refuses to
+    write a `COMM` or `USLT` frame whose language is not three ASCII letters. The file was
+    byte for byte the original afterwards, the song showed "Failed" with "Retry". **Owner,
+    2026-12-03: fix it now** (tags-12): such a frame is written with the language `XXX`
+    ("unknown" in ID3v2), the rest of it stays (SPEC-tags). Two tests red with the write's
+    error; `a_comment_with_a_language_keeps_it` is a guard and was not red.
   - [ ] Smaller: no retry after a transient LRCLIB failure until the next run; the check's
         stamp read right after the write; "Delete models" against a running download;
         `RunSignal` may drop one signal; `Song.mp3` and `Song.flac` share one `.lrc`.

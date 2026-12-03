@@ -118,6 +118,7 @@ fn write_id3v2<F: FileLike>(
     };
 
     tag.retain(|frame| !is_ours(frame, mp3));
+    name_unknown_languages(&mut tag);
     tag.insert(Frame::UnsynchronizedText(UnsynchronizedTextFrame::new(
         encoding,
         LANGUAGE,
@@ -135,6 +136,42 @@ fn write_id3v2<F: FileLike>(
     rewind(file)?;
     tag.save_to(file, options)
         .map_err(|e| TagsError::Io(e.to_string()))
+}
+
+/// The language `ID3v2` gives for "unknown".
+const UNKNOWN_LANGUAGE: [u8; 3] = *b"XXX";
+
+/// The language of a `COMM` or `USLT` frame, when it is not three ASCII letters: `lofty` refuses
+/// to write such a frame, and with it the whole tag.
+fn bad_language<'a>(frame: &'a mut Frame<'_>) -> Option<&'a mut [u8; 3]> {
+    let language = match frame {
+        Frame::Comment(comment) => &mut comment.language,
+        Frame::UnsynchronizedText(text) => &mut text.language,
+        _ => return None,
+    };
+    (!language.iter().all(u8::is_ascii_alphabetic)).then_some(language)
+}
+
+/// Gives the file's own `COMM` and `USLT` frames whose language is not one (three zero bytes are
+/// common) the language "unknown", so that the tag can be written (SPEC-tags, "A language that
+/// is not one"). Everything else of the frame stays. Should `lofty` take two of them for the
+/// same frame, the guard sees the lower count and the tag is not written.
+fn name_unknown_languages(tag: &mut Id3v2Tag) {
+    let mut renamed = Vec::new();
+    for frame in &*tag {
+        let mut frame = frame.clone();
+        if let Some(language) = bad_language(&mut frame) {
+            *language = UNKNOWN_LANGUAGE;
+            renamed.push(frame);
+        }
+    }
+    if renamed.is_empty() {
+        return;
+    }
+    tag.retain(|frame| bad_language(&mut frame.clone()).is_none());
+    for frame in renamed {
+        tag.insert(frame);
+    }
 }
 
 /// The native key of the lyrics field in Vorbis comments.
