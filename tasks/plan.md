@@ -97,9 +97,13 @@ the screens, the emulator checkpoint and the phone.
 - [x] library-12: the app's own write does not queue the song again (owner, 2026-12-03)
 
 ### Checkpoint: Complete
-- [ ] Every success criterion of SPEC-app-shell, SPEC-quality and the delta specs checked
-- [ ] `scripts/check.sh task` green, CI green
-- [ ] Review with the owner
+- [x] Every success criterion of SPEC-app-shell, SPEC-quality and the delta specs checked
+      (2026-12-03; criterion 3, the first scan of 724 songs, is open: the Pixel 6 holds ten
+      songs. `tasks/todo.md`, app-shell-13)
+- [x] `scripts/check.sh task` green, CI green (2026-12-03, run on 2b0c95c)
+- [x] Review with the owner (2026-12-03: "Aktuell passt es optisch für mich sehr gut"; the
+      German texts stay open for changes)
+- [x] app-shell-13: see `tasks/todo.md`
 
 ## Risks and Mitigations
 

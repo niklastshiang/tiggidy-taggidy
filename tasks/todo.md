@@ -1007,7 +1007,10 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
   an own write (held by a test). The subagent notes that `Pipeline`'s check row reads the
   stamp right after the write without waiting for the index; the checks ran on the phone
   yesterday, so it has held so far.
-- **Still open:** Material You on a real wallpaper. On the phone the LRCLIB check is off again
+- **Material You on the phone (2026-12-03):** the settings took the wallpaper's blue, dark
+  theme, every text readable; switched back to the original.
+- **Checkpoint Complete, 2026-12-03**, with criterion 3 open (no phone with the 724 songs).
+- On the phone the LRCLIB check is off again
   (switched off for the test of 15); six test songs of mine are in `Music/Telegram/`.
 - The phone now holds four test songs of mine in `Music/Telegram/` (Papercut, Down with the
   Sickness, Temperature, Wildes Ding), with `.lrc` files next to them.
