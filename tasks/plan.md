@@ -109,6 +109,16 @@ the screens, the emulator checkpoint and the phone.
 - [ ] library-15: a copy before every write, a check after it, the copy restored when a write did not end (owner, 2026-12-03)
 - [ ] release-1: README after Stickler's (owner, 2026-12-03): badges script, screenshots and overview with free-licensed songs, a diagram
 
+### Release 2: undo (SPEC-undo; waits for the owner's approval of the spec)
+- [ ] library-16: a step per write: the part, the checksums, the `.lrc`'s state; the table (version 9); no step, no write
+- [ ] library-17: `takeBack`: the checksum decides, the file before is put together and written over the song, the `.lrc`; the stamp is kept as the app's own
+- [ ] library-18: the run counter, `takeBackLastRun`, what makes steps go, the room they take
+- [ ] pipeline-14: a song taken back is remembered and left alone until Retry or a change from outside
+- [ ] app-shell-25: the song view's "Take back change" and its results
+- [ ] app-shell-26: the list's "Take back the last run"; "taken back" in the list
+- [ ] app-shell-27: the settings' "Undo" section: room and "Delete undo data"
+- [ ] Checkpoint undo: the spec's success criteria on the Pixel 6; real files from several sources
+
 ### Checkpoint: Complete
 - [x] Every success criterion of SPEC-app-shell, SPEC-quality and the delta specs checked
       (2026-12-03; criterion 3, the first scan of 724 songs, is open: the Pixel 6 holds ten

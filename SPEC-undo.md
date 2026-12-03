@@ -1,0 +1,147 @@
+# Delta spec: undo — what the app wrote can be taken back
+
+Status: draft of 2026-12-03, for the owner to approve. Intent: `docs/intent/undo.md` (confirmed
+by the owner on 2026-12-03).
+
+Changes the shipped modules `library` (it keeps what a write changed and takes a write back),
+`pipeline` (it remembers a song that was taken back and leaves it alone) and `app-shell` (the
+song view, the list and the settings offer it). For release 2.
+
+What does not change: how a song is read, looked up, aligned and written; the copy before every
+write and the check after it (SPEC-library); the scope rules; the bar.
+
+## What changes
+
+### `library`: a step per write
+
+1. **What is kept.** A write that passed its check (SPEC-library, "A copy before every write, a
+   check after it") leaves a *step* before its copy goes. The copy is the file before, the song
+   is the file after. The step holds:
+   - the bytes of the file before that lie between the common start and the common end of the
+     two files (the *part*), as a file in `filesDir/undo/`;
+   - where the part belongs (the length of the common start), the size of the file before and
+     of the file after, and the SHA-256 of each;
+   - the stamp the song had after the write;
+   - the `.lrc` next to the song: that this write created it, or the text it had before this
+     write changed it, or that the write did not touch it;
+   - the song's URI, when it was written, and the number of the run (5).
+
+   For Ogg and Opus the part is nearly the whole song, because the write renumbers every page;
+   nothing special is done for them. A write of the `.lrc` alone (the instrumental marker)
+   leaves a step without a part.
+2. **Without the step, no write.** When the step cannot be stored (no room for the part plus
+   50 MB, or an error), the copy is written back over the song, the song is skipped and tried
+   again in a later run, and the storage notice shows, as when there is no room for the copy.
+3. **Taking a step back** (`Library.takeBack(song)`), always the song's newest step:
+   - The song's SHA-256 is compared with the step's "after". Equal: go on. Equal to the step's
+     "before": the step was already taken back (an interrupted undo that went through); only
+     the bookkeeping below is done. Anything else: the file was changed outside the app, it is
+     left as it is, every step of the song goes, and the answer is `CHANGED_OUTSIDE`.
+   - The file before is put together in `filesDir/safety/` from the song's common start, the
+     part and the song's common end, and its SHA-256 must be the step's "before"; if not, the
+     song is left as it is, the step goes, and the answer is `FAILED`.
+   - That file is registered as the song's safety copy (the row of SPEC-library), written over
+     the song, and the song's SHA-256 is checked once more. An undo that does not end is thus
+     settled like a write that does not end; whichever state the file is found in then, the
+     next tap sees it by its checksum.
+   - The `.lrc`: one this step created is deleted; one this step changed gets its text back;
+     an `.lrc` the app did not create is never touched.
+   - The step and its part go. Older steps of the song stay: the next tap takes back the write
+     before, down to the file before the app's first write.
+   - Needs room for one more copy of the song (its size plus 50 MB); without it nothing is
+     changed and the answer is `NO_ROOM`.
+4. **The stamp.** Taking back gives the file a new stamp, and that is the app's own doing. Who
+   can change a song's stamp: the app's write, the app's writing a copy back, the app's undo,
+   another app, the user. Only the last two make the song new again: the queue keeps the stamp
+   after the undo as its own (`keep`), and `pipeline` gets it (6). A test shows that a run after
+   an undo does not queue the song.
+5. **Runs.** A counter in `QueueDatabase` goes up when a run of the job starts that may hand
+   songs over (not a continuation of one that reached its budget), "Synchronise now" and Retry's
+   run included; the alignment service uses the counter as it stands when it writes. Every step
+   carries it. *The last run* is the highest number any step ever carried; it is remembered
+   apart, so that taking the last run back does not make the run before it the last one.
+   `Library.takeBackLastRun()` takes back the newest step of every song that has a step of the
+   last run, one song after the other, and answers how many went back and how many could not
+   (changed outside, no room, failed).
+6. **Not during work.** A song that is being written is not taken back at that moment, and
+   nothing is taken back while a run of the job or the alignment service is at work: the
+   actions say so and do nothing.
+7. **What makes steps go:** being taken back; the song gone from the media index (while the app
+   holds `READ_MEDIA_AUDIO`, as for safety rows); a song found changed outside when a step is
+   to be taken back; the owner's "Delete undo data". Nothing else: no time limit, no size
+   limit (owner, 2026-12-03). A part without a step, or a step without its part, found at the
+   start, goes.
+8. **`QueueDatabase` version 9:** a table `undo` (one row per step) and the two counters.
+
+### `pipeline`: a song taken back is left alone
+
+9. After a step is taken back, the song's memory is `taken back` under the stamp the file has
+   then: no lookup, no alignment, no write, no check, whatever the song lacks. It ends with
+   Retry (which clears the memory, as for `failed`) or with a change of the file from outside
+   (a new stamp, as for every memory). Waiting texts and a remembered check of the song go.
+
+### `app-shell`
+
+10. **Song view:** a song with a step shows "Take back change" with the date of the write
+    below it. A tap asks once ("The file becomes what it was before <date>."), then takes the
+    step back and shows the result: taken back; "The file was changed outside the app, it
+    cannot be taken back"; "Not enough storage"; "Could not be taken back". Afterwards the
+    view reads the song again; a song that still has a step still shows the action. A song
+    that was taken back shows "Taken back. The app leaves this song alone." next to Retry.
+11. **List:** when the last run has steps, the list's menu has "Take back the last run"; the
+    dialog names the number of songs, its confirming button is in the error colour. The result
+    is told in one line ("12 songs taken back, 1 could not be"). In the list, a song that was
+    taken back reads "taken back".
+12. **Settings:** a section "Undo" with the room the undo data takes and a button "Delete undo
+    data" (a dialog, the button in the error colour). Afterwards nothing can be taken back.
+13. All texts in English and German.
+
+## Claude's choices, for the owner
+
+- Without room for the step the song is not written (2), rather than written without undo.
+- A file changed outside loses its steps the moment that is noticed (3), rather than keeping
+  data that can never be used.
+- Whether the file is still the app's is decided by its checksum at the tap, not by its stamp:
+  a stamp can change without the bytes changing.
+- A song taken back stays untouched until Retry even when an older step of the app remains in
+  it (9).
+- The last run stays the last run after it was taken back (5): there is no walking back
+  through older runs.
+
+## Testing Strategy
+
+- JVM tests (Robolectric), files built by the tests through the core (MP3, FLAC, M4A, Opus):
+  after a write and `takeBack` the song is byte for byte the file before; two writes and two
+  undos pass through the file between them; a file changed after the write is left alone and
+  its steps go; an undo found half done is finished or seen as done at the next tap; no room;
+  the `.lrc` created, changed, foreign; a write without room for the step is undone and
+  skipped; steps of a gone song go; the upgrade from version 8 keeps songs, memory and safety
+  rows.
+- The trigger rule: a run after an undo neither queues the song nor hands it over; after Retry
+  it does.
+- The last run: steps of two runs, only the newer run's songs go back, and afterwards the
+  action is not offered for the older run.
+- Screens: the song view's action, dialog and four results; the list's menu entry and dialog;
+  the settings' figure and button; both languages.
+- Coverage: Kotlin lines ≥ 95 %.
+- Before the release: write and take back on real files from several sources (CLAUDE.md,
+  "Files from elsewhere"): the owner's local music through the core and the same byte logic
+  outside the phone, and by hand on the Pixel 6.
+
+## Success Criteria
+
+1. The tests above pass; `scripts/check.sh task` green.
+2. On the Pixel 6: a new song gets its lyrics; "Take back change" makes the file's SHA-256 the
+   one it had before (taken with `adb` before and after), its `.lrc` is gone, and the next run
+   leaves the song alone; Retry writes it again.
+3. On the Pixel 6: "Take back the last run" after a run over several songs takes all of them
+   back.
+4. The settings show the room and the button empties it; the song view then offers nothing.
+
+## Boundaries
+
+- Always: the checksum before anything is written over a song; the file is never changed when
+  it is not the one the step describes.
+- Never: taking back a file the app did not write; touching an `.lrc` the app did not create;
+  deleting undo data to make room without the owner's tap.
+- Ask first: any limit of time or size on the undo data; a smaller form for Ogg and Opus.

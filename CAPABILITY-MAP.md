@@ -27,6 +27,9 @@ Changed by the owner on 2026-12-02 (app-shell interview, `docs/intent/app-shell.
 because BPM is part of the bar, as a module of its own so it can be dropped in the settings on its
 own; `quality` split, its thresholds part moves into V1 for the song view's traffic light.
 
+Release 2 (owner, 2026-12-03): undo is no module of its own; it changes `library`, `pipeline`
+and `app-shell` and has a delta spec, `SPEC-undo.md`.
+
 ## V1
 
 V1 is synchronised lyrics for new songs, without being asked, on the phone. Assumptions the owner

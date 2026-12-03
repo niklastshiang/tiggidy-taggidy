@@ -2095,7 +2095,10 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       (3) undo per song and per run. Measured on 2026-12-03 over the owner's local music (a
       lyrics write in memory; 1,756 of 1,797 files written): median 95 kB (MP3), 125 kB (FLAC),
       148 kB (M4A), nine in ten under 260 kB, 216 MB together; Opus: the whole song (3 of 3).
-      `docs/intent/undo.md` is written and waits for the owner.
+      `docs/intent/undo.md` confirmed by the owner on 2026-12-03, with three more answers
+      (step by step; the last run only; the part is not shrunk further). `SPEC-undo.md` is
+      drafted and waits for the owner's approval; the tasks are library-16 to -18, pipeline-14,
+      app-shell-25 to -27 (`tasks/plan.md`).
 - [x] **Real files the core refused** (found by that measurement, 2026-12-03; owner: "Vor Undo
       beheben"; tags-13; SPEC-tags, "Files from elsewhere"):
     - [x] 17 of 493 FLAC files start with an ID3v2 tag in front of `fLaC`; the write failed

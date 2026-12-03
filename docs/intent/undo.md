@@ -1,8 +1,8 @@
 # Intent: undo
 
-Written on 2026-12-03 from the owner's answers of that day (seven questions in three rounds)
-and a measurement on the owner's own files. Every point below is one of those answers or a
-figure of the measurement; the owner has not read this file as a whole.
+Confirmed by the owner on 2026-12-03 ("prima, bestätigt"). The spec is `SPEC-undo.md`. Written
+from the owner's answers of that day (seven questions in three rounds) and a measurement on the
+owner's own files.
 
 - **Outcome:** what the app wrote into a song can be taken back, and the file is then byte for
   byte what it was before the app touched it. "Die nächste Version braucht dringend ein Undo."
