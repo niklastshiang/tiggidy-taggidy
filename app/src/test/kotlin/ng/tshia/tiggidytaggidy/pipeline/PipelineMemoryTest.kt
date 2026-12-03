@@ -235,4 +235,155 @@ class PipelineMemoryTest {
         assertEquals(4, memory.toAlign())
         assertEquals(2, memory.toAlign(includeBacklog = false))
     }
+
+    // Counted attempts (SPEC-pipeline, "One song never stops the others").
+
+    private fun attempts(id: Int): Int =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT attempts FROM pipeline WHERE uri = ?",
+                arrayOf(song(id).uri.toString()),
+            )
+            .use { if (it.moveToFirst()) it.getInt(0) else 0 }
+
+    @Test
+    fun anAttemptIsCountedForTheSongAndTheFileAsItIsAndLeavesNoMemoryBehind() {
+        val uri = song(1).uri
+        assertEquals(true, memory.beginAttempt(uri, stamp))
+        assertEquals(1, attempts(1))
+        assertEquals(Memory.New, memory.recall(uri, stamp))
+        assertEquals(emptyList<WaitingSong>(), memory.waiting())
+
+        memory.endAttempt(uri)
+        assertEquals(0, attempts(1))
+        // The placeholder row is gone altogether.
+        assertEquals(
+            0,
+            db.readableDatabase.rawQuery("SELECT COUNT(*) FROM pipeline", null).use {
+                it.moveToFirst()
+                it.getInt(0)
+            },
+        )
+    }
+
+    @Test
+    fun endingAnAttemptKeepsTheOutcomeItWasCountedOn() {
+        SongQueue(db).enqueue("external_primary", listOf(song(1), song(2)), 2)
+        memory.remember(song(1).uri, stamp, Memory.Waiting("text"))
+        memory.rememberCheck(song(2).uri, stamp, theirs)
+        for (id in 1..2) {
+            assertEquals(true, memory.beginAttempt(song(id).uri, stamp))
+            assertEquals(1, attempts(id))
+            memory.endAttempt(song(id).uri)
+            assertEquals(0, attempts(id))
+        }
+        assertEquals(listOf(WaitingSong(song(1), stamp, "text")), memory.waiting())
+        assertEquals(listOf(CheckSong(song(2), stamp, theirs)), memory.checks())
+    }
+
+    @Test
+    fun theThirdCountedAttemptIsTheLastAndTheNextFindsTheSongFailed() {
+        val uri = song(1).uri
+        repeat(3) { assertEquals("attempt ${it + 1}", true, memory.beginAttempt(uri, stamp)) }
+        assertEquals(3, attempts(1))
+        assertEquals(false, memory.beginAttempt(uri, stamp))
+        assertEquals(Memory.Failed, memory.recall(uri, stamp))
+        assertEquals(0, attempts(1))
+    }
+
+    @Test
+    fun aSongFoundWithThreeCountedAttemptsLosesItsWaitingTextToo() {
+        SongQueue(db).enqueue("external_primary", listOf(song(1)), 1)
+        memory.remember(song(1).uri, stamp, Memory.Waiting("text"))
+        repeat(3) { memory.beginAttempt(song(1).uri, stamp) }
+        assertEquals(false, memory.beginAttempt(song(1).uri, stamp))
+        assertEquals(emptyList<WaitingSong>(), memory.waiting())
+        assertEquals(Memory.Failed, memory.recall(song(1).uri, stamp))
+    }
+
+    @Test
+    fun aFailedAttemptStaysCountedAndTheThirdParksTheSong() {
+        val uri = song(1).uri
+        repeat(2) {
+            memory.beginAttempt(uri, stamp)
+            memory.attemptFailed(uri, stamp)
+            assertEquals(Memory.New, memory.recall(uri, stamp))
+        }
+        assertEquals(2, attempts(1))
+        memory.beginAttempt(uri, stamp)
+        memory.attemptFailed(uri, stamp)
+        assertEquals(Memory.Failed, memory.recall(uri, stamp))
+    }
+
+    @Test
+    fun anAttemptOnAChangedFileStartsOver() {
+        val uri = song(1).uri
+        repeat(3) { memory.beginAttempt(uri, stamp) }
+        val changed = stamp.copy(size = 2_000)
+        assertEquals(true, memory.beginAttempt(uri, changed))
+        assertEquals(1, attempts(1))
+        assertEquals(Memory.New, memory.recall(uri, changed))
+    }
+
+    @Test
+    fun retryAndRemovingTheSongForgetTheCountedAttempts() {
+        val queue = SongQueue(db)
+        queue.enqueue("external_primary", listOf(song(1), song(2)), 2)
+        repeat(2) { memory.beginAttempt(song(1).uri, stamp) }
+        repeat(2) { memory.beginAttempt(song(2).uri, stamp) }
+        memory.forget(song(1).uri)
+        queue.remove(song(2))
+        assertEquals(0, attempts(1))
+        assertEquals(0, attempts(2))
+        assertEquals(true, memory.beginAttempt(song(1).uri, stamp))
+        assertEquals(1, attempts(1))
+    }
+
+    @Test
+    fun theUpgradeFromVersionFiveKeepsTheMemoryAndStartsWithoutCountedAttempts() {
+        db.close()
+        context.deleteDatabase(name)
+        val file = context.getDatabasePath(name)
+        file.parentFile!!.mkdirs()
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { v5 ->
+            v5.execSQL(
+                """
+                CREATE TABLE songs (uri TEXT PRIMARY KEY, volume TEXT NOT NULL, relative_path TEXT,
+                    display_name TEXT, mime_type TEXT, duration_ms INTEGER, generation_added INTEGER,
+                    origin TEXT NOT NULL, state TEXT NOT NULL, kept_size INTEGER,
+                    kept_date_modified INTEGER, kept_generation_modified INTEGER)
+                """
+                    .trimIndent(),
+            )
+            v5.execSQL(
+                "CREATE TABLE generations (volume TEXT PRIMARY KEY, generation INTEGER NOT NULL)",
+            )
+            v5.execSQL(
+                """
+                CREATE TABLE pipeline (uri TEXT PRIMARY KEY, size INTEGER NOT NULL,
+                    date_modified INTEGER NOT NULL, generation_modified INTEGER NOT NULL,
+                    outcome TEXT NOT NULL, misses INTEGER NOT NULL DEFAULT 0,
+                    last_day INTEGER NOT NULL DEFAULT 0, text TEXT,
+                    since INTEGER NOT NULL DEFAULT 0)
+                """
+                    .trimIndent(),
+            )
+            v5.execSQL(
+                "INSERT INTO songs VALUES ('${song(1).uri}', 'external_primary', 'Download/', " +
+                    "'song1.mp3', 'audio/mpeg', 180000, 1, 'NEW', 'QUEUED', NULL, NULL, NULL)",
+            )
+            v5.execSQL(
+                "INSERT INTO pipeline VALUES ('${song(1).uri}', 1000, 1700000000, 42, " +
+                    "'waiting', 0, 0, 'words', 1)",
+            )
+            v5.version = 5
+        }
+
+        db = QueueDatabase(context, name)
+        memory = PipelineMemory(db)
+        assertEquals(listOf(WaitingSong(song(1), stamp, "words")), memory.waiting())
+        assertEquals(0, attempts(1))
+        assertEquals(true, memory.beginAttempt(song(1).uri, stamp))
+        assertEquals(1, attempts(1))
+    }
 }

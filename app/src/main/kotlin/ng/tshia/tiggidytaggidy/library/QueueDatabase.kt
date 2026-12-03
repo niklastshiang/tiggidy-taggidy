@@ -8,7 +8,8 @@ import android.database.sqlite.SQLiteOpenHelper
  * SQLite file behind the song queue and `pipeline`'s memory; a null [name] gives an in-memory
  * database. Version 2 (pipeline-2) adds the `pipeline` table, version 3 (app-shell-2) the
  * `song_index` table, version 4 its `read_version` column, version 5 (library-12) the `kept_*`
- * columns of `songs`: the file stamp the app's own write left.
+ * columns of `songs`: the file stamp the app's own write left, version 6 (pipeline-10) the
+ * `attempts` column of `pipeline`: the attempts counted for a song's file.
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -52,13 +53,18 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 db.execSQL("ALTER TABLE songs ADD COLUMN kept_$column INTEGER")
             }
         }
+        if (oldVersion in 2..5) {
+            db.execSQL("ALTER TABLE pipeline ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0")
+        }
     }
 
     /**
      * `pipeline`'s memory (SPEC-pipeline, *Memory*): per song the file stamp it is about, the
      * outcome, the misses and the day of the last one, the text waiting for alignment, and when it
      * started waiting. An outcome `check` (SPEC-pipeline, "Checking LRCLIB's synced lyrics") keeps
-     * LRCLIB's lines as LRC text in the text column; it needs no column of its own.
+     * LRCLIB's lines as LRC text in the text column; it needs no column of its own. [attempts]
+     * counts the attempts made on this file that have not ended (SPEC-pipeline, "One song never
+     * stops the others"); an outcome `trying` is such a count on a song with no outcome.
      */
     private fun createPipeline(db: SQLiteDatabase) {
         db.execSQL(
@@ -72,7 +78,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 misses INTEGER NOT NULL DEFAULT 0,
                 last_day INTEGER NOT NULL DEFAULT 0,
                 text TEXT,
-                since INTEGER NOT NULL DEFAULT 0
+                since INTEGER NOT NULL DEFAULT 0,
+                attempts INTEGER NOT NULL DEFAULT 0
             )
             """
                 .trimIndent(),
@@ -130,7 +137,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 5
+        private const val VERSION = 6
 
         @Volatile private var shared: QueueDatabase? = null
 

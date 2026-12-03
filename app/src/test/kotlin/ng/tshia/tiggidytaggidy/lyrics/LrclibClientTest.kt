@@ -234,10 +234,24 @@ class LrclibClientTest {
     }
 
     @Test
-    fun otherStatusesAreTryLaterWithTheStatus() {
-        val fake = Fake(mutableListOf(HttpReply(400, "Bad request")))
+    fun aStatusThatSaysSomethingAboutThisSongsRequestIsNothingFound() {
+        for (status in listOf(400, 408, 414, 302)) {
+            val fake = Fake(mutableListOf(HttpReply(status, "no")))
+            assertEquals(
+                "$status",
+                LookupResult.Answer(Found.NotFound),
+                client(fake).lookup("S", "A", null, 180_000),
+            )
+            // The same request would meet the same answer: no search follows.
+            assertEquals("$status", 1, fake.urls.size)
+        }
+    }
+
+    @Test
+    fun anOtherStatusOfTheSearchIsNothingFound() {
+        val fake = Fake(mutableListOf(HttpReply(404, "{}"), HttpReply(400, "no")))
         assertEquals(
-            LookupResult.TryLater("HTTP 400"),
+            LookupResult.Answer(Found.NotFound),
             client(fake).lookup("S", "A", null, 180_000),
         )
     }

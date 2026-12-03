@@ -66,6 +66,23 @@ class RefusedAlignmentService : GatedAlignmentService() {
     }
 }
 
+/** A service whose loop fails outside any song: the plug check throws. */
+class FailingAlignmentService : GatedAlignmentService() {
+    override fun newLoop(
+        handle: CancelHandle,
+        notice: AlignmentNotice,
+        manual: Boolean,
+    ): AlignmentLoop =
+        AlignmentLoop(
+            NoFiles,
+            PipelineMemory(QueueDatabase(this, null)),
+            { _, _, _, _, _ -> error("not expected") },
+            { error("the battery service is gone") },
+            notice,
+            handle,
+        )
+}
+
 @RunWith(RobolectricTestRunner::class)
 class AlignmentServiceTest {
     private val app = RuntimeEnvironment.getApplication()
@@ -99,6 +116,17 @@ class AlignmentServiceTest {
         awaitEnd(service)
         assertTrue(shadowOf(service).isStoppedBySelf)
         assertNull(service.onBind(null))
+    }
+
+    @Test
+    fun aLoopThatFailsOutsideAnySongEndsTheServiceInsteadOfCrashingIt() {
+        val service =
+            Robolectric.buildService(FailingAlignmentService::class.java)
+                .create()
+                .startCommand(0, 1)
+                .get()
+        awaitEnd(service)
+        assertTrue(shadowOf(service).isStoppedBySelf)
     }
 
     @Test

@@ -9,6 +9,7 @@ import android.content.pm.ServiceInfo
 import android.os.IBinder
 import android.util.Log
 import java.io.File
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -69,8 +70,15 @@ open class AlignmentService : Service() {
         val manual = intent?.getBooleanExtra(EXTRA_MANUAL, false) ?: false
         val loop = newLoop(handle, PublishingNotice(notifier), manual)
         running = scope.launch {
-            val end = loop.run()
-            Log.i(TAG, "alignment loop ended: $end")
+            try {
+                val end = loop.run()
+                Log.i(TAG, "alignment loop ended: $end")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // A song's error is caught in the loop; what reaches here is the loop's own.
+                Log.w(TAG, "alignment loop failed: $e", e)
+            }
             finish()
         }
         return START_NOT_STICKY

@@ -73,6 +73,80 @@ class PipelineMemory(private val db: QueueDatabase) {
     }
 
     /**
+     * Counts an attempt on the file [stamp] of [uri], before the step that can fail (SPEC-pipeline,
+     * "One song never stops the others"). Returns false, and remembers the song as [Memory.Failed],
+     * when [MAX_ATTEMPTS] attempts are already counted for this file: the process died in the step,
+     * or it threw, that often. A count belongs to the file as it was; another stamp starts over.
+     * The count sits on the song's row, or on a row of its own while the song has no outcome.
+     */
+    fun beginAttempt(uri: Uri, stamp: FileStamp): Boolean {
+        val counted = attempts(uri, stamp)
+        if (counted != null && counted >= MAX_ATTEMPTS) {
+            remember(uri, stamp, Memory.Failed)
+            return false
+        }
+        db.writableDatabase.transaction {
+            if (counted != null) {
+                execSQL(
+                    "UPDATE $TABLE SET attempts = attempts + 1 WHERE uri = ?",
+                    arrayOf(uri.toString()),
+                )
+                return@transaction
+            }
+            val row = ContentValues()
+            row.put("uri", uri.toString())
+            row.put("size", stamp.size)
+            row.put("date_modified", stamp.dateModified)
+            row.put("generation_modified", stamp.generationModified)
+            row.put("outcome", TRYING)
+            row.put("attempts", 1)
+            insertWithOnConflict(TABLE, null, row, SQLiteDatabase.CONFLICT_REPLACE)
+        }
+        return true
+    }
+
+    /**
+     * The step of [uri] has ended, whatever its result: nothing is counted any more, and a row that
+     * only held the count goes.
+     */
+    fun endAttempt(uri: Uri) {
+        db.writableDatabase.transaction {
+            delete(TABLE, "uri = ? AND outcome = ?", arrayOf(uri.toString(), TRYING))
+            execSQL(
+                "UPDATE $TABLE SET attempts = 0 WHERE uri = ? AND attempts <> 0",
+                arrayOf(uri.toString()),
+            )
+        }
+    }
+
+    /**
+     * The step of [uri] threw: its attempt stays counted, and the song is remembered as
+     * [Memory.Failed] when that was the last one allowed.
+     */
+    fun attemptFailed(uri: Uri, stamp: FileStamp) {
+        val counted = attempts(uri, stamp)
+        if (counted != null && counted >= MAX_ATTEMPTS) remember(uri, stamp, Memory.Failed)
+    }
+
+    /** The attempts counted for [uri] as the file is ([stamp]); null when there is no row. */
+    private fun attempts(uri: Uri, stamp: FileStamp): Int? =
+        db.readableDatabase
+            .rawQuery(
+                """
+                SELECT attempts FROM pipeline
+                WHERE uri = ? AND size = ? AND date_modified = ? AND generation_modified = ?
+                """
+                    .trimIndent(),
+                arrayOf(
+                    uri.toString(),
+                    stamp.size.toString(),
+                    stamp.dateModified.toString(),
+                    stamp.generationModified.toString(),
+                ),
+            )
+            .use { if (it.moveToFirst()) it.getInt(0) else null }
+
+    /**
      * Forgets what is remembered for [uri] (Retry, SPEC-pipeline "For app-shell"): the next run
      * treats the song as new. A waiting text goes too.
      */
@@ -193,8 +267,9 @@ class PipelineMemory(private val db: QueueDatabase) {
         when (getString(0)) {
             NO_LYRICS -> Memory.NoLyrics(getLong(1).toUInt(), getLong(2))
             WAITING -> Memory.Waiting(getString(3))
-            // A check is a note for the service, not an outcome of the job.
-            CHECK -> Memory.New
+            // A check is a note for the service, not an outcome of the job; a count has no outcome.
+            CHECK,
+            TRYING -> Memory.New
             else -> Memory.Failed
         }
 
@@ -205,11 +280,15 @@ class PipelineMemory(private val db: QueueDatabase) {
             else -> FAILED
         }
 
-    private companion object {
-        const val TABLE = "pipeline"
-        const val NO_LYRICS = "no_lyrics"
-        const val WAITING = "waiting"
-        const val CHECK = "check"
-        const val FAILED = "failed"
+    companion object {
+        /** Attempts counted for one file before the song is [Memory.Failed]. */
+        const val MAX_ATTEMPTS = 3
+
+        private const val TABLE = "pipeline"
+        private const val NO_LYRICS = "no_lyrics"
+        private const val WAITING = "waiting"
+        private const val CHECK = "check"
+        private const val FAILED = "failed"
+        private const val TRYING = "trying"
     }
 }

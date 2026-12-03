@@ -47,7 +47,11 @@ private class FakeFiles(private val folder: TemporaryFolder) : MediaFiles {
         requests += uris
     }
 
+    /** Throws this from [openWrite] before anything else, as the media provider does. */
+    var openFailure: Exception? = null
+
     override fun openWrite(uri: Uri): ParcelFileDescriptor? {
+        openFailure?.let { throw it }
         val tried = tries.merge(uri, 1, Int::plus)!!
         val refusedTimes = if (uri in refusals) refusals[uri] else 0
         if (refusedTimes == null || tried <= refusedTimes) return null
@@ -297,6 +301,30 @@ class MediaLibraryTest {
         assertEquals(mapOf(song(1).uri to WriteResult.GONE), outcome.results)
         assertEquals(0, edits)
         assertTrue(closed(files.opened.single()))
+    }
+
+    @Test
+    fun aFileDeletedBeforeItIsOpenedForWritingIsGoneNotAnError() = runBlocking {
+        present(1, 2)
+        files.openFailure = java.io.FileNotFoundException("no such file")
+        // The file is gone: the media index no longer has a row for it.
+        files.stamps[song(1).uri] = null
+        val outcome = library.write(listOf(result(1, lrc = "[00:01.00] la")))
+        assertEquals(mapOf(song(1).uri to WriteResult.GONE), outcome.results)
+        assertEquals(emptyMap<Uri, LrcResult>(), outcome.lrc)
+        assertEquals(emptyList<Long>(), pauses)
+        assertEquals(emptyMap<Uri, FileStamp?>(), kept)
+    }
+
+    @Test
+    fun aFileThatCannotBeOpenedThoughItsRowIsStillThereIsAnErrorOfThatSong() {
+        present(1)
+        files.openFailure = java.io.FileNotFoundException("open failed: EIO")
+        val failure =
+            assertThrows(java.io.FileNotFoundException::class.java) {
+                runBlocking { library.write(listOf(result(1))) }
+            }
+        assertEquals("open failed: EIO", failure.message)
     }
 
     @Test

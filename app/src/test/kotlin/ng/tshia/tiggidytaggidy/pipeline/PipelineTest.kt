@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import java.io.File
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.core.Found
 import ng.tshia.tiggidytaggidy.core.LyricsState
@@ -28,6 +29,7 @@ import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.lyrics.LookupResult
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -50,6 +52,7 @@ private class FakeLibrary(private val folder: File) : Library {
     var stamp = STAMP
     var stampAfterWrite = AFTER_WRITE
     var openFailsAfterWrite = false
+    var writeFails: Exception? = null
     val batches = mutableListOf<List<SongResult>>()
 
     override fun openForReading(song: Song): OpenedSong {
@@ -62,6 +65,7 @@ private class FakeLibrary(private val folder: File) : Library {
 
     override suspend fun write(batch: List<SongResult>): WriteOutcome {
         batches += batch
+        writeFails?.let { throw it }
         if (outcome == WriteResult.WRITTEN) {
             stamp = stampAfterWrite
             openFails = openFailsAfterWrite
@@ -72,6 +76,7 @@ private class FakeLibrary(private val folder: File) : Library {
 
 private class FakeLookup : Lookup {
     var answer: LookupResult = LookupResult.Answer(Found.NotFound)
+    var fails: Exception? = null
     val asked = mutableListOf<List<Any?>>()
 
     override fun lookup(
@@ -81,6 +86,7 @@ private class FakeLookup : Lookup {
         durationMs: Long,
     ): LookupResult {
         asked += listOf(title, artist, album, durationMs)
+        fails?.let { throw it }
         return answer
     }
 }
@@ -98,7 +104,7 @@ class PipelineTest {
     private var today = DAY
     private var tagsRead = 0
     private var tags = tags()
-    private var tagsFail: TagsException? = null
+    private var tagsFail: Exception? = null
 
     private val song =
         Song(
@@ -362,11 +368,118 @@ class PipelineTest {
     }
 
     @Test
-    fun anIoErrorEndsTheRunWithoutParkingTheSong() {
+    fun anIoErrorSkipsTheSongAndTheRunGoesOn() {
         tagsFail = TagsException.Io("Permission denied (os error 13)")
-        assertEquals(SinkResult.NOT_READY, process())
+        assertEquals(SinkResult.SKIPPED, process())
         assertEquals(Memory.New, remembered())
         tagsFail = null
+        lrclib.answer = LookupResult.Answer(Found.Synced(lines))
+        assertEquals(SinkResult.DONE, process())
+    }
+
+    @Test
+    fun anIoErrorThatKeepsComingParksTheSongAfterThreeAttempts() {
+        tagsFail = TagsException.Io("Permission denied (os error 13)")
+        repeat(2) {
+            assertEquals(SinkResult.SKIPPED, process())
+            assertEquals(Memory.New, remembered())
+        }
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.Failed, remembered())
+        assertEquals(3, tagsRead)
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(3, tagsRead)
+    }
+
+    @Test
+    fun anAttemptThatEndsWellClearsTheCountSoOnlyThreeInARowCount() {
+        tagsFail = TagsException.Io("busy")
+        repeat(2) { process() }
+        tagsFail = null
+        lrclib.answer = LookupResult.Answer(Found.NotFound)
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.NoLyrics(1u, DAY), remembered())
+        memory.remember(song.uri, STAMP, Memory.New)
+        tagsFail = TagsException.Io("busy")
+        repeat(2) { process() }
+        assertEquals(Memory.New, remembered())
+    }
+
+    @Test
+    fun anErrorOfTheCoreThatIsNotOneOfItsKindsIsCaughtForThatSong() {
+        // What UniFFI throws after a panic in Rust is not a TagsException.
+        tagsFail = IllegalStateException("panic in the core")
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.New, remembered())
+        repeat(2) { process() }
+        assertEquals(Memory.Failed, remembered())
+    }
+
+    @Test
+    fun aLookupThatThrowsIsCaughtForThatSong() {
+        lrclib.fails = IllegalStateException("odd")
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.New, remembered())
+        assertEquals(emptyList<Any>(), library.batches)
+    }
+
+    @Test
+    fun aWriteThatThrowsIsCaughtForThatSong() {
+        lrclib.answer = LookupResult.Answer(Found.Synced(lines))
+        library.writeFails = java.io.FileNotFoundException("deleted meanwhile")
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.New, remembered())
+        repeat(2) { process() }
+        assertEquals(Memory.Failed, remembered())
+    }
+
+    @Test
+    fun aSongFoundWithThreeCountedAttemptsIsFailedWithoutBeingReadAgain() {
+        // The process died three times in this step.
+        repeat(3) { memory.beginAttempt(song.uri, STAMP) }
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(0, tagsRead)
+        assertEquals(emptyList<Any>(), lrclib.asked)
+        assertEquals(Memory.Failed, remembered())
+    }
+
+    @Test
+    fun twoCountedAttemptsLeaveRoomForOneMore() {
+        repeat(2) { memory.beginAttempt(song.uri, STAMP) }
+        lrclib.answer = LookupResult.Answer(Found.Synced(lines))
+        assertEquals(SinkResult.DONE, process())
+        // A file that changed starts over, and so does a Retry.
+        repeat(3) { memory.beginAttempt(song.uri, FileStamp(1, 2, 3)) }
+        memory.forget(song.uri)
+        assertEquals(SinkResult.DONE, process())
+    }
+
+    @Test
+    fun cancellingIsNotAnErrorAndCountsForNothing() {
+        tagsFail = CancellationException("cancelled")
+        repeat(4) { assertThrows(CancellationException::class.java) { process() } }
+        assertEquals(Memory.New, remembered())
+        tagsFail = null
+        lrclib.answer = LookupResult.Answer(Found.Synced(lines))
+        assertEquals(SinkResult.DONE, process())
+    }
+
+    @Test
+    fun passingConditionsNeverParkASong() {
+        lrclib.answer = LookupResult.Answer(Found.Synced(lines))
+        for (written in listOf(WriteResult.CHANGED, WriteResult.GONE)) {
+            library.outcome = written
+            repeat(5) { assertEquals("$written", SinkResult.SKIPPED, process()) }
+            assertEquals("$written", Memory.New, remembered())
+        }
+        library.outcome = WriteResult.REFUSED
+        repeat(5) { assertEquals(SinkResult.NOT_READY, process()) }
+        lrclib.answer = LookupResult.TryLater("429 Too Many Requests")
+        repeat(5) { assertEquals(SinkResult.NOT_READY, process()) }
+        library.openFails = true
+        repeat(5) { assertEquals(SinkResult.SKIPPED, process()) }
+        library.openFails = false
+        library.outcome = WriteResult.WRITTEN
         lrclib.answer = LookupResult.Answer(Found.Synced(lines))
         assertEquals(SinkResult.DONE, process())
     }

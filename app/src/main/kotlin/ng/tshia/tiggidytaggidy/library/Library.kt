@@ -12,6 +12,7 @@ import android.provider.MediaStore
 import android.util.Log
 import java.io.Closeable
 import java.io.FileInputStream
+import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
 import kotlin.coroutines.cancellation.CancellationException
@@ -113,7 +114,10 @@ interface MediaFiles {
     /** Asks for write access to [uris] in one request. */
     fun requestWriteAccess(uris: List<Uri>)
 
-    /** Opens [uri] `"rw"`, or returns null while write access is refused. */
+    /**
+     * Opens [uri] `"rw"`, or returns null while write access is refused. Throws
+     * [FileNotFoundException] when the file is gone (or cannot be opened for another reason).
+     */
     fun openWrite(uri: Uri): ParcelFileDescriptor?
 
     /** The existing `.lrc` row at [placement] that the app can see, or null. */
@@ -181,7 +185,15 @@ class MediaLibrary(
 
     private suspend fun writeOne(result: SongResult): WriteResult {
         val uri = result.song.uri
-        val descriptor = openWithRetries(uri) ?: return WriteResult.REFUSED
+        val descriptor =
+            try {
+                openWithRetries(uri)
+            } catch (e: FileNotFoundException) {
+                // A song deleted meanwhile is gone, as when reading; a row that is still there
+                // but cannot be opened is an error of this song.
+                if (files.stamp(uri) == null) return WriteResult.GONE
+                throw e
+            } ?: return WriteResult.REFUSED
         val written = descriptor.use {
             val now = files.stamp(uri)
             when {

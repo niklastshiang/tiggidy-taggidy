@@ -325,12 +325,19 @@ class LibraryRunTest {
     }
 
     @Test
-    fun aThrowingSinkClearsProgressAndLeavesTheSongQueued() {
-        val sink = SongSink { error("boom") }
-        val failure = runCatching { runBlocking { run(CountingSource(2), sink).run() } }
-        assertEquals("boom", failure.exceptionOrNull()?.message)
-        assertEquals(listOf("clear"), progress.events)
-        assertEquals(2, queue.queuedCount())
+    fun aSongThatThrowsIsSkippedAndTheRunGoesOnWithTheNext() = runBlocking {
+        val seen = mutableListOf<String>()
+        val sink = SongSink {
+            seen += it.displayName
+            if (it.displayName == "track1.mp3") error("boom")
+            SinkResult.DONE
+        }
+        val outcome = run(CountingSource(2), sink).run()
+        assertEquals(RunOutcome.HandedOver(1, StopReason.EMPTY), outcome)
+        assertEquals(listOf("track1.mp3", "track2.mp3"), seen)
+        assertEquals(QueueState.SKIPPED, queue.state(queue.skippedSong("track1.mp3")))
+        assertEquals(0, queue.queuedCount())
+        assertEquals(listOf("update(1,0)", "clear"), progress.events)
     }
 
     @Test

@@ -17,6 +17,7 @@ import ng.tshia.tiggidytaggidy.core.parseLrc
 import ng.tshia.tiggidytaggidy.core.readTags
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
+import ng.tshia.tiggidytaggidy.library.OpenedSong
 import ng.tshia.tiggidytaggidy.library.SinkResult
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
@@ -38,7 +39,8 @@ fun interface Lookup {
  * it. With the setting on, LRCLIB's synced lyrics, once written, are also remembered for a check on
  * the phone ([PipelineMemory.rememberCheck]); the service makes it. The `.lrc` next to a song is
  * not read: other apps' files are invisible to the app (library-9), and its own exist only next to
- * tags it wrote.
+ * tags it wrote. What a single song throws is caught for that song, and an attempt is counted in
+ * the memory before the step that can fail (SPEC-pipeline, "One song never stops the others").
  */
 class Pipeline(
     private val library: Library,
@@ -54,8 +56,29 @@ class Pipeline(
     override suspend fun process(song: Song): SinkResult {
         // Lyrics dropped from the bar: no lookup, the memory stays (SPEC-pipeline "For app-shell").
         if (!lyricsWanted()) return SinkResult.SKIPPED
+        val opened = open(song) ?: return SinkResult.SKIPPED
+        val stamp = opened.stamp
+        val result =
+            try {
+                handle(song, opened)
+            } catch (e: CancellationException) {
+                memory.endAttempt(song.uri)
+                throw e
+            } catch (e: Exception) {
+                // One song never stops the others (SPEC-pipeline): its attempt stays counted, and
+                // the third one parks it. Whatever the core threw, a panic included, ends here.
+                Log.w(TAG, "${song.displayName} threw, left for the next run: $e", e)
+                memory.attemptFailed(song.uri, stamp)
+                return SinkResult.SKIPPED
+            }
+        memory.endAttempt(song.uri)
+        return result
+    }
+
+    /** The job's step for [song], opened as [opened] (closed here); an attempt is counted in it. */
+    private suspend fun handle(song: Song, opened: OpenedSong): SinkResult {
         val (tags, stamp, remembered) =
-            when (val read = read(song)) {
+            when (val read = read(song, opened)) {
                 is ReadOutcome.Read -> read
                 is ReadOutcome.Stop -> return read.result
             }
@@ -96,39 +119,42 @@ class Pipeline(
         data class Stop(val result: SinkResult) : ReadOutcome
     }
 
+    /** Opens [song]; null when it cannot be (gone, or not to be opened now): it is skipped. */
+    private fun open(song: Song): OpenedSong? =
+        try {
+            library.openForReading(song)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.i(TAG, "cannot open ${song.displayName}: $e")
+            null
+        }
+
     /**
-     * The song's tags, stamp and memory. A song that cannot be opened, or failed before as it is
-     * now, is skipped (its tags are not read again). A file the tags cannot read, or a kind of file
-     * they cannot write, is remembered as failed. An I/O error is not the file's fault (a
-     * descriptor the core cannot use, as with the reopen stock Android 17 refused, spikes/proc-fd):
-     * the run ends and nothing is remembered, so no song is parked for it.
+     * The song's tags, stamp and memory, and the attempt counted before the tags are read. A song
+     * that failed before as it is now, or has used its attempts, is skipped (its tags are not read
+     * again). A file the tags cannot read, or a kind of file they cannot write, is remembered as
+     * failed. An I/O error is not the file's fault as such (a descriptor the core cannot use, as
+     * with the reopen stock Android 17 refused, spikes/proc-fd) and is no reason to stop the run:
+     * it is an error of this song, left to [process], which counts it.
      */
-    private fun read(song: Song): ReadOutcome {
-        val opened =
-            try {
-                library.openForReading(song)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.i(TAG, "cannot open ${song.displayName}: $e")
-                return ReadOutcome.Stop(SinkResult.SKIPPED)
-            }
-        return opened.use {
-            val remembered = memory.recall(song.uri, it.stamp)
-            if (remembered == Memory.Failed) {
-                Log.i(TAG, "failed before, left alone until it changes: ${song.displayName}")
-                return ReadOutcome.Stop(SinkResult.SKIPPED)
-            }
-            try {
-                ReadOutcome.Read(readTags(it.descriptor.fd), it.stamp, remembered)
-            } catch (e: TagsException.Io) {
-                Log.w(TAG, "cannot read ${song.displayName}, stopping the run: $e")
-                ReadOutcome.Stop(SinkResult.NOT_READY)
-            } catch (e: TagsException) {
-                Log.i(TAG, "unreadable, left alone until it changes: ${song.displayName}: $e")
-                memory.remember(song.uri, it.stamp, Memory.Failed)
-                ReadOutcome.Stop(SinkResult.SKIPPED)
-            }
+    private fun read(song: Song, opened: OpenedSong): ReadOutcome = opened.use {
+        val remembered = memory.recall(song.uri, it.stamp)
+        if (remembered == Memory.Failed) {
+            Log.i(TAG, "failed before, left alone until it changes: ${song.displayName}")
+            return ReadOutcome.Stop(SinkResult.SKIPPED)
+        }
+        if (!memory.beginAttempt(song.uri, it.stamp)) {
+            Log.i(TAG, "attempts used up, left alone until it changes: ${song.displayName}")
+            return ReadOutcome.Stop(SinkResult.SKIPPED)
+        }
+        try {
+            ReadOutcome.Read(readTags(it.descriptor.fd), it.stamp, remembered)
+        } catch (e: TagsException) {
+            if (e is TagsException.Io) throw e
+            Log.i(TAG, "unreadable, left alone until it changes: ${song.displayName}: $e")
+            memory.remember(song.uri, it.stamp, Memory.Failed)
+            ReadOutcome.Stop(SinkResult.SKIPPED)
         }
     }
 

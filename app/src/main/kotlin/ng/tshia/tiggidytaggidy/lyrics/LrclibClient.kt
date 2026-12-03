@@ -15,7 +15,7 @@ sealed interface LookupResult {
     /** No request was made: the title or the artist is missing. */
     data object NoQuery : LookupResult
 
-    /** LRCLIB did not give an answer (429, 5xx, network, odd status); the song stays open. */
+    /** LRCLIB did not give an answer (429, 5xx, network); the song stays open. */
     data class TryLater(val reason: String) : LookupResult
 }
 
@@ -58,7 +58,8 @@ class LrclibClient(
             when {
                 first.status == 200 -> first.body
                 first.status == 404 -> null
-                else -> return tryLater(first)
+                mayTryLater(first) -> return tryLater(first)
+                else -> return nothingFor()
             }
         val durationArg = durationMs.coerceAtLeast(0).toULong()
         if (getBody != null) {
@@ -69,9 +70,22 @@ class LrclibClient(
         return when (second.status) {
             200 -> LookupResult.Answer(chooseLrclib(getBody, second.body, durationArg))
             404 -> LookupResult.Answer(Found.NotFound)
-            else -> tryLater(second)
+            else -> if (mayTryLater(second)) tryLater(second) else nothingFor()
         }
     }
+
+    /**
+     * Whether a reply says LRCLIB cannot answer now: 429, 5xx, a network failure or a closed door.
+     * Any other status says something about this song's request, not about LRCLIB.
+     */
+    private fun mayTryLater(reply: HttpReply) =
+        reply.status == TOO_MANY ||
+            reply.status in SERVER_ERRORS ||
+            reply.status == NETWORK ||
+            reply.status == WAITING
+
+    /** A status that is neither 200, 404 nor a reason to wait: nothing is found for this song. */
+    private fun nothingFor(): LookupResult = LookupResult.Answer(Found.NotFound)
 
     /** A reply, or a pseudo-reply (status 0) for a network failure or a closed door. */
     private fun request(url: String): HttpReply {
@@ -120,6 +134,7 @@ class LrclibClient(
         private const val MIN_SECONDS = 1L
         private const val MAX_SECONDS = 3600L
         private const val TOO_MANY = 429
+        private val SERVER_ERRORS = 500..599
         private const val NETWORK = 0
         private const val WAITING = -1
         private const val DEFAULT_RETRY_SECONDS = 60L

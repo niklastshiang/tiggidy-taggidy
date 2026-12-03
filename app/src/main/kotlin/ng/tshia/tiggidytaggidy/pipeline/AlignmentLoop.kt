@@ -12,8 +12,10 @@ import ng.tshia.tiggidytaggidy.core.Progress
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.core.checkLyrics
 import ng.tshia.tiggidytaggidy.core.formatLrc
+import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.RunSignal
+import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.library.syncedLyricsEdit
@@ -139,8 +141,13 @@ class AlignmentLoop(
                     n - 1 + waiting.size + checks.size,
                 )
                 val end =
-                    if (waiting.isNotEmpty()) alignOne(waiting.first())
-                    else checkOne(checks.first())
+                    if (waiting.isNotEmpty()) {
+                        val first = waiting.first()
+                        counted(first.song, first.stamp) { alignOne(first) }
+                    } else {
+                        val first = checks.first()
+                        counted(first.song, first.stamp) { checkOne(first) }
+                    }
                 // The song is written and its index row refreshed; open screens read again.
                 RunSignal.emit()
                 if (end != null) return end
@@ -148,6 +155,36 @@ class AlignmentLoop(
         } finally {
             notice.clear()
         }
+    }
+
+    /**
+     * Runs [step] for [song] with an attempt counted before it (SPEC-pipeline, "One song never
+     * stops the others"): cleared when the step ends, whatever its result; kept when it throws, and
+     * the third one parks the song as failed. A song that threw is logged and the loop goes on;
+     * cancelling is not an error. Null to go on, else why the loop ends.
+     */
+    private suspend fun counted(
+        song: Song,
+        stamp: FileStamp,
+        step: suspend () -> LoopEnd?,
+    ): LoopEnd? {
+        if (!memory.beginAttempt(song.uri, stamp)) {
+            Log.i(TAG, "${song.displayName}: attempts used up, failed until it changes")
+            return null
+        }
+        val end =
+            try {
+                step()
+            } catch (e: CancellationException) {
+                memory.endAttempt(song.uri)
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "${song.displayName} threw, left for the next loop: $e", e)
+                memory.attemptFailed(song.uri, stamp)
+                return null
+            }
+        memory.endAttempt(song.uri)
+        return end
     }
 
     /** Aligns and writes one song; null to go on with the next, else why the loop ends. */

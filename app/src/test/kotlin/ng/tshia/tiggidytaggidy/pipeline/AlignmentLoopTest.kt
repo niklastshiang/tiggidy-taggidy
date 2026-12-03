@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import java.io.File
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -28,6 +29,7 @@ import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -43,6 +45,7 @@ private class Files(private val folder: File) : Library {
     var stamp = STAMP
     var openFails = false
     var outcome = WriteResult.WRITTEN
+    var writeFails: Exception? = null
     val batches = mutableListOf<SongResult>()
 
     override fun openForReading(song: Song): OpenedSong {
@@ -57,6 +60,7 @@ private class Files(private val folder: File) : Library {
 
     override suspend fun write(batch: List<SongResult>): WriteOutcome {
         batches += batch
+        writeFails?.let { throw it }
         return WriteOutcome(mapOf(batch.single().song.uri to outcome))
     }
 }
@@ -98,7 +102,7 @@ class AlignmentLoopTest {
     private val cancel = CancelHandle()
     private var plugged = mutableListOf(true, true, true, true)
     private val aligned = mutableListOf<String>()
-    private var failure: LyricsException? = null
+    private var failure: Exception? = null
 
     private var result =
         Aligned(listOf(AlignedLine("one", 1_000u, 0.9), AlignedLine("two", null, 0.1)), 0.5f)
@@ -397,6 +401,113 @@ class AlignmentLoopTest {
             assertEquals("$written", end, run())
             assertEquals("$written", remembered, recall(1))
         }
+    }
+
+    // One song never stops the others (SPEC-pipeline).
+
+    @Test
+    fun aSongWhoseAlignmentThrowsIsSkippedAndTheLoopGoesOnWithTheNext() {
+        waiting(1, 2)
+        failure = IllegalStateException("panic in the core")
+        val end =
+            run(
+                onAlign = { text ->
+                    if (text == "text 2") failure = null
+                },
+            )
+        assertEquals(LoopEnd.EMPTY, end)
+        assertEquals(listOf("text 1", "text 2"), aligned)
+        assertEquals(Memory.Waiting("text 1"), recall(1))
+        assertEquals(Memory.New, recall(2))
+        assertEquals(listOf(song(2)), files.batches.map { it.song })
+    }
+
+    @Test
+    fun aSongThatThrowsInThreeLoopsIsFailedAndNotAlignedAgain() {
+        waiting(1)
+        failure = IllegalStateException("panic in the core")
+        repeat(2) {
+            assertEquals(LoopEnd.EMPTY, run())
+            assertEquals(Memory.Waiting("text 1"), recall(1))
+        }
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(Memory.Failed, recall(1))
+        assertEquals(3, aligned.size)
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(3, aligned.size)
+    }
+
+    @Test
+    fun aSongFoundWithThreeCountedAttemptsIsFailedAndNotAligned() {
+        waiting(1, 2)
+        // The process died three times while it aligned song 1.
+        repeat(3) { memory.beginAttempt(song(1).uri, STAMP) }
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(listOf("text 2"), aligned)
+        assertEquals(Memory.Failed, recall(1))
+        assertEquals(Memory.New, recall(2))
+    }
+
+    @Test
+    fun aCheckFoundWithThreeCountedAttemptsIsFailedToo() {
+        checking(1)
+        repeat(3) { memory.beginAttempt(song(1).uri, STAMP) }
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(emptyList<String>(), aligned)
+        assertEquals(emptyList<CheckSong>(), memory.checks())
+        assertEquals(Memory.Failed, recall(1))
+    }
+
+    @Test
+    fun aWriteThatThrowsIsCaughtForThatSong() {
+        waiting(1, 2)
+        files.writeFails = java.io.FileNotFoundException("deleted meanwhile")
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(listOf("text 1", "text 2"), aligned)
+        assertEquals(Memory.Waiting("text 1"), recall(1))
+        assertEquals(Memory.Waiting("text 2"), recall(2))
+    }
+
+    @Test
+    fun aCheckThatThrowsIsCaughtForThatSongToo() {
+        checking(1, 2)
+        failure = IllegalStateException("odd")
+        alignedEarlier(0u)
+        val end = run(onAlign = { if (aligned.size == 2) failure = null })
+        assertEquals(LoopEnd.EMPTY, end)
+        assertEquals(2, aligned.size)
+        // The first one threw and stays to be checked; the second was checked.
+        assertEquals(listOf(song(1)), memory.checks().map { it.song })
+    }
+
+    @Test
+    fun cancellingIsNotAnErrorAndCountsForNothing() {
+        waiting(1)
+        failure = CancellationException("cancelled")
+        repeat(4) { assertThrows(CancellationException::class.java) { run() } }
+        assertEquals(Memory.Waiting("text 1"), recall(1))
+        failure = null
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(Memory.New, recall(1))
+    }
+
+    @Test
+    fun passingConditionsNeverParkASong() {
+        waiting(1)
+        files.openFails = true
+        repeat(5) { assertEquals(LoopEnd.EMPTY, run()) }
+        files.openFails = false
+        files.outcome = WriteResult.REFUSED
+        repeat(5) { assertEquals(LoopEnd.NOT_READY, run()) }
+        failure = LyricsException.Model("mms.onnx missing")
+        repeat(5) { assertEquals(LoopEnd.MODEL, run()) }
+        failure = LyricsException.Cancelled()
+        repeat(5) { assertEquals(LoopEnd.CANCELLED, run()) }
+        assertEquals(Memory.Waiting("text 1"), recall(1))
+        failure = null
+        files.outcome = WriteResult.WRITTEN
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(Memory.New, recall(1))
     }
 
     // The check of LRCLIB's synced lyrics (SPEC-pipeline, "Checking LRCLIB's synced lyrics").

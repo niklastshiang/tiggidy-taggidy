@@ -88,7 +88,7 @@ class LibraryRun(
                 tell(emptyList(), listOf(song.uri))
                 continue
             }
-            when (sink.process(song)) {
+            when (process(song)) {
                 SinkResult.DONE -> {
                     queue.markDone(song)
                     finished()
@@ -98,6 +98,20 @@ class LibraryRun(
             }
         }
     }
+
+    /**
+     * What the sink makes of [song]. A song that throws is skipped, never left first in the queue
+     * (SPEC-pipeline, "One song never stops the others"); cancelling is not an error.
+     */
+    private suspend fun process(song: Song): SinkResult =
+        try {
+            sink.process(song)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("TiggidyLibrary", "${song.displayName} threw, skipped: $e", e)
+            SinkResult.SKIPPED
+        }
 
     /**
      * Only the queue update, for `app-shell`'s first scan while the app is open
