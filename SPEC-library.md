@@ -43,7 +43,10 @@ New songs reach `pipeline` through `SongSink`, not through a `newSongs()` call: 
 when work may run (plug state, budget), so it pushes songs instead of `pipeline` pulling them
 (2026-11-29, library-6 to library-8). `DONE` marks the song done; `SKIPPED` marks it skipped, and
 skipped songs go back into the queue at the start of the next run, so a file still being changed
-is not retried at once; `NOT_READY` leaves it queued and ends the hand-over.
+is not retried at once (not at the start of a follow-up run, which continues the same work: review
+before release 1, 2026-12-03; until then a library with more skipped songs than one run's budget
+handles would queue them all again in every follow-up, never reach the songs behind them and never
+stop); `NOT_READY` leaves it queued and ends the hand-over.
 
 `OpenedSong` holds the descriptor and the file's stamp at reading time: size, `DATE_MODIFIED` and
 `GENERATION_MODIFIED` (the generation as well, because `DATE_MODIFIED` counts whole seconds).
@@ -84,6 +87,12 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
   queued again only when its stamp differs from the kept one; a change by anyone else moves the
   stamp and queues it as before. A row without a kept stamp (written before this rule) behaves
   as before.
+- **A known song that moved or was renamed** (review before release 1, 2026-12-03; until then
+  the queue kept the first name and folder, so the `.lrc` went to the old place): a known URI
+  among the changed rows takes the row's folder, name and type. A known song whose folder is no
+  longer in scope leaves the queue, `pipeline`'s memory and the index, as a deleted one does.
+- **Follow-up runs of "Synchronise now"** keep to its rule: without power they stop at 20 %
+  battery, as the alignment does (SPEC-pipeline).
 - **The existing library once, then only new songs** (owner, 2026-11-28): on the first run after
   the setup, every in-scope song already on the phone is queued as the backlog. From then on only
   new songs are queued. New songs go before the backlog. At minutes per song the backlog takes

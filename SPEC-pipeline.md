@@ -89,6 +89,21 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
   `LowAgreement` (owner, 2026-12-02) → no lyrics
   (as nothing found: the text is not written, the 7/30-day rule and Retry apply); `Audio` (file unreadable) →
   `failed`, skipped for good until the file changes; `Model` → the run stops, a notice.
+- **One song never stops the others** (review before release 1, 2026-12-03; until then a song
+  that threw, or that answered "not ready" every time, crashed the service at every start or
+  stayed first in the job's queue for good):
+  - Whatever a single song throws (reading, the lookup, the alignment, the write; an error of
+    the Rust core that is not one of its own kinds included) is caught for that song. The job
+    and the service go on with the next song. Cancelling is not an error.
+  - A song that is gone when it is opened for writing is "gone" (as SPEC-library has it for
+    reading), not an error.
+  - An attempt is counted in the memory before the step that can fail and cleared when the
+    step ends, whatever its result. A song found with three counted attempts (the process died
+    three times in its step, or it threw three times) is `failed` until its file changes or
+    the user asks for Retry.
+  - LRCLIB statuses: 200 and 404 as before; 429, 5xx and network errors are `TryLater` (the
+    run stops handing over, as before); any other status (400, 414, a redirect) says something
+    about this song's request, counts as nothing found, and the run goes on.
 
 ### Checking LRCLIB's synced lyrics on the phone (owner, 2026-12-02)
 
