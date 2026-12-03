@@ -996,6 +996,14 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
   needs 156 px and "Quite nice" 136 px. English "Okay" and "Huge" are first wordings. Seen on
   the phone. The step tests were red only at compile time; the layout test was red for the
   one-row layout.
+- **app-shell-23, done 2026-12-03** (owner, while release 1 was being tried on the phone: "drop
+  the 1000 and rename the 800 to huge"): `CoverQuality` is `OKAY(500)`, `NICE(600)`,
+  `HUGE(800)`; a stored "SHARP", "EPIC" or earlier "HUGE" reads as `HUGE`. Three buttons in one
+  row, measured with real glyph widths at 412 dp in both languages. Seven tests seen red for the
+  right reason (the steps' sizes, the stored names, "Sharp" and "1000 × 1000" still shown, two
+  rows instead of one, the 900 px cover under the top step); not red, because they hold before
+  and after: `SettingsStateTest`, `SettingsRouteTest` (a tap on "Huge") and
+  `SongStateBuilderTest` (a 700 px cover under the top step).
 - **library-12, done 2026-12-03** (owner; the "song still queued after its lyrics were written"
   of the 19 % test): the cause was the rule of 2026-12-02 that queues a done song again when its
   file changed, which the app's own write also triggered; with power the next run set it done

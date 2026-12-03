@@ -108,7 +108,7 @@ class SongStateBuilderTest {
             MarkState.MET,
             cover(CoverQuality.NICE).marks.single { it.item == BarItem.COVER }.state,
         )
-        val sharp = cover(CoverQuality.SHARP)
+        val sharp = cover(CoverQuality.HUGE)
         assertEquals(
             MarkState.MISSING_NOT_FILLABLE,
             sharp.marks.single { it.item == BarItem.COVER }.state,

@@ -138,7 +138,6 @@ fun SettingsScreen(
             state.coverQuality,
             { it.label },
             onCoverQuality,
-            perRow = 2,
         ) {
             it.sizeText()
         }

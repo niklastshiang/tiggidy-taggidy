@@ -90,7 +90,7 @@ class SettingsTest {
         val settings = store()
         assertEquals(CoverQuality.NICE, settings.coverQuality)
         assertEquals(CoverQuality.NICE, CoverQuality.DEFAULT)
-        assertEquals(listOf(500, 600, 800, 1000), CoverQuality.entries.map { it.minPx })
+        assertEquals(listOf(500, 600, 800), CoverQuality.entries.map { it.minPx })
         CoverQuality.entries.forEach {
             settings.coverQuality = it
             assertEquals(it, settings.coverQuality)
@@ -105,13 +105,15 @@ class SettingsTest {
     }
 
     @Test
-    fun aStoredEpicStillReadsAsTheHugeStepAndNothingIsWrittenBack() {
+    fun theStoredNamesOfEarlierStepsReadAsTheHugeStepAndNothingIsWrittenBack() {
         val settings = store()
-        prefs().edit().putString("cover_quality", "EPIC").commit()
-        assertEquals(CoverQuality.HUGE, settings.coverQuality)
-        assertEquals(1000, settings.coverQuality.minPx)
-        assertEquals(CoverQuality.HUGE, settings.snapshot().coverQuality)
-        assertEquals("EPIC", prefs().getString("cover_quality", null))
+        for (old in listOf("EPIC", "SHARP")) {
+            prefs().edit().putString("cover_quality", old).commit()
+            assertEquals(old, CoverQuality.HUGE, settings.coverQuality)
+            assertEquals(old, 800, settings.coverQuality.minPx)
+            assertEquals(old, CoverQuality.HUGE, settings.snapshot().coverQuality)
+            assertEquals(old, prefs().getString("cover_quality", null))
+        }
     }
 
     private fun prefs() = context.getSharedPreferences("settings", Context.MODE_PRIVATE)

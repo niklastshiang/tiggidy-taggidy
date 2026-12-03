@@ -219,7 +219,7 @@ class ListStateBuilderTest {
         fun state(quality: CoverQuality) =
             builder.build(input(existing, SettingsSnapshot(coverQuality = quality)))
         assertEquals(ExistingSummary(2, 2, null), state(CoverQuality.NICE).existing.summary)
-        val sharp = state(CoverQuality.SHARP).existing
+        val sharp = state(CoverQuality.HUGE).existing
         assertEquals(ExistingSummary(2, 1, BarItem.COVER), sharp.summary)
         assertEquals(
             MarkState.MISSING_NOT_FILLABLE,
@@ -231,11 +231,15 @@ class ListStateBuilderTest {
                 .single { it.item == BarItem.COVER }
                 .state,
         )
+        assertEquals(ExistingSummary(2, 2, null), state(CoverQuality.OKAY).existing.summary)
+        val small = existing.map { it.copy(cover = CoverInfo(550u, 550u, "image/jpeg")) }
         assertEquals(
             ExistingSummary(2, 0, BarItem.COVER),
-            state(CoverQuality.HUGE).existing.summary,
+            builder
+                .build(input(small, SettingsSnapshot(coverQuality = CoverQuality.NICE)))
+                .existing
+                .summary,
         )
-        assertEquals(ExistingSummary(2, 2, null), state(CoverQuality.OKAY).existing.summary)
     }
 
     @Test

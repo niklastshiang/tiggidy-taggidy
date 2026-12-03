@@ -282,7 +282,6 @@
     <string name="settings_cover_title">Cover-Qualität</string>
     <string name="settings_cover_okay">Schon okay</string>
     <string name="settings_cover_nice">Ganz nett</string>
-    <string name="settings_cover_sharp">Scharf</string>
     <string name="settings_cover_huge">Riesig</string>
     <string name="settings_cover_size">%1$d × %1$d</string>
     <string name="settings_grouping_title">Neue Songs gruppieren nach</string>

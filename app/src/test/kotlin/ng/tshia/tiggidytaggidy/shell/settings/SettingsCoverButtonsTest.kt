@@ -20,9 +20,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The four cover-quality buttons, two rows of two, at the Pixel 6's width (412 dp): every name and
- * size shows whole. Native graphics, because the default mode measures text without real glyph
- * widths.
+ * The three cover-quality buttons, in one row, at the Pixel 6's width (412 dp): every name and size
+ * shows whole. Native graphics, because the default mode measures text without real glyph widths.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -68,9 +67,13 @@ class SettingsCoverButtonsTest {
         }
     }
 
-    /** One line, nothing cut, for every name and every size. */
+    /** One row; one line, nothing cut, for every name and every size. */
     private fun assertUncut(names: List<String>) {
         show()
+        val tops = names.map {
+            compose.onNodeWithText(it, useUnmergedTree = true).fetchSemanticsNode().positionInRoot.y
+        }
+        assertEquals("$names are in one row", 1, tops.distinct().size)
         val sizes = CoverQuality.entries.map { "${it.minPx} × ${it.minPx}" }
         for (text in names + sizes) {
             val node = compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
@@ -87,13 +90,13 @@ class SettingsCoverButtonsTest {
     }
 
     @Test
-    fun englishNamesAndSizesShowUncutInTwoRowsOfTwo() {
-        assertUncut(listOf("Okay", "Quite nice", "Sharp", "Huge"))
+    fun englishNamesAndSizesShowUncutInOneRow() {
+        assertUncut(listOf("Okay", "Quite nice", "Huge"))
     }
 
     @Test
     @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
-    fun germanNamesAndSizesShowUncutInTwoRowsOfTwo() {
-        assertUncut(listOf("Schon okay", "Ganz nett", "Scharf", "Riesig"))
+    fun germanNamesAndSizesShowUncutInOneRow() {
+        assertUncut(listOf("Schon okay", "Ganz nett", "Riesig"))
     }
 }

@@ -63,7 +63,6 @@ internal val CoverQuality.label: Int
         when (this) {
             CoverQuality.OKAY -> R.string.settings_cover_okay
             CoverQuality.NICE -> R.string.settings_cover_nice
-            CoverQuality.SHARP -> R.string.settings_cover_sharp
             CoverQuality.HUGE -> R.string.settings_cover_huge
         }
 

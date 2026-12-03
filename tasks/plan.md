@@ -94,6 +94,7 @@ the screens, the emulator checkpoint and the phone.
 - [x] app-shell-17: step 2's hint names "Allow all" (owner, 2026-12-03)
 - [x] app-shell-18: "Delete models" asks first and takes the consent back (owner, 2026-12-03)
 - [x] app-shell-19: cover quality in four steps, "riesig" instead of "episch", new "schon okay" 500 × 500 (owner, 2026-12-03)
+- [x] app-shell-23: cover quality in three steps: 1000 × 1000 gone, 800 × 800 is "riesig" (owner, 2026-12-03)
 - [x] library-12: the app's own write does not queue the song again (owner, 2026-12-03)
 - [x] pipeline-10: one song never stops the others (review before release 1, 2026-12-03)
 - [x] library-13: skipped songs are not queued again in follow-up runs; manual follow-ups stop at 20 % (review)

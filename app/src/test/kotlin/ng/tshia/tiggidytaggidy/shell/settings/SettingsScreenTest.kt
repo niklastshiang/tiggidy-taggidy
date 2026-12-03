@@ -173,27 +173,26 @@ class SettingsScreenTest {
 
     @Test
     fun theCoverQualityIsAConnectedGroupWithNamesAndSizes() {
-        show(state(coverQuality = CoverQuality.SHARP))
+        show(state(coverQuality = CoverQuality.HUGE))
         compose.onNodeWithText("Cover quality").assertExists()
-        compose.onNodeWithText("Sharp").assertIsOn()
+        compose.onNodeWithText("Huge").assertIsOn()
         compose.onNodeWithText("Quite nice").assertIsOff()
-        compose.onNodeWithText("Huge").assertIsOff()
         compose.onNodeWithText("Okay").assertIsOff()
+        compose.onNodeWithText("Sharp").assertDoesNotExist()
         compose.onNodeWithText("500 × 500").assertExists()
         compose.onNodeWithText("600 × 600").assertExists()
         compose.onNodeWithText("800 × 800").assertExists()
-        compose.onNodeWithText("1000 × 1000").assertExists()
+        compose.onNodeWithText("1000 × 1000").assertDoesNotExist()
         compose.onNodeWithText("Huge").performClick()
-        compose.onNodeWithText("Sharp").performClick()
         compose.onNodeWithText("Quite nice").performClick()
         compose.onNodeWithText("Okay").performClick()
-        assertEquals(listOf(CoverQuality.HUGE, CoverQuality.NICE, CoverQuality.OKAY), qualities)
+        assertEquals(listOf(CoverQuality.NICE, CoverQuality.OKAY), qualities)
     }
 
     @Test
     fun theCoverSwitchsSubLineFollowsTheChosenSize() {
         show(state(coverQuality = CoverQuality.HUGE))
-        compose.onNodeWithText("Square, 1000 px or more · shown only").assertExists()
+        compose.onNodeWithText("Square, 800 px or more · shown only").assertExists()
     }
 
     @Test

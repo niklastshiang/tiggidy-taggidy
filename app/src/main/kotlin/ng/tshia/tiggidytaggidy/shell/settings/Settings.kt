@@ -31,19 +31,21 @@ enum class Grouping {
 enum class CoverQuality(val minPx: Int) {
     OKAY(500),
     NICE(600),
-    SHARP(800),
-    HUGE(1000);
+    HUGE(800);
 
     companion object {
         /** The quality before the owner chooses one. */
         val DEFAULT = NICE
 
         /**
-         * The quality stored under [name]; the old name of [HUGE], "EPIC", still reads as it, and
-         * anything unknown reads as [DEFAULT].
+         * The quality stored under [name]. The names of earlier steps still read as [HUGE]: "SHARP"
+         * was 800 px under another name, "EPIC" and the earlier "HUGE" were the 1000 px step that
+         * is gone (owner, 2026-12-03). Anything unknown reads as [DEFAULT].
          */
         fun fromStored(name: String?): CoverQuality =
-            entries.firstOrNull { it.name == if (name == "EPIC") "HUGE" else name } ?: DEFAULT
+            entries.firstOrNull { it.name == if (name in EARLIER_HUGE) "HUGE" else name } ?: DEFAULT
+
+        private val EARLIER_HUGE = setOf("EPIC", "SHARP")
     }
 }
 
