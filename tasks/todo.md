@@ -1980,6 +1980,12 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       verteilt"). Open: per song or per item, what the app still does unasked (lookups only,
       nothing at all), and how it sits with the settings' bar switches and with the later
       editing by hand (`docs/intent/app-shell.md`, "Afterwards").
+- [ ] **Check the artist's and the song's name** (owner, 2026-12-03: "dass auch Name vom
+      Interpreten und Song geprüft wird"): today the bar only asks that title and artist are not
+      empty (SPEC-tags-bar, "Each item"). Open: against what they are checked (the lookup,
+      `identify`'s fingerprint, the file name), what counts as wrong (spelling, case, "feat.",
+      junk such as "(Official Video)", artist and title swapped or both in the title), whether
+      the app fixes them or only marks them, and the release it belongs to.
 - [ ] **Permission to overwrite existing tags:** a switch that lets Tiggidy Taggidy overwrite
       tags a file already has, or else the app must make it obvious to anyone who opens it what
       it changes ("so klar, dass jeder, der die App öffnet, es direkt weiß"). Belongs with the
