@@ -87,7 +87,7 @@ the screens, the emulator checkpoint and the phone.
       screens against the drawings
 
 ### Phase 6: Phone
-- [ ] app-shell-13: phone check, SPEC-app-shell criteria 2–7 (with pipeline-7 when possible)
+- [x] app-shell-13: phone check, SPEC-app-shell criteria 2–7 (with pipeline-7 when possible)
 - [x] app-shell-14: the setup step, the notice and the settings follow the model download while it runs (found in app-shell-13)
 - [x] app-shell-15: the list and the song view follow a finished run and a finished alignment (owner, 2026-12-03)
 - [x] app-shell-16: an empty list says why (owner, 2026-12-03)
@@ -103,7 +103,6 @@ the screens, the emulator checkpoint and the phone.
 - [x] `scripts/check.sh task` green, CI green (2026-12-03, run on 2b0c95c)
 - [x] Review with the owner (2026-12-03: "Aktuell passt es optisch für mich sehr gut"; the
       German texts stay open for changes)
-- [x] app-shell-13: see `tasks/todo.md`
 
 ## Risks and Mitigations
 
