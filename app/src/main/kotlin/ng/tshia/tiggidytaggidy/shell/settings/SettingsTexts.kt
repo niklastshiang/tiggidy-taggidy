@@ -61,9 +61,10 @@ internal val Grouping.label: Int
 internal val CoverQuality.label: Int
     get() =
         when (this) {
+            CoverQuality.OKAY -> R.string.settings_cover_okay
             CoverQuality.NICE -> R.string.settings_cover_nice
             CoverQuality.SHARP -> R.string.settings_cover_sharp
-            CoverQuality.EPIC -> R.string.settings_cover_epic
+            CoverQuality.HUGE -> R.string.settings_cover_huge
         }
 
 /** The colour source's name on its button. */

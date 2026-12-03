@@ -90,7 +90,7 @@ class SettingsTest {
         val settings = store()
         assertEquals(CoverQuality.NICE, settings.coverQuality)
         assertEquals(CoverQuality.NICE, CoverQuality.DEFAULT)
-        assertEquals(listOf(600, 800, 1000), CoverQuality.entries.map { it.minPx })
+        assertEquals(listOf(500, 600, 800, 1000), CoverQuality.entries.map { it.minPx })
         CoverQuality.entries.forEach {
             settings.coverQuality = it
             assertEquals(it, settings.coverQuality)
@@ -99,9 +99,19 @@ class SettingsTest {
         context
             .getSharedPreferences("settings", Context.MODE_PRIVATE)
             .edit()
-            .putString("cover_quality", "HUGE")
+            .putString("cover_quality", "LOVELY")
             .commit()
         assertEquals(CoverQuality.DEFAULT, settings.coverQuality)
+    }
+
+    @Test
+    fun aStoredEpicStillReadsAsTheHugeStepAndNothingIsWrittenBack() {
+        val settings = store()
+        prefs().edit().putString("cover_quality", "EPIC").commit()
+        assertEquals(CoverQuality.HUGE, settings.coverQuality)
+        assertEquals(1000, settings.coverQuality.minPx)
+        assertEquals(CoverQuality.HUGE, settings.snapshot().coverQuality)
+        assertEquals("EPIC", prefs().getString("cover_quality", null))
     }
 
     private fun prefs() = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -204,7 +214,7 @@ class SettingsTest {
         val first = store()
         first.setOnBar(BarItem.MOOD, false)
         first.grouping = Grouping.MONTH
-        first.coverQuality = CoverQuality.EPIC
+        first.coverQuality = CoverQuality.HUGE
         first.colours = ColourSource.OWN
         first.colourBlock = 7
         first.workOnExisting = false
@@ -213,7 +223,7 @@ class SettingsTest {
         val second = store()
         assertEquals(BarItem.entries - BarItem.MOOD, second.barItems)
         assertEquals(Grouping.MONTH, second.grouping)
-        assertEquals(CoverQuality.EPIC, second.coverQuality)
+        assertEquals(CoverQuality.HUGE, second.coverQuality)
         assertEquals(ColourSource.OWN, second.colours)
         assertEquals(7, second.colourBlock)
         assertFalse(second.workOnExisting)

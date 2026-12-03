@@ -118,9 +118,9 @@ class SettingsControllerTest {
 
     @Test
     fun theCoverQualityIsStoredAndTheStateFollows() {
-        controller.setCoverQuality(CoverQuality.EPIC)
-        assertEquals(CoverQuality.EPIC, store.coverQuality)
-        assertEquals(CoverQuality.EPIC, controller.state.value!!.coverQuality)
+        controller.setCoverQuality(CoverQuality.HUGE)
+        assertEquals(CoverQuality.HUGE, store.coverQuality)
+        assertEquals(CoverQuality.HUGE, controller.state.value!!.coverQuality)
     }
 
     @Test

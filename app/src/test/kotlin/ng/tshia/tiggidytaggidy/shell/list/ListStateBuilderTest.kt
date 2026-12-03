@@ -221,8 +221,9 @@ class ListStateBuilderTest {
         )
         assertEquals(
             ExistingSummary(2, 0, BarItem.COVER),
-            state(CoverQuality.EPIC).existing.summary,
+            state(CoverQuality.HUGE).existing.summary,
         )
+        assertEquals(ExistingSummary(2, 2, null), state(CoverQuality.OKAY).existing.summary)
     }
 
     @Test

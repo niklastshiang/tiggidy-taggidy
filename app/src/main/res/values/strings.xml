@@ -280,9 +280,10 @@
     <string name="settings_sub_lyrics">Looked up, or timed on the phone</string>
     <string name="settings_sub_quality">Low quality does not meet the bar</string>
     <string name="settings_cover_title">Cover quality</string>
+    <string name="settings_cover_okay">Okay</string>
     <string name="settings_cover_nice">Quite nice</string>
     <string name="settings_cover_sharp">Sharp</string>
-    <string name="settings_cover_epic">Epic</string>
+    <string name="settings_cover_huge">Huge</string>
     <string name="settings_cover_size">%1$d × %1$d</string>
     <string name="settings_grouping_title">Group new songs by</string>
     <string name="settings_grouping_week">Week</string>

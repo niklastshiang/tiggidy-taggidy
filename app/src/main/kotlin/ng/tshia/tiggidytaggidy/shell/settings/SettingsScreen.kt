@@ -138,6 +138,7 @@ fun SettingsScreen(
             state.coverQuality,
             { it.label },
             onCoverQuality,
+            perRow = 2,
         ) {
             it.sizeText()
         }
@@ -291,7 +292,8 @@ private fun SwitchRow(title: String, sub: String, checked: Boolean, onChange: (B
 
 /**
  * The [options] as a connected group of toggle buttons; the chosen one is a pill. [sizeLine], when
- * given, writes a second line under each name.
+ * given, writes a second line under each name. [perRow] buttons share a row; more options wrap into
+ * further rows that stay as close as the buttons of one row, so the group still reads as one.
  */
 @Composable
 private fun <T> ChoiceButtons(
@@ -300,43 +302,58 @@ private fun <T> ChoiceButtons(
     selected: T,
     label: (T) -> Int,
     onChange: (T) -> Unit,
+    perRow: Int = options.size,
     sizeLine: (@Composable (T) -> String)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val description = stringResource(title)
-    Row(
+    Column(
         Modifier.fillMaxWidth().semantics { contentDescription = description },
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+        verticalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
-        options.forEachIndexed { i, option ->
-            val shapes =
-                when (i) {
-                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                }
-            ToggleButton(
-                checked = option == selected,
-                onCheckedChange = { if (it) onChange(option) },
-                Modifier.weight(1f).heightIn(min = 52.dp),
-                shapes = shapes,
-                colors =
-                    ToggleButtonDefaults.colors(
-                        containerColor = colors.surfaceContainerHigh,
-                        contentColor = colors.onSurface,
-                        checkedContainerColor = colors.primary,
-                        checkedContentColor = colors.onPrimary,
-                    ),
+        for (row in options.chunked(perRow)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement =
+                    Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        stringResource(label(option)),
-                        fontSize = 15.sp,
-                        fontWeight = if (option == selected) FontWeight(650) else FontWeight(550),
-                        maxLines = 1,
-                    )
-                    if (sizeLine != null) {
-                        Text(sizeLine(option), fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1)
+                row.forEachIndexed { i, option ->
+                    val shapes =
+                        when (i) {
+                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            row.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                        }
+                    ToggleButton(
+                        checked = option == selected,
+                        onCheckedChange = { if (it) onChange(option) },
+                        Modifier.weight(1f).heightIn(min = 52.dp),
+                        shapes = shapes,
+                        colors =
+                            ToggleButtonDefaults.colors(
+                                containerColor = colors.surfaceContainerHigh,
+                                contentColor = colors.onSurface,
+                                checkedContainerColor = colors.primary,
+                                checkedContentColor = colors.onPrimary,
+                            ),
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                stringResource(label(option)),
+                                fontSize = 15.sp,
+                                fontWeight =
+                                    if (option == selected) FontWeight(650) else FontWeight(550),
+                                maxLines = 1,
+                            )
+                            if (sizeLine != null) {
+                                Text(
+                                    sizeLine(option),
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
                     }
                 }
             }

@@ -29,13 +29,21 @@ enum class Grouping {
  * pixels, [minPx]. The names are the owner's; the texts are in `SettingsTexts`.
  */
 enum class CoverQuality(val minPx: Int) {
+    OKAY(500),
     NICE(600),
     SHARP(800),
-    EPIC(1000);
+    HUGE(1000);
 
     companion object {
         /** The quality before the owner chooses one. */
         val DEFAULT = NICE
+
+        /**
+         * The quality stored under [name]; the old name of [HUGE], "EPIC", still reads as it, and
+         * anything unknown reads as [DEFAULT].
+         */
+        fun fromStored(name: String?): CoverQuality =
+            entries.firstOrNull { it.name == if (name == "EPIC") "HUGE" else name } ?: DEFAULT
     }
 }
 
@@ -78,9 +86,7 @@ class SettingsStore(
 
     /** The cover's minimum size; anything unknown reads as [CoverQuality.DEFAULT]. */
     var coverQuality: CoverQuality
-        get() =
-            CoverQuality.entries.firstOrNull { it.name == prefs.getString(COVER_QUALITY_KEY, null) }
-                ?: CoverQuality.DEFAULT
+        get() = CoverQuality.fromStored(prefs.getString(COVER_QUALITY_KEY, null))
         set(value) = prefs.edit { putString(COVER_QUALITY_KEY, value.name) }
 
     /** The source of the app's colours; anything unknown reads as [ColourSource.DEFAULT]. */
