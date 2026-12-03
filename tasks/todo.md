@@ -1947,6 +1947,14 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
     - [ ] H. A copy that could not be written back stays registered until the process ends.
     - Noted, as specified: a file that opens with other audio facts than its copy (a song
       replaced after a crash) gets the copy; the stamp in the row is not compared.
+  - **Found on the phone with the release APK, 2026-12-03: the progress card came in out of
+    sight.** With the list open at its top, the service started and the card was added above
+    the first row; it showed only after the list was pulled down. app-shell-22: the list goes
+    to its start when the part above the songs grows while it stands at its top. A first try
+    (everything above the songs as one list item) did not help on the phone. Robolectric does
+    not show the fault, so the two new tests pass without the fix and only hold that the card
+    and a notice are on screen; seen fixed on the Pixel 6 ("Synchronise now" with the list
+    open, the card on top at once).
   - [ ] Smaller: no retry after a transient LRCLIB failure until the next run; the check's
         stamp read right after the write; "Delete models" against a running download;
         `RunSignal` may drop one signal; `Song.mp3` and `Song.flac` share one `.lrc`.

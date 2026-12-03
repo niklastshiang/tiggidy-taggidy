@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -21,7 +22,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -101,13 +104,31 @@ fun ListScreen(
             }
         }
         FilterToggle(state.onlyMissing, onToggleFilter)
-        LazyColumn(Modifier.fillMaxSize()) {
-            items(state.notices, key = { "notice:${it.step}" }) {
-                Notice(it, state.waitingForAlignment, onFix)
+        // What is above the songs: when it grows while the list stands at its top (a notice, the
+        // progress card), the list goes to its start, so that it is seen. A lazy list keeps the
+        // row it showed first in place, and the new part came in above it, out of sight (found on
+        // the phone, 2026-12-03).
+        val list = rememberLazyListState()
+        val above =
+            state.notices.size +
+                listOf(state.storageShort, state.emptyReason != null, state.progress != null)
+                    .count { it }
+        LaunchedEffect(above) {
+            if (list.firstVisibleItemIndex <= 1 && list.firstVisibleItemScrollOffset == 0) {
+                list.scrollToItem(0)
             }
-            if (state.storageShort) item(key = "storage-short") { StorageShortNotice() }
-            state.emptyReason?.let { reason -> item(key = "empty") { EmptyText(reason) } }
-            state.progress?.let { card -> item(key = "progress") { ProgressCard(card, onCancel) } }
+        }
+        LazyColumn(Modifier.fillMaxSize(), state = list) {
+            item(key = "head") {
+                Column {
+                    for (notice in state.notices) {
+                        key(notice.step) { Notice(notice, state.waitingForAlignment, onFix) }
+                    }
+                    if (state.storageShort) StorageShortNotice()
+                    state.emptyReason?.let { reason -> EmptyText(reason) }
+                    state.progress?.let { card -> ProgressCard(card, onCancel) }
+                }
+            }
             newSongs(state, thumbnails, onOpenSong) { explained = it }
             existingSongs(state.existing, thumbnails, onOpenSong, onToggleExisting) {
                 explained = it

@@ -3,10 +3,13 @@ package ng.tshia.tiggidytaggidy.shell.list
 import android.graphics.Bitmap
 import android.net.Uri
 import android.text.format.Formatter
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -284,6 +287,50 @@ class ListScreenTest {
     fun theProgressCardRunsIndeterminateBeforeTheStepsAreKnown() {
         show(mainState().copy(progress = ProgressCard("Teardrop", 1, 3, 0, 0)))
         compose.onNodeWithContentDescription("Progress: 0%").assertExists()
+    }
+
+    private fun showChanging(first: ListState): (ListState) -> Unit {
+        var state by androidx.compose.runtime.mutableStateOf(first)
+        compose.setContent {
+            TiggidyTheme(darkTheme = false) {
+                ListScreen(
+                    state,
+                    loader,
+                    onOpenSong = {},
+                    onOpenSettings = {},
+                    onToggleFilter = {},
+                    onToggleExisting = {},
+                    onFix = {},
+                    onCancel = {},
+                    onStartSync = {},
+                )
+            }
+        }
+        return { state = it }
+    }
+
+    @Test
+    fun aProgressCardThatComesWhileTheListIsOpenIsSeenWithoutScrolling() {
+        // Found on the phone, 2026-12-03: the card came in above the first row and stayed out of
+        // sight until the list was pulled down. Robolectric does not show that (this test passes
+        // without the fix); it holds that the card is on screen, the phone check holds the rest.
+        val change = showChanging(mainState().copy(progress = null))
+        compose.onNodeWithText("Cancel").assertDoesNotExist()
+        change(mainState().copy(progress = ProgressCard("Teardrop", 1, 3, 0, 0)))
+        compose.onNodeWithText("Cancel").assertIsDisplayed()
+    }
+
+    @Test
+    fun aNoticeThatComesWhileTheListIsOpenIsSeenWithoutScrolling() {
+        val change = showChanging(mainState().copy(progress = null))
+        change(
+            mainState()
+                .copy(
+                    progress = null,
+                    notices = listOf(notice(SetupStep.MANAGE_MEDIA, Fix.AppSettings)),
+                ),
+        )
+        compose.onNodeWithText("Fix").assertIsDisplayed()
     }
 
     @Test
