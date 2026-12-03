@@ -1917,6 +1917,36 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
     first and only one that does not open, or whose audio facts differ from the copy's, gets
     the copy (SPEC-library). The four tests of the rule seen red with the rule switched off.
     Not on the phone yet.
+  - **Second review, 2026-12-03** (fresh-context reviewer over `e91380b..HEAD`, the fixes above;
+    by reading, nothing run). Eight findings, each read in the code here before it was taken.
+    - [x] **A. The restore deleted the only good copy when the songs could not be seen**
+          (`READ_MEDIA_AUDIO` taken away during a write: the process is killed, the index then
+          answers nothing, the song read as deleted). Now nothing is settled while the app
+          cannot see its songs (library-16, `MediaFiles.canSee`).
+    - [x] **B. A failed write was tried again in every run**: the copy written back gave the
+          file a new stamp, `failed` was remembered under the old one, the song read as new.
+          Now `WriteOutcome.after` carries the stamp after the copy went back and `failed` is
+          remembered under it (pipeline-12). The old tests used a library double whose stamp
+          did not move; the doubles now move it.
+    - [x] **C. A copy that could not be made for any reason counted as "no room"** and ended
+          the alignment loop at the same song every time. Now only a real lack of room does;
+          any other failure throws `CopyFailed`, which is caught and counted for that song as
+          any error (three attempts, then `failed`) (library-16).
+    - Five tests red with the three fixes switched off; one more
+      (`aCopyThatFailsBecauseTheRoomWentWhileCopyingIsStillNoRoom`) guards the old case and
+      passes without the fix. Tests and code were written together, then the code switched off.
+    - [ ] D. Three songs next to each other in the queue with a lasting I/O error end every run
+          at the same place (pipeline-11's rule has no way out for this case). Plausible, not
+          traced. **For the owner.**
+    - [ ] E. A raw AAC file whose tag gets smaller by the write fails the check (the duration
+          `lofty` estimates may only grow); the song is then `failed`, its file as before.
+    - [ ] F. `core/src/tags/guard.rs`: the count of the app's own `SYLT` reads the byte after
+          the language as a description; no loss is known, no test covers the branch.
+    - [ ] G. For Vorbis comments and MP4 the "no field lost" comparison is made on the parsed
+          tag, so it cannot see what `lofty` drops while reading.
+    - [ ] H. A copy that could not be written back stays registered until the process ends.
+    - Noted, as specified: a file that opens with other audio facts than its copy (a song
+      replaced after a crash) gets the copy; the stamp in the row is not compared.
   - [ ] Smaller: no retry after a transient LRCLIB failure until the next run; the check's
         stamp read right after the write; "Delete models" against a running download;
         `RunSignal` may drop one signal; `Song.mp3` and `Song.flac` share one `.lrc`.

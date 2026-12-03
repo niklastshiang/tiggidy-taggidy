@@ -340,12 +340,67 @@ class WriteGuardTest {
     }
 
     @Test
-    fun aCopyThatCannotBeMadeIsNoWriteEither() {
+    fun aCopyThatCannotBeMadeAlthoughThereIsRoomIsAnErrorOfTheSongNotOfTheStorage() {
         val notAFolder = folder.newFile("not-a-folder")
-        val outcome = write(guard(copiesFolder = notAFolder), result { damage(it) })
+        var edited = false
+        val thrown = runCatching {
+            write(guard(copiesFolder = notAFolder), result { edited = true })
+        }
+            .exceptionOrNull()
+        assertTrue("$thrown", thrown is CopyFailed)
+        assertFalse(edited)
+        assertOriginal()
+        assertEquals(emptyList<SafetyRow>(), rows())
+        assertFalse(short.isShort)
+    }
+
+    @Test
+    fun aCopyThatFailsBecauseTheRoomWentWhileCopyingIsStillNoRoom() {
+        val notAFolder = folder.newFile("not-a-folder")
+        var asked = 0
+        // Enough at the first look, nothing at the second: the disk filled up meanwhile.
+        val free = { if (asked++ == 0) Long.MAX_VALUE else 0L }
+        val outcome = write(guard(free = free, copiesFolder = notAFolder), result { damage(it) })
         assertEquals(WriteResult.NO_ROOM, outcome)
         assertOriginal()
         assertTrue(short.isShort)
+    }
+
+    @Test
+    fun aFailedWriteReportsTheStampTheFileHasAfterItsCopyWentBack() = runBlocking {
+        var generation = 1L
+        val moving =
+            object : MediaFiles by files {
+                override fun stamp(uri: Uri): FileStamp? =
+                    files.stamp(uri)?.copy(generationModified = generation)
+            }
+        val library = MediaLibrary(moving, { _, _ -> }, guard(), settle = {}, pause = {})
+        val failing = result { descriptor ->
+            damage(descriptor)
+            generation = 2 // what the edit and the copy written back do to the index row
+            error("no")
+        }
+        val outcome = library.write(listOf(failing))
+        assertEquals(WriteResult.FAILED, outcome.results.getValue(uri))
+        assertOriginal()
+        assertEquals(FileStamp(original.size.toLong(), 1, 2), outcome.after[uri])
+    }
+
+    @Test
+    fun aRowWhoseSongCannotBeSeenKeepsItsCopyUntilTheSongsCanBeSeenAgain() = runBlocking {
+        killedInTheEdit()
+        val damaged = song.readBytes()
+        // The read permission was taken away: the index answers nothing for any song.
+        files.visible = false
+        guard(inspect = ::byBytes).restoreInterrupted(files)
+        assertEquals(1, rows().size)
+        assertTrue(File(safety, rows().single().copy).isFile)
+        assertArrayEquals(damaged, song.readBytes())
+
+        files.visible = true
+        guard(inspect = ::byBytes).restoreInterrupted(files)
+        assertOriginal()
+        assertNothingLeft()
     }
 
     @Test

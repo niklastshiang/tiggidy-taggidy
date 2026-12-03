@@ -97,6 +97,11 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
     and the service go on with the next song. Cancelling is not an error.
   - A song that is gone when it is opened for writing is "gone" (as SPEC-library has it for
     reading), not an error.
+  - A write that failed is remembered as `failed` under the stamp the file has afterwards
+    (`WriteOutcome.after`; SPEC-library, "A copy before every write"): the copy that went back
+    changed the stamp, and the app's own doing does not make the song new (second review,
+    2026-12-03). Without such a stamp (the file was not touched, or the index did not answer)
+    the stamp from reading is used.
   - An attempt is counted in the memory before the step that can fail and cleared when the
     step ends, whatever its result. A song found with three counted attempts (the process died
     three times in its step, or it threw three times) is `failed` until its file changes or

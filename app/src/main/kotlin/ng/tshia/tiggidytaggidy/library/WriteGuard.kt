@@ -90,8 +90,11 @@ class WriteGuard(
 
     /**
      * Makes the copy and its row for the song behind [descriptor] (opened for writing; [stamp] is
-     * its stamp at reading). Null when the room is short, or the copy cannot be made: nothing is
-     * left behind and the song is not written. The row is written before this returns.
+     * its stamp at reading). Null when the room is short: nothing is left behind and the song is
+     * not written. The row is written before this returns.
+     *
+     * @throws CopyFailed when the copy cannot be made although there is room: an error of this song
+     *   (it cannot be read to its end), not a matter of storage. Nothing is left behind.
      */
     fun begin(uri: Uri, descriptor: ParcelFileDescriptor, stamp: FileStamp): Ticket? {
         if (!copies.hasRoomFor(stamp.size))
@@ -103,7 +106,10 @@ class WriteGuard(
                 try {
                     copies.copy(descriptor, name)
                 } catch (e: IOException) {
-                    return refused(uri, "the copy cannot be made: $e")
+                    // A disk that filled up while copying is still "no room".
+                    if (!copies.hasRoomFor(stamp.size))
+                        return refused(uri, "the copy cannot be made: $e")
+                    throw CopyFailed(uri, e)
                 }
                 try {
                     rows.begin(uri, name, stamp).also { active.add(it, uri) }
@@ -164,6 +170,11 @@ class WriteGuard(
      */
     suspend fun restoreInterrupted(files: MediaFiles, pause: suspend (Long) -> Unit = {}) =
         lock.withLock {
+            if (!files.canSee()) {
+                // Every song would read as gone, and its copy would be deleted for it.
+                Log.w(TAG, "the songs cannot be seen, unfinished writes stay for the next start")
+                return@withLock
+            }
             val stale =
                 synchronized(active) {
                     // A copy without a row: the process died between the two (a copy that is
@@ -249,6 +260,10 @@ class WriteGuard(
         val lock = Mutex()
     }
 }
+
+/** The safety copy of [uri] could not be made although there is room for it. */
+class CopyFailed(uri: Uri, cause: IOException) :
+    IOException("no safety copy of $uri: $cause", cause)
 
 /**
  * Whether the audio facts of [a] and [b] are those of one and the same audio: codec, sample rate,

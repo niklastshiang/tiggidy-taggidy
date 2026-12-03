@@ -144,11 +144,21 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
   - Before the edit the song is copied into the app's own storage (`filesDir/safety/`), and a
     row in `QueueDatabase` says which copy belongs to which URI, with the stamp at reading.
     Without room for the copy (the file's size plus 50 MB free) the song is not written: it is
-    skipped and tried again in a later run, and a notice says that storage is short.
+    skipped and tried again in a later run, and a notice says that storage is short. A copy
+    that cannot be made although there is room (the song cannot be read to its end) is not a
+    matter of storage: the song is `failed` for this stamp, nothing is written, no notice, and
+    the songs after it go on (second review, 2026-12-03: every such error counted as "no room"
+    and ended the alignment loop at the same song each time).
   - After the edit the file is read again with `tags`: it must open, its audio facts (codec,
     duration, sample rate, channels) must equal those from before, and its lyrics must be the
     ones written. If so, the row and the copy go. If not, the copy is written back over the
-    file, the row goes, and the song is `failed` for this stamp.
+    file, the row goes, and the song is `failed`. Writing the copy back gives the file a new
+    stamp, and that is the app's own doing: `WriteOutcome.after` carries the stamp the file has
+    after a write or after the copy went back, and `pipeline` remembers `failed` under that
+    one (second review, 2026-12-03: remembered under the stamp from before, the song read as
+    new at the next run and was looked up, written, found wrong and overwritten with its copy
+    again in every run). Who can change the stamp here: the app's write, the app's writing
+    back, another app, the user; only the last two make the song new again.
   - A row found when the app or the job starts means a write did not end. The file is read
     first: when it opens with `tags` and its audio facts (codec, duration, sample rate,
     channels, with the tolerance the check after a write has) equal the copy's, it is whole,
@@ -157,6 +167,12 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
     differ from the copy's, gets the copy written back over it. A healthy file is never
     overwritten by an older copy (2026-12-03, after the first build wrote the copy back in
     every case). This happens before any other work.
+  - A row whose song the media index does not show belongs to a deleted song only while the
+    app holds `READ_MEDIA_AUDIO`: then row and copy go. Without the permission the index
+    answers nothing for every song, so nothing is settled and rows and copies stay until the
+    app can see its songs again (second review, 2026-12-03: a permission taken away during a
+    write killed the process, and the next start deleted the only good copy of the half-written
+    file). Not covered: a removable volume that is not mounted at that moment.
   - The copy is kept only for the moments of the write. Keeping it longer, so that a write can
     be taken back by the user, is release 2's undo (backlog); the table and the folder are laid
     out so that it can build on them.

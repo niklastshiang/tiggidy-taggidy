@@ -227,7 +227,8 @@ class Pipeline(
             WriteResult.REFUSED -> SinkResult.NOT_READY
             WriteResult.FAILED,
             WriteResult.UNSUPPORTED -> {
-                memory.remember(song.uri, stamp, Memory.Failed)
+                // Under the stamp the file has now: the copy that went back changed it.
+                memory.remember(song.uri, outcome.after[song.uri] ?: stamp, Memory.Failed)
                 SinkResult.SKIPPED
             }
         }

@@ -40,6 +40,8 @@ private class FakeFiles(private val folder: TemporaryFolder) : MediaFiles {
 
     override fun stamp(uri: Uri): FileStamp? = stamps[uri]
 
+    override fun canSee(): Boolean = true
+
     override fun openRead(uri: Uri): ParcelFileDescriptor =
         open(uri, ParcelFileDescriptor.MODE_READ_ONLY)
 

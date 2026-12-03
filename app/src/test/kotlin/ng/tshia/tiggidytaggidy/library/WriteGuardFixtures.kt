@@ -44,10 +44,15 @@ internal val fixedDetails = details()
 /** Songs that are real files, so that what a write does to their bytes can be seen. */
 internal class ContentFiles(val songs: MutableMap<Uri, File>) : MediaFiles {
     var granted = true
+
+    /** False: the read permission is gone, the index answers nothing for any song. */
+    var visible = true
     val opened = mutableListOf<Uri>()
 
     override fun stamp(uri: Uri): FileStamp? =
-        songs[uri]?.takeIf { it.exists() }?.let { FileStamp(it.length(), 1, 1) }
+        songs[uri]?.takeIf { visible && it.exists() }?.let { FileStamp(it.length(), 1, 1) }
+
+    override fun canSee(): Boolean = visible
 
     override fun openRead(uri: Uri): ParcelFileDescriptor =
         ParcelFileDescriptor.open(songs.getValue(uri), ParcelFileDescriptor.MODE_READ_ONLY)

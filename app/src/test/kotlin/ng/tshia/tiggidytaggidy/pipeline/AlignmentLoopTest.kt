@@ -61,8 +61,16 @@ private class Files(private val folder: File) : Library {
     override suspend fun write(batch: List<SongResult>): WriteOutcome {
         batches += batch
         writeFails?.let { throw it }
-        return WriteOutcome(mapOf(batch.single().song.uri to outcome))
+        val uri = batch.single().song.uri
+        val restored = stampAfterRestore
+        if (outcome == WriteResult.FAILED && restored != null) {
+            return WriteOutcome(mapOf(uri to outcome), after = mapOf(uri to restored))
+        }
+        return WriteOutcome(mapOf(uri to outcome))
     }
+
+    /** The stamp the file has after a failed write's copy went back; null: it does not move. */
+    var stampAfterRestore: FileStamp? = null
 }
 
 private class Notices : AlignmentNotice {
@@ -391,6 +399,15 @@ class AlignmentLoopTest {
         failure = LyricsException.Cancelled()
         assertEquals(LoopEnd.CANCELLED, run())
         assertEquals(Memory.Waiting("text 1"), recall(1))
+    }
+
+    @Test
+    fun aFailedWriteIsRememberedUnderTheStampTheFileHasAfterItsCopyWentBack() {
+        waiting(1)
+        files.outcome = WriteResult.FAILED
+        files.stampAfterRestore = FileStamp(10, 25, 35)
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(Memory.Failed, memory.recall(song(1).uri, FileStamp(10, 25, 35)))
     }
 
     @Test

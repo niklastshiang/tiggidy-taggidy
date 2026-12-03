@@ -70,8 +70,18 @@ private class FakeLibrary(private val folder: File) : Library {
             stamp = stampAfterWrite
             openFails = openFailsAfterWrite
         }
-        return WriteOutcome(mapOf(batch.single().song.uri to outcome))
+        val uri = batch.single().song.uri
+        val restored = stampAfterRestore
+        if (outcome == WriteResult.FAILED && restored != null) {
+            // The real library writes the copy back, which gives the file a new stamp.
+            stamp = restored
+            return WriteOutcome(mapOf(uri to outcome), after = mapOf(uri to restored))
+        }
+        return WriteOutcome(mapOf(uri to outcome))
     }
+
+    /** The stamp the file has after a failed write's copy went back; null: it does not move. */
+    var stampAfterRestore: FileStamp? = null
 }
 
 private class FakeLookup : Lookup {
@@ -510,6 +520,19 @@ class PipelineTest {
             assertEquals("$written", expected, process())
         }
         assertEquals(Memory.Failed, remembered())
+    }
+
+    @Test
+    fun aFailedWriteWhoseCopyWentBackIsNotTriedAgainAlthoughTheStampMoved() {
+        lrclib.answer = LookupResult.Answer(Found.Synced(lines))
+        library.outcome = WriteResult.FAILED
+        library.stampAfterRestore = FileStamp(10, 25, 35)
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.Failed, memory.recall(song.uri, FileStamp(10, 25, 35)))
+        // The next run finds the file with its new stamp: the app's own doing, not a new song.
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(1, library.batches.size)
+        assertEquals(1, lrclib.asked.size)
     }
 
     @Test

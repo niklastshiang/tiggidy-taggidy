@@ -47,6 +47,13 @@ class TiggidyAppTest {
             FileStamp(5, 1, 1),
         )
 
+        // Without the read permission the media store answers nothing for any song: all stays.
+        runBlocking { restoreInterruptedWrites(app) }
+        assertEquals(1, rows.writing().size)
+        assertEquals(listOf("x.copy"), folder.list().orEmpty().toList())
+
+        org.robolectric.Shadows.shadowOf(app)
+            .grantPermissions(android.Manifest.permission.READ_MEDIA_AUDIO)
         runBlocking { restoreInterruptedWrites(app) }
 
         assertEquals(emptyList<Any>(), rows.writing())

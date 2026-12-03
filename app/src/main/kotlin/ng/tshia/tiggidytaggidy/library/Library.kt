@@ -5,6 +5,7 @@ import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
@@ -111,6 +112,12 @@ enum class LrcResult {
 data class WriteOutcome(
     val results: Map<Uri, WriteResult>,
     val lrc: Map<Uri, LrcResult> = emptyMap(),
+    /**
+     * The stamp each song has after the app's write, or after its copy went back over it: the app's
+     * own doing, under which a failed write is remembered. Absent when the file was not touched or
+     * the media index did not report the change in time.
+     */
+    val after: Map<Uri, FileStamp> = emptyMap(),
 )
 
 /** What the library offers `pipeline` for reading and writing files. */
@@ -129,6 +136,12 @@ data class LrcFile(val uri: Uri, val ownedByApp: Boolean)
 interface MediaFiles {
     /** The current stamp of [uri], or null when the file is gone. */
     fun stamp(uri: Uri): FileStamp?
+
+    /**
+     * Whether the app may read the media index's audio rows at all. Without that, [stamp] answers
+     * null for every song, which says nothing about the song.
+     */
+    fun canSee(): Boolean
 
     /** Opens [uri] read-only. */
     fun openRead(uri: Uri): ParcelFileDescriptor
@@ -177,7 +190,8 @@ class MediaLibrary(
     override suspend fun write(batch: List<SongResult>): WriteOutcome {
         if (batch.isEmpty()) return WriteOutcome(emptyMap())
         files.requestWriteAccess(batch.map { it.song.uri })
-        val results = batch.associate { it.song.uri to writeOne(it) }
+        val after = mutableMapOf<Uri, FileStamp>()
+        val results = batch.associate { it.song.uri to writeOne(it, after) }
         val lrc =
             batch
                 // The core's refusal leaves the file alone; the `.lrc` is still written
@@ -188,7 +202,7 @@ class MediaLibrary(
                 }
                 .mapNotNull { r -> r.lrc?.let { r.song.uri to placeLrc(r.song, it) } }
                 .toMap()
-        return WriteOutcome(results, lrc)
+        return WriteOutcome(results, lrc, after)
     }
 
     private fun placeLrc(song: Song, text: String): LrcResult =
@@ -212,7 +226,10 @@ class MediaLibrary(
             LrcResult.FAILED
         }
 
-    private suspend fun writeOne(result: SongResult): WriteResult {
+    private suspend fun writeOne(
+        result: SongResult,
+        after: MutableMap<Uri, FileStamp>,
+    ): WriteResult {
         val uri = result.song.uri
         val descriptor =
             try {
@@ -233,7 +250,7 @@ class MediaLibrary(
         }
         // A restored file has a new stamp too, and it is the app's own doing, not a change.
         if (written == WriteResult.WRITTEN || written == WriteResult.FAILED) {
-            keepStampOfWrite(uri, result.stamp)
+            keepStampOfWrite(uri, result.stamp)?.let { after[uri] = it }
         }
         return written
     }
@@ -246,7 +263,7 @@ class MediaLibrary(
      * leaves the song behaving as before. A stamp read too early only differs from the final one,
      * which queues the song again: a false "changed", never a false "unchanged".
      */
-    private suspend fun keepStampOfWrite(uri: Uri, before: FileStamp) {
+    private suspend fun keepStampOfWrite(uri: Uri, before: FileStamp): FileStamp? {
         var after: FileStamp? = null
         for (attempt in 1..STAMP_TRIES) {
             val now = files.stamp(uri)
@@ -258,6 +275,7 @@ class MediaLibrary(
             if (attempt < STAMP_TRIES) settle(STAMP_RETRY_MS)
         }
         stamps.keep(uri, after)
+        return after
     }
 
     /**
@@ -350,6 +368,10 @@ class MediaStoreFiles(private val context: Context) : MediaFiles {
                 if (it.moveToFirst()) FileStamp(it.getLong(0), it.getLong(1), it.getLong(2))
                 else null
             }
+
+    override fun canSee(): Boolean =
+        context.checkSelfPermission(Requirement.READ_MEDIA_AUDIO.permission) ==
+            PackageManager.PERMISSION_GRANTED
 
     override fun openRead(uri: Uri): ParcelFileDescriptor =
         checkNotNull(resolver.openFileDescriptor(uri, "r")) { "cannot open: $uri" }

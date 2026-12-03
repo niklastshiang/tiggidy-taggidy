@@ -246,7 +246,12 @@ class AlignmentLoop(
             WriteResult.NO_ROOM -> LoopEnd.NOT_READY
             WriteResult.FAILED,
             WriteResult.UNSUPPORTED -> {
-                memory.remember(song.uri, waiting.stamp, Memory.Failed)
+                // Under the stamp the file has now: the copy that went back changed it.
+                memory.remember(
+                    song.uri,
+                    outcome.after[song.uri] ?: waiting.stamp,
+                    Memory.Failed,
+                )
                 null
             }
         }
