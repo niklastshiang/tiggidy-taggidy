@@ -5,7 +5,7 @@ use std::fmt;
 use std::io::{Read, Seek, SeekFrom};
 
 use lofty::aac::AacFile;
-use lofty::config::ParseOptions;
+use lofty::config::{ParseOptions, ParsingMode};
 use lofty::file::{AudioFile, FileType, TaggedFile, TaggedFileExt};
 use lofty::id3::v2::{Frame, Id3v2Tag, SynchronizedTextFrame, TimestampFormat};
 use lofty::mpeg::MpegFile;
@@ -73,11 +73,34 @@ pub fn read_tags_from<R: Read + Seek>(reader: &mut R) -> Result<SongTags, TagsEr
     Ok(song_tags(reader, &file))
 }
 
+/// How far behind an `ID3v2` tag the first audio frame is looked for (SPEC-tags, "Files from
+/// elsewhere"); `lofty` gives up after 1,024 bytes by default.
+const MAX_JUNK_BYTES: usize = 64 * 1024;
+
+/// How every file is parsed: the audio may start `MAX_JUNK_BYTES` behind the tag.
+pub(super) fn parse_options() -> ParseOptions {
+    ParseOptions::new().max_junk_bytes(MAX_JUNK_BYTES)
+}
+
+/// How an MP3 or AAC file is parsed: as `parse_options`, and a frame `lofty` cannot parse is
+/// left out instead of making the file unreadable. Only for `ID3v2`: its write compares the raw
+/// tag with what would be written, so a frame left out here is seen there.
+pub(super) fn lenient_options() -> ParseOptions {
+    parse_options().parsing_mode(ParsingMode::Relaxed)
+}
+
 /// Reads the whole file once with `lofty`, guessing its type from the content.
 pub(super) fn probe<R: Read + Seek>(reader: &mut R) -> Result<TaggedFile, TagsError> {
-    Probe::new(&mut *reader)
+    let probe = Probe::new(&mut *reader)
+        .options(parse_options())
         .guess_file_type()
-        .map_err(|e| TagsError::Io(e.to_string()))?
+        .map_err(|e| TagsError::Io(e.to_string()))?;
+    let options = match probe.file_type() {
+        Some(FileType::Mpeg | FileType::Aac) => lenient_options(),
+        _ => parse_options(),
+    };
+    probe
+        .options(options)
         .read()
         .map_err(|e| TagsError::Unreadable(e.to_string()))
 }
@@ -138,7 +161,7 @@ fn id3v2_lyrics<R: Read + Seek>(
     file_type: FileType,
 ) -> Option<(Option<Vec<TimedLine>>, Vec<String>)> {
     reader.seek(SeekFrom::Start(0)).ok()?;
-    let options = ParseOptions::new();
+    let options = lenient_options();
     let id3 = if file_type == FileType::Mpeg {
         MpegFile::read_from(reader, options).ok()?.id3v2().cloned()
     } else {

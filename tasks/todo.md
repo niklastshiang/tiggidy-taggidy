@@ -2096,16 +2096,21 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       lyrics write in memory; 1,756 of 1,797 files written): median 95 kB (MP3), 125 kB (FLAC),
       148 kB (M4A), nine in ten under 260 kB, 216 MB together; Opus: the whole song (3 of 3).
       `docs/intent/undo.md` is written and waits for the owner.
-- [ ] **Real files the core refuses** (found by that measurement, 2026-12-03; not specified
-      yet, the owner decides what each should become):
-    - [ ] 17 of 493 FLAC files start with an ID3v2 tag in front of `fLaC`. They are read, but
-          the write fails ("attempted to write a tag to a format that does not support it")
-          and is reported as `TagsError::Io`: a refusal counted as a fault of the system
-          (pipeline-11, pipeline-13). At the least it is the wrong kind of error.
-    - [ ] 20 of 1,281 MP3 files are "unknown file type": an ID3v2.4 tag, then about 1 kB of
-          zero bytes that the tag's size does not count, then the audio. lofty's probe gives
-          up before the first frame.
-    - [ ] 1 MP3 is unreadable for one frame (`TDRC` with a space): the whole file is refused.
+- [x] **Real files the core refused** (found by that measurement, 2026-12-03; owner: "Vor Undo
+      beheben"; tags-13; SPEC-tags, "Files from elsewhere"):
+    - [x] 17 of 493 FLAC files start with an ID3v2 tag in front of `fLaC`; the write failed
+          and was reported as `TagsError::Io`. Now written into the Vorbis comments, the tag
+          in front stays byte for byte.
+    - [x] 20 of 1,281 MP3 files were "unknown file type": about 1 kB of zero bytes between the
+          tag and the audio. The audio is now looked for up to 64 kB behind the tag.
+    - [x] 1 MP3 was unreadable for one frame (`TDRC` holding two years). MP3 and AAC are read
+          leniently; the write puts such a frame back with its bytes, or is refused.
+    - Five tests red before the code for the reasons the real files gave; the sixth (a file of
+      zero bytes behind a tag is no song) was green from the start, it guards the limit. After
+      the fix the write in memory took all 1,797 files; each result was read back. Five MP3s
+      read back another program's synced lyrics instead of the app's: they had a `SYLT` of
+      their own, which stays and comes first (as specified; the app does not write a song that
+      has synced lyrics). Not on the phone yet.
 - [ ] **A louder look, for release 2** (owner, 2026-12-03): `docs/intent/expressive-look.md`,
       to be confirmed; an evaluation first.
 - [ ] **A manual mode:** for a user who does not want the app to act on its own and hand out tags

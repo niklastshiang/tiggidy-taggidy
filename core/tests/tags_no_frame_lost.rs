@@ -107,18 +107,45 @@ fn a_v23_tag_without_them_stays_v23() {
 }
 
 #[test]
-fn a_frame_lofty_skips_stops_the_write_and_leaves_the_file_alone() {
-    // A text frame without a body is not read by lofty, so a write would drop it.
-    for version in [3, 4] {
-        let title = support::text_body("Title");
-        let bytes = support::mp3_with_id3(version, &[("TIT2", &title), ("TIT3", &[])], 16);
-        let (error, after) = write(bytes.clone()).expect_err("refused");
-        assert!(
-            matches!(&error, TagsError::Unsupported(m) if m.contains("TIT3")),
-            "{error:?}"
-        );
-        assert_eq!(after, bytes);
-    }
+fn a_frame_lofty_skips_in_a_v23_tag_stops_the_write_and_leaves_the_file_alone() {
+    // A text frame without a body is not read by lofty, so a write would drop it; in a v2.3
+    // tag it is not put back (SPEC-tags, "Files from elsewhere").
+    let title = support::text_body("Title");
+    let bytes = support::mp3_with_id3(3, &[("TIT2", &title), ("TIT3", &[])], 16);
+    let (error, after) = write(bytes.clone()).expect_err("refused");
+    assert!(
+        matches!(&error, TagsError::Unsupported(m) if m.contains("TIT3")),
+        "{error:?}"
+    );
+    assert_eq!(after, bytes);
+}
+
+#[test]
+fn a_frame_lofty_skips_in_a_v24_tag_is_put_back_as_it_was() {
+    let title = support::text_body("Title");
+    let bytes = support::mp3_with_id3(4, &[("TIT2", &title), ("TIT3", &[])], 16);
+    let after = write(bytes).expect("writes");
+    assert_eq!(after[3], 4);
+    assert_eq!(ids(&after).iter().filter(|id| *id == "TIT3").count(), 1);
+    let empty_frame: &[u8] = b"TIT3\0\0\0\0\0\0";
+    assert!(after.windows(empty_frame.len()).any(|w| w == empty_frame));
+}
+
+#[test]
+fn a_frame_with_flags_that_lofty_skips_stops_the_write() {
+    // The same year frame as in a real file, but with a flag set (grouping identity): its body
+    // is not its plain content, so it is not put back, and the write is refused.
+    let title = support::text_body("Title");
+    let mut bytes = support::mp3_with_id3(
+        4,
+        &[("TIT2", &title), ("TDRC", b"\x00\x002011\x002011\x00")],
+        16,
+    );
+    let flags = bytes.windows(4).position(|w| w == b"TDRC").expect("TDRC") + 9;
+    bytes[flags] = 0x40;
+    let (error, after) = write(bytes.clone()).expect_err("refused");
+    assert!(matches!(&error, TagsError::Unsupported(_)), "{error:?}");
+    assert_eq!(after, bytes);
 }
 
 #[test]

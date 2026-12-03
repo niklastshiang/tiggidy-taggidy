@@ -99,6 +99,24 @@ writing.
   which ID3v2 gives for "unknown"; its encoding, description and text stay. This is the one
   place where the write changes a frame it does not own. (Not chosen: shipping it as known;
   checking before the alignment and leaving such songs without lyrics.)
+- **Files from elsewhere** (owner, 2026-12-03: "Vor Undo beheben"; a lyrics write in memory
+  over the owner's 1,797 local files refused 38). Each kind is rebuilt in
+  `core/tests/tags_files_from_elsewhere.rs`:
+  - *Bytes between the `ID3v2` tag and the audio* (20 MP3: about 1 kB of zero bytes that the
+    tag's size does not count; lofty looks 1,024 bytes far by default): the first audio frame
+    is looked for up to 64 kB behind the tag, in reading and in writing. Those bytes stay
+    where they are. (64 kB is Claude's choice: far above what was seen, and a file that is no
+    song is still given up quickly.)
+  - *An `ID3v2` tag in front of a FLAC stream* (17 FLAC): the lyrics go into the Vorbis
+    comments as for any FLAC, and the tag in front stays byte for byte. The app does not read
+    it and does not write into it.
+  - *A frame lofty cannot parse* (1 MP3: a `TDRC` holding two years): an MP3 or AAC file is
+    read leniently, so one such frame no longer makes the file unreadable; the frame's value
+    is then not there for the app. In the write, a frame of the file that the lenient reading
+    left out is put back with the bytes it had, when the tag is v2.4, stays v2.4 and the frame
+    has no flags; in any other case the comparison above finds the frame missing and the write
+    is not made. The other formats are still read as before: there the comparison is made on
+    what was parsed and could not see such a loss.
 - **Instrumental marker** (owner, 2026-11-29): an `.lrc` holding exactly the line
   `[00:00.00]♪ Instrumental ♪` (`instrumental_lrc()` makes it; `parse_lrc` reports it as
   instrumental). No tag is written for it. Where the decision comes from is `lyrics`' (LRCLIB's

@@ -23,6 +23,8 @@ pub(super) const V24_ONLY: [&str; 14] = [
 pub(super) struct RawFrame<'a> {
     pub id: String,
     pub body: &'a [u8],
+    /// Whether the frame has no flags set (v2.2 has none): its body is then its plain content.
+    pub plain: bool,
 }
 
 fn cannot_walk(why: &str) -> TagsError {
@@ -137,6 +139,7 @@ pub(super) fn walk(tag: &[u8]) -> Result<Vec<RawFrame<'_>>, TagsError> {
         frames.push(RawFrame {
             id: String::from_utf8_lossy(id).into_owned(),
             body: &body[start..end],
+            plain: version == 2 || head[8..10] == [0, 0],
         });
         at = end;
     }

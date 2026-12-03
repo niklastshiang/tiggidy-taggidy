@@ -1,7 +1,8 @@
 # Intent: undo
 
-Not confirmed yet. Written on 2026-12-03 from the owner's three answers of that day and a
-measurement on the owner's own files; the owner confirms this file before the spec is written.
+Written on 2026-12-03 from the owner's answers of that day (seven questions in three rounds)
+and a measurement on the owner's own files. Every point below is one of those answers or a
+figure of the measurement; the owner has not read this file as a whole.
 
 - **Outcome:** what the app wrote into a song can be taken back, and the file is then byte for
   byte what it was before the app touched it. "Die nächste Version braucht dringend ein Undo."
@@ -32,11 +33,9 @@ measurement on the owner's own files; the owner confirms this file before the sp
   before the write; the same for a whole run; the settings show the room and the button
   empties it.
 - **Out of scope:** taking back single fields of one write; a history of several states per
-  song beyond "before the app's first write" and "before its last" (see Open); undo for files
+  song other than the app's own writes; undo for files
   the app did not write.
-- **Open:**
-  - A song written several times (lyrics now, later mood, genre, cover): does undo go back one
-    write at a time, or always to the file before the app's first write?
-  - Is the undo data shrunk further (leaving out the unchanged cover inside the stretch)? It
-    would bring MP3 and FLAC down to a few kB, at the price of a format-aware step.
-  - Undo per run: only the last run, or any run of a list?
+- **Open:** nothing. The owner's answers of 2026-12-03 to what was open: a song written
+  several times is taken back one write at a time, down to the file before the app's first
+  write; undo per run is for the last run only; the undo data is not shrunk further (the
+  stretch between the common start and end, as measured).

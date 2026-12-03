@@ -6,7 +6,7 @@ use std::io::SeekFrom;
 
 use lofty::TextEncoding;
 use lofty::aac::AacFile;
-use lofty::config::{ParseOptions, WriteOptions};
+use lofty::config::WriteOptions;
 use lofty::file::FileType;
 use lofty::flac::FlacFile;
 use lofty::id3::v2::{
@@ -24,7 +24,7 @@ use lofty::probe::Probe;
 use super::TimedLine;
 use super::guard;
 use super::lrc::format_lrc;
-use super::read::TagsError;
+use super::read::{TagsError, lenient_options, parse_options};
 
 /// The language `SYLT` is written in: "undetermined".
 const LANGUAGE: [u8; 3] = *b"und";
@@ -60,6 +60,7 @@ pub fn write_synced_lyrics_to<F: FileLike>(
     content.sort_by_key(|&(start, _)| start);
 
     let file_type = Probe::new(&mut *file)
+        .options(parse_options())
         .guess_file_type()
         .map_err(|e| TagsError::Io(e.to_string()))?
         .file_type();
@@ -107,10 +108,21 @@ fn write_id3v2<F: FileLike>(
         None => false,
     };
     let mut tag = read_id3v2(file, mp3)?;
+    let left_out = match &raw {
+        Some(raw) => frames_left_out(raw, &tag)?,
+        None => Vec::new(),
+    };
     // v2.3 has no place for some frames of v2.4; `lofty` would drop them, so such a tag is
     // written as v2.4.
     let v23 = tag.original_version() == Id3v2Version::V3 && !holds_v24_only;
-    let options = WriteOptions::new().use_id3v23(v23);
+    let options = WriteOptions::new()
+        .use_id3v23(v23)
+        .parse_options(parse_options());
+    if !v23 && tag.original_version() == Id3v2Version::V4 {
+        for (id, body) in left_out {
+            tag.insert(Frame::Binary(BinaryFrame::new(id, body)));
+        }
+    }
     let encoding = if v23 {
         TextEncoding::UTF16
     } else {
@@ -136,6 +148,33 @@ fn write_id3v2<F: FileLike>(
     rewind(file)?;
     tag.save_to(file, options)
         .map_err(|e| TagsError::Io(e.to_string()))
+}
+
+/// The frames of the raw tag that the lenient reading left out of `tag` (SPEC-tags, "Files from
+/// elsewhere"): every flagless raw frame whose id the tag, written out as it was read, no longer
+/// has at all. Ids `lofty` cannot hold as a frame id are passed over; the guard then refuses.
+fn frames_left_out(
+    raw: &[u8],
+    tag: &Id3v2Tag,
+) -> Result<Vec<(FrameId<'static>, Vec<u8>)>, TagsError> {
+    let frames = guard::walk(raw)?;
+    let mut as_read = Vec::new();
+    if tag
+        .dump_to(&mut as_read, WriteOptions::new().use_id3v23(false))
+        .is_err()
+    {
+        return Ok(Vec::new());
+    }
+    let kept = guard::walk(&as_read)?;
+    Ok(frames
+        .iter()
+        .filter(|frame| frame.plain && frame.id.len() == 4)
+        .filter(|frame| !kept.iter().any(|k| k.id == frame.id))
+        .filter_map(|frame| {
+            let id = FrameId::new(frame.id.clone()).ok()?;
+            Some((id, frame.body.to_vec()))
+        })
+        .collect())
 }
 
 /// The language `ID3v2` gives for "unknown".
@@ -192,7 +231,7 @@ fn write_lyrics_field<F: FileLike>(
     content: &[(u32, String)],
 ) -> Result<(), TagsError> {
     let text = lrc_text(content);
-    let options = ParseOptions::new();
+    let options = parse_options();
     let unreadable = |e: lofty::error::FileParseError| TagsError::Unreadable(e.to_string());
     match file_type {
         FileType::Flac => {
@@ -200,6 +239,9 @@ fn write_lyrics_field<F: FileLike>(
             let mut tag = parsed.vorbis_comments().cloned().unwrap_or_default();
             set_vorbis_lyrics(&mut tag, text)?;
             parsed.set_vorbis_comments(tag);
+            // An ID3v2 tag in front of the stream is not the app's: lofty would try to write
+            // it and fail; without it in hand, lofty leaves those bytes where they are.
+            parsed.remove_id3v2();
             save(file, |f, o| parsed.save_to(f, o))
         }
         FileType::Vorbis => {
@@ -259,12 +301,13 @@ fn save<F: FileLike>(
     write: impl FnOnce(&mut F, WriteOptions) -> Result<(), lofty::error::FileEncodingError>,
 ) -> Result<(), TagsError> {
     rewind(file)?;
-    write(file, WriteOptions::new()).map_err(|e| TagsError::Io(e.to_string()))
+    write(file, WriteOptions::new().parse_options(parse_options()))
+        .map_err(|e| TagsError::Io(e.to_string()))
 }
 
 /// The file's `ID3v2` tag, empty when it has none.
 fn read_id3v2<F: FileLike>(file: &mut F, mp3: bool) -> Result<Id3v2Tag, TagsError> {
-    let options = ParseOptions::new();
+    let options = lenient_options();
     let id3 = if mp3 {
         MpegFile::read_from(&mut *file, options)
             .map(|f| f.id3v2().cloned())

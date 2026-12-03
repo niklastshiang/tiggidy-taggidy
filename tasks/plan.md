@@ -101,6 +101,7 @@ the screens, the emulator checkpoint and the phone.
 - [x] library-13: skipped songs are not queued again in follow-up runs; manual follow-ups stop at 20 % (review)
 - [x] library-14: a known song that moved or was renamed (review)
 - [ ] tags-11: no frame is lost by the write; ID3v2.3 with v2.4-only frames is written as v2.4 (owner, 2026-12-03)
+- [x] tags-13: files from elsewhere are read and written: bytes behind the tag, an ID3 tag in front of a FLAC, a frame that cannot be parsed (owner, 2026-12-03)
 - [ ] lyrics-10: a song longer than 20 minutes is not aligned (owner, 2026-12-03)
 - [x] pipeline-11: three I/O errors in a row end the run, uncounted
 - [x] pipeline-13: the three are set aside, the next run starts behind them (owner, 2026-12-03; finding D)

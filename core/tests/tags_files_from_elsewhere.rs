@@ -1,0 +1,104 @@
+//! Files as other programs leave them, each rebuilt from one the core refused on 2026-12-03
+//! (SPEC-tags, "Files from elsewhere"): zero bytes between the `ID3v2` tag and the audio, an
+//! `ID3v2` tag in front of a FLAC stream, and a year frame that holds two values.
+
+mod support;
+
+use std::io::Cursor;
+
+use tiggidy_core::tags::{TagsError, TimedLine, read_tags_from, write_synced_lyrics_to};
+
+fn lines() -> Vec<TimedLine> {
+    vec![TimedLine {
+        start_ms: Some(1000),
+        text: "one".to_owned(),
+    }]
+}
+
+fn write(bytes: Vec<u8>) -> Result<Vec<u8>, TagsError> {
+    let mut cursor = Cursor::new(bytes);
+    write_synced_lyrics_to(&mut cursor, &lines()).map(|()| cursor.into_inner())
+}
+
+/// The length of the `ID3v2` tag at the start of `bytes`, header included.
+fn tag_len(bytes: &[u8]) -> usize {
+    10 + bytes[6..10]
+        .iter()
+        .fold(0_usize, |acc, &b| (acc << 7) | usize::from(b))
+}
+
+/// An MP3 with a title and `junk` zero bytes between the tag and the first audio frame.
+fn mp3_with_junk(junk: usize) -> Vec<u8> {
+    let title = support::text_body("Title");
+    let mut bytes = support::mp3_with_id3(4, &[("TIT2", &title)], 0);
+    let at = tag_len(&bytes);
+    bytes.splice(at..at, std::iter::repeat_n(0_u8, junk));
+    bytes
+}
+
+/// A FLAC with an `ID3v2` tag (a title) in front of the stream.
+fn flac_behind_id3() -> (Vec<u8>, usize) {
+    let title = support::text_body("Title");
+    let mp3 = support::mp3_with_id3(3, &[("TIT2", &title)], 32);
+    let len = tag_len(&mp3);
+    let mut bytes = mp3[..len].to_vec();
+    bytes.extend(support::flac());
+    (bytes, len)
+}
+
+#[test]
+fn an_mp3_with_a_thousand_zero_bytes_behind_its_tag_is_read() {
+    let tags = read_tags_from(&mut Cursor::new(mp3_with_junk(1044))).expect("read");
+    assert_eq!(tags.title.as_deref(), Some("Title"));
+}
+
+#[test]
+fn an_mp3_with_zero_bytes_behind_its_tag_is_written_and_what_follows_the_tag_stays() {
+    let before = mp3_with_junk(1044);
+    let rest = before[tag_len(&before)..].to_vec();
+    let after = write(before).expect("write");
+    assert_eq!(&after[tag_len(&after)..], rest.as_slice());
+    let tags = read_tags_from(&mut Cursor::new(after)).expect("read back");
+    assert_eq!(tags.title.as_deref(), Some("Title"));
+    assert_eq!(tags.lyrics.synced, Some(lines()));
+}
+
+#[test]
+fn a_file_that_is_only_zero_bytes_behind_a_tag_is_still_no_song() {
+    let mut bytes = mp3_with_junk(0);
+    bytes.truncate(tag_len(&bytes));
+    bytes.extend(std::iter::repeat_n(0_u8, 3 * 1024 * 1024));
+    assert!(read_tags_from(&mut Cursor::new(bytes)).is_err());
+}
+
+#[test]
+fn a_flac_behind_an_id3_tag_is_written_and_the_tag_in_front_stays_as_it_is() {
+    let (before, len) = flac_behind_id3();
+    let after = write(before.clone()).expect("write");
+    assert_eq!(&after[..len], &before[..len]);
+    assert_eq!(&after[len..len + 4], b"fLaC");
+    let tags = read_tags_from(&mut Cursor::new(after)).expect("read back");
+    assert_eq!(tags.lyrics.synced, Some(lines()));
+}
+
+#[test]
+fn a_year_frame_with_two_values_does_not_make_the_file_unreadable() {
+    let title = support::text_body("Title");
+    let bytes = support::mp3_with_id3(
+        4,
+        &[("TIT2", &title), ("TDRC", b"\x002011\x002011\x00")],
+        16,
+    );
+    let tags = read_tags_from(&mut Cursor::new(bytes)).expect("read");
+    assert_eq!(tags.title.as_deref(), Some("Title"));
+}
+
+#[test]
+fn a_year_frame_with_two_values_is_still_there_byte_for_byte_after_a_write() {
+    let title = support::text_body("Title");
+    let year: &[u8] = b"\x002011\x002011\x00";
+    let bytes = support::mp3_with_id3(4, &[("TIT2", &title), ("TDRC", year)], 16);
+    let after = write(bytes).expect("write");
+    let tag = &after[..tag_len(&after)];
+    assert!(tag.windows(year.len()).any(|w| w == year));
+}
