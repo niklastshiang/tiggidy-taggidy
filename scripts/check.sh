@@ -56,6 +56,9 @@ task() {
 full() {
   cargo deny --log-level error check advisories
   ./gradlew --quiet :app:assembleRelease
+  # R8 must leave what the Rust core is reached through (ADR 0009).
+  python3 scripts/release_keeps.py app/build/outputs/apk/release/app-release.apk \
+    app/build/generated/uniffi/ng/tshia/tiggidytaggidy/core/tiggidy_core.kt
   if [[ -n "${BASE:-}" && "$BASE" != 0000000000000000000000000000000000000000 ]]; then
     "${floor_guard[@]}" --base "$BASE"
   fi

@@ -54,7 +54,14 @@ android {
     buildTypes {
         debug { ownerSigning?.let { signingConfig = it } }
         release {
-            isMinifyEnabled = false
+            // R8 with the optimising defaults (ADR 0009); what it must keep is in the rules file.
+            // Resources nothing refers to go with it (Lint's NotShrinkingResources asks for it).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             ownerSigning?.let { signingConfig = it }
         }
     }

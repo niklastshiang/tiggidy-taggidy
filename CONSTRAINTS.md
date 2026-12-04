@@ -30,6 +30,7 @@ Checked by `python3 scripts/floor_guard.py` (diff-based, exit 0 clean / 1 violat
 | Licences | Every Rust dependency under a licence from the allow list in `deny.toml` (compatible with GPL-3.0-or-later) | `cargo deny check licenses bans sources` | task, full |
 | Advisories | No known advisory or yanked crate among the Rust dependencies | `cargo deny check advisories` | full |
 | Version | The version is an integer and the same everywhere it appears (`versionCode` is one more) | `core/tests/version.rs`, `app/src/test/…/VersionTest.kt` | task, full |
+| Release build | The release APK builds with R8 and still names every function the Rust core is reached through, and JNA (ADR 0009) | `./gradlew :app:assembleRelease`; `python3 scripts/release_keeps.py` | full |
 | Secrets | No secrets anywhere in the git history | `gitleaks git . --redact --no-banner` | full (CI) |
 
 Reasons:

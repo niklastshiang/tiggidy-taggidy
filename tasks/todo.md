@@ -2253,10 +2253,37 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
         no switch for it). It cost about 9 ms per frame in a first release measurement and
         was gone in the second, after ART had compiled more of the app; not attributed
         further. Tracing with perfetto or atrace is closed to the shell on GrapheneOS.
-      - Open, for the owner: the release build has no R8 (`isMinifyEnabled = false`), which
-        is what Compose's own guidance asks for; it needs keep rules for UniFFI and JNA and
-        a pass over every Rust call on the phone. And whether `scripts/run.sh` should
-        install the release build for daily use.
+      - Decided by the owner on 2026-12-04: R8 for the release build ("ja", ADR 0009, the
+        entry below); `scripts/run.sh` keeps installing the debug build ("braucht es nicht").
+- [x] **R8 for the release build** (owner, 2026-12-04: "ja"; ADR 0009). `isMinifyEnabled` and
+      `isShrinkResources` (Lint's `NotShrinkingResources` asks for the second), names kept
+      (`-dontobfuscate`, Claude's choice, open to the owner), keep rules for JNA and the
+      generated bindings in `app/proguard-rules.pro`. The APK: 66.5 MB before, 41.6 MB now.
+      - `scripts/release_keeps.py` (full tier, after `assembleRelease`) reads the APK's dex
+        files and names every function of the bindings and class of JNA that is gone. Its
+        seven tests: red first without the script (import error), then each made red by a
+        change of the script (the match without length and zero byte, every file read instead
+        of the dex files, JNA's classes left out, the empty-bindings exit). Not seen red by a
+        change: `test_every_external_function_of_the_bindings_is_named`,
+        `test_nothing_is_missing_when_the_dex_files_hold_every_name`. On a real release
+        built without the core's keep rule it named 57 functions.
+      - Walked through on the Pixel 6 in the release build, with a free-licensed song copied
+        onto the phone (Josh Woodward, "I Will Not Let You Let Me Down"): the trigger, the
+        list's row, LRCLIB's synced lyrics written into the file and the `.lrc`, the model's
+        check of them with the progress card moving (the callback from Rust) and its verdict,
+        the song view with cover and lyrics, the settings, "Take back change" (the file
+        byte-identical to the original afterwards). All 17 drawables of the app are still in
+        the shrunk APK. The copy is deleted again.
+      - Not walked through in this build: the alignment of plain lyrics (`align_lyrics`), an
+        instrumental (`instrumental_lrc`), cancelling a run, the model download and the
+        setup. They go through the same kept package; the owner's next real download shows
+        them.
+      - Frames in this build, three runs of twelve transitions (six opens, six backs): 3 to 4
+        janky frames per run (0.5 to 0.7 %), 90th percentile 10 ms, 99th 12 to 15 ms. Not a
+        visible step from the release build before R8 (0 to 1 per transition).
+      - Seen on the way: a file copied with `adb push` stays `IS_PENDING` in the media index
+        until it is scanned (`content call --uri content://media --method scan_file`); the
+        app rightly leaves it alone until then.
 - [x] **The progress card names the song, not the file** (seen 2026-12-04 on the showcase's
       list: "JoshWoodward-Ashes-01-LetItIn" while the row below said "Let It In"; owner the
       same day: "Soll Titel zeigen"). `AlignmentLoop` takes `titleOf`, the service reads the
