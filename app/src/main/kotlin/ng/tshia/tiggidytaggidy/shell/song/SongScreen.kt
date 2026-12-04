@@ -77,7 +77,8 @@ fun SongScreen(
     var explaining by remember { mutableStateOf(false) }
     if (explaining) MarksDialog(state.heading, state.marks) { explaining = false }
     val scroll = rememberScrollState()
-    Box(modifier.fillMaxSize()) {
+    // The screen paints its own ground: in a cover's colours it is not the shell's.
+    Box(modifier.fillMaxSize().background(colors.background)) {
         Column(Modifier.fillMaxSize().testTag(SONG_SCROLL).verticalScroll(scroll)) {
             // The cover starts at the very top, under the status bar ([topInset] high); only the
             // back button keeps clear of it (owner, 2026-12-03).

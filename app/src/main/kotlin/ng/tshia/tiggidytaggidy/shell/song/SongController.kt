@@ -28,13 +28,16 @@ class SongSources(
  * The state holder of one song's screen, without Compose: builds [SongState] with [builder] off the
  * main thread from [sources], loads the large cover through [covers] and [decode]s it sampled down
  * to the screen's width, and carries out Retry ([retry], then builds again, so the lyrics line
- * reads "queued"). The index has no change signal: [show] builds again when the screen comes back
- * and when a run of the job or a finished song is reported ([runs]) (SPEC-app-shell, *The index*).
+ * reads "queued"). The view's colours come from the cover ([hueOf], SPEC-expressive-look, 15): its
+ * hue is found once, from the row's small cover when [show] is given one, else from the large one.
+ * The index has no change signal: [show] builds again when the screen comes back and when a run of
+ * the job or a finished song is reported ([runs]) (SPEC-app-shell, *The index*).
  */
 class SongController(
     private val scope: CoroutineScope,
     private val io: CoroutineDispatcher,
-    private val uri: Uri,
+    /** The song this is the state holder of. */
+    val uri: Uri,
     private val sources: SongSources,
     private val builder: SongStateBuilder,
     private val covers: CoverSource,
@@ -42,6 +45,7 @@ class SongController(
     private val retry: (Song) -> Unit,
     private val runs: Flow<Unit> = RunSignal.ended,
     private val takeBack: suspend (Song) -> TakeBackResult = { TakeBackResult.NOTHING },
+    private val hueOf: (ImageBitmap) -> Int? = { null },
 ) {
     private val undone = MutableStateFlow<TakeBackResult?>(null)
 
@@ -58,7 +62,11 @@ class SongController(
         }
     }
 
-    private val requests = Channel<Int>(Channel.CONFLATED)
+    private class Request(val widthPx: Int, val standIn: ImageBitmap?)
+
+    private val requests = Channel<Request>(Channel.CONFLATED)
+    private val tone = MutableStateFlow<Int?>(null)
+    private var hueSought = false
     private val built = MutableStateFlow<SongState?>(null)
     private val large = MutableStateFlow<ImageBitmap?>(null)
     private var coverLoaded = false
@@ -70,25 +78,45 @@ class SongController(
     /** The decoded large cover; null while it loads or when the song has none. */
     val cover: StateFlow<ImageBitmap?> = large
 
+    /**
+     * The hue the cover names, in degrees; null until it is found, or when the cover names none.
+     */
+    val coverHue: StateFlow<Int?> = tone
+
     init {
         scope.launch {
-            for (widthPx in requests) {
+            for (request in requests) {
+                // The row's small cover is there at once: with its hue found first, the view
+                // comes in already in its colours.
+                request.standIn?.let { seekHue(it) }
                 val state = withContext(io) { build() }
                 built.value = state
                 if (state != null && state.hasCover && !coverLoaded) {
                     coverLoaded = true
-                    large.value = withContext(io) { loadCover(widthPx) }
+                    val decoded = withContext(io) { loadCover(request.widthPx) }
+                    decoded?.let { seekHue(it) }
+                    large.value = decoded
                 }
             }
         }
         // A finished run (or song) may have changed this one: build again once it was shown.
-        scope.launch { runs.collect { shownAt?.let(::show) } }
+        scope.launch { runs.collect { shownAt?.let { show(it) } } }
     }
 
-    /** The screen is on show, [widthPx] wide: builds the state (again) and loads the cover once. */
-    fun show(widthPx: Int) {
+    /**
+     * The screen is on show, [widthPx] wide: builds the state (again) and loads the cover once.
+     * [standIn] is the row's small cover when the song was opened from the list.
+     */
+    fun show(widthPx: Int, standIn: ImageBitmap? = null) {
         shownAt = widthPx
-        requests.trySend(widthPx)
+        requests.trySend(Request(widthPx, standIn))
+    }
+
+    /** Finds the cover's hue in [picture], once for this screen: a rebuild does not look again. */
+    private suspend fun seekHue(picture: ImageBitmap) {
+        if (hueSought) return
+        hueSought = true
+        tone.value = withContext(io) { hueOf(picture) }
     }
 
     /** Retry was pressed: clears the song's memory, queues it again, then builds again. */

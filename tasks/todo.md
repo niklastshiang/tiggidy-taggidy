@@ -2366,17 +2366,37 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
         gesture starts and commits in one frame there, before the list's layer has moved.
   - [ ] Still to see, at the checkpoint: a compact row (an older group), "remove animations"
         on, the dark theme; the owner's word on the way back at 200 ms (choice 6).
-- [ ] Spike cover-colours (2026-12-04, `spikes/cover-colours/`): (a) material-color-utilities
+- [x] Spike cover-colours (2026-12-04, `spikes/cover-colours/`): (a) material-color-utilities
       6.1.0, (b) androidx.palette 1.1.0, (c) a quantiser of our own, on twenty covers of the
       owner's (outside git). Found: the app's `schemeFor` already is the "tones of our own", so
       (b) and (c) only find a hue; they hold every text pair at 4.5 on all forty schemes and on
       every tenth of a degree of hue, while (a) breaks the louder look's pairs on the lyrics
       card on every cover and takes a noise hue from nearly black or white covers.
       Recommended: (c). `RESULTS.md` has the tables and three questions for the owner.
-  - [ ] The time of each way on the Pixel 6 (`spikes/cover-colours/README.md`); the spike app
-        is uninstalled afterwards.
-  - [ ] The owner's choice (the way; whether a quiet cover gets a quieter scheme; the share of
-        coloured pixels below which a cover has no colour). app-shell-36 waits for it.
+  - [x] The time on the Pixel 6 (debug build, median per cover): (a) 242 and 277 ms, (b) 18 ms,
+        (c) 60 ms; the spike app is uninstalled.
+  - [x] The owner's choice (2026-12-04): (c), and every cover scheme as strong as the app's
+        colours. The share of coloured pixels was not answered: 1 % (Claude's choice; with it
+        cover 14 gets its green and nothing else changes).
+- [x] app-shell-36 (2026-12-04): colours from the cover. `shell/theme/CoverHue.kt`: `coverHue`
+      (the quantiser, whole degrees), `coverPixels`, `coverHueOf`, `CoverTheme`;
+      `SongController.coverHue`, found once, from the row's small cover when the song was
+      opened from the list, else from the large one; `SongRoute` wraps the screen in
+      `CoverTheme`, the screen paints its own ground. In Kotlin, not in the Rust core (spec,
+      choice 7). `everyHueACoverCanNameHoldsEveryTextPairInBothThemes` holds the text pairs,
+      the louder look's included, at 4.5:1 over the 720 schemes there can be.
+      Red first: 12 of 16 against inert plumbing; `aCoverWithoutColourNamesNone` without the
+      lightness guard; the "found once" tests without the guard. Not seen red:
+      `aSongWithoutACoverHasNoHue`, `aCoverThatCannotBeDecodedHasNoHue`,
+      `withoutAHueTheAppsSchemeStays` (they hold what must not happen) and the test over every
+      hue (the generator was there); the ground's pixel in
+      `theScreenIsDrawnInTheCoversSchemeAndHandsTheRowsCoverOver` (red only for the handover).
+      Seen on the Pixel 6, German: Omen and Hero (orange-brown), In da Club (red), light; Omen
+      and Hero dark; Bombs Away without a cover keeps the violet; the list keeps the app's
+      colours after going back.
+      On the way: a first run of blind taps went to the launcher after the app had left the
+      front; the phone is now driven by a script that checks the app is in front before every
+      input and finds its targets by their text (scratchpad, not in the repository).
 - [x] app-shell-35 (2026-12-03): the settings, lightly: the title as hero type beside a 56 dp
       back button, section titles 20 sp, the bar's switches and the requirements as segmented
       rows, the cards 28 dp, "Fix" and "Download" 48 dp. Three tests red first. Seen on the

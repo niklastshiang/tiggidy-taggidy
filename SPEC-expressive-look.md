@@ -94,10 +94,25 @@ sheets (owner, 2026-12-03; backlog).
 ### The song view
 
 15. **Colours from the cover.** The view's colour scheme is generated from the song's cover;
-    without a cover, or when the scheme cannot be made, the app's scheme is used (the chosen
+    without a cover, or when the cover has no colour, the app's scheme is used (the chosen
     colour source, Material You included). Light and dark both. The scheme applies to the song
-    view only; going back restores the app's. How it is generated is the spike below
-    (Claude's choice 2); until the spike is read, this item is not built.
+    view only; going back restores the app's.
+    Decided by the owner on 2026-12-04 from the spike (`spikes/cover-colours/RESULTS.md`): **a
+    quantiser of our own, and every cover scheme as strong as the app's own colours.** The
+    cover, scaled to 112 x 112, votes for a hue: every pixel that has a colour (OKLCH chroma
+    from 0.04, lightness between 0.18 and 0.96) with its chroma, in 36 bins of 10 degrees; the
+    strongest bin with its two neighbours gives the hue, rounded to whole degrees. A cover with
+    fewer than 1 % coloured pixels has no colour (Claude's choice; 3 % missed one of the
+    spike's covers). The scheme is `schemeFor(hue)`, the generator of the own colour: the hue is
+    the cover's, the strength the app's.
+    Built in Kotlin beside `schemeFor` (`shell/theme`), not in the Rust core as choice 2 had
+    it: the cover is decoded in Kotlin and the OKLCH arithmetic is there (Claude's choice 7).
+    The hue is found off the main thread when the view opens: from the row's small cover when
+    the song was opened from the list (it is there at once, so the view comes in already in its
+    colours), else from the decoded cover; the colours are then simply there, without an
+    animation of their own.
+    Who can change the view's colours: opening the view. A rebuild of the song's state (a run,
+    Retry, "Take back change") does not find the hue again (tested).
 16. **The cover** full width as today, its bottom corners 44 dp; the back button 56 dp. The
     cover starts at the very top of the screen, under the status bar (owner, 2026-12-03: "die
     Leiste oben … zeigt nicht das Cover an. Sieht seltsam aus"); a thin veil in the background
@@ -172,6 +187,7 @@ sheets (owner, 2026-12-03; backlog).
 6. The cover's way back (21) follows the back's exit animation instead of a spring of its own;
    two clocks for one movement would let the cover arrive before or after its screen has left.
    (2026-12-04, for the owner to see on the phone.)
+7. The quantiser lives in Kotlin (15), not in the Rust core. (2026-12-04.)
 
 ## Testing Strategy
 
@@ -203,7 +219,9 @@ sheets (owner, 2026-12-03; backlog).
 3. A song becoming done is seen moving in the list; nothing else moves without a tap.
 4. With "remove animations" on, nothing moves.
 5. The song view takes its colours from the cover and stays readable on every one of the
-   spike's twenty covers; without a cover it has the app's colours.
+   spike's twenty covers; without a cover it has the app's colours. (Readable on any cover: a
+   test holds every text pair at 4.5:1 for each of the 360 hues a cover can give, both
+   themes.)
 6. The list of some 700 songs scrolls without dropped frames that the owner notices (a phone
    step; a macrobenchmark is not asked for).
 

@@ -133,10 +133,10 @@ Numbers in brackets are the spec's items. Each task ends with its screens read o
 - [x] app-shell-34: opening a song: the cover grows from its row, built by hand (21; owner,
       2026-12-03). Built and seen on the phone on 2026-12-04
 - [x] app-shell-35: the settings, lightly (22)
-- [ ] spike cover-colours: three ways on twenty covers, RESULTS.md for the owner (choice 2).
-      Run on the PC on 2026-12-04, `spikes/cover-colours/RESULTS.md`; open: the time on the
-      Pixel 6, the owner's choice
-- [ ] app-shell-36: colours from the cover, as the owner picks from the spike (15)
+- [x] spike cover-colours: three ways on twenty covers (choice 2). The owner chose (c), a
+      quantiser of our own, and every scheme as strong as the app's (2026-12-04,
+      `spikes/cover-colours/RESULTS.md`)
+- [x] app-shell-36: colours from the cover (15). Built and seen on the phone on 2026-12-04
 - [ ] Checkpoint louder look: the spec's success criteria on the Pixel 6
 
 ### Checkpoint: Complete

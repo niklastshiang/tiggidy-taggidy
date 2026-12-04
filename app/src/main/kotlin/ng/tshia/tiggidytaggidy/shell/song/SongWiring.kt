@@ -23,6 +23,7 @@ import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.shell.settings.snapshot
+import ng.tshia.tiggidytaggidy.shell.theme.coverHueOf
 
 /** One song's state holder on the real index, queue, memory and library. */
 fun songController(
@@ -59,6 +60,7 @@ fun songController(
         decode = ::decodeCover,
         retry = retry::retry,
         takeBack = songUndo(app)::takeBack,
+        hueOf = ::coverHueOf,
     )
 }
 

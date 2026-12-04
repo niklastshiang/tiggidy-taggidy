@@ -48,6 +48,38 @@ class SchemeForTest {
     private fun scheme(block: Int, dark: Boolean) = schemeFor(ColourBlocks.hue(block), dark)
 
     @Test
+    fun everyHueACoverCanNameHoldsEveryTextPairInBothThemes() {
+        // A cover names a whole degree (coverHue), so these 720 schemes are all there can be.
+        for (hue in 0 until 360) {
+            for (dark in listOf(false, true)) {
+                val s = schemeFor(hue.toDouble(), dark)
+                val own =
+                    derivedTiggidyColors(if (dark) DarkTiggidyColors else LightTiggidyColors, s)
+                val all =
+                    pairs(s).filter { "Error" !in it.first } +
+                        listOf(
+                            Triple("error/primaryContainer", s.error, s.primaryContainer),
+                            Triple("onSurface/primaryContainer", s.onSurface, s.primaryContainer),
+                            Triple(
+                                "onSurfaceVariant/primaryContainer",
+                                s.onSurfaceVariant,
+                                s.primaryContainer,
+                            ),
+                            Triple("good/primaryContainer", own.good, s.primaryContainer),
+                            Triple("primary/background", s.primary, s.background),
+                            Triple("primary/surfaceContainer", s.primary, s.surfaceContainer),
+                        )
+                for ((name, on, role) in all) {
+                    assertTrue(
+                        "hue $hue dark=$dark $name: ${contrastRatio(on, role)}",
+                        contrastRatio(on, role) >= 4.5,
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
     fun theLouderLooksPairsHaveEnoughContrastInEveryBlockAndBothThemes() {
         for (block in blocks) {
             for (dark in listOf(false, true)) {

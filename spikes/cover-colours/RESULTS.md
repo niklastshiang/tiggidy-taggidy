@@ -3,8 +3,11 @@
 Run on 2026-12-04 on the PC (Robolectric's native graphics decode the covers and run
 androidx.palette), over twenty covers from the owner's music (outside git; chosen by
 `work/pick.py` for the darkest, lightest, greyest and most colourful ones and a spread of hues).
-**The time on the Pixel 6 is not measured yet**: there was no phone that day; the app for it is
-in this folder (`README.md`).
+The time was measured on the owner's Pixel 6 the same day with the app in this folder
+(`README.md`).
+
+**Decided by the owner on 2026-12-04: (c), and every cover scheme as strong as the app's own
+colours** ("nehmen wir c. Alle Cover sind kräftig").
 
 For the owner to choose from (SPEC-expressive-look, 15, Claude's choice 2). To look at:
 `work/report.html`, each cover beside a small song view in each way's colours, light and dark.
@@ -85,6 +88,27 @@ onSurfaceVariant, error and "good" on `primaryContainer`; `primary` on the backg
   fidelity follows the cover's strength and pays for it with the contrast above. Scaling the
   chroma down for quiet covers would be a small addition to `schemeFor`; not tried here.
 
+## Time on the Pixel 6
+
+The spike's debug build (not optimised), each way over the twenty covers five times, the scaling
+to 112 x 112 and both schemes included; decoding a cover file took 2.1 ms (median) besides.
+
+| Way | First call | Median | Slowest |
+|---|---|---|---|
+| (a) tonal spot | 129 ms | 242 ms | 375 ms |
+| (a) fidelity | 139 ms | 277 ms | 400 ms |
+| (b) palette, own tones | 12 ms | 18 ms | 29 ms |
+| (c) own quantiser, own tones | 37 ms | 60 ms | 72 ms |
+
+All three belong off the main thread; none is slow enough to decide between them. (c) is slower
+than (b) because every pixel is converted to OKLCH.
+
+## The share of coloured pixels, tried afterwards
+
+With 1 % instead of 3 %, cover 14 gets its green (hue 139) and nothing else changes: 01 and 03,
+the two black-and-white covers, still have no colour. app-shell-36 takes 1 % (Claude's choice;
+the owner did not answer this one).
+
 ## Recommendation
 
 **(c), the quantiser of our own with the app's own tones.** No new dependency, the contrast is
@@ -101,9 +125,10 @@ Open, for the owner:
 3. With (c): the share of coloured pixels below which a cover has "no colour" (3 % here; cover
    14 would need a lower one, not tried).
 
-## Still to do
+## What app-shell-36 takes from this
 
-- The time of each way on the Pixel 6 (`README.md`). Expected to be small for all three (12,544
-  pixels), which is why the choice above does not wait for it; the number is still owed.
-- Where the colour is computed and kept (once per cover in the index, or when the view opens)
-  is for app-shell-36's task.
+- The hue as whole degrees, so that a cover can only produce one of 360 hues per theme and a
+  test over those covers every scheme there can be.
+- The quantiser in Kotlin beside `schemeFor`, not in the Rust core: the cover is decoded in
+  Kotlin, the OKLCH arithmetic is there already, and the core would need both again
+  (SPEC-expressive-look, 15).
