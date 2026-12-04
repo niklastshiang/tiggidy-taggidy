@@ -2218,6 +2218,14 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       has synced lyrics). Not on the phone yet.
 - [ ] **A louder look, for release 2** (owner, 2026-12-03): `docs/intent/expressive-look.md`,
       to be confirmed; an evaluation first.
+- [ ] **A showcase for the README and for F-Droid** (owner, 2026-12-04: "so einen Showcase mit
+      Screenshots ... wie hier", a row of store panels: a headline over a phone that shows a
+      screenshot). `scripts/showcase.py` renders four panels (1080 x 1920) and `showcase.png`
+      from `docs/screenshots/` into `docs/showcase/`; a first draft from release 1's screenshots
+      was shown to the owner on 2026-12-04 and is not in git. Open: the owner's word on the look
+      and on the four texts (Claude's proposal, in the script); new screenshots after the louder
+      look; the README's section at release 2; for F-Droid, where its listing wants the files
+      and in which sizes, read on the day it is set up.
 - [ ] **A manual mode:** for a user who does not want the app to act on its own and hand out tags
       or lyrics ("wenn jemand nicht will, dass die App automatisch vorgeht und Tags oder Lyrics
       verteilt"). Open: per song or per item, what the app still does unasked (lookups only,
