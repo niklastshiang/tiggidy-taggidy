@@ -1,9 +1,11 @@
 """Renders the showcase: the app's screenshots as store panels, into docs/showcase/.
 
-Each panel is a headline over a phone that shows one screenshot from docs/screenshots/, on a white
-ground with rings in the app's violet; the first one carries the icon and the name, its phone
-tilted. `showcase.png` puts the panels side by side for the README; the single panels
-(`1.png` ...) have the shape a store listing wants (1080 x 1920), for F-Droid later.
+The panels are one picture, drawn as a whole and then cut: each has a headline over a phone that
+shows one screenshot from docs/showcase/shots/, on a white ground with rings in the app's violet. The
+rings lie on the cuts and the first phone, tilted, reaches into the second panel, so that the
+panels run into one another when they stand side by side. The first one carries the icon and the
+name. `showcase.png` puts the panels side by side for the README; the single panels (`1.png` ...)
+have the shape a store listing wants (1080 x 1920), for F-Droid later.
 
 The phone is drawn here (a dark rounded body, no maker's device), the type is Noto Sans from the
 toolbox container. Run it there, after the screenshots changed:
@@ -13,12 +15,13 @@ toolbox container. Run it there, after the screenshots changed:
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 from typing import Callable, NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
-SHOTS = ROOT / "docs" / "screenshots"
+SHOTS = ROOT / "docs" / "showcase" / "shots"
 OUT = ROOT / "docs" / "showcase"
 FONT = Path("/usr/share/fonts/google-noto-vf/NotoSans[wght].ttf")
 
@@ -29,6 +32,7 @@ GROUND = "#FFFFFF"
 BODY = "#17161C"
 BACKDROP = "#B9B5D6"
 MARGIN = 72
+BEZEL = 0.028
 
 
 class Panel(NamedTuple):
@@ -42,11 +46,15 @@ class Panel(NamedTuple):
 
 # The words are a proposal for the owner (2026-12-04); every text of the project is theirs.
 PANELS = [
-    Panel("list.png", "Tiggidy Taggidy", "Synced lyrics for every new song, unasked", hero=True),
+    Panel("song.png", "Tiggidy Taggidy", "Synced lyrics for every new song, unasked", hero=True),
     Panel("list.png", "New songs on top", "One strip per song: what it has, what it still lacks"),
-    Panel("song.png", "Every line in its place", "Lyrics timed on your phone by open models"),
+    Panel("lyrics.png", "Every line in its place", "Lyrics timed on your phone by open models"),
     Panel("settings.png", "You set the bar", "Pick what a finished song must carry"),
 ]
+
+# How far the tilted first phone is moved towards the second panel, and how far it is turned.
+HERO_SHIFT = -30
+HERO_TILT = -11
 
 
 def wrap(text: str, width: float, measure: Callable[[str], float]) -> list[str]:
@@ -76,6 +84,20 @@ def phone_box(text_bottom: int, panel: tuple[int, int] = PANEL) -> tuple[int, in
     return MARGIN * 2, top, panel[0] - MARGIN * 2, panel[1] + MARGIN * 3
 
 
+def phone_size(width: int, shot: tuple[int, int]) -> tuple[int, int]:
+    """The drawn phone's size, `width` wide, around a screenshot of the shape `shot`."""
+    bezel = round(width * BEZEL)
+    return width, fit((width - 2 * bezel, 10**6), shot)[1] + 2 * bezel
+
+
+def hero_right(shot: tuple[int, int], panel: tuple[int, int] = PANEL) -> int:
+    """How far to the right the tilted first phone reaches, in the picture's pixels."""
+    left, _, right, _ = phone_box(0, panel)
+    width, height = phone_size(right - left, shot)
+    turn = math.radians(abs(HERO_TILT))
+    return round(left + HERO_SHIFT + width * math.cos(turn) + height * math.sin(turn))
+
+
 def _font(size: int, weight: int):
     from PIL import ImageFont
 
@@ -84,15 +106,21 @@ def _font(size: int, weight: int):
     return font
 
 
-def _rings(draw, hero: bool) -> None:
-    """Two large rings, cut off by the panel's edges, each with a soft second ring behind it."""
-    width, height = PANEL
-    rings = (
-        [(-520, 620, 420, 80), (width - 260, height - 520, 520, 90)]
-        if hero
-        else [(width - 200, 1180, 560, 90), (-240, height - 360, 520, 80)]
-    )
-    for x, y, radius, stroke in rings:
+def ring_plan(count: int, panel: tuple[int, int] = PANEL) -> list[tuple[int, int, int, int]]:
+    """The rings of a picture of `count` panels, as (centre x, centre y, radius, stroke): one on
+    every cut between two panels, low and high in turn, and one off each end."""
+    width, height = panel
+    low, high = height - 640, 1080
+    rings = [(-470, 640, 420, 80)]
+    for cut in range(1, count):
+        rings.append((cut * width, low if cut % 2 else high, 540, 90))
+    rings.append((count * width + 300, high if count % 2 else low, 520, 80))
+    return rings
+
+
+def _rings(draw, count: int) -> None:
+    """The rings of `ring_plan`, each with a soft second ring behind it."""
+    for x, y, radius, stroke in ring_plan(count):
         box = (x - radius, y - radius, x + radius, y + radius)
         shade = tuple(v + 14 for v in box)
         draw.ellipse(shade, outline=RING_SHADE, width=stroke)
@@ -118,9 +146,9 @@ def _phone(shot, width: int):
     """`shot` in a drawn phone `width` wide: a dark body, the screen with round corners."""
     from PIL import Image, ImageDraw
 
-    bezel = round(width * 0.028)
+    bezel = round(width * BEZEL)
     screen = fit((width - 2 * bezel, 10**6), shot.size)
-    size = (width, screen[1] + 2 * bezel)
+    size = phone_size(width, shot.size)
     radius = round(width * 0.13)
     phone = Image.new("RGBA", size, (0, 0, 0, 0))
     ImageDraw.Draw(phone).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), radius, fill=BODY)
@@ -145,45 +173,60 @@ def _shadowed(layer, blur: int = 36, offset: int = 28):
     return canvas, pad
 
 
-def render(panel: Panel):
-    """One panel as an image of `PANEL` size."""
-    from PIL import Image, ImageDraw
-
-    width, height = PANEL
-    image = Image.new("RGBA", PANEL, GROUND)
-    draw = ImageDraw.Draw(image)
-    _rings(draw, panel.hero)
-
+def _text(draw, image, panel: Panel, left: int) -> int:
+    """The panel's icon, headline and line, centred in the panel that starts at `left`; returns
+    where the text ends."""
+    width = PANEL[0]
     y = 150
     if panel.hero:
         icon = _icon(190)
-        image.alpha_composite(icon, ((width - icon.width) // 2, y))
+        image.alpha_composite(icon, (left + (width - icon.width) // 2, y))
         y += icon.height + 44
     head = _font(92 if panel.hero else 84, 800)
     for line in wrap(panel.headline, width - 2 * MARGIN, lambda t: draw.textlength(t, font=head)):
-        draw.text((width / 2, y), line, font=head, fill=VIOLET, anchor="ma")
+        draw.text((left + width / 2, y), line, font=head, fill=VIOLET, anchor="ma")
         y += round(head.size * 1.16)
     y += 18
     sub = _font(46, 500)
     for line in wrap(panel.line, width - 2 * MARGIN, lambda t: draw.textlength(t, font=sub)):
-        draw.text((width / 2, y), line, font=sub, fill=VIOLET, anchor="ma")
+        draw.text((left + width / 2, y), line, font=sub, fill=VIOLET, anchor="ma")
         y += round(sub.size * 1.3)
+    return y
 
-    left, top, right, _ = phone_box(y)
-    phone = _phone(Image.open(SHOTS / panel.shot), right - left)
-    if panel.hero:
-        phone = phone.rotate(-11, resample=Image.BICUBIC, expand=True)
-        left += 150
-    layer, pad = _shadowed(phone)
-    image.alpha_composite(layer, (left - pad, top - pad))
+
+def render(panels: list[Panel]):
+    """The whole picture, every panel beside the next, `len(panels)` panels wide."""
+    from PIL import Image, ImageDraw
+
+    width, height = PANEL
+    image = Image.new("RGBA", (width * len(panels), height), GROUND)
+    draw = ImageDraw.Draw(image)
+    _rings(draw, len(panels))
+    # From the last panel to the first, so that the tilted phone lies over its neighbour's ground.
+    for index in reversed(range(len(panels))):
+        panel = panels[index]
+        origin = index * width
+        left, top, right, _ = phone_box(_text(draw, image, panel, origin))
+        phone = _phone(Image.open(SHOTS / panel.shot), right - left)
+        if panel.hero:
+            phone = phone.rotate(HERO_TILT, resample=Image.BICUBIC, expand=True)
+            left += HERO_SHIFT
+        layer, pad = _shadowed(phone)
+        image.alpha_composite(layer, (origin + left - pad, top - pad))
     return image.convert("RGB")
+
+
+def cut(picture, count: int) -> list:
+    """The picture's `count` panels, from the left."""
+    width, height = PANEL
+    return [picture.crop((i * width, 0, (i + 1) * width, height)) for i in range(count)]
 
 
 def overview(panels: list):
     """The panels side by side with round corners on a tinted ground, for the README."""
     from PIL import Image, ImageDraw
 
-    gap = 96
+    gap = 40
     width = len(panels) * PANEL[0] + (len(panels) + 1) * gap
     sheet = Image.new("RGB", (width, PANEL[1] + 2 * gap), BACKDROP)
     mask = Image.new("L", PANEL, 0)
@@ -198,7 +241,7 @@ def main() -> int:
         print(f"showcase.py: {FONT} is missing; run it in the toolbox container", file=sys.stderr)
         return 2
     OUT.mkdir(parents=True, exist_ok=True)
-    panels = [render(panel) for panel in PANELS]
+    panels = cut(render(PANELS), len(PANELS))
     for index, image in enumerate(panels, start=1):
         image.save(OUT / f"{index}.png", optimize=True)
     overview(panels).save(OUT / "showcase.png", optimize=True)

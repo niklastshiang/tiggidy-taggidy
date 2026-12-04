@@ -46,6 +46,24 @@ class LayoutTest(unittest.TestCase):
     def test_a_long_text_pushes_the_phone_down(self) -> None:
         self.assertEqual(700 + showcase.MARGIN, showcase.phone_box(700)[1])
 
+    def test_a_ring_lies_on_every_cut_between_two_panels(self) -> None:
+        width = showcase.PANEL[0]
+        rings = showcase.ring_plan(4)
+        for border in (width, 2 * width, 3 * width):
+            crossing = [r for r in rings if r[0] - r[2] < border < r[0] + r[2]]
+            self.assertTrue(crossing, border)
+
+    def test_rings_on_neighbouring_cuts_stand_at_different_heights(self) -> None:
+        heights = [y for _, y, _, _ in showcase.ring_plan(4)[1:-1]]
+        for one, next_one in zip(heights, heights[1:]):
+            self.assertNotEqual(one, next_one)
+
+    def test_the_first_phone_reaches_into_the_second_panel(self) -> None:
+        reach = showcase.hero_right((1080, 2400)) - showcase.PANEL[0]
+        self.assertGreater(reach, 100)
+        # ... and stays in its margin, off the second panel's phone.
+        self.assertLess(reach, showcase.phone_box(0)[0])
+
     def test_every_panel_names_a_screenshot_that_exists(self) -> None:
         for panel in showcase.PANELS:
             self.assertTrue((showcase.SHOTS / panel.shot).is_file(), panel.shot)
