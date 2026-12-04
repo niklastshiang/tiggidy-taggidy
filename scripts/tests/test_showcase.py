@@ -58,11 +58,41 @@ class LayoutTest(unittest.TestCase):
         for one, next_one in zip(heights, heights[1:]):
             self.assertNotEqual(one, next_one)
 
-    def test_the_first_phone_reaches_into_the_second_panel(self) -> None:
-        reach = showcase.hero_right((1080, 2400)) - showcase.PANEL[0]
-        self.assertGreater(reach, 100)
-        # ... and stays in its margin, off the second panel's phone.
-        self.assertLess(reach, showcase.phone_box(0)[0])
+    SHOT = (1080, 2400)
+
+    def test_an_upright_phone_is_as_wide_at_every_height(self) -> None:
+        self.assertEqual((0, 100), showcase.tilted_span((100, 300), 0, 150))
+
+    def test_a_phone_turned_one_way_leans_right_at_the_bottom_and_the_other_way_left(self) -> None:
+        up = showcase.tilted_span((100, 300), 10, 30)
+        down = showcase.tilted_span((100, 300), 10, 290)
+        self.assertGreater(down[1], up[1])
+        up = showcase.tilted_span((100, 300), -10, 30)
+        down = showcase.tilted_span((100, 300), -10, 290)
+        self.assertLess(down[0], up[0])
+
+    def test_the_tilted_phones_lie_over_the_second_ones_lower_corners(self) -> None:
+        width, height = showcase.PANEL
+        first, second, third = showcase.PANELS[:3]
+        left, right = showcase.span(second, self.SHOT, height)
+        self.assertGreater(showcase.span(first, self.SHOT, height)[1] - width, left + 100)
+        # The third one only with its corner: its lyrics begin near its left edge.
+        self.assertLess(showcase.span(third, self.SHOT, height)[0] + width, right - 10)
+
+    def test_the_top_of_the_second_screen_stays_free(self) -> None:
+        # Down to the end of the list's progress card, some 800 px below the phone's top.
+        width = showcase.PANEL[0]
+        first, second, third = showcase.PANELS[:3]
+        for y in (showcase.PHONE_TOP + 40, showcase.PHONE_TOP + 800):
+            left, right = showcase.span(second, self.SHOT, y)
+            self.assertLess(showcase.span(first, self.SHOT, y)[1] - width, left + 60, y)
+            self.assertGreater(showcase.span(third, self.SHOT, y)[0] + width, right - 60, y)
+
+    def test_the_third_screens_lyrics_stay_in_their_panel(self) -> None:
+        # The cut may take the phone's edge and the card's padding (some 80 px), not the lines,
+        # which end some 1100 px below the phone's top.
+        third = showcase.PANELS[2]
+        self.assertGreater(showcase.span(third, self.SHOT, showcase.PHONE_TOP + 1100)[0], -65)
 
     def test_every_panel_names_a_screenshot_that_exists(self) -> None:
         for panel in showcase.PANELS:

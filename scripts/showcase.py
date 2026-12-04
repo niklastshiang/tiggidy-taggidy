@@ -2,8 +2,9 @@
 
 The panels are one picture, drawn as a whole and then cut: each has a headline over a phone that
 shows one screenshot from docs/showcase/shots/, on a white ground with rings in the app's violet. The
-rings lie on the cuts and the first phone, tilted, reaches into the second panel, so that the
-panels run into one another when they stand side by side. The first one carries the icon and the
+rings lie on the cuts, and the first and the third phone are tilted so that their lower corners
+lie over the second one's, across the cuts: the panels run into one another when they stand side
+by side, and the top of every screen stays free. The first one carries the icon and the
 name. `showcase.png` puts the panels side by side for the README; the single panels (`1.png` ...)
 have the shape a store listing wants (1080 x 1920), for F-Droid later.
 
@@ -42,19 +43,35 @@ class Panel(NamedTuple):
     headline: str
     line: str
     hero: bool = False
+    tilt: float = 0.0
+    shift: int = 0
 
 
 # The words are a proposal for the owner (2026-12-04); every text of the project is theirs.
 PANELS = [
-    Panel("song.png", "Tiggidy Taggidy", "Synced lyrics for every new song, unasked", hero=True),
-    Panel("list.png", "New songs on top", "One strip per song: what it has, what it still lacks"),
-    Panel("lyrics.png", "Every line in its place", "Lyrics timed on your phone by open models"),
+    Panel(
+        "song.png",
+        "Tiggidy Taggidy",
+        "Synced lyrics for every new song, unasked",
+        hero=True,
+        tilt=11,
+        shift=250,
+    ),
+    Panel(
+        "list.png",
+        "New songs on top",
+        "One strip per song: what it has, what it still lacks",
+        shift=70,
+    ),
+    Panel(
+        "lyrics.png",
+        "Every line in its place",
+        "Lyrics timed on your phone by open models",
+        tilt=-8,
+        shift=-286,
+    ),
     Panel("settings.png", "You set the bar", "Pick what a finished song must carry"),
 ]
-
-# How far the tilted first phone is moved towards the second panel, and how far it is turned.
-HERO_SHIFT = -30
-HERO_TILT = -11
 
 
 def wrap(text: str, width: float, measure: Callable[[str], float]) -> list[str]:
@@ -90,12 +107,30 @@ def phone_size(width: int, shot: tuple[int, int]) -> tuple[int, int]:
     return width, fit((width - 2 * bezel, 10**6), shot)[1] + 2 * bezel
 
 
-def hero_right(shot: tuple[int, int], panel: tuple[int, int] = PANEL) -> int:
-    """How far to the right the tilted first phone reaches, in the picture's pixels."""
-    left, _, right, _ = phone_box(0, panel)
-    width, height = phone_size(right - left, shot)
-    turn = math.radians(abs(HERO_TILT))
-    return round(left + HERO_SHIFT + width * math.cos(turn) + height * math.sin(turn))
+def tilted_span(size: tuple[int, int], degrees: float, y: float) -> tuple[float, float]:
+    """Where a phone of `size`, turned by `degrees` (counter-clockwise), begins and ends at the
+    height `y`, both measured in the box that holds the turned phone."""
+    width, height = size
+    turn = math.radians(abs(degrees))
+    across, down = width * math.cos(turn), width * math.sin(turn)
+    lean, tall = height * math.sin(turn), height * math.cos(turn)
+    if degrees >= 0:
+        corners = [(0, down), (across, 0), (across + lean, tall), (lean, tall + down)]
+    else:
+        corners = [(lean, 0), (lean + across, down), (across, tall + down), (0, tall)]
+    cuts = []
+    for (x1, y1), (x2, y2) in zip(corners, corners[1:] + corners[:1]):
+        if min(y1, y2) <= y <= max(y1, y2) and y1 != y2:
+            cuts.append(x1 + (x2 - x1) * (y - y1) / (y2 - y1))
+    return min(cuts), max(cuts)
+
+
+def span(panel: Panel, shot: tuple[int, int], y: int, frame: tuple[int, int] = PANEL):
+    """Where the panel's phone begins and ends at the height `y` of the picture, measured from
+    the panel's left edge; a text of the usual height is assumed."""
+    left, top, right, _ = phone_box(0, frame)
+    begin, end = tilted_span(phone_size(right - left, shot), panel.tilt, y - top)
+    return left + panel.shift + begin, left + panel.shift + end
 
 
 def _font(size: int, weight: int):
@@ -202,17 +237,16 @@ def render(panels: list[Panel]):
     image = Image.new("RGBA", (width * len(panels), height), GROUND)
     draw = ImageDraw.Draw(image)
     _rings(draw, len(panels))
-    # From the last panel to the first, so that the tilted phone lies over its neighbour's ground.
-    for index in reversed(range(len(panels))):
+    tops = [phone_box(_text(draw, image, panel, i * width)) for i, panel in enumerate(panels)]
+    # The upright phones first: the tilted ones lie over their neighbours' corners.
+    for index in sorted(range(len(panels)), key=lambda i: panels[i].tilt != 0):
         panel = panels[index]
-        origin = index * width
-        left, top, right, _ = phone_box(_text(draw, image, panel, origin))
+        left, top, right, _ = tops[index]
         phone = _phone(Image.open(SHOTS / panel.shot), right - left)
-        if panel.hero:
-            phone = phone.rotate(HERO_TILT, resample=Image.BICUBIC, expand=True)
-            left += HERO_SHIFT
+        if panel.tilt:
+            phone = phone.rotate(panel.tilt, resample=Image.BICUBIC, expand=True)
         layer, pad = _shadowed(phone)
-        image.alpha_composite(layer, (origin + left - pad, top - pad))
+        image.alpha_composite(layer, (index * width + left + panel.shift - pad, top - pad))
     return image.convert("RGB")
 
 
