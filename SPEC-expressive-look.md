@@ -102,8 +102,8 @@ sheets (owner, 2026-12-03; backlog).
     cover, scaled to 112 x 112, votes for a hue: every pixel that has a colour (OKLCH chroma
     from 0.04, lightness between 0.18 and 0.96) with its chroma, in 36 bins of 10 degrees; the
     strongest bin with its two neighbours gives the hue, rounded to whole degrees. A cover with
-    fewer than 1 % coloured pixels has no colour (Claude's choice; 3 % missed one of the
-    spike's covers). The scheme is `schemeFor(hue)`, the generator of the own colour: the hue is
+    fewer than 1 % coloured pixels has no colour (3 % missed one of the spike's covers;
+    confirmed by the owner on 2026-12-04). The scheme is `schemeFor(hue)`, the generator of the own colour: the hue is
     the cover's, the strength the app's.
     Built in Kotlin beside `schemeFor` (`shell/theme`), not in the Rust core as choice 2 had
     it: the cover is decoded in Kotlin and the OKLCH arithmetic is there (Claude's choice 7).

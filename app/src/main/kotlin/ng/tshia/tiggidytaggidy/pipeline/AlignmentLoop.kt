@@ -100,7 +100,8 @@ fun isBatteryLow(percent: Int): Boolean = percent <= LOW_BATTERY_PERCENT
  * as plain text (decision 3a). `NoText`, `LowConfidence` and `LowAgreement` count as nothing found,
  * `Audio` as a failed file, `Model` stops the loop. After the waiting songs it takes the songs to
  * check (LRCLIB's synced lyrics written while the setting was on, [PipelineMemory.checks]): it
- * aligns their text and lets [decide] keep or replace the lyrics.
+ * aligns their text and lets [decide] keep or replace the lyrics. The notice names each song by
+ * [titleOf], the file's name when that knows no title (SPEC-app-shell, *The list*).
  */
 class AlignmentLoop(
     private val library: Library,
@@ -114,6 +115,7 @@ class AlignmentLoop(
     private val batteryPercent: () -> Int = { 100 },
     private val manual: Boolean = false,
     private val decide: (List<TimedLine>, List<AlignedLine>) -> CheckVerdict = ::checkLyrics,
+    private val titleOf: (Song) -> String? = { null },
 ) {
     /**
      * Runs until no song waits, the phone is unplugged (a manual loop: the charge is low), Cancel
@@ -142,7 +144,9 @@ class AlignmentLoop(
                 tried += song.uri.toString()
                 n++
                 notice.aligning(
-                    song.displayName.substringBeforeLast('.'),
+                    // The song's title when it is known, as the list says it; else the file's name.
+                    titleOf(song)?.takeIf { it.isNotBlank() }
+                        ?: song.displayName.substringBeforeLast('.'),
                     n,
                     n - 1 + waiting.size + checks.size,
                 )

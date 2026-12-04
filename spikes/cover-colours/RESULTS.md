@@ -106,8 +106,8 @@ than (b) because every pixel is converted to OKLCH.
 ## The share of coloured pixels, tried afterwards
 
 With 1 % instead of 3 %, cover 14 gets its green (hue 139) and nothing else changes: 01 and 03,
-the two black-and-white covers, still have no colour. app-shell-36 takes 1 % (Claude's choice;
-the owner did not answer this one).
+the two black-and-white covers, still have no colour. app-shell-36 takes 1 % (confirmed by
+the owner on 2026-12-04: "passt").
 
 ## Recommendation
 

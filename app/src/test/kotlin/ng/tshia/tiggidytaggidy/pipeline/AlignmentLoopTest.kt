@@ -149,6 +149,20 @@ class AlignmentLoopTest {
 
     private var backlog = true
 
+    private var titles: Map<String, String> = emptyMap()
+
+    @Test
+    fun theNoticeNamesTheSongsTitleAndTheFileOnlyWhenThereIsNone() {
+        // Owner, 2026-12-04: the progress card named the file, the row below it the song.
+        waiting(1, 2, 3)
+        titles = mapOf(song(1).uri.toString() to "Let It In", song(2).uri.toString() to " ")
+        run()
+        assertEquals(
+            listOf("aligning Let It In 1/3", "aligning song2 2/3", "aligning song3 3/3"),
+            notices.calls.filter { it.startsWith("aligning") },
+        )
+    }
+
     private fun run(manual: Boolean = false, onAlign: (String) -> Unit = {}): LoopEnd {
         val loop =
             AlignmentLoop(
@@ -171,6 +185,7 @@ class AlignmentLoopTest {
                     (level.removeFirstOrNull() ?: 100).also { levelsRead += it }
                 },
                 manual = manual,
+                titleOf = { titles[it.uri.toString()] },
             )
         return runBlocking { loop.run() }
     }

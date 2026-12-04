@@ -2230,14 +2230,20 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       2026-12-04) from the two albums whose files carry a cover (Dirty Wings, The Wake), in
       `Music/TiggidyShowcase/` on the phone. The rendered panels are not in git before the
       owner's word.
+      Owner, 2026-12-04: more overlap of panels 1 and 2, an overlap of 2 and 3, the
+      important part readable: the first and third phone are tilted, their lower corners lie
+      over the second one's.
       Open: the owner's word on the look and on the four texts (Claude's proposal, in the
       script); whether the covers may be shown (the licence on the site names the music; the
       README's release 1 screenshot shows one already); the README's section at release 2; for
       F-Droid, where its listing wants the files and in which sizes, read on the day it is set
       up.
-- [ ] **The progress card names the file, not the song** (seen 2026-12-04 on the showcase's
-      list: "JoshWoodward-Ashes-01-LetItIn" while the row below says "Let It In"). For the
-      owner: the title when the index knows it?
+- [x] **The progress card names the song, not the file** (seen 2026-12-04 on the showcase's
+      list: "JoshWoodward-Ashes-01-LetItIn" while the row below said "Let It In"; owner the
+      same day: "Soll Titel zeigen"). `AlignmentLoop` takes `titleOf`, the service reads the
+      index; the file's name stays when the index knows no title. The notification says the
+      same. `theNoticeNamesTheSongsTitleAndTheFileOnlyWhenThereIsNone`, red first. Seen on
+      the Pixel 6: the card and the notification say "Let It In".
 - [ ] **A manual mode:** for a user who does not want the app to act on its own and hand out tags
       or lyrics ("wenn jemand nicht will, dass die App automatisch vorgeht und Tags oder Lyrics
       verteilt"). Open: per song or per item, what the app still does unasked (lookups only,
@@ -2405,8 +2411,8 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
   - [x] The time on the Pixel 6 (debug build, median per cover): (a) 242 and 277 ms, (b) 18 ms,
         (c) 60 ms; the spike app is uninstalled.
   - [x] The owner's choice (2026-12-04): (c), and every cover scheme as strong as the app's
-        colours. The share of coloured pixels was not answered: 1 % (Claude's choice; with it
-        cover 14 gets its green and nothing else changes).
+        colours. The share of coloured pixels: 1 % (with it cover 14 gets its green and
+        nothing else changes; confirmed by the owner the same day).
 - [x] app-shell-36 (2026-12-04): colours from the cover. `shell/theme/CoverHue.kt`: `coverHue`
       (the quantiser, whole degrees), `coverPixels`, `coverHueOf`, `CoverTheme`;
       `SongController.coverHue`, found once, from the row's small cover when the song was

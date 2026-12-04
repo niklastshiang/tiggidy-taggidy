@@ -28,6 +28,7 @@ import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
 import ng.tshia.tiggidytaggidy.library.writeGuard
 import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
 import ng.tshia.tiggidytaggidy.shell.index.IndexingLibrary
+import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
 
 /** [Aligner] on the core's `align_lyrics` with the model files in [modelsDir]. */
@@ -135,6 +136,7 @@ open class AlignmentService : Service() {
             includeBacklog = { existingSongsStore(this).workOnExisting },
             batteryPercent = { readBatteryPercent(this) },
             manual = manual,
+            titleOf = { SongIndex(QueueDatabase.shared(this)).get(it.uri)?.title },
         )
 
     /** The system ends a mediaProcessing service after its time limit: cancel and stop at once. */

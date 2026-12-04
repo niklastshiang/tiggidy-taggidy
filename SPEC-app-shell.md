@@ -60,6 +60,9 @@ without a data limit").
 
 - **Top:** notices (missing requirements, "models not downloaded"), then, while `pipeline`'s
   service runs, a progress card "Aligning lyrics: <title> (<n> of <m>)" with Cancel (decision 6).
+  The title is the song's as the index knows it; the file's name without its ending only when
+  the index knows none (owner, 2026-12-04: the card named the file while the row below it named
+  the song). The service's notification says the same.
   A notice or the progress card that comes while the list is open at its top is seen without
   scrolling (found on the phone before release 1, 2026-12-03: the card came in above the first
   row; the list now goes to its start when the part above the songs grows while it stands at
