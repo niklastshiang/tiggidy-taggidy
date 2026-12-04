@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-04
-- Decided by: owner (R8 on); Claude (names stay), for the owner to confirm
+- Decided by: owner
 
 ## Context
 
@@ -38,8 +38,8 @@ the fields of structures by name and is called back from native code. Read on 20
 ## Decision
 
 Owner, 2026-12-04, asked "R8 für den Release-Build einschalten?": "ja". The release build is
-minified with R8's optimising defaults. Names are not obfuscated (Claude's choice, open to the
-owner). Resources nothing refers to are removed as well (`isShrinkResources = true`): Lint's
+minified with R8's optimising defaults. Names are not obfuscated (Claude's choice, confirmed by
+the owner the same day: "Passt so"). Resources nothing refers to are removed as well (`isShrinkResources = true`): Lint's
 `NotShrinkingResources` makes it an error to minify without, and Lint's warnings are errors
 (CONSTRAINTS.md). The debug build stays as it is.
 

@@ -2257,7 +2257,7 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
         entry below); `scripts/run.sh` keeps installing the debug build ("braucht es nicht").
 - [x] **R8 for the release build** (owner, 2026-12-04: "ja"; ADR 0009). `isMinifyEnabled` and
       `isShrinkResources` (Lint's `NotShrinkingResources` asks for the second), names kept
-      (`-dontobfuscate`, Claude's choice, open to the owner), keep rules for JNA and the
+      (`-dontobfuscate`, Claude's choice, confirmed by the owner: "Passt so"), keep rules for JNA and the
       generated bindings in `app/proguard-rules.pro`. The APK: 66.5 MB before, 41.6 MB now.
       - `scripts/release_keeps.py` (full tier, after `assembleRelease`) reads the APK's dex
         files and names every function of the bindings and class of JNA that is gone. Its
