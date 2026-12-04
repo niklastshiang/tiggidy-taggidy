@@ -2355,10 +2355,17 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       inert plumbing; reading the place without the layers gave the same numbers).
       Found on the way: a tap in the middle of a card hits the strip's own target, the tests tap
       beside it; the semantic scroll of the song view is animated and needs the clock.
-  - [ ] **Not yet seen on the Pixel 6** (no phone on 2026-12-04, no emulator installed): a song
-        opened and closed from a card and from a row, with and without a cover, by the gesture
-        and by the arrow, with "remove animations" on; whether the way back at 200 ms reads as
-        one movement (choice 6).
+  - [x] Seen on the Pixel 6 on 2026-12-04 (a screen recording read frame by frame, German,
+        light): Omen opened from its card and closed with the back key, Bombs Away (no cover:
+        the placeholder grows), In da Club closed with the back gesture.
+        **Found there:** on the way back the cover flew a fifth of the width beside its row and
+        jumped at the end. During a back the list under the song is itself moved and comes to
+        rest; the row's place was read once, at the start of the exit. Now it is read in every
+        frame, so the cover lands on its row (`theCoverLandsWhereItsRowIsWhenTheListHasComeToRest`,
+        red first: 158 px beside). The unit test had not seen it because a back without a
+        gesture starts and commits in one frame there, before the list's layer has moved.
+  - [ ] Still to see, at the checkpoint: a compact row (an older group), "remove animations"
+        on, the dark theme; the owner's word on the way back at 200 ms (choice 6).
 - [ ] Spike cover-colours (2026-12-04, `spikes/cover-colours/`): (a) material-color-utilities
       6.1.0, (b) androidx.palette 1.1.0, (c) a quantiser of our own, on twenty covers of the
       owner's (outside git). Found: the app's `schemeFor` already is the "tones of our own", so

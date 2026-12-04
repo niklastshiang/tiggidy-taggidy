@@ -131,7 +131,7 @@ Numbers in brackets are the spec's items. Each task ends with its screens read o
 - [x] app-shell-32: a song becoming done; the press; rows changing place (12-14)
 - [x] app-shell-33: the song view: cover, hero title, bar, lyrics card, tags, cards (16-20, 23)
 - [x] app-shell-34: opening a song: the cover grows from its row, built by hand (21; owner,
-      2026-12-03). Built on 2026-12-04; not yet seen on the phone
+      2026-12-03). Built and seen on the phone on 2026-12-04
 - [x] app-shell-35: the settings, lightly (22)
 - [ ] spike cover-colours: three ways on twenty covers, RESULTS.md for the owner (choice 2).
       Run on the PC on 2026-12-04, `spikes/cover-colours/RESULTS.md`; open: the time on the

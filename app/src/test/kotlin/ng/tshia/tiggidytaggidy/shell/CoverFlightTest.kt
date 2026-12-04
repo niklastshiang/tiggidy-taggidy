@@ -284,10 +284,15 @@ class CoverFlightTest {
         val start = flight.frame(0f)!!
         assertNear(view, start.rect)
         assertEquals(88f, start.bottom)
-        val end = flight.frame(1f)!!
-        assertNear(row, end.rect)
-        assertEquals(52f, end.top)
-        compose.mainClock.advanceTimeBy(1_000)
+        assertEquals(52f, flight.frame(1f)!!.top)
+        // The list under the song comes to rest during the exit; the cover lands on its row.
+        var end = start
+        var waited = 0
+        while (flight.phase == FlightPhase.RETURNING && waited++ < 100) {
+            end = flight.frame(1f)!!
+            frames(1)
+        }
+        assertNear(row, end.rect, by = 12f)
         assertEquals(FlightPhase.IDLE, flight.phase)
         assertNull(flight.frame(0.5f))
         assertFalse(flight.hides(song.uri))
@@ -314,6 +319,32 @@ class CoverFlightTest {
         assertEquals(view.width * (1f - SHRINK), flight.frame(0f)!!.rect.width, 2f)
         compose.mainClock.advanceTimeBy(1_000)
         assertEquals(FlightPhase.IDLE, flight.phase)
+    }
+
+    @Test
+    fun theCoverLandsWhereItsRowIsWhenTheListHasComeToRest() {
+        // Seen on the Pixel 6, 2026-12-04: during a back the list under the song is itself moved
+        // to the left and comes back; the cover flew to where the row was at the start of the
+        // exit, a fifth of the width beside its place, and jumped at the end.
+        show()
+        val row = tapAndFly()
+        compose.mainClock.advanceTimeBy(3_000)
+        val dispatcher = compose.activity.onBackPressedDispatcher
+        compose.runOnUiThread {
+            dispatcher.dispatchOnBackStarted(BackEventCompat(0.1f, 0.5f, 0f, 0))
+            dispatcher.dispatchOnBackProgressed(BackEventCompat(0.1f, 0.5f, 0.02f, 0))
+        }
+        frames(2)
+        compose.runOnUiThread { dispatcher.onBackPressed() }
+        frames(1)
+        var landing: Rect? = null
+        var waited = 0
+        while (flight.phase == FlightPhase.RETURNING && waited++ < 100) {
+            landing = flight.frame(1f)!!.rect
+            frames(1)
+        }
+        assertNotNull(landing)
+        assertNear(row, landing!!, by = 12f)
     }
 
     @Test

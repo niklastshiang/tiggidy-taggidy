@@ -193,11 +193,15 @@ class CoverFlight {
 
     /**
      * The cover's frame now, or null when none is on its way. On the way back the back's own exit
-     * animation drives it ([exit], 0 to 1), so the two are one movement.
+     * animation drives it ([exit], 0 to 1), so the two are one movement. Call it from a draw
+     * lambda: on the way back it reads where the row is at this moment.
      */
     fun frame(exit: Float): CoverFrame? {
         val (from, to) = path ?: return null
-        return between(from, to, if (phase == FlightPhase.RETURNING) exit else travel)
+        if (phase != FlightPhase.RETURNING) return between(from, to, travel)
+        // During a back the list under the song is itself on its way to rest: the cover flies to
+        // where its row is now, so that it lands on it.
+        return between(from, startFrame() ?: to, exit)
     }
 
     /**
