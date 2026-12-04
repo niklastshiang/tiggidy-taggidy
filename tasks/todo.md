@@ -2218,7 +2218,7 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       has synced lyrics). Not on the phone yet.
 - [ ] **A louder look, for release 2** (owner, 2026-12-03): `docs/intent/expressive-look.md`,
       to be confirmed; an evaluation first.
-- [ ] **A showcase for the README and for F-Droid** (owner, 2026-12-04: "so einen Showcase mit
+- [x] **A showcase for the README and for F-Droid** (owner, 2026-12-04: "so einen Showcase mit
       Screenshots ... wie hier", a row of store panels: a headline over a phone that shows a
       screenshot; then "1. neue Bilder und 2. dass die Bilder ineinander übergehen, wie auf dem
       Beispielbild"). `scripts/showcase.py` draws one picture and cuts it into four panels
@@ -2228,16 +2228,14 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       release 2): Pixel 6, English, light, the louder look with the cover's colours, the status
       bar in demo mode; four songs by Josh Woodward (CC BY 4.0, read on joshwoodward.com on
       2026-12-04) from the two albums whose files carry a cover (Dirty Wings, The Wake), in
-      `Music/TiggidyShowcase/` on the phone. The rendered panels are not in git before the
-      owner's word.
+      `Music/TiggidyShowcase/` on the phone. 
       Owner, 2026-12-04: more overlap of panels 1 and 2, an overlap of 2 and 3, the
       important part readable: the first and third phone are tilted, their lower corners lie
       over the second one's.
-      Open: the owner's word on the look and on the four texts (Claude's proposal, in the
-      script); whether the covers may be shown (the licence on the site names the music; the
-      README's release 1 screenshot shows one already); the README's section at release 2; for
-      F-Droid, where its listing wants the files and in which sizes, read on the day it is set
-      up.
+      **Owner, 2026-12-04: "Showcase ist super"**; the look, the four texts and showing the
+      covers are approved, the rendered panels are in git. Left for release 2: the README's
+      section; for F-Droid, where its listing wants the files and in which sizes, read on the
+      day it is set up.
 - [x] **The progress card names the song, not the file** (seen 2026-12-04 on the showcase's
       list: "JoshWoodward-Ashes-01-LetItIn" while the row below said "Let It In"; owner the
       same day: "Soll Titel zeigen"). `AlignmentLoop` takes `titleOf`, the service reads the
@@ -2396,11 +2394,10 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
         older group opened and closed in a recording (the placeholder grows from its row and
         returns to it); Material You once (list and settings in the system's colours, a song
         with a cover in the cover's), then "Original" again; German and English.
+  - [x] Owner, 2026-12-04: the way back at 200 ms (choice 6) stays; the back button and "No
+        cover yet" may show only when the cover has landed (about 0.8 s after the tap).
   - [ ] For the owner: 1 (as loud as the setup?); 3 (a song becoming done was not provoked
-        today); 6 (some 700 songs; the phone holds 33); TalkBack; choice 6, the way back at
-        200 ms; and one thing seen in the recording: the back button and "No cover yet" show
-        only when the cover has landed, about 0.8 s after the tap, because the flying cover
-        lies over them until then.
+        on 2026-12-04); 6 (some 700 songs; the phone holds 33); TalkBack.
 - [x] Spike cover-colours (2026-12-04, `spikes/cover-colours/`): (a) material-color-utilities
       6.1.0, (b) androidx.palette 1.1.0, (c) a quantiser of our own, on twenty covers of the
       owner's (outside git). Found: the app's `schemeFor` already is the "tones of our own", so

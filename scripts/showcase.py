@@ -47,7 +47,7 @@ class Panel(NamedTuple):
     shift: int = 0
 
 
-# The words are a proposal for the owner (2026-12-04); every text of the project is theirs.
+# The words were proposed to the owner and approved on 2026-12-04.
 PANELS = [
     Panel(
         "song.png",

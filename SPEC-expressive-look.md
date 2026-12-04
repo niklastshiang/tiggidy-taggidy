@@ -186,8 +186,9 @@ sheets (owner, 2026-12-03; backlog).
 5. The setup does not change; its type and shapes stay as approved.
 6. The cover's way back (21) follows the back's exit animation instead of a spring of its own;
    two clocks for one movement would let the cover arrive before or after its screen has left.
-   (2026-12-04, for the owner to see on the phone.)
-7. The quantiser lives in Kotlin (15), not in the Rust core. (2026-12-04.)
+   (2026-12-04; confirmed by the owner the same day.)
+7. The quantiser lives in Kotlin (15), not in the Rust core. (2026-12-04; confirmed by the
+   owner the same day.)
 
 ## Testing Strategy
 
