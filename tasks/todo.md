@@ -2351,6 +2351,17 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
         opened and closed from a card and from a row, with and without a cover, by the gesture
         and by the arrow, with "remove animations" on; whether the way back at 200 ms reads as
         one movement (choice 6).
+- [ ] Spike cover-colours (2026-12-04, `spikes/cover-colours/`): (a) material-color-utilities
+      6.1.0, (b) androidx.palette 1.1.0, (c) a quantiser of our own, on twenty covers of the
+      owner's (outside git). Found: the app's `schemeFor` already is the "tones of our own", so
+      (b) and (c) only find a hue; they hold every text pair at 4.5 on all forty schemes and on
+      every tenth of a degree of hue, while (a) breaks the louder look's pairs on the lyrics
+      card on every cover and takes a noise hue from nearly black or white covers.
+      Recommended: (c). `RESULTS.md` has the tables and three questions for the owner.
+  - [ ] The time of each way on the Pixel 6 (`spikes/cover-colours/README.md`); the spike app
+        is uninstalled afterwards.
+  - [ ] The owner's choice (the way; whether a quiet cover gets a quieter scheme; the share of
+        coloured pixels below which a cover has no colour). app-shell-36 waits for it.
 - [x] app-shell-35 (2026-12-03): the settings, lightly: the title as hero type beside a 56 dp
       back button, section titles 20 sp, the bar's switches and the requirements as segmented
       rows, the cards 28 dp, "Fix" and "Download" 48 dp. Three tests red first. Seen on the
