@@ -34,6 +34,10 @@ fun SongRoute(
     val cover by controller.cover.collectAsState()
     val hue by controller.coverHue.collectAsState()
     val undoResult by controller.undoResult.collectAsState()
+    // The shell leaves the top and the bottom of this screen to it (the cover goes under the
+    // status bar, the cover's colours behind the navigation bar); what it has consumed elsewhere
+    // reads as zero here.
+    val insets = WindowInsets.safeDrawing.asPaddingValues()
     state?.let { shown ->
         CoverTheme(hue) {
             SongScreen(
@@ -44,9 +48,8 @@ fun SongRoute(
                 modifier = modifier,
                 undoResult = undoResult,
                 onTakeBack = { controller.takeBack(widthPx) },
-                // The shell leaves the top of this screen to it (the cover goes under the status
-                // bar); what it has consumed elsewhere reads as zero here.
-                topInset = WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding(),
+                topInset = insets.calculateTopPadding(),
+                bottomInset = insets.calculateBottomPadding(),
             )
         }
     }

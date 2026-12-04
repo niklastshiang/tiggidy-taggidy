@@ -195,14 +195,13 @@ private fun Layer(
     underStatusBar: Boolean,
     content: @Composable () -> Unit,
 ) {
-    // A song's cover reaches under the status bar: that screen gets the top inset to deal with
-    // itself, every other screen stays inside the safe area.
+    // A song's cover reaches under the status bar, and its own colours down to the screen's edge:
+    // that screen gets the top and bottom insets to deal with itself, every other screen stays
+    // inside the safe area.
     val safe =
         if (underStatusBar) {
             Modifier.windowInsetsPadding(
-                WindowInsets.safeDrawing.only(
-                    WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
-                ),
+                WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
             )
         } else {
             Modifier.safeDrawingPadding()

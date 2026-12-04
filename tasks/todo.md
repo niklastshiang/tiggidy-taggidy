@@ -2220,12 +2220,24 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       to be confirmed; an evaluation first.
 - [ ] **A showcase for the README and for F-Droid** (owner, 2026-12-04: "so einen Showcase mit
       Screenshots ... wie hier", a row of store panels: a headline over a phone that shows a
-      screenshot). `scripts/showcase.py` renders four panels (1080 x 1920) and `showcase.png`
-      from `docs/screenshots/` into `docs/showcase/`; a first draft from release 1's screenshots
-      was shown to the owner on 2026-12-04 and is not in git. Open: the owner's word on the look
-      and on the four texts (Claude's proposal, in the script); new screenshots after the louder
-      look; the README's section at release 2; for F-Droid, where its listing wants the files
-      and in which sizes, read on the day it is set up.
+      screenshot; then "1. neue Bilder und 2. dass die Bilder ineinander übergehen, wie auf dem
+      Beispielbild"). `scripts/showcase.py` draws one picture and cuts it into four panels
+      (1080 x 1920): a ring lies on every cut, the tilted first phone reaches into the second
+      panel; `showcase.png` is the row for the README. Its screenshots are in
+      `docs/showcase/shots/` (the README's own in `docs/screenshots/` stay release 1's until
+      release 2): Pixel 6, English, light, the louder look with the cover's colours, the status
+      bar in demo mode; four songs by Josh Woodward (CC BY 4.0, read on joshwoodward.com on
+      2026-12-04) from the two albums whose files carry a cover (Dirty Wings, The Wake), in
+      `Music/TiggidyShowcase/` on the phone. The rendered panels are not in git before the
+      owner's word.
+      Open: the owner's word on the look and on the four texts (Claude's proposal, in the
+      script); whether the covers may be shown (the licence on the site names the music; the
+      README's release 1 screenshot shows one already); the README's section at release 2; for
+      F-Droid, where its listing wants the files and in which sizes, read on the day it is set
+      up.
+- [ ] **The progress card names the file, not the song** (seen 2026-12-04 on the showcase's
+      list: "JoshWoodward-Ashes-01-LetItIn" while the row below says "Let It In"). For the
+      owner: the title when the index knows it?
 - [ ] **A manual mode:** for a user who does not want the app to act on its own and hand out tags
       or lyrics ("wenn jemand nicht will, dass die App automatisch vorgeht und Tags oder Lyrics
       verteilt"). Open: per song or per item, what the app still does unasked (lookups only,
@@ -2394,6 +2406,10 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       Seen on the Pixel 6, German: Omen and Hero (orange-brown), In da Club (red), light; Omen
       and Hero dark; Bombs Away without a cover keeps the violet; the list keeps the app's
       colours after going back.
+      Seen while taking the showcase's screenshots: behind the navigation bar the shell's
+      ground showed under the view's own. The song's screen now takes the bottom inset itself
+      (`bottomInset`; `theScrollingPartEndsAboveTheNavigationBarAndTheGroundGoesOn`, red
+      first); on the phone the ground is one colour down to the edge.
       On the way: a first run of blind taps went to the launcher after the app had left the
       front; the phone is now driven by a script that checks the app is in front before every
       input and finds its targets by their text (scratchpad, not in the repository).

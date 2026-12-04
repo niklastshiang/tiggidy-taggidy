@@ -72,6 +72,7 @@ fun SongScreen(
     undoResult: TakeBackResult? = null,
     onTakeBack: () -> Unit = {},
     topInset: Dp = 0.dp,
+    bottomInset: Dp = 0.dp,
 ) {
     val colors = MaterialTheme.colorScheme
     var explaining by remember { mutableStateOf(false) }
@@ -79,7 +80,14 @@ fun SongScreen(
     val scroll = rememberScrollState()
     // The screen paints its own ground: in a cover's colours it is not the shell's.
     Box(modifier.fillMaxSize().background(colors.background)) {
-        Column(Modifier.fillMaxSize().testTag(SONG_SCROLL).verticalScroll(scroll)) {
+        // The ground goes on behind the navigation bar ([bottomInset] high), the content ends
+        // above.
+        Column(
+            Modifier.fillMaxSize()
+                .padding(bottom = bottomInset)
+                .testTag(SONG_SCROLL)
+                .verticalScroll(scroll),
+        ) {
             // The cover starts at the very top, under the status bar ([topInset] high); only the
             // back button keeps clear of it (owner, 2026-12-03).
             // Opened from the list, the row's cover grows into this one and back (21): until this

@@ -6,7 +6,9 @@ import android.text.format.Formatter
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
@@ -525,5 +527,27 @@ class SongScreenTest {
         compose.onNodeWithTag("cover").assertTopPositionInRootIsEqualTo(0.dp)
         compose.onNodeWithContentDescription("Back").assertTopPositionInRootIsEqualTo(38.dp)
         compose.onNodeWithTag("status-scrim").assertHeightIsEqualTo(30.dp)
+    }
+
+    @Test
+    fun theScrollingPartEndsAboveTheNavigationBarAndTheGroundGoesOn() {
+        // Seen on the phone, 2026-12-04: in a cover's colours the shell's ground showed behind
+        // the navigation bar. The screen now deals with the bottom inset itself.
+        compose.setContent {
+            TiggidyTheme(darkTheme = false) {
+                SongScreen(
+                    songState(teardrop()),
+                    null,
+                    onBack = {},
+                    onRetry = {},
+                    modifier = Modifier.testTag("screen"),
+                    bottomInset = 40.dp,
+                )
+            }
+        }
+        val screen = compose.onNodeWithTag("screen").fetchSemanticsNode().boundsInRoot
+        val scrolling = compose.onNodeWithTag(SONG_SCROLL).fetchSemanticsNode().boundsInRoot
+        val inset = with(compose.density) { 40.dp.toPx() }
+        assertEquals(screen.bottom - inset, scrolling.bottom, 0.5f)
     }
 }
