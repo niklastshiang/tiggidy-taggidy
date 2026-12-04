@@ -2281,6 +2281,16 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       - Frames in this build, three runs of twelve transitions (six opens, six backs): 3 to 4
         janky frames per run (0.5 to 0.7 %), 90th percentile 10 ms, 99th 12 to 15 ms. Not a
         visible step from the release build before R8 (0 to 1 per transition).
+      - CI after the push (run 47352698364) was red at the new check: without the owner's
+        key the APK is not named `app-release.apk`. `scripts/check.sh` takes either name, and
+        a file that is not there is exit 2 with one line, not a traceback
+        (`test_a_file_that_is_not_there_is_exit_2_not_a_missing_function`, red first;
+        `test_anything_but_two_arguments_is_exit_2` was green at once).
+      - The run before it (47348597617, on 19d7d14) failed with "1274 tests completed, 1
+        failed" and no name, and the same tests passed in the next run: the second time a
+        test failed once in CI unnamed. The naming added on 2026-12-03 set Gradle's default
+        log level, and `scripts/check.sh` runs with `--quiet`; the `quiet` level is set now
+        (seen with a test broken on purpose: name, message and line are printed).
       - Seen on the way: a file copied with `adb push` stays `IS_PENDING` in the media index
         until it is scanned (`content call --uri content://media --method scan_file`); the
         app rightly leaves it alone until then.

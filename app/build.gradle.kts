@@ -174,9 +174,15 @@ tasks.withType<Test>().configureEach {
     )
     // A failed test is named in the log with its message: CI keeps no report (2026-12-03, a run
     // failed with "1130 tests completed, 1 failed" and nothing said which).
+    // Under `--quiet`, which scripts/check.sh uses, only the `quiet` level's settings count: the
+    // first try set the default level and CI stayed silent (2026-12-04, again one unnamed).
     testLogging {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        quiet {
+            events("failed")
+            exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        }
     }
 }
 

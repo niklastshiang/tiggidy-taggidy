@@ -65,7 +65,13 @@ def main(arguments: list[str]) -> int:
     if len(arguments) != 2:
         print(__doc__, file=sys.stderr)
         return 2
-    gone = check(Path(arguments[0]).read_bytes(), Path(arguments[1]).read_text(encoding="utf-8"))
+    try:
+        apk = Path(arguments[0]).read_bytes()
+        bindings = Path(arguments[1]).read_text(encoding="utf-8")
+    except OSError as error:
+        print(f"release_keeps: {error}", file=sys.stderr)
+        return 2
+    gone = check(apk, bindings)
     for name in gone:
         print(f"release_keeps: R8 removed or renamed {name}", file=sys.stderr)
     return 1 if gone else 0

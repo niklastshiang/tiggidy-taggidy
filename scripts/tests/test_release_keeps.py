@@ -93,5 +93,13 @@ class MissingTest(unittest.TestCase):
         self.assertEqual(2, raised.exception.code)
 
 
+class MainTest(unittest.TestCase):
+    def test_a_file_that_is_not_there_is_exit_2_not_a_missing_function(self) -> None:
+        self.assertEqual(2, release_keeps.main(["/nowhere/app.apk", "/nowhere/bindings.kt"]))
+
+    def test_anything_but_two_arguments_is_exit_2(self) -> None:
+        self.assertEqual(2, release_keeps.main(["only-one"]))
+
+
 if __name__ == "__main__":
     unittest.main()
