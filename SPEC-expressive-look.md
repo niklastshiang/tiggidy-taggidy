@@ -127,6 +127,19 @@ sheets (owner, 2026-12-03; backlog).
     `AnimatedContent`, and the shell's own stack with its approved back gesture
     (SPEC-app-shell) would have to be rebuilt around them. The back gesture stays as it is.
     With a song without a cover the placeholder grows.
+    As built (app-shell-34, `shell/parts/CoverFlight.kt`): the cover on its way is drawn by the
+    shell over both screens; the row and the view do not draw theirs meanwhile. *The way in:* the
+    place with the slow spatial spring (brought to rest within a thousandth of the way; Material's
+    own threshold would end in a jump of some 10 px), the view's alpha with the effects spring,
+    the list still drawn under it. *The way back* is driven by the back's own exit animation
+    (200 ms, no spring), so that the cover and the leaving screen are one movement (Claude's
+    choice 6); it starts where the screen shows the cover at that moment, shrunk by a gesture or
+    not. No way back when the cover has been scrolled off the screen or the row is no longer
+    there: the back is then as before. Until the view has decoded its own cover it shows the
+    row's small one, so that the end of the way in is not a blank tile.
+    Who can start it: the owner's tap on a row and the owner's back from that song. A song opened
+    in any other way starts nothing, a rebuild starts nothing (tested); with "remove animations"
+    on at the moment of the tap or the back, nothing flies.
 
 ### The settings, lightly
 
@@ -156,6 +169,9 @@ sheets (owner, 2026-12-03; backlog).
    the alternative is "at most the newest 12 are large".
 4. The "done" highlight lasts 4 s (12) and is not repeated when the list is opened again.
 5. The setup does not change; its type and shapes stay as approved.
+6. The cover's way back (21) follows the back's exit animation instead of a spring of its own;
+   two clocks for one movement would let the cover arrive before or after its screen has left.
+   (2026-12-04, for the owner to see on the phone.)
 
 ## Testing Strategy
 

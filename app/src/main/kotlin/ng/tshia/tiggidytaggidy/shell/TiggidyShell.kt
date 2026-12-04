@@ -14,12 +14,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -28,6 +31,7 @@ import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -37,6 +41,10 @@ import androidx.compose.ui.util.lerp
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import ng.tshia.tiggidytaggidy.shell.parts.CoverFlight
+import ng.tshia.tiggidytaggidy.shell.parts.CoverFlightOverlay
+import ng.tshia.tiggidytaggidy.shell.parts.LocalCoverFlight
+import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
 
 /** What the back handler needs to remember between two gestures; never read in composition. */
 private class BackJobs {
@@ -45,9 +53,10 @@ private class BackJobs {
 }
 
 /**
- * The frame of the four destinations: the system's back gesture (predictive back) pops
- * [navigator]'s stack, and every destination sits inside the safe area, so nothing is drawn under
- * the status bar, the navigation bar, the display cutout or the keyboard.
+ * The frame of the four destinations ([flight] is the cover's way between the list and a song): the
+ * system's back gesture (predictive back) pops [navigator]'s stack, and every destination sits
+ * inside the safe area, so nothing is drawn under the status bar, the navigation bar, the display
+ * cutout or the keyboard.
  *
  * The destination below the top of the stack stays composed under the current one, each destination
  * under a saveable-state key, so its state (the list's scroll position, the fold, a dialog)
@@ -71,18 +80,26 @@ fun TiggidyShell(
     list: @Composable (onTop: Boolean) -> Unit,
     song: @Composable (Destination.Song, onTop: Boolean) -> Unit,
     settings: @Composable (onTop: Boolean) -> Unit,
+    flight: CoverFlight = remember { CoverFlight() },
 ) {
     val motion = remember { BackMotion() }
     val jobs = remember { BackJobs() }
     val scope = rememberCoroutineScope()
     val view = LocalView.current
     val density = LocalDensity.current
+    val context = LocalContext.current
+    // A tap on a row sends its cover to the song view (SPEC-expressive-look, 21): the place with
+    // the slow spatial spring of a full screen, the view's alpha with the effects spring.
+    val spatial = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
+    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    LaunchedEffect(flight.departures) { flight.open(spatial, effects) }
     PredictiveBackHandler(enabled = navigator.canGoBack) { events ->
         if (jobs.committing) {
             events.collect {}
             return@PredictiveBackHandler
         }
         jobs.settling?.cancel()
+        flight.settle()
         val insets = view.rootWindowInsets
         val fallback = with(density) { FALLBACK_CORNER_DP.dp.toPx() }
         motion.begin(
@@ -99,18 +116,21 @@ fun TiggidyShell(
             throw cancelled
         }
         jobs.committing = true
+        val leaving = navigator.current as? Destination.Song
         try {
+            // The song's cover goes back into its row with the exit, as one movement.
+            leaving?.let { flight.startReturn(it.uri, motionAllowed(context)) }
             motion.commit()
             navigator.back()
             motion.reset()
         } finally {
             jobs.committing = false
+            if (leaving != null) flight.clear()
         }
     }
 
     val states = rememberSaveableStateHolder()
-    val entries = navigator.entries
-    val keys = entries.mapIndexed { index, destination -> "$index:$destination" }
+    val keys = navigator.entries.mapIndexed { index, destination -> "$index:$destination" }
     val known = remember { mutableSetOf<String>() }
     SideEffect {
         (known - keys.toSet()).forEach(states::removeState)
@@ -119,23 +139,43 @@ fun TiggidyShell(
     }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Box(Modifier.fillMaxSize()) {
-            for (index in maxOf(0, entries.lastIndex - 1)..entries.lastIndex) {
-                key(keys[index]) {
-                    val onTop = index == entries.lastIndex
-                    Layer(motion, onTop, underStatusBar = entries[index] is Destination.Song) {
-                        states.SaveableStateProvider(keys[index]) {
-                            when (val destination = entries[index]) {
-                                Destination.Setup -> setup(onTop)
-                                Destination.List -> list(onTop)
-                                is Destination.Song -> song(destination, onTop)
-                                Destination.Settings -> settings(onTop)
-                            }
+        CompositionLocalProvider(LocalCoverFlight provides flight) {
+            Screens(navigator, motion, flight, states, keys, setup, list, song, settings)
+        }
+    }
+}
+
+/** The two topmost screens of the stack, and over them the cover on its way. */
+@Composable
+private fun Screens(
+    navigator: Navigator,
+    motion: BackMotion,
+    flight: CoverFlight,
+    states: SaveableStateHolder,
+    keys: List<String>,
+    setup: @Composable (onTop: Boolean) -> Unit,
+    list: @Composable (onTop: Boolean) -> Unit,
+    song: @Composable (Destination.Song, onTop: Boolean) -> Unit,
+    settings: @Composable (onTop: Boolean) -> Unit,
+) {
+    val entries = navigator.entries
+    Box(Modifier.fillMaxSize()) {
+        for (index in maxOf(0, entries.lastIndex - 1)..entries.lastIndex) {
+            key(keys[index]) {
+                val onTop = index == entries.lastIndex
+                Layer(motion, flight, onTop, underStatusBar = entries[index] is Destination.Song) {
+                    states.SaveableStateProvider(keys[index]) {
+                        when (val destination = entries[index]) {
+                            Destination.Setup -> setup(onTop)
+                            Destination.List -> list(onTop)
+                            is Destination.Song -> song(destination, onTop)
+                            Destination.Settings -> settings(onTop)
                         }
                     }
                 }
             }
         }
+        CoverFlightOverlay(flight) { motion.exit }
     }
 }
 
@@ -150,6 +190,7 @@ fun TiggidyShell(
 @Composable
 private fun Layer(
     motion: BackMotion,
+    flight: CoverFlight,
     onTop: Boolean,
     underStatusBar: Boolean,
     content: @Composable () -> Unit,
@@ -169,11 +210,20 @@ private fun Layer(
     val running by remember(motion) { derivedStateOf { motion.running } }
     Box(
         Modifier.fillMaxSize()
-            .graphicsLayer { if (onTop) leavingLayer(motion) else previousLayer(motion) }
+            .graphicsLayer {
+                if (onTop) {
+                    leavingLayer(motion)
+                    alpha *= flight.screenAlpha
+                } else if (motion.running) {
+                    previousLayer(motion)
+                }
+            }
             .drawWithContent {
-                if (onTop || motion.running) {
+                // The screen below is drawn during a back, and while a song opened from it comes
+                // in over it (then at rest and without the scrim).
+                if (onTop || motion.running || flight.opening) {
                     drawContent()
-                    if (!onTop) {
+                    if (!onTop && motion.running) {
                         drawRect(Color.Black, alpha = SCRIM_ALPHA * (1f - motion.exit))
                     }
                 }

@@ -52,6 +52,8 @@ import ng.tshia.tiggidytaggidy.shell.MarksDialog
 import ng.tshia.tiggidytaggidy.shell.list.Strip
 import ng.tshia.tiggidytaggidy.shell.parts.CookieShape
 import ng.tshia.tiggidytaggidy.shell.parts.HeroText
+import ng.tshia.tiggidytaggidy.shell.parts.LocalCoverFlight
+import ng.tshia.tiggidytaggidy.shell.parts.coverLanding
 import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
 
 /**
@@ -76,20 +78,26 @@ fun SongScreen(
     if (explaining) MarksDialog(state.heading, state.marks) { explaining = false }
     val scroll = rememberScrollState()
     Box(modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+        Column(Modifier.fillMaxSize().testTag(SONG_SCROLL).verticalScroll(scroll)) {
             // The cover starts at the very top, under the status bar ([topInset] high); only the
             // back button keeps clear of it (owner, 2026-12-03).
+            // Opened from the list, the row's cover grows into this one and back (21): until this
+            // one is decoded, the row's small one stands in for it.
+            val shown = cover ?: LocalCoverFlight.current?.standIn(state.uri)
             Box(Modifier.fillMaxWidth().aspectRatio(1f).testTag("cover")) {
                 Box(
                     Modifier.fillMaxSize()
-                        .clip(RoundedCornerShape(bottomStart = 44.dp, bottomEnd = 44.dp))
+                        .coverLanding(state.uri, shown, CoverCorner)
+                        .clip(
+                            RoundedCornerShape(bottomStart = CoverCorner, bottomEnd = CoverCorner),
+                        )
                         .background(colors.surfaceContainerHigh),
                     contentAlignment = Alignment.Center,
                 ) {
                     when {
-                        cover != null ->
+                        shown != null ->
                             Image(
-                                cover,
+                                shown,
                                 contentDescription = null,
                                 Modifier.fillMaxSize(),
                                 contentScale = ContentScale.Crop,
@@ -199,6 +207,12 @@ private fun StatusScrim(height: Dp, scroll: ScrollState) {
 }
 
 private const val SCRIM_OVER_COVER = 0.45f
+
+/** The test tag of the song view's scrolling column. */
+const val SONG_SCROLL = "song-scroll"
+
+/** The cover's bottom corners (SPEC-expressive-look, 16). */
+private val CoverCorner = 44.dp
 
 /** The song's title: 52 sp, shrinking like the other hero titles (SPEC-expressive-look, 1). */
 private val SongTitleSteps = listOf(52.sp, 45.sp, 40.sp, 34.sp)

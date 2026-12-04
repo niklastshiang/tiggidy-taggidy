@@ -73,13 +73,16 @@ import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.nameRes
 import ng.tshia.tiggidytaggidy.shell.parts.CookieShape
+import ng.tshia.tiggidytaggidy.shell.parts.CoverDeparture
 import ng.tshia.tiggidytaggidy.shell.parts.DONE_MARK
 import ng.tshia.tiggidytaggidy.shell.parts.Highlighted
 import ng.tshia.tiggidytaggidy.shell.parts.PRESS_SHRINK
 import ng.tshia.tiggidytaggidy.shell.parts.PressCorner
 import ng.tshia.tiggidytaggidy.shell.parts.RowCorners
 import ng.tshia.tiggidytaggidy.shell.parts.StripFill
+import ng.tshia.tiggidytaggidy.shell.parts.coverStart
 import ng.tshia.tiggidytaggidy.shell.parts.pressProgress
+import ng.tshia.tiggidytaggidy.shell.parts.rememberCoverDeparture
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
@@ -305,6 +308,7 @@ internal fun SongCardView(
     val marksLabel = stringResource(R.string.marks_title)
     val interaction = remember { MutableInteractionSource() }
     val press by pressProgress(interaction)
+    val departure = rememberCoverDeparture(row.uri, corner = 26.dp)
     val surface by
         animateColorAsState(
             if (justDone != null) colors.primaryContainer else colors.surfaceContainer,
@@ -322,13 +326,14 @@ internal fun SongCardView(
             .background(surface)
             .semantics { this[Highlighted] = justDone != null }
             .clickable(interaction, LocalIndication.current, role = Role.Button) {
+                departure.depart()
                 onOpen(row.uri)
             }
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Thumbnail(row.thumbnail, thumbnails, size = 108.dp, corner = 26.dp, icon = 40.dp)
+        Thumbnail(row.thumbnail, thumbnails, departure, size = 108.dp, corner = 26.dp, icon = 40.dp)
         Column(Modifier.weight(1f)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -388,6 +393,7 @@ internal fun SongRowView(
     val marksLabel = stringResource(R.string.marks_title)
     val interaction = remember { MutableInteractionSource() }
     val press by pressProgress(interaction)
+    val departure = rememberCoverDeparture(row.uri, corner = 14.dp)
     val surface by
         animateColorAsState(
             if (justDone != null) colors.primaryContainer else container,
@@ -408,13 +414,14 @@ internal fun SongRowView(
             .background(surface)
             .semantics { this[Highlighted] = justDone != null }
             .clickable(interaction, LocalIndication.current, role = Role.Button) {
+                departure.depart()
                 onOpen(row.uri)
             }
             .padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Thumbnail(row.thumbnail, thumbnails, size = 52.dp, corner = 14.dp, icon = 22.dp)
+        Thumbnail(row.thumbnail, thumbnails, departure, size = 52.dp, corner = 14.dp, icon = 22.dp)
         Column(Modifier.weight(1f)) {
             Text(
                 row.title,
@@ -616,20 +623,38 @@ internal fun Modifier.dashedOutline(color: Color, width: Dp, radius: Dp): Modifi
 
 private const val NOTE_LINE = 1.35f
 
-/** A song's cover from the cache, else the note symbol in a dashed outline. */
+/**
+ * A song's cover from the cache, else the note symbol in a dashed outline. It is where the cover's
+ * flight into the song view starts ([departure]).
+ */
 @Composable
-private fun Thumbnail(name: String?, loader: ThumbnailLoader, size: Dp, corner: Dp, icon: Dp) {
+private fun Thumbnail(
+    name: String?,
+    loader: ThumbnailLoader,
+    departure: CoverDeparture,
+    size: Dp,
+    corner: Dp,
+    icon: Dp,
+) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(corner)
     if (name == null) {
-        Box(Modifier.size(size).dashedOutline(colors.outline, 1.5.dp, corner), Alignment.Center) {
+        Box(
+            Modifier.coverStart(departure, null)
+                .size(size)
+                .dashedOutline(colors.outline, 1.5.dp, corner),
+            Alignment.Center,
+        ) {
             NoteIcon(colors.onSurfaceVariant, icon)
         }
         return
     }
     val image by produceState<ImageBitmap?>(null, name) { value = loader.load(name) }
     Box(
-        Modifier.size(size).clip(shape).background(colors.surfaceContainerHigh),
+        Modifier.coverStart(departure, image)
+            .size(size)
+            .clip(shape)
+            .background(colors.surfaceContainerHigh),
         Alignment.Center,
     ) {
         image?.let {

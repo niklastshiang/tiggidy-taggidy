@@ -2331,6 +2331,26 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       app-shell-32. Seen on the Pixel 6 on 2026-12-03 (German): a FLAC with a
       cover, an MP3 without (the cookie), "taken back" with Retry, the lyrics lines in the
       dark theme, a gap among the tags in both themes.
+- [x] app-shell-34 (2026-12-04): opening a song. `shell/parts/CoverFlight.kt`: `CoverFlight`
+      (the phases idle, opening, rest, returning), `rememberCoverDeparture` and `coverStart` for
+      a row's cover, `coverLanding` for the view's, `CoverFlightOverlay` in the shell. The way
+      in runs on the slow spatial spring, the way back on the back's exit (spec 21, Claude's
+      choice 6). The shell draws the list under a song that is coming in; the song view shows
+      the row's small cover until its own is decoded.
+      Tests: `CoverFlightTest` (thirteen) and `CoverFlightPixelTest` (three, native graphics:
+      the picture, the placeholder, the stand-in read off the pixels). Twelve were red against
+      inert plumbing (a tap that departs nothing); the guards were each red with their guard
+      taken out: animations removed at the tap, at the back, a back on the way in, a cover
+      scrolled away, the stand-in. Not seen red for their own reason:
+      `aSongThatIsOpenedWithoutATapStartsNothing` (nothing could start there), and
+      `aBackGestureSendsTheCoverBackFromWhereTheShrunkenScreenShowsIt` (red only against the
+      inert plumbing; reading the place without the layers gave the same numbers).
+      Found on the way: a tap in the middle of a card hits the strip's own target, the tests tap
+      beside it; the semantic scroll of the song view is animated and needs the clock.
+  - [ ] **Not yet seen on the Pixel 6** (no phone on 2026-12-04, no emulator installed): a song
+        opened and closed from a card and from a row, with and without a cover, by the gesture
+        and by the arrow, with "remove animations" on; whether the way back at 200 ms reads as
+        one movement (choice 6).
 - [x] app-shell-35 (2026-12-03): the settings, lightly: the title as hero type beside a 56 dp
       back button, section titles 20 sp, the bar's switches and the requirements as segmented
       rows, the cards 28 dp, "Fix" and "Download" 48 dp. Three tests red first. Seen on the
