@@ -2236,6 +2236,27 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       covers are approved, the rendered panels are in git. Left for release 2: the README's
       section; for F-Droid, where its listing wants the files and in which sizes, read on the
       day it is set up.
+- [x] **Jank when a song opens and on the way back** (owner, 2026-12-04: "die App ruckelt
+      häufiger beim Zurückgehen oder beim Laden"). Measured on the Pixel 6 with
+      `dumpsys gfxinfo` (frame stages) and simpleperf (debug build):
+      - The debug build that `scripts/run.sh` installs runs interpreted (half of all samples in
+        ART's interpreter): 10 to 19 slow frames per open, 9 to 10 per back, 12 per scroll of
+        the list. The release build of the same code: 1 to 2.
+      - Opening a song had one frame of 140 to 360 ms in the release build too. More than half
+        of the song view's composition was `DateFormat.getBestDateTimePattern`, worked out
+        anew at every composition (`formatter`, also used by the list's rows and group
+        headers). Each format is now made once and kept (`DateFormatTest`, red first).
+        After it, release build: no frame over 22 ms at open, 0 to 1 slow frame per open and
+        per back in six rounds.
+      - Seen and not changed: while a whole screen moves in a layer (the back), Compose UI
+        1.13 updates the rectangle of every node in it at each frame (`RectManager`; there is
+        no switch for it). It cost about 9 ms per frame in a first release measurement and
+        was gone in the second, after ART had compiled more of the app; not attributed
+        further. Tracing with perfetto or atrace is closed to the shell on GrapheneOS.
+      - Open, for the owner: the release build has no R8 (`isMinifyEnabled = false`), which
+        is what Compose's own guidance asks for; it needs keep rules for UniFFI and JNA and
+        a pass over every Rust call on the phone. And whether `scripts/run.sh` should
+        install the release build for daily use.
 - [x] **The progress card names the song, not the file** (seen 2026-12-04 on the showcase's
       list: "JoshWoodward-Ashes-01-LetItIn" while the row below said "Let It In"; owner the
       same day: "Soll Titel zeigen"). `AlignmentLoop` takes `titleOf`, the service reads the

@@ -8,6 +8,7 @@ import androidx.compose.ui.res.stringResource
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
@@ -15,9 +16,17 @@ import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 /** The language of the screen's resources, for dates. */
 @Composable internal fun currentLocale(): Locale = LocalResources.current.configuration.locales[0]
 
-/** [skeleton] ("dMMM") laid out the way [locale] writes dates ("9 Dec", "9. Dez."). */
+/**
+ * [skeleton] ("dMMM") laid out the way [locale] writes dates ("9 Dec", "9. Dez."). Working the
+ * layout out is slow (more than half of what the song view took to come up, measured on the Pixel 6
+ * on 2026-12-04), so each one is made once and kept.
+ */
 internal fun formatter(skeleton: String, locale: Locale): DateTimeFormatter =
-    DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+    formatters.getOrPut(skeleton to locale) {
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+    }
+
+private val formatters = ConcurrentHashMap<Pair<String, Locale>, DateTimeFormatter>()
 
 /** The words of a group's label (SPEC-app-shell, *New songs*). */
 @Composable
