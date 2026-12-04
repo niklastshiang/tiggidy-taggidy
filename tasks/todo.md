@@ -2376,8 +2376,25 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
         frame, so the cover lands on its row (`theCoverLandsWhereItsRowIsWhenTheListHasComeToRest`,
         red first: 158 px beside). The unit test had not seen it because a back without a
         gesture starts and commits in one frame there, before the list's layer has moved.
-  - [ ] Still to see, at the checkpoint: a compact row (an older group), "remove animations"
-        on, the dark theme; the owner's word on the way back at 200 ms (choice 6).
+  - [x] Seen at the checkpoint (2026-12-04): a compact row, "remove animations" on, the dark
+        theme. The owner's word on the way back at 200 ms (choice 6) is open there.
+- [ ] Checkpoint louder look (2026-12-04, Pixel 6, the build of 6fb9599), as far as it goes
+      without the owner:
+  - [x] 2: `scripts/check.sh task` green at every commit of the day.
+  - [x] 4: with the three animation scales at 0 (what "remove animations" sets), opening and
+        closing a song is two changes of picture in a recording of six frames; nothing moves,
+        the progress card's wave included. The scales are back at 1.
+  - [x] 5: the test over the 360 hues; on the phone five covers light, three dark, a song
+        without a cover (app-shell-36).
+  - [x] Seen besides: the list, a song and the settings in the dark theme; a compact row of an
+        older group opened and closed in a recording (the placeholder grows from its row and
+        returns to it); Material You once (list and settings in the system's colours, a song
+        with a cover in the cover's), then "Original" again; German and English.
+  - [ ] For the owner: 1 (as loud as the setup?); 3 (a song becoming done was not provoked
+        today); 6 (some 700 songs; the phone holds 33); TalkBack; choice 6, the way back at
+        200 ms; and one thing seen in the recording: the back button and "No cover yet" show
+        only when the cover has landed, about 0.8 s after the tap, because the flying cover
+        lies over them until then.
 - [x] Spike cover-colours (2026-12-04, `spikes/cover-colours/`): (a) material-color-utilities
       6.1.0, (b) androidx.palette 1.1.0, (c) a quantiser of our own, on twenty covers of the
       owner's (outside git). Found: the app's `schemeFor` already is the "tones of our own", so

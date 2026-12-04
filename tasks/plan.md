@@ -137,7 +137,8 @@ Numbers in brackets are the spec's items. Each task ends with its screens read o
       quantiser of our own, and every scheme as strong as the app's (2026-12-04,
       `spikes/cover-colours/RESULTS.md`)
 - [x] app-shell-36: colours from the cover (15). Built and seen on the phone on 2026-12-04
-- [ ] Checkpoint louder look: the spec's success criteria on the Pixel 6
+- [ ] Checkpoint louder look: the spec's success criteria on the Pixel 6. Criteria 2, 4 and 5
+      seen on 2026-12-04; 1, 3 and 6 are the owner's (`tasks/todo.md`)
 
 ### Checkpoint: Complete
 - [x] Every success criterion of SPEC-app-shell, SPEC-quality and the delta specs checked
