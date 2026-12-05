@@ -151,24 +151,29 @@ class UndoTaker(
             return TakeBackResult.CHANGED_OUTSIDE
         }
         if (!copies.hasRoomFor(step.sizeBefore)) return TakeBackResult.NO_ROOM
-        val name = copies.newName()
-        val built = copies.file(name)
         val part = parts.file(checkNotNull(step.part))
-        if (!putTogether(song, step, part, built)) {
-            // The step cannot give the file before: it is of no use.
-            built.delete()
-            drop(step)
-            return TakeBackResult.FAILED
-        }
-        // From here on the file before is the song's safety copy: an undo that does not end is
-        // settled like a write that does not end (SPEC-library).
-        val stamp = files.stamp(uri) ?: FileStamp(step.sizeAfter, 0, 0)
-        // The undo's "before" is the step's "after", and what it makes is the step's "before".
-        val row =
+        // The file before is built in the safety folder and gets its row in one step, as a copy
+        // in WriteGuard.begin: a restore never sees it without its row and deletes it (review of
+        // release 2, finding 2).
+        val (name, row) =
             synchronized(active) {
-                rows.begin(uri, name, stamp, step.shaAfter, step.shaBefore).also {
-                    active.add(it, uri)
+                val name = copies.newName()
+                val built = copies.file(name)
+                if (!putTogether(song, step, part, built)) {
+                    // The step cannot give the file before: it is of no use.
+                    built.delete()
+                    drop(step)
+                    return TakeBackResult.FAILED
                 }
+                // From here on the file before is the song's safety copy: an undo that does not
+                // end is settled like a write that does not end (SPEC-library).
+                val stamp = files.stamp(uri) ?: FileStamp(step.sizeAfter, 0, 0)
+                // The undo's "before" is the step's "after", and what it makes is the step's
+                // "before".
+                name to
+                    rows.begin(uri, name, stamp, step.shaAfter, step.shaBefore).also {
+                        active.add(it, uri)
+                    }
             }
         val back = copies.copyBack(name, descriptor) && sha256(song) == step.shaBefore
         active.remove(row)

@@ -148,7 +148,7 @@ fun difference(before: FileChannel, after: FileChannel): Difference {
  * The parts of the files before a write, in [folder] (`filesDir/undo/`); [free] is the space the
  * folder's volume can give.
  */
-class UndoParts(private val folder: File, private val free: () -> Long) {
+open class UndoParts(private val folder: File, private val free: () -> Long) {
     /** Whether [size] bytes and the reserve fit. */
     fun hasRoomFor(size: Long): Boolean = free() >= size + SafetyCopies.RESERVE_BYTES
 
@@ -159,7 +159,7 @@ class UndoParts(private val folder: File, private val free: () -> Long) {
      * Stores [length] bytes of [from], starting at [start], as the part [name]; the part is deleted
      * again when it cannot be made.
      */
-    fun store(from: FileChannel, start: Long, length: Long, name: String) {
+    open fun store(from: FileChannel, start: Long, length: Long, name: String) {
         folder.mkdirs()
         val target = File(folder, name)
         try {
@@ -342,13 +342,17 @@ class UndoStore(private val parts: UndoParts, private val steps: UndoSteps) {
             val difference = difference(old, new)
             val length = difference.sizeBefore - difference.prefix - difference.suffix
             if (!parts.hasRoomFor(length)) throw NoRoomForUndo(length)
-            val name = parts.newName()
-            parts.store(old, difference.prefix, length, name)
-            try {
-                steps.add(uri, name, difference)
-            } catch (e: RuntimeException) {
-                parts.delete(name)
-                throw e
+            // Part and row in one step: a sweep or "Delete undo data" never sees the part without
+            // its row (review of release 2, finding 2).
+            synchronized(LOCK) {
+                val name = parts.newName()
+                parts.store(old, difference.prefix, length, name)
+                try {
+                    steps.add(uri, name, difference)
+                } catch (e: RuntimeException) {
+                    parts.delete(name)
+                    throw e
+                }
             }
         }
 
@@ -367,20 +371,22 @@ class UndoStore(private val parts: UndoParts, private val steps: UndoSteps) {
     /**
      * What makes steps go without the owner (SPEC-undo, 7): the steps of songs the media index no
      * longer shows (only while the app can see its songs), a step whose part is missing, a part
-     * without a step.
+     * without a step. A part that is being stored holds [LOCK] with its row, so none of those is
+     * taken for one without a step.
      */
-    fun sweep(files: MediaFiles) {
-        val all = steps.all()
-        val seen = files.canSee()
-        for ((uri, ofSong) in all.groupBy { it.uri }) {
-            val gone = seen && files.stamp(uri) == null
-            // A step without its part cuts off every older step of the song too.
-            val broken = ofSong.any { it.part != null && !parts.file(it.part).isFile }
-            if (gone || broken) forget(uri)
+    fun sweep(files: MediaFiles) =
+        synchronized(LOCK) {
+            val all = steps.all()
+            val seen = files.canSee()
+            for ((uri, ofSong) in all.groupBy { it.uri }) {
+                val gone = seen && files.stamp(uri) == null
+                // A step without its part cuts off every older step of the song too.
+                val broken = ofSong.any { it.part != null && !parts.file(it.part).isFile }
+                if (gone || broken) forget(uri)
+            }
+            val known = steps.all().mapNotNull { it.part }.toSet()
+            for (name in parts.names()) if (name !in known) parts.delete(name)
         }
-        val known = steps.all().mapNotNull { it.part }.toSet()
-        for (name in parts.names()) if (name !in known) parts.delete(name)
-    }
 
     /** Every step of [uri] and its part go. */
     fun forget(uri: Uri) {
@@ -390,12 +396,25 @@ class UndoStore(private val parts: UndoParts, private val steps: UndoSteps) {
         }
     }
 
-    /** The owner's "Delete undo data": every step and every part go. */
-    fun clear() {
-        for (step in steps.all()) steps.delete(step.id)
-        for (name in parts.names()) parts.delete(name)
-    }
+    /**
+     * The owner's "Delete undo data": every step and every part go; a step being stored goes whole,
+     * after its row.
+     */
+    fun clear() =
+        synchronized(LOCK) {
+            for (step in steps.all()) steps.delete(step.id)
+            for (name in parts.names()) parts.delete(name)
+        }
 
     /** The bytes the undo data takes. */
     fun bytes(): Long = parts.bytes()
+
+    internal companion object {
+        /**
+         * What storing a part with its row, the sweep and "Delete undo data" share in the process
+         * (the app, the job and the alignment service run in one): as `synchronized(active)` in
+         * [WriteGuard.begin] for a copy and its row.
+         */
+        val LOCK = Any()
+    }
 }

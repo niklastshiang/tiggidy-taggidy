@@ -82,7 +82,13 @@ write and the check after it (SPEC-library); the scope rules; the bar.
    to be taken back; the owner's "Delete undo data". Nothing else: no time limit, no size
    limit (owner, 2026-12-03). A part without a step, or a step without its part, found at the
    start, goes; a step without its part takes every older step of its song with it, because
-   each step can only be taken back from the state the newer one left.
+   each step can only be taken back from the state the newer one left. Storing a part and
+   writing its step are one step for this sweep and for "Delete undo data": each waits for the
+   other, one lock in the process (2026-12-05, review of release 2, finding 2: the sweep runs at
+   every start of the app, the job and the service, and could delete a part stored a moment
+   before its step; "Delete undo data" could leave a step without its part). The same holds for
+   the file before that an undo builds in the safety folder: it gets its safety row in the step
+   that builds it, so a restore at a start in between does not take it for a copy without a row.
 8. **`QueueDatabase` version 9:** a table `undo` (one row per step) and the two counters.
 
 ### `pipeline`: a song taken back is left alone

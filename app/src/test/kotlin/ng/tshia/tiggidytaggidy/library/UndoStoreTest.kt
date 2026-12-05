@@ -160,6 +160,76 @@ class UndoStoreTest {
         assertEquals(first.id, steps.newest(uri)!!.id)
     }
 
+    /**
+     * Parts whose storing is caught between the part and its row: [meanwhile] runs on another
+     * thread (a start of the job, the owner's "Delete undo data") and is given half a second.
+     */
+    private inner class CaughtParts(private val meanwhile: (UndoStore) -> Unit) :
+        UndoParts(File(dir, "undo"), { Long.MAX_VALUE }) {
+        lateinit var store: UndoStore
+        var finishedBeforeTheRow = false
+        private var other: Thread? = null
+
+        override fun store(
+            from: java.nio.channels.FileChannel,
+            start: Long,
+            length: Long,
+            name: String,
+        ) {
+            super.store(from, start, length, name)
+            other =
+                Thread {
+                    meanwhile(store)
+                }
+                    .also {
+                        it.start()
+                        it.join(500)
+                        finishedBeforeTheRow = !it.isAlive
+                    }
+        }
+
+        fun awaitOther() = other!!.join()
+    }
+
+    private fun recordCaught(meanwhile: (UndoStore) -> Unit): CaughtParts {
+        val caught = CaughtParts(meanwhile)
+        val store = UndoStore(caught, UndoSteps(db))
+        caught.store = store
+        val song = file("song", bytes(1_000, 2))
+        ParcelFileDescriptor.open(song, ParcelFileDescriptor.MODE_READ_ONLY).use {
+            store.record(uri, file("copy", bytes(1_000, 1)), it)
+        }
+        caught.awaitOther()
+        return caught
+    }
+
+    /** Every step has its part, and every part its step. */
+    private fun assertWhole(parts: UndoParts) {
+        val all = UndoSteps(db).all()
+        for (step in all) assertEquals(true, parts.file(step.part!!).isFile)
+        assertEquals(all.map { it.part }.toSet(), parts.names().toSet())
+    }
+
+    @Test
+    fun aSweepWhileAPartIsStoredDoesNotDeleteIt() {
+        val song = file("song-for-sweep", bytes(10, 1))
+        val files = ContentFiles(mutableMapOf(uri to song))
+        val caught = recordCaught { it.sweep(files) }
+        assertWhole(caught)
+        assertEquals(1, UndoSteps(db).all().size)
+        // The sweep waited for the row; then it found the part named.
+        assertEquals(false, caught.finishedBeforeTheRow)
+    }
+
+    @Test
+    fun deletingTheUndoDataWhileAPartIsStoredLeavesNoStepWithoutItsPart() {
+        val caught = recordCaught { it.clear() }
+        assertWhole(caught)
+        // The owner's delete came after the step was whole, and took it.
+        assertEquals(emptyList<UndoStep>(), UndoSteps(db).all())
+        assertEquals(false, caught.finishedBeforeTheRow)
+    }
+
     @Test
     fun theUpgradeFromVersionEightKeepsTheSongsAndAddsTheUndoTables() {
         db.close()

@@ -203,10 +203,9 @@ class UndoTakeBackTest {
         }
     }
 
-    /** The restore of a new process, on the real core. */
-    private fun restoreAtTheNextStart() = runBlocking {
-        WriteGuard(copies, rows, ::inspectWithCore, active = ActiveWrites())
-            .restoreInterrupted(disk)
+    /** The restore of a new process ([active]: of the same one), on the real core. */
+    private fun restoreAtTheNextStart(active: ActiveWrites = ActiveWrites()) = runBlocking {
+        WriteGuard(copies, rows, ::inspectWithCore, active = active).restoreInterrupted(disk)
     }
 
     @Test
@@ -266,6 +265,46 @@ class UndoTakeBackTest {
         assertArrayEquals(original, file.readBytes())
         assertNull(steps.newest(uri))
         assertEquals(emptyList<SafetyRow>(), rows.writing())
+    }
+
+    @Test
+    fun aStartWhileAnUndoBuildsTheFileBeforeDoesNotDeleteIt() {
+        val original = silentMp3Bytes()
+        file.writeBytes(original)
+        write(one, "[00:01.00]one")
+        val safety = File(dir, "safety")
+        var start: Thread? = null
+        var finishedBeforeTheRow = false
+        // The start and the undo are of one process: they share its live writes.
+        val live = ActiveWrites()
+        // The start of the job or the service comes when the file before is built and its row
+        // is not written yet: the undo asks for the song's stamp in between.
+        val watched =
+            object : MediaFiles by disk {
+                override fun stamp(uri: Uri): FileStamp? {
+                    if (
+                        start == null &&
+                            safety.list().orEmpty().isNotEmpty() &&
+                            rows.writing().isEmpty()
+                    ) {
+                        start =
+                            Thread { restoreAtTheNextStart(live) }
+                                .also {
+                                    it.start()
+                                    it.join(500)
+                                    finishedBeforeTheRow = !it.isAlive
+                                }
+                    }
+                    return disk.stamp(uri)
+                }
+            }
+        val taker = UndoTaker(watched, steps, parts, copies, rows, queue, live, {}, {})
+        val result = runBlocking { taker.takeBack(song) }
+        start!!.join()
+        assertEquals(TakeBackResult.TAKEN_BACK, result.result)
+        assertArrayEquals(original, file.readBytes())
+        assertEquals(emptyList<String>(), leftovers())
+        assertFalse(finishedBeforeTheRow)
     }
 
     @Test
