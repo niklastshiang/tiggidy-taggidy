@@ -2613,6 +2613,12 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
 - [x] Mutation run over the files changed since the second run (owner, 2026-12-05: "1", before
       every release over the changed files): 347 of 371 caught; new tests for twelve, 359 of 371
       (96.8 %); the other twelve named in ADR 0010.
+- [x] **Published 2026-12-05** (owner: "Wenn mit allem fertig, tag and release"): release commit
+      dfe8e72, CI green on it, tag `2`, GitHub release with `tiggidy-taggidy-2.apk` (41,691,180
+      bytes, SHA-256 `59e34570…3614bd6`, signer digest as in ADR 0006), built from that commit;
+      the downloaded asset has the same checksum. Open: installing that asset on the Pixel 6
+      (the phone was not connected); the NO_ROOM case above; the MediaProvider log line;
+      release 3 (`cover`).
 - [x] Phone steps with the release APK of release 2 (Pixel 6, GrapheneOS, Android 17;
       2026-12-05, the APK built from the working tree with `tiggidy.version=2`, signed, the
       certificate's digest as in ADR 0006):
