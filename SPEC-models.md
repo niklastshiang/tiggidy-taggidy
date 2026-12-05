@@ -105,7 +105,8 @@ phone with Android 16 that the owner targets is 64-bit — other ABIs would add 
 3. MMS and Demucs sessions open from the stored files and run one input each on the phone with the
    expected output shapes.
 4. `delete()` frees the space; the state survives a restart.
-5. `scripts/check.sh task` green; coverage ≥ 95 % for Rust and Kotlin.
+5. `scripts/check.sh task` green; coverage ≥ 85 % (95 % when this was built; ADR 0010, 0011) for
+   Rust and Kotlin.
 
 ## Out of Scope (Deferred)
 

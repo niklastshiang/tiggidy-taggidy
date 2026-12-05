@@ -1,6 +1,6 @@
 # Constraints
 
-Last reviewed: 2026-11-28 by the project owner (Day 1).
+Last reviewed: 2026-12-05 by the project owner (the coverage numbers, ADR 0010 and ADR 0011); first set on 2026-11-28 (Day 1).
 
 Applies to the Rust core (`core/`), the Android app (`app/`) and the scripts (`scripts/`). The
 spikes under `spikes/` are finished experiments: the floor applies to them, the numbered rules do

@@ -59,10 +59,11 @@ without a data limit").
 ### The list
 
 - **Top:** notices (missing requirements, "models not downloaded"), then, while `pipeline`'s
-  service runs, a progress card "Aligning lyrics: <title> (<n> of <m>)" with Cancel (decision 6).
+  service runs, a progress card with the song's title, "<n> of <m>" and Cancel (decision 6;
+  its look and texts since release 2: SPEC-expressive-look 9 and 23).
   The title is the song's as the index knows it; the file's name without its ending only when
   the index knows none (owner, 2026-12-04: the card named the file while the row below it named
-  the song). The service's notification says the same.
+  the song). The service's notification says "Aligning lyrics: <title> (<n> of <m>)".
   A notice or the progress card that comes while the list is open at its top is seen without
   scrolling (found on the phone before release 1, 2026-12-03: the card came in above the first
   row; the list now goes to its start when the part above the songs grows while it stands at
@@ -296,7 +297,8 @@ settings and return values, tested without Compose. Android calls stay in thin a
 - **Compose UI tests** (`ui-test-junit4` under Robolectric, already in the build): each screen with
   fake states: the setup steps and skipping, the list folded and unfolded, a song's view, the
   settings switches; texts in English and German.
-- **Coverage:** ≥ 95 % for Kotlin and Rust (CONSTRAINTS.md).
+- **Coverage:** ≥ 85 % (95 % when this was built; ADR 0010, 0011) for Kotlin and Rust
+  (CONSTRAINTS.md).
 - **Emulator:** the setup run through on stock Android 17, the list with test songs, Retry, the
   settings' effects. **Phone:** criteria 2 to 4.
 
@@ -311,7 +313,8 @@ settings and return values, tested without Compose. Android calls stay in thin a
 
 ## Success Criteria
 
-1. The rules above pass their tests; `scripts/check.sh task` green, coverage ≥ 95 %.
+1. The rules above pass their tests; `scripts/check.sh task` green, coverage ≥ 85 % (95 % when this
+   was built; ADR 0010, 0011).
 2. On the Pixel 6, a fresh install runs through the setup (every step, GrapheneOS's own dialogs
    included) and ends in the list; a skipped step shows as a notice and can be fixed from there.
 3. The first scan reads the owner's 724 songs, with its time recorded, and the list shows them as

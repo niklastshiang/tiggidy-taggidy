@@ -43,6 +43,7 @@ Option A, and the rest as proposed ("Option A. Passt sonst").
 | ONNX Runtime (`onnxruntime-android`) | 1.31.1 | 2026-10-26 | `ort-sys` rc.15 targets ONNX Runtime 1.31; 1.31.1 ran in the spike; 1.32.0 untested with rc.15 |
 | UniFFI | 0.33.0 | 2026-11-25 | Supports edition 2024; Kotlin bindings need JNA 5.12.0 or newer |
 | JNA (`@aar`) | 5.19.1 | 2026-06-12 | Maven Central latest |
+| `androidx.graphics:graphics-shapes` | 1.0.1 | — | Named in the catalog on 2026-12-03 for the louder look's shapes; the version material3 1.5.0 brings along, so no new library; its manifest declares no component and no permission (read 2026-12-05) |
 | lofty | 0.25.5 | 2026-10-25 | MSRV 1.89 |
 | Symphonia | 0.6.1 | 2026-08-13 | Decoding for the `audio` module (ADR 0002); MPL-2.0, MSRV 1.85; features `aac`, `flac`, `id3v2`, `isomp4`, `mp3`, `ogg`, `vorbis` only; no released Opus decoder; read on 2026-11-29 |
 | rubato | 5.1.0 | 2026-11-12 | Resampling for the `audio` module, approved by the owner on 2026-11-29; MIT OR Apache-2.0, MSRV 1.87; default feature `fft_resampler` only; read on 2026-11-29 |
@@ -50,7 +51,7 @@ Option A, and the rest as proposed ("Option A. Passt sonst").
 | Symphonia | 0.6.1 | 2026-08-13 | MSRV 1.85 |
 | `ort` (in `core`, for the `models` module) | =2.0.0-rc.15 | 2026-10-19 | Added to `core/Cargo.toml` for `models-1`; MIT OR Apache-2.0, MSRV 1.92; features `load-dynamic`, `std`, `api-24` only (no nnapi, no xnnpack, no download of binaries); `Cargo.lock` adds libloading, ndarray, tracing and their small dependencies; read on 2026-11-29 |
 | `serde_json` (in `core`, for `lyrics`' LRCLIB answers) | =1.0.154 | 2026-10-11 | Added to `core/Cargo.toml` for `lyrics-5`, approved by the owner in SPEC-lyrics decision 2; newest on crates.io and already the locked version through UniFFI, so no new crate; MIT OR Apache-2.0, MSRV 1.71; default features; answers are read as `serde_json::Value`, so `serde` with `derive` is not needed as a direct dependency; read on 2026-11-29 |
-| `onnxruntime-android` (AAR, `com.microsoft.onnxruntime`) | 1.31.1 | 2026-10-26 | Gradle dependency through the version catalog for `models-1`; MIT; only its `arm64-v8a` `libonnxruntime.so` ships (`abiFilters`, the Rust target list is arm64 only); newest on Maven Central is 1.32.0, kept at 1.31.1 as above; read on 2026-11-29 |
+| `onnxruntime-android` (AAR, `com.microsoft.onnxruntime`) | 1.31.1 | 2026-10-26 | Gradle dependency through the version catalog for `models-1`; MIT; only its `arm64-v8a` `libonnxruntime.so` ships (`packaging.jniLibs.excludes`, not `abiFilters`, which Lint's ChromeOsAbiSupport rejects; the Rust target list is arm64 only); newest on Maven Central is 1.32.0, kept at 1.31.1 as above; read on 2026-11-29 |
 | ONNX Runtime for Linux x64 (host tests only) | 1.31.1 | 2026-10-26 | The `ai/onnxruntime/native/linux-x64/libonnxruntime.so` inside the official `com.microsoft.onnxruntime:onnxruntime:1.31.1` jar on Maven Central (MIT), fetched by `scripts/onnxruntime.sh` into `~/.cache/tiggidy-taggidy/` and checked against the jar's pinned SHA-256 `854b4fae…b518b62` (Maven Central's own SHA-1 matched); the GitHub release asset `onnxruntime-linux-x64-1.31.1.tgz` named in the plan answered 404 on 2026-11-29 (the repository `microsoft/onnxruntime` as a whole), so it was not used |
 | rust-android-gradle | 0.11.0 | 2026-11-16 | Requires AGP 9 and Gradle 9.1 or newer |
 | Robolectric | 4.18.1 | 2026-11-18 | SDK 37 supported since 4.17; needs Java 21 for it |
@@ -74,7 +75,7 @@ CI, for the scaffold:
 | actions/setup-java | v6.3.0 | `d1374f8ac74474200d16ef8ecee22c7ae7a51880` |
 | gradle/actions (setup-gradle) | v6.4.1 | `8da46b539cd8fe6ab27ca75128919a18d757604c` |
 | actions-rust-lang/setup-rust-toolchain | v2.0.1 | `a188e68d0fd2bd36ad51dccb2b07ba6e75105f30` |
-| gitleaks | v8.30.1 | `83d9cd684c87d95d656c1458ef04895a7f1cbd8e` |
+| gitleaks | v8.30.1 | by version; the download is checked against the release's own checksums file |
 
 ## Checked again
 

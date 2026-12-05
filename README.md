@@ -82,8 +82,10 @@ Read this before you install it.
   stay as they are; before each write the app keeps a copy of the file, reads the file again
   afterwards and puts the copy back unless the audio is unchanged and the lyrics are the ones it
   meant to write.
-- **There is no undo yet.** The copy is deleted once the write has been checked. Taking a write
-  back is the first item of release 2. Keep a backup of music you cannot replace.
+- **What the app wrote can be taken back**, per song or the last run as a whole, as long as
+  the song has not been changed by another program since. The app keeps only the part of the
+  file its write changed; the settings show how much room that takes and can delete it. Keep a
+  backup of music you cannot replace all the same.
 - **It works on your existing songs too**, not only on new ones, unless you switch "Also work on
   existing songs" off in the settings.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
@@ -121,7 +123,7 @@ Every [release](https://github.com/niklastshiang/tiggidy-taggidy/releases) has o
 | What | How much |
 |---|---|
 | System | Android 16 or newer on a 64-bit ARM phone |
-| The app | 66 MB |
+| The app | 42 MB |
 | Download on first start | 441 MB for the two models, after you agree; only on a network without a data limit |
 | Memory | about 2.8 GB while a song is timed on the phone |
 | Time | seconds for a song LRCLIB has with times; 7 to 14 minutes on a Pixel 6 for one timed on the phone |
@@ -318,7 +320,7 @@ tiggidy-taggidy/
 ├── CONSTRAINTS.md       # the quality bar and its floor
 ├── docs/                # intent, evaluation, adr/, drawings/, lessons, usage/, release checklist
 ├── scripts/             # check.sh, floor_guard.py, run.sh, ai_usage.py, badges.py
-├── spikes/              # seven finished experiments with their results
+├── spikes/              # eight finished experiments with their results
 └── tasks/               # plans and the task list with every phone check
 ```
 

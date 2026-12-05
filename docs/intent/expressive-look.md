@@ -1,7 +1,7 @@
 # Intent: a louder look (Material 3 Expressive in the list and the song view)
 
 Confirmed by the owner on 2026-12-03 ("Bestätigt, Auswertung starten"); written from the
-interview of the same day. There is no spec yet: the evaluation comes first, then drawings.
+interview of the same day. The spec is `SPEC-expressive-look.md` (approved by the owner).
 
 The owner on 2026-12-03: the setup is a success, "in der allgemeinen App-Ansicht fehlt mir die
 Loudness".

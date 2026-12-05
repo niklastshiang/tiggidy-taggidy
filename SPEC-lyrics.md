@@ -140,7 +140,7 @@ trust store, GrapheneOS's Network permission applies). Versions into ADR 0003.
 
 ```sh
 scripts/check.sh fast        # after every change
-scripts/check.sh task        # before every commit (Rust and Kotlin coverage ≥ 95 %)
+scripts/check.sh task        # before every commit (Rust and Kotlin coverage as CONSTRAINTS.md says)
 ```
 
 ## Project Structure
@@ -204,7 +204,8 @@ app/src/main/…/lyrics/        LrclibClient (HTTP), a fake for tests
    at most 2 % of timed lines more than 3 s off.
 4. On the owner's Pixel 6 one real song is aligned in the foreground; time, peak memory and
    `timed_share` are recorded.
-5. `scripts/check.sh task` green; coverage ≥ 95 % for Rust and Kotlin.
+5. `scripts/check.sh task` green; coverage ≥ 85 % (95 % when this was built; ADR 0010, 0011) for
+   Rust and Kotlin.
 
 ## Out of Scope (Deferred)
 

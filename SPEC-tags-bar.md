@@ -87,7 +87,7 @@ round; `check_bar` gets the quality result as a plain `bool`).
   "Folk, World, & Country" (not split at its commas), BPM 0.
 - `read_song_details` and `read_cover` on generated files of all seven MIME types with every field set
   and with none (the existing builders, extended with a picture and the new fields).
-- Coverage: Rust lines ≥ 95 %.
+- Coverage: Rust lines ≥ 85 % (95 % when this was built; ADR 0010, 0011).
 
 ## Success Criteria
 

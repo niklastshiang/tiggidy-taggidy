@@ -143,15 +143,19 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
   full disk or a killed process in that moment left a fragment):
   - Before the edit the song is copied into the app's own storage (`filesDir/safety/`), and a
     row in `QueueDatabase` says which copy belongs to which URI, with the stamp at reading.
-    Without room for the copy (the file's size plus 50 MB free) the song is not written: it is
-    skipped and tried again in a later run, and a notice says that storage is short. A copy
+    Without room for the copy (the file's size plus 50 MB free; twice the file's size plus
+    50 MB since undo, whose part of a step needs room too, SPEC-undo 2) the song is not
+    written: it is skipped and tried again in a later run, and a notice says that storage is
+    short. A copy
     that cannot be made although there is room (the song cannot be read to its end) is not a
     matter of storage: the song is `failed` for this stamp, nothing is written, no notice, and
     the songs after it go on (second review, 2026-12-03: every such error counted as "no room"
     and ended the alignment loop at the same song each time).
   - After the edit the file is read again with `tags`: it must open, its audio facts (codec,
-    duration, sample rate, channels) must equal those from before, and its lyrics must be the
-    ones written. If so, the row and the copy go. If not, the copy is written back over the
+    duration, sample rate, channels) must equal those from before (a raw AAC's duration may
+    grow by up to a tenth: `lofty` estimates it from the file's size, and a first tag's header
+    counts as audio; a smaller tag does not shorten it, `core/tests/tags_no_frame_lost.rs`),
+    and its lyrics must be the ones written. If so, the row and the copy go. If not, the copy is written back over the
     file, the row goes, and the song is `failed`. When the copy cannot be written back, row and
     copy stay, and the next settling of unfinished writes (below) takes them up, in this
     process as well as after a restart (second review, finding H, 2026-12-05: such a write
@@ -176,9 +180,9 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
     app can see its songs again (second review, 2026-12-03: a permission taken away during a
     write killed the process, and the next start deleted the only good copy of the half-written
     file). Not covered: a removable volume that is not mounted at that moment.
-  - The copy is kept only for the moments of the write. Keeping it longer, so that a write can
-    be taken back by the user, is release 2's undo (backlog); the table and the folder are laid
-    out so that it can build on them.
+  - The copy is kept only for the moments of the write. What lets the owner take a write back
+    later is not this copy but the step `SPEC-undo.md` adds: the part of the file the write
+    changed, kept before the copy goes.
 - **`.lrc`:** created through the media index next to the song, same base name. In `Music/…` with
   MIME type `application/lrc`; in `Download/…` as a download (`MediaStore.Downloads`). An existing
   `.lrc` that the app did not create is never overwritten; one it created may be updated.
@@ -265,10 +269,10 @@ fun inScope(relativePath: String, mimeType: String, isPending: Boolean): Boolean
   MIME type per folder), the permission state, and the worker's flow with a fake `Library`
   dependency. Robolectric's MediaStore and ContentResolver shadows cover the adapters where they
   can.
-- **Coverage:** at least 95 % of lines for the Kotlin code (CONSTRAINTS.md). The device-only part
-  (what MediaProvider and GrapheneOS actually allow) sits in thin adapters; if Robolectric cannot
-  run them, they are listed in CONSTRAINTS.md with that reason, and covered by the spike and the
-  manual check below.
+- **Coverage:** at least 85 % of lines (95 % when this was built; ADR 0011) for the Kotlin code
+  (CONSTRAINTS.md). The device-only part (what MediaProvider and GrapheneOS actually allow) sits in
+  thin adapters; if Robolectric cannot run them, they are listed in CONSTRAINTS.md with that reason,
+  and covered by the spike and the manual check below.
 - **On the owner's phone:** every phone step is collected and run together when the owner hands
   over the phone (owner, 2026-11-29); the module's checkpoints stay open until then. The spike `library-1` and, at the end, a manual check script in the
   plan (download a song into `Download/` and one into `Music/…`, plug the phone into a mains
@@ -301,13 +305,14 @@ fun inScope(relativePath: String, mimeType: String, isPending: Boolean): Boolean
 7. With a permission revoked, the job pauses and a notification says which one is missing.
 8. Changing the check interval (on the debug screen until `app-shell`) re-schedules the periodic
    run, and the new value holds after a restart of the phone.
-9. `scripts/check.sh task` is green, with Kotlin line coverage at least 95 %.
+9. `scripts/check.sh task` is green, with Kotlin line coverage at least 85 % (95 % when this was
+   built; ADR 0011).
 
 ## Out of Scope (Deferred)
 
 - Other folders than `Music/` and `Download/` (e.g. `Podcasts/`, `Audiobooks/`): later, if asked.
-- Undo of written tags, or a backup of the original file before writing: later; Metadator's
-  backup-before-write idea is noted in the evaluation.
+- A backup of the whole original file: not planned. Undo of written tags is built since
+  release 2 (`SPEC-undo.md`).
 - A time window (e.g. only at night) as a setting: later, if the owner wants it.
 - SD cards and USB storage beyond what "any external volume" covers without extra code: untested.
 

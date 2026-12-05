@@ -37,7 +37,7 @@ the setup's requirements. SPEC-library already queues the existing songs once as
   the new ones and ends; on again, the backlog follows; the default is on; the listener gets new,
   changed and gone rows, also unplugged, and a throwing listener does not stop the run; two
   refreshes at once run one after the other.
-- Coverage: Kotlin lines ≥ 95 %.
+- Coverage: Kotlin lines ≥ 85 % (95 % when this was built; ADR 0010, 0011).
 
 ## Success Criteria
 

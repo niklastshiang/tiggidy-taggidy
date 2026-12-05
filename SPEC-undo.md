@@ -1,7 +1,8 @@
 # Delta spec: undo — what the app wrote can be taken back
 
 Status: approved by the owner on 2026-12-03 ("freigegeben"), with Claude's five choices below.
-Being built (`tasks/plan.md`). Intent: `docs/intent/undo.md` (confirmed
+Built (library-16 to -18, pipeline-14, app-shell-25 to -27); checkpoint passed on the Pixel 6 on
+2026-12-03. Intent: `docs/intent/undo.md` (confirmed
 by the owner on 2026-12-03).
 
 Changes the shipped modules `library` (it keeps what a write changed and takes a write back),
@@ -74,7 +75,8 @@ write and the check after it (SPEC-library); the scope rules; the bar.
    holds `READ_MEDIA_AUDIO`, as for safety rows); a song found changed outside when a step is
    to be taken back; the owner's "Delete undo data". Nothing else: no time limit, no size
    limit (owner, 2026-12-03). A part without a step, or a step without its part, found at the
-   start, goes.
+   start, goes; a step without its part takes every older step of its song with it, because
+   each step can only be taken back from the state the newer one left.
 8. **`QueueDatabase` version 9:** a table `undo` (one row per step) and the two counters.
 
 ### `pipeline`: a song taken back is left alone
@@ -127,7 +129,7 @@ write and the check after it (SPEC-library); the scope rules; the bar.
   action is not offered for the older run.
 - Screens: the song view's action, dialog and four results; the list's menu entry and dialog;
   the settings' figure and button; both languages.
-- Coverage: Kotlin lines ≥ 95 %.
+- Coverage: Kotlin lines ≥ 85 % (95 % when this was built; ADR 0010, 0011).
 - Before the release: write and take back on real files from several sources (CLAUDE.md,
   "Files from elsewhere"): the owner's local music through the core and the same byte logic
   outside the phone, and by hand on the Pixel 6.

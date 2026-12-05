@@ -41,7 +41,7 @@ pub struct TimedLine { pub start_ms: Option<u32>, pub text: String } // None: a 
 fn read_tags(fd: i32) -> Result<SongTags, TagsError>;             // read-only descriptor
 fn write_synced_lyrics(fd: i32, lines: Vec<TimedLine>) -> Result<(), TagsError>; // every format, "rw"
 fn format_lrc(lines: Vec<TimedLine>) -> String;
-fn parse_lrc(text: String) -> Option<Vec<TimedLine>>;            // None: not LRC
+fn parse_lrc(text: String) -> Option<Lrc>;                       // None: not LRC; lines, instrumental
 fn lyrics_done(lyrics: LyricsState, lrc_next_to_it: Option<String>) -> bool;
 ```
 
@@ -147,13 +147,18 @@ version checked when added). Versions go into ADR 0003's table.
 
 ```sh
 scripts/check.sh fast        # after every change (clippy, fmt, floor)
-scripts/check.sh task        # before every commit (cargo llvm-cov ≥ 95 %, Kotlin tests)
+scripts/check.sh task        # before every commit (cargo llvm-cov as CONSTRAINTS.md says, Kotlin tests)
 ```
 
 ## Project Structure
 
 ```
-core/src/tags/mod.rs      read_tags, write_synced_lyrics, lyrics_done, the UniFFI exports
+core/src/tags/mod.rs      the module and its public types
+core/src/tags/read.rs     read_tags, lyrics_done
+core/src/tags/write.rs    write_synced_lyrics
+core/src/tags/guard.rs    no frame lost: the raw ID3v2 tag walked and compared
+core/src/tags/raw.rs      no field lost: Vorbis comments and MP4 atoms read raw
+core/src/tags/ffi.rs      the UniFFI exports
 core/src/tags/lrc.rs      parse_lrc, format_lrc
 core/src/tags/fd.rs       the song file behind Kotlin's descriptor: a rewound duplicate
 core/fd/                  tiggidy-fd: duplicate a borrowed descriptor number (the one `unsafe`, E1)
@@ -174,9 +179,10 @@ Plain functions on values; `lofty` and the descriptor stay at the edges. Errors 
   a few silent frames, a FLAC with STREAMINFO, Ogg and Opus pages with their headers, a minimal
   MP4), because audio files stay out of git (CONSTRAINTS.md, floor). Each: write, read back,
   check the lyrics and that the audio bytes after the tag are unchanged.
-- **Coverage:** Rust lines ≥ 95 % (CONSTRAINTS.md). The duplicate is covered on the host: a test
-  opens a file, passes its raw descriptor number (`AsRawFd`, safe), reads and writes through the
-  duplicate from the start, and uses the original after the duplicate is closed.
+- **Coverage:** Rust lines ≥ 85 % (95 % when this was built; ADR 0010, 0011) (CONSTRAINTS.md). The
+  duplicate is covered on the host: a test opens a file, passes its raw descriptor number
+  (`AsRawFd`, safe), reads and writes through the duplicate from the start, and uses the original
+  after the duplicate is closed.
 - **Kotlin:** one Robolectric/JVM test calls `read_tags` through UniFFI on a generated file
   (the host library is built as for `MainActivityTest`).
 - **On the owner's phone:** the debug sink (SPEC-library) writes a real `SYLT` with two lines
@@ -210,7 +216,8 @@ Plain functions on values; `lofty` and the descriptor stay at the edges. Errors 
    marker, and false otherwise.
 6. On the owner's phone, the debug sink writes the lyrics into a test file from the background, and
    the owner's player shows the synced lines.
-7. `scripts/check.sh task` green; Rust line coverage ≥ 95 %.
+7. `scripts/check.sh task` green; Rust line coverage ≥ 85 % (95 % when this was built; ADR 0010,
+   0011).
 
 ## Out of Scope (Deferred)
 

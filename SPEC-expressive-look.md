@@ -209,8 +209,8 @@ sheets (owner, 2026-12-03; backlog).
 - **On the Pixel 6:** every changed screen opened in both themes and both languages and its
   screenshot read, with Material You once; a song becoming done watched in the list; a song
   opened and closed; "remove animations" on; TalkBack reads every row as before.
-- Coverage stays at 95 % (CONSTRAINTS.md); a composable that only draws is not excluded for
-  being hard to test.
+- Coverage as CONSTRAINTS.md says (95 % when this was built, 85 % since ADR 0011); a composable that
+  only draws is not excluded for being hard to test.
 
 ## Success Criteria
 

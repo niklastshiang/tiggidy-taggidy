@@ -63,7 +63,7 @@ on aarch64). Versions go into ADR 0003's table.
 
 ```sh
 scripts/check.sh fast        # after every change
-scripts/check.sh task        # before every commit (Rust coverage ≥ 95 %)
+scripts/check.sh task        # before every commit (Rust coverage as CONSTRAINTS.md says)
 ```
 
 ## Project Structure
@@ -102,7 +102,8 @@ core/tests/audio_*.rs        decoding generated files
 4. AAC reports its leading offset.
 5. On the owner's Pixel 6, real songs (MP3, FLAC, M4A) decode; time and peak memory for a
    6-minute song are recorded.
-6. `scripts/check.sh task` green; Rust line coverage ≥ 95 %.
+6. `scripts/check.sh task` green; Rust line coverage ≥ 85 % (95 % when this was built; ADR 0010,
+   0011).
 
 ## Out of Scope (Deferred)
 

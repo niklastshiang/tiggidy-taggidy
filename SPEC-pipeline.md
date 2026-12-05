@@ -199,7 +199,8 @@ and Rust (`next_step`, UniFFI). No new dependency.
    plugged in (phone, battery optimisation off), with time, peak memory and heat recorded.
 4. A song without lyrics anywhere is asked again only after the set number of days.
 5. Unplugging stops the work between songs; the state survives a restart.
-6. `scripts/check.sh task` green; coverage ≥ 95 % for Rust and Kotlin.
+6. `scripts/check.sh task` green; coverage ≥ 85 % (95 % when this was built; ADR 0010, 0011) for
+   Rust and Kotlin.
 
 ## Out of Scope (Deferred)
 
