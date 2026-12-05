@@ -2536,3 +2536,43 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       filter until the next result or until the app is closed. Not a criterion; for the owner.
       Test files left on the phone in `Music/TiggidyTest/` ("Undo Test - …", six songs).
 
+
+## Release 2: preparation (2026-12-05, `docs/release-checklist.md`)
+
+- [x] Findings E to H of release 1's second review (80b693d, 68f3ffd, 5b0bff9, cd319df).
+- [x] Versions checked on the web (ADR 0003, 1b430d8). **Owner, 2026-12-05: Kotlin 2.5.0,
+      cargo-llvm-cov 0.9.3 and cargo-deny 0.22.3 now**, as their own commit with a green full run.
+- [x] Security alerts: Dependabot, code scanning and secret scanning are switched off for the
+      repository (the API answers 403/404), so there is nothing to read; `cargo deny` covers the
+      Rust side. The one library named since release 1, `graphics-shapes` 1.0.1, declares no
+      component and no permission.
+- [x] Lessons read through to cd319df (c45473e): four entries, one rule ("Checks").
+- [x] Documents against the code (fresh-context subagent): twelve fixes (ef27d3d). Open:
+      SPEC-expressive-look rule 6, the loading indicator, is not built. **Owner, 2026-12-05:
+      build it in release 2.**
+- [ ] Code review since release 1 (fresh-context subagent, `1..cd319df`; verdict: changes
+      needed). Each finding below was read in the code here before it was listed.
+  - [ ] **1. An interrupted write can leave a truncated song that the start takes for whole.**
+        `lofty` writes a FLAC whose new metadata does not fit its padding with `splice` (the rest
+        of the file is written again); the undo truncates the song and writes the file before.
+        A process that dies in between leaves a fragment; `isWhole` compares codec, sample rate,
+        channels and duration only, and a FLAC's duration comes from its header, so the fragment
+        is kept and the only whole copy deleted (the reviewer read a FLAC cut to 60 % with the
+        same facts). A tap on undo then answers "changed outside" and deletes the undo data.
+        Also in release 1 (the lyrics write into a FLAC). **Owner, 2026-12-05: checksum and
+        decoding**: a file that equals the state before or after the write byte for byte is
+        whole; otherwise it is decoded to its end, and only complete audio is whole; anything
+        else gets the copy. An undo is not made while a safety row of its song is open.
+  - [ ] **2. The undo sweep can delete a part that is being stored** (`sweep` at every start of
+        the app, the job and the service, `record` stores the part before its row, no shared
+        lock); "Delete undo data" races the same way.
+  - [ ] 3. A process that dies right after an undo wrote, before its stamp is kept, leaves the
+        song to be written again by the next run.
+  - [ ] 4. "Not during work" is checked once, at the start of an undo; a run that starts during
+        it is not kept off the song (suspected by reading).
+  - [ ] Smaller: `scripts/check.sh` full takes `app-release*.apk` as two arguments when a signed
+        and an old unsigned APK both exist; after a failed step (NO_ROOM) a copy that cannot be
+        written back leaves a written file without its step.
+- [ ] CI on `main` red at cd319df: `CoverFlightTest.aPictureIsCutToTheSquareInItsMiddle` with
+      `UncaughtExceptionsBeforeTest`, an exception left behind by an earlier test; the second
+      time a single test failed this way (see 39b1e5a).
