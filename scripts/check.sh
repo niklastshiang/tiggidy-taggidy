@@ -49,7 +49,7 @@ task() {
   provide_onnxruntime || exit 2
   python3 -m unittest discover --quiet -s scripts/tests
   cargo deny --log-level error check licenses bans sources
-  cargo llvm-cov --workspace --quiet --fail-under-lines 95 --summary-only
+  cargo llvm-cov --workspace --quiet --fail-under-lines 85 --summary-only
   ./gradlew --quiet :app:lintDebug :app:testDebugUnitTest :app:koverVerifyDebug :app:assembleDebug
 }
 

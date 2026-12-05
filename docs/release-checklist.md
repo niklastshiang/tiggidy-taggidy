@@ -10,6 +10,8 @@ that matters adds a line under "Tried by hand".
 - [ ] Versions checked on the web with the date (ADR 0003); an update is its own commit.
 - [ ] A packaged library that was added or updated: its manifest and the merged manifest read for
       components and permissions it brings (`NoTelemetryTest` holds the known case).
+- [ ] The mutation run of the Rust core (ADR 0010); the share of caught mutants in `CONSTRAINTS.md`
+      has not fallen, or the missed ones are worked through.
 - [ ] `docs/lessons.md` read through to the newest commit; a lesson seen twice is a rule.
 - [ ] One fresh-context subagent compared every document with the code; a second one reviewed the
       code changed since the last release. Their findings are fixed or listed as known.

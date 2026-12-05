@@ -70,7 +70,7 @@ core/src/quality/mod.rs     FileFacts, Verdict, quality_verdict, the UniFFI expo
   several reasons, unknown facts, `Other`.
 - One test through `tags`' reading on generated files (MP3, FLAC, Opus) that the facts arrive
   (SPEC-tags-bar).
-- Coverage: Rust lines ≥ 95 %.
+- Coverage: Rust lines as `CONSTRAINTS.md` says (95 % when this was built, 85 % since ADR 0010).
 
 ## Boundaries
 
@@ -84,7 +84,7 @@ core/src/quality/mod.rs     FileFacts, Verdict, quality_verdict, the UniFFI expo
 1. `quality_verdict` follows the table at every boundary (tests).
 2. On the Pixel 6, the song view shows a plausible light for the owner's songs (a 320 kbps MP3
    green, a 128 kbps one red, a FLAC green), checked with a few known files.
-3. `scripts/check.sh task` green; coverage ≥ 95 %.
+3. `scripts/check.sh task` green; coverage as `CONSTRAINTS.md` says.
 
 ## Out of Scope (Deferred)
 
