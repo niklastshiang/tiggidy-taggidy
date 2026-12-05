@@ -2089,6 +2089,9 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       anpassen"): the app's texts a little funnier, written for people with a soft spot for
       music. Both languages. A change of texts: the owner sees the new wording before it is
       built.
+- [ ] Left-handed mode, maybe (owner, 2026-12-05: "Linkshänder-Modus"): not specified; what it
+      changes (which buttons and gestures move to the other side) is asked in an interview
+      first.
 
 ## Backlog from the kickoff
 
