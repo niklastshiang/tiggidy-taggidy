@@ -671,6 +671,24 @@ class WriteGuardTest {
         }
 
     @Test
+    fun aWriteThatReachesItsCopyWhileItsSongIsTakenBackIsNotMade() {
+        val live = ActiveWrites()
+        // The undo claimed the song after the library had looked.
+        assertTrue(live.claimUndo(uri))
+        val ticket =
+            guard(active = live)
+                .begin(uri, files.openWrite(uri)!!, FileStamp(original.size.toLong(), 1, 1))
+        assertEquals(null, ticket)
+        assertNothingLeft()
+        assertFalse(short.isShort)
+        // And an undo cannot claim a song that is being written.
+        live.releaseUndo(uri)
+        guard(active = live)
+            .begin(uri, files.openWrite(uri)!!, FileStamp(original.size.toLong(), 1, 1))
+        assertFalse(live.claimUndo(uri))
+    }
+
+    @Test
     fun theRowKnowsTheChecksumOfTheCopyAndOfTheEditedFileBeforeTheCheck() {
         var atTheEdit: SafetyRow? = null
         var atTheCheck: SafetyRow? = null

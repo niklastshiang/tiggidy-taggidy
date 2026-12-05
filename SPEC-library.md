@@ -155,6 +155,9 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
     matter of storage: the song is `failed` for this stamp, nothing is written, no notice, and
     the songs after it go on (second review, 2026-12-03: every such error counted as "no room"
     and ended the alignment loop at the same song each time).
+    A song that is being taken back or written in the process at that moment is not written
+    either, and tried again in a later run as when the room is short, without the notice
+    (SPEC-undo, 6; 2026-12-05, review of release 2, finding 4).
   - After the edit the file is read again with `tags`: it must open, its audio facts (codec,
     duration, sample rate, channels) must equal those from before (a raw AAC's duration may
     grow by up to a tenth: `lofty` estimates it from the file's size, and a first tag's header

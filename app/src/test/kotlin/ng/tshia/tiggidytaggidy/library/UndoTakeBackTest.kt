@@ -348,6 +348,64 @@ class UndoTakeBackTest {
     }
 
     @Test
+    fun aRunThatStartsDuringAnUndoOfTheSameSongLeavesItForALaterRun() {
+        val original = silentMp3Bytes()
+        file.writeBytes(original)
+        write(one, "[00:01.00]one")
+        // One process: the run's library and the undo share its live writes.
+        val live = ActiveWrites()
+        val library =
+            MediaLibrary(
+                disk,
+                queue,
+                WriteGuard(
+                    copies,
+                    rows,
+                    ::inspectWithCore,
+                    active = live,
+                    undo = UndoStore(parts, steps),
+                ),
+                settle = {},
+                pause = {},
+            )
+        var during: WriteResult? = null
+        // The run reaches the song while the undo is reading the song's stamp.
+        val watched =
+            object : MediaFiles by disk {
+                override fun stamp(uri: Uri): FileStamp? {
+                    if (during == null) {
+                        val result =
+                            SongResult(song, disk.stamp(uri)!!, syncedLyricsEdit(two), null, two)
+                        during = runBlocking {
+                            library.write(listOf(result)).results.getValue(uri)
+                        }
+                    }
+                    return disk.stamp(uri)
+                }
+            }
+        val taker = UndoTaker(watched, steps, parts, copies, rows, queue, live, {}, {})
+        assertEquals(TakeBackResult.TAKEN_BACK, runBlocking { taker.takeBack(song) }.result)
+        // Skipped as when the room is short: tried again in a later run.
+        assertEquals(WriteResult.NO_ROOM, during)
+        assertArrayEquals(original, file.readBytes())
+        assertEquals(emptyList<UndoStep>(), steps.all())
+        // The undo is over: the next write goes through.
+        assertEquals(
+            WriteResult.WRITTEN,
+            runBlocking {
+                library
+                    .write(
+                        listOf(
+                            SongResult(song, disk.stamp(uri)!!, syncedLyricsEdit(two), null, two),
+                        ),
+                    )
+                    .results
+                    .getValue(uri)
+            },
+        )
+    }
+
+    @Test
     fun withoutRoomForTheFileBeforeNothingChanges() {
         file.writeBytes(silentMp3Bytes())
         write(one, "[00:01.00]one")

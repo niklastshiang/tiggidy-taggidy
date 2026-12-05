@@ -94,6 +94,17 @@ class UndoTaker(
         // cannot be settled now, the steps stay for a later tap.
         if (unsettled(song.uri)) settleWrites()
         if (unsettled(song.uri)) return TakenBack(TakeBackResult.BUSY)
+        // From here to its end the undo counts as a write of the song: a run that starts meanwhile
+        // leaves the song for a later run (SPEC-undo, 6; review of release 2, finding 4).
+        if (!active.claimUndo(song.uri)) return TakenBack(TakeBackResult.BUSY)
+        return try {
+            takeBackClaimed(song, step)
+        } finally {
+            active.releaseUndo(song.uri)
+        }
+    }
+
+    private suspend fun takeBackClaimed(song: Song, step: UndoStep): TakenBack {
         if (step.part == null) {
             takingBack(song.uri)
             finish(song, step)

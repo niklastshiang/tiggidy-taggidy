@@ -78,8 +78,8 @@ enum class WriteResult {
     FAILED,
 
     /**
-     * There is no room for the safety copy (the song's size and 50 MB free): nothing was written,
-     * the song is tried again in a later run.
+     * There is no room for the safety copy (the song's size and 50 MB free), or the song is being
+     * taken back or written right now: nothing was written, the song is tried again in a later run.
      */
     NO_ROOM,
 
@@ -256,6 +256,12 @@ class MediaLibrary(
         steps: MutableMap<Uri, Long>,
     ): WriteResult {
         val uri = result.song.uri
+        // A song being taken back or written right now is left alone, and tried again in a later
+        // run, as when the room is short (SPEC-undo, 6; review of release 2, finding 4).
+        if (guard.isBusy(uri)) {
+            Log.w(TAG, "$uri is being written or taken back, it is tried again later")
+            return WriteResult.NO_ROOM
+        }
         val descriptor =
             try {
                 openWithRetries(uri)

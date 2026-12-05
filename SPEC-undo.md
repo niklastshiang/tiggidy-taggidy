@@ -76,7 +76,15 @@ write and the check after it (SPEC-library); the scope rules; the bar.
    (changed outside, no room, failed).
 6. **Not during work.** A song that is being written is not taken back at that moment, and
    nothing is taken back while a run of the job or the alignment service is at work: the
-   actions say so and do nothing.
+   actions say so and do nothing. From its start to its end an undo counts as a write of its
+   song in the process: a run of the job or the service that starts meanwhile and comes to the
+   song does not write it, and tries it again in a later run, as when the room is short (no
+   notice; the alignment loop ends for now, as then). A write and an undo of one song are
+   registered under one lock, so they never both begin (2026-12-05, review of release 2,
+   finding 4: "not during work" was checked only when the undo began, and a run that started
+   during the undo could write the song between the undo's check and its write). Who can start
+   such a run during an undo: the job (a new song in the media index, the period, the owner's
+   "Run now") and the alignment service; the undo itself writes nothing through the library.
 7. **What makes steps go:** being taken back; the song gone from the media index (while the app
    holds `READ_MEDIA_AUDIO`, as for safety rows); a song found changed outside when a step is
    to be taken back; the owner's "Delete undo data". Nothing else: no time limit, no size

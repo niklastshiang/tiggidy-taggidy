@@ -22,9 +22,13 @@ import ng.tshia.tiggidytaggidy.core.formatLrc
 import ng.tshia.tiggidytaggidy.core.parseLrc
 import ng.tshia.tiggidytaggidy.core.readSongDetails
 
-/** The writes of this process that have begun and not ended, by the id of their row. */
+/**
+ * The writes of this process that have begun and not ended, by the id of their row, and the songs
+ * being taken back (from the start of the undo to its end: SPEC-undo, 6).
+ */
 class ActiveWrites {
     private val uris = ConcurrentHashMap<Long, Uri>()
+    private val undoing = ConcurrentHashMap.newKeySet<Uri>()
 
     internal fun add(id: Long, uri: Uri) {
         uris[id] = uri
@@ -36,7 +40,25 @@ class ActiveWrites {
 
     internal fun has(id: Long) = uris.containsKey(id)
 
-    internal fun hasUri(uri: Uri) = uris.containsValue(uri)
+    internal fun hasUri(uri: Uri) = uris.containsValue(uri) || uri in undoing
+
+    /**
+     * An undo of [uri] begins, unless a write or another undo of it is going on: false then. Under
+     * this object's monitor, which [WriteGuard.begin] holds while it registers a write, so that a
+     * write and an undo of one song never both begin.
+     */
+    internal fun claimUndo(uri: Uri): Boolean =
+        synchronized(this) {
+            if (hasUri(uri)) false else undoing.add(uri)
+        }
+
+    /** The undo of [uri] is over. */
+    internal fun releaseUndo(uri: Uri) {
+        undoing.remove(uri)
+    }
+
+    /** Whether [uri] is being taken back. */
+    internal fun isUndoing(uri: Uri) = uri in undoing
 
     internal companion object {
         /** What every guard of the process shares: the job and the service write in one process. */
@@ -136,8 +158,8 @@ class WriteGuard(
 
     /**
      * Makes the copy and its row for the song behind [descriptor] (opened for writing; [stamp] is
-     * its stamp at reading). Null when the room is short: nothing is left behind and the song is
-     * not written. The row is written before this returns.
+     * its stamp at reading). Null when the room is short, or the song is being taken back: nothing
+     * is left behind and the song is not written. The row is written before this returns.
      *
      * @throws CopyFailed when the copy cannot be made although there is room: an error of this song
      *   (it cannot be read to its end), not a matter of storage. Nothing is left behind.
@@ -152,6 +174,11 @@ class WriteGuard(
         // Copy, row and registration in one step: a restore never sees a copy without its row.
         val row =
             synchronized(active) {
+                // An undo of the song began since the caller looked: it is left for a later run.
+                if (active.isUndoing(uri)) {
+                    Log.w(TAG, "$uri is being taken back, it is not written now")
+                    return null
+                }
                 try {
                     copies.copy(descriptor, name)
                 } catch (e: IOException) {
@@ -181,6 +208,9 @@ class WriteGuard(
         ticket.before = runCatching { inspect(descriptor) }.getOrNull()
         return ticket
     }
+
+    /** Whether a write or an undo of [uri] is going on in this process. */
+    fun isBusy(uri: Uri): Boolean = active.hasUri(uri)
 
     private fun refused(uri: Uri, why: String): Ticket? {
         Log.w(TAG, "$uri is not written: $why")
