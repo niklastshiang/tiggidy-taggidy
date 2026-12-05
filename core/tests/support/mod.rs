@@ -114,6 +114,13 @@ fn crc16(data: &[u8]) -> u16 {
 /// One second of mono 16-bit 44.1 kHz FLAC silence: a single frame of 44100 samples.
 #[must_use]
 pub fn flac() -> Vec<u8> {
+    flac_with_blocks(&[])
+}
+
+/// `flac()` with metadata blocks after `STREAMINFO`, each a block type and a body as they are
+/// (4: `VORBIS_COMMENT`, 6: `PICTURE`).
+#[must_use]
+pub fn flac_with_blocks(blocks: &[(u8, &[u8])]) -> Vec<u8> {
     const RATE: u64 = 44_100;
     // STREAMINFO body (34 bytes): min/max block size, min/max frame size (unknown: 0), then the
     // 64 bits sample rate (20) | channels - 1 (3) | bits per sample - 1 (5) | total samples (36),
@@ -137,9 +144,17 @@ pub fn flac() -> Vec<u8> {
     frame.extend([0x00, 0x00, 0x00]);
     frame.extend(crc16(&frame).to_be_bytes());
 
-    // Block header: last-block flag set, type 0 (STREAMINFO), 24-bit length.
-    let header = [0x80, 0x00, 0x00, u8_of(streaminfo.len())];
-    cat(&[b"fLaC", &header, &streaminfo, &frame])
+    // Block header: the last-block flag, the type (0: STREAMINFO), a 24-bit length.
+    let header = |last: bool, kind: u8, body: &[u8]| {
+        let len = u32_of(body.len()).to_be_bytes();
+        cat(&[&[if last { 0x80 | kind } else { kind }], &len[1..], body])
+    };
+    let mut out = cat(&[b"fLaC", &header(blocks.is_empty(), 0, &streaminfo)]);
+    for (i, (kind, body)) in blocks.iter().enumerate() {
+        out.extend(header(i + 1 == blocks.len(), *kind, body));
+    }
+    out.extend(frame);
+    out
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -320,19 +335,31 @@ fn ogg_page(kind: u8, granule: u64, sequence: u32, packets: &[&[u8]]) -> Vec<u8>
     page
 }
 
-/// A Vorbis-style comment block with the given vendor string and no comments.
-fn empty_comments(vendor: &[u8]) -> Vec<u8> {
-    cat(&[
+/// A Vorbis comment block: the vendor string, then every entry as it is (`KEY=value`, unchecked).
+#[must_use]
+pub fn vorbis_comments(vendor: &[u8], entries: &[&[u8]]) -> Vec<u8> {
+    let mut block = cat(&[
         &u32_of(vendor.len()).to_le_bytes(),
         vendor,
-        &0_u32.to_le_bytes(),
-    ])
+        &u32_of(entries.len()).to_le_bytes(),
+    ]);
+    for entry in entries {
+        block.extend(u32_of(entry.len()).to_le_bytes());
+        block.extend_from_slice(entry);
+    }
+    block
 }
 
 /// One second of mono 44.1 kHz Ogg Vorbis: identification, comment and setup headers, then one
 /// audio page whose granule position (44100 samples) gives the duration.
 #[must_use]
 pub fn ogg_vorbis() -> Vec<u8> {
+    ogg_vorbis_with(&[])
+}
+
+/// `ogg_vorbis()` whose comment header holds `entries` as they are.
+#[must_use]
+pub fn ogg_vorbis_with(entries: &[&[u8]]) -> Vec<u8> {
     // Identification header: version 0, mono, 44100 Hz, no bitrate limits (max, nominal, min),
     // block sizes 2^8 and 2^11, framing bit.
     let identification = cat(&[
@@ -344,7 +371,7 @@ pub fn ogg_vorbis() -> Vec<u8> {
         &[0xB8, 0x01],
     ]);
     // Comment header: vendor, no comments, framing bit.
-    let comment = cat(&[b"\x03vorbis", &empty_comments(b""), &[0x01]]);
+    let comment = cat(&[b"\x03vorbis", &vorbis_comments(b"", entries), &[0x01]]);
     // lofty only needs the setup packet to exist (it is carried over on rewrites).
     let setup = b"\x05vorbis\x00\x01";
     let audio = [0_u8; 8];
@@ -359,6 +386,12 @@ pub fn ogg_vorbis() -> Vec<u8> {
 /// page whose granule position (44100 samples) gives the duration.
 #[must_use]
 pub fn speex() -> Vec<u8> {
+    speex_with(&[])
+}
+
+/// `speex()` whose comment packet holds `entries` as they are.
+#[must_use]
+pub fn speex_with(entries: &[&[u8]]) -> Vec<u8> {
     let word = |n: u32| n.to_le_bytes();
     let mut version = b"1.2".to_vec();
     version.resize(20, 0);
@@ -379,7 +412,7 @@ pub fn speex() -> Vec<u8> {
         &word(0),
         &word(0),
     ]);
-    let comments = empty_comments(b"");
+    let comments = vorbis_comments(b"", entries);
     let audio = [0_u8; 8];
     cat(&[
         &ogg_page(0x02, 0, 0, &[&head]),
@@ -392,6 +425,12 @@ pub fn speex() -> Vec<u8> {
 /// (48 kHz clock) gives the duration.
 #[must_use]
 pub fn opus() -> Vec<u8> {
+    opus_with(&[])
+}
+
+/// `opus()` whose `OpusTags` packet holds `entries` as they are.
+#[must_use]
+pub fn opus_with(entries: &[&[u8]]) -> Vec<u8> {
     // OpusHead: version 1, mono, pre-skip 0, input rate 44100 Hz, gain 0, mapping family 0.
     let head = cat(&[
         b"OpusHead",
@@ -401,7 +440,7 @@ pub fn opus() -> Vec<u8> {
         &0_u16.to_le_bytes(),
         &[0],
     ]);
-    let tags = cat(&[b"OpusTags", &empty_comments(b"")]);
+    let tags = cat(&[b"OpusTags", &vorbis_comments(b"", entries)]);
     // A 20 ms packet whose TOC byte says CELT, 20 ms, mono, one frame.
     let audio = [0xF8, 0xFF, 0xFE];
     cat(&[
@@ -551,6 +590,32 @@ fn sample_table() -> Vec<u8> {
 /// empty sample tables) and a small `mdat`.
 #[must_use]
 pub fn mp4() -> Vec<u8> {
+    mp4_with_ilst(None)
+}
+
+/// An `ilst` item: a box of type `kind` holding `children` (data, mean or name boxes).
+#[must_use]
+pub fn ilst_item(kind: [u8; 4], children: &[Vec<u8>]) -> Vec<u8> {
+    mp4_box(kind, &children.concat())
+}
+
+/// A `data` box: the type set (0: well-known), the 24-bit type (1: UTF-8, 21: integer), the
+/// locale (0) and the content.
+#[must_use]
+pub fn data_box(type_set: u8, kind: u32, content: &[u8]) -> Vec<u8> {
+    let kind = kind.to_be_bytes();
+    mp4_box(*b"data", &cat(&[&[type_set], &kind[1..], &[0; 4], content]))
+}
+
+/// A `mean` or `name` box of a freeform (`----`) item.
+#[must_use]
+pub fn freeform_part(kind: [u8; 4], text: &str) -> Vec<u8> {
+    full_box(kind, 0, text.as_bytes())
+}
+
+/// `mp4()` with `moov.udta.meta.ilst` holding `items` as they are (none: no `udta`).
+#[must_use]
+pub fn mp4_with_ilst(items: Option<&[Vec<u8>]>) -> Vec<u8> {
     let ftyp = mp4_box(
         *b"ftyp",
         &cat(&[b"M4A ", &0_u32.to_be_bytes(), b"M4A mp42isom"]),
@@ -568,7 +633,12 @@ pub fn mp4() -> Vec<u8> {
     );
     let media = mp4_box(*b"mdia", &cat(&[&media_header(), &handler, &media_info]));
     let track = mp4_box(*b"trak", &cat(&[&track_header(), &media]));
-    let movie = mp4_box(*b"moov", &cat(&[&movie_header(), &track]));
+    let udta = items.map_or_else(Vec::new, |items| {
+        let handler = full_box(*b"hdlr", 0, &cat(&[&[0; 4], b"mdirappl", &[0; 8], b"\0"]));
+        let ilst = mp4_box(*b"ilst", &items.concat());
+        mp4_box(*b"udta", &full_box(*b"meta", 0, &cat(&[&handler, &ilst])))
+    });
+    let movie = mp4_box(*b"moov", &cat(&[&movie_header(), &track, &udta]));
     cat(&[&ftyp, &movie, &mp4_box(*b"mdat", &[0; 16])])
 }
 
@@ -641,6 +711,14 @@ fn every_builder_builds_a_file() {
         opus(),
         speex(),
         mp4(),
+        mp4_with_ilst(Some(&[ilst_item(
+            *b"----",
+            &[
+                freeform_part(*b"mean", "m"),
+                freeform_part(*b"name", "n"),
+                data_box(0, 1, b"v"),
+            ],
+        )])),
         aac(),
     ];
     assert!(files.iter().all(|file| !file.is_empty()));

@@ -2,6 +2,7 @@
 //! frame in an MP3.
 
 use std::borrow::Cow;
+use std::collections::BTreeMap;
 use std::io::SeekFrom;
 
 use lofty::TextEncoding;
@@ -17,13 +18,14 @@ use lofty::io::FileLike;
 use lofty::mp4::{Atom, AtomData, AtomIdent, Ilst, Mp4File};
 use lofty::mpeg::MpegFile;
 use lofty::ogg::tag::VorbisComments;
-use lofty::ogg::{OpusFile, SpeexFile, VorbisFile};
+use lofty::ogg::{OggPictureStorage, OpusFile, SpeexFile, VorbisFile};
 use lofty::prelude::*;
 use lofty::probe::Probe;
 
 use super::TimedLine;
 use super::guard;
 use super::lrc::format_lrc;
+use super::raw::{self, LYR, LYRICS_KEY};
 use super::read::{TagsError, lenient_options, parse_options};
 
 /// The language `SYLT` is written in: "undetermined".
@@ -213,31 +215,31 @@ fn name_unknown_languages(tag: &mut Id3v2Tag) {
     }
 }
 
-/// The native key of the lyrics field in Vorbis comments.
-const LYRICS_KEY: &str = "LYRICS";
-
-/// The MP4 atom of the lyrics field: `©lyr`.
-const LYR: [u8; 4] = *b"\xa9lyr";
-
 /// FLAC, Ogg Vorbis, Opus, Speex and MP4: the LRC text as the `LYRICS` or `©lyr` value, replacing
 /// the old one.
 ///
 /// The format's own tag is edited (Vorbis comments, `ilst`), never lofty's generic `Tag`, whose
 /// conversion drops unknown keys and renames or merges others. Everything but the lyrics field
-/// stays as read; the file's own `save_to` also keeps the pictures that FLAC stores apart.
+/// stays as read; the file's own `save_to` also keeps the pictures that FLAC stores apart. The
+/// file is read without `lofty`'s conversions (a track number "3/12" stays one field), and what
+/// would be written is compared with the fields the file has, read raw (SPEC-tags, "No frame is
+/// lost by the write"), so a field `lofty` dropped while reading stops the write.
 fn write_lyrics_field<F: FileLike>(
     file: &mut F,
     file_type: FileType,
     content: &[(u32, String)],
 ) -> Result<(), TagsError> {
     let text = lrc_text(content);
-    let options = parse_options();
+    let had = raw::field_counts(file, file_type)?;
+    rewind(file)?;
+    let options = parse_options().implicit_conversions(false);
     let unreadable = |e: lofty::error::FileParseError| TagsError::Unreadable(e.to_string());
     match file_type {
         FileType::Flac => {
             let mut parsed = FlacFile::read_from(&mut *file, options).map_err(unreadable)?;
             let mut tag = parsed.vorbis_comments().cloned().unwrap_or_default();
             set_vorbis_lyrics(&mut tag, text)?;
+            guard::missing(&had, &vorbis_counts(&tag, parsed.pictures().len()))?;
             parsed.set_vorbis_comments(tag);
             // An ID3v2 tag in front of the stream is not the app's: lofty would try to write
             // it and fail; without it in hand, lofty leaves those bytes where they are.
@@ -247,16 +249,19 @@ fn write_lyrics_field<F: FileLike>(
         FileType::Vorbis => {
             let mut parsed = VorbisFile::read_from(&mut *file, options).map_err(unreadable)?;
             set_vorbis_lyrics(parsed.vorbis_comments_mut(), text)?;
+            guard::missing(&had, &vorbis_counts(parsed.vorbis_comments(), 0))?;
             save(file, |f, o| parsed.save_to(f, o))
         }
         FileType::Opus => {
             let mut parsed = OpusFile::read_from(&mut *file, options).map_err(unreadable)?;
             set_vorbis_lyrics(parsed.vorbis_comments_mut(), text)?;
+            guard::missing(&had, &vorbis_counts(parsed.vorbis_comments(), 0))?;
             save(file, |f, o| parsed.save_to(f, o))
         }
         FileType::Speex => {
             let mut parsed = SpeexFile::read_from(&mut *file, options).map_err(unreadable)?;
             set_vorbis_lyrics(parsed.vorbis_comments_mut(), text)?;
+            guard::missing(&had, &vorbis_counts(parsed.vorbis_comments(), 0))?;
             save(file, |f, o| parsed.save_to(f, o))
         }
         _ => {
@@ -275,10 +280,33 @@ fn write_lyrics_field<F: FileLike>(
             ilst.retain(|atom| *atom.ident() != AtomIdent::Fourcc(LYR));
             ilst.insert(Atom::new(AtomIdent::Fourcc(LYR), AtomData::UTF8(text)));
             guard::missing(&before, &keys(&ilst))?;
+            guard::missing(&had, &ilst_counts(&ilst))?;
             parsed.set_ilst(ilst);
             save(file, |f, o| parsed.save_to(f, o))
         }
     }
+}
+
+/// The fields `tag` would write, counted as `raw::field_counts` counts the file's, with `more`
+/// pictures that FLAC keeps apart from its comments.
+fn vorbis_counts(tag: &VorbisComments, more: usize) -> BTreeMap<String, usize> {
+    let mut counts = guard::count_keys(tag.items().filter_map(|(key, _)| raw::vorbis_key(key)));
+    let pictures = tag.pictures().len() + more;
+    if pictures > 0 {
+        *counts.entry(raw::PICTURE.to_owned()).or_insert(0) += pictures;
+    }
+    counts
+}
+
+/// The values `ilst` would write, counted as `raw::field_counts` counts the file's.
+fn ilst_counts(ilst: &Ilst) -> BTreeMap<String, usize> {
+    let mut counts = BTreeMap::new();
+    for atom in ilst {
+        if *atom.ident() != AtomIdent::Fourcc(LYR) {
+            *counts.entry(raw::atom_key(atom.ident())).or_insert(0) += atom.data().count();
+        }
+    }
+    counts
 }
 
 /// Replaces every `LYRICS` item (any case) by one holding `text`; every other key keeps its count.

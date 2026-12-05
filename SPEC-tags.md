@@ -91,7 +91,18 @@ writing.
     into the file, and the `.lrc` next to the song is still written. This last rule is Claude's
     cautious choice, for the owner to confirm.
   - The same comparison holds for the other formats (Vorbis comments by key and count, MP4
-    atoms by identifier and count): a write that would lose a field is not made.
+    atoms by identifier and their values' count): a write that would lose a field is not made.
+    The file's side is read raw here too (second review, finding G, 2026-12-05): the entries
+    of every `VORBIS_COMMENT` block and the `PICTURE` blocks of a FLAC, the comment header of
+    Ogg Vorbis, Opus and Speex, the `ilst` items `lofty` reads in an MP4 (values without
+    content left out). So a field `lofty` drops while reading stops the write: an entry
+    without `=`, a key or a value it refuses, a picture that does not decode, a second comment
+    block, an MP4 value of an unknown type or a second value of a flag. Pictures are counted
+    together, wherever the file keeps them. For the write, `lofty` reads without its
+    conversions, so a track number "3/12" and an old `gnre` next to `©gen` are written back
+    as they were. A file whose fields cannot be read raw is not written either. Measured on
+    2026-12-05: a write in memory over the owner's 1,797 local files went through for every
+    one, as before.
 - **A language that is not one** (owner, 2026-12-03; found on the phone before release 1: a
   song with a `COMM` frame whose language was three zero bytes was aligned for minutes and then
   could not be written, because lofty refuses to write such a frame): a `COMM` or `USLT` frame
@@ -115,8 +126,8 @@ writing.
     is then not there for the app. In the write, a frame of the file that the lenient reading
     left out is put back with the bytes it had, when the tag is v2.4, stays v2.4 and the frame
     has no flags; in any other case the comparison above finds the frame missing and the write
-    is not made. The other formats are still read as before: there the comparison is made on
-    what was parsed and could not see such a loss.
+    is not made. The other formats are still read as before; their write is compared with the
+    fields read raw (above).
 - **Instrumental marker** (owner, 2026-11-29): an `.lrc` holding exactly the line
   `[00:00.00]♪ Instrumental ♪` (`instrumental_lrc()` makes it; `parse_lrc` reports it as
   instrumental). No tag is written for it. Where the decision comes from is `lyrics`' (LRCLIB's

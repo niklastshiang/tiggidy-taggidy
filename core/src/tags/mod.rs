@@ -6,6 +6,7 @@ pub(crate) mod fd;
 pub mod ffi;
 mod guard;
 pub mod lrc;
+mod raw;
 mod read;
 mod write;
 

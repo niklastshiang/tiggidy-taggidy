@@ -1978,8 +1978,16 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
           of them was refused ("would lose the field SYLT"); `two_sylt_frames_of_ours_are_
           replaced_by_one` and the guard's unit test red first, `a_foreign_sylt_stays_next_to_
           ours` a guard (green at once). The old unit test had given `SYLT` a `USLT`'s body.
-    - [ ] G. For Vorbis comments and MP4 the "no field lost" comparison is made on the parsed
+    - [x] G. For Vorbis comments and MP4 the "no field lost" comparison is made on the parsed
           tag, so it cannot see what `lofty` drops while reading.
+          **Fixed 2026-12-05** (`core/src/tags/raw.rs`, SPEC-tags): the file's fields are read
+          raw and compared with what would be written; the write reads without `lofty`'s
+          conversions. `core/tests/tags_no_field_lost.rs`: six tests red first for the reason
+          (written instead of refused; "3/12" split; `gnre` dropped), eight green at once as
+          guards (fields that are read whole, an empty MP4 value, a readable picture block,
+          three property tests against panics). A write in memory over the owner's 1,797
+          local files (scratchpad tool, not in the repository): every one written and read
+          back, before and after the change.
     - [x] H. A copy that could not be written back stays registered until the process ends.
           **Fixed 2026-12-05:** such a write no longer counts as going on; row and copy stay,
           and the next settling in the same process writes the copy back (SPEC-library).
