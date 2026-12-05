@@ -58,7 +58,13 @@ full() {
   ./gradlew --quiet :app:assembleRelease
   # R8 must leave what the Rust core is reached through (ADR 0009).
   # The APK is app-release.apk with the owner's key and app-release-unsigned.apk without (CI).
-  python3 scripts/release_keeps.py app/build/outputs/apk/release/app-release*.apk \
+  # A build with the other key situation may have left the other name behind: the newest is the
+  # one just built (review of release 2: both names were passed, and the check could not run).
+  local apk="" candidate
+  for candidate in app/build/outputs/apk/release/app-release*.apk; do
+    if [[ -z "$apk" || "$candidate" -nt "$apk" ]]; then apk="$candidate"; fi
+  done
+  python3 scripts/release_keeps.py "$apk" \
     app/build/generated/uniffi/ng/tshia/tiggidytaggidy/core/tiggidy_core.kt
   if [[ -n "${BASE:-}" && "$BASE" != 0000000000000000000000000000000000000000 ]]; then
     "${floor_guard[@]}" --base "$BASE"
