@@ -2092,6 +2092,11 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 - [ ] Left-handed mode, maybe (owner, 2026-12-05: "Linkshänder-Modus"): not specified; what it
       changes (which buttons and gestures move to the other side) is asked in an interview
       first.
+- [ ] A long list made shorter (owner, 2026-12-05, after scrolling some 730 songs on the Pixel 6:
+      "Wie man die Liste vielleicht zusammenfassen oder kürzen kann. Sonst scrollt man sich ja
+      zu tode"), for one of the next releases. Scrolling itself was smooth. How (grouping by
+      artist or album, folding groups that meet the bar, a search, jumping by letter) is asked
+      in an interview first.
 - [ ] A fitting progress bar while the models download (owner, 2026-12-05: "Bei Modelle laden
       einen passenden Ladebalken"), for one of the next releases: the setup's model step and the
       settings' "Download" show no indicator of their own today (the setup has its step dots,
@@ -2600,7 +2605,8 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       AlignmentServiceTest left loops running past their test (3eaa273).
 - [x] Owner, 2026-12-05, on the phone: the green quality word is "Top" (de398f0).
 - [ ] Release 3 (owner, 2026-12-05): the module `cover`, intent in `docs/intent/cover.md`
-      (confirmed). Next: the evaluation of the cover sources, then `SPEC-cover.md`.
+      (confirmed). Sources evaluated (`docs/cover-sources.md`) and decided by the owner: the
+      Cover Art Archive only, COV by hand, a picture from a file. Next: `SPEC-cover.md`.
 - [ ] Phone steps with the release APK of release 2 (Pixel 6, GrapheneOS, Android 17;
       2026-12-05, the APK built from the working tree with `tiggidy.version=2`, signed, the
       certificate's digest as in ADR 0006):
@@ -2619,8 +2625,10 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
         was written (12:21, agreement 1.0).
   - [x] Owner: the look is "super" (SPEC-expressive-look 1: list and song view as loud as the
         setup); dark theme and English seen on the list and a song.
-  - [ ] 697 MP3 from the owner's archive copied into `Music/TiggidyLast/` for the scroll check
+  - [x] 697 MP3 from the owner's archive copied into `Music/TiggidyLast/` for the scroll check
         (SPEC-expressive-look 6). Found: files pushed with `adb push` stay `IS_PENDING = 1` until
         the volume is scanned (`content call --uri content://media --method scan_volume --arg
         external_primary`), and the app rightly leaves pending rows alone; a real download does
         not stay pending.
+  - [x] Owner: with some 730 songs the list "scrollt stabil", also while the app wrote lyrics
+        into the copies (SPEC-expressive-look 6).

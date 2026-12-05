@@ -54,11 +54,14 @@ one at a time while the phone steps of release 2 ran.
   Android read the embedded cover); subgenre, mood and BPM (modules of their own); an AcoustID
   key shipped with the app (from 2027 it would be of no use); the key as a setup step.
 - **Open:**
-  - **The sources.** The Cover Art Archive is set. Other sources are evaluated before the spec
-    (owner: "Andere Cover-Quellen sollten wir auch evaluieren"): their terms, their coverage
-    of the owner's music and the quality of their pictures; the evaluation of 2026-11-28 had
-    only noted that Apple allows covers to promote its store, Discogs restricts its images and
-    Deezer's terms were not found. The owner decides afterwards which sources the app uses.
+  - ~~The sources~~: decided by the owner on 2026-12-05 after the evaluation
+    (`docs/cover-sources.md`): the Cover Art Archive is the only source the app fetches from
+    by itself. Every store and streaming service read forbids keeping or embedding its covers
+    or allows them only to promote its store; fanart.tv waits until its terms are read in
+    full. Two ways by hand join the candidates of the swipe (owner: "ja, genau so. Und dass man
+    selbst ein Cover aus ner Datei nimmt"): a button that opens COV
+    (covers.musichoarders.xyz) in the browser, whose rules allow that and forbid fetching from
+    it automatically; and a picture the owner picks from a file on the phone.
   - For the spec: how a wrong cover is recognised (the release found against the cover's
     picture, or against the album tag alone); what "very large" is in numbers; how the
     songs of one album are found (album and album artist tags, or the MusicBrainz release).
