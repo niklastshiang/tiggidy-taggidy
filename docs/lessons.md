@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: 8af19de (2026-12-03). The commits up to 2026-12-01 were read by their subjects
+Read through: cd319df (2026-12-05). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -110,3 +110,54 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   write over each before a release; what breaks becomes a built fixture.
 - **Became a rule:** 2026-12-03, in `CLAUDE.md` ("Files from elsewhere") and as a line of the
   release checklist, because it was seen twice.
+
+## A change to the checks is run the way CI runs them, and made to fail once
+
+- **Seen:** 2026-12-03, 1d749c5 (a failed unit test was to be named in the log; it was not,
+  because `check.sh` runs Gradle with `--quiet` and the change had set the default level); and
+  again 2026-12-04, e0ce355 (the new check of the release APK ended in a traceback in CI, run
+  47352698364: without the owner's key the APK has another file name). Both fixed in 39b1e5a.
+- **What happened:** each change was tried where it was written, with the owner's key at hand
+  and without making a test fail, and only CI showed that it did not work there. Two red runs
+  on `main`, and the first fault was seen only when a test failed in CI by chance.
+- **Next time:** a change to `scripts/check.sh`, the hooks or the CI workflow is run once in the
+  shape CI runs it (the `full` tier, `--quiet`, no signing key), and a check that reports a
+  failure is made to fail once, so its message is read before it is pushed.
+- **Became a rule:** 2026-12-05, `CLAUDE.md` ("Checks"), because it was seen twice.
+
+## Motion is read frame by frame on the phone
+
+- **Seen:** 2026-12-04, 2433272 (on the way back the cover flew a fifth of the width beside its
+  row and jumped at the end) and 6fb9599 (in a cover's colours the shell's ground showed behind
+  the navigation bar)
+- **What happened:** the cover's flight passed thirteen unit tests; under Robolectric a back
+  without a gesture starts and commits in one frame, before the list's layer has moved, so the
+  row's place read once was right there and wrong on the phone. Both faults were found on the
+  phone (a screen recording read frame by frame; the screenshots for the showcase) before the
+  owner was told, as the rule "Run the real program" asks; each still cost a second commit.
+- **Next time:** an animation whose target moves while it runs is recorded on the phone and the
+  recording read frame by frame in the same task, before the commit; a screen painted in new
+  colours is looked at to its edges, behind the system bars included.
+- **Became a rule:** not yet (the rule "Run the real program" covers the screenshot).
+
+## A test of a binary format is built from the format, not from the code's reading of it
+
+- **Seen:** 2026-12-05, 80b693d (finding F of the second review)
+- **What happened:** the guard read a `SYLT`'s description one field too early. Its unit test
+  gave the `SYLT` a `USLT`'s body, the same misreading as the code, so the test passed and held
+  the fault in place. A test whose bytes followed the frame's definition was red at once.
+- **Next time:** a test for a parser of a file format takes its input from the format's
+  definition or from a real writer (`lofty`'s own, another program's file), never from the
+  shape the code under test expects.
+- **Became a rule:** not yet.
+
+## A review finding is reproduced before it is listed as a fault
+
+- **Seen:** 2026-12-05, 68f3ffd (finding E of the second review)
+- **What happened:** a reviewer that only read the code said that a raw AAC whose tag gets
+  smaller reads shorter after the write and fails the check. The finding was listed as open for
+  two days. A test showed that `lofty` takes the tag's size off before it estimates the
+  duration; the fault did not exist.
+- **Next time:** a finding about how a library behaves is reproduced with a test before it goes
+  on the task list as a fault; one that was only read is listed as "suspected".
+- **Became a rule:** not yet.
