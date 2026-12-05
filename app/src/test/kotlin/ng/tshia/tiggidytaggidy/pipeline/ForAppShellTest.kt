@@ -33,7 +33,7 @@ private object Untouched : Library {
 private class Recorded : AlignmentNotice {
     val events = mutableListOf<String>()
 
-    override fun aligning(title: String, n: Int, m: Int) {
+    override fun aligning(title: String, n: Int, m: Int, uri: String) {
         events += "aligning($title,$n,$m)"
     }
 
@@ -154,10 +154,16 @@ class ForAppShellTest {
         val inner = Recorded()
         val notice = PublishingNotice(inner)
         assertNull(AlignmentProgress.now.value)
-        notice.aligning("Song", 1, 3)
-        assertEquals(AligningNow("Song", 1, 3, 0, 0), AlignmentProgress.now.value)
+        notice.aligning("Song", 1, 3, "content://song/1")
+        assertEquals(
+            AligningNow("Song", 1, 3, 0, 0, "content://song/1"),
+            AlignmentProgress.now.value,
+        )
         notice.progress(4, 10)
-        assertEquals(AligningNow("Song", 1, 3, 4, 10), AlignmentProgress.now.value)
+        assertEquals(
+            AligningNow("Song", 1, 3, 4, 10, "content://song/1"),
+            AlignmentProgress.now.value,
+        )
         notice.modelProblem("missing")
         notice.batteryLow(2)
         notice.clear()

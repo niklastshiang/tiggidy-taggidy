@@ -75,9 +75,11 @@ private class Files(private val folder: File) : Library {
 
 private class Notices : AlignmentNotice {
     val calls = mutableListOf<String>()
+    val uris = mutableListOf<String>()
 
-    override fun aligning(title: String, n: Int, m: Int) {
+    override fun aligning(title: String, n: Int, m: Int, uri: String) {
         calls += "aligning $title $n/$m"
+        uris += uri
     }
 
     override fun progress(done: Int, total: Int) {
@@ -161,6 +163,14 @@ class AlignmentLoopTest {
             listOf("aligning Let It In 1/3", "aligning song2 2/3", "aligning song3 3/3"),
             notices.calls.filter { it.startsWith("aligning") },
         )
+    }
+
+    @Test
+    fun theNoticeNamesTheSongBeingAlignedByItsUri() {
+        // SPEC-expressive-look, 6: the song's own screen shows that it is the one being aligned.
+        waiting(1, 2)
+        run()
+        assertEquals(listOf(song(1).uri.toString(), song(2).uri.toString()), notices.uris)
     }
 
     private fun run(manual: Boolean = false, onAlign: (String) -> Unit = {}): LoopEnd {

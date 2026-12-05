@@ -76,7 +76,7 @@ class GermanNoticesTest {
         val cancel =
             PendingIntent.getBroadcast(context, 0, Intent("cancel"), PendingIntent.FLAG_IMMUTABLE)
         val notifier = AlignmentNotifier(context, cancel)
-        notifier.aligning("Song", 2, 3)
+        notifier.aligning("Song", 2, 3, "content://song")
         val n = posted(AlignmentNotifier.ID)
         assertEquals("Songtexte synchronisieren: Song (2 von 3)", text(n, "android.title"))
         assertEquals("Abbrechen", n.actions.single().title.toString())

@@ -1,8 +1,11 @@
 package ng.tshia.tiggidytaggidy.shell.setup
 
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.dp
 import ng.tshia.tiggidytaggidy.shell.index.ScanProgress
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Rule
@@ -39,7 +42,11 @@ class ScanScreenTest {
     fun beforeTheTotalIsKnownTheBarRunsIndeterminate() {
         show(ScanProgress(0, 0))
         compose.onNodeWithText("of 0").assertExists()
-        compose.onNodeWithContentDescription("Progress: 0 of 0").assertExists()
+        // SPEC-expressive-look, 6: the loading indicator, not a line that shows no progress.
+        compose
+            .onNodeWithContentDescription("Progress: 0 of 0")
+            .assertWidthIsEqualTo(48.dp)
+            .assertHeightIsEqualTo(48.dp)
     }
 
     @Test

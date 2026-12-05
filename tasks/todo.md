@@ -2549,7 +2549,9 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
 - [x] Lessons read through to cd319df (c45473e): four entries, one rule ("Checks").
 - [x] Documents against the code (fresh-context subagent): twelve fixes (ef27d3d). Open:
       SPEC-expressive-look rule 6, the loading indicator, is not built. **Owner, 2026-12-05:
-      build it in release 2.**
+      build it in release 2.** Built: scan screen and song view, five tests red first (the
+      sixth, no indicator while another song is aligned, a guard). Phone step: the scan screen
+      after "Delete app data" and the song view of a song being aligned, screenshots read.
 - [ ] Code review since release 1 (fresh-context subagent, `1..cd319df`; verdict: changes
       needed). Each finding below was read in the code here before it was listed.
   - [ ] **1. An interrupted write can leave a truncated song that the start takes for whole.**

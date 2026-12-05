@@ -15,6 +15,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertTopPositionInRootIsEqualTo
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -65,6 +66,7 @@ class SongScreenTest {
         dark: Boolean = false,
         withCover: Boolean = false,
         undoResult: TakeBackResult? = null,
+        beingAligned: Boolean = false,
     ) {
         val cover =
             if (withCover) Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).asImageBitmap()
@@ -78,6 +80,7 @@ class SongScreenTest {
                     onRetry = { retries++ },
                     undoResult = undoResult,
                     onTakeBack = { takeBacks++ },
+                    beingAligned = beingAligned,
                 )
             }
         }
@@ -253,6 +256,22 @@ class SongScreenTest {
         compose.onNodeWithText("Plain lyrics, not synced").assertExists()
         compose.onNodeWithText("alpha").assertExists()
         compose.onNodeWithText("beta").assertExists()
+    }
+
+    @Test
+    fun aSongBeingAlignedShowsTheLoadingIndicatorBesideItsLyricsLine() {
+        // SPEC-expressive-look, 6: the app waits without knowing how long.
+        show(songState(missingLyrics()), beingAligned = true)
+        compose
+            .onNodeWithContentDescription("Being aligned now")
+            .assertWidthIsEqualTo(32.dp)
+            .assertHeightIsEqualTo(32.dp)
+    }
+
+    @Test
+    fun aSongNotBeingAlignedShowsNoLoadingIndicator() {
+        show(songState(missingLyrics()))
+        compose.onNodeWithContentDescription("Being aligned now").assertDoesNotExist()
     }
 
     @Test

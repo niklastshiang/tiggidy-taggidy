@@ -32,7 +32,7 @@ class AlignmentNotifier(private val context: Context, private val cancel: Pendin
         return build(context.getString(R.string.notification_aligning), 0, 0)
     }
 
-    override fun aligning(title: String, n: Int, m: Int) {
+    override fun aligning(title: String, n: Int, m: Int, uri: String) {
         this.title = context.getString(R.string.notification_aligning_song, title, n, m)
         post(build(this.title, 0, 0))
     }

@@ -34,6 +34,7 @@ fun SongRoute(
     val cover by controller.cover.collectAsState()
     val hue by controller.coverHue.collectAsState()
     val undoResult by controller.undoResult.collectAsState()
+    val beingAligned by controller.beingAligned.collectAsState()
     // The shell leaves the top and the bottom of this screen to it (the cover goes under the
     // status bar, the cover's colours behind the navigation bar); what it has consumed elsewhere
     // reads as zero here.
@@ -50,6 +51,7 @@ fun SongRoute(
                 onTakeBack = { controller.takeBack(widthPx) },
                 topInset = insets.calculateTopPadding(),
                 bottomInset = insets.calculateBottomPadding(),
+                beingAligned = beingAligned,
             )
         }
     }

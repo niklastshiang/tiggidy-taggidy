@@ -7,12 +7,16 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
+import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 
@@ -46,7 +50,14 @@ class SongController(
     private val runs: Flow<Unit> = RunSignal.ended,
     private val takeBack: suspend (Song) -> TakeBackResult = { TakeBackResult.NOTHING },
     private val hueOf: (ImageBitmap) -> Int? = { null },
+    private val aligning: StateFlow<AligningNow?> = MutableStateFlow(null),
 ) {
+    /** True while this song is the one being aligned (SPEC-expressive-look, 6). */
+    val beingAligned: StateFlow<Boolean> =
+        aligning
+            .map { it?.uri == uri.toString() }
+            .stateIn(scope, SharingStarted.Eagerly, aligning.value?.uri == uri.toString())
+
     private val undone = MutableStateFlow<TakeBackResult?>(null)
 
     /** What became of the last "Take back change" on this screen; null before the first. */

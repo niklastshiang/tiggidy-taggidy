@@ -61,6 +61,7 @@ fun songController(
         retry = retry::retry,
         takeBack = songUndo(app)::takeBack,
         hueOf = ::coverHueOf,
+        aligning = AlignmentProgress.now,
     )
 }
 

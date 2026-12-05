@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.index.ScanProgress
+import ng.tshia.tiggidytaggidy.shell.parts.TiggidyLoading
 
 /**
  * The first scan, drawn as `docs/drawings/Scan.dc.html`: "Reading songs", the count of songs read
@@ -63,23 +64,20 @@ fun ScanScreen(progress: ScanProgress, modifier: Modifier = Modifier) {
                 fontWeight = FontWeight.Medium,
             )
         }
-        val bar =
-            Modifier.padding(top = 28.dp).fillMaxWidth().semantics {
-                contentDescription = description
-            }
         if (progress.total > 0) {
             LinearWavyProgressIndicator(
                 progress = { progress.done.toFloat() / progress.total },
-                modifier = bar,
+                modifier =
+                    Modifier.padding(top = 28.dp).fillMaxWidth().semantics {
+                        contentDescription = description
+                    },
                 color = colors.primary,
                 trackColor = colors.secondaryContainer,
             )
         } else {
-            LinearWavyProgressIndicator(
-                modifier = bar,
-                color = colors.primary,
-                trackColor = colors.secondaryContainer,
-            )
+            // Before the count is known the app waits without knowing how long
+            // (SPEC-expressive-look, 6).
+            TiggidyLoading(description, Modifier.padding(top = 28.dp))
         }
         Text(
             stringResource(R.string.scan_text),

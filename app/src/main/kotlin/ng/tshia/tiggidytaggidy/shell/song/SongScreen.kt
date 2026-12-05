@@ -73,6 +73,7 @@ fun SongScreen(
     onTakeBack: () -> Unit = {},
     topInset: Dp = 0.dp,
     bottomInset: Dp = 0.dp,
+    beingAligned: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     var explaining by remember { mutableStateOf(false) }
@@ -185,7 +186,7 @@ fun SongScreen(
                     lineHeight = 20.sp,
                 )
             }
-            LyricsCard(state, onRetry)
+            LyricsCard(state, onRetry, beingAligned)
             TagsCard(state)
             UndoCard(state.undoWrittenAt, undoResult, onTakeBack)
             QualityCard(state.quality)

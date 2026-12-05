@@ -38,8 +38,8 @@ fun interface Aligner {
 
 /** What the owner sees while songs are aligned. */
 interface AlignmentNotice {
-    /** Song [n] of [m], [title], is being aligned. */
-    fun aligning(title: String, n: Int, m: Int)
+    /** Song [n] of [m], [title], is being aligned; [uri] is the song's. */
+    fun aligning(title: String, n: Int, m: Int, uri: String)
 
     /** [done] of [total] steps of the current song are finished. */
     fun progress(done: Int, total: Int)
@@ -149,6 +149,7 @@ class AlignmentLoop(
                         ?: song.displayName.substringBeforeLast('.'),
                     n,
                     n - 1 + waiting.size + checks.size,
+                    song.uri.toString(),
                 )
                 val end =
                     if (waiting.isNotEmpty()) {

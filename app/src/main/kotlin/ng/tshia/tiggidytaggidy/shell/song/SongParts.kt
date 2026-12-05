@@ -51,6 +51,7 @@ import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.list.dashedOutline
 import ng.tshia.tiggidytaggidy.shell.parts.MainButton
+import ng.tshia.tiggidytaggidy.shell.parts.TiggidyLoading
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedCorners
 import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
 
@@ -281,7 +282,7 @@ internal fun MarkDot(state: MarkState?) {
  * that unfolds, and Retry where it applies.
  */
 @Composable
-internal fun LyricsCard(state: SongState, onRetry: () -> Unit) {
+internal fun LyricsCard(state: SongState, onRetry: () -> Unit, beingAligned: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     val lyrics = state.lyrics
     val lines = lyricLines(lyrics.synced, lyrics.plain)
@@ -315,6 +316,14 @@ internal fun LyricsCard(state: SongState, onRetry: () -> Unit) {
                     fontSize = 16.sp,
                     lineHeight = 22.sp,
                     fontWeight = if (wrong) FontWeight.SemiBold else FontWeight.Normal,
+                )
+            }
+            if (beingAligned) {
+                // Work of unknown length (SPEC-expressive-look, 6).
+                TiggidyLoading(
+                    stringResource(R.string.song_lyrics_aligning),
+                    size = 32.dp,
+                    color = colors.onPrimaryContainer,
                 )
             }
             MarkDot(mark)

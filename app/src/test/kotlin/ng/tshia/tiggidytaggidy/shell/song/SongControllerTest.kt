@@ -7,14 +7,17 @@ import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
+import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -38,6 +41,7 @@ class SongControllerTest {
     private var decodes: ImageBitmap? = bitmap
 
     private val runs = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val aligning = MutableStateFlow<AligningNow?>(null)
 
     private val controller by lazy {
         SongController(
@@ -69,7 +73,19 @@ class SongControllerTest {
                 takenBack += it
                 takeBackAnswer
             },
+            aligning = aligning,
         )
+    }
+
+    @Test
+    fun itKnowsWhenItsSongIsTheOneBeingAligned() {
+        assertFalse(controller.beingAligned.value)
+        aligning.value = AligningNow("Other", 1, 2, 0, 0, TestRows.uri(2).toString())
+        assertFalse(controller.beingAligned.value)
+        aligning.value = AligningNow("Song", 2, 2, 0, 0, TestRows.uri(1).toString())
+        assertTrue(controller.beingAligned.value)
+        aligning.value = null
+        assertFalse(controller.beingAligned.value)
     }
 
     @Test

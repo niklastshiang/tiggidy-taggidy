@@ -252,6 +252,7 @@
         <item quantity="other">%1$d Zeilen, %2$d mit Zeit</item>
     </plurals>
     <string name="song_lyrics_waiting">Wartet auf Synchronisierung</string>
+    <string name="song_lyrics_aligning">Wird gerade synchronisiert</string>
     <string name="song_lyrics_nothing">Nichts gefunden</string>
     <string name="song_lyrics_nothing_again">Nichts gefunden · neue Suche am %1$s</string>
     <string name="song_lyrics_failed">Fehlgeschlagen</string>

@@ -47,7 +47,10 @@ sheets (owner, 2026-12-03; backlog).
    without knowing how long: the first scan before the count is known (today a wavy line
    without progress), and beside a song's lyrics line while that song is being aligned. Where
    the app knows how far it is (the scan's count, the progress card), the wavy line stays.
-   (Corrected on 2026-12-03: the app has no round progress indicator to replace.)
+   (Corrected on 2026-12-03: the app has no round progress indicator to replace.) Built on
+   2026-12-05: on the scan screen at 48 dp, saying what the line said ("Progress: 0 of 0"); in
+   the song view at 32 dp in the lyrics card's colour, before the bar mark, saying "Being aligned
+   now". To know its song, the service's progress names the song's URI (`AligningNow.uri`).
 7. **Motion, the rule.** Every animation below runs only for an event the owner sees: a tap, a
    screen opening, a song becoming done while the list is on screen. A rebuild of a screen's
    state from the background moves nothing with animation. When the system's "remove

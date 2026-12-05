@@ -248,7 +248,8 @@ Written after the decisions below, each as its own document:
   and shown); on again → handed over behind the new songs, as today. The check interval's setting
   moves to `app-shell`'s settings.
 - **`pipeline`** (living spec; built since): the rule "a dropped item is not worked on" for lyrics;
-  a source of the progress card (the service's current song, `n` of `m`, as a flow the app reads);
+  a source of the progress card (the service's current song, `n` of `m`, as a flow the app reads;
+  since 2026-12-05 with the song's URI, for the song view's loading indicator);
   "Retry" clears the memory; the service aligns waiting new songs before waiting existing ones, and
   existing ones not at all while the setting is off.
 

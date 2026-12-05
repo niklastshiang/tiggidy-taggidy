@@ -35,7 +35,7 @@ class AlignmentNotifierTest {
     fun theServiceNotificationNamesTheSongAndCanBeCancelled() {
         grant()
         val notifier = AlignmentNotifier(context, cancel)
-        notifier.aligning("Bohemian Rhapsody", 2, 3)
+        notifier.aligning("Bohemian Rhapsody", 2, 3, "content://song")
         val n = shown(AlignmentNotifier.ID)
         assertEquals("alignment", n.channelId)
         assertEquals("Aligning lyrics: Bohemian Rhapsody (2 of 3)", text(n, "android.title"))
@@ -52,7 +52,7 @@ class AlignmentNotifierTest {
     fun progressKeepsTheTitleAndFillsTheBar() {
         grant()
         val notifier = AlignmentNotifier(context, cancel)
-        notifier.aligning("Song", 1, 1)
+        notifier.aligning("Song", 1, 1, "content://song")
         notifier.progress(3, 12)
         val n = shown(AlignmentNotifier.ID)
         assertEquals("Aligning lyrics: Song (1 of 1)", text(n, "android.title"))
@@ -71,7 +71,7 @@ class AlignmentNotifierTest {
     fun aModelProblemIsASeparateNoticeThatStaysAfterClear() {
         grant()
         val notifier = AlignmentNotifier(context, cancel)
-        notifier.aligning("Song", 1, 1)
+        notifier.aligning("Song", 1, 1, "content://song")
         notifier.modelProblem("mms.onnx missing")
         notifier.clear()
         val n = shadowOf(manager).activeNotifications.single().notification
@@ -87,7 +87,7 @@ class AlignmentNotifierTest {
     fun withoutThePermissionNothingIsPostedAndTheModelProblemIsLogged() {
         shadowOf(context).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
         val notifier = AlignmentNotifier(context, cancel)
-        notifier.aligning("Song", 1, 1)
+        notifier.aligning("Song", 1, 1, "content://song")
         notifier.progress(1, 2)
         notifier.modelProblem("broken")
         assertEquals(0, shadowOf(manager).allNotifications.size)

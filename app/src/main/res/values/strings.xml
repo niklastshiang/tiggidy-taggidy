@@ -252,6 +252,7 @@
         <item quantity="other">%1$d lines, %2$d timed</item>
     </plurals>
     <string name="song_lyrics_waiting">Waiting for alignment</string>
+    <string name="song_lyrics_aligning">Being aligned now</string>
     <string name="song_lyrics_nothing">Nothing found</string>
     <string name="song_lyrics_nothing_again">Nothing found · asked again on %1$s</string>
     <string name="song_lyrics_failed">Failed</string>
