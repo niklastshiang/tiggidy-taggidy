@@ -50,6 +50,18 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: scripts/check.sh full
+      # A failed test's report holds what the log does not, such as an exception an earlier test
+      # left behind (UncaughtExceptionsBeforeTest) and the standard error of every test.
+      - name: Test reports, when the checks failed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports
+          path: |
+            app/build/test-results/
+            app/build/reports/tests/
+          if-no-files-found: ignore
+          retention-days: 14
 
   secrets:
     runs-on: ubuntu-26.04

@@ -74,6 +74,7 @@ CI, for the scaffold:
 | actions/checkout | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
 | actions/setup-java | v6.3.0 | `d1374f8ac74474200d16ef8ecee22c7ae7a51880` |
 | gradle/actions (setup-gradle) | v6.4.1 | `8da46b539cd8fe6ab27ca75128919a18d757604c` |
+| actions/upload-artifact | v7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` (released 2026-10-07, the newest on 2026-12-05; uploads the test reports when the checks fail) |
 | actions-rust-lang/setup-rust-toolchain | v2.0.1 | `a188e68d0fd2bd36ad51dccb2b07ba6e75105f30` |
 | gitleaks | v8.30.1 | by version; the download is checked against the release's own checksums file |
 

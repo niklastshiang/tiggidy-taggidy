@@ -39,3 +39,6 @@ spikes/**/target/
 spikes/alignment-quality/candidates.txt
 # A hello-world probe with an empty git repository of its own inside.
 spikes/alignment-phone/hello/
+
+# Worktrees of Claude Code subagents
+.claude/worktrees/
