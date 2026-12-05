@@ -2,7 +2,7 @@
 name = "tiggidy-core"
 # Cargo needs three parts; the release number (an integer, principle *Release numbering*) is the
 # first one, the other two stay 0. tests/version.rs checks it against gradle.properties.
-version = "1.0.0"
+version = "2.0.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -29,7 +29,7 @@ rubato = "=5.1.0"
 rustfft = "=6.4.1"
 ort = { version = "=2.0.0-rc.15", default-features = false, features = ["load-dynamic", "std", "api-24"] }
 serde_json = "=1.0.154"
-tiggidy-fd = { path = "fd", version = "=1.0.0" }
+tiggidy-fd = { path = "fd", version = "=2.0.0" }
 
 [lints.rust]
 unsafe_code = "forbid"

@@ -44,6 +44,22 @@ fn a_flac_without_a_hint_decodes_too() {
 }
 
 #[test]
+fn a_frame_with_other_channels_than_the_stream_is_skipped_and_filled_with_silence() {
+    // Frame 2 of a stereo stream is mono: its samples would shift every channel after it, so it
+    // is replaced by stereo silence of its length, as a damaged frame is.
+    let mono = 2;
+    let bytes = support::flac_sine_stereo_with_a_mono_frame(440.0, 0.5, 44_100, mono);
+    let (_, expected) = support::flac_sine(440.0, 0.5, 44_100, 2);
+    let source = decode(bytes, Some("flac")).expect("decodes");
+    assert_eq!(source.skipped_packets, 1);
+    assert_eq!(source.pcm.samples.len(), expected.len());
+    let span = mono * support::FLAC_BLOCK * 2..(mono + 1) * support::FLAC_BLOCK * 2;
+    assert!(source.pcm.samples[span.clone()].iter().all(|&s| s == 0.0));
+    let after = as_f32(&expected[span.end..]);
+    assert_eq!(&source.pcm.samples[span.end..], after.as_slice());
+}
+
+#[test]
 fn a_damaged_flac_frame_is_skipped_and_filled_with_silence() {
     let damaged = 2;
     let (bytes, expected) = support::flac_sine_damaged(440.0, 0.5, 44_100, 2, damaged);

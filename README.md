@@ -43,8 +43,8 @@ plain lyrics, the app times the text itself: two open models on the phone listen
 place every line. That takes minutes per song, so it happens while the phone charges.
 
 The app also shows every song against a bar you set: synchronised lyrics, title, artist, album,
-year, genre, mood, tempo, cover. **Release 1 fills in the lyrics only**; the other items are shown
-and are the plan (see [`> ROADMAP`](#-roadmap)).
+year, genre, mood, tempo, cover. **So far it fills in the lyrics only**; the other items are shown
+and are the plan (see [`> ROADMAP`](#-roadmap)). What it wrote can be taken back.
 
 ---
 
@@ -56,7 +56,7 @@ and are the plan (see [`> ROADMAP`](#-roadmap)).
   <img src="docs/screenshots/settings.png" width="270" alt="The settings: which items belong to the bar, the colours, the check interval, the models" />
 </p>
 
-<p align="center"><sub><b>The list</b>: new songs on top, what each one still lacks &nbsp;·&nbsp; <b>A song</b>: the bar item by item &nbsp;·&nbsp; <b>Settings</b>: your bar, the colours, the models</sub></p>
+<p align="center"><sub><b>The list</b>: new songs on top, what each one still lacks &nbsp;·&nbsp; <b>A song</b>: the bar item by item, in the colours of its cover &nbsp;·&nbsp; <b>Settings</b>: your bar, the colours, the models, the undo data</sub></p>
 
 <p align="center"><sub>The songs are by Josh Woodward (<a href="https://www.joshwoodward.com">joshwoodward.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</sub></p>
 
@@ -91,8 +91,10 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
-- **Release 1 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17, and with a
-  handful of songs at a time. A library of hundreds of songs has not been run on a phone yet.
+- **Release 2 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17: with a handful
+  of songs for the timing on the phone and the undo, and with some 730 songs for the list and a
+  run of lyrics from LRCLIB. "Synchronise now" without the charger and its stop at 20 % were not
+  tried by hand this time (the battery stood near 100 %); the tests cover them.
 - **Not supported:** Opus files (skipped), songs longer than 20 minutes (not timed on the phone),
   phones that are not 64-bit ARM, Android 15 and older.
 - **The models are for non-commercial use**, see [`> MODELS`](#-models).
@@ -101,7 +103,7 @@ Read this before you install it.
   nothing about you.
 
 <details>
-<summary><b>Known in release 1</b>: smaller things that are not fixed yet</summary>
+<summary><b>Known in release 2</b>: smaller things that are not fixed yet</summary>
 
 - After LRCLIB could not be reached, the song is tried again only at the next run.
 - "Delete models" while a download is running can leave the download going.
@@ -109,6 +111,8 @@ Read this before you install it.
   one `.lrc` file.
 - A screen may miss one update when two runs end at the same moment; it is right again when the
   app is opened the next time.
+- When a write fails and the phone has no room left to put the file back as it was, the song can
+  keep the app's write without an undo step for it.
 - The app's icon is still the placeholder of the first day.
 
 </details>
@@ -220,10 +224,8 @@ Hugging Face. The app names the licences before the download. Read on 2026-12-03
 
 **Next**
 
-- [ ] Undo: take back what the app wrote into a file (release 2)
-- [ ] A louder look (release 2)
-- [ ] The basic tags from a fingerprint: AcoustID and MusicBrainz
-- [ ] A good cover
+- [ ] Covers and the basic tags: from MusicBrainz and the Cover Art Archive, a fingerprint with
+  an AcoustID key of your own, a cover chosen by hand (release 3)
 - [ ] Subgenre and mood from models on the phone
 - [ ] Tempo
 - [ ] Warnings for damaged files and upscaled transcodes
@@ -232,6 +234,8 @@ Hugging Face. The app names the licences before the download. Read on 2026-12-03
 
 **Done**
 
+- [x] **Release 2:** undo, per song or for the last run; a louder look (Material 3 Expressive),
+  a song shown in the colours of its cover
 - [x] **Release 1:** synchronised lyrics for new songs, without being asked, on the phone
 
 ---
@@ -289,7 +293,7 @@ the phone.
 </details>
 
 <details>
-<summary><b>What the AI cost</b>: about 310 USD at API prices for release 1</summary>
+<summary><b>What the AI cost</b>: about 465 USD at API prices for releases 1 and 2 (about 155 for release 2)</summary>
 
 Claude Code logs the tokens of every response;
 [`scripts/ai_usage.py`](scripts/ai_usage.py) sums them and prices them with Anthropic's
@@ -299,9 +303,9 @@ subscription the real cost differs; this is what the same work would cost on the
 
 | Device | Days | Active time | Responses | Tokens | Cost (API, USD) |
 |---|---|---:|---:|---:|---:|
-| linux | 2026-11-28 to 2026-12-03 | 20.6 h | 3,252 | 714 M | 259.94 |
+| linux | 2026-11-28 to 2026-12-05 | 30.7 h | 4,727 | 1,011 M | 414.43 |
 | windows | 2026-11-30 to 2026-12-03 | 8.2 h | 637 | 152 M | 50.50 |
-| **Total** | | 28.8 h | 3,889 | 866 M | 310.44 |
+| **Total** | | 38.9 h | 5,364 | 1,163 M | 464.93 |
 
 </details>
 

@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: cd319df (2026-12-05). The commits up to 2026-12-01 were read by their subjects
+Read through: 2a8e577 (2026-12-05; before that cd319df, the same day). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -160,4 +160,39 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   duration; the fault did not exist.
 - **Next time:** a finding about how a library behaves is reproduced with a test before it goes
   on the task list as a fault; one that was only read is listed as "suspected".
+- **Became a rule:** not yet.
+
+## A test that starts work in the background waits for that work to end
+
+- **Seen:** 2026-12-04, 39b1e5a (one unnamed test of 1274 failed in CI and passed in the next
+  run); and again 2026-12-05, CI red at cd319df (`CoverFlightTest` with
+  `UncaughtExceptionsBeforeTest`, an exception left behind by an earlier test)
+- **What happened:** the second time the cause was found in a test report kept locally:
+  `AlignmentServiceTest` started alignment loops and ended without joining them, so a loop
+  threw into whatever test ran next (3eaa273). The first failure left no report, so its cause
+  is not known; since 8edea92 CI keeps the reports of a failed run.
+- **Next time:** a test that starts a loop, a thread or a service keeps a handle to it and waits
+  for it in `@After`. A failure that goes away on the next run is read in its report before the
+  run is started again.
+- **Became a rule:** not yet (the first case's cause is not known).
+
+## Work that arrives by cherry-pick or rebase passes the task tier again
+
+- **Seen:** 2026-12-05, 12dc283 (Kotlin 2.5.0) and the review fixes 29ce190 to 57ac651
+- **What happened:** the review fixes were written by subagents on branches made before the
+  Kotlin update. Kotlin 2.5 warns about unused return values and the build treats warnings as
+  errors, so after the cherry-picks the build broke three times (21 places, then 2, then 1, the
+  last folded into dea4d7c). The pre-commit hook does not run on a cherry-pick or a rebase.
+- **Next time:** after a cherry-pick or a rebase, `scripts/check.sh task` runs before anything is
+  pushed. A toolchain update lands before subagents branch off, or after their work is in.
+- **Became a rule:** not yet.
+
+## A subagent's worktree shares the repository's git settings
+
+- **Seen:** 2026-12-05 (the review fixes)
+- **What happened:** a subagent in a worktree set `core.hooksPath` to an absolute path of its
+  worktree. The setting is the repository's, so in the main checkout `scripts/check.sh` stopped
+  with exit 2 until it was set back to `.githooks`.
+- **Next time:** a subagent's brief says that it does not change git settings, and after it
+  returns `git config core.hooksPath` still reads `.githooks`.
 - **Became a rule:** not yet.

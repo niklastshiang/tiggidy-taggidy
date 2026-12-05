@@ -58,7 +58,31 @@ Kotlin was not asked about and stays at 95 %.
   `main`, 9 are in two private functions of `models/ffi.rs` that only feed the benchmark, and
   4 need a real model or a file with a codec Symphonia can probe but not decode. This sorting
   is the judgement of the session that wrote the tests, not a measurement.
-- The mutation run is run by hand, after a larger change to the core and before a release:
+- **Before every release, over the files that changed** (owner, 2026-12-05: "1", asked after
+  the run before release 2): a run with `-f` over every file of `core/` changed since the last
+  run; a full run only after a large change to the core. The share stays measured, not
+  blocking. Until then this line said "after a larger change to the core and before a
+  release", written by the session, not decided by the owner.
+- The run before release 2 (2026-12-05, cargo-mutants 27.1.0, `-f` over the five files of the
+  core changed since the second run: `tags/raw.rs`, `tags/write.rs`, `tags/guard.rs`,
+  `audio/mod.rs`, `audio/ffi.rs`; 49 minutes with two jobs): 391 mutants, 20 do not build, 347
+  of the 371 that build caught (93.5 %), 24 missed. New tests and one sharper assertion catch
+  twelve of them, each seen red with its mutant put in by hand: an MP4 box of eight bytes and a `moov` that runs to
+  the end of the file, a file without `moov` as unsupported, not as a failed read, one key per
+  atom, empty FLAC blocks, an `ID3v2` tag of more than 127 bytes and one with a footer in front
+  of a FLAC, a size byte that is not synchsafe, and a FLAC whose frames hold more than its
+  header claims. That makes 359 of 371 (96.8 %). The twelve left, read in the code: five change
+  nothing (`|` for `^` on bits that are zero, twice in `guard.rs` and once in `raw.rs`; a count
+  of 0 added to the counts, in `raw.rs` and `write.rs`, which `guard::missing` reads as absent);
+  `>` for `>=` on a hole of 0 frames in `decode_source` adds nothing; a size of 0 read as
+  `end + at` still reads to the end of the file; the check of an MP4 write's own keys in
+  `write_lyrics_field` is repeated against the file's counts on the next line; `lofty` replaces
+  a `USLT` of the same language and description by itself, so `is_ours` without its `USLT` arm
+  ends the same; the two checks of a decoded buffer's channels are not reached by FLAC, whose
+  decoder already refuses a frame with other channels than the stream's (two tests show it with
+  and without the checks); and the error of a codec without a decoder needs one Symphonia can
+  probe but not decode, as in the second run.
+- The mutation run is run by hand:
   `TMPDIR=~/.cache/cargo-mutants-tmp cargo mutants --workspace -j 1` inside the container, with
   the environment of `scripts/check.sh`. cargo-mutants copies the tree once per job into
   `TMPDIR`; `/tmp` is memory on the owner's computer, and a run with six jobs there was stopped

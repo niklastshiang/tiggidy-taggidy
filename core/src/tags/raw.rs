@@ -430,11 +430,53 @@ mod tests {
         ]
         .concat();
         assert_eq!(read_moov(&mut Cursor::new(wide)).expect("finds"), b"inside");
-        assert!(read_moov(&mut Cursor::new(mdat)).is_err());
+        // Without a moov the file has no fields to check: not a failed read.
+        assert!(matches!(
+            read_moov(&mut Cursor::new(mdat)),
+            Err(TagsError::Unsupported(_))
+        ));
         let short = [&40_u32.to_be_bytes()[..], b"moov", b"cut"].concat();
         assert!(read_moov(&mut Cursor::new(short)).is_err());
         let tiny = [&3_u32.to_be_bytes()[..], b"moov"].concat();
         assert!(read_moov(&mut Cursor::new(tiny)).is_err());
+    }
+
+    #[test]
+    fn an_empty_box_before_the_moov_and_a_moov_to_the_end_of_the_file_are_read() {
+        let empty_then_moov = [mp4_box(*b"free", b""), mp4_box(*b"moov", b"inside")].concat();
+        assert_eq!(
+            read_moov(&mut Cursor::new(empty_then_moov)).expect("finds"),
+            b"inside"
+        );
+        // A size of 0 is "to the end of the file"; here the moov starts behind another box.
+        let to_end = [
+            mp4_box(*b"ftyp", b"M4A "),
+            [&0_u32.to_be_bytes()[..], b"moov", b"inside"].concat(),
+        ]
+        .concat();
+        assert_eq!(
+            read_moov(&mut Cursor::new(to_end)).expect("finds"),
+            b"inside"
+        );
+    }
+
+    #[test]
+    fn every_atom_is_counted_under_a_key_of_its_own() {
+        let keys = [
+            atom_key(&AtomIdent::Fourcc(*b"\xa9nam")),
+            atom_key(&AtomIdent::Fourcc(*b"\xa9ART")),
+            atom_key(&AtomIdent::Freeform {
+                mean: "com.apple.iTunes".into(),
+                name: "MOOD".into(),
+            }),
+            atom_key(&AtomIdent::Freeform {
+                mean: "com.apple.iTunes".into(),
+                name: "BPM".into(),
+            }),
+        ];
+        let distinct: std::collections::BTreeSet<_> = keys.iter().collect();
+        assert_eq!(distinct.len(), keys.len(), "{keys:?}");
+        assert!(keys.iter().all(|key| !key.is_empty()));
     }
 
     #[test]
@@ -493,6 +535,65 @@ mod tests {
             b"second"
         );
         assert!(second_ogg_packet(&mut Cursor::new(b"Ogg?".repeat(8))).is_err());
+    }
+
+    /// A FLAC's metadata as `flac_counts` walks it: the marker, then every block with its header
+    /// (the last one flagged); no audio, which it does not read.
+    fn flac_blocks(id3: &[u8], blocks: &[(u8, &[u8])]) -> Vec<u8> {
+        let mut bytes = [id3, b"fLaC"].concat();
+        for (i, (kind, body)) in blocks.iter().enumerate() {
+            let last = if i + 1 == blocks.len() { 0x80 } else { 0 };
+            let len = u32::try_from(body.len()).expect("small").to_be_bytes();
+            bytes.extend([last | kind, len[1], len[2], len[3]]);
+            bytes.extend_from_slice(body);
+        }
+        bytes
+    }
+
+    fn one_comment(entry: &[u8]) -> Vec<u8> {
+        let len = u32::try_from(entry.len()).expect("small").to_le_bytes();
+        [&0_u32.to_le_bytes()[..], &1_u32.to_le_bytes(), &len, entry].concat()
+    }
+
+    #[test]
+    fn empty_flac_blocks_are_passed_over_and_an_empty_picture_does_not_count() {
+        let comment = one_comment(b"ARTIST=a");
+        let bytes = flac_blocks(
+            b"",
+            &[
+                (0, &[0; 34]),
+                (VORBIS_COMMENT, b""),
+                (FLAC_PICTURE, b""),
+                (FLAC_PICTURE, b"a picture"),
+                (VORBIS_COMMENT, &comment),
+            ],
+        );
+        let counts = flac_counts(&mut Cursor::new(bytes)).expect("reads");
+        assert_eq!(counts.get("ARTIST"), Some(&1));
+        assert_eq!(counts.get(PICTURE), Some(&1));
+    }
+
+    #[test]
+    fn a_flac_behind_an_id3_tag_of_any_size_and_with_a_footer_is_read() {
+        let comment = one_comment(b"ARTIST=a");
+        let blocks: &[(u8, &[u8])] = &[(VORBIS_COMMENT, &comment)];
+        // 200 bytes of tag body: a size above 127, written in two synchsafe bytes (1, 72).
+        let tag = [&b"ID3\x04\0\0\0\0\x01\x48"[..], &[0; 200]].concat();
+        let footer = [
+            &b"ID3\x04\0\x10\0\0\x01\x48"[..],
+            &[0; 200],
+            b"3DI\x04\0\x10\0\0\x01\x48",
+        ]
+        .concat();
+        for id3 in [tag, footer] {
+            let counts = flac_counts(&mut Cursor::new(flac_blocks(&id3, blocks))).expect("reads");
+            assert_eq!(counts.get("ARTIST"), Some(&1));
+        }
+        // A size byte with its high bit set is not synchsafe, even when a stream would follow
+        // where that size points.
+        let mut bad = b"ID3\x04\0\0\0\0\0\x80".to_vec();
+        bad.extend([0; 128]);
+        assert!(flac_counts(&mut Cursor::new(flac_blocks(&bad, blocks))).is_err());
     }
 
     #[test]

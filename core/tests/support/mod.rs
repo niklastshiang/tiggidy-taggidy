@@ -257,6 +257,35 @@ pub fn flac_sine(freq_hz: f64, seconds: f64, rate: u32, channels: u16) -> (Vec<u
     (flac_file(&frames, total, rate, channels), samples)
 }
 
+/// Like `flac_sine`, but STREAMINFO claims `claimed` samples instead of the ones the frames hold,
+/// so every frame decodes and the stream ends cleanly where the claim says otherwise.
+#[must_use]
+pub fn flac_sine_claiming(
+    freq_hz: f64,
+    seconds: f64,
+    rate: u32,
+    channels: u16,
+    claimed: usize,
+) -> Vec<u8> {
+    let (frames, _, _) = flac_sine_frames(freq_hz, seconds, rate, channels);
+    flac_file(&frames, claimed, rate, channels)
+}
+
+/// Like `flac_sine` in stereo, but frame number `mono` is a mono frame (one channel in its header
+/// and one subframe), a frame whose channels are not the stream's. Each frame keeps its CRCs.
+#[must_use]
+pub fn flac_sine_stereo_with_a_mono_frame(
+    freq_hz: f64,
+    seconds: f64,
+    rate: u32,
+    mono: usize,
+) -> Vec<u8> {
+    let (mut frames, _, total) = flac_sine_frames(freq_hz, seconds, rate, 2);
+    let (mono_frames, _, _) = flac_sine_frames(freq_hz, seconds, rate, 1);
+    frames[mono].clone_from(&mono_frames[mono]);
+    flac_file(&frames, total, rate, 2)
+}
+
 /// Like `flac_sine`, but one byte inside the audio of frame number `damaged` is flipped, so its
 /// CRC-16 no longer matches. The returned samples are those of the undamaged file.
 #[must_use]
@@ -707,6 +736,8 @@ fn every_builder_builds_a_file() {
         flac_sine(440.0, 0.1, 8000, 1).0,
         flac_sine_damaged(440.0, 0.1, 8000, 2, 0).0,
         flac_claiming(8000),
+        flac_sine_claiming(440.0, 0.1, 8000, 1, 800),
+        flac_sine_stereo_with_a_mono_frame(440.0, 1.0, 8000, 1),
         ogg_vorbis(),
         opus(),
         speex(),

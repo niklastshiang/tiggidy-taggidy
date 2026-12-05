@@ -2607,7 +2607,13 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
 - [ ] Release 3 (owner, 2026-12-05): the module `cover`, intent in `docs/intent/cover.md`
       (confirmed). Sources evaluated (`docs/cover-sources.md`) and decided by the owner: the
       Cover Art Archive only, COV by hand, a picture from a file. Next: `SPEC-cover.md`.
-- [ ] Phone steps with the release APK of release 2 (Pixel 6, GrapheneOS, Android 17;
+- [x] Lessons read through to 2a8e577: three entries (a test waits for the work it starts; a
+      cherry-pick or rebase passes the task tier again; a subagent's worktree shares the git
+      settings).
+- [x] Mutation run over the files changed since the second run (owner, 2026-12-05: "1", before
+      every release over the changed files): 347 of 371 caught; new tests for twelve, 359 of 371
+      (96.8 %); the other twelve named in ADR 0010.
+- [x] Phone steps with the release APK of release 2 (Pixel 6, GrapheneOS, Android 17;
       2026-12-05, the APK built from the working tree with `tiggidy.version=2`, signed, the
       certificate's digest as in ADR 0006):
   - [x] Install over release 1 (GitHub's APK, set up by the owner, two settings and the cover
@@ -2632,3 +2638,30 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
         not stay pending.
   - [x] Owner: with some 730 songs the list "scrollt stabil", also while the app wrote lyrics
         into the copies (SPEC-expressive-look 6).
+  - [x] With the system's animations off (the three scales at 0): nothing moves; the wave of
+        the progress card stands still (owner). Folding "Existing songs" felt like about one
+        second while the big lyrics run wrote a song every two seconds; measured afterwards:
+        the list changes some 0.15 s after the tap, no frame over 23 ms, no skipped frame;
+        the owner: "ist glaub schneller" once the run had slowed. Not a fault of release 2.
+        (Mood and BPM showing again was the owner's own setting.)
+  - [x] Settings (owner): colours switched; "Delete undo data" emptied the store (323 kB again
+        a few minutes later, from the writes of the running lyrics run); "Delete models" and
+        "Download" brought both models back ("Ready", `ModelDownload` SUCCESS at 12:52).
+- [ ] Seen in the phone's log during the big run, once per write (179 of 181): MediaProvider
+      logs `RecoverableSecurityException: ng.tshia.tiggidytaggidy has no access to
+      content://media/external_primary/audio/media`, after "Ignoring mutation of date_expires".
+      Every write still ended WRITTEN, and the `.lrc` files are whole and published
+      (`is_pending=0`, owned by the app). To find which call of `Library` causes it (likely the
+      step around the `.lrc`'s pending insert, `Library.kt:483`-`494`) and whether it costs
+      anything; not a blocker for release 2.
+  - [x] Network (2026-12-05, during the big run and after the models' download): the app's
+        sockets (uid from `/proc/net/tcp6`, sampled 40 s) went to `2606:4700:3033::6815:d74`
+        (lrclib.net, Cloudflare) and `35.181.67.163` (`us.aws.cdn.hf.co`, where huggingface.co
+        redirects the pinned model files); nothing else. The code names only these two hosts.
+  - [x] The 697 copies removed from the phone again (`Music/TiggidyLast/`, volume scanned).
+  - [x] Fresh install (uninstalled with the owner's yes, then the release APK, versionName 2,
+        versionCode 3): the seven setup steps, the models downloaded ("Geladen"), the list with
+        35 existing songs, no crash in the log. The scan screen was gone too fast with 35 songs
+        to see its loading indicator; that rule rests on `ScanScreenTest`.
+  - [ ] Not done by hand: "Synchronise now" unplugged and its stop at 20 % (the battery stood
+        at 98 to 100 %); covered by the JVM tests, named in the release notes.

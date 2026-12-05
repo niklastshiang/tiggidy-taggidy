@@ -66,6 +66,20 @@ fn a_flac_that_claims_more_than_it_holds_is_not_complete() {
 }
 
 #[test]
+fn a_flac_whose_frames_hold_more_than_its_header_claims_is_not_complete() {
+    // Every frame decodes and the stream ends cleanly; only the claim tells that the frames are
+    // not the ones the header announced (three seconds held, one claimed).
+    let bytes = support::flac_sine_claiming(440.0, 3.0, 44_100, 2, 44_100);
+    assert_eq!(of(bytes), Completeness::Incomplete);
+}
+
+#[test]
+fn a_flac_frame_with_other_channels_than_the_stream_is_not_complete() {
+    let bytes = support::flac_sine_stereo_with_a_mono_frame(440.0, 3.0, 44_100, 5);
+    assert_eq!(of(bytes), Completeness::Incomplete);
+}
+
+#[test]
 fn a_flac_whose_tag_grew_past_its_padding_is_still_complete() {
     // The write the settling has to tell apart from a fragment: lofty rewrites the whole file.
     let mut cursor = Cursor::new(whole_flac());
