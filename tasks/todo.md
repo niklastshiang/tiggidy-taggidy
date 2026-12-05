@@ -2557,7 +2557,7 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       after "Delete app data" and the song view of a song being aligned, screenshots read.
 - [ ] Code review since release 1 (fresh-context subagent, `1..cd319df`; verdict: changes
       needed). Each finding below was read in the code here before it was listed.
-  - [ ] **1. An interrupted write can leave a truncated song that the start takes for whole.**
+  - [x] **1. An interrupted write can leave a truncated song that the start takes for whole.**
         `lofty` writes a FLAC whose new metadata does not fit its padding with `splice` (the rest
         of the file is written again); the undo truncates the song and writes the file before.
         A process that dies in between leaves a fragment; `isWhole` compares codec, sample rate,
@@ -2568,16 +2568,27 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
         decoding**: a file that equals the state before or after the write byte for byte is
         whole; otherwise it is decoded to its end, and only complete audio is whole; anything
         else gets the copy. An undo is not made while a safety row of its song is open.
-  - [ ] **2. The undo sweep can delete a part that is being stored** (`sweep` at every start of
+        Done (29ce190, fresh-context subagent; diff read before it was taken over): the row keeps
+        both checksums, `audio_completeness` in the core decodes, `takeBack` settles first or
+        answers BUSY. Over the owner's 1,797 files (CLAUDE.md, "Files from elsewhere"): no file
+        cut to 60 % counts as whole; 27 files with broken frames (ffmpeg agrees) count as not
+        whole, recorded in SPEC-library.
+  - [x] **2. The undo sweep can delete a part that is being stored** (`sweep` at every start of
         the app, the job and the service, `record` stores the part before its row, no shared
-        lock); "Delete undo data" races the same way.
-  - [ ] 3. A process that dies right after an undo wrote, before its stamp is kept, leaves the
-        song to be written again by the next run.
-  - [ ] 4. "Not during work" is checked once, at the start of an undo; a run that starts during
-        it is not kept off the song (suspected by reading).
-  - [ ] Smaller: `scripts/check.sh` full takes `app-release*.apk` as two arguments when a signed
-        and an old unsigned APK both exist; after a failed step (NO_ROOM) a copy that cannot be
-        written back leaves a written file without its step.
+        lock); "Delete undo data" races the same way. Done (2f5d74e): one lock for record,
+        sweep and clear; the undo's file before gets its row in the step that builds it.
+  - [x] 3. A process that dies right after an undo wrote, before its stamp is kept, leaves the
+        song to be written again by the next run. Done (dea4d7c): the memory learns of the undo
+        before the file changes (a placeholder stamp the job's next read settles). Known risk,
+        in SPEC-undo 9: a change from outside between the death and the next run is taken for
+        the undo's, and the song is left alone until Retry.
+  - [x] 4. "Not during work" is checked once, at the start of an undo; a run that starts during
+        it is not kept off the song (suspected by reading; the test showed it). Done (57ac651):
+        the song is claimed for the whole undo; a run skips it as when room is short.
+  - [x] Smaller: `scripts/check.sh` full takes `app-release*.apk` as two arguments when a signed
+        and an old unsigned APK both exist. Done (c619e5f), made to fail once as CI runs it.
+  - [ ] Smaller, open: after a failed step (NO_ROOM) a copy that cannot be written back leaves a
+        written file without its step.
 - [ ] CI on `main` red at cd319df: `CoverFlightTest.aPictureIsCutToTheSquareInItsMiddle` with
       `UncaughtExceptionsBeforeTest`, an exception left behind by an earlier test; the second
       time a single test failed this way (see 39b1e5a).

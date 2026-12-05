@@ -199,6 +199,13 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
     Who can change the file between the write and the settling: the app's write, its writing
     back and its undo (they leave the bytes of a checksum, or a fragment when the process died),
     another app and the user (their file decodes whole and stays).
+    Over real files (2026-12-05, the owner's local music, 1,797 files, in memory): every file
+    cut to 60 % was not whole by decoding, or could not be told and fell to the comparison (194
+    MP3 without Xing, 3 Opus); after a lyrics write every file had the verdict it had before.
+    27 files untouched since download (17 FLAC, 9 MP3, 1 M4A) do not decode to their end, and
+    ffmpeg finds the same broken frames in each: for these a settling that the checksums cannot
+    decide writes the copy back, which is the same damaged file, so nothing is lost but the
+    lyrics of the write.
   - A row whose song the media index does not show belongs to a deleted song only while the
     app holds `READ_MEDIA_AUDIO`: then row and copy go. Without the permission the index
     answers nothing for every song, so nothing is settled and rows and copies stay until the
