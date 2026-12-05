@@ -279,7 +279,7 @@
     <string name="song_undo_no_room">Not enough storage to take the change back.</string>
     <string name="song_undo_failed">Could not be taken back.</string>
     <string name="song_undo_busy">The app is working on songs right now. Try again afterwards.</string>
-    <string name="song_quality_good">Good</string>
+    <string name="song_quality_good">Top</string>
     <string name="song_quality_ok">OK</string>
     <string name="song_quality_low">Low</string>
     <string name="song_quality_show">Show details</string>

@@ -100,7 +100,7 @@ class SongScreenTest {
         compose.onNodeWithText("38 lines, 37 timed").assertExists()
         compose.onNodeWithText("Synced lyrics").assertExists()
         compose.onNodeWithText("Quality").assertExists()
-        compose.onNodeWithText("Good").assertExists()
+        compose.onNodeWithText("Top").assertExists()
         compose.onNodeWithText(" · FLAC 16 bit / 44.1 kHz").assertExists()
         compose.onNodeWithText("Damage and upscaled transcodes: not checked yet").assertExists()
         compose.onAllNodesWithText("Retry").assertCountEquals(0)
@@ -347,7 +347,7 @@ class SongScreenTest {
         compose.onAllNodesWithText("Fehlt").assertCountEquals(3)
         compose.onNodeWithText("Nichts gefunden · neue Suche am 9. Dez.").assertExists()
         compose.onNodeWithText("Nochmal versuchen").assertExists()
-        compose.onNodeWithText("Gut").assertExists()
+        compose.onNodeWithText("Top").assertExists()
         compose
             .onNodeWithText("Beschädigung und hochgerechnete Transcodes: noch nicht geprüft")
             .assertExists()

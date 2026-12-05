@@ -279,7 +279,7 @@
     <string name="song_undo_no_room">Nicht genug Speicher, um die Änderung zurückzunehmen.</string>
     <string name="song_undo_failed">Ließ sich nicht zurücknehmen.</string>
     <string name="song_undo_busy">Die App arbeitet gerade an Songs. Versuch es danach noch einmal.</string>
-    <string name="song_quality_good">Gut</string>
+    <string name="song_quality_good">Top</string>
     <string name="song_quality_ok">OK</string>
     <string name="song_quality_low">Niedrig</string>
     <string name="song_quality_show">Details anzeigen</string>

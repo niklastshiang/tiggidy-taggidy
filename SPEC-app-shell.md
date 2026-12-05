@@ -103,7 +103,9 @@ Top to bottom: the cover, as large as the width allows; the tags (title, artist,
 artist, year, track number, genre, mood, BPM, and the lyrics state with the synced lines in a part
 that unfolds); the song's quality: one card tinted softly in the light's colour (green, yellow,
 red; owner, 2026-12-02: the whole box instead of a traffic-light symbol, not aggressive), with the
-word in that colour and one line ("Good · FLAC 16 bit / 44.1 kHz", "Low · MP3 128 kbps"),
+word in that colour and one line ("Top · FLAC 16 bit / 44.1 kHz", "Low · MP3 128 kbps";
+the green word is "Top" in both languages since 2026-12-05, owner: "Gut" sounded as if there
+were room above it, and green is the highest light),
 unfolding to the details (format, codec, bitrate, sample rate, bit depth,
 channels, duration, file size, path) and "Damage and upscaled transcodes: not checked yet". A
 missing item of the bar is marked as in the list. "Retry" shows for a song whose lyrics state is
