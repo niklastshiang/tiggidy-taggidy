@@ -495,3 +495,36 @@ fn a_foreign_sylt_stays_next_to_ours() {
     let after = write(bytes).expect("writes");
     assert_eq!(ids(&after).iter().filter(|id| *id == "SYLT").count(), 2);
 }
+
+/// An AAC (ADTS) file behind an `ID3v2.4` tag of `frames`.
+fn aac_with_id3(frames: &[(&str, &[u8])]) -> Vec<u8> {
+    let with_mp3 = support::mp3_with_id3(4, frames, 0);
+    let tag = &with_mp3[..with_mp3.len() - support::mp3().len()];
+    [tag, &support::aac()].concat()
+}
+
+/// Finding E of the second review said that a raw AAC whose tag gets smaller by the write reads
+/// shorter afterwards and fails the app's check, which lets the duration only grow. It does not:
+/// `lofty` estimates the duration from the file's size less the body of the tag in front, so
+/// only the 10 bytes of a tag's header count as audio, and those come only with a first tag.
+#[test]
+fn a_raw_aac_whose_tag_gets_smaller_keeps_its_duration() {
+    use tiggidy_core::tags::read_song_details_from;
+    let duration = |bytes: &[u8]| {
+        read_song_details_from(&mut Cursor::new(bytes.to_vec()))
+            .expect("reads")
+            .tags
+            .duration_ms
+    };
+    let long = [
+        &[3_u8][..],
+        b"und",
+        &[0],
+        "[00:01.00]la\n".repeat(400).as_bytes(),
+    ]
+    .concat();
+    let bytes = aac_with_id3(&[("USLT", &long)]);
+    let written = write(bytes.clone()).expect("writes");
+    assert!(written.len() < bytes.len());
+    assert_eq!(duration(&written), duration(&bytes));
+}

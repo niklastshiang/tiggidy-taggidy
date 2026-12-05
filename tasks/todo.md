@@ -1960,8 +1960,17 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
           sink's `DONE` only (a skipped song may never have been read), and after a finished
           song three errors in a row no longer end the run. Not on the phone: no file there
           gives an I/O error on demand.
-    - [ ] E. A raw AAC file whose tag gets smaller by the write fails the check (the duration
+    - [x] E. A raw AAC file whose tag gets smaller by the write fails the check (the duration
           `lofty` estimates may only grow); the song is then `failed`, its file as before.
+          **Checked 2026-12-05: not a fault.** `lofty` 0.25.5 (`aac/read.rs`) takes the body of
+          each tag in front off the file's size before it estimates the duration; only the 10
+          bytes of a tag's header count as audio, and those come only with a first tag. A tag
+          that gets smaller leaves the duration as it was
+          (`a_raw_aac_whose_tag_gets_smaller_keeps_its_duration`, a guard, green at once).
+          Seen on the way: an AAC with two `ID3v2` tags in front keeps both after the write,
+          `lofty` writes into the first only, and the second one's old lyrics read back first.
+          The app's check after the write finds the lyrics wrong, writes the copy back and the
+          song is `failed`; nothing is lost. Not fixed (such files are rare), for the owner.
     - [x] F. `core/src/tags/guard.rs`: the count of the app's own `SYLT` reads the byte after
           the language as a description; no loss is known, no test covers the branch.
           **Fixed 2026-12-05:** in a `SYLT` the description is read after the timestamp format
