@@ -282,3 +282,22 @@ fn the_instrumental_line_marks_an_instrumental() {
         assert!(tags.lyrics.synced.is_some());
     }
 }
+
+/// A raw `USLT` body: Latin-1, English, the description, the text.
+fn uslt_body(description: &str, text: &str) -> Vec<u8> {
+    let mut body = vec![0];
+    body.extend_from_slice(b"eng");
+    body.extend_from_slice(description.as_bytes());
+    body.push(0);
+    body.extend_from_slice(text.as_bytes());
+    body
+}
+
+#[test]
+fn a_file_with_only_a_blank_uslt_frame_has_no_plain_lyrics() {
+    let blank = uslt_body("a", "  ");
+    let bytes = support::mp3_with_id3(4, &[("USLT", &blank)], 32);
+    let tags = read(bytes).expect("readable");
+    assert_eq!(tags.lyrics.plain, None);
+    assert_eq!(tags.lyrics.synced, None);
+}

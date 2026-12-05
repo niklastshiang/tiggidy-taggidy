@@ -96,6 +96,15 @@ fn an_empty_song_misses_every_item() {
 }
 
 #[test]
+fn a_bpm_of_zero_is_no_bpm() {
+    let mut song = complete();
+    song.bpm = Some(0);
+    assert_eq!(state(&song, true, BarItem::Bpm), ItemState::Missing);
+    song.bpm = Some(1);
+    assert_eq!(state(&song, true, BarItem::Bpm), ItemState::Met);
+}
+
+#[test]
 fn only_chosen_items_count() {
     let mut song = complete();
     song.mood = None;

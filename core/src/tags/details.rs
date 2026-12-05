@@ -196,6 +196,7 @@ fn mp4_codec<R: Read + Seek>(reader: &mut R) -> Codec {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use proptest::prelude::*;
 
     #[test]
     fn year_from_years_and_dates() {
@@ -218,6 +219,39 @@ mod tests {
         assert_eq!(bpm_of(None, Some("NaN")), None);
         assert_eq!(bpm_of(None, Some("1e12")), None);
         assert_eq!(bpm_of(None, None), None);
+    }
+
+    #[test]
+    fn bpm_bounds_are_exact() {
+        assert_eq!(bpm_of(None, Some("0.5")), Some(1));
+        assert_eq!(bpm_of(None, Some("0.49")), None);
+        assert_eq!(bpm_of(Some("1"), None), Some(1));
+        assert_eq!(bpm_of(Some("4294967295"), None), Some(u32::MAX));
+        assert_eq!(bpm_of(None, Some("4294967294.0")), Some(4_294_967_294));
+        assert_eq!(bpm_of(None, Some("4294967295.0")), None);
+        assert_eq!(bpm_of(None, Some("inf")), None);
+        assert_eq!(bpm_of(Some(" 90 "), Some("100")), Some(90));
+    }
+
+    proptest! {
+        /// A positive integer BPM always wins; else a decimal in range is rounded; else nothing.
+        #[test]
+        fn bpm_follows_its_rule(
+            integer in proptest::option::of(0_u32..=u32::MAX),
+            decimal in proptest::option::of(-10.0_f64..5.0e9),
+        ) {
+            let integer_text = integer.map(|n| n.to_string());
+            let decimal_text = decimal.map(|d| format!("{d}"));
+            let got = bpm_of(integer_text.as_deref(), decimal_text.as_deref());
+            let from_decimal = decimal
+                .filter(|d| *d >= 0.5 && *d < f64::from(u32::MAX))
+                .map(|d| format!("{:.0}", d.round()).parse::<u32>().expect("in range"));
+            let expected = match integer {
+                Some(n) if n > 0 => Some(n),
+                _ => from_decimal,
+            };
+            prop_assert_eq!(got, expected);
+        }
     }
 
     #[test]

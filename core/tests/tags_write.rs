@@ -617,3 +617,52 @@ fn id3v2_formats_keep_a_uslt_in_another_language_and_only_mp3_gets_a_sylt() {
         1
     );
 }
+
+#[test]
+fn a_speex_file_gets_its_lyrics_field_and_keeps_its_other_comments() {
+    use lofty::ogg::SpeexFile;
+    let mut speex = SpeexFile::read_from(&mut Cursor::new(support::speex()), ParseOptions::new())
+        .expect("a Speex file");
+    speex
+        .vorbis_comments_mut()
+        .push("ARTIST".to_owned(), "Someone".to_owned());
+    speex
+        .vorbis_comments_mut()
+        .push("LYRICS".to_owned(), "old".to_owned());
+    let mut cursor = Cursor::new(support::speex());
+    speex
+        .save_to(&mut cursor, WriteOptions::default())
+        .expect("saves");
+    let bytes = written(cursor.into_inner(), &two_lines());
+    let file = SpeexFile::read_from(&mut Cursor::new(bytes.clone()), ParseOptions::new())
+        .expect("still Speex");
+    let comments = file.vorbis_comments();
+    assert_eq!(comments.get("LYRICS"), Some(LRC));
+    assert_eq!(comments.get("ARTIST"), Some("Someone"));
+    assert_eq!(synced(bytes), Some(two_lines()));
+}
+
+#[test]
+fn several_lyrics_items_in_any_case_are_replaced_by_one() {
+    use lofty::ogg::VorbisFile;
+    let mut file =
+        VorbisFile::read_from(&mut Cursor::new(support::ogg_vorbis()), ParseOptions::new())
+            .expect("an Ogg Vorbis file");
+    let comments = file.vorbis_comments_mut();
+    comments.push("LYRICS".to_owned(), "first".to_owned());
+    comments.push("lyrics".to_owned(), "second".to_owned());
+    comments.push("TITLE".to_owned(), "Title".to_owned());
+    let mut cursor = Cursor::new(support::ogg_vorbis());
+    file.save_to(&mut cursor, WriteOptions::default())
+        .expect("saves");
+    let bytes = written(cursor.into_inner(), &two_lines());
+    let file = VorbisFile::read_from(&mut Cursor::new(bytes), ParseOptions::new()).expect("Ogg");
+    let lyrics: Vec<&str> = file
+        .vorbis_comments()
+        .items()
+        .filter(|(key, _)| key.eq_ignore_ascii_case("LYRICS"))
+        .map(|(_, value)| value)
+        .collect();
+    assert_eq!(lyrics, vec![LRC]);
+    assert_eq!(file.vorbis_comments().get("TITLE"), Some("Title"));
+}

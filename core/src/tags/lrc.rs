@@ -166,6 +166,19 @@ mod tests {
     use super::*;
     use proptest::prelude::*;
 
+    #[test]
+    fn a_header_has_an_alphabetic_key_and_digits_are_digits() {
+        assert_eq!(header("[ti:Title]"), Some(("ti", "Title")));
+        assert_eq!(header("[:x]"), None);
+        assert_eq!(header("[a1:x]"), None);
+        assert_eq!(header("[00:01]"), None);
+        assert_eq!(digits("42"), Some(42));
+        assert_eq!(digits(""), None);
+        assert_eq!(digits("+5"), None);
+        assert_eq!(digits("4x"), None);
+        assert_eq!(digits("99999999999999999999999"), None);
+    }
+
     fn timed(ms: u32, text: &str) -> TimedLine {
         TimedLine {
             start_ms: Some(ms),

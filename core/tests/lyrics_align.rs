@@ -364,6 +364,33 @@ fn each_piece_is_normalised_to_zero_mean_and_unit_variance() {
 }
 
 #[test]
+fn a_silent_piece_reaches_the_network_as_zeros_not_as_nan() {
+    let speech = script();
+    let seen = Rc::clone(&speech.seen);
+    let progress = recorder(None);
+    let silent = Pcm {
+        samples: vec![0.0; TWELVE_SECONDS * 2],
+        rate: 44_100,
+        channels: 2,
+    };
+    // Whether silence aligns is not the question; what the network is handed is.
+    let _ = align_decoded(
+        silent,
+        0,
+        &lines(TEXT),
+        Echo::new(),
+        || Ok(speech),
+        &progress,
+        &progress.token,
+    );
+    let seen = seen.borrow();
+    assert!(!seen.is_empty());
+    for (mean, var) in seen.iter() {
+        assert!(*mean == 0.0 && *var == 0.0, "mean {mean}, variance {var}");
+    }
+}
+
+#[test]
 fn cancel_between_windows_stops_before_the_next_window() {
     let progress = recorder(Some(1));
     let result = run(0, &progress);

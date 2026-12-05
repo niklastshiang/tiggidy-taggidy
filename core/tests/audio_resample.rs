@@ -186,6 +186,22 @@ fn empty_input_gives_empty_output() {
 }
 
 #[test]
+fn a_rate_or_channel_count_of_zero_is_refused_whichever_it_is() {
+    for (rate, to_rate, channels) in [(0, 16_000, 1), (44_100, 0, 1), (44_100, 16_000, 0)] {
+        let pcm = Pcm {
+            samples: vec![0.0; 100],
+            rate,
+            channels,
+        };
+        let result = resample(pcm, to_rate);
+        assert!(
+            matches!(&result, Err(AudioError::Unreadable(why)) if why.contains("is 0")),
+            "{rate} to {to_rate} with {channels} channels: {result:?}"
+        );
+    }
+}
+
+#[test]
 fn decode_converts_a_stereo_flac_to_speech() {
     let (bytes, _) = support::flac_sine(440.0, 1.0, 44_100, 2);
     let decoded = decode(Cursor::new(bytes), Some("flac"), Target::Speech).expect("decodes");

@@ -355,6 +355,39 @@ pub fn ogg_vorbis() -> Vec<u8> {
     ])
 }
 
+/// One second of mono 44.1 kHz Speex: the 80-byte header, an empty comment block, then one audio
+/// page whose granule position (44100 samples) gives the duration.
+#[must_use]
+pub fn speex() -> Vec<u8> {
+    let word = |n: u32| n.to_le_bytes();
+    let mut version = b"1.2".to_vec();
+    version.resize(20, 0);
+    let head = cat(&[
+        b"Speex   ",
+        &version,
+        &word(1),      // header version
+        &word(80),     // header size
+        &word(44_100), // rate
+        &word(1),      // wide-band mode
+        &word(4),      // mode bitstream version
+        &word(1),      // channels
+        &[0xFF; 4],    // bitrate: unknown (-1)
+        &word(640),    // frame size
+        &word(0),      // not variable bitrate
+        &word(1),      // frames per packet
+        &word(0),      // extra headers
+        &word(0),
+        &word(0),
+    ]);
+    let comments = empty_comments(b"");
+    let audio = [0_u8; 8];
+    cat(&[
+        &ogg_page(0x02, 0, 0, &[&head]),
+        &ogg_page(0x00, 0, 1, &[&comments]),
+        &ogg_page(0x04, 44_100, 2, &[&audio]),
+    ])
+}
+
 /// One second of mono Opus: `OpusHead`, `OpusTags`, then one audio page whose granule position
 /// (48 kHz clock) gives the duration.
 #[must_use]
@@ -606,6 +639,7 @@ fn every_builder_builds_a_file() {
         flac_claiming(8000),
         ogg_vorbis(),
         opus(),
+        speex(),
         mp4(),
         aac(),
     ];

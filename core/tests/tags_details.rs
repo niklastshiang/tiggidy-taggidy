@@ -207,6 +207,28 @@ fn a_jpeg_cover_is_measured() {
 }
 
 #[test]
+fn a_cover_is_measured_only_when_both_sides_are_known() {
+    for (width, height, expected) in [
+        (0, 5, (None, None)),
+        (5, 0, (None, None)),
+        (0, 0, (None, None)),
+        (1, 1, (Some(1), Some(1))),
+        (1, 7, (Some(1), Some(7))),
+    ] {
+        let bytes = tagged(support::flac(), FileType::Flac, |tag| {
+            tag.push_picture(picture(
+                PictureType::CoverFront,
+                MimeType::Png,
+                png(width, height),
+            ));
+        });
+        let cover = read(bytes).expect("readable").cover.expect("a cover");
+        assert_eq!((cover.width, cover.height), expected, "{width}x{height}");
+        assert_eq!(cover.mime.as_deref(), Some("image/png"));
+    }
+}
+
+#[test]
 fn the_front_cover_wins_over_an_earlier_picture() {
     let bytes = tagged(support::flac(), FileType::Flac, |tag| {
         tag.push_picture(picture(PictureType::Artist, MimeType::Png, png(300, 300)));

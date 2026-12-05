@@ -113,4 +113,12 @@ mod tests {
         let error = duplicate(-1).expect_err("refused");
         assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
     }
+
+    #[test]
+    fn descriptor_zero_is_a_number_like_any_other() {
+        // Whether the test process has a standard input open or not, zero is not "negative".
+        if let Err(error) = duplicate(0) {
+            assert_ne!(error.kind(), io::ErrorKind::InvalidInput);
+        }
+    }
 }

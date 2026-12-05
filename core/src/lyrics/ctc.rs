@@ -301,6 +301,7 @@ pub fn frame_to_ms(piece_frames: &[usize], frame: usize) -> Option<u64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use proptest::prelude::*;
 
     /// Emissions where, per frame, `likely[t]` has probability ~0.9 (the rest share the rest).
     fn peaked(likely: &[usize]) -> Emissions {
@@ -315,6 +316,10 @@ mod tests {
         Emissions::from_rows(data).unwrap()
     }
 
+    const PIN_TWO: [(usize, usize); 2] = [(0, 1), (1, 6)];
+    const PIN_REPEAT: [(usize, usize); 3] = [(0, 1), (2, 3), (3, 6)];
+    const PIN_ONE: [(usize, usize); 1] = [(0, 3)];
+    const PINNED_CHECKSUM: u64 = 11_416_612_945_489_468_349;
     const A: usize = 1;
     const N: usize = 4;
     const T: usize = 7;
@@ -460,5 +465,92 @@ mod tests {
                 .to_string()
                 .contains("too few")
         );
+    }
+
+    fn uniform(frames: usize) -> Emissions {
+        Emissions::from_rows(vec![-3.0; frames * EMISSION_LABELS]).unwrap()
+    }
+
+    #[test]
+    fn trailing_blank_frames_do_not_stretch_the_last_token() {
+        let em = peaked(&[A, BLANK, BLANK]);
+        let spans = forced_align(&em, &[A]).unwrap();
+        assert_eq!((spans[0].start, spans[0].end), (0, 1));
+        let em = peaked(&[BLANK, A, BLANK, BLANK, N, BLANK]);
+        let spans = forced_align(&em, &[A, N]).unwrap();
+        assert_eq!((spans[0].start, spans[0].end), (1, 2));
+        assert_eq!((spans[1].start, spans[1].end), (4, 5));
+    }
+
+    #[test]
+    fn ties_are_broken_as_torchaudio_does() {
+        // Every path scores the same: a tie everywhere, so these are the tie-breaking rules.
+        let spans = forced_align(&uniform(6), &[A, N]).unwrap();
+        let got: Vec<(usize, usize)> = spans.iter().map(|s| (s.start, s.end)).collect();
+        assert_eq!(got, PIN_TWO);
+        let spans = forced_align(&uniform(6), &[A, A, N]).unwrap();
+        let got: Vec<(usize, usize)> = spans.iter().map(|s| (s.start, s.end)).collect();
+        assert_eq!(got, PIN_REPEAT);
+        let spans = forced_align(&uniform(3), &[A]).unwrap();
+        let got: Vec<(usize, usize)> = spans.iter().map(|s| (s.start, s.end)).collect();
+        assert_eq!(got, PIN_ONE);
+    }
+
+    proptest! {
+        /// Whatever the (tie-prone) emissions: one span per token, inside the frames, in order,
+        /// never overlapping, with a blank frame between equal neighbours, scores in (0, 1].
+        #[test]
+        fn alignments_are_ordered_and_inside_the_frames(
+            tokens in proptest::collection::vec(1..EMISSION_LABELS, 1..8),
+            extra in 0_usize..6,
+            seed in proptest::collection::vec(0_i8..4, 1..2000),
+        ) {
+            let frames = frames_needed(&tokens) + extra;
+            let data: Vec<f32> = (0..frames * EMISSION_LABELS)
+                .map(|i| -f32::from(seed[i % seed.len()]))
+                .collect();
+            let em = Emissions::from_rows(data).unwrap();
+            let spans = forced_align(&em, &tokens).unwrap();
+            prop_assert_eq!(spans.len(), tokens.len());
+            for span in &spans {
+                prop_assert!(span.start < span.end && span.end <= frames);
+                prop_assert!(span.score > 0.0 && span.score <= 1.0 + 1e-9);
+            }
+            for (pair, tokens) in spans.windows(2).zip(tokens.windows(2)) {
+                let gap = usize::from(tokens[0] == tokens[1]);
+                prop_assert!(pair[0].end + gap <= pair[1].start);
+            }
+        }
+    }
+
+    #[test]
+    fn many_small_tie_ridden_cases_keep_their_alignments() {
+        // Emissions of 0, -1 and -2 tie constantly, so the tie-breaking rules decide every
+        // alignment; the checksum pins what the rules (the strict comparisons of torchaudio's
+        // `forced_align`) give today.
+        let mut state = 7_u32;
+        let mut next = move |n: u32| {
+            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            (state >> 16) % n
+        };
+        let mut checksum = 0_u64;
+        for _ in 0..300 {
+            let tokens: Vec<usize> = (0..=next(5))
+                .map(|_| 1 + usize::try_from(next(3)).unwrap())
+                .collect();
+            let frames = frames_needed(&tokens) + usize::try_from(next(5)).unwrap();
+            let data: Vec<f32> = (0..frames * EMISSION_LABELS)
+                .map(|_| -f32::from(u8::try_from(next(3)).unwrap()))
+                .collect();
+            let spans = forced_align(&Emissions::from_rows(data).unwrap(), &tokens).unwrap();
+            for span in spans {
+                for part in [span.start, span.end] {
+                    checksum = checksum
+                        .wrapping_mul(1_000_003)
+                        .wrapping_add(part as u64 + 1);
+                }
+            }
+        }
+        assert_eq!(checksum, PINNED_CHECKSUM);
     }
 }

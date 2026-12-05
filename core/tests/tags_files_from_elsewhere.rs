@@ -53,6 +53,12 @@ fn an_mp3_with_a_thousand_zero_bytes_behind_its_tag_is_read() {
 }
 
 #[test]
+fn an_mp3_with_sixty_thousand_zero_bytes_behind_its_tag_is_read() {
+    let tags = read_tags_from(&mut Cursor::new(mp3_with_junk(60_000))).expect("read");
+    assert_eq!(tags.title.as_deref(), Some("Title"));
+}
+
+#[test]
 fn an_mp3_with_zero_bytes_behind_its_tag_is_written_and_what_follows_the_tag_stays() {
     let before = mp3_with_junk(1044);
     let rest = before[tag_len(&before)..].to_vec();

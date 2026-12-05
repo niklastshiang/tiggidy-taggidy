@@ -316,3 +316,114 @@ fn outputs_are_told_apart_by_rank() {
     .expect_err("short data");
     assert!(matches!(err, SeparateError::Output(_)));
 }
+
+/// The spectrogram value (re, im) of one bin of one network frame, computed straight from the
+/// definition: the window's samples from `t * HOP - 1536` (reflected at both ends), a periodic
+/// Hann window, a DFT of 4096 points, scaled by 1/64.
+fn reference_bin(x: &[f32], t: usize, bin: usize) -> (f64, f64) {
+    let last = i64::try_from(x.len() - 1).expect("fits");
+    let (mut re, mut im) = (0.0_f64, 0.0_f64);
+    for k in 0..4096_usize {
+        let mut at = i64::try_from(t * 1024 + k).expect("fits") - 1536;
+        if at < 0 {
+            at = -at;
+        }
+        if at > last {
+            at = 2 * last - at;
+        }
+        let sample = f64::from(x[usize::try_from(at).expect("inside")]);
+        let phase = std::f64::consts::TAU * f64::from(u32::try_from(k).expect("fits")) / 4096.0;
+        let window = 0.5 - 0.5 * phase.cos();
+        let angle = phase * f64::from(u32::try_from(bin).expect("fits"));
+        re += sample * window * angle.cos();
+        im -= sample * window * angle.sin();
+    }
+    (re / 64.0, im / 64.0)
+}
+
+#[test]
+fn every_frame_is_the_windowed_transform_of_the_reflected_signal() {
+    let x = noise(SEGMENT, 11);
+    let mut stft = Stft::new();
+    let mut mag = vec![0.0; MAG_LEN];
+    stft.analyse(&x, &mut mag, 0);
+    // The first frames and the last ones reach past the window and see its reflection.
+    for t in [0, 1, 2, 167, 333, 334, 335] {
+        for bin in [0, 1, 37, 1000, 2047] {
+            let (re, im) = reference_bin(&x, t, bin);
+            let got_re = f64::from(mag[bin * FRAMES + t]);
+            let got_im = f64::from(mag[BINS * FRAMES + bin * FRAMES + t]);
+            assert!(
+                (got_re - re).abs() < 2e-3,
+                "re t={t} bin={bin}: {got_re} vs {re}"
+            );
+            assert!(
+                (got_im - im).abs() < 2e-3,
+                "im t={t} bin={bin}: {got_im} vs {im}"
+            );
+        }
+    }
+}
+
+fn as_f64(n: usize) -> f64 {
+    f64::from(u32::try_from(n).expect("fits"))
+}
+
+/// A network whose vocals are, in the time branch, a constant per window: 1 for the first call,
+/// 3 for the second.
+struct Steps(usize);
+
+impl Network for Steps {
+    fn run(&mut self, _: &[f32], _: &[f32]) -> Result<NetworkOutput, SeparateError> {
+        self.0 += 1;
+        let mut wave = vec![0.0; WAVE_LEN];
+        let value = if self.0 == 1 { 1.0 } else { 3.0 };
+        wave[6 * SEGMENT..].fill(value);
+        Ok(NetworkOutput {
+            spec: vec![0.0; SPEC_LEN],
+            wave,
+        })
+    }
+}
+
+#[test]
+fn overlapping_windows_are_blended_with_triangular_weights() {
+    let frames = STRIDE + 100_000;
+    let pcm = stereo(frames, 4);
+    let out = separate(&pcm, &mut Steps(0), &ignore, &never).expect("separates");
+    let at = |f: usize| out.samples[f * 2];
+    // Only the first window: its value; only the second: its value.
+    for f in [0, 1, 100_000, STRIDE - 1] {
+        assert!((at(f) - 1.0).abs() < 1e-4, "frame {f}: {}", at(f));
+    }
+    for f in [SEGMENT, SEGMENT + 5, frames - 1] {
+        assert!((at(f) - 3.0).abs() < 1e-4, "frame {f}: {}", at(f));
+    }
+    // In the overlap the first window's weight falls (SEGMENT - f) while the second's rises
+    // (f - STRIDE + 1); the common divisor cancels.
+    for f in [STRIDE, STRIDE + 1, STRIDE + 1000, 300_000, SEGMENT - 1] {
+        let falling = as_f64(SEGMENT - f);
+        let rising = as_f64(f - STRIDE + 1);
+        let expected = (falling + 3.0 * rising) / (falling + rising);
+        for c in 0..2 {
+            let got = f64::from(out.samples[f * 2 + c]);
+            assert!(
+                (got - expected).abs() < 1e-4,
+                "frame {f}: {got} vs {expected}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_network_is_refused_when_either_output_has_the_wrong_length() {
+    let pcm = stereo(1000, 2);
+    for (spec, wave) in [(SPEC_LEN, 3), (3, WAVE_LEN)] {
+        let mut net = Broken(Ok(NetworkOutput {
+            spec: vec![0.0; spec],
+            wave: vec![0.0; wave],
+        }));
+        let err = separate(&pcm, &mut net, &ignore, &never).expect_err("wrong size");
+        assert!(matches!(err, SeparateError::Output(_)), "{spec} {wave}");
+    }
+}

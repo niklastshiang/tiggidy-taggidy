@@ -134,3 +134,31 @@ fn green_and_yellow_meet_the_bar_red_does_not() {
     assert!(met(Light::Yellow));
     assert!(!met(Light::Red));
 }
+
+#[test]
+fn a_lossless_file_is_judged_by_its_bit_depth_not_its_bitrate() {
+    for codec in [Codec::Flac, Codec::Alac] {
+        let by_depth = quality_verdict(&facts(codec, None, Some(44_100), Some(16)));
+        assert_eq!(by_depth.light, Light::Green, "{codec:?}");
+        assert!(by_depth.reasons.is_empty(), "{codec:?}");
+        let by_rate = quality_verdict(&facts(codec, Some(900), Some(44_100), None));
+        assert_eq!(by_rate.light, Light::Yellow, "{codec:?}");
+        assert_eq!(
+            by_rate.reasons,
+            vec![Reason::Unknown {
+                what: "bit depth".into()
+            }]
+        );
+    }
+}
+
+#[test]
+fn the_functions_for_kotlin_agree_with_the_core() {
+    use tiggidy_core::quality::ffi;
+    let green = ffi::quality_verdict(&facts(Codec::Mp3, Some(320), Some(44_100), None));
+    assert_eq!(green.light, Light::Green);
+    assert!(ffi::quality_met(&green));
+    let red = ffi::quality_verdict(&facts(Codec::Mp3, Some(64), Some(44_100), None));
+    assert_eq!(red.light, Light::Red);
+    assert!(!ffi::quality_met(&red));
+}

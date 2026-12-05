@@ -1,6 +1,7 @@
 //! `check_lyrics`: keep LRCLIB's synced lyrics or replace them with the alignment's starts
 //! (SPEC-pipeline, "Checking LRCLIB's synced lyrics on the phone").
 
+use proptest::prelude::*;
 use tiggidy_core::lyrics::align::AlignedLine;
 use tiggidy_core::pipeline::{CheckVerdict, check_lyrics};
 use tiggidy_core::tags::TimedLine;
@@ -191,4 +192,40 @@ fn an_alignment_that_does_not_pair_with_the_lines_keeps() {
     let theirs = lrclib(&[(Some(10_000), "a"), (Some(20_000), "b")]);
     let ours = aligned(&[(Some(1_000), "a")]);
     assert_eq!(check_lyrics(theirs, ours), CheckVerdict::Keep);
+}
+
+proptest! {
+    /// Whatever the differences and their order: the verdict is "replace" exactly when the median
+    /// (the mean of the two middle ones for an even count) is above 1.5 s, and then every line
+    /// takes the alignment's start.
+    #[test]
+    fn the_median_decides(
+        differences in proptest::collection::vec((0_u32..4_000, any::<bool>()), 1..9),
+    ) {
+        let texts: Vec<String> = (0..differences.len()).map(|i| format!("line {i}")).collect();
+        let mut theirs = Vec::new();
+        let mut ours = Vec::new();
+        for (i, (d, later)) in differences.iter().enumerate() {
+            let start = 100_000 + 10_000 * u32::try_from(i).unwrap();
+            theirs.push((Some(start), texts[i].as_str()));
+            ours.push((Some(if *later { start + d } else { start - d }), texts[i].as_str()));
+        }
+        let lrclib_lines = lrclib(&theirs);
+        let aligned_lines = aligned(&ours);
+
+        let mut sorted: Vec<u32> = differences.iter().map(|(d, _)| *d).collect();
+        sorted.sort_unstable();
+        let m = sorted.len() / 2;
+        let doubled = if sorted.len() % 2 == 1 { 2 * sorted[m] } else { sorted[m - 1] + sorted[m] };
+
+        match check_lyrics(lrclib_lines, aligned_lines.clone()) {
+            CheckVerdict::Keep => prop_assert!(doubled <= 3_000, "doubled median {doubled}"),
+            CheckVerdict::Replace { lines } => {
+                prop_assert!(doubled > 3_000, "doubled median {doubled}");
+                let starts: Vec<Option<u32>> = lines.iter().map(|l| l.start_ms).collect();
+                let expected: Vec<Option<u32>> = aligned_lines.iter().map(|l| l.start_ms).collect();
+                prop_assert_eq!(starts, expected);
+            }
+        }
+    }
 }

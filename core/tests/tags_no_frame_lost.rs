@@ -420,3 +420,37 @@ fn a_comment_with_a_language_keeps_it() {
         Some(comment.as_slice())
     );
 }
+
+#[test]
+fn a_frame_lofty_skips_in_a_v23_tag_that_must_become_v24_is_not_put_back() {
+    // TSOP forces v2.4, TIT3 is skipped by lofty: put back into a v2.3 tag's frames it would be
+    // written in the other version's layout, so the write is refused instead.
+    let title = support::text_body("Title");
+    let bytes = support::mp3_with_id3(
+        3,
+        &[
+            ("TIT2", &title),
+            ("TSOP", &support::text_body("x")),
+            ("TIT3", &[]),
+        ],
+        16,
+    );
+    let (error, after) = write(bytes.clone()).expect_err("refused");
+    assert!(
+        matches!(&error, TagsError::Unsupported(m) if m.contains("TIT3")),
+        "{error:?}"
+    );
+    assert_eq!(after, bytes);
+}
+
+#[test]
+fn a_lyrics_frame_of_ours_from_an_earlier_write_is_replaced_not_doubled() {
+    // Latin-1, language "und", empty description, text.
+    let old = [&[0_u8][..], b"und", &[0], b"old text"].concat();
+    let bytes = support::mp3_with_id3(4, &[("USLT", &old)], 16);
+    let after = write(bytes).expect("writes");
+    assert_eq!(ids(&after).iter().filter(|id| *id == "USLT").count(), 1);
+    let tags = read_tags_from(&mut Cursor::new(after)).expect("reads");
+    assert!(tags.lyrics.synced.is_some());
+    assert_eq!(tags.lyrics.plain, None);
+}

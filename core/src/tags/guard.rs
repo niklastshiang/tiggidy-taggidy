@@ -285,4 +285,232 @@ mod tests {
         // v2.3 compression bit in v2.2 is not an extended header.
         assert!(walk(b"ID3\x02\x00\x40\x00\x00\x00\x00").is_err());
     }
+
+    fn synchsafe_bytes(n: u32) -> [u8; 4] {
+        let byte = |shift: u32| u8::try_from((n >> shift) & 0x7F).expect("seven bits");
+        [byte(21), byte(14), byte(7), byte(0)]
+    }
+
+    /// A raw tag: `frames` are (id, size field as written, body).
+    fn raw_tag(version: u8, flags: u8, frames: &[(&str, Vec<u8>, Vec<u8>)]) -> Vec<u8> {
+        let mut body = Vec::new();
+        for (id, size, data) in frames {
+            body.extend_from_slice(id.as_bytes());
+            body.extend_from_slice(size);
+            if version > 2 {
+                body.extend_from_slice(&[0, 0]);
+            }
+            body.extend_from_slice(data);
+        }
+        let mut tag = b"ID3".to_vec();
+        tag.extend_from_slice(&[version, 0, flags]);
+        tag.extend_from_slice(&synchsafe_bytes(u32::try_from(body.len()).expect("small")));
+        tag.extend_from_slice(&body);
+        tag
+    }
+
+    #[test]
+    fn a_reader_is_not_asked_for_nothing_once_the_header_is_full() {
+        struct Strict<'a>(&'a [u8]);
+        impl Read for Strict<'_> {
+            fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+                assert!(!buf.is_empty(), "asked for zero bytes");
+                let n = buf.len().min(self.0.len());
+                buf[..n].copy_from_slice(&self.0[..n]);
+                self.0 = &self.0[n..];
+                Ok(n)
+            }
+        }
+        let bytes = b"ID3\x04\x00\x00\x00\x00\x00\x00";
+        let tag = read_raw_tag(&mut Strict(bytes)).expect("ok").expect("tag");
+        assert_eq!(tag, bytes);
+    }
+
+    #[test]
+    fn a_size_byte_with_the_eighth_bit_is_refused() {
+        assert_eq!(synchsafe(&[0, 0, 0, 0x7F]), Some(0x7F));
+        assert_eq!(synchsafe(&[0, 0, 0, 0x80]), None);
+        assert_eq!(synchsafe(&[0x7F, 0x7F, 0x7F, 0x7F]), Some(0x0FFF_FFFF));
+        let bytes = b"ID3\x04\x00\x00\x00\x00\x00\x80";
+        assert!(read_raw_tag(&mut bytes.as_slice()).is_err());
+    }
+
+    #[test]
+    fn plain_integers_are_big_endian() {
+        assert_eq!(plain(&[1, 0]), 256);
+        assert_eq!(plain(&[0, 0, 1, 2]), 258);
+        assert_eq!(plain(&[]), 0);
+    }
+
+    #[test]
+    fn v23_frame_sizes_are_plain_and_v24_ones_synchsafe() {
+        let data = vec![7_u8; 200];
+        let v3 = raw_tag(3, 0, &[("TIT2", vec![0, 0, 0, 200], data.clone())]);
+        let frames = walk(&v3).expect("v2.3");
+        assert_eq!(frames.len(), 1);
+        assert_eq!(frames[0].id, "TIT2");
+        assert_eq!(frames[0].body, &data[..]);
+        assert!(frames[0].plain);
+
+        let v4 = raw_tag(4, 0, &[("TIT2", vec![0, 0, 1, 0x48], data.clone())]);
+        let frames = walk(&v4).expect("v2.4");
+        assert_eq!(frames[0].body.len(), 200);
+
+        // 0x80 in a v2.4 size is not synchsafe.
+        let bad = raw_tag(4, 0, &[("TIT2", vec![0, 0, 0, 200], data)]);
+        assert!(walk(&bad).is_err());
+    }
+
+    #[test]
+    fn v22_frames_have_three_byte_ids_and_sizes() {
+        let tag = raw_tag(
+            2,
+            0,
+            &[
+                ("TT2", vec![0, 0, 2], vec![0, b'a']),
+                ("TP1", vec![0, 1, 0], vec![1; 256]),
+            ],
+        );
+        let frames = walk(&tag).expect("v2.2");
+        assert_eq!(frames.len(), 2);
+        assert_eq!(frames[0].id, "TT2");
+        assert_eq!(frames[0].body, &[0, b'a']);
+        assert!(frames[0].plain);
+        assert_eq!(frames[1].id, "TP1");
+        assert_eq!(frames[1].body.len(), 256);
+    }
+
+    #[test]
+    fn a_v23_tag_without_extended_header_flag_starts_at_its_first_frame() {
+        let tag = raw_tag(3, 0, &[("TIT2", vec![0, 0, 0, 1], vec![0])]);
+        assert_eq!(walk(&tag).expect("walks").len(), 1);
+        // The extended-header flag in v2.2 is compression, in a v2.3 tag a real header.
+        let mut ext = vec![0, 0, 0, 6, 0, 0, 0, 0, 0, 0];
+        ext.extend_from_slice(b"TIT2\x00\x00\x00\x01\x00\x00\x00");
+        let mut tag = b"ID3\x03\x00\x40".to_vec();
+        tag.extend_from_slice(&synchsafe_bytes(u32::try_from(ext.len()).expect("small")));
+        tag.extend_from_slice(&ext);
+        let frames = walk(&tag).expect("walks");
+        assert_eq!(frames.len(), 1);
+        assert_eq!(frames[0].id, "TIT2");
+    }
+
+    #[test]
+    fn a_v24_extended_header_is_skipped_and_its_size_checked() {
+        let mut body = synchsafe_bytes(6).to_vec();
+        body.extend_from_slice(&[1, 0]);
+        body.extend_from_slice(b"TIT2\x00\x00\x00\x01\x00\x00\x00");
+        let mut tag = b"ID3\x04\x00\x40".to_vec();
+        tag.extend_from_slice(&synchsafe_bytes(u32::try_from(body.len()).expect("small")));
+        tag.extend_from_slice(&body);
+        assert_eq!(walk(&tag).expect("walks").len(), 1);
+
+        // An extended header that is exactly the body is fine, one byte more is not.
+        let mut only = synchsafe_bytes(4).to_vec();
+        let mut tag = b"ID3\x04\x00\x40".to_vec();
+        tag.extend_from_slice(&synchsafe_bytes(u32::try_from(only.len()).expect("small")));
+        tag.append(&mut only);
+        assert!(walk(&tag).expect("walks").is_empty());
+        let mut over = synchsafe_bytes(5).to_vec();
+        let mut tag = b"ID3\x04\x00\x40".to_vec();
+        tag.extend_from_slice(&synchsafe_bytes(u32::try_from(over.len()).expect("small")));
+        tag.append(&mut over);
+        assert!(walk(&tag).is_err());
+        // Smaller than its own size field.
+        let mut tiny = synchsafe_bytes(3).to_vec();
+        let mut tag = b"ID3\x04\x00\x40".to_vec();
+        tag.extend_from_slice(&synchsafe_bytes(u32::try_from(tiny.len()).expect("small")));
+        tag.append(&mut tiny);
+        assert!(walk(&tag).is_err());
+    }
+
+    #[test]
+    fn our_lyrics_bodies_are_told_from_foreign_ones() {
+        let utf16 = |bom: &[u8]| {
+            let mut b = vec![1];
+            b.extend_from_slice(b"und");
+            b.extend_from_slice(bom);
+            b.extend_from_slice(&[0, 0]);
+            b
+        };
+        let one_byte = |enc: u8, desc: &[u8]| {
+            let mut b = vec![enc];
+            b.extend_from_slice(b"und");
+            b.extend_from_slice(desc);
+            b
+        };
+        assert!(is_ours_body(&one_byte(0, &[0, b'x'])));
+        assert!(is_ours_body(&one_byte(3, &[0])));
+        assert!(!is_ours_body(&one_byte(0, b"d\0")));
+        assert!(!is_ours_body(&one_byte(3, b"d\0")));
+        assert!(is_ours_body(&utf16(&[0xFF, 0xFE])));
+        assert!(is_ours_body(&utf16(&[0xFE, 0xFF])));
+        assert!(is_ours_body(&utf16(&[])));
+        assert!(is_ours_body(&one_byte(2, &[0, 0])));
+        assert!(!is_ours_body(&one_byte(2, &[0, b'd', 0, 0])));
+        assert!(!is_ours_body(&one_byte(1, &[0xFF, 0xFE, b'd', 0, 0, 0])));
+        assert!(!is_ours_body(&one_byte(4, &[0, 0])));
+        assert!(!is_ours_body(b"\x00eng\x00"));
+        assert!(!is_ours_body(b"\x00und"));
+        assert!(!is_ours_body(b"\x00un"));
+        assert!(!is_ours_body(b""));
+    }
+
+    fn frame<'a>(id: &str, body: &'a [u8]) -> RawFrame<'a> {
+        RawFrame {
+            id: id.to_owned(),
+            body,
+            plain: true,
+        }
+    }
+
+    #[test]
+    fn counting_leaves_out_our_lyrics_and_keeps_foreign_ones() {
+        let ours = [0_u8, b'u', b'n', b'd', 0];
+        let foreign = [0_u8, b'e', b'n', b'g', 0];
+        let frames = [
+            frame("USLT", &ours),
+            frame("USLT", &foreign),
+            frame("SYLT", &ours),
+            frame("ULT", &ours),
+            frame("TIT2", &ours),
+            frame("TIT2", &foreign),
+        ];
+        let mp3 = counts(&frames, true);
+        assert_eq!(mp3.get("USLT"), Some(&1));
+        assert_eq!(mp3.get("SYLT"), None);
+        assert_eq!(mp3.get("TIT2"), Some(&2));
+        let other = counts(&frames, false);
+        assert_eq!(other.get("USLT"), Some(&1));
+        assert_eq!(other.get("SYLT"), Some(&1));
+        assert_eq!(other.get("TIT2"), Some(&2));
+    }
+
+    #[test]
+    fn merged_keys_count_once() {
+        let body = [0_u8];
+        let frames = [
+            frame("TDRC", &body),
+            frame("TDAT", &body),
+            frame("TIME", &body),
+            frame("TIPL", &body),
+            frame("TMCL", &body),
+            frame("TALB", &body),
+            frame("TALB", &body),
+        ];
+        let c = counts(&frames, false);
+        assert_eq!(c.get("TDRC"), Some(&1));
+        assert_eq!(c.get("TIPL"), Some(&1));
+        assert_eq!(c.get("TALB"), Some(&2));
+        assert_eq!(c.len(), 3);
+    }
+
+    #[test]
+    fn keys_are_counted_one_by_one() {
+        let c = count_keys(["A", "B", "A", "A"].map(String::from));
+        assert_eq!(c.len(), 2);
+        assert_eq!(c.get("A"), Some(&3));
+        assert_eq!(c.get("B"), Some(&1));
+        assert!(count_keys(Vec::new()).is_empty());
+    }
 }

@@ -346,6 +346,9 @@ mod tests {
         assert_eq!(frames_of(4096, None, 44_100), 4096);
         assert_eq!(frames_of(4096, Some(base(1, 44_100)), 44_100), 4096);
         assert_eq!(frames_of(1000, Some(base(1, 1000)), 16_000), 16_000);
+        // A numerator other than 1 counts, and the rate multiplies before the denominator divides.
+        assert_eq!(frames_of(1000, Some(base(2, 1000)), 8000), 16_000);
+        assert_eq!(frames_of(3, Some(base(1, 2)), 3), 4);
         assert_eq!(
             frames_of(u64::MAX, Some(base(u32::MAX, 1)), u32::MAX),
             u64::MAX
