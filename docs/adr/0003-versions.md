@@ -89,6 +89,22 @@ CI, for the scaffold:
   two crates in `Cargo.lock` are marked unmaintained (`basic-toml`, RUSTSEC-2026-0374; `paste`,
   RUSTSEC-2024-0436); the full tier with `cargo deny` is green in CI all the same. Rust 1.100.1 was released on
   2026-11-27, not on 2026-11-25 as the table says.
+- **2026-12-05, before release 2** (a Sonnet subagent read Google Maven, Maven Central, the
+  Gradle and Rust release channels, crates.io, GitHub releases, the Kotlin compatibility table
+  on kotlinlang.org and the SDK repository that day; OSV queried for the direct crates and the
+  Maven artifacts). Every pinned version is the newest stable one except: Kotlin 2.5.0
+  (2026-12-02; supports Gradle 8.14 to 9.8.1 and AGP 8.8.2 to 9.4.1), Compose BOM 2026.12.00
+  (2026-12-02; its material3 is still 1.5.0), Gradle 9.8.x and 9.9.3, AGP 9.5.3,
+  `onnxruntime-android` 1.32.0 (no `ort` after rc.15), SDK platform 37.2, `graphics-shapes`
+  1.1.0 (the pin follows what material3 1.5.0 brings), cargo-llvm-cov 0.9.3 and cargo-deny
+  0.22.3 (both 2026-12-03). Proposed by Claude, for the owner to confirm: nothing is updated
+  for release 2, because Kotlin 2.5.0 and the two cargo tools are days old and a toolchain
+  change right before a release adds risk without a gain for the app; the others are held for
+  the reasons above. Kotlin's table names Gradle 9.7.0 and AGP 9.3.1 as the newest
+  that Kotlin 2.4.21 was tested with; the pinned Gradle 9.7.1 and AGP 9.3.3 are patch releases
+  above that, which the table allows with possible warnings, and every tier is green with them.
+  No advisory in OSV for a pinned version; `cargo deny` (the full tier in CI) covers the whole
+  `Cargo.lock`.
 
 ## Consequences
 
