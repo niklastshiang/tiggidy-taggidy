@@ -89,12 +89,18 @@ class WriteGuard(
 
         /**
          * The file may be damaged: the copy is written over it through [descriptor], then the row
-         * and the copy go. When that fails, both stay for [restoreInterrupted]. True when the file
-         * is back as it was.
+         * and the copy go. When that fails, both stay for [restoreInterrupted], and the write no
+         * longer counts as going on, so that the next restore of this process settles it too. True
+         * when the file is back as it was.
          */
         fun restore(descriptor: ParcelFileDescriptor): Boolean {
             val back = copies.copyBack(copy, descriptor)
-            if (back) finish() else Log.w(TAG, "the copy $copy could not be written back")
+            if (back) {
+                finish()
+            } else {
+                Log.w(TAG, "the copy $copy could not be written back")
+                active.remove(row)
+            }
             return back
         }
 

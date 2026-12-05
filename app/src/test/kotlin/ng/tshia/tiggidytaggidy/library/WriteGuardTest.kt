@@ -631,6 +631,28 @@ class WriteGuardTest {
     }
 
     @Test
+    fun aCopyThatCouldNotBeWrittenBackIsWrittenBackByTheNextRestoreOfTheSameProcess() =
+        runBlocking {
+            val live = ActiveWrites()
+            val outcome =
+                write(
+                    guard(inspect = ::byBytes, active = live),
+                    result { descriptor ->
+                        damage(descriptor)
+                        // The copy cannot be read for a while: writing it back fails.
+                        assertTrue(File(safety, rows().single().copy).setReadable(false))
+                    },
+                )
+            assertEquals(WriteResult.FAILED, outcome)
+            assertEquals(1, rows().size)
+            assertTrue(File(safety, rows().single().copy).setReadable(true))
+
+            guard(inspect = ::byBytes, active = live).restoreInterrupted(files)
+            assertOriginal()
+            assertNothingLeft()
+        }
+
+    @Test
     fun aCopyWithoutARowIsDeletedByTheRestore() = runBlocking {
         safety.mkdirs()
         File(safety, "left-over.copy").writeText("x")

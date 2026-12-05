@@ -1980,7 +1980,11 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
           ours` a guard (green at once). The old unit test had given `SYLT` a `USLT`'s body.
     - [ ] G. For Vorbis comments and MP4 the "no field lost" comparison is made on the parsed
           tag, so it cannot see what `lofty` drops while reading.
-    - [ ] H. A copy that could not be written back stays registered until the process ends.
+    - [x] H. A copy that could not be written back stays registered until the process ends.
+          **Fixed 2026-12-05:** such a write no longer counts as going on; row and copy stay,
+          and the next settling in the same process writes the copy back (SPEC-library).
+          `aCopyThatCouldNotBeWrittenBackIsWrittenBackByTheNextRestoreOfTheSameProcess` red
+          first (the file stayed damaged), green with the fix.
     - Noted, as specified: a file that opens with other audio facts than its copy (a song
       replaced after a crash) gets the copy; the stamp in the row is not compared.
   - **Found on the phone with the release APK, 2026-12-03: the progress card came in out of

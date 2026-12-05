@@ -152,8 +152,11 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
   - After the edit the file is read again with `tags`: it must open, its audio facts (codec,
     duration, sample rate, channels) must equal those from before, and its lyrics must be the
     ones written. If so, the row and the copy go. If not, the copy is written back over the
-    file, the row goes, and the song is `failed`. Writing the copy back gives the file a new
-    stamp, and that is the app's own doing: `WriteOutcome.after` carries the stamp the file has
+    file, the row goes, and the song is `failed`. When the copy cannot be written back, row and
+    copy stay, and the next settling of unfinished writes (below) takes them up, in this
+    process as well as after a restart (second review, finding H, 2026-12-05: such a write
+    counted as going on until the process ended, and every settling in between passed it
+    over). Writing the copy back gives the file a new stamp, and that is the app's own doing: `WriteOutcome.after` carries the stamp the file has
     after a write or after the copy went back, and `pipeline` remembers `failed` under that
     one (second review, 2026-12-03: remembered under the stamp from before, the song read as
     new at the next run and was looked up, written, found wrong and overwritten with its copy
