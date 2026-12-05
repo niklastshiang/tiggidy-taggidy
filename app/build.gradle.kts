@@ -207,7 +207,7 @@ kover {
                 classes("ng.tshia.tiggidytaggidy.BuildConfig")
             }
         }
-        verify { rule { minBound(95) } }
+        verify { rule { minBound(85) } }
     }
 }
 

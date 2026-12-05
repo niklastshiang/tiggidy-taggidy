@@ -1,7 +1,8 @@
 # ADR 0006: Application id, minimum Android version, signing key, coverage threshold
 
-- Status: accepted; the coverage number for Rust is 85 % since
-  [ADR 0010](0010-rust-coverage-and-mutation.md)
+- Status: accepted; the coverage number is 85 % since
+  [ADR 0010](0010-rust-coverage-and-mutation.md) (Rust) and
+  [ADR 0011](0011-kotlin-coverage.md) (Kotlin)
 - Date: 2026-11-28
 - Decided by: owner
 

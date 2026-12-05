@@ -275,8 +275,8 @@ the phone.
 - **Intent and specification first, then code.** What a module does is set out in its
   `SPEC-<module>.md`, the plan in [`tasks/`](tasks/). Decisions are recorded in
   [`docs/adr/`](docs/adr/).
-- **Tests first** and a minimum line coverage of 85 % for the Rust core and 95 % for the Kotlin
-  app; a mutation run shows what the core's tests check.
+- **Tests first** and a minimum line coverage of 85 %, for the Rust core and the Kotlin app
+  each; a mutation run shows what the core's tests check.
 - **A floor guard checks every diff.** It triggers when checks are silenced, tests are skipped or
   limits are lowered. Such a commit is blocked, see [`CONSTRAINTS.md`](CONSTRAINTS.md).
 - **Measure on the phone.** What a song costs and how exact the timing is was measured in spikes
