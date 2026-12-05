@@ -96,17 +96,26 @@ class FailingAlignmentService : GatedAlignmentService() {
 @RunWith(RobolectricTestRunner::class)
 class AlignmentServiceTest {
     private val app = RuntimeEnvironment.getApplication()
-    private var started: GatedAlignmentService? = null
+    private val started = mutableListOf<GatedAlignmentService>()
 
+    /**
+     * Every loop a test started is released and waited for: a loop that ended after its test (it
+     * goes on by itself after five seconds) called stopForeground in the next test's Robolectric
+     * environment, and its exception failed whichever Compose test ran next
+     * (UncaughtExceptionsBeforeTest, seen in CoverFlightTest).
+     */
     @After
-    fun releaseTheLoop() {
-        started?.release?.countDown()
+    fun releaseTheLoops() {
+        started.forEach {
+            it.release.countDown()
+            awaitEnd(it)
+        }
     }
 
     private fun start(): GatedAlignmentService {
         val controller =
             Robolectric.buildService(GatedAlignmentService::class.java).create().startCommand(0, 1)
-        return controller.get().also { started = it }
+        return controller.get().also { started += it }
     }
 
     private fun awaitEnd(service: GatedAlignmentService) = runBlocking {
@@ -139,6 +148,7 @@ class AlignmentServiceTest {
     @Test
     fun aRestoreThatFailsDoesNotCostTheLoop() {
         val service = Robolectric.buildService(GatedAlignmentService::class.java).create().get()
+        started += service
         service.restoreFails = true
         service.onStartCommand(null, 0, 1)
         service.release.countDown()
@@ -154,6 +164,7 @@ class AlignmentServiceTest {
                 .create()
                 .startCommand(0, 1)
                 .get()
+        started += service
         awaitEnd(service)
         assertTrue(shadowOf(service).isStoppedBySelf)
     }
@@ -170,8 +181,8 @@ class AlignmentServiceTest {
                 .create()
                 .startCommand(0, 1)
                 .get()
+        started += manual
         assertEquals(true, manual.manual)
-        manual.release.countDown()
     }
 
     @Test
@@ -218,7 +229,7 @@ class AlignmentServiceTest {
     fun destroyingTheServiceCancelsTheLoop() {
         val controller =
             Robolectric.buildService(GatedAlignmentService::class.java).create().startCommand(0, 1)
-        started = controller.get()
+        started += controller.get()
         controller.destroy()
         assertTrue(controller.get().handle.isCancelled)
     }
