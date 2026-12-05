@@ -2594,6 +2594,33 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
         and an old unsigned APK both exist. Done (c619e5f), made to fail once as CI runs it.
   - [ ] Smaller, open: after a failed step (NO_ROOM) a copy that cannot be written back leaves a
         written file without its step.
-- [ ] CI on `main` red at cd319df: `CoverFlightTest.aPictureIsCutToTheSquareInItsMiddle` with
+- [x] CI on `main` red at cd319df: `CoverFlightTest.aPictureIsCutToTheSquareInItsMiddle` with
       `UncaughtExceptionsBeforeTest`, an exception left behind by an earlier test; the second
-      time a single test failed this way (see 39b1e5a).
+      time a single test failed this way (see 39b1e5a). Found in a local report on 2026-12-05:
+      AlignmentServiceTest left loops running past their test (3eaa273).
+- [x] Owner, 2026-12-05, on the phone: the green quality word is "Top" (de398f0).
+- [ ] Release 3 (owner, 2026-12-05): the module `cover`, intent in `docs/intent/cover.md`
+      (confirmed). Next: the evaluation of the cover sources, then `SPEC-cover.md`.
+- [ ] Phone steps with the release APK of release 2 (Pixel 6, GrapheneOS, Android 17;
+      2026-12-05, the APK built from the working tree with `tiggidy.version=2`, signed, the
+      certificate's digest as in ADR 0006):
+  - [x] Install over release 1 (GitHub's APK, set up by the owner, two settings and the cover
+        size changed): the app starts, songs, bar and settings kept, no error in the log.
+  - [x] A song with synced lyrics at LRCLIB (Kollegah, Sigma, FLAC) copied into `Music/`: written
+        without a tap, `.lrc` created; a song with plain text only (Gary Washington, Bunker,
+        FLAC): aligned by the service while charging (about six minutes, agreement 1.0). For
+        both, pulled back and compared: only `LYRICS` new; every other tag, the picture and the
+        decoded audio (MD5) unchanged.
+  - [x] The progress card names the song's title (release 1 named the file); the song view of
+        the song being aligned shows the loading indicator (SPEC-expressive-look 6).
+  - [x] Undo of Bunker: SHA-256 back to the file before (`ff79059e…`), `.lrc` gone, "taken back"
+        shown; "Synchronise now" left it alone; Retry queued it and the service started; Cancel
+        stopped the service, the file unchanged; "Synchronise now" handed it over again and it
+        was written (12:21, agreement 1.0).
+  - [x] Owner: the look is "super" (SPEC-expressive-look 1: list and song view as loud as the
+        setup); dark theme and English seen on the list and a song.
+  - [ ] 697 MP3 from the owner's archive copied into `Music/TiggidyLast/` for the scroll check
+        (SPEC-expressive-look 6). Found: files pushed with `adb push` stay `IS_PENDING = 1` until
+        the volume is scanned (`content call --uri content://media --method scan_volume --arg
+        external_primary`), and the app rightly leaves pending rows alone; a real download does
+        not stay pending.
