@@ -2092,6 +2092,11 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 - [ ] Left-handed mode, maybe (owner, 2026-12-05: "Linkshänder-Modus"): not specified; what it
       changes (which buttons and gestures move to the other side) is asked in an interview
       first.
+- [ ] A fitting progress bar while the models download (owner, 2026-12-05: "Bei Modelle laden
+      einen passenden Ladebalken"), for one of the next releases: the setup's model step and the
+      settings' "Download" show no indicator of their own today (the setup has its step dots,
+      the scan its wavy line). How far the download is is known (bytes of the file's size), so
+      a determinate wavy line in the app's look (SPEC-expressive-look, 6). Spec first.
 
 ## Backlog from the kickoff
 
