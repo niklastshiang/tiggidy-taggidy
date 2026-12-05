@@ -427,7 +427,7 @@ class SongScreenTest {
     private fun sizesOf(text: String): List<TextUnit> =
         compose.onAllNodesWithText(text, useUnmergedTree = true).fetchSemanticsNodes().map {
             val results = mutableListOf<TextLayoutResult>()
-            it.config[SemanticsActions.GetTextLayoutResult].action!!(results)
+            val _ = it.config[SemanticsActions.GetTextLayoutResult].action!!(results)
             results.single().layoutInput.style.fontSize
         }
 

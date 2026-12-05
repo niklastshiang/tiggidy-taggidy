@@ -30,9 +30,9 @@ Option A, and the rest as proposed ("Option A. Passt sonst").
 | Component | Version | Released | Support confirmed by |
 |---|---|---|---|
 | JDK | 21 (LTS) | — | AGP needs 17 or newer; Robolectric needs 21 or newer for SDK 36 and 37; JDK 25 is not confirmed for Kotlin 2.4 and Robolectric 4.18.1 |
-| Gradle | 9.7.1 | 2026-08-19 | Kotlin table (max 9.7.0 line); AGP 9.3 minimum 9.5.0 |
-| Android Gradle Plugin | 9.3.3 | 2026-09-17 | Kotlin table (max 9.3.1 line); AGP 9.3 release notes |
-| Kotlin and Compose compiler plugin | 2.4.21 | 2026-10-08 | Kotlin releases; compose plugin 2.4.21 on Maven Central |
+| Gradle | 9.7.1 | 2026-08-19 | Kotlin table (2.5.0: 8.14 to 9.8.1); AGP 9.3 minimum 9.5.0 |
+| Android Gradle Plugin | 9.3.3 | 2026-09-17 | Kotlin table (2.5.0: 8.8.2 to 9.4.1); AGP 9.3 release notes |
+| Kotlin and Compose compiler plugin | 2.5.0 | 2026-12-02 | Kotlin releases; compose plugin 2.5.0 on Maven Central; from 2.4.21 on 2026-12-05 (owner) |
 | Compose BOM | 2026.11.01 (material3 1.5.0) | 2026-11-18 (material3) | BOM mapping |
 | compileSdk | 37.1 | — | AGP 9.3: maximum API level 37. Raised from 37 during the scaffold on 2026-11-28: the libraries of the Compose BOM 2026.11.01 require compiling against 37.1, and AGP 9.3.3 builds with it |
 | targetSdk | 37 (Android 17) | — | AGP 9.3: maximum API level 37 |
@@ -56,8 +56,8 @@ Option A, and the rest as proposed ("Option A. Passt sonst").
 | rust-android-gradle | 0.11.0 | 2026-11-16 | Requires AGP 9 and Gradle 9.1 or newer |
 | Robolectric | 4.18.1 | 2026-11-18 | SDK 37 supported since 4.17; needs Java 21 for it |
 | Kover | 0.9.11 | 2026-09-29 | AGP 9 supported since an earlier 0.9 release |
-| cargo-llvm-cov | 0.9.2 | 2026-11-20 | MSRV 1.87 |
-| cargo-deny | 0.22.2 | — | Added in the scaffold (licence check, ADR 0004); the version current on 2026-11-28 |
+| cargo-llvm-cov | 0.9.3 | 2026-12-03 | MSRV 1.87; from 0.9.2 on 2026-12-05 (owner) |
+| cargo-deny | 0.22.3 | 2026-12-03 | Added in the scaffold (licence check, ADR 0004); from 0.22.2 on 2026-12-05 (owner) |
 | androidx.activity:activity-compose | 1.13.0 | — | Added in the scaffold; newest stable on Google's Maven on 2026-11-28 |
 | JUnit | 4.13.2 | — | The framework Android's local tests document |
 | WorkManager (`androidx.work`) | 2.12.0 | — | Added for the `library` module with the owner's approval on 2026-11-28; newest stable on Google's Maven that day |
@@ -98,12 +98,12 @@ CI, for the scaffold:
   (2026-12-02; its material3 is still 1.5.0), Gradle 9.8.x and 9.9.3, AGP 9.5.3,
   `onnxruntime-android` 1.32.0 (no `ort` after rc.15), SDK platform 37.2, `graphics-shapes`
   1.1.0 (the pin follows what material3 1.5.0 brings), cargo-llvm-cov 0.9.3 and cargo-deny
-  0.22.3 (both 2026-12-03). Proposed by Claude, for the owner to confirm: nothing is updated
-  for release 2, because Kotlin 2.5.0 and the two cargo tools are days old and a toolchain
-  change right before a release adds risk without a gain for the app; the others are held for
-  the reasons above. Kotlin's table names Gradle 9.7.0 and AGP 9.3.1 as the newest
-  that Kotlin 2.4.21 was tested with; the pinned Gradle 9.7.1 and AGP 9.3.3 are patch releases
-  above that, which the table allows with possible warnings, and every tier is green with them.
+  0.22.3 (both 2026-12-03). Claude proposed to update nothing for release 2; **the owner chose
+  on 2026-12-05 to take Kotlin 2.5.0, cargo-llvm-cov 0.9.3 and cargo-deny 0.22.3 now**, as
+  their own commit with a green full run. Gradle 9.7.1 and AGP 9.3.3 stay (both inside Kotlin
+  2.5.0's range); the others are held for the reasons above. Kotlin's table had named Gradle
+  9.7.0 and AGP 9.3.1 as the newest that Kotlin 2.4.21 was tested with; the pinned Gradle 9.7.1
+  and AGP 9.3.3 were patch releases above that, which the table allows with possible warnings.
   No advisory in OSV for a pinned version; `cargo deny` (the full tier in CI) covers the whole
   `Cargo.lock`.
 

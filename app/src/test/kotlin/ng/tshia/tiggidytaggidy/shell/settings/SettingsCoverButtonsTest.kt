@@ -78,7 +78,7 @@ class SettingsCoverButtonsTest {
         for (text in names + sizes) {
             val node = compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
             val results = mutableListOf<TextLayoutResult>()
-            node.config[SemanticsActions.GetTextLayoutResult].action!!(results)
+            val _ = node.config[SemanticsActions.GetTextLayoutResult].action!!(results)
             val layout = results.single()
             assertEquals("$text lines", 1, layout.lineCount)
             assertFalse("$text is ellipsised", layout.isLineEllipsized(0))

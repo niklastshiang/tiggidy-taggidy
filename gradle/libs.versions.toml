@@ -1,7 +1,7 @@
 # Versions from ADR 0003 (checked 2026-11-28). An update is its own commit.
 [versions]
 agp = "9.3.3"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 compose-bom = "2026.11.01"
 activity-compose = "1.13.0"
 work = "2.12.0"

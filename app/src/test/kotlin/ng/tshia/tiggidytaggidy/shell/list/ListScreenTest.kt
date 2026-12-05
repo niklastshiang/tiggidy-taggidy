@@ -225,11 +225,12 @@ class ListScreenTest {
 
     private fun sizeOf(text: String): TextUnit {
         val results = mutableListOf<TextLayoutResult>()
-        compose
-            .onNodeWithText(text, useUnmergedTree = true)
-            .fetchSemanticsNode()
-            .config[SemanticsActions.GetTextLayoutResult]
-            .action!!(results)
+        val _ =
+            compose
+                .onNodeWithText(text, useUnmergedTree = true)
+                .fetchSemanticsNode()
+                .config[SemanticsActions.GetTextLayoutResult]
+                .action!!(results)
         return results.single().layoutInput.style.fontSize
     }
 

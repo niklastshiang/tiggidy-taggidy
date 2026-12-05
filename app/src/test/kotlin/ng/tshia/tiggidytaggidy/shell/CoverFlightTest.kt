@@ -370,7 +370,7 @@ class CoverFlightTest {
         tapAndFly("Teardrop", index = 0)
         compose.mainClock.advanceTimeBy(3_000)
         compose.onNodeWithTag(SONG_SCROLL).performSemanticsAction(SemanticsActions.ScrollBy) {
-            it(0f, 5_000f)
+            val _ = it(0f, 5_000f)
         }
         compose.mainClock.advanceTimeBy(2_000)
         assertTrue("bottom ${viewCover().bottom}", viewCover().bottom <= 0f)

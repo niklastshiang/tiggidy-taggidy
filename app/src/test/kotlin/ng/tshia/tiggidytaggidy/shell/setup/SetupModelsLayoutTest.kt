@@ -35,7 +35,8 @@ class SetupModelsLayoutTest {
         }
         val node = compose.onNodeWithText(licences, useUnmergedTree = true)
         val results = mutableListOf<TextLayoutResult>()
-        node.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!(results)
+        val _ =
+            node.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!(results)
         val layout = results.single()
         assertFalse("licences are ellipsised", layout.isLineEllipsized(layout.lineCount - 1))
         assertEquals("all of the text is laid out", licences.length, layout.layoutInput.text.length)

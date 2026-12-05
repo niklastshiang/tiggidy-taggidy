@@ -41,7 +41,7 @@ class SongLoudTest {
 
     private fun layout(node: SemanticsNode): TextLayoutResult {
         val results = mutableListOf<TextLayoutResult>()
-        node.config[SemanticsActions.GetTextLayoutResult].action!!(results)
+        val _ = node.config[SemanticsActions.GetTextLayoutResult].action!!(results)
         return results.single()
     }
 

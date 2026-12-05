@@ -234,7 +234,7 @@ class SettingsScreenTest {
         compose.onNodeWithContentDescription(description).performSemanticsAction(
             SemanticsActions.SetProgress,
         ) {
-            it(block.toFloat())
+            val _ = it(block.toFloat())
         }
 
     @Test
@@ -314,12 +314,12 @@ class SettingsScreenTest {
         compose.onNodeWithContentDescription("Own colour").performSemanticsAction(
             SemanticsActions.SetProgress,
         ) {
-            it(6f)
+            val _ = it(6f)
         }
         compose.onNodeWithContentDescription("Own colour").performSemanticsAction(
             SemanticsActions.SetProgress,
         ) {
-            it(5f)
+            val _ = it(5f)
         }
         compose.waitForIdle()
         assertEquals(listOf(6, 5), blocksChosen)
@@ -331,7 +331,7 @@ class SettingsScreenTest {
         compose.onNodeWithContentDescription("Own colour").performSemanticsAction(
             SemanticsActions.SetProgress,
         ) {
-            it(3.4f)
+            val _ = it(3.4f)
         }
         compose.waitForIdle()
         assertEquals(listOf(3), blocksChosen)
@@ -397,7 +397,7 @@ class SettingsScreenTest {
         compose.onNodeWithContentDescription("Check for new songs every").performSemanticsAction(
             SemanticsActions.SetProgress,
         ) {
-            it(2f)
+            val _ = it(2f)
         }
         compose.waitForIdle()
         assertEquals(CheckInterval.HOUR_4, intervals.lastOrNull())
@@ -414,7 +414,7 @@ class SettingsScreenTest {
                 .performSemanticsAction(
                     SemanticsActions.SetProgress,
                 ) {
-                    it(step.toFloat())
+                    val _ = it(step.toFloat())
                 }
             compose.waitForIdle()
             assertEquals(CheckInterval.entries[step], intervals.lastOrNull())
@@ -459,11 +459,12 @@ class SettingsScreenTest {
     /** The colour the text [text] is drawn in. */
     private fun colourOf(text: String): Color {
         val results = mutableListOf<TextLayoutResult>()
-        compose
-            .onNodeWithText(text, useUnmergedTree = true)
-            .fetchSemanticsNode()
-            .config[SemanticsActions.GetTextLayoutResult]
-            .action!!(results)
+        val _ =
+            compose
+                .onNodeWithText(text, useUnmergedTree = true)
+                .fetchSemanticsNode()
+                .config[SemanticsActions.GetTextLayoutResult]
+                .action!!(results)
         return results.single().layoutInput.style.color
     }
 
@@ -727,11 +728,12 @@ class SettingsScreenTest {
 
     private fun sizeOf(text: String): TextUnit {
         val results = mutableListOf<TextLayoutResult>()
-        compose
-            .onNodeWithText(text, useUnmergedTree = true)
-            .fetchSemanticsNode()
-            .config[SemanticsActions.GetTextLayoutResult]
-            .action!!(results)
+        val _ =
+            compose
+                .onNodeWithText(text, useUnmergedTree = true)
+                .fetchSemanticsNode()
+                .config[SemanticsActions.GetTextLayoutResult]
+                .action!!(results)
         return results.single().layoutInput.style.fontSize
     }
 

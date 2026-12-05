@@ -128,7 +128,7 @@ class WriteGuardTest {
 
     /** Leaves a row behind: the edit damages the file (appends, rewrites the start) and dies. */
     private fun killedInTheEdit(edit: (ParcelFileDescriptor) -> Unit = ::damage) {
-        runCatching {
+        val _ = runCatching {
             write(
                 guard(),
                 result { descriptor ->
@@ -549,7 +549,7 @@ class WriteGuardTest {
 
     @Test
     fun aSongThatIsGoneNeedsNoRestore() = runBlocking {
-        runCatching {
+        val _ = runCatching {
             write(
                 guard(),
                 result { descriptor ->
@@ -567,7 +567,7 @@ class WriteGuardTest {
 
     @Test
     fun aSongThatCannotBeOpenedYetKeepsItsRowForTheNextStart() = runBlocking {
-        runCatching {
+        val _ = runCatching {
             write(
                 guard(),
                 result { descriptor ->
@@ -591,7 +591,7 @@ class WriteGuardTest {
 
     @Test
     fun aRowWhoseCopyIsMissingIsDroppedWithoutTouchingTheFile() = runBlocking {
-        runCatching {
+        val _ = runCatching {
             write(
                 guard(),
                 result { descriptor ->
@@ -609,7 +609,7 @@ class WriteGuardTest {
 
     @Test
     fun aCopyThatCannotBeWrittenBackStaysForTheNextStart() = runBlocking {
-        runCatching {
+        val _ = runCatching {
             write(
                 guard(),
                 result { descriptor ->
@@ -662,7 +662,7 @@ class WriteGuardTest {
 
     @Test
     fun severalRestoresAtOnceLeaveTheFileAsItWas() = runBlocking {
-        runCatching {
+        val _ = runCatching {
             write(
                 guard(),
                 result { descriptor ->
