@@ -1962,8 +1962,13 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
           gives an I/O error on demand.
     - [ ] E. A raw AAC file whose tag gets smaller by the write fails the check (the duration
           `lofty` estimates may only grow); the song is then `failed`, its file as before.
-    - [ ] F. `core/src/tags/guard.rs`: the count of the app's own `SYLT` reads the byte after
+    - [x] F. `core/src/tags/guard.rs`: the count of the app's own `SYLT` reads the byte after
           the language as a description; no loss is known, no test covers the branch.
+          **Fixed 2026-12-05:** in a `SYLT` the description is read after the timestamp format
+          and the content type. The app's own `SYLT` had counted as foreign, so an MP3 with two
+          of them was refused ("would lose the field SYLT"); `two_sylt_frames_of_ours_are_
+          replaced_by_one` and the guard's unit test red first, `a_foreign_sylt_stays_next_to_
+          ours` a guard (green at once). The old unit test had given `SYLT` a `USLT`'s body.
     - [ ] G. For Vorbis comments and MP4 the "no field lost" comparison is made on the parsed
           tag, so it cannot see what `lofty` drops while reading.
     - [ ] H. A copy that could not be written back stays registered until the process ends.

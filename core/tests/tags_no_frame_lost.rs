@@ -454,3 +454,44 @@ fn a_lyrics_frame_of_ours_from_an_earlier_write_is_replaced_not_doubled() {
     assert!(tags.lyrics.synced.is_some());
     assert_eq!(tags.lyrics.plain, None);
 }
+
+/// A `SYLT` body as the app writes it: UTF-8, language `und`, milliseconds, lyrics, an empty
+/// description, then one line at `start_ms`.
+fn our_sylt(text: &str, start_ms: u32) -> Vec<u8> {
+    [
+        &[3_u8][..],
+        b"und",
+        &[2, 1, 0],
+        text.as_bytes(),
+        &[0],
+        &start_ms.to_be_bytes(),
+    ]
+    .concat()
+}
+
+#[test]
+fn two_sylt_frames_of_ours_are_replaced_by_one() {
+    // The guard must tell the app's own `SYLT` apart, whose description follows the timestamp
+    // format and content type: counted as foreign, the two would be "lost" by the write.
+    let first = our_sylt("old", 500);
+    let second = our_sylt("older", 700);
+    let bytes = support::mp3_with_id3(4, &[("SYLT", &first), ("SYLT", &second)], 16);
+    let after = write(bytes).expect("writes");
+    assert_eq!(ids(&after).iter().filter(|id| *id == "SYLT").count(), 1);
+}
+
+#[test]
+fn a_foreign_sylt_stays_next_to_ours() {
+    let foreign = [
+        &[3_u8][..],
+        b"eng",
+        &[2, 1],
+        b"karaoke\0",
+        b"la\0",
+        &[0, 0, 1, 0],
+    ]
+    .concat();
+    let bytes = support::mp3_with_id3(4, &[("SYLT", &foreign)], 16);
+    let after = write(bytes).expect("writes");
+    assert_eq!(ids(&after).iter().filter(|id| *id == "SYLT").count(), 2);
+}

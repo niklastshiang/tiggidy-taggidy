@@ -147,8 +147,11 @@ pub(super) fn walk(tag: &[u8]) -> Result<Vec<RawFrame<'_>>, TagsError> {
 }
 
 /// Whether a raw `USLT` or `SYLT` body is one the app writes: language `und`, empty description.
-fn is_ours_body(body: &[u8]) -> bool {
-    let (Some(&encoding), Some(b"und"), Some(rest)) = (body.first(), body.get(1..4), body.get(4..))
+/// In a `SYLT` the timestamp format and the content type, one byte each, stand between the two.
+fn is_ours_body(body: &[u8], sylt: bool) -> bool {
+    let description = if sylt { 6 } else { 4 };
+    let (Some(&encoding), Some(b"und"), Some(rest)) =
+        (body.first(), body.get(1..4), body.get(description..))
     else {
         return false;
     };
@@ -190,10 +193,10 @@ fn counts(frames: &[RawFrame<'_>], mp3: bool) -> BTreeMap<String, usize> {
     let mut counts = BTreeMap::new();
     for frame in frames {
         let ours = match upgrade_v2(&frame.id).unwrap_or(&frame.id) {
-            "USLT" => true,
-            "SYLT" => mp3,
+            "USLT" => is_ours_body(frame.body, false),
+            "SYLT" => mp3 && is_ours_body(frame.body, true),
             _ => false,
-        } && is_ours_body(frame.body);
+        };
         if ours {
             continue;
         }
@@ -424,6 +427,10 @@ mod tests {
         assert!(walk(&tag).is_err());
     }
 
+    fn is_ours_body_uslt(body: &[u8]) -> bool {
+        is_ours_body(body, false)
+    }
+
     #[test]
     fn our_lyrics_bodies_are_told_from_foreign_ones() {
         let utf16 = |bom: &[u8]| {
@@ -439,21 +446,24 @@ mod tests {
             b.extend_from_slice(desc);
             b
         };
-        assert!(is_ours_body(&one_byte(0, &[0, b'x'])));
-        assert!(is_ours_body(&one_byte(3, &[0])));
-        assert!(!is_ours_body(&one_byte(0, b"d\0")));
-        assert!(!is_ours_body(&one_byte(3, b"d\0")));
-        assert!(is_ours_body(&utf16(&[0xFF, 0xFE])));
-        assert!(is_ours_body(&utf16(&[0xFE, 0xFF])));
-        assert!(is_ours_body(&utf16(&[])));
-        assert!(is_ours_body(&one_byte(2, &[0, 0])));
-        assert!(!is_ours_body(&one_byte(2, &[0, b'd', 0, 0])));
-        assert!(!is_ours_body(&one_byte(1, &[0xFF, 0xFE, b'd', 0, 0, 0])));
-        assert!(!is_ours_body(&one_byte(4, &[0, 0])));
-        assert!(!is_ours_body(b"\x00eng\x00"));
-        assert!(!is_ours_body(b"\x00und"));
-        assert!(!is_ours_body(b"\x00un"));
-        assert!(!is_ours_body(b""));
+        assert!(is_ours_body_uslt(&one_byte(0, &[0, b'x'])));
+        assert!(is_ours_body_uslt(&one_byte(3, &[0])));
+        assert!(!is_ours_body_uslt(&one_byte(0, b"d\0")));
+        assert!(!is_ours_body_uslt(&one_byte(3, b"d\0")));
+        assert!(is_ours_body_uslt(&utf16(&[0xFF, 0xFE])));
+        assert!(is_ours_body_uslt(&utf16(&[0xFE, 0xFF])));
+        assert!(is_ours_body_uslt(&utf16(&[])));
+        assert!(is_ours_body_uslt(&one_byte(2, &[0, 0])));
+        assert!(!is_ours_body_uslt(&one_byte(2, &[0, b'd', 0, 0])));
+        assert!(!is_ours_body_uslt(&one_byte(
+            1,
+            &[0xFF, 0xFE, b'd', 0, 0, 0]
+        )));
+        assert!(!is_ours_body_uslt(&one_byte(4, &[0, 0])));
+        assert!(!is_ours_body_uslt(b"\x00eng\x00"));
+        assert!(!is_ours_body_uslt(b"\x00und"));
+        assert!(!is_ours_body_uslt(b"\x00un"));
+        assert!(!is_ours_body_uslt(b""));
     }
 
     fn frame<'a>(id: &str, body: &'a [u8]) -> RawFrame<'a> {
@@ -465,13 +475,36 @@ mod tests {
     }
 
     #[test]
+    fn a_sylt_of_ours_is_told_by_the_description_after_its_two_format_bytes() {
+        // Encoding, language, timestamp format (ms), content type (lyrics), description.
+        let utf8 = [&[3_u8][..], b"und", &[2, 1, 0], b"line\0", &[0, 0, 1, 0]].concat();
+        let utf16 = [&[1_u8][..], b"und", &[2, 1, 0xFF, 0xFE, 0, 0]].concat();
+        let described = [&[3_u8][..], b"und", &[2, 1], b"d\0"].concat();
+        let english = [&[3_u8][..], b"eng", &[2, 1, 0]].concat();
+        let c = counts(
+            &[
+                frame("SYLT", &utf8),
+                frame("SYLT", &utf16),
+                frame("SYLT", &described),
+                frame("SYLT", &english),
+            ],
+            true,
+        );
+        assert_eq!(c.get("SYLT"), Some(&2));
+        // A `SYLT` cut short before its description is not ours.
+        let short = [&[3_u8][..], b"und", &[2]].concat();
+        assert_eq!(counts(&[frame("SYLT", &short)], true).get("SYLT"), Some(&1));
+    }
+
+    #[test]
     fn counting_leaves_out_our_lyrics_and_keeps_foreign_ones() {
         let ours = [0_u8, b'u', b'n', b'd', 0];
         let foreign = [0_u8, b'e', b'n', b'g', 0];
+        let our_sylt = [0_u8, b'u', b'n', b'd', 2, 1, 0];
         let frames = [
             frame("USLT", &ours),
             frame("USLT", &foreign),
-            frame("SYLT", &ours),
+            frame("SYLT", &our_sylt),
             frame("ULT", &ours),
             frame("TIT2", &ours),
             frame("TIT2", &foreign),
