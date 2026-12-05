@@ -308,6 +308,46 @@ class UndoTakeBackTest {
     }
 
     @Test
+    fun theMemoryLearnsOfTheUndoBeforeTheFileIsWrittenAndOnlyWhenItWillBe() {
+        val original = sineFlacBytes()
+        file.writeBytes(original)
+        write(one, "[00:01.00]one")
+        val written = file.readBytes()
+        val told = mutableListOf<Pair<Uri, Boolean>>()
+        fun taker(copies: SafetyCopies) =
+            UndoTaker(
+                disk,
+                steps,
+                parts,
+                copies,
+                rows,
+                queue,
+                ActiveWrites(),
+                {},
+                {},
+                takingBack = { told += it to file.readBytes().contentEquals(written) },
+            )
+        // No room, a file changed outside: nothing is written, the memory is not told.
+        copyRoom = 0
+        assertEquals(TakeBackResult.NO_ROOM, runBlocking { taker(copies).takeBack(song) }.result)
+        copyRoom = Long.MAX_VALUE
+        assertEquals(emptyList<Pair<Uri, Boolean>>(), told)
+
+        // The process dies while the file is written back: the memory knew before.
+        val _ = runCatching { runBlocking { taker(DyingCopies(60)).takeBack(song) } }
+        assertEquals(listOf(uri to true), told)
+
+        file.writeBytes(written + byteArrayOf(1))
+        rows.writing().forEach { rows.delete(it.id) }
+        told.clear()
+        assertEquals(
+            TakeBackResult.CHANGED_OUTSIDE,
+            runBlocking { taker(copies).takeBack(song) }.result,
+        )
+        assertEquals(emptyList<Pair<Uri, Boolean>>(), told)
+    }
+
+    @Test
     fun withoutRoomForTheFileBeforeNothingChanges() {
         file.writeBytes(silentMp3Bytes())
         write(one, "[00:01.00]one")

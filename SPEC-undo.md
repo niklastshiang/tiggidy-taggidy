@@ -94,7 +94,15 @@ write and the check after it (SPEC-library); the scope rules; the bar.
 ### `pipeline`: a song taken back is left alone
 
 9. After a step is taken back, the song's memory is `taken back` under the stamp the file has
-   then: no lookup, no alignment, no write, no check, whatever the song lacks. It ends with
+   then: no lookup, no alignment, no write, no check, whatever the song lacks. The memory is
+   written before the undo changes the file, for a stamp not known yet; the undo then names the
+   stamp it saw, and when it could not (the process died in between, or the stamp did not move
+   in time), the job takes the first stamp it reads the song with, before any work, as the
+   undo's (2026-12-05, review of release 2, finding 3: the memory was written only after the
+   undo had read its stamp, and a process that died in between left the song to be written
+   again by the next run, against the owner's undo). Who can change the stamp between the undo
+   and that run: the undo, the start that settles an unfinished undo (both the app's), another
+   app or the user while the app is not running, whose change is then taken for the undo's. It ends with
    Retry (which clears the memory, as for `failed`) or with a change of the file from outside
    (a new stamp, as for every memory). Waiting texts and a remembered check of the song go.
 

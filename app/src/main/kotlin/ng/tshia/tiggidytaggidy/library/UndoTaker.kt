@@ -60,6 +60,11 @@ class UndoTaker(
      * safety row is settled before its checksum is read.
      */
     private val settleWrites: suspend () -> Unit = {},
+    /**
+     * Called before the song is changed for good: `pipeline` remembers it as taken back, whatever
+     * stamp the undo gives it (SPEC-undo, 9).
+     */
+    private val takingBack: (Uri) -> Unit = {},
     /** Whether a run of the job or the alignment is at work: nothing is taken back then. */
     private val busy: () -> Boolean = { false },
 ) {
@@ -90,6 +95,7 @@ class UndoTaker(
         if (unsettled(song.uri)) settleWrites()
         if (unsettled(song.uri)) return TakenBack(TakeBackResult.BUSY)
         if (step.part == null) {
+            takingBack(song.uri)
             finish(song, step)
             // The song itself was not touched: its stamp is the one it has.
             return TakenBack(TakeBackResult.TAKEN_BACK, files.stamp(song.uri))
@@ -145,8 +151,10 @@ class UndoTaker(
         val song = FileInputStream(descriptor.fileDescriptor).channel
         val now = sha256(song)
         // An undo that did not end, but went through: only the bookkeeping is left.
-        if (now == step.shaBefore && song.size() == step.sizeBefore)
+        if (now == step.shaBefore && song.size() == step.sizeBefore) {
+            takingBack(uri)
             return TakeBackResult.TAKEN_BACK
+        }
         if (now != step.shaAfter || song.size() != step.sizeAfter) {
             return TakeBackResult.CHANGED_OUTSIDE
         }
@@ -175,6 +183,9 @@ class UndoTaker(
                         active.add(it, uri)
                     }
             }
+        // Before the file changes: a process that dies from here on, before the stamp after the
+        // undo is known, still leaves the song taken back (SPEC-undo, 9).
+        takingBack(uri)
         val back = copies.copyBack(name, descriptor) && sha256(song) == step.shaBefore
         active.remove(row)
         if (!back) {
@@ -275,10 +286,15 @@ class UndoTaker(
 }
 
 /**
- * The real taker, on the app's files; [working] says whether the alignment is at work (the library
- * does not know `pipeline`).
+ * The real taker, on the app's files; [working] says whether the alignment is at work, and
+ * [takingBack] tells `pipeline`'s memory of an undo before it changes the file (the library does
+ * not know `pipeline`).
  */
-fun undoTaker(context: Context, working: () -> Boolean): UndoTaker {
+fun undoTaker(
+    context: Context,
+    takingBack: (Uri) -> Unit,
+    working: () -> Boolean,
+): UndoTaker {
     val db = QueueDatabase.shared(context)
     val safety = File(context.filesDir, "safety")
     val undo = File(context.filesDir, "undo")
@@ -292,6 +308,7 @@ fun undoTaker(context: Context, working: () -> Boolean): UndoTaker {
         settleWrites = {
             writeGuard(context).restoreInterrupted(MediaStoreFiles(context)) { delay(it) }
         },
+        takingBack = takingBack,
         busy = { LibraryRun.isRunning() || working() },
     )
 }

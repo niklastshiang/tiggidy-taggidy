@@ -145,6 +145,8 @@ class Pipeline(
      * it is an error of this song, left to [process], which counts it.
      */
     private fun read(song: Song, opened: OpenedSong): ReadOutcome = opened.use {
+        // An undo that died before its stamp was remembered holds for the stamp found now.
+        memory.settleTakingBack(song.uri, it.stamp)
         val remembered = memory.recall(song.uri, it.stamp)
         if (remembered == Memory.Failed) {
             Log.i(TAG, "failed before, left alone until it changes: ${song.displayName}")

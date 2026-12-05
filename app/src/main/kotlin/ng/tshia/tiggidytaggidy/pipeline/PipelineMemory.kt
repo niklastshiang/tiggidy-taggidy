@@ -224,24 +224,65 @@ class PipelineMemory(private val db: QueueDatabase) {
         )
     }
 
-    /** Whether [uri], as the file is ([stamp]), is remembered as taken back. */
+    /**
+     * Remembers that the owner is taking the app's write of [uri] back, before the undo changes the
+     * file (SPEC-undo, 9; review of release 2, finding 3): the stamp the file will have is not
+     * known yet, so the song is taken back for whatever stamp the job finds it with first
+     * ([settleTakingBack]). The undo then remembers the stamp it saw ([rememberTakenBack]); a
+     * process that dies before that still leaves the song alone.
+     */
+    fun rememberTakingBack(uri: Uri) = rememberTakenBack(uri, UNKNOWN)
+
+    /**
+     * A song whose undo began without its stamp being remembered (the process died) is taken back
+     * for [stamp], the one the job reads it with before any work: the stamp the undo gave the file,
+     * or the one the start gave it when it settled the undo. Both are the app's doing. Who else can
+     * change the stamp in between: another app or the user, while the app is not running; their
+     * change is then taken for the undo's, and the song left alone until Retry or the next change.
+     * Nothing happens for a song without such a memory.
+     */
+    fun settleTakingBack(uri: Uri, stamp: FileStamp) {
+        val row = ContentValues()
+        row.put("size", stamp.size)
+        row.put("date_modified", stamp.dateModified)
+        row.put("generation_modified", stamp.generationModified)
+        db.writableDatabase.update(
+            TABLE,
+            row,
+            "uri = ? AND outcome = ? AND size = ? AND date_modified = ? AND generation_modified = ?",
+            arrayOf(
+                uri.toString(),
+                TAKEN_BACK,
+                UNKNOWN.size.toString(),
+                UNKNOWN.dateModified.toString(),
+                UNKNOWN.generationModified.toString(),
+            ),
+        )
+    }
+
+    /**
+     * Whether [uri], as the file is ([stamp]), is remembered as taken back; an undo that began and
+     * whose stamp is not known yet counts for any stamp.
+     */
     fun isTakenBack(uri: Uri, stamp: FileStamp): Boolean =
-        db.readableDatabase
-            .rawQuery(
-                """
-                SELECT 1 FROM $TABLE WHERE uri = ? AND outcome = ? AND size = ?
-                    AND date_modified = ? AND generation_modified = ?
-                """
-                    .trimIndent(),
-                arrayOf(
-                    uri.toString(),
-                    TAKEN_BACK,
-                    stamp.size.toString(),
-                    stamp.dateModified.toString(),
-                    stamp.generationModified.toString(),
-                ),
-            )
-            .use { it.moveToFirst() }
+        listOf(stamp, UNKNOWN).any { candidate ->
+            db.readableDatabase
+                .rawQuery(
+                    """
+                    SELECT 1 FROM $TABLE WHERE uri = ? AND outcome = ? AND size = ?
+                        AND date_modified = ? AND generation_modified = ?
+                    """
+                        .trimIndent(),
+                    arrayOf(
+                        uri.toString(),
+                        TAKEN_BACK,
+                        candidate.size.toString(),
+                        candidate.dateModified.toString(),
+                        candidate.generationModified.toString(),
+                    ),
+                )
+                .use { it.moveToFirst() }
+        }
 
     /**
      * Drops what is remembered for [uri], except a check of the file as it is ([stamp]): a song
@@ -362,5 +403,8 @@ class PipelineMemory(private val db: QueueDatabase) {
 
         /** The owner took the app's write back; read as [Memory.Failed] (SPEC-undo, 9). */
         private const val TAKEN_BACK = "taken_back"
+
+        /** The stamp of a song whose undo began and whose stamp after it is not known yet. */
+        private val UNKNOWN = FileStamp(-1, -1, -1)
     }
 }

@@ -43,7 +43,7 @@ fun listController(
     val setup = setupStore(app)
     val scan = firstScan(app)
     val short = storageShort(app)
-    val taker = undoTaker(app) { AlignmentProgress.now.value != null }
+    val taker = undoTaker(app, memory::rememberTakingBack) { AlignmentProgress.now.value != null }
     val indexer = songIndexer(app)
     val lastRun = LastRunUndo(taker::takeBackLastRun, queue::all, memory) { indexer.update(it) }
     return ListController(

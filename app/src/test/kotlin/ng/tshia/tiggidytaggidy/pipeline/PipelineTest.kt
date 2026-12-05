@@ -380,6 +380,22 @@ class PipelineTest {
     }
 
     @Test
+    fun aSongWhoseUndoDiedBeforeItsStampWasKeptIsLeftAloneByTheNextRun() {
+        // The undo began (the memory was written first) and the process died before the stamp
+        // the undo gave the file was known; the file now reads with a new stamp.
+        memory.rememberTakingBack(song.uri)
+        library.stamp = FileStamp(12, 22, 32)
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(0, tagsRead)
+        assertEquals(emptyList<Any>(), lrclib.asked)
+        assertEquals(true, memory.isTakenBack(song.uri, FileStamp(12, 22, 32)))
+        // It holds for that stamp: a change from outside afterwards makes the song new again.
+        library.stamp = FileStamp(13, 23, 33)
+        process()
+        assertEquals(1, tagsRead)
+    }
+
+    @Test
     fun anUnreadableSongIsRememberedAsFailedAndNotReadAgain() {
         tagsFail = TagsException.Unreadable("not audio")
         assertEquals(SinkResult.SKIPPED, process())

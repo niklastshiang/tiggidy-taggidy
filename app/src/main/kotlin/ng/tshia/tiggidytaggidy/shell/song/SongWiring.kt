@@ -68,13 +68,11 @@ fun songController(
 /** "Take back change" on the real files, memory and index; the list's action uses it too. */
 fun songUndo(context: Context): SongUndo {
     val app = context.applicationContext
-    val taker = undoTaker(app) { AlignmentProgress.now.value != null }
+    val memory = PipelineMemory(QueueDatabase.shared(app))
+    // The memory learns of the undo before the file changes (SPEC-undo, 9).
+    val taker = undoTaker(app, memory::rememberTakingBack) { AlignmentProgress.now.value != null }
     val indexer = songIndexer(app)
-    return SongUndo(
-        taker::takeBack,
-        PipelineMemory(QueueDatabase.shared(app)),
-        { indexer.update(it) },
-    )
+    return SongUndo(taker::takeBack, memory, { indexer.update(it) })
 }
 
 /** Holds the screen's [SongController] across a turn of the screen; one song at a time. */

@@ -65,6 +65,42 @@ class PipelineMemoryTest {
     }
 
     @Test
+    fun anUndoThatBeganIsTakenBackForTheFirstStampTheJobFindsAndThenOnlyForThatOne() {
+        val uri = song(1).uri
+        memory.remember(uri, stamp, Memory.Waiting("la la"))
+        memory.rememberTakingBack(uri)
+        // Before the job has seen the song, the screens show it taken back as it is.
+        assertEquals(true, memory.isTakenBack(uri, stamp.copy(size = 7)))
+        assertEquals(emptyList<WaitingSong>(), memory.waiting())
+        val after = stamp.copy(size = 900)
+        memory.settleTakingBack(uri, after)
+        assertEquals(Memory.Failed, memory.recall(uri, after))
+        assertEquals(true, memory.isTakenBack(uri, after))
+        assertEquals(false, memory.isTakenBack(uri, stamp.copy(size = 7)))
+        // Settled once, a later stamp is a change from outside.
+        memory.settleTakingBack(uri, stamp.copy(size = 901))
+        assertEquals(Memory.New, memory.recall(uri, stamp.copy(size = 901)))
+        assertEquals(Memory.Failed, memory.recall(uri, after))
+        // The stamp the undo reports replaces the waiting one, as before.
+        memory.rememberTakingBack(song(2).uri)
+        memory.rememberTakenBack(song(2).uri, after)
+        assertEquals(false, memory.isTakenBack(song(2).uri, stamp.copy(size = 7)))
+        assertEquals(true, memory.isTakenBack(song(2).uri, after))
+        // Retry forgets a waiting one too.
+        memory.rememberTakingBack(uri)
+        memory.forget(uri)
+        assertEquals(false, memory.isTakenBack(uri, after))
+    }
+
+    @Test
+    fun settlingASongWithoutAnUndoThatBeganChangesNothing() {
+        val uri = song(1).uri
+        memory.remember(uri, stamp, Memory.Waiting("la la"))
+        memory.settleTakingBack(uri, stamp.copy(size = 900))
+        assertEquals(Memory.Waiting("la la"), memory.recall(uri, stamp))
+    }
+
+    @Test
     fun aSongTakenBackIsNotTheSameAsAFailedOne() {
         memory.remember(song(1).uri, stamp, Memory.Failed)
         assertEquals(false, memory.isTakenBack(song(1).uri, stamp))
