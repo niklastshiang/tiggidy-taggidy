@@ -7,7 +7,9 @@ import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.minimalFlacBytes
 import ng.tshia.tiggidytaggidy.silentMp3Bytes
+import ng.tshia.tiggidytaggidy.sineFlacBytes
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -122,6 +124,45 @@ class WriteGuardCoreTest {
         song.writeBytes(before.copyOf(40))
         guard().restoreInterrupted(files)
         assertEquals(before.toList(), song.readBytes().toList())
+    }
+
+    @Test
+    fun aLyricsWriteThatDiedWhileTheCoreRewroteAFlacGetsItsCopyAndAWholeOneStays() = runBlocking {
+        val song = File(dir, "c.flac").also { it.writeBytes(sineFlacBytes()) }
+        val before = song.readBytes()
+        // What the edit makes of the file when it ends: `lofty` writes the whole FLAC again,
+        // because the new comment block does not fit in front of the audio.
+        val whole = File(dir, "whole.flac").also { it.writeBytes(before) }
+        android.os.ParcelFileDescriptor.open(
+                whole,
+                android.os.ParcelFileDescriptor.MODE_READ_WRITE,
+            )
+            .use { syncedLyricsEdit(lines)(it) }
+        val rewritten = whole.readBytes()
+        assertTrue(rewritten.size > before.size)
+        val files = ContentFiles(mutableMapOf(uri to song))
+        fun guard() =
+            WriteGuard(
+                SafetyCopies(File(dir, "safety")) { Long.MAX_VALUE },
+                SafetyRows(db),
+                ::inspectWithCore,
+                active = ActiveWrites(),
+            )
+
+        // The process dies with 60 % of the rewritten file written.
+        guard().begin(uri, files.openWrite(uri)!!, files.stamp(uri)!!)
+        song.writeBytes(rewritten.copyOf(rewritten.size * 60 / 100))
+        guard().restoreInterrupted(files)
+        assertArrayEquals(before, song.readBytes())
+        assertEquals(emptyList<SafetyRow>(), SafetyRows(db).writing())
+
+        // The process dies after the edit ended, before the row learnt its checksum: the file
+        // decodes to its end and stays.
+        guard().begin(uri, files.openWrite(uri)!!, files.stamp(uri)!!)
+        song.writeBytes(rewritten)
+        guard().restoreInterrupted(files)
+        assertArrayEquals(rewritten, song.readBytes())
+        assertEquals(emptyList<SafetyRow>(), SafetyRows(db).writing())
     }
 
     private fun readTags(file: File) =

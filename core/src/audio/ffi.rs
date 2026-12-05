@@ -4,7 +4,7 @@
 use std::fmt;
 use std::time::Instant;
 
-use super::{AudioError, Decoded, Target, decode};
+use super::{AudioError, Completeness, Decoded, Target, completeness, decode};
 use crate::tags::fd::duplicate;
 
 /// Why a song could not be probed; Kotlin sees it as `AudioException`.
@@ -74,6 +74,18 @@ fn timed(fd: i32, target: Target) -> Result<(Decoded, u64), AudioFfiError> {
     let decoded = decode(file, None, target)?;
     let ms = u64::try_from(start.elapsed().as_millis()).unwrap_or(u64::MAX);
     Ok((decoded, ms))
+}
+
+/// Decodes the song behind descriptor `fd` to its end and says whether it is whole (SPEC-library,
+/// the settling of a write that did not end); the caller keeps the descriptor.
+///
+/// # Errors
+///
+/// `Io` when the descriptor cannot be duplicated.
+#[uniffi::export]
+pub fn audio_completeness(fd: i32) -> Result<Completeness, AudioFfiError> {
+    let file = duplicate(fd).map_err(|e| AudioFfiError::Io(e.to_string()))?;
+    Ok(completeness(file))
 }
 
 /// Decodes the song behind descriptor `fd` for both targets and reports what it found; the caller

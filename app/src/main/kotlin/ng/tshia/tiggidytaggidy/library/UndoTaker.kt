@@ -55,6 +55,11 @@ class UndoTaker(
     private val active: ActiveWrites = ActiveWrites.PROCESS,
     private val settle: suspend (Long) -> Unit = { delay(it) },
     private val pause: suspend (Long) -> Unit = { delay(it) },
+    /**
+     * Settles the writes that did not end ([WriteGuard.restoreInterrupted]): a song with an open
+     * safety row is settled before its checksum is read.
+     */
+    private val settleWrites: suspend () -> Unit = {},
     /** Whether a run of the job or the alignment is at work: nothing is taken back then. */
     private val busy: () -> Boolean = { false },
 ) {
@@ -79,6 +84,11 @@ class UndoTaker(
     suspend fun takeBack(song: Song): TakenBack {
         val step = steps.newest(song.uri) ?: return TakenBack(TakeBackResult.NOTHING)
         if (busy() || active.hasUri(song.uri)) return TakenBack(TakeBackResult.BUSY)
+        // A write or undo of the song that did not end is settled before the song's checksum is
+        // read: a fragment it left would read as changed outside and cost the steps. When it
+        // cannot be settled now, the steps stay for a later tap.
+        if (unsettled(song.uri)) settleWrites()
+        if (unsettled(song.uri)) return TakenBack(TakeBackResult.BUSY)
         if (step.part == null) {
             finish(song, step)
             // The song itself was not touched: its stamp is the one it has.
@@ -112,6 +122,8 @@ class UndoTaker(
             else -> TakenBack(result)
         }
     }
+
+    private fun unsettled(uri: Uri) = rows.writing().any { it.uri == uri }
 
     /** Every step of [uri] and its part go. */
     fun forget(uri: Uri) {
@@ -151,7 +163,13 @@ class UndoTaker(
         // From here on the file before is the song's safety copy: an undo that does not end is
         // settled like a write that does not end (SPEC-library).
         val stamp = files.stamp(uri) ?: FileStamp(step.sizeAfter, 0, 0)
-        val row = synchronized(active) { rows.begin(uri, name, stamp).also { active.add(it, uri) } }
+        // The undo's "before" is the step's "after", and what it makes is the step's "before".
+        val row =
+            synchronized(active) {
+                rows.begin(uri, name, stamp, step.shaAfter, step.shaBefore).also {
+                    active.add(it, uri)
+                }
+            }
         val back = copies.copyBack(name, descriptor) && sha256(song) == step.shaBefore
         active.remove(row)
         if (!back) {
@@ -266,6 +284,9 @@ fun undoTaker(context: Context, working: () -> Boolean): UndoTaker {
         SafetyCopies(safety) { allocatableBytes(context, safety) },
         SafetyRows(db),
         SongQueue(db),
+        settleWrites = {
+            writeGuard(context).restoreInterrupted(MediaStoreFiles(context)) { delay(it) }
+        },
         busy = { LibraryRun.isRunning() || working() },
     )
 }

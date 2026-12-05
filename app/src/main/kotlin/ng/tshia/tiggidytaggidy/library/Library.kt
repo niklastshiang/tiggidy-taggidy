@@ -326,6 +326,8 @@ class MediaLibrary(
                 ticket.restore(descriptor)
                 throw e
             }
+        // Before the check: a process that dies from here on leaves a row that knows this file.
+        if (written == WriteResult.WRITTEN) ticket.edited(descriptor)
         return when {
             written == WriteResult.UNSUPPORTED -> {
                 ticket.untouched()

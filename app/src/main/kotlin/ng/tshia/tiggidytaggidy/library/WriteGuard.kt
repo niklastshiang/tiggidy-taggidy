@@ -6,14 +6,18 @@ import android.os.ParcelFileDescriptor
 import android.os.storage.StorageManager
 import android.util.Log
 import java.io.File
+import java.io.FileInputStream
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import ng.tshia.tiggidytaggidy.core.AudioException
 import ng.tshia.tiggidytaggidy.core.Codec
+import ng.tshia.tiggidytaggidy.core.Completeness
 import ng.tshia.tiggidytaggidy.core.LyricsState
 import ng.tshia.tiggidytaggidy.core.SongDetails
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.audioCompleteness
 import ng.tshia.tiggidytaggidy.core.formatLrc
 import ng.tshia.tiggidytaggidy.core.parseLrc
 import ng.tshia.tiggidytaggidy.core.readSongDetails
@@ -57,11 +61,28 @@ class WriteGuard(
     private val active: ActiveWrites = ActiveWrites.PROCESS,
     /** Where a write's step goes (SPEC-undo); null only in tests of the guard alone. */
     internal val undo: UndoStore? = null,
+    /**
+     * Whether the song behind a descriptor decodes to its end (the core's `audio_completeness`).
+     */
+    private val judge: (ParcelFileDescriptor) -> Completeness = ::completenessWithCore,
 ) {
     /** A write between its row and its end. */
     inner class Ticket internal constructor(private val row: Long, private val copy: String) {
         /** The song as it was before the edit; null when the core could not read it then. */
         internal var before: SongDetails? = null
+
+        /**
+         * The edit has finished: the row learns the checksum of the file behind [descriptor], so
+         * that a settling finds a file that is byte for byte this one whole without decoding it.
+         */
+        fun edited(descriptor: ParcelFileDescriptor) {
+            try {
+                rows.setAfter(row, sha256(channelOf(descriptor)))
+            } catch (e: IOException) {
+                // Without it a settling decodes the file instead: slower, not less safe.
+                Log.w(TAG, "the checksum after the edit is not known: $e")
+            }
+        }
 
         /**
          * Keeps what the write changed, while the copy is still there (SPEC-undo, 1): the id of the
@@ -91,9 +112,11 @@ class WriteGuard(
          * The file may be damaged: the copy is written over it through [descriptor], then the row
          * and the copy go. When that fails, both stay for [restoreInterrupted], and the write no
          * longer counts as going on, so that the next restore of this process settles it too. True
-         * when the file is back as it was.
+         * when the file is back as it was. The row forgets the checksum after the edit first: the
+         * edit's file is not wanted, and a settling must not find it whole by that checksum.
          */
         fun restore(descriptor: ParcelFileDescriptor): Boolean {
+            rows.setAfter(row, null)
             val back = copies.copyBack(copy, descriptor)
             if (back) {
                 finish()
@@ -137,8 +160,17 @@ class WriteGuard(
                         return refused(uri, "the copy cannot be made: $e")
                     throw CopyFailed(uri, e)
                 }
+                // The file before, by its checksum: a settling finds a file that is still it whole
+                // without decoding it. Unknown, a settling decodes instead.
+                val shaBefore =
+                    try {
+                        FileInputStream(copies.file(name)).channel.use { sha256(it) }
+                    } catch (e: IOException) {
+                        Log.w(TAG, "the checksum of the copy is not known: $e")
+                        null
+                    }
                 try {
-                    rows.begin(uri, name, stamp).also { active.add(it, uri) }
+                    rows.begin(uri, name, stamp, shaBefore).also { active.add(it, uri) }
                 } catch (e: RuntimeException) {
                     copies.delete(name)
                     throw e
@@ -187,12 +219,11 @@ class WriteGuard(
 
     /**
      * Settles every write that did not end (a row found at the start of the app or the job): the
-     * copy is written back over the file only when the file does not open or its audio facts differ
-     * from the copy's, when the file is still there; then row and copy go; a copy left without a
-     * row is deleted too. Called before any other work; safe to call again and from several threads
-     * at once: restores follow one another, and a row of a write that is going on in this process
-     * is left alone. A song that cannot be opened for writing (no grant yet) keeps its row for the
-     * next start.
+     * copy is written back over the file only when the file is not whole ([isWhole]), when the file
+     * is still there; then row and copy go; a copy left without a row is deleted too. Called before
+     * any other work; safe to call again and from several threads at once: restores follow one
+     * another, and a row of a write that is going on in this process is left alone. A song that
+     * cannot be opened for writing (no grant yet) keeps its row for the next start.
      */
     suspend fun restoreInterrupted(files: MediaFiles, pause: suspend (Long) -> Unit = {}) =
         lock.withLock {
@@ -261,15 +292,26 @@ class WriteGuard(
     }
 
     /**
-     * Whether the file behind [descriptor] opens with the core and has the audio facts of the copy
-     * of [row] (the check after a write, [sameAudio]): then it is left as it is, whether the write
-     * never began, went through, or someone changed the file since. A file that does not open, or
-     * differs, is not whole. When the copy itself cannot be read, a file that opens is whole all
-     * the same: it is not overwritten by a copy that cannot be vouched for; a file that does not
-     * open then gets the copy, the best there is.
+     * Whether the file behind [descriptor] is whole, so that it is left as it is (SPEC-library,
+     * review of release 2, finding 1): a file that is byte for byte the one before or after the
+     * write of [row] (its checksums) is whole. Any other must open with the core and decode to its
+     * end ([judge]): complete, it is whole (someone changed it since); incomplete, it is not (a
+     * write that died while the file was written again leaves its start, which opens with the
+     * length of the whole song). When decoding cannot tell (Opus, or a header that claims no
+     * length), the audio facts of the copy decide ([sameAudio]): for those a file cut short reads
+     * shorter. When the copy itself cannot be read then, a file that opens is whole all the same:
+     * it is not overwritten by a copy that cannot be vouched for; a file that does not open gets
+     * the copy, the best there is.
      */
     private fun isWhole(row: SafetyRow, descriptor: ParcelFileDescriptor): Boolean {
+        val now = runCatching { sha256(channelOf(descriptor)) }.getOrNull()
+        if (now != null && (now == row.shaBefore || now == row.shaAfter)) return true
         val file = runCatching { inspect(descriptor) }.getOrNull() ?: return false
+        when (judge(descriptor)) {
+            Completeness.COMPLETE -> return true
+            Completeness.INCOMPLETE -> return false
+            Completeness.UNKNOWN -> Unit
+        }
         val copy =
             runCatching { copies.openRead(row.copy)?.use { inspect(it) } }.getOrNull()
                 ?: run {
@@ -320,6 +362,22 @@ internal fun holds(read: LyricsState, written: List<TimedLine>): Boolean {
     val asLrc = parseLrc(formatLrc(timed))?.lines?.map { it.startMs to it.text.trim() }
     return got == asSylt || got == asLrc
 }
+
+/**
+ * Whether the song behind [descriptor] decodes to its end, as the core says; a descriptor the core
+ * cannot use is not complete (the settling then writes the copy back, the cautious answer).
+ */
+internal fun completenessWithCore(descriptor: ParcelFileDescriptor): Completeness =
+    try {
+        audioCompleteness(descriptor.fd)
+    } catch (e: AudioException) {
+        Log.w("TiggidyLibrary", "the song cannot be decoded to judge it: $e")
+        Completeness.INCOMPLETE
+    }
+
+/** The file behind [descriptor] as a channel; not closed, which would close the descriptor. */
+internal fun channelOf(descriptor: ParcelFileDescriptor) =
+    java.io.FileInputStream(descriptor.fileDescriptor).channel
 
 /** What the core reads from the song behind [descriptor]: its details, lyrics and audio facts. */
 internal fun inspectWithCore(descriptor: ParcelFileDescriptor): SongDetails =

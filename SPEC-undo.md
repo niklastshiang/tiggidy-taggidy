@@ -38,6 +38,11 @@ write and the check after it (SPEC-library); the scope rules; the bar.
    stored after the edit (the room went meanwhile, or an error), the copy is written back over
    the song and the song is skipped in the same way.
 3. **Taking a step back** (`UndoTaker.takeBack(song)`), always the song's newest step:
+   - A safety row of the song that is still open (a write or an undo that did not end and was
+     not settled at the start, for want of write access, say) is settled first, as at the start
+     (SPEC-library). When it is still open afterwards, nothing is changed, the steps stay, and
+     the answer is `BUSY` (2026-12-05, review of release 2, finding 1: the fragment such a row
+     stands for read as changed outside, and every step of the song went).
    - The song's SHA-256 is compared with the step's "after". Equal: go on. Equal to the step's
      "before": the step was already taken back (an interrupted undo that went through); only
      the bookkeeping below is done. Anything else: the file was changed outside the app, it is
@@ -45,8 +50,9 @@ write and the check after it (SPEC-library); the scope rules; the bar.
    - The file before is put together in `filesDir/safety/` from the song's common start, the
      part and the song's common end, and its SHA-256 must be the step's "before"; if not, the
      song is left as it is, the step goes, and the answer is `FAILED`.
-   - That file is registered as the song's safety copy (the row of SPEC-library), written over
-     the song, and the song's SHA-256 is checked once more. An undo that does not end is thus
+   - That file is registered as the song's safety copy (the row of SPEC-library, its "before"
+     the step's "after" and its "after" the step's "before"), written over the song, and the
+     song's SHA-256 is checked once more. An undo that does not end is thus
      settled like a write that does not end; whichever state the file is found in then, the
      next tap sees it by its checksum.
    - The `.lrc`: one this step created is deleted; one this step changed gets its text back;

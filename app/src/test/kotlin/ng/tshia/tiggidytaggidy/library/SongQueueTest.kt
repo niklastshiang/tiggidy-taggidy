@@ -426,6 +426,16 @@ class SongQueueTest {
                 "INSERT INTO songs VALUES ('${song(1, 1).uri}', 'external_primary', 'Music/', " +
                     "'track1.mp3', 'audio/mpeg', 1000, 1, 'NEW', 'QUEUED', NULL, NULL, NULL)",
             )
+            // Version 7 brought the safety table (the upgrade to 10 extends it).
+            v7.execSQL(
+                """
+                CREATE TABLE safety (id INTEGER PRIMARY KEY AUTOINCREMENT, uri TEXT NOT NULL,
+                    copy TEXT NOT NULL, size INTEGER NOT NULL, date_modified INTEGER NOT NULL,
+                    generation_modified INTEGER NOT NULL, state TEXT NOT NULL,
+                    created_at INTEGER NOT NULL)
+                """
+                    .trimIndent(),
+            )
             v7.version = 7
         }
         db = QueueDatabase(context, name)

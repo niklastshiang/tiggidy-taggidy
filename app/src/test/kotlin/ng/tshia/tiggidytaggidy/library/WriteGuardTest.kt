@@ -11,6 +11,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.core.Codec
+import ng.tshia.tiggidytaggidy.core.Completeness
 import ng.tshia.tiggidytaggidy.core.SongDetails
 import ng.tshia.tiggidytaggidy.core.TagsException
 import ng.tshia.tiggidytaggidy.core.TimedLine
@@ -60,16 +61,33 @@ class WriteGuardTest {
         context.deleteDatabase(dbName)
     }
 
-    /** A fresh set of objects on the same database and folder: what a new process has. */
+    /**
+     * A fresh set of objects on the same database and folder: what a new process has. The test's
+     * songs are not audio; what decoding them to their end says is [judge]'s answer, by default
+     * that it cannot tell (as for Opus), so the copy's audio facts decide.
+     */
     private fun guard(
         free: () -> Long = { Long.MAX_VALUE },
         inspect: (ParcelFileDescriptor) -> SongDetails = { fixedDetails },
         active: ActiveWrites = ActiveWrites(),
         copiesFolder: File = safety,
+        judge: (ParcelFileDescriptor) -> Completeness = { Completeness.UNKNOWN },
     ): WriteGuard {
         val db = QueueDatabase(context, dbName).also { dbs += it }
-        return WriteGuard(SafetyCopies(copiesFolder, free), SafetyRows(db), inspect, short, active)
+        return WriteGuard(
+            SafetyCopies(copiesFolder, free),
+            SafetyRows(db),
+            inspect,
+            short,
+            active,
+            judge = judge,
+        )
     }
+
+    private fun sha(bytes: ByteArray) =
+        java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") {
+            "%02x".format(it)
+        }
 
     private fun rows() = SafetyRows(QueueDatabase(context, dbName).also { dbs += it }).writing()
 
@@ -651,6 +669,147 @@ class WriteGuardTest {
             assertOriginal()
             assertNothingLeft()
         }
+
+    @Test
+    fun theRowKnowsTheChecksumOfTheCopyAndOfTheEditedFileBeforeTheCheck() {
+        var atTheEdit: SafetyRow? = null
+        var atTheCheck: SafetyRow? = null
+        var reads = 0
+        val outcome =
+            write(
+                guard(
+                    inspect = {
+                        // The first read is the one before the edit, the second the check.
+                        if (++reads == 2) atTheCheck = rows().single()
+                        fixedDetails
+                    },
+                ),
+                result { descriptor ->
+                    atTheEdit = rows().single()
+                    java.io.FileOutputStream(descriptor.fileDescriptor).channel.apply {
+                        position(size())
+                        write(java.nio.ByteBuffer.wrap(appended()))
+                    }
+                },
+            )
+        assertEquals(WriteResult.WRITTEN, outcome)
+        val edit = checkNotNull(atTheEdit)
+        val check = checkNotNull(atTheCheck)
+        assertEquals(sha(original), edit.shaBefore)
+        assertEquals(null, edit.shaAfter)
+        assertEquals(sha(original), check.shaBefore)
+        assertEquals(sha(original + appended()), check.shaAfter)
+    }
+
+    /** Leaves a row behind: the edit appends and ends, and the process dies in the check. */
+    private fun killedInTheCheck() {
+        var reads = 0
+        val _ = runCatching {
+            write(
+                guard(
+                    inspect = {
+                        if (++reads == 2) throw Error("killed")
+                        fixedDetails
+                    },
+                ),
+                result { descriptor ->
+                    java.io.FileOutputStream(descriptor.fileDescriptor).channel.apply {
+                        position(size())
+                        write(java.nio.ByteBuffer.wrap(appended()))
+                    }
+                },
+            )
+        }
+        assertEquals(1, rows().size)
+    }
+
+    @Test
+    fun aFileThatIsByteForByteTheOneAfterTheEditIsWholeWithoutBeingDecoded() = runBlocking {
+        killedInTheCheck()
+        var judged = 0
+        guard(
+                inspect = ::byBytes,
+                judge = {
+                    judged++
+                    Completeness.INCOMPLETE
+                },
+            )
+            .restoreInterrupted(files)
+        assertArrayEquals(original + appended(), song.readBytes())
+        assertEquals(0, judged)
+        assertNothingLeft()
+    }
+
+    @Test
+    fun aFileThatIsByteForByteTheOneBeforeIsWholeWithoutBeingDecoded() = runBlocking {
+        killedInTheEdit { /* the edit never began */ }
+        var judged = 0
+        guard(
+                inspect = ::byBytes,
+                judge = {
+                    judged++
+                    Completeness.INCOMPLETE
+                },
+            )
+            .restoreInterrupted(files)
+        assertOriginal()
+        assertEquals(0, judged)
+        assertNothingLeft()
+    }
+
+    @Test
+    fun aFileThatOpensWithTheCopysFactsButDoesNotDecodeToItsEndGetsTheCopyBack() = runBlocking {
+        // The edit rewrote the file and died half way: what is there opens as the song did.
+        killedInTheEdit { descriptor ->
+            java.io.FileOutputStream(descriptor.fileDescriptor).channel.truncate(1_800_000)
+        }
+        guard(inspect = ::byBytes, judge = { Completeness.INCOMPLETE }).restoreInterrupted(files)
+        assertOriginal()
+        assertNothingLeft()
+    }
+
+    @Test
+    fun aFileChangedOutsideThatDecodesToItsEndIsLeftAloneWhateverItsFacts() = runBlocking {
+        killedInTheEdit { /* the edit never began */ }
+        // Someone else replaced the song by another of their own while the app was not running.
+        val other = ByteArray(2_000_000) { 3 }
+        song.writeBytes(other)
+        guard(
+                inspect = {
+                    byBytes(it) { bytes ->
+                        if (bytes.contentEquals(original)) fixedDetails
+                        else details(sampleRate = 22_050u)
+                    }
+                },
+                judge = { Completeness.COMPLETE },
+            )
+            .restoreInterrupted(files)
+        assertArrayEquals(other, song.readBytes())
+        assertNothingLeft()
+    }
+
+    @Test
+    fun aFileThatDoesNotOpenIsNotWholeEvenWhenItDecodes() = runBlocking {
+        killedInTheEdit()
+        guard(inspect = ::byBytes, judge = { Completeness.COMPLETE }).restoreInterrupted(files)
+        assertOriginal()
+        assertNothingLeft()
+    }
+
+    @Test
+    fun aRowOfAnOlderVersionWithoutChecksumsIsSettledByDecoding() = runBlocking {
+        // What version 9 left: a row without checksums, its copy, and a file cut short.
+        val db = QueueDatabase(context, dbName).also { dbs += it }
+        val copies = SafetyCopies(safety) { Long.MAX_VALUE }
+        val name = copies.newName()
+        safety.mkdirs()
+        copies.file(name).writeBytes(original)
+        SafetyRows(db).begin(uri, name, FileStamp(original.size.toLong(), 1, 1))
+        song.writeBytes(original.copyOf(1_800_000))
+        guard(inspect = ::byBytes, judge = { Completeness.INCOMPLETE }).restoreInterrupted(files)
+        assertOriginal()
+        assertNothingLeft()
+    }
 
     @Test
     fun aCopyWithoutARowIsDeletedByTheRestore() = runBlocking {

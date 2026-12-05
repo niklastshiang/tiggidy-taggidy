@@ -13,11 +13,11 @@ use std::io::{self, Read, Seek, SeekFrom};
 
 use symphonia::core::audio::Channels;
 use symphonia::core::codecs::CodecParameters;
-use symphonia::core::codecs::audio::AudioDecoderOptions;
 use symphonia::core::codecs::audio::well_known::{CODEC_ID_AAC, CODEC_ID_OPUS};
+use symphonia::core::codecs::audio::{AudioDecoder, AudioDecoderOptions};
 use symphonia::core::errors::Error;
 use symphonia::core::formats::probe::Hint;
-use symphonia::core::formats::{FormatOptions, TrackType};
+use symphonia::core::formats::{FormatOptions, FormatReader, TrackType};
 use symphonia::core::io::{MediaSource, MediaSourceStream, MediaSourceStreamOptions};
 use symphonia::core::meta::MetadataOptions;
 use symphonia::core::units::TimeBase;
@@ -188,48 +188,16 @@ pub fn decode_source<R: Read + Seek + Send + Sync + 'static>(
     reader: R,
     hint: Option<&str>,
 ) -> Result<Source, AudioError> {
-    let stream =
-        MediaSourceStream::new(Box::new(Input(reader)), MediaSourceStreamOptions::default());
-    let mut probe_hint = Hint::new();
-    if let Some(extension) = hint {
-        probe_hint.with_extension(extension);
-    }
-    let mut format = symphonia::default::get_probe()
-        .probe(
-            &probe_hint,
-            stream,
-            FormatOptions::default(),
-            MetadataOptions::default(),
-        )
-        .map_err(|e| AudioError::Unreadable(e.to_string()))?;
-
-    let track = format
-        .first_track(TrackType::Audio)
-        .ok_or(AudioError::Empty)?;
-    let track_id = track.id;
-    let time_base = track.time_base;
-    let Some(CodecParameters::Audio(params)) = &track.codec_params else {
-        return Err(AudioError::Unreadable("no audio parameters".to_owned()));
-    };
-    if params.codec == CODEC_ID_OPUS {
-        return Err(AudioError::Unsupported("Opus".to_owned()));
-    }
-    let leading_offset_ms = match (params.codec == CODEC_ID_AAC, params.sample_rate) {
-        (true, Some(rate)) => samples_to_ms(track.delay.unwrap_or(AAC_LC_DELAY), rate),
-        _ => 0,
-    };
-    let mut decoder = symphonia::default::get_codecs()
-        .make_audio_decoder(params, &AudioDecoderOptions::default().gapless(true))
-        .map_err(|e| match e {
-            Error::Unsupported(_) | Error::LimitError(_) => AudioError::Unsupported(e.to_string()),
-            _ => AudioError::Unreadable(e.to_string()),
-        })?;
-    let (Some(rate), Some(channels)) = (
-        params.sample_rate,
-        params.channels.as_ref().map(Channels::count),
-    ) else {
-        return Err(AudioError::Unreadable("no rate or channels".to_owned()));
-    };
+    let Opened {
+        mut format,
+        mut decoder,
+        track_id,
+        time_base,
+        rate,
+        channels,
+        leading_offset_ms,
+        ..
+    } = open(reader, hint)?;
 
     let mut samples: Vec<f32> = Vec::new();
     let mut chunk: Vec<f32> = Vec::new();
@@ -278,6 +246,149 @@ pub fn decode_source<R: Read + Seek + Send + Sync + 'static>(
         },
         skipped_packets,
         leading_offset_ms,
+    })
+}
+
+/// What decoding a song to its end says about whether it is whole (SPEC-library, "A copy before
+/// every write, a check after it": the settling of a write that did not end).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum Completeness {
+    /// Every packet decoded, the stream ended where it should, and the frames are as many as the
+    /// file's header claims, within one packet.
+    Complete,
+    /// The file is not audio Symphonia opens, a packet failed or is missing, the stream ended in
+    /// an error (a FLAC with fewer frames than its STREAMINFO says), or the frames are not the
+    /// ones claimed.
+    Incomplete,
+    /// Nothing went wrong, but the decoding cannot say: the codec has no decoder here (Opus), or
+    /// the header claims no length (an MP3 without a Xing or VBRI header, a raw AAC, Ogg Vorbis).
+    Unknown,
+}
+
+/// Decodes the song to its end, without keeping its samples, and says whether it is whole.
+///
+/// The claim is read from the file's header only: the reader gives Symphonia no length, so no
+/// demuxer estimates the frames from the file's size or reads them from its last page; a file cut
+/// short would agree with such an estimate.
+pub fn completeness<R: Read + Seek + Send + Sync + 'static>(reader: R) -> Completeness {
+    let mut opened = match open(reader, None) {
+        Ok(opened) => opened,
+        Err(AudioError::Unsupported(_)) => return Completeness::Unknown,
+        Err(_) => return Completeness::Incomplete,
+    };
+    let mut frames = 0_u64;
+    let mut largest_packet = 0_u64;
+    let mut expected_pts: Option<i64> = None;
+    loop {
+        let packet = match opened.format.next_packet() {
+            Ok(Some(packet)) => packet,
+            Ok(None) => break,
+            Err(_) => return Completeness::Incomplete,
+        };
+        if packet.track_id != opened.track_id {
+            continue;
+        }
+        if expected_pts.is_some_and(|expected| packet.pts.get() > expected) {
+            // A hole: FLAC's reader drops a frame whose checksum fails.
+            return Completeness::Incomplete;
+        }
+        let block = i64::try_from(packet.block_dur().get()).unwrap_or(0);
+        expected_pts = Some(packet.pts.get().saturating_add(block));
+        largest_packet = largest_packet.max(frames_of(
+            packet.block_dur().get(),
+            opened.time_base,
+            opened.rate,
+        ));
+        match opened.decoder.decode(&packet) {
+            Ok(buffer) if buffer.spec().channels().count() == opened.channels => {
+                frames += buffer.frames() as u64;
+            }
+            _ => return Completeness::Incomplete,
+        }
+    }
+    match opened.claimed_frames {
+        _ if frames == 0 => Completeness::Incomplete,
+        None => Completeness::Unknown,
+        Some(claimed) if frames.abs_diff(claimed) <= largest_packet => Completeness::Complete,
+        Some(_) => Completeness::Incomplete,
+    }
+}
+
+/// A song opened for decoding: its reader, a decoder for its first audio track, and what the
+/// track says about itself.
+struct Opened {
+    format: Box<dyn FormatReader>,
+    decoder: Box<dyn AudioDecoder>,
+    track_id: u32,
+    time_base: Option<TimeBase>,
+    rate: u32,
+    channels: usize,
+    leading_offset_ms: u32,
+    /// The frames the file's header claims, when it claims any (see [`completeness`]).
+    claimed_frames: Option<u64>,
+}
+
+/// Probes the song and makes a decoder for its first audio track.
+///
+/// # Errors
+///
+/// As [`decode_source`]: `Unsupported`, `Unreadable`, or `Empty` without an audio track.
+fn open<R: Read + Seek + Send + Sync + 'static>(
+    reader: R,
+    hint: Option<&str>,
+) -> Result<Opened, AudioError> {
+    let stream =
+        MediaSourceStream::new(Box::new(Input(reader)), MediaSourceStreamOptions::default());
+    let mut probe_hint = Hint::new();
+    if let Some(extension) = hint {
+        probe_hint.with_extension(extension);
+    }
+    let format = symphonia::default::get_probe()
+        .probe(
+            &probe_hint,
+            stream,
+            FormatOptions::default(),
+            MetadataOptions::default(),
+        )
+        .map_err(|e| AudioError::Unreadable(e.to_string()))?;
+
+    let track = format
+        .first_track(TrackType::Audio)
+        .ok_or(AudioError::Empty)?;
+    let track_id = track.id;
+    let time_base = track.time_base;
+    let claimed_frames = track.num_frames;
+    let Some(CodecParameters::Audio(params)) = &track.codec_params else {
+        return Err(AudioError::Unreadable("no audio parameters".to_owned()));
+    };
+    if params.codec == CODEC_ID_OPUS {
+        return Err(AudioError::Unsupported("Opus".to_owned()));
+    }
+    let leading_offset_ms = match (params.codec == CODEC_ID_AAC, params.sample_rate) {
+        (true, Some(rate)) => samples_to_ms(track.delay.unwrap_or(AAC_LC_DELAY), rate),
+        _ => 0,
+    };
+    let decoder = symphonia::default::get_codecs()
+        .make_audio_decoder(params, &AudioDecoderOptions::default().gapless(true))
+        .map_err(|e| match e {
+            Error::Unsupported(_) | Error::LimitError(_) => AudioError::Unsupported(e.to_string()),
+            _ => AudioError::Unreadable(e.to_string()),
+        })?;
+    let (Some(rate), Some(channels)) = (
+        params.sample_rate,
+        params.channels.as_ref().map(Channels::count),
+    ) else {
+        return Err(AudioError::Unreadable("no rate or channels".to_owned()));
+    };
+    Ok(Opened {
+        format,
+        decoder,
+        track_id,
+        time_base,
+        rate,
+        channels,
+        leading_offset_ms,
+        claimed_frames,
     })
 }
 

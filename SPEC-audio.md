@@ -30,6 +30,17 @@ pub enum AudioError { Unsupported(String), Unreadable(String), Empty }
 A UniFFI export is not needed in V1; one debug function (`probe_audio(fd)`: format, rate,
 channels, duration, decode time) is exported for the phone check.
 
+`audio_completeness(fd) -> Completeness` (2026-12-05, review of release 2, finding 1; used by
+`library` to settle a write that did not end, SPEC-library) decodes a song to its end without
+keeping its samples: `Complete` when every packet decodes, the stream ends without an error and the
+frames are as many as the file's header claims, within one packet (FLAC: STREAMINFO; MP3: a Xing or
+VBRI header; MP4: the track's duration); `Incomplete` when it does not open, a packet fails or is
+missing, the stream ends in an error (a FLAC cut short), or the frames are not the ones claimed;
+`Unknown` when the codec has no decoder (Opus) or the header claims no length (an MP3 without a
+Xing header, a raw AAC, Ogg Vorbis). The claim comes from the header only: the reader gives
+Symphonia no file length, so no demuxer estimates it from the size or the last page, which a file
+cut short would agree with.
+
 ### Rules (tested)
 
 - **Formats:** MP3, FLAC, Ogg Vorbis, AAC-LC in MP4/M4A and in ADTS, through Symphonia. Opus is

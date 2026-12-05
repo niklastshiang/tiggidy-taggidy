@@ -52,7 +52,7 @@ open class SafetyCopies(private val folder: File, private val free: () -> Long) 
      * Writes the copy [name] over the whole of [to] (which is emptied first, so a longer fragment
      * does not stay behind). False when the copy is missing or writing fails.
      */
-    fun copyBack(name: String, to: ParcelFileDescriptor): Boolean {
+    open fun copyBack(name: String, to: ParcelFileDescriptor): Boolean {
         val file = File(folder, name)
         if (!file.isFile) return false
         return try {

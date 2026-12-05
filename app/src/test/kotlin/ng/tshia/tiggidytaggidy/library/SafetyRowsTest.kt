@@ -52,6 +52,53 @@ class SafetyRowsTest {
     }
 
     @Test
+    fun aRowKeepsTheChecksumOfTheFileBeforeAndLearnsTheOneAfter() {
+        val rows = SafetyRows(db) { 5L }
+        val id = rows.begin(uri, "a.copy", stamp, shaBefore = "aa")
+        assertEquals(
+            SafetyRow(id, uri, "a.copy", stamp, SafetyRows.WRITING, "aa", null),
+            rows.writing().single(),
+        )
+        rows.setAfter(id, "bb")
+        assertEquals("bb", rows.writing().single().shaAfter)
+        val both = rows.begin(uri, "b.copy", stamp, "cc", "dd")
+        assertEquals("cc" to "dd", rows.writing().last().let { it.shaBefore to it.shaAfter })
+        assertEquals(both, rows.writing().last().id)
+    }
+
+    @Test
+    fun theUpgradeFromVersionNineKeepsTheSafetyRowsWithoutChecksums() {
+        db.close()
+        context.deleteDatabase(name)
+        val file = context.getDatabasePath(name)
+        file.parentFile!!.mkdirs()
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { v9 ->
+            v9.execSQL(
+                """
+                CREATE TABLE safety (id INTEGER PRIMARY KEY AUTOINCREMENT, uri TEXT NOT NULL,
+                    copy TEXT NOT NULL, size INTEGER NOT NULL, date_modified INTEGER NOT NULL,
+                    generation_modified INTEGER NOT NULL, state TEXT NOT NULL,
+                    created_at INTEGER NOT NULL)
+                """
+                    .trimIndent(),
+            )
+            v9.execSQL(
+                "INSERT INTO safety VALUES (3, '$uri', 'a.copy', 1000, 1700000000, 42, " +
+                    "'writing', 5)",
+            )
+            v9.version = 9
+        }
+        db = QueueDatabase(context, name)
+        val rows = SafetyRows(db)
+        assertEquals(
+            listOf(SafetyRow(3, uri, "a.copy", stamp, SafetyRows.WRITING, null, null)),
+            rows.writing(),
+        )
+        rows.setAfter(3, "bb")
+        assertEquals("bb", rows.writing().single().shaAfter)
+    }
+
+    @Test
     fun theUpgradeFromVersionSixKeepsEverythingAndAddsTheSafetyTable() {
         db.close()
         context.deleteDatabase(name)

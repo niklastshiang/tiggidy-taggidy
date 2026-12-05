@@ -142,7 +142,11 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
   the edit changes the file in place, for Ogg and MP4 by emptying it and writing it back, so a
   full disk or a killed process in that moment left a fragment):
   - Before the edit the song is copied into the app's own storage (`filesDir/safety/`), and a
-    row in `QueueDatabase` says which copy belongs to which URI, with the stamp at reading.
+    row in `QueueDatabase` says which copy belongs to which URI, with the stamp at reading and the
+    SHA-256 of the copy (the file before). As soon as the edit has finished, before the check, the
+    row learns the SHA-256 of the file after it; when the check then fails and the copy is to go
+    back, the row forgets it again (2026-12-05, review of release 2, finding 1; `QueueDatabase`
+    version 10, rows of older versions have no checksums).
     Without room for the copy (the file's size plus 50 MB free; twice the file's size plus
     50 MB since undo, whose part of a step needs room too, SPEC-undo 2) the song is not
     written: it is skipped and tried again in a later run, and a notice says that storage is
@@ -167,13 +171,31 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
     again in every run). Who can change the stamp here: the app's write, the app's writing
     back, another app, the user; only the last two make the song new again.
   - A row found when the app or the job starts means a write did not end. The file is read
-    first: when it opens with `tags` and its audio facts (codec, duration, sample rate,
-    channels, with the tolerance the check after a write has) equal the copy's, it is whole,
-    whether the write never began, went through, or someone changed the file since, and it is
-    left as it is; only row and copy go. Only a file that does not open, or whose audio facts
-    differ from the copy's, gets the copy written back over it. A healthy file is never
-    overwritten by an older copy (2026-12-03, after the first build wrote the copy back in
-    every case). This happens before any other work.
+    first, and only a whole file is left as it is (only row and copy go); any other gets the
+    copy written back over it. Whole is (owner, 2026-12-05, "checksum and decoding"; review of
+    release 2, finding 1: `lofty` writes a FLAC whose new metadata does not fit its padding again
+    from the start, and an undo empties the song and streams the file before into it; a process
+    that died in between left the start of the file, which opens with the STREAMINFO of the whole
+    song, so its audio facts equalled the copy's, the fragment was kept and the only whole copy
+    deleted):
+    - a file whose SHA-256 is the row's "before" or "after": the write never began or went
+      through;
+    - otherwise a file that opens with `tags` and whose audio decodes to its end with as many
+      frames as its header claims (the core's `audio_completeness`, SPEC-audio): someone
+      changed the file since, while the app was not running;
+    - when decoding cannot tell (Opus, which the core does not decode; an MP3 without a Xing
+      header, a raw AAC or Ogg Vorbis, whose header claims no length), a file that opens with
+      `tags` and whose audio facts (codec, duration, sample rate, channels, with the tolerance
+      the check after a write has) equal the copy's. For these the duration `tags` reads comes
+      from the end of the file or its size (Opus and Vorbis: the last page's granule position;
+      MP3 without Xing and raw AAC: the size), so a file cut short reads shorter and gets the
+      copy. When the copy itself cannot be read, a file that opens stays.
+    A row of an older version, without checksums, is settled by the decoding and the
+    comparison alone. A healthy file is never overwritten by an older copy (2026-12-03, after
+    the first build wrote the copy back in every case). This happens before any other work.
+    Who can change the file between the write and the settling: the app's write, its writing
+    back and its undo (they leave the bytes of a checksum, or a fragment when the process died),
+    another app and the user (their file decodes whole and stays).
   - A row whose song the media index does not show belongs to a deleted song only while the
     app holds `READ_MEDIA_AUDIO`: then row and copy go. Without the permission the index
     answers nothing for every song, so nothing is settled and rows and copies stay until the

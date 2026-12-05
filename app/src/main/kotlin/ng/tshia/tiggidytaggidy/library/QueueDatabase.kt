@@ -10,7 +10,10 @@ import android.database.sqlite.SQLiteOpenHelper
  * `song_index` table, version 4 its `read_version` column, version 5 (library-12) the `kept_*`
  * columns of `songs`: the file stamp the app's own write left, version 6 (pipeline-10) the
  * `attempts` column of `pipeline`: the attempts counted for a song's file, version 7 (library-15)
- * the `safety` table: the copies made before a write ([SafetyRows]).
+ * the `safety` table: the copies made before a write ([SafetyRows]), version 8 the `set_aside`
+ * column of `songs`, version 9 (SPEC-undo) the `undo` and `counters` tables, version 10 (review of
+ * release 2, finding 1) the `sha_before` and `sha_after` columns of `safety`: the checksums of the
+ * file before and after the write, null in rows of older versions.
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -65,6 +68,10 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
             db.execSQL("ALTER TABLE songs ADD COLUMN set_aside INTEGER NOT NULL DEFAULT 0")
         }
         if (oldVersion < 9) createUndo(db)
+        if (oldVersion in 7..9) {
+            db.execSQL("ALTER TABLE safety ADD COLUMN sha_before TEXT")
+            db.execSQL("ALTER TABLE safety ADD COLUMN sha_after TEXT")
+        }
     }
 
     /** The steps a write can be taken back by, and the counters of runs (SPEC-undo, 8). */
@@ -100,7 +107,9 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
      * per copy the song's URI, the name of the file in `filesDir/safety/`, the stamp the song had
      * at reading and the [state] of the row. `writing` is a write that has not ended; release 2's
      * undo keeps copies longer under another state (`kept`), so the table and the folder are laid
-     * out for that. A row of its own per copy, not per song, for the same reason.
+     * out for that. A row of its own per copy, not per song, for the same reason. `sha_before` and
+     * `sha_after` are the SHA-256 of the file before the write (the copy) and after it, as soon as
+     * each is known.
      */
     private fun createSafety(db: SQLiteDatabase) {
         db.execSQL(
@@ -113,7 +122,9 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 date_modified INTEGER NOT NULL,
                 generation_modified INTEGER NOT NULL,
                 state TEXT NOT NULL,
-                created_at INTEGER NOT NULL
+                created_at INTEGER NOT NULL,
+                sha_before TEXT,
+                sha_after TEXT
             )
             """
                 .trimIndent(),
@@ -200,7 +211,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 9
+        private const val VERSION = 10
 
         @Volatile private var shared: QueueDatabase? = null
 

@@ -181,6 +181,19 @@ class UndoStoreTest {
                 "INSERT INTO songs VALUES ('$uri', 'external_primary', 'Music/', 'a.mp3', " +
                     "'audio/mpeg', 1000, 1, 'NEW', 'QUEUED', NULL, NULL, NULL, 1)",
             )
+            // Version 8 has the safety table of version 7 (the upgrade to 10 extends it).
+            v8.execSQL(
+                """
+                CREATE TABLE safety (id INTEGER PRIMARY KEY AUTOINCREMENT, uri TEXT NOT NULL,
+                    copy TEXT NOT NULL, size INTEGER NOT NULL, date_modified INTEGER NOT NULL,
+                    generation_modified INTEGER NOT NULL, state TEXT NOT NULL,
+                    created_at INTEGER NOT NULL)
+                """
+                    .trimIndent(),
+            )
+            v8.execSQL(
+                "INSERT INTO safety VALUES (1, '$uri', 'a.copy', 1000, 1, 1, 'writing', 5)",
+            )
             v8.version = 8
         }
         db = QueueDatabase(context, name)
@@ -188,6 +201,7 @@ class UndoStoreTest {
             it.moveToFirst()
             assertEquals(1, it.getInt(0))
         }
+        assertEquals(listOf("a.copy"), SafetyRows(db).writing().map { it.copy })
         assertEquals(emptyList<UndoStep>(), UndoSteps(db).all())
         assertEquals(0L, UndoSteps(db).counter(UndoSteps.RUN))
     }

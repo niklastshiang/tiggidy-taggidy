@@ -7,7 +7,9 @@ import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.minimalFlacBytes
 import ng.tshia.tiggidytaggidy.silentMp3Bytes
+import ng.tshia.tiggidytaggidy.sineFlacBytes
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -184,6 +186,86 @@ class UndoTakeBackTest {
         assertNull(steps.newest(uri))
         assertNull(disk.lrc)
         assertEquals(emptyList<String>(), leftovers())
+    }
+
+    /**
+     * A copy whose writing back dies after [percent] of the file, as a killed process leaves it.
+     */
+    private inner class DyingCopies(private val percent: Int) :
+        SafetyCopies(File(dir, "safety"), { Long.MAX_VALUE }) {
+        override fun copyBack(name: String, to: android.os.ParcelFileDescriptor): Boolean {
+            val bytes = file(name).readBytes()
+            java.io.FileOutputStream(to.fileDescriptor).channel.apply {
+                truncate(0)
+                write(java.nio.ByteBuffer.wrap(bytes, 0, bytes.size * percent / 100), 0)
+            }
+            throw Error("killed")
+        }
+    }
+
+    /** The restore of a new process, on the real core. */
+    private fun restoreAtTheNextStart() = runBlocking {
+        WriteGuard(copies, rows, ::inspectWithCore, active = ActiveWrites())
+            .restoreInterrupted(disk)
+    }
+
+    @Test
+    fun anUndoOfAFlacThatDiedWhileWritingTheFileBackEndsAsTheFileBefore() {
+        // The reviewer's case: the undo truncates the song and streams the file before into it;
+        // the process dies with 60 % written. The rest has the STREAMINFO of the whole song.
+        val original = sineFlacBytes()
+        file.writeBytes(original)
+        write(two, "[00:01.00]one\n[00:02.00]two")
+        val written = file.readBytes()
+        val dying =
+            UndoTaker(disk, steps, parts, DyingCopies(60), rows, queue, ActiveWrites(), {}, {})
+        assertTrue(runCatching { runBlocking { dying.takeBack(song) } }.exceptionOrNull() is Error)
+        assertEquals(original.size * 60 / 100, file.length().toInt())
+        assertTrue(steps.newest(uri) != null)
+
+        restoreAtTheNextStart()
+        assertArrayEquals(original, file.readBytes())
+        // The tap books what the start finished.
+        assertEquals(TakeBackResult.TAKEN_BACK, takeBack().result)
+        assertArrayEquals(original, file.readBytes())
+        assertNull(steps.newest(uri))
+        assertNull(disk.lrc)
+        assertEquals(emptyList<String>(), leftovers())
+        assertFalse(written.contentEquals(original))
+    }
+
+    @Test
+    fun aTapWhileASafetyRowOfTheSongIsOpenSettlesItFirstOrKeepsTheSteps() {
+        val original = sineFlacBytes()
+        file.writeBytes(original)
+        write(one, "[00:01.00]one")
+        val dying =
+            UndoTaker(disk, steps, parts, DyingCopies(60), rows, queue, ActiveWrites(), {}, {})
+        val _ = runCatching { runBlocking { dying.takeBack(song) } }
+        val fragment = file.readBytes()
+        // The start could not settle it (no write access then): the row is still open.
+        val unsettled = UndoTaker(disk, steps, parts, copies, rows, queue, ActiveWrites(), {}, {})
+        assertEquals(TakeBackResult.BUSY, runBlocking { unsettled.takeBack(song) }.result)
+        assertArrayEquals(fragment, file.readBytes())
+        assertTrue(steps.newest(uri) != null)
+
+        val settling =
+            UndoTaker(
+                disk,
+                steps,
+                parts,
+                copies,
+                rows,
+                queue,
+                ActiveWrites(),
+                {},
+                {},
+                settleWrites = { restoreAtTheNextStart() },
+            )
+        assertEquals(TakeBackResult.TAKEN_BACK, runBlocking { settling.takeBack(song) }.result)
+        assertArrayEquals(original, file.readBytes())
+        assertNull(steps.newest(uri))
+        assertEquals(emptyList<SafetyRow>(), rows.writing())
     }
 
     @Test
