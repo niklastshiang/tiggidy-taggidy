@@ -151,7 +151,7 @@
       }
     },
     "2026-12-06": {
-      "active_minutes": 198,
+      "active_minutes": 245,
       "models": {
         "claude-haiku-5-5": {
           "responses": 15,
@@ -161,11 +161,11 @@
           "cache_write": 153491
         },
         "claude-opus-5-5": {
-          "responses": 475,
-          "input": 982,
-          "output": 543139,
-          "cache_read": 107267143,
-          "cache_write": 1258998
+          "responses": 557,
+          "input": 1150,
+          "output": 593323,
+          "cache_read": 132586977,
+          "cache_write": 1359426
         }
       }
     }
