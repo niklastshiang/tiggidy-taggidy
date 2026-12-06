@@ -82,7 +82,7 @@ release does not wait for it.
       recognised), the archive, the wrong cover replaced, shrinking; `CoverMemory`; the cover
       before the app in `filesDir/covers/before/`, counted and deleted with the undo data.
       Size: L
-- [ ] library-19: the write check reads back the five fields and the chosen picture; one batch
+- [x] library-19: the write check reads back the five fields and the chosen picture; one batch
       carries lyrics, tags and cover. Size: S
 - [ ] pipeline-15: `fillable_items` adds the five basic tags and `Cover` (from tags-14, tags-15);
       the job: lyrics, then `Identifier`, then `Coverer`, one write per song; the

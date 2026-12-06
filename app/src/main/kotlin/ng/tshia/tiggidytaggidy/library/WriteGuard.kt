@@ -8,10 +8,12 @@ import android.util.Log
 import java.io.File
 import java.io.FileInputStream
 import java.io.IOException
+import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import ng.tshia.tiggidytaggidy.core.AudioException
+import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.Completeness
 import ng.tshia.tiggidytaggidy.core.LyricsState
@@ -20,6 +22,7 @@ import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.core.audioCompleteness
 import ng.tshia.tiggidytaggidy.core.formatLrc
 import ng.tshia.tiggidytaggidy.core.parseLrc
+import ng.tshia.tiggidytaggidy.core.readCover
 import ng.tshia.tiggidytaggidy.core.readSongDetails
 import ng.tshia.tiggidytaggidy.cover.BeforeCovers
 
@@ -88,6 +91,8 @@ class WriteGuard(
      * Whether the song behind a descriptor decodes to its end (the core's `audio_completeness`).
      */
     private val judge: (ParcelFileDescriptor) -> Completeness = ::completenessWithCore,
+    /** The chosen cover of the song behind a descriptor (the core's `read_cover`). */
+    private val readCover: (ParcelFileDescriptor) -> ByteArray? = ::coverWithCore,
 ) {
     /** A write between its row and its end. */
     inner class Ticket internal constructor(private val row: Long, private val copy: String) {
@@ -222,12 +227,16 @@ class WriteGuard(
     /**
      * Whether the file behind [descriptor], read again after the edit, is what it was and holds
      * what was written: it opens; its codec, duration, sample rate and channels equal those of
-     * before (when before could be read); and its lyrics are [lyrics] ([null]: not compared).
+     * before (when before could be read); its lyrics are [lyrics], each field given in [basic]
+     * reads back as given, and its chosen picture has the SHA-256 of [cover] ([null]: not
+     * compared).
      */
     fun checks(
         ticket: Ticket,
         descriptor: ParcelFileDescriptor,
         lyrics: List<TimedLine>?,
+        basic: BasicTags? = null,
+        cover: ByteArray? = null,
     ): Boolean {
         val after =
             try {
@@ -245,8 +254,24 @@ class WriteGuard(
             Log.w(TAG, "the lyrics read back are not the ones written")
             return false
         }
+        if (basic != null && !holds(after, basic)) {
+            Log.w(TAG, "the basic tags read back are not the ones written")
+            return false
+        }
+        if (cover != null && !sameBytes(readBackCover(descriptor), cover)) {
+            Log.w(TAG, "the cover read back is not the one written")
+            return false
+        }
         return true
     }
+
+    private fun readBackCover(descriptor: ParcelFileDescriptor): ByteArray? =
+        try {
+            readCover(descriptor)
+        } catch (e: Exception) {
+            Log.w(TAG, "the cover cannot be read after the write: $e")
+            null
+        }
 
     /**
      * Settles every write that did not end (a row found at the start of the app or the job): the
@@ -393,6 +418,26 @@ internal fun holds(read: LyricsState, written: List<TimedLine>): Boolean {
     val asLrc = parseLrc(formatLrc(timed))?.lines?.map { it.startMs to it.text.trim() }
     return got == asSylt || got == asLrc
 }
+
+/** Whether [read] holds every field given in [written]; texts are compared trimmed. */
+internal fun holds(read: SongDetails, written: BasicTags): Boolean {
+    fun same(got: String?, want: String?) = want == null || got?.trim() == want.trim()
+    return same(read.tags.title, written.title) &&
+        same(read.tags.artist, written.artist) &&
+        same(read.tags.album, written.album) &&
+        (written.year == null || read.year == written.year) &&
+        (written.trackNumber == null || read.trackNumber == written.trackNumber)
+}
+
+/** Whether [read] is [written] byte for byte, compared by SHA-256 (SPEC-cover rule 7). */
+internal fun sameBytes(read: ByteArray?, written: ByteArray): Boolean {
+    if (read == null) return false
+    val sha = { bytes: ByteArray -> MessageDigest.getInstance("SHA-256").digest(bytes) }
+    return sha(read).contentEquals(sha(written))
+}
+
+/** The chosen cover of the song behind [descriptor], as the core reads it. */
+internal fun coverWithCore(descriptor: ParcelFileDescriptor): ByteArray? = readCover(descriptor.fd)
 
 /**
  * Whether the song behind [descriptor] decodes to its end, as the core says; a descriptor the core

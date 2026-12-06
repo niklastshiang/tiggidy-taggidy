@@ -1,0 +1,140 @@
+package ng.tshia.tiggidytaggidy.library
+
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import java.io.File
+import java.nio.file.Files
+import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.core.BasicTags
+import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.readCover
+import ng.tshia.tiggidytaggidy.core.readSongDetails
+import ng.tshia.tiggidytaggidy.core.writeBasicTags
+import ng.tshia.tiggidytaggidy.core.writeCover
+import ng.tshia.tiggidytaggidy.minimalFlacBytes
+import ng.tshia.tiggidytaggidy.silentMp3Bytes
+import org.junit.After
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+/**
+ * The write check of the basic tags and the cover (SPEC-identify "library", SPEC-cover rule 7), and
+ * one edit that carries lyrics, tags and cover (SPEC-cover rule 8), on the real core.
+ */
+@RunWith(RobolectricTestRunner::class)
+class WriteCheckTest {
+    private val context = RuntimeEnvironment.getApplication()
+    private val dir = Files.createTempDirectory("tiggidy-check").toFile()
+    private val db = QueueDatabase(context, null)
+    private val uri = Uri.parse("content://media/external/audio/media/1")
+    private val lines = listOf(TimedLine(1_000u, "one"), TimedLine(2_500u, "two"))
+    private val tags = BasicTags("Song", "Band", "LP", 1990u, 3u)
+
+    @After
+    fun tearDown() {
+        db.close()
+        dir.deleteRecursively()
+    }
+
+    /** The header of a PNG of [side] × [side] px: enough for the core to take it as a PNG. */
+    private fun png(side: Int, tail: Byte = 0): ByteArray =
+        byteArrayOf(-119, 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte(), 13, 10, 26, 10) +
+            byteArrayOf(0, 0, 0, 13) +
+            "IHDR".toByteArray() +
+            byteArrayOf(0, 0, (side shr 8).toByte(), side.toByte()) +
+            byteArrayOf(0, 0, (side shr 8).toByte(), side.toByte()) +
+            byteArrayOf(8, 2, 0, 0, 0, tail)
+
+    private fun write(bytes: ByteArray, name: String, result: (Song, FileStamp) -> SongResult) =
+        File(dir, name)
+            .also { it.writeBytes(bytes) }
+            .let { song ->
+                val files = ContentFiles(mutableMapOf(uri to song))
+                val guard =
+                    WriteGuard(
+                        SafetyCopies(File(dir, "safety")) { Long.MAX_VALUE },
+                        SafetyRows(db),
+                        ::inspectWithCore,
+                    )
+                val library = MediaLibrary(files, { _, _ -> }, guard, settle = {}, pause = {})
+                val outcome = runBlocking {
+                    library
+                        .write(
+                            listOf(result(Song(uri, "Music/", name, "", 1, 1), files.stamp(uri)!!)),
+                        )
+                        .results
+                        .getValue(uri)
+                }
+                outcome to song
+            }
+
+    private fun <T> read(file: File, block: (Int) -> T): T =
+        ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { block(it.fd) }
+
+    @Test
+    fun lyricsTagsAndCoverGoInOneEditAndReadBackAsWritten() {
+        for ((bytes, name) in listOf(silentMp3Bytes() to "a.mp3", minimalFlacBytes() to "a.flac")) {
+            val cover = png(600)
+            val (outcome, song) =
+                write(bytes, name) { s, stamp ->
+                    SongResult(
+                        s,
+                        stamp,
+                        songEdit(lines, tags, cover),
+                        lyrics = lines,
+                        basic = tags,
+                        cover = cover,
+                    )
+                }
+            assertEquals(name, WriteResult.WRITTEN, outcome)
+            val details = read(song) { readSongDetails(it) }
+            assertEquals("Song", details.tags.title)
+            assertEquals(3u, details.trackNumber)
+            assertEquals(2, details.tags.lyrics.synced.orEmpty().size)
+            assertArrayEquals(cover, read(song) { readCover(it) })
+        }
+    }
+
+    @Test
+    fun basicTagsThatDoNotReadBackAsDeclaredPutTheCopyBack() {
+        val bytes = silentMp3Bytes()
+        val (outcome, song) =
+            write(bytes, "a.mp3") { s, stamp ->
+                SongResult(
+                    s,
+                    stamp,
+                    { writeBasicTags(it.fd, tags) },
+                    basic = tags.copy(album = "Another LP"),
+                )
+            }
+        assertEquals(WriteResult.FAILED, outcome)
+        assertArrayEquals(bytes, song.readBytes())
+    }
+
+    @Test
+    fun aCoverThatDoesNotReadBackAsDeclaredPutsTheCopyBack() {
+        val bytes = minimalFlacBytes()
+        val (outcome, song) =
+            write(bytes, "a.flac") { s, stamp ->
+                SongResult(s, stamp, { writeCover(it.fd, png(600)) }, cover = png(600, tail = 1))
+            }
+        assertEquals(WriteResult.FAILED, outcome)
+        assertArrayEquals(bytes, song.readBytes())
+    }
+
+    @Test
+    fun anEditWithOnlyTagsLeavesLyricsAndCoverAlone() {
+        val (outcome, song) =
+            write(silentMp3Bytes(), "a.mp3") { s, stamp ->
+                SongResult(s, stamp, songEdit(null, tags, null), basic = tags)
+            }
+        assertEquals(WriteResult.WRITTEN, outcome)
+        assertEquals("LP", read(song) { readSongDetails(it) }.tags.album)
+        assertEquals(null, read(song) { readCover(it) })
+        assertEquals(null, read(song) { readSongDetails(it) }.tags.lyrics.synced)
+    }
+}

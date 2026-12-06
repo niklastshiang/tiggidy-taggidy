@@ -1,7 +1,10 @@
 package ng.tshia.tiggidytaggidy.library
 
 import android.os.ParcelFileDescriptor
+import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.writeBasicTags
+import ng.tshia.tiggidytaggidy.core.writeCover
 import ng.tshia.tiggidytaggidy.core.writeSyncedLyrics
 
 /**
@@ -13,4 +16,20 @@ import ng.tshia.tiggidytaggidy.core.writeSyncedLyrics
  */
 fun syncedLyricsEdit(lines: List<TimedLine>): (ParcelFileDescriptor) -> Unit = { descriptor ->
     writeSyncedLyrics(descriptor.fd, lines)
+}
+
+/**
+ * The one edit of a song that carries what the job found for it in a run (SPEC-cover rule 8):
+ * [lines] as synced lyrics, the [basic] tags (only into empty fields, the core's rule) and the
+ * [cover] as the chosen picture, each through the core; a null part is left as it is. A
+ * `TagsException` propagates, as in [syncedLyricsEdit], and the copy goes back over the file.
+ */
+fun songEdit(
+    lines: List<TimedLine>?,
+    basic: BasicTags?,
+    cover: ByteArray?,
+): (ParcelFileDescriptor) -> Unit = { descriptor ->
+    lines?.let { writeSyncedLyrics(descriptor.fd, it) }
+    basic?.let { writeBasicTags(descriptor.fd, it) }
+    cover?.let { writeCover(descriptor.fd, it) }
 }

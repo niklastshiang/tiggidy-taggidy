@@ -19,6 +19,7 @@ import java.io.IOException
 import java.nio.ByteBuffer
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.delay
+import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.TagsException
 import ng.tshia.tiggidytaggidy.core.TimedLine
 
@@ -54,6 +55,10 @@ class SongResult(
     val lrc: String? = null,
     /** The lines [edit] writes, which the file must hold when it is read again; null: unchecked. */
     val lyrics: List<TimedLine>? = null,
+    /** The basic tags [edit] writes; null: unchecked. */
+    val basic: BasicTags? = null,
+    /** The picture [edit] writes as the chosen cover; null: unchecked. */
+    val cover: ByteArray? = null,
 )
 
 /** What became of one song of a batch. */
@@ -339,7 +344,8 @@ class MediaLibrary(
                 ticket.untouched()
                 written
             }
-            written == WriteResult.WRITTEN && guard.checks(ticket, descriptor, result.lyrics) ->
+            written == WriteResult.WRITTEN &&
+                guard.checks(ticket, descriptor, result.lyrics, result.basic, result.cover) ->
                 try {
                     ticket.keepStep(result.song.uri, descriptor)?.let {
                         steps[result.song.uri] = it
