@@ -192,8 +192,15 @@ fn flac_sine_frames(
             })
         })
         .collect();
+    let frames = flac_frames(&samples, channels);
+    (frames, samples, total)
+}
+
+/// The FLAC frames (each complete with both CRCs) holding the interleaved `samples`, `FLAC_BLOCK`
+/// samples per channel in each but the last, every channel in a VERBATIM subframe.
+fn flac_frames(samples: &[i16], channels: u16) -> Vec<Vec<u8>> {
     let width = usize::from(channels);
-    let frames = samples
+    samples
         .chunks(FLAC_BLOCK * width)
         .enumerate()
         .map(|(index, block)| {
@@ -226,8 +233,48 @@ fn flac_sine_frames(
             frame.extend(crc16(&frame).to_be_bytes());
             frame
         })
-        .collect();
-    (frames, samples, total)
+        .collect()
+}
+
+/// A 16-bit FLAC holding the interleaved `samples` exactly.
+#[must_use]
+pub fn flac_of(samples: &[i16], rate: u32, channels: u16) -> Vec<u8> {
+    let total = samples.len() / usize::from(channels);
+    flac_file(&flac_frames(samples, channels), total, rate, channels)
+}
+
+/// `seconds` of something with the changes a fingerprint needs, at `rate` with `channels`
+/// channels: every half second three notes picked by a fixed pseudo-random sequence, with a little
+/// noise; the same samples on every call (identify-9 compares its fingerprint with `fpcalc`'s).
+#[must_use]
+pub fn music_like(seconds: usize, rate: u32, channels: u16) -> Vec<i16> {
+    let half = usize::try_from(rate / 2).expect("fits");
+    let mut state: u32 = 20_261_206;
+    let mut next = move || {
+        state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        state >> 8
+    };
+    let mut out = Vec::with_capacity(seconds * half * 2 * usize::from(channels));
+    for _ in 0..seconds * 2 {
+        let notes: Vec<f64> = (0..3)
+            .map(|_| 110.0 * 2_f64.powf(f64::from(next() % 48) / 12.0))
+            .collect();
+        for i in 0..half {
+            let t = f64::from(u32_of(i)) / f64::from(rate);
+            let fade = (t * 8.0).min(1.0) * ((0.5 - t) * 8.0).min(1.0);
+            let tone: f64 = notes
+                .iter()
+                .map(|f| (std::f64::consts::TAU * f * t).sin())
+                .sum();
+            let noise = f64::from(next() % 2001) / 1000.0 - 1.0;
+            for c in 0..channels {
+                let level = 6000.0 - 1000.0 * f64::from(c);
+                let sample: i16 = rounded(fade * tone * level + noise * 300.0);
+                out.push(sample);
+            }
+        }
+    }
+    out
 }
 
 /// A FLAC file around the given frames: `fLaC` and a STREAMINFO block for `total` samples.
@@ -751,6 +798,7 @@ fn every_builder_builds_a_file() {
             ],
         )])),
         aac(),
+        flac_of(&music_like(1, 8000, 1), 8000, 1),
     ];
     assert!(files.iter().all(|file| !file.is_empty()));
     assert_eq!(SECONDS, 1);

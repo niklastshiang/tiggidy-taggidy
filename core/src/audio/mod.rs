@@ -188,6 +188,15 @@ pub fn decode_source<R: Read + Seek + Send + Sync + 'static>(
     reader: R,
     hint: Option<&str>,
 ) -> Result<Source, AudioError> {
+    decode_up_to(reader, hint, None)
+}
+
+/// [`decode_source`] up to the first `seconds`, the whole song without them.
+fn decode_up_to<R: Read + Seek + Send + Sync + 'static>(
+    reader: R,
+    hint: Option<&str>,
+    seconds: Option<u32>,
+) -> Result<Source, AudioError> {
     let Opened {
         mut format,
         mut decoder,
@@ -205,8 +214,17 @@ pub fn decode_source<R: Read + Seek + Send + Sync + 'static>(
     let mut skipped_packets = 0_u32;
     let mut expected_pts: Option<i64> = None;
     let mut gap_left = u64::from(rate) * MAX_GAP_SECONDS;
+    // The samples of the first `seconds`; the loop stops once they are read.
+    let cap = seconds.map(|seconds| {
+        usize::try_from(u64::from(seconds) * u64::from(rate))
+            .unwrap_or(usize::MAX)
+            .saturating_mul(channels)
+    });
     // Anything but the end of the stream ends decoding with what has been read so far.
     while let Ok(Some(packet)) = format.next_packet() {
+        if cap.is_some_and(|cap| samples.len() >= cap) {
+            break;
+        }
         if packet.track_id != track_id {
             continue;
         }
@@ -238,6 +256,9 @@ pub fn decode_source<R: Read + Seek + Send + Sync + 'static>(
     if !decoded_any {
         return Err(AudioError::Empty);
     }
+    if let Some(cap) = cap {
+        samples.truncate(cap);
+    }
     Ok(Source {
         pcm: Pcm {
             samples,
@@ -247,6 +268,19 @@ pub fn decode_source<R: Read + Seek + Send + Sync + 'static>(
         skipped_packets,
         leading_offset_ms,
     })
+}
+
+/// Like [`decode_source`], but only the song's first `seconds`: decoding stops once they are read.
+///
+/// # Errors
+///
+/// As [`decode_source`].
+pub fn decode_head<R: Read + Seek + Send + Sync + 'static>(
+    reader: R,
+    hint: Option<&str>,
+    seconds: u32,
+) -> Result<Source, AudioError> {
+    decode_up_to(reader, hint, Some(seconds))
 }
 
 /// What decoding a song to its end says about whether it is whole (SPEC-library, "A copy before

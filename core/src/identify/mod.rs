@@ -3,6 +3,7 @@
 
 pub mod answer;
 pub mod choose;
+pub mod fingerprint;
 mod memory;
 pub mod text;
 
@@ -17,12 +18,16 @@ pub use memory::{identity_from_json, identity_to_json, search_again};
 pub enum IdentifyError {
     /// The answer is not JSON of the expected shape.
     Answer(String),
+    /// The song's audio cannot be fingerprinted (not decoded, Opus among them): it is searched
+    /// by text only (rule 9).
+    Audio(String),
 }
 
 impl fmt::Display for IdentifyError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Answer(why) => write!(f, "unusable answer: {why}"),
+            Self::Audio(why) => write!(f, "no fingerprint: {why}"),
         }
     }
 }

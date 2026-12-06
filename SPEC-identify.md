@@ -173,6 +173,9 @@ class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): 
   basic tag is filled only while its item is on the bar; with lyrics off the bar the basic tags
   and the cover are still worked on, without a lookup, and a song with none of the job's items on
   the bar is not opened (pipeline-15, 2026-12-06).
+- **`audio`:** `decode_head(reader, hint, seconds)`, `decode_source` that stops once the first
+  `seconds` are read (identify-9: the fingerprint needs 120 s, not the whole song); the duration
+  AcoustID is asked with is the file's, from its tags' properties.
 - **`library`:** the write check reads the five fields back and compares them, as it does the
   lyrics lines; nothing else changes (copy, check, undo step: SPEC-library, SPEC-undo).
 - **`app-shell`:** Settings, a section "AcoustID" (decision 2); the song view names how a song
