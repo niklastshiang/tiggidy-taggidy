@@ -73,6 +73,7 @@ class CoverCandidatesTest {
             is Candidate.InFile -> "file"
             is Candidate.BeforeApp -> "before"
             is Candidate.FromArchive -> "archive:${it.path}"
+            is Candidate.OwnPicture -> "own"
             Candidate.PickPicture -> "pick"
             is Candidate.SearchCov -> "cov"
         }

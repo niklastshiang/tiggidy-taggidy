@@ -110,7 +110,7 @@ release does not wait for it.
 - [x] app-shell-39: the song view: how the song was recognised, "Cover replaced: …", "Cover
       from …"; the item "Cover" and the basic tags marked "the app fills it", in the settings'
       sub-lines too (they still say "shown only", emulator checkpoint). Size: S
-- [ ] app-shell-40: the swipe: `Candidates` (loaded at the first swipe, the order of 12, the same
+- [x] app-shell-40: the swipe: `Candidates` (loaded at the first swipe, the order of 12, the same
       picture once), `HorizontalPager`, the picture picker, COV in the browser with its name
       shown, offline and not-recognised lines. Size: L
 - [ ] app-shell-41: the write on leaving (13): written once, nothing after a swipe back, nothing

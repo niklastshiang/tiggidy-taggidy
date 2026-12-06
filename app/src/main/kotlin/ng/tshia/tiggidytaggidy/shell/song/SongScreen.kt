@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -74,6 +75,8 @@ fun SongScreen(
     topInset: Dp = 0.dp,
     bottomInset: Dp = 0.dp,
     beingAligned: Boolean = false,
+    swipe: SwipeView? = null,
+    swipeActions: SwipeActions = SwipeActions(),
 ) {
     val colors = MaterialTheme.colorScheme
     var explaining by remember { mutableStateOf(false) }
@@ -94,26 +97,16 @@ fun SongScreen(
             // Opened from the list, the row's cover grows into this one and back (21): until this
             // one is decoded, the row's small one stands in for it.
             val shown = cover ?: LocalCoverFlight.current?.standIn(state.uri)
+            // A swipe goes through the cover's candidates (SPEC-cover 12); the first page is the
+            // file's cover.
+            val pager = rememberCoverPager(swipe)
+            SwipeEffects(pager, swipe, swipeActions)
             Box(Modifier.fillMaxWidth().aspectRatio(1f).testTag("cover")) {
-                Box(
-                    Modifier.fillMaxSize()
-                        .coverLanding(state.uri, shown, CoverCorner)
-                        .clip(
-                            RoundedCornerShape(bottomStart = CoverCorner, bottomEnd = CoverCorner),
-                        )
-                        .background(colors.surfaceContainerHigh),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    when {
-                        shown != null ->
-                            Image(
-                                shown,
-                                contentDescription = null,
-                                Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop,
-                            )
-                        // Not while a cover is still being loaded: only a song that has none.
-                        !state.hasCover -> NoCover()
+                HorizontalPager(pager, Modifier.fillMaxSize()) { index ->
+                    if (index == 0) {
+                        FileCover(state, shown)
+                    } else {
+                        SwipeSheet(swipe?.pages?.getOrNull(index), swipeActions)
                     }
                 }
                 IconButton(
@@ -131,7 +124,8 @@ fun SongScreen(
                     )
                 }
             }
-            Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
+            SwipeLabel(state, swipe, pager.currentPage)
+            Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp)) {
                 HeroText(state.heading, steps = SongTitleSteps, weight = 820)
                 Text(
                     state.tags.artist?.takeIf { it.isNotBlank() }
@@ -223,12 +217,36 @@ private const val SCRIM_OVER_COVER = 0.45f
 const val SONG_SCROLL = "song-scroll"
 
 /** The cover's bottom corners (SPEC-expressive-look, 16). */
-private val CoverCorner = 44.dp
+internal val CoverCorner = 44.dp
 
 /** The song's title: 52 sp, shrinking like the other hero titles (SPEC-expressive-look, 1). */
 private val SongTitleSteps = listOf(52.sp, 45.sp, 40.sp, 34.sp)
 
 /** The place of a cover the song does not have: the cookie with the note, and the words. */
+/** The swipe's first page: the file's cover, as the list's row grows into it. */
+@Composable
+private fun FileCover(state: SongState, shown: ImageBitmap?) {
+    Box(
+        Modifier.fillMaxSize()
+            .coverLanding(state.uri, shown, CoverCorner)
+            .clip(RoundedCornerShape(bottomStart = CoverCorner, bottomEnd = CoverCorner))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+        contentAlignment = Alignment.Center,
+    ) {
+        when {
+            shown != null ->
+                Image(
+                    shown,
+                    contentDescription = null,
+                    Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                )
+            // Not while a cover is still being loaded: only a song that has none.
+            !state.hasCover -> NoCover()
+        }
+    }
+}
+
 @Composable
 private fun NoCover() {
     val colors = MaterialTheme.colorScheme

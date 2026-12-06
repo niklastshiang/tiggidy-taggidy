@@ -26,6 +26,9 @@ sealed interface Candidate {
         val compilation: Boolean,
     ) : Candidate
 
+    /** A picture the owner picked from a file through the tile. */
+    class OwnPicture(val bytes: ByteArray) : Candidate
+
     /** The tile "Pick a picture from a file". */
     data object PickPicture : Candidate
 

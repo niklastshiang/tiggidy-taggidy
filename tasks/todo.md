@@ -30,6 +30,20 @@ order there; what each task found is written here as it is done.
       answer ends the run for now; `MusicBrainzClient.search(clues, heard)` decides from both.
       Not wired yet: the job's `Identifier` has no `lookUp` until app-shell-38 keeps the owner's
       key, so the app still searches by text only.
+- [x] app-shell-40 (2026-12-06), two commits: `CoverCandidates` (the order of rule 12, the same
+      picture once by hash, at most 12 from the archive, the 500 px fronts) and the pager in the
+      song view (`SongSwipe.kt`): loaded at the first swipe, the name and size under the cover,
+      the dots, the tiles (picture picker; COV in the browser with artist and album), the lines
+      "No network …" and "Not recognised …"; the colours follow the page settled on and move with
+      the motion scheme's effects spec (`CoverTheme(animate)`, which now keeps the view in the
+      same place of the composition with or without a hue). Seen on the Pixel 6: a song not
+      recognised yet, its tiles in the app's colours, back on its own cover in its crimson.
+      **Claude's choices, for the owner:** the archive's "other releases" are the ≤ 5 other
+      release groups `identify` keeps (no MusicBrainz request at the swipe); no country in the
+      name (the archive's answer has none); a picked picture is a page before the tile; the
+      archive's pages say "Cover Art Archive" and no size (the 1200 version is fetched only to
+      be written, app-shell-41). Nothing is written yet: "This cover is used when you leave" and
+      the write are app-shell-41.
 - [x] app-shell-39 (2026-12-06): the song view's card of facts under the bar (how the song was
       recognised, or not, or unsure; "Cover replaced" and "Cover from …") from both memories, and
       the settings' sub-lines as drawn ("The app fills it when it is empty", in the primary

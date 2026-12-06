@@ -166,6 +166,13 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
     before compilations, so the swipe asks MusicBrainz nothing; the archive's answer for a
     group or release names no country, so the name is "<title> · <year>" (and "compilation").
     A network failure stops the archive's part; the fronts already fetched stay.
+    COV takes the artist and the album as the query parameters `artist` and `album` (an Mp3tag
+    forum thread that builds such links, https://community.mp3tag.de/t/user-defined-tool-for-cover-lookup/59761,
+    read on 2026-12-06; COV documents no parameters of its own). A picture picked through the
+    tile comes as a page of its own before the tile ("Your own picture"; a second pick takes its
+    place), so the tile stays for another. Before the first swipe the pager has the file's
+    cover and a page that loads; the name under the cover is there from the start, the dots once
+    the candidates are.
 13. **Keeping another** (decision 5: no button): the candidate shown when the owner leaves the
     song view (back to the list, or to another song) is written, when it is not the file's
     cover. While such a candidate is shown, a line under the cover says "This cover is used

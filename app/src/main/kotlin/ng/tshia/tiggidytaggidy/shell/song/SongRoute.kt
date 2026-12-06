@@ -1,13 +1,20 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.core.net.toUri
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.parts.LocalCoverFlight
 import ng.tshia.tiggidytaggidy.shell.theme.CoverTheme
@@ -35,12 +42,34 @@ fun SongRoute(
     val hue by controller.coverHue.collectAsState()
     val undoResult by controller.undoResult.collectAsState()
     val beingAligned by controller.beingAligned.collectAsState()
+    val swipe by controller.swipe.collectAsState()
+    val context = LocalContext.current
+    val picker =
+        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { picked ->
+            picked?.let { controller.picked(it, widthPx) }
+        }
+    val swipeActions =
+        remember(controller) {
+            SwipeActions(
+                start = { controller.loadSwipe(widthPx) },
+                settle = controller::settle,
+                pick = {
+                    picker.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                    )
+                },
+                openCov = { url ->
+                    context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+                },
+            )
+        }
     // The shell leaves the top and the bottom of this screen to it (the cover goes under the
     // status bar, the cover's colours behind the navigation bar); what it has consumed elsewhere
     // reads as zero here.
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     state?.let { shown ->
-        CoverTheme(hue) {
+        // After the first swipe the colours move with the page shown (expressive-look 15).
+        CoverTheme(hue, animate = swipe != null) {
             SongScreen(
                 shown,
                 cover,
@@ -52,6 +81,8 @@ fun SongRoute(
                 topInset = insets.calculateTopPadding(),
                 bottomInset = insets.calculateBottomPadding(),
                 beingAligned = beingAligned,
+                swipe = swipe,
+                swipeActions = swipeActions,
             )
         }
     }

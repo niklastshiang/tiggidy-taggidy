@@ -1,5 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.theme
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -83,22 +85,50 @@ fun coverHueOf(cover: ImageBitmap): Int? =
 /**
  * [content] in the colours of a cover with [hue]: the scheme [schemeFor] makes of it, light or dark
  * as the theme around it is, with the app's extra colours derived as for the own colour. Without a
- * hue (no cover, or a cover without a colour) the theme around it stays.
+ * hue (no cover, or a cover without a colour) the theme around it stays. With [animate] (after the
+ * first swipe, expressive-look 15) a new hue's colours move in with the motion scheme's default
+ * effects spec; before, they are simply there. Either way [content] stays where it is in the
+ * composition, so a change of hue keeps its state (the pager's page, the scroll).
  */
 @Composable
-fun CoverTheme(hue: Int?, content: @Composable () -> Unit) {
-    if (hue == null) {
-        content()
-        return
-    }
+fun CoverTheme(hue: Int?, animate: Boolean = false, content: @Composable () -> Unit) {
     val around = MaterialTheme.colorScheme
+    val aroundExtras = LocalTiggidyColors.current
     val dark = !isLighter(around.background, around.onBackground)
-    val scheme = schemeFor(hue.toDouble(), dark)
+    val target = hue?.let { schemeFor(it.toDouble(), dark) } ?: around
+    val scheme = if (animate) movingTo(target) else target
     val own = if (dark) DarkTiggidyColors else LightTiggidyColors
     MaterialTheme(colorScheme = scheme) {
         CompositionLocalProvider(
-            LocalTiggidyColors provides derivedTiggidyColors(own, scheme),
+            LocalTiggidyColors provides
+                if (hue == null) aroundExtras else derivedTiggidyColors(own, scheme),
             content = content,
         )
     }
+}
+
+/** [target] with the roles the song view paints moving to their new colours. */
+@Composable
+private fun movingTo(target: ColorScheme): ColorScheme {
+    val spec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
+    @Composable fun moving(color: Color) = animateColorAsState(color, spec, label = "cover").value
+    return target.copy(
+        background = moving(target.background),
+        onBackground = moving(target.onBackground),
+        surface = moving(target.surface),
+        onSurface = moving(target.onSurface),
+        onSurfaceVariant = moving(target.onSurfaceVariant),
+        primary = moving(target.primary),
+        onPrimary = moving(target.onPrimary),
+        primaryContainer = moving(target.primaryContainer),
+        onPrimaryContainer = moving(target.onPrimaryContainer),
+        secondaryContainer = moving(target.secondaryContainer),
+        onSecondaryContainer = moving(target.onSecondaryContainer),
+        surfaceContainerLow = moving(target.surfaceContainerLow),
+        surfaceContainer = moving(target.surfaceContainer),
+        surfaceContainerHigh = moving(target.surfaceContainerHigh),
+        surfaceContainerHighest = moving(target.surfaceContainerHighest),
+        outline = moving(target.outline),
+        outlineVariant = moving(target.outlineVariant),
+    )
 }

@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,6 +14,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import ng.tshia.tiggidytaggidy.cover.ArchiveNote
+import ng.tshia.tiggidytaggidy.cover.Candidate
+import ng.tshia.tiggidytaggidy.cover.Candidates
+import ng.tshia.tiggidytaggidy.cover.Pictures
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
@@ -51,6 +56,14 @@ class SongController(
     private val takeBack: suspend (Song) -> TakeBackResult = { TakeBackResult.NOTHING },
     private val hueOf: (ImageBitmap) -> Int? = { null },
     private val aligning: StateFlow<AligningNow?> = MutableStateFlow(null),
+    /** The swipe's candidates for the song as indexed, with the file's cover (SPEC-cover 12). */
+    private val candidates: suspend (IndexedSong, ByteArray?) -> Candidates = { _, _ ->
+        Candidates(listOf(Candidate.PickPicture), null)
+    },
+    /** The bytes of a picture the owner picked; null when it cannot be read. */
+    private val readPicture: (Uri) -> ByteArray? = { null },
+    /** A picture's size; null when it cannot be read. */
+    private val pictureSize: (ByteArray) -> CoverSize? = ::sizeOfPicture,
 ) {
     /** True while this song is the one being aligned (SPEC-expressive-look, 6). */
     val beingAligned: StateFlow<Boolean> =
@@ -127,8 +140,83 @@ class SongController(
     private suspend fun seekHue(picture: ImageBitmap) {
         if (hueSought) return
         hueSought = true
-        tone.value = withContext(io) { hueOf(picture) }
+        fileHue = withContext(io) { hueOf(picture) }
+        tone.value = fileHue
     }
+
+    private val swiping = MutableStateFlow<SwipeView?>(null)
+    private var swipeAsked = false
+    private var fileHue: Int? = null
+    private var settling: Job? = null
+
+    /** The swipe's pages; null until the first swipe has loaded them (SPEC-cover 12). */
+    val swipe: StateFlow<SwipeView?> = swiping
+
+    /** The owner began to swipe: loads the candidates, once for this screen. */
+    fun loadSwipe(widthPx: Int) {
+        if (swipeAsked) return
+        swipeAsked = true
+        scope.launch {
+            swiping.value =
+                withContext(io) {
+                    val row = sources.row(uri) ?: return@withContext null
+                    val inFile = sources.entry(uri)?.let { covers.cover(it) }
+                    val found = candidates(row, inFile)
+                    val file = SwipePage(null, large.value, built.value?.coverSize)
+                    val others =
+                        found.list.filterNot { it is Candidate.InFile }.map { page(it, widthPx) }
+                    SwipeView(listOf(file) + others, found.note)
+                }
+        }
+    }
+
+    /** The swipe settled on page [index]: the view takes its colours (expressive-look 15). */
+    fun settle(index: Int) {
+        val page = swiping.value?.pages?.getOrNull(index) ?: return
+        settling?.cancel()
+        settling = scope.launch {
+            tone.value =
+                when {
+                    index == 0 -> fileHue
+                    page.image == null -> null
+                    else -> withContext(io) { hueOf(page.image) }
+                }
+        }
+    }
+
+    /**
+     * The owner picked [picture] through the tile: it comes before the tile (in place of one picked
+     * before) and, being shown, gives the colours.
+     */
+    fun picked(picture: Uri, widthPx: Int) {
+        scope.launch {
+            val page =
+                withContext(io) {
+                    readPicture(picture)?.let { bytes ->
+                        page(Candidate.OwnPicture(bytes), widthPx).takeIf { it.image != null }
+                    }
+                } ?: return@launch
+            val view = swiping.value ?: return@launch
+            val pages =
+                view.pages.filterNot { it.candidate is Candidate.OwnPicture }.toMutableList()
+            val at = pages.indexOfFirst { it.candidate == Candidate.PickPicture }.coerceAtLeast(0)
+            pages.add(at, page)
+            swiping.value = SwipeView(pages, view.note)
+            settle(at)
+        }
+    }
+
+    private fun page(candidate: Candidate, widthPx: Int): SwipePage =
+        when (candidate) {
+            is Candidate.BeforeApp -> pictured(candidate, candidate.bytes, widthPx)
+            is Candidate.OwnPicture -> pictured(candidate, candidate.bytes, widthPx)
+            is Candidate.FromArchive ->
+                SwipePage(candidate, decode(candidate.preview, widthPx), null)
+            else -> SwipePage(candidate, null, null)
+        }
+
+    private fun pictured(candidate: Candidate, bytes: ByteArray, widthPx: Int) =
+        SwipePage(candidate, decode(bytes, widthPx), pictureSize(bytes))
 
     /** Retry was pressed: clears the song's memory, queues it again, then builds again. */
     fun retry(widthPx: Int) {
@@ -150,3 +238,15 @@ class SongController(
         return decode(bytes, widthPx)
     }
 }
+
+/**
+ * A page of the cover swipe: its [candidate] (null for the file's cover, the first page), the
+ * decoded [image] (null for a tile, or a file without a cover) and its [size] when known.
+ */
+class SwipePage(val candidate: Candidate?, val image: ImageBitmap?, val size: CoverSize?)
+
+/** The swipe's pages and the line when the archive's candidates are missing (SPEC-cover 14). */
+class SwipeView(val pages: List<SwipePage>, val note: ArchiveNote?)
+
+private fun sizeOfPicture(bytes: ByteArray): CoverSize? =
+    Pictures.facts(bytes)?.let { CoverSize(it.width.toInt(), it.height.toInt()) }

@@ -6,10 +6,16 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
+import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import ng.tshia.tiggidytaggidy.cover.BeforeCovers
+import ng.tshia.tiggidytaggidy.cover.CoverArchiveClient
+import ng.tshia.tiggidytaggidy.cover.CoverCandidates
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
+import ng.tshia.tiggidytaggidy.cover.HttpPictureHttp
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
@@ -73,8 +79,33 @@ fun songController(
         takeBack = songUndo(app)::takeBack,
         hueOf = ::coverHueOf,
         aligning = AlignmentProgress.now,
+        candidates = { row, inFile ->
+            withContext(io) {
+                CoverCandidates(
+                        CoverArchiveClient(HttpPictureHttp()),
+                        BeforeCovers(File(app.filesDir, "covers/before"))::get,
+                        IdentityMemory(database)::recall,
+                    )
+                    .load(row.uri, row.stamp, inFile, row.artist, row.album)
+            }
+        },
+        readPicture = { readPicked(app, it) },
     )
 }
+
+/** A picture the owner picked, at most as large as a download may be (SPEC-cover 10). */
+private fun readPicked(context: Context, picture: Uri): ByteArray? =
+    try {
+        context.contentResolver.openInputStream(picture)?.use { input ->
+            input.readNBytes(CoverArchiveClient.MAX_BYTES + 1).takeIf {
+                it.size <= CoverArchiveClient.MAX_BYTES
+            }
+        }
+    } catch (_: java.io.IOException) {
+        null
+    } catch (_: SecurityException) {
+        null
+    }
 
 /** "Take back change" on the real files, memory and index; the list's action uses it too. */
 fun songUndo(context: Context): SongUndo {

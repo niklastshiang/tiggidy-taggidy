@@ -96,7 +96,8 @@ class SongScreenTest {
         compose.onNodeWithText("1998").assertExists()
         compose.onNodeWithText("3").assertExists()
         compose.onNodeWithText("Trip Hop").assertExists()
-        compose.onNodeWithText("1200 × 1200 px").assertExists()
+        // In the tags' card, and under the cover (the swipe's first page, SPEC-cover 12).
+        compose.onAllNodesWithText("1200 × 1200 px").assertCountEquals(2)
         compose.onNodeWithText("38 lines, 37 timed").assertExists()
         compose.onNodeWithText("Synced lyrics").assertExists()
         compose.onNodeWithText("Quality").assertExists()
