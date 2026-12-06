@@ -13,8 +13,8 @@ import android.database.sqlite.SQLiteOpenHelper
  * the `safety` table: the copies made before a write ([SafetyRows]), version 8 the `set_aside`
  * column of `songs`, version 9 (SPEC-undo) the `undo` and `counters` tables, version 10 (review of
  * release 2, finding 1) the `sha_before` and `sha_after` columns of `safety`: the checksums of the
- * file before and after the write, null in rows of older versions, version 11 (identify-8) the
- * `identity` table: what `identify` found per song and file.
+ * file before and after the write, null in rows of older versions, version 11 (identify-8, cover-4)
+ * the `identity` and `cover` tables: what `identify` found and `cover` did per song and file.
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -48,6 +48,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         createSafety(db)
         createUndo(db)
         createIdentity(db)
+        createCover(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -74,7 +75,10 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
             db.execSQL("ALTER TABLE safety ADD COLUMN sha_before TEXT")
             db.execSQL("ALTER TABLE safety ADD COLUMN sha_after TEXT")
         }
-        if (oldVersion < 11) createIdentity(db)
+        if (oldVersion < 11) {
+            createIdentity(db)
+            createCover(db)
+        }
     }
 
     /**
@@ -82,6 +86,29 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
      * `found` (with the identity as JSON in `identity`), `not_found` (with `misses` and `last_day`)
      * or `unsure` (with its reason in `identity`).
      */
+    /**
+     * What `cover` did per song, for the file as it was (SPEC-cover rule 11): `outcome` is `done`
+     * (`note`: the release of a wrong cover replaced), `none_found` (`misses`, `last_day`),
+     * `from_another` (`note`: that release) or `kept` (the owner chose the cover).
+     */
+    private fun createCover(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE cover (
+                uri TEXT PRIMARY KEY,
+                size INTEGER NOT NULL,
+                date_modified INTEGER NOT NULL,
+                generation_modified INTEGER NOT NULL,
+                outcome TEXT NOT NULL,
+                note TEXT,
+                misses INTEGER NOT NULL DEFAULT 0,
+                last_day INTEGER NOT NULL DEFAULT 0
+            )
+            """
+                .trimIndent(),
+        )
+    }
+
     private fun createIdentity(db: SQLiteDatabase) {
         db.execSQL(
             """

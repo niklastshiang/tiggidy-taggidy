@@ -117,6 +117,7 @@ class IdentityMemoryTest {
                 "VALUES ('${uri(1)}', 1000, 1700000000, 42, 'no_lyrics')",
         )
         db.writableDatabase.execSQL("DROP TABLE identity")
+        db.writableDatabase.execSQL("DROP TABLE cover")
         db.writableDatabase.version = 10
         db.close()
         db = QueueDatabase(context, name)

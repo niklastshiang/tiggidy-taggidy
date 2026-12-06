@@ -385,3 +385,15 @@ fn a_song_without_an_album_has_no_key() {
     assert_eq!(key(Some("  "), Some("Queen"), None), None);
     assert_eq!(key(Some("Hits"), None, None), None);
 }
+
+// When the archive is asked again (rule 4, "Nothing found").
+
+use tiggidy_core::cover::fetch_again;
+
+#[test]
+fn a_song_without_a_cover_found_is_asked_again_after_thirty_days_then_never() {
+    assert!(fetch_again(0, 0, 0));
+    assert!(!fetch_again(1, 100, 129));
+    assert!(fetch_again(1, 100, 130));
+    assert!(!fetch_again(2, 100, 100_000));
+}

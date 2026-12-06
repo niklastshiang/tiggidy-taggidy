@@ -123,3 +123,18 @@ pub fn album_key(
     let artist = filled(album_artist).or_else(|| filled(artist))?;
     Some(format!("{album}\u{1f}{artist}"))
 }
+
+/// Whether a song for which no cover was found `misses` times, the last time on `last_day`, is
+/// worked on again `today` (days since 1970-01-01): after 30 days, then never (rule 4).
+#[uniffi::export]
+#[must_use]
+pub const fn fetch_again(misses: u32, last_day: i64, today: i64) -> bool {
+    match misses {
+        0 => true,
+        1 => today >= last_day + FETCH_AGAIN_DAYS,
+        _ => false,
+    }
+}
+
+/// Days after which a song without a cover found is worked on once more.
+const FETCH_AGAIN_DAYS: i64 = 30;
