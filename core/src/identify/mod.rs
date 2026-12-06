@@ -7,6 +7,8 @@ pub mod text;
 
 use std::fmt;
 
+use crate::tags::SongDetails;
+
 /// Why an answer could not be used.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Error)]
 pub enum IdentifyError {
@@ -154,4 +156,52 @@ pub enum Choice {
 pub fn identify_by_text(clues: &SongClues, search_body: &str) -> Result<Choice, IdentifyError> {
     let recordings = answer::parse_recordings(search_body)?;
     Ok(choose::choose(clues, &recordings))
+}
+
+/// The basic tags to write into a song: `None` leaves a field as it is.
+#[derive(Debug, Clone, Default, PartialEq, Eq, uniffi::Record)]
+pub struct BasicTags {
+    /// The title.
+    pub title: Option<String>,
+    /// The artist.
+    pub artist: Option<String>,
+    /// The album.
+    pub album: Option<String>,
+    /// The year.
+    pub year: Option<u16>,
+    /// The track number.
+    pub track_number: Option<u32>,
+}
+
+impl BasicTags {
+    /// Whether there is nothing to write.
+    #[must_use]
+    pub const fn is_empty(&self) -> bool {
+        self.title.is_none()
+            && self.artist.is_none()
+            && self.album.is_none()
+            && self.year.is_none()
+            && self.track_number.is_none()
+    }
+}
+
+/// The basic tags a song gets from what it was recognised as (SPEC-identify rule 6).
+#[uniffi::export]
+#[must_use]
+pub fn fill_empty(details: &SongDetails, identity: &Identity) -> BasicTags {
+    let empty = |tag: Option<&String>| tag.is_none_or(|text| text.trim().is_empty());
+    let release = identity.release.as_ref();
+    BasicTags {
+        title: empty(details.tags.title.as_ref()).then(|| identity.title.clone()),
+        artist: empty(details.tags.artist.as_ref()).then(|| identity.artist.clone()),
+        album: release
+            .filter(|_| empty(details.tags.album.as_ref()))
+            .map(|release| release.title.clone()),
+        year: release
+            .filter(|_| details.year.is_none())
+            .and_then(|release| release.year),
+        track_number: release
+            .filter(|_| details.track_number.is_none_or(|n| n == 0))
+            .and_then(|release| release.track_number),
+    }
 }

@@ -49,7 +49,7 @@ release does not wait for it.
       Size: S
 - [x] identify-5: `choose`: the recording (2, 4), the release (3), `Unsure`, `Via`; table-driven
       over the saved answers. Size: M
-- [ ] identify-6: `fill_empty` (6). Size: S
+- [x] identify-6: `fill_empty` (6). Size: S
 - [ ] tags-14: `write_basic_tags` for every format; nothing over a filled field; other fields and
       pictures unchanged; `fillable_items` adds the five. Size: M
 - [ ] cover-1: `is_good`, `is_better`, `is_too_large`, `picture_hash`, `same_picture` (SPEC-cover
