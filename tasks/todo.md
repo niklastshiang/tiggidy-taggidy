@@ -12,6 +12,11 @@ order there; what each task found is written here as it is done.
 - [ ] Owner: register the application on acoustid.org; its key into `~/.gradle/gradle.properties`
       as `tiggidy.acoustid.client` (for identify-1 and identify-9 only).
 - [ ] identify-1 waits for the application key above.
+- [x] identify-4 (2026-12-06): `parse_recordings` over the saved answers. A release without an
+      artist credit of its own is the recording's (all 23 such releases in the answers are).
+      The position from `track-offset` is right on vinyl too ("B4" of the 1975 UK vinyl is
+      position 11, the album's eleventh track). `parse_acoustid` moves to identify-9: there
+      are no saved AcoustID answers without the key.
 - [x] identify-2 (2026-12-06): `scripts/fetch_identify_fixtures.py` asked MusicBrainz the search
       of SPEC-identify rule 1 for 15 cases (`core/tests/data/identify/cases.json`) and the Cover
       Art Archive for 13 listings; stored without the fields the app never reads (1.8 MB, one

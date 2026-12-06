@@ -1,7 +1,27 @@
 //! Which recording and which release a song is (SPEC-identify). The requests are Kotlin's; this
 //! module builds the search, reads the answers and decides.
 
+pub mod answer;
 pub mod text;
+
+use std::fmt;
+
+/// Why an answer could not be used.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Error)]
+pub enum IdentifyError {
+    /// The answer is not JSON of the expected shape.
+    Answer(String),
+}
+
+impl fmt::Display for IdentifyError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Answer(why) => write!(f, "unusable answer: {why}"),
+        }
+    }
+}
+
+impl std::error::Error for IdentifyError {}
 
 /// What a song tells about itself: its tags and its file name.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
