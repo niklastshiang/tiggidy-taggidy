@@ -30,6 +30,24 @@ order there; what each task found is written here as it is done.
       answer ends the run for now; `MusicBrainzClient.search(clues, heard)` decides from both.
       Not wired yet: the job's `Identifier` has no `lookUp` until app-shell-38 keeps the owner's
       key, so the app still searches by text only.
+- [x] app-shell-37 (2026-12-06): the drawings, on the private design canvas
+      https://claude.ai/artifact/Jf5S5MK3FKnL8u1AzzvxeD, sources in `docs/drawings/release3/`
+      (README there). Song view in four states of the swipe (the file's cover with the card how
+      the song was recognised and "Cover replaced", an archive cover with "This cover is used
+      when you leave", the file tile with the song not recognised, the COV tile), the settings'
+      bar sub-lines ("The app fills it when it is empty") and the section "AcoustID", its other
+      states; light and dark.
+      - **Decided by the owner** ("1. Seitenfarben ändern sich, wenn sich Cover auch ändert;
+        2–4 passt"): the view's colours follow the candidate shown (SPEC-expressive-look 15 and
+        SPEC-cover 12 updated; a tile has the app's colours, Claude's choice, as a song without
+        a cover); the card how the song was recognised sits between the bar and the lyrics; the
+        section "AcoustID" between "Work" and "Lyrics models"; "connected" names how many songs
+        not found get a new chance.
+      - **Claude's choices:** the colours change once the pager settles, with the motion
+        scheme's default effects spec, not while the finger drags. The owner played with the
+        canvas' tweaks of the first board (dark, COV); its defaults were put back to light and
+        "file", which the boards' titles name.
+      - Every text a first wording in English; German comes with the screens.
 - [x] Checkpoint: Emulator (2026-12-06), passed. The Linux PC's x86_64 emulator (Android 17,
       Google APIs image, 2 GB), the emulator build of `175bafc`, permissions through the setup
       screens and `pm grant`, `dumpsys battery set ac 1`, the models not downloaded. Seven copies

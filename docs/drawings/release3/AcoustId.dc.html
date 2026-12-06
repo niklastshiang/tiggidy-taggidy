@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The AcoustID section, its states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..900&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 412px; height: 1280px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; background: {{c.bg}}; color: {{c.on}}; font-family: 'Roboto Flex', Roboto, system-ui, sans-serif; padding: 32px 12px">
+
+  <!-- waiting for the approval -->
+  <span style="margin: 0 8px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.4px; color: {{c.onVar}}">WAITING FOR THE APPROVAL</span>
+  <div style="padding: 18px 16px 16px 20px; border-radius: 28px; background: {{c.cont}}; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 14px">
+      <div role="img" aria-label="Waiting" style="flex: none; width: 36px; height: 36px; border-radius: 18px; border: 4px solid {{c.track}}; border-top-color: {{c.prim}}; box-sizing: border-box"></div>
+      <span style="font-size: 17px; line-height: 24px; font-weight: 550">Waiting for your approval</span>
+    </div>
+    <span style="font-size: 14px; line-height: 20px; color: {{c.onVar}}">Approve Tiggidy Taggidy on acoustid.org, signed in to your account. The app notices it by itself.</span>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px">
+      <a href="https://acoustid.org" style="height: 48px; padding: 0 20px; border-radius: 24px; background: {{c.primC}}; color: {{c.onPrimC}}; text-decoration: none; display: flex; align-items: center; font: 650 14px/20px 'Roboto Flex', sans-serif">Open the link again</a>
+      <button style="height: 48px; padding: 0 18px; border: none; border-radius: 24px; background: transparent; color: {{c.prim}}; font: 650 14px/20px 'Roboto Flex', sans-serif">Cancel</button>
+    </div>
+  </div>
+
+  <!-- connected -->
+  <span style="margin: 16px 8px 0 8px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.4px; color: {{c.onVar}}">CONNECTED</span>
+  <div style="padding: 18px 10px 12px 20px; border-radius: 28px; background: {{c.cont}}; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 14px">
+      <div role="img" aria-label="Connected" style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: {{c.prim}}; color: {{c.onPrim}}; display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+      </div>
+      <div style="flex: 1; display: flex; flex-direction: column">
+        <span style="font-size: 17px; line-height: 24px; font-weight: 550">Connected</span>
+        <span style="font-size: 12px; line-height: 16px; color: {{c.onVar}}">Key ending in …Q2f</span>
+      </div>
+    </div>
+    <span style="font-size: 14px; line-height: 20px; color: {{c.onVar}}">Songs are recognised by their sound too. 14 songs not found so far get a new chance in the next run.</span>
+    <button style="align-self: flex-end; height: 48px; padding: 0 18px; border: none; border-radius: 24px; background: transparent; color: {{c.err}}; font: 650 14px/20px 'Roboto Flex', sans-serif">Remove key</button>
+  </div>
+
+  <!-- the link expired or was declined -->
+  <span style="margin: 16px 8px 0 8px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.4px; color: {{c.onVar}}">THE LINK EXPIRED (OR WAS DECLINED)</span>
+  <div style="padding: 18px 16px 16px 20px; border-radius: 28px; background: {{c.cont}}; display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 17px; line-height: 24px; font-weight: 550">Recognise songs by their sound</span>
+    <span style="font-size: 12px; line-height: 16px; font-weight: 700; color: {{c.err}}">Not connected: the link expired before it was approved</span>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px">
+      <a href="https://acoustid.org" style="height: 56px; padding: 0 24px; border-radius: 28px; background: {{c.prim}}; color: {{c.onPrim}}; text-decoration: none; display: flex; align-items: center; font: 650 16px/22px 'Roboto Flex', sans-serif">Connect again</a>
+      <button style="height: 56px; padding: 0 22px; border: none; border-radius: 28px; background: {{c.primC}}; color: {{c.onPrimC}}; font: 650 16px/22px 'Roboto Flex', sans-serif">Paste a key</button>
+    </div>
+  </div>
+
+  <!-- the paste dialog -->
+  <span style="margin: 16px 8px 0 8px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.4px; color: {{c.onVar}}">“PASTE A KEY”, A KEY ACOUSTID DOES NOT ACCEPT</span>
+  <div style="margin: 0 12px; padding: 24px; border-radius: 28px; background: {{c.contHi}}; display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 650">Paste your AcoustID key</h2>
+    <span style="font-size: 14px; line-height: 20px; color: {{c.onVar}}">acoustid.org shows it once you are signed in, as “Your API key”.</span>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <label for="key" style="font-size: 12px; line-height: 16px; font-weight: 600; color: {{c.err}}">Your key</label>
+      <input id="key" value="Xa9kP2mQ7r" style="height: 52px; box-sizing: border-box; padding: 0 14px; border-radius: 6px; border: 2px solid {{c.err}}; background: transparent; color: {{c.on}}; font: 400 16px/22px 'Roboto Flex', sans-serif">
+      <span style="font-size: 12px; line-height: 16px; color: {{c.err}}">AcoustID does not accept this key. Check it on acoustid.org.</span>
+    </div>
+    <div style="display: flex; justify-content: flex-end; gap: 8px">
+      <button style="height: 48px; padding: 0 16px; border: none; border-radius: 24px; background: transparent; color: {{c.prim}}; font: 650 14px/20px 'Roboto Flex', sans-serif">Cancel</button>
+      <button style="height: 48px; padding: 0 22px; border: none; border-radius: 24px; background: {{c.prim}}; color: {{c.onPrim}}; font: 650 14px/20px 'Roboto Flex', sans-serif">Save</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":412,"height":1280}}'>
+class Component extends DCLogic {
+  pal(d) {
+    return d
+      ? { bg: '#141318', cont: '#201F25', contHi: '#2B292F', on: '#E5E1E9', onVar: '#C9C5D0', prim: '#C6BFFF', onPrim: '#2D1F88', primC: '#44399F', onPrimC: '#E4DFFF', track: '#48464F', err: '#FFB4AB' }
+      : { bg: '#FCF8FF', cont: '#F0ECF9', contHi: '#E5E0EE', on: '#1C1B21', onVar: '#48464F', prim: '#5B4AB8', onPrim: '#FFFFFF', primC: '#E4DFFF', onPrimC: '#2A1C85', track: '#D5CFF0', err: '#BA1A1A' };
+  }
+  renderVals() {
+    return { c: this.pal(this.props.dark ?? false) };
+  }
+}
+</script>
+</body>
+</html>

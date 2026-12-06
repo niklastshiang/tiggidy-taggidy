@@ -25,3 +25,20 @@ Five screens for `SPEC-expressive-look.md`, copied from the private design canva
 `ListLoud.dc.html` (the owner chose the loud top), `Song.dc.html` (colours from the cover),
 `SongNoCover.dc.html`, `Settings.dc.html`. The owner approved the first four on 2026-12-03 and the
 settings' drawing with the spec on the same day. Motion is not drawn; it is in the spec.
+
+## Release 3: the cover swipe, the song view's new lines, AcoustID (`release3/`)
+
+Copied from the private design canvas (https://claude.ai/artifact/Jf5S5MK3FKnL8u1AzzvxeD) on
+2026-12-06 for app-shell-37 (SPEC-cover 12–14, SPEC-identify "app-shell"). The owner approved them
+the same day ("2–4 passt") with one change, now in the drawing and in SPEC-expressive-look 15: the
+view's colours follow the cover shown while swiping.
+
+| File | Screen |
+|------|--------|
+| `Song.dc.html` | The song view; `state` switches the page shown: `file` (opened: "In the file", the card how the song was recognised, "Cover replaced"), `archive` (swiped to a cover from the archive, "This cover is used when you leave"), `fileTile` (the file tile, the song not recognised), `cov` (the COV tile, recognised by its sound) |
+| `SongArchive.dc.html`, `SongFileTile.dc.html`, `SongCov.dc.html` | The same, one state each (they import `Song`) |
+| `Settings.dc.html` | The bar's new sub-lines ("The app fills it when it is empty") and the section "AcoustID", not connected; it sits between "Work" and "Lyrics models" |
+| `AcoustId.dc.html` | The section's other states: waiting for the approval, connected, the link expired or declined, the paste dialog with a key AcoustID refuses |
+
+Each takes `dark` for the dark scheme (the canvas shows both rows). The covers are plain tiles,
+the song is the earlier drawings' sample, every text a first wording in English.

@@ -114,8 +114,16 @@ sheets (owner, 2026-12-03; backlog).
     the song was opened from the list (it is there at once, so the view comes in already in its
     colours), else from the decoded cover; the colours are then simply there, without an
     animation of their own.
-    Who can change the view's colours: opening the view. A rebuild of the song's state (a run,
-    Retry, "Take back change") does not find the hue again (tested).
+    Who can change the view's colours: opening the view, and the cover swipe (SPEC-cover 12)
+    settling on a candidate. A rebuild of the song's state (a run, Retry, "Take back change")
+    does not find the hue again (tested).
+    **The swipe** (owner, 2026-12-06, at the drawings of app-shell-37: "Seitenfarben ändern sich,
+    wenn sich Cover auch ändert"): the scheme follows the candidate shown. When the pager settles
+    on a candidate, its hue is found as above from the picture shown (the archive's 500 px
+    thumbnail, the file's cover, the cover before the app, a picture from a file); a tile ("Pick
+    a picture from a file", COV) has the app's scheme, as a song without a cover. The colours
+    move to the new scheme with the motion scheme's default effects spec, not while the finger
+    drags. Swiping back to "In the file" gives the file's scheme again.
 16. **The cover** full width as today, its bottom corners 44 dp; the back button 56 dp. The
     cover starts at the very top of the screen, under the status bar (owner, 2026-12-03: "die
     Leiste oben … zeigt nicht das Cover an. Sieht seltsam aus"); a thin veil in the background

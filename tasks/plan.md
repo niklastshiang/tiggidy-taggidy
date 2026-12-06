@@ -98,11 +98,13 @@ release does not wait for it.
       timing, the network log, an undo of each kind of write
 
 ### Phase 3: Screens
-- [ ] app-shell-37: drawings for the owner (light and dark, published privately as before): the
+- [x] app-shell-37: drawings for the owner (light and dark, published privately as before): the
       swipe with its tiles and the line "used when you leave", the song view's new lines, the
       settings' AcoustID section. The screens are built after the owner's yes. Size: S
 - [ ] app-shell-38: settings, "AcoustID": connect by link, paste a key, the key's state, remove
-      it; hidden without the app's key (a `BuildConfig` field from `tiggidy.acoustid.client`);
+      it (`docs/drawings/release3/Settings.dc.html`, `AcoustId.dc.html`: connected names how many
+      songs not found get a new chance, so `newChanceForNotFound` returns that number);
+      hidden without the app's key (a `BuildConfig` field from `tiggidy.acoustid.client`);
       with both keys the job's `Identifier` gets its `lookUp` (`ExtrasWiring`, identify-9); a key entered or changed calls
       `IdentityMemory.newChanceForNotFound` (SPEC-identify rule 8). Size: M
 - [ ] app-shell-39: the song view: how the song was recognised, "Cover replaced: …", "Cover

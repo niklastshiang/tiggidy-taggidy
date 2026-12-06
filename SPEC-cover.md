@@ -159,7 +159,8 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
       with the artist and album filled in; a picture saved there is then taken through the file
       tile.
     Each candidate names its size and where it is from ("In the file", "Before the app",
-    "<release title> · <year> · <country>", "compilation" when it is one).
+    "<release title> · <year> · <country>", "compilation" when it is one), under the cover with
+    the pager's dots; the view's colours follow the candidate shown (SPEC-expressive-look 15).
 13. **Keeping another** (decision 5: no button): the candidate shown when the owner leaves the
     song view (back to the list, or to another song) is written, when it is not the file's
     cover. While such a candidate is shown, a line under the cover says "This cover is used

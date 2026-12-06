@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings, the bar's new sub-lines and AcoustID</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..900&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 412px; height: 1620px; box-sizing: border-box; display: flex; flex-direction: column; background: {{c.bg}}; color: {{c.on}}; font-family: 'Roboto Flex', Roboto, system-ui, sans-serif; padding: 44px 12px 32px 12px">
+
+  <div style="display: flex; align-items: center; gap: 14px; padding: 12px 0 10px 0">
+    <a href="#" aria-label="Back" style="width: 56px; height: 56px; border-radius: 28px; background: {{c.cont}}; color: {{c.on}}; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 45px; line-height: 50px; font-weight: 800; letter-spacing: -1px; color: {{c.prim}}">Settings</h1>
+  </div>
+
+  <!-- the bar: the sub-lines say what the app fills now -->
+  <h2 style="margin: 16px 8px 2px 8px; font-size: 20px; line-height: 26px; font-weight: 720; color: {{c.prim}}">Your bar</h2>
+  <p style="margin: 0 8px 8px 8px; font-size: 13px; line-height: 18px; color: {{c.onVar}}">What a song needs to count as done. What you switch off is neither counted nor worked on.</p>
+  <div style="display: flex; flex-direction: column; gap: 3px">
+    <sc-for list="{{items}}" as="it" hint-placeholder-count="11">
+      <label style="min-height: 60px; box-sizing: border-box; padding: 8px 18px; border-radius: {{it.radius}}; background: {{c.cont}}; display: flex; align-items: center; gap: 12px">
+        <div style="flex: 1; display: flex; flex-direction: column">
+          <span style="font-size: 17px; line-height: 24px; font-weight: 550">{{it.name}}</span>
+          <span style="font-size: 12px; line-height: 16px; color: {{it.subColor}}; font-weight: {{it.subWeight}}">{{it.sub}}</span>
+        </div>
+        <button role="switch" aria-checked="{{it.checked}}" aria-label="{{it.name}}" style="width: 52px; height: 32px; flex: none; box-sizing: border-box; padding: 0 {{it.pad}}; border-radius: 16px; border: 2px solid {{it.border}}; background: {{it.track}}; display: flex; align-items: center; justify-content: {{it.justify}}">
+          <span style="width: {{it.thumb}}; height: {{it.thumb}}; border-radius: 12px; background: {{it.thumbBg}}; display: block"></span>
+        </button>
+      </label>
+    </sc-for>
+  </div>
+
+  <!-- new: AcoustID, between "Work" and "Lyrics models" -->
+  <h2 style="margin: 30px 8px 10px 8px; font-size: 20px; line-height: 26px; font-weight: 720; color: {{c.prim}}">AcoustID</h2>
+  <div style="padding: 18px 16px 16px 20px; border-radius: 28px; background: {{c.cont}}; display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 17px; line-height: 24px; font-weight: 550">Recognise songs by their sound</span>
+    <span style="font-size: 14px; line-height: 20px; color: {{c.onVar}}">For songs whose tags are wrong or missing. The app sends a fingerprint of the first two minutes to acoustid.org, never the song itself. You need a free account there.</span>
+    <span style="font-size: 12px; line-height: 16px; font-weight: 650; color: {{c.onVar}}">Not connected · songs are recognised by their tags only</span>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px">
+      <a href="https://acoustid.org" style="height: 56px; padding: 0 24px; border-radius: 28px; background: {{c.prim}}; color: {{c.onPrim}}; text-decoration: none; display: flex; align-items: center; gap: 8px; font: 650 16px/22px 'Roboto Flex', sans-serif">
+        Connect AcoustID
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>
+      </a>
+      <button style="height: 56px; padding: 0 22px; border: none; border-radius: 28px; background: {{c.primC}}; color: {{c.onPrimC}}; font: 650 16px/22px 'Roboto Flex', sans-serif">Paste a key</button>
+    </div>
+  </div>
+
+  <h2 style="margin: 30px 8px 10px 8px; font-size: 20px; line-height: 26px; font-weight: 720; color: {{c.prim}}">Lyrics models</h2>
+  <div style="padding: 14px 16px; border-radius: 28px; background: {{c.cont}}; display: flex; flex-direction: column">
+    <span style="font-size: 16px; line-height: 22px">Aligner (MMS)</span>
+    <span style="font-size: 12px; line-height: 16px; color: {{c.onVar}}">356 MB · Ready</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":412,"height":1620}}'>
+class Component extends DCLogic {
+  pal(d) {
+    return d
+      ? { bg: '#141318', cont: '#201F25', contHi: '#2B292F', on: '#E5E1E9', onVar: '#C9C5D0', outline: '#938F99', prim: '#C6BFFF', onPrim: '#2D1F88', primC: '#44399F', onPrimC: '#E4DFFF', fills: '#C6BFFF' }
+      : { bg: '#FCF8FF', cont: '#F0ECF9', contHi: '#E5E0EE', on: '#1C1B21', onVar: '#48464F', outline: '#79767F', prim: '#5B4AB8', onPrim: '#FFFFFF', primC: '#E4DFFF', onPrimC: '#2A1C85', fills: '#5B4AB8' };
+  }
+  renderVals() {
+    const c = this.pal(this.props.dark ?? false);
+    const item = (name, sub, on, fills) => ({
+      name, sub, checked: on ? 'true' : 'false',
+      subColor: fills ? c.fills : c.onVar, subWeight: fills ? 650 : 400,
+      track: on ? c.prim : c.contHi, border: on ? c.prim : c.outline,
+      thumbBg: on ? c.onPrim : c.outline, thumb: on ? '24px' : '16px', pad: on ? '2px' : '6px',
+      justify: on ? 'flex-end' : 'flex-start',
+    });
+    const fills = 'The app fills it when it is empty';
+    const later = 'Shown only; the app cannot fill it yet';
+    const items = [
+      item('Title', fills, true, true), item('Artist', fills, true, true), item('Album', fills, true, true),
+      item('Year', 'The app fills it when it is empty: the album’s year', true, true),
+      item('Track number', fills, true, true),
+      item('Cover', 'Square, 600 px or more · the app finds, replaces and shrinks it', true, true),
+      item('Subgenre', 'More exact than “Electronic” · shown only', true, false),
+      item('Mood', later, true, false), item('BPM', later, false, false),
+      item('Synced lyrics', 'Looked up, or timed on the phone', true, false),
+      item('Quality', 'Low quality does not meet the bar', true, false),
+    ];
+    items.forEach((t, i) => { t.radius = (i === 0 ? '28px 28px' : '6px 6px') + ' ' + (i === items.length - 1 ? '28px 28px' : '6px 6px'); });
+    return { c, items };
+  }
+}
+</script>
+</body>
+</html>

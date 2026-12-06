@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Song view, the cover swipe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..900&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 412px; height: 1440px; box-sizing: border-box; display: flex; flex-direction: column; background: {{c.bg}}; color: {{c.on}}; font-family: 'Roboto Flex', Roboto, system-ui, sans-serif">
+
+  <!-- the pager: one page per candidate, full width -->
+  <div style="position: relative; flex: none">
+    <sc-if value="{{s.picture}}" hint-placeholder-val="{{ true }}">
+      <div role="img" aria-label="{{s.alt}}" style="position: relative; width: 412px; height: 412px; border-radius: 0 0 44px 44px; overflow: hidden; background: {{s.tileA}}">
+        <div style="position: absolute; left: {{s.shapeX}}; top: 90px; width: 220px; height: 220px; border-radius: {{s.shapeR}}; background: {{s.tileB}}"></div>
+        <span style="position: absolute; left: 20px; bottom: 16px; font-size: 13px; line-height: 18px; font-weight: 600; color: {{s.tileB}}">{{s.alt}}</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{s.fileTile}}" hint-placeholder-val="{{ false }}">
+      <button style="width: 412px; height: 412px; border: none; border-radius: 0 0 44px 44px; background: {{c.contHi}}; color: {{c.on}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; font-family: inherit">
+        <span style="width: 96px; height: 96px; border-radius: 32px; background: {{c.primC}}; color: {{c.onPrimC}}; display: flex; align-items: center; justify-content: center">
+          <svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-9 9"></path></svg>
+        </span>
+        <span style="font-size: 26px; line-height: 32px; font-weight: 750; letter-spacing: -0.3px">Pick a picture from a file</span>
+      </button>
+    </sc-if>
+    <sc-if value="{{s.covTile}}" hint-placeholder-val="{{ false }}">
+      <a href="https://covers.musichoarders.xyz" style="width: 412px; height: 412px; box-sizing: border-box; padding: 0 40px; border-radius: 0 0 44px 44px; background: {{c.contHi}}; color: {{c.on}}; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center">
+        <span style="width: 96px; height: 96px; border-radius: 48px; background: {{c.primC}}; color: {{c.onPrimC}}; display: flex; align-items: center; justify-content: center">
+          <svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"></circle><path d="M15 15l5.5 5.5"></path></svg>
+        </span>
+        <span style="font-size: 26px; line-height: 32px; font-weight: 750; letter-spacing: -0.3px">Search covers on COV</span>
+        <span style="display: flex; align-items: center; gap: 6px; font-size: 15px; line-height: 20px; color: {{c.onVar}}">covers.musichoarders.xyz
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>
+        </span>
+      </a>
+    </sc-if>
+    <a href="#" aria-label="Back" style="position: absolute; left: 12px; top: 52px; width: 56px; height: 56px; border-radius: 28px; background: {{c.bg}}; color: {{c.on}}; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+    </a>
+  </div>
+
+  <!-- what is shown, and how many there are -->
+  <div style="padding: 14px 20px 0 20px; display: flex; align-items: flex-start; gap: 16px">
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+      <span style="font-size: 16px; line-height: 22px; font-weight: 650">{{s.from}}</span>
+      <span style="font-size: 13px; line-height: 18px; color: {{c.onVar}}">{{s.size}}</span>
+    </div>
+    <div role="img" aria-label="{{s.dotsLabel}}" style="flex: none; display: flex; align-items: center; gap: 5px; height: 22px">
+      <sc-for list="{{s.dots}}" as="d" hint-placeholder-count="9">
+        <span style="display: block; width: {{d.w}}; height: 8px; border-radius: 4px; background: {{d.bg}}"></span>
+      </sc-for>
+    </div>
+  </div>
+  <sc-if value="{{s.line}}" hint-placeholder-val="{{ false }}">
+    <div style="margin: 12px 12px 0 12px; padding: 12px 16px; border-radius: 20px; background: {{s.lineBg}}; color: {{s.lineFg}}; display: flex; align-items: center; gap: 12px">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{s.lineIcon}}"></path></svg>
+      <span style="font-size: 15px; line-height: 20px; font-weight: 600">{{s.lineText}}</span>
+    </div>
+  </sc-if>
+
+  <!-- title -->
+  <div style="padding: 18px 20px 0 20px; display: flex; flex-direction: column">
+    <h1 style="margin: 0; font-size: 52px; line-height: 54px; font-weight: 820; letter-spacing: -1.2px; color: {{c.prim}}">Gravity</h1>
+    <span style="font-size: 22px; line-height: 30px; font-weight: 550; margin-top: 2px">Josh Woodward</span>
+    <div role="img" aria-label="{{s.barLabel}}" style="display: flex; gap: 5px; margin-top: 16px">
+      <sc-for list="{{s.segs}}" as="seg" hint-placeholder-count="10">
+        <div style="flex: 1; height: 14px; box-sizing: border-box; border-radius: 7px; background: {{seg.bg}}; border: {{seg.border}}"></div>
+      </sc-for>
+    </div>
+    <span style="font-size: 14px; line-height: 20px; color: {{c.onVar}}; margin-top: 8px">{{s.barText}}</span>
+  </div>
+
+  <!-- new: how the song was recognised -->
+  <div style="margin: 20px 12px 0 12px; border-radius: 28px; background: {{c.cont}}; display: flex; flex-direction: column; padding: 6px 0">
+    <sc-for list="{{s.facts}}" as="f" hint-placeholder-count="2">
+      <div style="padding: 10px 18px; display: flex; align-items: flex-start; gap: 14px">
+        <span style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: {{f.iconBg}}; color: {{f.iconFg}}; display: flex; align-items: center; justify-content: center">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{f.icon}}"></path></svg>
+        </span>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+          <span style="font-size: 16px; line-height: 22px; font-weight: 650">{{f.title}}</span>
+          <span style="font-size: 13px; line-height: 18px; color: {{c.onVar}}">{{f.sub}}</span>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <!-- lyrics, short -->
+  <div style="margin: 14px 12px 0 12px; padding: 18px 18px 18px 20px; border-radius: 36px; background: {{c.primC}}; color: {{c.onPrimC}}; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between">
+      <h2 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 700; letter-spacing: 0.3px">Synced lyrics</h2>
+      <span style="font-size: 14px; line-height: 20px">31 lines, 31 timed</span>
+    </div>
+    <div style="display: flex; align-items: baseline; gap: 12px">
+      <span style="flex: none; font-size: 13px; line-height: 18px; font-weight: 650; padding: 3px 10px; border-radius: 12px; background: {{c.bg}}; color: {{c.on}}">0:20</span>
+      <span style="font-size: 24px; line-height: 30px; font-weight: 750; letter-spacing: -0.2px">Grace, I watched you sleeping</span>
+    </div>
+  </div>
+
+  <!-- tags, the first rows -->
+  <h2 style="margin: 24px 20px 10px 20px; font-size: 18px; line-height: 24px; font-weight: 700; color: {{c.prim}}">Tags</h2>
+  <div style="display: flex; flex-direction: column; gap: 3px; padding: 0 12px">
+    <sc-for list="{{s.tags}}" as="t" hint-placeholder-count="3">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-radius: {{t.radius}}; background: {{c.cont}}">
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+          <span style="font-size: 12px; line-height: 16px; font-weight: 600; color: {{c.onVar}}">{{t.label}}</span>
+          <span style="font-size: 17px; line-height: 24px; font-weight: 550">{{t.value}}</span>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["file","archive","fileTile","cov"],"default":"file"},"$preview":{"width":412,"height":1440}}'>
+class Component extends DCLogic {
+  pal(d, kind) {
+    // the scheme follows the picture shown: the file's crimson cover, the archive's blue one, the app's own colours on a tile
+    const gap = d ? { gapC: '#4A3A1C', onGapC: '#F5DFA6' } : { gapC: '#F8E7BE', onGapC: '#3C2F00' };
+    const covers = d
+      ? { coverA: '#8E1F33', coverB: '#F4EBDD', otherA: '#23415A', otherB: '#E9D8A6' }
+      : { coverA: '#A3243B', coverB: '#F6EEE0', otherA: '#2B4C68', otherB: '#EFDFB0' };
+    const S = {
+      crimson: d
+        ? { bg: '#1A1112', cont: '#271D1E', contHi: '#322829', on: '#F0DEDF', onVar: '#D7C1C3', outline: '#9F8C8E', prim: '#FFB2BA', onPrim: '#561D27', primC: '#72333C', onPrimC: '#FFD9DC' }
+        : { bg: '#FFF8F7', cont: '#FBEAEA', contHi: '#F3DDDE', on: '#22191A', onVar: '#524345', outline: '#857375', prim: '#8F4A52', onPrim: '#FFFFFF', primC: '#FFD9DC', onPrimC: '#3B0712' },
+      blue: d
+        ? { bg: '#111418', cont: '#1D2024', contHi: '#272A2F', on: '#E1E2E8', onVar: '#C2C7CF', outline: '#8C9199', prim: '#9ACBFA', onPrim: '#003352', primC: '#0E4A73', onPrimC: '#CDE5FF' }
+        : { bg: '#F8F9FF', cont: '#ECEEF4', contHi: '#E1E3E9', on: '#191C20', onVar: '#42474E', outline: '#72777F', prim: '#2E628C', onPrim: '#FFFFFF', primC: '#CDE5FF', onPrimC: '#001D32' },
+      app: d
+        ? { bg: '#141318', cont: '#201F25', contHi: '#2B292F', on: '#E5E1E9', onVar: '#C9C5D0', outline: '#938F99', prim: '#C6BFFF', onPrim: '#2D1F88', primC: '#44399F', onPrimC: '#E4DFFF' }
+        : { bg: '#FCF8FF', cont: '#F0ECF9', contHi: '#E5E0EE', on: '#1C1B21', onVar: '#48464F', outline: '#79767F', prim: '#5B4AB8', onPrim: '#FFFFFF', primC: '#E4DFFF', onPrimC: '#2A1C85' },
+    };
+    return Object.assign({}, S[kind], gap, covers);
+  }
+  renderVals() {
+    const st = this.props.state ?? 'file';
+    const c = this.pal(this.props.dark ?? false, { file: 'crimson', archive: 'blue' }[st] || 'app');
+    const I = {
+      tags: 'M4 12h4l2-5 4 10 2-5h4',
+      sound: 'M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2',
+      both: 'M5 12.5l4.5 4.5L19 7.5',
+      none: 'M12 8v5M12 16.5v.5M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
+      swap: 'M4 8h13l-3-3M20 16H7l3 3',
+      leave: 'M12 3v12M7 10l5 5 5-5M5 21h14',
+      offline: 'M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 4.2-2.6M19 12.9a10 10 0 0 0-2-1.4M2 8.8a15 15 0 0 1 4.2-2.7M22 8.8A15 15 0 0 0 10.7 5',
+    };
+    const fact = (icon, title, sub, warn) => ({ icon: I[icon], title, sub, iconBg: warn ? c.gapC : c.primC, iconFg: warn ? c.onGapC : c.onPrimC });
+    const found = 'MusicBrainz: Gravity · Josh Woodward · Dirty Wings (2007)';
+    const S = {
+      file: {
+        picture: true, tileA: c.coverA, tileB: c.coverB, shapeX: '190px', shapeR: '110px', alt: 'The cover in the file',
+        from: 'In the file', size: '1200 × 1200 px', n: 9, at: 0,
+        facts: [fact('tags', 'Recognised by its tags', found), fact('swap', 'Cover replaced', 'It was the one of Free Music Sampler Vol. 2 (2011). Swipe to see it.')],
+        cover: '1200 × 1200 px', met: 'mmmmmmggmm',
+      },
+      archive: {
+        picture: true, tileA: c.otherA, tileB: c.otherB, shapeX: '96px', shapeR: '36px', alt: 'A cover from the Cover Art Archive',
+        from: 'Dirty Wings · 2007 · XW', size: '1200 × 1200 px · Cover Art Archive', n: 9, at: 3,
+        line: true, lineText: 'This cover is used when you leave', lineIcon: I.leave, lineBg: c.prim, lineFg: c.onPrim,
+        facts: [fact('both', 'Recognised by its sound and its tags', found)],
+        cover: '1200 × 1200 px', met: 'mmmmmmggmm',
+      },
+      fileTile: {
+        fileTile: true, from: 'Your own picture', size: 'Opens the picture picker. A large picture is made 1200 px.', n: 3, at: 1,
+        line: true, lineText: 'Not recognised, so no covers from the archive', lineIcon: I.none, lineBg: c.gapC, lineFg: c.onGapC,
+        facts: [fact('none', 'Not recognised', 'No recording at MusicBrainz matches the title, artist and length. Retry asks again.', true)],
+        cover: 'None', met: 'mmggggggmm',
+      },
+      cov: {
+        covTile: true, from: 'Search on COV', size: 'Opens the browser with “Josh Woodward” and “Dirty Wings” filled in. Save a picture there, then pick it from a file.', n: 9, at: 8,
+        facts: [fact('sound', 'Recognised by its sound', 'AcoustID: Gravity · Josh Woodward · Dirty Wings (2007). The title tag said “Track 04”.')],
+        cover: '1200 × 1200 px', met: 'mmmmmmggmm',
+      },
+    };
+    const s = Object.assign({ picture: false, fileTile: false, covTile: false, line: false }, S[st]);
+    s.dots = Array.from({ length: s.n }, (_, i) => ({ w: i === s.at ? '22px' : '8px', bg: i === s.at ? c.prim : c.outline }));
+    s.dotsLabel = (s.at + 1) + ' of ' + s.n;
+    const met = s.met.split('').filter((k) => k === 'm').length;
+    s.segs = s.met.split('').map((k) => k === 'm' ? { bg: c.prim, border: 'none' } : { bg: 'transparent', border: '1.5px dashed ' + c.outline });
+    s.barLabel = met + ' of 10 items of the bar met';
+    s.barText = met + ' of 10 · ' + (st === 'fileTile' ? 'album, year, track number and cover need a recognised song' : 'subgenre and mood cannot be filled in this version yet');
+    const tags = st === 'fileTile'
+      ? [{ label: 'Album', value: 'Empty' }, { label: 'Year · Track', value: 'Empty' }, { label: 'Cover', value: s.cover }]
+      : [{ label: 'Album', value: 'Dirty Wings' }, { label: 'Year · Track', value: '2007 · 4' }, { label: 'Cover', value: s.cover }];
+    tags.forEach((t, i) => { t.radius = (i === 0 ? '24px 24px' : '6px 6px') + ' ' + (i === tags.length - 1 ? '24px 24px' : '6px 6px'); });
+    return { c, s: Object.assign(s, { tags }) };
+  }
+}
+</script>
+</body>
+</html>
