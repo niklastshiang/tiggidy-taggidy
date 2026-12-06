@@ -336,3 +336,52 @@ fn a_body_that_is_not_a_listing_is_an_error() {
     assert!(parse_listing("404\n").is_err());
     assert!(parse_listing(r#"{"release":"x"}"#).is_err());
 }
+
+// The album a song belongs to (rule 4).
+
+use tiggidy_core::cover::album_key;
+
+fn key(album: Option<&str>, album_artist: Option<&str>, artist: Option<&str>) -> Option<String> {
+    album_key(
+        album.map(str::to_owned),
+        album_artist.map(str::to_owned),
+        artist.map(str::to_owned),
+    )
+}
+
+#[test]
+fn songs_of_one_album_share_a_key_compared_normalised() {
+    assert!(key(Some("A Night at the Opera"), Some("Queen"), None).is_some());
+    assert_eq!(
+        key(Some("A Night at the Opera"), Some("Queen"), Some("Queen")),
+        key(Some("a night at the opera"), None, Some("QUEEN"))
+    );
+    assert_eq!(
+        key(Some("Rock & Roll"), Some("Band"), None),
+        key(
+            Some("Rock and Roll"),
+            Some("Band"),
+            Some("Someone feat. Band")
+        )
+    );
+}
+
+#[test]
+fn the_album_artist_comes_before_the_artist() {
+    assert!(key(Some("Hits"), Some("Various Artists"), Some("A")).is_some());
+    assert_eq!(
+        key(Some("Hits"), Some("Various Artists"), Some("A")),
+        key(Some("Hits"), Some("Various Artists"), Some("B"))
+    );
+    assert_ne!(
+        key(Some("Hits"), None, Some("A")),
+        key(Some("Hits"), None, Some("B"))
+    );
+}
+
+#[test]
+fn a_song_without_an_album_has_no_key() {
+    assert_eq!(key(None, Some("Queen"), Some("Queen")), None);
+    assert_eq!(key(Some("  "), Some("Queen"), None), None);
+    assert_eq!(key(Some("Hits"), None, None), None);
+}

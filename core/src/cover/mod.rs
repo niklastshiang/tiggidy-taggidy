@@ -3,6 +3,7 @@
 
 use std::fmt;
 
+use crate::identify::text::normalise;
 use crate::tags::cover_ok;
 
 mod listing;
@@ -102,4 +103,23 @@ pub fn picture_hash(grey_9x8: Vec<u8>) -> Option<u64> {
 #[must_use]
 pub const fn same_picture(a: u64, b: u64) -> bool {
     (a ^ b).count_ones() <= SAME_PICTURE_BITS
+}
+
+/// The album a song belongs to, for finding its album's other songs (rule 4): the album and the
+/// album artist (else the artist), normalised as `identify` compares titles. `None` without an
+/// album or without either artist.
+#[uniffi::export]
+#[must_use]
+pub fn album_key(
+    album: Option<String>,
+    album_artist: Option<String>,
+    artist: Option<String>,
+) -> Option<String> {
+    let filled = |text: Option<String>| {
+        text.map(|text| normalise(&text))
+            .filter(|text| !text.is_empty())
+    };
+    let album = filled(album)?;
+    let artist = filled(album_artist).or_else(|| filled(artist))?;
+    Some(format!("{album}\u{1f}{artist}"))
 }
