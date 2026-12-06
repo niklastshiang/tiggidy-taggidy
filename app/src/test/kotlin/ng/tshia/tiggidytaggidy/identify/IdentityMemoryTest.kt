@@ -104,7 +104,7 @@ class IdentityMemoryTest {
         memory.remember(uri(1), stamp, Recalled.NotFound(3u, 20_000))
         memory.remember(uri(2), stamp, Recalled.Found(identity))
         memory.remember(uri(3), stamp, Recalled.Unsure("two ways disagree"))
-        memory.newChanceForNotFound()
+        assertEquals(1, memory.newChanceForNotFound())
         assertEquals(Recalled.New, memory.recall(uri(1), stamp))
         assertEquals(Recalled.Found(identity), memory.recall(uri(2), stamp))
         assertEquals(Recalled.Unsure("two ways disagree"), memory.recall(uri(3), stamp))

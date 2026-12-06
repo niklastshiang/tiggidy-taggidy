@@ -71,9 +71,11 @@ class IdentifierTest {
             },
             memory = memory,
             today = { today },
-            lookUp = { fingerprint, seconds ->
-                lookedUp += fingerprint to seconds
-                acoustIdAnswers.removeAt(0)
+            lookUp = {
+                { fingerprint, seconds ->
+                    lookedUp += fingerprint to seconds
+                    acoustIdAnswers.removeAt(0)
+                }
             },
         )
     }
@@ -223,6 +225,37 @@ class IdentifierTest {
     @Test
     fun aRefusedUserKeyLeavesTheTextSearch() {
         acoustIdAnswers += AcoustIdResult.UserKeyRequired
+        answers += SearchResult.Answer(Choice.Match(identity))
+        val result = listening.identify(song, stamp, details(), fingerprint = "AQAA")
+        assertEquals(Identified.Known(identity), result)
+        assertEquals(listOf<String?>(null), passedOn)
+    }
+
+    @Test
+    fun aKeyConnectedAfterTheIdentifierWasMadeIsUsed() {
+        // The job keeps its Identifier for the process; the owner connects a key meanwhile.
+        var connected: ((String, Long) -> AcoustIdResult)? = null
+        val identifier =
+            Identifier(
+                { _, heard ->
+                    passedOn += heard
+                    answers.removeAt(0)
+                },
+                memory,
+                { today },
+                lookUp = { connected },
+            )
+        assertEquals(false, identifier.wantsFingerprint(song.uri, stamp))
+        connected = { _, _ -> AcoustIdResult.Answer("heard") }
+        assertEquals(true, identifier.wantsFingerprint(song.uri, stamp))
+        answers += SearchResult.Answer(Choice.Match(identity))
+        identifier.identify(song, stamp, details(), fingerprint = "AQAA")
+        assertEquals(listOf<String?>("heard"), passedOn)
+    }
+
+    @Test
+    fun aUserKeyNoLongerAcceptedLeavesTheTextSearch() {
+        acoustIdAnswers += AcoustIdResult.UserKeyRefused
         answers += SearchResult.Answer(Choice.Match(identity))
         val result = listening.identify(song, stamp, details(), fingerprint = "AQAA")
         assertEquals(Identified.Known(identity), result)

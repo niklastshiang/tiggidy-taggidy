@@ -15,6 +15,9 @@ sealed interface AcoustIdResult {
     /** Refused with error 21: the lookup needs the owner's user key. */
     data object UserKeyRequired : AcoustIdResult
 
+    /** Refused with error 6: AcoustID does not accept the owner's user key (any more). */
+    data object UserKeyRefused : AcoustIdResult
+
     /** No usable answer now; the run stops handing over songs. */
     data class TryLater(val reason: String) : AcoustIdResult
 }
@@ -72,6 +75,7 @@ class AcoustIdClient(
             reply.status == OK && answer?.optString("status") == "ok" ->
                 AcoustIdResult.Answer(reply.body)
             errorCode(answer) == USER_KEY_REQUIRED -> AcoustIdResult.UserKeyRequired
+            errorCode(answer) == USER_KEY_INVALID -> AcoustIdResult.UserKeyRefused
             else -> AcoustIdResult.TryLater(reason(reply, answer))
         }
     }
@@ -163,6 +167,7 @@ class AcoustIdClient(
         const val OK = 200
         const val TOO_MANY = 429
         const val USER_KEY_REQUIRED = 21
+        const val USER_KEY_INVALID = 6
         const val DEFAULT_RETRY_SECONDS = 5L
         const val MAX_RETRY_SECONDS = 60L
         const val MS_PER_SECOND = 1_000L

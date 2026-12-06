@@ -91,10 +91,12 @@ class IdentityMemory(private val db: QueueDatabase) {
         db.writableDatabase.delete(TABLE, "uri = ?", arrayOf(uri.toString()))
     }
 
-    /** The AcoustID key was entered or changed: every song not found gets a new chance. */
-    fun newChanceForNotFound() {
+    /**
+     * The AcoustID key was entered or changed: every song not found gets a new chance. Returns how
+     * many songs that is.
+     */
+    fun newChanceForNotFound(): Int =
         db.writableDatabase.delete(TABLE, "outcome = ?", arrayOf(NOT_FOUND))
-    }
 
     private fun FileStamp.args() =
         arrayOf(size.toString(), dateModified.toString(), generationModified.toString())

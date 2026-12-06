@@ -18,6 +18,7 @@ import ng.tshia.tiggidytaggidy.identify.Identifier
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.MusicBrainzClient
 import ng.tshia.tiggidytaggidy.identify.Recalled
+import ng.tshia.tiggidytaggidy.identify.acoustIdLookUp
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SongQueue
@@ -37,9 +38,15 @@ fun tagsAndCover(context: Context, database: QueueDatabase, queue: SongQueue): T
     val today = { LocalDate.now().toEpochDay() }
     val minSide = { settingsStore(context).coverQuality.minPx.toUInt() }
     return TagsAndCover(
-        // No `lookUp` yet: AcoustID is asked only with the owner's key (decision 2), which the
-        // settings keep from app-shell-38 on; until then songs are searched by text.
-        identifier = Identifier(MusicBrainzClient(HttpServiceHttp())::search, identities, today),
+        // AcoustID is asked only with the app's and the owner's key (decision 2), read for every
+        // song; without them songs are searched by text.
+        identifier =
+            Identifier(
+                MusicBrainzClient(HttpServiceHttp())::search,
+                identities,
+                today,
+                lookUp = { acoustIdLookUp(context) },
+            ),
         identities = identities,
         coverer =
             Coverer(

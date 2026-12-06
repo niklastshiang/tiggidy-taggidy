@@ -31,15 +31,16 @@ sealed interface Identified {
  * Recognises a song (SPEC-identify rules 1, 4, 5, 8, 9): what is remembered for the file as it is
  * answers without a request; a song not found is searched again after 7, then 30 days; an answer is
  * remembered, a failure is not. [search] is the MusicBrainz search, given what AcoustID heard when
- * it was asked; [today] the day (days since 1970-01-01). [lookUp] asks AcoustID for a fingerprint
- * and the song's length in seconds; it is there only with the owner's key (decision 2), and then a
- * song's fingerprint is looked up first.
+ * it was asked; [today] the day (days since 1970-01-01). [lookUp] gives what asks AcoustID for a
+ * fingerprint and the song's length in seconds; it gives one only with the owner's key (decision
+ * 2), and then a song's fingerprint is looked up first. It is asked for every song, because the
+ * owner can connect or remove the key while the job's `Identifier` lives.
  */
 class Identifier(
     private val search: (SongClues, String?) -> SearchResult,
     private val memory: IdentityMemory,
     private val today: () -> Long,
-    private val lookUp: ((String, Long) -> AcoustIdResult)? = null,
+    private val lookUp: () -> ((String, Long) -> AcoustIdResult)? = { null },
 ) {
     /**
      * Whether [identify] would look a fingerprint up for the file at [uri] as it is ([stamp]): with
@@ -47,7 +48,7 @@ class Identifier(
      * fingerprint is made while the file is open, before [identify].
      */
     fun wantsFingerprint(uri: Uri, stamp: FileStamp): Boolean =
-        lookUp != null &&
+        lookUp() != null &&
             when (val recalled = memory.recall(uri, stamp)) {
                 Recalled.New -> true
                 is Recalled.NotFound -> searchAgain(recalled.misses, recalled.lastDay, today())
@@ -86,10 +87,12 @@ class Identifier(
                 song.displayName,
             )
         val heard =
-            when (val looked = lookUp(fingerprint, tags.durationMs / MS_PER_SECOND)) {
+            when (val looked = askAcoustId(fingerprint, tags.durationMs / MS_PER_SECOND)) {
                 is AcoustIdResult.Answer -> looked.body
-                // The key was refused: the song is searched by text; the settings show the key.
-                AcoustIdResult.UserKeyRequired -> null
+                // The key is missing or refused: the song is searched by text; the settings show
+                // the key's state.
+                AcoustIdResult.UserKeyRequired,
+                AcoustIdResult.UserKeyRefused -> null
                 is AcoustIdResult.TryLater -> return Identified.TryLater(looked.reason)
                 null -> null
             }
@@ -101,8 +104,8 @@ class Identifier(
     }
 
     /** AcoustID's answer for [fingerprint]; null when there is nothing to look up. */
-    private fun lookUp(fingerprint: String?, seconds: ULong): AcoustIdResult? {
-        val ask = lookUp ?: return null
+    private fun askAcoustId(fingerprint: String?, seconds: ULong): AcoustIdResult? {
+        val ask = lookUp() ?: return null
         if (fingerprint == null || seconds == 0uL) return null
         return ask(fingerprint, seconds.toLong())
     }

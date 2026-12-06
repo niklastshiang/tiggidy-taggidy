@@ -54,6 +54,13 @@ class AcoustIdClientTest {
     }
 
     @Test
+    fun error6SaysTheUserKeyIsNotAccepted() {
+        // AcoustID's answer to a made-up user key, asked on 2026-12-06 (SPEC-identify).
+        val result = client(FakeService(HttpReply(400, error(6)))).lookup("AQAA", 180, "gone")
+        assertEquals(AcoustIdResult.UserKeyRefused, result)
+    }
+
+    @Test
     fun a429WaitsForRetryAfterOnceAndAsksAgain() {
         val fake = FakeService(HttpReply(429, error(14), "3"), HttpReply(200, ok))
         val result = client(fake).lookup("AQAA", 180, null)

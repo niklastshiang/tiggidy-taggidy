@@ -32,6 +32,14 @@ android {
         targetSdk = 37
         versionCode = releaseNumber + 1
         versionName = releaseNumber.toString()
+        // The app's own AcoustID key (SPEC-identify decision 2), from ~/.gradle/gradle.properties
+        // outside the repository like the signing key; empty without it (CI, a fresh clone),
+        // which hides the settings' AcoustID section. Never printed.
+        buildConfigField(
+            "String",
+            "ACOUSTID_CLIENT",
+            "\"" + providers.gradleProperty("tiggidy.acoustid.client").getOrElse("") + "\"",
+        )
     }
 
     // The owner's signing key (ADR 0006), from ~/.gradle/gradle.properties outside the repository.

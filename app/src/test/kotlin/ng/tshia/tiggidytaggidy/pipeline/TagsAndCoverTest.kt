@@ -126,7 +126,7 @@ class TagsAndCoverTest {
                     },
                     memory = identities,
                     today = { 20_000 },
-                    lookUp = lookUp,
+                    lookUp = { lookUp },
                 ),
             identities = identities,
             coverer =

@@ -51,6 +51,11 @@ cover, which the intent's success line rules out ("no song has a wrong one").
   client reads the code from `error.code` (the form AcoustID's answers have had) and waits 5 s
   on a 429 without `Retry-After`. Both are checked against a real answer once the app's key
   exists (identify-1).
+  Read again on 2026-12-06 for app-shell-38: `link_status` "works with any user key, not only
+  linked ones. A key the user copied from this website is always `approved`, or `unknown` once
+  they have replaced it"; the key is "shown on their API key page" (`acoustid.org/api-key`); the
+  link stops working at `expires`. Asked the same day with a made-up user key: `link_status`
+  answers `unknown`, a lookup HTTP 400 with error 6, "invalid user API key".
 - **Chromaprint in Rust:** `rusty-chromaprint` 0.3.0 of 2024-10-26, "an in-progress port of
   chromaprint"; it claims no compatibility with the C library's fingerprints, its licence was not
   found on the pages read (<https://docs.rs/crate/rusty-chromaprint/latest>,
@@ -191,6 +196,22 @@ class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): 
 - **`app-shell`:** Settings, a section "AcoustID" (decision 2); the song view names how a song
   was recognised ("Recognised by its tags", "… by its sound", "… by both") or that it was not,
   or that the two disagreed.
+  The section (app-shell-38, drawings `docs/drawings/release3/Settings.dc.html` and
+  `AcoustId.dc.html`), only in a build with the app's key. Its states, kept in the app's private
+  preferences: not connected; waiting (after "Connect AcoustID": `request_link`, the key kept at
+  once as pending, the link opened in the browser); connected; not connected with a reason (the
+  link expired or was declined, or AcoustID no longer accepts the key). While waiting, the app
+  asks `link_status` when the settings come to the front and every 3 s while they are shown:
+  `approved` makes the pending key the owner's key, `pending` or no answer waits, anything else
+  ends the wait with its reason; "Cancel" forgets the pending key. "Paste a key" asks
+  `link_status` for the pasted key: only `approved` keeps it; otherwise the dialog says
+  AcoustID does not accept it (or could not be reached) and nothing is kept. A key that becomes
+  the owner's gives every song not found a new chance (rule 8), and the section says how many
+  songs that is until the settings are left. "Remove key" forgets the key; songs are searched
+  by text again. The key is never logged; the section shows its last three characters. A
+  lookup refused with error 6 (the key no longer accepted) is searched by text only, as error
+  21, and the section shows "not connected" with that reason. Who changes the key: the owner in
+  the section, and the job on error 6.
 
 ## Tech Stack
 
