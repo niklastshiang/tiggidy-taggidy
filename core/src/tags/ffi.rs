@@ -90,7 +90,7 @@ pub fn write_basic_tags(fd: i32, tags: &BasicTags) -> Result<(), TagsError> {
 ///
 /// The errors of `duplicate` and `write_cover_to`.
 #[uniffi::export]
-pub fn write_cover(fd: i32, cover: &[u8]) -> Result<(), TagsError> {
+pub fn write_cover(fd: i32, cover: Vec<u8>) -> Result<(), TagsError> {
     write_cover_to(&mut duplicate(fd)?, cover)
 }
 

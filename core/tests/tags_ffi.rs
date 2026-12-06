@@ -208,8 +208,8 @@ fn write_cover_then_read_cover_round_trips() {
         0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, b'I', b'H', b'D', b'R', 0, 0,
         2, 0, 0, 0, 2, 0, 8, 2, 0, 0, 0,
     ];
-    write_cover(rw.as_raw_fd(), &png).expect("writes");
+    write_cover(rw.as_raw_fd(), png.clone()).expect("writes");
     let ro = File::open(&temp.0).expect("opens");
     assert_eq!(read_cover(ro.as_raw_fd()), Ok(Some(png.clone())));
-    assert!(matches!(write_cover(-1, &png), Err(TagsError::Io(_))));
+    assert!(matches!(write_cover(-1, png), Err(TagsError::Io(_))));
 }

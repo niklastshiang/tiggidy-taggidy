@@ -21,8 +21,8 @@ use super::write::{edit_fields, edit_id3v2, rewind};
 /// # Errors
 ///
 /// `Unsupported` for a picture that is neither JPEG nor PNG, else as `write_synced_lyrics_to`.
-pub fn write_cover_to<F: FileLike>(file: &mut F, cover: &[u8]) -> Result<(), TagsError> {
-    let mime = mime_of(cover)
+pub fn write_cover_to<F: FileLike>(file: &mut F, cover: Vec<u8>) -> Result<(), TagsError> {
+    let mime = mime_of(&cover)
         .ok_or_else(|| TagsError::Unsupported("the picture is neither JPEG nor PNG".to_owned()))?;
     let file_type = Probe::new(&mut *file)
         .options(parse_options())
@@ -30,7 +30,8 @@ pub fn write_cover_to<F: FileLike>(file: &mut F, cover: &[u8]) -> Result<(), Tag
         .map_err(|e| TagsError::Io(e.to_string()))?
         .file_type();
     rewind(file)?;
-    let new = |old: Option<&Picture>| replacement(old, cover, &mime);
+    let cover = Picture::unchecked(cover).mime_type(mime).build();
+    let new = |old: Option<&Picture>| replacement(old, &cover);
     match file_type {
         Some(kind @ (FileType::Mpeg | FileType::Aac)) => {
             edit_id3v2(file, kind == FileType::Mpeg, |tag, encoding, _| {
@@ -131,15 +132,11 @@ fn chosen(types: &[PictureType]) -> Option<usize> {
 
 /// The new picture, with the type and description of the one it replaces (a front cover when it
 /// replaces none).
-fn replacement(old: Option<&Picture>, cover: &[u8], mime: &MimeType) -> Picture {
-    let builder = Picture::unchecked(cover.to_vec())
-        .pic_type(old.map_or(PictureType::CoverFront, Picture::pic_type))
-        .mime_type(mime.clone());
-    match old.and_then(Picture::description) {
-        Some(description) => builder.description(description.to_owned()),
-        None => builder,
-    }
-    .build()
+fn replacement(old: Option<&Picture>, cover: &Picture) -> Picture {
+    let mut picture = cover.clone();
+    picture.set_pic_type(old.map_or(PictureType::CoverFront, Picture::pic_type));
+    picture.set_description(old.and_then(Picture::description).map(str::to_owned));
+    picture
 }
 
 /// JPEG or PNG, from the picture's first bytes.

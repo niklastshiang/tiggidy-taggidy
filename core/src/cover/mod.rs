@@ -82,15 +82,19 @@ const SAME_PICTURE_BITS: u32 = 10;
 /// The difference hash of a picture from its 9 × 8 grey version (rule 5).
 #[uniffi::export]
 #[must_use]
-pub fn picture_hash(grey_9x8: &[u8]) -> Option<u64> {
+pub fn picture_hash(grey_9x8: Vec<u8>) -> Option<u64> {
     if grey_9x8.len() != 72 {
         return None;
     }
-    Some(grey_9x8.as_chunks::<9>().0.iter().fold(0, |hash, row| {
-        row.windows(2).fold(hash, |hash, pair| {
-            (hash << 1) | u64::from(pair[1] > pair[0])
-        })
-    }))
+    let mut hash = 0;
+    let mut left = 0;
+    for (index, value) in grey_9x8.into_iter().enumerate() {
+        if index % 9 != 0 {
+            hash = (hash << 1) | u64::from(value > left);
+        }
+        left = value;
+    }
+    Some(hash)
 }
 
 /// Whether two hashes are of the same picture (rule 5).

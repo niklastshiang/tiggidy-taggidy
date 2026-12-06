@@ -76,9 +76,9 @@ fn the_hash_sets_a_bit_where_a_pixel_is_brighter_than_its_left_neighbour() {
     let rising = grey(|column, _| u8::try_from(column * 20).expect("fits"));
     let falling = grey(|column, _| u8::try_from(200 - column * 20).expect("fits"));
     let flat = grey(|_, _| 128);
-    assert_eq!(picture_hash(&rising), Some(u64::MAX));
-    assert_eq!(picture_hash(&falling), Some(0));
-    assert_eq!(picture_hash(&flat), Some(0));
+    assert_eq!(picture_hash(rising), Some(u64::MAX));
+    assert_eq!(picture_hash(falling), Some(0));
+    assert_eq!(picture_hash(flat), Some(0));
 }
 
 #[test]
@@ -91,13 +91,13 @@ fn the_hash_reads_each_row_in_order() {
             0
         }
     });
-    assert_eq!(picture_hash(&first_row), Some(0xFF00_0000_0000_0000));
+    assert_eq!(picture_hash(first_row), Some(0xFF00_0000_0000_0000));
 }
 
 #[test]
 fn a_grey_picture_of_another_size_has_no_hash() {
-    assert_eq!(picture_hash(&[0; 71]), None);
-    assert_eq!(picture_hash(&[0; 73]), None);
+    assert_eq!(picture_hash(vec![0; 71]), None);
+    assert_eq!(picture_hash(vec![0; 73]), None);
 }
 
 #[test]

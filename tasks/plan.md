@@ -63,8 +63,9 @@ release does not wait for it.
       kept, JPEG and PNG only; `fillable_items` adds `Cover` (moved to pipeline-15). Size: M
 
 ### Checkpoint: Rust
-- [ ] `scripts/check.sh task` green; one JVM test each reaches `choose`, `plan`,
-      `write_basic_tags` and `write_cover` through UniFFI
+- [x] `scripts/check.sh task` green; one JVM test each reaches `choose`, `plan`,
+      `write_basic_tags` and `write_cover` through UniFFI (`IdentifyCoverCoreTest`; the
+      picture bytes cross as `ByteArray`, so `write_cover` and `picture_hash` take a `Vec`)
 
 ### Phase 2: Kotlin
 - [ ] identify-7: `MusicBrainzHttp` and `AcoustIdHttp` (query encoding, User-Agent, the pacers,

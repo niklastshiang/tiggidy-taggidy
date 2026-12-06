@@ -56,7 +56,7 @@ fn with_pictures(bytes: Vec<u8>, file_type: FileType, pictures: Vec<Picture>) ->
 
 fn write(bytes: Vec<u8>, cover: &[u8]) -> Vec<u8> {
     let mut cursor = Cursor::new(bytes);
-    write_cover_to(&mut cursor, cover).expect("writes");
+    write_cover_to(&mut cursor, cover.to_vec()).expect("writes");
     cursor.into_inner()
 }
 
@@ -257,7 +257,7 @@ fn a_picture_that_is_neither_jpeg_nor_png_is_not_written() {
     for bytes in [support::mp3(), support::flac(), support::mp4()] {
         let mut cursor = Cursor::new(bytes.clone());
         assert!(matches!(
-            write_cover_to(&mut cursor, &gif),
+            write_cover_to(&mut cursor, gif.clone()),
             Err(TagsError::Unsupported(_))
         ));
         assert_eq!(cursor.into_inner(), bytes);
@@ -267,5 +267,5 @@ fn a_picture_that_is_neither_jpeg_nor_png_is_not_written() {
 #[test]
 fn a_file_that_is_not_a_song_is_an_error() {
     let mut cursor = Cursor::new(b"not a song at all".to_vec());
-    assert!(write_cover_to(&mut cursor, &jpeg(10, 10)).is_err());
+    assert!(write_cover_to(&mut cursor, jpeg(10, 10)).is_err());
 }
