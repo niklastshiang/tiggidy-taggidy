@@ -57,7 +57,7 @@ release does not wait for it.
       1, 2, 5, 6) at their edges; hashes of real covers saved for the "same picture" cases
       (moved to cover-3: the grey version comes from Android's decoder, so real covers are
       checked where they are decoded). Size: S
-- [ ] cover-2: `parse_listing`, `plan` over every combination of facts (3–6, the kept cover of
+- [x] cover-2: `parse_listing`, `plan` over every combination of facts (3–6, the kept cover of
       13). Size: M
 - [ ] tags-15: `write_cover`: the chosen picture replaced or a front cover added, the others
       kept, JPEG and PNG only; `fillable_items` adds `Cover`. Size: M

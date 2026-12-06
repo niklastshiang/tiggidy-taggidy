@@ -1,7 +1,34 @@
 //! A good, right cover for every song (SPEC-cover): when a picture is good, better, too large or
 //! the same as another. Fetching, decoding and shrinking are Kotlin's.
 
+use std::fmt;
+
 use crate::tags::cover_ok;
+
+mod listing;
+mod plan;
+
+pub use listing::{ArchiveImage, parse_listing};
+pub use plan::{
+    AlbumCover, Comparison, CoverFacts, CoverStep, Fetched, OtherCover, ReleaseRef, plan,
+};
+
+/// Why an answer of the archive could not be used.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Error)]
+pub enum CoverError {
+    /// The answer is not of the expected shape.
+    Answer(String),
+}
+
+impl fmt::Display for CoverError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Answer(why) => write!(f, "unusable answer: {why}"),
+        }
+    }
+}
+
+impl std::error::Error for CoverError {}
 
 /// A cover's size: its pixels and its bytes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
