@@ -58,7 +58,8 @@ pub fn identify_by_text(clues: &SongClues, search_body: &str) -> Result<Choice, 
 // inside: parse_recordings (MusicBrainz), parse_acoustid (AcoustID, identify-9), choose
 pub enum Choice { Match { identity: Identity }, Unsure { reason: String }, NotFound }
 pub struct Identity { recording_id: String, title: String, artist: String,
-                      release: Option<Release>, via: Via }
+                      release: Option<Release>, via: Via,
+                      other_groups: Vec<OtherGroup> }   // up to 5, compilations first (SPEC-cover 5)
 pub struct Release { id: String, group_id: String, title: String, year: Option<u16>,
                      track_number: Option<u32> }
 pub enum Via { Text, Fingerprint, Both }

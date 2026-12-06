@@ -46,6 +46,7 @@ fn identity(release: bool) -> Identity {
             track_number: Some(11),
         }),
         via: Via::Text,
+        other_groups: Vec::new(),
     }
 }
 

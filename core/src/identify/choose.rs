@@ -2,7 +2,7 @@
 
 use super::answer::{FoundRelease, Recording};
 use super::text::{artist_names, normalise};
-use super::{Choice, Identity, Release, SongClues, TOLERANCE_MS, Via, search_terms};
+use super::{Choice, Identity, OtherGroup, Release, SongClues, TOLERANCE_MS, Via, search_terms};
 
 /// The choice among the recordings a text search found.
 ///
@@ -58,6 +58,7 @@ pub fn choose(clues: &SongClues, recordings: &[Recording]) -> Choice {
                 track_number: release.position,
             }),
             via: Via::Text,
+            other_groups: other_groups(&passing, release.map(|r| r.group_id.as_str())),
         },
     }
 }
@@ -125,12 +126,6 @@ fn pick_release<'a>(
             .min_by_key(|(order, _, release)| (date_key(release), *order))
             .map(|(_, recording, release)| (*recording, *release))
     };
-    let own = |recording: &Recording, release: &FoundRelease| {
-        recording
-            .artists
-            .iter()
-            .any(|artist| release.artist_ids.contains(&artist.id))
-    };
     let plain = |release: &FoundRelease, kind: &str| {
         release.primary_type.as_deref() == Some(kind) && release.secondary_types.is_empty()
     };
@@ -143,6 +138,43 @@ fn pick_release<'a>(
         .or_else(|| {
             earliest(&|recording, release| own(recording, release) && plain(release, "Single"))
         })
+}
+
+/// How many other release groups are listed for the cover comparison.
+const OTHER_GROUPS: usize = 5;
+
+/// The release groups of the passing recordings other than `chosen`, each once, compilations
+/// first, then in `MusicBrainz`'s order; at most [`OTHER_GROUPS`].
+fn other_groups(passing: &[&Recording], chosen: Option<&str>) -> Vec<OtherGroup> {
+    let mut groups: Vec<OtherGroup> = Vec::new();
+    for recording in passing {
+        for release in &recording.releases {
+            if Some(release.group_id.as_str()) == chosen
+                || release.group_id.is_empty()
+                || groups.iter().any(|group| group.id == release.group_id)
+            {
+                continue;
+            }
+            groups.push(OtherGroup {
+                id: release.group_id.clone(),
+                title: release.title.clone(),
+                year: release.year,
+                compilation: release.secondary_types.iter().any(|t| t == "Compilation")
+                    || !own(recording, release),
+            });
+        }
+    }
+    groups.sort_by_key(|group| !group.compilation);
+    groups.truncate(OTHER_GROUPS);
+    groups
+}
+
+/// A release credited to (one of) the recording's artists.
+fn own(recording: &Recording, release: &FoundRelease) -> bool {
+    recording
+        .artists
+        .iter()
+        .any(|artist| release.artist_ids.contains(&artist.id))
 }
 
 /// Earliest first: by year (none last), then a fuller date before a year or month alone.

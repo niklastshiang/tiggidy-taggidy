@@ -342,3 +342,52 @@ fn the_album_tag_names_the_release_even_when_it_is_a_sampler() {
         Some("hits".to_owned())
     );
 }
+
+#[test]
+fn the_other_release_groups_are_listed_for_the_cover_comparison() {
+    let identity = identity("bohemian_rhapsody");
+    let chosen = identity
+        .release
+        .as_ref()
+        .expect("a release")
+        .group_id
+        .clone();
+    let others = &identity.other_groups;
+    assert_eq!(others.len(), 5);
+    assert!(others.iter().all(|group| group.id != chosen));
+    assert!(others.iter().all(|group| group.compilation));
+    let mut ids: Vec<&str> = others.iter().map(|group| group.id.as_str()).collect();
+    ids.dedup();
+    assert_eq!(ids.len(), 5, "each group once");
+}
+
+#[test]
+fn compilations_come_first_among_the_other_groups() {
+    let body = answer(&[(
+        "Song",
+        Some(200_000),
+        &[
+            release("lp", "LP", "1990", "Album", ""),
+            release("single", "Song", "1989", "Single", ""),
+            release(
+                "hits",
+                "Hits",
+                "2000",
+                "Album",
+                r#","secondary-types":["Compilation"]"#,
+            ),
+        ],
+    )]);
+    let Ok(Choice::Match { identity }) =
+        identify_by_text(&clues("Song", None, Some(200_000)), &body)
+    else {
+        panic!("a match");
+    };
+    let titles: Vec<&str> = identity
+        .other_groups
+        .iter()
+        .map(|g| g.title.as_str())
+        .collect();
+    assert_eq!(titles, vec!["Hits", "Song"]);
+    assert_eq!(identity.other_groups[0].year, Some(2000));
+}

@@ -129,6 +129,22 @@ pub struct Identity {
     pub release: Option<Release>,
     /// How it was recognised.
     pub via: Via,
+    /// Up to five other release groups the song is on, compilations first: their fronts tell a
+    /// cover from another release (SPEC-cover rule 5).
+    pub other_groups: Vec<OtherGroup>,
+}
+
+/// A release group the song is on, other than the chosen one.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct OtherGroup {
+    /// Its id.
+    pub id: String,
+    /// Its title (the title of the first of its releases found).
+    pub title: String,
+    /// The year of the first of its releases found.
+    pub year: Option<u16>,
+    /// A compilation (by its type, or by a credit to someone else).
+    pub compilation: bool,
 }
 
 /// The outcome of recognising a song.
