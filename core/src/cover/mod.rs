@@ -1,0 +1,74 @@
+//! A good, right cover for every song (SPEC-cover): when a picture is good, better, too large or
+//! the same as another. Fetching, decoding and shrinking are Kotlin's.
+
+use crate::tags::cover_ok;
+
+/// A cover's size: its pixels and its bytes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct Picture {
+    /// Width in pixels.
+    pub width: u32,
+    /// Height in pixels.
+    pub height: u32,
+    /// Size of the encoded picture in bytes.
+    pub bytes: u64,
+}
+
+/// Whether the cover meets the bar at the owner's step (rule 1).
+#[uniffi::export]
+#[must_use]
+pub fn is_good(picture: &Picture, min_side: u32) -> bool {
+    cover_ok(Some(picture.width), Some(picture.height), min_side)
+}
+
+/// Whether `new` is better than `old` (rule 2).
+#[uniffi::export]
+#[must_use]
+pub fn is_better(new: &Picture, old: &Picture) -> bool {
+    rank(new) > rank(old)
+}
+
+/// Square first, then the shorter side.
+fn rank(picture: &Picture) -> (bool, u32) {
+    (
+        cover_ok(Some(picture.width), Some(picture.height), 0),
+        picture.width.min(picture.height),
+    )
+}
+
+/// Whether the cover is made smaller before it is kept (rule 6).
+#[uniffi::export]
+#[must_use]
+pub fn is_too_large(picture: &Picture) -> bool {
+    picture.width.max(picture.height) > MAX_SIDE || picture.bytes > MAX_BYTES
+}
+
+/// The longer side a kept cover may have, in pixels (rule 6).
+pub const MAX_SIDE: u32 = 1200;
+
+/// The size a kept cover may have, in bytes (rule 6): 1 MB, decimal.
+pub const MAX_BYTES: u64 = 1_000_000;
+
+/// How many bits two hashes of the same picture may differ in (rule 5).
+const SAME_PICTURE_BITS: u32 = 10;
+
+/// The difference hash of a picture from its 9 × 8 grey version (rule 5).
+#[uniffi::export]
+#[must_use]
+pub fn picture_hash(grey_9x8: &[u8]) -> Option<u64> {
+    if grey_9x8.len() != 72 {
+        return None;
+    }
+    Some(grey_9x8.as_chunks::<9>().0.iter().fold(0, |hash, row| {
+        row.windows(2).fold(hash, |hash, pair| {
+            (hash << 1) | u64::from(pair[1] > pair[0])
+        })
+    }))
+}
+
+/// Whether two hashes are of the same picture (rule 5).
+#[uniffi::export]
+#[must_use]
+pub const fn same_picture(a: u64, b: u64) -> bool {
+    (a ^ b).count_ones() <= SAME_PICTURE_BITS
+}

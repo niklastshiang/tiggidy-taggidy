@@ -11,6 +11,7 @@ mod raw;
 mod read;
 mod write;
 
+pub(crate) use bar::cover_ok;
 pub use bar::{BarItem, BarResult, ItemCheck, ItemState, check_bar, fillable_items};
 pub use basic::{BasicTags, write_basic_tags_to};
 pub use details::{

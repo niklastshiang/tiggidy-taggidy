@@ -123,7 +123,7 @@ fn met(details: &SongDetails, quality_met: bool, item: BarItem, cover_min_px: u3
 }
 
 /// The shorter side at least `min_px`, the sides at most `COVER_MAX_SKEW_PERCENT` apart.
-fn cover_ok(width: Option<u32>, height: Option<u32>, min_px: u32) -> bool {
+pub(crate) fn cover_ok(width: Option<u32>, height: Option<u32>, min_px: u32) -> bool {
     let (Some(width), Some(height)) = (width, height) else {
         return false;
     };

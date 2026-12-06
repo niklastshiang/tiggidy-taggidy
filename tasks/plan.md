@@ -53,9 +53,10 @@ release does not wait for it.
 - [x] tags-14: `write_basic_tags` for every format; nothing over a filled field; other fields and
       pictures unchanged; `fillable_items` adds the five (moved to pipeline-15: the list would
       say "the app fills it" before the job does). Size: M
-- [ ] cover-1: `is_good`, `is_better`, `is_too_large`, `picture_hash`, `same_picture` (SPEC-cover
-      1, 2, 5, 6) at their edges; hashes of real covers saved for the "same picture" cases.
-      Size: S
+- [x] cover-1: `is_good`, `is_better`, `is_too_large`, `picture_hash`, `same_picture` (SPEC-cover
+      1, 2, 5, 6) at their edges; hashes of real covers saved for the "same picture" cases
+      (moved to cover-3: the grey version comes from Android's decoder, so real covers are
+      checked where they are decoded). Size: S
 - [ ] cover-2: `parse_listing`, `plan` over every combination of facts (3–6, the kept cover of
       13). Size: M
 - [ ] tags-15: `write_cover`: the chosen picture replaced or a front cover added, the others
@@ -71,7 +72,9 @@ release does not wait for it.
 - [ ] identify-8: `IdentityMemory` (`QueueDatabase` 10 → 11 with songs in it), `Identifier`
       (order of 5, memory of 8, errors of 9); the app's own write does not start over. Size: M
 - [ ] cover-3: `CoverArchiveHttp` (redirect, 404 thumbnail, the original up to 10 MB, 503) and
-      `Pictures` (facts, the grey 9 × 8 version, shrink) in native graphics mode. Size: M
+      `Pictures` (facts, the grey 9 × 8 version, shrink) in native graphics mode; real covers
+      (the same cover at 250 and 500 px, a sampler's and the album's) through `same_picture`.
+      Size: M
 - [ ] cover-4: `Coverer`: the album's songs from the index (tags, and the release when both are
       recognised), the archive, the wrong cover replaced, shrinking; `CoverMemory`; the cover
       before the app in `filesDir/covers/before/`, counted and deleted with the undo data.
