@@ -1,0 +1,108 @@
+package ng.tshia.tiggidytaggidy.identify
+
+import java.io.IOException
+import java.net.URLEncoder
+import ng.tshia.tiggidytaggidy.core.Choice
+import ng.tshia.tiggidytaggidy.core.SongClues
+import ng.tshia.tiggidytaggidy.lyrics.HttpReply
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The MusicBrainz client against a fake connection (SPEC-identify rules 1, 5, 7 and 9). */
+class MusicBrainzClientTest {
+    private val clock = TestClock()
+
+    private fun client(fake: FakeService, pacer: Pacer = clock.pacer(1000)): MusicBrainzClient {
+        fake.clock = { clock.now }
+        return MusicBrainzClient(fake, pacer, clock.sleep, userAgent = "UA/1")
+    }
+
+    private val clues = SongClues("Song", "A & B", null, 200_000u, "song.mp3")
+
+    private val answer =
+        """
+        {"recordings":[{"id":"r1","title":"Song","length":200000,
+          "artist-credit":[{"artist":{"id":"a"},"name":"A & B"}],
+          "releases":[{"id":"x","title":"LP","date":"1990","status":"Official",
+            "release-group":{"id":"g","primary-type":"Album"},
+            "media":[{"format":"CD","track-offset":0}]}]}]}
+        """
+            .trimIndent()
+
+    @Test
+    fun aSearchIsOneGetWithTheQueryEncodedAndTheUserAgent() {
+        val fake = FakeService(HttpReply(200, answer))
+        client(fake).search(clues)
+        val request = fake.requests.single()
+        val query = "recording:\"Song\" AND artist:\"A & B\" AND dur:[197000 TO 203000]"
+        assertEquals(
+            "https://musicbrainz.org/ws/2/recording?query=" +
+                URLEncoder.encode(query, Charsets.UTF_8) +
+                "&limit=25&fmt=json",
+            request.url,
+        )
+        assertEquals("UA/1", request.headers["User-Agent"])
+        assertEquals("application/json", request.headers["Accept"])
+        assertEquals(null, request.form)
+    }
+
+    @Test
+    fun theAnswerIsChosenFrom() {
+        val result = client(FakeService(HttpReply(200, answer))).search(clues)
+        val choice = (result as SearchResult.Answer).choice
+        assertEquals("LP", (choice as Choice.Match).identity.release?.title)
+    }
+
+    @Test
+    fun withoutATitleNothingIsAsked() {
+        val fake = FakeService()
+        val result = client(fake).search(SongClues(null, null, null, null, "x.mp3"))
+        assertEquals(SearchResult.NoQuery, result)
+        assertEquals(0, fake.requests.size)
+    }
+
+    @Test
+    fun twoSearchesAreASecondApartAlsoFromTwoClients() {
+        val pacer = clock.pacer(1000)
+        val fake = FakeService(HttpReply(200, answer), HttpReply(200, answer))
+        client(fake, pacer).search(clues)
+        client(fake, pacer).search(clues)
+        assertTrue(fake.times[1] - fake.times[0] >= 1000)
+    }
+
+    @Test
+    fun a503WaitsFiveSecondsOnceAndAsksAgain() {
+        val fake = FakeService(HttpReply(503, ""), HttpReply(200, answer))
+        val result = client(fake).search(clues)
+        assertTrue(result is SearchResult.Answer)
+        assertEquals(2, fake.requests.size)
+        assertTrue(fake.times[1] - fake.times[0] >= 5000)
+    }
+
+    @Test
+    fun aSecond503EndsTheRunForNow() {
+        val fake = FakeService(HttpReply(503, ""), HttpReply(503, ""))
+        val result = client(fake).search(clues)
+        assertTrue(result is SearchResult.TryLater)
+        assertEquals(2, fake.requests.size)
+    }
+
+    @Test
+    fun aNetworkFailureEndsTheRunForNow() {
+        val result = client(FakeService(IOException("no route"))).search(clues)
+        assertEquals(SearchResult.TryLater("network: no route"), result)
+    }
+
+    @Test
+    fun anAnswerThatDoesNotParseEndsTheRunForNow() {
+        val result = client(FakeService(HttpReply(200, "<html>"))).search(clues)
+        assertTrue(result is SearchResult.TryLater)
+    }
+
+    @Test
+    fun anyOtherStatusEndsTheRunForNow() {
+        val result = client(FakeService(HttpReply(400, "{}"))).search(clues)
+        assertEquals(SearchResult.TryLater("HTTP 400"), result)
+    }
+}

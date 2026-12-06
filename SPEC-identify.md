@@ -41,6 +41,16 @@ cover, which the intent's success line rules out ("no song has a wrong one").
   groups and releases. An app can ask for a user key with `/v2/user/request_link` (returns a key
   and a link the user opens to approve) and poll `/v2/user/link_status` (pending, approved,
   declined, expired, revoked).
+  Read again on 2026-12-06 for identify-7: `request_link` answers
+  `{"status":"ok","user":{"apikey":…,"link":{"code":…,"url":…,"expires":…}}}` ("Store the key
+  straight away"); `link_status` takes the key as `user` or `Acoustid-User-Key` and answers
+  `{"status":"ok","key":{"state":…,"expires":…}}`, the states pending, approved, declined,
+  expired, revoked and unknown ("No such key"). Both keys may go as headers
+  (`Acoustid-App-Key`, `Acoustid-User-Key`; "the header is used" when both are given); GET and
+  POST are both accepted. The page shows no error body and does not mention `Retry-After`; the
+  client reads the code from `error.code` (the form AcoustID's answers have had) and waits 5 s
+  on a 429 without `Retry-After`. Both are checked against a real answer once the app's key
+  exists (identify-1).
 - **Chromaprint in Rust:** `rusty-chromaprint` 0.3.0 of 2024-10-26, "an in-progress port of
   chromaprint"; it claims no compatibility with the C library's fingerprints, its licence was not
   found on the pages read (<https://docs.rs/crate/rusty-chromaprint/latest>,

@@ -68,7 +68,7 @@ release does not wait for it.
       picture bytes cross as `ByteArray`, so `write_cover` and `picture_hash` take a `Vec`)
 
 ### Phase 2: Kotlin
-- [ ] identify-7: `MusicBrainzHttp` and `AcoustIdHttp` (query encoding, User-Agent, the pacers,
+- [x] identify-7: `MusicBrainzHttp` and `AcoustIdHttp` (query encoding, User-Agent, the pacers,
       503, 429, error 21, `request_link` and `link_status`) with a fake connection. Size: M
 - [ ] identify-8: `IdentityMemory` (`QueueDatabase` 10 → 11 with songs in it), `Identifier`
       (order of 5, memory of 8, errors of 9); the app's own write does not start over. Size: M

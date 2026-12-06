@@ -12,6 +12,9 @@ order there; what each task found is written here as it is done.
 - [ ] Owner: register the application on acoustid.org; its key into `~/.gradle/gradle.properties`
       as `tiggidy.acoustid.client` (for identify-1 and identify-9 only).
 - [ ] identify-1 waits for the application key above.
+- [ ] With the key (identify-1): one real AcoustID error answer (a lookup without `user` after
+      2027-01-01, or a wrong key) checked against `AcoustIdClient`'s `error.code` reading; whether
+      a 429 carries `Retry-After`.
 - [x] identify-4 (2026-12-06): `parse_recordings` over the saved answers. A release without an
       artist credit of its own is the recording's (all 23 such releases in the answers are).
       The position from `track-offset` is right on vinyl too ("B4" of the 1975 UK vinyl is
