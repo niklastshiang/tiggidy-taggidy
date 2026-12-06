@@ -127,7 +127,7 @@ pub fn next_step(facts: SongFacts) -> Step {
 
 /// Days to wait after `misses` misses before asking LRCLIB again, or `None` when it is not asked
 /// any more (decision 4): after the first miss 7 days, after the second 30, after the third never.
-fn wait_after(misses: u32) -> Option<u32> {
+pub(crate) fn wait_after(misses: u32) -> Option<u32> {
     match misses {
         0 => Some(0),
         1 => Some(7),

@@ -1,0 +1,131 @@
+package ng.tshia.tiggidytaggidy.identify
+
+import android.content.Context
+import android.net.Uri
+import ng.tshia.tiggidytaggidy.core.Identity
+import ng.tshia.tiggidytaggidy.core.Release
+import ng.tshia.tiggidytaggidy.core.Via
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+/** What `identify` remembers per song and file (SPEC-identify rule 8). */
+@RunWith(RobolectricTestRunner::class)
+class IdentityMemoryTest {
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val name = "identity-test-${System.nanoTime()}.db"
+    private lateinit var db: QueueDatabase
+    private lateinit var memory: IdentityMemory
+
+    @Before
+    fun open() {
+        db = QueueDatabase(context, name)
+        memory = IdentityMemory(db)
+    }
+
+    @After
+    fun cleanUp() {
+        db.close()
+        context.deleteDatabase(name)
+    }
+
+    private fun uri(id: Int) = Uri.parse("content://media/external/audio/media/$id")
+
+    private val stamp = FileStamp(1_000, 1_700_000_000, 42)
+    private val written = FileStamp(1_200, 1_700_000_100, 43)
+
+    private val identity =
+        Identity(
+            "r",
+            "Song",
+            "Band",
+            Release("x", "g", "LP", 1990u, 3u),
+            Via.TEXT,
+            emptyList(),
+        )
+
+    @Test
+    fun eachOutcomeIsRecalledForTheFileAsItWas() {
+        val outcomes =
+            listOf(
+                Recalled.Found(identity),
+                Recalled.Unsure("only without the version"),
+                Recalled.NotFound(2u, 20_000),
+            )
+        for (outcome in outcomes) {
+            memory.remember(uri(1), stamp, outcome)
+            assertEquals(outcome, memory.recall(uri(1), stamp))
+        }
+        assertEquals(Recalled.New, memory.recall(uri(1), stamp.copy(generationModified = 44)))
+        assertEquals(Recalled.New, memory.recall(uri(2), stamp))
+    }
+
+    @Test
+    fun theAppsOwnWriteMovesTheMemoryWithTheStamp() {
+        memory.remember(uri(1), stamp, Recalled.Found(identity))
+        memory.follow(uri(1), stamp, written)
+        assertEquals(Recalled.Found(identity), memory.recall(uri(1), written))
+        assertEquals(Recalled.New, memory.recall(uri(1), stamp))
+    }
+
+    @Test
+    fun aWriteOverAnotherFileThanTheRememberedOneMovesNothing() {
+        val other = stamp.copy(size = 999)
+        memory.remember(uri(1), other, Recalled.Found(identity))
+        memory.follow(uri(1), stamp, written)
+        assertEquals(Recalled.New, memory.recall(uri(1), written))
+        assertEquals(Recalled.Found(identity), memory.recall(uri(1), other))
+    }
+
+    @Test
+    fun retryForgetsTheSong() {
+        memory.remember(uri(1), stamp, Recalled.Found(identity))
+        memory.remember(uri(2), stamp, Recalled.Found(identity))
+        memory.forget(uri(1))
+        assertEquals(Recalled.New, memory.recall(uri(1), stamp))
+        assertEquals(Recalled.Found(identity), memory.recall(uri(2), stamp))
+    }
+
+    @Test
+    fun rememberingNewForgetsTheSong() {
+        memory.remember(uri(1), stamp, Recalled.Found(identity))
+        memory.remember(uri(1), stamp, Recalled.New)
+        assertEquals(Recalled.New, memory.recall(uri(1), stamp))
+    }
+
+    @Test
+    fun aNewKeyGivesEverySongNotFoundANewChanceAndNoOther() {
+        memory.remember(uri(1), stamp, Recalled.NotFound(3u, 20_000))
+        memory.remember(uri(2), stamp, Recalled.Found(identity))
+        memory.remember(uri(3), stamp, Recalled.Unsure("two ways disagree"))
+        memory.newChanceForNotFound()
+        assertEquals(Recalled.New, memory.recall(uri(1), stamp))
+        assertEquals(Recalled.Found(identity), memory.recall(uri(2), stamp))
+        assertEquals(Recalled.Unsure("two ways disagree"), memory.recall(uri(3), stamp))
+    }
+
+    @Test
+    fun theUpgradeFromVersionTenKeepsTheSongsAndAddsTheTable() {
+        db.writableDatabase.execSQL(
+            "INSERT INTO pipeline (uri, size, date_modified, generation_modified, outcome) " +
+                "VALUES ('${uri(1)}', 1000, 1700000000, 42, 'no_lyrics')",
+        )
+        db.writableDatabase.execSQL("DROP TABLE identity")
+        db.writableDatabase.version = 10
+        db.close()
+        db = QueueDatabase(context, name)
+        memory = IdentityMemory(db)
+        db.readableDatabase.rawQuery("SELECT COUNT(*) FROM pipeline", null).use {
+            it.moveToFirst()
+            assertEquals(1, it.getInt(0))
+        }
+        memory.remember(uri(1), stamp, Recalled.Found(identity))
+        assertEquals(Recalled.Found(identity), memory.recall(uri(1), stamp))
+    }
+}

@@ -70,7 +70,7 @@ release does not wait for it.
 ### Phase 2: Kotlin
 - [x] identify-7: `MusicBrainzHttp` and `AcoustIdHttp` (query encoding, User-Agent, the pacers,
       503, 429, error 21, `request_link` and `link_status`) with a fake connection. Size: M
-- [ ] identify-8: `IdentityMemory` (`QueueDatabase` 10 → 11 with songs in it), `Identifier`
+- [x] identify-8: `IdentityMemory` (`QueueDatabase` 10 → 11 with songs in it), `Identifier`
       (order of 5, memory of 8, errors of 9); the app's own write does not start over. Size: M
 - [ ] cover-3: `CoverArchiveHttp` (redirect, 404 thumbnail, the original up to 10 MB, 503) and
       `Pictures` (facts, the grey 9 × 8 version, shrink) in native graphics mode; real covers

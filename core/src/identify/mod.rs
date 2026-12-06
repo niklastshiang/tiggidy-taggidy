@@ -3,12 +3,14 @@
 
 pub mod answer;
 pub mod choose;
+mod memory;
 pub mod text;
 
 use std::fmt;
 
 pub use crate::tags::BasicTags;
 use crate::tags::SongDetails;
+pub use memory::{identity_from_json, identity_to_json, search_again};
 
 /// Why an answer could not be used.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Error)]

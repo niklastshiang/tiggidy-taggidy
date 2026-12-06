@@ -13,7 +13,8 @@ import android.database.sqlite.SQLiteOpenHelper
  * the `safety` table: the copies made before a write ([SafetyRows]), version 8 the `set_aside`
  * column of `songs`, version 9 (SPEC-undo) the `undo` and `counters` tables, version 10 (review of
  * release 2, finding 1) the `sha_before` and `sha_after` columns of `safety`: the checksums of the
- * file before and after the write, null in rows of older versions.
+ * file before and after the write, null in rows of older versions, version 11 (identify-8) the
+ * `identity` table: what `identify` found per song and file.
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -46,6 +47,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         createIndex(db)
         createSafety(db)
         createUndo(db)
+        createIdentity(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -72,6 +74,30 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
             db.execSQL("ALTER TABLE safety ADD COLUMN sha_before TEXT")
             db.execSQL("ALTER TABLE safety ADD COLUMN sha_after TEXT")
         }
+        if (oldVersion < 11) createIdentity(db)
+    }
+
+    /**
+     * What `identify` found per song, for the file as it was (SPEC-identify rule 8): `outcome` is
+     * `found` (with the identity as JSON in `identity`), `not_found` (with `misses` and `last_day`)
+     * or `unsure` (with its reason in `identity`).
+     */
+    private fun createIdentity(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE identity (
+                uri TEXT PRIMARY KEY,
+                size INTEGER NOT NULL,
+                date_modified INTEGER NOT NULL,
+                generation_modified INTEGER NOT NULL,
+                outcome TEXT NOT NULL,
+                identity TEXT,
+                misses INTEGER NOT NULL DEFAULT 0,
+                last_day INTEGER NOT NULL DEFAULT 0
+            )
+            """
+                .trimIndent(),
+        )
     }
 
     /** The steps a write can be taken back by, and the counters of runs (SPEC-undo, 8). */
@@ -211,7 +237,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 10
+        private const val VERSION = 11
 
         @Volatile private var shared: QueueDatabase? = null
 
