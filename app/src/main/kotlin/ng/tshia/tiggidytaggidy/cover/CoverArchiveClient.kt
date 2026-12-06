@@ -23,6 +23,12 @@ interface CoverArchive {
 
     /** The 250 px front of the release group [groupId], for comparing a cover. */
     fun small(groupId: String): FrontResult
+
+    /** The 500 px front of the release group [groupId], for the swipe (rule 12). */
+    fun groupPreview(groupId: String): FrontResult = FrontResult.NoneThere
+
+    /** The 500 px front of the release [releaseId], for the swipe (rule 12). */
+    fun releasePreview(releaseId: String): FrontResult = FrontResult.NoneThere
 }
 
 /**
@@ -50,6 +56,20 @@ class CoverArchiveClient(
     override fun small(groupId: String): FrontResult =
         try {
             fetch("$baseUrl/release-group/$groupId/front-250")?.let { FrontResult.Found(it) }
+                ?: FrontResult.NoneThere
+        } catch (stop: Stop) {
+            FrontResult.TryLater(stop.reason)
+        }
+
+    @Synchronized
+    override fun groupPreview(groupId: String): FrontResult = preview("release-group/$groupId")
+
+    @Synchronized
+    override fun releasePreview(releaseId: String): FrontResult = preview("release/$releaseId")
+
+    private fun preview(path: String): FrontResult =
+        try {
+            fetch("$baseUrl/$path/front-500")?.let { FrontResult.Found(it) }
                 ?: FrontResult.NoneThere
         } catch (stop: Stop) {
             FrontResult.TryLater(stop.reason)

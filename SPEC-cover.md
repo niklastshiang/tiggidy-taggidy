@@ -161,6 +161,11 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
     Each candidate names its size and where it is from ("In the file", "Before the app",
     "<release title> · <year> · <country>", "compilation" when it is one), under the cover with
     the pager's dots; the view's colours follow the candidate shown (SPEC-expressive-look 15).
+    Built in app-shell-40 (Claude's choice, for the owner to confirm): the "other releases" are
+    the up to five other release groups `identify` keeps with the song (`other_groups`), albums
+    before compilations, so the swipe asks MusicBrainz nothing; the archive's answer for a
+    group or release names no country, so the name is "<title> · <year>" (and "compilation").
+    A network failure stops the archive's part; the fronts already fetched stay.
 13. **Keeping another** (decision 5: no button): the candidate shown when the owner leaves the
     song view (back to the list, or to another song) is written, when it is not the file's
     cover. While such a candidate is shown, a line under the cover says "This cover is used

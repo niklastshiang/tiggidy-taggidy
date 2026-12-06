@@ -125,4 +125,24 @@ class CoverArchiveClientTest {
         assertTrue(client(fake).small("g") is FrontResult.Found)
         assertEquals(FrontResult.NoneThere, client(Fake()).small("h"))
     }
+
+    @Test
+    fun theSwipesPreviewsAreThe500Fronts() {
+        val fake =
+            Fake(
+                "$base/release-group/g/front-500" to redirect("https://archive.org/g-500.jpg"),
+                "https://archive.org/g-500.jpg" to ok(),
+                "$base/release/r/front-500" to redirect("https://archive.org/r-500.jpg"),
+                "https://archive.org/r-500.jpg" to ok(byteArrayOf(4)),
+            )
+        val archive = client(fake)
+        assertArrayEquals(picture, (archive.groupPreview("g") as FrontResult.Found).bytes)
+        assertArrayEquals(byteArrayOf(4), (archive.releasePreview("r") as FrontResult.Found).bytes)
+        assertEquals(FrontResult.NoneThere, archive.groupPreview("none"))
+        assertEquals(
+            FrontResult.TryLater("HTTP 503"),
+            client(Fake("$base/release/x/front-500" to BytesReply(503, ByteArray(0))))
+                .releasePreview("x"),
+        )
+    }
 }
