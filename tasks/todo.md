@@ -11,6 +11,19 @@ order there; what each task found is written here as it is done.
 
 - [ ] Owner: register the application on acoustid.org; its key into `~/.gradle/gradle.properties`
       as `tiggidy.acoustid.client` (for identify-1 and identify-9 only).
+- [ ] identify-1 waits for the application key above.
+- [x] identify-2 (2026-12-06): `scripts/fetch_identify_fixtures.py` asked MusicBrainz the search
+      of SPEC-identify rule 1 for 15 cases (`core/tests/data/identify/cases.json`) and the Cover
+      Art Archive for 13 listings; stored without the fields the app never reads (1.8 MB, one
+      answer whole). What they showed changed both specs (refinements, not new decisions):
+      MusicBrainz has many recordings of one song that pass alike (14 for "Bohemian Rhapsody"
+      within 3 s, live takes among them), so all that pass are pooled and the release decides;
+      a sampler is not always typed `Compilation` (a Christmas sampler for "Do They Know It's
+      Christmas?"), so a release credited to another artist counts as one; a song found only on
+      samplers gets no album, year, track or cover; track numbers come from the position, not
+      the printed number (`B4` on vinyl); the search answer carries the track, so no release
+      lookup; the cover comes from the release group first (one album, a release per country),
+      and the album's songs are matched by release group. AcoustID answers wait for the key.
 
 ## pipeline (SPEC-pipeline.md)
 

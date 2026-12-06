@@ -1,0 +1,174 @@
+{
+ "bohemian_rhapsody": {
+  "title": "Bohemian Rhapsody",
+  "artist": "Queen",
+  "album": null,
+  "duration_ms": 354000,
+  "query": "recording:\"Bohemian Rhapsody\" AND artist:\"Queen\" AND dur:[351000 TO 357000]",
+  "why": "on countless compilations and live albums",
+  "listings": [
+   "b31739ea-db2f-4fa2-aa22-9a99e1543376",
+   "93e87ebe-5a66-4793-a962-30691956bda9"
+  ]
+ },
+ "bohemian_with_album": {
+  "title": "Bohemian Rhapsody",
+  "artist": "Queen",
+  "album": "A Night at the Opera",
+  "duration_ms": 354000,
+  "query": "recording:\"Bohemian Rhapsody\" AND artist:\"Queen\" AND release:\"A Night at the Opera\" AND dur:[351000 TO 357000]",
+  "why": "the album tag names it",
+  "listings": [
+   "b31739ea-db2f-4fa2-aa22-9a99e1543376",
+   "90ee3dda-176e-4666-807f-db6602531961"
+  ]
+ },
+ "get_lucky_feat": {
+  "title": "Get Lucky",
+  "artist": "Daft Punk feat. Pharrell Williams",
+  "album": null,
+  "duration_ms": 369000,
+  "query": "recording:\"Get Lucky\" AND artist:\"Daft Punk feat. Pharrell Williams\" AND dur:[366000 TO 372000]",
+  "why": "feat. in the artist tag",
+  "listings": [
+   "158f94bf-d77f-4055-afa4-8fc7e0b2a004",
+   "9e195955-2c96-40ae-8618-1a07245badde"
+  ]
+ },
+ "get_lucky_radio": {
+  "title": "Get Lucky (Radio Edit)",
+  "artist": "Daft Punk",
+  "album": null,
+  "duration_ms": 248000,
+  "query": "recording:\"Get Lucky (Radio Edit)\" AND artist:\"Daft Punk\" AND dur:[245000 TO 251000]",
+  "why": "a bracketed version in the title",
+  "listings": [
+   "393109cf-5ef7-4781-844c-ea3bbb0a08bd"
+  ]
+ },
+ "about_a_girl": {
+  "title": "About a Girl",
+  "artist": "Nirvana",
+  "album": null,
+  "duration_ms": 168000,
+  "query": "recording:\"About a Girl\" AND artist:\"Nirvana\" AND dur:[165000 TO 171000]",
+  "why": "the studio recording",
+  "listings": [
+   "02b23593-ad18-4c8c-b30a-5c96b4796289",
+   "597618b7-2e2f-49aa-aab1-4aedd71cc6bd"
+  ]
+ },
+ "about_a_girl_live": {
+  "title": "About a Girl",
+  "artist": "Nirvana",
+  "album": "MTV Unplugged in New York",
+  "duration_ms": 217000,
+  "query": "recording:\"About a Girl\" AND artist:\"Nirvana\" AND release:\"MTV Unplugged in New York\" AND dur:[214000 TO 220000]",
+  "why": "the live one",
+  "listings": [
+   "d62dfed0-38dd-4d2a-b12e-0cb593100791"
+  ]
+ },
+ "here_comes_the_sun": {
+  "title": "Here Comes the Sun",
+  "artist": "The Beatles",
+  "album": null,
+  "duration_ms": 185000,
+  "query": "recording:\"Here Comes the Sun\" AND artist:\"The Beatles\" AND dur:[182000 TO 188000]",
+  "why": "remasters and reissues",
+  "listings": [
+   "03437e02-835f-3a0a-a37c-48a36c2e852a",
+   "d2c7132e-21d7-40d9-802c-a143286e3988"
+  ]
+ },
+ "ghostbusters": {
+  "title": "Ghostbusters",
+  "artist": "Ray Parker Jr.",
+  "album": null,
+  "duration_ms": 239000,
+  "query": "recording:\"Ghostbusters\" AND artist:\"Ray Parker Jr.\" AND dur:[236000 TO 242000]",
+  "why": "a soundtrack and a single",
+  "listings": [
+   "c9392045-a78e-4bb8-b8f1-94296d470f42"
+  ]
+ },
+ "das_model": {
+  "title": "Das Model",
+  "artist": "Kraftwerk",
+  "album": null,
+  "duration_ms": 222000,
+  "query": "recording:\"Das Model\" AND artist:\"Kraftwerk\" AND dur:[219000 TO 225000]",
+  "why": "German title; also the file-name case",
+  "listings": [
+   "8360f429-ab2c-3b1c-ae23-3e94b7ef7438",
+   "9ec75dd9-7f7b-4ddd-8553-37107e922ac7"
+  ]
+ },
+ "sandstorm": {
+  "title": "Sandstorm",
+  "artist": "Darude",
+  "album": null,
+  "duration_ms": 225000,
+  "query": "recording:\"Sandstorm\" AND artist:\"Darude\" AND dur:[222000 TO 228000]",
+  "why": "radio edit and original mix",
+  "listings": [
+   "79da56c9-75cb-4a36-82e0-5315bb29d38a"
+  ]
+ },
+ "sound_of_silence": {
+  "title": "The Sound of Silence",
+  "artist": "Simon & Garfunkel",
+  "album": null,
+  "duration_ms": 185000,
+  "query": "recording:\"The Sound of Silence\" AND artist:\"Simon & Garfunkel\" AND dur:[182000 TO 188000]",
+  "why": "an ampersand",
+  "listings": [
+   "26083a7d-0180-4d25-9ebb-3a20c4177f7f",
+   "6c93a848-146c-494d-972e-ec19a5fcec70"
+  ]
+ },
+ "radio_sylvan_esso": {
+  "title": "Radio",
+  "artist": "Sylvan Esso",
+  "album": "What Now",
+  "duration_ms": 212000,
+  "query": "recording:\"Radio\" AND artist:\"Sylvan Esso\" AND release:\"What Now\" AND dur:[209000 TO 215000]",
+  "why": "a one-word title, album named",
+  "listings": [
+   "5ec8a0f6-d3e8-4c98-a453-e12f20b193d9"
+  ]
+ },
+ "dragonborn": {
+  "title": "Dragonborn",
+  "artist": "Headhunterz",
+  "album": null,
+  "duration_ms": null,
+  "query": "recording:\"Dragonborn\" AND artist:\"Headhunterz\"",
+  "why": "no duration known",
+  "listings": [
+   "68680463-8aec-438a-ad61-05e2a5ae071b",
+   "ffae073e-3595-41be-a7ef-c1ba9892d109"
+  ]
+ },
+ "do_they_know": {
+  "title": "Do They Know It's Christmas?",
+  "artist": "Band Aid",
+  "album": null,
+  "duration_ms": 222000,
+  "query": "recording:\"Do They Know It's Christmas?\" AND artist:\"Band Aid\" AND dur:[219000 TO 225000]",
+  "why": "straight and curly apostrophes",
+  "listings": [
+   "acabdf03-c9ce-4608-9183-f3998053d89c",
+   "b278d864-40fb-4e24-8915-913adddb60dc"
+  ]
+ },
+ "nothing": {
+  "title": "Zqxj Vorpal Wobble Nine",
+  "artist": "Nobody In Particular",
+  "album": null,
+  "duration_ms": 200000,
+  "query": "recording:\"Zqxj Vorpal Wobble Nine\" AND artist:\"Nobody In Particular\" AND dur:[197000 TO 203000]",
+  "why": "nothing found",
+  "listings": []
+ }
+}

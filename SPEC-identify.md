@@ -59,9 +59,10 @@ pub fn parse_recordings(json: &str) -> Result<Vec<Recording>, IdentifyError>;   
 pub fn parse_acoustid(json: &str) -> Result<Vec<Recording>, IdentifyError>;     // AcoustID
 pub fn choose(clues: &SongClues, found: &[Recording]) -> Choice;
 pub enum Choice { Match(Identity), Unsure { reason: String }, None }
-pub struct Identity { recording_id: String, release_id: String, release_group_id: String,
-                      title: String, artist: String, album: String, year: Option<u16>,
-                      track_number: Option<u32>, via: Via }
+pub struct Identity { recording_id: String, title: String, artist: String,
+                      release: Option<Release>, via: Via }
+pub struct Release { id: String, group_id: String, title: String, year: Option<u16>,
+                     track_number: Option<u32> }
 pub enum Via { Text, Fingerprint, Both }
 pub fn fill_empty(details: &SongDetails, identity: &Identity) -> BasicTags;  // only empty fields
 pub fn fingerprint(fd: i32) -> Result<Fingerprint, IdentifyError>;          // after identify-1
@@ -89,35 +90,47 @@ class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): 
      name before `,`, `&`, `feat.`, `x`), normalised the same way;
    - its length is within 3 s of the file's duration, when both are known; a recording without
      a length passes only when the album also matches (3).
-   Several recordings that pass: the one whose length is closest; equal lengths: the one with
-   more releases. None that passes: `None`. A recording whose title matches only once a
-   bracketed version is dropped (the tag says "Song", MusicBrainz "Song (Radio Edit)") is
-   `Unsure`, not a match.
-3. **Which release** (intent, "Which release"): among the recording's releases (`status`
-   Official first; others only when no official one exists):
+   MusicBrainz holds many recordings of one song that pass alike (the studio take split across
+   compilations, live takes of the same length): all that pass are kept together, and the
+   release decides (3); the recording is the one the chosen release carries. None that passes:
+   `None`; but when a recording would pass once a bracketed version is dropped from its title
+   (the tag says "Song", MusicBrainz only "Song (Radio Edit)"), `Unsure`.
+   (Refined on 2026-12-06 over the saved answers of identify-2: "the closest length" picked a
+   live take of "Bohemian Rhapsody" as readily as the studio one.)
+3. **Which release** (intent, "Which release"): among the releases of all recordings that
+   passed (`status` Official first; others only when no official one exists). A release is
+   *the artist's own* when its artist credit shares an artist with the recording's;
+   a release credited to someone else ("Various Artists") is a compilation whatever its type
+   says (MusicBrainz marks not every sampler as one: "Do They Know It's Christmas?" found a
+   Christmas sampler typed plain `Album`).
    - when the song has an album tag, the release whose title equals it (normalised as above);
-     several: the earliest date; none: as if there were no album tag;
-   - else the earliest release whose release group is an `Album` with no secondary type
-     (not `Compilation`, `Soundtrack`, `Live`, `Remix`, `DJ-mix`, `Mixtape/Street`);
-   - else the earliest `EP`, then the earliest `Single`;
-   - else (only compilations and the like) the earliest release of any kind, marked so that
-     `cover` does not take a compilation's picture as better than one the song has.
-   Ties on the date: the release with a country of `XW` (worldwide), then the first in
-   MusicBrainz's order.
+     several: the earliest; none: as if there were no album tag;
+   - else the earliest of the artist's own releases whose release group is an `Album` with no
+     secondary type (not `Compilation`, `Soundtrack`, `Live`, `Remix`, `DJ-mix`,
+     `Mixtape/Street`);
+   - else the earliest of the artist's own `EP`s, then `Single`s;
+   - else (only compilations, soundtracks, live albums and the like) **no release**: the match
+     gives title and artist, but no album, year, track number or cover, so that a sampler's
+     name and picture never reach the song (the saved answers for "Ghostbusters" at 3:59 held
+     only samplers).
+   "Earliest" compares the year only (a release without a date comes last); within one year, a
+   release whose song is on a `CD` or `Digital Media` medium comes before vinyl and cassette;
+   then MusicBrainz's order.
 4. **The fingerprint** (only with the owner's AcoustID key, decision 2): Chromaprint over the
    first 120 s, sent with the duration. A recording from AcoustID counts when its score is at
    least 0.9 (decision 3) and its length is within 3 s of the file's. Title and artist are then
    not required to match the tags (that is what a fingerprint is for); the release is chosen as
-   in 3. When the text search also finds a match and both name the same recording: `Both`.
-   When they name different recordings: `Unsure`; nothing is written, and the song view says
-   so.
+   in 3. When the text search also finds a match and AcoustID's recording is among those that
+   passed it: `Both`. When it is not: `Unsure`; nothing is written, and the song view says so.
 5. **Order:** with a key, the fingerprint first and the text search second (to confirm, or as
    the fallback when AcoustID knows nothing); without a key, the text search only. One
-   MusicBrainz search and at most one release lookup (`/ws/2/release/<id>?inc=recordings`, for
-   the track number) per song and run; at most one AcoustID lookup.
+   MusicBrainz search per song and run (`limit=25`; its answer holds each release with its
+   release group, its artist credit and the song's track on it, so no release lookup is
+   needed); at most one AcoustID lookup.
 6. **Basic tags** (intent: "only fill empty ones for this version"): `fill_empty` gives title,
-   artist, album, year (the chosen release's year) and track number (the recording's position
-   on the chosen release's medium) for each that is empty in the file, nothing for a field that
+   artist, album, year (the chosen release's year) and track number (the track's position on
+   the chosen release's medium: `track-offset` plus one, not the printed number, which reads
+   `B4` on vinyl); without a release (3) only title and artist for each that is empty in the file, nothing for a field that
    has any value. Written by `library` in one write per song, together with `cover`'s picture
    when there is one (SPEC-cover, "One write per song").
 7. **Pacing:** MusicBrainz at most one request per second for the whole process (the job, the

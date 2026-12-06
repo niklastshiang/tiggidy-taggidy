@@ -43,9 +43,9 @@ pub fn picture_hash(gray_9x8: &[u8]) -> u64;                  // a difference ha
 pub fn same_picture(a: u64, b: u64) -> bool;                  // Hamming distance ≤ 10
 pub fn parse_listing(json: &str) -> Result<Vec<ArchiveImage>, CoverError>;
 pub fn plan(facts: &CoverFacts) -> CoverStep;
-pub enum CoverStep { Keep, Shrink, TakeFromAlbum { from: String }, Fetch { release_id: String,
-                     release_group_id: String }, Compare { release_id: String },
-                     ReplaceWrong { release_id: String, was: String },
+pub enum CoverStep { Keep, Shrink, TakeFromAlbum { from: String }, Fetch { group_id: String,
+                     release_id: String }, Compare { group_id: String },
+                     ReplaceWrong { group_id: String, was: String },
                      NothingToDo { reason: String } }
 ```
 
@@ -72,25 +72,28 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
      good cover, the others take it from that song"): the songs in the app's index with the same
      album and the same album artist (else artist), compared normalised as in SPEC-identify
      rule 2, the album not empty; and when both songs were recognised by `identify`, their
-     releases must be the same too (decision 2: tags, confirmed by the release when known). A
-     song recognised as another release of the same album name (a deluxe edition, a
-     remaster) is therefore not one of the album's songs. Their good covers count when they are
+     release groups must be the same too (decision 2: tags, confirmed by the release when
+     known; the release group, not the release, because one album has a release per country
+     and format). A song recognised as another release group of the same album name (a deluxe
+     edition is often one) is therefore not one of the album's songs. Their good covers count when they are
      all the same picture (same SHA-256 of the picture's bytes); when they differ, the album's
      songs do not decide and the archive does.
-   - **The Cover Art Archive**, for the release `identify` chose: `front-1200` of the release;
-     without a front image there, `front-1200` of its release group, except when `identify`
-     marked the release as a compilation chosen for want of anything else (then a picture the
-     song has is kept). When the 1200 thumbnail answers 404, the original, if it is at most
-     10 MB, made smaller by rule 6.
+   - **The Cover Art Archive**, for the release `identify` chose: `front-1200` of its release
+     group (the picture the archive takes as the album's front, so every song of the album gets
+     the same one whichever country's release it was matched to); without one, `front-1200` of
+     the release. A song `identify` matched without a release (only samplers) gets nothing
+     from the archive. When the 1200 thumbnail answers 404, the original, if it is at most
+     10 MB, made smaller by rule 6. (Refined on 2026-12-06, identify-2: one album is many
+     releases, one per country and format, which the release's own picture would split.)
    - Nothing found: the song is remembered as "no cover found"; asked again after 30 days, then
      not any more, unless the owner taps Retry.
    After a song's cover is written, the other songs of its album that miss a good cover are
    worked on in the same run (their picture comes from that song).
 5. **A wrong cover** (intent: "a cover from another release than the song's … is recognised,
    and the right one is offered"; decision 3: replaced by itself): when `identify` has a match
-   (`Text`, `Fingerprint` or `Both`, never `Unsure`) and the song has a
+   with a release (`Text`, `Fingerprint` or `Both`, never `Unsure`) and the song has a
    cover, the cover's difference hash (a 9 × 8 grey version of the picture, 64 bits) is
-   compared with that of the chosen release's `front-250`. The same picture (`same_picture`):
+   compared with that of the chosen release group's `front-250`. The same picture (`same_picture`):
    right. Not the same: the `front-250` of up to five other release groups of the recording are
    compared, compilations first. The same as one of them: the cover is **from another release**,
    and the job replaces it with the chosen release's cover (fetched as in rule 4, the album's
@@ -144,7 +147,7 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
     at the first swipe, not ahead (intent). In this order:
     - the cover in the file now;
     - the cover before the app (9), when it differs;
-    - from the Cover Art Archive: the chosen release's front, its release group's front, then the
+    - from the Cover Art Archive: the chosen release group's front, the chosen release's, then the
       fronts of the recording's other releases (regular albums, EPs, singles, compilations), the
       same picture only once (by hash), at most 12; shown from their 500 px thumbnails;
     - a tile "Pick a picture from a file" (the system's picture picker);
@@ -253,7 +256,7 @@ song view; correcting tags that are filled (`identify`, later).
    cover step or is not square) and the new one is better; a good cover stays. Not chosen:
    whenever the new one is better.
 2. **How the songs of one album are found** (c): by the tags (album plus album artist, else
-   artist), and when both songs are recognised, their releases must agree too. Not chosen: the
+   artist), and when both songs are recognised, their release groups must agree too. Not chosen: the
    tags alone; the release alone.
 3. **A wrong cover** (b, not the recommendation): recognised by comparing the picture with the
    archive's (rule 5) and replaced by the job itself, with an undo step; the old cover stays a

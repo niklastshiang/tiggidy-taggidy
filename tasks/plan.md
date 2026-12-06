@@ -38,7 +38,7 @@ release does not wait for it.
       owner's files (MP3, FLAC, M4A, Opus); passes when AcoustID returns the same top recording
       for both at least 19 times; its licence read from its sources.
       `spikes/chromaprint/RESULTS.md`. Size: S
-- [ ] identify-2: saved answers: MusicBrainz searches and release lookups, AcoustID lookups and
+- [x] identify-2: saved answers: MusicBrainz searches and release lookups, AcoustID lookups and
       Cover Art Archive listings for a dozen songs of the kinds SPEC-identify's testing strategy
       names, as test fixtures (`core/tests/data/identify/`). Size: S
 
