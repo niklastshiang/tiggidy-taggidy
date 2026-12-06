@@ -78,7 +78,7 @@ release does not wait for it.
       (in the repository built cover-like pictures; real covers are not committed, being
       others' pictures in a public repository: they go to the pre-release check, todo.md).
       Size: M
-- [ ] cover-4: `Coverer`: the album's songs from the index (tags, and the release when both are
+- [x] cover-4: `Coverer`: the album's songs from the index (tags, and the release when both are
       recognised), the archive, the wrong cover replaced, shrinking; `CoverMemory`; the cover
       before the app in `filesDir/covers/before/`, counted and deleted with the undo data.
       Size: L

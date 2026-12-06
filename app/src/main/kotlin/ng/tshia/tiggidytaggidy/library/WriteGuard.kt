@@ -21,6 +21,7 @@ import ng.tshia.tiggidytaggidy.core.audioCompleteness
 import ng.tshia.tiggidytaggidy.core.formatLrc
 import ng.tshia.tiggidytaggidy.core.parseLrc
 import ng.tshia.tiggidytaggidy.core.readSongDetails
+import ng.tshia.tiggidytaggidy.cover.BeforeCovers
 
 /**
  * The writes of this process that have begun and not ended, by the id of their row, and the songs
@@ -431,6 +432,7 @@ fun undoStore(context: Context): UndoStore {
     return UndoStore(
         UndoParts(folder) { allocatableBytes(context, folder) },
         UndoSteps(QueueDatabase.shared(context)),
+        BeforeCovers(File(context.filesDir, "covers/before")),
     )
 }
 

@@ -327,7 +327,40 @@ class NoRoomForUndo(size: Long) : IOException("no room for an undo part of $size
  * Keeps what a write changed (SPEC-undo, 1): [record] is called with the copy made before the write
  * and the song after it, before the copy goes.
  */
-class UndoStore(private val parts: UndoParts, private val steps: UndoSteps) {
+/**
+ * Undo data kept apart from the steps, per song (the cover before the app, SPEC-cover rule 9):
+ * counted in the room the undo data takes and deleted with it.
+ */
+interface SongUndoExtras {
+    /** Drops what is kept for [uri]. */
+    fun delete(uri: Uri)
+
+    /** Drops everything. */
+    fun deleteAll()
+
+    /** The bytes it takes. */
+    fun bytes(): Long
+
+    /** Drops what is kept for every song not in [uris]. */
+    fun retainOnly(uris: Set<Uri>)
+}
+
+/** No undo data apart from the steps. */
+object NoUndoExtras : SongUndoExtras {
+    override fun delete(uri: Uri) = Unit
+
+    override fun deleteAll() = Unit
+
+    override fun bytes(): Long = 0
+
+    override fun retainOnly(uris: Set<Uri>) = Unit
+}
+
+class UndoStore(
+    private val parts: UndoParts,
+    private val steps: UndoSteps,
+    private val extras: SongUndoExtras = NoUndoExtras,
+) {
     /**
      * Stores the step of a write of [uri]: [before] is the file before, [after] the song now. The
      * part goes first and the row second, so a step never points at a part that is not there.
@@ -384,8 +417,11 @@ class UndoStore(private val parts: UndoParts, private val steps: UndoSteps) {
                 val broken = ofSong.any { it.part != null && !parts.file(it.part).isFile }
                 if (gone || broken) forget(uri)
             }
-            val known = steps.all().mapNotNull { it.part }.toSet()
+            val left = steps.all()
+            val known = left.mapNotNull { it.part }.toSet()
             for (name in parts.names()) if (name !in known) parts.delete(name)
+            // What is kept apart goes with the song's last step (SPEC-cover rule 9).
+            extras.retainOnly(left.map { it.uri }.toSet())
         }
 
     /** Every step of [uri] and its part go. */
@@ -394,6 +430,7 @@ class UndoStore(private val parts: UndoParts, private val steps: UndoSteps) {
             steps.delete(step.id)
             step.part?.let(parts::delete)
         }
+        extras.delete(uri)
     }
 
     /**
@@ -404,10 +441,11 @@ class UndoStore(private val parts: UndoParts, private val steps: UndoSteps) {
         synchronized(LOCK) {
             for (step in steps.all()) steps.delete(step.id)
             for (name in parts.names()) parts.delete(name)
+            extras.deleteAll()
         }
 
     /** The bytes the undo data takes. */
-    fun bytes(): Long = parts.bytes()
+    fun bytes(): Long = parts.bytes() + extras.bytes()
 
     internal companion object {
         /**
