@@ -1,0 +1,267 @@
+# Spec: cover — every song a good, right cover
+
+Status: approved by the owner on 2026-12-06 ("cover 1a, 2c, 3b, 4b, 5b"). Nothing is built.
+Decisions 3, 4 and 5 differ from the recommendation; the rules below follow the owner's choice.
+Intent: `docs/intent/cover.md` (confirmed by the owner on 2026-12-05); sources:
+`docs/cover-sources.md` (decided by the owner on 2026-12-05). Release 3, together with
+`identify` (`SPEC-identify.md`), which finds the release whose picture this module fetches.
+
+Module `cover` from `CAPABILITY-MAP.md`. Depends on `identify`. The decisions (is a picture
+good, better, the same, too large; what to do with a song) are pure Rust; fetching, decoding,
+shrinking and the swipe are Kotlin, because Android decodes and encodes pictures
+(`BitmapFactory`, `Bitmap.compress`) without a new dependency.
+
+## Objective
+
+Without a tap, in the background, as the lyrics: a song without a cover gets one; a cover that is
+too small or not square is replaced by a better one; the songs of one album share one cover; a
+cover from another release (a sampler's instead of the album's) is recognised and replaced by
+the right one; a cover over 1200 px or 1 MB is made smaller, the picture staying the same. In the
+song view the owner swipes through the candidates and keeps another, from the Cover Art Archive,
+from a file, or found on COV. Every change is one write with an undo step (SPEC-undo).
+
+### What the source says (read on 2026-12-06)
+
+The Cover Art Archive (<https://musicbrainz.org/doc/Cover_Art_Archive/API>): `/release/<mbid>/`
+lists a release's images as JSON (types, `front`, `approved`, thumbnails `250`, `500`, `1200`),
+`/release/<mbid>/front-1200` and `/release-group/<mbid>/front-1200` redirect (307) to the picture
+on archive.org; a thumbnail redirect "may resolve to a 404 if the thumbnail does not exist" (the
+Internet Archive has a backlog). "There are currently no rate limiting rules in place", yet the
+endpoints document a 503 for exceeding one. No key. No licence on the images, no rule against
+embedding them (`docs/cover-sources.md`). COV (covers.musichoarders.xyz) may only be opened for
+the user to pick by hand, with visible text naming it (`docs/cover-sources.md`).
+
+### What it provides
+
+```rust
+// Pure, tested in Rust, exported through UniFFI.
+pub struct Picture { width: u32, height: u32, bytes: u64, sha256: String, hash: Option<u64> }
+pub fn is_good(p: &Picture, min_side: u32) -> bool;           // the bar's rule (SPEC-tags-bar)
+pub fn is_better(new: &Picture, old: &Picture) -> bool;       // rule 2
+pub fn is_too_large(p: &Picture) -> bool;                     // rule 6: > 1200 px or > 1 MB
+pub fn picture_hash(gray_9x8: &[u8]) -> u64;                  // a difference hash, rule 5
+pub fn same_picture(a: u64, b: u64) -> bool;                  // Hamming distance ≤ 10
+pub fn parse_listing(json: &str) -> Result<Vec<ArchiveImage>, CoverError>;
+pub fn plan(facts: &CoverFacts) -> CoverStep;
+pub enum CoverStep { Keep, Shrink, TakeFromAlbum { from: String }, Fetch { release_id: String,
+                     release_group_id: String }, Compare { release_id: String },
+                     ReplaceWrong { release_id: String, was: String },
+                     NothingToDo { reason: String } }
+```
+
+```kotlin
+interface CoverArchive { suspend fun front(id: ReleaseId, size: Int): Fetched; … }
+object Pictures { fun facts(bytes: ByteArray): Picture; fun shrink(bytes: ByteArray): ByteArray }
+class Coverer(…) { suspend fun work(song: Song, details: SongDetails, identity: Identity?): CoverResult }
+class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // for the swipe
+```
+
+### Rules (tested)
+
+1. **A good cover** is what the bar already calls met (SPEC-tags-bar, SPEC-app-shell): a front
+   cover whose sides differ by at most 2 % and whose shorter side is at least the owner's step
+   in the settings (500, 600 or 800 px).
+2. **Better** (intent: "a longer shorter side; square beats not square"): a square picture
+   beats one that is not; between two that are both square, or both not, the longer shorter side
+   wins; equal is not better.
+3. **When a song's cover is changed** (decision 1): a song without a cover gets one; a song
+   whose cover is not good gets one when the new one is better; a good cover is never replaced
+   for its size. It is replaced when it is wrong (5), and shrunk when it is too large (6).
+4. **Where a new cover comes from, in this order:**
+   - **The album's other songs, without the network** (intent: "when one of them already has a
+     good cover, the others take it from that song"): the songs in the app's index with the same
+     album and the same album artist (else artist), compared normalised as in SPEC-identify
+     rule 2, the album not empty; and when both songs were recognised by `identify`, their
+     releases must be the same too (decision 2: tags, confirmed by the release when known). A
+     song recognised as another release of the same album name (a deluxe edition, a
+     remaster) is therefore not one of the album's songs. Their good covers count when they are
+     all the same picture (same SHA-256 of the picture's bytes); when they differ, the album's
+     songs do not decide and the archive does.
+   - **The Cover Art Archive**, for the release `identify` chose: `front-1200` of the release;
+     without a front image there, `front-1200` of its release group, except when `identify`
+     marked the release as a compilation chosen for want of anything else (then a picture the
+     song has is kept). When the 1200 thumbnail answers 404, the original, if it is at most
+     10 MB, made smaller by rule 6.
+   - Nothing found: the song is remembered as "no cover found"; asked again after 30 days, then
+     not any more, unless the owner taps Retry.
+   After a song's cover is written, the other songs of its album that miss a good cover are
+   worked on in the same run (their picture comes from that song).
+5. **A wrong cover** (intent: "a cover from another release than the song's … is recognised,
+   and the right one is offered"; decision 3: replaced by itself): when `identify` has a match
+   (`Text`, `Fingerprint` or `Both`, never `Unsure`) and the song has a
+   cover, the cover's difference hash (a 9 × 8 grey version of the picture, 64 bits) is
+   compared with that of the chosen release's `front-250`. The same picture (`same_picture`):
+   right. Not the same: the `front-250` of up to five other release groups of the recording are
+   compared, compilations first. The same as one of them: the cover is **from another release**,
+   and the job replaces it with the chosen release's cover (fetched as in rule 4, the album's
+   other songs first), in the song's write of that run, with its undo step. The song view then
+   says "Cover replaced: it was the one of <release title> (<year>)"; the old cover is the
+   "before the app" candidate of the swipe (9). When the chosen release has no cover at the
+   archive, the wrong one stays and the song view says "Cover from <release title> (<year>)".
+   The same as none of them: an unknown picture (a fan's, a store's, a deluxe edition's); it is
+   left alone unless rule 3 replaces it for its size. A cover the owner kept by the swipe (13) is
+   never replaced by this rule.
+6. **Too large** (intent: "several thousand pixels, several MB … to about 1200 px and under
+   about 1 MB"; decision 4: everything over the target): a cover whose longer side is over
+   1200 px or whose bytes are over 1 MB is made smaller: scaled to 1200 px on its longer side
+   when it is longer (the sides' ratio kept), encoded as JPEG at quality 90, and if still over
+   1 MB at 85, 80, 75; a picture that is not under 1 MB even at 75 is left as it is and logged.
+   The picture's type and description stay. A cover the app fetches or the owner picks from a
+   file is shrunk by the same rule before it is written. This rewrites every song whose cover
+   is over the target once (a write and an undo step each); a cover of 1200 px or less is only
+   re-encoded when it is over 1 MB. A cover that is too large and wrong (5) is replaced, not
+   shrunk.
+7. **Writing:** the chosen picture (type `CoverFront`, else the first, SPEC-tags-bar) is
+   replaced, or a `CoverFront` is added when there is none; every other picture stays (back
+   cover, artist photo; several covers in one file are a later item in `tasks/todo.md`). MIME
+   type from the bytes (JPEG or PNG; anything else is not written). The write check reads the
+   chosen picture back and compares its SHA-256.
+8. **One write per song:** what the job found for a song in one run (synced lyrics from LRCLIB,
+   the basic tags from `identify`, the cover) is one `library.write`, so one undo step; an
+   alignment later is its own write, as today.
+9. **The cover before the app:** before the app's first change of a song's cover, the picture
+   the song had (if any) is kept in `filesDir/covers/before/`, by URI. It is the "before the app"
+   candidate of the swipe. It goes when the song has no undo step left, and with "Delete undo
+   data" (SPEC-undo 7, 12). A shrunk cover (6) counts as a change of the cover: the large
+   original is kept here too.
+10. **Network:** `coverartarchive.org`, which redirects to `archive.org`; mobile data allowed
+    (intent); the User-Agent of SPEC-identify rule 7; at most 10 MB per download, at most one
+    download at a time; a 503 or a network failure ends the run for now (`NOT_READY`), nothing
+    is remembered.
+11. **Memory:** per song and stamp, next to `identify`'s (`QueueDatabase` version 11): done (the
+    cover is good and right, or was written), no cover found (with its date), from another
+    release (with the release, while the right one has no cover at the archive; and the
+    release of a wrong cover the job replaced, for the song view's line), kept by the owner
+    (13). The app's own writes move the memory to the new stamp
+    (`WriteOutcome.after`); a change from another app or the user starts over. Who can change a
+    song's stamp is as in SPEC-identify rule 8; a test shows that the app's own cover write does
+    not make the song be worked on again, and one that it does make the album's other songs be
+    worked on (rule 4, a deliberate step of the job, not a reaction to the stamp).
+
+### The swipe (song view)
+
+12. A swipe left or right on the song view's cover goes through the candidates; they are loaded
+    at the first swipe, not ahead (intent). In this order:
+    - the cover in the file now;
+    - the cover before the app (9), when it differs;
+    - from the Cover Art Archive: the chosen release's front, its release group's front, then the
+      fronts of the recording's other releases (regular albums, EPs, singles, compilations), the
+      same picture only once (by hash), at most 12; shown from their 500 px thumbnails;
+    - a tile "Pick a picture from a file" (the system's picture picker);
+    - a tile "Search covers on COV (covers.musichoarders.xyz)", which opens COV in the browser
+      with the artist and album filled in; a picture saved there is then taken through the file
+      tile.
+    Each candidate names its size and where it is from ("In the file", "Before the app",
+    "<release title> · <year> · <country>", "compilation" when it is one).
+13. **Keeping another** (decision 5: no button): the candidate shown when the owner leaves the
+    song view (back to the list, or to another song) is written, when it is not the file's
+    cover. While such a candidate is shown, a line under the cover says "This cover is used
+    when you leave"; swiping back to "In the file" cancels it. The app going to the background
+    or being closed by the system writes nothing; the candidate shown is remembered for the
+    view (`rememberSaveable`) and written when the owner leaves it later. The write uses the
+    1200 px version (a file's picture made smaller by rule 6), one undo step; the list shows its
+    result in one line ("Cover changed", "The cover could not be written: <reason>"). A song
+    whose cover the owner chose is not changed by the job any more (rules 3, 5 and 6 included)
+    until its file changes from outside or the owner taps Retry. Who writes here: the owner's
+    leaving, not a change of state; a test shows that leaving with the file's own cover shown,
+    or after a swipe back to it, writes nothing.
+14. Without a network the archive's candidates are missing and a line says so; the other tiles
+    work. A song `identify` did not recognise has no archive candidates; the line says that, and
+    the two tiles remain.
+15. All texts in English and German.
+
+### Changes to shipped modules (delta)
+
+- **`tags`:** `write_cover(fd, bytes)` (rule 7); `read_cover` stays; `fillable_items()` adds
+  `Cover`. SPEC-tags' "Ask first: … cover" is answered by the intent.
+- **`library`:** the write check of rule 7; the batch carries the picture with the lyrics and the
+  tags (rule 8).
+- **`pipeline`:** after `identify`, the job calls `Coverer`; one write per song (rule 8); the
+  album's other songs (rule 4); Retry clears the cover memory too.
+- **`library`'s undo (SPEC-undo):** the cover before the app (rule 9) is undo data: counted in the room the settings
+  show and deleted with it.
+- **`app-shell`:** the swipe and the write on leaving (12–14), the lines "Cover replaced: …" and
+  "Cover from …" in the song view (5), the result line in the list (13), the item "Cover"
+  marked "the app fills it". The swipe uses Compose's own
+  `HorizontalPager`, no new dependency.
+
+## Tech Stack
+
+Rust: `serde_json` (already there), `sha2` or the SHA-256 the core already computes for undo
+(checked when built). Kotlin: `HttpURLConnection`, `BitmapFactory` and `Bitmap.compress` for
+decoding, the grey 9 × 8 version and shrinking; the system picture picker
+(`ActivityResultContracts.PickVisualMedia`, no permission). No new dependency.
+
+## Project Structure
+
+```
+core/src/cover/               picture rules, hash, listing, plan, ffi
+app/src/main/…/cover/         CoverArchiveHttp, Pictures, Coverer, Candidates, CoverMemory
+app/src/main/…/shell/song/    the swipe and the write on leaving
+```
+
+## Testing Strategy
+
+- **Rust:** `is_good`, `is_better`, `is_too_large` at their edges (2 %, the three steps, 1200 px,
+  1 MB); `same_picture` over saved hashes of real covers (the same cover in two sizes and as a
+  recompressed JPEG count as the same; a sampler's and the album's cover do not); `plan` over every
+  combination of facts; broken listings.
+- **Kotlin (Robolectric, native graphics mode):** `Pictures.shrink` (size, ratio, under 1 MB,
+  PNG in, JPEG out, a 1200 px picture over 1 MB re-encoded only), the grey version; the client with a fake connection (redirect, 404 thumbnail,
+  503, the 10 MB cap); `Coverer` with fakes for each rule; the memory and its stamp rules; the
+  swipe's states (loading, offline, not recognised, the line "used when you leave", a write's
+  result) and the write on leaving (written once; nothing after a swipe back; nothing when the
+  app goes to the background).
+- **Files from elsewhere** (CLAUDE.md): before the release, the cover write and its undo over
+  real files of every format from the owner's music outside the repository (MP3 ID3v2.3 and
+  2.4, FLAC, M4A, Ogg, Opus), each with no cover, a small one, a huge one, and several pictures;
+  every file read back, its audio's MD5 unchanged, the undo byte for byte. What breaks becomes a
+  built fixture.
+
+## Boundaries
+
+- **Always:** replace only by the rules above; keep every other picture and tag; one undo step
+  per write; the source shown for every candidate.
+- **Ask first:** another automatic source (fanart.tv waits for its terms); writing `cover.jpg`
+  files; changing a good, right cover without the owner.
+- **Never:** upscale a picture (intent: out of scope); fetch from COV or any store automatically;
+  write a picture that does not decode.
+
+## Success Criteria
+
+1. The rules pass their tests; `scripts/check.sh task` green, coverage as `CONSTRAINTS.md` says.
+2. On the Pixel 6, without a tap: a download without a cover gets the album's; a 300 px cover
+   gets a better one; the album's other songs get the same picture without a request (the
+   network log shows none); a 4000 px cover and a 1500 px one are shrunk to 1200 px under 1 MB.
+3. A song with a sampler's cover gets the album's cover without a tap; its song view says which
+   cover it had, and the sampler's is the "before the app" candidate of the swipe.
+4. Swipe to another candidate and leave the song view: it is written; "Take back change": the
+   file is byte for byte as before; the same for a picture from a file. Leaving after a swipe
+   back to "In the file" writes nothing.
+5. After a run over the owner's music (intent, "Success"): clearly fewer songs miss a cover (the
+   count before and after recorded); in a sample of 50 changed songs checked by hand, none has a
+   wrong cover.
+
+## Out of Scope (Deferred)
+
+Upscaling; `cover.jpg` and `folder.jpg`; other automatic sources; several covers per file in the
+song view; correcting tags that are filled (`identify`, later).
+
+## Decisions (owner, 2026-12-06: "cover 1a, 2c, 3b, 4b, 5b")
+
+1. **When a cover that exists is replaced** (a): only when it is not good (misses the owner's
+   cover step or is not square) and the new one is better; a good cover stays. Not chosen:
+   whenever the new one is better.
+2. **How the songs of one album are found** (c): by the tags (album plus album artist, else
+   artist), and when both songs are recognised, their releases must agree too. Not chosen: the
+   tags alone; the release alone.
+3. **A wrong cover** (b, not the recommendation): recognised by comparing the picture with the
+   archive's (rule 5) and replaced by the job itself, with an undo step; the old cover stays a
+   candidate of the swipe. This goes beyond the intent's "the right one is offered". Not
+   chosen: marked and offered only; the tags alone.
+4. **What is too large** (b, not the recommendation): anything over 1200 px or 1 MB, made
+   smaller to 1200 px and under 1 MB; more songs are rewritten once. Not chosen: over 2000 px or
+   2 MB.
+5. **When a swiped cover is written** (b, not the recommendation): the candidate shown when the
+   owner leaves the song view, without a button; a line says so while it is shown. Not chosen:
+   a button "Use this cover".

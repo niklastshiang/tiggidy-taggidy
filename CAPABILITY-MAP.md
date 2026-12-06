@@ -13,8 +13,8 @@ index of what exists.
 | `lyrics` | Fetch lyrics from LRCLIB; align plain lyrics with MMS on the mix and on the vocals Demucs separates, on every song (assumption 2 as amended); a confidence per line | `audio`, `models` | V1 |
 | `pipeline` | Per song, decide what is missing, run the modules in order, write the result, remember what was done | `tags`, `lyrics`, `library` | V1 |
 | `app-shell` *(Kotlin)* | The interface: songs and their state, progress, settings, setup of permissions and the model download | `pipeline`, `quality` | V1 |
-| `identify` | Chromaprint fingerprint, AcoustID, MusicBrainz; the basic tags; a text search as the fallback | `audio`, `tags` | later |
-| `cover` | A cover from the Cover Art Archive, scaled to about 1000 px | `identify` | later |
+| `identify` | A text search on MusicBrainz, and with the user's AcoustID key a Chromaprint fingerprint; the release; the basic tags where empty (`SPEC-identify.md`) | `audio`, `tags` | release 3 |
+| `cover` | A good, right cover: from the album's other songs or the Cover Art Archive (1200 px), very large ones made smaller, chosen by hand by a swipe (`SPEC-cover.md`) | `identify` | release 3 |
 | `genre-mood` | Subgenre and mood from the Essentia models on one shared backbone | `audio`, `models` | later |
 | `tempo` | The song's BPM; the method (beat tracking in Rust or a small model) from a spike | `audio`, `tags` | later |
 | `quality` | Warnings: the file's facts (format, bitrate, sample rate, bit depth) against thresholds as one traffic light; later damage and suspected upscaled transcode | `audio`, `tags` | V1 (thresholds), later (damage, transcode) |

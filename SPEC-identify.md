@@ -1,0 +1,227 @@
+# Spec: identify — which recording and which release a song is
+
+Status: approved by the owner on 2026-12-06 ("identify: alles a": decisions 1 to 5, option a).
+Nothing is built.
+Intent: `docs/intent/cover.md` (confirmed by the owner on 2026-12-05): its parts "Recognising
+the song", "Which release" and "Basic tags" are this module's; the rest is `SPEC-cover.md`'s.
+Release 3, together with `cover` (owner, 2026-12-06: two specs, the module ids of
+`CAPABILITY-MAP.md` kept).
+
+Module `identify` from `CAPABILITY-MAP.md`. Depends on `audio` (the fingerprint decodes the
+song) and `tags` (reading and writing the basic tags). `cover` uses it. As for the lyrics, the
+decisions are pure Rust, the HTTP requests are Kotlin (`HttpURLConnection`, SPEC-lyrics
+decision 2), and the work runs in `pipeline`'s job.
+
+## Objective
+
+For a song the job hands over, find the MusicBrainz recording it is and the release it belongs
+to, by a text search from its tags or its file name, and, when the owner gave an AcoustID key,
+by its fingerprint. With that, fill the basic tags that are empty (title, artist, album, year,
+track number) and give `cover` the release whose picture to fetch. A song that cannot be
+recognised with confidence is left as it is: a wrong match would write wrong tags and a wrong
+cover, which the intent's success line rules out ("no song has a wrong one").
+
+### What the outside services say (read on 2026-12-06)
+
+- **MusicBrainz** (<https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting>): every request
+  carries a User-Agent "with enough information … to contact the application maintainers",
+  form `Application name/<version> ( contact-url )`; on average 1 request per second per source
+  IP, a refusal is HTTP 503. No key. Core data CC0 (`docs/evaluation.md`).
+- **MusicBrainz search** (<https://musicbrainz.org/doc/MusicBrainz_API/Search>): recording
+  fields `recording`, `artist`, `release`, `dur` (milliseconds), `tnum`, `primarytype`,
+  `secondarytype`, `status`; results carry their releases with the release group's primary type
+  (`Album`, `Single`, `EP`, …) and secondary types (`Compilation`, …); a score per result, how
+  it is computed is not documented. Limit 1–100, default 25.
+- **AcoustID** (<https://acoustid.org/webservice>): every request needs the application's key
+  (`client`, or the header `Acoustid-App-Key`); a user's key (`user`, or `Acoustid-User-Key`):
+  "Lookups may include one, and from **1 January 2027** they require one." Without it a lookup is
+  refused with error 21, `user_key_required`. At most 3 requests per second per user; HTTP 429,
+  error 14, when exceeded. "Free for non-commercial use only" and "free to use in open source
+  applications". `meta=recordings releasegroups releases` returns recordings with their release
+  groups and releases. An app can ask for a user key with `/v2/user/request_link` (returns a key
+  and a link the user opens to approve) and poll `/v2/user/link_status` (pending, approved,
+  declined, expired, revoked).
+- **Chromaprint in Rust:** `rusty-chromaprint` 0.3.0 of 2024-10-26, "an in-progress port of
+  chromaprint"; it claims no compatibility with the C library's fingerprints, its licence was not
+  found on the pages read (<https://docs.rs/crate/rusty-chromaprint/latest>,
+  <https://github.com/darksv/rusty-chromaprint>). The C library is LGPL 2.1 and would need a C
+  build in the NDK and an `unsafe` boundary (`docs/evaluation.md`). Hence the spike identify-1.
+
+### What it provides
+
+```rust
+// Pure, tested in Rust, exported through UniFFI.
+pub struct SongClues { title: Option<String>, artist: Option<String>, album: Option<String>,
+                       album_artist: Option<String>, track_number: Option<u32>,
+                       duration_ms: Option<u64>, file_name: String }
+pub fn search_query(clues: &SongClues) -> Option<String>;          // None: nothing to search by
+pub fn parse_recordings(json: &str) -> Result<Vec<Recording>, IdentifyError>;   // MusicBrainz
+pub fn parse_acoustid(json: &str) -> Result<Vec<Recording>, IdentifyError>;     // AcoustID
+pub fn choose(clues: &SongClues, found: &[Recording]) -> Choice;
+pub enum Choice { Match(Identity), Unsure { reason: String }, None }
+pub struct Identity { recording_id: String, release_id: String, release_group_id: String,
+                      title: String, artist: String, album: String, year: Option<u16>,
+                      track_number: Option<u32>, via: Via }
+pub enum Via { Text, Fingerprint, Both }
+pub fn fill_empty(details: &SongDetails, identity: &Identity) -> BasicTags;  // only empty fields
+pub fn fingerprint(fd: i32) -> Result<Fingerprint, IdentifyError>;          // after identify-1
+```
+
+```kotlin
+interface MusicBrainz { suspend fun searchRecordings(query: String): Answer }   // + release lookup
+interface AcoustId { suspend fun lookup(fp: Fingerprint, durationS: Int, userKey: String): Answer }
+class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): IdentifyResult }
+```
+
+### Rules (tested)
+
+1. **What is searched by:** title and artist from the tags; when either is empty, the file name
+   split at its first ` - ` into artist and title (the file name without its extension and
+   without a leading track number such as `03 ` or `03. `). With neither, no text search. The
+   album tag, when present, narrows the search (`release:`), and the duration (`dur:` ±3 s) when
+   the file has one. A file name alone is never written as a tag: only a match is.
+2. **When a recording counts as the song** (`choose`, all must hold):
+   - its title equals the clue's title, compared normalised: lower case, `&` as `and`,
+     punctuation and runs of spaces removed, a trailing `(feat. …)`, `[feat. …]`, `ft.`, `feat.`
+     part dropped on both sides; a bracketed version (`(Radio Edit)`, `(Live)`, `(Remix)`) is
+     part of the title and must match;
+   - one of its credited artists, or the whole credit, equals the clue's artist (or its first
+     name before `,`, `&`, `feat.`, `x`), normalised the same way;
+   - its length is within 3 s of the file's duration, when both are known; a recording without
+     a length passes only when the album also matches (3).
+   Several recordings that pass: the one whose length is closest; equal lengths: the one with
+   more releases. None that passes: `None`. A recording whose title matches only once a
+   bracketed version is dropped (the tag says "Song", MusicBrainz "Song (Radio Edit)") is
+   `Unsure`, not a match.
+3. **Which release** (intent, "Which release"): among the recording's releases (`status`
+   Official first; others only when no official one exists):
+   - when the song has an album tag, the release whose title equals it (normalised as above);
+     several: the earliest date; none: as if there were no album tag;
+   - else the earliest release whose release group is an `Album` with no secondary type
+     (not `Compilation`, `Soundtrack`, `Live`, `Remix`, `DJ-mix`, `Mixtape/Street`);
+   - else the earliest `EP`, then the earliest `Single`;
+   - else (only compilations and the like) the earliest release of any kind, marked so that
+     `cover` does not take a compilation's picture as better than one the song has.
+   Ties on the date: the release with a country of `XW` (worldwide), then the first in
+   MusicBrainz's order.
+4. **The fingerprint** (only with the owner's AcoustID key, decision 2): Chromaprint over the
+   first 120 s, sent with the duration. A recording from AcoustID counts when its score is at
+   least 0.9 (decision 3) and its length is within 3 s of the file's. Title and artist are then
+   not required to match the tags (that is what a fingerprint is for); the release is chosen as
+   in 3. When the text search also finds a match and both name the same recording: `Both`.
+   When they name different recordings: `Unsure`; nothing is written, and the song view says
+   so.
+5. **Order:** with a key, the fingerprint first and the text search second (to confirm, or as
+   the fallback when AcoustID knows nothing); without a key, the text search only. One
+   MusicBrainz search and at most one release lookup (`/ws/2/release/<id>?inc=recordings`, for
+   the track number) per song and run; at most one AcoustID lookup.
+6. **Basic tags** (intent: "only fill empty ones for this version"): `fill_empty` gives title,
+   artist, album, year (the chosen release's year) and track number (the recording's position
+   on the chosen release's medium) for each that is empty in the file, nothing for a field that
+   has any value. Written by `library` in one write per song, together with `cover`'s picture
+   when there is one (SPEC-cover, "One write per song").
+7. **Pacing:** MusicBrainz at most one request per second for the whole process (the job, the
+   service and the song view share one client); a 503 waits 5 s once, then the run stops
+   handing over songs (`NOT_READY`, as LRCLIB's `TryLater`). AcoustID at most 2 requests per
+   second; a 429 waits for `Retry-After` once, then the same. The User-Agent is LRCLIB's
+   (`Tiggidy-Taggidy/<version> (https://github.com/niklastshiang/tiggidy-taggidy)`).
+8. **Memory:** per song and stamp, in `QueueDatabase` (version 11, a table `identity`): the
+   `Identity` found, or "not found" with its date and number of misses, or "unsure". Not found:
+   asked again after 7 days, then 30, then not any more, unless the owner taps Retry or the
+   AcoustID key is entered or changed (a new chance for every song not found). Who can change a
+   song's stamp: the app's own writes (lyrics, tags, cover, undo; the memory moves with the
+   stamp `WriteOutcome.after` names, it does not start over), another app, the user (it starts
+   over). A test shows that the app's own write of the basic tags does not make the song be
+   identified again.
+9. **Errors:** a network failure or an answer that does not parse ends the run for now
+   (`NOT_READY`), nothing is remembered; a song whose audio cannot be decoded for the
+   fingerprint is searched by text only.
+
+### Changes to shipped modules (delta)
+
+- **`tags`:** `write_basic_tags(fd, BasicTags)` writes title, artist, album, year and track
+  number into the primary tag (ID3v2.4 for MP3, Vorbis comments, MP4 atoms), never over a field
+  that has a value, and leaves every other field and picture as it is (SPEC-tags' rules on
+  unknown fields hold). SPEC-tags' "Ask first: … basic tags" is answered by the intent.
+  `fillable_items()` adds `Title`, `Artist`, `Album`, `Year` and `TrackNumber`.
+- **`pipeline`:** after the lyrics step of a song, the job calls `Identifier` when the song
+  misses a basic tag or `cover` needs a release (SPEC-cover); the memory of rule 8 sits next to
+  the lyrics memory; Retry clears both.
+- **`library`:** the write check reads the five fields back and compares them, as it does the
+  lyrics lines; nothing else changes (copy, check, undo step: SPEC-library, SPEC-undo).
+- **`app-shell`:** Settings, a section "AcoustID" (decision 2); the song view names how a song
+  was recognised ("Recognised by its tags", "… by its sound", "… by both") or that it was not,
+  or that the two disagreed.
+
+## Tech Stack
+
+Rust: `serde_json` (already there) for both answers; the fingerprint after identify-1
+(`rusty-chromaprint` or the C library, a new dependency either way; decision 1). `audio`'s
+decoder feeds it. Kotlin: `HttpURLConnection`, as `LrclibHttp`. No other new dependency.
+
+## Project Structure
+
+```
+core/src/identify/            clues, query, parsing, choose, fill_empty, fingerprint, ffi
+app/src/main/…/identify/      MusicBrainzHttp, AcoustIdHttp, Identifier, IdentityMemory, the pacer
+```
+
+## Testing Strategy
+
+- **Rust:** table-driven tests of `choose` over real answers saved from MusicBrainz and AcoustID
+  for a dozen songs of different kinds (a single also on a sampler, a live and a studio
+  recording of one title, a remaster, a song with `feat.` in the title, one only on
+  compilations, two recordings of equal length), plus the normalising rules one by one;
+  `fill_empty` for every field filled and empty; parsing of broken answers.
+- **Kotlin (Robolectric):** the clients with a fake connection (query encoding, User-Agent,
+  pacing, 503, 429, error 21); `Identifier` with fakes; the memory and its stamp rules,
+  including the app's own write.
+- **Spike identify-1** (before any fingerprint code): `rusty-chromaprint` against `fpcalc` over
+  20 of the owner's files (MP3, FLAC, M4A, Opus); counts as compatible when AcoustID returns the
+  same top recording for both fingerprints for at least 19 of 20. Its licence read from the
+  crate's sources. Result in `spikes/chromaprint/RESULTS.md`.
+- **Over real files** (CLAUDE.md, "Files from elsewhere"): before the release, `choose` over the
+  owner's local music outside the phone (tags and durations exported, MusicBrainz asked at one
+  request per second); every match checked by hand on a sample of 50, the share of songs
+  recognised and the wrong ones recorded here.
+
+## Boundaries
+
+- **Always:** fill only empty fields; leave a song alone when unsure; one MusicBrainz request
+  per second; the owner's AcoustID key only in the app's private settings, never logged, never
+  in a crash report.
+- **Ask first:** changing a field that has a value (intent: later, with rules of its own);
+  writing MusicBrainz ids into the files; any other source of tags.
+- **Never:** guess a tag from the file name alone; send anything but the search fields, the
+  fingerprint and the duration to the services; ship a user key with the app.
+
+## Success Criteria
+
+1. The rules pass their tests; `scripts/check.sh task` green, coverage as `CONSTRAINTS.md` says.
+2. Over the owner's local music: no wrong match in the sample of 50 checked by hand; the share
+   recognised by text alone recorded.
+3. On the Pixel 6: a new download without album or year gets both, without a tap, and its other
+   tags stay byte for byte; "Take back change" restores the file.
+4. With an AcoustID key: a song with wrong title tags is recognised by its sound (Pixel 6).
+5. The app's sockets go only to the hosts the code names (lrclib.net, Hugging Face's CDN,
+   musicbrainz.org, coverartarchive.org and archive.org, api.acoustid.org).
+
+## Out of Scope (Deferred)
+
+Correcting filled tags (typing errors included); album artist, disc number, genre from
+MusicBrainz (`genre-mood`); MusicBrainz ids in the files; submitting fingerprints to AcoustID.
+
+## Decisions (owner, 2026-12-06: "identify: alles a")
+
+1. **Fingerprint library:** spike identify-1 first; `rusty-chromaprint` if it passes, else the
+   fingerprint waits for a later release and release 3 recognises by text only. Not chosen: the
+   C library with its NDK build and an `unsafe` exception, without a spike.
+2. **The owner's AcoustID key:** "Connect AcoustID" in the settings (`request_link`, the link
+   opened in the browser, approved by the owner while signed in, the key kept), and a field to
+   paste a key as well. The app's own application key is registered once by the owner on
+   acoustid.org and goes into `~/.gradle/gradle.properties` as a secret (CLAUDE.md); a build
+   without it hides the AcoustID section. Not chosen: the field only.
+3. **AcoustID score:** at least 0.9 and the length within 3 s. Not chosen: 0.8.
+4. **A recording with no length at MusicBrainz:** counts only when the album matches too
+   (rule 2). Not chosen: never.
+5. **Year:** the chosen release's year. Not chosen: the release group's first release date.

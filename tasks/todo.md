@@ -3,6 +3,15 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## Release 3: identify and cover (SPEC-identify.md, SPEC-cover.md)
+
+Specs approved by the owner on 2026-12-06 ("identify: alles a"; "cover 1a, 2c, 3b, 4b, 5b").
+Plan: `tasks/plan.md` (2026-12-06), for the owner to review before the first task. Task list and
+order there; what each task found is written here as it is done.
+
+- [ ] Owner: register the application on acoustid.org; its key into `~/.gradle/gradle.properties`
+      as `tiggidy.acoustid.client` (for identify-1 and identify-9 only).
+
 ## pipeline (SPEC-pipeline.md)
 
 Plan: `tasks/plan.md`. Spec and plan approved by the owner on 2026-11-30 (1a, 2a, 3a, 4a, texts
@@ -477,7 +486,7 @@ Python alignment; no code changed):
 decisions changed the map (`tempo` added after V1, `quality` split with its thresholds part in V1).
 Specs approved by the owner the same day (all decisions option a): `SPEC-app-shell.md`,
 `SPEC-quality.md`, the delta specs `SPEC-tags-bar.md` and `SPEC-library-existing-songs.md`, and
-the section "For app-shell" in `SPEC-pipeline.md`. Plan: `tasks/plan.md` (2026-12-02, `/build
+the section "For app-shell" in `SPEC-pipeline.md`. Plan: `tasks/plan-app-shell.md` (2026-12-02, `/build
 auto`; pipeline's plan archived as `tasks/plan-pipeline.md`, its lyrics-7 and pipeline-7 stay open
 above). The owner asked to go as far as possible before the PC switches off; the Rust tasks came
 first. The tasks and their acceptance are in the plan; each gets its own entry here when built.
@@ -2176,7 +2185,7 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       `docs/intent/undo.md` confirmed by the owner on 2026-12-03, with three more answers
       (step by step; the last run only; the part is not shrunk further). `SPEC-undo.md` is
       approved by the owner on 2026-12-03; the tasks are library-16 to -18, pipeline-14,
-      app-shell-25 to -27 (`tasks/plan.md`).
+      app-shell-25 to -27 (`tasks/plan-app-shell.md`).
     - [x] library-16 (2026-12-03): a write leaves a step (`Undo.kt`: the difference of two
           files, the parts in `filesDir/undo/`, the table `undo` and `counters`, version 9);
           the `.lrc`'s change and the stamp after go on it. Seven tests of the write red
@@ -2606,7 +2615,11 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
 - [x] Owner, 2026-12-05, on the phone: the green quality word is "Top" (de398f0).
 - [ ] Release 3 (owner, 2026-12-05): the module `cover`, intent in `docs/intent/cover.md`
       (confirmed). Sources evaluated (`docs/cover-sources.md`) and decided by the owner: the
-      Cover Art Archive only, COV by hand, a picture from a file. Next: `SPEC-cover.md`.
+      Cover Art Archive only, COV by hand, a picture from a file.
+      Owner, 2026-12-06: two specs, `identify` and `cover` (the map's module ids kept). Drafts
+      `SPEC-identify.md` and `SPEC-cover.md` written the same day (AcoustID, MusicBrainz and the
+      Cover Art Archive read on the web that day), approved the same day; plan `tasks/plan.md`,
+      tasks in the section "Release 3" at the top.
 - [x] Lessons read through to 2a8e577: three entries (a test waits for the work it starts; a
       cherry-pick or rebase passes the task tier again; a subagent's worktree shares the git
       settings).

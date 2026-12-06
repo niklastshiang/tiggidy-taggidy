@@ -18,7 +18,8 @@ one at a time while the phone steps of release 2 ran.
   - **One album, one cover:** the songs of one album get the same cover; when one of them
     already has a good cover, the others take it from that song, without the network.
   - **Wrong covers:** a cover from another release than the song's (a sampler's instead of the
-    album's) is recognised, and the right one is offered.
+    album's) is recognised, and the right one is offered. Changed by the owner on 2026-12-06 in the spec
+    (SPEC-cover decision 3b): the right one replaces it by itself, with an undo step.
   - **Too large:** a very large embedded cover (several thousand pixels, several MB) is made
     smaller, to about 1200 px and under about 1 MB; the picture stays the same (owner: "Und
     ggf auch verkleinern"). The evaluation of 2026-11-28 found that large pictures cause
