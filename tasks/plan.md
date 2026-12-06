@@ -72,9 +72,11 @@ release does not wait for it.
       503, 429, error 21, `request_link` and `link_status`) with a fake connection. Size: M
 - [x] identify-8: `IdentityMemory` (`QueueDatabase` 10 → 11 with songs in it), `Identifier`
       (order of 5, memory of 8, errors of 9); the app's own write does not start over. Size: M
-- [ ] cover-3: `CoverArchiveHttp` (redirect, 404 thumbnail, the original up to 10 MB, 503) and
+- [x] cover-3: `CoverArchiveHttp` (redirect, 404 thumbnail, the original up to 10 MB, 503) and
       `Pictures` (facts, the grey 9 × 8 version, shrink) in native graphics mode; real covers
-      (the same cover at 250 and 500 px, a sampler's and the album's) through `same_picture`.
+      (the same cover at 250 and 500 px, a sampler's and the album's) through `same_picture`
+      (in the repository built cover-like pictures; real covers are not committed, being
+      others' pictures in a public repository: they go to the pre-release check, todo.md).
       Size: M
 - [ ] cover-4: `Coverer`: the album's songs from the index (tags, and the release when both are
       recognised), the archive, the wrong cover replaced, shrinking; `CoverMemory`; the cover

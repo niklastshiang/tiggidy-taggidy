@@ -1,0 +1,98 @@
+package ng.tshia.tiggidytaggidy.cover
+
+import java.io.IOException
+import java.net.URI
+import ng.tshia.tiggidytaggidy.lyrics.lrclibUserAgent
+
+/** What fetching a front from the archive came to. */
+sealed interface FrontResult {
+    /** The picture's bytes. */
+    class Found(val bytes: ByteArray) : FrontResult
+
+    /** The archive has none. */
+    data object NoneThere : FrontResult
+
+    /** No answer now; the run stops handing over songs. */
+    data class TryLater(val reason: String) : FrontResult
+}
+
+/**
+ * Fetches fronts from the Cover Art Archive (SPEC-cover rules 4, 5 and 10): the release group's
+ * `front-1200`, else the release's; when the 1200 thumbnail is missing at archive.org (the
+ * redirect's target answers 404), the original of at most [MAX_BYTES]. One download at a time; a
+ * 503 or no network ends the run for now. Only the ids and the User-Agent are sent.
+ */
+class CoverArchiveClient(
+    private val http: PictureHttp,
+    private val userAgent: String = lrclibUserAgent(),
+    private val baseUrl: String = "https://coverartarchive.org",
+) {
+    /** The front for the release group [groupId], else for the release [releaseId]. */
+    @Synchronized
+    fun front(groupId: String, releaseId: String): FrontResult =
+        try {
+            sized("release-group/$groupId") ?: sized("release/$releaseId") ?: FrontResult.NoneThere
+        } catch (stop: Stop) {
+            FrontResult.TryLater(stop.reason)
+        }
+
+    /** The 250 px front of the release group [groupId], for comparing a cover (rule 5). */
+    @Synchronized
+    fun small(groupId: String): FrontResult =
+        try {
+            fetch("$baseUrl/release-group/$groupId/front-250")?.let { FrontResult.Found(it) }
+                ?: FrontResult.NoneThere
+        } catch (stop: Stop) {
+            FrontResult.TryLater(stop.reason)
+        }
+
+    /** The 1200 front of [path], or its original when the thumbnail is missing; null for none. */
+    private fun sized(path: String): FrontResult? {
+        val first = follow("$baseUrl/$path/front-1200")
+        val bytes =
+            when {
+                first.bytes != null -> first.bytes
+                first.redirected -> fetch("$baseUrl/$path/front")
+                else -> null
+            }
+        return bytes?.let { FrontResult.Found(it) }
+    }
+
+    private fun fetch(url: String): ByteArray? = follow(url).bytes
+
+    /** The bytes at [url] after its redirects; null with whether a redirect led to nothing. */
+    private class Followed(val bytes: ByteArray?, val redirected: Boolean)
+
+    private fun follow(start: String): Followed {
+        var url = start
+        repeat(MAX_REDIRECTS + 1) { hop ->
+            val reply =
+                try {
+                    http.get(url, mapOf("User-Agent" to userAgent), MAX_BYTES)
+                } catch (e: IOException) {
+                    throw Stop("network: ${e.message ?: e.javaClass.simpleName}")
+                }
+            when {
+                reply.status in REDIRECTS && reply.location != null ->
+                    url = URI(url).resolve(reply.location).toString()
+                reply.status == OK && !reply.tooLarge -> return Followed(reply.bytes, hop > 0)
+                reply.status == REFUSED || reply.status >= SERVER_ERROR ->
+                    throw Stop("HTTP ${reply.status}")
+                else -> return Followed(null, hop > 0)
+            }
+        }
+        throw Stop("too many redirects")
+    }
+
+    private class Stop(val reason: String) : Exception(reason)
+
+    companion object {
+        /** The most a download may be: 10 MB. */
+        const val MAX_BYTES = 10_000_000
+        private const val MAX_REDIRECTS = 5
+        private const val OK = 200
+        private const val REFUSED = 503
+        private const val SERVER_ERROR = 500
+        private val REDIRECTS = setOf(301, 302, 303, 307, 308)
+    }
+}

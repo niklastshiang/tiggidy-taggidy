@@ -12,6 +12,10 @@ order there; what each task found is written here as it is done.
 - [ ] Owner: register the application on acoustid.org; its key into `~/.gradle/gradle.properties`
       as `tiggidy.acoustid.client` (for identify-1 and identify-9 only).
 - [ ] identify-1 waits for the application key above.
+- [ ] Before release 3 (cover-3): `Pictures.hash` and `same_picture` over real covers outside
+      the repository (fetched to the device or a scratch folder, never committed): one album's
+      front at 250, 500 and 1200 px and as a recompressed JPEG count as the same; a sampler's
+      front and the album's do not. The distances go into SPEC-cover.
 - [ ] With the key (identify-1): one real AcoustID error answer (a lookup without `user` after
       2027-01-01, or a wrong key) checked against `AcoustIdClient`'s `error.code` reading; whether
       a 429 carries `Retry-After`.
