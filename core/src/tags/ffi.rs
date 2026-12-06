@@ -4,8 +4,9 @@
 use super::fd::duplicate;
 use super::lrc::{self, Lrc};
 use super::{
-    BarItem, BarResult, LyricsState, SongDetails, SongTags, TagsError, TimedLine, read_cover_from,
-    read_song_details_from, read_tags_from, write_synced_lyrics_to,
+    BarItem, BarResult, BasicTags, LyricsState, SongDetails, SongTags, TagsError, TimedLine,
+    read_cover_from, read_song_details_from, read_tags_from, write_basic_tags_to,
+    write_synced_lyrics_to,
 };
 
 /// Reads everything the index keeps about the song behind descriptor `fd` (SPEC-tags-bar); the
@@ -69,6 +70,17 @@ pub fn read_tags(fd: i32) -> Result<SongTags, TagsError> {
 #[uniffi::export]
 pub fn write_synced_lyrics(fd: i32, lines: &[TimedLine]) -> Result<(), TagsError> {
     write_synced_lyrics_to(&mut duplicate(fd)?, lines)
+}
+
+/// Writes the given basic tags into the song behind descriptor `fd`, each only where the song
+/// has no value (SPEC-identify rule 6). The descriptor must allow writing; the caller keeps it.
+///
+/// # Errors
+///
+/// The errors of `duplicate` and `write_basic_tags_to`.
+#[uniffi::export]
+pub fn write_basic_tags(fd: i32, tags: &BasicTags) -> Result<(), TagsError> {
+    write_basic_tags_to(&mut duplicate(fd)?, tags)
 }
 
 /// LRC text for `lines`.

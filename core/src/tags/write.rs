@@ -387,7 +387,7 @@ fn read_id3v2<F: FileLike>(file: &mut F, mp3: bool) -> Result<Id3v2Tag, TagsErro
 }
 
 /// Moves to the start of the file.
-fn rewind<F: FileLike>(file: &mut F) -> Result<(), TagsError> {
+pub(super) fn rewind<F: FileLike>(file: &mut F) -> Result<(), TagsError> {
     file.seek(SeekFrom::Start(0))
         .map(drop)
         .map_err(|e| TagsError::Io(e.to_string()))

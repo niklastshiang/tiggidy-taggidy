@@ -8,9 +8,9 @@ use std::path::PathBuf;
 
 use tiggidy_core::tags::ffi::{
     check_bar, fillable_items, format_lrc, instrumental_lrc, lyrics_done, parse_lrc, read_cover,
-    read_song_details, read_tags, write_synced_lyrics,
+    read_song_details, read_tags, write_basic_tags, write_synced_lyrics,
 };
-use tiggidy_core::tags::{BarItem, Codec, ItemState, LyricsState, TagsError, TimedLine};
+use tiggidy_core::tags::{BarItem, BasicTags, Codec, ItemState, LyricsState, TagsError, TimedLine};
 
 /// A unique temp file, removed on drop.
 struct Temp(PathBuf);
@@ -173,4 +173,25 @@ fn the_bar_wrappers_answer_like_the_module() {
     assert_eq!(result.items[0].state, ItemState::Missing);
     assert_eq!(result.items[1].state, ItemState::Met);
     assert_eq!(fillable_items(), vec![BarItem::SyncedLyrics]);
+}
+
+#[test]
+fn write_basic_tags_then_read_song_details_round_trips() {
+    let temp = Temp::new("basic.flac", &support::flac());
+    let rw = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&temp.0)
+        .expect("opens");
+    let tags = BasicTags {
+        album: Some("Album".to_owned()),
+        year: Some(1999),
+        ..BasicTags::default()
+    };
+    write_basic_tags(rw.as_raw_fd(), &tags).expect("writes");
+    let ro = File::open(&temp.0).expect("opens");
+    let details = read_song_details(ro.as_raw_fd()).expect("reads");
+    assert_eq!(details.tags.album.as_deref(), Some("Album"));
+    assert_eq!(details.year, Some(1999));
+    assert!(matches!(write_basic_tags(-1, &tags), Err(TagsError::Io(_))));
 }

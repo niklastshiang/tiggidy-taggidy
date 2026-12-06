@@ -50,8 +50,9 @@ release does not wait for it.
 - [x] identify-5: `choose`: the recording (2, 4), the release (3), `Unsure`, `Via`; table-driven
       over the saved answers. Size: M
 - [x] identify-6: `fill_empty` (6). Size: S
-- [ ] tags-14: `write_basic_tags` for every format; nothing over a filled field; other fields and
-      pictures unchanged; `fillable_items` adds the five. Size: M
+- [x] tags-14: `write_basic_tags` for every format; nothing over a filled field; other fields and
+      pictures unchanged; `fillable_items` adds the five (moved to pipeline-15: the list would
+      say "the app fills it" before the job does). Size: M
 - [ ] cover-1: `is_good`, `is_better`, `is_too_large`, `picture_hash`, `same_picture` (SPEC-cover
       1, 2, 5, 6) at their edges; hashes of real covers saved for the "same picture" cases.
       Size: S
@@ -77,7 +78,8 @@ release does not wait for it.
       Size: L
 - [ ] library-19: the write check reads back the five fields and the chosen picture; one batch
       carries lyrics, tags and cover. Size: S
-- [ ] pipeline-15: the job: lyrics, then `Identifier`, then `Coverer`, one write per song; the
+- [ ] pipeline-15: `fillable_items` adds the five basic tags and `Cover` (from tags-14, tags-15);
+      the job: lyrics, then `Identifier`, then `Coverer`, one write per song; the
       album's other songs after a cover is written; Retry clears all three memories; the key
       entered or changed gives songs not found a new chance. Size: M
 - [ ] identify-9 (only if identify-1 passed): `fingerprint` from `audio`'s decoder, the first
