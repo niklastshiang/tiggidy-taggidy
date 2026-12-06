@@ -100,6 +100,31 @@ fn write_id3v2<F: FileLike>(
     content: Vec<(u32, String)>,
 ) -> Result<(), TagsError> {
     let mp3 = file_type == Some(FileType::Mpeg);
+    edit_id3v2(file, mp3, |tag, encoding, options| {
+        tag.retain(|frame| !is_ours(frame, mp3));
+        tag.insert(Frame::UnsynchronizedText(UnsynchronizedTextFrame::new(
+            encoding,
+            LANGUAGE,
+            String::new(),
+            lrc_text(&content),
+        )));
+        if mp3 {
+            tag.insert(sylt_frame(content, encoding, options)?);
+        }
+        Ok(())
+    })
+}
+
+/// Edits the `ID3v2` tag of an MP3 (`mp3`) or AAC file with `edit` and writes it back, keeping
+/// what the lyrics write has always kept (SPEC-tags): the version (v2.3 unless the tag holds
+/// v2.4-only frames), the frames the lenient reading left out (v2.4), a language that is not
+/// one named "unknown"; and nothing is written when a frame of the file would be missing from
+/// the tag written. `edit` gets the tag, the text encoding of its version and the write options.
+pub(super) fn edit_id3v2<F: FileLike>(
+    file: &mut F,
+    mp3: bool,
+    edit: impl FnOnce(&mut Id3v2Tag, TextEncoding, WriteOptions) -> Result<(), TagsError>,
+) -> Result<(), TagsError> {
     // The tag as the file has it, raw: the guard below compares it with what would be written.
     let raw = guard::read_raw_tag(file)?;
     rewind(file)?;
@@ -131,17 +156,8 @@ fn write_id3v2<F: FileLike>(
         TextEncoding::UTF8
     };
 
-    tag.retain(|frame| !is_ours(frame, mp3));
     name_unknown_languages(&mut tag);
-    tag.insert(Frame::UnsynchronizedText(UnsynchronizedTextFrame::new(
-        encoding,
-        LANGUAGE,
-        String::new(),
-        lrc_text(&content),
-    )));
-    if mp3 {
-        tag.insert(sylt_frame(content, encoding, options)?);
-    }
+    edit(&mut tag, encoding, options)?;
     let mut dumped = Vec::new();
     tag.dump_to(&mut dumped, options)
         .map_err(|e| TagsError::Io(e.to_string()))?;
@@ -230,43 +246,12 @@ fn write_lyrics_field<F: FileLike>(
     content: &[(u32, String)],
 ) -> Result<(), TagsError> {
     let text = lrc_text(content);
-    let had = raw::field_counts(file, file_type)?;
-    rewind(file)?;
-    let options = parse_options().implicit_conversions(false);
-    let unreadable = |e: lofty::error::FileParseError| TagsError::Unreadable(e.to_string());
-    match file_type {
-        FileType::Flac => {
-            let mut parsed = FlacFile::read_from(&mut *file, options).map_err(unreadable)?;
-            let mut tag = parsed.vorbis_comments().cloned().unwrap_or_default();
-            set_vorbis_lyrics(&mut tag, text)?;
-            guard::missing(&had, &vorbis_counts(&tag, parsed.pictures().len()))?;
-            parsed.set_vorbis_comments(tag);
-            // An ID3v2 tag in front of the stream is not the app's: lofty would try to write
-            // it and fail; without it in hand, lofty leaves those bytes where they are.
-            parsed.remove_id3v2();
-            save(file, |f, o| parsed.save_to(f, o))
-        }
-        FileType::Vorbis => {
-            let mut parsed = VorbisFile::read_from(&mut *file, options).map_err(unreadable)?;
-            set_vorbis_lyrics(parsed.vorbis_comments_mut(), text)?;
-            guard::missing(&had, &vorbis_counts(parsed.vorbis_comments(), 0))?;
-            save(file, |f, o| parsed.save_to(f, o))
-        }
-        FileType::Opus => {
-            let mut parsed = OpusFile::read_from(&mut *file, options).map_err(unreadable)?;
-            set_vorbis_lyrics(parsed.vorbis_comments_mut(), text)?;
-            guard::missing(&had, &vorbis_counts(parsed.vorbis_comments(), 0))?;
-            save(file, |f, o| parsed.save_to(f, o))
-        }
-        FileType::Speex => {
-            let mut parsed = SpeexFile::read_from(&mut *file, options).map_err(unreadable)?;
-            set_vorbis_lyrics(parsed.vorbis_comments_mut(), text)?;
-            guard::missing(&had, &vorbis_counts(parsed.vorbis_comments(), 0))?;
-            save(file, |f, o| parsed.save_to(f, o))
-        }
-        _ => {
-            let mut parsed = Mp4File::read_from(&mut *file, options).map_err(unreadable)?;
-            let mut ilst = parsed.ilst().cloned().unwrap_or_default();
+    let mp4_text = text.clone();
+    edit_fields(
+        file,
+        file_type,
+        |tag| set_vorbis_lyrics(tag, text),
+        |ilst| {
             // `retain` keeps the order of the other atoms; `Ilst::remove` would shuffle it.
             let keys = |ilst: &Ilst| {
                 guard::count_keys(
@@ -276,10 +261,63 @@ fn write_lyrics_field<F: FileLike>(
                         .map(|atom| format!("{:?}", atom.ident())),
                 )
             };
-            let before = keys(&ilst);
+            let before = keys(ilst);
             ilst.retain(|atom| *atom.ident() != AtomIdent::Fourcc(LYR));
-            ilst.insert(Atom::new(AtomIdent::Fourcc(LYR), AtomData::UTF8(text)));
-            guard::missing(&before, &keys(&ilst))?;
+            ilst.insert(Atom::new(AtomIdent::Fourcc(LYR), AtomData::UTF8(mp4_text)));
+            guard::missing(&before, &keys(ilst))
+        },
+    )
+}
+
+/// Edits the format's own tag of a FLAC, Ogg Vorbis, Opus, Speex or MP4 file (`vorbis` for the
+/// Vorbis comments, `mp4` for the `ilst`) and writes it back. The file is read without `lofty`'s
+/// conversions, and nothing is written when a field the file has, read raw, would be missing
+/// from what is written (SPEC-tags, "No frame is lost by the write"). FLAC keeps its pictures,
+/// which it stores apart; an `ID3v2` tag in front of a FLAC stream is left where it is.
+pub(super) fn edit_fields<F: FileLike>(
+    file: &mut F,
+    file_type: FileType,
+    vorbis: impl FnOnce(&mut VorbisComments) -> Result<(), TagsError>,
+    mp4: impl FnOnce(&mut Ilst) -> Result<(), TagsError>,
+) -> Result<(), TagsError> {
+    let had = raw::field_counts(file, file_type)?;
+    rewind(file)?;
+    let options = parse_options().implicit_conversions(false);
+    let unreadable = |e: lofty::error::FileParseError| TagsError::Unreadable(e.to_string());
+    match file_type {
+        FileType::Flac => {
+            let mut parsed = FlacFile::read_from(&mut *file, options).map_err(unreadable)?;
+            let mut tag = parsed.vorbis_comments().cloned().unwrap_or_default();
+            vorbis(&mut tag)?;
+            guard::missing(&had, &vorbis_counts(&tag, parsed.pictures().len()))?;
+            parsed.set_vorbis_comments(tag);
+            // An ID3v2 tag in front of the stream is not the app's: lofty would try to write
+            // it and fail; without it in hand, lofty leaves those bytes where they are.
+            parsed.remove_id3v2();
+            save(file, |f, o| parsed.save_to(f, o))
+        }
+        FileType::Vorbis => {
+            let mut parsed = VorbisFile::read_from(&mut *file, options).map_err(unreadable)?;
+            vorbis(parsed.vorbis_comments_mut())?;
+            guard::missing(&had, &vorbis_counts(parsed.vorbis_comments(), 0))?;
+            save(file, |f, o| parsed.save_to(f, o))
+        }
+        FileType::Opus => {
+            let mut parsed = OpusFile::read_from(&mut *file, options).map_err(unreadable)?;
+            vorbis(parsed.vorbis_comments_mut())?;
+            guard::missing(&had, &vorbis_counts(parsed.vorbis_comments(), 0))?;
+            save(file, |f, o| parsed.save_to(f, o))
+        }
+        FileType::Speex => {
+            let mut parsed = SpeexFile::read_from(&mut *file, options).map_err(unreadable)?;
+            vorbis(parsed.vorbis_comments_mut())?;
+            guard::missing(&had, &vorbis_counts(parsed.vorbis_comments(), 0))?;
+            save(file, |f, o| parsed.save_to(f, o))
+        }
+        _ => {
+            let mut parsed = Mp4File::read_from(&mut *file, options).map_err(unreadable)?;
+            let mut ilst = parsed.ilst().cloned().unwrap_or_default();
+            mp4(&mut ilst)?;
             guard::missing(&had, &ilst_counts(&ilst))?;
             parsed.set_ilst(ilst);
             save(file, |f, o| parsed.save_to(f, o))
