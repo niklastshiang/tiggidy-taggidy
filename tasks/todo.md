@@ -6,7 +6,7 @@ from the kickoff follows below.
 ## Release 3: identify and cover (SPEC-identify.md, SPEC-cover.md)
 
 Specs approved by the owner on 2026-12-06 ("identify: alles a"; "cover 1a, 2c, 3b, 4b, 5b").
-Plan: `tasks/plan.md` (2026-12-06), for the owner to review before the first task. Task list and
+Plan: `tasks/plan.md` (2026-12-06), approved by the owner the same day. Task list and
 order there; what each task found is written here as it is done.
 
 - [ ] Owner: register the application on acoustid.org; its key into `~/.gradle/gradle.properties`

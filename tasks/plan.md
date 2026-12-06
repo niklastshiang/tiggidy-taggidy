@@ -6,7 +6,7 @@ and `app-shell`. Intent: `docs/intent/cover.md`. Tasks are named by their module
 is kept in `tasks/todo.md`, section "Release 3". Earlier plan: `tasks/plan-app-shell.md` (its
 open items stay there).
 
-Status: written on 2026-12-06; the owner reviews it before the first task.
+Status: written on 2026-12-06, approved by the owner the same day ("freigegeben").
 
 ## Overview
 
@@ -127,4 +127,4 @@ release does not wait for it.
 
 ## Open Questions
 
-None in the specs. The plan is the owner's to review.
+None.
