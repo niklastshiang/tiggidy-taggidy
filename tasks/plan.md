@@ -93,7 +93,7 @@ release does not wait for it.
       120 s; `Both` and `Unsure` from the two ways. Size: M
 
 ### Checkpoint: Emulator
-- [ ] On the emulator with test songs (no cover, a small one, a 3000 px one, a sampler's cover, an
+- [x] On the emulator with test songs (no cover, a small one, a 3000 px one, a sampler's cover, an
       album of three songs, a song with an empty album and year): every rule that needs no
       timing, the network log, an undo of each kind of write
 
@@ -106,7 +106,8 @@ release does not wait for it.
       with both keys the job's `Identifier` gets its `lookUp` (`ExtrasWiring`, identify-9); a key entered or changed calls
       `IdentityMemory.newChanceForNotFound` (SPEC-identify rule 8). Size: M
 - [ ] app-shell-39: the song view: how the song was recognised, "Cover replaced: …", "Cover
-      from …"; the item "Cover" and the basic tags marked "the app fills it". Size: S
+      from …"; the item "Cover" and the basic tags marked "the app fills it", in the settings'
+      sub-lines too (they still say "shown only", emulator checkpoint). Size: S
 - [ ] app-shell-40: the swipe: `Candidates` (loaded at the first swipe, the order of 12, the same
       picture once), `HorizontalPager`, the picture picker, COV in the browser with its name
       shown, offline and not-recognised lines. Size: L

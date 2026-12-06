@@ -30,6 +30,45 @@ order there; what each task found is written here as it is done.
       answer ends the run for now; `MusicBrainzClient.search(clues, heard)` decides from both.
       Not wired yet: the job's `Identifier` has no `lookUp` until app-shell-38 keeps the owner's
       key, so the app still searches by text only.
+- [x] Checkpoint: Emulator (2026-12-06), passed. The Linux PC's x86_64 emulator (Android 17,
+      Google APIs image, 2 GB), the emulator build of `175bafc`, permissions through the setup
+      screens and `pm grant`, `dumpsys battery set ac 1`, the models not downloaded. Seven copies
+      of the owner's songs (outside the repository; names and titles not written here), changed
+      with mutagen and pushed to `Download/` (on this image `adb push` alone does not index a
+      file: a `MEDIA_SCANNER_SCAN_FILE` broadcast per file did). Runs forced with `cmd
+      jobscheduler run -f`; the tap on "Synchronise now" queued one behind a timing delay.
+      - **A, three songs of one album without a cover:** all three written in one run with the
+        same picture (1200 × 1192, one SHA-256), synced lyrics alongside. That the second and
+        third took it without a request could not be seen (below); it stays with `CovererTest`.
+      - **B, no cover, album, year or track number (title and artist kept):** album, year and
+        track number of the album's first release written, a cover too; the archive's best is
+        599 × 599, so the bar's cover item (600 px) stays unmet, which rule 3 allows.
+      - **C, a 300 px cover:** replaced by the release group's 1200 px front (rule 3).
+      - **D, a 3000 px cover:** its own picture shrunk to 1200 px, 162 KB (rule 6; the picture
+        hash of before and after is the same).
+      - **E, an album song with a sampler's cover:** recognised as the sampler's (rule 5), replaced
+        by the album's front; the cover memory names the sampler's title and year for the song
+        view.
+      - Every song recognised by text, its release the album's first (rule 3); a year already in
+        the file was not touched (one differed from MusicBrainz's by a year). Every song one write
+        and one undo step (seven rows); the covers before the app kept for C, D and E.
+      - MusicBrainz answered 500 once and 503 twice (from the PC too at the same time): each run
+        stopped at that song with nothing remembered and the next run went on (rule 9).
+      - **Undo of each kind of write** (song view, "Take back change"): the album cover (A1),
+        tags and cover (B), a cover replaced for its size (C), a shrunk one (D), a wrong one (E):
+        each file byte for byte the copy pushed (SHA-256), its `.lrc` gone, the covers before the
+        app gone with the undo steps (rule 9). A forced run afterwards changed none of them.
+      - **Network log:** the app's sockets (uid 10234 in `/proc/net/tcp*`, read every half second
+        as root) went to `musicbrainz.org` (the same address as `coverartarchive.org`),
+        `lrclib.net`, `archive.org` and its data nodes `dn7*.ca.archive.org` (where the archive
+        redirects), nothing else (SPEC-identify criterion 5; no AcoustID while `lookUp` is not
+        wired). The emulator's `-tcpdump` captured almost nothing with its netsim network, so
+        hosts came from DNS, not from the TLS handshakes, and requests on a kept-alive connection
+        could not be counted.
+      - **Found:** the settings still say "Shown only; the app cannot fill it yet" under title,
+        artist, album, year and track number, and "shown only" under the cover
+        (`settings_sub_later`, `settings_sub_cover`), although the app fills them since
+        pipeline-15: part of app-shell-39.
 - [ ] Before release 3 (cover-3): `Pictures.hash` and `same_picture` over real covers outside
       the repository (fetched to the device or a scratch folder, never committed): one album's
       front at 250, 500 and 1200 px and as a recompressed JPEG count as the same; a sampler's
@@ -2163,6 +2202,13 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       settings' "Download" show no indicator of their own today (the setup has its step dots,
       the scan its wavy line). How far the download is is known (bytes of the file's size), so
       a determinate wavy line in the app's look (SPEC-expressive-look, 6). Spec first.
+- [ ] Explicit songs marked (owner, 2026-12-06: "abchecken, ob ein Song explicit ist und es mit
+      einem E mit diesem Kästchen herum markieren"): find out whether a song is explicit and show
+      the boxed "E" next to it. Not specified. Open points for the interview first: where the
+      fact comes from (the file's own tag: iTunes `rtng` in MP4, `ITUNESADVISORY` and similar in
+      Vorbis comments and ID3; MusicBrainz has no explicit flag for recordings, which is to be
+      checked on the web on the day; the lyrics' words would be a guess), where the "E" shows
+      (list, song view), and whether the app also writes the tag.
 
 ## Backlog from the kickoff
 
