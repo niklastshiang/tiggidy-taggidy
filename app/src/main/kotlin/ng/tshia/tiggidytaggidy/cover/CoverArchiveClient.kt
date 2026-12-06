@@ -16,6 +16,15 @@ sealed interface FrontResult {
     data class TryLater(val reason: String) : FrontResult
 }
 
+/** Where `Coverer` gets fronts; [CoverArchiveClient] is the real one. */
+interface CoverArchive {
+    /** The front for the release group [groupId], else for the release [releaseId]. */
+    fun front(groupId: String, releaseId: String): FrontResult
+
+    /** The 250 px front of the release group [groupId], for comparing a cover. */
+    fun small(groupId: String): FrontResult
+}
+
 /**
  * Fetches fronts from the Cover Art Archive (SPEC-cover rules 4, 5 and 10): the release group's
  * `front-1200`, else the release's; when the 1200 thumbnail is missing at archive.org (the
@@ -26,10 +35,10 @@ class CoverArchiveClient(
     private val http: PictureHttp,
     private val userAgent: String = lrclibUserAgent(),
     private val baseUrl: String = "https://coverartarchive.org",
-) {
+) : CoverArchive {
     /** The front for the release group [groupId], else for the release [releaseId]. */
     @Synchronized
-    fun front(groupId: String, releaseId: String): FrontResult =
+    override fun front(groupId: String, releaseId: String): FrontResult =
         try {
             sized("release-group/$groupId") ?: sized("release/$releaseId") ?: FrontResult.NoneThere
         } catch (stop: Stop) {
@@ -38,7 +47,7 @@ class CoverArchiveClient(
 
     /** The 250 px front of the release group [groupId], for comparing a cover (rule 5). */
     @Synchronized
-    fun small(groupId: String): FrontResult =
+    override fun small(groupId: String): FrontResult =
         try {
             fetch("$baseUrl/release-group/$groupId/front-250")?.let { FrontResult.Found(it) }
                 ?: FrontResult.NoneThere
