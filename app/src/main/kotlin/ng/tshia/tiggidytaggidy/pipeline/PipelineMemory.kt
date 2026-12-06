@@ -307,6 +307,28 @@ class PipelineMemory(private val db: QueueDatabase) {
     }
 
     /**
+     * The app's own write changed [uri] from [before] to [after]: what is remembered for the file
+     * as it was goes along (SPEC-identify rule 8: the app's own writes move the memory).
+     */
+    fun follow(uri: Uri, before: FileStamp, after: FileStamp) {
+        val moved = ContentValues()
+        moved.put("size", after.size)
+        moved.put("date_modified", after.dateModified)
+        moved.put("generation_modified", after.generationModified)
+        db.writableDatabase.update(
+            TABLE,
+            moved,
+            "uri = ? AND size = ? AND date_modified = ? AND generation_modified = ?",
+            arrayOf(
+                uri.toString(),
+                before.size.toString(),
+                before.dateModified.toString(),
+                before.generationModified.toString(),
+            ),
+        )
+    }
+
+    /**
      * The songs waiting for alignment: new songs before existing ones, each the longest waiting
      * first; without [includeBacklog] new songs only (SPEC-pipeline, "For app-shell").
      */

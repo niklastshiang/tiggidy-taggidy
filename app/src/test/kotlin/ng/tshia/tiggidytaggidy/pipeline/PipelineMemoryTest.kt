@@ -497,4 +497,27 @@ class PipelineMemoryTest {
         memory.takeBackAttempt(song(9).uri)
         assertEquals(Memory.New, memory.recall(song(9).uri, stamp))
     }
+
+    @Test
+    fun theAppsOwnWriteOfTagsOrCoverMovesAWaitingSongAndANoLyricsSongAlong() {
+        val waiting = song(1).uri
+        val missing = song(2).uri
+        val written = FileStamp(1_200, 1_700_000_100, 43)
+        memory.remember(waiting, stamp, Memory.Waiting("words"))
+        memory.remember(missing, stamp, Memory.NoLyrics(2u, 20_000))
+        memory.follow(waiting, stamp, written)
+        memory.follow(missing, stamp, written)
+        assertEquals(Memory.Waiting("words"), memory.recall(waiting, written))
+        assertEquals(Memory.NoLyrics(2u, 20_000), memory.recall(missing, written))
+        assertEquals(Memory.New, memory.recall(waiting, stamp))
+    }
+
+    @Test
+    fun aFollowFromAnotherFileThanTheRememberedOneMovesNothing() {
+        val uri = song(1).uri
+        val other = stamp.copy(size = 999)
+        memory.remember(uri, other, Memory.Waiting("words"))
+        memory.follow(uri, stamp, FileStamp(1_200, 1_700_000_100, 43))
+        assertEquals(Memory.Waiting("words"), memory.recall(uri, other))
+    }
 }
