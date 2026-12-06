@@ -9,16 +9,24 @@ Specs approved by the owner on 2026-12-06 ("identify: alles a"; "cover 1a, 2c, 3
 Plan: `tasks/plan.md` (2026-12-06), approved by the owner the same day. Task list and
 order there; what each task found is written here as it is done.
 
-- [ ] Owner: register the application on acoustid.org; its key into `~/.gradle/gradle.properties`
-      as `tiggidy.acoustid.client` (for identify-1 and identify-9 only).
-- [ ] identify-1 waits for the application key above.
+- [x] Owner: register the application on acoustid.org; its key into `~/.gradle/gradle.properties`
+      as `tiggidy.acoustid.client` (2026-12-06; a user key there first, refused with error 4,
+      `invalid_apikey`).
+- [x] identify-1 (2026-12-06): passed, `spikes/chromaprint/RESULTS.md`. 20 of 20 files the app
+      decodes get the same AcoustID answer from `rusty-chromaprint` 0.3.0 over the core's
+      decoding as from `fpcalc` (18 the same top recording, 2 found by neither); our scores are
+      lower by at most 0.016, the lowest 0.964. No AAC file in the owner's music (the one `.m4a`
+      holds Opus): one goes into the real-files check before the release.
+- [ ] identify-9: `rusty-chromaprint` has no licence file, only `license = "MIT"` in its
+      `Cargo.toml`: the app's notices name the crate, its repository and that declaration.
 - [ ] Before release 3 (cover-3): `Pictures.hash` and `same_picture` over real covers outside
       the repository (fetched to the device or a scratch folder, never committed): one album's
       front at 250, 500 and 1200 px and as a recompressed JPEG count as the same; a sampler's
       front and the album's do not. The distances go into SPEC-cover.
 - [ ] With the key (identify-1): one real AcoustID error answer (a lookup without `user` after
       2027-01-01, or a wrong key) checked against `AcoustIdClient`'s `error.code` reading; whether
-      a 429 carries `Retry-After`.
+      a 429 carries `Retry-After`. Half done 2026-12-06: a wrong key answers HTTP 400 with a JSON
+      body whose `error.code` is 4 (identify-1's run read it so); a 429 was not seen.
 - [x] identify-4 (2026-12-06): `parse_recordings` over the saved answers. A release without an
       artist credit of its own is the recording's (all 23 such releases in the answers are).
       The position from `track-offset` is right on vinyl too ("B4" of the 1975 UK vinyl is

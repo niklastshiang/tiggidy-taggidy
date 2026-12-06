@@ -31,10 +31,10 @@ release does not wait for it.
 ## Task List
 
 ### Phase 0: before the code
-- [ ] Owner: register the application on acoustid.org; its key into `~/.gradle/gradle.properties`
+- [x] Owner: register the application on acoustid.org; its key into `~/.gradle/gradle.properties`
       as `tiggidy.acoustid.client` (a secret, CLAUDE.md). Needed for identify-1 and identify-9,
       not for anything else.
-- [ ] identify-1: spike chromaprint: `rusty-chromaprint` 0.3.0 against `fpcalc` over 20 of the
+- [x] identify-1: spike chromaprint: `rusty-chromaprint` 0.3.0 against `fpcalc` over 20 of the
       owner's files (MP3, FLAC, M4A, Opus); passes when AcoustID returns the same top recording
       for both at least 19 times; its licence read from its sources.
       `spikes/chromaprint/RESULTS.md`. Size: S
