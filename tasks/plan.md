@@ -113,7 +113,7 @@ release does not wait for it.
 - [x] app-shell-40: the swipe: `Candidates` (loaded at the first swipe, the order of 12, the same
       picture once), `HorizontalPager`, the picture picker, COV in the browser with its name
       shown, offline and not-recognised lines. Size: L
-- [ ] app-shell-41: the write on leaving (13): written once, nothing after a swipe back, nothing
+- [x] app-shell-41: the write on leaving (13): written once, nothing after a swipe back, nothing
       in the background, the result line in the list. Size: M
 
 ### Checkpoint: Complete

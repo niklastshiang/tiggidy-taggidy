@@ -39,6 +39,7 @@ class OwnersCoverTest {
     private val remembered = mutableListOf<Triple<Uri, FileStamp, CoverRecalled>>()
     private val written = mutableListOf<SongResult>()
     private var answer: WriteResult = WriteResult.WRITTEN
+    private val followed = mutableListOf<Triple<Uri, FileStamp, FileStamp>>()
 
     private val owners =
         OwnersCover(
@@ -51,6 +52,7 @@ class OwnersCoverTest {
             },
             // A picture of 9 is too large: it is made the picture 4.
             prepare = { if (it[0] == 9.toByte()) byteArrayOf(4) else it },
+            follow = { u, b, a -> followed += Triple(u, b, a) },
         )
 
     private fun keep(candidate: Candidate) = runBlocking {
@@ -66,6 +68,16 @@ class OwnersCoverTest {
         assertEquals(uri, kept.single().first)
         assertArrayEquals(current, kept.single().second)
         assertEquals(Triple(uri, after, CoverRecalled.KeptByOwner), remembered.single())
+    }
+
+    @Test
+    fun theOtherMemoriesFollowTheOwnersWriteSoTheJobDoesNotStartOver() {
+        // Lesson of 2026-12-03: the app's own write must not read as a change from outside.
+        keep(Candidate.BeforeApp(byteArrayOf(2)))
+        assertEquals(listOf(Triple(uri, stamp, after)), followed)
+        answer = WriteResult.FAILED
+        keep(Candidate.BeforeApp(byteArrayOf(2)))
+        assertEquals(1, followed.size)
     }
 
     @Test

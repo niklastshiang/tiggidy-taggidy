@@ -30,6 +30,14 @@ order there; what each task found is written here as it is done.
       answer ends the run for now; `MusicBrainzClient.search(clues, heard)` decides from both.
       Not wired yet: the job's `Identifier` has no `lookUp` until app-shell-38 keeps the owner's
       key, so the app still searches by text only.
+- [x] app-shell-41 (2026-12-06), two commits: `OwnersCover` (the archive's 1200 front or the
+      picture, made smaller when too large, the cover before kept, one write with its undo step,
+      then `KeptByOwner`) and the leaving: the shell reports back from a song, the controller
+      writes the candidate shown once when it is a picture, the line "This cover is used when you
+      leave" under the cover, the list's line. **Not tried on the phone:** a write into a real
+      song needs the owner (it changes their file); the line was looked at in a native-graphics
+      picture. **Claude's choices:** the list's line names the song and stays until the next
+      cover write; the reasons' wording.
 - [x] app-shell-40 (2026-12-06), two commits: `CoverCandidates` (the order of rule 12, the same
       picture once by hash, at most 12 from the archive, the 500 px fronts) and the pager in the
       song view (`SongSwipe.kt`): loaded at the first swipe, the name and size under the cover,

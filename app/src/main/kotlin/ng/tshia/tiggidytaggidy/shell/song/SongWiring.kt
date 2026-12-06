@@ -10,19 +10,26 @@ import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.cover.BeforeCovers
+import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.cover.CoverArchiveClient
 import ng.tshia.tiggidytaggidy.cover.CoverCandidates
+import ng.tshia.tiggidytaggidy.cover.CoverChangeNote
+import ng.tshia.tiggidytaggidy.cover.CoverChanges
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.HttpPictureHttp
+import ng.tshia.tiggidytaggidy.cover.OwnersCover
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.UndoSteps
+import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.library.undoTaker
 import ng.tshia.tiggidytaggidy.library.writeGuard
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
@@ -90,7 +97,43 @@ fun songController(
             }
         },
         readPicture = { readPicked(app, it) },
+        keepCover = { candidate -> keepOwnersCover(app, uri, candidate) },
     )
+}
+
+/**
+ * Writes [candidate] as [uri]'s cover in the process's scope (SPEC-cover 13): through the library
+ * and its undo step, then the index learns of it and the list says what became of it.
+ */
+private fun keepOwnersCover(app: Context, uri: Uri, candidate: Candidate) {
+    CoverChanges.scope.launch {
+        val database = QueueDatabase.shared(app)
+        val queue = SongQueue(database)
+        val song = queue.all().firstOrNull { it.uri == uri } ?: return@launch
+        val row = SongIndex(database).get(uri) ?: return@launch
+        val library = MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))
+        val current = LibraryCoverSource(library).cover(song)
+        val owners =
+            OwnersCover(
+                CoverArchiveClient(HttpPictureHttp()),
+                BeforeCovers(File(app.filesDir, "covers/before"))::keep,
+                CoverMemory(database)::remember,
+                write = { result ->
+                    val outcome = library.write(listOf(result))
+                    (outcome.results[uri] ?: WriteResult.FAILED) to outcome.after[uri]
+                },
+                follow = { song, before, after ->
+                    PipelineMemory(database).follow(song, before, after)
+                    IdentityMemory(database).follow(song, before, after)
+                },
+            )
+        val change = owners.keep(song, row.stamp, current, candidate) ?: return@launch
+        songIndexer(app).update(song)
+        RunSignal.emit()
+        CoverChanges.tell(
+            CoverChangeNote(row.title?.takeIf { it.isNotBlank() } ?: row.displayName, change),
+        )
+    }
 }
 
 /** A picture the owner picked, at most as large as a download may be (SPEC-cover 10). */
@@ -120,6 +163,15 @@ fun songUndo(context: Context): SongUndo {
 /** Holds the screen's [SongController] across a turn of the screen; one song at a time. */
 class SongViewModel(application: Application) : AndroidViewModel(application) {
     private var current: Pair<Uri, SongController>? = null
+
+    /**
+     * The owner leaves the view of [uri]: its controller writes the cover shown and is dropped, so
+     * the song opened again starts with its file's cover.
+     */
+    fun leave(uri: Uri) {
+        current?.takeIf { it.first == uri }?.second?.leave()
+        current = null
+    }
 
     /** The controller of [uri]; the one of the song before is dropped. */
     fun controller(uri: Uri): SongController {

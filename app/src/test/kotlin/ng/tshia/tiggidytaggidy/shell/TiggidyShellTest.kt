@@ -37,6 +37,8 @@ import org.robolectric.annotation.Config
 class TiggidyShellTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
+    private val left = mutableListOf<Destination.Song>()
+
     private fun show(navigator: Navigator) = compose.setContent {
         TiggidyShell(
             navigator,
@@ -44,7 +46,21 @@ class TiggidyShellTest {
             list = { Text("the list") },
             song = { destination, _ -> Text("a song: ${destination.uri}") },
             settings = { Text("the settings") },
+            onLeave = { left += it },
         )
+    }
+
+    @Test
+    fun backFromASongSaysTheSongWasLeftAndBackFromElsewhereDoesNot() {
+        val song = Destination.Song("content://x/1".toUri())
+        val navigator = Navigator(listOf(Destination.List, song, Destination.Settings))
+        show(navigator)
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithText("a song: content://x/1").assertExists()
+        assertEquals(emptyList<Destination.Song>(), left)
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithText("the list").assertExists()
+        assertEquals(listOf(song), left)
     }
 
     @Test

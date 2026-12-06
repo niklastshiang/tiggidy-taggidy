@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.list
 
 import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.cover.CoverChangeNote
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
@@ -83,6 +84,8 @@ data class ListState(
     val lastRunSongs: Int = 0,
     /** What became of the last "Take back the last run" on this screen; null before the first. */
     val lastRunResult: LastRunResult? = null,
+    /** What became of the last cover the owner chose in a song's view (SPEC-cover 13). */
+    val coverChange: CoverChangeNote? = null,
 )
 
 /** [takenBack] songs are what they were before the last run, [not] could not be taken back. */

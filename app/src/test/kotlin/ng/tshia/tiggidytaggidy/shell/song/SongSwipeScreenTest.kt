@@ -155,4 +155,16 @@ class SongSwipeScreenTest {
         swipe.value = SwipeView(pages.take(1) + pages.takeLast(2), ArchiveNote.NOT_RECOGNISED)
         compose.onNodeWithText("Not recognised, so no covers from the archive").assertExists()
     }
+
+    @Test
+    fun anotherCoverShownSaysItIsUsedWhenTheOwnerLeaves() {
+        swipe.value = SwipeView(pages, null)
+        show()
+        compose.onNodeWithText("This cover is used when you leave").assertDoesNotExist()
+        swipeTo(2)
+        compose.onNodeWithText("This cover is used when you leave").assertExists()
+        // A tile is no cover.
+        swipeTo(2)
+        compose.onNodeWithText("This cover is used when you leave").assertDoesNotExist()
+    }
 }

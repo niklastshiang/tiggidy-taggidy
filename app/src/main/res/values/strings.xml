@@ -303,6 +303,16 @@
     <string name="song_fact_unknown">—</string>
     <string name="song_channels_mono">1 (mono)</string>
     <string name="song_channels_stereo">2 (stereo)</string>
+    <string name="song_swipe_used">This cover is used when you leave</string>
+    <string name="cover_change_done">%1$s: cover changed</string>
+    <string name="cover_change_not">%1$s: the cover could not be written: %2$s</string>
+    <string name="cover_change_why_picture">the picture could not be fetched or read</string>
+    <string name="cover_change_why_changed">the file changed in the meantime</string>
+    <string name="cover_change_why_gone">the file is gone</string>
+    <string name="cover_change_why_refused">write access was not granted</string>
+    <string name="cover_change_why_failed">the write failed and the file was put back as it was</string>
+    <string name="cover_change_why_room">there is not enough room, or the song is busy; try again later</string>
+    <string name="cover_change_why_unsupported">this kind of file cannot take it</string>
     <string name="song_swipe_in_file">In the file</string>
     <string name="song_swipe_no_cover">No cover</string>
     <string name="song_swipe_before">Before the app</string>

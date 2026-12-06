@@ -13,6 +13,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.cover.CoverChange
+import ng.tshia.tiggidytaggidy.cover.CoverChangeNote
+import ng.tshia.tiggidytaggidy.cover.NotWrittenWhy
 
 /**
  * What "Take back the last run" asks before it starts (SPEC-undo, 11): how many [songs] go back and
@@ -55,6 +58,39 @@ internal fun LastRunLine(result: LastRunResult) {
             } else {
                 MaterialTheme.colorScheme.error
             },
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+    )
+}
+
+/** The one line of the owner's last cover change (SPEC-cover 13). */
+@Composable
+internal fun CoverChangeLine(note: CoverChangeNote) {
+    val change = note.change
+    Text(
+        when (change) {
+            CoverChange.Changed -> stringResource(R.string.cover_change_done, note.song)
+            is CoverChange.NotWritten ->
+                stringResource(
+                    R.string.cover_change_not,
+                    note.song,
+                    stringResource(
+                        when (change.why) {
+                            NotWrittenWhy.NO_PICTURE -> R.string.cover_change_why_picture
+                            NotWrittenWhy.CHANGED -> R.string.cover_change_why_changed
+                            NotWrittenWhy.GONE -> R.string.cover_change_why_gone
+                            NotWrittenWhy.REFUSED -> R.string.cover_change_why_refused
+                            NotWrittenWhy.FAILED -> R.string.cover_change_why_failed
+                            NotWrittenWhy.NO_ROOM -> R.string.cover_change_why_room
+                            NotWrittenWhy.UNSUPPORTED -> R.string.cover_change_why_unsupported
+                        },
+                    ),
+                )
+        },
+        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 12.dp),
+        color =
+            if (change is CoverChange.Changed) MaterialTheme.colorScheme.onSurfaceVariant
+            else MaterialTheme.colorScheme.error,
         fontSize = 14.sp,
         lineHeight = 20.sp,
     )

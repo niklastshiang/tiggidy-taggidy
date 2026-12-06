@@ -81,6 +81,8 @@ fun TiggidyShell(
     song: @Composable (Destination.Song, onTop: Boolean) -> Unit,
     settings: @Composable (onTop: Boolean) -> Unit,
     flight: CoverFlight = remember { CoverFlight() },
+    /** A song's view is left by back (not by the app going to the background, SPEC-cover 13). */
+    onLeave: (Destination.Song) -> Unit = {},
 ) {
     val motion = remember { BackMotion() }
     val jobs = remember { BackJobs() }
@@ -121,6 +123,7 @@ fun TiggidyShell(
             // The song's cover goes back into its row with the exit, as one movement.
             leaving?.let { flight.startReturn(it.uri, motionAllowed(context)) }
             motion.commit()
+            leaving?.let(onLeave)
             navigator.back()
             motion.reset()
         } finally {

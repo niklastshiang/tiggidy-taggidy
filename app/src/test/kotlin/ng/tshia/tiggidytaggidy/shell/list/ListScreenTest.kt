@@ -26,6 +26,9 @@ import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.YearMonth
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.cover.CoverChange
+import ng.tshia.tiggidytaggidy.cover.CoverChangeNote
+import ng.tshia.tiggidytaggidy.cover.NotWrittenWhy
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.clickTopLeft
@@ -849,5 +852,37 @@ class ListScreenTest {
         show(mainState().copy(progress = null, newSongs = emptyList(), existing = existing))
         assertEquals(16.sp, sizeOf("Old one"))
         assertEquals(18.sp, sizeOf("This week"))
+    }
+
+    @Test
+    fun theOwnersCoverChangeIsOneLine() {
+        show(
+            mainState()
+                .copy(
+                    progress = null,
+                    coverChange = CoverChangeNote("Gravity", CoverChange.Changed),
+                ),
+        )
+        compose.onNodeWithText("Gravity: cover changed").assertExists()
+    }
+
+    @Test
+    fun aCoverThatCouldNotBeWrittenSaysWhy() {
+        show(
+            mainState()
+                .copy(
+                    progress = null,
+                    coverChange =
+                        CoverChangeNote(
+                            "Gravity",
+                            CoverChange.NotWritten(NotWrittenWhy.CHANGED),
+                        ),
+                ),
+        )
+        compose
+            .onNodeWithText(
+                "Gravity: the cover could not be written: the file changed in the meantime",
+            )
+            .assertExists()
     }
 }

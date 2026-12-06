@@ -69,6 +69,7 @@ class MainActivity : ComponentActivity() {
                             onTop = onTop,
                         )
                     },
+                    onLeave = { songs.leave(it.uri) },
                     settings = { onTop ->
                         SettingsRoute(
                             settings.controller,

@@ -42,6 +42,11 @@ class OwnersCover(
     /** Writes one song; its result and the stamp after the write, when there is one. */
     private val write: suspend (SongResult) -> Pair<WriteResult, FileStamp?>,
     private val prepare: (ByteArray) -> ByteArray? = ::prepared,
+    /**
+     * Moves `pipeline`'s and `identify`'s memories to the stamp after the write (SPEC-identify 8),
+     * so the app's own write does not make the job start over.
+     */
+    private val follow: (Uri, FileStamp, FileStamp) -> Unit = { _, _, _ -> },
 ) {
     /** Writes [candidate] as [song]'s cover; null when it is no picture (a tile). */
     suspend fun keep(
@@ -66,7 +71,10 @@ class OwnersCover(
         val (result, after) =
             write(SongResult(song, stamp, songEdit(null, null, bytes), cover = bytes))
         if (result != WriteResult.WRITTEN) return CoverChange.NotWritten(why(result))
-        after?.let { remember(song.uri, it, CoverRecalled.KeptByOwner) }
+        after?.let {
+            follow(song.uri, stamp, it)
+            remember(song.uri, it, CoverRecalled.KeptByOwner)
+        }
         return CoverChange.Changed
     }
 

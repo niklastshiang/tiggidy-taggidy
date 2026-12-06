@@ -197,6 +197,30 @@ internal fun SwipeLabel(state: SongState, swipe: SwipeView?, current: Int) {
         }
         swipe?.let { Dots(it.pages.size, current) }
     }
+    if (current != 0 && page?.candidate?.isPicture == true) {
+        Row(
+            Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)
+                .fillMaxWidth()
+                .background(colors.primary, RoundedCornerShape(20.dp))
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_swipe_leave),
+                contentDescription = null,
+                Modifier.size(20.dp),
+                tint = colors.onPrimary,
+            )
+            Text(
+                stringResource(R.string.song_swipe_used),
+                color = colors.onPrimary,
+                fontSize = 15.sp,
+                lineHeight = 20.sp,
+                fontWeight = FontWeight(600),
+            )
+        }
+    }
     swipe?.note?.let { note ->
         val tiggidy = LocalTiggidyColors.current
         Row(

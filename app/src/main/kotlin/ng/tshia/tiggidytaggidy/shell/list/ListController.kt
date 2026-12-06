@@ -10,12 +10,15 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
+import ng.tshia.tiggidytaggidy.cover.CoverChangeNote
+import ng.tshia.tiggidytaggidy.cover.CoverChanges
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
@@ -64,6 +67,8 @@ class ListController(
     recordRefusal: (SetupStep) -> Unit,
     private val runs: Flow<Unit> = RunSignal.ended,
     private val takeBackLastRun: suspend () -> LastRunResult = { LastRunResult(0, 0) },
+    /** The owner's last cover change in a song's view (SPEC-cover 13). */
+    private val coverChanges: StateFlow<CoverChangeNote?> = CoverChanges.last,
 ) {
     private val lastRun = MutableStateFlow<LastRunResult?>(null)
 
@@ -100,6 +105,7 @@ class ListController(
         }
         // A finished run: a plain rebuild, no scan; the run's row listener refreshed the index.
         scope.launch { runs.collect { reload() } }
+        scope.launch { coverChanges.drop(1).collect { reload() } }
     }
 
     /** Builds the state again, soon. */
@@ -170,19 +176,21 @@ class ListController(
     }
 
     private fun build(): ListState =
-        builder.build(
-            ListInput(
-                songs = sources.songs(),
-                queued = sources.queued(),
-                settings = sources.settings(),
-                steps = sources.steps(),
-                aligning = aligning.value,
-                onlyMissing = onlyMissing.value,
-                existingFolded = fold.existingFolded,
-                toCheck = sources.toCheck(),
-                storageShort = sources.storageShort(),
-                lastRunSongs = sources.lastRunSongs(),
-                lastRunResult = lastRun.value,
-            ),
-        )
+        builder
+            .build(
+                ListInput(
+                    songs = sources.songs(),
+                    queued = sources.queued(),
+                    settings = sources.settings(),
+                    steps = sources.steps(),
+                    aligning = aligning.value,
+                    onlyMissing = onlyMissing.value,
+                    existingFolded = fold.existingFolded,
+                    toCheck = sources.toCheck(),
+                    storageShort = sources.storageShort(),
+                    lastRunSongs = sources.lastRunSongs(),
+                    lastRunResult = lastRun.value,
+                ),
+            )
+            .copy(coverChange = coverChanges.value)
 }

@@ -50,6 +50,7 @@ class SongSwipeTest {
             null,
         )
     private val picked = mutableMapOf<Uri, ByteArray>()
+    private val kept = mutableListOf<Candidate>()
 
     private val controller by lazy {
         SongController(
@@ -71,6 +72,7 @@ class SongSwipeTest {
             },
             readPicture = { picked[it] },
             pictureSize = { CoverSize(it[0] * 100, it[0] * 100) },
+            keepCover = { kept += it },
         )
     }
 
@@ -157,5 +159,30 @@ class SongSwipeTest {
         controller.loadSwipe(1080)
         controller.picked(Uri.parse("content://media/picker/gone"), 1080)
         assertEquals(5, controller.swipe.value!!.pages.size)
+    }
+
+    @Test
+    fun leavingWithAnotherCoverShownKeepsItOnce() {
+        controller.show(1080)
+        controller.loadSwipe(1080)
+        controller.settle(2)
+        controller.leave()
+        controller.leave()
+        assertEquals(1, kept.size)
+        assertTrue(kept.single() is Candidate.FromArchive)
+    }
+
+    @Test
+    fun leavingWithTheFilesCoverATileOrNoSwipeKeepsNothing() {
+        controller.show(1080)
+        controller.leave()
+        controller.loadSwipe(1080)
+        // Swiped to another cover and back again.
+        controller.settle(1)
+        controller.settle(0)
+        controller.leave()
+        controller.settle(3)
+        controller.leave()
+        assertEquals(emptyList<Candidate>(), kept)
     }
 }

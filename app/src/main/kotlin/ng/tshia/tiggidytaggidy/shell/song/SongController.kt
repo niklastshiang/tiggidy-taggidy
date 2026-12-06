@@ -64,6 +64,8 @@ class SongController(
     private val readPicture: (Uri) -> ByteArray? = { null },
     /** A picture's size; null when it cannot be read. */
     private val pictureSize: (ByteArray) -> CoverSize? = ::sizeOfPicture,
+    /** Writes the cover the owner left the view with, beyond the view's life (SPEC-cover 13). */
+    private val keepCover: (Candidate) -> Unit = {},
 ) {
     /** True while this song is the one being aligned (SPEC-expressive-look, 6). */
     val beingAligned: StateFlow<Boolean> =
@@ -148,6 +150,8 @@ class SongController(
     private var swipeAsked = false
     private var fileHue: Int? = null
     private var settling: Job? = null
+    private var shownPage = 0
+    private var left = false
 
     /** The swipe's pages; null until the first swipe has loaded them (SPEC-cover 12). */
     val swipe: StateFlow<SwipeView?> = swiping
@@ -173,6 +177,7 @@ class SongController(
     /** The swipe settled on page [index]: the view takes its colours (expressive-look 15). */
     fun settle(index: Int) {
         val page = swiping.value?.pages?.getOrNull(index) ?: return
+        shownPage = index
         settling?.cancel()
         settling = scope.launch {
             tone.value =
@@ -182,6 +187,17 @@ class SongController(
                     else -> withContext(io) { hueOf(page.image) }
                 }
         }
+    }
+
+    /**
+     * The owner leaves the view (back to the list): the candidate shown, when it is a picture other
+     * than the file's cover, is written, once. Not called when the app goes to the background.
+     */
+    fun leave() {
+        if (left) return
+        left = true
+        val candidate = swiping.value?.pages?.getOrNull(shownPage)?.candidate ?: return
+        if (candidate.isPicture) keepCover(candidate)
     }
 
     /**
@@ -250,3 +266,8 @@ class SwipeView(val pages: List<SwipePage>, val note: ArchiveNote?)
 
 private fun sizeOfPicture(bytes: ByteArray): CoverSize? =
     Pictures.facts(bytes)?.let { CoverSize(it.width.toInt(), it.height.toInt()) }
+
+/** Whether the candidate is a picture to be written, not a tile. */
+internal val Candidate.isPicture: Boolean
+    get() =
+        this is Candidate.BeforeApp || this is Candidate.FromArchive || this is Candidate.OwnPicture
