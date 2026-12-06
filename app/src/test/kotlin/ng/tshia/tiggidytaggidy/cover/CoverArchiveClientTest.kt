@@ -145,4 +145,15 @@ class CoverArchiveClientTest {
                 .releasePreview("x"),
         )
     }
+
+    @Test
+    fun theFullFrontOfAReleaseIsFetchedForTheOwnersWrite() {
+        val fake =
+            Fake(
+                "$base/release/r/front-1200" to redirect("https://archive.org/r-1200.jpg"),
+                "https://archive.org/r-1200.jpg" to ok(),
+            )
+        assertArrayEquals(picture, (client(fake).full("release/r") as FrontResult.Found).bytes)
+        assertEquals(FrontResult.NoneThere, client(Fake()).full("release-group/none"))
+    }
 }

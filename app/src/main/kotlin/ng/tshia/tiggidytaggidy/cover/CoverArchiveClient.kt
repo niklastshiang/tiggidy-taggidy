@@ -29,6 +29,9 @@ interface CoverArchive {
 
     /** The 500 px front of the release [releaseId], for the swipe (rule 12). */
     fun releasePreview(releaseId: String): FrontResult = FrontResult.NoneThere
+
+    /** The 1200 px front at [path] (`release-group/<id>` or `release/<id>`), to be written. */
+    fun full(path: String): FrontResult = FrontResult.NoneThere
 }
 
 /**
@@ -66,6 +69,14 @@ class CoverArchiveClient(
 
     @Synchronized
     override fun releasePreview(releaseId: String): FrontResult = preview("release/$releaseId")
+
+    @Synchronized
+    override fun full(path: String): FrontResult =
+        try {
+            sized(path) ?: FrontResult.NoneThere
+        } catch (stop: Stop) {
+            FrontResult.TryLater(stop.reason)
+        }
 
     private fun preview(path: String): FrontResult =
         try {
