@@ -260,6 +260,17 @@ class TagsAndCoverTest {
     }
 
     @Test
+    fun anAlbumSongWhoseCoverTheOwnerChoseIsLeftAlone() {
+        // SPEC-cover 13: the job does not change a cover the owner chose, a small one included.
+        val chosen = TestRows.complete(3).copy(cover = CoverInfo(300u, 300u, "image/jpeg"))
+        index[chosen.uri] = chosen
+        covers.remember(chosen.uri, chosen.stamp, CoverRecalled.KeptByOwner)
+        extras.written(song, stamp, after, ExtrasFound.Write(null, front, null, listOf(chosen.uri)))
+        assertTrue(requeued.isEmpty())
+        assertEquals(CoverRecalled.KeptByOwner, covers.recall(chosen.uri, chosen.stamp))
+    }
+
+    @Test
     fun aWriteWithoutACoverMovesTheMemoriesAndRequeuesNothing() {
         identities.remember(song.uri, stamp, Recalled.Found(identity))
         covers.remember(song.uri, stamp, CoverRecalled.FromAnotherRelease("Hits (1999)"))

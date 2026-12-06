@@ -130,6 +130,8 @@ class TagsAndCover(
         for (other in found.album) {
             val row = indexed(other) ?: continue
             if (hasGoodCover(row)) continue
+            // A cover the owner chose stays theirs (SPEC-cover 13).
+            if (covers.recall(other, row.stamp) == CoverRecalled.KeptByOwner) continue
             covers.forget(other)
             requeue(other)
         }
