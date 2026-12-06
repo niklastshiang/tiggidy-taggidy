@@ -1,0 +1,53 @@
+package ng.tshia.tiggidytaggidy.pipeline
+
+import android.net.Uri
+import ng.tshia.tiggidytaggidy.core.BasicTags
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.Song
+
+/**
+ * What `identify` and `cover` add to a song's one write (SPEC-identify "pipeline", SPEC-cover rule
+ * 8). The job asks in two steps: [read] while the song is open, [PendingExtras.find] after the
+ * lyrics step (lyrics, then `Identifier`, then `Coverer`); [written] once the song's write went
+ * through.
+ */
+interface SongExtras {
+    /**
+     * Reads what is needed of [song], open as [fd] with [stamp]; null when nothing on the bar is
+     * theirs to fill for this song.
+     */
+    fun read(song: Song, stamp: FileStamp, fd: Int): PendingExtras?
+
+    /**
+     * The app's own write of [song] went through: the file went from [before] to [after] (null: the
+     * media index did not say); [found] is what the write carried of the extras (null: the lyrics
+     * only).
+     */
+    fun written(song: Song, before: FileStamp, after: FileStamp?, found: ExtrasFound.Write?)
+}
+
+/** What [SongExtras.read] leaves for after the lyrics step. */
+fun interface PendingExtras {
+    /** Asks the services; what to write. */
+    fun find(): ExtrasFound
+}
+
+/** What the extras found for a song. */
+sealed interface ExtrasFound {
+    /** Nothing to write. */
+    data object Nothing : ExtrasFound
+
+    /**
+     * Write [basic] and [cover] (either may be null); [replaced] names the release of a wrong
+     * cover; [album] are the album's other songs (SPEC-cover rule 4).
+     */
+    class Write(
+        val basic: BasicTags?,
+        val cover: ByteArray?,
+        val replaced: String?,
+        val album: List<Uri>,
+    ) : ExtrasFound
+
+    /** No answer now; the run stops handing over songs. */
+    data class TryLater(val reason: String) : ExtrasFound
+}

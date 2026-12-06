@@ -1,0 +1,206 @@
+package ng.tshia.tiggidytaggidy.pipeline
+
+import android.content.Context
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.core.BasicTags
+import ng.tshia.tiggidytaggidy.core.Found
+import ng.tshia.tiggidytaggidy.core.LyricsState
+import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.core.SongTags
+import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.Library
+import ng.tshia.tiggidytaggidy.library.OpenedSong
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.SinkResult
+import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SongResult
+import ng.tshia.tiggidytaggidy.library.WriteOutcome
+import ng.tshia.tiggidytaggidy.library.WriteResult
+import ng.tshia.tiggidytaggidy.lyrics.LookupResult
+import org.junit.After
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+/** The job's one write per song with what `identify` and `cover` found (SPEC-cover rule 8). */
+@RunWith(RobolectricTestRunner::class)
+class PipelineExtrasTest {
+    @get:Rule val folder = TemporaryFolder()
+
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val name = "extras-test-${System.nanoTime()}.db"
+    private lateinit var db: QueueDatabase
+    private lateinit var memory: PipelineMemory
+    private val before = FileStamp(10, 20, 30)
+    private val after = FileStamp(11, 21, 31)
+    private val song =
+        Song(Uri.parse("content://media/external/audio/media/7"), "Download/", "a.mp3", "", 1, 1)
+    private val lines = listOf(TimedLine(1_000u, "one"), TimedLine(2_000u, "two"))
+    private val basic = BasicTags(null, null, "LP", 1990u, 3u)
+    private val cover = byteArrayOf(1, 2, 3)
+
+    private inner class Files : Library {
+        var stamp = before
+        var result = WriteResult.WRITTEN
+        val batches = mutableListOf<SongResult>()
+
+        override fun openForReading(song: Song): OpenedSong {
+            val file = File(folder.root, "song.mp3").apply { writeBytes(byteArrayOf(1)) }
+            val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+            return OpenedSong(song, descriptor, stamp)
+        }
+
+        override suspend fun write(batch: List<SongResult>): WriteOutcome {
+            batches += batch
+            if (result != WriteResult.WRITTEN) return WriteOutcome(mapOf(song.uri to result))
+            stamp = after
+            return WriteOutcome(mapOf(song.uri to result), after = mapOf(song.uri to after))
+        }
+    }
+
+    private inner class Extras : SongExtras {
+        var found: ExtrasFound = ExtrasFound.Write(basic, cover, null, emptyList())
+        var wanted = true
+        val written = mutableListOf<Triple<FileStamp, FileStamp?, ExtrasFound.Write?>>()
+        var asked = 0
+
+        override fun read(song: Song, stamp: FileStamp, fd: Int): PendingExtras? =
+            if (!wanted) {
+                null
+            } else {
+                PendingExtras {
+                    asked++
+                    found
+                }
+            }
+
+        override fun written(
+            song: Song,
+            before: FileStamp,
+            after: FileStamp?,
+            found: ExtrasFound.Write?,
+        ) {
+            written += Triple(before, after, found)
+        }
+    }
+
+    private lateinit var files: Files
+    private val extras = Extras()
+    private var answer: LookupResult = LookupResult.Answer(Found.NotFound)
+    private var lyricsWanted = true
+    private var asked = 0
+
+    @Before
+    fun open() {
+        db = QueueDatabase(context, name)
+        memory = PipelineMemory(db)
+        files = Files()
+    }
+
+    @After
+    fun cleanUp() {
+        db.close()
+        context.deleteDatabase(name)
+    }
+
+    private fun tags() = SongTags("Song", "Band", null, 200_000u, LyricsState(null, null, false))
+
+    private fun pipeline() =
+        Pipeline(
+            files,
+            { _, _, _, _ ->
+                asked++
+                answer
+            },
+            memory,
+            readTags = { tags() },
+            today = { 20_000 },
+            lyricsWanted = { lyricsWanted },
+            extras = extras,
+        )
+
+    private fun process() = runBlocking { pipeline().process(song) }
+
+    @Test
+    fun lyricsTagsAndCoverGoInOneWrite() {
+        answer = LookupResult.Answer(Found.Synced(lines))
+        assertEquals(SinkResult.DONE, process())
+        val write = files.batches.single()
+        assertEquals(lines, write.lyrics)
+        assertEquals(basic, write.basic)
+        assertArrayEquals(cover, write.cover)
+        val (from, to, found) = extras.written.single()
+        assertEquals(before, from)
+        assertEquals(after, to)
+        assertArrayEquals(cover, found?.cover)
+    }
+
+    @Test
+    fun aSongWithoutLyricsFoundStillGetsItsTagsAndCoverAndKeepsItsMemory() {
+        assertEquals(SinkResult.SKIPPED, process())
+        val write = files.batches.single()
+        assertNull(write.lyrics)
+        assertEquals(basic, write.basic)
+        assertEquals(Memory.NoLyrics(1u, 20_000), memory.recall(song.uri, after))
+    }
+
+    @Test
+    fun lyricsAloneAreWrittenAndTheExtrasMemoryFollows() {
+        answer = LookupResult.Answer(Found.Synced(lines))
+        extras.found = ExtrasFound.Nothing
+        assertEquals(SinkResult.DONE, process())
+        assertNull(files.batches.single().basic)
+        assertEquals(Triple(before, after, null), extras.written.single())
+    }
+
+    @Test
+    fun nothingToWriteWritesNothing() {
+        extras.found = ExtrasFound.Nothing
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(emptyList<SongResult>(), files.batches)
+        assertEquals(emptyList<Any>(), extras.written)
+    }
+
+    @Test
+    fun noAnswerFromIdentifyOrCoverEndsTheRunWithoutAWrite() {
+        answer = LookupResult.Answer(Found.Synced(lines))
+        extras.found = ExtrasFound.TryLater("HTTP 503")
+        assertEquals(SinkResult.NOT_READY, process())
+        assertEquals(emptyList<SongResult>(), files.batches)
+    }
+
+    @Test
+    fun withLyricsOffTheBarTheTagsAndCoverAreStillWorkedOnWithoutALookup() {
+        lyricsWanted = false
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(0, asked)
+        assertEquals(basic, files.batches.single().basic)
+        assertNull(files.batches.single().lyrics)
+    }
+
+    @Test
+    fun lyricsAreAskedForBeforeTheExtras() {
+        answer = LookupResult.TryLater("HTTP 503")
+        assertEquals(SinkResult.NOT_READY, process())
+        assertEquals(0, extras.asked)
+    }
+
+    @Test
+    fun aFailedWriteOfTheExtrasIsRememberedAsFailed() {
+        files.result = WriteResult.FAILED
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.Failed, memory.recall(song.uri, before))
+        assertEquals(emptyList<Any>(), extras.written)
+    }
+}

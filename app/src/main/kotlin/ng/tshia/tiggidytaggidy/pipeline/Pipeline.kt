@@ -23,7 +23,7 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
 import ng.tshia.tiggidytaggidy.library.SongSink
 import ng.tshia.tiggidytaggidy.library.WriteResult
-import ng.tshia.tiggidytaggidy.library.syncedLyricsEdit
+import ng.tshia.tiggidytaggidy.library.songEdit
 import ng.tshia.tiggidytaggidy.lyrics.LookupResult
 
 /** A lookup at LRCLIB; `LrclibClient::lookup` in the app, a fake in tests. */
@@ -41,6 +41,8 @@ fun interface Lookup {
  * not read: other apps' files are invisible to the app (library-9), and its own exist only next to
  * tags it wrote. What a single song throws is caught for that song, and an attempt is counted in
  * the memory before the step that can fail (SPEC-pipeline, "One song never stops the others").
+ * After the lyrics step, [extras] (`identify` and `cover`) add the basic tags and the cover; what a
+ * run found for a song is one write (SPEC-cover rule 8).
  */
 class Pipeline(
     private val library: Library,
@@ -51,11 +53,14 @@ class Pipeline(
     private val decide: (SongFacts) -> Step = ::nextStep,
     private val lyricsWanted: () -> Boolean = { true },
     private val checkWanted: () -> Boolean = { false },
+    /** What `identify` and `cover` add to the song's write; null: lyrics only. */
+    private val extras: SongExtras? = null,
 ) : SongSink {
 
     override suspend fun process(song: Song): SinkResult {
-        // Lyrics dropped from the bar: no lookup, the memory stays (SPEC-pipeline "For app-shell").
-        if (!lyricsWanted()) return SinkResult.SKIPPED
+        // Lyrics dropped from the bar: no lookup, the memory stays (SPEC-pipeline "For app-shell");
+        // the basic tags and the cover are still worked on, when they are on the bar.
+        if (!lyricsWanted() && extras == null) return SinkResult.SKIPPED
         val opened = open(song) ?: return SinkResult.SKIPPED
         val stamp = opened.stamp
         val result =
@@ -83,11 +88,38 @@ class Pipeline(
 
     /** The job's step for [song], opened as [opened] (closed here); an attempt is counted in it. */
     private suspend fun handle(song: Song, opened: OpenedSong): SinkResult {
-        val (tags, stamp, remembered) =
+        val (tags, stamp, remembered, pending) =
             when (val read = read(song, opened)) {
                 is ReadOutcome.Read -> read
                 is ReadOutcome.Stop -> return read.result
             }
+        val lyrics =
+            if (lyricsWanted()) {
+                lyricsPart(song, tags, stamp, remembered) ?: return SinkResult.NOT_READY
+            } else {
+                LyricsPart(SinkResult.SKIPPED)
+            }
+        // Lyrics, then `Identifier`, then `Coverer` (SPEC-identify "pipeline").
+        val found = pending?.find() ?: ExtrasFound.Nothing
+        if (found is ExtrasFound.TryLater) {
+            Log.i(TAG, "identify or cover: try later (${found.reason}): ${song.displayName}")
+            return SinkResult.NOT_READY
+        }
+        val write = found as? ExtrasFound.Write
+        if (lyrics.lines == null && write == null) return lyrics.result
+        return write(song, stamp, lyrics, write)
+    }
+
+    /**
+     * What the lyrics step comes to for [song]: lines to write, or a result without a write (its
+     * memory already kept); null when LRCLIB gave no answer now.
+     */
+    private fun lyricsPart(
+        song: Song,
+        tags: SongTags,
+        stamp: FileStamp,
+        remembered: Memory,
+    ): LyricsPart? {
         var facts =
             SongFacts(
                 done = lyricsDone(tags.lyrics, null),
@@ -108,7 +140,7 @@ class Pipeline(
                     LookupResult.NoQuery -> facts.copy(canAsk = false)
                     is LookupResult.TryLater -> {
                         Log.i(TAG, "LRCLIB: try later (${answer.reason}): ${song.displayName}")
-                        return SinkResult.NOT_READY
+                        return null
                     }
                 }
             step = decide(facts)
@@ -116,10 +148,26 @@ class Pipeline(
         return carryOut(song, stamp, remembered, step)
     }
 
+    /**
+     * The lyrics step's part of a song's write: [lines] and the `.lrc` [lrc] to write ([checkable]:
+     * LRCLIB's, for a check on the phone), or none and the [result] that stands without a write.
+     */
+    private class LyricsPart(
+        val result: SinkResult,
+        val lines: List<TimedLine>? = null,
+        val lrc: String? = null,
+        val checkable: Boolean = false,
+    )
+
     /** What reading a song before deciding came to. */
     private sealed interface ReadOutcome {
-        /** The tags, the stamp and the memory of the song. */
-        data class Read(val tags: SongTags, val stamp: FileStamp, val memory: Memory) : ReadOutcome
+        /** The tags, the stamp and the memory of the song, and what the extras read of it. */
+        data class Read(
+            val tags: SongTags,
+            val stamp: FileStamp,
+            val memory: Memory,
+            val pending: PendingExtras?,
+        ) : ReadOutcome
 
         /** Nothing to decide; [result] goes back to the run. */
         data class Stop(val result: SinkResult) : ReadOutcome
@@ -157,7 +205,9 @@ class Pipeline(
             return ReadOutcome.Stop(SinkResult.SKIPPED)
         }
         try {
-            ReadOutcome.Read(readTags(it.descriptor.fd), it.stamp, remembered)
+            val tags = readTags(it.descriptor.fd)
+            val pending = extras?.read(song, it.stamp, it.descriptor.fd)
+            ReadOutcome.Read(tags, it.stamp, remembered, pending)
         } catch (e: TagsException) {
             if (e is TagsException.Io) throw e
             Log.i(TAG, "unreadable, left alone until it changes: ${song.displayName}: $e")
@@ -166,60 +216,80 @@ class Pipeline(
         }
     }
 
-    private suspend fun carryOut(
+    private fun carryOut(
         song: Song,
         stamp: FileStamp,
         remembered: Memory,
         step: Step,
-    ): SinkResult =
+    ): LyricsPart =
         when (step) {
             Step.AlreadyDone -> {
                 // A check waiting for the service stays; everything else is over.
                 memory.settle(song.uri, stamp)
-                SinkResult.DONE
+                LyricsPart(SinkResult.DONE)
             }
-            is Step.Write -> write(song, stamp, step.lines, formatLrc(step.lines), checkable = true)
+            is Step.Write ->
+                LyricsPart(SinkResult.DONE, step.lines, formatLrc(step.lines), checkable = true)
             Step.WriteInstrumental -> {
                 val text = instrumentalLrc()
-                write(song, stamp, checkNotNull(parseLrc(text)).lines, text)
+                LyricsPart(SinkResult.DONE, checkNotNull(parseLrc(text)).lines, text)
             }
             is Step.Align -> {
                 memory.remember(song.uri, stamp, Memory.Waiting(step.text))
-                SinkResult.SKIPPED
+                LyricsPart(SinkResult.SKIPPED)
             }
             is Step.NothingFound -> {
                 val misses = (remembered as? Memory.NoLyrics)?.misses ?: 0u
                 memory.remember(song.uri, stamp, Memory.NoLyrics(misses + 1u, today()))
-                SinkResult.SKIPPED
+                LyricsPart(SinkResult.SKIPPED)
             }
             is Step.Skip -> {
                 Log.i(TAG, "${song.displayName}: ${step.reason}")
-                SinkResult.SKIPPED
+                LyricsPart(SinkResult.SKIPPED)
             }
             // nextStep never asks for a second lookup; should it, the song waits for the next run.
-            Step.Lookup -> SinkResult.SKIPPED
+            Step.Lookup -> LyricsPart(SinkResult.SKIPPED)
         }
 
+    /**
+     * The song's one write (SPEC-cover rule 8): the [lyrics]' lines and what the extras found
+     * ([found]). Written, the memories go along with the file: the lyrics memory is done with when
+     * lines were written, else it follows the stamp; the extras learn the new stamp.
+     */
     private suspend fun write(
         song: Song,
         stamp: FileStamp,
-        lines: List<TimedLine>,
-        lrc: String,
-        checkable: Boolean = false,
+        lyrics: LyricsPart,
+        found: ExtrasFound.Write?,
     ): SinkResult {
+        val lines = lyrics.lines
         val outcome =
             library.write(
                 listOf(
-                    SongResult(song, stamp, syncedLyricsEdit(lines), lrc = lrc, lyrics = lines),
+                    SongResult(
+                        song,
+                        stamp,
+                        songEdit(lines, found?.basic, found?.cover),
+                        lrc = lyrics.lrc,
+                        lyrics = lines,
+                        basic = found?.basic,
+                        cover = found?.cover,
+                    ),
                 ),
             )
         val written = outcome.results.getValue(song.uri)
         Log.i(TAG, "${song.displayName}: $written, lrc ${outcome.lrc[song.uri]}")
         return when (written) {
             WriteResult.WRITTEN -> {
-                memory.remember(song.uri, stamp, Memory.New)
-                if (checkable && checkWanted()) rememberCheck(song, lines)
-                SinkResult.DONE
+                val after = outcome.after[song.uri]
+                if (lines != null) {
+                    memory.remember(song.uri, stamp, Memory.New)
+                    if (lyrics.checkable && checkWanted()) rememberCheck(song, lines)
+                } else if (after != null) {
+                    memory.follow(song.uri, stamp, after)
+                }
+                extras?.written(song, stamp, after, found)
+                if (lines != null) SinkResult.DONE else lyrics.result
             }
             WriteResult.CHANGED,
             WriteResult.GONE,
