@@ -303,13 +303,31 @@
     <string name="song_fact_unknown">—</string>
     <string name="song_channels_mono">1 (mono)</string>
     <string name="song_channels_stereo">2 (stereo)</string>
+    <string name="song_fact_by_tags">Recognised by its tags</string>
+    <string name="song_fact_by_sound">Recognised by its sound</string>
+    <string name="song_fact_by_both">Recognised by its sound and its tags</string>
+    <string name="song_fact_musicbrainz">MusicBrainz: %1$s</string>
+    <string name="song_fact_acoustid">AcoustID: %1$s</string>
+    <string name="song_fact_tag_said">%1$s. The title tag said “%2$s”.</string>
+    <string name="song_fact_not_recognised">Not recognised</string>
+    <string name="song_fact_not_recognised_text">No recording at MusicBrainz matches the title, artist and length. Retry asks again.</string>
+    <string name="song_fact_unsure">Not recognised for sure</string>
+    <string name="song_fact_unsure_differ">The sound and the tags name different songs. Nothing was written.</string>
+    <string name="song_fact_unsure_version">A recording matches only without the version in brackets. Nothing was written.</string>
+    <string name="song_fact_unsure_other">Nothing was written.</string>
+    <string name="song_fact_cover_replaced">Cover replaced</string>
+    <string name="song_fact_cover_replaced_text">It was the one of %1$s.</string>
+    <string name="song_fact_cover_from">Cover from %1$s</string>
+    <string name="song_fact_cover_from_text">The archive has no cover for this song’s release, so this one stays.</string>
     <string name="song_deep_check">Damage and upscaled transcodes: not checked yet</string>
 
     <!-- Settings -->
     <string name="settings_bar_title">Your bar</string>
     <string name="settings_bar_hint">What a song needs to count as done. What you switch off is neither counted nor worked on.</string>
     <string name="settings_sub_later">Shown only; the app cannot fill it yet</string>
-    <string name="settings_sub_cover">Square, %1$d px or more · shown only</string>
+    <string name="settings_sub_fills">The app fills it when it is empty</string>
+    <string name="settings_sub_year">The app fills it when it is empty: the album’s year</string>
+    <string name="settings_sub_cover">Square, %1$d px or more · the app finds, replaces and shrinks it</string>
     <string name="settings_sub_subgenre">More exact than “Electronic” · shown only</string>
     <string name="settings_sub_lyrics">Looked up, or timed on the phone</string>
     <string name="settings_sub_quality">Low quality does not meet the bar</string>

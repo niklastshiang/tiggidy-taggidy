@@ -7,6 +7,7 @@ import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.core.Reason
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.Via
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
@@ -73,6 +74,34 @@ data class QualityView(
     val deepCheck: DeepCheck,
 )
 
+/** Why `identify` was unsure of a song (the core's reasons, SPEC-identify rules 2 and 4). */
+enum class UnsureWhy {
+    SOUND_AND_TAGS_DIFFER,
+    ONLY_WITHOUT_VERSION,
+    OTHER,
+}
+
+/**
+ * A line of the card under the bar: how the song was recognised and what happened to its cover
+ * (SPEC-identify, app-shell; SPEC-cover rule 5; drawing `release3/Song.dc.html`).
+ */
+sealed interface SongFact {
+    /** Recognised [via] the tags, the sound or both as [line]; [tagSaid] the title tag it had. */
+    data class Recognised(val via: Via, val line: String, val tagSaid: String? = null) : SongFact
+
+    /** No recording matched. */
+    data object NotRecognised : SongFact
+
+    /** A match was not sure; nothing was written. */
+    data class Unsure(val why: UnsureWhy) : SongFact
+
+    /** The cover was one of another release, [was], and was replaced. */
+    data class CoverReplaced(val was: String) : SongFact
+
+    /** The cover is one of another release, [release]; the archive has none for the right one. */
+    data class CoverFromAnother(val release: String) : SongFact
+}
+
 /** The cover's size in pixels, as the tags report it. */
 data class CoverSize(val width: Int, val height: Int)
 
@@ -100,4 +129,6 @@ data class SongState(
      * when there is nothing to take back (SPEC-undo, 10).
      */
     val undoWrittenAt: Long? = null,
+    /** The card under the bar; empty when `identify` and `cover` have not seen the song. */
+    val facts: List<SongFact> = emptyList(),
 )

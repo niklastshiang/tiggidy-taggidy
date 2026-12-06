@@ -3,8 +3,12 @@ package ng.tshia.tiggidytaggidy.shell.song
 import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Codec
+import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.core.Via
 import ng.tshia.tiggidytaggidy.core.qualityVerdict
+import ng.tshia.tiggidytaggidy.cover.CoverRecalled
+import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Song
@@ -25,6 +29,10 @@ class SongStateBuilder(
     private val takenBack: (Uri, FileStamp) -> Boolean = { _, _ -> false },
     /** When the newest write of a song that can be taken back was made, or null. */
     private val undoWrittenAt: (Uri) -> Long? = { null },
+    /** What `identify` remembers of the song as the file is. */
+    private val identity: (Uri, FileStamp) -> Recalled = { _, _ -> Recalled.New },
+    /** What `cover` remembers of the song as the file is. */
+    private val cover: (Uri, FileStamp) -> CoverRecalled = { _, _ -> CoverRecalled.New },
     private val recall: (Uri, FileStamp) -> Memory,
 ) {
 
@@ -101,8 +109,44 @@ class SongStateBuilder(
                     line is LyricsLine.Failed ||
                     line is LyricsLine.TakenBack,
             undoWrittenAt = undoWrittenAt(row.uri),
+            facts = facts(row),
         )
     }
+
+    private fun facts(row: IndexedSong): List<SongFact> {
+        val recognition =
+            when (val recalled = identity(row.uri, row.stamp)) {
+                is Recalled.Found -> recognised(recalled.identity, row.title)
+                is Recalled.NotFound -> SongFact.NotRecognised
+                is Recalled.Unsure -> SongFact.Unsure(unsureWhy(recalled.reason))
+                Recalled.New -> null
+            }
+        val coverFact =
+            when (val recalled = cover(row.uri, row.stamp)) {
+                is CoverRecalled.Done -> recalled.replaced?.let { SongFact.CoverReplaced(it) }
+                is CoverRecalled.FromAnotherRelease -> SongFact.CoverFromAnother(recalled.release)
+                else -> null
+            }
+        return listOfNotNull(recognition, coverFact)
+    }
+
+    private fun recognised(identity: Identity, titleTag: String?): SongFact.Recognised {
+        val release = identity.release?.let { r -> r.year?.let { "${r.title} ($it)" } ?: r.title }
+        val line = listOfNotNull(identity.title, identity.artist, release).joinToString(" · ")
+        // A fingerprint is for songs whose tags are wrong: what the title tag said is worth saying.
+        val tagSaid =
+            titleTag
+                ?.takeIf { identity.via == Via.FINGERPRINT && it.isNotBlank() }
+                ?.takeUnless { it.equals(identity.title, ignoreCase = true) }
+        return SongFact.Recognised(identity.via, line, tagSaid)
+    }
+
+    private fun unsureWhy(reason: String): UnsureWhy =
+        when (reason) {
+            SOUND_AND_TAGS_DIFFER -> UnsureWhy.SOUND_AND_TAGS_DIFFER
+            ONLY_WITHOUT_VERSION -> UnsureWhy.ONLY_WITHOUT_VERSION
+            else -> UnsureWhy.OTHER
+        }
 
     private fun qualityLine(row: IndexedSong): QualityLine {
         val file = row.file
@@ -115,3 +159,7 @@ class SongStateBuilder(
         )
     }
 }
+
+/** The core's reasons for `Unsure` (`core/src/identify/choose.rs`), word for word. */
+private const val SOUND_AND_TAGS_DIFFER = "the sound and the tags name different recordings"
+private const val ONLY_WITHOUT_VERSION = "a recording matches only without the version in brackets"

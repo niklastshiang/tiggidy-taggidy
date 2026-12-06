@@ -107,7 +107,7 @@ release does not wait for it.
       hidden without the app's key (a `BuildConfig` field from `tiggidy.acoustid.client`);
       with both keys the job's `Identifier` gets its `lookUp` (`ExtrasWiring`, identify-9); a key entered or changed calls
       `IdentityMemory.newChanceForNotFound` (SPEC-identify rule 8). Size: M
-- [ ] app-shell-39: the song view: how the song was recognised, "Cover replaced: …", "Cover
+- [x] app-shell-39: the song view: how the song was recognised, "Cover replaced: …", "Cover
       from …"; the item "Cover" and the basic tags marked "the app fills it", in the settings'
       sub-lines too (they still say "shown only", emulator checkpoint). Size: S
 - [ ] app-shell-40: the swipe: `Candidates` (loaded at the first swipe, the order of 12, the same

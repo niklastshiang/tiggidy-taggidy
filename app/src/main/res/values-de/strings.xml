@@ -303,13 +303,31 @@
     <string name="song_fact_unknown">—</string>
     <string name="song_channels_mono">1 (Mono)</string>
     <string name="song_channels_stereo">2 (Stereo)</string>
+    <string name="song_fact_by_tags">An den Tags erkannt</string>
+    <string name="song_fact_by_sound">Am Klang erkannt</string>
+    <string name="song_fact_by_both">Am Klang und an den Tags erkannt</string>
+    <string name="song_fact_musicbrainz">MusicBrainz: %1$s</string>
+    <string name="song_fact_acoustid">AcoustID: %1$s</string>
+    <string name="song_fact_tag_said">%1$s. Im Titel-Tag stand „%2$s“.</string>
+    <string name="song_fact_not_recognised">Nicht erkannt</string>
+    <string name="song_fact_not_recognised_text">Keine Aufnahme bei MusicBrainz passt zu Titel, Künstler und Länge. „Nochmal versuchen“ fragt erneut.</string>
+    <string name="song_fact_unsure">Nicht sicher erkannt</string>
+    <string name="song_fact_unsure_differ">Klang und Tags nennen verschiedene Songs. Es wurde nichts geschrieben.</string>
+    <string name="song_fact_unsure_version">Eine Aufnahme passt nur ohne die Version in Klammern. Es wurde nichts geschrieben.</string>
+    <string name="song_fact_unsure_other">Es wurde nichts geschrieben.</string>
+    <string name="song_fact_cover_replaced">Cover ersetzt</string>
+    <string name="song_fact_cover_replaced_text">Es war das von %1$s.</string>
+    <string name="song_fact_cover_from">Cover von %1$s</string>
+    <string name="song_fact_cover_from_text">Das Archiv hat kein Cover für das Release dieses Songs, darum bleibt dieses.</string>
     <string name="song_deep_check">Beschädigung und hochgerechnete Transcodes: noch nicht geprüft</string>
 
     <!-- Settings -->
     <string name="settings_bar_title">Deine Messlatte</string>
     <string name="settings_bar_hint">Was ein Song haben muss, um als fertig zu gelten. Was du ausschaltest, wird weder gezählt noch bearbeitet.</string>
     <string name="settings_sub_later">Nur angezeigt; die App kann es noch nicht ergänzen</string>
-    <string name="settings_sub_cover">Quadratisch, %1$d px oder mehr · nur angezeigt</string>
+    <string name="settings_sub_fills">Die App ergänzt es, wenn es fehlt</string>
+    <string name="settings_sub_year">Die App ergänzt es, wenn es fehlt: das Jahr des Albums</string>
+    <string name="settings_sub_cover">Quadratisch, %1$d px oder mehr · die App sucht, ersetzt und verkleinert es</string>
     <string name="settings_sub_subgenre">Genauer als „Electronic“ · nur angezeigt</string>
     <string name="settings_sub_lyrics">Wird gesucht oder auf dem Handy synchronisiert</string>
     <string name="settings_sub_quality">Niedrige Qualität erfüllt die Messlatte nicht</string>

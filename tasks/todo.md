@@ -30,6 +30,14 @@ order there; what each task found is written here as it is done.
       answer ends the run for now; `MusicBrainzClient.search(clues, heard)` decides from both.
       Not wired yet: the job's `Identifier` has no `lookUp` until app-shell-38 keeps the owner's
       key, so the app still searches by text only.
+- [x] app-shell-39 (2026-12-06): the song view's card of facts under the bar (how the song was
+      recognised, or not, or unsure; "Cover replaced" and "Cover from …") from both memories, and
+      the settings' sub-lines as drawn ("The app fills it when it is empty", in the primary
+      colour). Texts in English and German. **Claude's choices:** the card's texts for "unsure"
+      and "Cover from …", which the drawing does not show ("Not recognised for sure" with the
+      reason; "The archive has no cover for this song's release, so this one stays"); the
+      reason is told by the core's wording, so a new reason shows only "Nothing was written".
+      "Swipe to see it" waits for the swipe (app-shell-40).
 - [x] app-shell-38 (2026-12-06), two commits. The owner's key (`AcoustIdKeys`, the app's private
       "acoustid" preferences) and `AcoustIdLinker`: "Connect AcoustID" keeps `request_link`'s key
       at once as pending and opens the link; `link_status` on coming to the front and every 3 s

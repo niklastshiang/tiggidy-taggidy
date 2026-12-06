@@ -63,6 +63,8 @@ fun songController(
             SongStateBuilder(
                 takenBack = memory::isTakenBack,
                 undoWrittenAt = { UndoSteps(database).newest(it)?.createdAt },
+                identity = IdentityMemory(database)::recall,
+                cover = CoverMemory(database)::recall,
                 recall = memory::recall,
             ),
         covers = LibraryCoverSource(MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))),

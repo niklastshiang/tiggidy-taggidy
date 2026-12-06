@@ -193,7 +193,12 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
   show and deleted with it.
 - **`app-shell`:** the swipe and the write on leaving (12–14), the lines "Cover replaced: …" and
   "Cover from …" in the song view (5), the result line in the list (13), the item "Cover"
-  marked "the app fills it". The swipe uses Compose's own
+  marked "the app fills it". The two lines (app-shell-39) are lines of the song view's card
+  (SPEC-identify, app-shell): "Cover replaced", "It was the one of <release> (<year>)."; and
+  "Cover from <release> (<year>)", "The archive has no cover for this song's release, so this
+  one stays." "Swipe to see it" joins the first with the swipe (app-shell-40). The settings'
+  sub-lines of the basic tags and the cover say the app fills them, in the primary colour. The
+  swipe uses Compose's own
   `HorizontalPager`, no new dependency.
 
 ## Tech Stack

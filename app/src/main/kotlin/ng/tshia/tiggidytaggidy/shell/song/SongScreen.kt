@@ -186,6 +186,7 @@ fun SongScreen(
                     lineHeight = 20.sp,
                 )
             }
+            if (state.facts.isNotEmpty()) FactsCard(state.facts)
             LyricsCard(state, onRetry, beingAligned)
             TagsCard(state)
             UndoCard(state.undoWrittenAt, undoResult, onTakeBack)

@@ -155,8 +155,13 @@ class SettingsScreenTest {
             )) {
             compose.onNodeWithText(name).assertExists()
         }
-        compose.onAllNodesWithText("Shown only; the app cannot fill it yet").assertCountEquals(7)
-        compose.onNodeWithText("Square, 600 px or more · shown only").assertExists()
+        // What the app fills since release 3 says so (drawing `release3/Settings.dc.html`).
+        compose.onAllNodesWithText("The app fills it when it is empty").assertCountEquals(4)
+        compose.onNodeWithText("The app fills it when it is empty: the album’s year").assertExists()
+        compose.onAllNodesWithText("Shown only; the app cannot fill it yet").assertCountEquals(2)
+        compose
+            .onNodeWithText("Square, 600 px or more · the app finds, replaces and shrinks it")
+            .assertExists()
         compose.onNodeWithText("More exact than “Electronic” · shown only").assertExists()
         compose.onNodeWithText("Looked up, or timed on the phone").assertExists()
         compose.onNodeWithText("Low quality does not meet the bar").assertExists()
@@ -204,7 +209,9 @@ class SettingsScreenTest {
     @Test
     fun theCoverSwitchsSubLineFollowsTheChosenSize() {
         show(state(coverQuality = CoverQuality.HUGE))
-        compose.onNodeWithText("Square, 800 px or more · shown only").assertExists()
+        compose
+            .onNodeWithText("Square, 800 px or more · the app finds, replaces and shrinks it")
+            .assertExists()
     }
 
     @Test

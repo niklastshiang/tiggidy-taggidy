@@ -196,6 +196,14 @@ class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): 
 - **`app-shell`:** Settings, a section "AcoustID" (decision 2); the song view names how a song
   was recognised ("Recognised by its tags", "… by its sound", "… by both") or that it was not,
   or that the two disagreed.
+  The view (app-shell-39, drawing `release3/Song.dc.html`): a card between the bar and the
+  lyrics, one line per fact, read from this memory and `cover`'s for the file as it is. Found:
+  "Recognised by its tags / its sound / its sound and its tags" over "MusicBrainz: <title> ·
+  <artist> · <album> (<year>)" ("AcoustID: …" for the sound alone, with "The title tag said
+  “…”" when the tag said something else). Not found: "Not recognised", Retry asks again.
+  Unsure: "Not recognised for sure", with the reason (sound and tags name different songs; a
+  match only without the version in brackets); nothing was written. A song not asked about
+  yet has no card.
   The section (app-shell-38, drawings `docs/drawings/release3/Settings.dc.html` and
   `AcoustId.dc.html`), only in a build with the app's key. Its states, kept in the app's private
   preferences: not connected; waiting (after "Connect AcoustID": `request_link`, the key kept at

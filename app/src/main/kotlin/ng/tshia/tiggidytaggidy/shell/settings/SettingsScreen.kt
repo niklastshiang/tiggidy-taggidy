@@ -130,6 +130,7 @@ fun SettingsScreen(
                     switch.on,
                     onChange = { onBar(switch.item, it) },
                     shape = segmentedShape(index, state.bar.size),
+                    fills = switch.item.isFilled,
                 )
             }
         }
@@ -349,6 +350,8 @@ private fun SwitchRow(
     checked: Boolean,
     onChange: (Boolean) -> Unit,
     shape: Shape? = null,
+    /** The sub-line says the app fills the item: drawn in the primary colour, bolder. */
+    fills: Boolean = false,
 ) {
     val surface =
         if (shape == null) Modifier
@@ -366,9 +369,12 @@ private fun SwitchRow(
             Text(title, fontSize = 16.sp, lineHeight = 22.sp)
             Text(
                 sub,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color =
+                    if (fills) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 12.sp,
                 lineHeight = 16.sp,
+                fontWeight = if (fills) FontWeight(650) else null,
             )
         }
         Switch(checked = checked, onCheckedChange = null)

@@ -17,12 +17,33 @@ import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 internal val BarItem.subLine: Int
     get() =
         when (this) {
+            BarItem.TITLE,
+            BarItem.ARTIST,
+            BarItem.ALBUM,
+            BarItem.TRACK_NUMBER -> R.string.settings_sub_fills
+            BarItem.YEAR -> R.string.settings_sub_year
             BarItem.COVER -> R.string.settings_sub_cover
             BarItem.SUBGENRE -> R.string.settings_sub_subgenre
             BarItem.SYNCED_LYRICS -> R.string.settings_sub_lyrics
             BarItem.QUALITY -> R.string.settings_sub_quality
             else -> R.string.settings_sub_later
         }
+
+/**
+ * Whether the item's sub-line says the app fills it (drawn in the primary colour): the basic tags
+ * and the cover since release 3.
+ */
+internal val BarItem.isFilled: Boolean
+    get() =
+        this in
+            setOf(
+                BarItem.TITLE,
+                BarItem.ARTIST,
+                BarItem.ALBUM,
+                BarItem.YEAR,
+                BarItem.TRACK_NUMBER,
+                BarItem.COVER,
+            )
 
 /** The sub-line of [item]'s switch; the cover's names the minimum size [quality] asks for. */
 @Composable
