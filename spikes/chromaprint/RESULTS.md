@@ -58,7 +58,7 @@ The small differences come from the resampling to 11 025 Hz (`rusty-chromaprint`
   library as a whole LGPL-2.1 because of what it bundles, ADR 0004). MIT fits the app's
   GPL-3.0-or-later. As there is no licence text to ship, the app's notices name the crate, its
   repository and "MIT, as declared in its Cargo.toml" (`tasks/todo.md`).
-- **Dependencies:** `rustfft` 6.2 (the core has 6.4.1, one version) and `rubato` 0.16, which is a
+- **Dependencies:** `rustfft` 6.2 (the core has 6.4.1, one version) and `rubato` 0.16 (0.16.2 in the lock), which is a
   second `rubato` next to the core's 5.1.0 (`cargo-deny` allows several versions). Both MIT or
   Apache-2.0.
 
