@@ -1,0 +1,238 @@
+package ng.tshia.tiggidytaggidy.pipeline
+
+import android.content.Context
+import android.net.Uri
+import java.io.File
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.core.BasicTags
+import ng.tshia.tiggidytaggidy.core.Choice
+import ng.tshia.tiggidytaggidy.core.Codec
+import ng.tshia.tiggidytaggidy.core.CoverInfo
+import ng.tshia.tiggidytaggidy.core.FileFacts
+import ng.tshia.tiggidytaggidy.core.Identity
+import ng.tshia.tiggidytaggidy.core.LyricsState
+import ng.tshia.tiggidytaggidy.core.Release
+import ng.tshia.tiggidytaggidy.core.SongDetails
+import ng.tshia.tiggidytaggidy.core.SongTags
+import ng.tshia.tiggidytaggidy.core.Via
+import ng.tshia.tiggidytaggidy.cover.AlbumSongs
+import ng.tshia.tiggidytaggidy.cover.BeforeCovers
+import ng.tshia.tiggidytaggidy.cover.CoverArchive
+import ng.tshia.tiggidytaggidy.cover.CoverMemory
+import ng.tshia.tiggidytaggidy.cover.CoverRecalled
+import ng.tshia.tiggidytaggidy.cover.Coverer
+import ng.tshia.tiggidytaggidy.cover.FrontResult
+import ng.tshia.tiggidytaggidy.identify.Identifier
+import ng.tshia.tiggidytaggidy.identify.IdentityMemory
+import ng.tshia.tiggidytaggidy.identify.Recalled
+import ng.tshia.tiggidytaggidy.identify.SearchResult
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+import org.junit.After
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+/**
+ * What `identify` and `cover` add to a song's write in the job (SPEC-identify "pipeline",
+ * SPEC-cover rules 4, 8 and 11), with a fake search and archive and the real memories.
+ */
+@RunWith(RobolectricTestRunner::class)
+class TagsAndCoverTest {
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val name = "extras-${System.nanoTime()}.db"
+    private lateinit var db: QueueDatabase
+    private lateinit var identities: IdentityMemory
+    private lateinit var covers: CoverMemory
+    private lateinit var folder: File
+    private val searches = mutableListOf<SearchResult>()
+    private var searched = 0
+    private val fronts = mutableMapOf<String, FrontResult>()
+    private var bar = BarItem.entries.toSet()
+    private var details = details()
+    private var current: ByteArray? = null
+    private val index = mutableMapOf<Uri, IndexedSong>()
+    private val requeued = mutableListOf<Uri>()
+
+    private val song =
+        Song(Uri.parse("content://media/external/audio/media/1"), "Download/", "a.mp3", "", 1, 1)
+    private val stamp = FileStamp(1_000, 1_700_000_000, 42)
+    private val after = FileStamp(1_200, 1_700_000_100, 43)
+    private val identity =
+        Identity("r", "Song", "Band", Release("x", "g", "LP", 1990u, 3u), Via.TEXT, emptyList())
+    private val front = byteArrayOf(1, 2, 3)
+
+    @Before
+    fun open() {
+        db = QueueDatabase(context, name)
+        identities = IdentityMemory(db)
+        covers = CoverMemory(db)
+        folder = File(context.filesDir, "extras-${System.nanoTime()}")
+    }
+
+    @After
+    fun cleanUp() {
+        db.close()
+        context.deleteDatabase(name)
+        folder.deleteRecursively()
+    }
+
+    private fun details(
+        album: String? = null,
+        year: UShort? = null,
+        track: UInt? = null,
+        cover: CoverInfo? = null,
+    ) =
+        SongDetails(
+            tags = SongTags("Song", "Band", album, 200_000u, LyricsState(null, null, false)),
+            albumArtist = null,
+            year = year,
+            trackNumber = track,
+            genre = null,
+            mood = null,
+            bpm = null,
+            cover = cover,
+            file = FileFacts(Codec.MP3, 320u, 44_100u, null, 2u),
+        )
+
+    private val complete = { details("LP", 1990u, 3u, CoverInfo(1200u, 1200u, "image/jpeg")) }
+
+    private val archive =
+        object : CoverArchive {
+            override fun front(groupId: String, releaseId: String) =
+                fronts[groupId] ?: FrontResult.NoneThere
+
+            override fun small(groupId: String) = FrontResult.NoneThere
+        }
+
+    private val extras by lazy {
+        TagsAndCover(
+            identifier =
+                Identifier(
+                    search = {
+                        searched++
+                        searches.removeAt(0)
+                    },
+                    memory = identities,
+                    today = { 20_000 },
+                ),
+            identities = identities,
+            coverer =
+                Coverer(
+                    archive,
+                    covers,
+                    BeforeCovers(folder),
+                    readCover = { null },
+                    minSide = { 600u },
+                    today = { 20_000 },
+                ),
+            covers = covers,
+            albumSongs = AlbumSongs({ index.values.toList() }) { _, _ -> null },
+            indexed = { index[it] },
+            requeue = { requeued += it },
+            bar = { bar },
+            minSide = { 600u },
+            readDetails = { details },
+            readCover = { current },
+        )
+    }
+
+    private fun find(at: FileStamp = stamp) = extras.read(song, at, -1)?.find()
+
+    @Test
+    fun aSongMissingItsAlbumYearAndTrackGetsThemFromItsRelease() {
+        bar = bar - BarItem.COVER
+        searches += SearchResult.Answer(Choice.Match(identity))
+        val found = find() as ExtrasFound.Write
+        assertEquals(BasicTags(null, null, "LP", 1990u, 3u), found.basic)
+        assertNull(found.cover)
+    }
+
+    @Test
+    fun anItemOffTheBarIsNotFilled() {
+        bar = bar - BarItem.COVER - BarItem.YEAR
+        searches += SearchResult.Answer(Choice.Match(identity))
+        assertEquals(BasicTags(null, null, "LP", null, 3u), (find() as ExtrasFound.Write).basic)
+    }
+
+    @Test
+    fun withNoneOfItsItemsOnTheBarASongIsNotSearched() {
+        bar = setOf(BarItem.SYNCED_LYRICS, BarItem.MOOD)
+        assertNull(find())
+        assertEquals(0, searched)
+    }
+
+    @Test
+    fun aCompleteSongWhoseCoverIsDoneIsNotSearched() {
+        details = complete()
+        covers.remember(song.uri, stamp, CoverRecalled.Done(null))
+        assertNull(find())
+        assertEquals(0, searched)
+    }
+
+    @Test
+    fun aCompleteSongWithoutACoverIsSearchedForItsRelease() {
+        details = complete().copy(cover = null)
+        searches += SearchResult.Answer(Choice.Match(identity))
+        fronts["g"] = FrontResult.Found(front)
+        val found = find() as ExtrasFound.Write
+        assertNull(found.basic)
+        assertArrayEquals(front, found.cover)
+    }
+
+    @Test
+    fun noAnswerFromTheSearchIsTryLater() {
+        searches += SearchResult.TryLater("HTTP 503")
+        assertEquals(ExtrasFound.TryLater("HTTP 503"), find())
+    }
+
+    @Test
+    fun theAppsOwnWriteDoesNotMakeTheSongBeWorkedOnAgain() {
+        details = complete().copy(cover = null)
+        searches += SearchResult.Answer(Choice.Match(identity))
+        fronts["g"] = FrontResult.Found(front)
+        val found = find() as ExtrasFound.Write
+        extras.written(song, stamp, after, found)
+        assertEquals(Recalled.Found(identity), identities.recall(song.uri, after))
+        assertEquals(CoverRecalled.Done(null), covers.recall(song.uri, after))
+        details = complete()
+        assertNull(find(after))
+        assertEquals(1, searched)
+    }
+
+    @Test
+    fun afterACoverIsWrittenTheAlbumsSongsWithoutAGoodCoverAreWorkedOnAgain() {
+        val bare = TestRows.complete(2).copy(cover = null)
+        val small = TestRows.complete(3).copy(cover = CoverInfo(300u, 300u, "image/jpeg"))
+        val good = TestRows.complete(4)
+        listOf(bare, small, good).forEach { index[it.uri] = it }
+        covers.remember(bare.uri, bare.stamp, CoverRecalled.NoneFound(1u, 20_000))
+        val found = ExtrasFound.Write(null, front, null, listOf(bare.uri, small.uri, good.uri))
+        extras.written(song, stamp, after, found)
+        assertEquals(listOf(bare.uri, small.uri), requeued)
+        assertEquals(CoverRecalled.New, covers.recall(bare.uri, bare.stamp))
+    }
+
+    @Test
+    fun aWriteWithoutACoverMovesTheMemoriesAndRequeuesNothing() {
+        identities.remember(song.uri, stamp, Recalled.Found(identity))
+        covers.remember(song.uri, stamp, CoverRecalled.FromAnotherRelease("Hits (1999)"))
+        index[TestRows.uri(2)] = TestRows.complete(2).copy(cover = null)
+        extras.written(song, stamp, after, null)
+        assertEquals(Recalled.Found(identity), identities.recall(song.uri, after))
+        assertEquals(
+            CoverRecalled.FromAnotherRelease("Hits (1999)"),
+            covers.recall(song.uri, after),
+        )
+        assertTrue(requeued.isEmpty())
+    }
+}

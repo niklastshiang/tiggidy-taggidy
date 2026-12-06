@@ -17,12 +17,25 @@ class AlbumSongs(
     private val identityOf: (Uri, FileStamp) -> Identity?,
 ) {
     /** The other songs of [song]'s album; [identity] is what `identify` found for [song]. */
-    fun of(song: IndexedSong, identity: Identity?): List<Uri> {
-        val key = albumKey(song.album, song.albumArtist, song.artist) ?: return emptyList()
+    fun of(song: IndexedSong, identity: Identity?): List<Uri> =
+        of(song.uri, song.album, song.albumArtist, song.artist, identity)
+
+    /**
+     * The other songs of the album of [uri], whose tags are (or are about to be) [album],
+     * [albumArtist] and [artist]; [identity] is what `identify` found for it.
+     */
+    fun of(
+        uri: Uri,
+        album: String?,
+        albumArtist: String?,
+        artist: String?,
+        identity: Identity?,
+    ): List<Uri> {
+        val key = albumKey(album, albumArtist, artist) ?: return emptyList()
         val group = identity?.release?.groupId
         return index()
             .filter { other ->
-                other.uri != song.uri &&
+                other.uri != uri &&
                     albumKey(other.album, other.albumArtist, other.artist) == key &&
                     (group == null ||
                         identityOf(other.uri, other.stamp)?.release?.groupId.let {

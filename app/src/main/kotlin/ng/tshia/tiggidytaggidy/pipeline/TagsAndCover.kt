@@ -1,0 +1,165 @@
+package ng.tshia.tiggidytaggidy.pipeline
+
+import android.net.Uri
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.core.BasicTags
+import ng.tshia.tiggidytaggidy.core.Identity
+import ng.tshia.tiggidytaggidy.core.Picture
+import ng.tshia.tiggidytaggidy.core.SongDetails
+import ng.tshia.tiggidytaggidy.core.fillEmpty
+import ng.tshia.tiggidytaggidy.core.isGood
+import ng.tshia.tiggidytaggidy.core.readSongDetails
+import ng.tshia.tiggidytaggidy.cover.AlbumSongs
+import ng.tshia.tiggidytaggidy.cover.CoverMemory
+import ng.tshia.tiggidytaggidy.cover.CoverRecalled
+import ng.tshia.tiggidytaggidy.cover.CoverResult
+import ng.tshia.tiggidytaggidy.cover.Coverer
+import ng.tshia.tiggidytaggidy.identify.Identified
+import ng.tshia.tiggidytaggidy.identify.Identifier
+import ng.tshia.tiggidytaggidy.identify.IdentityMemory
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+
+/**
+ * `identify` and `cover` in the job (SPEC-identify "pipeline", SPEC-cover "pipeline"): a song is
+ * worked on for the items of the [bar] that are theirs, the basic tags only where the file's field
+ * is empty, the cover while its memory asks for it. `Identifier` is asked when a basic tag is
+ * missing or the cover is to be worked on, then `Coverer` with what it found and the album's other
+ * songs ([albumSongs]). After the song's write the memories go along with the file ([written]), and
+ * the album's songs without a good cover are worked on again in the run, their cover memory
+ * forgotten ([requeue]; a deliberate step, not a reaction to a stamp, rule 4). [indexed] gives a
+ * song's row in the index, [minSide] the owner's step.
+ */
+class TagsAndCover(
+    private val identifier: Identifier,
+    private val identities: IdentityMemory,
+    private val coverer: Coverer,
+    private val covers: CoverMemory,
+    private val albumSongs: AlbumSongs,
+    private val indexed: (Uri) -> IndexedSong?,
+    private val requeue: (Uri) -> Unit,
+    private val bar: () -> Set<BarItem>,
+    private val minSide: () -> UInt,
+    private val readDetails: (Int) -> SongDetails = ::readSongDetails,
+    private val readCover: (Int) -> ByteArray? = { ng.tshia.tiggidytaggidy.core.readCover(it) },
+) : SongExtras {
+
+    override fun read(song: Song, stamp: FileStamp, fd: Int): PendingExtras? {
+        val items = bar()
+        val basicItems = BASIC.filter { it in items }
+        val coverWanted = BarItem.COVER in items
+        if (basicItems.isEmpty() && !coverWanted) return null
+        val details = readDetails(fd)
+        val missing = basicItems.filterNot { filled(details, it) }.toSet()
+        val coverWork = coverWanted && coverer.wantsWork(song.uri, stamp)
+        if (missing.isEmpty() && !coverWork) return null
+        val current = if (coverWork) readCover(fd) else null
+        return PendingExtras { find(song, stamp, details, missing, coverWork, current) }
+    }
+
+    private fun find(
+        song: Song,
+        stamp: FileStamp,
+        details: SongDetails,
+        missing: Set<BarItem>,
+        coverWork: Boolean,
+        current: ByteArray?,
+    ): ExtrasFound {
+        val identity =
+            when (val identified = identifier.identify(song, stamp, details)) {
+                is Identified.Known -> identified.identity
+                is Identified.TryLater -> return ExtrasFound.TryLater(identified.reason)
+                else -> null
+            }
+        val basic = identity?.let { only(fillEmpty(details, it), missing) }
+        val album = albumOf(song.uri, details, basic, identity)
+        val cover =
+            if (coverWork) {
+                when (val result = coverer.work(song.uri, stamp, current, identity, album)) {
+                    is CoverResult.Write -> result
+                    is CoverResult.Nothing -> null
+                    is CoverResult.TryLater -> return ExtrasFound.TryLater(result.reason)
+                }
+            } else {
+                null
+            }
+        if (basic == null && cover == null) return ExtrasFound.Nothing
+        return ExtrasFound.Write(basic, cover?.bytes, cover?.replaced, album)
+    }
+
+    /** The album's other songs, by the tags the song will have after its write. */
+    private fun albumOf(
+        uri: Uri,
+        details: SongDetails,
+        basic: BasicTags?,
+        identity: Identity?,
+    ): List<Uri> =
+        albumSongs.of(
+            uri,
+            basic?.album ?: details.tags.album,
+            details.albumArtist,
+            basic?.artist ?: details.tags.artist,
+            identity,
+        )
+
+    override fun written(
+        song: Song,
+        before: FileStamp,
+        after: FileStamp?,
+        found: ExtrasFound.Write?,
+    ) {
+        if (after != null) {
+            identities.follow(song.uri, before, after)
+            covers.follow(song.uri, before, after)
+        }
+        if (found?.cover == null) return
+        if (after != null) covers.remember(song.uri, after, CoverRecalled.Done(found.replaced))
+        for (other in found.album) {
+            val row = indexed(other) ?: continue
+            if (hasGoodCover(row)) continue
+            covers.forget(other)
+            requeue(other)
+        }
+    }
+
+    private fun hasGoodCover(row: IndexedSong): Boolean {
+        val width = row.cover?.width ?: return false
+        val height = row.cover.height ?: return false
+        return isGood(Picture(width, height, 0u), minSide())
+    }
+
+    private companion object {
+        val BASIC =
+            listOf(
+                BarItem.TITLE,
+                BarItem.ARTIST,
+                BarItem.ALBUM,
+                BarItem.YEAR,
+                BarItem.TRACK_NUMBER,
+            )
+
+        fun filled(details: SongDetails, item: BarItem): Boolean =
+            when (item) {
+                BarItem.TITLE -> !details.tags.title.isNullOrBlank()
+                BarItem.ARTIST -> !details.tags.artist.isNullOrBlank()
+                BarItem.ALBUM -> !details.tags.album.isNullOrBlank()
+                BarItem.YEAR -> details.year != null
+                BarItem.TRACK_NUMBER -> (details.trackNumber ?: 0u) >= 1u
+                else -> true
+            }
+
+        /** [tags] for the [missing] items only; null when nothing is left. */
+        fun only(tags: BasicTags, missing: Set<BarItem>): BasicTags? {
+            val kept =
+                BasicTags(
+                    title = tags.title.takeIf { BarItem.TITLE in missing },
+                    artist = tags.artist.takeIf { BarItem.ARTIST in missing },
+                    album = tags.album.takeIf { BarItem.ALBUM in missing },
+                    year = tags.year.takeIf { BarItem.YEAR in missing },
+                    trackNumber = tags.trackNumber.takeIf { BarItem.TRACK_NUMBER in missing },
+                )
+            return kept.takeUnless { it == BasicTags(null, null, null, null, null) }
+        }
+    }
+}

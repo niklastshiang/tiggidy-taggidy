@@ -44,6 +44,17 @@ class Coverer(
     private val today: () -> Long,
 ) {
     /**
+     * Whether the cover of [uri], as the file is ([stamp]), is to be worked on: nothing is
+     * remembered for it, or no cover was found and it is time to ask again (rule 11).
+     */
+    fun wantsWork(uri: Uri, stamp: FileStamp): Boolean =
+        when (val recalled = memory.recall(uri, stamp)) {
+            CoverRecalled.New -> true
+            is CoverRecalled.NoneFound -> fetchAgain(recalled.misses, recalled.lastDay, today())
+            else -> false
+        }
+
+    /**
      * Works on the cover of [uri], whose file is [stamp] with the cover [current]; [identity] is
      * what `identify` found, [album] the album's other songs.
      */
