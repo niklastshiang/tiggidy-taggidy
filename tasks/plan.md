@@ -43,7 +43,7 @@ release does not wait for it.
       names, as test fixtures (`core/tests/data/identify/`). Size: S
 
 ### Phase 1: Rust
-- [ ] identify-3: `SongClues`, the normalising rules, the file name split, `search_query`
+- [x] identify-3: `SongClues`, the normalising rules, the file name split, `search_query`
       (SPEC-identify 1, 2). Size: S
 - [ ] identify-4: `parse_recordings`, `parse_acoustid` over the saved answers, broken answers.
       Size: S

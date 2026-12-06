@@ -52,7 +52,6 @@ cover, which the intent's success line rules out ("no song has a wrong one").
 ```rust
 // Pure, tested in Rust, exported through UniFFI.
 pub struct SongClues { title: Option<String>, artist: Option<String>, album: Option<String>,
-                       album_artist: Option<String>, track_number: Option<u32>,
                        duration_ms: Option<u64>, file_name: String }
 pub fn search_query(clues: &SongClues) -> Option<String>;          // None: nothing to search by
 pub fn parse_recordings(json: &str) -> Result<Vec<Recording>, IdentifyError>;   // MusicBrainz

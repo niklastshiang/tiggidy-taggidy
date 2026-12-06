@@ -1,6 +1,7 @@
 //! The Rust core of Tiggidy Taggidy. The Android interface (Kotlin) calls it through `UniFFI`.
 
 pub mod audio;
+pub mod identify;
 pub mod lyrics;
 pub mod models;
 pub mod pipeline;
