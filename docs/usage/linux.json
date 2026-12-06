@@ -151,21 +151,21 @@
       }
     },
     "2026-12-06": {
-      "active_minutes": 245,
+      "active_minutes": 330,
       "models": {
         "claude-haiku-5-5": {
-          "responses": 15,
-          "input": 36,
-          "output": 19372,
-          "cache_read": 372080,
-          "cache_write": 153491
+          "responses": 18,
+          "input": 42,
+          "output": 22518,
+          "cache_read": 394002,
+          "cache_write": 172382
         },
         "claude-opus-5-5": {
-          "responses": 557,
-          "input": 1150,
-          "output": 593323,
-          "cache_read": 132586977,
-          "cache_write": 1359426
+          "responses": 814,
+          "input": 1676,
+          "output": 853765,
+          "cache_read": 196212153,
+          "cache_write": 2043943
         }
       }
     }
