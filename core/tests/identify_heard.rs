@@ -1,0 +1,281 @@
+//! What `AcoustID` heard, and how it goes with the text search (SPEC-identify rules 4 and 5,
+//! identify-9), over the answers `scripts/fetch_identify_fixtures.py --acoustid` saved.
+
+use tiggidy_core::identify::answer::parse_acoustid;
+use tiggidy_core::identify::{Choice, Identity, SongClues, Via, identify_by_fingerprint};
+
+fn saved(name: &str) -> String {
+    let path = format!(
+        "{}/tests/data/identify/{name}.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    std::fs::read_to_string(path).expect("saved answer")
+}
+
+fn acoustid(name: &str) -> String {
+    saved(&format!("acoustid_{name}"))
+}
+
+/// A song with nothing in its tags, `duration_ms` long.
+fn bare(duration_ms: u64) -> SongClues {
+    SongClues {
+        title: None,
+        artist: None,
+        album: None,
+        duration_ms: Some(duration_ms),
+        file_name: "Track 01.mp3".to_owned(),
+    }
+}
+
+fn tagged(title: &str, artist: &str, duration_ms: u64) -> SongClues {
+    SongClues {
+        title: Some(title.to_owned()),
+        artist: Some(artist.to_owned()),
+        album: None,
+        duration_ms: Some(duration_ms),
+        file_name: "Track 01.mp3".to_owned(),
+    }
+}
+
+fn matched(choice: Choice) -> Identity {
+    match choice {
+        Choice::Match { identity } => identity,
+        other => panic!("expected a match, got {other:?}"),
+    }
+}
+
+fn heard(clues: &SongClues, name: &str) -> Identity {
+    matched(identify_by_fingerprint(clues, &acoustid(name), None).expect("parses"))
+}
+
+/// Title, year and track number of the chosen release.
+fn release(identity: &Identity) -> (String, Option<u16>, Option<u32>) {
+    let release = identity.release.as_ref().expect("a release");
+    (release.title.clone(), release.year, release.track_number)
+}
+
+// ---- parse_acoustid ------------------------------------------------------------------------
+
+#[test]
+fn every_saved_acoustid_answer_parses() {
+    for name in [
+        "get_lucky",
+        "full_get_lucky",
+        "bohemian_rhapsody",
+        "about_a_girl",
+        "das_model",
+        "ghostbusters",
+    ] {
+        let results = parse_acoustid(&acoustid(name)).expect("parses");
+        assert!(
+            results.iter().any(|result| !result.recordings.is_empty()),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn a_heard_recording_carries_its_score_title_credit_and_length() {
+    let results = parse_acoustid(&acoustid("get_lucky")).expect("parses");
+    assert_eq!(results.len(), 1);
+    assert!((results[0].score - 1.0).abs() < f64::EPSILON);
+    let recording = &results[0].recordings[0];
+    assert_eq!(recording.id, "833f00e1-781f-4edd-90e4-e52712618862");
+    assert_eq!(recording.title, "Get Lucky");
+    assert_eq!(
+        recording.credit,
+        "Daft Punk feat. Pharrell Williams & Nile Rodgers"
+    );
+    assert_eq!(recording.length_ms, Some(369_000));
+    assert_eq!(recording.releases.len(), 32);
+}
+
+#[test]
+fn a_heard_release_carries_its_group_date_track_and_medium() {
+    let results = parse_acoustid(&acoustid("get_lucky")).expect("parses");
+    let release = results[0].recordings[0]
+        .releases
+        .iter()
+        .find(|release| release.id == "bbfc83ad-826f-4957-893d-a808105c828b")
+        .expect("the CD of 17 May 2013");
+    assert_eq!(release.date.as_deref(), Some("2013-05-17"));
+    assert_eq!(release.title, "Random Access Memories");
+    assert_eq!(release.year, Some(2013));
+    assert_eq!(release.primary_type.as_deref(), Some("Album"));
+    assert_eq!(release.secondary_types, Vec::<String>::new());
+    assert_eq!(release.position, Some(8));
+    assert_eq!(release.format.as_deref(), Some("CD"));
+}
+
+#[test]
+fn a_heard_samplers_credit_is_its_own() {
+    let results = parse_acoustid(&acoustid("get_lucky")).expect("parses");
+    let sampler = results[0].recordings[0]
+        .releases
+        .iter()
+        .find(|release| release.title == "Triple J: Hottest 100 of 2013")
+        .expect("the sampler");
+    assert_eq!(
+        sampler.artist_ids,
+        vec!["89ad4ac3-39f7-470e-963a-56509c546377".to_owned()]
+    );
+    assert_eq!(sampler.secondary_types, vec!["Compilation".to_owned()]);
+}
+
+#[test]
+fn the_whole_answer_reads_as_the_stripped_one() {
+    assert_eq!(
+        parse_acoustid(&acoustid("full_get_lucky")).expect("parses"),
+        parse_acoustid(&acoustid("get_lucky")).expect("parses"),
+    );
+}
+
+#[test]
+fn an_error_answer_is_an_error() {
+    let refused = r#"{"status":"error","error":{"code":4,"message":"invalid API key"}}"#;
+    assert!(parse_acoustid(refused).is_err());
+    assert!(parse_acoustid("<html>").is_err());
+    assert!(parse_acoustid(r#"{"status":"ok"}"#).is_err());
+}
+
+#[test]
+fn a_result_without_recordings_has_none() {
+    let results =
+        parse_acoustid(r#"{"status":"ok","results":[{"id":"x","score":0.97}]}"#).expect("parses");
+    assert_eq!(results.len(), 1);
+    assert_eq!(results[0].recordings, vec![]);
+}
+
+// ---- by the fingerprint alone (rule 4) ----------------------------------------------------
+
+#[test]
+fn a_song_with_empty_tags_gets_its_album_by_its_sound() {
+    let identity = heard(&bare(369_000), "get_lucky");
+    assert_eq!(identity.via, Via::Fingerprint);
+    assert_eq!(identity.title, "Get Lucky");
+    assert_eq!(
+        identity.artist,
+        "Daft Punk feat. Pharrell Williams & Nile Rodgers"
+    );
+    assert_eq!(
+        release(&identity),
+        ("Random Access Memories".to_owned(), Some(2013), Some(8))
+    );
+}
+
+#[test]
+fn rule_3_holds_for_what_was_heard() {
+    assert_eq!(
+        release(&heard(&bare(168_000), "about_a_girl")),
+        ("Bleach".to_owned(), Some(1989), Some(3))
+    );
+    assert_eq!(
+        release(&heard(&bare(220_000), "das_model")),
+        ("Die Mensch·Maschine".to_owned(), Some(1978), Some(4))
+    );
+    assert_eq!(
+        release(&heard(&bare(355_000), "bohemian_rhapsody")),
+        ("A Night at the Opera".to_owned(), Some(1975), Some(11))
+    );
+}
+
+#[test]
+fn of_several_recordings_heard_only_the_one_of_the_files_length_counts() {
+    // AcoustID's answer holds takes of 226, 238, 245 and 246 s.
+    let at_239 = heard(&bare(239_000), "ghostbusters");
+    assert_eq!(at_239.recording_id, "ef0f234d-f392-40e7-a141-ec365efee438");
+    // Found only on samplers: title and artist, no release (rule 3).
+    assert_eq!(at_239.release, None);
+    let at_245 = heard(&bare(245_000), "ghostbusters");
+    assert_eq!(at_245.recording_id, "f1c3589e-a4c9-4f1a-97d5-6cd38f9197f6");
+}
+
+#[test]
+fn a_recording_heard_at_another_length_does_not_count() {
+    let choice =
+        identify_by_fingerprint(&bare(380_000), &acoustid("get_lucky"), None).expect("parses");
+    assert_eq!(choice, Choice::NotFound);
+}
+
+#[test]
+fn a_score_under_0_9_does_not_count() {
+    let unsure = acoustid("get_lucky").replace("\"score\":1.0", "\"score\":0.89");
+    assert_ne!(unsure, acoustid("get_lucky"));
+    let choice = identify_by_fingerprint(&bare(369_000), &unsure, None).expect("parses");
+    assert_eq!(choice, Choice::NotFound);
+}
+
+#[test]
+fn a_score_of_0_9_counts() {
+    let enough = acoustid("get_lucky").replace("\"score\":1.0", "\"score\":0.9");
+    let choice = identify_by_fingerprint(&bare(369_000), &enough, None).expect("parses");
+    assert_eq!(matched(choice).via, Via::Fingerprint);
+}
+
+#[test]
+fn an_unusable_acoustid_answer_is_an_error() {
+    assert!(identify_by_fingerprint(&bare(369_000), "{}", None).is_err());
+}
+
+// ---- with the text search (rule 5) ---------------------------------------------------------
+
+#[test]
+fn the_tags_and_the_sound_naming_the_same_recording_is_both() {
+    let clues = tagged("Get Lucky", "Daft Punk feat. Pharrell Williams", 369_000);
+    let identity = matched(
+        identify_by_fingerprint(
+            &clues,
+            &acoustid("get_lucky"),
+            Some(saved("mb_search_get_lucky_feat")),
+        )
+        .expect("parses"),
+    );
+    assert_eq!(identity.via, Via::Both);
+    assert_eq!(
+        identity.recording_id,
+        "833f00e1-781f-4edd-90e4-e52712618862"
+    );
+    assert_eq!(
+        release(&identity),
+        ("Random Access Memories".to_owned(), Some(2013), Some(8))
+    );
+}
+
+#[test]
+fn the_tags_and_the_sound_naming_different_recordings_is_unsure() {
+    // The tags say Nirvana's "About a Girl"; the sound is "Get Lucky".
+    let clues = tagged("About a Girl", "Nirvana", 168_000);
+    let choice = identify_by_fingerprint(
+        &clues,
+        &acoustid("get_lucky").replace("\"duration\":369.0", "\"duration\":168.0"),
+        Some(saved("mb_search_about_a_girl")),
+    )
+    .expect("parses");
+    assert!(matches!(choice, Choice::Unsure { .. }), "{choice:?}");
+}
+
+#[test]
+fn the_sound_decides_when_the_text_search_finds_nothing() {
+    let clues = tagged("Zqxj Vorpal Wobble Nine", "Nobody In Particular", 369_000);
+    let identity = matched(
+        identify_by_fingerprint(
+            &clues,
+            &acoustid("get_lucky"),
+            Some(saved("mb_search_nothing")),
+        )
+        .expect("parses"),
+    );
+    assert_eq!(identity.via, Via::Fingerprint);
+    assert_eq!(identity.title, "Get Lucky");
+}
+
+#[test]
+fn the_text_search_decides_when_nothing_was_heard() {
+    let clues = tagged("Get Lucky", "Daft Punk feat. Pharrell Williams", 369_000);
+    let silence = r#"{"status":"ok","results":[]}"#;
+    let identity = matched(
+        identify_by_fingerprint(&clues, silence, Some(saved("mb_search_get_lucky_feat")))
+            .expect("parses"),
+    );
+    assert_eq!(identity.via, Via::Text);
+}

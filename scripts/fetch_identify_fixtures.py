@@ -13,7 +13,13 @@ The search answers are stored without the fields the app never reads (areas, ids
 label info), so the fixtures stay small; `mb_search_full_do_they_know.json` keeps one answer
 whole, to show the parser copes with everything the service sends.
 
-AcoustID answers are not fetched here: they need the application key (tasks/plan.md, phase 0).
+    python3 scripts/fetch_identify_fixtures.py --acoustid
+
+fetches only the AcoustID answers (identify-9): for each recording in ACOUSTID, its AcoustID tracks
+(`track/list_by_mbid`), then a lookup of the first by its track id with the `meta` the app sends.
+That needs the application key, read from `~/.gradle/gradle.properties`
+(`tiggidy.acoustid.client`) without printing it, and sent as a header. Stored without the fields
+the app never reads; `acoustid_full_get_lucky.json` keeps one answer whole.
 """
 
 import json
@@ -49,6 +55,18 @@ CASES = {
     "do_they_know": ("Do They Know It's Christmas?", "Band Aid", None, 222000, "straight and curly apostrophes"),
     "nothing": ("Zqxj Vorpal Wobble Nine", "Nobody In Particular", None, 200000, "nothing found"),
 }
+
+# name: the MusicBrainz recording whose AcoustID track is looked up, what the case is for
+ACOUSTID = {
+    "get_lucky": ("833f00e1-781f-4edd-90e4-e52712618862", "the album take, also on samplers and a single"),
+    "bohemian_rhapsody": ("b1a9c0e9-d987-4042-ae91-78d6a3267d69", "a recording on hundreds of releases"),
+    "about_a_girl": ("b2e623ea-378b-4479-bb75-fa202aacbfc9", "the studio take of Bleach"),
+    "das_model": ("934c2b4b-8767-489c-a2b6-2d8e5daa853c", "Die Mensch·Maschine, German title"),
+    "ghostbusters": ("ef0f234d-f392-40e7-a141-ec365efee438", "a song found on samplers"),
+}
+ACOUSTID_URL = "https://api.acoustid.org/v2"
+ACOUSTID_META = "recordings releasegroups releases tracks"
+ACOUSTID_DROP = {"country", "releaseevents", "track_count", "medium_count"}
 
 DROP = {
     "release-events", "artist-credit-id", "status-id", "primary-type-id", "secondary-type-ids",
@@ -123,9 +141,64 @@ def releases_of_interest(search: dict) -> list[str]:
     return chosen + compilation[:1]
 
 
+def acoustid_key() -> str:
+    properties = pathlib.Path.home() / ".gradle" / "gradle.properties"
+    for line in properties.read_text().splitlines():
+        name, _, value = line.partition("=")
+        if name.strip() == "tiggidy.acoustid.client":
+            return value.strip()
+    raise SystemExit("no tiggidy.acoustid.client in ~/.gradle/gradle.properties")
+
+
+def acoustid(path: str, params: dict[str, str], key: str) -> dict:
+    """POSTs to AcoustID, at most 2 requests a second; an error stops with its code only."""
+    time.sleep(0.6)
+    request = urllib.request.Request(
+        f"{ACOUSTID_URL}/{path}",
+        data=urllib.parse.urlencode({**params, "format": "json"}).encode(),
+        headers={"User-Agent": USER_AGENT, "Accept": "application/json", "Acoustid-App-Key": key},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        raise SystemExit(f"AcoustID {path}: HTTP {error.code}") from None
+
+
+def strip_acoustid(value):
+    """Without the release fields the app never reads, and tracks without their titles."""
+    if isinstance(value, dict):
+        return {
+            k: strip_acoustid(v)
+            for k, v in value.items()
+            if k not in ACOUSTID_DROP and not (k in ("title", "artists") and "position" in value)
+        }
+    if isinstance(value, list):
+        return [strip_acoustid(v) for v in value]
+    return value
+
+
+def fetch_acoustid() -> int:
+    key = acoustid_key()
+    for name, (mbid, why) in ACOUSTID.items():
+        tracks = acoustid("track/list_by_mbid", {"mbid": mbid}, key).get("tracks") or []
+        if not tracks:
+            raise SystemExit(f"{name}: no AcoustID track")
+        answer = acoustid("lookup", {"trackid": tracks[0]["id"], "meta": ACOUSTID_META}, key)
+        if answer.get("status") != "ok":
+            raise SystemExit(f"{name}: status {answer.get('status')}")
+        if name == "get_lucky":
+            write_json("acoustid_full_get_lucky.json", answer)
+        write_json(f"acoustid_{name}.json", strip_acoustid(answer))
+        print(name, "done:", why, file=sys.stderr)
+    return 0
+
+
 def main() -> int:
+    if "--acoustid" in sys.argv[1:]:
+        return fetch_acoustid()
     OUT.mkdir(parents=True, exist_ok=True)
-    for old in OUT.glob("*.json"):
+    for old in [*OUT.glob("mb_*.json"), *OUT.glob("caa_*.json")]:
         old.unlink()
     manifest = {}
     for name, (title, artist, album, duration, why) in CASES.items():
@@ -146,12 +219,7 @@ def main() -> int:
         }
         print(name, "done", file=sys.stderr)
     (OUT / "cases.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
-    (OUT / "README.md").write_text(
-        "# Saved answers for identify and cover\n\n"
-        f"Fetched on {time.strftime('%Y-%m-%d')} by `scripts/fetch_identify_fixtures.py`, as the services\n"
-        "answered then; `cases.json` names each case, its clues and the query asked. `404` means the\n"
-        "archive had no listing for that release.\n"
-    )
+    # README.md is kept by hand: it also says where the other files come from.
     return 0
 
 

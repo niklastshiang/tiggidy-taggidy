@@ -13,3 +13,13 @@ recording of anyone. `flac_fnv1a64` is the FNV-1a hash of that file; when the bu
 (`tiggidy-fpcalc-probe.flac`). Make the fingerprint again in the toolbox, where `fpcalc` is
 (Fedora's `chromaprint-tools`): `fpcalc -raw -plain <file>` gives `raw`, `fpcalc -plain <file>`
 `compressed`. Made on 2026-12-06.
+
+## `acoustid_*.json`
+
+AcoustID lookups, fetched on 2026-12-06 by `scripts/fetch_identify_fixtures.py --acoustid` with
+the application key: for a MusicBrainz recording of the saved searches, its first AcoustID track
+(`track/list_by_mbid`), looked up by its track id with `meta=recordings releasegroups releases
+tracks`, the answer a fingerprint gets when AcoustID knows it (score 1.0). Stored without the
+fields the app never reads (country, release events, counts, the tracks' titles and credits);
+`acoustid_full_get_lucky.json` is one answer whole. Ghostbusters' track links four recordings of
+226, 238, 245 and 246 s.

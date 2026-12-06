@@ -182,6 +182,25 @@ pub fn identify_by_text(clues: &SongClues, search_body: &str) -> Result<Choice, 
     Ok(choose::choose(clues, &recordings))
 }
 
+/// Recognises a song from `AcoustID`'s answer to its fingerprint and, when there was one,
+/// `MusicBrainz`'s answer to [`search_query`] (rules 4 and 5).
+///
+/// # Errors
+///
+/// `Answer` when a body is not the answer it should be.
+#[uniffi::export]
+pub fn identify_by_fingerprint(
+    clues: &SongClues,
+    acoustid_body: &str,
+    search_body: Option<String>,
+) -> Result<Choice, IdentifyError> {
+    let heard = answer::parse_acoustid(acoustid_body)?;
+    let recordings = search_body
+        .map(|body| answer::parse_recordings(&body))
+        .transpose()?;
+    Ok(choose::choose_heard(clues, &heard, recordings.as_deref()))
+}
+
 /// The basic tags a song gets from what it was recognised as (SPEC-identify rule 6).
 #[uniffi::export]
 #[must_use]

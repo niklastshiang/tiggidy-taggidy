@@ -1,6 +1,6 @@
-//! Which recording a song is, and which release (SPEC-identify rules 2 and 3).
+//! Which recording a song is, and which release (SPEC-identify rules 2 to 5).
 
-use super::answer::{FoundRelease, Recording};
+use super::answer::{FoundRelease, Heard, Recording};
 use super::text::{artist_names, normalise};
 use super::{Choice, Identity, OtherGroup, Release, SongClues, TOLERANCE_MS, Via, search_terms};
 
@@ -11,16 +11,98 @@ use super::{Choice, Identity, OtherGroup, Release, SongClues, TOLERANCE_MS, Via,
 /// would pass with the bracketed parts of both titles left out, else `NotFound`.
 #[must_use]
 pub fn choose(clues: &SongClues, recordings: &[Recording]) -> Choice {
+    match passing(clues, recordings) {
+        Passed::Some(passing) => matched(&passing, wanted_album(clues).as_deref(), Via::Text),
+        Passed::Close => Choice::Unsure {
+            reason: "a recording matches only without the version in brackets".to_owned(),
+        },
+        Passed::None => Choice::NotFound,
+    }
+}
+
+/// The lowest `AcoustID` score that counts (decision 3).
+pub const MIN_SCORE: f64 = 0.9;
+
+/// The choice from what `AcoustID` heard and, when there was a text search, the recordings it
+/// found (rules 4 and 5).
+///
+/// A recording heard counts with a score of at least [`MIN_SCORE`] and a length within 3 s of
+/// the file's (both must be known). None counts: the text search alone decides. When the text
+/// search finds recordings that pass rule 2, one of them must be among those heard (`Both`, the
+/// release chosen among those), else `Unsure`; when it finds none, what was heard decides
+/// (`Fingerprint`), title and artist not compared with the tags.
+#[must_use]
+pub fn choose_heard(
+    clues: &SongClues,
+    heard: &[Heard],
+    recordings: Option<&[Recording]>,
+) -> Choice {
+    let counted = counted(clues, heard);
+    let text = recordings.map_or(Passed::None, |recordings| passing(clues, recordings));
+    let album = wanted_album(clues);
+    match (counted.is_empty(), text) {
+        (true, _) => recordings.map_or(Choice::NotFound, |recordings| choose(clues, recordings)),
+        (false, Passed::Some(passing)) => {
+            let both: Vec<&Recording> = passing
+                .into_iter()
+                .filter(|recording| counted.iter().any(|heard| heard.id == recording.id))
+                .collect();
+            if both.is_empty() {
+                Choice::Unsure {
+                    reason: "the sound and the tags name different recordings".to_owned(),
+                }
+            } else {
+                matched(&both, album.as_deref(), Via::Both)
+            }
+        }
+        (false, _) => matched(&counted, album.as_deref(), Via::Fingerprint),
+    }
+}
+
+/// The recordings heard that count, each once, in `AcoustID`'s order.
+fn counted<'a>(clues: &SongClues, heard: &'a [Heard]) -> Vec<&'a Recording> {
+    let mut counted: Vec<&Recording> = Vec::new();
+    for result in heard.iter().filter(|result| result.score >= MIN_SCORE) {
+        for recording in &result.recordings {
+            let fits = match (recording.length_ms, clues.duration_ms) {
+                (Some(length), Some(duration)) => length.abs_diff(duration) <= TOLERANCE_MS,
+                _ => false,
+            };
+            if fits && !counted.iter().any(|kept| kept.id == recording.id) {
+                counted.push(recording);
+            }
+        }
+    }
+    counted
+}
+
+/// The album tag, normalised; `None` when it is empty.
+fn wanted_album(clues: &SongClues) -> Option<String> {
+    clues
+        .album
+        .as_deref()
+        .map(normalise)
+        .filter(|album| !album.is_empty())
+}
+
+/// What rule 2 leaves of a text search's recordings.
+enum Passed<'a> {
+    /// These pass.
+    Some(Vec<&'a Recording>),
+    /// None passes, but one would without the version in brackets.
+    Close,
+    /// None passes.
+    None,
+}
+
+/// The recordings that pass rule 2.
+fn passing<'a>(clues: &SongClues, recordings: &'a [Recording]) -> Passed<'a> {
     let Some((title, artist)) = search_terms(clues) else {
-        return Choice::NotFound;
+        return Passed::None;
     };
     let wanted = Wanted {
         artists: artist_names(&artist),
-        album: clues
-            .album
-            .as_deref()
-            .map(normalise)
-            .filter(|album| !album.is_empty()),
+        album: wanted_album(clues),
         duration_ms: clues.duration_ms,
     };
     let title = normalise(&title);
@@ -33,15 +115,15 @@ pub fn choose(clues: &SongClues, recordings: &[Recording]) -> Choice {
         let close = recordings.iter().any(|recording| {
             normalise(&without_brackets(&recording.title)) == loose && wanted.fits(recording)
         });
-        return if close {
-            Choice::Unsure {
-                reason: "a recording matches only without the version in brackets".to_owned(),
-            }
-        } else {
-            Choice::NotFound
-        };
+        return if close { Passed::Close } else { Passed::None };
     }
-    let (recording, release) = match pick_release(&passing, wanted.album.as_deref()) {
+    Passed::Some(passing)
+}
+
+/// The match among `passing` (not empty): the release by rule 3 and the recording that carries
+/// it, or the first without a release.
+fn matched(passing: &[&Recording], album: Option<&str>, via: Via) -> Choice {
+    let (recording, release) = match pick_release(passing, album) {
         Some((recording, release)) => (recording, Some(release)),
         None => (passing[0], None),
     };
@@ -57,8 +139,8 @@ pub fn choose(clues: &SongClues, recordings: &[Recording]) -> Choice {
                 year: release.year,
                 track_number: release.position,
             }),
-            via: Via::Text,
-            other_groups: other_groups(&passing, release.map(|r| r.group_id.as_str())),
+            via,
+            other_groups: other_groups(passing, release.map(|r| r.group_id.as_str())),
         },
     }
 }
