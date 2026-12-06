@@ -8,7 +8,7 @@ use std::path::PathBuf;
 
 use tiggidy_core::tags::ffi::{
     check_bar, fillable_items, format_lrc, instrumental_lrc, lyrics_done, parse_lrc, read_cover,
-    read_song_details, read_tags, write_basic_tags, write_synced_lyrics,
+    read_song_details, read_tags, write_basic_tags, write_cover, write_synced_lyrics,
 };
 use tiggidy_core::tags::{BarItem, BasicTags, Codec, ItemState, LyricsState, TagsError, TimedLine};
 
@@ -194,4 +194,22 @@ fn write_basic_tags_then_read_song_details_round_trips() {
     assert_eq!(details.tags.album.as_deref(), Some("Album"));
     assert_eq!(details.year, Some(1999));
     assert!(matches!(write_basic_tags(-1, &tags), Err(TagsError::Io(_))));
+}
+
+#[test]
+fn write_cover_then_read_cover_round_trips() {
+    let temp = Temp::new("cover.flac", &support::flac());
+    let rw = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&temp.0)
+        .expect("opens");
+    let png = vec![
+        0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, b'I', b'H', b'D', b'R', 0, 0,
+        2, 0, 0, 0, 2, 0, 8, 2, 0, 0, 0,
+    ];
+    write_cover(rw.as_raw_fd(), &png).expect("writes");
+    let ro = File::open(&temp.0).expect("opens");
+    assert_eq!(read_cover(ro.as_raw_fd()), Ok(Some(png.clone())));
+    assert!(matches!(write_cover(-1, &png), Err(TagsError::Io(_))));
 }

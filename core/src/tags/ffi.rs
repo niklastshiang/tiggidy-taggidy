@@ -5,7 +5,7 @@ use super::fd::duplicate;
 use super::lrc::{self, Lrc};
 use super::{
     BarItem, BarResult, BasicTags, LyricsState, SongDetails, SongTags, TagsError, TimedLine,
-    read_cover_from, read_song_details_from, read_tags_from, write_basic_tags_to,
+    read_cover_from, read_song_details_from, read_tags_from, write_basic_tags_to, write_cover_to,
     write_synced_lyrics_to,
 };
 
@@ -81,6 +81,17 @@ pub fn write_synced_lyrics(fd: i32, lines: &[TimedLine]) -> Result<(), TagsError
 #[uniffi::export]
 pub fn write_basic_tags(fd: i32, tags: &BasicTags) -> Result<(), TagsError> {
     write_basic_tags_to(&mut duplicate(fd)?, tags)
+}
+
+/// Writes `cover` (JPEG or PNG) as the chosen picture of the song behind descriptor `fd`
+/// (SPEC-cover rule 7). The descriptor must allow writing; the caller keeps it.
+///
+/// # Errors
+///
+/// The errors of `duplicate` and `write_cover_to`.
+#[uniffi::export]
+pub fn write_cover(fd: i32, cover: &[u8]) -> Result<(), TagsError> {
+    write_cover_to(&mut duplicate(fd)?, cover)
 }
 
 /// LRC text for `lines`.

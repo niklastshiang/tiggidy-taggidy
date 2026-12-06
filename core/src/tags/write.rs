@@ -288,6 +288,12 @@ pub(super) fn edit_fields<F: FileLike>(
         FileType::Flac => {
             let mut parsed = FlacFile::read_from(&mut *file, options).map_err(unreadable)?;
             let mut tag = parsed.vorbis_comments().cloned().unwrap_or_default();
+            // The picture blocks go to the comments, as lofty writes them: after the pictures
+            // of the comments themselves, each a block again.
+            for (picture, info) in parsed.remove_pictures() {
+                tag.insert_picture(picture, Some(info))
+                    .map_err(|e| TagsError::Unreadable(e.to_string()))?;
+            }
             vorbis(&mut tag)?;
             guard::missing(&had, &vorbis_counts(&tag, parsed.pictures().len()))?;
             parsed.set_vorbis_comments(tag);

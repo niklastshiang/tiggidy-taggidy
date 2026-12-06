@@ -59,8 +59,8 @@ release does not wait for it.
       checked where they are decoded). Size: S
 - [x] cover-2: `parse_listing`, `plan` over every combination of facts (3–6, the kept cover of
       13). Size: M
-- [ ] tags-15: `write_cover`: the chosen picture replaced or a front cover added, the others
-      kept, JPEG and PNG only; `fillable_items` adds `Cover`. Size: M
+- [x] tags-15: `write_cover`: the chosen picture replaced or a front cover added, the others
+      kept, JPEG and PNG only; `fillable_items` adds `Cover` (moved to pipeline-15). Size: M
 
 ### Checkpoint: Rust
 - [ ] `scripts/check.sh task` green; one JVM test each reaches `choose`, `plan`,

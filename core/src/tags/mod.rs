@@ -2,6 +2,7 @@
 
 mod bar;
 mod basic;
+mod cover;
 mod details;
 pub(crate) mod fd;
 pub mod ffi;
@@ -14,6 +15,7 @@ mod write;
 pub(crate) use bar::cover_ok;
 pub use bar::{BarItem, BarResult, ItemCheck, ItemState, check_bar, fillable_items};
 pub use basic::{BasicTags, write_basic_tags_to};
+pub use cover::write_cover_to;
 pub use details::{
     Codec, CoverInfo, FileFacts, SongDetails, read_cover_from, read_song_details_from,
 };

@@ -116,7 +116,11 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
    shrunk.
 7. **Writing:** the chosen picture (type `CoverFront`, else the first, SPEC-tags-bar) is
    replaced, or a `CoverFront` is added when there is none; every other picture stays (back
-   cover, artist photo; several covers in one file are a later item in `tasks/todo.md`). MIME
+   cover, artist photo; several covers in one file are a later item in `tasks/todo.md`).
+   Without a `CoverFront`, the first picture is replaced only when it has no type (`Other`, as
+   every MP4 picture); a first picture of another type (a back cover alone) stays and a
+   `CoverFront` is added, which the bar then reads. The replaced picture keeps its type and
+   description. MIME
    type from the bytes (JPEG or PNG; anything else is not written). The write check reads the
    chosen picture back and compares its SHA-256.
 8. **One write per song:** what the job found for a song in one run (synced lyrics from LRCLIB,
