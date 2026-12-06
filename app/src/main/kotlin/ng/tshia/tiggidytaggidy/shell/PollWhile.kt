@@ -13,19 +13,19 @@ import kotlinx.coroutines.delay
 const val FOLLOW_EVERY_MILLIS = 1_000L
 
 /**
- * Runs [action] every [FOLLOW_EVERY_MILLIS] while [active] is true and the app is started: for what
- * has no change signal, the model download (SPEC-app-shell, *First start*). It stops by itself when
- * [active] turns false or the screen leaves the composition.
+ * Runs [action] every [everyMillis] while [active] is true and the app is started: for what has no
+ * change signal, the model download (SPEC-app-shell, *First start*) and an AcoustID key waiting for
+ * its approval. It stops by itself when [active] turns false or the screen leaves the composition.
  */
 @Composable
-fun FollowWhile(active: Boolean, action: () -> Unit) {
+fun FollowWhile(active: Boolean, everyMillis: Long = FOLLOW_EVERY_MILLIS, action: () -> Unit) {
     val latest by rememberUpdatedState(action)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(active, lifecycle) {
         if (!active) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                delay(FOLLOW_EVERY_MILLIS)
+                delay(everyMillis)
                 latest()
             }
         }

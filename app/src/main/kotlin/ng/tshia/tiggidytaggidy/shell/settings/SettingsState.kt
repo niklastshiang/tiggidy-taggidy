@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.settings
 
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.identify.KeyStanding
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.models.FileState
 import ng.tshia.tiggidytaggidy.models.Manifest
@@ -44,6 +45,28 @@ sealed interface ModelCondition {
 /** A model with its size in bytes and its [condition]. */
 data class ModelRow(val group: ModelGroup, val bytes: Long, val condition: ModelCondition)
 
+/** Why a pasted AcoustID key was not kept. */
+enum class PasteProblem {
+    /** AcoustID does not call it approved. */
+    NOT_ACCEPTED,
+
+    /** AcoustID did not answer. */
+    NO_ANSWER,
+}
+
+/**
+ * The section "AcoustID" (SPEC-identify, app-shell): where the owner's key [standing]s, how many
+ * songs not found got a new chance when it was connected ([newChances], until the settings are
+ * left), why a pasted key was not kept ([paste]), and whether asking for a link got no answer
+ * ([unreachable]).
+ */
+data class AcoustIdView(
+    val standing: KeyStanding,
+    val newChances: Int = 0,
+    val paste: PasteProblem? = null,
+    val unreachable: Boolean = false,
+)
+
 /** Everything the settings screen draws (SPEC-app-shell, *Settings*). */
 data class SettingsState(
     val bar: List<BarSwitch>,
@@ -69,6 +92,8 @@ data class SettingsState(
     val undoSteps: Int = 0,
     /** The room the undo data takes. */
     val undoBytes: Long = 0,
+    /** The section "AcoustID"; null in a build without the app's key. */
+    val acoustId: AcoustIdView? = null,
 )
 
 /** The values one [SettingsState] is built from; none of them needs Android. */
@@ -81,6 +106,8 @@ data class SettingsInput(
     val steps: List<StepStatus>,
     val undoSteps: Int = 0,
     val undoBytes: Long = 0,
+    /** Where the owner's AcoustID key stands; null in a build without the app's key. */
+    val acoustId: KeyStanding? = null,
 )
 
 private fun groupOf(file: String) =
@@ -140,5 +167,6 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
         requirements = input.steps.filter { it.step != SetupStep.MODELS },
         undoSteps = input.undoSteps,
         undoBytes = input.undoBytes,
+        acoustId = input.acoustId?.let { AcoustIdView(it) },
     )
 }

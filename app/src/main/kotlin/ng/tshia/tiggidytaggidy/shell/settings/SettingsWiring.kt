@@ -8,6 +8,9 @@ import androidx.work.WorkManager
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import ng.tshia.tiggidytaggidy.identify.acoustIdKeys
+import ng.tshia.tiggidytaggidy.identify.acoustIdLinker
+import ng.tshia.tiggidytaggidy.identify.linkDevice
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.UndoSteps
@@ -36,6 +39,8 @@ fun settingsController(
     val steps = { stepStatuses(readSetupFacts(app), setup::refusals) }
     val undo = undoStore(app)
     val undoSteps = UndoSteps(QueueDatabase.shared(app))
+    val linker = acoustIdLinker(app)
+    val keys = acoustIdKeys(app)
     return SettingsController(
         scope = scope,
         io = io,
@@ -50,6 +55,7 @@ fun settingsController(
                 steps = steps(),
                 undoSteps = undoSteps.all().size,
                 undoBytes = undo.bytes(),
+                acoustId = linker?.let { keys.standing },
             )
         },
         actions =
@@ -64,6 +70,8 @@ fun settingsController(
                     models.delete()
                 },
                 deleteUndo = undo::clear,
+                linker = linker,
+                device = linkDevice,
             ),
         fixes = FixTracker(steps, setup::recordRefusal),
     )

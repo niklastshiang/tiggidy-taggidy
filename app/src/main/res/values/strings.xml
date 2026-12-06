@@ -375,4 +375,32 @@
     <string name="settings_setup_title">Setup</string>
     <string name="settings_requirement_done">Done</string>
     <string name="settings_requirement_battery">Battery</string>
+    <string name="settings_acoustid_title">AcoustID</string>
+    <string name="settings_acoustid_what">Recognise songs by their sound</string>
+    <string name="settings_acoustid_why">For songs whose tags are wrong or missing. The app sends a fingerprint of the first two minutes to acoustid.org, never the song itself. You need a free account there.</string>
+    <string name="settings_acoustid_none">Not connected · songs are recognised by their tags only</string>
+    <string name="settings_acoustid_expired">Not connected: the link expired before it was approved</string>
+    <string name="settings_acoustid_declined">Not connected: the link was declined</string>
+    <string name="settings_acoustid_not_accepted">Not connected: AcoustID no longer accepts the key</string>
+    <string name="settings_acoustid_unreachable">AcoustID could not be reached. Try again later.</string>
+    <string name="settings_acoustid_connect">Connect AcoustID</string>
+    <string name="settings_acoustid_connect_again">Connect again</string>
+    <string name="settings_acoustid_paste">Paste a key</string>
+    <string name="settings_acoustid_waiting">Waiting for your approval</string>
+    <string name="settings_acoustid_waiting_text">Approve Tiggidy Taggidy on acoustid.org, signed in to your account. The app notices it by itself.</string>
+    <string name="settings_acoustid_open_again">Open the link again</string>
+    <string name="settings_acoustid_cancel">Cancel</string>
+    <string name="settings_acoustid_connected">Connected</string>
+    <string name="settings_acoustid_ending">Key ending in …%1$s</string>
+    <string name="settings_acoustid_connected_text">Songs are recognised by their sound too.</string>
+    <plurals name="settings_acoustid_new_chances">
+        <item quantity="one">%1$d song not found so far gets a new chance in the next run.</item>
+        <item quantity="other">%1$d songs not found so far get a new chance in the next run.</item>
+    </plurals>
+    <string name="settings_acoustid_remove">Remove key</string>
+    <string name="settings_acoustid_paste_title">Paste your AcoustID key</string>
+    <string name="settings_acoustid_paste_text">acoustid.org shows it on your API key page once you are signed in.</string>
+    <string name="settings_acoustid_paste_label">Your key</string>
+    <string name="settings_acoustid_paste_refused">AcoustID does not accept this key. Check it on acoustid.org.</string>
+    <string name="settings_acoustid_paste_save">Save</string>
 </resources>

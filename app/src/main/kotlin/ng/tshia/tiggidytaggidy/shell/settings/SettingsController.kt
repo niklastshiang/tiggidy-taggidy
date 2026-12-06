@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.identify.AcoustIdLinker
+import ng.tshia.tiggidytaggidy.identify.LinkStep
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
@@ -26,6 +28,10 @@ class SettingsActions(
     val deleteModels: () -> Unit,
     /** Deletes every undo step and its part: nothing can be taken back afterwards. */
     val deleteUndo: () -> Unit = {},
+    /** Connects the owner's AcoustID key; null in a build without the app's key. */
+    val linker: AcoustIdLinker? = null,
+    /** The name AcoustID shows for this phone. */
+    val device: String = "",
 )
 
 /**
@@ -59,10 +65,25 @@ class SettingsController(
     init {
         scope.launch {
             for (request in requests) {
-                built.value = withContext(io) { buildSettingsState(read()) }
+                built.value = withContext(io) { buildSettingsState(read()) }.withAcoustIdNotes()
             }
         }
     }
+
+    // What the section "AcoustID" says beyond the stored key, until the settings are left.
+    private var newChances = 0
+    private var pasteProblem: PasteProblem? = null
+    private var unreachable = false
+
+    private fun SettingsState.withAcoustIdNotes() =
+        copy(
+            acoustId =
+                acoustId?.copy(
+                    newChances = newChances,
+                    paste = pasteProblem,
+                    unreachable = unreachable,
+                ),
+        )
 
     /** Builds the state again, soon. */
     fun reload() {
@@ -140,6 +161,69 @@ class SettingsController(
     fun deleteUndo() {
         scope.launch {
             withContext(io) { actions.deleteUndo() }
+            reload()
+        }
+    }
+
+    /** "Connect AcoustID": asks for a link and [open]s it in the browser. */
+    fun connectAcoustId(open: (String) -> Unit) {
+        val linker = actions.linker ?: return
+        scope.launch {
+            val step = withContext(io) { linker.connect(actions.device) }
+            unreachable = step == LinkStep.NoAnswer
+            if (step is LinkStep.Open) open(step.url)
+            reload()
+        }
+    }
+
+    /** Asks whether a waiting key was approved (on coming to the front, and every few seconds). */
+    fun checkAcoustId() {
+        val linker = actions.linker ?: return
+        scope.launch {
+            val step = withContext(io) { linker.check() }
+            if (step is LinkStep.Connected) newChances = step.newChances
+            if (step != LinkStep.Nothing && step != LinkStep.Waiting) reload()
+        }
+    }
+
+    /** A key was pasted and saved. */
+    fun pasteAcoustId(text: String) {
+        val linker = actions.linker ?: return
+        scope.launch {
+            val step = withContext(io) { linker.paste(text) }
+            pasteProblem =
+                when (step) {
+                    LinkStep.Refused -> PasteProblem.NOT_ACCEPTED
+                    LinkStep.NoAnswer -> PasteProblem.NO_ANSWER
+                    else -> null
+                }
+            if (step is LinkStep.Connected) newChances = step.newChances
+            reload()
+        }
+    }
+
+    /** The paste dialog was closed without a key. */
+    fun pasteClosed() {
+        pasteProblem = null
+        reload()
+    }
+
+    /** "Cancel" while waiting for the approval. */
+    fun cancelAcoustId() {
+        val linker = actions.linker ?: return
+        scope.launch {
+            withContext(io) { linker.cancel() }
+            unreachable = false
+            reload()
+        }
+    }
+
+    /** "Remove key". */
+    fun removeAcoustId() {
+        val linker = actions.linker ?: return
+        scope.launch {
+            withContext(io) { linker.remove() }
+            newChances = 0
             reload()
         }
     }

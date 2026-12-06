@@ -1,5 +1,6 @@
 package ng.tshia.tiggidytaggidy.shell.settings
 
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -8,6 +9,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
+import ng.tshia.tiggidytaggidy.identify.KeyStanding
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.FollowWhile
 import ng.tshia.tiggidytaggidy.shell.setup.FixLauncher
@@ -37,7 +40,11 @@ fun SettingsRoute(
                 controller.download()
             }
         }
-    ComesToFrontEffect(onTop) { controller.reload() }
+    ComesToFrontEffect(onTop) {
+        controller.reload()
+        // The owner may come back from approving the key in the browser.
+        controller.checkAcoustId()
+    }
 
     val state by controller.state.collectAsState()
     val downloading =
@@ -45,6 +52,12 @@ fun SettingsRoute(
             it.modelsConsented && it.models.any { row -> row.condition != ModelCondition.Ready }
         } == true
     FollowWhile(onTop && downloading) { controller.reload() }
+    val waiting = state?.acoustId?.standing is KeyStanding.Waiting
+    FollowWhile(onTop && waiting, ACOUSTID_EVERY_MILLIS) { controller.checkAcoustId() }
+    val open =
+        remember(context) {
+            { url: String -> context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
+        }
     state?.let { shown ->
         SettingsScreen(
             shown,
@@ -62,6 +75,18 @@ fun SettingsRoute(
             onDeleteUndo = controller::deleteUndo,
             onFix = { status -> controller.fix(status, launcher::launch) },
             modifier = modifier,
+            acoustId =
+                AcoustIdActions(
+                    connect = { controller.connectAcoustId(open) },
+                    open = open,
+                    cancel = controller::cancelAcoustId,
+                    paste = controller::pasteAcoustId,
+                    pasteClosed = controller::pasteClosed,
+                    remove = controller::removeAcoustId,
+                ),
         )
     }
 }
+
+/** How often a key waiting for its approval is asked about while the settings are shown. */
+private const val ACOUSTID_EVERY_MILLIS = 3_000L

@@ -90,6 +90,7 @@ fun SettingsScreen(
     onFix: (StepStatus) -> Unit,
     modifier: Modifier = Modifier,
     onDeleteUndo: () -> Unit = {},
+    acoustId: AcoustIdActions = AcoustIdActions(),
 ) {
     var asking by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
@@ -167,6 +168,10 @@ fun SettingsScreen(
                 onChange = onCheckLyrics,
             )
             IntervalSlider(state.interval, onInterval)
+        }
+        state.acoustId?.let { view ->
+            Section(R.string.settings_acoustid_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
+            AcoustIdSection(view, acoustId)
         }
         Section(R.string.settings_models_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
         Card {

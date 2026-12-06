@@ -101,7 +101,7 @@ release does not wait for it.
 - [x] app-shell-37: drawings for the owner (light and dark, published privately as before): the
       swipe with its tiles and the line "used when you leave", the song view's new lines, the
       settings' AcoustID section. The screens are built after the owner's yes. Size: S
-- [ ] app-shell-38: settings, "AcoustID": connect by link, paste a key, the key's state, remove
+- [x] app-shell-38: settings, "AcoustID": connect by link, paste a key, the key's state, remove
       it (`docs/drawings/release3/Settings.dc.html`, `AcoustId.dc.html`: connected names how many
       songs not found get a new chance, so `newChanceForNotFound` returns that number);
       hidden without the app's key (a `BuildConfig` field from `tiggidy.acoustid.client`);

@@ -30,6 +30,20 @@ order there; what each task found is written here as it is done.
       answer ends the run for now; `MusicBrainzClient.search(clues, heard)` decides from both.
       Not wired yet: the job's `Identifier` has no `lookUp` until app-shell-38 keeps the owner's
       key, so the app still searches by text only.
+- [x] app-shell-38 (2026-12-06), two commits. The owner's key (`AcoustIdKeys`, the app's private
+      "acoustid" preferences) and `AcoustIdLinker`: "Connect AcoustID" keeps `request_link`'s key
+      at once as pending and opens the link; `link_status` on coming to the front and every 3 s
+      while waiting; "Paste a key" keeps a key only when `link_status` calls it approved
+      (AcoustID's page, read on 2026-12-06: any user key works there; a made-up one is
+      `unknown`); a key that becomes the owner's gives the songs not found a new chance and the
+      section says how many. The job's `Identifier` asks for its lookup per song (it lives for
+      the process); a lookup refused with error 6 (a made-up key, asked the same day) is
+      searched by text and forgets the key, so a revoked key does not stop every run. The app's
+      key is `BuildConfig.ACOUSTID_CLIENT` from `tiggidy.acoustid.client`; without it the
+      section is hidden and AcoustID never asked. SPEC-identify describes the section.
+      - **Differs from the drawing:** "Paste a key" opens its field inside the section, not in
+        a dialog: a text field in a dialog window never let the Robolectric tests become idle
+        (tried: without the field the dialog test ran). Same texts and buttons.
 - [x] app-shell-37 (2026-12-06): the drawings, on the private design canvas
       https://claude.ai/artifact/Jf5S5MK3FKnL8u1AzzvxeD, sources in `docs/drawings/release3/`
       (README there). Song view in four states of the swipe (the file's cover with the card how
