@@ -7,6 +7,10 @@ import androidx.work.WorkManager
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
 import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.cover.CoverMemory
+import ng.tshia.tiggidytaggidy.cover.CoverRecalled
+import ng.tshia.tiggidytaggidy.identify.IdentityMemory
+import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
@@ -36,6 +40,8 @@ class SongRetryTest {
     private lateinit var queue: SongQueue
     private lateinit var manager: WorkManager
     private lateinit var retry: SongRetry
+    private lateinit var identities: IdentityMemory
+    private lateinit var covers: CoverMemory
 
     private val row = TestRows.bare(1, origin = Origin.BACKLOG)
     private val song = Song(row.uri, "Download/", row.displayName, "audio/mpeg", 180_000L, 1L)
@@ -48,7 +54,9 @@ class SongRetryTest {
         val config = Configuration.Builder().setExecutor(SynchronousExecutor()).build()
         WorkManagerTestInitHelper.initializeTestWorkManager(context, config)
         manager = WorkManager.getInstance(context)
-        retry = SongRetry(memory, queue, LibraryScheduler(manager))
+        identities = IdentityMemory(db)
+        covers = CoverMemory(db)
+        retry = SongRetry(memory, identities, covers, queue, LibraryScheduler(manager))
         queue.enqueue("external_primary", listOf(song), 1)
         queue.markDone(song)
     }
@@ -78,6 +86,15 @@ class SongRetryTest {
         val after = state()
         assertEquals(LyricsLine.Queued, after.lyrics.line)
         assertFalse(after.canRetry)
+    }
+
+    @Test
+    fun retryClearsWhatIdentifyAndCoverRememberToo() {
+        identities.remember(song.uri, row.stamp, Recalled.NotFound(2u, 20_000))
+        covers.remember(song.uri, row.stamp, CoverRecalled.KeptByOwner)
+        retry.retry(song)
+        assertEquals(Recalled.New, identities.recall(song.uri, row.stamp))
+        assertEquals(CoverRecalled.New, covers.recall(song.uri, row.stamp))
     }
 
     @Test

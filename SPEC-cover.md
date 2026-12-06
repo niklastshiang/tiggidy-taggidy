@@ -184,7 +184,10 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
 - **`library`:** the write check of rule 7; the batch carries the picture with the lyrics and the
   tags (rule 8).
 - **`pipeline`:** after `identify`, the job calls `Coverer`; one write per song (rule 8); the
-  album's other songs (rule 4); Retry clears the cover memory too.
+  album's other songs (rule 4); Retry clears the cover memory too. The cover is worked on only
+  while "Cover" is on the bar. No answer from `identify` or the archive ends the run with nothing
+  of that song written (lyrics found by LRCLIB included: they are asked for again in the next
+  run, so the song still gets one write, rule 8) (pipeline-15, 2026-12-06).
 - **`library`'s undo (SPEC-undo):** the cover before the app (rule 9) is undo data: counted in the room the settings
   show and deleted with it.
 - **`app-shell`:** the swipe and the write on leaving (12–14), the lines "Cover replaced: …" and

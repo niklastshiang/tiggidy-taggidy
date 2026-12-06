@@ -60,7 +60,7 @@ class Pipeline(
     override suspend fun process(song: Song): SinkResult {
         // Lyrics dropped from the bar: no lookup, the memory stays (SPEC-pipeline "For app-shell");
         // the basic tags and the cover are still worked on, when they are on the bar.
-        if (!lyricsWanted() && extras == null) return SinkResult.SKIPPED
+        if (!lyricsWanted() && extras?.wanted() != true) return SinkResult.SKIPPED
         val opened = open(song) ?: return SinkResult.SKIPPED
         val stamp = opened.stamp
         val result =

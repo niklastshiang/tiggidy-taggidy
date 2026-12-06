@@ -15,6 +15,7 @@ import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.alignmentStep
+import ng.tshia.tiggidytaggidy.pipeline.tagsAndCover
 import ng.tshia.tiggidytaggidy.shell.index.IndexRowListener
 import ng.tshia.tiggidytaggidy.shell.index.IndexingLibrary
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
@@ -139,6 +140,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             memory,
             lyricsWanted = { settingsStore(context).lyricsWanted },
             checkWanted = { settingsStore(context).checkLyrics },
+            extras = tagsAndCover(context, database, queue),
         )
     }
     private val afterRun by lazy { alignmentStep(context, memory) }

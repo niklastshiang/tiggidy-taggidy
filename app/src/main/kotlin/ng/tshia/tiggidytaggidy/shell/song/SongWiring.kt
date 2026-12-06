@@ -9,6 +9,8 @@ import androidx.work.WorkManager
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import ng.tshia.tiggidytaggidy.cover.CoverMemory
+import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
@@ -38,7 +40,14 @@ fun songController(
     val queue = SongQueue(database)
     val memory = PipelineMemory(database)
     val settings = settingsStore(app)
-    val retry = SongRetry(memory, queue, LibraryScheduler(WorkManager.getInstance(app)))
+    val retry =
+        SongRetry(
+            memory,
+            IdentityMemory(database),
+            CoverMemory(database),
+            queue,
+            LibraryScheduler(WorkManager.getInstance(app)),
+        )
     return SongController(
         scope = scope,
         io = io,

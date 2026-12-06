@@ -54,8 +54,10 @@ class PipelineExtrasTest {
         var stamp = before
         var result = WriteResult.WRITTEN
         val batches = mutableListOf<SongResult>()
+        var opened = 0
 
         override fun openForReading(song: Song): OpenedSong {
+            opened++
             val file = File(folder.root, "song.mp3").apply { writeBytes(byteArrayOf(1)) }
             val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
             return OpenedSong(song, descriptor, stamp)
@@ -74,6 +76,8 @@ class PipelineExtrasTest {
         var wanted = true
         val written = mutableListOf<Triple<FileStamp, FileStamp?, ExtrasFound.Write?>>()
         var asked = 0
+
+        override fun wanted() = wanted
 
         override fun read(song: Song, stamp: FileStamp, fd: Int): PendingExtras? =
             if (!wanted) {
@@ -187,6 +191,14 @@ class PipelineExtrasTest {
         assertEquals(0, asked)
         assertEquals(basic, files.batches.single().basic)
         assertNull(files.batches.single().lyrics)
+    }
+
+    @Test
+    fun withNothingOfTheJobOnTheBarTheSongIsNotOpened() {
+        lyricsWanted = false
+        extras.wanted = false
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(0, files.opened)
     }
 
     @Test

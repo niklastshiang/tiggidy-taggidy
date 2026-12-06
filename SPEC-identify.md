@@ -169,7 +169,10 @@ class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): 
   `fillable_items()` adds `Title`, `Artist`, `Album`, `Year` and `TrackNumber`.
 - **`pipeline`:** after the lyrics step of a song, the job calls `Identifier` when the song
   misses a basic tag or `cover` needs a release (SPEC-cover); the memory of rule 8 sits next to
-  the lyrics memory; Retry clears both.
+  the lyrics memory; Retry clears both. As for the lyrics (SPEC-pipeline, "For app-shell"), a
+  basic tag is filled only while its item is on the bar; with lyrics off the bar the basic tags
+  and the cover are still worked on, without a lookup, and a song with none of the job's items on
+  the bar is not opened (pipeline-15, 2026-12-06).
 - **`library`:** the write check reads the five fields back and compares them, as it does the
   lyrics lines; nothing else changes (copy, check, undo step: SPEC-library, SPEC-undo).
 - **`app-shell`:** Settings, a section "AcoustID" (decision 2); the song view names how a song

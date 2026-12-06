@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.core.fillableItems
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.library.LibraryWorkerFactory
 import ng.tshia.tiggidytaggidy.library.SinkResult
@@ -247,7 +248,7 @@ class SettingsTest {
     }
 
     @Test
-    fun droppingLyricsReachesThePipelineOfTheWorkerFactoryAtOnce() = runBlocking {
+    fun droppingItemsReachesThePipelineOfTheWorkerFactoryAtOnce() = runBlocking {
         val sink = LibraryWorkerFactory(context).currentSink()
         val song =
             Song(
@@ -261,13 +262,17 @@ class SettingsTest {
         // Wanted: the pipeline tries to open the (missing) file and says so. Skipped either way.
         assertEquals(SinkResult.SKIPPED, sink.process(song))
         assertEquals(1, openAttempts())
-        // Dropped, on the same sink: skipped before the file is opened or LRCLIB is asked.
+        // Lyrics dropped, the cover still wanted: the file is opened for the cover.
         store().setOnBar(BarItem.SYNCED_LYRICS, false)
         assertEquals(SinkResult.SKIPPED, sink.process(song))
-        assertEquals(1, openAttempts())
-        store().setOnBar(BarItem.SYNCED_LYRICS, true)
+        assertEquals(2, openAttempts())
+        // Nothing the job fills left on the bar: skipped before the file is opened.
+        for (item in fillableItems()) store().setOnBar(item, false)
         assertEquals(SinkResult.SKIPPED, sink.process(song))
         assertEquals(2, openAttempts())
+        store().setOnBar(BarItem.SYNCED_LYRICS, true)
+        assertEquals(SinkResult.SKIPPED, sink.process(song))
+        assertEquals(3, openAttempts())
     }
 
     private fun openAttempts() =

@@ -172,6 +172,13 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
     /** Puts [song] back in the queue; its origin stays. */
     fun requeue(song: Song) = setState(song, QueueState.QUEUED)
 
+    /** Puts the song at [uri] back in the queue, when the queue knows it; its origin stays. */
+    fun requeue(uri: Uri) {
+        val row = ContentValues()
+        row.put("state", QueueState.QUEUED.name)
+        db.writableDatabase.update("songs", row, "uri = ?", arrayOf(uri.toString()))
+    }
+
     /** Puts every skipped song back in the queue. */
     fun requeueSkipped() {
         val row = ContentValues()

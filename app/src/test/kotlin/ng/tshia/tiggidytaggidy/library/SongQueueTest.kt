@@ -175,6 +175,17 @@ class SongQueueTest {
     }
 
     @Test
+    fun aSongDoneIsQueuedAgainByItsUriAndAnUnknownUriChangesNothing() {
+        queue.enqueue(primary, listOf(song(1, 1), song(2, 2)), 1)
+        queue.markDone(song(1, 1))
+        queue.markDone(song(2, 2))
+        queue.requeue(song(1, 1).uri)
+        queue.requeue(song(9, 9).uri)
+        assertEquals(setOf(song(1, 1).uri), queue.queuedUris())
+        assertEquals(2, queue.all().size)
+    }
+
+    @Test
     fun duplicateUriIsNotInsertedTwiceAndKeepsItsOrigin() {
         queue.enqueue(primary, listOf(song(1, 1)), 1)
         queue.markDone(song(1, 1))

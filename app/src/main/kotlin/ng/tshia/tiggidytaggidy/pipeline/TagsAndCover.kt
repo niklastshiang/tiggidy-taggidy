@@ -45,6 +45,8 @@ class TagsAndCover(
     private val readCover: (Int) -> ByteArray? = { ng.tshia.tiggidytaggidy.core.readCover(it) },
 ) : SongExtras {
 
+    override fun wanted(): Boolean = bar().any { it in BASIC || it == BarItem.COVER }
+
     override fun read(song: Song, stamp: FileStamp, fd: Int): PendingExtras? {
         val items = bar()
         val basicItems = BASIC.filter { it in items }

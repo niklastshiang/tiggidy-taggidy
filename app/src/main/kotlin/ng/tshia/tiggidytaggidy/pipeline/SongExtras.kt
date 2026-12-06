@@ -12,6 +12,9 @@ import ng.tshia.tiggidytaggidy.library.Song
  * through.
  */
 interface SongExtras {
+    /** Whether any item of the bar is theirs to fill; read for every song. */
+    fun wanted(): Boolean = true
+
     /**
      * Reads what is needed of [song], open as [fd] with [stamp]; null when nothing on the bar is
      * theirs to fill for this song.
