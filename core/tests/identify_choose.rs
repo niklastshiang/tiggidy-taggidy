@@ -1,0 +1,344 @@
+//! Which recording and which release a song is (SPEC-identify rules 2 and 3, task identify-5),
+//! over the answers saved by identify-2 and over built ones.
+
+use tiggidy_core::identify::{Choice, Identity, SongClues, Via, identify_by_text};
+
+fn case(name: &str) -> (SongClues, String) {
+    let cases: serde_json::Value =
+        serde_json::from_str(include_str!("data/identify/cases.json")).expect("cases.json");
+    let case = &cases[name];
+    let text = |key: &str| case[key].as_str().map(str::to_owned);
+    let clues = SongClues {
+        title: text("title"),
+        artist: text("artist"),
+        album: text("album"),
+        duration_ms: case["duration_ms"].as_u64(),
+        file_name: format!("{name}.mp3"),
+    };
+    let path = format!(
+        "{}/tests/data/identify/mb_search_{name}.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    (clues, std::fs::read_to_string(path).expect("saved answer"))
+}
+
+fn identity(name: &str) -> Identity {
+    let (clues, body) = case(name);
+    match identify_by_text(&clues, &body).expect("the answer parses") {
+        Choice::Match { identity } => identity,
+        other => panic!("{name}: expected a match, got {other:?}"),
+    }
+}
+
+/// Title, year and track number of the chosen release.
+fn release_of(name: &str) -> (String, Option<u16>, Option<u32>) {
+    let release = identity(name)
+        .release
+        .unwrap_or_else(|| panic!("{name}: no release"));
+    (release.title, release.year, release.track_number)
+}
+
+#[test]
+fn an_album_track_on_countless_compilations_gets_its_album() {
+    assert_eq!(
+        release_of("bohemian_rhapsody"),
+        ("A Night at the Opera".to_owned(), Some(1975), Some(11))
+    );
+    let identity = identity("bohemian_rhapsody");
+    assert_eq!(identity.title, "Bohemian Rhapsody");
+    assert_eq!(identity.artist, "Queen");
+    assert_eq!(identity.via, Via::Text);
+}
+
+#[test]
+fn the_album_tag_and_the_rule_find_the_same_release_group() {
+    let without = identity("bohemian_rhapsody").release.expect("a release");
+    let with = identity("bohemian_with_album").release.expect("a release");
+    assert_eq!(with.group_id, without.group_id);
+    assert_eq!(with.title, "A Night at the Opera");
+}
+
+#[test]
+fn a_featuring_part_in_the_artist_tag_still_matches() {
+    assert_eq!(
+        release_of("get_lucky_feat"),
+        ("Random Access Memories".to_owned(), Some(2013), Some(8))
+    );
+}
+
+#[test]
+fn the_studio_and_the_live_take_are_told_apart_by_length_and_album() {
+    assert_eq!(
+        release_of("about_a_girl"),
+        ("Bleach".to_owned(), Some(1989), Some(3))
+    );
+    assert_eq!(
+        release_of("about_a_girl_live"),
+        ("MTV Unplugged in New York".to_owned(), Some(1994), Some(1))
+    );
+}
+
+#[test]
+fn the_original_album_wins_over_remasters_and_reissues() {
+    assert_eq!(
+        release_of("here_comes_the_sun"),
+        ("Abbey Road".to_owned(), Some(1969), Some(7))
+    );
+    assert_eq!(
+        release_of("sound_of_silence"),
+        ("Wednesday Morning, 3 A.M.".to_owned(), Some(1964), Some(6))
+    );
+    assert_eq!(
+        release_of("das_model"),
+        ("Die Mensch·Maschine".to_owned(), Some(1978), Some(4))
+    );
+}
+
+#[test]
+fn a_song_without_a_known_duration_is_matched_by_its_recordings_with_a_length() {
+    assert_eq!(release_of("dragonborn").0, "Sacrifice");
+}
+
+#[test]
+fn a_one_word_title_is_found_on_the_album_the_tags_name() {
+    assert_eq!(
+        release_of("radio_sylvan_esso"),
+        ("What Now".to_owned(), Some(2017), Some(4))
+    );
+}
+
+#[test]
+fn a_sampler_typed_as_an_album_does_not_count_as_the_artists_album() {
+    // The earliest plain album is a Christmas sampler credited to "Various Artists"; the
+    // artist's own release is the single of December 1984 (its earliest full date: 15 December).
+    let (title, year, track) = release_of("do_they_know");
+    assert_eq!(title, "Do They Know It’s Christmas?");
+    assert_eq!(year, Some(1984));
+    assert_eq!(track, Some(2));
+}
+
+#[test]
+fn a_song_only_on_samplers_gets_no_release() {
+    let identity = identity("ghostbusters");
+    assert_eq!(identity.title, "Ghostbusters");
+    assert_eq!(identity.artist, "Ray Parker Jr.");
+    assert_eq!(identity.release, None);
+}
+
+#[test]
+fn nothing_found_is_not_found() {
+    let (clues, body) = case("nothing");
+    assert_eq!(identify_by_text(&clues, &body), Ok(Choice::NotFound));
+}
+
+#[test]
+fn a_title_that_matches_only_without_its_bracketed_version_is_unsure() {
+    let (mut clues, body) = case("get_lucky_radio");
+    clues.title = Some("Get Lucky".to_owned());
+    assert!(matches!(
+        identify_by_text(&clues, &body),
+        Ok(Choice::Unsure { .. })
+    ));
+}
+
+#[test]
+fn a_bracketed_version_in_the_tag_matches_the_same_version() {
+    let identity = identity("get_lucky_radio");
+    assert_eq!(identity.title, "Get Lucky (radio edit)");
+}
+
+#[test]
+fn an_answer_that_does_not_parse_is_an_error() {
+    let (clues, _) = case("das_model");
+    assert!(identify_by_text(&clues, "busy").is_err());
+}
+
+// Built answers, one rule each.
+
+const A: &str = r#"{"artist":{"id":"a"},"name":"A"}"#;
+
+fn clues(title: &str, album: Option<&str>, duration_ms: Option<u64>) -> SongClues {
+    SongClues {
+        title: Some(title.to_owned()),
+        artist: Some("A".to_owned()),
+        album: album.map(str::to_owned),
+        duration_ms,
+        file_name: "f.mp3".to_owned(),
+    }
+}
+
+fn release(id: &str, title: &str, date: &str, kind: &str, extra: &str) -> String {
+    format!(
+        r#"{{"id":"{id}","title":"{title}","date":"{date}","status":"Official",
+            "release-group":{{"id":"g-{id}","primary-type":"{kind}"{extra}}},
+            "media":[{{"format":"CD","track-offset":0}}]}}"#
+    )
+}
+
+fn answer(recordings: &[(&str, Option<u64>, &[String])]) -> String {
+    let list: Vec<String> = recordings
+        .iter()
+        .enumerate()
+        .map(|(i, (title, length, releases))| {
+            let length = length.map_or(String::new(), |ms| format!(r#","length":{ms}"#));
+            format!(
+                r#"{{"id":"r{i}","title":"{title}","artist-credit":[{A}]{length},"releases":[{}]}}"#,
+                releases.join(",")
+            )
+        })
+        .collect();
+    format!(r#"{{"recordings":[{}]}}"#, list.join(","))
+}
+
+fn chosen(clues: &SongClues, body: &str) -> Option<String> {
+    match identify_by_text(clues, body).expect("parses") {
+        Choice::Match { identity } => identity.release.map(|release| release.id),
+        other => panic!("expected a match, got {other:?}"),
+    }
+}
+
+#[test]
+fn a_recording_more_than_three_seconds_off_does_not_count() {
+    let body = answer(&[(
+        "Song",
+        Some(200_000),
+        &[release("x", "LP", "2001", "Album", "")],
+    )]);
+    assert_eq!(
+        identify_by_text(&clues("Song", None, Some(203_001)), &body),
+        Ok(Choice::NotFound)
+    );
+    assert_eq!(
+        chosen(&clues("Song", None, Some(203_000)), &body),
+        Some("x".to_owned())
+    );
+}
+
+#[test]
+fn a_recording_without_a_length_counts_only_when_the_album_matches() {
+    let body = answer(&[("Song", None, &[release("x", "LP", "2001", "Album", "")])]);
+    assert_eq!(
+        identify_by_text(&clues("Song", None, Some(200_000)), &body),
+        Ok(Choice::NotFound)
+    );
+    assert_eq!(
+        chosen(&clues("Song", Some("LP"), Some(200_000)), &body),
+        Some("x".to_owned())
+    );
+}
+
+#[test]
+fn another_artist_does_not_count() {
+    let body = answer(&[(
+        "Song",
+        Some(200_000),
+        &[release("x", "LP", "2001", "Album", "")],
+    )]);
+    let mut other = clues("Song", None, Some(200_000));
+    other.artist = Some("B".to_owned());
+    assert_eq!(identify_by_text(&other, &body), Ok(Choice::NotFound));
+}
+
+#[test]
+fn the_earliest_plain_album_wins_and_a_live_or_compilation_album_does_not() {
+    let body = answer(&[
+        (
+            "Song",
+            Some(200_000),
+            &[release(
+                "live",
+                "Live",
+                "1990",
+                "Album",
+                r#","secondary-types":["Live"]"#,
+            )],
+        ),
+        (
+            "Song",
+            Some(201_000),
+            &[
+                release(
+                    "best",
+                    "Best Of",
+                    "1991",
+                    "Album",
+                    r#","secondary-types":["Compilation"]"#,
+                ),
+                release("late", "LP", "2005", "Album", ""),
+                release("early", "LP", "1995", "Album", ""),
+            ],
+        ),
+    ]);
+    assert_eq!(
+        chosen(&clues("Song", None, Some(200_000)), &body),
+        Some("early".to_owned())
+    );
+}
+
+#[test]
+fn within_a_year_a_full_date_comes_before_the_year_alone() {
+    let body = answer(&[(
+        "Song",
+        Some(200_000),
+        &[
+            release("year", "LP", "1975", "Album", ""),
+            release("day", "LP", "1975-11-21", "Album", ""),
+        ],
+    )]);
+    assert_eq!(
+        chosen(&clues("Song", None, Some(200_000)), &body),
+        Some("day".to_owned())
+    );
+}
+
+#[test]
+fn without_an_album_an_ep_comes_before_a_single() {
+    let body = answer(&[(
+        "Song",
+        Some(200_000),
+        &[
+            release("single", "Song", "2000", "Single", ""),
+            release("ep", "Song EP", "2001", "EP", ""),
+        ],
+    )]);
+    assert_eq!(
+        chosen(&clues("Song", None, Some(200_000)), &body),
+        Some("ep".to_owned())
+    );
+}
+
+#[test]
+fn an_official_release_comes_before_a_bootleg() {
+    let bootleg = release("boot", "LP", "1970", "Album", "").replace("Official", "Bootleg");
+    let body = answer(&[(
+        "Song",
+        Some(200_000),
+        &[bootleg, release("off", "LP", "1980", "Album", "")],
+    )]);
+    assert_eq!(
+        chosen(&clues("Song", None, Some(200_000)), &body),
+        Some("off".to_owned())
+    );
+}
+
+#[test]
+fn the_album_tag_names_the_release_even_when_it_is_a_sampler() {
+    let body = answer(&[(
+        "Song",
+        Some(200_000),
+        &[
+            release("lp", "LP", "1990", "Album", ""),
+            release(
+                "hits",
+                "Hits 2000",
+                "2000",
+                "Album",
+                r#","secondary-types":["Compilation"]"#,
+            ),
+        ],
+    )]);
+    assert_eq!(
+        chosen(&clues("Song", Some("Hits 2000"), Some(200_000)), &body),
+        Some("hits".to_owned())
+    );
+}

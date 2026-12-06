@@ -54,10 +54,9 @@ cover, which the intent's success line rules out ("no song has a wrong one").
 pub struct SongClues { title: Option<String>, artist: Option<String>, album: Option<String>,
                        duration_ms: Option<u64>, file_name: String }
 pub fn search_query(clues: &SongClues) -> Option<String>;          // None: nothing to search by
-pub fn parse_recordings(json: &str) -> Result<Vec<Recording>, IdentifyError>;   // MusicBrainz
-pub fn parse_acoustid(json: &str) -> Result<Vec<Recording>, IdentifyError>;     // AcoustID
-pub fn choose(clues: &SongClues, found: &[Recording]) -> Choice;
-pub enum Choice { Match(Identity), Unsure { reason: String }, None }
+pub fn identify_by_text(clues: &SongClues, search_body: &str) -> Result<Choice, IdentifyError>;
+// inside: parse_recordings (MusicBrainz), parse_acoustid (AcoustID, identify-9), choose
+pub enum Choice { Match { identity: Identity }, Unsure { reason: String }, NotFound }
 pub struct Identity { recording_id: String, title: String, artist: String,
                       release: Option<Release>, via: Via }
 pub struct Release { id: String, group_id: String, title: String, year: Option<u16>,
@@ -92,7 +91,7 @@ class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): 
    MusicBrainz holds many recordings of one song that pass alike (the studio take split across
    compilations, live takes of the same length): all that pass are kept together, and the
    release decides (3); the recording is the one the chosen release carries. None that passes:
-   `None`; but when a recording would pass once a bracketed version is dropped from its title
+   `NotFound`; but when a recording would pass once a bracketed version is dropped from its title
    (the tag says "Song", MusicBrainz only "Song (Radio Edit)"), `Unsure`.
    (Refined on 2026-12-06 over the saved answers of identify-2: "the closest length" picked a
    live take of "Bohemian Rhapsody" as readily as the studio one.)
@@ -112,9 +111,10 @@ class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): 
      gives title and artist, but no album, year, track number or cover, so that a sampler's
      name and picture never reach the song (the saved answers for "Ghostbusters" at 3:59 held
      only samplers).
-   "Earliest" compares the year only (a release without a date comes last); within one year, a
-   release whose song is on a `CD` or `Digital Media` medium comes before vinyl and cassette;
-   then MusicBrainz's order.
+   "Earliest" compares the year (a release without a date comes last), then the date, a date
+   with only a year or a month counting as the end of it (so "1975-11-21" comes before "1975");
+   then MusicBrainz's order. The track number is the position on the medium, which is right
+   for vinyl too ("B4" on the 1975 vinyl of "A Night at the Opera" is position 11).
 4. **The fingerprint** (only with the owner's AcoustID key, decision 2): Chromaprint over the
    first 120 s, sent with the duration. A recording from AcoustID counts when its score is at
    least 0.9 (decision 3) and its length is within 3 s of the file's. Title and artist are then

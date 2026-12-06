@@ -2,6 +2,7 @@
 //! module builds the search, reads the answers and decides.
 
 pub mod answer;
+pub mod choose;
 pub mod text;
 
 use std::fmt;
@@ -43,24 +44,12 @@ pub struct SongClues {
 #[uniffi::export]
 #[must_use]
 pub fn search_query(clues: &SongClues) -> Option<String> {
-    let filled = |tag: &Option<String>| {
-        tag.as_deref()
-            .map(str::trim)
-            .filter(|text| !text.is_empty())
-            .map(str::to_owned)
-    };
-    let (title, artist) =
-        if let (Some(title), Some(artist)) = (filled(&clues.title), filled(&clues.artist)) {
-            (title, artist)
-        } else {
-            let (artist, title) = text::split_file_name(&clues.file_name)?;
-            (title, artist)
-        };
+    let (title, artist) = search_terms(clues)?;
     let mut parts = vec![
         format!("recording:{}", phrase(&title)),
         format!("artist:{}", phrase(&artist)),
     ];
-    if let Some(album) = filled(&clues.album) {
+    if let Some(album) = filled(clues.album.as_ref()) {
         parts.push(format!("release:{}", phrase(&album)));
     }
     if let Some(duration) = clues.duration_ms {
@@ -73,10 +62,96 @@ pub fn search_query(clues: &SongClues) -> Option<String> {
     Some(parts.join(" AND "))
 }
 
+/// Title and artist a song is searched by: its tags when both are filled, else its file name.
+pub(crate) fn search_terms(clues: &SongClues) -> Option<(String, String)> {
+    if let (Some(title), Some(artist)) =
+        (filled(clues.title.as_ref()), filled(clues.artist.as_ref()))
+    {
+        return Some((title, artist));
+    }
+    let (artist, title) = text::split_file_name(&clues.file_name)?;
+    Some((title, artist))
+}
+
+fn filled(tag: Option<&String>) -> Option<String> {
+    tag.map(|text| text.trim())
+        .filter(|text| !text.is_empty())
+        .map(str::to_owned)
+}
+
 /// How far a recording's length may be from the file's duration, in milliseconds (rule 2).
 pub const TOLERANCE_MS: u64 = 3000;
 
 /// A Lucene phrase: the text in quotes, its quotes and backslashes escaped.
 fn phrase(text: &str) -> String {
     format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\""))
+}
+
+/// How a song was recognised.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum Via {
+    /// By the text search from its tags or file name.
+    Text,
+    /// By its fingerprint.
+    Fingerprint,
+    /// By both, naming the same recording.
+    Both,
+}
+
+/// The release a song was matched to.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct Release {
+    /// The `MusicBrainz` release id.
+    pub id: String,
+    /// Its release group's id.
+    pub group_id: String,
+    /// Its title, the album.
+    pub title: String,
+    /// The year of its date.
+    pub year: Option<u16>,
+    /// The song's position on its medium.
+    pub track_number: Option<u32>,
+}
+
+/// What a song is.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct Identity {
+    /// The `MusicBrainz` recording id.
+    pub recording_id: String,
+    /// The recording's title.
+    pub title: String,
+    /// The recording's artist credit as it reads.
+    pub artist: String,
+    /// The release, `None` when the song was found only on samplers and the like (rule 3).
+    pub release: Option<Release>,
+    /// How it was recognised.
+    pub via: Via,
+}
+
+/// The outcome of recognising a song.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum Choice {
+    /// Recognised.
+    Match {
+        /// What it is.
+        identity: Identity,
+    },
+    /// Something came close, but not close enough to write anything.
+    Unsure {
+        /// Why, for the log and the song view.
+        reason: String,
+    },
+    /// Nothing that counts.
+    NotFound,
+}
+
+/// Recognises a song from `MusicBrainz`'s answer to [`search_query`].
+///
+/// # Errors
+///
+/// `Answer` when the body is not a search answer.
+#[uniffi::export]
+pub fn identify_by_text(clues: &SongClues, search_body: &str) -> Result<Choice, IdentifyError> {
+    let recordings = answer::parse_recordings(search_body)?;
+    Ok(choose::choose(clues, &recordings))
 }

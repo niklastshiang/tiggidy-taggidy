@@ -47,7 +47,7 @@ release does not wait for it.
       (SPEC-identify 1, 2). Size: S
 - [x] identify-4: `parse_recordings`, `parse_acoustid` over the saved answers, broken answers.
       Size: S
-- [ ] identify-5: `choose`: the recording (2, 4), the release (3), `Unsure`, `Via`; table-driven
+- [x] identify-5: `choose`: the recording (2, 4), the release (3), `Unsure`, `Via`; table-driven
       over the saved answers. Size: M
 - [ ] identify-6: `fill_empty` (6). Size: S
 - [ ] tags-14: `write_basic_tags` for every format; nothing over a filled field; other fields and

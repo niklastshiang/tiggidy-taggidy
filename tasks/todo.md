@@ -17,6 +17,14 @@ order there; what each task found is written here as it is done.
       The position from `track-offset` is right on vinyl too ("B4" of the 1975 UK vinyl is
       position 11, the album's eleventh track). `parse_acoustid` moves to identify-9: there
       are no saved AcoustID answers without the key.
+- [x] identify-5 (2026-12-06): `identify_by_text` (parse, then `choose`). Over the saved
+      answers: "Bohemian Rhapsody" → A Night at the Opera, 1975, track 11 (with or without
+      the album tag, the same release group); "Get Lucky" with "feat." in the artist tag →
+      Random Access Memories, track 8; "About a Girl" at 2:48 → Bleach, at 3:37 with the album
+      tag → MTV Unplugged; Abbey Road (7), Wednesday Morning, 3 A.M. (6), Die Mensch·Maschine
+      (4), What Now (4), Sacrifice; "Do They Know It's Christmas?" → the 1984 single, not the
+      Christmas sampler typed as an album; "Ghostbusters" at 3:59 → matched, no release (only
+      samplers). "Earliest" was refined: a full date before a year alone within one year.
 - [x] identify-2 (2026-12-06): `scripts/fetch_identify_fixtures.py` asked MusicBrainz the search
       of SPEC-identify rule 1 for 15 cases (`core/tests/data/identify/cases.json`) and the Cover
       Art Archive for 13 listings; stored without the fields the app never reads (1.8 MB, one
