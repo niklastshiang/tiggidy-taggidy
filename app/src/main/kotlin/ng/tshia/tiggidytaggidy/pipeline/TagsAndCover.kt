@@ -1,12 +1,15 @@
 package ng.tshia.tiggidytaggidy.pipeline
 
 import android.net.Uri
+import android.util.Log
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.BasicTags
+import ng.tshia.tiggidytaggidy.core.IdentifyException
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.Picture
 import ng.tshia.tiggidytaggidy.core.SongDetails
 import ng.tshia.tiggidytaggidy.core.fillEmpty
+import ng.tshia.tiggidytaggidy.core.fingerprint
 import ng.tshia.tiggidytaggidy.core.isGood
 import ng.tshia.tiggidytaggidy.core.readSongDetails
 import ng.tshia.tiggidytaggidy.cover.AlbumSongs
@@ -43,6 +46,7 @@ class TagsAndCover(
     private val minSide: () -> UInt,
     private val readDetails: (Int) -> SongDetails = ::readSongDetails,
     private val readCover: (Int) -> ByteArray? = { ng.tshia.tiggidytaggidy.core.readCover(it) },
+    private val fingerprintOf: (Int) -> String? = ::fingerprintOrNull,
 ) : SongExtras {
 
     override fun wanted(): Boolean = bar().any { it in BASIC || it == BarItem.COVER }
@@ -57,7 +61,12 @@ class TagsAndCover(
         val coverWork = coverWanted && coverer.wantsWork(song.uri, stamp)
         if (missing.isEmpty() && !coverWork) return null
         val current = if (coverWork) readCover(fd) else null
-        return PendingExtras { find(song, stamp, details, missing, coverWork, current) }
+        // The file is open only here: the fingerprint is made now, for the lookup in `find`.
+        val fingerprint =
+            if (identifier.wantsFingerprint(song.uri, stamp)) fingerprintOf(fd) else null
+        return PendingExtras {
+            find(song, stamp, details, missing, coverWork, current, fingerprint)
+        }
     }
 
     private fun find(
@@ -67,9 +76,10 @@ class TagsAndCover(
         missing: Set<BarItem>,
         coverWork: Boolean,
         current: ByteArray?,
+        fingerprint: String?,
     ): ExtrasFound {
         val identity =
-            when (val identified = identifier.identify(song, stamp, details)) {
+            when (val identified = identifier.identify(song, stamp, details, fingerprint)) {
                 is Identified.Known -> identified.identity
                 is Identified.TryLater -> return ExtrasFound.TryLater(identified.reason)
                 else -> null
@@ -165,3 +175,12 @@ class TagsAndCover(
         }
     }
 }
+
+/** The fingerprint of the song open as [fd]; null when its audio does not decode (rule 9). */
+private fun fingerprintOrNull(fd: Int): String? =
+    try {
+        fingerprint(fd)
+    } catch (e: IdentifyException) {
+        Log.i("TiggidyPipeline", "no fingerprint, searched by text only: $e")
+        null
+    }

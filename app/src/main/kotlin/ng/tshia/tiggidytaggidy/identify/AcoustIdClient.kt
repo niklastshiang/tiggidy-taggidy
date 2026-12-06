@@ -64,7 +64,7 @@ class AcoustIdClient(
     /** Looks a fingerprint up, with the owner's [userKey] when there is one. */
     fun lookup(fingerprint: String, durationSeconds: Long, userKey: String?): AcoustIdResult {
         val form =
-            "format=json&meta=${enc("recordings releasegroups releases")}" +
+            "format=json&meta=${enc("recordings releasegroups releases tracks")}" +
                 "&duration=$durationSeconds&fingerprint=${enc(fingerprint)}"
         val reply = exchange(ServiceRequest("$baseUrl/v2/lookup", headers(userKey), form))
         val answer = parse(reply.body)

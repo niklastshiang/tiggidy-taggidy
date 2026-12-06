@@ -89,7 +89,7 @@ release does not wait for it.
       album's other songs after a cover is written; Retry clears all three memories. (The key
       entered or changed giving songs not found a new chance moved to app-shell-38, where the
       key is stored; `IdentityMemory.newChanceForNotFound` is ready.) Size: M
-- [ ] identify-9 (only if identify-1 passed): `fingerprint` from `audio`'s decoder, the first
+- [x] identify-9 (only if identify-1 passed): `fingerprint` from `audio`'s decoder, the first
       120 s; `Both` and `Unsure` from the two ways. Size: M
 
 ### Checkpoint: Emulator
@@ -102,7 +102,8 @@ release does not wait for it.
       swipe with its tiles and the line "used when you leave", the song view's new lines, the
       settings' AcoustID section. The screens are built after the owner's yes. Size: S
 - [ ] app-shell-38: settings, "AcoustID": connect by link, paste a key, the key's state, remove
-      it; hidden without the app's key; a key entered or changed calls
+      it; hidden without the app's key (a `BuildConfig` field from `tiggidy.acoustid.client`);
+      with both keys the job's `Identifier` gets its `lookUp` (`ExtrasWiring`, identify-9); a key entered or changed calls
       `IdentityMemory.newChanceForNotFound` (SPEC-identify rule 8). Size: M
 - [ ] app-shell-39: the song view: how the song was recognised, "Cover replaced: …", "Cover
       from …"; the item "Cover" and the basic tags marked "the app fills it". Size: S

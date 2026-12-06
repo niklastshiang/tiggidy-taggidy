@@ -5,6 +5,7 @@ import java.net.URLEncoder
 import ng.tshia.tiggidytaggidy.core.Choice
 import ng.tshia.tiggidytaggidy.core.IdentifyException
 import ng.tshia.tiggidytaggidy.core.SongClues
+import ng.tshia.tiggidytaggidy.core.identifyByFingerprint
 import ng.tshia.tiggidytaggidy.core.identifyByText
 import ng.tshia.tiggidytaggidy.core.searchQuery
 import ng.tshia.tiggidytaggidy.lyrics.HttpReply
@@ -12,7 +13,7 @@ import ng.tshia.tiggidytaggidy.lyrics.lrclibUserAgent
 
 /** What a MusicBrainz search came to. */
 sealed interface SearchResult {
-    /** MusicBrainz answered, and [choice] is what `identify` chose from it. */
+    /** MusicBrainz answered (or was not needed), and [choice] is what `identify` chose. */
     data class Answer(val choice: Choice) : SearchResult
 
     /** No request was made: there is no title and artist to search by. */
@@ -34,9 +35,16 @@ class MusicBrainzClient(
     private val userAgent: String = lrclibUserAgent(),
     private val baseUrl: String = "https://musicbrainz.org",
 ) {
-    /** One search for [clues], and the choice from its answer. */
-    fun search(clues: SongClues): SearchResult {
-        val query = searchQuery(clues) ?: return SearchResult.NoQuery
+    /**
+     * One search for [clues], and the choice from its answer and, when there is one, AcoustID's
+     * answer to the song's fingerprint ([heard], rules 4 and 5). With [heard] and nothing to search
+     * by, the choice is from [heard] alone, without a request.
+     */
+    fun search(clues: SongClues, heard: String? = null): SearchResult {
+        val query =
+            searchQuery(clues)
+                ?: return heard?.let { decide { identifyByFingerprint(clues, it, null) } }
+                    ?: SearchResult.NoQuery
         val request =
             ServiceRequest(
                 "$baseUrl/ws/2/recording?query=${URLEncoder.encode(query, Charsets.UTF_8)}" +
@@ -57,12 +65,22 @@ class MusicBrainzClient(
                 return SearchResult.TryLater("network: ${e.message ?: e.javaClass.simpleName}")
             }
         if (reply.status != OK) return SearchResult.TryLater("HTTP ${reply.status}")
-        return try {
-            SearchResult.Answer(identifyByText(clues, reply.body))
+        return decide {
+            if (heard == null) {
+                identifyByText(clues, reply.body)
+            } else {
+                identifyByFingerprint(clues, heard, reply.body)
+            }
+        }
+    }
+
+    /** The choice, or no answer now when an answer does not parse (rule 9). */
+    private fun decide(choose: () -> Choice): SearchResult =
+        try {
+            SearchResult.Answer(choose())
         } catch (e: IdentifyException) {
             SearchResult.TryLater("unusable answer: ${e.message}")
         }
-    }
 
     private fun send(request: ServiceRequest): HttpReply = pacer.paced { http.send(request) }
 

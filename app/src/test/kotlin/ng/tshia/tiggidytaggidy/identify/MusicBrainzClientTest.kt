@@ -4,6 +4,7 @@ import java.io.IOException
 import java.net.URLEncoder
 import ng.tshia.tiggidytaggidy.core.Choice
 import ng.tshia.tiggidytaggidy.core.SongClues
+import ng.tshia.tiggidytaggidy.core.Via
 import ng.tshia.tiggidytaggidy.lyrics.HttpReply
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -52,6 +53,48 @@ class MusicBrainzClientTest {
         val result = client(FakeService(HttpReply(200, answer))).search(clues)
         val choice = (result as SearchResult.Answer).choice
         assertEquals("LP", (choice as Choice.Match).identity.release?.title)
+    }
+
+    /** AcoustID heard [recording] at [seconds] with [score]. */
+    private fun heard(recording: String, seconds: Int = 200, score: Double = 0.95) =
+        """
+        {"status":"ok","results":[{"id":"t","score":$score,"recordings":[{"id":"$recording",
+          "title":"Other","duration":$seconds,"artists":[{"id":"o","name":"Other Band"}],
+          "releasegroups":[{"id":"h","type":"Album","title":"Heard LP","releases":[{"id":"y",
+            "title":"Heard LP","date":{"year":2001},
+            "mediums":[{"format":"CD","tracks":[{"position":4}]}]}]}]}]}]}
+        """
+            .trimIndent()
+
+    @Test
+    fun withWhatAcoustIdHeardTheTagsAndTheSoundAgreeing() {
+        val result = client(FakeService(HttpReply(200, answer))).search(clues, heard("r1"))
+        val identity = ((result as SearchResult.Answer).choice as Choice.Match).identity
+        assertEquals(Via.BOTH, identity.via)
+        assertEquals("LP", identity.release?.title)
+    }
+
+    @Test
+    fun withWhatAcoustIdHeardTheTagsAndTheSoundDisagreeing() {
+        val result = client(FakeService(HttpReply(200, answer))).search(clues, heard("r2"))
+        assertTrue((result as SearchResult.Answer).choice is Choice.Unsure)
+    }
+
+    @Test
+    fun withWhatAcoustIdHeardAndNothingToSearchByTheSoundDecidesWithoutARequest() {
+        val fake = FakeService()
+        val bare = SongClues(null, null, null, 200_000u, "x.mp3")
+        val result = client(fake).search(bare, heard("r2"))
+        val identity = ((result as SearchResult.Answer).choice as Choice.Match).identity
+        assertEquals(Via.FINGERPRINT, identity.via)
+        assertEquals("Heard LP", identity.release?.title)
+        assertEquals(0, fake.requests.size)
+    }
+
+    @Test
+    fun anAcoustIdAnswerThatDoesNotParseEndsTheRunForNow() {
+        val result = client(FakeService(HttpReply(200, answer))).search(clues, "{}")
+        assertTrue(result is SearchResult.TryLater)
     }
 
     @Test

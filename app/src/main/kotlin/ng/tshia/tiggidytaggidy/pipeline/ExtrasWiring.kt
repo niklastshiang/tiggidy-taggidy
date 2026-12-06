@@ -37,6 +37,8 @@ fun tagsAndCover(context: Context, database: QueueDatabase, queue: SongQueue): T
     val today = { LocalDate.now().toEpochDay() }
     val minSide = { settingsStore(context).coverQuality.minPx.toUInt() }
     return TagsAndCover(
+        // No `lookUp` yet: AcoustID is asked only with the owner's key (decision 2), which the
+        // settings keep from app-shell-38 on; until then songs are searched by text.
         identifier = Identifier(MusicBrainzClient(HttpServiceHttp())::search, identities, today),
         identities = identities,
         coverer =

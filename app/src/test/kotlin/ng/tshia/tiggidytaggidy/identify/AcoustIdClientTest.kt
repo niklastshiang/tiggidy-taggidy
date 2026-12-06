@@ -34,7 +34,7 @@ class AcoustIdClientTest {
         assertEquals("user-key", request.headers["Acoustid-User-Key"])
         assertEquals("UA/1", request.headers["User-Agent"])
         assertEquals(
-            "format=json&meta=recordings+releasegroups+releases&duration=180" +
+            "format=json&meta=recordings+releasegroups+releases+tracks&duration=180" +
                 "&fingerprint=AQAA%2B%2Fx%3D",
             request.form,
         )

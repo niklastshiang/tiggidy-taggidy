@@ -47,12 +47,34 @@ class IdentifierTest {
 
     private val identifier by lazy {
         Identifier(
-            search = { clues ->
+            search = { clues, heard ->
                 asked += clues
+                passedOn += heard
                 answers.removeAt(0)
             },
             memory = memory,
             today = { today },
+        )
+    }
+
+    private val passedOn = mutableListOf<String?>()
+    private val lookedUp = mutableListOf<Pair<String, Long>>()
+    private val acoustIdAnswers = mutableListOf<AcoustIdResult>()
+
+    /** An `Identifier` with the owner's AcoustID key: it can look a fingerprint up. */
+    private val listening by lazy {
+        Identifier(
+            search = { clues, heard ->
+                asked += clues
+                passedOn += heard
+                answers.removeAt(0)
+            },
+            memory = memory,
+            today = { today },
+            lookUp = { fingerprint, seconds ->
+                lookedUp += fingerprint to seconds
+                acoustIdAnswers.removeAt(0)
+            },
         )
     }
 
@@ -162,6 +184,65 @@ class IdentifierTest {
         answers += SearchResult.TryLater("HTTP 503")
         assertEquals(Identified.TryLater("HTTP 503"), identifier.identify(song, stamp, details()))
         assertEquals(Recalled.New, memory.recall(song.uri, stamp))
+    }
+
+    @Test
+    fun aFingerprintIsLookedUpFirstAndWhatWasHeardGoesWithTheSearch() {
+        acoustIdAnswers += AcoustIdResult.Answer("heard")
+        answers += SearchResult.Answer(Choice.Match(identity.copy(via = Via.BOTH)))
+        val result = listening.identify(song, stamp, details(), fingerprint = "AQAA")
+        assertEquals(Identified.Known(identity.copy(via = Via.BOTH)), result)
+        assertEquals(listOf("AQAA" to 200L), lookedUp)
+        assertEquals(listOf<String?>("heard"), passedOn)
+    }
+
+    @Test
+    fun withoutAFingerprintNothingIsLookedUp() {
+        answers += SearchResult.Answer(Choice.NotFound)
+        listening.identify(song, stamp, details())
+        assertEquals(emptyList<Pair<String, Long>>(), lookedUp)
+        assertEquals(listOf<String?>(null), passedOn)
+    }
+
+    @Test
+    fun aSongWithoutALengthIsNotLookedUp() {
+        answers += SearchResult.Answer(Choice.NotFound)
+        listening.identify(song, stamp, details(durationMs = 0u), fingerprint = "AQAA")
+        assertEquals(emptyList<Pair<String, Long>>(), lookedUp)
+    }
+
+    @Test
+    fun noAnswerFromAcoustIdEndsTheRunForNowWithoutASearch() {
+        acoustIdAnswers += AcoustIdResult.TryLater("HTTP 503")
+        val result = listening.identify(song, stamp, details(), fingerprint = "AQAA")
+        assertEquals(Identified.TryLater("HTTP 503"), result)
+        assertEquals(0, asked.size)
+        assertEquals(Recalled.New, memory.recall(song.uri, stamp))
+    }
+
+    @Test
+    fun aRefusedUserKeyLeavesTheTextSearch() {
+        acoustIdAnswers += AcoustIdResult.UserKeyRequired
+        answers += SearchResult.Answer(Choice.Match(identity))
+        val result = listening.identify(song, stamp, details(), fingerprint = "AQAA")
+        assertEquals(Identified.Known(identity), result)
+        assertEquals(listOf<String?>(null), passedOn)
+    }
+
+    @Test
+    fun onlyASongAboutToBeSearchedWantsAFingerprint() {
+        assertEquals(true, listening.wantsFingerprint(song.uri, stamp))
+        memory.remember(song.uri, stamp, Recalled.NotFound(1u, today))
+        assertEquals(false, listening.wantsFingerprint(song.uri, stamp))
+        today += 7
+        assertEquals(true, listening.wantsFingerprint(song.uri, stamp))
+        memory.remember(song.uri, stamp, Recalled.Found(identity))
+        assertEquals(false, listening.wantsFingerprint(song.uri, stamp))
+    }
+
+    @Test
+    fun withoutTheOwnersKeyNoSongWantsAFingerprint() {
+        assertEquals(false, identifier.wantsFingerprint(song.uri, stamp))
     }
 
     @Test

@@ -22,6 +22,7 @@ import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.Coverer
 import ng.tshia.tiggidytaggidy.cover.FrontResult
+import ng.tshia.tiggidytaggidy.identify.AcoustIdResult
 import ng.tshia.tiggidytaggidy.identify.Identifier
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
@@ -118,12 +119,14 @@ class TagsAndCoverTest {
         TagsAndCover(
             identifier =
                 Identifier(
-                    search = {
+                    search = { _, heard ->
                         searched++
+                        passedOn += heard
                         searches.removeAt(0)
                     },
                     memory = identities,
                     today = { 20_000 },
+                    lookUp = lookUp,
                 ),
             identities = identities,
             coverer =
@@ -143,8 +146,16 @@ class TagsAndCoverTest {
             minSide = { 600u },
             readDetails = { details },
             readCover = { current },
+            fingerprintOf = { fd ->
+                printed += fd
+                "AQAA"
+            },
         )
     }
+
+    private val printed = mutableListOf<Int>()
+    private val passedOn = mutableListOf<String?>()
+    private var lookUp: ((String, Long) -> AcoustIdResult)? = null
 
     private fun find(at: FileStamp = stamp) = extras.read(song, at, -1)?.find()
 
@@ -187,6 +198,32 @@ class TagsAndCoverTest {
         val found = find() as ExtrasFound.Write
         assertNull(found.basic)
         assertArrayEquals(front, found.cover)
+    }
+
+    @Test
+    fun withTheOwnersKeyASongToBeSearchedIsFingerprintedWhileItIsOpen() {
+        lookUp = { _, _ -> AcoustIdResult.Answer("heard") }
+        searches += SearchResult.Answer(Choice.Match(identity))
+        val pending = extras.read(song, stamp, 7)
+        assertEquals(listOf(7), printed)
+        pending?.find()
+        assertEquals(listOf<String?>("heard"), passedOn)
+    }
+
+    @Test
+    fun aSongAlreadyIdentifiedIsNotFingerprinted() {
+        lookUp = { _, _ -> AcoustIdResult.Answer("heard") }
+        identities.remember(song.uri, stamp, Recalled.Found(identity))
+        find()
+        assertTrue(printed.isEmpty())
+    }
+
+    @Test
+    fun withoutTheOwnersKeyNoSongIsFingerprinted() {
+        searches += SearchResult.Answer(Choice.Match(identity))
+        find()
+        assertTrue(printed.isEmpty())
+        assertEquals(listOf<String?>(null), passedOn)
     }
 
     @Test

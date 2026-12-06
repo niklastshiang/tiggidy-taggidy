@@ -1,5 +1,6 @@
 package ng.tshia.tiggidytaggidy.identify
 
+import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.Choice
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.SongClues
@@ -27,18 +28,42 @@ sealed interface Identified {
 }
 
 /**
- * Recognises a song (SPEC-identify rules 1, 5, 8, 9): what is remembered for the file as it is
+ * Recognises a song (SPEC-identify rules 1, 4, 5, 8, 9): what is remembered for the file as it is
  * answers without a request; a song not found is searched again after 7, then 30 days; an answer is
- * remembered, a failure is not. [search] is the MusicBrainz search, [today] the day (days since
- * 1970-01-01). Text only until the fingerprint (identify-9).
+ * remembered, a failure is not. [search] is the MusicBrainz search, given what AcoustID heard when
+ * it was asked; [today] the day (days since 1970-01-01). [lookUp] asks AcoustID for a fingerprint
+ * and the song's length in seconds; it is there only with the owner's key (decision 2), and then a
+ * song's fingerprint is looked up first.
  */
 class Identifier(
-    private val search: (SongClues) -> SearchResult,
+    private val search: (SongClues, String?) -> SearchResult,
     private val memory: IdentityMemory,
     private val today: () -> Long,
+    private val lookUp: ((String, Long) -> AcoustIdResult)? = null,
 ) {
-    /** Identifies [song], whose file is [stamp] and reads as [details]. */
-    fun identify(song: Song, stamp: FileStamp, details: SongDetails): Identified {
+    /**
+     * Whether [identify] would look a fingerprint up for the file at [uri] as it is ([stamp]): with
+     * the owner's key, when nothing is remembered for it or a song not found is due again. The
+     * fingerprint is made while the file is open, before [identify].
+     */
+    fun wantsFingerprint(uri: Uri, stamp: FileStamp): Boolean =
+        lookUp != null &&
+            when (val recalled = memory.recall(uri, stamp)) {
+                Recalled.New -> true
+                is Recalled.NotFound -> searchAgain(recalled.misses, recalled.lastDay, today())
+                else -> false
+            }
+
+    /**
+     * Identifies [song], whose file is [stamp] and reads as [details]; [fingerprint] is its
+     * fingerprint when [wantsFingerprint] asked for one.
+     */
+    fun identify(
+        song: Song,
+        stamp: FileStamp,
+        details: SongDetails,
+        fingerprint: String? = null,
+    ): Identified {
         val misses =
             when (val recalled = memory.recall(song.uri, stamp)) {
                 is Recalled.Found -> return Identified.Known(recalled.identity)
@@ -60,11 +85,26 @@ class Identifier(
                 tags.durationMs.takeIf { it > 0u },
                 song.displayName,
             )
-        return when (val result = search(clues)) {
+        val heard =
+            when (val looked = lookUp(fingerprint, tags.durationMs / MS_PER_SECOND)) {
+                is AcoustIdResult.Answer -> looked.body
+                // The key was refused: the song is searched by text; the settings show the key.
+                AcoustIdResult.UserKeyRequired -> null
+                is AcoustIdResult.TryLater -> return Identified.TryLater(looked.reason)
+                null -> null
+            }
+        return when (val result = search(clues, heard)) {
             SearchResult.NoQuery -> Identified.NoClues
             is SearchResult.TryLater -> Identified.TryLater(result.reason)
             is SearchResult.Answer -> remember(song, stamp, result.choice, misses)
         }
+    }
+
+    /** AcoustID's answer for [fingerprint]; null when there is nothing to look up. */
+    private fun lookUp(fingerprint: String?, seconds: ULong): AcoustIdResult? {
+        val ask = lookUp ?: return null
+        if (fingerprint == null || seconds == 0uL) return null
+        return ask(fingerprint, seconds.toLong())
     }
 
     private fun remember(song: Song, stamp: FileStamp, choice: Choice, misses: UInt): Identified =
@@ -82,4 +122,8 @@ class Identifier(
                 Identified.NotFound
             }
         }
+
+    private companion object {
+        const val MS_PER_SECOND = 1_000uL
+    }
 }

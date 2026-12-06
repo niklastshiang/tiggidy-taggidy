@@ -74,7 +74,9 @@ pub struct Release { id: String, group_id: String, title: String, year: Option<u
                      track_number: Option<u32> }
 pub enum Via { Text, Fingerprint, Both }
 pub fn fill_empty(details: &SongDetails, identity: &Identity) -> BasicTags;  // only empty fields
-pub fn fingerprint(fd: i32) -> Result<Fingerprint, IdentifyError>;          // after identify-1
+pub fn fingerprint(fd: i32) -> Result<String, IdentifyError>;   // compressed, as fpcalc prints it
+pub fn identify_by_fingerprint(clues: &SongClues, acoustid_body: &str,
+                               search_body: Option<String>) -> Result<Choice, IdentifyError>;
 ```
 
 ```kotlin

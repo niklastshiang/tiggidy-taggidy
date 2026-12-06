@@ -17,8 +17,19 @@ order there; what each task found is written here as it is done.
       decoding as from `fpcalc` (18 the same top recording, 2 found by neither); our scores are
       lower by at most 0.016, the lowest 0.964. No AAC file in the owner's music (the one `.m4a`
       holds Opus): one goes into the real-files check before the release.
-- [ ] identify-9: `rusty-chromaprint` has no licence file, only `license = "MIT"` in its
+- [ ] Before release 3: `rusty-chromaprint` has no licence file, only `license = "MIT"` in its
       `Cargo.toml`: the app's notices name the crate, its repository and that declaration.
+- [x] identify-9 (2026-12-06), three commits. The core: `fingerprint(fd)` over `decode_head`
+      (the first 120 s only), equal to `fpcalc`'s compression to the byte and under 3 % of its
+      bits off over a built song; `parse_acoustid` and `identify_by_fingerprint` over five saved
+      AcoustID answers (`--acoustid` in the fixture script). AcoustID needs `tracks` in `meta`
+      for a track number and gives no release status (SPEC-identify rule 4, refined). The app:
+      `AcoustIdClient` asks with `tracks`; `TagsAndCover` makes the fingerprint while the file is
+      open, only when `Identifier.wantsFingerprint` (the owner's key there, the song about to be
+      searched); `Identifier` looks it up first, a refused user key leaves the text search, no
+      answer ends the run for now; `MusicBrainzClient.search(clues, heard)` decides from both.
+      Not wired yet: the job's `Identifier` has no `lookUp` until app-shell-38 keeps the owner's
+      key, so the app still searches by text only.
 - [ ] Before release 3 (cover-3): `Pictures.hash` and `same_picture` over real covers outside
       the repository (fetched to the device or a scratch folder, never committed): one album's
       front at 250, 500 and 1200 px and as a recompressed JPEG count as the same; a sampler's
