@@ -90,7 +90,18 @@ class BarCoreTest {
     fun checkBarTakesTheFillableItemsAndTheQualityFlag() {
         val details = reading { readSongDetails(it) }
         val items = fillableItems()
-        assertEquals(listOf(BarItem.SYNCED_LYRICS), items)
+        assertEquals(
+            listOf(
+                BarItem.TITLE,
+                BarItem.ARTIST,
+                BarItem.ALBUM,
+                BarItem.YEAR,
+                BarItem.TRACK_NUMBER,
+                BarItem.COVER,
+                BarItem.SYNCED_LYRICS,
+            ),
+            items,
+        )
         assertEquals(items, checkBar(details, true, items, 600u).items.map { it.item })
         val quality = checkBar(details, false, listOf(BarItem.QUALITY), 600u)
         assertEquals(ItemState.MISSING, quality.items.single().state)

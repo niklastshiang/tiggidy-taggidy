@@ -172,7 +172,18 @@ fn the_bar_wrappers_answer_like_the_module() {
     assert!(!result.meets);
     assert_eq!(result.items[0].state, ItemState::Missing);
     assert_eq!(result.items[1].state, ItemState::Met);
-    assert_eq!(fillable_items(), vec![BarItem::SyncedLyrics]);
+    assert_eq!(
+        fillable_items(),
+        vec![
+            BarItem::Title,
+            BarItem::Artist,
+            BarItem::Album,
+            BarItem::Year,
+            BarItem::TrackNumber,
+            BarItem::Cover,
+            BarItem::SyncedLyrics,
+        ]
+    );
 }
 
 #[test]

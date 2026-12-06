@@ -110,7 +110,7 @@ class SongStateBuilderTest {
         )
         val sharp = cover(CoverQuality.HUGE)
         assertEquals(
-            MarkState.MISSING_NOT_FILLABLE,
+            MarkState.MISSING_FILLABLE,
             sharp.marks.single { it.item == BarItem.COVER }.state,
         )
         assertTrue(BarItem.COVER in sharp.gaps)

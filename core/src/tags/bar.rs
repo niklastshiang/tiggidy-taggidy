@@ -96,10 +96,19 @@ pub fn check_bar(
     BarResult { items, meets }
 }
 
-/// The items this version of the app can fill in by itself.
+/// The items this version of the app can fill in by itself: the basic tags (`identify`), the
+/// cover (`cover`) and synced lyrics.
 #[must_use]
 pub fn fillable_items() -> Vec<BarItem> {
-    vec![BarItem::SyncedLyrics]
+    vec![
+        BarItem::Title,
+        BarItem::Artist,
+        BarItem::Album,
+        BarItem::Year,
+        BarItem::TrackNumber,
+        BarItem::Cover,
+        BarItem::SyncedLyrics,
+    ]
 }
 
 fn met(details: &SongDetails, quality_met: bool, item: BarItem, cover_min_px: u32) -> bool {
@@ -212,7 +221,9 @@ mod tests {
     }
 
     #[test]
-    fn only_lyrics_can_be_filled_in_v1() {
-        assert_eq!(fillable_items(), vec![BarItem::SyncedLyrics]);
+    fn release_3_fills_the_basic_tags_the_cover_and_lyrics() {
+        let items = fillable_items();
+        assert!(items.contains(&BarItem::Cover) && items.contains(&BarItem::Title));
+        assert!(!items.contains(&BarItem::Mood) && !items.contains(&BarItem::Quality));
     }
 }

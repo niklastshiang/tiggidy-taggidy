@@ -225,7 +225,7 @@ class ListStateBuilderTest {
         val sharp = state(CoverQuality.HUGE).existing
         assertEquals(ExistingSummary(2, 1, BarItem.COVER), sharp.summary)
         assertEquals(
-            MarkState.MISSING_NOT_FILLABLE,
+            MarkState.MISSING_FILLABLE,
             sharp.groups
                 .single()
                 .rows
@@ -276,7 +276,7 @@ class ListStateBuilderTest {
             row.marks.single { it.item == BarItem.SYNCED_LYRICS },
         )
         assertEquals(
-            Mark(BarItem.TITLE, MarkState.MISSING_NOT_FILLABLE),
+            Mark(BarItem.TITLE, MarkState.MISSING_FILLABLE),
             row.marks.first(),
         )
         assertEquals(
