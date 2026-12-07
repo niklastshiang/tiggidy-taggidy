@@ -27,6 +27,16 @@ order there; what each task found is written here as it is done.
       the owner, approved ("Ja, so bauen") and built on 2026-12-07: Settings, "About", "Licences"
       (SPEC-app-shell), written by `scripts/licences.py`, held by the `task` tier. Looked at on
       the emulator in English and German, light and dark; on the phone still to do.
+- [x] app-shell, the cover swipe's colours (owner, 2026-12-07): only another picture
+      changes the colours (SPEC-expressive-look 15). The test of "leaving writes nothing" was
+      without effect after its first line and is several tests now.
+- [x] app-shell, the cover's two buttons (owner, 2026-12-07: "ob man das nicht besser per Buttons
+      löst"; drawn, approved with "Ja, so bauen" and built the same day): "Picture from file" and
+      "Search on COV" under the cover in place of the two tiles (SPEC-cover 12). A picked picture
+      is the last page and is shown at once, also before the first swipe. **Found and fixed on the
+      emulator:** a swiped picture had square corners (since app-shell-40), and a picked one came
+      some frames after its dots. Looked at there in German, light and dark, up to the cover
+      written on leaving; on the phone still to do, with a recognised song and the archive's covers.
 - [x] identify-9 (2026-12-06), three commits. The core: `fingerprint(fd)` over `decode_head`
       (the first 120 s only), equal to `fpcalc`'s compression to the byte and under 3 % of its
       bits off over a built song; `parse_acoustid` and `identify_by_fingerprint` over five saved

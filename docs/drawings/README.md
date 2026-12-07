@@ -51,3 +51,11 @@ group (`androidx.activity`), not one per artifact. `Main.dc.html` is the end of 
 "About", `Licences.dc.html` the list (the libraries are a sample of the real ones),
 `LicenceText.dc.html` one library with its text, `NoText.dc.html` one that publishes none.
 
+### The cover's two buttons (`release3/cover-buttons/`)
+
+Copied from the private design canvas (https://claude.ai/artifact/GL4M3SdtxGsJvGVxkcNwuR) on
+2026-12-07; approved the same day ("Ja, so bauen"). In place of the two tiles at the end of the
+swipe, "Picture from file" and "Search on COV" are buttons under the cover, and the swipe has
+pictures only. `Main.dc.html` is the song view; its `state` gives the others: `Archive` (swiped to
+another cover), `Own` (a picture picked from a file), `Cov` (back from COV, with a line saying how
+to go on), `NoCover` (no cover, not recognised). Title, facts and lyrics are as in `Song.dc.html`.

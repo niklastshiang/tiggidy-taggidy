@@ -2,14 +2,17 @@ package ng.tshia.tiggidytaggidy.shell.song
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -17,25 +20,31 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.net.URLEncoder
@@ -54,9 +63,9 @@ class SwipeActions(
     val start: () -> Unit = {},
     /** The pager settled on a page, once the candidates are there. */
     val settle: (Int) -> Unit = {},
-    /** The tile "Pick a picture from a file". */
+    /** The button "Picture from file". */
     val pick: () -> Unit = {},
-    /** The tile "Search covers on COV", with its address. */
+    /** The button "Search on COV", with its address. */
     val openCov: (String) -> Unit = {},
 )
 
@@ -69,6 +78,15 @@ internal fun rememberCoverPager(swipe: SwipeView?): PagerState {
     val pages by rememberUpdatedState(swipe)
     return rememberPagerState { pages?.pages?.size ?: 2 }
 }
+
+/**
+ * What the pager knows page [index] by: a page that moves when others come in stays the one shown.
+ */
+internal fun SwipeView?.keyOf(index: Int): Any =
+    when (this?.pages?.getOrNull(index)?.candidate) {
+        is Candidate.OwnPicture -> "own"
+        else -> index
+    }
 
 /** Asks for the candidates at the first swipe and reports each page the pager settles on. */
 @Composable
@@ -83,173 +101,186 @@ internal fun SwipeEffects(pager: PagerState, swipe: SwipeView?, actions: SwipeAc
             .distinctUntilChanged()
             .collect { (page, there) -> if (there) actions.settle(page) }
     }
-}
-
-/** A page after the first: a candidate's picture, a tile, or the page that loads. */
-@Composable
-internal fun SwipeSheet(page: SwipePage?, actions: SwipeActions) {
-    val colors = MaterialTheme.colorScheme
-    Box(
-        Modifier.fillMaxSize()
-            .background(
-                colors.surfaceContainerHigh,
-                RoundedCornerShape(bottomStart = CoverCorner, bottomEnd = CoverCorner),
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        val candidate = page?.candidate
-        when {
-            page == null -> {
-                val looking = stringResource(R.string.song_swipe_loading)
-                TiggidyLoading(looking)
-            }
-            page.image != null -> Picture(page.image)
-            candidate == Candidate.PickPicture ->
-                Tile(
-                    R.drawable.ic_swipe_picture,
-                    stringResource(R.string.song_swipe_pick),
-                    null,
-                    RoundedCornerShape(32.dp),
-                    actions.pick,
-                )
-            candidate is Candidate.SearchCov ->
-                Tile(
-                    R.drawable.ic_swipe_search,
-                    stringResource(R.string.song_swipe_cov),
-                    COV_HOST,
-                    CircleShape,
-                ) {
-                    actions.openCov(covAddress(candidate))
-                }
-        }
+    // A picked picture is shown at once: in the frame it comes in, so that no frame shows the page
+    // before with the new page's dots. Saved, so that the view built again (a rotation, back from
+    // the
+    // browser) does not go to it once more; a controller that knows no pick starts over.
+    var followed by rememberSaveable { mutableIntStateOf(0) }
+    SideEffect {
+        val picks = swipe?.picks ?: 0
+        if (swipe != null && picks > followed) pager.requestScrollToPage(swipe.pages.lastIndex)
+        followed = picks
     }
 }
 
+/** A page after the first: a candidate's picture, or the page that loads. */
 @Composable
-private fun Picture(image: ImageBitmap) {
-    Image(
-        image,
-        contentDescription = null,
+internal fun SwipeSheet(page: SwipePage?) {
+    Box(
         Modifier.fillMaxSize()
-            .background(
-                MaterialTheme.colorScheme.surfaceContainerHigh,
-                RoundedCornerShape(bottomStart = CoverCorner, bottomEnd = CoverCorner),
-            ),
-        contentScale = ContentScale.Crop,
-    )
-}
-
-@Composable
-private fun Tile(
-    icon: Int,
-    title: String,
-    host: String?,
-    shape: androidx.compose.ui.graphics.Shape,
-    onClick: () -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        Modifier.fillMaxSize()
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 40.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            .clip(RoundedCornerShape(bottomStart = CoverCorner, bottomEnd = CoverCorner))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(96.dp).background(colors.primaryContainer, shape), Alignment.Center) {
-            Icon(
-                painterResource(icon),
-                contentDescription = null,
-                Modifier.size(44.dp),
-                tint = colors.onPrimaryContainer,
-            )
-        }
-        Text(
-            title,
-            fontSize = 26.sp,
-            lineHeight = 32.sp,
-            fontWeight = FontWeight(750),
-            textAlign = TextAlign.Center,
-        )
-        host?.let {
-            Text(it, color = colors.onSurfaceVariant, fontSize = 15.sp, lineHeight = 20.sp)
-        }
+        if (page == null) TiggidyLoading(stringResource(R.string.song_swipe_loading))
+        else
+            page.image?.let {
+                Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            }
     }
 }
 
 /**
- * Under the cover: where the page shown is from and its size, and the pager's dots once the
- * candidates are there; then the line when the archive's are missing.
+ * Under the cover: where the page shown is from and its size, one line each so that what follows
+ * stays in its place, and the pager's dots when there is more than one page.
  */
 @Composable
 internal fun SwipeLabel(state: SongState, swipe: SwipeView?, current: Int) {
-    val colors = MaterialTheme.colorScheme
-    val page = swipe?.pages?.getOrNull(current)
-    val (from, size) = labelOf(state, page, current)
+    val (from, size) = labelOf(state, swipe?.pages?.getOrNull(current), current)
     Row(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(from, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight(650))
-            size?.let {
-                Text(it, color = colors.onSurfaceVariant, fontSize = 13.sp, lineHeight = 18.sp)
-            }
-        }
-        swipe?.let { Dots(it.pages.size, current) }
-    }
-    if (current != 0 && page?.candidate?.isPicture == true) {
-        Row(
-            Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)
-                .fillMaxWidth()
-                .background(colors.primary, RoundedCornerShape(20.dp))
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_swipe_leave),
-                contentDescription = null,
-                Modifier.size(20.dp),
-                tint = colors.onPrimary,
+            Text(
+                from,
+                fontSize = 16.sp,
+                lineHeight = 22.sp,
+                fontWeight = FontWeight(650),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
-                stringResource(R.string.song_swipe_used),
-                color = colors.onPrimary,
-                fontSize = 15.sp,
-                lineHeight = 20.sp,
-                fontWeight = FontWeight(600),
+                size.orEmpty(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
+        swipe?.pages?.size?.takeIf { it > 1 }?.let { Dots(it, current) }
+    }
+}
+
+/** The two ways to a cover by hand: a picture from a file, and COV in the browser (12). */
+@Composable
+internal fun CoverButtons(tags: SongTagsView, actions: SwipeActions) {
+    Row(
+        Modifier.fillMaxWidth()
+            .padding(start = 12.dp, end = 12.dp, top = 12.dp)
+            .height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        val place = Modifier.weight(1f).fillMaxHeight()
+        CoverButton(
+            R.drawable.ic_swipe_picture,
+            stringResource(R.string.song_swipe_pick),
+            actions.pick,
+            place,
+        )
+        CoverButton(
+            R.drawable.ic_swipe_search,
+            stringResource(R.string.song_swipe_cov),
+            { actions.openCov(covAddress(tags.artist, tags.album)) },
+            place,
+            leavesApp = true,
+        )
+    }
+}
+
+@Composable
+private fun CoverButton(
+    icon: Int,
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    leavesApp: Boolean = false,
+) {
+    val colors = MaterialTheme.colorScheme
+    Button(
+        onClick,
+        modifier.heightIn(min = 48.dp),
+        shape = RoundedCornerShape(24.dp),
+        colors = ButtonDefaults.buttonColors(colors.primaryContainer, colors.onPrimaryContainer),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Icon(painterResource(icon), contentDescription = null, Modifier.size(20.dp))
+        Text(
+            text,
+            Modifier.weight(1f, fill = false).padding(horizontal = 8.dp),
+            fontSize = 15.sp,
+            lineHeight = 20.sp,
+            fontWeight = FontWeight(650),
+        )
+        if (leavesApp) {
+            Icon(
+                painterResource(R.drawable.ic_open_page),
+                contentDescription = null,
+                Modifier.size(16.dp),
+            )
+        }
+    }
+}
+
+/**
+ * Under the buttons: that the cover shown is used on leaving; then how to go on after COV, or why
+ * the archive's covers are missing.
+ */
+@Composable
+internal fun SwipeLines(swipe: SwipeView?, current: Int, covOpened: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    if (swipe?.pages?.getOrNull(current)?.candidate != null) {
+        Line(
+            R.drawable.ic_swipe_leave,
+            stringResource(R.string.song_swipe_used),
+            colors.primary,
+            colors.onPrimary,
+        )
+    }
+    if (covOpened) {
+        Line(
+            R.drawable.ic_swipe_return,
+            stringResource(R.string.song_swipe_cov_back),
+            colors.surfaceContainerHigh,
+            colors.onSurface,
+        )
+        return
     }
     swipe?.note?.let { note ->
         val tiggidy = LocalTiggidyColors.current
-        Row(
-            Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)
-                .fillMaxWidth()
-                .background(tiggidy.gapContainer, RoundedCornerShape(20.dp))
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_fact_none),
-                contentDescription = null,
-                Modifier.size(20.dp),
-                tint = tiggidy.onGapContainer,
-            )
-            Text(
-                stringResource(
-                    when (note) {
-                        ArchiveNote.OFFLINE -> R.string.song_swipe_offline
-                        ArchiveNote.NOT_RECOGNISED -> R.string.song_swipe_not_recognised
-                    },
-                ),
-                color = tiggidy.onGapContainer,
-                fontSize = 15.sp,
-                lineHeight = 20.sp,
-                fontWeight = FontWeight(600),
-            )
-        }
+        Line(
+            R.drawable.ic_fact_none,
+            stringResource(
+                when (note) {
+                    ArchiveNote.OFFLINE -> R.string.song_swipe_offline
+                    ArchiveNote.NOT_RECOGNISED -> R.string.song_swipe_not_recognised
+                },
+            ),
+            tiggidy.gapContainer,
+            tiggidy.onGapContainer,
+        )
+    }
+}
+
+@Composable
+private fun Line(icon: Int, text: String, ground: Color, ink: Color) {
+    Row(
+        Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)
+            .fillMaxWidth()
+            .background(ground, RoundedCornerShape(20.dp))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(icon), contentDescription = null, Modifier.size(20.dp), tint = ink)
+        Text(
+            text,
+            color = ink,
+            fontSize = 15.sp,
+            lineHeight = 20.sp,
+            fontWeight = FontWeight(600),
+        )
     }
 }
 
@@ -299,15 +330,6 @@ private fun labelOf(state: SongState, page: SwipePage?, current: Int): Pair<Stri
             (if (candidate.compilation) stringResource(R.string.song_swipe_compilation, name)
             else name) to stringResource(R.string.song_swipe_archive)
         }
-        Candidate.PickPicture ->
-            stringResource(R.string.song_swipe_own) to stringResource(R.string.song_swipe_pick_text)
-        is Candidate.SearchCov ->
-            stringResource(R.string.song_swipe_cov_short) to
-                if (candidate.artist != null && candidate.album != null) {
-                    stringResource(R.string.song_swipe_cov_text, candidate.artist, candidate.album)
-                } else {
-                    stringResource(R.string.song_swipe_cov_text_plain)
-                }
         is Candidate.InFile -> stringResource(R.string.song_swipe_in_file) to page.size.sizeLine()
     }
 }
@@ -317,8 +339,9 @@ private fun CoverSize?.sizeLine(): String? =
     this?.let { stringResource(R.string.song_cover_size, it.width, it.height) }
 
 /** COV's address with the artist and the album filled in (its query parameters, 2026-12-06). */
-internal fun covAddress(cov: Candidate.SearchCov): String {
-    val fields = listOfNotNull(cov.artist?.let { "artist" to it }, cov.album?.let { "album" to it })
+internal fun covAddress(artist: String?, album: String?): String {
+    val fields =
+        listOf("artist" to artist, "album" to album).filterNot { it.second.isNullOrBlank() }
     val query =
         fields.joinToString("&") { (name, value) ->
             "$name=${URLEncoder.encode(value, Charsets.UTF_8)}"

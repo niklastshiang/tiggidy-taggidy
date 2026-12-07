@@ -162,25 +162,37 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
     - from the Cover Art Archive: the chosen release group's front, the chosen release's, then the
       fronts of the recording's other releases (regular albums, EPs, singles, compilations), the
       same picture only once (by hash), at most 12; shown from their 500 px thumbnails;
-    - a tile "Pick a picture from a file" (the system's picture picker);
-    - a tile "Search covers on COV (covers.musichoarders.xyz)", which opens COV in the browser
-      with the artist and album filled in; a picture saved there is then taken through the file
-      tile.
+    - a picture the owner picked from a file ("Your own picture"; a second pick takes its place).
+    Two buttons under the cover are the ways by hand (owner, 2026-12-07: "ob man das nicht besser
+    per Buttons löst", drawn in `docs/drawings/release3/cover-buttons/`; until then they were two
+    tiles at the end of the swipe): **"Picture from file"** (the system's picture picker) and
+    **"Search on COV"** (covers.musichoarders.xyz), which opens COV in the browser with the artist
+    and album filled in. They are there from the start, without a swipe, and stay in the same
+    place whatever is shown: the two lines that name the picture above them are one line high
+    each. Once COV was opened, a line under the buttons says how to go on ("Saved a picture on
+    COV? Take it with “Picture from file”."), in place of the archive's line (14), until a picture
+    is picked or the view is left. Who brings it up: the owner's tap on "Search on COV" alone. A
+    phone without a browser stays where it is, without the line.
+    A picked picture is the last page and is shown at once. When nothing was swiped yet, the pick
+    loads the candidates as a swipe does; they come in before the own picture, which stays the one
+    shown. Who can move the pager: the owner's swipe and the owner's pick, not the candidates'
+    arrival and not the view being built again (tested). A picture that cannot be decoded is no
+    page.
     Each candidate names its size and where it is from ("In the file", "Before the app",
-    "<release title> · <year> · <country>", "compilation" when it is one), under the cover with
-    the pager's dots; the view's colours follow the candidate shown (SPEC-expressive-look 15).
+    "<release title> · <year>" with "Cover Art Archive", "compilation" when it is one), under the
+    cover with the pager's dots (with one page there are none); the view's colours follow the
+    picture shown (SPEC-expressive-look 15).
     Built in app-shell-40 (Claude's choice, for the owner to confirm): the "other releases" are
     the up to five other release groups `identify` keeps with the song (`other_groups`), albums
     before compilations, so the swipe asks MusicBrainz nothing; the archive's answer for a
-    group or release names no country, so the name is "<title> · <year>" (and "compilation").
+    group or release names no country, so the name is "<title> · <year>".
     A network failure stops the archive's part; the fronts already fetched stay.
     COV takes the artist and the album as the query parameters `artist` and `album` (an Mp3tag
     forum thread that builds such links, https://community.mp3tag.de/t/user-defined-tool-for-cover-lookup/59761,
-    read on 2026-12-06; COV documents no parameters of its own). A picture picked through the
-    tile comes as a page of its own before the tile ("Your own picture"; a second pick takes its
-    place), so the tile stays for another. Before the first swipe the pager has the file's
-    cover and a page that loads; the name under the cover is there from the start, the dots once
-    the candidates are.
+    read on 2026-12-06; COV documents no parameters of its own). Before the
+    first swipe the pager has the file's cover and a page that loads; the name under the cover is
+    there from the start, the dots once the candidates are. With no other candidate the pager goes
+    back to the file's cover.
 13. **Keeping another** (decision 5: no button): the candidate shown when the owner leaves the
     song view (back to the list, or to another song) is written, when it is not the file's
     cover. While such a candidate is shown, a line under the cover says "This cover is used
@@ -199,9 +211,8 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
     the process (`CoverChanges`), not the view's, and the list's line names the song: "<title>:
     cover changed", "<title>: the cover could not be written: <reason>"; it stays until the next
     such write.
-14. Without a network the archive's candidates are missing and a line says so; the other tiles
-    work. A song `identify` did not recognise has no archive candidates; the line says that, and
-    the two tiles remain.
+14. Without a network the archive's candidates are missing and a line says so; the two buttons
+    work. A song `identify` did not recognise has no archive candidates; the line says that.
 15. All texts in English and German.
 
 ### Changes to shipped modules (delta)

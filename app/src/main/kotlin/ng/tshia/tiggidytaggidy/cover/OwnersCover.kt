@@ -48,7 +48,7 @@ class OwnersCover(
      */
     private val follow: (Uri, FileStamp, FileStamp) -> Unit = { _, _, _ -> },
 ) {
-    /** Writes [candidate] as [song]'s cover; null when it is no picture (a tile). */
+    /** Writes [candidate] as [song]'s cover; null for the file's own cover. */
     suspend fun keep(
         song: Song,
         stamp: FileStamp,
@@ -63,8 +63,6 @@ class OwnersCover(
                 is Candidate.FromArchive ->
                     (archive.full(candidate.path) as? FrontResult.Found)?.bytes
                         ?: return CoverChange.NotWritten(NotWrittenWhy.NO_PICTURE)
-                Candidate.PickPicture,
-                is Candidate.SearchCov -> return null
             }
         val bytes = prepare(picture) ?: return CoverChange.NotWritten(NotWrittenWhy.NO_PICTURE)
         keepBefore(song.uri, current)

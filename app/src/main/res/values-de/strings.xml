@@ -319,13 +319,10 @@
     <string name="song_swipe_archive">Cover Art Archive</string>
     <string name="song_swipe_compilation">%1$s · Compilation</string>
     <string name="song_swipe_own">Dein eigenes Bild</string>
-    <string name="song_swipe_own_large">%1$s · wird beim Übernehmen 1200 px groß</string>
-    <string name="song_swipe_pick">Ein Bild aus einer Datei wählen</string>
-    <string name="song_swipe_pick_text">Öffnet die Bildauswahl. Ein großes Bild wird auf 1200 px verkleinert.</string>
-    <string name="song_swipe_cov">Cover auf COV suchen</string>
-    <string name="song_swipe_cov_short">Auf COV suchen</string>
-    <string name="song_swipe_cov_text">Öffnet den Browser mit „%1$s“ und „%2$s“. Speichere dort ein Bild und wähle es dann aus einer Datei.</string>
-    <string name="song_swipe_cov_text_plain">Öffnet den Browser mit dem, was in den Tags steht. Speichere dort ein Bild und wähle es dann aus einer Datei.</string>
+    <string name="song_swipe_own_large">%1$s · wird zu 1200 px</string>
+    <string name="song_swipe_pick">Bild aus Datei</string>
+    <string name="song_swipe_cov">Auf COV suchen</string>
+    <string name="song_swipe_cov_back">Auf COV ein Bild gespeichert? Nimm es mit „Bild aus Datei“.</string>
     <string name="song_swipe_loading">Suche nach Covern</string>
     <string name="song_swipe_offline">Kein Netz, darum keine Cover aus dem Archiv</string>
     <string name="song_swipe_not_recognised">Nicht erkannt, darum keine Cover aus dem Archiv</string>

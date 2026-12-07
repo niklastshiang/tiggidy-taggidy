@@ -117,8 +117,8 @@ class OwnersCoverTest {
     }
 
     @Test
-    fun aTileIsNoCover() {
-        assertNull(runBlocking { owners.keep(song, stamp, current, Candidate.PickPicture) })
+    fun theFilesOwnCoverIsNotWrittenAgain() {
+        assertNull(keep(Candidate.InFile(current)))
         assertEquals(emptyList<SongResult>(), written)
     }
 }

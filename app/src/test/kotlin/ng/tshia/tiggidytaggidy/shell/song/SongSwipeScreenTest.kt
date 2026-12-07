@@ -1,9 +1,15 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -13,8 +19,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.unit.dp
 import ng.tshia.tiggidytaggidy.cover.ArchiveNote
 import ng.tshia.tiggidytaggidy.cover.Candidate
+import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -23,7 +32,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The cover swipe as the song view draws it (SPEC-cover 12 and 14; drawing `Song.dc.html`). */
+/**
+ * The cover swipe as the song view draws it (SPEC-cover 12 and 14; drawings `Song.dc.html`,
+ * `cover-buttons`).
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w412dp-h3200dp-xhdpi")
 class SongSwipeScreenTest {
@@ -35,6 +47,7 @@ class SongSwipeScreenTest {
     private var picks = 0
     private val opened = mutableListOf<String>()
     private val swipe: MutableState<SwipeView?> = mutableStateOf(null)
+    private val covOpened = mutableStateOf(false)
 
     private val pages =
         listOf(
@@ -56,12 +69,10 @@ class SongSwipeScreenTest {
                 picture,
                 null,
             ),
-            SwipePage(Candidate.PickPicture, null, null),
-            SwipePage(Candidate.SearchCov("Josh Woodward", "Dirty Wings"), null, null),
         )
 
-    private fun show() {
-        val state = songState(teardrop())
+    private fun show(row: IndexedSong = teardrop()) {
+        val state = songState(row)
         compose.setContent {
             TiggidyTheme(darkTheme = false) {
                 SongScreen(
@@ -70,6 +81,7 @@ class SongSwipeScreenTest {
                     onBack = {},
                     onRetry = {},
                     swipe = swipe.value,
+                    covOpened = covOpened.value,
                     swipeActions =
                         SwipeActions(
                             start = { starts++ },
@@ -111,7 +123,7 @@ class SongSwipeScreenTest {
     fun eachPageIsNamedAndTheSettledOneIsReported() {
         swipe.value = SwipeView(pages, null)
         show()
-        compose.onNodeWithContentDescription("1 of 6").assertExists()
+        compose.onNodeWithContentDescription("1 of 4").assertExists()
         swipeTo(1)
         compose.onNodeWithText("Before the app").assertExists()
         compose.onNodeWithText("3000 × 3000 px").assertExists()
@@ -124,36 +136,95 @@ class SongSwipeScreenTest {
     }
 
     @Test
-    fun theTilesPickAPictureAndOpenCov() {
-        swipe.value = SwipeView(pages, null)
+    fun theButtonsAreThereBeforeASwipeAndPickAPictureOrOpenCov() {
         show()
-        swipeTo(4)
-        compose.onNodeWithText("Pick a picture from a file").performClick()
+        compose.onNodeWithText("Picture from file").performClick()
         assertEquals(1, picks)
-        compose
-            .onNodeWithText("Opens the picture picker. A large picture is made 1200 px.")
-            .assertExists()
-        swipeTo(1)
-        compose.onNodeWithText("Search covers on COV").performClick()
+        compose.onNodeWithText("Search on COV").performClick()
         assertEquals(
-            listOf("https://covers.musichoarders.xyz/?artist=Josh+Woodward&album=Dirty+Wings"),
+            listOf("https://covers.musichoarders.xyz/?artist=Massive+Attack&album=Mezzanine"),
             opened,
         )
-        compose
-            .onNodeWithText(
-                "Opens the browser with “Josh Woodward” and “Dirty Wings” filled in. " +
-                    "Save a picture there, then pick it from a file.",
-            )
-            .assertExists()
+        // Neither is a swipe.
+        assertEquals(0, starts)
+    }
+
+    @Test
+    fun covOpensWithWhatTheTagsHave() {
+        show(teardrop().copy(artist = " ", album = null))
+        compose.onNodeWithText("Search on COV").performClick()
+        assertEquals(listOf("https://covers.musichoarders.xyz/"), opened)
+    }
+
+    @Test
+    fun theButtonsStayInTheirPlaceWhateverIsShown() {
+        show()
+        fun top() =
+            compose.onNodeWithText("Picture from file").fetchSemanticsNode().positionInRoot.y
+        val before = top()
+        swipeTo(1)
+        compose.onAllNodesWithText("Looking for covers").assertCountEquals(1)
+        assertEquals(before, top())
+        swipe.value = SwipeView(pages.take(3), ArchiveNote.OFFLINE)
+        compose.onNodeWithText("Before the app").assertExists()
+        assertEquals(before, top())
+    }
+
+    @Test
+    fun onePageHasNoDotsAndWithNoOtherCoverTheFilesIsShownAgain() {
+        show()
+        swipeTo(1)
+        compose.onNodeWithText("In the file").assertDoesNotExist()
+        swipe.value = SwipeView(pages.take(1), ArchiveNote.NOT_RECOGNISED)
+        compose.onNodeWithText("In the file").assertExists()
+        compose.onNodeWithContentDescription("1 of 1").assertDoesNotExist()
+        assertEquals(0, settled.last())
+    }
+
+    @Test
+    fun onceCovWasOpenedALineSaysHowToGoOnInPlaceOfTheArchives() {
+        val goOn = "Saved a picture on COV? Take it with “Picture from file”."
+        swipe.value = SwipeView(pages, ArchiveNote.OFFLINE)
+        show()
+        compose.onNodeWithText(goOn).assertDoesNotExist()
+        covOpened.value = true
+        compose.onNodeWithText(goOn).assertExists()
+        compose.onNodeWithText("No network, so no covers from the archive").assertDoesNotExist()
     }
 
     @Test
     fun aLineSaysWhyTheArchivesCoversAreMissing() {
-        swipe.value = SwipeView(pages.take(1) + pages.takeLast(2), ArchiveNote.OFFLINE)
+        swipe.value = SwipeView(pages.take(1), ArchiveNote.OFFLINE)
         show()
         compose.onNodeWithText("No network, so no covers from the archive").assertExists()
-        swipe.value = SwipeView(pages.take(1) + pages.takeLast(2), ArchiveNote.NOT_RECOGNISED)
+        swipe.value = SwipeView(pages.take(1), ArchiveNote.NOT_RECOGNISED)
         compose.onNodeWithText("Not recognised, so no covers from the archive").assertExists()
+    }
+
+    @Test
+    fun aPickedPictureIsThereInTheFirstLayoutThatHasItsPage() {
+        // Each layout's number of pages and the page it is at: what a frame shows.
+        val layouts = mutableListOf<Pair<Int, Int>>()
+        swipe.value = SwipeView(pages, null)
+        compose.setContent {
+            val pager = rememberCoverPager(swipe.value)
+            SwipeEffects(pager, swipe.value, SwipeActions())
+            HorizontalPager(
+                pager,
+                Modifier.size(100.dp).layout { measurable, constraints ->
+                    layouts += pager.pageCount to pager.currentPage
+                    val placeable = measurable.measure(constraints)
+                    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                },
+            ) {
+                Box(Modifier.fillMaxSize())
+            }
+        }
+        compose.waitForIdle()
+        val own = Candidate.OwnPicture(byteArrayOf(7))
+        swipe.value = SwipeView(pages + SwipePage(own, picture, null), null, picks = 1)
+        compose.waitForIdle()
+        assertEquals(listOf(4 to 0, 5 to 4), layouts.distinct())
     }
 
     @Test
@@ -163,8 +234,11 @@ class SongSwipeScreenTest {
         compose.onNodeWithText("This cover is used when you leave").assertDoesNotExist()
         swipeTo(2)
         compose.onNodeWithText("This cover is used when you leave").assertExists()
-        // A tile is no cover.
-        swipeTo(2)
+        compose.onNodeWithTag("cover").performTouchInput { swipeRight() }
+        compose.waitForIdle()
+        compose.onNodeWithText("This cover is used when you leave").assertExists()
+        compose.onNodeWithTag("cover").performTouchInput { swipeRight() }
+        compose.waitForIdle()
         compose.onNodeWithText("This cover is used when you leave").assertDoesNotExist()
     }
 }

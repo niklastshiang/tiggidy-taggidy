@@ -58,7 +58,7 @@ class SongController(
     private val aligning: StateFlow<AligningNow?> = MutableStateFlow(null),
     /** The swipe's candidates for the song as indexed, with the file's cover (SPEC-cover 12). */
     private val candidates: suspend (IndexedSong, ByteArray?) -> Candidates = { _, _ ->
-        Candidates(listOf(Candidate.PickPicture), null)
+        Candidates(emptyList(), null)
     },
     /** The bytes of a picture the owner picked; null when it cannot be read. */
     private val readPicture: (Uri) -> ByteArray? = { null },
@@ -150,89 +150,99 @@ class SongController(
     private var swipeAsked = false
     private var fileHue: Int? = null
     private var settling: Job? = null
-    private var shownPage = 0
+    private var shown: Candidate? = null
+    private var others: List<SwipePage> = emptyList()
+    private var own: SwipePage? = null
+    private var note: ArchiveNote? = null
+    private var picks = 0
     private var left = false
 
-    /** The swipe's pages; null until the first swipe has loaded them (SPEC-cover 12). */
+    /** The swipe's pages; null until the first swipe has loaded them or a picture was picked. */
     val swipe: StateFlow<SwipeView?> = swiping
 
-    /** The owner began to swipe: loads the candidates, once for this screen. */
+    /** The owner began to swipe or picked a picture: loads the candidates, once for this screen. */
     fun loadSwipe(widthPx: Int) {
         if (swipeAsked) return
         swipeAsked = true
         scope.launch {
-            swiping.value =
+            val (pages, why) =
                 withContext(io) {
                     val row = sources.row(uri) ?: return@withContext null
                     val inFile = sources.entry(uri)?.let { covers.cover(it) }
                     val found = candidates(row, inFile)
-                    val file = SwipePage(null, large.value, built.value?.coverSize)
-                    val others =
-                        found.list.filterNot { it is Candidate.InFile }.map { page(it, widthPx) }
-                    SwipeView(listOf(file) + others, found.note)
-                }
+                    found.list.mapNotNull { page(it, widthPx) } to found.note
+                } ?: return@launch
+            others = pages
+            note = why
+            showPages()
         }
     }
 
-    /** The swipe settled on page [index]: the view takes its colours (expressive-look 15). */
+    /** The file's cover, the candidates found so far, and last the picture the owner picked. */
+    private fun showPages() {
+        val file = SwipePage(null, large.value, built.value?.coverSize)
+        swiping.value = SwipeView(listOf(file) + others + listOfNotNull(own), note, picks)
+    }
+
+    /**
+     * The swipe settled on page [index]: the view takes the colours of its picture. The page that
+     * loads is no other picture, so the colours stay (expressive-look 15).
+     */
     fun settle(index: Int) {
-        val page = swiping.value?.pages?.getOrNull(index) ?: return
-        shownPage = index
+        swiping.value?.pages?.getOrNull(index)?.let { settle(it) }
+    }
+
+    private fun settle(page: SwipePage) {
+        shown = page.candidate
         settling?.cancel()
         settling = scope.launch {
             tone.value =
-                when {
-                    index == 0 -> fileHue
-                    page.image == null -> null
-                    else -> withContext(io) { hueOf(page.image) }
-                }
+                if (page.candidate == null) fileHue
+                else page.image?.let { withContext(io) { hueOf(it) } }
         }
     }
 
     /**
-     * The owner leaves the view (back to the list): the candidate shown, when it is a picture other
-     * than the file's cover, is written, once. Not called when the app goes to the background.
+     * The owner leaves the view (back to the list): the candidate shown, when it is not the file's
+     * cover, is written, once. Not called when the app goes to the background.
      */
     fun leave() {
         if (left) return
         left = true
-        val candidate = swiping.value?.pages?.getOrNull(shownPage)?.candidate ?: return
-        if (candidate.isPicture) keepCover(candidate)
+        shown?.let(keepCover)
     }
 
     /**
-     * The owner picked [picture] through the tile: it comes before the tile (in place of one picked
-     * before) and, being shown, gives the colours.
+     * The owner picked [picture] from a file: it is the last page (in place of one picked before)
+     * and the one shown, at once; the candidates are loaded when no swipe has asked for them yet.
      */
     fun picked(picture: Uri, widthPx: Int) {
         scope.launch {
             val page =
                 withContext(io) {
-                    readPicture(picture)?.let { bytes ->
-                        page(Candidate.OwnPicture(bytes), widthPx).takeIf { it.image != null }
-                    }
+                    readPicture(picture)?.let { page(Candidate.OwnPicture(it), widthPx) }
                 } ?: return@launch
-            val view = swiping.value ?: return@launch
-            val pages =
-                view.pages.filterNot { it.candidate is Candidate.OwnPicture }.toMutableList()
-            val at = pages.indexOfFirst { it.candidate == Candidate.PickPicture }.coerceAtLeast(0)
-            pages.add(at, page)
-            swiping.value = SwipeView(pages, view.note)
-            settle(at)
+            own = page
+            picks++
+            showPages()
+            settle(page)
+            loadSwipe(widthPx)
         }
     }
 
-    private fun page(candidate: Candidate, widthPx: Int): SwipePage =
-        when (candidate) {
-            is Candidate.BeforeApp -> pictured(candidate, candidate.bytes, widthPx)
-            is Candidate.OwnPicture -> pictured(candidate, candidate.bytes, widthPx)
-            is Candidate.FromArchive ->
-                SwipePage(candidate, decode(candidate.preview, widthPx), null)
-            else -> SwipePage(candidate, null, null)
-        }
-
-    private fun pictured(candidate: Candidate, bytes: ByteArray, widthPx: Int) =
-        SwipePage(candidate, decode(bytes, widthPx), pictureSize(bytes))
+    /**
+     * The page of [candidate]; null for the file's cover (the first page) and an unreadable one.
+     */
+    private fun page(candidate: Candidate, widthPx: Int): SwipePage? {
+        val (bytes, size) =
+            when (candidate) {
+                is Candidate.InFile -> return null
+                is Candidate.BeforeApp -> candidate.bytes to pictureSize(candidate.bytes)
+                is Candidate.OwnPicture -> candidate.bytes to pictureSize(candidate.bytes)
+                is Candidate.FromArchive -> candidate.preview to null
+            }
+        return decode(bytes, widthPx)?.let { SwipePage(candidate, it, size) }
+    }
 
     /** Retry was pressed: clears the song's memory, queues it again, then builds again. */
     fun retry(widthPx: Int) {
@@ -257,17 +267,15 @@ class SongController(
 
 /**
  * A page of the cover swipe: its [candidate] (null for the file's cover, the first page), the
- * decoded [image] (null for a tile, or a file without a cover) and its [size] when known.
+ * decoded [image] (null for a file without a cover) and its [size] when known.
  */
 class SwipePage(val candidate: Candidate?, val image: ImageBitmap?, val size: CoverSize?)
 
-/** The swipe's pages and the line when the archive's candidates are missing (SPEC-cover 14). */
-class SwipeView(val pages: List<SwipePage>, val note: ArchiveNote?)
+/**
+ * The swipe's [pages], the line when the archive's candidates are missing ([note], SPEC-cover 14),
+ * and how many pictures the owner has [picked][picks]: with each the pager goes to the last page.
+ */
+class SwipeView(val pages: List<SwipePage>, val note: ArchiveNote?, val picks: Int = 0)
 
 private fun sizeOfPicture(bytes: ByteArray): CoverSize? =
     Pictures.facts(bytes)?.let { CoverSize(it.width.toInt(), it.height.toInt()) }
-
-/** Whether the candidate is a picture to be written, not a tile. */
-internal val Candidate.isPicture: Boolean
-    get() =
-        this is Candidate.BeforeApp || this is Candidate.FromArchive || this is Candidate.OwnPicture

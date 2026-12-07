@@ -26,14 +26,8 @@ sealed interface Candidate {
         val compilation: Boolean,
     ) : Candidate
 
-    /** A picture the owner picked from a file through the tile. */
+    /** A picture the owner picked from a file. */
     class OwnPicture(val bytes: ByteArray) : Candidate
-
-    /** The tile "Pick a picture from a file". */
-    data object PickPicture : Candidate
-
-    /** The tile "Search covers on COV", with what it fills in. */
-    data class SearchCov(val artist: String?, val album: String?) : Candidate
 }
 
 /** Why the archive's candidates are missing (rule 14). */
@@ -49,7 +43,7 @@ class Candidates(val list: List<Candidate>, val note: ArchiveNote?)
  * Loads the swipe's candidates at the first swipe (rule 12): the file's cover, the one before the
  * app when it differs, the archive's fronts (the chosen release group's, the chosen release's, then
  * the other release groups `identify` kept, albums before compilations; the same picture once, at
- * most [MAX_ARCHIVE]), then the two tiles. Blocking: called off the main thread.
+ * most [MAX_ARCHIVE]). Blocking: called off the main thread.
  */
 class CoverCandidates(
     private val archive: CoverArchive,
@@ -57,13 +51,7 @@ class CoverCandidates(
     private val identity: (Uri, FileStamp) -> Recalled,
     private val hash: (ByteArray) -> ULong? = Pictures::hash,
 ) {
-    fun load(
-        uri: Uri,
-        stamp: FileStamp,
-        inFile: ByteArray?,
-        artist: String?,
-        album: String?,
-    ): Candidates {
+    fun load(uri: Uri, stamp: FileStamp, inFile: ByteArray?): Candidates {
         val list = mutableListOf<Candidate>()
         val seen = mutableListOf<ULong>()
         fun isNew(bytes: ByteArray): Boolean {
@@ -81,8 +69,6 @@ class CoverCandidates(
         val note =
             if (found == null) ArchiveNote.NOT_RECOGNISED
             else fromArchive(found, list) { isNew(it) }
-        list += Candidate.PickPicture
-        list += Candidate.SearchCov(artist, album)
         return Candidates(list, note)
     }
 

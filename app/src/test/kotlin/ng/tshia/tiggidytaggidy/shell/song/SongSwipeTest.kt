@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import ng.tshia.tiggidytaggidy.core.Memory
@@ -44,12 +45,15 @@ class SongSwipeTest {
                 Candidate.InFile(byteArrayOf(1)),
                 Candidate.BeforeApp(byteArrayOf(2)),
                 Candidate.FromArchive(byteArrayOf(3), "release/r", "Dirty Wings", 2007, false),
-                Candidate.PickPicture,
-                Candidate.SearchCov("Josh Woodward", "Dirty Wings"),
             ),
             null,
         )
+    /** Holds the candidates back, as a slow network does. */
+    private var wait: CompletableDeferred<Unit>? = null
+    private val undecodable = mutableSetOf<Byte>()
     private val picked = mutableMapOf<Uri, ByteArray>()
+    private val first = Uri.parse("content://media/picker/1")
+    private val second = Uri.parse("content://media/picker/2")
     private val kept = mutableListOf<Candidate>()
 
     private val controller by lazy {
@@ -63,11 +67,12 @@ class SongSwipeTest {
                 object : CoverSource {
                     override suspend fun cover(song: Song) = byteArrayOf(1)
                 },
-            decode = { bytes, _ -> bitmapOf(bytes) },
+            decode = { bytes, _ -> if (bytes[0] in undecodable) null else bitmapOf(bytes) },
             retry = {},
             hueOf = { it.width * 10 },
             candidates = { row, inFile ->
                 loads += row to inFile
+                wait?.await()
                 found
             },
             readPicture = { picked[it] },
@@ -93,7 +98,7 @@ class SongSwipeTest {
         controller.show(1080)
         controller.loadSwipe(1080)
         val pages = controller.swipe.value!!.pages
-        assertEquals(5, pages.size)
+        assertEquals(3, pages.size)
         // The first page is the file's cover as the screen already shows it.
         assertNull(pages[0].candidate)
         assertSame(controller.cover.value, pages[0].image)
@@ -102,18 +107,29 @@ class SongSwipeTest {
         assertEquals(CoverSize(200, 200), pages[1].size)
         assertTrue(pages[2].candidate is Candidate.FromArchive)
         assertSame(bitmapOf(byteArrayOf(3)), pages[2].image)
-        assertEquals(Candidate.PickPicture, pages[3].candidate)
-        assertNull(pages[3].image)
-        assertTrue(pages[4].candidate is Candidate.SearchCov)
         assertNull(controller.swipe.value!!.note)
     }
 
     @Test
     fun theArchivesNoteIsPassedOn() {
-        found = Candidates(listOf(Candidate.PickPicture), ArchiveNote.OFFLINE)
+        found = Candidates(emptyList(), ArchiveNote.OFFLINE)
         controller.show(1080)
         controller.loadSwipe(1080)
         assertEquals(ArchiveNote.OFFLINE, controller.swipe.value!!.note)
+        // A picked picture does not take the line away.
+        picked[first] = byteArrayOf(7)
+        controller.picked(first, 1080)
+        assertEquals(ArchiveNote.OFFLINE, controller.swipe.value!!.note)
+    }
+
+    @Test
+    fun aCandidateThatCannotBeDecodedIsNoPage() {
+        undecodable += 2
+        controller.show(1080)
+        controller.loadSwipe(1080)
+        val pages = controller.swipe.value!!.pages
+        assertEquals(2, pages.size)
+        assertTrue(pages[1].candidate is Candidate.FromArchive)
     }
 
     @Test
@@ -124,33 +140,66 @@ class SongSwipeTest {
         controller.loadSwipe(1080)
         controller.settle(2)
         assertEquals(40, controller.coverHue.value)
-        // A tile has the app's colours.
-        controller.settle(3)
-        assertNull(controller.coverHue.value)
         controller.settle(0)
         assertEquals(20, controller.coverHue.value)
     }
 
     @Test
-    fun aPictureFromAFileComesBeforeTheTileAndReplacesAnEarlierOne() {
+    fun thePageThatLoadsKeepsTheColoursAndIsNothingToKeep() {
+        wait = CompletableDeferred()
         controller.show(1080)
         controller.loadSwipe(1080)
-        val first = Uri.parse("content://media/picker/1")
-        val second = Uri.parse("content://media/picker/2")
+        controller.settle(1)
+        assertEquals(20, controller.coverHue.value)
+        controller.leave()
+        assertEquals(emptyList<Candidate>(), kept)
+    }
+
+    @Test
+    fun aPictureFromAFileComesLastAndReplacesAnEarlierOne() {
+        controller.show(1080)
+        controller.loadSwipe(1080)
         picked[first] = byteArrayOf(7)
         picked[second] = byteArrayOf(8)
         controller.picked(first, 1080)
-        var pages = controller.swipe.value!!.pages
-        assertEquals(6, pages.size)
-        assertTrue(pages[3].candidate is Candidate.OwnPicture)
-        assertSame(bitmapOf(byteArrayOf(7)), pages[3].image)
-        assertEquals(Candidate.PickPicture, pages[4].candidate)
+        var view = controller.swipe.value!!
+        assertEquals(4, view.pages.size)
+        assertTrue(view.pages[3].candidate is Candidate.OwnPicture)
+        assertSame(bitmapOf(byteArrayOf(7)), view.pages[3].image)
+        assertEquals(1, view.picks)
         // It is shown, so the colours are its own.
         assertEquals(80, controller.coverHue.value)
         controller.picked(second, 1080)
-        pages = controller.swipe.value!!.pages
-        assertEquals(6, pages.size)
-        assertSame(bitmapOf(byteArrayOf(8)), pages[3].image)
+        view = controller.swipe.value!!
+        assertEquals(4, view.pages.size)
+        assertSame(bitmapOf(byteArrayOf(8)), view.pages[3].image)
+        assertEquals(2, view.picks)
+        assertEquals(90, controller.coverHue.value)
+        controller.leave()
+        assertEquals(8.toByte(), (kept.single() as Candidate.OwnPicture).bytes[0])
+    }
+
+    @Test
+    fun aPictureFromAFileBeforeTheFirstSwipeIsShownAtOnceAndTheCandidatesComeBeforeIt() {
+        val slow = CompletableDeferred<Unit>()
+        wait = slow
+        picked[first] = byteArrayOf(7)
+        controller.show(1080)
+        controller.picked(first, 1080)
+        assertEquals(1, loads.size)
+        assertEquals(2, controller.swipe.value!!.pages.size)
+        assertEquals(80, controller.coverHue.value)
+        val _ = slow.complete(Unit)
+        val view = controller.swipe.value!!
+        assertEquals(4, view.pages.size)
+        assertTrue(view.pages[1].candidate is Candidate.BeforeApp)
+        assertTrue(view.pages[3].candidate is Candidate.OwnPicture)
+        // The candidates' arrival is no pick: the pager is not sent anywhere, and what is kept on
+        // leaving is still the picture shown.
+        assertEquals(1, view.picks)
+        assertEquals(80, controller.coverHue.value)
+        controller.leave()
+        assertTrue(kept.single() is Candidate.OwnPicture)
     }
 
     @Test
@@ -158,7 +207,9 @@ class SongSwipeTest {
         controller.show(1080)
         controller.loadSwipe(1080)
         controller.picked(Uri.parse("content://media/picker/gone"), 1080)
-        assertEquals(5, controller.swipe.value!!.pages.size)
+        assertEquals(3, controller.swipe.value!!.pages.size)
+        assertEquals(0, controller.swipe.value!!.picks)
+        assertEquals(20, controller.coverHue.value)
     }
 
     @Test
@@ -173,15 +224,18 @@ class SongSwipeTest {
     }
 
     @Test
-    fun leavingWithTheFilesCoverATileOrNoSwipeKeepsNothing() {
+    fun leavingWithoutASwipeKeepsNothing() {
         controller.show(1080)
         controller.leave()
+        assertEquals(emptyList<Candidate>(), kept)
+    }
+
+    @Test
+    fun leavingAfterASwipeBackToTheFilesCoverKeepsNothing() {
+        controller.show(1080)
         controller.loadSwipe(1080)
-        // Swiped to another cover and back again.
         controller.settle(1)
         controller.settle(0)
-        controller.leave()
-        controller.settle(3)
         controller.leave()
         assertEquals(emptyList<Candidate>(), kept)
     }

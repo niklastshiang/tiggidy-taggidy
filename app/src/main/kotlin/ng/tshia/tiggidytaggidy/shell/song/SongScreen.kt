@@ -77,6 +77,7 @@ fun SongScreen(
     beingAligned: Boolean = false,
     swipe: SwipeView? = null,
     swipeActions: SwipeActions = SwipeActions(),
+    covOpened: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     var explaining by remember { mutableStateOf(false) }
@@ -102,11 +103,11 @@ fun SongScreen(
             val pager = rememberCoverPager(swipe)
             SwipeEffects(pager, swipe, swipeActions)
             Box(Modifier.fillMaxWidth().aspectRatio(1f).testTag("cover")) {
-                HorizontalPager(pager, Modifier.fillMaxSize()) { index ->
+                HorizontalPager(pager, Modifier.fillMaxSize(), key = { swipe.keyOf(it) }) { index ->
                     if (index == 0) {
                         FileCover(state, shown)
                     } else {
-                        SwipeSheet(swipe?.pages?.getOrNull(index), swipeActions)
+                        SwipeSheet(swipe?.pages?.getOrNull(index))
                     }
                 }
                 IconButton(
@@ -125,6 +126,8 @@ fun SongScreen(
                 }
             }
             SwipeLabel(state, swipe, pager.currentPage)
+            CoverButtons(state.tags, swipeActions)
+            SwipeLines(swipe, pager.currentPage, covOpened)
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp)) {
                 HeroText(state.heading, steps = SongTitleSteps, weight = 820)
                 Text(

@@ -1,6 +1,5 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
-import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -10,13 +9,16 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.core.net.toUri
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.parts.LocalCoverFlight
+import ng.tshia.tiggidytaggidy.shell.parts.openPage
 import ng.tshia.tiggidytaggidy.shell.theme.CoverTheme
 
 /**
@@ -44,9 +46,13 @@ fun SongRoute(
     val beingAligned by controller.beingAligned.collectAsState()
     val swipe by controller.swipe.collectAsState()
     val context = LocalContext.current
+    var covOpened by rememberSaveable { mutableStateOf(false) }
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { picked ->
-            picked?.let { controller.picked(it, widthPx) }
+            picked?.let {
+                covOpened = false
+                controller.picked(it, widthPx)
+            }
         }
     val swipeActions =
         remember(controller) {
@@ -58,9 +64,7 @@ fun SongRoute(
                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
                     )
                 },
-                openCov = { url ->
-                    context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-                },
+                openCov = { url -> if (openPage(context, url)) covOpened = true },
             )
         }
     // The shell leaves the top and the bottom of this screen to it (the cover goes under the
@@ -83,6 +87,7 @@ fun SongRoute(
                 beingAligned = beingAligned,
                 swipe = swipe,
                 swipeActions = swipeActions,
+                covOpened = covOpened,
             )
         }
     }

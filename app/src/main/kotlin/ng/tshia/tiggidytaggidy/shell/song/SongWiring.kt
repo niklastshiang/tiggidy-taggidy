@@ -93,7 +93,7 @@ fun songController(
                         BeforeCovers(File(app.filesDir, "covers/before"))::get,
                         IdentityMemory(database)::recall,
                     )
-                    .load(row.uri, row.stamp, inFile, row.artist, row.album)
+                    .load(row.uri, row.stamp, inFile)
             }
         },
         readPicture = { readPicked(app, it) },

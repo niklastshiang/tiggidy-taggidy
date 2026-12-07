@@ -52,8 +52,7 @@ class CoverCandidatesTest {
     private var identity: Recalled = Recalled.New
 
     private fun load(inFile: ByteArray? = picture(1)) =
-        CoverCandidates(archive, { before }, { _, _ -> identity }, hash)
-            .load(uri, stamp, inFile, "Josh Woodward", "Dirty Wings")
+        CoverCandidates(archive, { before }, { _, _ -> identity }, hash).load(uri, stamp, inFile)
 
     private val gravity =
         Identity(
@@ -74,16 +73,14 @@ class CoverCandidatesTest {
             is Candidate.BeforeApp -> "before"
             is Candidate.FromArchive -> "archive:${it.path}"
             is Candidate.OwnPicture -> "own"
-            Candidate.PickPicture -> "pick"
-            is Candidate.SearchCov -> "cov"
         }
     }
 
     @Test
-    fun anUnrecognisedSongHasItsOwnCoverAndTheTwoTilesAndSaysWhy() {
+    fun anUnrecognisedSongHasItsOwnCoverOnlyAndSaysWhy() {
         identity = Recalled.NotFound(1u, 20_000)
         val candidates = load()
-        assertEquals(listOf("file", "pick", "cov"), candidates.list.kinds())
+        assertEquals(listOf("file"), candidates.list.kinds())
         assertEquals(ArchiveNote.NOT_RECOGNISED, candidates.note)
         assertEquals(emptyList<String>(), asked)
     }
@@ -91,12 +88,12 @@ class CoverCandidatesTest {
     @Test
     fun theCoverBeforeTheAppComesSecondWhenItDiffers() {
         before = picture(2)
-        assertEquals(listOf("file", "before", "pick", "cov"), load().list.kinds())
+        assertEquals(listOf("file", "before"), load().list.kinds())
         before = picture(1)
-        assertEquals(listOf("file", "pick", "cov"), load().list.kinds())
+        assertEquals(listOf("file"), load().list.kinds())
         // A song without a cover now still offers the one it had.
         before = picture(2)
-        assertEquals(listOf("before", "pick", "cov"), load(inFile = null).list.kinds())
+        assertEquals(listOf("before"), load(inFile = null).list.kinds())
     }
 
     @Test
@@ -114,8 +111,6 @@ class CoverCandidatesTest {
                 "archive:release/rel",
                 "archive:release-group/single",
                 "archive:release-group/sampler",
-                "pick",
-                "cov",
             ),
             candidates.list.kinds(),
         )
@@ -127,7 +122,6 @@ class CoverCandidatesTest {
         val group = candidates.list[1] as Candidate.FromArchive
         assertEquals("Dirty Wings", group.title)
         assertEquals(false, group.compilation)
-        assertEquals(Candidate.SearchCov("Josh Woodward", "Dirty Wings"), candidates.list.last())
     }
 
     @Test
@@ -137,7 +131,7 @@ class CoverCandidatesTest {
         previews["release/rel"] = FrontResult.Found(picture(3))
         previews["release-group/single"] = FrontResult.Found(picture(3))
         assertEquals(
-            listOf("file", "archive:release/rel", "pick", "cov"),
+            listOf("file", "archive:release/rel"),
             load().list.kinds(),
         )
     }
@@ -149,7 +143,7 @@ class CoverCandidatesTest {
         previews["release/rel"] = FrontResult.TryLater("network: down")
         val candidates = load()
         assertEquals(
-            listOf("file", "archive:release-group/group", "pick", "cov"),
+            listOf("file", "archive:release-group/group"),
             candidates.list.kinds(),
         )
         assertEquals(ArchiveNote.OFFLINE, candidates.note)
@@ -161,7 +155,7 @@ class CoverCandidatesTest {
         identity = Recalled.Found(gravity.copy(release = null))
         previews["release-group/sampler"] = FrontResult.Found(picture(6))
         assertEquals(
-            listOf("file", "archive:release-group/sampler", "pick", "cov"),
+            listOf("file", "archive:release-group/sampler"),
             load().list.kinds(),
         )
     }
