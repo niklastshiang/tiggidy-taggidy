@@ -16,12 +16,12 @@ index of what exists.
 | `identify` | A text search on MusicBrainz, and with the user's AcoustID key a Chromaprint fingerprint; the release; the basic tags where empty (`SPEC-identify.md`) | `audio`, `tags` | release 3 |
 | `cover` | A good, right cover: from the album's other songs or the Cover Art Archive (1200 px), very large ones made smaller, chosen by hand by a swipe (`SPEC-cover.md`) | `identify` | release 3 |
 | `genre-mood` | Subgenre and mood from the Essentia models on one shared backbone | `audio`, `models` | later |
-| `tempo` | The song's BPM; the method (beat tracking in Rust or a small model) from a spike | `audio`, `tags` | later |
+| `tempo` | The song's BPM; the method (beat tracking in Rust or a small model) from a spike (`SPEC-tempo.md`) | `audio`, `tags`, `models` if the spike chooses a model | release 4 |
 | `quality` | Warnings: the file's facts (format, bitrate, sample rate, bit depth) against thresholds as one traffic light; later damage and suspected upscaled transcode | `audio`, `tags` | V1 (thresholds), later (damage, transcode) |
 
 Build order: `audio`, `tags`, `models`, `library` (independent of each other) → `lyrics`,
 `quality` (thresholds) → `pipeline`, `app-shell` → V1. Then `identify` → `cover`, then
-`genre-mood`, then `tempo`, then `quality` (damage, transcode).
+`tempo`, then `genre-mood`, then `quality` (damage, transcode).
 
 Changed by the owner on 2026-12-02 (app-shell interview, `docs/intent/app-shell.md`): `tempo` added,
 because BPM is part of the bar, as a module of its own so it can be dropped in the settings on its
@@ -29,6 +29,11 @@ own; `quality` split, its thresholds part moves into V1 for the song view's traf
 
 Release 2 (owner, 2026-12-03): undo is no module of its own; it changes `library`, `pipeline`
 and `app-shell` and has a delta spec, `SPEC-undo.md`.
+
+Release 4 (owner, 2026-12-07, `docs/intent/release-4.md`): `tempo` moves ahead of `genre-mood`.
+Four delta specs change shipped modules: `SPEC-download-progress.md` (`app-shell`),
+`SPEC-lyrics-cleanup.md` (`lyrics`, `tags`, `pipeline`, `app-shell`), `SPEC-long-list.md`
+(`app-shell`) and `SPEC-explicit.md` (`tags`, `library`, `app-shell`).
 
 ## V1
 

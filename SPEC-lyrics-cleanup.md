@@ -1,0 +1,139 @@
+# Delta spec: lyrics clean-up — no credits, no adverts
+
+Status: approved by the owner on 2026-12-07 ("Ja, freigegeben"), with Claude's choices below.
+Nothing is built. Intent: `docs/intent/release-4.md`
+(confirmed by the owner on 2026-12-07). Release 4.
+
+Changes the shipped modules `lyrics` (it decides which lines go), `tags` (plain lyrics can be
+written), `pipeline` (what LRCLIB gives is cleaned; the memories go along) and `app-shell` (the
+clean-up on a tap). What does not change: where lyrics come from, how they are aligned, the copy,
+the check and the undo step of every write.
+
+## What changes
+
+### `lyrics`: which lines go
+
+```rust
+pub fn clean_up(lines: &[TimedLine], title: Option<&str>, artist: Option<&str>) -> CleanUp;
+pub struct CleanUp { pub lines: Vec<TimedLine>, pub changes: Vec<LineChange> }
+pub struct LineChange { pub before: String, pub after: Option<String> }   // None: the line goes
+```
+
+Pure; plain text goes through it as lines without a time.
+
+1. **The edge.** Most of these lines stand at the start or the end of the lyrics, and that is what
+   tells "Written by Jane Doe" from a sung "written by the stars". The *edge* is the run of lines
+   from the start, and the run of lines from the end, in which every line is empty, a credit, an
+   advert, or (at the start) a title line. The first other line ends it. A title line is the
+   song's title, or a line with both its title and its artist; it is recognised only so that
+   credits behind it are found, and it stays (owner).
+2. **Credits** go, only at the edge. A credit is a whole line of the form
+   - `<role> by <name>`: written, composed, produced, co-produced, mixed, mastered, arranged,
+     lyrics, music, words; German `<role> von <name>`: geschrieben, komponiert, produziert,
+     gemischt, gemastert, Text, Musik;
+   - `<role>: <name>`: the roles above and writer(s), songwriter(s), composer(s), lyricist(s),
+     producer(s), arranger, mixing, mastering, engineer, Komponist, Texter, Produzent,
+     Produktion; 作词, 作曲, 编曲, 制作人 and their traditional and Japanese forms, with `:` or `：`.
+
+   Several roles may be joined by `,`, `&`, `/`, "and" or "und" ("Written & produced by …"). Case
+   does not matter. A role without a name is no credit.
+3. **Adverts and sources** go:
+   - anywhere: a line with `http://`, `https://` or `www.`; a line that is exactly "You might also
+     like";
+   - only at the edge: a line that is a bare web address ("example.com"); a line that starts with
+     "Lyrics provided by", "Lyrics powered by", "Lyrics licensed by", "Lyrics from" or
+     "Songtext von"; at the start, "<number> Contributors … Lyrics";
+   - the last line that has text: exactly "Embed", or a number and "Embed".
+4. **"Embed" stuck to a sung line:** when the last line that has text ends in an optional number
+   and "Embed" without a space before it ("see you again12Embed"), that ending is cut and the line
+   stays. This is the only change inside a line.
+5. **What stays:** section names such as `[Chorus]` (owner), title lines (owner), empty lines
+   between verses, every other line and every time. When lines go at the edge, the empty lines
+   beyond them go too. Section names keep the treatment they have: the alignment drops them
+   (SPEC-lyrics, "Text for MMS").
+6. **In doubt, nothing.** When more than half of the lines with text would go, or none would be
+   left, the lyrics stay as they are.
+7. Cleaning twice gives the same as cleaning once.
+
+The lists are a first version from general knowledge, not from a measurement. Before anything is
+written with them they run over real lyrics (Testing Strategy), and the lists here are corrected.
+
+### `pipeline`: what the app fetches
+
+8. LRCLIB's synced lyrics are cleaned before they are written, its plain lyrics before they are
+   aligned. No question and no setting (owner).
+9. The song's own plain lyrics, when the app aligns them, are **not** cleaned by this: lyrics in a
+   file are cleaned only on a tap (owner). A text that was waiting for its alignment before the
+   update is aligned as it was kept.
+10. The check of LRCLIB's lyrics on the phone works on the cleaned lines: they are what was
+    written.
+
+### Lyrics in the files: on a tap
+
+11. **Song view:** when `clean_up` finds something in the song's lyrics, the lyrics card has
+    "Clean up lyrics". A tap opens a sheet with every line that goes and every line that changes
+    (before and after), and the button "Clean up". Nothing is written before it.
+12. **Settings:** a row "Clean up lyrics". It opens a page with every song in which something is
+    found, each with its lines and a tick (all set), and the button "Clean up <n> songs". The page
+    reads the index, which holds the lyrics, not the files. With nothing to do it says so. Songs
+    the owner took back are left out here; their song view still offers the clean-up.
+13. **The write:** synced lyrics as today (the lyrics field, `SYLT` for MP3, the `.lrc` when it is
+    the app's); plain lyrics into the lyrics field as plain text, without an `.lrc`
+    (`write_plain_lyrics`, new in `tags`, for every format `write_synced_lyrics` takes). The file
+    is read again first: when its stamp is no longer the index's, the song is left out and
+    counted.
+14. **Undo:** one step per song. The clean-up of all songs counts as a run of its own (SPEC-undo
+    5), so "Take back the last run" takes the whole clean-up back.
+15. **Not during work:** while a run of the job or the alignment service is at work, the two
+    buttons say so and do nothing, as the undo does (SPEC-undo 6). While the clean-up of all songs
+    runs, the page shows how far it is and can be stopped after the song at hand; leaving the page
+    does not stop it. When the process ends, the songs not reached stay as they are and are
+    offered again.
+16. **The result** in one line: "<n> songs cleaned up", and how many could not be and why.
+
+### The app's own write does not start work
+
+17. Who can change the stamp of a song with lyrics: the app's job and service, the clean-up, the
+    undo, another app, the user. Only the last two make a song new. After a clean-up the memories
+    of `pipeline`, `identify`, `cover` and `tempo` go along to the new stamp; a text of the song's
+    own that waits for its alignment, and the lines of a check still to make, are replaced by the
+    cleaned ones, so neither brings the removed lines back. A test shows that the next run neither
+    queues the song nor asks LRCLIB about it.
+
+## Claude's choices, for the owner
+
+- Credits count only at the start and the end (1, 2). One in the middle stays; the other way round
+  a sung line could go.
+- "Embed" is cut off a sung line (4), though the intent speaks only of lines that go.
+- The clean-up of all songs can be taken back in one go (14).
+
+## Testing Strategy
+
+- **Rust:** every form of 2 and 3 at the edge and in the middle; a sung "written by the stars" and
+  "produced by love" in the middle stay; a title line before credits; 4 with and without a number;
+  6 at exactly half; 7 as a property over generated lyrics, and as a second one that no line
+  appears and the order and the times stay.
+- **Over real lyrics** (CLAUDE.md, "Files from elsewhere"), before the wiring: `clean_up` over the
+  lyrics in the owner's music outside the repository and LRCLIB's lyrics for those songs; every
+  line that would go is read by hand. A sung line among them is an error in the rule, and its
+  pattern becomes a test with words of our own (no lyrics in the repository).
+- **Kotlin:** 8 to 10 with fakes; 12 to 17 (the stamp that moved, a run that starts meanwhile, the
+  process that ends, the waiting text and the check); the sheet and the page with nothing, one and
+  many songs, in both languages.
+- `write_plain_lyrics` over every format the tests build and over real files, read back, the audio
+  unchanged, the undo byte for byte.
+
+## Boundaries
+
+- **Always:** show the lines before lyrics in a file are changed on a tap; one undo step per write.
+- **Ask first:** another kind of line; cleaning files without a tap; a change of 1 or 6.
+- **Never:** remove section names or title lines; touch an `.lrc` the app did not create; put
+  anyone's lyrics into the repository.
+
+## Success Criteria
+
+1. The tests pass; `scripts/check.sh task` is green.
+2. Over the real lyrics no sung line goes; how many lines go, and of which kind, is recorded.
+3. On the Pixel 6: a new song whose LRCLIB text has credits gets lyrics without them; a song with
+   credits in its file is cleaned from the song view; the clean-up of all songs shows its lines,
+   leaves out an unticked song, and "Take back the last run" brings the files back byte for byte.

@@ -2283,19 +2283,24 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       "Wie man die Liste vielleicht zusammenfassen oder kürzen kann. Sonst scrollt man sich ja
       zu tode"), for one of the next releases. Scrolling itself was smooth. How (grouping by
       artist or album, folding groups that meet the bar, a search, jumping by letter) is asked
-      in an interview first.
+      in an interview first. **Release 4** (owner, 2026-12-07): `SPEC-long-list.md`, approved.
 - [ ] A fitting progress bar while the models download (owner, 2026-12-05: "Bei Modelle laden
       einen passenden Ladebalken"), for one of the next releases: the setup's model step and the
       settings' "Download" show no indicator of their own today (the setup has its step dots,
       the scan its wavy line). How far the download is is known (bytes of the file's size), so
-      a determinate wavy line in the app's look (SPEC-expressive-look, 6). Spec first.
+      a determinate wavy line in the app's look (SPEC-expressive-look, 6). **Release 4** (owner,
+      2026-12-07): `SPEC-download-progress.md`, approved.
 - [ ] Explicit songs marked (owner, 2026-12-06: "abchecken, ob ein Song explicit ist und es mit
       einem E mit diesem Kästchen herum markieren"): find out whether a song is explicit and show
       the boxed "E" next to it. Not specified. Open points for the interview first: where the
       fact comes from (the file's own tag: iTunes `rtng` in MP4, `ITUNESADVISORY` and similar in
       Vorbis comments and ID3; MusicBrainz has no explicit flag for recordings, which is to be
       checked on the web on the day; the lyrics' words would be a guess), where the "E" shows
-      (list, song view), and whether the app also writes the tag.
+      (list, song view), and whether the app also writes the tag. **Release 4** (owner,
+      2026-12-07): `SPEC-explicit.md`, approved.
+- [ ] BPM (`tempo`) in release 4 (owner, 2026-12-07: "Wir machen in dem Release auch noch die
+      BPM"): `SPEC-tempo.md`, approved; the spike that chooses the method comes first, with what
+      Stickler found (owner, 2026-12-07).
 
 ## Backlog from the kickoff
 
@@ -2586,8 +2591,9 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       `*` stretches with vocal energy); when a long stretch does, try the text again from there
       (repeats), or mark the song "lyrics may be incomplete" in the app instead of done. Needs
       measuring on songs with known repeats before any rule.
-- [ ] **A clean-up mode for lyrics:** remove the irrelevant extras that LRCLIB texts sometimes
-      carry ("so irrelevante Infos, die manchmal von LRCLib kommen"). Today `lyrics` only drops
+- [ ] **A clean-up mode for lyrics** (release 4, owner, 2026-12-07: `SPEC-lyrics-cleanup.md`, approved;
+      the open points below are answered there): remove the irrelevant extras that LRCLIB texts
+      sometimes carry ("so irrelevante Infos, die manchmal von LRCLib kommen"). Today `lyrics` only drops
       empty lines and lines wholly in square brackets from the text given to the aligner
       (SPEC-lyrics, "Text for MMS"); what is written to the file is LRCLIB's text as it came.
       Open: which extras (credits, section labels, adverts, a title line), automatic or with a
