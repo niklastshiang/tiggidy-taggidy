@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.cover
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import androidx.core.graphics.scale
 import java.io.ByteArrayOutputStream
 import kotlin.random.Random
 import ng.tshia.tiggidytaggidy.core.Picture
@@ -10,6 +11,7 @@ import ng.tshia.tiggidytaggidy.core.isTooLarge
 import ng.tshia.tiggidytaggidy.core.samePicture
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -137,6 +139,38 @@ class PicturesTest {
             val other = checkNotNull(Pictures.hash(blocks(seed).encode(Bitmap.CompressFormat.PNG)))
             assertFalse("seed $seed", samePicture(a, other))
         }
+    }
+
+    /**
+     * A cover-like picture with fine detail over its fields, as print, hair or text have: pixels up
+     * to 90 brighter or darker than their field.
+     */
+    private fun detailed(seed: Int, side: Int): Bitmap {
+        val random = Random(seed)
+        val fields = List(36) { random.nextInt(90, 166) }
+        return bitmap(side, side) { x, y ->
+            val v = fields[(y * 6 / side) * 6 + x * 6 / side] + random.nextInt(-90, 91)
+            Color.rgb(v, v, v)
+        }
+    }
+
+    @Test
+    fun fineDetailDoesNotMakeTheSamePictureAnother() {
+        for (seed in 1..8) {
+            val cover = detailed(seed, side = 1200)
+            val small = cover.scale(600, 600).scale(300, 300).scale(250, 250)
+            val a = checkNotNull(Pictures.hash(cover.encode(Bitmap.CompressFormat.JPEG, 90)))
+            val b = checkNotNull(Pictures.hash(small.encode(Bitmap.CompressFormat.JPEG, 80)))
+            val apart = (a xor b).countOneBits()
+            assertTrue("seed $seed: $apart bits apart", samePicture(a, b))
+        }
+    }
+
+    @Test
+    fun aPictureNarrowerThanTheGreyVersionHasAHashToo() {
+        val narrow = gradient(4, 400).encode(Bitmap.CompressFormat.PNG)
+        assertNotNull(Pictures.hash(narrow))
+        assertNotNull(Pictures.hash(gradient(2000, 3).encode(Bitmap.CompressFormat.PNG)))
     }
 
     @Test

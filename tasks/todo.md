@@ -131,10 +131,17 @@ order there; what each task found is written here as it is done.
         artist, album, year and track number, and "shown only" under the cover
         (`settings_sub_later`, `settings_sub_cover`), although the app fills them since
         pipeline-15: part of app-shell-39.
-- [ ] Before release 3 (cover-3): `Pictures.hash` and `same_picture` over real covers outside
-      the repository (fetched to the device or a scratch folder, never committed): one album's
-      front at 250, 500 and 1200 px and as a recompressed JPEG count as the same; a sampler's
-      front and the album's do not. The distances go into SPEC-cover.
+- [x] Before release 3 (cover-3), 2026-12-07: `Pictures.hash` and `same_picture` over 61 real
+      fronts of the archive (the release groups `identify` gives for the saved answers; 244
+      pictures at 250, 500 and 1200 px and the originals, in a scratch folder, never committed).
+      **Found and fixed:** the grey 9 × 8 version came from `Bitmap.scale`, which reads a few
+      pixels and not their mean, so one cover had another hash in every size: 28 of the 61 were
+      not the same at 250 and 1200 px, 41 in at least one of the versions tried. A wrong cover
+      would often have gone unnoticed, and the swipe could have shown one picture twice. Each
+      value is now the mean of its cell: at most 7 bits apart for the same picture, at least 11
+      for different ones (the distances are in SPEC-cover rule 5). `PicturesTest` has a built
+      picture with fine detail (red before the fix, 11 bits apart), `cover_picture.rs` the real
+      hashes of six fronts (made after the fix, so never red).
 - [ ] With the key (identify-1): one real AcoustID error answer (a lookup without `user` after
       2027-01-01, or a wrong key) checked against `AcoustIdClient`'s `error.code` reading; whether
       a 429 carries `Retry-After`. Half done 2026-12-06: a wrong key answers HTTP 400 with a JSON

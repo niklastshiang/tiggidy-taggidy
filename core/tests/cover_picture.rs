@@ -107,3 +107,82 @@ fn the_same_picture_is_up_to_ten_bits_apart() {
     assert!(!same_picture(0, 0b111_1111_1111));
     assert!(same_picture(u64::MAX, u64::MAX ^ 0b11_1111_1111));
 }
+
+/// Hashes of real fronts of the Cover Art Archive, made by the app's `Pictures.hash` on
+/// 2026-12-07 (the pictures are others' and are not in the repository): the 250 px thumbnail,
+/// the 1200 px one, the original, and the 1200 px one at 600 px as a JPEG at quality 50.
+const FRONTS: [(&str, [u64; 4]); 6] = [
+    (
+        "A Night at the Opera",
+        [
+            0x000E_0E16_160E_1700,
+            0x000E_0E16_160E_1300,
+            0x000E_0E16_160E_1300,
+            0x000E_0E17_160E_1300,
+        ],
+    ),
+    (
+        "Greatest Hits I, II & III: The Platinum Collection",
+        [
+            0x1616_160B_1617_2DC0,
+            0x0616_162B_1617_2DC4,
+            0x0616_162B_1617_2D40,
+            0x0616_162B_161E_2DC0,
+        ],
+    ),
+    (
+        "MTV Unplugged in New York",
+        [
+            0x0F3D_2553_6313_3705,
+            0x0F3D_2553_6313_3705,
+            0x0F3D_2573_6313_2705,
+            0x0F3D_2573_6313_3705,
+        ],
+    ),
+    (
+        "Guitar Hero: World Tour",
+        [
+            0x3617_9705_450E_6080,
+            0x3617_9705_450E_6080,
+            0x3617_9705_450E_6080,
+            0x3617_9305_450E_6080,
+        ],
+    ),
+    (
+        "Random Access Memories",
+        [
+            0x80B0_64E4_CCE4_7030,
+            0x80B0_64E4_CCE4_7030,
+            0x80B0_64E4_CCE4_7030,
+            0x80B0_64E4_CCE4_7030,
+        ],
+    ),
+    (
+        "New Year's Eve",
+        [
+            0x24B2_F6CC_DCD6_5ED8,
+            0x24BE_F6CC_DCD6_5EDC,
+            0x24BA_F6CC_DCD6_5EDC,
+            0x24BE_F6CC_DCD6_5EDC,
+        ],
+    ),
+];
+
+#[test]
+fn a_real_cover_is_the_same_in_every_size_and_another_release_is_not() {
+    for (title, hashes) in FRONTS {
+        for (other, others) in FRONTS {
+            for (a, b) in hashes
+                .iter()
+                .flat_map(|a| others.iter().map(move |b| (a, b)))
+            {
+                let apart = (a ^ b).count_ones();
+                assert_eq!(
+                    same_picture(*a, *b),
+                    title == other,
+                    "{title} and {other}: {apart} bits apart"
+                );
+            }
+        }
+    }
+}

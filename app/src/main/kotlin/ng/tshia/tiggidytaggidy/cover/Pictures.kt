@@ -3,7 +3,6 @@ package ng.tshia.tiggidytaggidy.cover
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
-import androidx.core.graphics.get
 import androidx.core.graphics.scale
 import java.io.ByteArrayOutputStream
 import ng.tshia.tiggidytaggidy.core.Picture
@@ -21,30 +20,47 @@ object Pictures {
     private const val HASH_WIDTH = 9
     private const val HASH_HEIGHT = 8
 
+    /** The longer side a picture is decoded at, at least, before its cells are averaged. */
+    private const val HASHED_SIDE = 144
+
     /** The picture's size and bytes; null when Android cannot read it. */
     fun facts(bytes: ByteArray): Picture? {
         val (width, height) = bounds(bytes) ?: return null
         return Picture(width.toUInt(), height.toUInt(), bytes.size.toULong())
     }
 
-    /** The difference hash of the picture's grey 9 × 8 version; null when it cannot be read. */
+    /**
+     * The difference hash of the picture's grey 9 × 8 version; null when it cannot be read. Each of
+     * the 72 values is the mean of the pixels it stands for: `Bitmap.scale` reads only a few of
+     * them, so fine detail gave one cover another hash in every size (measured over the archive's
+     * covers, SPEC-cover rule 5).
+     */
     fun hash(bytes: ByteArray): ULong? {
         val (width, height) = bounds(bytes) ?: return null
-        val decoded = decode(bytes, sampleFor(width, height, HASH_WIDTH * 4)) ?: return null
-        val small = decoded.scale(HASH_WIDTH, HASH_HEIGHT)
+        val decoded = decode(bytes, sampleFor(width, height, HASHED_SIDE)) ?: return null
+        val pixels = IntArray(decoded.width * decoded.height)
+        decoded.getPixels(pixels, 0, decoded.width, 0, 0, decoded.width, decoded.height)
         val grey = ByteArray(HASH_WIDTH * HASH_HEIGHT)
-        for (y in 0 until HASH_HEIGHT) {
-            for (x in 0 until HASH_WIDTH) {
-                val pixel = small[x, y]
-                val luma =
-                    (LUMA_R * Color.red(pixel) +
-                        LUMA_G * Color.green(pixel) +
-                        LUMA_B * Color.blue(pixel)) / LUMA_SUM
-                grey[y * HASH_WIDTH + x] = luma.toByte()
+        for (row in 0 until HASH_HEIGHT) {
+            val ys = cell(row, HASH_HEIGHT, decoded.height)
+            for (column in 0 until HASH_WIDTH) {
+                val xs = cell(column, HASH_WIDTH, decoded.width)
+                val sum = ys.sumOf { y -> xs.sumOf { x -> luma(pixels[y * decoded.width + x]) } }
+                val count = ys.count() * xs.count()
+                grey[row * HASH_WIDTH + column] = (sum / count / LUMA_SUM).toByte()
             }
         }
         return pictureHash(grey)
     }
+
+    /** The pixels of [size] that cell [index] of [cells] stands for; at least one. */
+    private fun cell(index: Int, cells: Int, size: Int): IntRange {
+        val from = index * size / cells
+        return from until maxOf(from + 1, (index + 1) * size / cells)
+    }
+
+    private fun luma(pixel: Int): Long =
+        LUMA_R * Color.red(pixel) + LUMA_G * Color.green(pixel) + LUMA_B * Color.blue(pixel)
 
     /**
      * The picture made smaller (rule 6): at most [MAX_SIDE] on its longer side, the ratio kept, as
@@ -95,8 +111,8 @@ object Pictures {
             BitmapFactory.Options().apply { inSampleSize = sample },
         )
 
-    private const val LUMA_R = 299
-    private const val LUMA_G = 587
-    private const val LUMA_B = 114
-    private const val LUMA_SUM = 1000
+    private const val LUMA_R = 299L
+    private const val LUMA_G = 587L
+    private const val LUMA_B = 114L
+    private const val LUMA_SUM = 1000L
 }

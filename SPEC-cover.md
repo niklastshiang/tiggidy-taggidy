@@ -92,7 +92,8 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
 5. **A wrong cover** (intent: "a cover from another release than the song's … is recognised,
    and the right one is offered"; decision 3: replaced by itself): when `identify` has a match
    with a release (`Text`, `Fingerprint` or `Both`, never `Unsure`) and the song has a
-   cover, the cover's difference hash (a 9 × 8 grey version of the picture, 64 bits) is
+   cover, the cover's difference hash (a 9 × 8 grey version of the picture, each value the mean
+   of the pixels it stands for, 64 bits) is
    compared with that of the chosen release group's `front-250`. The same picture (`same_picture`):
    right. Not the same: the `front-250` of up to five other release groups of the recording are
    compared, compilations first. The same as one of them: the cover is **from another release**,
@@ -104,6 +105,13 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
    The same as none of them: an unknown picture (a fan's, a store's, a deluxe edition's); it is
    left alone unless rule 3 replaces it for its size. A cover the owner kept by the swipe (13) is
    never replaced by this rule.
+   Measured on 2026-12-07 over 61 fronts of the archive (the release groups of the saved answers:
+   albums and the samplers they are compared with): a front's 250 px thumbnail is at most 7 bits
+   from its 500 and 1200 px ones, its original, the original shrunk by rule 6 and copies
+   recompressed at quality 50 and 80; two different pictures are at least 11 apart (1829 pairs;
+   the closest two are a name and a logo on a dark ground), an album and the samplers it is
+   compared with at least 20. Before, when the grey version was made by `Bitmap.scale`, 28 of
+   the 61 were not recognised between 250 and 1200 px.
 6. **Too large** (intent: "several thousand pixels, several MB … to about 1200 px and under
    about 1 MB"; decision 4: everything over the target): a cover whose longer side is over
    1200 px or whose bytes are over 1 MB is made smaller: scaled to 1200 px on its longer side
