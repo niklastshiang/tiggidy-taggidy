@@ -2,8 +2,8 @@
 
 Status: approved by the owner on 2026-12-07 ("Ja, freigegeben"), with Claude's choices below.
 Nothing is built. Intent: `docs/intent/release-4.md`
-(confirmed by the owner on 2026-12-07). Release 4. **The method is open** until the spike (below);
-the rules hold for every method.
+(confirmed by the owner on 2026-12-07). Release 4. **The method: `taktus`**, by
+the spike's own bar (below); its numbers are with the owner. The rules hold for every method.
 
 Module `tempo` from `CAPABILITY-MAP.md`. Depends on `audio` and `tags`, and on `models` if the
 spike chooses a model. Measuring and comparing are Rust; when it runs, the memory and the screens
@@ -77,7 +77,22 @@ Stickler, the owner's program that writes drum sheets, uses Beat This! with the 
    has ×2 and ÷2 only) and whether rule 4 counts it as the same.
 8. The small model is compared with the large one once, on the PC, to see what the size costs.
 
-The result goes to the owner and into this spec ("The method").
+### The method (tempo-1, 2026-12-07, `spikes/tempo/RESULTS.md`)
+
+**`taktus` 0.1.0 over the whole song, in the background job.** Over 179 of the owner's songs it is right
+for 84.9 %, for 95.5 % with half and double (`stratum-dsp` 76.0 % and 85.5 %, Beat This! small 71.5 %
+and 92.7 %). A 4-minute song takes 2.6 s on the Pixel 6's small cores, decoding included (5.2 s while
+lyrics are aligned), so rule 8 gives it to the job; there is no model to download, and rule 9 has
+nothing to load.
+
+For the owner, before tempo-2:
+
+1. **The crate is young:** one author, one day of commits, no users to speak of. It is one file without
+   dependencies, under Apache-2.0. Proposed: use it at the pinned version; take the file into the
+   repository if it disappears.
+2. **6/8 and 12/8:** of four such songs two came out at three times the tempo. Proposed: ×3 and ÷3 are
+   not added, and rule 4 goes on counting triple as a deviation; the owner sees it in the song view
+   but has to correct it elsewhere. The other way: two more buttons.
 
 ### What it provides
 

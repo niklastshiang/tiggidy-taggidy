@@ -1,0 +1,19 @@
+[package]
+name = "tempo-spike"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "GPL-3.0-or-later"
+
+# Not a member of the repository's workspace: a spike, built on its own.
+[workspace]
+
+[profile.release]
+debug = false
+
+[dependencies]
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["load-dynamic", "std", "api-24"] }
+rubato = "=5.1.0"
+stratum-dsp = "=2.2.0"
+taktus = "=0.1.0"
+tiggidy-core = { path = "../../../core" }

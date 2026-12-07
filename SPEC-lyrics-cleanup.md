@@ -1,7 +1,7 @@
 # Delta spec: lyrics clean-up — no credits, no adverts
 
 Status: approved by the owner on 2026-12-07 ("Ja, freigegeben"), with Claude's choices below.
-Built: lyrics-11 (2026-12-07), not wired: lyrics-12 comes first. Intent: `docs/intent/release-4.md`
+Built: lyrics-11 and the check over real lyrics, lyrics-12 (2026-12-07); not wired yet. Intent: `docs/intent/release-4.md`
 (confirmed by the owner on 2026-12-07). Release 4.
 
 Changes the shipped modules `lyrics` (it decides which lines go), `tags` (plain lyrics can be
@@ -61,8 +61,9 @@ Pure; plain text goes through it as lines without a time.
    left, the lyrics stay as they are.
 7. Cleaning twice gives the same as cleaning once.
 
-The lists are a first version from general knowledge, not from a measurement. Before anything is
-written with them they run over real lyrics (Testing Strategy), and the lists here are corrected.
+The first lists came from general knowledge. lyrics-12 ran them over the owner's 655 texts and
+LRCLIB's 2430 for the same songs (2026-12-07, `spikes/lyrics-cleanup/RESULTS.md`): 57 lines in 19
+texts go, all of them credits, no sung line; the roles of the Chinese block came from there.
 
 ### `pipeline`: what the app fetches
 

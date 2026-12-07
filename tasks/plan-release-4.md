@@ -66,7 +66,7 @@ before phase 5, and nothing else waits for it.
 
 ### Phase 4: the lyrics clean-up
 - [x] lyrics-11: `clean_up` with its properties (SPEC-lyrics-cleanup 1–7). Size: M
-- [ ] lyrics-12: `clean_up` over real lyrics, every line that would go read by hand, the lists
+- [x] lyrics-12: `clean_up` over real lyrics, every line that would go read by hand, the lists
       corrected in the spec, the numbers recorded; no lyrics in the repository. **Needs the
       owner's music.** Nothing below is wired before it. Size: S
 - [ ] tags-17: `write_plain_lyrics` for every format. Size: S
@@ -84,7 +84,7 @@ before phase 5, and nothing else waits for it.
       and all songs cleaned and taken back, files compared byte for byte
 
 ### Phase 5: the tempo
-- [ ] tempo-1: the spike (SPEC-tempo, "The spike"), `spikes/tempo/RESULTS.md`; the method goes to the
+- [x] tempo-1: the spike (SPEC-tempo, "The spike"), `spikes/tempo/RESULTS.md`; the method goes to the
       owner and into the spec. **Needs the owner's music and the Pixel 6.** The programs and the
       click tracks can be prepared without them. Size: L
 - [ ] tempo-2: `measure_tempo` and `tempo_fits` with the method chosen (2, 4). Size: M
@@ -118,4 +118,5 @@ before phase 5, and nothing else waits for it.
 
 ## Open Questions
 
-None before lyrics-12 and tempo-1, which need the owner's music (and the Pixel 6).
+lyrics-12 and tempo-1 are done (2026-12-07). Two questions on the tempo wait for the owner before
+tempo-2 (SPEC-tempo, "The method"), one on LRC headers (`tasks/todo.md`, lyrics-12) before pipeline-17.
