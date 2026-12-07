@@ -13,14 +13,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.cover.BeforeCovers
-import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.cover.CoverArchiveClient
 import ng.tshia.tiggidytaggidy.cover.CoverCandidates
-import ng.tshia.tiggidytaggidy.cover.CoverChangeNote
-import ng.tshia.tiggidytaggidy.cover.CoverChanges
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.HttpPictureHttp
-import ng.tshia.tiggidytaggidy.cover.OwnersCover
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
@@ -36,6 +32,11 @@ import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
+import ng.tshia.tiggidytaggidy.shell.owner.OwnersChoice
+import ng.tshia.tiggidytaggidy.shell.owner.OwnersNote
+import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrite
+import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrites
+import ng.tshia.tiggidytaggidy.shell.owner.memoriesFollow
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.shell.settings.snapshot
 import ng.tshia.tiggidytaggidy.shell.theme.coverHueOf
@@ -97,41 +98,38 @@ fun songController(
             }
         },
         readPicture = { readPicked(app, it) },
-        keepCover = { candidate -> keepOwnersCover(app, uri, candidate) },
+        keep = { choice -> keepOwnersChoice(app, uri, choice) },
     )
 }
 
 /**
- * Writes [candidate] as [uri]'s cover in the process's scope (SPEC-cover 13): through the library
- * and its undo step, then the index learns of it and the list says what became of it.
+ * Writes [choice] into [uri] in the process's scope (SPEC-cover 13, SPEC-explicit 5): through the
+ * library and its undo step, then the index learns of it and the list says what became of it.
  */
-private fun keepOwnersCover(app: Context, uri: Uri, candidate: Candidate) {
-    CoverChanges.scope.launch {
+private fun keepOwnersChoice(app: Context, uri: Uri, choice: OwnersChoice) {
+    OwnersWrites.scope.launch {
         val database = QueueDatabase.shared(app)
         val queue = SongQueue(database)
         val song = queue.all().firstOrNull { it.uri == uri } ?: return@launch
         val row = SongIndex(database).get(uri) ?: return@launch
         val library = MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))
-        val current = LibraryCoverSource(library).cover(song)
         val owners =
-            OwnersCover(
+            OwnersWrite(
                 CoverArchiveClient(HttpPictureHttp()),
+                LibraryCoverSource(library)::cover,
                 BeforeCovers(File(app.filesDir, "covers/before"))::keep,
                 CoverMemory(database)::remember,
                 write = { result ->
                     val outcome = library.write(listOf(result))
                     (outcome.results[uri] ?: WriteResult.FAILED) to outcome.after[uri]
                 },
-                follow = { song, before, after ->
-                    PipelineMemory(database).follow(song, before, after)
-                    IdentityMemory(database).follow(song, before, after)
-                },
+                follow = memoriesFollow(database),
             )
-        val change = owners.keep(song, row.stamp, current, candidate) ?: return@launch
+        val result = owners.keep(song, row.stamp, choice) ?: return@launch
         songIndexer(app).update(song)
         RunSignal.emit()
-        CoverChanges.tell(
-            CoverChangeNote(row.title?.takeIf { it.isNotBlank() } ?: row.displayName, change),
+        OwnersWrites.tell(
+            OwnersNote(uri, row.title?.takeIf { it.isNotBlank() } ?: row.displayName, result),
         )
     }
 }
@@ -165,8 +163,8 @@ class SongViewModel(application: Application) : AndroidViewModel(application) {
     private var current: Pair<Uri, SongController>? = null
 
     /**
-     * The owner leaves the view of [uri]: its controller writes the cover shown and is dropped, so
-     * the song opened again starts with its file's cover.
+     * The owner leaves the view of [uri]: its controller writes what was changed and is dropped, so
+     * the song opened again starts with what its file has.
      */
     fun leave(uri: Uri) {
         current?.takeIf { it.first == uri }?.second?.leave()

@@ -45,6 +45,7 @@ fun SongRoute(
     val undoResult by controller.undoResult.collectAsState()
     val beingAligned by controller.beingAligned.collectAsState()
     val swipe by controller.swipe.collectAsState()
+    val explicitChoice by controller.explicitChoice.collectAsState()
     val context = LocalContext.current
     var covOpened by rememberSaveable { mutableStateOf(false) }
     val picker =
@@ -88,6 +89,8 @@ fun SongRoute(
                 swipe = swipe,
                 swipeActions = swipeActions,
                 covOpened = covOpened,
+                explicitChoice = explicitChoice,
+                onExplicit = controller::setExplicit,
             )
         }
     }

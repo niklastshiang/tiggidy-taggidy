@@ -326,7 +326,14 @@
     <string name="song_channels_mono">1 (Mono)</string>
     <string name="song_channels_stereo">2 (Stereo)</string>
     <string name="song_swipe_used">Dieses Cover wird übernommen, wenn du die Ansicht verlässt</string>
-    <string name="cover_change_done">%1$s: Cover geändert</string>
+    <string name="owners_change_done">%1$s: %2$s</string>
+    <string name="owners_change_cover">Cover geändert</string>
+    <string name="owners_change_explicit_on">als explizit markiert</string>
+    <string name="owners_change_explicit_off">nicht mehr als explizit markiert</string>
+    <string name="owners_change_not">%1$s: Die Änderungen konnten nicht geschrieben werden: %2$s</string>
+    <string name="explicit_change_not">%1$s: Die Markierung „Explizit“ konnte nicht geschrieben werden: %2$s</string>
+    <string name="song_explicit">Explizit</string>
+    <string name="song_used_on_leaving">Wird übernommen, wenn du die Ansicht verlässt</string>
     <string name="cover_change_not">%1$s: Das Cover konnte nicht geschrieben werden: %2$s</string>
     <string name="cover_change_why_picture">das Bild ließ sich nicht laden oder lesen</string>
     <string name="cover_change_why_changed">die Datei hat sich inzwischen geändert</string>

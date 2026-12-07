@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -20,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,11 +32,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -138,7 +142,11 @@ private fun tagCells(state: SongState): List<TagCell> {
  * of the bar is tinted and carries the pill "Gap".
  */
 @Composable
-internal fun TagsCard(state: SongState) {
+internal fun TagsCard(
+    state: SongState,
+    explicitChoice: Boolean? = null,
+    onExplicit: (Boolean) -> Unit = {},
+) {
     val cells = tagCells(state)
     val rows = mutableListOf<List<TagCell>>()
     var i = 0
@@ -147,13 +155,22 @@ internal fun TagsCard(state: SongState) {
         rows += if (alone) listOf(cells[i]) else listOf(cells[i], cells[i + 1])
         i += if (alone) 1 else 2
     }
+    // The mark stands before the cover, the last row (docs/drawings/release4/Song.dc.html).
+    if (state.writable) rows.add(rows.lastIndex, emptyList())
     Column(
         Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp).fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         rows.forEachIndexed { index, row ->
             val (top, bottom) = segmentedCorners(index, rows.size)
-            if (row.size == 1) {
+            if (row.isEmpty()) {
+                ExplicitRow(
+                    state.explicit,
+                    explicitChoice ?: state.explicit,
+                    onExplicit,
+                    RoundedCornerShape(top, top, bottom, bottom),
+                )
+            } else if (row.size == 1) {
                 TagCellView(
                     row[0],
                     Modifier.fillMaxWidth(),
@@ -181,6 +198,45 @@ internal fun TagsCard(state: SongState) {
 }
 
 private val INNER = 6.dp
+
+/**
+ * The row "Explicit" (SPEC-explicit 4 and 5): one switch that shows what the file says ([inFile]),
+ * or where the owner put it ([on]), with the line that it is used on leaving when the two differ.
+ */
+@Composable
+private fun ExplicitRow(inFile: Boolean, on: Boolean, onChange: (Boolean) -> Unit, shape: Shape) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clip(shape)
+            .background(colors.surfaceContainer)
+            .toggleable(value = on, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.song_explicit),
+                color = colors.onSurface,
+                fontSize = 17.sp,
+                lineHeight = 24.sp,
+                fontWeight = FontWeight(550),
+            )
+            if (on != inFile) {
+                Text(
+                    stringResource(R.string.song_used_on_leaving),
+                    color = colors.primary,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    fontWeight = FontWeight(650),
+                )
+            }
+        }
+        Switch(checked = on, onCheckedChange = null)
+    }
+}
 
 @Composable
 private fun TagCellView(cell: TagCell, modifier: Modifier, shape: Shape) {

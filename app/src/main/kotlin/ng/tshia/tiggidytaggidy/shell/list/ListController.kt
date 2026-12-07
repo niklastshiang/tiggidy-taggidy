@@ -18,12 +18,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
-import ng.tshia.tiggidytaggidy.cover.CoverChangeNote
-import ng.tshia.tiggidytaggidy.cover.CoverChanges
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.ScanResult
+import ng.tshia.tiggidytaggidy.shell.owner.OwnersNote
+import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrites
 import ng.tshia.tiggidytaggidy.shell.settings.FoldStore
 import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
@@ -69,8 +69,8 @@ class ListController(
     recordRefusal: (SetupStep) -> Unit,
     private val runs: Flow<Unit> = RunSignal.ended,
     private val takeBackLastRun: suspend () -> LastRunResult = { LastRunResult(0, 0) },
-    /** The owner's last cover change in a song's view (SPEC-cover 13). */
-    private val coverChanges: StateFlow<CoverChangeNote?> = CoverChanges.last,
+    /** The owner's last change in a song's view (SPEC-cover 13, SPEC-explicit 5). */
+    private val ownersWrites: StateFlow<OwnersNote?> = OwnersWrites.last,
 ) {
     private val lastRun = MutableStateFlow<LastRunResult?>(null)
 
@@ -109,7 +109,7 @@ class ListController(
         }
         // A finished run: a plain rebuild, no scan; the run's row listener refreshed the index.
         scope.launch { runs.collect { reload() } }
-        scope.launch { coverChanges.drop(1).collect { reload() } }
+        scope.launch { ownersWrites.drop(1).collect { reload() } }
     }
 
     /** The list's search; it works on the [state] there is and reads nothing. */
@@ -214,5 +214,5 @@ class ListController(
                     order = fold.order,
                 ),
             )
-            .copy(coverChange = coverChanges.value)
+            .copy(ownersNote = ownersWrites.value)
 }

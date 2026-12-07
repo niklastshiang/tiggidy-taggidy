@@ -26,13 +26,15 @@ import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.YearMonth
 import ng.tshia.tiggidytaggidy.core.BarItem
-import ng.tshia.tiggidytaggidy.cover.CoverChange
-import ng.tshia.tiggidytaggidy.cover.CoverChangeNote
-import ng.tshia.tiggidytaggidy.cover.NotWrittenWhy
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.clickTopLeft
 import ng.tshia.tiggidytaggidy.shell.hasClickLabel
+import ng.tshia.tiggidytaggidy.shell.owner.ChangedPart
+import ng.tshia.tiggidytaggidy.shell.owner.NotWritten
+import ng.tshia.tiggidytaggidy.shell.owner.NotWrittenWhy
+import ng.tshia.tiggidytaggidy.shell.owner.OwnersNote
+import ng.tshia.tiggidytaggidy.shell.owner.OwnersResult
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
@@ -856,35 +858,70 @@ class ListScreenTest {
         assertEquals(18.sp, sizeOf("This week"))
     }
 
-    @Test
-    fun theOwnersCoverChangeIsOneLine() {
+    private fun showNote(written: List<ChangedPart>, vararg not: NotWritten) =
         show(
             mainState()
                 .copy(
                     progress = null,
-                    coverChange = CoverChangeNote("Gravity", CoverChange.Changed),
+                    ownersNote =
+                        OwnersNote(TestRows.uri(1), "Gravity", OwnersResult(written, not.toList())),
                 ),
         )
+
+    @Test
+    fun theOwnersCoverChangeIsOneLine() {
+        showNote(listOf(ChangedPart.COVER))
         compose.onNodeWithText("Gravity: cover changed").assertExists()
     }
 
     @Test
+    fun theOwnersLineNamesEverythingThatChanged() {
+        showNote(listOf(ChangedPart.COVER, ChangedPart.MARKED_EXPLICIT))
+        compose.onNodeWithText("Gravity: cover changed, marked as explicit").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun theOwnersLineInGerman() {
+        showNote(listOf(ChangedPart.UNMARKED_EXPLICIT))
+        compose.onNodeWithText("Gravity: nicht mehr als explizit markiert").assertExists()
+    }
+
+    @Test
     fun aCoverThatCouldNotBeWrittenSaysWhy() {
-        show(
-            mainState()
-                .copy(
-                    progress = null,
-                    coverChange =
-                        CoverChangeNote(
-                            "Gravity",
-                            CoverChange.NotWritten(NotWrittenWhy.CHANGED),
-                        ),
-                ),
-        )
+        showNote(emptyList(), NotWritten(listOf(ChangedPart.COVER), NotWrittenWhy.CHANGED))
         compose
             .onNodeWithText(
                 "Gravity: the cover could not be written: the file changed in the meantime",
             )
+            .assertExists()
+    }
+
+    @Test
+    fun aMarkThatWasWrittenWithoutItsCoverSaysBoth() {
+        showNote(
+            listOf(ChangedPart.MARKED_EXPLICIT),
+            NotWritten(listOf(ChangedPart.COVER), NotWrittenWhy.NO_PICTURE),
+        )
+        compose
+            .onNodeWithText(
+                "Gravity: marked as explicit\n" +
+                    "Gravity: the cover could not be written: the picture could not be fetched or read",
+            )
+            .assertExists()
+    }
+
+    @Test
+    fun severalPartsThatCouldNotBeWrittenAreOneReason() {
+        showNote(
+            emptyList(),
+            NotWritten(
+                listOf(ChangedPart.COVER, ChangedPart.MARKED_EXPLICIT),
+                NotWrittenWhy.GONE,
+            ),
+        )
+        compose
+            .onNodeWithText("Gravity: the changes could not be written: the file is gone")
             .assertExists()
     }
 }

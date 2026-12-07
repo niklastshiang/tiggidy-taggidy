@@ -167,7 +167,7 @@ fun ListScreen(
                 listOf(
                         state.storageShort,
                         state.lastRunResult != null,
-                        state.coverChange != null,
+                        state.ownersNote != null,
                         state.emptyReason != null,
                         state.progress != null,
                     )
@@ -211,7 +211,7 @@ fun ListScreen(
                         }
                         if (state.storageShort) StorageShortNotice()
                         state.lastRunResult?.let { result -> LastRunLine(result) }
-                        state.coverChange?.let { note -> CoverChangeLine(note) }
+                        state.ownersNote?.let { note -> OwnersLine(note) }
                         state.emptyReason?.let { reason -> EmptyText(reason) }
                         state.progress?.let { card -> ProgressCard(card, onCancel) }
                     }

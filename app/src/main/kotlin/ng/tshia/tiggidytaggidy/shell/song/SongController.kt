@@ -23,6 +23,7 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+import ng.tshia.tiggidytaggidy.shell.owner.OwnersChoice
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 
 /** Where a song's values come from; each is read off the main thread. */
@@ -64,8 +65,11 @@ class SongController(
     private val readPicture: (Uri) -> ByteArray? = { null },
     /** A picture's size; null when it cannot be read. */
     private val pictureSize: (ByteArray) -> CoverSize? = ::sizeOfPicture,
-    /** Writes the cover the owner left the view with, beyond the view's life (SPEC-cover 13). */
-    private val keepCover: (Candidate) -> Unit = {},
+    /**
+     * Writes what the owner changed in this visit, beyond the view's life (SPEC-cover 13,
+     * SPEC-explicit 5).
+     */
+    private val keep: (OwnersChoice) -> Unit = {},
 ) {
     /** True while this song is the one being aligned (SPEC-expressive-look, 6). */
     val beingAligned: StateFlow<Boolean> =
@@ -202,14 +206,26 @@ class SongController(
         }
     }
 
+    private val marked = MutableStateFlow<Boolean?>(null)
+
+    /** Where the owner put the switch "Explicit" in this visit; null while it is untouched. */
+    val explicitChoice: StateFlow<Boolean?> = marked
+
+    /** The switch "Explicit" was moved; written on leaving, when it differs from the file then. */
+    fun setExplicit(on: Boolean) {
+        marked.value = on
+    }
+
     /**
      * The owner leaves the view (back to the list): the candidate shown, when it is not the file's
-     * cover, is written, once. Not called when the app goes to the background.
+     * cover, and the mark, when it is not the file's, are written, once and together. Not called
+     * when the app goes to the background.
      */
     fun leave() {
         if (left) return
         left = true
-        shown?.let(keepCover)
+        val choice = OwnersChoice(shown, marked.value.takeIf { it != built.value?.explicit })
+        if (choice != OwnersChoice()) keep(choice)
     }
 
     /**

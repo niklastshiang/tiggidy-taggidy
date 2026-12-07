@@ -111,6 +111,7 @@ class SongStateBuilder(
             undoWrittenAt = undoWrittenAt(row.uri),
             facts = facts(row),
             explicit = row.explicit,
+            writable = row.file.codec != Codec.OTHER,
         )
     }
 

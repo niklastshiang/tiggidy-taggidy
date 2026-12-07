@@ -77,7 +77,7 @@ class SongSwipeTest {
             },
             readPicture = { picked[it] },
             pictureSize = { CoverSize(it[0] * 100, it[0] * 100) },
-            keepCover = { kept += it },
+            keep = { kept += it.cover!! },
         )
     }
 

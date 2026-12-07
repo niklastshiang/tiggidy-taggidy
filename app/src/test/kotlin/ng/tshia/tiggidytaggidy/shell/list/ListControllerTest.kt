@@ -8,13 +8,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import ng.tshia.tiggidytaggidy.core.Memory
-import ng.tshia.tiggidytaggidy.cover.CoverChange
-import ng.tshia.tiggidytaggidy.cover.CoverChangeNote
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.ScanResult
+import ng.tshia.tiggidytaggidy.shell.owner.ChangedPart
+import ng.tshia.tiggidytaggidy.shell.owner.OwnersNote
+import ng.tshia.tiggidytaggidy.shell.owner.OwnersResult
 import ng.tshia.tiggidytaggidy.shell.settings.FoldStore
 import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
@@ -45,7 +46,7 @@ class ListControllerTest {
     private var steps = emptyList<StepStatus>()
     private val aligning = MutableStateFlow<AligningNow?>(null)
     private val runs = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-    private val covers = MutableStateFlow<CoverChangeNote?>(null)
+    private val covers = MutableStateFlow<OwnersNote?>(null)
     private var scanGate: CompletableDeferred<Unit>? = null
     private var scans = 0
     private var short = false
@@ -83,7 +84,7 @@ class ListControllerTest {
             synchroniseNow = { syncs++ },
             recordRefusal = { refusals += it },
             runs = runs,
-            coverChanges = covers,
+            ownersWrites = covers,
             takeBackLastRun = {
                 lastRunSongs = 0
                 LastRunResult(2, 1)
@@ -259,9 +260,14 @@ class ListControllerTest {
                         aligning.value = AligningNow("Teardrop", 1, 1, 0, 0)
                     },
                 "the service ended" to { aligning.value = null },
-                "the owner's cover was written" to
+                "the owner's change was written" to
                     {
-                        covers.value = CoverChangeNote("Teardrop", CoverChange.Changed)
+                        covers.value =
+                            OwnersNote(
+                                TestRows.uri(1),
+                                "Teardrop",
+                                OwnersResult(listOf(ChangedPart.COVER)),
+                            )
                     },
                 "a setting or another app, read again" to { controller.reload() },
                 "the filter, on" to { controller.toggleFilter() },

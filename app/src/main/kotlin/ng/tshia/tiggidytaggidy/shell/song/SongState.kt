@@ -133,4 +133,6 @@ data class SongState(
     val facts: List<SongFact> = emptyList(),
     /** The file is marked as explicit (SPEC-explicit 3). */
     val explicit: Boolean = false,
+    /** The app can write this kind of file: the mark has its switch (SPEC-explicit 4). */
+    val writable: Boolean = false,
 )

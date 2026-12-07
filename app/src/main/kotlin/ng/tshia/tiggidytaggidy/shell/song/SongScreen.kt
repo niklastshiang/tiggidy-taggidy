@@ -78,6 +78,8 @@ fun SongScreen(
     swipe: SwipeView? = null,
     swipeActions: SwipeActions = SwipeActions(),
     covOpened: Boolean = false,
+    explicitChoice: Boolean? = null,
+    onExplicit: (Boolean) -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     var explaining by remember { mutableStateOf(false) }
@@ -190,7 +192,7 @@ fun SongScreen(
             }
             if (state.facts.isNotEmpty()) FactsCard(state.facts)
             LyricsCard(state, onRetry, beingAligned)
-            TagsCard(state)
+            TagsCard(state, explicitChoice, onExplicit)
             UndoCard(state.undoWrittenAt, undoResult, onTakeBack)
             QualityCard(state.quality)
             Spacer(Modifier.height(16.dp))

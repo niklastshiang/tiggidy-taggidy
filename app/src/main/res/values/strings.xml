@@ -326,7 +326,15 @@
     <string name="song_channels_mono">1 (mono)</string>
     <string name="song_channels_stereo">2 (stereo)</string>
     <string name="song_swipe_used">This cover is used when you leave</string>
-    <string name="cover_change_done">%1$s: cover changed</string>
+    <!-- %2$s: what was changed, the next three, joined by commas -->
+    <string name="owners_change_done">%1$s: %2$s</string>
+    <string name="owners_change_cover">cover changed</string>
+    <string name="owners_change_explicit_on">marked as explicit</string>
+    <string name="owners_change_explicit_off">no longer marked as explicit</string>
+    <string name="owners_change_not">%1$s: the changes could not be written: %2$s</string>
+    <string name="explicit_change_not">%1$s: the explicit mark could not be written: %2$s</string>
+    <string name="song_explicit">Explicit</string>
+    <string name="song_used_on_leaving">Used when you leave</string>
     <string name="cover_change_not">%1$s: the cover could not be written: %2$s</string>
     <string name="cover_change_why_picture">the picture could not be fetched or read</string>
     <string name="cover_change_why_changed">the file changed in the meantime</string>

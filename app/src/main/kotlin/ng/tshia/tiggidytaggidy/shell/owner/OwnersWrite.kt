@@ -1,0 +1,138 @@
+package ng.tshia.tiggidytaggidy.shell.owner
+
+import android.net.Uri
+import ng.tshia.tiggidytaggidy.core.isTooLarge
+import ng.tshia.tiggidytaggidy.cover.Candidate
+import ng.tshia.tiggidytaggidy.cover.CoverArchive
+import ng.tshia.tiggidytaggidy.cover.CoverMemory
+import ng.tshia.tiggidytaggidy.cover.CoverRecalled
+import ng.tshia.tiggidytaggidy.cover.FrontResult
+import ng.tshia.tiggidytaggidy.cover.Pictures
+import ng.tshia.tiggidytaggidy.identify.IdentityMemory
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SongResult
+import ng.tshia.tiggidytaggidy.library.WriteResult
+import ng.tshia.tiggidytaggidy.library.songEdit
+import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+
+/** What the owner changed in one visit to a song's view; a part that is null stays as it is. */
+data class OwnersChoice(val cover: Candidate? = null, val explicit: Boolean? = null)
+
+/** A part of a song the owner changed. */
+enum class ChangedPart {
+    COVER,
+    MARKED_EXPLICIT,
+    UNMARKED_EXPLICIT,
+}
+
+/** Why a part was not written. */
+enum class NotWrittenWhy {
+    /** The archive's picture could not be fetched, or the picture could not be read. */
+    NO_PICTURE,
+    CHANGED,
+    GONE,
+    REFUSED,
+    FAILED,
+    NO_ROOM,
+    UNSUPPORTED,
+}
+
+/** The [parts] that were not written, and [why]. */
+data class NotWritten(val parts: List<ChangedPart>, val why: NotWrittenWhy)
+
+/** What became of the owner's choice: the parts [written], and those that were not. */
+data class OwnersResult(val written: List<ChangedPart>, val not: List<NotWritten> = emptyList())
+
+/**
+ * Writes what the owner changed when they leave the song view (SPEC-cover 13, SPEC-explicit 5), all
+ * of it as one write with one undo step through the library. A new cover is the archive's 1200 px
+ * front, or the picture itself, made smaller when too large (SPEC-cover 6); the cover the song had
+ * is kept as the one before the app (SPEC-cover 9), and the song's cover is then the owner's
+ * ([CoverRecalled.KeptByOwner]), so the job leaves it alone until the file changes from outside or
+ * Retry. A change of the mark alone says nothing about the cover. Blocking parts run on the
+ * caller's dispatcher.
+ */
+class OwnersWrite(
+    private val archive: CoverArchive,
+    /** The cover the file has now. */
+    private val current: suspend (Song) -> ByteArray?,
+    private val keepBefore: (Uri, ByteArray?) -> Unit,
+    private val remember: (Uri, FileStamp, CoverRecalled) -> Unit,
+    /** Writes one song; its result and the stamp after the write, when there is one. */
+    private val write: suspend (SongResult) -> Pair<WriteResult, FileStamp?>,
+    /** Moves the memories to the stamp after the write ([memoriesFollow]). */
+    private val follow: (Uri, FileStamp, FileStamp) -> Unit,
+    private val prepare: (ByteArray) -> ByteArray? = ::prepared,
+) {
+    /** Writes [choice] into [song]; null when there is nothing to write. */
+    suspend fun keep(song: Song, stamp: FileStamp, choice: OwnersChoice): OwnersResult? {
+        val candidate = choice.cover.takeIf { it !is Candidate.InFile }
+        val cover = candidate?.let { pictureOf(it) }?.let(prepare)
+        // The other parts do not wait for a picture that cannot be had.
+        val missing =
+            if (candidate != null && cover == null)
+                listOf(NotWritten(listOf(ChangedPart.COVER), NotWrittenWhy.NO_PICTURE))
+            else emptyList()
+        val parts = buildList {
+            if (cover != null) add(ChangedPart.COVER)
+            choice.explicit?.let {
+                add(if (it) ChangedPart.MARKED_EXPLICIT else ChangedPart.UNMARKED_EXPLICIT)
+            }
+        }
+        if (parts.isEmpty()) {
+            return if (missing.isEmpty()) null else OwnersResult(emptyList(), missing)
+        }
+        if (cover != null) keepBefore(song.uri, current(song))
+        val edit = songEdit(null, null, cover, choice.explicit)
+        val (result, after) =
+            write(SongResult(song, stamp, edit, cover = cover, explicit = choice.explicit))
+        val refused = why(result)
+        if (refused != null) {
+            return OwnersResult(emptyList(), missing + NotWritten(parts, refused))
+        }
+        after?.let {
+            follow(song.uri, stamp, it)
+            if (cover != null) remember(song.uri, it, CoverRecalled.KeptByOwner)
+        }
+        return OwnersResult(parts, missing)
+    }
+
+    private fun pictureOf(candidate: Candidate): ByteArray? =
+        when (candidate) {
+            is Candidate.InFile -> null
+            is Candidate.BeforeApp -> candidate.bytes
+            is Candidate.OwnPicture -> candidate.bytes
+            is Candidate.FromArchive -> (archive.full(candidate.path) as? FrontResult.Found)?.bytes
+        }
+
+    private fun why(result: WriteResult): NotWrittenWhy? =
+        when (result) {
+            WriteResult.WRITTEN -> null
+            WriteResult.CHANGED -> NotWrittenWhy.CHANGED
+            WriteResult.GONE -> NotWrittenWhy.GONE
+            WriteResult.REFUSED -> NotWrittenWhy.REFUSED
+            WriteResult.FAILED -> NotWrittenWhy.FAILED
+            WriteResult.NO_ROOM -> NotWrittenWhy.NO_ROOM
+            WriteResult.UNSUPPORTED -> NotWrittenWhy.UNSUPPORTED
+        }
+}
+
+/**
+ * The owner's write changed a file from one stamp to another: everything remembered of the song
+ * goes along, so the app's own write does not make the job start over (SPEC-identify 8,
+ * SPEC-explicit 8).
+ */
+fun memoriesFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
+    { song, before, after ->
+        PipelineMemory(database).follow(song, before, after)
+        IdentityMemory(database).follow(song, before, after)
+        CoverMemory(database).follow(song, before, after)
+    }
+
+/** A picture as it may be written: made smaller when too large; null when it cannot be read. */
+private fun prepared(bytes: ByteArray): ByteArray? {
+    val picture = Pictures.facts(bytes) ?: return null
+    return if (isTooLarge(picture)) Pictures.shrink(bytes) else bytes
+}

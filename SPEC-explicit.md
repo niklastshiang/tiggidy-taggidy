@@ -1,7 +1,7 @@
 # Delta spec: explicit — the "E" next to the title
 
 Status: approved by the owner on 2026-12-07 ("Ja, freigegeben"), with Claude's choices below.
-Built: tags-16, library-20, app-shell-48 (2026-12-07). Intent: `docs/intent/release-4.md`
+Built: tags-16, library-20, app-shell-48, app-shell-49 (2026-12-07). Intent: `docs/intent/release-4.md`
 (confirmed by the owner on 2026-12-07). Release 4.
 
 Changes the shipped modules `tags` (reads and writes the mark), `library` (the write's check) and
@@ -35,11 +35,15 @@ misses nothing.
    the song view. A long title is cut before the "E", never the "E" itself. TalkBack reads
    "explicit" after the title.
 4. **The switch:** the song view's tags have a row "Explicit" with a switch, for every song in a
-   format the app can write. It shows what the file says.
+   format the app can write. It shows what the file says. The index knows the codec, so these are the
+   songs in MP3, AAC, Vorbis, Opus, FLAC and ALAC; a Speex file or an MP4 with another codec has no
+   switch.
 5. **When it is written:** on leaving the song view, like a cover chosen by hand (SPEC-cover 13), by
    the same rules: a line says "Used when you leave"; switching back cancels it; the app going to
    the background writes nothing. What the owner changed in one visit (the cover, this mark, the
-   BPM of SPEC-tempo) is **one write with one undo step**. The list's line names what changed.
+   BPM of SPEC-tempo) is **one write with one undo step**. The list's line names what changed:
+   "<title>: cover changed, marked as explicit". When the chosen cover cannot be fetched, the mark is
+   written all the same and a second line says what became of the cover.
 6. **What is written:** `write_explicit(fd, on)`. On: the value 1 in the format's own field (1).
    Off: the field goes, from every tag of the file that has it. "Clean" (2) is never written; it
    goes only when the owner switches the mark on. Every other field stays, as for every write
@@ -51,7 +55,7 @@ misses nothing.
 7. **Only the owner sets it.** The job never writes the mark.
 8. **The app's own write does not start work:** who can change the stamp here: the owner's leaving,
    the undo, another app, the user. After the owner's write the memories of `pipeline`, `identify`,
-   `cover` and `tempo` go along to the new stamp (as `OwnersCover` does); a test shows that the
+   `cover` and `tempo` go along to the new stamp (`memoriesFollow`); a test shows that the
    next run leaves the song alone. A song whose mark alone was changed does not count as "cover
    chosen by the owner".
 9. All texts in English and German; the "E" and the row are drawn for the owner first.

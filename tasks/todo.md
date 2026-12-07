@@ -54,6 +54,12 @@ is written here as it is done.
       lyrics-12 runs it over real lyrics first. Decided while building and written into the spec: a
       number that is a word of its own stays before "Embed", an empty line next to a sung one stays,
       and a line that is the title stays also when it reads like a credit.
+- [x] app-shell-49 (2026-12-07): the row "Explicit" with its switch; what was changed in one visit
+      (cover, mark) is one `OwnersChoice` and one write (`shell/owner`, in place of `cover`'s
+      `OwnersCover`), the list's line names each part, and `cover`'s memory goes along too. Looked at
+      on the emulator: switched on, nothing written in the background, one file changed on leaving,
+      taken back, all 800 files as before byte for byte. Found there: the list's line stayed after
+      the change was taken back; it goes now.
 
 ## Release 3: identify and cover (SPEC-identify.md, SPEC-cover.md)
 

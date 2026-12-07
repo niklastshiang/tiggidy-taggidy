@@ -61,7 +61,7 @@ before phase 5, and nothing else waits for it.
 - [x] library-20: the write's check reads the mark back. Size: S
 - [x] app-shell-48: the index's column and its read version; the "E" in rows, large cards and the
       song view, also behind a long title (2, 3). Size: S
-- [ ] app-shell-49: the row "Explicit"; the write on leaving as a set of changes; the list's line
+- [x] app-shell-49: the row "Explicit"; the write on leaving as a set of changes; the list's line
       names them; the memories go along (4, 5, 7, 8). Size: M
 
 ### Phase 4: the lyrics clean-up

@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
 import android.content.Context
+import android.net.Uri
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.FileStamp
@@ -28,7 +29,10 @@ class SongUndoTest {
     private var signals = 0
     private var answer = TakenBack(TakeBackResult.TAKEN_BACK, after)
 
-    private val undo = SongUndo({ answer }, memory, { reindexed += it }, { signals++ })
+    private val dropped = mutableListOf<Uri>()
+
+    private val undo =
+        SongUndo({ answer }, memory, { reindexed += it }, { signals++ }, { dropped += it })
 
     @After fun tearDown() = db.close()
 
@@ -39,6 +43,7 @@ class SongUndoTest {
         assertEquals(true, memory.isTakenBack(song.uri, after))
         assertEquals(emptyList<Any>(), memory.waiting())
         assertEquals(listOf(song), reindexed)
+        assertEquals(listOf(song.uri), dropped)
         assertEquals(1, signals)
     }
 
@@ -47,6 +52,7 @@ class SongUndoTest {
         answer = TakenBack(TakeBackResult.CHANGED_OUTSIDE)
         assertEquals(TakeBackResult.CHANGED_OUTSIDE, undo.takeBack(song))
         assertEquals(Memory.New, memory.recall(song.uri, after))
+        assertEquals(emptyList<Uri>(), dropped)
         assertEquals(listOf(song), reindexed)
         assertEquals(1, signals)
     }
@@ -64,6 +70,7 @@ class SongUndoTest {
             assertEquals(result, undo.takeBack(song))
         }
         assertEquals(emptyList<Song>(), reindexed)
+        assertEquals(emptyList<Uri>(), dropped)
         assertEquals(0, signals)
     }
 }

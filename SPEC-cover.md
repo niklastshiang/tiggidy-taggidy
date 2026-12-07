@@ -208,9 +208,9 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
     Built in app-shell-41: "leaving" is the shell's back from a song (button, gesture, arrow),
     reported before the stack is popped; the view's controller is then dropped, so a song opened
     again starts on its file's cover and nothing is written twice. The write runs in a scope of
-    the process (`CoverChanges`), not the view's, and the list's line names the song: "<title>:
+    the process (`OwnersWrites`), not the view's, and the list's line names the song: "<title>:
     cover changed", "<title>: the cover could not be written: <reason>"; it stays until the next
-    such write.
+    such write or until that song is taken back (app-shell-49).
 14. Without a network the archive's candidates are missing and a line says so; the two buttons
     work. A song `identify` did not recognise has no archive candidates; the line says that.
 15. All texts in English and German.
