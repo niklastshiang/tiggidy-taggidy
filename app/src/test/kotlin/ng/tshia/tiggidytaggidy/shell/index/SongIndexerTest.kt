@@ -132,6 +132,7 @@ class SongIndexerTest {
         lyrics: LyricsState = LyricsState(listOf(TimedLine(1000u, "la")), "la", false),
         cover: CoverInfo? = CoverInfo(1200u, 1200u, "image/jpeg"),
         file: FileFacts = FileFacts(Codec.FLAC, null, 44_100u, 16u.toUByte(), 2u.toUByte()),
+        explicit: Boolean = false,
     ) =
         SongDetails(
             SongTags("T", "A", "Al", 200_000uL, lyrics),
@@ -142,7 +143,7 @@ class SongIndexerTest {
             "Calm",
             100u,
             cover,
-            false,
+            explicit,
             file,
         )
 
@@ -168,6 +169,17 @@ class SongIndexerTest {
         assertEquals(Origin.BACKLOG, row.origin)
         assertEquals(setOf(row.thumbnail), thumbnails.files)
         assertEquals(thumbnailName(song.uri, row.stamp), row.thumbnail)
+    }
+
+    @Test
+    fun theExplicitMarkComesFromTheSong() {
+        val plain = song(1)
+        val marked = song(2)
+        val _ = update(plain)
+        detailsOf = { details(explicit = true) }
+        val _ = update(marked)
+        assertEquals(false, checkNotNull(index.get(plain.uri)).explicit)
+        assertEquals(true, checkNotNull(index.get(marked.uri)).explicit)
     }
 
     @Test

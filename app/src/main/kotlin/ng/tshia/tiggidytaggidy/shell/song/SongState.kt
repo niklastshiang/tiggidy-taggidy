@@ -131,4 +131,6 @@ data class SongState(
     val undoWrittenAt: Long? = null,
     /** The card under the bar; empty when `identify` and `cover` have not seen the song. */
     val facts: List<SongFact> = emptyList(),
+    /** The file is marked as explicit (SPEC-explicit 3). */
+    val explicit: Boolean = false,
 )

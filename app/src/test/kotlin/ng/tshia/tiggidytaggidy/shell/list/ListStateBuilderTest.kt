@@ -97,6 +97,13 @@ class ListStateBuilderTest {
     private fun ids(group: SongGroup) = group.rows.map { it.uri.lastPathSegment!!.toInt() }
 
     @Test
+    fun theExplicitMarkComesFromTheIndex() {
+        val songs = listOf(TestRows.complete(1).copy(explicit = true), TestRows.complete(2))
+        val rows = builder.build(input(songs)).songs.associate { it.row.uri to it.row.explicit }
+        assertEquals(mapOf(TestRows.uri(1) to true, TestRows.uri(2) to false), rows)
+    }
+
+    @Test
     fun aYearEndWeekIsOneGroupInTheSystemTimeZone() {
         val later =
             ListStateBuilder(

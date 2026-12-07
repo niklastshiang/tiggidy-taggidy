@@ -33,7 +33,7 @@ import ng.tshia.tiggidytaggidy.library.WriteResult
  * or in [SongIndexer] changes what reading the same file gives; the next scan or job run then reads
  * every song once more. Rows written before the version existed count as version 1.
  */
-const val INDEX_READ_VERSION = 2
+const val INDEX_READ_VERSION = 3
 
 /** What [SongIndexer.update] did for one song. */
 enum class IndexResult {
@@ -145,6 +145,7 @@ class SongIndexer(
                     },
                 syncedLines = lyrics.synced,
                 plainText = lyrics.plain,
+                explicit = read.details.explicit,
                 file = read.details.file,
                 light = verdictOf(read.details.file).light,
                 dateAdded = dateAddedOf(song.uri) ?: old?.dateAdded ?: 0L,

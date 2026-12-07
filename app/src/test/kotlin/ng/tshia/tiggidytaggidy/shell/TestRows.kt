@@ -41,6 +41,7 @@ object TestRows {
             lyrics = LyricsStatus.SYNCED,
             syncedLines = listOf(TimedLine(1000u, "one"), TimedLine(4000u, "two")),
             plainText = null,
+            explicit = false,
             file = FileFacts(Codec.FLAC, 900u, 44_100u, 16u.toUByte(), 2u.toUByte()),
             light = Light.GREEN,
             dateAdded = dateAdded,

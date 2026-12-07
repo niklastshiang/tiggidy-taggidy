@@ -1,7 +1,7 @@
 # Delta spec: explicit — the "E" next to the title
 
 Status: approved by the owner on 2026-12-07 ("Ja, freigegeben"), with Claude's choices below.
-Built: tags-16, library-20 (2026-12-07). Intent: `docs/intent/release-4.md`
+Built: tags-16, library-20, app-shell-48 (2026-12-07). Intent: `docs/intent/release-4.md`
 (confirmed by the owner on 2026-12-07). Release 4.
 
 Changes the shipped modules `tags` (reads and writes the mark), `library` (the write's check) and

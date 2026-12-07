@@ -424,6 +424,7 @@ class SongQueueTest {
         val file = context.getDatabasePath(name)
         file.parentFile!!.mkdirs()
         SQLiteDatabase.openOrCreateDatabase(file, null).use { v7 ->
+            createVersionThreeIndex(v7)
             v7.execSQL(
                 """
                 CREATE TABLE songs (uri TEXT PRIMARY KEY, volume TEXT NOT NULL, relative_path TEXT,

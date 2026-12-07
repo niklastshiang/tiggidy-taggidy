@@ -190,6 +190,7 @@ class ListStateBuilder(
             meetsBar = view.meets,
             gaps = view.gaps,
             lyrics = lyrics,
+            explicit = song.explicit,
         )
 
     private fun mostCommonGap(views: List<BarView>, items: List<BarItem>): BarItem? =

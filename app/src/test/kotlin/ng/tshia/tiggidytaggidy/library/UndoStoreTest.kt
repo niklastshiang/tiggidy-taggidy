@@ -237,6 +237,7 @@ class UndoStoreTest {
         val file = context.getDatabasePath(name)
         file.parentFile!!.mkdirs()
         SQLiteDatabase.openOrCreateDatabase(file, null).use { v8 ->
+            createVersionThreeIndex(v8)
             v8.execSQL(
                 """
                 CREATE TABLE songs (uri TEXT PRIMARY KEY, volume TEXT NOT NULL, relative_path TEXT,

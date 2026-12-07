@@ -77,6 +77,7 @@ import ng.tshia.tiggidytaggidy.shell.nameRes
 import ng.tshia.tiggidytaggidy.shell.parts.CookieShape
 import ng.tshia.tiggidytaggidy.shell.parts.CoverDeparture
 import ng.tshia.tiggidytaggidy.shell.parts.DONE_MARK
+import ng.tshia.tiggidytaggidy.shell.parts.ExplicitMark
 import ng.tshia.tiggidytaggidy.shell.parts.Highlighted
 import ng.tshia.tiggidytaggidy.shell.parts.PRESS_SHRINK
 import ng.tshia.tiggidytaggidy.shell.parts.PressCorner
@@ -414,15 +415,15 @@ internal fun SongCardView(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    row.title,
+                TitleWithMark(
+                    row,
+                    surface,
+                    markSize = 20.sp,
                     Modifier.weight(1f),
                     fontSize = 22.sp,
                     lineHeight = 28.sp,
                     fontWeight = FontWeight(720),
                     letterSpacing = (-0.2).sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
                 if (row.meetsBar) DoneMark(morphIn = justDone != null)
             }
@@ -446,6 +447,39 @@ internal fun SongCardView(
                 Strip(row.marks, height = 10.dp, gap = 4.dp, filling = justDone.orEmpty())
                 RowNote(row, Modifier.padding(top = 6.dp), size = 13.sp)
             }
+        }
+    }
+}
+
+/** A row's title on one line, cut before the "E" of an explicit song, never the "E" itself. */
+@Composable
+private fun TitleWithMark(
+    row: SongRow,
+    surface: Color,
+    markSize: TextUnit,
+    modifier: Modifier = Modifier,
+    fontSize: TextUnit,
+    lineHeight: TextUnit,
+    fontWeight: FontWeight,
+    letterSpacing: TextUnit = TextUnit.Unspecified,
+) {
+    Row(
+        modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            row.title,
+            Modifier.weight(1f, fill = false),
+            fontSize = fontSize,
+            lineHeight = lineHeight,
+            fontWeight = fontWeight,
+            letterSpacing = letterSpacing,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (row.explicit) {
+            ExplicitMark(markSize, MaterialTheme.colorScheme.onSurfaceVariant, surface)
         }
     }
 }
@@ -498,13 +532,13 @@ internal fun SongRowView(
     ) {
         Thumbnail(row.thumbnail, thumbnails, departure, size = 52.dp, corner = 14.dp, icon = 22.dp)
         Column(Modifier.weight(1f)) {
-            Text(
-                row.title,
+            TitleWithMark(
+                row,
+                surface,
+                markSize = 16.sp,
                 fontSize = 16.sp,
                 lineHeight = 22.sp,
                 fontWeight = FontWeight(600),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 row.artist ?: stringResource(R.string.row_unknown_artist),

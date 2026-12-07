@@ -9,6 +9,7 @@ import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.createVersionThreeIndex
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -418,6 +419,7 @@ class PipelineMemoryTest {
         val file = context.getDatabasePath(name)
         file.parentFile!!.mkdirs()
         SQLiteDatabase.openOrCreateDatabase(file, null).use { v5 ->
+            createVersionThreeIndex(v5)
             v5.execSQL(
                 """
                 CREATE TABLE songs (uri TEXT PRIMARY KEY, volume TEXT NOT NULL, relative_path TEXT,

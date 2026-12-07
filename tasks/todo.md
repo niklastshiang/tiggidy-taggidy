@@ -45,6 +45,10 @@ is written here as it is done.
 - [x] library-20 (2026-12-07): a declared `explicit` in a song's edit is written in the same write as
       the cover and the tags, and read back before the write counts; a mark that does not read back
       puts the safety copy back.
+- [x] app-shell-48 (2026-12-07): the index keeps the mark (a new column, read version 3: every song is
+      read once again), and the "E" stands behind the title in rows, large cards and the song view. A
+      title that is too long is cut before it, and in the song view the "E" never stands alone on a
+      line (tested over the widths in native graphics mode).
 
 ## Release 3: identify and cover (SPEC-identify.md, SPEC-cover.md)
 

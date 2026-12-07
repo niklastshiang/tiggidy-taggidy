@@ -115,6 +115,7 @@
     <string name="list_order">Order</string>
     <string name="list_order_time">By time</string>
     <string name="list_order_name">A–Z</string>
+    <string name="explicit_mark">explicit</string>
     <string name="letter_bar">Letter</string>
     <string name="letter_other">Digits, signs and other scripts</string>
     <string name="list_fix">Fix</string>

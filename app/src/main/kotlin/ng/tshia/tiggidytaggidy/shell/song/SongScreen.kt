@@ -129,7 +129,12 @@ fun SongScreen(
             CoverButtons(state.tags, swipeActions)
             SwipeLines(swipe, pager.currentPage, covOpened)
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp)) {
-                HeroText(state.heading, steps = SongTitleSteps, weight = 820)
+                HeroText(
+                    state.heading,
+                    steps = SongTitleSteps,
+                    weight = 820,
+                    explicit = state.explicit,
+                )
                 Text(
                     state.tags.artist?.takeIf { it.isNotBlank() }
                         ?: stringResource(R.string.row_unknown_artist),

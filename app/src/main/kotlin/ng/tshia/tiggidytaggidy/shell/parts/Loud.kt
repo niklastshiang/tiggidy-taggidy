@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -25,9 +27,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,6 +45,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import ng.tshia.tiggidytaggidy.R
 
 /** The sizes a hero title tries, largest first (SPEC-expressive-look, 1). */
 internal val HeroSteps: List<TextUnit> = listOf(45.sp, 40.sp, 34.sp)
@@ -75,7 +84,8 @@ fun motionAllowed(context: Context): Boolean =
 
 /**
  * A screen's title as hero type: in `primary`, on at most two lines, in the largest of [steps] that
- * fits the width; when none fits, the smallest with an ellipsis.
+ * fits the width; when none fits, the smallest with an ellipsis. The title of an [explicit] song
+ * has the "E" behind its last word, and a title that does not fit is cut before it.
  */
 @Composable
 fun HeroText(
@@ -83,7 +93,10 @@ fun HeroText(
     modifier: Modifier = Modifier,
     steps: List<TextUnit> = HeroSteps,
     weight: Int = 800,
+    explicit: Boolean = false,
 ) {
+    val colors = MaterialTheme.colorScheme
+    val spoken = stringResource(R.string.explicit_mark)
     val measurer = rememberTextMeasurer()
     BoxWithConstraints(modifier) {
         val style = { size: TextUnit ->
@@ -94,28 +107,86 @@ fun HeroText(
                 letterSpacing = (-0.02).em,
             )
         }
-        val fits = { size: TextUnit ->
+        val titled = { title: String ->
+            if (explicit) withMark(title, spoken) else AnnotatedString(title)
+        }
+        val fits = { title: String, size: TextUnit ->
+            val whole = titled(title)
             val measured =
                 measurer.measure(
-                    text,
+                    whole,
                     style(size),
                     maxLines = HERO_LINES,
                     constraints = Constraints(maxWidth = constraints.maxWidth),
+                    placeholders =
+                        if (explicit) {
+                            val start = whole.length - spoken.length
+                            listOf(AnnotatedString.Range(markPlace(size), start, whole.length))
+                        } else {
+                            emptyList()
+                        },
                 )
             // Too tall for two lines: the next size down.
             !measured.didOverflowHeight
         }
-        val size = steps.firstOrNull(fits) ?: steps.last()
+        val fitting = steps.firstOrNull { fits(text, it) }
+        val size = fitting ?: steps.last()
+        val cut = fitting == null && explicit
         Text(
-            text,
-            Modifier.semantics { heading() },
-            color = MaterialTheme.colorScheme.primary,
+            titled(if (cut) cutToFit(text) { fits(it, size) } else text),
+            Modifier.semantics {
+                heading()
+                // A screen reader still reads the whole title.
+                if (cut) contentDescription = titled(text).text
+            },
+            color = colors.primary,
             style = style(size),
             maxLines = HERO_LINES,
             overflow = TextOverflow.Ellipsis,
+            inlineContent =
+                mapOf(
+                    MARK to
+                        InlineTextContent(markPlace(size)) {
+                            // The title itself says it.
+                            ExplicitMark(
+                                size * MARK_SIZE,
+                                colors.primary,
+                                colors.background,
+                                spoken = null,
+                            )
+                        },
+                ),
         )
     }
 }
+
+/** [title] with the place of the "E" behind its last word, on the same line as that word. */
+private fun withMark(title: String, spoken: String): AnnotatedString = buildAnnotatedString {
+    append(title)
+    append('\u00A0')
+    appendInlineContent(MARK, spoken)
+}
+
+private fun markPlace(size: TextUnit) =
+    Placeholder(size * MARK_SIZE, size * MARK_SIZE, PlaceholderVerticalAlign.TextCenter)
+
+/** The longest start of [text] that [fits] with an ellipsis. */
+internal fun cutToFit(text: String, fits: (String) -> Boolean): String {
+    fun start(length: Int): String {
+        // Not between the two halves of one character.
+        val whole = if (length > 0 && text[length - 1].isHighSurrogate()) length - 1 else length
+        return text.take(whole).trimEnd() + "…"
+    }
+    var (low, high) = 0 to text.length
+    while (low < high) {
+        val middle = (low + high + 1) / 2
+        if (fits(start(middle))) low = middle else high = middle - 1
+    }
+    return start(low)
+}
+
+private const val MARK = "explicit"
+private const val MARK_SIZE = 0.67f
 
 private const val HERO_LINES = 2
 private const val HERO_LINE = 1.12f

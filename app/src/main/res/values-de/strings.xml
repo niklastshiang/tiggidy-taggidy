@@ -115,6 +115,7 @@
     <string name="list_order">Reihenfolge</string>
     <string name="list_order_time">Nach Zeit</string>
     <string name="list_order_name">A–Z</string>
+    <string name="explicit_mark">explizit</string>
     <string name="letter_bar">Buchstabe</string>
     <string name="letter_other">Ziffern, Zeichen und andere Schriften</string>
     <string name="list_fix">Beheben</string>

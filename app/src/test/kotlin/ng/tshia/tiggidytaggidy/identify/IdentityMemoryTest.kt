@@ -118,6 +118,7 @@ class IdentityMemoryTest {
         )
         db.writableDatabase.execSQL("DROP TABLE identity")
         db.writableDatabase.execSQL("DROP TABLE cover")
+        db.writableDatabase.execSQL("ALTER TABLE song_index DROP COLUMN explicit")
         db.writableDatabase.version = 10
         db.close()
         db = QueueDatabase(context, name)

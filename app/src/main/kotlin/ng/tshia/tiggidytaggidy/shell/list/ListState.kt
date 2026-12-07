@@ -24,6 +24,8 @@ data class SongRow(
     val meetsBar: Boolean,
     val gaps: List<BarItem>,
     val lyrics: LyricsLine?,
+    /** The file is marked as explicit: an "E" behind the title (SPEC-explicit 3). */
+    val explicit: Boolean = false,
 )
 
 /**

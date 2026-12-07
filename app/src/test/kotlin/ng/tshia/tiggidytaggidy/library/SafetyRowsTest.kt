@@ -73,6 +73,7 @@ class SafetyRowsTest {
         val file = context.getDatabasePath(name)
         file.parentFile!!.mkdirs()
         SQLiteDatabase.openOrCreateDatabase(file, null).use { v9 ->
+            createVersionThreeIndex(v9)
             v9.execSQL(
                 """
                 CREATE TABLE safety (id INTEGER PRIMARY KEY AUTOINCREMENT, uri TEXT NOT NULL,
@@ -105,6 +106,7 @@ class SafetyRowsTest {
         val file = context.getDatabasePath(name)
         file.parentFile!!.mkdirs()
         SQLiteDatabase.openOrCreateDatabase(file, null).use { v6 ->
+            createVersionThreeIndex(v6)
             v6.execSQL(
                 """
                 CREATE TABLE songs (uri TEXT PRIMARY KEY, volume TEXT NOT NULL, relative_path TEXT,

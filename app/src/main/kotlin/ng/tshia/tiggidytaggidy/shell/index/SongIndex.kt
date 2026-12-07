@@ -56,6 +56,8 @@ data class IndexedSong(
     val lyrics: LyricsStatus,
     val syncedLines: List<TimedLine>?,
     val plainText: String?,
+    /** Whether the file is marked as explicit (SPEC-explicit). */
+    val explicit: Boolean,
     val file: FileFacts,
     val light: Light,
     val dateAdded: Long,
@@ -84,7 +86,7 @@ data class IndexedSong(
             mood = mood,
             bpm = bpm,
             cover = cover,
-            explicit = false,
+            explicit = explicit,
             file = file,
         )
 }
@@ -124,6 +126,7 @@ class SongIndex(
         row.put("lyrics", song.lyrics.name)
         row.put("synced_lines", song.syncedLines?.let(::encodeLines))
         row.put("plain_lyrics", song.plainText)
+        row.put("explicit", if (song.explicit) 1 else 0)
         row.put("codec", song.file.codec.name)
         row.put("bitrate_kbps", song.file.audioBitrateKbps?.toLong())
         row.put("sample_rate_hz", song.file.sampleRateHz?.toLong())
@@ -226,6 +229,7 @@ class SongIndex(
             lyrics = LyricsStatus.valueOf(text("lyrics")),
             syncedLines = text("synced_lines")?.let(::decodeLines),
             plainText = text("plain_lyrics"),
+            explicit = long("explicit") == 1L,
             file =
                 FileFacts(
                     Codec.valueOf(text("codec")),

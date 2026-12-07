@@ -73,6 +73,12 @@ class SongStateBuilderTest {
     }
 
     @Test
+    fun theExplicitMarkComesFromTheRow() {
+        assertFalse(state(TestRows.complete(1)).explicit)
+        assertTrue(state(TestRows.complete(1).copy(explicit = true)).explicit)
+    }
+
+    @Test
     fun aSongWithoutTagsHasTheFileNameAsHeadingAndEmptyFields() {
         val state = state(TestRows.bare(2))
         assertEquals("file2.flac", state.heading)

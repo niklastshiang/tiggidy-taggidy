@@ -110,6 +110,7 @@ class SongStateBuilder(
                     line is LyricsLine.TakenBack,
             undoWrittenAt = undoWrittenAt(row.uri),
             facts = facts(row),
+            explicit = row.explicit,
         )
     }
 

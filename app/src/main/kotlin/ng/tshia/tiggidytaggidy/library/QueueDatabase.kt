@@ -14,7 +14,8 @@ import android.database.sqlite.SQLiteOpenHelper
  * column of `songs`, version 9 (SPEC-undo) the `undo` and `counters` tables, version 10 (review of
  * release 2, finding 1) the `sha_before` and `sha_after` columns of `safety`: the checksums of the
  * file before and after the write, null in rows of older versions, version 11 (identify-8, cover-4)
- * the `identity` and `cover` tables: what `identify` found and `cover` did per song and file.
+ * the `identity` and `cover` tables: what `identify` found and `cover` did per song and file,
+ * version 12 (app-shell-48) the `explicit` column of `song_index`.
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -78,6 +79,9 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         if (oldVersion < 11) {
             createIdentity(db)
             createCover(db)
+        }
+        if (oldVersion in 3..11) {
+            db.execSQL("ALTER TABLE song_index ADD COLUMN explicit INTEGER NOT NULL DEFAULT 0")
         }
     }
 
@@ -253,7 +257,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 date_added INTEGER NOT NULL,
                 origin TEXT NOT NULL,
                 thumbnail TEXT,
-                read_version INTEGER NOT NULL DEFAULT 1
+                read_version INTEGER NOT NULL DEFAULT 1,
+                explicit INTEGER NOT NULL DEFAULT 0
             )
             """
                 .trimIndent(),
@@ -264,7 +269,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 11
+        private const val VERSION = 12
 
         @Volatile private var shared: QueueDatabase? = null
 
