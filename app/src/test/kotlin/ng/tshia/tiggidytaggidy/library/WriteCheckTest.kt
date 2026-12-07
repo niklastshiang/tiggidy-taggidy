@@ -11,6 +11,7 @@ import ng.tshia.tiggidytaggidy.core.readCover
 import ng.tshia.tiggidytaggidy.core.readSongDetails
 import ng.tshia.tiggidytaggidy.core.writeBasicTags
 import ng.tshia.tiggidytaggidy.core.writeCover
+import ng.tshia.tiggidytaggidy.core.writeExplicit
 import ng.tshia.tiggidytaggidy.minimalFlacBytes
 import ng.tshia.tiggidytaggidy.silentMp3Bytes
 import org.junit.After
@@ -22,8 +23,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
 /**
- * The write check of the basic tags and the cover (SPEC-identify "library", SPEC-cover rule 7), and
- * one edit that carries lyrics, tags and cover (SPEC-cover rule 8), on the real core.
+ * The write check of the basic tags, the cover and the "explicit" mark (SPEC-identify "library",
+ * SPEC-cover rule 7, SPEC-explicit 6), and one edit that carries lyrics, tags and cover (SPEC-cover
+ * rule 8), on the real core.
  */
 @RunWith(RobolectricTestRunner::class)
 class WriteCheckTest {
@@ -124,6 +126,50 @@ class WriteCheckTest {
             }
         assertEquals(WriteResult.FAILED, outcome)
         assertArrayEquals(bytes, song.readBytes())
+    }
+
+    @Test
+    fun theExplicitMarkIsSetAndRemovedAndReadBack() {
+        for ((bytes, name) in listOf(silentMp3Bytes() to "a.mp3", minimalFlacBytes() to "a.flac")) {
+            val (set, marked) =
+                write(bytes, name) { s, stamp ->
+                    SongResult(s, stamp, songEdit(null, null, null, true), explicit = true)
+                }
+            assertEquals(name, WriteResult.WRITTEN, set)
+            assertEquals(name, true, read(marked) { readSongDetails(it) }.explicit)
+            val (removed, plain) =
+                write(marked.readBytes(), name) { s, stamp ->
+                    SongResult(s, stamp, songEdit(null, null, null, false), explicit = false)
+                }
+            assertEquals(name, WriteResult.WRITTEN, removed)
+            assertEquals(name, false, read(plain) { readSongDetails(it) }.explicit)
+        }
+    }
+
+    @Test
+    fun aMarkThatDoesNotReadBackAsDeclaredPutsTheCopyBack() {
+        for (declared in listOf(true, false)) {
+            val bytes = silentMp3Bytes()
+            val (outcome, song) =
+                write(bytes, "a.mp3") { s, stamp ->
+                    SongResult(s, stamp, { writeExplicit(it.fd, !declared) }, explicit = declared)
+                }
+            assertEquals("$declared", WriteResult.FAILED, outcome)
+            assertArrayEquals(bytes, song.readBytes())
+        }
+    }
+
+    @Test
+    fun coverAndMarkGoInOneEdit() {
+        val cover = png(600)
+        val (outcome, song) =
+            write(minimalFlacBytes(), "a.flac") { s, stamp ->
+                val edit = songEdit(null, null, cover, true)
+                SongResult(s, stamp, edit, cover = cover, explicit = true)
+            }
+        assertEquals(WriteResult.WRITTEN, outcome)
+        assertEquals(true, read(song) { readSongDetails(it) }.explicit)
+        assertArrayEquals(cover, read(song) { readCover(it) })
     }
 
     @Test

@@ -228,8 +228,8 @@ class WriteGuard(
      * Whether the file behind [descriptor], read again after the edit, is what it was and holds
      * what was written: it opens; its codec, duration, sample rate and channels equal those of
      * before (when before could be read); its lyrics are [lyrics], each field given in [basic]
-     * reads back as given, and its chosen picture has the SHA-256 of [cover] ([null]: not
-     * compared).
+     * reads back as given, its chosen picture has the SHA-256 of [cover], and it is marked as
+     * [explicit] or not ([null]: not compared).
      */
     fun checks(
         ticket: Ticket,
@@ -237,6 +237,7 @@ class WriteGuard(
         lyrics: List<TimedLine>?,
         basic: BasicTags? = null,
         cover: ByteArray? = null,
+        explicit: Boolean? = null,
     ): Boolean {
         val after =
             try {
@@ -260,6 +261,10 @@ class WriteGuard(
         }
         if (cover != null && !sameBytes(readBackCover(descriptor), cover)) {
             Log.w(TAG, "the cover read back is not the one written")
+            return false
+        }
+        if (explicit != null && after.explicit != explicit) {
+            Log.w(TAG, "the explicit mark read back is not the one written")
             return false
         }
         return true

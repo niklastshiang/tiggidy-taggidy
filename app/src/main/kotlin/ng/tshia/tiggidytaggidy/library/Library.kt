@@ -59,6 +59,8 @@ class SongResult(
     val basic: BasicTags? = null,
     /** The picture [edit] writes as the chosen cover; null: unchecked. */
     val cover: ByteArray? = null,
+    /** Whether [edit] sets or removes the "explicit" mark; null: unchecked. */
+    val explicit: Boolean? = null,
 )
 
 /** What became of one song of a batch. */
@@ -345,7 +347,14 @@ class MediaLibrary(
                 written
             }
             written == WriteResult.WRITTEN &&
-                guard.checks(ticket, descriptor, result.lyrics, result.basic, result.cover) ->
+                guard.checks(
+                    ticket,
+                    descriptor,
+                    result.lyrics,
+                    result.basic,
+                    result.cover,
+                    result.explicit,
+                ) ->
                 try {
                     ticket.keepStep(result.song.uri, descriptor)?.let {
                         steps[result.song.uri] = it
