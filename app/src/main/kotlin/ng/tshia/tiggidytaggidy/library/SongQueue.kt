@@ -186,6 +186,21 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
         db.writableDatabase.update("songs", row, "state = ?", arrayOf(QueueState.SKIPPED.name))
     }
 
+    /**
+     * Puts the songs at [uris] that are done back in the queue, their origin kept (SPEC-library, "A
+     * done song with more to do"); songs in any other state, and unknown ones, stay as they are.
+     */
+    fun requeueDone(uris: Collection<Uri>) {
+        val row = ContentValues()
+        row.put("state", QueueState.QUEUED.name)
+        db.writableDatabase.transaction {
+            for (uri in uris) {
+                val done = arrayOf(uri.toString(), QueueState.DONE.name)
+                update("songs", row, "uri = ? AND state = ?", done)
+            }
+        }
+    }
+
     /** The state of [song], or null when it is unknown. */
     fun state(song: Song): QueueState? = column(song, "state")?.let(QueueState::valueOf)
 

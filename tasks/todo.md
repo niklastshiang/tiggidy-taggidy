@@ -9,6 +9,14 @@ Specs approved by the owner on 2026-12-06 ("identify: alles a"; "cover 1a, 2c, 3
 Plan: `tasks/plan.md` (2026-12-06), approved by the owner the same day. Task list and
 order there; what each task found is written here as it is done.
 
+- [x] pipeline-19 (2026-12-07), **found at the phone check, a blocker for release 3:** after the
+      update from release 2, the songs whose lyrics were done stayed `DONE` in the queue, and only
+      skipped songs go back into it, so `identify` and `cover` never saw them: on the Pixel 6, 30
+      of 35 songs, 29 of them without a cover of 600 px. For the same reason a song with lyrics
+      was not asked about again after its 7 or 30 days, nor after AcoustID was connected. A run
+      now queues the done songs with work that is due (SPEC-library, "A done song with more to
+      do"; `TagsAndCover.due`). Every new test was red against a version where nothing, or
+      everything, is due.
 - [x] Owner: register the application on acoustid.org; its key into `~/.gradle/gradle.properties`
       as `tiggidy.acoustid.client` (2026-12-06; a user key there first, refused with error 4,
       `invalid_apikey`).

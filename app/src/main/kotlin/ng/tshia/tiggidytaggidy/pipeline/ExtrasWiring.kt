@@ -63,6 +63,7 @@ fun tagsAndCover(context: Context, database: QueueDatabase, queue: SongQueue): T
                 (identities.recall(uri, stamp) as? Recalled.Found)?.identity
             },
         indexed = index::get,
+        allIndexed = index::all,
         requeue = queue::requeue,
         bar = { settingsStore(context).barItems.toSet() },
         minSide = minSide,

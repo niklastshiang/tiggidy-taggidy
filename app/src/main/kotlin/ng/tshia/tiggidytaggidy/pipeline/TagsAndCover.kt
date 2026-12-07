@@ -32,7 +32,7 @@ import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
  * songs ([albumSongs]). After the song's write the memories go along with the file ([written]), and
  * the album's songs without a good cover are worked on again in the run, their cover memory
  * forgotten ([requeue]; a deliberate step, not a reaction to a stamp, rule 4). [indexed] gives a
- * song's row in the index, [minSide] the owner's step.
+ * song's row in the index, [allIndexed] every row, [minSide] the owner's step.
  */
 class TagsAndCover(
     private val identifier: Identifier,
@@ -41,6 +41,7 @@ class TagsAndCover(
     private val covers: CoverMemory,
     private val albumSongs: AlbumSongs,
     private val indexed: (Uri) -> IndexedSong?,
+    private val allIndexed: () -> List<IndexedSong>,
     private val requeue: (Uri) -> Unit,
     private val bar: () -> Set<BarItem>,
     private val minSide: () -> UInt,
@@ -51,13 +52,31 @@ class TagsAndCover(
 
     override fun wanted(): Boolean = bar().any { it in BASIC || it == BarItem.COVER }
 
+    /**
+     * The songs with work that is due, by their rows in the index and what is remembered for them
+     * (SPEC-identify "pipeline", "Which done songs are worked on again").
+     */
+    fun due(): List<Uri> {
+        val items = bar()
+        val basicItems = BASIC.filter { it in items }
+        val coverWanted = BarItem.COVER in items
+        if (basicItems.isEmpty() && !coverWanted) return emptyList()
+        return allIndexed()
+            .filter { row ->
+                (coverWanted && coverer.wantsWork(row.uri, row.stamp)) ||
+                    (missing(row.toDetails(), basicItems).isNotEmpty() &&
+                        identifier.wantsSearch(row.uri, row.stamp))
+            }
+            .map { it.uri }
+    }
+
     override fun read(song: Song, stamp: FileStamp, fd: Int): PendingExtras? {
         val items = bar()
         val basicItems = BASIC.filter { it in items }
         val coverWanted = BarItem.COVER in items
         if (basicItems.isEmpty() && !coverWanted) return null
         val details = readDetails(fd)
-        val missing = basicItems.filterNot { filled(details, it) }.toSet()
+        val missing = missing(details, basicItems)
         val coverWork = coverWanted && coverer.wantsWork(song.uri, stamp)
         if (missing.isEmpty() && !coverWork) return null
         val current = if (coverWork) readCover(fd) else null
@@ -152,6 +171,9 @@ class TagsAndCover(
                 BarItem.YEAR,
                 BarItem.TRACK_NUMBER,
             )
+
+        fun missing(details: SongDetails, items: List<BarItem>): Set<BarItem> =
+            items.filterNot { filled(details, it) }.toSet()
 
         fun filled(details: SongDetails, item: BarItem): Boolean =
             when (item) {
