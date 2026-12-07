@@ -1,6 +1,9 @@
 package ng.tshia.tiggidytaggidy.shell.settings
 
 import android.text.format.Formatter
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
@@ -18,6 +21,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -28,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
+import ng.tshia.tiggidytaggidy.shell.parts.DOWNLOAD_BAR
+import ng.tshia.tiggidytaggidy.shell.parts.DownloadShare
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
@@ -106,11 +112,13 @@ class SettingsScreenTest {
     private var undoDeletes = 0
     private var licences = 0
 
-    private fun show(state: SettingsState, dark: Boolean = false) {
+    private fun show(state: SettingsState, dark: Boolean = false) = showChanging(dark) { state }
+
+    private fun showChanging(dark: Boolean = false, state: () -> SettingsState) {
         compose.setContent {
             TiggidyTheme(darkTheme = dark) {
                 SettingsScreen(
-                    state,
+                    state(),
                     onBack = { backs++ },
                     onBar = { item, on -> bar += item to on },
                     onGrouping = { groupings += it },
@@ -606,6 +614,48 @@ class SettingsScreenTest {
             )
             .assertExists()
         compose.onNodeWithText("${size(85_000_000L)} · Failed: hash mismatch").assertExists()
+    }
+
+    @Test
+    fun onlyAModelThatIsPartlyThereHasABarWithItsOwnNumbers() {
+        val bytes = 400L
+        val shown = { condition: ModelCondition ->
+            state(models = listOf(ModelRow(ModelGroup.ALIGNER, bytes, condition)))
+        }
+        var current by mutableStateOf(shown(ModelCondition.Partial(100L, bytes)))
+        showChanging { current }
+        val bar = compose.onNodeWithTag(DOWNLOAD_BAR).fetchSemanticsNode().config
+        assertEquals(0.25f, bar[DownloadShare], 0.0001f)
+        for (other in
+            listOf(
+                ModelCondition.Missing,
+                ModelCondition.Waiting,
+                ModelCondition.Failed("HTTP 503"),
+                ModelCondition.Ready,
+            )) {
+            current = shown(other)
+            compose.waitForIdle()
+            compose.onNodeWithTag(DOWNLOAD_BAR).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun twoModelsHaveABarEach() {
+        show(
+            state(
+                models =
+                    listOf(
+                        ModelRow(ModelGroup.ALIGNER, 400L, ModelCondition.Partial(100L, 400L)),
+                        ModelRow(ModelGroup.SEPARATION, 80L, ModelCondition.Partial(40L, 80L)),
+                    ),
+            ),
+        )
+        assertEquals(
+            listOf(0.25f, 0.5f),
+            compose.onAllNodesWithTag(DOWNLOAD_BAR).fetchSemanticsNodes().map {
+                it.config[DownloadShare]
+            },
+        )
     }
 
     @Test

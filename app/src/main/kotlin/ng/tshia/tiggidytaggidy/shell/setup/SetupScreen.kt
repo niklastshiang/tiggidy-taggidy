@@ -34,10 +34,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.library.GrantPath
+import ng.tshia.tiggidytaggidy.shell.parts.DownloadBar
 import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
 
 /**
@@ -101,12 +103,17 @@ fun SetupStepScreen(
                 HintCard(stringResource(hintLabel), stringResource(hint))
             }
         }
+        val download = (fix as? Fix.DownloadModels)?.takeIf { !status.met && it.underWay }
         StateLine(
             met = status.met,
+            below = if (download == null) 18.dp else 8.dp,
             text =
                 if (!status.met && fix is Fix.DownloadModels && fix.consented) fix.progressText()
                 else stringResource(if (status.met) texts.stateOn else texts.stateOff),
         )
+        download?.let {
+            DownloadBar(it.onDisk, it.totalBytes, Modifier.padding(bottom = 18.dp))
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (!status.met) {
                 TextButton(onClick = onAdvance, Modifier.height(56.dp)) {
@@ -221,9 +228,9 @@ private fun HintCard(label: String, hint: String) {
 }
 
 @Composable
-private fun StateLine(met: Boolean, text: String) {
+private fun StateLine(met: Boolean, text: String, below: Dp) {
     Row(
-        Modifier.padding(bottom = 18.dp),
+        Modifier.padding(bottom = below),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

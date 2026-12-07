@@ -12,6 +12,10 @@ is written here as it is done.
 - [x] app-shell-42 (2026-12-07): drawn and shown to the owner ("Ansonsten gefällt es mir sehr gut").
       One change: a folded week says "12 songs · all meet the bar" in place of a check mark
       (SPEC-long-list 6). `docs/drawings/README.md`, "Release 4".
+- [x] app-shell-43 (2026-12-07): the wavy bar under the download's line in the setup and under a partly
+      loaded model in the settings. It counts as still after 2.5 readings without a new byte: with
+      exactly two it stopped waving between readings that came on time. The settings' row keeps its
+      "Download" button next to the bar; the drawing leaves it out, the spec does not say so.
 
 ## Release 3: identify and cover (SPEC-identify.md, SPEC-cover.md)
 

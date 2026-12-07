@@ -39,7 +39,7 @@ before phase 5, and nothing else waits for it.
       the setup's model step. Size: M
 
 ### Phase 1: the bar while the models download
-- [ ] app-shell-43: the fraction and "still or moving" from the readings there are; the wavy bar in
+- [x] app-shell-43: the fraction and "still or moving" from the readings there are; the wavy bar in
       the setup's model step and the settings' model rows (SPEC-download-progress 1–8). Size: S
 
 ### Phase 2: the long list

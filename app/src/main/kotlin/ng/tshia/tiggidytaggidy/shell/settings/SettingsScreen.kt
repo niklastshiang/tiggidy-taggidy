@@ -57,6 +57,7 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.nameRes
+import ng.tshia.tiggidytaggidy.shell.parts.DownloadBar
 import ng.tshia.tiggidytaggidy.shell.parts.LinkRow
 import ng.tshia.tiggidytaggidy.shell.parts.ScreenTop
 import ng.tshia.tiggidytaggidy.shell.parts.Section
@@ -519,36 +520,45 @@ private fun IntervalSlider(interval: CheckInterval, onChange: (CheckInterval) ->
 @Composable
 private fun ModelRowView(row: ModelRow, onDownload: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(row.group.nameRes), fontSize = 16.sp, lineHeight = 22.sp)
-            Text(
-                row.line(),
-                color = colors.onSurfaceVariant,
-                fontSize = 12.sp,
-                lineHeight = 16.sp,
-            )
-        }
-        if (row.condition != ModelCondition.Ready) {
-            Button(
-                onClick = onDownload,
-                Modifier.heightIn(min = 48.dp),
-                colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = colors.primaryContainer,
-                        contentColor = colors.onPrimaryContainer,
-                    ),
-            ) {
+    Column {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(row.group.nameRes), fontSize = 16.sp, lineHeight = 22.sp)
                 Text(
-                    stringResource(R.string.list_download),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight(650),
+                    row.line(),
+                    color = colors.onSurfaceVariant,
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
                 )
             }
+            if (row.condition != ModelCondition.Ready) {
+                Button(
+                    onClick = onDownload,
+                    Modifier.heightIn(min = 48.dp),
+                    colors =
+                        ButtonDefaults.buttonColors(
+                            containerColor = colors.primaryContainer,
+                            contentColor = colors.onPrimaryContainer,
+                        ),
+                ) {
+                    Text(
+                        stringResource(R.string.list_download),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight(650),
+                    )
+                }
+            }
+        }
+        (row.condition as? ModelCondition.Partial)?.let {
+            DownloadBar(
+                it.done,
+                it.total,
+                Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+            )
         }
     }
 }

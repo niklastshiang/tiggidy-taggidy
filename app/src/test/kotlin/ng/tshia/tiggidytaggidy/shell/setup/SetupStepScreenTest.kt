@@ -5,10 +5,13 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import ng.tshia.tiggidytaggidy.library.PermissionState
 import ng.tshia.tiggidytaggidy.library.Requirement
+import ng.tshia.tiggidytaggidy.shell.parts.DOWNLOAD_BAR
+import ng.tshia.tiggidytaggidy.shell.parts.DownloadShare
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -178,6 +181,58 @@ class SetupStepScreenTest {
         compose
             .onAllNodesWithText("Waiting for a network without a data limit")
             .assertCountEquals(0)
+    }
+
+    @Test
+    fun theBarStandsForAllFilesWithTheNumbersOfTheText() {
+        show(
+            stepState(
+                SetupStep.MODELS,
+                fix = Fix.DownloadModels(400L, true, true, onDisk = 100L),
+            ),
+        )
+        val bar = compose.onNodeWithTag(DOWNLOAD_BAR).fetchSemanticsNode().config
+        assertEquals(0.25f, bar[DownloadShare], 0.0001f)
+    }
+
+    @Test
+    fun thereIsNoBarBeforeTheFirstByte() {
+        show(stepState(SetupStep.MODELS, consented = true))
+        compose.onNodeWithTag(DOWNLOAD_BAR).assertDoesNotExist()
+    }
+
+    @Test
+    fun thereIsNoBarForAFailedDownload() {
+        show(
+            stepState(
+                SetupStep.MODELS,
+                fix = Fix.DownloadModels(400L, true, true, onDisk = 100L, failure = "HTTP 503"),
+            ),
+        )
+        compose.onNodeWithTag(DOWNLOAD_BAR).assertDoesNotExist()
+    }
+
+    @Test
+    fun thereIsNoBarWithoutTheConsent() {
+        show(
+            stepState(
+                SetupStep.MODELS,
+                fix = Fix.DownloadModels(400L, true, consented = false, onDisk = 100L),
+            ),
+        )
+        compose.onNodeWithTag(DOWNLOAD_BAR).assertDoesNotExist()
+    }
+
+    @Test
+    fun thereIsNoBarOnceEveryFileIsReady() {
+        show(
+            stepState(
+                SetupStep.MODELS,
+                met = true,
+                fix = Fix.DownloadModels(400L, true, true, onDisk = 400L),
+            ),
+        )
+        compose.onNodeWithTag(DOWNLOAD_BAR).assertDoesNotExist()
     }
 
     @Test

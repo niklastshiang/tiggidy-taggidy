@@ -64,7 +64,11 @@ sealed interface Fix {
         val consented: Boolean,
         val onDisk: Long = 0L,
         val failure: String? = null,
-    ) : Fix
+    ) : Fix {
+        /** Bytes have arrived and more are to come: what the download bar shows. */
+        val underWay: Boolean
+            get() = consented && failure == null && onDisk > 0
+    }
 }
 
 /** One step of the setup: whether it is [met] and what its button does ([fix]). */

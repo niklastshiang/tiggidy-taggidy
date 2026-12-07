@@ -1,7 +1,7 @@
 # Delta spec: download progress — how far the models are, as a bar
 
 Status: approved by the owner on 2026-12-07 ("Ja, freigegeben"), with Claude's choices below.
-Nothing is built. Intent: `docs/intent/release-4.md`
+Built: app-shell-43 (2026-12-07). Intent: `docs/intent/release-4.md`
 (confirmed by the owner on 2026-12-07). Release 4.
 
 Changes the shipped module `app-shell`. What does not change: the download itself, its consent, its
@@ -35,9 +35,9 @@ network rule and its texts (SPEC-models; SPEC-app-shell, "First start" and "Sett
 
 ## Testing Strategy
 
-- State (no Compose): the fraction at 0 bytes, partly, all; two files of which one is ready; still
-  and moving over a series of readings.
-- Compose (Robolectric): a bar exactly in the states of 1 and 2, none in those of 4; its value;
+- State (no Compose): the fraction at 0 bytes, partly, all; two files of which one is ready.
+- Compose (Robolectric): still and moving over a series of readings, with the test's clock (the bar
+  itself decides it, from what it is given); a bar exactly in the states of 1 and 2, none in those of 4; its value;
   one description, not two. In native graphics mode: the texts of both screens are whole in German
   and English with the bar there.
 - On the phone or the emulator: a real download, with the network switched off and on in between.
