@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Setup: the models with their bar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..900&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 412px; height: 915px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: {{c.bg}}; color: {{c.on}}; font-family: 'Roboto Flex', Roboto, system-ui, sans-serif; padding: 44px 24px 32px 24px">
+  <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 16px">
+    <div role="img" aria-label="Step 7 of 7" style="height: 6px; border-radius: 3px; display: flex; gap: 5px">
+      <sc-for list="{{dots}}" as="d" hint-placeholder-count="7"><div style="flex: 1; height: 6px; border-radius: 3px; background: {{c.prim}}"></div></sc-for>
+    </div>
+    <span style="font-size: 13px; line-height: 18px; font-weight: 600; color: {{c.onVar}}">Step 7 of 7</span>
+  </div>
+  <div style="margin-top: 44px; width: 148px; height: 148px; border-radius: 52px; background: {{c.primC}}; color: {{c.onPrimC}}; display: flex; align-items: center; justify-content: center; transform: rotate(-6deg)">
+    <svg aria-hidden="true" width="68" height="68" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(6deg)"><path d="M12 4v11 M7 11l5 5 5-5 M5 20h14"></path></svg>
+  </div>
+  <h1 style="margin: 36px 0 0 0; font-size: 34px; line-height: 40px; font-weight: 680; letter-spacing: -0.4px">Get the lyrics models</h1>
+  <p style="margin: 14px 0 0 0; font-size: 17px; line-height: 25px; color: {{c.onVar}}">To time lyrics on the phone itself, the app downloads two models once: 441 MB, only on a network without a data limit (usually Wi-Fi).</p>
+  <div style="flex: 1"></div>
+
+  <!-- the state, and new under it the bar -->
+  <div style="display: flex; align-items: center; gap: 8px; color: {{c.onVar}}">
+    <div style="width: 10px; height: 10px; box-sizing: border-box; border-radius: 5px; border: 2px solid {{c.outline}}"></div>
+    <span style="font-size: 14px; line-height: 20px">Downloading: 240 MB of 441 MB</span>
+  </div>
+  <svg aria-hidden="true" width="364" height="18" viewBox="0 0 364 18" fill="none" stroke-width="6" stroke-linecap="round" style="flex: none; margin: 12px 0 22px 0"><path d="{{bar.done}}" stroke="{{c.prim}}"></path><path d="{{bar.rest}}" stroke="{{c.track}}"></path></svg>
+
+  <div style="display: flex; align-items: center; gap: 8px">
+    <button style="height: 56px; padding: 0 20px; border: none; border-radius: 28px; background: transparent; color: {{c.prim}}; font: 600 16px/24px 'Roboto Flex', Roboto, sans-serif">Skip</button>
+    <button style="flex: 1; height: 64px; padding: 0 24px; border: none; border-radius: 32px; background: {{c.prim}}; color: {{c.onPrim}}; font: 650 17px/24px 'Roboto Flex', Roboto, sans-serif">Download</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+  pal(d) {
+    return d
+      ? { bg: '#141318', cont: '#201F25', contHi: '#2B292F', on: '#E5E1E9', onVar: '#C9C5D0', outline: '#938F99', outVar: '#48464F', prim: '#C6BFFF', onPrim: '#2D1F88', primC: '#44399F', onPrimC: '#E4DFFF', track: '#48464F', trackOn: '#6A60C0', err: '#FFB4AB' }
+      : { bg: '#FCF8FF', cont: '#F0ECF9', contHi: '#E5E0EE', on: '#1C1B21', onVar: '#48464F', outline: '#79767F', outVar: '#C9C5D0', prim: '#5B4AB8', onPrim: '#FFFFFF', primC: '#E4DFFF', onPrimC: '#2A1C85', track: '#D5CFF0', trackOn: '#BDB4F2', err: '#BA1A1A' };
+  }
+  // the wavy line up to a share of its width; flat while no byte arrives
+  bar(width, share, flat) {
+    const end = Math.max(1, Math.round((width * share - 4) / 14));
+    const x = 4 + end * 14;
+    return { done: flat ? 'M4 9 H' + x : 'M4 9 q7 -10 14 0' + ' t14 0'.repeat(end - 1), rest: 'M' + (x + 12) + ' 9 H' + (width - 4) };
+  }
+  renderVals() {
+    return { c: this.pal(this.props.dark ?? false), dots: [1, 2, 3, 4, 5, 6, 7], bar: this.bar(364, 240 / 441, false) };
+  }
+}
+</script>
+</body>
+</html>

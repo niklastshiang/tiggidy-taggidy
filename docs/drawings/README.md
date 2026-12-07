@@ -59,3 +59,19 @@ swipe, "Picture from file" and "Search on COV" are buttons under the cover, and 
 pictures only. `Main.dc.html` is the song view; its `state` gives the others: `Archive` (swiped to
 another cover), `Own` (a picture picked from a file), `Cov` (back from COV, with a line saying how
 to go on), `NoCover` (no cover, not recognised). Title, facts and lyrics are as in `Song.dc.html`.
+
+## Release 4: long list, "E", BPM, lyrics clean-up, the models' bar (`release4/`)
+
+Copied from the private design canvas (https://claude.ai/artifact/ELe4JQ8CcBXnjR1DBsvgKD) on
+2026-12-07 for app-shell-42. The owner liked them the same day ("Ansonsten gefällt es mir sehr gut")
+except for the check mark on finished weeks; it is now a line of text ("12 songs · all meet the bar").
+
+| File | Screen |
+|------|--------|
+| `Main.dc.html` | The list; `state`: `time` (the switch, a folded and an unfolded finished week), `hits` and `none` (the open search), `az` (letters and their bar, the finger on L). "Only songs that miss something" is shortened to "Only gaps", so that the switch and the filter share a row; a screen reader hears the long text |
+| `SearchHits.dc.html`, `SearchNone.dc.html`, `ListAZ.dc.html` | The same, one state each (they import `Main`) |
+| `Song.dc.html` | The song view with the "E", the lyrics card's clean-up, the BPM with a deviation and "Explicit"; `state` `sheet` is the clean-up's sheet (`CleanSheet.dc.html`). The cover's line and buttons stay as built and are left out |
+| `SongTags.dc.html` | The other states of BPM and "Explicit" |
+| `Settings.dc.html` | The BPM's new sub-line, the row "Clean up lyrics", the models with a bar that moves and one that waits |
+| `CleanUp.dc.html` | The clean-up of all songs; `state`: `pick`, `run` (`CleanUpRun`), `done` (`CleanUpDone`), `empty` (`CleanUpEmpty`) |
+| `Setup.dc.html` | The setup's model step with its bar |

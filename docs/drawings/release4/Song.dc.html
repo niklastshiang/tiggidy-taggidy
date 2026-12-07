@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Song view: E, BPM, lyrics to clean up</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..900&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 412px; height: {{v.h}}; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: {{c.bg}}; color: {{c.on}}; font-family: 'Roboto Flex', Roboto, system-ui, sans-serif">
+  <div style="position: relative; flex: none">
+    <div role="img" aria-label="The song’s cover" style="position: relative; width: 412px; height: 412px; border-radius: 0 0 44px 44px; overflow: hidden; background: {{c.coverA}}">
+      <div style="position: absolute; left: 190px; top: 90px; width: 220px; height: 220px; border-radius: 110px; background: {{c.coverB}}"></div>
+    </div>
+    <button aria-label="Back" style="position: absolute; left: 12px; top: 52px; width: 56px; height: 56px; padding: 0; border: none; border-radius: 28px; background: {{c.bg}}; color: {{c.on}}; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+    </button>
+  </div>
+
+  <!-- the title with its E; the cover's line and buttons stay as they are and are left out here -->
+  <div style="flex: none; padding: 22px 20px 0 20px; display: flex; flex-direction: column">
+    <h1 style="margin: 0; font-size: 45px; line-height: 50px; font-weight: 820; letter-spacing: -1px; color: {{c.prim}}">Concrete <span style="white-space: nowrap">Summer <span role="img" aria-label="explicit" style="display: inline-flex; vertical-align: 5px; width: 30px; height: 30px; border-radius: 8px; background: {{c.prim}}; color: {{c.bg}}; align-items: center; justify-content: center; font-size: 20px; line-height: 30px; font-weight: 820; letter-spacing: 0">E</span></span></h1>
+    <span style="font-size: 22px; line-height: 30px; font-weight: 550; margin-top: 2px">The Placeholders</span>
+    <div role="img" aria-label="8 of 10 items of the bar met" style="display: flex; gap: 5px; margin-top: 16px">
+      <sc-for list="{{segs}}" as="seg" hint-placeholder-count="10">
+        <div style="flex: 1; height: 14px; box-sizing: border-box; border-radius: 7px; background: {{seg.bg}}; border: {{seg.border}}"></div>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- lyrics: what the clean-up found stands above the lines' button -->
+  <div style="flex: none; margin: 22px 12px 0 12px; padding: 20px 14px 14px 14px; border-radius: 36px; background: {{c.primC}}; color: {{c.onPrimC}}; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 0 6px">
+      <h2 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 700; letter-spacing: 0.3px">Synced lyrics</h2>
+      <span style="font-size: 14px; line-height: 20px">34 lines, 34 timed</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; padding: 0 6px">
+      <sc-for list="{{lines}}" as="l" hint-placeholder-count="3">
+        <div style="display: flex; align-items: baseline; gap: 12px">
+          <span style="flex: none; font-size: 13px; line-height: 18px; font-weight: 650; padding: 3px 10px; border-radius: 12px; background: {{c.bg}}; color: {{c.on}}">{{l.t}}</span>
+          <span style="font-size: {{l.size}}; line-height: 28px; font-weight: {{l.w}}; letter-spacing: -0.2px">{{l.text}}</span>
+        </div>
+      </sc-for>
+    </div>
+    <button style="align-self: flex-start; margin-left: 6px; height: 56px; padding: 0 26px; border: none; border-radius: 28px; background: {{c.prim}}; color: {{c.onPrim}}; font: 650 16px/22px 'Roboto Flex', Roboto, sans-serif">Show all 34 lines</button>
+    <div style="padding: 10px 10px 10px 18px; border-radius: 24px; background: {{c.bg}}; color: {{c.on}}; display: flex; align-items: center; gap: 12px">
+      <span style="flex: 1; font-size: 14px; line-height: 19px">4 lines have credits or adverts</span>
+      <button style="flex: none; height: 48px; padding: 0 20px; border: none; border-radius: 24px; background: {{c.primC}}; color: {{c.onPrimC}}; font: 650 15px/20px 'Roboto Flex', Roboto, sans-serif">Clean up lyrics</button>
+    </div>
+  </div>
+
+  <!-- tags: BPM and Explicit are new as rows of their own -->
+  <div style="flex: none; display: flex; flex-direction: column; gap: 3px; padding: 16px 12px 0 12px">
+    <div style="min-height: 64px; box-sizing: border-box; padding: 10px 14px 10px 18px; border-radius: 24px 24px 6px 6px; background: {{c.cont}}; display: flex; align-items: center; gap: 10px">
+      <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 12px; line-height: 16px; font-weight: 600; color: {{c.onVar}}">Genre</span><span style="font-size: 17px; line-height: 24px; font-weight: 550">Hip-Hop</span></span>
+    </div>
+    <div style="padding: 10px 10px 10px 18px; border-radius: 6px; background: {{c.cont}}; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 6px">
+        <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 12px; line-height: 16px; font-weight: 600; color: {{c.onVar}}">BPM</span><span style="font-size: 24px; line-height: 30px; font-weight: 720">120</span></span>
+        <button aria-label="Half: 60" style="width: 64px; height: 48px; padding: 0; border: none; border-radius: 24px 10px 10px 24px; background: {{c.secC}}; color: {{c.onSecC}}; font: 700 17px/24px 'Roboto Flex', Roboto, sans-serif">÷2</button>
+        <button aria-label="Double: 240" style="width: 64px; height: 48px; padding: 0; border: none; border-radius: 10px 24px 24px 10px; background: {{c.secC}}; color: {{c.onSecC}}; font: 700 17px/24px 'Roboto Flex', Roboto, sans-serif">×2</button>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <span style="font-size: 15px; line-height: 20px; font-weight: 600">Measured: 98</span>
+        <button style="width: 134px; height: 48px; padding: 0; border: none; border-radius: 24px; background: {{c.prim}}; color: {{c.onPrim}}; font: 650 15px/20px 'Roboto Flex', Roboto, sans-serif">Use 98</button>
+      </div>
+    </div>
+    <label style="min-height: 64px; box-sizing: border-box; padding: 10px 18px; border-radius: 6px; background: {{c.cont}}; display: flex; align-items: center; gap: 12px">
+      <span style="flex: 1; font-size: 17px; line-height: 24px; font-weight: 550">Explicit</span>
+      <button role="switch" aria-checked="true" aria-label="Explicit" style="width: 52px; height: 32px; flex: none; box-sizing: border-box; padding: 0 2px; border-radius: 16px; border: 2px solid {{c.prim}}; background: {{c.prim}}; display: flex; align-items: center; justify-content: flex-end"><span style="width: 24px; height: 24px; border-radius: 12px; background: {{c.onPrim}}; display: block"></span></button>
+    </label>
+    <div style="min-height: 64px; box-sizing: border-box; padding: 10px 14px 10px 18px; border-radius: 6px 6px 24px 24px; background: {{c.cont}}; display: flex; align-items: center; gap: 10px">
+      <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 12px; line-height: 16px; font-weight: 600; color: {{c.onVar}}">Cover</span><span style="font-size: 17px; line-height: 24px; font-weight: 550">1200 × 1200 px</span></span>
+    </div>
+  </div>
+
+  <!-- the sheet: every line that goes or changes, before anything is written -->
+  <sc-if value="{{v.sheet}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.45)"></div>
+    <section aria-label="Clean up lyrics" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 12px 12px 28px 12px; border-radius: 40px 40px 0 0; background: {{c.bg}}; display: flex; flex-direction: column">
+      <div style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: {{c.outline}}"></div>
+      <h2 style="margin: 18px 12px 0 12px; font-size: 34px; line-height: 40px; font-weight: 800; letter-spacing: -0.6px; color: {{c.prim}}">Clean up lyrics</h2>
+      <h3 style="margin: 18px 12px 8px 12px; font-size: 15px; line-height: 20px; font-weight: 700">3 lines go</h3>
+      <div style="display: flex; flex-direction: column; gap: 3px">
+        <sc-for list="{{gone}}" as="g" hint-placeholder-count="3">
+          <div style="padding: 13px 16px; border-radius: {{g.r}}; background: {{c.cont}}; display: flex; align-items: center; gap: 12px">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{c.err}}" stroke-width="2.600" stroke-linecap="round" style="flex: none"><path d="M5 12h14"></path></svg>
+            <span style="font-size: 17px; line-height: 23px; font-weight: 550">{{g.text}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <h3 style="margin: 18px 12px 8px 12px; font-size: 15px; line-height: 20px; font-weight: 700">1 line changes</h3>
+      <div style="padding: 13px 16px; border-radius: 20px; background: {{c.cont}}; display: grid; grid-template-columns: 56px minmax(0, 1fr); row-gap: 6px; align-items: baseline">
+        <span style="font-size: 13px; line-height: 18px; font-weight: 600; color: {{c.onVar}}">Before</span><span style="font-size: 17px; line-height: 23px; font-weight: 550">Placeholder for the last line12Embed</span>
+        <span style="font-size: 13px; line-height: 18px; font-weight: 600; color: {{c.onVar}}">After</span><span style="font-size: 17px; line-height: 23px; font-weight: 550">Placeholder for the last line</span>
+      </div>
+      <p style="margin: 14px 12px 0 12px; font-size: 14px; line-height: 20px; color: {{c.onVar}}">You can take it back in the song view.</p>
+      <div style="display: flex; gap: 8px; margin-top: 18px">
+        <button style="height: 64px; padding: 0 24px; border: none; border-radius: 32px; background: transparent; color: {{c.prim}}; font: 650 16px/22px 'Roboto Flex', Roboto, sans-serif">Cancel</button>
+        <button style="flex: 1; height: 64px; border: none; border-radius: 32px; background: {{c.prim}}; color: {{c.onPrim}}; font: 650 17px/24px 'Roboto Flex', Roboto, sans-serif">Clean up</button>
+      </div>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["view","sheet"],"default":"view"},"$preview":{"width":412,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const c = (this.props.dark ?? false)
+      ? { bg: '#1A1112', cont: '#271D1E', on: '#F0DEDF', onVar: '#D7C1C3', outline: '#9F8C8E', prim: '#FFB2BA', onPrim: '#561D27', primC: '#72333C', onPrimC: '#FFD9DC', secC: '#5C3F42', onSecC: '#FFD9DC', err: '#FFB4AB', coverA: '#8E1F33', coverB: '#F4EBDD' }
+      : { bg: '#FFF8F7', cont: '#FBEAEA', on: '#22191A', onVar: '#524345', outline: '#857375', prim: '#8F4A52', onPrim: '#FFFFFF', primC: '#FFD9DC', onPrimC: '#3B0712', secC: '#F5DCDE', onSecC: '#2C1517', err: '#BA1A1A', coverA: '#A3243B', coverB: '#F6EEE0' };
+    const sheet = this.props.state === 'sheet';
+    const segs = 'mmmmmmggmm'.split('').map((k) => k === 'm' ? { bg: c.prim, border: 'none' } : { bg: 'transparent', border: '1.5px dashed ' + c.outline });
+    const lines = [
+      { t: '0:00', text: 'Written by Jane Doe', size: '24px', w: 750 },
+      { t: '0:12', text: 'Placeholder for line one', size: '21px', w: 600 },
+      { t: '0:16', text: 'Placeholder for line two', size: '21px', w: 600 },
+    ];
+    const gone = ['Written by Jane Doe', 'Produced by John Doe', 'Lyrics provided by example.com'].map((text, i) => ({ text, r: ['20px 20px 6px 6px', '6px', '6px 6px 20px 20px'][i] }));
+    return { c, segs, lines, gone, v: { sheet, h: sheet ? '915px' : '1320px' } };
+  }
+}
+</script>
+</body>
+</html>

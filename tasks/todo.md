@@ -3,6 +3,16 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## Release 4: long list, lyrics clean-up, explicit, tempo
+
+Plan: `tasks/plan-release-4.md`, approved by the owner on 2026-12-07 ("build auto"); the task list
+and order are there, built on the branch `release-4` until release 3 is out. What each task found
+is written here as it is done.
+
+- [x] app-shell-42 (2026-12-07): drawn and shown to the owner ("Ansonsten gefällt es mir sehr gut").
+      One change: a folded week says "12 songs · all meet the bar" in place of a check mark
+      (SPEC-long-list 6). `docs/drawings/README.md`, "Release 4".
+
 ## Release 3: identify and cover (SPEC-identify.md, SPEC-cover.md)
 
 Specs approved by the owner on 2026-12-06 ("identify: alles a"; "cover 1a, 2c, 3b, 4b, 5b").

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clean up lyrics: all songs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..900&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 412px; height: 915px; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: {{c.bg}}; color: {{c.on}}; font-family: 'Roboto Flex', Roboto, system-ui, sans-serif; padding: 44px 12px 0 12px">
+  <div style="flex: none; display: flex; align-items: flex-start; gap: 14px; padding: 12px 0 10px 0">
+    <button aria-label="Back" style="width: 56px; height: 56px; padding: 0; flex: none; border: none; border-radius: 28px; background: {{c.cont}}; color: {{c.on}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></button>
+    <h1 style="margin: 3px 0 0 0; font-size: 45px; line-height: 50px; font-weight: 800; letter-spacing: -1px; color: {{c.prim}}">Clean up<br>lyrics</h1>
+  </div>
+
+  <sc-if value="{{v.pick}}" hint-placeholder-val="{{ true }}">
+    <p style="flex: none; margin: 8px 8px 14px 8px; font-size: 15px; line-height: 21px; color: {{c.onVar}}">42 songs have credits or adverts in their lyrics. Untick a song to leave it as it is.</p>
+  </sc-if>
+  <sc-if value="{{v.run}}" hint-placeholder-val="{{ false }}">
+    <div style="flex: none; margin: 8px 0 14px 0; padding: 20px 20px 18px 22px; border-radius: 36px; background: {{c.prim}}; color: {{c.onPrim}}; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: center; gap: 16px">
+        <span style="font-size: 72px; line-height: 68px; font-weight: 850; letter-spacing: -2px">12<span style="font-size: 30px; font-weight: 650; letter-spacing: 0; margin-left: 6px">/41</span></span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; line-height: 18px; font-weight: 650">Cleaning up</span><span style="font-size: 24px; line-height: 30px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Night Bus</span></span>
+      </div>
+      <svg role="img" aria-label="12 of 41 songs" width="344" height="18" viewBox="0 0 344 18" fill="none" stroke-width="6" stroke-linecap="round"><path d="{{bar.done}}" stroke="{{c.onPrim}}"></path><path d="{{bar.rest}}" stroke="{{c.trackOn}}"></path></svg>
+      <button style="align-self: flex-start; height: 48px; padding: 0 24px; border: none; border-radius: 24px; background: {{c.primC}}; color: {{c.onPrimC}}; font: 650 15px/20px 'Roboto Flex', Roboto, sans-serif">Stop after this song</button>
+    </div>
+    <p style="flex: none; margin: 0 8px; font-size: 15px; line-height: 21px; color: {{c.onVar}}">You can leave this page, the clean-up goes on.</p>
+  </sc-if>
+  <sc-if value="{{v.done}}" hint-placeholder-val="{{ false }}">
+    <div style="flex: none; margin: 8px 0 0 0; padding: 24px 22px; border-radius: 36px; background: {{c.primC}}; color: {{c.onPrimC}}; display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 780; letter-spacing: -0.3px">40 songs cleaned up</h2>
+      <p style="margin: 0; font-size: 16px; line-height: 23px">1 song was left out: its file was changed in the meantime.</p>
+      <p style="margin: 0; font-size: 16px; line-height: 23px">“Take back the last run” in the list takes the whole clean-up back.</p>
+    </div>
+    <p style="flex: none; margin: 18px 8px 10px 8px; font-size: 15px; line-height: 21px; color: {{c.onVar}}">2 songs still have credits or adverts in their lyrics.</p>
+  </sc-if>
+  <sc-if value="{{v.empty}}" hint-placeholder-val="{{ false }}">
+    <div style="flex: none; margin: 80px 24px 0 24px; display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center">
+      <svg aria-hidden="true" width="148" height="148" viewBox="0 0 100 100"><path d="{{flower}}" fill="{{c.prim}}"></path><path d="M32 52l12 12 24-26" fill="none" stroke="{{c.onPrim}}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      <h2 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 720">Nothing to clean up</h2>
+      <p style="margin: 0; font-size: 16px; line-height: 23px; color: {{c.onVar}}">No credits or adverts were found in your songs’ lyrics.</p>
+    </div>
+  </sc-if>
+
+  <div style="flex: none; display: flex; flex-direction: column; gap: 3px">
+    <sc-for list="{{songs}}" as="s" hint-placeholder-count="4">
+      <label style="padding: 14px 18px 14px 14px; border-radius: {{s.radius}}; background: {{c.cont}}; display: flex; align-items: flex-start; gap: 14px">
+        <button role="checkbox" aria-checked="{{s.on}}" aria-label="{{s.title}}" style="width: 28px; height: 28px; padding: 0; margin: 4px 0 0 0; flex: none; box-sizing: border-box; border: 2.5px solid {{s.border}}; border-radius: 9px; background: {{s.box}}; color: {{c.onPrim}}; display: flex; align-items: center; justify-content: center"><sc-if value="{{s.tick}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"></path></svg></sc-if></button>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+          <span style="font-size: 17px; line-height: 23px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.title}}</span>
+          <span style="font-size: 13px; line-height: 18px; color: {{c.onVar}}">{{s.artist}}</span>
+          <span style="display: flex; flex-direction: column; gap: 3px; margin-top: 8px">
+            <sc-for list="{{s.lines}}" as="l" hint-placeholder-count="2">
+              <span style="display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{l.color}}" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{l.icon}}"></path></svg>{{l.text}}</span>
+            </sc-for>
+          </span>
+        </span>
+      </label>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{v.button}}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 12px 28px 12px; background: {{c.bg}}; display: flex">
+      <button style="flex: 1; height: 64px; border: none; border-radius: 32px; background: {{c.prim}}; color: {{c.onPrim}}; font: 650 17px/24px 'Roboto Flex', Roboto, sans-serif">{{v.action}}</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"state":{"editor":"enum","options":["pick","run","done","empty"],"default":"pick"},"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+  pal(d) {
+    return d
+      ? { bg: '#141318', cont: '#201F25', contHi: '#2B292F', on: '#E5E1E9', onVar: '#C9C5D0', outline: '#938F99', outVar: '#48464F', prim: '#C6BFFF', onPrim: '#2D1F88', primC: '#44399F', onPrimC: '#E4DFFF', track: '#48464F', trackOn: '#6A60C0', err: '#FFB4AB' }
+      : { bg: '#FCF8FF', cont: '#F0ECF9', contHi: '#E5E0EE', on: '#1C1B21', onVar: '#48464F', outline: '#79767F', outVar: '#C9C5D0', prim: '#5B4AB8', onPrim: '#FFFFFF', primC: '#E4DFFF', onPrimC: '#2A1C85', track: '#D5CFF0', trackOn: '#BDB4F2', err: '#BA1A1A' };
+  }
+  // the wavy line up to a share of its width; flat while no byte arrives
+  bar(width, share, flat) {
+    const end = Math.max(1, Math.round((width * share - 4) / 14));
+    const x = 4 + end * 14;
+    return { done: flat ? 'M4 9 H' + x : 'M4 9 q7 -10 14 0' + ' t14 0'.repeat(end - 1), rest: 'M' + (x + 12) + ' 9 H' + (width - 4) };
+  }
+  renderVals() {
+    const c = this.pal(this.props.dark ?? false);
+    const st = this.props.state ?? 'pick';
+    const go = (text) => ({ text, icon: 'M5 12h14', color: c.err });
+    const change = (text) => ({ text, icon: 'M4 12h15M13 6l6 6-6 6', color: c.prim });
+    const song = (title, artist, on, lines) => ({ title, artist, lines, on: on ? 'true' : 'false', tick: on, box: on ? c.prim : 'transparent', border: on ? c.prim : c.outline });
+    const all = [
+      song('Concrete Summer', 'The Placeholders', true, [go('Written by Jane Doe'), go('Produced by John Doe'), go('Lyrics provided by example.com'), change('…the last line12Embed → …the last line')]),
+      song('Night Bus', 'Sample & Hold', true, [go('Songwriters: Jane Doe, John Doe')]),
+      song('Letters Home', 'The Examples', false, [go('Words by Jane Doe')]),
+      song('Paper Boats', 'Lorem Trio', true, [go('You might also like'), go('www.example.com')]),
+      song('Second Floor', 'Sample & Hold', true, [go('Text: Jane Doe')]),
+    ];
+    const songs = st === 'pick' ? all : st === 'done' ? [all[2], song('Paper Boats', 'Lorem Trio', true, all[3].lines)] : [];
+    songs.forEach((s, i) => { s.radius = (i === 0 ? '28px 28px' : '6px 6px') + ' ' + (i === songs.length - 1 ? '28px 28px' : '6px 6px'); });
+    const flower = 'M50.0 4.0 Q61.2 19.2 79.6 14.8 Q78.4 33.6 95.3 42.0 Q82.3 55.7 89.8 73.0 Q71.1 75.1 65.7 93.2 Q50.0 82.8 34.3 93.2 Q28.9 75.1 10.2 73.0 Q17.7 55.7 4.7 42.0 Q21.6 33.6 20.4 14.8 Q38.8 19.2 50.0 4.0 Z';
+    return { c, songs, flower, bar: this.bar(344, 12 / 41, false), v: { button: st === "pick" || st === "done", action: st === "done" ? "Clean up 1 song" : "Clean up 41 songs", pick: st === "pick", run: st === 'run', done: st === 'done', empty: st === 'empty' } };
+  }
+}
+</script>
+</body>
+</html>
