@@ -65,7 +65,7 @@ before phase 5, and nothing else waits for it.
       names them; the memories go along (4, 5, 7, 8). Size: M
 
 ### Phase 4: the lyrics clean-up
-- [ ] lyrics-11: `clean_up` with its properties (SPEC-lyrics-cleanup 1–7). Size: M
+- [x] lyrics-11: `clean_up` with its properties (SPEC-lyrics-cleanup 1–7). Size: M
 - [ ] lyrics-12: `clean_up` over real lyrics, every line that would go read by hand, the lists
       corrected in the spec, the numbers recorded; no lyrics in the repository. **Needs the
       owner's music.** Nothing below is wired before it. Size: S

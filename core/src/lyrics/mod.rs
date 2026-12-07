@@ -2,6 +2,7 @@
 //! `align_lyrics` pipeline that joins them (SPEC-lyrics).
 
 pub mod align;
+pub mod clean;
 pub mod ctc;
 pub mod ffi;
 pub mod lrclib;

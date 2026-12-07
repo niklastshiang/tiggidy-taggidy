@@ -49,6 +49,11 @@ is written here as it is done.
       read once again), and the "E" stands behind the title in rows, large cards and the song view. A
       title that is too long is cut before it, and in the song view the "E" never stands alone on a
       line (tested over the widths in native graphics mode).
+- [x] lyrics-11 (2026-12-07): `clean_up` in `core/src/lyrics/clean.rs` with its two properties
+      (cleaning twice is cleaning once; no line appears, order and times stay). Nothing calls it yet:
+      lyrics-12 runs it over real lyrics first. Decided while building and written into the spec: a
+      number that is a word of its own stays before "Embed", an empty line next to a sung one stays,
+      and a line that is the title stays also when it reads like a credit.
 
 ## Release 3: identify and cover (SPEC-identify.md, SPEC-cover.md)
 

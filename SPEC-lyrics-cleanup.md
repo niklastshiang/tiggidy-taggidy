@@ -1,7 +1,7 @@
 # Delta spec: lyrics clean-up — no credits, no adverts
 
 Status: approved by the owner on 2026-12-07 ("Ja, freigegeben"), with Claude's choices below.
-Nothing is built. Intent: `docs/intent/release-4.md`
+Built: lyrics-11 (2026-12-07), not wired: lyrics-12 comes first. Intent: `docs/intent/release-4.md`
 (confirmed by the owner on 2026-12-07). Release 4.
 
 Changes the shipped modules `lyrics` (it decides which lines go), `tags` (plain lyrics can be
@@ -35,21 +35,25 @@ Pure; plain text goes through it as lines without a time.
      producer(s), arranger, mixing, mastering, engineer, Komponist, Texter, Produzent,
      Produktion; 作词, 作曲, 编曲, 制作人 and their traditional and Japanese forms, with `:` or `：`.
 
-   Several roles may be joined by `,`, `&`, `/`, "and" or "und" ("Written & produced by …"). Case
+   Several roles may be joined by `,`, `&`, `/`, "and" or "und" ("Written & produced by …"), or stand
+   next to each other ("Lyrics written by …"). "by" and "von" may have a colon ("Written by: …"). Case
    does not matter. A role without a name is no credit.
 3. **Adverts and sources** go:
    - anywhere: a line with `http://`, `https://` or `www.`; a line that is exactly "You might also
      like";
-   - only at the edge: a line that is a bare web address ("example.com"); a line that starts with
+   - only at the edge: a line that is a bare web address ("example.com"; the ending is one of a list
+     without words one sings, so "call.me" is none); a line that starts with
      "Lyrics provided by", "Lyrics powered by", "Lyrics licensed by", "Lyrics from" or
      "Songtext von"; at the start, "<number> Contributors … Lyrics";
    - the last line that has text: exactly "Embed", or a number and "Embed".
 4. **"Embed" stuck to a sung line:** when the last line that has text ends in an optional number
    and "Embed" without a space before it ("see you again12Embed"), that ending is cut and the line
-   stays. This is the only change inside a line.
+   stays. This is the only change inside a line. A number that is a word of its own may be sung and
+   stays: "back in 1999Embed" becomes "back in 1999".
 5. **What stays:** section names such as `[Chorus]` (owner), title lines (owner), empty lines
    between verses, every other line and every time. When lines go at the edge, the empty lines
-   beyond them go too. Section names keep the treatment they have: the alignment drops them
+   beyond them go too; one between them and the sung lines stays, because with a time it ends the
+   line before it. A line that is the title stays also when it reads like a credit or an advert. Section names keep the treatment they have: the alignment drops them
    (SPEC-lyrics, "Text for MMS").
 6. **In doubt, nothing.** When more than half of the lines with text would go, or none would be
    left, the lyrics stay as they are.
