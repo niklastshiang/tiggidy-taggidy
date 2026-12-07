@@ -58,7 +58,10 @@ Kotlin was not asked about and stays at 95 %.
   `main`, 9 are in two private functions of `models/ffi.rs` that only feed the benchmark, and
   4 need a real model or a file with a codec Symphonia can probe but not decode. This sorting
   is the judgement of the session that wrote the tests, not a measurement.
-- **Before every release, over the files that changed** (owner, 2026-12-05: "1", asked after
+- **Only when the owner asks** (owner, 2026-12-07: "Den Mutationslauf machen wir zukünftig nur nach
+  Nachfrage von mir, nicht bei jedem Release. Dauert zu lange"). The run for release 3 was under
+  way that day and goes to its end. This replaces the next point; how a run is made stays as it says.
+- ~~Before every release, over the files that changed~~ (owner, 2026-12-05: "1", asked after
   the run before release 2): a run with `-f` over every file of `core/` changed since the last
   run; a full run only after a large change to the core. The share stays measured, not
   blocking. Until then this line said "after a larger change to the core and before a

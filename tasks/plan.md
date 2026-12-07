@@ -123,7 +123,7 @@ release does not wait for it.
       a sample of 50 checked by hand
 - [ ] On the Pixel 6: the success criteria of both specs
 - [ ] `scripts/check.sh task` green, CI green; the mutation run over the changed Rust files
-      (ADR 0010)
+      (ADR 0010), the last one before a release: from 2026-12-07 only when the owner asks
 - [ ] Review with the owner; then release 3 (`docs/release-checklist.md`)
 
 ## Risks and Mitigations

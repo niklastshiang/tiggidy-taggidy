@@ -46,7 +46,7 @@ Reasons:
 
 | Metric | Today | Direction |
 |--------|-------|-----------|
-| Mutants of the Rust core that the tests catch (cargo-mutants, by hand: ADR 0010) | 97.1 % (955 of the 984 that build, 2026-12-05) | must not fall; measured after a larger change to the core and before a release |
+| Mutants of the Rust core that the tests catch (cargo-mutants, by hand: ADR 0010) | 97.1 % (955 of the 984 that build, 2026-12-05) | must not fall; measured only when the owner asks for a run (owner, 2026-12-07; before: before every release) |
 
 ## Exceptions
 
