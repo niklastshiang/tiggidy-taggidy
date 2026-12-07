@@ -9,6 +9,7 @@ use lofty::mp4::{Mp4Codec, Mp4File};
 use lofty::picture::{Picture, PictureInformation, PictureType};
 use lofty::tag::{Accessor, ItemKey};
 
+use super::explicit::explicit_of;
 use super::read::{first_of, probe, song_tags, text_of};
 use super::{SongTags, TagsError};
 
@@ -27,6 +28,8 @@ pub struct SongDetails {
     pub bpm: Option<u32>,
     /// The chosen cover: the front cover, else the first picture.
     pub cover: Option<CoverInfo>,
+    /// Whether the file is marked as explicit (SPEC-explicit 1).
+    pub explicit: bool,
     /// What `quality` judges.
     pub file: FileFacts,
 }
@@ -74,6 +77,7 @@ pub fn read_song_details_from<R: Read + Seek>(reader: &mut R) -> Result<SongDeta
     let file = probe(reader)?;
     let tags = song_tags(reader, &file);
     let codec = codec_of(reader, &file);
+    let explicit = explicit_of(reader, &file);
     let properties = file.properties();
     Ok(SongDetails {
         tags,
@@ -93,6 +97,7 @@ pub fn read_song_details_from<R: Read + Seek>(reader: &mut R) -> Result<SongDeta
             text_of(&file, ItemKey::Bpm).as_deref(),
         ),
         cover: chosen_cover(&file).map(cover_info),
+        explicit,
         file: FileFacts {
             codec,
             audio_bitrate_kbps: properties.audio_bitrate(),

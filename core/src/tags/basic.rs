@@ -13,6 +13,7 @@ use lofty::prelude::*;
 use lofty::probe::Probe;
 use lofty::tag::items::Timestamp;
 
+use super::guard::Goes;
 use super::read::{TagsError, parse_options};
 use super::write::{edit_fields, edit_id3v2, rewind};
 
@@ -59,12 +60,15 @@ pub fn write_basic_tags_to<F: FileLike>(file: &mut F, tags: &BasicTags) -> Resul
         .file_type();
     rewind(file)?;
     match file_type {
-        Some(kind @ (FileType::Mpeg | FileType::Aac)) => {
-            edit_id3v2(file, kind == FileType::Mpeg, |tag, encoding, _| {
+        Some(kind @ (FileType::Mpeg | FileType::Aac)) => edit_id3v2(
+            file,
+            kind == FileType::Mpeg,
+            Goes::Nothing,
+            |tag, encoding, _| {
                 fill_id3v2(tag, encoding, tags);
                 Ok(())
-            })
-        }
+            },
+        ),
         Some(
             kind @ (FileType::Flac
             | FileType::Vorbis
@@ -74,6 +78,7 @@ pub fn write_basic_tags_to<F: FileLike>(file: &mut F, tags: &BasicTags) -> Resul
         ) => edit_fields(
             file,
             kind,
+            Goes::Nothing,
             |comments| {
                 fill_vorbis(comments, tags);
                 Ok(())

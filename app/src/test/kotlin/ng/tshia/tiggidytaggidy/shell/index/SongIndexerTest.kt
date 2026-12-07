@@ -142,6 +142,7 @@ class SongIndexerTest {
             "Calm",
             100u,
             cover,
+            false,
             file,
         )
 

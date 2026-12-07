@@ -25,6 +25,12 @@ pub(super) const LYRICS_KEY: &str = "LYRICS";
 /// The MP4 atom of the lyrics field, `©lyr`, left out of every count.
 pub(super) const LYR: [u8; 4] = *b"\xa9lyr";
 
+/// The name of the "explicit" mark's field in Vorbis comments and of its `TXXX` frame.
+pub(super) const ADVISORY_KEY: &str = "ITUNESADVISORY";
+
+/// The MP4 atom of the "explicit" mark.
+pub(super) const RTNG: [u8; 4] = *b"rtng";
+
 /// FLAC's metadata block types this module counts.
 const VORBIS_COMMENT: u8 = 4;
 const FLAC_PICTURE: u8 = 6;

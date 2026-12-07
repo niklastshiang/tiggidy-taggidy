@@ -4,6 +4,7 @@ mod bar;
 mod basic;
 mod cover;
 mod details;
+mod explicit;
 pub(crate) mod fd;
 pub mod ffi;
 mod guard;
@@ -19,6 +20,7 @@ pub use cover::write_cover_to;
 pub use details::{
     Codec, CoverInfo, FileFacts, SongDetails, read_cover_from, read_song_details_from,
 };
+pub use explicit::write_explicit_to;
 pub use read::{LyricsState, SongTags, TagsError, lyrics_done, read_tags_from};
 pub use write::write_synced_lyrics_to;
 

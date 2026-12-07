@@ -6,7 +6,7 @@ use super::lrc::{self, Lrc};
 use super::{
     BarItem, BarResult, BasicTags, LyricsState, SongDetails, SongTags, TagsError, TimedLine,
     read_cover_from, read_song_details_from, read_tags_from, write_basic_tags_to, write_cover_to,
-    write_synced_lyrics_to,
+    write_explicit_to, write_synced_lyrics_to,
 };
 
 /// Reads everything the index keeps about the song behind descriptor `fd` (SPEC-tags-bar); the
@@ -92,6 +92,17 @@ pub fn write_basic_tags(fd: i32, tags: &BasicTags) -> Result<(), TagsError> {
 #[uniffi::export]
 pub fn write_cover(fd: i32, cover: Vec<u8>) -> Result<(), TagsError> {
     write_cover_to(&mut duplicate(fd)?, cover)
+}
+
+/// Sets (`on`) or removes the "explicit" mark of the song behind descriptor `fd` (SPEC-explicit 6).
+/// The descriptor must allow writing; the caller keeps it.
+///
+/// # Errors
+///
+/// The errors of `duplicate` and `write_explicit_to`.
+#[uniffi::export]
+pub fn write_explicit(fd: i32, on: bool) -> Result<(), TagsError> {
+    write_explicit_to(&mut duplicate(fd)?, on)
 }
 
 /// LRC text for `lines`.

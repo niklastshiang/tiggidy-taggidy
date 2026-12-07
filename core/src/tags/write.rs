@@ -23,9 +23,9 @@ use lofty::prelude::*;
 use lofty::probe::Probe;
 
 use super::TimedLine;
-use super::guard;
+use super::guard::{self, Goes};
 use super::lrc::format_lrc;
-use super::raw::{self, LYR, LYRICS_KEY};
+use super::raw::{self, ADVISORY_KEY, LYR, LYRICS_KEY, RTNG};
 use super::read::{TagsError, lenient_options, parse_options};
 
 /// The language `SYLT` is written in: "undetermined".
@@ -100,7 +100,7 @@ fn write_id3v2<F: FileLike>(
     content: Vec<(u32, String)>,
 ) -> Result<(), TagsError> {
     let mp3 = file_type == Some(FileType::Mpeg);
-    edit_id3v2(file, mp3, |tag, encoding, options| {
+    edit_id3v2(file, mp3, Goes::Nothing, |tag, encoding, options| {
         tag.retain(|frame| !is_ours(frame, mp3));
         tag.insert(Frame::UnsynchronizedText(UnsynchronizedTextFrame::new(
             encoding,
@@ -119,10 +119,12 @@ fn write_id3v2<F: FileLike>(
 /// what the lyrics write has always kept (SPEC-tags): the version (v2.3 unless the tag holds
 /// v2.4-only frames), the frames the lenient reading left out (v2.4), a language that is not
 /// one named "unknown"; and nothing is written when a frame of the file would be missing from
-/// the tag written. `edit` gets the tag, the text encoding of its version and the write options.
+/// the tag written, except one that `goes`. `edit` gets the tag, the text encoding of its version
+/// and the write options.
 pub(super) fn edit_id3v2<F: FileLike>(
     file: &mut F,
     mp3: bool,
+    goes: Goes,
     edit: impl FnOnce(&mut Id3v2Tag, TextEncoding, WriteOptions) -> Result<(), TagsError>,
 ) -> Result<(), TagsError> {
     // The tag as the file has it, raw: the guard below compares it with what would be written.
@@ -161,7 +163,7 @@ pub(super) fn edit_id3v2<F: FileLike>(
     let mut dumped = Vec::new();
     tag.dump_to(&mut dumped, options)
         .map_err(|e| TagsError::Io(e.to_string()))?;
-    guard::check_id3(raw.as_deref(), &dumped, mp3)?;
+    guard::check_id3(raw.as_deref(), &dumped, mp3, goes)?;
     // lofty looks for the old tag at the current position, which reading moved away from the start.
     rewind(file)?;
     tag.save_to(file, options)
@@ -250,6 +252,7 @@ fn write_lyrics_field<F: FileLike>(
     edit_fields(
         file,
         file_type,
+        Goes::Nothing,
         |tag| set_vorbis_lyrics(tag, text),
         |ilst| {
             // `retain` keeps the order of the other atoms; `Ilst::remove` would shuffle it.
@@ -272,15 +275,20 @@ fn write_lyrics_field<F: FileLike>(
 /// Edits the format's own tag of a FLAC, Ogg Vorbis, Opus, Speex or MP4 file (`vorbis` for the
 /// Vorbis comments, `mp4` for the `ilst`) and writes it back. The file is read without `lofty`'s
 /// conversions, and nothing is written when a field the file has, read raw, would be missing
-/// from what is written (SPEC-tags, "No frame is lost by the write"). FLAC keeps its pictures,
-/// which it stores apart; an `ID3v2` tag in front of a FLAC stream is left where it is.
+/// from what is written (SPEC-tags, "No frame is lost by the write"), except one that `goes`.
+/// FLAC keeps its pictures, which it stores apart; an `ID3v2` tag in front of a FLAC stream is left where it is.
 pub(super) fn edit_fields<F: FileLike>(
     file: &mut F,
     file_type: FileType,
+    goes: Goes,
     vorbis: impl FnOnce(&mut VorbisComments) -> Result<(), TagsError>,
     mp4: impl FnOnce(&mut Ilst) -> Result<(), TagsError>,
 ) -> Result<(), TagsError> {
-    let had = raw::field_counts(file, file_type)?;
+    let mut had = raw::field_counts(file, file_type)?;
+    if goes == Goes::Advisory {
+        had.remove(ADVISORY_KEY);
+        had.remove(&raw::atom_key(&AtomIdent::Fourcc(RTNG)));
+    }
     rewind(file)?;
     let options = parse_options().implicit_conversions(false);
     let unreadable = |e: lofty::error::FileParseError| TagsError::Unreadable(e.to_string());

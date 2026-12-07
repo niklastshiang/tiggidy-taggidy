@@ -38,6 +38,10 @@ is written here as it is done.
       showed 6 s for each build of the list, nearly all of it in asking the core about every song;
       `BarViews` remembers the answer, so a tap on the switch or a header no longer waits. The first
       build after a cold start still takes that long on the emulator; the phone is to be measured.
+- [x] tags-16 (2026-12-07): `SongDetails.explicit` and `write_explicit` for every format. The guard
+      against lost fields now knows which field a write may take away; every other write keeps the
+      mark (tested). Found by the tests: removing the only frame of an ID3v2 tag was refused, because
+      `lofty` then writes no tag at all. The index gives `false` until app-shell-48.
 
 ## Release 3: identify and cover (SPEC-identify.md, SPEC-cover.md)
 

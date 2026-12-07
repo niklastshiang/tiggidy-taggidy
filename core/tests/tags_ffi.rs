@@ -8,7 +8,8 @@ use std::path::PathBuf;
 
 use tiggidy_core::tags::ffi::{
     check_bar, fillable_items, format_lrc, instrumental_lrc, lyrics_done, parse_lrc, read_cover,
-    read_song_details, read_tags, write_basic_tags, write_cover, write_synced_lyrics,
+    read_song_details, read_tags, write_basic_tags, write_cover, write_explicit,
+    write_synced_lyrics,
 };
 use tiggidy_core::tags::{BarItem, BasicTags, Codec, ItemState, LyricsState, TagsError, TimedLine};
 
@@ -223,4 +224,23 @@ fn write_cover_then_read_cover_round_trips() {
     let ro = File::open(&temp.0).expect("opens");
     assert_eq!(read_cover(ro.as_raw_fd()), Ok(Some(png.clone())));
     assert!(matches!(write_cover(-1, png), Err(TagsError::Io(_))));
+}
+
+#[test]
+fn write_explicit_then_read_song_details_round_trips() {
+    let temp = Temp::new("explicit.flac", &support::flac());
+    let rw = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&temp.0)
+        .expect("opens");
+    let explicit = || {
+        let ro = File::open(&temp.0).expect("opens");
+        read_song_details(ro.as_raw_fd()).expect("reads").explicit
+    };
+    write_explicit(rw.as_raw_fd(), true).expect("writes");
+    assert!(explicit());
+    write_explicit(rw.as_raw_fd(), false).expect("writes");
+    assert!(!explicit());
+    assert!(matches!(write_explicit(-1, true), Err(TagsError::Io(_))));
 }

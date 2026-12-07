@@ -46,6 +46,7 @@ fn complete() -> SongDetails {
             height: Some(1200),
             mime: Some("image/jpeg".into()),
         }),
+        explicit: false,
         file: FileFacts {
             codec: Codec::Mp3,
             audio_bitrate_kbps: Some(320),

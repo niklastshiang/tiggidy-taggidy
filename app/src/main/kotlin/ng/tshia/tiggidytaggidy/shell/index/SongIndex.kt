@@ -84,6 +84,7 @@ data class IndexedSong(
             mood = mood,
             bpm = bpm,
             cover = cover,
+            explicit = false,
             file = file,
         )
 }

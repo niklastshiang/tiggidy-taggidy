@@ -35,6 +35,7 @@ internal fun details(
         mood = null,
         bpm = null,
         cover = null,
+        explicit = false,
         file = FileFacts(codec, 128u, sampleRate, null, channels),
     )
 

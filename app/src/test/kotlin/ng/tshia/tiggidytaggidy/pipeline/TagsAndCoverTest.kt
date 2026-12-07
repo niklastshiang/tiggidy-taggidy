@@ -102,6 +102,7 @@ class TagsAndCoverTest {
             mood = null,
             bpm = null,
             cover = cover,
+            explicit = false,
             file = FileFacts(Codec.MP3, 320u, 44_100u, null, 2u),
         )
 

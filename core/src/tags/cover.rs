@@ -11,6 +11,7 @@ use lofty::ogg::tag::VorbisComments;
 use lofty::picture::{MimeType, Picture, PictureInformation, PictureType};
 use lofty::probe::Probe;
 
+use super::guard::Goes;
 use super::read::{TagsError, parse_options};
 use super::write::{edit_fields, edit_id3v2, rewind};
 
@@ -33,8 +34,11 @@ pub fn write_cover_to<F: FileLike>(file: &mut F, cover: Vec<u8>) -> Result<(), T
     let cover = Picture::unchecked(cover).mime_type(mime).build();
     let new = |old: Option<&Picture>| replacement(old, &cover);
     match file_type {
-        Some(kind @ (FileType::Mpeg | FileType::Aac)) => {
-            edit_id3v2(file, kind == FileType::Mpeg, |tag, encoding, _| {
+        Some(kind @ (FileType::Mpeg | FileType::Aac)) => edit_id3v2(
+            file,
+            kind == FileType::Mpeg,
+            Goes::Nothing,
+            |tag, encoding, _| {
                 let mut types = Vec::new();
                 tag.retain(|frame| {
                     if let Frame::Picture(apic) = frame {
@@ -63,8 +67,8 @@ pub fn write_cover_to<F: FileLike>(file: &mut F, cover: Vec<u8>) -> Result<(), T
                     }
                 }
                 Ok(())
-            })
-        }
+            },
+        ),
         Some(
             kind @ (FileType::Flac
             | FileType::Vorbis
@@ -74,6 +78,7 @@ pub fn write_cover_to<F: FileLike>(file: &mut F, cover: Vec<u8>) -> Result<(), T
         ) => edit_fields(
             file,
             kind,
+            Goes::Nothing,
             |comments| set_vorbis(comments, &new),
             |ilst| {
                 set_ilst(ilst, &new);

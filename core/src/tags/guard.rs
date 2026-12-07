@@ -11,6 +11,7 @@ use std::io::Read;
 
 use lofty::id3::v2::{upgrade_v2, upgrade_v3};
 
+use super::raw::ADVISORY_KEY;
 use super::read::TagsError;
 
 /// The frames of v2.4 that v2.3 has no place for; `lofty` drops them when it writes v2.3.
@@ -168,6 +169,57 @@ fn is_ours_body(body: &[u8], sylt: bool) -> bool {
     }
 }
 
+/// Whether a frame is the "explicit" mark's: a `TXXX` named `ITUNESADVISORY`, in any case.
+fn is_advisory(frame: &RawFrame<'_>) -> bool {
+    if upgrade_v2(&frame.id).unwrap_or(&frame.id) != "TXXX" {
+        return false;
+    }
+    let Some((&encoding, text)) = frame.body.split_first() else {
+        return false;
+    };
+    // The name is plain ASCII, so in UTF-16 one byte of each pair is zero.
+    let name: Vec<u8> = match encoding {
+        0 | 3 => text.iter().copied().take_while(|&byte| byte != 0).collect(),
+        1 | 2 => text
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .filter(|pair| !matches!(pair, [0xFF, 0xFE] | [0xFE, 0xFF]))
+            .take_while(|pair| **pair != [0, 0])
+            .flatten()
+            .copied()
+            .filter(|&byte| byte != 0)
+            .collect(),
+        _ => return false,
+    };
+    name.eq_ignore_ascii_case(ADVISORY_KEY.as_bytes())
+}
+
+/// The raw tag (header and body) without the "explicit" mark's frames, as long as it was: what
+/// stood behind them moves up and zeros fill the end.
+///
+/// # Errors
+///
+/// `Unsupported` for a tag with any flag set, or one the walk cannot follow.
+pub(super) fn without_advisory(tag: &[u8]) -> Result<Vec<u8>, TagsError> {
+    let frames = walk(tag)?;
+    if tag[5] != 0 {
+        return Err(cannot_walk("its flags"));
+    }
+    let header_len = if tag[3] == 2 { 6 } else { 10 };
+    let mut kept = tag[..10].to_vec();
+    let mut at = 10;
+    for frame in &frames {
+        let end = at + header_len + frame.body.len();
+        if !is_advisory(frame) {
+            kept.extend_from_slice(&tag[at..end]);
+        }
+        at = end;
+    }
+    kept.resize(tag.len(), 0);
+    Ok(kept)
+}
+
 /// The id a frame is compared under: v2.2 and v2.3 ids are brought to their v2.4 names, and the
 /// frames `lofty` merges or splits when it changes the version share one key.
 fn key(id: &str) -> String {
@@ -187,15 +239,16 @@ fn key(id: &str) -> String {
     .to_owned()
 }
 
-/// Frame keys and counts of a tag, the app's own `USLT` and (for an MP3) `SYLT` apart. The merged
-/// keys count once, whatever the number of frames they stand for.
-fn counts(frames: &[RawFrame<'_>], mp3: bool) -> BTreeMap<String, usize> {
+/// Frame keys and counts of a tag, the app's own `USLT` and (for an MP3) `SYLT` apart, and the
+/// "explicit" mark's frames when they may go. The merged keys count once, whatever the number of
+/// frames they stand for.
+fn counts(frames: &[RawFrame<'_>], mp3: bool, goes: Goes) -> BTreeMap<String, usize> {
     let mut counts = BTreeMap::new();
     for frame in frames {
         let ours = match upgrade_v2(&frame.id).unwrap_or(&frame.id) {
             "USLT" => is_ours_body(frame.body, false),
             "SYLT" => mp3 && is_ours_body(frame.body, true),
-            _ => false,
+            _ => goes == Goes::Advisory && is_advisory(frame),
         };
         if ours {
             continue;
@@ -208,18 +261,37 @@ fn counts(frames: &[RawFrame<'_>], mp3: bool) -> BTreeMap<String, usize> {
     counts
 }
 
+/// Which field a write may take away, apart from the lyrics it replaces.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Goes {
+    Nothing,
+    /// The "explicit" mark's.
+    Advisory,
+}
+
 /// Compares the raw tag the file has with the raw tag that would replace it.
 ///
 /// # Errors
 ///
 /// `Unsupported` when a frame of the file is missing from the written tag, or either cannot be
 /// walked.
-pub(super) fn check_id3(before: Option<&[u8]>, after: &[u8], mp3: bool) -> Result<(), TagsError> {
+pub(super) fn check_id3(
+    before: Option<&[u8]>,
+    after: &[u8],
+    mp3: bool,
+    goes: Goes,
+) -> Result<(), TagsError> {
     let Some(before) = before else {
         return Ok(());
     };
-    let had = counts(&walk(before)?, mp3);
-    let will_have = counts(&walk(after)?, mp3);
+    let had = counts(&walk(before)?, mp3, goes);
+    // A tag without a frame is not written at all.
+    let written = if after.is_empty() {
+        Vec::new()
+    } else {
+        walk(after)?
+    };
+    let will_have = counts(&written, mp3, goes);
     missing(&had, &will_have)
 }
 
@@ -489,11 +561,15 @@ mod tests {
                 frame("SYLT", &english),
             ],
             true,
+            Goes::Nothing,
         );
         assert_eq!(c.get("SYLT"), Some(&2));
         // A `SYLT` cut short before its description is not ours.
         let short = [&[3_u8][..], b"und", &[2]].concat();
-        assert_eq!(counts(&[frame("SYLT", &short)], true).get("SYLT"), Some(&1));
+        assert_eq!(
+            counts(&[frame("SYLT", &short)], true, Goes::Nothing).get("SYLT"),
+            Some(&1)
+        );
     }
 
     #[test]
@@ -509,11 +585,11 @@ mod tests {
             frame("TIT2", &ours),
             frame("TIT2", &foreign),
         ];
-        let mp3 = counts(&frames, true);
+        let mp3 = counts(&frames, true, Goes::Nothing);
         assert_eq!(mp3.get("USLT"), Some(&1));
         assert_eq!(mp3.get("SYLT"), None);
         assert_eq!(mp3.get("TIT2"), Some(&2));
-        let other = counts(&frames, false);
+        let other = counts(&frames, false, Goes::Nothing);
         assert_eq!(other.get("USLT"), Some(&1));
         assert_eq!(other.get("SYLT"), Some(&1));
         assert_eq!(other.get("TIT2"), Some(&2));
@@ -531,7 +607,7 @@ mod tests {
             frame("TALB", &body),
             frame("TALB", &body),
         ];
-        let c = counts(&frames, false);
+        let c = counts(&frames, false, Goes::Nothing);
         assert_eq!(c.get("TDRC"), Some(&1));
         assert_eq!(c.get("TIPL"), Some(&1));
         assert_eq!(c.get("TALB"), Some(&2));

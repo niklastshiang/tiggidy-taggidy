@@ -56,7 +56,7 @@ before phase 5, and nothing else waits for it.
       and the bar, screenshots read, light and dark, English and German
 
 ### Phase 3: explicit
-- [ ] tags-16: `SongDetails.explicit` and `write_explicit` for every format (SPEC-explicit 1, 6).
+- [x] tags-16: `SongDetails.explicit` and `write_explicit` for every format (SPEC-explicit 1, 6).
       Size: M
 - [ ] library-20: the write's check reads the mark back. Size: S
 - [ ] app-shell-48: the index's column and its read version; the "E" in rows, large cards and the

@@ -23,6 +23,7 @@ fn details(title: Option<&str>, artist: Option<&str>, album: Option<&str>) -> So
         mood: None,
         bpm: None,
         cover: None,
+        explicit: false,
         file: FileFacts {
             codec: Codec::Mp3,
             audio_bitrate_kbps: Some(320),

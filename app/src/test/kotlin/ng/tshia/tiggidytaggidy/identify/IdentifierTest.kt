@@ -109,6 +109,7 @@ class IdentifierTest {
             mood = null,
             bpm = null,
             cover = null,
+            explicit = false,
             file = FileFacts(Codec.MP3, 128u, 44_100u, null, 2u),
         )
 

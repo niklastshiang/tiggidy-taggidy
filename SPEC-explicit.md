@@ -1,7 +1,7 @@
 # Delta spec: explicit — the "E" next to the title
 
 Status: approved by the owner on 2026-12-07 ("Ja, freigegeben"), with Claude's choices below.
-Nothing is built. Intent: `docs/intent/release-4.md`
+Built: tags-16 (2026-12-07). Intent: `docs/intent/release-4.md`
 (confirmed by the owner on 2026-12-07). Release 4.
 
 Changes the shipped modules `tags` (reads and writes the mark), `library` (the write's check) and
@@ -43,7 +43,11 @@ misses nothing.
 6. **What is written:** `write_explicit(fd, on)`. On: the value 1 in the format's own field (1).
    Off: the field goes, from every tag of the file that has it. "Clean" (2) is never written; it
    goes only when the owner switches the mark on. Every other field stays, as for every write
-   (the guard of SPEC-tags). `library`'s check reads the mark back.
+   (the guard of SPEC-tags). `rtng` is one byte, as other programs write it: `lofty`'s own setter
+   writes four, and a reader that takes the first would see 0. From an ID3v2 tag in front of a FLAC
+   stream the field is cut out and the tag keeps its length; when that tag holds the mark and has a
+   flag set (unsynchronisation, an extended header), nothing is written. `library`'s check reads the
+   mark back.
 7. **Only the owner sets it.** The job never writes the mark.
 8. **The app's own write does not start work:** who can change the stamp here: the owner's leaving,
    the undo, another app, the user. After the owner's write the memories of `pipeline`, `identify`,
