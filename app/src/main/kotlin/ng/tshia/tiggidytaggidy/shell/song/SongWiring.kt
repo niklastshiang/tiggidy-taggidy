@@ -153,9 +153,13 @@ private fun readPicked(context: Context, picture: Uri): ByteArray? =
 /** "Take back change" on the real files, memory and index; the list's action uses it too. */
 fun songUndo(context: Context): SongUndo {
     val app = context.applicationContext
-    val memory = PipelineMemory(QueueDatabase.shared(app))
+    val database = QueueDatabase.shared(app)
+    val memory = PipelineMemory(database)
     // The memory learns of the undo before the file changes (SPEC-undo, 9).
-    val taker = undoTaker(app, memory::rememberTakingBack) { AlignmentProgress.now.value != null }
+    val taker =
+        undoTaker(app, memory::rememberTakingBack, IdentityMemory(database)::follow) {
+            AlignmentProgress.now.value != null
+        }
     val indexer = songIndexer(app)
     return SongUndo(taker::takeBack, memory, { indexer.update(it) })
 }

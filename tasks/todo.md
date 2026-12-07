@@ -17,6 +17,13 @@ order there; what each task found is written here as it is done.
       now queues the done songs with work that is due (SPEC-library, "A done song with more to
       do"; `TagsAndCover.due`). Every new test was red against a version where nothing, or
       everything, is due.
+- [x] pipeline-20 (2026-12-07), found at the phone check: an undo and the alignment service's write
+      left the memories of `identify` and `cover` behind. After "Take back change" a song read "Not
+      recognised" and had no archive covers to swipe to, just when the owner wants another one; an
+      aligned song would have been searched again by pipeline-19, and a cover the owner chose would
+      have been the job's again. Now `UndoTaker` tells `identify`'s memory the stamps, and
+      `FollowingLibrary` moves both for the service. One test was not seen red
+      (`withoutAStampAfterTheWriteTheMemoryStaysWhereItIs`: no stamp, nothing to move to).
 - [x] Owner: register the application on acoustid.org; its key into `~/.gradle/gradle.properties`
       as `tiggidy.acoustid.client` (2026-12-06; a user key there first, refused with error 4,
       `invalid_apikey`).

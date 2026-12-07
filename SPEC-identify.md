@@ -171,6 +171,10 @@ class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): 
    stamp `WriteOutcome.after` names, it does not start over), another app, the user (it starts
    over). A test shows that the app's own write of the basic tags does not make the song be
    identified again.
+   Every write of the app moves the memory: the job's, the alignment service's, the owner's on
+   leaving, and an undo (pipeline-20, 2026-12-07, found on the phone: the undo and the service
+   left it behind. A song whose wrong cover was just taken back read "not recognised" and had no
+   archive covers to swipe to, and an aligned song would have been searched again).
 9. **Errors:** a network failure or an answer that does not parse ends the run for now
    (`NOT_READY`), nothing is remembered; a song whose audio cannot be decoded for the
    fingerprint is searched by text only.

@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.storageShort
@@ -43,7 +44,10 @@ fun listController(
     val setup = setupStore(app)
     val scan = firstScan(app)
     val short = storageShort(app)
-    val taker = undoTaker(app, memory::rememberTakingBack) { AlignmentProgress.now.value != null }
+    val taker =
+        undoTaker(app, memory::rememberTakingBack, IdentityMemory(database)::follow) {
+            AlignmentProgress.now.value != null
+        }
     val indexer = songIndexer(app)
     val lastRun = LastRunUndo(taker::takeBackLastRun, queue::all, memory) { indexer.update(it) }
     return ListController(
