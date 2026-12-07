@@ -98,6 +98,22 @@ class UndoTakeBackTest {
     private fun taker(active: ActiveWrites = ActiveWrites()) =
         UndoTaker(disk, steps, parts, copies, rows, queue, active, settle = {}, pause = {})
 
+    private val moves = mutableListOf<Triple<Uri, FileStamp, FileStamp>>()
+
+    private fun movingTaker() =
+        UndoTaker(
+            disk,
+            steps,
+            parts,
+            copies,
+            rows,
+            queue,
+            ActiveWrites(),
+            settle = {},
+            pause = {},
+            moved = { uri, before, after -> moves += Triple(uri, before, after) },
+        )
+
     private fun takeBack() = runBlocking { taker().takeBack(song) }
 
     private val one = listOf(TimedLine(1_000u, "one"))
@@ -482,6 +498,25 @@ class UndoTakeBackTest {
         file.appendBytes(byteArrayOf(1))
         queue.enqueue("external_primary", listOf(song), 3, mapOf(uri to disk.stamp(uri)!!))
         assertEquals(QueueState.QUEUED, queue.state(song))
+    }
+
+    @Test
+    fun anUndoTellsTheStampsBeforeAndAfterItSoTheMemoryOfTheSongGoesAlong() = runBlocking {
+        file.writeBytes(silentMp3Bytes())
+        write(one, "[00:01.00]one")
+        val before = disk.stamp(uri)!!
+        movingTaker().takeBack(song)
+        assertEquals(listOf(Triple(uri, before, disk.stamp(uri)!!)), moves)
+        assertFalse(before == disk.stamp(uri))
+    }
+
+    @Test
+    fun anUndoThatChangesNothingMovesNoMemory() = runBlocking {
+        file.writeBytes(silentMp3Bytes())
+        write(one, "[00:01.00]one")
+        file.appendBytes(byteArrayOf(1))
+        assertEquals(TakeBackResult.CHANGED_OUTSIDE, movingTaker().takeBack(song).result)
+        assertEquals(emptyList<Any>(), moves)
     }
 
     @Test

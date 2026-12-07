@@ -87,6 +87,12 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
   queued again only when its stamp differs from the kept one; a change by anyone else moves the
   stamp and queues it as before. A row without a kept stamp (written before this rule) behaves
   as before.
+- **A done song with more to do is queued again** (2026-12-07, found on the phone: after the update
+  from release 2 to release 3's build, the 30 songs whose lyrics were done stayed "done", and none
+  of them got a tag or a cover). "Done" says the lyrics are done. At the start of every run that
+  is no continuation, where skipped songs go back into the queue, `pipeline` names the done songs
+  `identify` or `cover` still has work on (SPEC-identify, "pipeline"), and they are queued again
+  with their origin kept. Songs in any other state stay as they are.
 - **A known song that moved or was renamed** (review before release 1, 2026-12-03; until then
   the queue kept the first name and folder, so the `.lrc` went to the old place): a known URI
   among the changed rows takes the row's folder, name and type. A known song whose folder is no

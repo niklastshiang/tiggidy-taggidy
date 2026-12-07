@@ -48,12 +48,18 @@ class Identifier(
      * fingerprint is made while the file is open, before [identify].
      */
     fun wantsFingerprint(uri: Uri, stamp: FileStamp): Boolean =
-        lookUp() != null &&
-            when (val recalled = memory.recall(uri, stamp)) {
-                Recalled.New -> true
-                is Recalled.NotFound -> searchAgain(recalled.misses, recalled.lastDay, today())
-                else -> false
-            }
+        lookUp() != null && wantsSearch(uri, stamp)
+
+    /**
+     * Whether [identify] would ask for the file at [uri] as it is ([stamp]): nothing is remembered
+     * for it, or it was not found and is due again (rule 8).
+     */
+    fun wantsSearch(uri: Uri, stamp: FileStamp): Boolean =
+        when (val recalled = memory.recall(uri, stamp)) {
+            Recalled.New -> true
+            is Recalled.NotFound -> searchAgain(recalled.misses, recalled.lastDay, today())
+            else -> false
+        }
 
     /**
      * Identifies [song], whose file is [stamp] and reads as [details]; [fingerprint] is its

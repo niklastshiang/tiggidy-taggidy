@@ -1,6 +1,7 @@
 //! `completeness` and `audio_completeness` on generated files: a song decoded to its end is whole
 //! only when its audio is all there (SPEC-library, the settling of a write that did not end).
 
+mod mpeg;
 mod support;
 
 use std::fs::File;
@@ -154,4 +155,19 @@ fn the_song_behind_a_descriptor_is_judged_from_its_start() {
         Ok(Completeness::Incomplete)
     );
     assert!(matches!(audio_completeness(-1), Err(AudioFfiError::Io(_))));
+}
+
+#[test]
+fn an_mp3_with_a_frame_of_other_channels_is_not_complete() {
+    // Without the frame in question the file claims nothing, so it cannot be told.
+    assert_eq!(of(support::mp3()), Completeness::Unknown);
+    assert_eq!(
+        of(mpeg::mp3_stereo_with_a_mono_frame(20)),
+        Completeness::Incomplete
+    );
+}
+
+#[test]
+fn a_format_without_a_decoder_cannot_be_told() {
+    assert_eq!(of(mpeg::mp2()), Completeness::Unknown);
 }

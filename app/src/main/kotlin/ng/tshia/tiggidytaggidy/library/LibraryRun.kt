@@ -50,13 +50,16 @@ class LibraryRun(
     private val takeBack: (Song) -> Unit = {},
     /** Called when a run starts that may hand songs over and is no continuation (SPEC-undo, 5). */
     private val newRun: () -> Unit = {},
+    /** The songs `pipeline` has more to do on, done or not (SPEC-library, "A done song"). */
+    private val moreToDo: () -> Collection<Uri> = { emptyList() },
 ) {
     /**
      * Runs once; runs of all instances in the process never overlap. A [manual] run, the owner's
      * "Synchronise now", hands songs over unplugged too, until the charge is [isBatteryLow] (read
      * only while unplugged, as the alignment does); an automatic run works only while plugged in. A
      * [continuation] is the follow-up of a run the work budget cut short: it goes on with the same
-     * work, so skipped songs stay skipped (SPEC-library, "What it provides to `pipeline`").
+     * work, so skipped songs stay skipped (SPEC-library, "What it provides to `pipeline`") and done
+     * songs done; any other run queues both again, the done ones that have [moreToDo].
      *
      * Three songs in a row with an I/O error, before any song of this run was finished, end the run
      * (SPEC-pipeline, "One song never stops the others"): that is taken for a fault of the system,
@@ -73,7 +76,10 @@ class LibraryRun(
             val state = permissions()
             if (!state.complete) return RunOutcome.PermissionMissing(state.missing)
             index.refresh().let { tell(it.songs, it.gone) }
-            if (!continuation) queue.requeueSkipped()
+            if (!continuation) {
+                queue.requeueSkipped()
+                queue.requeueDone(moreToDo())
+            }
             queue.forgetOrphanedMemory()
             if (!plugged()) return RunOutcome.QueuedOnly
             if (!continuation) newRun()

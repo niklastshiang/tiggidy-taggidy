@@ -65,6 +65,8 @@ class UndoTaker(
      * stamp the undo gives it (SPEC-undo, 9).
      */
     private val takingBack: (Uri) -> Unit = {},
+    /** Told the stamps before and after an undo: `identify`'s memory goes along (its rule 8). */
+    private val moved: (Uri, FileStamp, FileStamp) -> Unit = { _, _, _ -> },
     /** Whether a run of the job or the alignment is at work: nothing is taken back then. */
     private val busy: () -> Boolean = { false },
 ) {
@@ -130,7 +132,9 @@ class UndoTaker(
         return when (result) {
             TakeBackResult.TAKEN_BACK -> {
                 finish(song, step)
-                TakenBack(result, keepStamp(song.uri, before))
+                val after = keepStamp(song.uri, before)
+                if (before != null && after != null) moved(song.uri, before, after)
+                TakenBack(result, after)
             }
             TakeBackResult.CHANGED_OUTSIDE -> {
                 forget(song.uri)
@@ -298,12 +302,13 @@ class UndoTaker(
 
 /**
  * The real taker, on the app's files; [working] says whether the alignment is at work, and
- * [takingBack] tells `pipeline`'s memory of an undo before it changes the file (the library does
- * not know `pipeline`).
+ * [takingBack] tells `pipeline`'s memory of an undo before it changes the file, [moved]
+ * `identify`'s the stamps before and after it (the library knows neither).
  */
 fun undoTaker(
     context: Context,
     takingBack: (Uri) -> Unit,
+    moved: (Uri, FileStamp, FileStamp) -> Unit,
     working: () -> Boolean,
 ): UndoTaker {
     val db = QueueDatabase.shared(context)
@@ -320,6 +325,7 @@ fun undoTaker(
             writeGuard(context).restoreInterrupted(MediaStoreFiles(context)) { delay(it) }
         },
         takingBack = takingBack,
+        moved = moved,
         busy = { LibraryRun.isRunning() || working() },
     )
 }

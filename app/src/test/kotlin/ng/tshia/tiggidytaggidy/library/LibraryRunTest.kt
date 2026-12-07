@@ -148,6 +148,7 @@ class LibraryRunTest {
         batteryPercent: () -> Int = { 100 },
         takeBack: (Song) -> Unit = {},
         newRun: () -> Unit = {},
+        moreToDo: () -> Collection<Uri> = { emptyList() },
     ) =
         LibraryRun(
             MediaIndex(source, queue),
@@ -162,6 +163,7 @@ class LibraryRunTest {
             batteryPercent = batteryPercent,
             takeBack = takeBack,
             newRun = newRun,
+            moreToDo = moreToDo,
         )
 
     private fun songOf(id: Int) = queue.skippedSong("track$id.mp3")
@@ -240,6 +242,38 @@ class LibraryRunTest {
         assertEquals(RunOutcome.HandedOver(1, StopReason.EMPTY), outcome)
         assertEquals(listOf("track1.mp3"), second.seen)
         assertEquals(QueueState.DONE, queue.state(queue.skippedSong("track1.mp3")))
+    }
+
+    @Test
+    fun aDoneSongWithMoreToDoIsHandedOverAgain() = runBlocking {
+        val source = CountingSource(3)
+        run(source, RecordingSink()).run()
+        val second = RecordingSink()
+        val outcome = run(source, second, moreToDo = { listOf(songOf(2).uri) }).run()
+        assertEquals(RunOutcome.HandedOver(1, StopReason.EMPTY), outcome)
+        assertEquals(listOf("track2.mp3"), second.seen)
+        assertEquals(QueueState.DONE, queue.state(songOf(2)))
+    }
+
+    @Test
+    fun aDoneSongWithMoreToDoWaitsInTheQueueWithoutPower() = runBlocking {
+        val source = CountingSource(2)
+        run(source, RecordingSink()).run()
+        val more = { listOf(songOf(2).uri) }
+        val outcome = run(source, RecordingSink(), pluggedIn = { false }, moreToDo = more).run()
+        assertEquals(RunOutcome.QueuedOnly, outcome)
+        assertEquals(QueueState.QUEUED, queue.state(songOf(2)))
+        assertEquals(1, queue.queuedCount())
+    }
+
+    @Test
+    fun aContinuationDoesNotQueueDoneSongsAgain() = runBlocking {
+        val source = CountingSource(2)
+        run(source, RecordingSink()).run()
+        val second = RecordingSink()
+        run(source, second, moreToDo = { listOf(songOf(2).uri) }).run(continuation = true)
+        assertEquals(emptyList<String>(), second.seen)
+        assertEquals(QueueState.DONE, queue.state(songOf(2)))
     }
 
     @Test

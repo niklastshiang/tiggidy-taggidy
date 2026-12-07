@@ -142,6 +142,7 @@ class TagsAndCoverTest {
             covers = covers,
             albumSongs = AlbumSongs({ index.values.toList() }) { _, _ -> null },
             indexed = { index[it] },
+            allIndexed = { index.values.toList() },
             requeue = { requeued += it },
             bar = { bar },
             minSide = { 600u },
@@ -283,5 +284,86 @@ class TagsAndCoverTest {
             covers.recall(song.uri, after),
         )
         assertTrue(requeued.isEmpty())
+    }
+
+    private fun indexed(row: IndexedSong) = row.also { index[it.uri] = it }
+
+    private fun noYear(id: Int) = indexed(TestRows.complete(id).copy(year = null))
+
+    /** [row] with its cover done: only its tags can make it due. */
+    private fun coverDone(row: IndexedSong) = row.also {
+        covers.remember(it.uri, it.stamp, CoverRecalled.Done(null))
+    }
+
+    @Test
+    fun aSongNeitherModuleHasSeenIsDue() {
+        // As after the update from release 2: the rows are there, the memories empty.
+        val row = indexed(TestRows.complete(2))
+        assertEquals(listOf(row.uri), extras.due())
+    }
+
+    @Test
+    fun aSongWhoseCoverIsDoneAndTagsAreFilledIsNotDue() {
+        coverDone(indexed(TestRows.complete(2)))
+        assertTrue(extras.due().isEmpty())
+    }
+
+    @Test
+    fun aSongMissingATagIsDueUntilItWasSearched() {
+        val row = coverDone(noYear(2))
+        assertEquals(listOf(row.uri), extras.due())
+        identities.remember(row.uri, row.stamp, Recalled.Found(identity))
+        assertTrue(extras.due().isEmpty())
+        identities.remember(row.uri, row.stamp, Recalled.Unsure("two songs"))
+        assertTrue(extras.due().isEmpty())
+    }
+
+    @Test
+    fun aSongNotFoundIsDueAgainAfterSevenDays() {
+        val row = coverDone(noYear(2))
+        identities.remember(row.uri, row.stamp, Recalled.NotFound(1u, 20_000 - 6))
+        assertTrue(extras.due().isEmpty())
+        identities.remember(row.uri, row.stamp, Recalled.NotFound(1u, 20_000 - 7))
+        assertEquals(listOf(row.uri), extras.due())
+    }
+
+    @Test
+    fun aSongWithoutACoverFoundIsDueAgainAfterThirtyDays() {
+        val row = indexed(TestRows.complete(2).copy(cover = null))
+        covers.remember(row.uri, row.stamp, CoverRecalled.NoneFound(1u, 20_000 - 29))
+        assertTrue(extras.due().isEmpty())
+        covers.remember(row.uri, row.stamp, CoverRecalled.NoneFound(1u, 20_000 - 30))
+        assertEquals(listOf(row.uri), extras.due())
+    }
+
+    @Test
+    fun aNewKeyMakesASongNotFoundDue() {
+        val row = coverDone(noYear(2))
+        identities.remember(row.uri, row.stamp, Recalled.NotFound(1u, 20_000))
+        assertTrue(extras.due().isEmpty())
+        identities.newChanceForNotFound()
+        assertEquals(listOf(row.uri), extras.due())
+    }
+
+    @Test
+    fun onlyTheItemsOnTheBarMakeASongDue() {
+        noYear(2)
+        bar = setOf(BarItem.SYNCED_LYRICS, BarItem.TITLE)
+        assertTrue(extras.due().isEmpty())
+        bar = setOf(BarItem.SYNCED_LYRICS)
+        assertTrue(extras.due().isEmpty())
+        bar = setOf(BarItem.YEAR)
+        assertEquals(listOf(TestRows.uri(2)), extras.due())
+    }
+
+    @Test
+    fun theAppsOwnWriteDoesNotMakeTheSongDue() {
+        details = complete().copy(cover = null)
+        searches += SearchResult.Answer(Choice.Match(identity))
+        fronts["g"] = FrontResult.Found(front)
+        extras.written(song, stamp, after, find() as ExtrasFound.Write)
+        // The index read the file again after the write.
+        indexed(TestRows.complete(1).copy(uri = song.uri, stamp = after))
+        assertTrue(extras.due().isEmpty())
     }
 }

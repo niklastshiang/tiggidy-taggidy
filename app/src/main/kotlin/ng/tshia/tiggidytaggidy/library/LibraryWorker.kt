@@ -129,6 +129,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     private val mediaSource by lazy { MediaStoreSource(context) }
     private val memory by lazy { PipelineMemory(database) }
     private val indexer by lazy { songIndexer(context) }
+    private val extras by lazy { tagsAndCover(context, database, queue) }
     private val pipeline by lazy {
         val lrclib = LrclibClient(HttpLrclibHttp())
         Pipeline(
@@ -140,7 +141,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             memory,
             lyricsWanted = { settingsStore(context).lyricsWanted },
             checkWanted = { settingsStore(context).checkLyrics },
-            extras = tagsAndCover(context, database, queue),
+            extras = extras,
         )
     }
     private val afterRun by lazy { alignmentStep(context, memory) }
@@ -180,6 +181,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
                 { readBatteryPercent(context) },
                 { memory.takeBackAttempt(it.uri) },
                 { UndoSteps(database).nextRun() },
+                extras::due,
             )
         }
         return LibraryWorker(

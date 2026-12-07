@@ -335,6 +335,11 @@ fn a_listing_without_a_front_image_has_none_marked_front() {
 fn a_body_that_is_not_a_listing_is_an_error() {
     assert!(parse_listing("404\n").is_err());
     assert!(parse_listing(r#"{"release":"x"}"#).is_err());
+    let error = parse_listing("404\n").expect_err("no listing");
+    assert!(
+        error.to_string().starts_with("unusable answer: "),
+        "{error}"
+    );
 }
 
 // The album a song belongs to (rule 4).

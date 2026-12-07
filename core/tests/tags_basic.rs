@@ -110,6 +110,54 @@ fn a_blank_field_is_filled() {
     assert_eq!(written.tags.title.as_deref(), Some("Bohemian Rhapsody"));
 }
 
+/// The track number's own text after the write, for an MP3 and a FLAC that had `before`.
+fn track_texts(before: &str) -> [(&'static str, Option<String>); 2] {
+    // As it stands in the file: lofty otherwise splits "7/12" into a number and a total.
+    let options = ParseOptions::new().implicit_conversions(false);
+    let mp3 = write(v23_with(&[("TRCK", &support::text_body(before))]), &all());
+    let mp3 = MpegFile::read_from(&mut Cursor::new(mp3), options).expect("reads");
+    let comment = format!("TRACKNUMBER={before}");
+    let comments = support::vorbis_comments(b"v", &[comment.as_bytes()]);
+    let flac = write(support::flac_with_blocks(&[(4, &comments)]), &all());
+    let flac = FlacFile::read_from(&mut Cursor::new(flac), options).expect("reads");
+    [
+        (
+            "mp3",
+            mp3.id3v2()
+                .and_then(|tag| tag.get_text(&lofty::id3::v2::FrameId::Valid("TRCK".into())))
+                .map(str::to_owned),
+        ),
+        (
+            "flac",
+            flac.vorbis_comments()
+                .and_then(|tag| tag.get("TRACKNUMBER"))
+                .map(str::to_owned),
+        ),
+    ]
+}
+
+#[test]
+fn a_track_number_that_is_there_keeps_its_value() {
+    // "A1" is a record's side and track: no number, but not empty either.
+    for before in ["7", "7/12", "A1"] {
+        for (name, after) in track_texts(before) {
+            assert_eq!(after.as_deref(), Some(before), "{name}");
+        }
+    }
+}
+
+#[test]
+fn a_track_number_of_zero_or_blank_is_filled() {
+    for before in ["0", "00", " "] {
+        for (name, after) in track_texts(before) {
+            assert_eq!(after.as_deref(), Some("11"), "{name}, {before:?}");
+        }
+    }
+    // An MP3 keeps the total that stands in the same field.
+    let [(_, mp3), _] = track_texts("0/12");
+    assert_eq!(mp3.as_deref(), Some("11/12"));
+}
+
 #[test]
 fn the_vorbis_keys_are_the_usual_ones() {
     let written = write(support::flac(), &all());

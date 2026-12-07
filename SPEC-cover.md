@@ -152,6 +152,9 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
     song's stamp is as in SPEC-identify rule 8; a test shows that the app's own cover write does
     not make the song be worked on again, and one that it does make the album's other songs be
     worked on (rule 4, a deliberate step of the job, not a reaction to the stamp).
+    The alignment service's write moves it too, so a cover the owner chose stays theirs (13). An
+    undo does not: what is remembered is of the cover that was taken back ("Cover replaced"), and
+    the job leaves the song alone anyway (SPEC-undo 9).
 
 ### The swipe (song view)
 

@@ -171,6 +171,10 @@ class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): 
    stamp `WriteOutcome.after` names, it does not start over), another app, the user (it starts
    over). A test shows that the app's own write of the basic tags does not make the song be
    identified again.
+   Every write of the app moves the memory: the job's, the alignment service's, the owner's on
+   leaving, and an undo (pipeline-20, 2026-12-07, found on the phone: the undo and the service
+   left it behind. A song whose wrong cover was just taken back read "not recognised" and had no
+   archive covers to swipe to, and an aligned song would have been searched again).
 9. **Errors:** a network failure or an answer that does not parse ends the run for now
    (`NOT_READY`), nothing is remembered; a song whose audio cannot be decoded for the
    fingerprint is searched by text only.
@@ -188,6 +192,15 @@ class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): 
   basic tag is filled only while its item is on the bar; with lyrics off the bar the basic tags
   and the cover are still worked on, without a lookup, and a song with none of the job's items on
   the bar is not opened (pipeline-15, 2026-12-06).
+  **Which done songs are worked on again** (pipeline-19, 2026-12-07; SPEC-library, "A done song with
+  more to do"): those whose row in the index, with the memories for its stamp, shows work that is
+  due: the cover is on the bar and nothing is remembered of it, or none was found and its 30 days
+  are over (SPEC-cover 4); or a basic tag on the bar is empty and the song was never searched,
+  or not found and its 7 or 30 days are over (rule 8). Who makes a song due: an update from a
+  release without `identify` and `cover`, an item put on the bar, the days passing, the AcoustID
+  key (rule 8), a file changed from outside. Not the app's own write: the memories go along with
+  the stamp, and the index reads the file again (tested). A song taken back may be queued again,
+  but the job leaves it alone as before (SPEC-undo 9).
 - **`audio`:** `decode_head(reader, hint, seconds)`, `decode_source` that stops once the first
   `seconds` are read (identify-9: the fingerprint needs 120 s, not the whole song); the duration
   AcoustID is asked with is the file's, from its tags' properties.
