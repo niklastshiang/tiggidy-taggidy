@@ -69,6 +69,10 @@ class ListStateBuilder(
 
         val lines = checked.associate { (song, view) -> song.uri to lyricsOf(song, view, input) }
 
+        val rows = checked.associate { (song, view) ->
+            song.uri to row(song, view, lines.getValue(song.uri))
+        }
+
         fun groups(
             songs: List<Pair<IndexedSong, BarView>>,
             new: Boolean = false,
@@ -86,7 +90,7 @@ class ListStateBuilder(
                     } else {
                         SongGroup(
                             label,
-                            shown.map { (song, view) -> row(song, view, lines.getValue(song.uri)) },
+                            shown.map { (song, _) -> rows.getValue(song.uri) },
                             members.size,
                             large = new && label.isCurrent(today),
                         )
@@ -115,6 +119,10 @@ class ListStateBuilder(
             storageShort = input.storageShort,
             lastRunSongs = input.lastRunSongs,
             lastRunResult = input.lastRunResult,
+            songs =
+                checked
+                    .filter { !input.onlyMissing || !it.second.meets }
+                    .map { (song, _) -> ListedSong(rows.getValue(song.uri), searchedText(song)) },
             existing =
                 ExistingPart(
                     input.existingFolded,

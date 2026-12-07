@@ -108,6 +108,9 @@ class ListController(
         scope.launch { coverChanges.drop(1).collect { reload() } }
     }
 
+    /** The list's search; it works on the [state] there is and reads nothing. */
+    val search = ListSearch()
+
     /** Builds the state again, soon. */
     fun reload() {
         requests.trySend(Unit)

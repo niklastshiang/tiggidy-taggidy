@@ -86,6 +86,10 @@ data class ListState(
     val lastRunResult: LastRunResult? = null,
     /** What became of the last cover the owner chose in a song's view (SPEC-cover 13). */
     val coverChange: CoverChangeNote? = null,
+    /**
+     * Every song the filter lets through, new and existing, in the list's order: for the search.
+     */
+    val songs: List<ListedSong> = emptyList(),
 )
 
 /** [takenBack] songs are what they were before the last run, [not] could not be taken back. */

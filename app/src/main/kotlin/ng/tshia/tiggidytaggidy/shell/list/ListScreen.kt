@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.list
 
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
@@ -27,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -58,7 +61,8 @@ import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
  * the progress card, the groups of new songs and the existing songs (folded to one card, or
  * unfolded). Stateless: [state] says what to draw, the callbacks say what the user did;
  * [thumbnails] loads a row's small cover (off the main thread). Only the rows on screen are
- * composed.
+ * composed. As long as a word is typed in [search] the hits stand in place of the list, whose place
+ * is kept.
  */
 @Composable
 fun ListScreen(
@@ -74,6 +78,7 @@ fun ListScreen(
     modifier: Modifier = Modifier,
     onTakeBackLastRun: () -> Unit = {},
     onTop: Boolean = true,
+    search: ListSearch = remember { ListSearch() },
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
     var syncing by remember { mutableStateOf(false) }
@@ -100,38 +105,23 @@ fun ListScreen(
     }
     explained?.let { MarksDialog(it.title, it.marks) { explained = null } }
     Column(modifier.fillMaxSize()) {
-        Row(
-            Modifier.padding(start = 20.dp, end = 8.dp, top = 16.dp),
-            verticalAlignment = Alignment.Top,
-        ) {
-            HeroText(stringResource(R.string.list_title), Modifier.weight(1f))
-            if (state.lastRunSongs > 0) {
-                IconButton(onClick = { takingBack = true }) {
-                    Icon(
-                        painterResource(R.drawable.ic_undo),
-                        contentDescription = stringResource(R.string.last_run_button),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            } else {
-                // The button's place is kept, so that the title does not break differently
-                // when the button comes and goes.
-                Spacer(Modifier.size(48.dp))
-            }
-            IconButton(onClick = { syncing = true }) {
-                Icon(
-                    painterResource(R.drawable.ic_sync),
-                    contentDescription = stringResource(R.string.sync_button),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            IconButton(onClick = onOpenSettings) {
-                Icon(
-                    painterResource(R.drawable.ic_settings),
-                    contentDescription = stringResource(R.string.title_settings),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+        var opening by remember { mutableStateOf(false) }
+        val field = search.input
+        if (field == null) {
+            TopBar(
+                lastRun = state.lastRunSongs > 0,
+                onTakeBack = { takingBack = true },
+                onSearch = {
+                    opening = true
+                    search.open()
+                },
+                onSync = { syncing = true },
+                onOpenSettings = onOpenSettings,
+            )
+        } else {
+            SearchField(field, focused = opening, onClose = search::close)
+            SideEffect { opening = false }
+            BackHandler(enabled = onTop, onBack = search::close)
         }
         // Rows move to their new place only when the owner changed what is listed (14); a
         // rebuild from the background just places them (7). "Just places" is a snap and not "no
@@ -172,6 +162,24 @@ fun ListScreen(
                 list.scrollToItem(0)
             }
         }
+        val typed = search.typed.orEmpty()
+        val hits = remember(state.songs, typed) { state.songs.matching(typed) }
+        if (hits != null) {
+            val focus = LocalFocusManager.current
+            SearchHits(
+                typed,
+                hits,
+                state.onlyMissing,
+                thumbnails,
+                onOpenSong = {
+                    // The keyboard goes with the search, not into the song's view.
+                    focus.clearFocus()
+                    onOpenSong(it)
+                },
+                onMarks = { explained = it },
+            )
+            return@Column
+        }
         LazyColumn(Modifier.fillMaxSize(), state = list) {
             item(key = "head") {
                 Column(Modifier.animateItem(null, placement, null)) {
@@ -191,6 +199,57 @@ fun ListScreen(
                 explained = it
             }
             item(key = "end") { Spacer(Modifier.height(16.dp)) }
+        }
+    }
+}
+
+/** The title and the buttons; [lastRun] says whether there is a run to take back. */
+@Composable
+private fun TopBar(
+    lastRun: Boolean,
+    onTakeBack: () -> Unit,
+    onSearch: () -> Unit,
+    onSync: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    Row(
+        Modifier.padding(start = 20.dp, end = 8.dp, top = 16.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        HeroText(stringResource(R.string.list_title), Modifier.weight(1f))
+        if (lastRun) {
+            IconButton(onClick = onTakeBack) {
+                Icon(
+                    painterResource(R.drawable.ic_undo),
+                    contentDescription = stringResource(R.string.last_run_button),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            // The button's place is kept, so that the title does not break differently
+            // when the button comes and goes.
+            Spacer(Modifier.size(48.dp))
+        }
+        IconButton(onClick = onSearch) {
+            Icon(
+                painterResource(R.drawable.ic_search),
+                contentDescription = stringResource(R.string.search_button),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        IconButton(onClick = onSync) {
+            Icon(
+                painterResource(R.drawable.ic_sync),
+                contentDescription = stringResource(R.string.sync_button),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        IconButton(onClick = onOpenSettings) {
+            Icon(
+                painterResource(R.drawable.ic_settings),
+                contentDescription = stringResource(R.string.title_settings),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

@@ -1,7 +1,7 @@
 # Delta spec: long list — search, folding, A–Z
 
 Status: approved by the owner on 2026-12-07 ("Ja, freigegeben"), with Claude's choices below.
-Nothing is built. Intent: `docs/intent/release-4.md`
+Built: app-shell-44 (2026-12-07). Intent: `docs/intent/release-4.md`
 (confirmed by the owner on 2026-12-07). Release 4.
 
 Changes the shipped module `app-shell` (SPEC-app-shell, "The list", whose "Out of Scope" named
@@ -16,13 +16,15 @@ filter, the notices, the progress card. The list holds some 730 songs on the own
    row shows it then). Every word typed must occur in one of them, in any order, also inside a
    word: "park numb" finds "Numb" by "Linkin Park".
 2. **How it compares:** without case and accents; ß as ss. "beyonce" finds "Beyoncé", "fur" and
-   "für" both find "für".
+   "für" both find "für". Letters with a stroke count as their plain ones (ø, ł, đ), æ and œ as two
+   letters, the Turkish ı as i, every form of the apostrophe as the keyboard's.
 3. **While one types:** the list follows every letter. It searches the songs already read; nothing
    is read again.
 4. **What it shows:** one list of all hits, new and existing songs together, without groups and
    folds, in the order chosen (9), with their number above. Notices and the progress card are
-   hidden as long as something is typed. The filter "Only songs that miss something" holds here
-   too. Without a hit: "No song matches “<text>”", and with the filter on that it is on.
+   hidden as long as a word is typed; blanks alone search for nothing. The filter "Only songs that
+   miss something" holds here too. Without a hit: "No song matches “<text>”", and with the filter
+   on that it is on.
 5. **Opening and closing:** a search button in the top bar opens the field and the keyboard. Back
    or the cross closes it and the list is where it was. The text stays when a song is opened from
    the hits and left again, and when the screen is built again; a new start of the app begins

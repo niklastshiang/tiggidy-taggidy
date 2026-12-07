@@ -531,4 +531,30 @@ class ListStateBuilderTest {
             large(Grouping.MONTH),
         )
     }
+
+    @Test
+    fun theSearchGetsNewAndExistingSongsTogetherNewestFirst() {
+        val songs =
+            listOf(
+                TestRows.complete(1, at("2026-11-20")),
+                TestRows.bare(2, at("2026-12-02"), Origin.BACKLOG),
+                TestRows.bare(3, at("2026-11-26")),
+            )
+        fun ids(state: ListState) = state.songs.map { it.row.uri.lastPathSegment!!.toInt() }
+        // Also while the existing songs are folded away.
+        val state = builder.build(input(songs, folded = true))
+        assertEquals(listOf(2, 3, 1), ids(state))
+        assertEquals(state.newSongs.flatMap { it.rows }, state.songs.map { it.row }.drop(1))
+        assertEquals(listOf(2, 3), ids(build(songs, onlyMissing = true)))
+    }
+
+    @Test
+    fun theSearchLooksIntoTitleArtistAlbumAndTheFileNameOfASongWithoutATitle() {
+        val state = build(listOf(TestRows.complete(1), TestRows.bare(2)))
+        fun hits(typed: String) =
+            state.songs.matching(typed)!!.map { it.uri.lastPathSegment!!.toInt() }
+        assertEquals(listOf(1), hits("title artist album"))
+        assertEquals(listOf(2), hits("file2"))
+        assertEquals(emptyList<Int>(), hits("file1"))
+    }
 }

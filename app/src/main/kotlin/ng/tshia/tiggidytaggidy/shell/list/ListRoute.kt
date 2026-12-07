@@ -63,6 +63,8 @@ fun ListRoute(
             onStartSync = controller::startSync,
             modifier = modifier,
             onTakeBackLastRun = controller::takeBackLastRun,
+            onTop = onTop,
+            search = controller.search,
         )
     }
 }

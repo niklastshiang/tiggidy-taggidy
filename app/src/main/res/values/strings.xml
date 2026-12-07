@@ -121,6 +121,13 @@
     <string name="list_progress_label">Aligning lyrics</string>
     <string name="list_progress_count">%1$d/%2$d</string>
 
+    <!-- The search in the list -->
+    <string name="search_button">Search</string>
+    <string name="search_hint">Title, artist or album</string>
+    <string name="search_close">Close the search</string>
+    <string name="search_none">No song matches “%1$s”</string>
+    <string name="search_none_filter">“%1$s” is on, so songs that meet the bar are not searched.</string>
+
     <!-- Notices on the list: a title and one line per requirement -->
     <string name="notice_music_title">Music access needed</string>
     <string name="notice_music_text">Without it the app cannot see your songs.</string>

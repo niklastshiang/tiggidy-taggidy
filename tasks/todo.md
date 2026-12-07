@@ -16,6 +16,11 @@ is written here as it is done.
       loaded model in the settings. It counts as still after 2.5 readings without a new byte: with
       exactly two it stopped waving between readings that came on time. The settings' row keeps its
       "Download" button next to the bar; the drawing leaves it out, the spec does not say so.
+- [x] app-shell-44 (2026-12-07): the search. The songs are folded for comparing when the list is
+      built, so a letter typed only compares; the open field's text lives in the list's controller
+      (`ListSearch`), not in the screen's saved state, which Android may write to disk. Found on
+      the way: `ListRoute` did not tell the screen whether it is on top, so a song that became done
+      under another screen spent its highlight unseen; it does now.
 
 ## Release 3: identify and cover (SPEC-identify.md, SPEC-cover.md)
 

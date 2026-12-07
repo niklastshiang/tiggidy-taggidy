@@ -43,7 +43,7 @@ before phase 5, and nothing else waits for it.
       the setup's model step and the settings' model rows (SPEC-download-progress 1–8). Size: S
 
 ### Phase 2: the long list
-- [ ] app-shell-44: the search: matching (1, 2), the state (3, 4), the field in the top bar, what is
+- [x] app-shell-44: the search: matching (1, 2), the state (3, 4), the field in the top bar, what is
       kept and what is not (5). Size: M
 - [ ] app-shell-45: complete groups fold when the list comes to the front (6–8); no event folds one
       while it is looked at. Size: M

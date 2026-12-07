@@ -121,6 +121,13 @@
     <string name="list_progress_label">Songtexte synchronisieren</string>
     <string name="list_progress_count">%1$d/%2$d</string>
 
+    <!-- The search in the list -->
+    <string name="search_button">Suchen</string>
+    <string name="search_hint">Titel, Künstler oder Album</string>
+    <string name="search_close">Suche schließen</string>
+    <string name="search_none">Kein Song passt zu „%1$s“</string>
+    <string name="search_none_filter">„%1$s“ ist an, deshalb werden Songs, die die Messlatte erfüllen, nicht durchsucht.</string>
+
     <!-- Notices on the list: a title and one line per requirement -->
     <string name="notice_music_title">Zugriff auf Musik nötig</string>
     <string name="notice_music_text">Ohne ihn sieht die App deine Songs nicht.</string>

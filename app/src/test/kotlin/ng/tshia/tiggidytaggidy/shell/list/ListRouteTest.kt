@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.core.app.ActivityOptionsCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -60,6 +61,7 @@ class ListRouteTest {
     private val asked = mutableListOf<String>()
     private val opened = mutableListOf<Uri>()
     private var settings = 0
+    private var reads = 0
     private var steps =
         listOf(
             StepStatus(SetupStep.READ_MEDIA_AUDIO, false, Fix.RequestPermission("p.music")),
@@ -87,7 +89,10 @@ class ListRouteTest {
             io = Dispatchers.Unconfined,
             sources =
                 ListSources(
-                    songs = { listOf(TestRows.complete(1), TestRows.bare(2)) },
+                    songs = {
+                        reads++
+                        listOf(TestRows.complete(1), TestRows.bare(2))
+                    },
                     queued = { emptySet() },
                     settings = { SettingsSnapshot() },
                     steps = { steps },
@@ -270,5 +275,18 @@ class ListRouteTest {
             Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
             shadowOf(compose.activity).nextStartedActivity.action,
         )
+    }
+
+    @Test
+    fun theSearchReadsNothingAgainAndItsTextOutlivesTheScreen() {
+        show()
+        compose.onNodeWithContentDescription("Search").performClick()
+        compose.waitForIdle()
+        val before = reads
+        compose.onNodeWithContentDescription("Title, artist or album").performTextInput("title")
+        compose.onNodeWithText("1 song").assertExists()
+        compose.onNodeWithText("Title 1").assertExists()
+        assertEquals(before, reads)
+        assertEquals("title", controller.search.typed)
     }
 }
