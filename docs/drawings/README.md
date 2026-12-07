@@ -42,3 +42,12 @@ view's colours follow the cover shown while swiping.
 
 Each takes `dark` for the dark scheme (the canvas shows both rows). The covers are plain tiles,
 the song is the earlier drawings' sample, every text a first wording in English.
+
+### Licences (`release3/licences/`)
+
+Copied from the private design canvas (https://claude.ai/artifact/H4yCrQvUCECTVW8TEaNZiK) on
+2026-12-07; approved the same day ("Ja, so bauen"). As built, the Android libraries are one row per
+group (`androidx.activity`), not one per artifact. `Main.dc.html` is the end of the settings with the new section
+"About", `Licences.dc.html` the list (the libraries are a sample of the real ones),
+`LicenceText.dc.html` one library with its text, `NoText.dc.html` one that publishes none.
+

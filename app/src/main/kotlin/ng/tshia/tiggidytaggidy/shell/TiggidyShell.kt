@@ -53,7 +53,7 @@ private class BackJobs {
 }
 
 /**
- * The frame of the four destinations ([flight] is the cover's way between the list and a song): the
+ * The frame of the destinations ([flight] is the cover's way between the list and a song): the
  * system's back gesture (predictive back) pops [navigator]'s stack, and every destination sits
  * inside the safe area, so nothing is drawn under the status bar, the navigation bar, the display
  * cutout or the keyboard.
@@ -71,7 +71,8 @@ private class BackJobs {
  * same frame; cancelled, it settles back in [SETTLE_MILLIS]. A back that is no gesture (the back
  * button, an in-app arrow calling the activity's back dispatcher) takes the same exit. [setup]
  * draws the setup, [list] the list, [song] a song and [settings] the settings; each is given
- * whether it is on top.
+ * whether it is on top. [licences] and [licence] draw the list of licences and one of them, which
+ * do nothing when they come to the front.
  */
 @Composable
 fun TiggidyShell(
@@ -83,6 +84,8 @@ fun TiggidyShell(
     flight: CoverFlight = remember { CoverFlight() },
     /** A song's view is left by back (not by the app going to the background, SPEC-cover 13). */
     onLeave: (Destination.Song) -> Unit = {},
+    licences: @Composable () -> Unit = {},
+    licence: @Composable (Destination.Licence) -> Unit = {},
 ) {
     val motion = remember { BackMotion() }
     val jobs = remember { BackJobs() }
@@ -143,7 +146,16 @@ fun TiggidyShell(
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         CompositionLocalProvider(LocalCoverFlight provides flight) {
-            Screens(navigator, motion, flight, states, keys, setup, list, song, settings)
+            Screens(navigator, motion, flight, states, keys) { destination, onTop ->
+                when (destination) {
+                    Destination.Setup -> setup(onTop)
+                    Destination.List -> list(onTop)
+                    is Destination.Song -> song(destination, onTop)
+                    Destination.Settings -> settings(onTop)
+                    Destination.Licences -> licences()
+                    is Destination.Licence -> licence(destination)
+                }
+            }
         }
     }
 }
@@ -156,10 +168,7 @@ private fun Screens(
     flight: CoverFlight,
     states: SaveableStateHolder,
     keys: List<String>,
-    setup: @Composable (onTop: Boolean) -> Unit,
-    list: @Composable (onTop: Boolean) -> Unit,
-    song: @Composable (Destination.Song, onTop: Boolean) -> Unit,
-    settings: @Composable (onTop: Boolean) -> Unit,
+    screen: @Composable (Destination, onTop: Boolean) -> Unit,
 ) {
     val entries = navigator.entries
     Box(Modifier.fillMaxSize()) {
@@ -168,12 +177,7 @@ private fun Screens(
                 val onTop = index == entries.lastIndex
                 Layer(motion, flight, onTop, underStatusBar = entries[index] is Destination.Song) {
                     states.SaveableStateProvider(keys[index]) {
-                        when (val destination = entries[index]) {
-                            Destination.Setup -> setup(onTop)
-                            Destination.List -> list(onTop)
-                            is Destination.Song -> song(destination, onTop)
-                            Destination.Settings -> settings(onTop)
-                        }
+                        screen(entries[index], onTop)
                     }
                 }
             }

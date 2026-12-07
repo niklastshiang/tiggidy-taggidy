@@ -10,6 +10,9 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewModelScope
 import ng.tshia.tiggidytaggidy.shell.Destination
 import ng.tshia.tiggidytaggidy.shell.TiggidyShell
+import ng.tshia.tiggidytaggidy.shell.licences.LicenceRoute
+import ng.tshia.tiggidytaggidy.shell.licences.LicencesRoute
+import ng.tshia.tiggidytaggidy.shell.licences.licenceSource
 import ng.tshia.tiggidytaggidy.shell.list.ListRoute
 import ng.tshia.tiggidytaggidy.shell.list.ListViewModel
 import ng.tshia.tiggidytaggidy.shell.list.thumbnailLoader
@@ -25,7 +28,7 @@ import ng.tshia.tiggidytaggidy.shell.song.SongViewModel
 import ng.tshia.tiggidytaggidy.shell.startDestination
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 
-/** The one activity: the theme, edge to edge, and the shell with its four destinations. */
+/** The one activity: the theme, edge to edge, and the shell with its destinations. */
 class MainActivity : ComponentActivity() {
     private val setup: SetupViewModel by viewModels()
     private val list: ListViewModel by viewModels()
@@ -36,6 +39,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val thumbnails = thumbnailLoader(this)
+        val texts = licenceSource(this)
         val backs = onBackPressedDispatcher
         val start = startDestination(setupStore(this).finished)
         setContent {
@@ -75,8 +79,17 @@ class MainActivity : ComponentActivity() {
                             settings.controller,
                             onBack = backs::onBackPressed,
                             onTop = onTop,
+                            onLicences = { navigator.open(Destination.Licences) },
                         )
                     },
+                    licences = {
+                        LicencesRoute(
+                            texts,
+                            onBack = backs::onBackPressed,
+                            onOpen = { navigator.open(Destination.Licence(it)) },
+                        )
+                    },
+                    licence = { LicenceRoute(texts, it.id, onBack = backs::onBackPressed) },
                 )
             }
         }

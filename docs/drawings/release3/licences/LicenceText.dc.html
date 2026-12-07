@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The licence of rustfft</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..900&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 412px; height: 1040px; box-sizing: border-box; display: flex; flex-direction: column; background: {{c.bg}}; color: {{c.on}}; font-family: 'Roboto Flex', Roboto, system-ui, sans-serif; padding: 44px 12px 32px 12px">
+  <div style="display: flex; align-items: center; gap: 14px; padding: 12px 0 10px 0">
+    <a href="Licences.dc.html" aria-label="Back" style="width: 56px; height: 56px; flex: none; border-radius: 28px; background: {{c.cont}}; color: {{c.on}}; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 36px; line-height: 42px; font-weight: 800; letter-spacing: -1px; color: {{c.prim}}">rustfft</h1>
+  </div>
+  <p style="margin: 4px 8px 8px 8px; font-size: 14px; line-height: 20px; color: {{c.onVar}}">6.4.1 · MIT</p>
+  <a href="https://github.com/ejmahler/RustFFT" style="align-self: flex-start; min-height: 48px; margin: 4px 0 8px 0; padding: 0 20px; border-radius: 24px; background: {{c.primC}}; color: {{c.onPrimC}}; text-decoration: none; display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 20px; font-weight: 650">Project page
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>
+  </a>
+  <div style="padding: 20px; border-radius: 28px; background: {{c.cont}}; display: flex; flex-direction: column; gap: 14px">
+    <p style="margin: 0; font-size: 14px; line-height: 21px">Copyright (c) 2015 The RustFFT Developers</p>
+    <p style="margin: 0; font-size: 14px; line-height: 21px">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the &quot;Software&quot;), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
+    <p style="margin: 0; font-size: 14px; line-height: 21px">The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</p>
+    <p style="margin: 0; font-size: 14px; line-height: 21px">THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":412,"height":1040}}'>
+class Component extends DCLogic {
+  pal(d) {
+    return d
+      ? { bg: '#141318', cont: '#201F25', on: '#E5E1E9', onVar: '#C9C5D0', prim: '#C6BFFF', primC: '#44399F', onPrimC: '#E4DFFF' }
+      : { bg: '#FCF8FF', cont: '#F0ECF9', on: '#1C1B21', onVar: '#48464F', prim: '#5B4AB8', primC: '#E4DFFF', onPrimC: '#2A1C85' };
+  }
+  renderVals() { return { c: this.pal(this.props.dark ?? false) }; }
+}
+</script>
+</body>
+</html>

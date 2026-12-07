@@ -151,6 +151,22 @@ missing item of the bar is marked as in the list. "Retry" shows for a song whose
   (owner, 2026-12-03)
   (owner, 2026-12-02: one button, since the alignment needs both).
 - **Setup:** the list of requirements with their state, to fix one later.
+- **About: Licences** (owner, 2026-12-07, drawn in `docs/drawings/release3/licences/`): the last
+  section has one row, "Licences" ("The app, its libraries and the lyrics models"), which opens a
+  screen of its own:
+  - **This app:** "GPL-3.0-or-later" with the copyright; a tap shows the text of `LICENSE`.
+  - **Lyrics models:** the two models and their licences, as the consent names them (ADR 0004).
+  - **Libraries:** everything built into the app, from A to Z, with version and licence; a tap
+    shows the project's page as a link and the full licence text. A library under several
+    licences to choose from is listed under the one the app takes (MIT first). The Rust crates
+    are the ones `cargo tree` links for the phone; the Android libraries are the release build's,
+    one row per group (`androidx.compose.ui`), since their parts share licence and version; and
+    the Rust standard library. ONNX Runtime shows its third-party notices below its licence.
+  - A library that publishes no licence text (`rusty-chromaprint`) says so and what it declares.
+  - The texts are in the APK (`assets/licences/`), so the screen needs no network.
+    `scripts/licences.py` writes them from the crates themselves and from `scripts/licences/`
+    (the texts a package does not carry, each with its source); the checks run it with `--check`,
+    so a library that is added, updated or removed without its text turns them red.
 
 ## Rules (tested)
 
@@ -259,7 +275,7 @@ Written after the decisions below, each as its own document:
 
 Kotlin, Jetpack Compose (BOM 2026.11.01, material3 1.5.0), `activity-compose` (`BackHandler`,
 predictive back), SQLite as `library` uses it, `SharedPreferences` for settings. **No new
-dependency:** navigation between the four screens is a small state holder with the back stack in a
+dependency:** navigation between the screens is a small state holder with the back stack in a
 `rememberSaveable` list (no navigation library); the cover is decoded with `BitmapFactory` from
 the bytes Rust returns (no image library).
 
@@ -278,6 +294,8 @@ scripts/run.sh               # build, install on the phone, start
 app/src/main/kotlin/ng/tshia/tiggidytaggidy/shell/      screens, navigation, theme
 app/src/main/kotlin/ng/tshia/tiggidytaggidy/shell/index/ the index table, scan, refresh
 app/src/main/kotlin/ng/tshia/tiggidytaggidy/shell/settings/ settings and their effects
+app/src/main/kotlin/ng/tshia/tiggidytaggidy/shell/licences/ the licences and their texts
+app/src/main/assets/licences/                            written by scripts/licences.py
 app/src/main/res/values/, values-de/                     strings (decision 7)
 core/src/tags/bar.rs, core/src/quality/                   the Rust side (delta specs)
 ```

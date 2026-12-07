@@ -104,6 +104,7 @@ class SettingsScreenTest {
         )
 
     private var undoDeletes = 0
+    private var licences = 0
 
     private fun show(state: SettingsState, dark: Boolean = false) {
         compose.setContent {
@@ -123,6 +124,7 @@ class SettingsScreenTest {
                     onDeleteModels = { deletes++ },
                     onFix = { fixed += it },
                     onDeleteUndo = { undoDeletes++ },
+                    onLicences = { licences++ },
                 )
             }
         }
@@ -165,6 +167,17 @@ class SettingsScreenTest {
         compose.onNodeWithText("More exact than “Electronic” · shown only").assertExists()
         compose.onNodeWithText("Looked up, or timed on the phone").assertExists()
         compose.onNodeWithText("Low quality does not meet the bar").assertExists()
+    }
+
+    @Test
+    fun theLastRowOpensTheLicences() {
+        show(state())
+        compose.onNodeWithText("About").assertExists()
+        compose
+            .onNodeWithText("The app, its libraries and the lyrics models")
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
+        assertEquals(1, licences)
     }
 
     @Test

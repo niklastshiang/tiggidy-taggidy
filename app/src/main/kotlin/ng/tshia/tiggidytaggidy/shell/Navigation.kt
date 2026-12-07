@@ -8,7 +8,7 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.core.net.toUri
 
-/** The four places the app has (SPEC-app-shell, *Screens*). */
+/** The places the app has (SPEC-app-shell, *Screens*). */
 sealed interface Destination {
     /** The first setup. */
     data object Setup : Destination
@@ -21,6 +21,12 @@ sealed interface Destination {
 
     /** The settings. */
     data object Settings : Destination
+
+    /** The licences of the app and everything in it. */
+    data object Licences : Destination
+
+    /** One licence, by its id (`LicenceSource`). */
+    data class Licence(val id: String) : Destination
 }
 
 /** The destination the app starts at: the setup until it is finished, then the list. */
@@ -77,6 +83,8 @@ class Navigator(start: List<Destination>) {
         private const val LIST = "list"
         private const val SETTINGS = "settings"
         private const val SONG = "song:"
+        private const val LICENCES = "licences"
+        private const val LICENCE = "licence:"
 
         private fun encode(destination: Destination): String =
             when (destination) {
@@ -84,6 +92,8 @@ class Navigator(start: List<Destination>) {
                 Destination.List -> LIST
                 Destination.Settings -> SETTINGS
                 is Destination.Song -> SONG + destination.uri
+                Destination.Licences -> LICENCES
+                is Destination.Licence -> LICENCE + destination.id
             }
 
         private fun decode(text: String): Destination =
@@ -91,6 +101,8 @@ class Navigator(start: List<Destination>) {
                 text == SETUP -> Destination.Setup
                 text == SETTINGS -> Destination.Settings
                 text.startsWith(SONG) -> Destination.Song(text.removePrefix(SONG).toUri())
+                text == LICENCES -> Destination.Licences
+                text.startsWith(LICENCE) -> Destination.Licence(text.removePrefix(LICENCE))
                 else -> Destination.List
             }
 

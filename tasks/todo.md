@@ -17,8 +17,16 @@ order there; what each task found is written here as it is done.
       decoding as from `fpcalc` (18 the same top recording, 2 found by neither); our scores are
       lower by at most 0.016, the lowest 0.964. No AAC file in the owner's music (the one `.m4a`
       holds Opus): one goes into the real-files check before the release.
-- [ ] Before release 3: `rusty-chromaprint` has no licence file, only `license = "MIT"` in its
+- [x] Before release 3: `rusty-chromaprint` has no licence file, only `license = "MIT"` in its
       `Cargo.toml`: the app's notices name the crate, its repository and that declaration.
+      2026-12-07: the README's `> LICENSE` names them. The app showed no
+      notices: release 2's APK holds seven licence texts that came with Android libraries
+      (`unzip -l`), none of the 74 Rust crates in the core, most of them MIT or Apache-2.0,
+      which ask for their text to be passed on; release 1 was built the same way. The repository
+      is private so far (2026-12-07): needed at the latest before it is made public. Drawn for
+      the owner, approved ("Ja, so bauen") and built on 2026-12-07: Settings, "About", "Licences"
+      (SPEC-app-shell), written by `scripts/licences.py`, held by the `task` tier. Looked at on
+      the emulator in English and German, light and dark; on the phone still to do.
 - [x] identify-9 (2026-12-06), three commits. The core: `fingerprint(fd)` over `decode_head`
       (the first 120 s only), equal to `fpcalc`'s compression to the byte and under 3 % of its
       bits off over a built song; `parse_acoustid` and `identify_by_fingerprint` over five saved

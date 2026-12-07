@@ -62,6 +62,8 @@ class NavigationTest {
         navigator.open(Destination.List)
         navigator.open(song)
         navigator.open(Destination.Settings)
+        navigator.open(Destination.Licences)
+        navigator.open(Destination.Licence("lofty 0.25.5"))
         val saved = with(Navigator.Saver) { SaverScope { true }.save(navigator) }
         val restored = Navigator.Saver.restore(saved!!)!!
         assertEquals(navigator.entries, restored.entries)

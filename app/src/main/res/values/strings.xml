@@ -448,4 +448,20 @@
     <string name="settings_acoustid_paste_label">Your key</string>
     <string name="settings_acoustid_paste_refused">AcoustID does not accept this key. Check it on acoustid.org.</string>
     <string name="settings_acoustid_paste_save">Save</string>
+
+    <!-- About: the licences of the app, the models and the libraries -->
+    <string name="settings_about_title">About</string>
+    <string name="settings_licences_sub">The app, its libraries and the lyrics models</string>
+    <string name="licences_title">Licences</string>
+    <string name="licences_app">This app</string>
+    <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
+    <string name="licences_models_hint">Not part of the app; downloaded when you agree.</string>
+    <string name="licences_model_mms">CC BY-NC 4.0, non-commercial</string>
+    <string name="licences_model_htdemucs">Code MIT, weights not clear, possibly non-commercial</string>
+    <string name="licences_libraries">Libraries</string>
+    <string name="licences_libraries_hint">Built into the app, from A to Z. Tap one to read its licence.</string>
+    <string name="licences_library_sub">%1$s · %2$s</string>
+    <string name="licences_library_declared">%1$s · %2$s, as declared</string>
+    <string name="licences_page">Project page</string>
+    <string name="licences_no_text">This library publishes no licence text. Its Cargo.toml declares the %1$s licence.</string>
 </resources>

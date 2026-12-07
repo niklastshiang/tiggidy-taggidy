@@ -50,7 +50,10 @@ task() {
   python3 -m unittest discover --quiet -s scripts/tests
   cargo deny --log-level error check licenses bans sources
   cargo llvm-cov --workspace --quiet --fail-under-lines 85 --summary-only
-  ./gradlew --quiet :app:lintDebug :app:testDebugUnitTest :app:koverVerifyDebug :app:assembleDebug
+  ./gradlew --quiet :app:lintDebug :app:testDebugUnitTest :app:koverVerifyDebug :app:assembleDebug \
+    :app:runtimeLibraries
+  # What the app shows under "Licences" is what is built into it.
+  python3 scripts/licences.py --check
 }
 
 full() {

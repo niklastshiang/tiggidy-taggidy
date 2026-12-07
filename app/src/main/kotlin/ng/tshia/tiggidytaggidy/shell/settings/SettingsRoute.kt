@@ -20,7 +20,8 @@ import ng.tshia.tiggidytaggidy.shell.setup.FixLauncher
  * requirements' fixes carried out through [FixLauncher] (the models' consent is part of Download),
  * and the state read again each time the screen comes to the front and every second while the model
  * download runs. [onTop] says whether the screen is the one on top: the shell keeps the previous
- * screen composed under it, and a screen only comes to the front when it is on top.
+ * screen composed under it, and a screen only comes to the front when it is on top. [onLicences]
+ * opens the licences.
  */
 @Composable
 fun SettingsRoute(
@@ -28,6 +29,7 @@ fun SettingsRoute(
     onBack: () -> Unit,
     onTop: Boolean,
     modifier: Modifier = Modifier,
+    onLicences: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val dialog =
@@ -84,6 +86,7 @@ fun SettingsRoute(
                     pasteClosed = controller::pasteClosed,
                     remove = controller::removeAcoustId,
                 ),
+            onLicences = onLicences,
         )
     }
 }

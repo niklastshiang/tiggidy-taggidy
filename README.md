@@ -344,6 +344,12 @@ in the repository and come with their own licences, see [`> MODELS`](#-models). 
 non-commercial use only, and for the Demucs weights that is not clear: whoever downloads them is
 bound by those terms.
 
+**The libraries** built into the app keep their own licences; the checks let no Rust library in
+whose licence does not fit the GPL. The app lists them all with their licence texts under
+*Settings > About > Licences*, without a network. [`rusty-chromaprint`](https://github.com/darksv/rusty-chromaprint),
+which makes the fingerprints for AcoustID, publishes no licence text: it is under MIT, as declared
+in its `Cargo.toml`.
+
 **The lyrics** come from [LRCLIB](https://lrclib.net) and belong to their authors.
 
 ---

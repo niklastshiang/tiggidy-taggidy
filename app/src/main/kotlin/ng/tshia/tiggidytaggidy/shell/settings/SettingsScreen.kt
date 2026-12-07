@@ -22,7 +22,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
@@ -47,7 +46,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -59,7 +57,10 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.nameRes
-import ng.tshia.tiggidytaggidy.shell.parts.HeroText
+import ng.tshia.tiggidytaggidy.shell.parts.LinkRow
+import ng.tshia.tiggidytaggidy.shell.parts.ScreenTop
+import ng.tshia.tiggidytaggidy.shell.parts.Section
+import ng.tshia.tiggidytaggidy.shell.parts.SectionHint
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.setup.texts
@@ -68,10 +69,11 @@ import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 /**
  * The settings as drawn in `docs/drawings/Settings.dc.html`: the bar's switches, the grouping as a
  * connected button group, the colours as a connected button group with the own colour's picker, the
- * work settings with the check interval, the models and the setup's requirements. Stateless: every
- * change is reported at once ([onBar], [onGrouping], …); only the unreleased slider position and
- * the consent and delete dialogs are kept here. [onDownload] is called when the user agreed (at
- * once when [SettingsState.modelsConsented], else after the dialog).
+ * work settings with the check interval, the models, the setup's requirements and the way to the
+ * licences. Stateless: every change is reported at once ([onBar], [onGrouping], …); only the
+ * unreleased slider position and the consent and delete dialogs are kept here. [onDownload] is
+ * called when the user agreed (at once when [SettingsState.modelsConsented], else after the
+ * dialog).
  */
 @Composable
 fun SettingsScreen(
@@ -91,6 +93,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     onDeleteUndo: () -> Unit = {},
     acoustId: AcoustIdActions = AcoustIdActions(),
+    onLicences: () -> Unit = {},
 ) {
     var asking by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
@@ -101,27 +104,9 @@ fun SettingsScreen(
             .verticalScroll(rememberScrollState())
             .padding(start = 12.dp, end = 12.dp, bottom = 32.dp),
     ) {
-        Row(
-            Modifier.padding(vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            IconButton(onClick = onBack, Modifier.size(56.dp)) {
-                Icon(
-                    painterResource(R.drawable.ic_back),
-                    contentDescription = stringResource(R.string.song_back),
-                )
-            }
-            HeroText(stringResource(R.string.title_settings), Modifier.weight(1f))
-        }
+        ScreenTop(stringResource(R.string.title_settings), onBack)
         Section(R.string.settings_bar_title, Modifier.padding(top = 12.dp, bottom = 2.dp))
-        Text(
-            stringResource(R.string.settings_bar_hint),
-            Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 13.sp,
-            lineHeight = 18.sp,
-        )
+        SectionHint(R.string.settings_bar_hint)
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             state.bar.forEachIndexed { index, switch ->
                 SwitchRow(
@@ -232,6 +217,13 @@ fun SettingsScreen(
                 RequirementRow(status, onFix, segmentedShape(index, state.requirements.size))
             }
         }
+        Section(R.string.settings_about_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
+        LinkRow(
+            stringResource(R.string.licences_title),
+            stringResource(R.string.settings_licences_sub),
+            segmentedShape(0, 1),
+            onLicences,
+        )
     }
     if (deletingUndo) {
         val size = Formatter.formatShortFileSize(LocalContext.current, state.undoBytes)
@@ -313,18 +305,6 @@ fun SettingsScreen(
             },
         )
     }
-}
-
-@Composable
-private fun Section(title: Int, modifier: Modifier) {
-    Text(
-        stringResource(title),
-        modifier.padding(horizontal = 8.dp).semantics { heading() },
-        color = MaterialTheme.colorScheme.primary,
-        fontSize = 20.sp,
-        lineHeight = 26.sp,
-        fontWeight = FontWeight(720),
-    )
 }
 
 @Composable

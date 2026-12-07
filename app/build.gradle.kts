@@ -203,6 +203,48 @@ androidComponents {
     }
 }
 
+/** Lists the libraries in the release build, for scripts/licences.py (SPEC-app-shell, *About*). */
+abstract class RuntimeLibraries : DefaultTask() {
+    @get:Input abstract val libraries: SetProperty<String>
+
+    @get:OutputFile abstract val list: RegularFileProperty
+
+    @TaskAction
+    fun write() {
+        list.get().asFile.writeText(libraries.get().sorted().joinToString("") { "$it\n" })
+    }
+}
+
+/** Every module below [root] in the resolved graph, as `group:artifact:version`. */
+fun modulesBelow(root: ResolvedComponentResult): Set<String> {
+    val seen = mutableSetOf<ResolvedComponentResult>()
+    val waiting = ArrayDeque(listOf(root))
+    while (waiting.isNotEmpty()) {
+        val component = waiting.removeFirst()
+        if (seen.add(component)) {
+            component.dependencies.filterIsInstance<ResolvedDependencyResult>().forEach {
+                waiting.add(it.selected)
+            }
+        }
+    }
+    return seen
+        .mapNotNull { it.id as? ModuleComponentIdentifier }
+        .map { "${it.group}:${it.module}:${it.version}" }
+        .toSet()
+}
+
+val runtimeLibraries =
+    tasks.register<RuntimeLibraries>("runtimeLibraries") {
+        list.set(layout.buildDirectory.file("licences/android.txt"))
+    }
+
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        val root = variant.runtimeConfiguration.incoming.resolutionResult.rootComponent
+        runtimeLibraries.configure { libraries.set(root.map(::modulesBelow)) }
+    }
+}
+
 kotlin { compilerOptions { allWarningsAsErrors = true } }
 
 kover {
