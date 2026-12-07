@@ -79,6 +79,7 @@ fun ListScreen(
     onTakeBackLastRun: () -> Unit = {},
     onTop: Boolean = true,
     search: ListSearch = remember { ListSearch() },
+    onToggleGroup: (GroupId) -> Unit = {},
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
     var syncing by remember { mutableStateOf(false) }
@@ -194,8 +195,16 @@ fun ListScreen(
                 }
             }
             val look = RowLook(placement, justDone)
-            newSongs(state, thumbnails, look, onOpenSong) { explained = it }
-            existingSongs(state.existing, thumbnails, look, onOpenSong, byOwner(onToggleExisting)) {
+            val toggle = { id: GroupId -> byOwner { onToggleGroup(id) }() }
+            newSongs(state, thumbnails, look, onOpenSong, toggle) { explained = it }
+            existingSongs(
+                state.existing,
+                thumbnails,
+                look,
+                onOpenSong,
+                byOwner(onToggleExisting),
+                toggle,
+            ) {
                 explained = it
             }
             item(key = "end") { Spacer(Modifier.height(16.dp)) }
@@ -295,12 +304,13 @@ private fun LazyListScope.newSongs(
     thumbnails: ThumbnailLoader,
     look: RowLook,
     onOpenSong: (Uri) -> Unit,
+    onToggleGroup: (GroupId) -> Unit,
     onMarks: (SongRow) -> Unit,
 ) {
     for (group in state.newSongs) {
         item(key = "new:${group.label}") {
             Box(Modifier.animateItem(null, look.placement, null)) {
-                GroupHeader(group, start = 20.dp, end = 20.dp)
+                GroupHeader(group, start = 20.dp, end = 20.dp, onToggleGroup)
             }
         }
         if (group.large) {
@@ -343,10 +353,13 @@ private fun LazyListScope.existingSongs(
     look: RowLook,
     onOpenSong: (Uri) -> Unit,
     onToggle: () -> Unit,
+    onToggleGroup: (GroupId) -> Unit,
     onMarks: (SongRow) -> Unit,
 ) {
     if (existing.summary.songs == 0) return
-    val lastUri = existing.groups.lastOrNull()?.rows?.lastOrNull()?.uri
+    // The card ends with the last row, or with the header of a last group that is folded.
+    val lastGroup = existing.groups.lastOrNull()
+    val lastUri = lastGroup?.rows?.lastOrNull()?.uri
     item(key = "existing") {
         Box(Modifier.animateItem(null, look.placement, null).padding(top = 10.dp)) {
             ExistingCard(existing, onToggle, closed = existing.folded || existing.groups.isEmpty())
@@ -355,7 +368,9 @@ private fun LazyListScope.existingSongs(
     for (group in existing.groups) {
         item(key = "old:${group.label}") {
             Box(Modifier.animateItem(null, look.placement, null)) {
-                CardBody(last = false) { GroupHeader(group, start = 18.dp, end = 18.dp) }
+                CardBody(last = group == lastGroup && group.rows.isEmpty()) {
+                    GroupHeader(group, start = 18.dp, end = 18.dp, onToggleGroup)
+                }
             }
         }
         val count = group.rows.size

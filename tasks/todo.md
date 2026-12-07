@@ -21,6 +21,10 @@ is written here as it is done.
       (`ListSearch`), not in the screen's saved state, which Android may write to disk. Found on
       the way: `ListRoute` did not tell the screen whether it is on top, so a song that became done
       under another screen spent its highlight unseen; it does now.
+- [x] app-shell-45 (2026-12-07): complete weeks, days and months fold when the list comes to the
+      front (`GroupFolds`, one for the process). A group is named by its first day, not by its
+      label, so a week the owner opened stays open when "last week" gets its number. The scan that
+      follows coming to the front folds nothing: the owner already looks at the list then.
 
 ## Release 3: identify and cover (SPEC-identify.md, SPEC-cover.md)
 

@@ -42,6 +42,8 @@ data class ListInput(
     val lastRunSongs: Int = 0,
     /** What became of the last "Take back the last run" on this screen. */
     val lastRunResult: LastRunResult? = null,
+    /** The first build since the list came to the front: complete groups fold now. */
+    val cameToFront: Boolean = false,
 )
 
 /**
@@ -52,6 +54,8 @@ data class ListInput(
 class ListStateBuilder(
     private val recall: (Uri, FileStamp) -> Memory,
     private val clock: Clock = Clock.systemDefaultZone(),
+    /** Which complete groups are folded, from one build to the next. */
+    val folds: GroupFolds = GroupFolds(),
     /** Whether the memory of a song is that of a write the owner took back. */
     private val takenBack: (Uri, FileStamp) -> Boolean = { _, _ -> false },
 ) {
@@ -73,28 +77,41 @@ class ListStateBuilder(
             song.uri to row(song, view, lines.getValue(song.uri))
         }
 
-        fun groups(
-            songs: List<Pair<IndexedSong, BarView>>,
-            new: Boolean = false,
-        ): List<SongGroup> =
-            songs
-                .groupBy { (song, _) ->
-                    val date =
-                        Instant.ofEpochSecond(song.dateAdded).atZone(clock.zone).toLocalDate()
-                    groupLabel(input.settings.grouping, date, today)
+        fun grouped(existing: Boolean, songs: List<Pair<IndexedSong, BarView>>) =
+            songs.groupBy { (song, _) ->
+                val date = Instant.ofEpochSecond(song.dateAdded).atZone(clock.zone).toLocalDate()
+                groupId(existing, input.settings.grouping, date)
+            }
+
+        // Also the groups of existing songs that are folded away: what is folded must be known
+        // when the owner unfolds them.
+        val groups = grouped(false, new) + grouped(true, existing)
+        val labels = groups.keys.associateWith { groupLabel(it.grouping, it.start, today) }
+        val complete =
+            groups
+                .filter { (id, members) ->
+                    !labels.getValue(id).isCurrent(today) && members.all { it.second.meets }
                 }
-                .mapNotNull { (label, members) ->
+                .keys
+        val folded = folds.next(complete, input.cameToFront)
+
+        fun shown(existing: Boolean): List<SongGroup> =
+            groups
+                .filterKeys { it.existing == existing }
+                .mapNotNull { (id, members) ->
                     val shown = members.filter { !input.onlyMissing || !it.second.meets }
-                    if (shown.isEmpty()) {
-                        null
-                    } else {
-                        SongGroup(
-                            label,
-                            shown.map { (song, _) -> rows.getValue(song.uri) },
-                            members.size,
-                            large = new && label.isCurrent(today),
-                        )
-                    }
+                    if (shown.isEmpty()) return@mapNotNull null
+                    val label = labels.getValue(id)
+                    SongGroup(
+                        label,
+                        if (id in folded) emptyList()
+                        else shown.map { (song, _) -> rows.getValue(song.uri) },
+                        members.size,
+                        large = !existing && label.isCurrent(today),
+                        fold =
+                            if (id in complete) GroupFold.Complete(id, id in folded)
+                            else GroupFold.Fixed,
+                    )
                 }
 
         val summary =
@@ -107,7 +124,7 @@ class ListStateBuilder(
             notices = missingSteps(input.steps),
             progress = input.aligning?.toCard(),
             onlyMissing = input.onlyMissing,
-            newSongs = groups(new, new = true),
+            newSongs = shown(existing = false),
             // The songs to check have their lyrics and read as done; the service aligns them too.
             waitingForAlignment =
                 checked.count { (song, _) ->
@@ -127,7 +144,7 @@ class ListStateBuilder(
                 ExistingPart(
                     input.existingFolded,
                     summary,
-                    if (input.existingFolded) emptyList() else groups(existing),
+                    if (input.existingFolded) emptyList() else shown(existing = true),
                 ),
         )
     }

@@ -58,7 +58,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -262,10 +264,16 @@ private const val TRACK_ALPHA = 0.35f
 
 /**
  * A group's label on the left, its count as a tonal pill on the right. The current group of the new
- * songs ([SongGroup.large]) has the larger label (SPEC-expressive-look, 11).
+ * songs ([SongGroup.large]) has the larger label (SPEC-expressive-look, 11). A complete group has
+ * the header that folds and unfolds it instead ([CompleteHeader]).
  */
 @Composable
-internal fun GroupHeader(group: SongGroup, start: Dp, end: Dp) {
+internal fun GroupHeader(group: SongGroup, start: Dp, end: Dp, onToggle: (GroupId) -> Unit) {
+    val fold = group.fold
+    if (fold is GroupFold.Complete) {
+        CompleteHeader(group, fold.folded) { onToggle(fold.id) }
+        return
+    }
     val colors = MaterialTheme.colorScheme
     Row(
         Modifier.fillMaxWidth().padding(start = start, end = end, top = 18.dp, bottom = 10.dp),
@@ -273,7 +281,7 @@ internal fun GroupHeader(group: SongGroup, start: Dp, end: Dp) {
     ) {
         Text(
             group.label.text(),
-            Modifier.weight(1f),
+            Modifier.weight(1f).semantics { heading() },
             color = colors.primary,
             fontSize = if (group.large) 24.sp else 18.sp,
             lineHeight = if (group.large) 30.sp else 24.sp,
@@ -287,6 +295,56 @@ internal fun GroupHeader(group: SongGroup, start: Dp, end: Dp) {
             fontSize = 13.sp,
             lineHeight = 18.sp,
             fontWeight = FontWeight(650),
+        )
+    }
+}
+
+/** The header of a group whose songs all meet the bar; a tap folds or unfolds it. */
+@Composable
+private fun CompleteHeader(group: SongGroup, folded: Boolean, onToggle: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val label = stringResource(if (folded) R.string.group_show else R.string.group_hide)
+    val state = stringResource(if (folded) R.string.group_folded else R.string.group_open)
+    Row(
+        Modifier.padding(
+                start = 12.dp,
+                end = 12.dp,
+                top = 16.dp,
+                bottom = if (folded) 0.dp else 8.dp,
+            )
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(colors.primaryContainer)
+            .clickable(onClickLabel = label, role = Role.Button, onClick = onToggle)
+            .semantics {
+                heading()
+                stateDescription = state
+            }
+            .padding(start = 20.dp, end = 18.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                group.label.text(),
+                color = colors.onPrimaryContainer,
+                fontSize = 18.sp,
+                lineHeight = 24.sp,
+                fontWeight = FontWeight(720),
+            )
+            Text(
+                pluralStringResource(R.plurals.group_all_meet, group.total, group.total),
+                color = colors.onPrimaryContainer,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+            )
+        }
+        Icon(
+            painterResource(R.drawable.ic_chevron_down),
+            contentDescription = null,
+            Modifier.size(22.dp).rotate(if (folded) 0f else 180f),
+            tint = colors.onPrimaryContainer,
         )
     }
 }

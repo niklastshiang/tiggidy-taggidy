@@ -1,7 +1,7 @@
 # Delta spec: long list — search, folding, A–Z
 
 Status: approved by the owner on 2026-12-07 ("Ja, freigegeben"), with Claude's choices below.
-Built: app-shell-44 (2026-12-07). Intent: `docs/intent/release-4.md`
+Built: app-shell-44 and -45 (2026-12-07). Intent: `docs/intent/release-4.md`
 (confirmed by the owner on 2026-12-07). Release 4.
 
 Changes the shipped module `app-shell` (SPEC-app-shell, "The list", whose "Out of Scope" named

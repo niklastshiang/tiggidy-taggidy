@@ -8,6 +8,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.cover.CoverChange
+import ng.tshia.tiggidytaggidy.cover.CoverChangeNote
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.TestRows
@@ -42,6 +44,7 @@ class ListControllerTest {
     private var steps = emptyList<StepStatus>()
     private val aligning = MutableStateFlow<AligningNow?>(null)
     private val runs = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val covers = MutableStateFlow<CoverChangeNote?>(null)
     private var scanGate: CompletableDeferred<Unit>? = null
     private var scans = 0
     private var short = false
@@ -79,6 +82,7 @@ class ListControllerTest {
             synchroniseNow = { syncs++ },
             recordRefusal = { refusals += it },
             runs = runs,
+            coverChanges = covers,
             takeBackLastRun = {
                 lastRunSongs = 0
                 LastRunResult(2, 1)
@@ -131,7 +135,7 @@ class ListControllerTest {
         assertEquals(emptyList<SongGroup>(), controller.state.value!!.existing.groups)
         controller.toggleExisting()
         assertFalse(fold.existingFolded)
-        assertEquals(1, controller.state.value!!.existing.groups.single().rows.size)
+        assertEquals(1, controller.state.value!!.existing.groups.single().total)
         controller.toggleExisting()
         assertTrue(fold.existingFolded)
     }
@@ -230,5 +234,76 @@ class ListControllerTest {
         controller.fixReturned()
         controller.fixReturned()
         assertEquals(emptyList<SetupStep>(), refusals)
+    }
+
+    private fun folded() =
+        (controller.state.value!!.newSongs.single().fold as? GroupFold.Complete)?.folded
+
+    @Test
+    fun theFirstStateHasItsCompleteGroupsFolded() {
+        songs = listOf(TestRows.complete(1))
+        assertEquals(true, folded())
+    }
+
+    @Test
+    fun nothingThatCompletesAGroupFoldsItBeforeTheListComesToTheFront() {
+        assertNull(folded())
+        // Each a way a build starts while the owner looks at the list, after a song was filled
+        // by the job, the service, the owner in a song, a setting or another app.
+        val causes =
+            mapOf<String, () -> Unit>(
+                "the job's run ended" to { runs.tryEmit(Unit) },
+                "the service began a song" to
+                    {
+                        aligning.value = AligningNow("Teardrop", 1, 1, 0, 0)
+                    },
+                "the service ended" to { aligning.value = null },
+                "the owner's cover was written" to
+                    {
+                        covers.value = CoverChangeNote("Teardrop", CoverChange.Changed)
+                    },
+                "a setting or another app, read again" to { controller.reload() },
+                "the filter, on" to { controller.toggleFilter() },
+                "the filter, off" to { controller.toggleFilter() },
+            )
+        songs = listOf(TestRows.complete(1), TestRows.complete(2))
+        for ((cause, build) in causes) {
+            val before = reads
+            build()
+            assertTrue("$cause builds", reads > before)
+            if (!controller.state.value!!.onlyMissing) assertEquals(cause, false, folded())
+        }
+        // The scan that follows coming to the front is no second front.
+        scanGate = CompletableDeferred()
+        songs = listOf(TestRows.complete(1), TestRows.bare(2))
+        controller.cameToFront()
+        songs = listOf(TestRows.complete(1), TestRows.complete(2))
+        scanGate!!.complete(Unit)
+        assertEquals(false, folded())
+        controller.cameToFront()
+        assertEquals(true, folded())
+    }
+
+    @Test
+    fun aFoldedGroupThatGetsASongWithAGapOpensWithTheNextBuild() {
+        songs = listOf(TestRows.complete(1))
+        assertEquals(true, folded())
+        songs = listOf(TestRows.complete(1), TestRows.bare(2))
+        controller.reload()
+        assertNull(folded())
+        assertEquals(2, controller.state.value!!.newSongs.single().rows.size)
+    }
+
+    @Test
+    fun theOwnersTapUnfoldsAGroupAndItStaysOpen() {
+        songs = listOf(TestRows.complete(1))
+        val id = (controller.state.value!!.newSongs.single().fold as GroupFold.Complete).id
+        controller.toggleGroup(id)
+        assertEquals(false, folded())
+        assertEquals(1, controller.state.value!!.newSongs.single().rows.size)
+        controller.cameToFront()
+        assertEquals(false, folded())
+        controller.toggleGroup(id)
+        assertEquals(true, folded())
     }
 }

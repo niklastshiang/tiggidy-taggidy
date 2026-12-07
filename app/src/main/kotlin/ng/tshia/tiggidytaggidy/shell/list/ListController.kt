@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.list
 
 import android.net.Uri
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -81,6 +82,8 @@ class ListController(
     }
 
     private val onlyMissing = MutableStateFlow(false)
+    /** The next build is the first since the list came to the front, as the very first one is. */
+    private val front = AtomicBoolean(true)
     private val requests = Channel<Unit>(Channel.CONFLATED)
     private val built = MutableStateFlow<ListState?>(null)
     private val scanning = Mutex()
@@ -128,12 +131,19 @@ class ListController(
         reload()
     }
 
+    /** The header of the complete group [id] was pressed. */
+    fun toggleGroup(id: GroupId) {
+        builder.folds.toggle(id)
+        reload()
+    }
+
     /**
-     * The list came to the front: shows what is known, runs the index scan (it reads only songs
-     * whose stamp changed and drops gone ones), and builds again. A scan still running is not
-     * started twice.
+     * The list came to the front: folds the complete groups (SPEC-long-list 7), shows what is
+     * known, runs the index scan (it reads only songs whose stamp changed and drops gone ones), and
+     * builds again. A scan still running is not started twice.
      */
     fun cameToFront() {
+        front.set(true)
         reload()
         scope.launch {
             if (!scanning.tryLock()) return@launch
@@ -193,6 +203,7 @@ class ListController(
                     storageShort = sources.storageShort(),
                     lastRunSongs = sources.lastRunSongs(),
                     lastRunResult = lastRun.value,
+                    cameToFront = front.getAndSet(false),
                 ),
             )
             .copy(coverChange = coverChanges.value)

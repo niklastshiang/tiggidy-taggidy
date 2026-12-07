@@ -28,6 +28,9 @@ import ng.tshia.tiggidytaggidy.shell.setup.readSetupFacts
 import ng.tshia.tiggidytaggidy.shell.setup.setupStore
 import ng.tshia.tiggidytaggidy.shell.setup.stepStatuses
 
+/** What the owner opened stays open until the process ends (SPEC-long-list 8). */
+private val processFolds = GroupFolds()
+
 /** The list's state holder on the real index, memory, settings and alignment service. */
 fun listController(
     context: Context,
@@ -59,7 +62,8 @@ fun listController(
                 storageShort = short::isShort,
                 lastRunSongs = taker::songsOfLastRun,
             ),
-        builder = ListStateBuilder(memory::recall, takenBack = memory::isTakenBack),
+        builder =
+            ListStateBuilder(memory::recall, takenBack = memory::isTakenBack, folds = processFolds),
         fold = foldStore(app),
         aligning = AlignmentProgress.now,
         scan = scan::run,

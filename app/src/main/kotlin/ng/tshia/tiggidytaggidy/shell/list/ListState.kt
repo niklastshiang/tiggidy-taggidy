@@ -35,7 +35,17 @@ data class SongGroup(
     val total: Int = rows.size,
     /** The current week, day or month of the new songs: drawn as large cards. */
     val large: Boolean = false,
+    val fold: GroupFold = GroupFold.Fixed,
 )
+
+/** Whether a group can be folded to its header, and whether it is (SPEC-long-list 6). */
+sealed interface GroupFold {
+    /** A song of the group misses something, or it is the current one: open, no way to fold it. */
+    data object Fixed : GroupFold
+
+    /** Every song of group [id] meets the bar. While [folded], the group has no rows. */
+    data class Complete(val id: GroupId, val folded: Boolean) : GroupFold
+}
 
 /**
  * The folded line of the existing songs: [songs] in all, [meetingBar] of them meet the bar,

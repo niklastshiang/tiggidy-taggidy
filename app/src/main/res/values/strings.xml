@@ -162,6 +162,14 @@
         <item quantity="one">%1$d of %2$d song</item>
         <item quantity="other">%1$d of %2$d songs</item>
     </plurals>
+    <plurals name="group_all_meet">
+        <item quantity="one">%1$d song · meets the bar</item>
+        <item quantity="other">%1$d songs · all meet the bar</item>
+    </plurals>
+    <string name="group_show">Show the songs</string>
+    <string name="group_hide">Hide the songs</string>
+    <string name="group_folded">Folded</string>
+    <string name="group_open">Open</string>
     <string name="existing_title">Existing songs</string>
     <plurals name="existing_songs">
         <item quantity="one">%1$d song</item>

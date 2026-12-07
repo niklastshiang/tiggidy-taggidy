@@ -162,6 +162,14 @@
         <item quantity="one">%1$d von %2$d Song</item>
         <item quantity="other">%1$d von %2$d Songs</item>
     </plurals>
+    <plurals name="group_all_meet">
+        <item quantity="one">%1$d Song · erfüllt die Messlatte</item>
+        <item quantity="other">%1$d Songs · alle erfüllen die Messlatte</item>
+    </plurals>
+    <string name="group_show">Songs zeigen</string>
+    <string name="group_hide">Songs ausblenden</string>
+    <string name="group_folded">Eingeklappt</string>
+    <string name="group_open">Ausgeklappt</string>
     <string name="existing_title">Vorhandene Songs</string>
     <plurals name="existing_songs">
         <item quantity="one">%1$d Song</item>

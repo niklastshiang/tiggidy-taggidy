@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.list
 
 import android.net.Uri
 import java.time.Clock
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
@@ -556,5 +557,105 @@ class ListStateBuilderTest {
         assertEquals(listOf(1), hits("title artist album"))
         assertEquals(listOf(2), hits("file2"))
         assertEquals(emptyList<Int>(), hits("file1"))
+    }
+
+    /** The groups as "label: rows, fold", built as the list comes to the front or not. */
+    private fun folds(
+        songs: List<IndexedSong>,
+        front: Boolean = true,
+        grouping: Grouping = Grouping.WEEK,
+        onlyMissing: Boolean = false,
+        existingFolded: Boolean = false,
+    ): List<Triple<GroupLabel, Int, Boolean?>> {
+        val settings = SettingsSnapshot(grouping = grouping)
+        val input = input(songs, settings, onlyMissing = onlyMissing, folded = existingFolded)
+        val state = builder.build(input.copy(cameToFront = front))
+        return (state.newSongs + state.existing.groups).map {
+            Triple(it.label, it.rows.size, (it.fold as? GroupFold.Complete)?.folded)
+        }
+    }
+
+    @Test
+    fun aCompleteWeekFoldsWhenTheListComesToTheFrontAndKeepsItsNumber() {
+        val songs =
+            listOf(
+                TestRows.complete(1, at("2026-11-20")),
+                TestRows.complete(2, at("2026-11-21")),
+                TestRows.complete(3, at("2026-11-26")),
+                TestRows.bare(4, at("2026-11-26")),
+            )
+        val week47 = GroupLabel.Week(47, 2026)
+        assertEquals(
+            listOf(Triple(GroupLabel.LastWeek, 2, null), Triple(week47, 2, false)),
+            folds(songs, front = false),
+        )
+        assertEquals(
+            listOf(Triple(GroupLabel.LastWeek, 2, null), Triple(week47, 0, true)),
+            folds(songs),
+        )
+        assertEquals(2, build(songs).newSongs.last().total)
+    }
+
+    @Test
+    fun theCurrentGroupIsNeverFoldedWhateverTheGrouping() {
+        for (origin in listOf(Origin.NEW, Origin.BACKLOG)) {
+            val songs =
+                listOf(
+                    TestRows.complete(1, at("2026-12-02"), origin),
+                    TestRows.complete(2, at("2026-10-02"), origin),
+                )
+            for (grouping in Grouping.entries) {
+                val (current, old) = folds(songs, grouping = grouping)
+                assertEquals("$origin by $grouping", listOf(1, null), current.toList().drop(1))
+                assertEquals("$origin by $grouping", listOf(0, true), old.toList().drop(1))
+            }
+        }
+    }
+
+    @Test
+    fun existingGroupsAreFoldedWhenTheirCardIsUnfoldedLater() {
+        val songs = listOf(TestRows.complete(1, at("2026-11-20"), Origin.BACKLOG))
+        assertEquals(emptyList<Any>(), folds(songs, existingFolded = true))
+        assertEquals(
+            listOf(Triple(GroupLabel.Week(47, 2026), 0, true)),
+            folds(songs, front = false),
+        )
+    }
+
+    @Test
+    fun aWeekThatStopsBeingTheCurrentOneIsStillTheOneTheOwnerOpened() {
+        val songs = listOf(TestRows.complete(1, at("2026-11-26")))
+        folds(songs)
+        builder.folds.toggle(groupId(false, Grouping.WEEK, LocalDate.of(2026, 11, 26)))
+        assertEquals(listOf(Triple(GroupLabel.LastWeek, 1, false)), folds(songs))
+        // A week later it has another name; the week after it, then "last week", is folded.
+        val later =
+            ListStateBuilder(
+                { _, _ -> Memory.New },
+                Clock.offset(clock, Duration.ofDays(7)),
+                folds = builder.folds,
+            )
+        val groups =
+            later
+                .build(
+                    input(songs + TestRows.complete(2, at("2026-12-02"))).copy(cameToFront = true),
+                )
+                .newSongs
+        assertEquals(
+            listOf(GroupLabel.LastWeek, GroupLabel.Week(48, 2026)),
+            groups.map { it.label },
+        )
+        assertEquals(listOf(0, 1), groups.map { it.rows.size })
+    }
+
+    @Test
+    fun withTheFilterOnACompleteWeekIsNotListedAndStaysFolded() {
+        val songs = listOf(TestRows.complete(1, at("2026-11-20")))
+        folds(songs)
+        assertEquals(emptyList<Any>(), folds(songs, front = false, onlyMissing = true))
+        assertEquals(
+            listOf(Triple(GroupLabel.Week(47, 2026), 0, true)),
+            folds(songs, front = false),
+        )
     }
 }
