@@ -196,38 +196,47 @@ fun ListScreen(
             )
             return@Column
         }
-        LazyColumn(Modifier.fillMaxSize(), state = list) {
-            item(key = "head") {
-                Column(Modifier.animateItem(null, placement, null)) {
-                    for (notice in state.notices) {
-                        key(notice.step) { Notice(notice, state.waitingForAlignment, onFix) }
-                    }
-                    if (state.storageShort) StorageShortNotice()
-                    state.lastRunResult?.let { result -> LastRunLine(result) }
-                    state.coverChange?.let { note -> CoverChangeLine(note) }
-                    state.emptyReason?.let { reason -> EmptyText(reason) }
-                    state.progress?.let { card -> ProgressCard(card, onCancel) }
-                }
-            }
-            val look = RowLook(placement, justDone)
-            if (state.letters != null) {
-                letters(state.letters, thumbnails, look, onOpenSong) { explained = it }
-                item(key = "end") { Spacer(Modifier.height(16.dp)) }
-                return@LazyColumn
-            }
-            val toggle = { id: GroupId -> byOwner { onToggleGroup(id) }() }
-            newSongs(state, thumbnails, look, onOpenSong, toggle) { explained = it }
-            existingSongs(
-                state.existing,
-                thumbnails,
-                look,
-                onOpenSong,
-                byOwner(onToggleExisting),
-                toggle,
+        Box(Modifier.fillMaxSize()) {
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                state = list,
+                // No row and no button lies under the bar of letters.
+                contentPadding =
+                    PaddingValues(end = if (state.letters == null) 0.dp else BesideLetters),
             ) {
-                explained = it
+                item(key = "head") {
+                    Column(Modifier.animateItem(null, placement, null)) {
+                        for (notice in state.notices) {
+                            key(notice.step) { Notice(notice, state.waitingForAlignment, onFix) }
+                        }
+                        if (state.storageShort) StorageShortNotice()
+                        state.lastRunResult?.let { result -> LastRunLine(result) }
+                        state.coverChange?.let { note -> CoverChangeLine(note) }
+                        state.emptyReason?.let { reason -> EmptyText(reason) }
+                        state.progress?.let { card -> ProgressCard(card, onCancel) }
+                    }
+                }
+                val look = RowLook(placement, justDone)
+                if (state.letters != null) {
+                    letters(state.letters, thumbnails, look, onOpenSong) { explained = it }
+                    item(key = "end") { Spacer(Modifier.height(16.dp)) }
+                    return@LazyColumn
+                }
+                val toggle = { id: GroupId -> byOwner { onToggleGroup(id) }() }
+                newSongs(state, thumbnails, look, onOpenSong, toggle) { explained = it }
+                existingSongs(
+                    state.existing,
+                    thumbnails,
+                    look,
+                    onOpenSong,
+                    byOwner(onToggleExisting),
+                    toggle,
+                ) {
+                    explained = it
+                }
+                item(key = "end") { Spacer(Modifier.height(16.dp)) }
             }
-            item(key = "end") { Spacer(Modifier.height(16.dp)) }
+            state.letters?.let { LetterBar(it, list, Modifier.padding(bottom = 16.dp)) }
         }
     }
 }
@@ -453,6 +462,9 @@ private class RowLook(
     val placement: FiniteAnimationSpec<IntOffset>,
     val justDone: Map<Uri, Set<Int>>,
 )
+
+/** What the rows leave free for the bar of letters; their own margin of 12 dp comes on top. */
+private val BesideLetters = LetterBarWidth + 4.dp - 12.dp
 
 /** How long after the owner's tap rows may still move to a new place. */
 private const val MOVE_MS = 700L

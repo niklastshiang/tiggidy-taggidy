@@ -31,6 +31,13 @@ is written here as it is done.
       needed: it sorts other scripts under letters of their own or in three rest groups, while
       rule 11 wants one "#". The filter is now called "Only gaps" so that both share a row; a screen
       reader still hears "Only songs that miss something".
+- [x] app-shell-47 (2026-12-07): the letter bar (`LetterBar`): tap, drag with the large letter, one
+      control for a screen reader. Looked at on the emulator with 800 generated songs (light, dark,
+      both languages, a window 457 dp high): in the low window the dots ran into the letters, so
+      now one dot stands between two letters and the current letter is always written. The same look
+      showed 6 s for each build of the list, nearly all of it in asking the core about every song;
+      `BarViews` remembers the answer, so a tap on the switch or a header no longer waits. The first
+      build after a cold start still takes that long on the emulator; the phone is to be measured.
 
 ## Release 3: identify and cover (SPEC-identify.md, SPEC-cover.md)
 

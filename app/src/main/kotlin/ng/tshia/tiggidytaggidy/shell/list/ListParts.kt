@@ -302,7 +302,7 @@ internal fun GroupHeader(group: SongGroup, start: Dp, end: Dp, onToggle: (GroupI
 /** The header of a letter in A–Z. */
 @Composable
 internal fun LetterHeader(letter: Char) {
-    val spoken = if (letter == OTHER) stringResource(R.string.letter_other) else "$letter"
+    val spoken = letter.spoken()
     Text(
         "$letter",
         Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 8.dp).semantics {

@@ -6,14 +6,12 @@ import java.time.Instant
 import java.time.LocalDate
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Memory
-import ng.tshia.tiggidytaggidy.core.fillableItems
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.BarView
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.MarkState
-import ng.tshia.tiggidytaggidy.shell.barView
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.lyricsLine
 import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
@@ -58,19 +56,19 @@ class ListStateBuilder(
     private val clock: Clock = Clock.systemDefaultZone(),
     /** Which complete groups are folded, from one build to the next. */
     val folds: GroupFolds = GroupFolds(),
+    private val views: BarViews = BarViews(),
     /** Whether the memory of a song is that of a write the owner took back. */
     private val takenBack: (Uri, FileStamp) -> Boolean = { _, _ -> false },
 ) {
     /** The list's state for [input]. */
     fun build(input: ListInput): ListState {
         val today = LocalDate.now(clock)
-        val fillable = fillableItems().toSet()
         val items = input.settings.barItems
         val sorted =
             input.songs.sortedWith(
                 compareByDescending<IndexedSong> { it.dateAdded }.thenBy { it.uri.toString() },
             )
-        val checked = sorted.map { it to barView(it, items, input.settings.coverQuality, fillable) }
+        val checked = views.of(sorted, items, input.settings.coverQuality)
         val (existing, new) = checked.partition { it.first.origin == Origin.BACKLOG }
 
         val lines = checked.associate { (song, view) -> song.uri to lyricsOf(song, view, input) }

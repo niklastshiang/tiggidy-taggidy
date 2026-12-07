@@ -1,7 +1,7 @@
 # Delta spec: long list — search, folding, A–Z
 
 Status: approved by the owner on 2026-12-07 ("Ja, freigegeben"), with Claude's choices below.
-Built: app-shell-44 to -46 (2026-12-07). Intent: `docs/intent/release-4.md`
+Built: app-shell-44 to -47 (2026-12-07). Intent: `docs/intent/release-4.md`
 (confirmed by the owner on 2026-12-07). Release 4.
 
 Changes the shipped module `app-shell` (SPEC-app-shell, "The list", whose "Out of Scope" named
@@ -47,7 +47,8 @@ filter, the notices, the progress card. The list holds some 730 songs on the own
 ### A–Z
 
 9. **The switch** "By time" / "A–Z" stands with the filter above the list and holds for the whole
-   list. The filter is called "Only gaps" there, as drawn; TalkBack reads its long name. "By time" is the list as it is. The choice is kept across starts.
+   list. "By time" is the list as it is. The choice is kept across starts. The filter is called "Only
+   gaps" there, as drawn; TalkBack reads its long name.
 10. **The order in A–Z:** by artist, then title (owner); a song without an artist by its title, or
     its file name. New and existing songs stand together. The comparison is that of the app's
     language (ä next to a), without case; "The Beatles" stands under T.
@@ -57,8 +58,8 @@ filter, the notices, the progress card. The list holds some 730 songs on the own
 12. **The letter bar** at the right edge, only in A–Z and not while searching: one entry per
     letter that has songs. A tap or a drag goes to the letter's header, and a drag shows the
     letter large beside the finger. The touch area is 48 dp wide and no row's own control lies
-    under it. When the height is too small for every letter, some are drawn as dots and can still
-    be reached by dragging.
+    under it. When the height is too small for every letter, a dot stands for those between two
+    others; all can still be reached by dragging, and the one the list is at is always written.
 13. **The filter** holds in A–Z; a letter without a song left is not shown.
 14. **Switching** goes to the top of the list. Opening a song and coming back keeps the place.
 
@@ -83,7 +84,9 @@ filter, the notices, the progress card. The list holds some 730 songs on the own
 
 Kotlin, in pure classes next to `ListStateBuilder`. Comparison and letters with the platform's
 `android.icu.text.Collator` and `java.text.Normalizer`, the letters of 11 by the app itself
-(`AlphabeticIndex` gives other scripts letters of their own). No new dependency.
+(`AlphabeticIndex` gives other scripts letters of their own). What the bar says of a
+song is remembered from one build of the list to the next: asking for 800 songs took 6 s on the
+emulator, too long for a tap on the switch or a header. No new dependency.
 
 ## Testing Strategy
 

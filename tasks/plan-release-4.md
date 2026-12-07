@@ -48,11 +48,11 @@ before phase 5, and nothing else waits for it.
 - [x] app-shell-45: complete groups fold when the list comes to the front (6–8); no event folds one
       while it is looked at. Size: M
 - [x] app-shell-46: the switch, the order, the letters (9–11, 13, 14). Size: M
-- [ ] app-shell-47: the letter bar: tap, drag, the large letter, a low window, TalkBack (12, 15).
+- [x] app-shell-47: the letter bar: tap, drag, the large letter, a low window, TalkBack (12, 15).
       Size: M
 
 ### Checkpoint: the list
-- [ ] `scripts/check.sh task` green; on the emulator with 800 generated songs: search, folding, A–Z
+- [x] `scripts/check.sh task` green; on the emulator with 800 generated songs: search, folding, A–Z
       and the bar, screenshots read, light and dark, English and German
 
 ### Phase 3: explicit
