@@ -47,7 +47,7 @@ const DONE_VON: [&str; 7] = [
 ];
 
 /// What can stand before a colon, next to the two lists above.
-const ROLES: [&str; 33] = [
+const ROLES: [&str; 45] = [
     "writer",
     "writers",
     "writer(s)",
@@ -81,6 +81,18 @@ const ROLES: [&str; 33] = [
     "制作",
     "プロデュース",
     "プロデューサー",
+    "混音",
+    "混音师",
+    "录音",
+    "录音师",
+    "人声录音",
+    "母带工程师",
+    "音频工程师",
+    "编程",
+    "艺人制作统筹",
+    "器乐",
+    "人声",
+    "主人声",
 ];
 
 /// How a line that names where the lyrics are from starts.

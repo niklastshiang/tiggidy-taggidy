@@ -33,7 +33,9 @@ Pure; plain text goes through it as lines without a time.
      gemischt, gemastert, Text, Musik;
    - `<role>: <name>`: the roles above and writer(s), songwriter(s), composer(s), lyricist(s),
      producer(s), arranger, mixing, mastering, engineer, Komponist, Texter, Produzent,
-     Produktion; 作词, 作曲, 编曲, 制作人 and their traditional and Japanese forms, with `:` or `：`.
+     Produktion; 作词, 作曲, 编曲, 制作人 and their traditional and Japanese forms, with `:` or `：`;
+     the roles of the block that Chinese `.lrc` files end with, found in real files (lyrics-12):
+     混音, 混音师, 录音, 录音师, 人声录音, 母带工程师, 音频工程师, 编程, 艺人制作统筹, 器乐, 人声, 主人声.
 
    Several roles may be joined by `,`, `&`, `/`, "and" or "und" ("Written & produced by …"), or stand
    next to each other ("Lyrics written by …"). "by" and "von" may have a colon ("Written by: …"). Case

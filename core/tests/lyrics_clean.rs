@@ -145,6 +145,32 @@ fn every_role_of_the_spec_is_known_with_a_colon() {
 }
 
 #[test]
+fn the_credits_at_the_end_of_chinese_lrc_files_go_as_a_block() {
+    let block = [
+        "混音 : Jane Doe",
+        "录音师 : Jane Doe",
+        "录音 : Jane Doe",
+        "人声录音 : Jane Doe",
+        "混音师 : Jane Doe",
+        "母带工程师 : Jane Doe",
+        "音频工程师 : Jane Doe",
+        "编程 : Jane Doe",
+        "艺人制作统筹 : Jane Doe",
+        "制作 : Jane Doe",
+        "器乐 : Jane Doe",
+        "主人声 : Jane Doe",
+        "人声 : Jane Doe",
+    ];
+    let sung: Vec<String> = (0..20).map(|n| format!("a sung line, {n}")).collect();
+    let mut text: Vec<&str> = sung.iter().map(String::as_str).collect();
+    text.extend(block);
+    assert_eq!(cleaned(&text), sung);
+    for line in block {
+        assert_eq!(at_end(line), SUNG, "{line}");
+    }
+}
+
+#[test]
 fn what_only_looks_like_a_credit_stays() {
     for sung in [
         "Written by",
