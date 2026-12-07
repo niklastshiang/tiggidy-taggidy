@@ -120,8 +120,10 @@ release does not wait for it.
 - [ ] Real files (CLAUDE.md, "Files from elsewhere"): the cover write, the tags write and their
       undo over the owner's music outside the repository, every format, with no cover, a small,
       a huge and several pictures; `choose` over the owner's music at one request per second,
-      a sample of 50 checked by hand
-- [ ] On the Pixel 6: the success criteria of both specs
+      a sample of 50 checked by hand (2026-12-07: 98 real files written on the phone and 78 covers
+      looked at, MP3, FLAC and MP4; open: several pictures in one file, Ogg and Opus)
+- [ ] On the Pixel 6: the success criteria of both specs (2026-12-07: checked and recorded in
+      `tasks/todo.md`, "Phone check of release 3"; open: AcoustID, which needs the owner's key)
 - [ ] `scripts/check.sh task` green, CI green; the mutation run over the changed Rust files
       (ADR 0010), the last one before a release: from 2026-12-07 only when the owner asks
 - [ ] Review with the owner; then release 3 (`docs/release-checklist.md`)

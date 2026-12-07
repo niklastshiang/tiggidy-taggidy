@@ -24,6 +24,42 @@ order there; what each task found is written here as it is done.
       have been the job's again. Now `UndoTaker` tells `identify`'s memory the stamps, and
       `FollowingLibrary` moves both for the service. One test was not seen red
       (`withoutAStampAfterTheWriteTheMemoryStaysWhereItIs`: no stamp, nothing to move to).
+- [x] Phone check of release 3 (2026-12-07, Pixel 6, the debug build of f40493b). A backup of the phone's
+      music from before and a copy from after were compared: tags, covers and the decoded audio.
+  - **The owner's 35 songs:** songs without a cover of 600 px went from 31 to 8; 24 files written, the
+    audio the same in all. Two copies of one song also got album, year and track number; no other
+    tag changed.
+  - **80 songs from the owner's archive** (random among the 950 without a cover of 600 px, copied to
+    the phone, deleted afterwards): 74 written, the audio the same in all, 54 with a new cover,
+    the others lyrics only; no other tag changed.
+  - **Covers** (SPEC-cover, criterion 5): all 78 new ones looked at, before and after; none belongs to
+    another song. One to know about: an instrumental from "Blockplatin" got the cover of another
+    edition of that album, with the same picture and "Platinblock" on it.
+  - **Recognition** (SPEC-identify, criterion 2): of the 61 archive songs still in the memory when it
+    was read, 48 were recognised by text alone, 12 not found, 1 unsure. All 48 have the release
+    group that MusicBrainz Picard had written into the file, 46 the same recording. These files
+    are well tagged; a worse collection will be recognised less often.
+  - **Cover on the phone** (criteria 2 to 4): no cover, 300, 1500 and 4000 px, a sampler's cover, the
+    swipe, an own picture, leaving and Home as the spec says. Not shown: that the album's other
+    songs made no request.
+  - **Undo:** the owner's covers and the job's writes taken back byte for byte, an MP4 with AAC among
+    them. Not tried: the undo of a write that filled album and year.
+  - **Alignment:** five songs aligned and written meanwhile; that the memories went along was
+    looked at for one.
+  - **Hosts** (SPEC-identify, criterion 5): sampled during part of a run, only MusicBrainz and the Cover Art
+    Archive with archive.org; LRCLIB's and AcoustID's traffic was not sampled.
+  - **Open:** AcoustID on the phone (no user key is connected); a file with several pictures; the
+    app in English.
+- [ ] **For the owner, before release 3: MusicBrainz often refuses (503),** from the PC as well (5 of 8
+      requests at 22:44). SPEC-identify 7 waits 5 s once and then ends the run. The 80 songs took 50
+      minutes with 37 such stops, and only because a script started the next run every 20 s; on its
+      own the first run over some 730 songs will take much longer (not measured). Proposed: wait and try again up to
+      five times (5, 10, 20, 40, 60 s) within the run's budget before it ends.
+- [ ] Seen at the phone check, small, for the owner to decide: a cover candidate that loads on the
+      page swiped to counts as chosen on leaving; "<title>: Cover changed" stands at the top of the
+      list, out of sight when it is scrolled, and stays after an undo (release 4 mends the second);
+      the dialog of "Synchronise now" speaks only of lyrics; a long release name cuts off the year
+      and "Compilation" under the cover.
 - [x] Owner: register the application on acoustid.org; its key into `~/.gradle/gradle.properties`
       as `tiggidy.acoustid.client` (2026-12-06; a user key there first, refused with error 4,
       `invalid_apikey`).
