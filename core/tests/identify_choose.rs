@@ -142,6 +142,21 @@ fn a_title_that_matches_only_without_its_bracketed_version_is_unsure() {
 }
 
 #[test]
+fn another_title_by_the_same_artist_is_not_found_not_unsure() {
+    let body = |title: &str| answer(&[(title, Some(200_000), &[])]);
+    let found = |tag: &str, title: &str| {
+        identify_by_text(&clues(tag, None, Some(200_000)), &body(title)).expect("parses")
+    };
+    assert_eq!(found("Song", "Other"), Choice::NotFound);
+    // What follows the brackets is compared too.
+    assert_eq!(found("Song (Live) Two", "Song One"), Choice::NotFound);
+    assert!(matches!(
+        found("Song (Live) Two", "Song Two"),
+        Choice::Unsure { .. }
+    ));
+}
+
+#[test]
 fn a_bracketed_version_in_the_tag_matches_the_same_version() {
     let identity = identity("get_lucky_radio");
     assert_eq!(identity.title, "Get Lucky (radio edit)");
@@ -308,6 +323,22 @@ fn without_an_album_an_ep_comes_before_a_single() {
 }
 
 #[test]
+fn a_release_that_is_no_album_ep_or_single_of_the_artist_is_not_chosen() {
+    let odd = [
+        release("cast", "Show", "2000", "Broadcast", ""),
+        release(
+            "live",
+            "Song (live)",
+            "2001",
+            "Single",
+            r#","secondary-types":["Live"]"#,
+        ),
+    ];
+    let body = answer(&[("Song", Some(200_000), &odd)]);
+    assert_eq!(chosen(&clues("Song", None, Some(200_000)), &body), None);
+}
+
+#[test]
 fn an_official_release_comes_before_a_bootleg() {
     let bootleg = release("boot", "LP", "1970", "Album", "").replace("Official", "Bootleg");
     let body = answer(&[(
@@ -390,4 +421,29 @@ fn compilations_come_first_among_the_other_groups() {
         .collect();
     assert_eq!(titles, vec!["Hits", "Song"]);
     assert_eq!(identity.other_groups[0].year, Some(2000));
+}
+
+#[test]
+fn a_release_group_is_listed_once_and_one_without_an_id_not_at_all() {
+    let group = |id: &str, title: &str, group: &str| {
+        release(id, title, "2000", "Single", "").replace(&format!("g-{id}"), group)
+    };
+    let releases = [
+        release("lp", "LP", "1990", "Album", ""),
+        group("cd", "Song", "g-song"),
+        group("vinyl", "Song", "g-song"),
+        group("none", "Nameless", ""),
+    ];
+    let body = answer(&[("Song", Some(200_000), &releases)]);
+    let Ok(Choice::Match { identity }) =
+        identify_by_text(&clues("Song", None, Some(200_000)), &body)
+    else {
+        panic!("a match");
+    };
+    let ids: Vec<&str> = identity
+        .other_groups
+        .iter()
+        .map(|g| g.id.as_str())
+        .collect();
+    assert_eq!(ids, vec!["g-song"]);
 }

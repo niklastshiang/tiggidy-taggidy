@@ -1,5 +1,6 @@
 //! `decode_source` on generated files: what really decodes and what only fails the right way.
 
+mod mpeg;
 mod support;
 
 use std::io::Cursor;
@@ -98,6 +99,23 @@ fn silent_mp3_decodes() {
     assert_eq!(source.pcm.samples.len(), 39 * 1152 * 2);
     assert_eq!(source.skipped_packets, 0);
     assert_eq!(source.leading_offset_ms, 0);
+}
+
+#[test]
+fn an_mp3_frame_with_other_channels_is_skipped_and_filled_with_silence() {
+    // Symphonia's decoder refuses such a frame by itself (0.6.1), before the core's own check.
+    let source = decode(mpeg::mp3_stereo_with_a_mono_frame(20), Some("mp3")).expect("decodes");
+    assert_eq!(source.pcm.channels, 2);
+    assert_eq!(source.skipped_packets, 1);
+    assert_eq!(source.pcm.samples.len(), 39 * 1152 * 2);
+}
+
+#[test]
+fn a_format_without_a_decoder_is_unsupported_not_unreadable() {
+    assert!(matches!(
+        decode(mpeg::mp2(), None),
+        Err(AudioError::Unsupported(_))
+    ));
 }
 
 #[test]

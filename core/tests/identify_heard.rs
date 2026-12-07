@@ -146,6 +146,44 @@ fn a_result_without_recordings_has_none() {
     assert_eq!(results[0].recordings, vec![]);
 }
 
+/// An answer with the recordings `(id, releases)`, each 200 s long and by artist `a`.
+fn built(recordings: &[(&str, &str)]) -> String {
+    let list: Vec<String> = recordings
+        .iter()
+        .map(|(id, groups)| {
+            format!(
+                r#"{{"id":"{id}","title":"{id}","duration":200,
+                    "artists":[{{"id":"a","name":"A"}}],"releasegroups":[{groups}]}}"#
+            )
+        })
+        .collect();
+    format!(
+        r#"{{"status":"ok","results":[{{"id":"x","score":1.0,"recordings":[{}]}}]}}"#,
+        list.join(",")
+    )
+}
+
+#[test]
+fn a_heard_date_is_as_full_as_the_answer_gives_it() {
+    let dated = |date: &str| {
+        let group = format!(
+            r#"{{"id":"g","title":"LP","type":"Album","releases":[{{"id":"x","date":{date}}}]}}"#
+        );
+        let results = parse_acoustid(&built(&[("r", &group)])).expect("parses");
+        results[0].recordings[0].releases[0].date.clone()
+    };
+    assert_eq!(
+        dated(r#"{"year":2013,"month":5,"day":7}"#).as_deref(),
+        Some("2013-05-07")
+    );
+    assert_eq!(
+        dated(r#"{"year":2013,"month":5}"#).as_deref(),
+        Some("2013-05")
+    );
+    assert_eq!(dated(r#"{"year":2013}"#).as_deref(), Some("2013"));
+    assert_eq!(dated(r#"{"month":5}"#), None);
+}
+
 // ---- by the fingerprint alone (rule 4) ----------------------------------------------------
 
 #[test]
@@ -188,6 +226,16 @@ fn of_several_recordings_heard_only_the_one_of_the_files_length_counts() {
     assert_eq!(at_239.release, None);
     let at_245 = heard(&bare(245_000), "ghostbusters");
     assert_eq!(at_245.recording_id, "f1c3589e-a4c9-4f1a-97d5-6cd38f9197f6");
+}
+
+#[test]
+fn every_recording_heard_counts_for_the_release() {
+    // The first is on no release; the album is the second's.
+    let group = r#"{"id":"g","title":"LP","type":"Album","releases":[{"id":"x"}]}"#;
+    let answer = built(&[("first", ""), ("second", group)]);
+    let identity = matched(identify_by_fingerprint(&bare(200_000), &answer, None).expect("parses"));
+    assert_eq!(identity.recording_id, "second");
+    assert_eq!(identity.release.expect("a release").title, "LP");
 }
 
 #[test]

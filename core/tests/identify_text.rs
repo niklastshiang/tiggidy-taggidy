@@ -94,6 +94,13 @@ fn the_artist_tag_names_the_whole_credit_and_its_first_artist() {
 }
 
 #[test]
+fn an_artist_tag_never_gives_an_empty_name_or_one_twice() {
+    // An empty name would match a recording whose credit has no letters.
+    assert_eq!(artist_names(", Diplo"), vec!["diplo".to_owned()]);
+    assert_eq!(artist_names("Diplo,"), vec!["diplo".to_owned()]);
+}
+
+#[test]
 fn a_file_name_is_split_into_artist_and_title() {
     assert_eq!(
         split_file_name("Kraftwerk - Das Model.mp3"),
@@ -133,6 +140,39 @@ fn a_number_that_is_part_of_the_artist_stays() {
     assert_eq!(
         split_file_name("50 Cent - In Da Club.mp3"),
         Some(("50 Cent".to_owned(), "In Da Club".to_owned()))
+    );
+}
+
+#[test]
+fn a_track_number_has_up_to_three_digits() {
+    assert_eq!(
+        split_file_name("101. Kraftwerk - Das Model.mp3"),
+        Some(("Kraftwerk".to_owned(), "Das Model".to_owned()))
+    );
+    // Four digits are a name, and so is a sign without digits before it.
+    assert_eq!(
+        split_file_name("1349 - Hellfire.mp3"),
+        Some(("1349".to_owned(), "Hellfire".to_owned()))
+    );
+    assert_eq!(
+        split_file_name("-M- - Machistador.mp3"),
+        Some(("-M-".to_owned(), "Machistador".to_owned()))
+    );
+}
+
+#[test]
+fn only_a_short_word_after_the_last_dot_is_an_extension() {
+    assert_eq!(
+        split_file_name("Dr. Dre - Still"),
+        Some(("Dr. Dre".to_owned(), "Still".to_owned()))
+    );
+    assert_eq!(
+        split_file_name("Moby - Ambient Vol. 2"),
+        Some(("Moby".to_owned(), "Ambient Vol. 2".to_owned()))
+    );
+    assert_eq!(
+        split_file_name("Moby - Porcelain.Remastered"),
+        Some(("Moby".to_owned(), "Porcelain.Remastered".to_owned()))
     );
 }
 

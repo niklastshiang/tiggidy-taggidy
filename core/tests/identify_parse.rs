@@ -165,3 +165,15 @@ fn odd_fields_are_taken_as_absent() {
     assert_eq!(recordings[1].releases.len(), 0);
     assert_eq!(recordings[1].artists.len(), 0);
 }
+
+#[test]
+fn an_error_says_what_failed_and_why() {
+    assert_eq!(
+        IdentifyError::Answer("no recordings list".to_owned()).to_string(),
+        "unusable answer: no recordings list"
+    );
+    assert_eq!(
+        IdentifyError::Audio("Opus".to_owned()).to_string(),
+        "no fingerprint: Opus"
+    );
+}

@@ -59,8 +59,8 @@ Kotlin was not asked about and stays at 95 %.
   4 need a real model or a file with a codec Symphonia can probe but not decode. This sorting
   is the judgement of the session that wrote the tests, not a measurement.
 - **Only when the owner asks** (owner, 2026-12-07: "Den Mutationslauf machen wir zukünftig nur nach
-  Nachfrage von mir, nicht bei jedem Release. Dauert zu lange"). The run for release 3 was under
-  way that day and goes to its end. This replaces the next point; how a run is made stays as it says.
+  Nachfrage von mir, nicht bei jedem Release. Dauert zu lange"). This
+  replaces the next point; how a run is made stays as it says.
 - ~~Before every release, over the files that changed~~ (owner, 2026-12-05: "1", asked after
   the run before release 2): a run with `-f` over every file of `core/` changed since the last
   run; a full run only after a large change to the core. The share stays measured, not
@@ -85,6 +85,18 @@ Kotlin was not asked about and stays at 95 %.
   decoder already refuses a frame with other channels than the stream's (two tests show it with
   and without the checks); and the error of a codec without a decoder needs one Symphonia can
   probe but not decode, as in the second run.
+- The run for release 3 (2026-12-07, `-f` over the files of the core changed since release 2):
+  **stopped by the owner** after 477 of 558 mutants ("den machen wir wann anders voll"). Not run:
+  the last 73 of `tags/write.rs` and 8 of `tags/ffi.rs`. Of the 477, 57 do not build, 392 of the
+  420 that build were caught (93.3 %; two of them as timeouts), 28 missed. New tests catch 21 of
+  them, each seen red with its mutant put in by hand, which makes 413 of 420 (98.3 %). The seven
+  left, read in the code: `|` for `^` on separate bits (`cover/mod.rs` 94,
+  `identify/fingerprint.rs` 69) and a hole of 0 frames (`audio/mod.rs` 235) change nothing; the two
+  checks of a decoded buffer's channels (`audio/mod.rs` 244, 337) are not reached, because
+  Symphonia's MP3 and FLAC decoders refuse such a frame themselves; `identify/answer.rs` 140 repeats
+  what the parse already refuses (negative and infinite lengths); `identify/text.rs` 61 differs only
+  for a bracket without a space on either side. The share in `CONSTRAINTS.md` stays the one of the
+  last full run.
 - The mutation run is run by hand:
   `TMPDIR=~/.cache/cargo-mutants-tmp cargo mutants --workspace -j 1` inside the container, with
   the environment of `scripts/check.sh`. cargo-mutants copies the tree once per job into

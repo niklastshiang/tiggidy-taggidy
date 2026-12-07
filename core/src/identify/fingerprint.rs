@@ -84,3 +84,20 @@ pub fn fingerprint(fd: i32) -> Result<String, IdentifyError> {
     let file = duplicate(fd).map_err(|error| IdentifyError::Audio(error.to_string()))?;
     Ok(compress(&raw_fingerprint(file, None)?))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::to_i16;
+
+    /// The fingerprint is the same for a wave and its mirror image, so only this tells the sign.
+    #[test]
+    fn a_sample_is_its_16_bit_number_rounded_and_held_at_the_ends() {
+        for number in [-32_768_i16, -12_345, -1, 0, 1, 12_345, 32_767] {
+            assert_eq!(to_i16(f32::from(number) / 32_768.0), number);
+        }
+        assert_eq!(to_i16(1.0), 32_767);
+        assert_eq!(to_i16(-1.5), -32_768);
+        assert_eq!(to_i16(100.4 / 32_768.0), 100);
+        assert_eq!(to_i16(-100.6 / 32_768.0), -101);
+    }
+}
