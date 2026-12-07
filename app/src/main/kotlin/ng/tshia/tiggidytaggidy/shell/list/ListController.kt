@@ -25,6 +25,7 @@ import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.ScanResult
 import ng.tshia.tiggidytaggidy.shell.settings.FoldStore
+import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
@@ -131,6 +132,12 @@ class ListController(
         reload()
     }
 
+    /** The owner chose an order; it is kept across starts. */
+    fun setOrder(order: ListOrder) {
+        fold.order = order
+        reload()
+    }
+
     /** The header of the complete group [id] was pressed. */
     fun toggleGroup(id: GroupId) {
         builder.folds.toggle(id)
@@ -204,6 +211,7 @@ class ListController(
                     lastRunSongs = sources.lastRunSongs(),
                     lastRunResult = lastRun.value,
                     cameToFront = front.getAndSet(false),
+                    order = fold.order,
                 ),
             )
             .copy(coverChange = coverChanges.value)

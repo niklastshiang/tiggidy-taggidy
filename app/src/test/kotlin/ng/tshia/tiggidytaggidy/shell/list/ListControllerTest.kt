@@ -16,6 +16,7 @@ import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.ScanResult
 import ng.tshia.tiggidytaggidy.shell.settings.FoldStore
+import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
@@ -305,5 +306,15 @@ class ListControllerTest {
         assertEquals(false, folded())
         controller.toggleGroup(id)
         assertEquals(true, folded())
+    }
+
+    @Test
+    fun theOrderIsKeptAndTheNextBuildHasIt() {
+        assertEquals(ListOrder.TIME, controller.state.value!!.order)
+        controller.setOrder(ListOrder.NAME)
+        assertEquals(ListOrder.NAME, fold.order)
+        assertEquals(3, controller.state.value!!.letters!!.sumOf { it.rows.size })
+        controller.setOrder(ListOrder.TIME)
+        assertNull(controller.state.value!!.letters)
     }
 }

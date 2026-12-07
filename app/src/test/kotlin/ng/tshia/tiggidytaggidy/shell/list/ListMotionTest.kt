@@ -10,6 +10,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -195,7 +196,7 @@ class ListMotionTest {
         show(state(), onFilter = { set -> set(shorter().copy(onlyMissing = true)) })
         val before = top("Older")
         compose.mainClock.autoAdvance = false
-        compose.onNodeWithText("Only songs that miss something").performClick()
+        compose.onNodeWithContentDescription("Only songs that miss something").performClick()
         frames(4)
         val moving = top("Older")
         compose.mainClock.advanceTimeBy(3_000)

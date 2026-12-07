@@ -20,6 +20,7 @@ import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.settings.CoverQuality
 import ng.tshia.tiggidytaggidy.shell.settings.Grouping
+import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
@@ -653,6 +654,60 @@ class ListStateBuilderTest {
         val songs = listOf(TestRows.complete(1, at("2026-11-20")))
         folds(songs)
         assertEquals(emptyList<Any>(), folds(songs, front = false, onlyMissing = true))
+        assertEquals(
+            listOf(Triple(GroupLabel.Week(47, 2026), 0, true)),
+            folds(songs, front = false),
+        )
+    }
+
+    private val mixed =
+        listOf(
+            TestRows.complete(1, at("2026-11-20")).copy(artist = "Muse", title = "Uprising"),
+            TestRows.bare(2, at("2026-12-02"), Origin.BACKLOG).copy(artist = "Blur"),
+            TestRows.complete(3, at("2026-12-01")).copy(artist = "Beck", title = "Loser"),
+            TestRows.bare(4, at("2026-11-26")).copy(displayName = "07.mp3"),
+        )
+
+    private fun letters(state: ListState) =
+        state.letters!!.associate { group ->
+            group.letter to group.rows.map { it.uri.lastPathSegment!!.toInt() }
+        }
+
+    @Test
+    fun inAtoZNewAndExistingSongsStandTogetherUnderTheirLetters() {
+        // Also while the existing songs are folded away by time.
+        val byName = input(mixed, folded = true).copy(order = ListOrder.NAME)
+        val state = builder.build(byName)
+        assertEquals(mapOf('B' to listOf(3, 2), 'M' to listOf(1), '#' to listOf(4)), letters(state))
+        assertEquals(listOf('B', 'M', '#'), state.letters!!.map { it.letter })
+        assertEquals(ListOrder.NAME, state.order)
+        assertEquals(emptyList<SongGroup>(), state.newSongs + state.existing.groups)
+        assertEquals(
+            emptyList<SongGroup>(),
+            builder.build(byName.copy(existingFolded = false)).existing.groups,
+        )
+        // The search lists its hits in the same order.
+        assertEquals(state.letters.flatMap { it.rows }, state.songs.map { it.row })
+    }
+
+    @Test
+    fun theFilterHoldsInAtoZAndALetterWithoutASongIsNotThere() {
+        val state = builder.build(input(mixed, onlyMissing = true).copy(order = ListOrder.NAME))
+        assertEquals(mapOf('B' to listOf(2), '#' to listOf(4)), letters(state))
+        assertEquals(listOf(2, 4), state.songs.map { it.row.uri.lastPathSegment!!.toInt() })
+    }
+
+    @Test
+    fun byTimeThereAreNoLetters() {
+        val state = build(mixed)
+        assertNull(state.letters)
+        assertEquals(ListOrder.TIME, state.order)
+    }
+
+    @Test
+    fun groupsThatBecameCompleteFoldAlsoWhenTheListCameToTheFrontInAtoZ() {
+        val songs = listOf(TestRows.complete(1, at("2026-11-20")))
+        builder.build(input(songs).copy(order = ListOrder.NAME, cameToFront = true))
         assertEquals(
             listOf(Triple(GroupLabel.Week(47, 2026), 0, true)),
             folds(songs, front = false),

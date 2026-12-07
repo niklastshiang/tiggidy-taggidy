@@ -59,6 +59,7 @@ fun ListRoute(
             onToggleFilter = controller::toggleFilter,
             onToggleExisting = controller::toggleExisting,
             onToggleGroup = controller::toggleGroup,
+            onOrder = controller::setOrder,
             onFix = { status -> controller.fix(status, launcher::launch) },
             onCancel = controller::cancel,
             onStartSync = controller::startSync,

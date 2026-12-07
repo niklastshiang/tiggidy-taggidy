@@ -126,7 +126,7 @@ class ListSearchTest {
             compose.onNodeWithText(text).assertDoesNotExist()
         }
         compose.onNodeWithText("Existing songs").assertDoesNotExist()
-        compose.onNodeWithText("Only songs that miss something").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Only songs that miss something").assertIsDisplayed()
     }
 
     @Test
@@ -155,8 +155,7 @@ class ListSearchTest {
         open()
         field().performTextInput("parkk ")
         compose.onNodeWithText("No song matches “parkk”").assertIsDisplayed()
-        val filter =
-            "“Only songs that miss something” is on, so songs that meet the bar are not searched."
+        val filter = "“Only gaps” is on, so songs that meet the bar are not searched."
         compose.onNodeWithText(filter).assertDoesNotExist()
         compose.runOnUiThread { state = state.copy(onlyMissing = true) }
         compose.onNodeWithText(filter).assertIsDisplayed()

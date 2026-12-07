@@ -1,7 +1,7 @@
 # Delta spec: long list — search, folding, A–Z
 
 Status: approved by the owner on 2026-12-07 ("Ja, freigegeben"), with Claude's choices below.
-Built: app-shell-44 and -45 (2026-12-07). Intent: `docs/intent/release-4.md`
+Built: app-shell-44 to -46 (2026-12-07). Intent: `docs/intent/release-4.md`
 (confirmed by the owner on 2026-12-07). Release 4.
 
 Changes the shipped module `app-shell` (SPEC-app-shell, "The list", whose "Out of Scope" named
@@ -47,7 +47,7 @@ filter, the notices, the progress card. The list holds some 730 songs on the own
 ### A–Z
 
 9. **The switch** "By time" / "A–Z" stands with the filter above the list and holds for the whole
-   list. "By time" is the list as it is. The choice is kept across starts.
+   list. The filter is called "Only gaps" there, as drawn; TalkBack reads its long name. "By time" is the list as it is. The choice is kept across starts.
 10. **The order in A–Z:** by artist, then title (owner); a song without an artist by its title, or
     its file name. New and existing songs stand together. The comparison is that of the app's
     language (ä next to a), without case; "The Beatles" stands under T.
@@ -82,8 +82,8 @@ filter, the notices, the progress card. The list holds some 730 songs on the own
 ## Tech Stack
 
 Kotlin, in pure classes next to `ListStateBuilder`. Comparison and letters with the platform's
-`android.icu.text.Collator` and `java.text.Normalizer`; whether `android.icu.text.AlphabeticIndex`
-gives the letters of 11 is checked when it is built. No new dependency.
+`android.icu.text.Collator` and `java.text.Normalizer`, the letters of 11 by the app itself
+(`AlphabeticIndex` gives other scripts letters of their own). No new dependency.
 
 ## Testing Strategy
 

@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedCorners
+import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
 
 /**
  * The open search in place of the title and its buttons (`docs/drawings/release4/`). [focused] says
@@ -132,12 +133,13 @@ internal fun SearchField(
 
 /**
  * What the search found for [typed]: the number of [hits] above one list of them without groups
- * (SPEC-long-list 4). A changed text starts at the first hit again.
+ * (SPEC-long-list 4). A changed text or [order] starts at the first hit again.
  */
 @Composable
 internal fun SearchHits(
     typed: String,
     hits: List<SongRow>,
+    order: ListOrder,
     onlyMissing: Boolean,
     thumbnails: ThumbnailLoader,
     onOpenSong: (Uri) -> Unit,
@@ -159,7 +161,7 @@ internal fun SearchHits(
             lineHeight = 24.sp,
             fontWeight = FontWeight(720),
         )
-        key(typed) {
+        key(typed, order) {
             LazyColumn(
                 Modifier.fillMaxSize(),
                 state = rememberLazyListState(),
@@ -215,7 +217,10 @@ private fun NoHit(typed: String, onlyMissing: Boolean) {
         )
         if (onlyMissing) {
             Text(
-                stringResource(R.string.search_none_filter, stringResource(R.string.list_filter)),
+                stringResource(
+                    R.string.search_none_filter,
+                    stringResource(R.string.list_filter_short),
+                ),
                 color = colors.onSurfaceVariant,
                 fontSize = 16.sp,
                 lineHeight = 23.sp,

@@ -27,4 +27,23 @@ class FoldStoreTest {
         // the settings themselves are untouched
         assertEquals(SettingsSnapshot(), settingsStore(context).snapshot())
     }
+
+    @Test
+    fun theOrderIsByTimeUntilTheOwnerChoosesAndIsKeptAcrossStarts() {
+        assertEquals(ListOrder.TIME, foldStore(context).order)
+        foldStore(context).order = ListOrder.NAME
+        assertEquals(ListOrder.NAME, foldStore(context).order)
+        assertTrue(foldStore(context).existingFolded)
+        assertEquals(SettingsSnapshot(), settingsStore(context).snapshot())
+    }
+
+    @Test
+    fun anOrderOfAnotherVersionIsByTime() {
+        context
+            .getSharedPreferences("settings", Context.MODE_PRIVATE)
+            .edit()
+            .putString("list_order", "BY_COLOUR")
+            .commit()
+        assertEquals(ListOrder.TIME, foldStore(context).order)
+    }
 }

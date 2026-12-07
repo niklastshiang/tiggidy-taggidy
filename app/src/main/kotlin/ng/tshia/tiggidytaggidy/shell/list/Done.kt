@@ -73,7 +73,9 @@ internal fun rememberJustDone(state: ListState, onTop: Boolean): Map<Uri, Set<In
     val tracker = remember { DoneTracker() }
     val active =
         remember(state) {
-            val rows = (state.newSongs + state.existing.groups).flatMap { it.rows }
+            val rows =
+                state.letters?.flatMap { it.rows }
+                    ?: (state.newSongs + state.existing.groups).flatMap { it.rows }
             tracker.advance(rows, moving = onTop && motionAllowed(context))
             tracker.active
         }

@@ -299,6 +299,23 @@ internal fun GroupHeader(group: SongGroup, start: Dp, end: Dp, onToggle: (GroupI
     }
 }
 
+/** The header of a letter in A–Z. */
+@Composable
+internal fun LetterHeader(letter: Char) {
+    val spoken = if (letter == OTHER) stringResource(R.string.letter_other) else "$letter"
+    Text(
+        "$letter",
+        Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 8.dp).semantics {
+            heading()
+            contentDescription = spoken
+        },
+        color = MaterialTheme.colorScheme.primary,
+        fontSize = 30.sp,
+        lineHeight = 34.sp,
+        fontWeight = FontWeight(800),
+    )
+}
+
 /** The header of a group whose songs all meet the bar; a tap folds or unfolds it. */
 @Composable
 private fun CompleteHeader(group: SongGroup, folded: Boolean, onToggle: () -> Unit) {

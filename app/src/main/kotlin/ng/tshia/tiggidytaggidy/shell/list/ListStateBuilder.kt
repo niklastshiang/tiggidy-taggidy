@@ -16,6 +16,7 @@ import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.barView
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.lyricsLine
+import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.setup.missingSteps
@@ -44,6 +45,7 @@ data class ListInput(
     val lastRunResult: LastRunResult? = null,
     /** The first build since the list came to the front: complete groups fold now. */
     val cameToFront: Boolean = false,
+    val order: ListOrder = ListOrder.TIME,
 )
 
 /**
@@ -114,6 +116,9 @@ class ListStateBuilder(
                     )
                 }
 
+        val listed = checked.filter { !input.onlyMissing || !it.second.meets }
+        val byName = if (input.order == ListOrder.NAME) alphabetical(listed) { it.first } else null
+
         val summary =
             ExistingSummary(
                 existing.size,
@@ -124,7 +129,7 @@ class ListStateBuilder(
             notices = missingSteps(input.steps),
             progress = input.aligning?.toCard(),
             onlyMissing = input.onlyMissing,
-            newSongs = shown(existing = false),
+            newSongs = if (byName == null) shown(existing = false) else emptyList(),
             // The songs to check have their lyrics and read as done; the service aligns them too.
             waitingForAlignment =
                 checked.count { (song, _) ->
@@ -137,14 +142,19 @@ class ListStateBuilder(
             lastRunSongs = input.lastRunSongs,
             lastRunResult = input.lastRunResult,
             songs =
-                checked
-                    .filter { !input.onlyMissing || !it.second.meets }
-                    .map { (song, _) -> ListedSong(rows.getValue(song.uri), searchedText(song)) },
+                (byName?.map { it.second } ?: listed).map { (song, _) ->
+                    ListedSong(rows.getValue(song.uri), searchedText(song))
+                },
+            letters =
+                byName
+                    ?.groupBy({ it.first }) { (_, item) -> rows.getValue(item.first.uri) }
+                    ?.map { (letter, members) -> LetterGroup(letter, members) },
             existing =
                 ExistingPart(
                     input.existingFolded,
                     summary,
-                    if (input.existingFolded) emptyList() else shown(existing = true),
+                    if (input.existingFolded || byName != null) emptyList()
+                    else shown(existing = true),
                 ),
         )
     }

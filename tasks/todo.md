@@ -25,6 +25,12 @@ is written here as it is done.
       front (`GroupFolds`, one for the process). A group is named by its first day, not by its
       label, so a week the owner opened stays open when "last week" gets its number. The scan that
       follows coming to the front folds nothing: the owner already looks at the list then.
+- [x] app-shell-46 (2026-12-07): the switch "By time" / "A–Z", the order and the letters
+      (`alphabetical`). Compared with Unicode's own order, which English and German both use as it
+      is; the phone's language would put ä behind z on a Swedish phone. `AlphabeticIndex` was not
+      needed: it sorts other scripts under letters of their own or in three rest groups, while
+      rule 11 wants one "#". The filter is now called "Only gaps" so that both share a row; a screen
+      reader still hears "Only songs that miss something".
 
 ## Release 3: identify and cover (SPEC-identify.md, SPEC-cover.md)
 

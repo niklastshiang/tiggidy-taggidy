@@ -6,6 +6,7 @@ import ng.tshia.tiggidytaggidy.cover.CoverChangeNote
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
+import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 
 /**
@@ -100,7 +101,16 @@ data class ListState(
      * Every song the filter lets through, new and existing, in the list's order: for the search.
      */
     val songs: List<ListedSong> = emptyList(),
-)
+    /**
+     * The list in A–Z, new and existing songs together, a group per letter that has songs; null
+     * while it is by time. In A–Z there are no groups by time.
+     */
+    val letters: List<LetterGroup>? = null,
+) {
+    /** The order the list is in. */
+    val order: ListOrder
+        get() = if (letters == null) ListOrder.TIME else ListOrder.NAME
+}
 
 /** [takenBack] songs are what they were before the last run, [not] could not be taken back. */
 data class LastRunResult(val takenBack: Int, val not: Int)

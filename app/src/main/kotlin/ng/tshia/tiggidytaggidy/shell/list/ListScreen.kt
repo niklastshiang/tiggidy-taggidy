@@ -5,13 +5,17 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -20,12 +24,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -41,6 +48,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -53,6 +63,7 @@ import ng.tshia.tiggidytaggidy.shell.MarksDialog
 import ng.tshia.tiggidytaggidy.shell.parts.HeroText
 import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedCorners
+import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 
 /**
@@ -80,6 +91,7 @@ fun ListScreen(
     onTop: Boolean = true,
     search: ListSearch = remember { ListSearch() },
     onToggleGroup: (GroupId) -> Unit = {},
+    onOrder: (ListOrder) -> Unit = {},
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
     var syncing by remember { mutableStateOf(false) }
@@ -142,12 +154,14 @@ fun ListScreen(
         val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
         val placement = if (moving != null && motionAllowed(context)) spatial else snap()
         val justDone = rememberJustDone(state, onTop)
-        FilterToggle(state.onlyMissing, byOwner(onToggleFilter))
+        OrderAndFilter(state.order, onOrder, state.onlyMissing, byOwner(onToggleFilter))
         // What is above the songs: when it grows while the list stands at its top (a notice, the
         // progress card), the list goes to its start, so that it is seen. A lazy list keeps the
         // row it showed first in place, and the new part came in above it, out of sight (found on
         // the phone, 2026-12-03).
-        val list = rememberLazyListState()
+        // Each order has its own place, which begins at the top when the owner switches to it
+        // (SPEC-long-list 14).
+        val list = key(state.order) { rememberLazyListState() }
         val above =
             state.notices.size +
                 listOf(
@@ -158,7 +172,7 @@ fun ListScreen(
                         state.progress != null,
                     )
                     .count { it }
-        LaunchedEffect(above) {
+        LaunchedEffect(above, list) {
             if (list.firstVisibleItemIndex <= 1 && list.firstVisibleItemScrollOffset == 0) {
                 list.scrollToItem(0)
             }
@@ -170,6 +184,7 @@ fun ListScreen(
             SearchHits(
                 typed,
                 hits,
+                state.order,
                 state.onlyMissing,
                 thumbnails,
                 onOpenSong = {
@@ -195,6 +210,11 @@ fun ListScreen(
                 }
             }
             val look = RowLook(placement, justDone)
+            if (state.letters != null) {
+                letters(state.letters, thumbnails, look, onOpenSong) { explained = it }
+                item(key = "end") { Spacer(Modifier.height(16.dp)) }
+                return@LazyColumn
+            }
             val toggle = { id: GroupId -> byOwner { onToggleGroup(id) }() }
             newSongs(state, thumbnails, look, onOpenSong, toggle) { explained = it }
             existingSongs(
@@ -263,21 +283,84 @@ private fun TopBar(
     }
 }
 
+/** The switch between the two orders and the filter, in one row as long as both fit. */
+@Composable
+private fun OrderAndFilter(
+    order: ListOrder,
+    onOrder: (ListOrder) -> Unit,
+    onlyMissing: Boolean,
+    onToggleFilter: () -> Unit,
+) {
+    FlowRow(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OrderSwitch(order, onOrder)
+        FilterToggle(onlyMissing, onToggleFilter)
+    }
+}
+
+@Composable
+private fun OrderSwitch(order: ListOrder, onOrder: (ListOrder) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val description = stringResource(R.string.list_order)
+    Row(
+        Modifier.semantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+    ) {
+        for (option in ListOrder.entries) {
+            ToggleButton(
+                checked = option == order,
+                onCheckedChange = { if (it) onOrder(option) },
+                Modifier.heightIn(min = 48.dp),
+                shapes =
+                    if (option == ListOrder.TIME) ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    else ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                colors =
+                    ToggleButtonDefaults.colors(
+                        containerColor = colors.surfaceContainerHigh,
+                        contentColor = colors.onSurface,
+                        checkedContainerColor = colors.primary,
+                        checkedContentColor = colors.onPrimary,
+                    ),
+                contentPadding = PaddingValues(horizontal = 20.dp),
+            ) {
+                Text(
+                    stringResource(
+                        when (option) {
+                            ListOrder.TIME -> R.string.list_order_time
+                            ListOrder.NAME -> R.string.list_order_name
+                        },
+                    ),
+                    fontSize = 15.sp,
+                    lineHeight = 20.sp,
+                    fontWeight = FontWeight(650),
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun FilterToggle(selected: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val description = stringResource(R.string.list_filter)
     FilterChip(
         selected = selected,
         onClick = onClick,
         label = {
             Text(
-                stringResource(R.string.list_filter),
+                stringResource(R.string.list_filter_short),
+                // The short name shares the row with the switch; a screen reader hears the whole.
+                Modifier.clearAndSetSemantics { contentDescription = description },
                 fontSize = 15.sp,
                 lineHeight = 20.sp,
                 fontWeight = FontWeight(650),
             )
         },
-        modifier = Modifier.padding(start = 20.dp, top = 14.dp, bottom = 14.dp).height(48.dp),
+        modifier = Modifier.heightIn(min = 48.dp),
         leadingIcon = {
             Icon(
                 painterResource(if (selected) R.drawable.ic_check else R.drawable.ic_filter),
@@ -332,6 +415,34 @@ private fun LazyListScope.newSongs(
                         justDone = look.justDone[row.uri],
                     )
                 }
+            }
+        }
+    }
+}
+
+/** The list in A–Z: a header per letter, then its songs (SPEC-long-list 11). */
+private fun LazyListScope.letters(
+    letters: List<LetterGroup>,
+    thumbnails: ThumbnailLoader,
+    look: RowLook,
+    onOpenSong: (Uri) -> Unit,
+    onMarks: (SongRow) -> Unit,
+) {
+    for (group in letters) {
+        item(key = "letter:${group.letter}") {
+            Box(Modifier.animateItem(null, look.placement, null)) { LetterHeader(group.letter) }
+        }
+        val count = group.rows.size
+        itemsIndexed(group.rows, key = { _, row -> row.uri.toString() }) { index, row ->
+            Box(Modifier.animateItem(null, look.placement, null)) {
+                SongRowView(
+                    row,
+                    thumbnails,
+                    onOpenSong,
+                    onMarks,
+                    segmentedCorners(index, count, outer = 20.dp),
+                    justDone = look.justDone[row.uri],
+                )
             }
         }
     }

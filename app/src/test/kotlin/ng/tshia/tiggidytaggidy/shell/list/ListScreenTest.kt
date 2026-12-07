@@ -95,7 +95,7 @@ class ListScreenTest {
         show(mainState().copy(progress = null))
         compose.onNodeWithText("Your songs").assertExists()
         compose.onNodeWithContentDescription("Settings").assertExists()
-        compose.onNodeWithText("Only songs that miss something").assertExists()
+        compose.onNodeWithContentDescription("Only songs that miss something").assertExists()
         compose.onNodeWithText("This week").assertExists()
         compose.onNodeWithText("3 songs").assertExists()
         compose.onNodeWithText("Last week").assertExists()
@@ -177,7 +177,7 @@ class ListScreenTest {
         compose.onNodeWithText("Starboy").assertExists()
         compose.onNodeWithText("10 songs · 4 meet the bar").assertExists()
         compose.onNodeWithContentDescription("Hide existing songs").assertExists()
-        compose.onNodeWithText("Only songs that miss something").assertIsSelected()
+        compose.onNodeWithContentDescription("Only songs that miss something").assertIsSelected()
     }
 
     @Test
@@ -248,7 +248,9 @@ class ListScreenTest {
     @Test
     fun theFilterIsATargetOf48dp() {
         show(mainState())
-        compose.onNodeWithText("Only songs that miss something").assertHeightIsAtLeast(48.dp)
+        compose
+            .onNodeWithContentDescription("Only songs that miss something")
+            .assertHeightIsAtLeast(48.dp)
     }
 
     @Test
@@ -444,7 +446,7 @@ class ListScreenTest {
     fun theButtonsReportTheirTaps() {
         show(mainState().copy(progress = null))
         compose.onNodeWithContentDescription("Settings").performClick()
-        compose.onNodeWithText("Only songs that miss something").performClick()
+        compose.onNodeWithContentDescription("Only songs that miss something").performClick()
         compose.onNodeWithText("Around the World").clickTopLeft()
         assertEquals(1, settings)
         assertEquals(1, filter)
@@ -742,7 +744,7 @@ class ListScreenTest {
                 )
         show(state)
         compose.onNodeWithText("Deine Songs").assertExists()
-        compose.onNodeWithText("Nur Songs mit Lücken").assertExists()
+        compose.onNodeWithContentDescription("Nur Songs mit Lücken").assertExists()
         compose.onNodeWithText("Diese Woche").assertExists()
         compose.onNodeWithText("Letzte Woche").assertExists()
         compose.onNodeWithText("3 Songs").assertExists()

@@ -111,6 +111,11 @@
     <!-- The list -->
     <string name="list_title">Deine Songs</string>
     <string name="list_filter">Nur Songs mit Lücken</string>
+    <string name="list_filter_short">Nur Lücken</string>
+    <string name="list_order">Reihenfolge</string>
+    <string name="list_order_time">Nach Zeit</string>
+    <string name="list_order_name">A–Z</string>
+    <string name="letter_other">Ziffern, Zeichen und andere Schriften</string>
     <string name="list_fix">Beheben</string>
     <string name="list_download">Laden</string>
     <string name="list_cancel">Abbrechen</string>
