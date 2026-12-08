@@ -5,7 +5,7 @@ An Android app that notices freshly downloaded songs on the phone and brings the
 Read CONSTRAINTS.md before writing code. Do not weaken it to make a change pass.
 
 - Specification: `CAPABILITY-MAP.md` lists the modules (fixed ids, dependency order, V1 scope); each module has its own living spec, `SPEC-<module id>.md`. When a decision changes, update the spec first. A change to a shipped module gets a delta spec, `SPEC-<change>.md`.
-- Plan and tasks: tasks/plan.md, tasks/todo.md. A task is named by its module and a number within it (`<module>-3`), a checkpoint by its module; there is no counter for the whole project.
+- Plan and tasks: tasks/plan.md (since release 4 one plan per release, `tasks/plan-release-<n>.md`), tasks/todo.md. A task is named by its module and a number within it (`<module>-3`), a checkpoint by its module; there is no counter for the whole project.
 - Decisions: docs/adr/ (Day 1 decisions: ADR 0001 to 0006, 2026-11-28; later ones from ADR 0007)
 - Working rules: the `house-rules` skill of the `kickoff` plugin; this file and the ADRs win over it.
 - Languages: code, comments, docs and commit messages in English. Talk to the owner in German.
@@ -27,4 +27,4 @@ Read CONSTRAINTS.md before writing code. Do not weaken it to make a change pass.
 - Usage per device: at the end of every session that commits and before every release, `python3 scripts/ai_usage.py --record <device>` (`py -3` on Windows; a short name of one's own, never the host's); `docs/usage/<device>.json` goes into that commit. `--summary` adds up every device for the README.
 - Releases are numbered 1, 2, 3 … (+1 per release, every release counts, fixes included). Each release publishes how the project was made (who wrote the code, who decided, which guardrails held, what the AI cost).
 - Facts about outside projects (maintenance, licence, versions, platform rules) come from the web on the day they are written down, with that date.
-- Secrets (the signing keystore `~/.config/tiggidy-taggidy/signing.p12` and its passwords in `~/.gradle/gradle.properties` (`tiggidy.signing.*`), from ADR 0006; later the AcoustID key): never `source`, `cat` or print them, never print raw API responses, never put them into a subagent's brief. Check them only by metadata or a silent pattern match.
+- Secrets (the signing keystore `~/.config/tiggidy-taggidy/signing.p12` and its passwords in `~/.gradle/gradle.properties` (`tiggidy.signing.*`), from ADR 0006; the app's AcoustID key, `tiggidy.acoustid.client` in the same file): never `source`, `cat` or print them, never print raw API responses, never put them into a subagent's brief. Check them only by metadata or a silent pattern match.

@@ -66,7 +66,7 @@ cut short would agree with.
 - **Memory:** the whole song is held once at the target rate (a 6-minute song: about 23 MB for
   Speech, 127 MB for Separation, f32). Streaming is not needed for V1; measured on the phone.
   `tempo` hears a song while it is decoded (`decode_to`, release 4): decided by Claude while building,
-  though streaming stood under "Ask first"; for the owner to confirm.
+  though streaming stood under "Ask first"; confirmed by the owner on 2026-12-08.
 
 ## Tech Stack
 

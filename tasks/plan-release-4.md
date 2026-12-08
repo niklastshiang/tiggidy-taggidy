@@ -123,9 +123,10 @@ before phase 5, and nothing else waits for it.
 ### Checkpoint: Complete
 - [x] Real files (CLAUDE.md, "Files from elsewhere"): the three new writes and their undo over the
       owner's music outside the repository, every format; the spike's songs with the app's code
-- [ ] On the Pixel 6: the success criteria of the five specs
-- [ ] `scripts/check.sh full` green, CI green. A mutation run only if the owner asks (ADR 0010)
-- [ ] Review with the owner; then release 4 (`docs/release-checklist.md`)
+- [x] On the Pixel 6 (2026-12-08): tried as far as `tasks/todo.md`, "Release 4: preparation", says; what
+      was not is listed there
+- [x] `scripts/check.sh full` green, CI green. A mutation run only if the owner asks (ADR 0010)
+- [x] Review with the owner (2026-12-08: yes to the release); then release 4 (`docs/release-checklist.md`)
 
 ## Risks and Mitigations
 

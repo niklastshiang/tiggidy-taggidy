@@ -174,6 +174,8 @@ is written here as it is done.
 - [x] Found there and mended: the number of lines in red after a take-back (a6f5907); "No network" when
       only the archive did not answer (0fd70b5); by the owner: the list showed a chosen cover only
       seconds after the song was left (437732c).
+- [x] Owner, 2026-12-08: yes to `decode_to` (SPEC-audio), to the two places in `CLAUDE.md`, and to merge,
+      tag and publication.
 - [ ] Not done on the phone: a fresh install (emulator only), "Synchronise now" without power and the stop
       at 20 %, a song without any tags, "Picture from file" and "Search on COV", a folded week, the
       cover quality, "Delete models" and the bar while they download, Cancel in an alignment, a cover
@@ -2607,6 +2609,12 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       shell passes the real inset is seen on the phone only).
 
 ## For later (owner)
+
+- [ ] The dots under the cover (owner, 2026-12-08: "Unter dem Cover steht rechts unten ein langer Balken und
+      zwei Punkte"). Two things to look into: whether the last dot, the end with "Picture from file" and
+      "Search on COV", can be a small "+"; and whether the search for covers can be shown better than
+      by the second dot (the page that loads). Variants as pictures first (lesson of 2026-12-08), then
+      SPEC-cover 12.
 
 - [ ] Wording (owner, 2026-12-03: "Wording bisschen lustiger, auf Leute mit Musik-Faible oder so
       anpassen"): the app's texts a little funnier, written for people with a soft spot for
