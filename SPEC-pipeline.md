@@ -69,7 +69,7 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
 - **Writing:** synced lines as `tags`' `write_synced_lyrics` (lyrics field, `SYLT` for MP3) and the
   `.lrc` next to the song, in one `library.write` batch per song; aligned lyrics the same way, lines
   without a timestamp included as plain text (decision 3). As built, such a line is in the `.lrc` only:
-  the lyrics field and `SYLT` leave it out. Open for the owner (`tasks/todo.md`, 2026-12-08).
+  the lyrics field and `SYLT` leave it out. Decision 3a stands and is built later (owner, 2026-12-08; `tasks/todo.md`).
 - **Lookups and alignment apart:** a lookup is quick (under a second) and runs in the job for every
   queued song; alignment runs only in the foreground service (decision 1). A song that needs
   alignment goes back to `library` as `SKIPPED` (so it does not stop the run for the songs behind

@@ -119,6 +119,7 @@ CI, for the scaffold:
   damaged raw AAC files; until then such a song is left alone after three attempts
   (SPEC-pipeline, "One song never stops the others"). `serde_json` went to 1.0.157 on 2026-12-07 for
   two advisories (060bd14). `cargo deny check` is clean (advisories, licences, bans, sources).
+  **Decided by the owner on 2026-12-08:** as proposed.
 
 ## Consequences
 

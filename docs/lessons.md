@@ -47,8 +47,8 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   owner's change, the undo) were forgotten. This is the rule "Triggers" from a third side.
 - **Next time:** a new memory is added to the one list of things that move with a file, and its test
   runs over every path that writes: job, service, owner's change, undo.
-- **Became a rule:** in release 4's plan ("One place that moves the memories to the new stamp"); for
-  `CLAUDE.md` it is proposed to the owner, because it was seen twice.
+- **Became a rule:** 2026-12-08, `CLAUDE.md` ("Memories"); release 4's plan has "One place that moves
+  the memories to the new stamp".
 
 ## A choice from a service's answers is measured over many real answers with a known truth
 
@@ -213,7 +213,7 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Next time:** a test that starts a loop, a thread or a service keeps a handle to it and waits
   for it in `@After`. A failure that goes away on the next run is read in its report before the
   run is started again.
-- **Became a rule:** proposed to the owner for `CLAUDE.md` on 2026-12-08, because it was seen again.
+- **Became a rule:** 2026-12-08, `CLAUDE.md` ("Background work in tests").
 
 ## Work that arrives by cherry-pick or rebase passes the task tier again
 

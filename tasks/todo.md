@@ -5,18 +5,18 @@ from the kickoff follows below.
 
 ## Release 3: preparation (2026-12-08, `docs/release-checklist.md`)
 
-- [x] Versions checked on the web (ADR 0003). Claude's proposal: update nothing for release 3, and
+- [x] Versions checked on the web (ADR 0003). Decided by the owner: update nothing for release 3, and
       `lofty` 0.26.0 first thing afterwards, with the checks over real files.
-- [x] Security alerts: Dependabot, code scanning and secret scanning are switched off for the
-      repository (the API answers 403/404); `cargo deny check` is clean.
+- [x] Security alerts: `cargo deny check` is clean. Dependabot alerts switched on (owner, 2026-12-08),
+      none open; GitHub does not offer secret scanning for this private repository (gitleaks is there).
 - [x] Libraries added since release 2: `rusty-chromaprint` only, a Rust crate without a manifest. No
       Android library was added or updated.
-- [x] Lessons read through to ad99ae3: three entries. Proposed to the owner as a rule for `CLAUDE.md`,
-      because it was seen twice: a memory kept per file moves along in every write path.
+- [x] Lessons read through to ad99ae3: three entries. Two rules added to `CLAUDE.md` (owner,
+      2026-12-08): "Memories" and "Background work in tests".
 - [x] Opus on the phone (2026-12-08, three files, the audio packets the same in all): a 500 px cover
       replaced, a missing cover and album filled, a 4000 px cover made smaller with the back cover
       untouched; all three taken back byte for byte.
-- [ ] Seen there, for the owner to decide, not new in release 3: LRCLIB marks some sung songs as
+- [ ] **Release 4** (owner, 2026-12-08: yes to the proposal). Seen there, not new in release 3: LRCLIB marks some sung songs as
       instrumental (every record of "We Made It" within 2 s of the file's length), and the app writes
       the marker. Proposed: an instrumental record of the search counts only when no record of the
       answer has lyrics, whatever its length.
@@ -60,18 +60,18 @@ from the kickoff follows below.
       Cancel; "Synchronise now" without power and the stop at 20 %; switching the bar, the colours and
       the models in the settings; "Picture from file" and COV; English and dark; Opus (done with the
       debug build).
-- [ ] The owner's approval, then: merge to `main`, tag 3, the GitHub release with the APK and
+- [x] Approved by the owner on 2026-12-08: merge to `main`, tag 3, the GitHub release with the APK and
       `tasks/release-3-notes.md`.
-- [ ] Left open from the review, for the owner:
+- [ ] Left open from the review:
       8. Year, track number and cover can come from another album than the one the album tag names,
-         when MusicBrainz does not know that album. Proposed: no release then, so only title and
-         artist.
+         when MusicBrainz does not know that album. **Release 4** (owner, 2026-12-08: yes): no
+         release then, so only title and artist.
       11. The song view keeps the colours of the old cover after a new one was written.
       12. A wrong cover is replaced from the archive only, never from the album's other songs (the
           spec says so now).
-- [ ] For the owner: lines without a timestamp are in the `.lrc` only and not in the file's lyrics
-      tag, against decision 3a of SPEC-pipeline. Keep it and change the decision, or write them?
-- [ ] For the owner: GitHub's security alerts are off for the repository. Switch them on?
+- [ ] **Later** (owner, 2026-12-08: "später nachrüsten"): lines without a timestamp are in the `.lrc` only and not in the file's lyrics
+      tag, against decision 3a of SPEC-pipeline. They are to be written into the tag too.
+- [ ] After release 3: `lofty` 0.26.0 (ADR 0003), its own commit, with the checks over real files.
 
 ## Release 3: identify and cover (SPEC-identify.md, SPEC-cover.md)
 
