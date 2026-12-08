@@ -85,7 +85,7 @@ changed. What the app wrote can be taken back.
 4. Open the app whenever you like: the list shows each song and what it still lacks. **Synchronise
    now** starts a run without the charger, down to 20 % battery.
 5. If you want another cover: open the song and swipe its cover. The one you went to is written into
-   the song when you go back to the list. At the end of the swipe you can take a picture from a file
+   the song when you go back to the list (one that was still loading when you got there, only if you tap it). At the end of the swipe you can take a picture from a file
    or search on COV; leaving from there changes nothing.
 6. In a song you can also mark it as explicit, halve or double its BPM, and take credits and adverts
    out of its lyrics; the settings do the last for all songs. You see the lines before they go.
@@ -118,10 +118,10 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
-- **Release 3 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17: 98 real files were
-  written and compared, 78 new covers looked at, and none was another song's. That was before the
-  last fixes. With the release APK itself: the update, three test songs, undo, Retry and a cover
-  chosen by hand. The setup from a fresh install was only gone through on an emulator.
+- **Release 4 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17, with a handful of test
+  songs: new songs, a cover chosen by hand, the BPM, the clean-up and undo, byte for byte. Its new
+  writes were compared over 1,800 real files on a PC, and 27 went through a whole run on an emulator.
+  The setup from a fresh install was only gone through on an emulator.
 - **The BPM can be half or double** of what you would count, and three times too high for songs in 6/8
   or 12/8. The song has buttons for half and double.
 - **LRCLIB marks some sung songs as instrumental.** The app then writes the line "♪ Instrumental ♪"
@@ -352,7 +352,7 @@ the phone.
 </details>
 
 <details>
-<summary><b>What the AI cost</b>: about 600 USD at API prices for releases 1 to 3 (about 135 since release 2, the first work on release 4 included)</summary>
+<summary><b>What the AI cost</b>: about 715 USD at API prices for releases 1 to 4 (about 115 since release 3)</summary>
 
 Claude Code logs the tokens of every response;
 [`scripts/ai_usage.py`](scripts/ai_usage.py) sums them and prices them with Anthropic's
@@ -362,9 +362,9 @@ subscription the real cost differs; this is what the same work would cost on the
 
 | Device | Days | Active time | Responses | Tokens | Cost (API, USD) |
 |---|---|---:|---:|---:|---:|
-| linux | 2026-11-28 to 2026-12-08 | 41.2 h | 5,932 | 1,292 M | 531.57 |
-| windows | 2026-11-30 to 2026-12-07 | 13.3 h | 818 | 190 M | 69.55 |
-| **Total** | | 54.5 h | 6,750 | 1,482 M | 601.12 |
+| linux | 2026-11-28 to 2026-12-08 | 47.1 h | 6,305 | 1,375 M | 583.37 |
+| windows | 2026-11-30 to 2026-12-08 | 22.1 h | 1,272 | 300 M | 130.42 |
+| **Total** | | 69.2 h | 7,577 | 1,675 M | 713.79 |
 
 </details>
 

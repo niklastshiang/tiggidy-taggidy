@@ -156,6 +156,29 @@ is written here as it is done.
 - [x] cover-5 on the emulator (2026-12-08): "<title> - Single" and an album that does not exist both got a cover;
       the song view says "Cover from <album> (<year>)". Still to be seen on the Pixel 6.
 
+## Release 4: preparation (2026-12-08, `docs/release-checklist.md`)
+
+- [x] Versions checked on the web (ADR 0003): Compose BOM 2026.12.00 and cargo-llvm-cov 0.9.4.
+- [x] Two reviews by subagents with a fresh context: the first over the code since release 3 (564180e,
+      856cb63, d0e3655), the second over those fixes and the screens (8dbb7a1). One finding stays as a
+      known limit (SPEC-lyrics-cleanup 13). Not read in depth: the bar of letters, the folds, the tempo.
+- [x] On the Pixel 6, with release builds of number 4 (the last one 437732c): installed over the build
+      before, settings and list kept. New songs worked on without a tap: an MP3 with three tags (album, year,
+      track, cover, BPM, lyrics filled, its own kept), an Opus file (the audio the same), one with credits.
+      The clean-up of one song and of all, the same bytes; BPM halved and "Explicit" in one write; a
+      cover that came in by itself written only after a tap; undo of a song and of a last run of two, byte
+      for byte, the `.lrc` gone. A song of 2:24 aligned by the service within four minutes, every line at the
+      time of an earlier run. Search, A–Z; an item off and on; the three colours; English and dark.
+      The connections of a run: LRCLIB, MusicBrainz, the Cover Art Archive with archive.org, AcoustID.
+      Afterwards the owner's 66 files in `Music/` had the checksums from before.
+- [x] Found there and mended: the number of lines in red after a take-back (a6f5907); "No network" when
+      only the archive did not answer (0fd70b5); by the owner: the list showed a chosen cover only
+      seconds after the song was left (437732c).
+- [ ] Not done on the phone: a fresh install (emulator only), "Synchronise now" without power and the stop
+      at 20 %, a song without any tags, "Picture from file" and "Search on COV", a folded week, the
+      cover quality, "Delete models" and the bar while they download, Cancel in an alignment, a cover
+      from another release.
+
 ## Release 3: preparation (2026-12-08, `docs/release-checklist.md`)
 
 - [x] Versions checked on the web (ADR 0003). Decided by the owner: update nothing for release 3, and

@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: 84da708 (2026-12-08; before that ad99ae3, the same day, and 2a8e577, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
+Read through: 437732c (2026-12-08; before that 84da708 and ad99ae3, the same day, and 2a8e577, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -272,4 +272,24 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   whether the owner's schedule had been active was not known any more)
 - **Next time:** read the setting, change it, put back what was read. The app has its own way to be
   seen dark in a test in native graphics mode.
+- **Became a rule:** not yet.
+
+## A review of the fixes finds as much as the review before it
+
+- **Seen:** 2026-12-08, 564180e, 856cb63, d0e3655 (first review of release 4) and 8dbb7a1 (the second,
+  over those fixes)
+- **What happened:** the first review found that the memories did not follow a copy that went back. It
+  was mended in the paths it named; the index, a run that is stopped and a process that dies were left,
+  and the second review found them. The rule "Memories" was there and was read as a list of paths that
+  succeed.
+- **Next time:** for a state kept per file, list the ways a write can end (written, put back, stopped,
+  killed) beside the paths that write, and test the table. Fixes of a review that touch writing are
+  reviewed once more before the release.
+- **Became a rule:** not yet.
+
+## A check on the phone reads only the folder it is about
+
+- **Seen:** 2026-12-08 (no commit: checksums to compare the songs were taken over all of `Download/`, so
+  the names of the owner's private files were listed in the session)
+- **Next time:** name the folder the test wrote to; for "nothing else changed", only the music files.
 - **Became a rule:** not yet.
