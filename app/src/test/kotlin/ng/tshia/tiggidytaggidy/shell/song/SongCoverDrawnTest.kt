@@ -12,6 +12,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.shell.theme.LightColorScheme
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
@@ -42,11 +44,13 @@ class SongCoverDrawnTest {
             .asImageBitmap()
 
     /** The song view with the file's cover alone, swiped to the end. */
-    private fun showEnd() {
+    private fun showEnd(topInset: Dp = 0.dp) {
         val state = songState(teardrop())
         val swipe = SwipeView(listOf(SwipePage(null, red, null)), null)
         compose.setContent {
-            TiggidyTheme(darkTheme = false) { SongScreen(state, red, {}, {}, swipe = swipe) }
+            TiggidyTheme(darkTheme = false) {
+                SongScreen(state, red, {}, {}, swipe = swipe, topInset = topInset)
+            }
         }
         compose.onNodeWithTag("cover").performTouchInput { swipeLeft() }
         compose.waitForIdle()
@@ -87,6 +91,24 @@ class SongCoverDrawnTest {
         // Its round corner is there, so it is the cover's right side.
         assertEquals(LightColorScheme.background, drawn[quarter - 4, drawn.height - 4])
         assertEquals(Color.Red, drawn[4, drawn.height - 4])
+    }
+
+    @Test
+    fun theTwoWaysByHandFillThePlaceBesideTheCover() {
+        showEnd(topInset = 40.dp)
+        fun bounds(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot
+        val cover = compose.onNodeWithTag("cover").fetchSemanticsNode().boundsInRoot
+        val pick = bounds("Picture from file")
+        val cov = bounds("Search on COV")
+        val dp = cover.width / 412
+        assertEquals(40 * dp + 8 * dp, pick.top, 1f)
+        assertEquals(cover.bottom, cov.bottom, 1f)
+        assertEquals(pick.height, cov.height, 1f)
+        assertEquals(3 * dp, cov.top - pick.bottom, 1f)
+        for (tile in listOf(pick, cov)) {
+            assertEquals(cover.width / 4 + 8 * dp, tile.left, 1f)
+            assertEquals(cover.right - 8 * dp, tile.right, 1f)
+        }
     }
 
     @Test

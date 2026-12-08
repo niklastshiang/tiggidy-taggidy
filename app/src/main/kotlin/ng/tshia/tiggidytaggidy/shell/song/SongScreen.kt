@@ -121,7 +121,7 @@ fun SongScreen(
                 ) { index ->
                     Box(Modifier.peeking(pager, index, end)) {
                         when (index) {
-                            end -> EndSheet(state.tags, swipeActions)
+                            end -> EndSheet(state.tags, swipeActions, topInset)
                             0 -> FileCover(state, shown)
                             else -> SwipeSheet(swipe?.pages?.getOrNull(index))
                         }

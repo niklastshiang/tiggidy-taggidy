@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -37,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -44,7 +44,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.net.URLEncoder
@@ -145,24 +147,32 @@ internal fun Modifier.peeking(pager: PagerState, index: Int, end: Int): Modifier
             translationX = size.width * PEEK * gone.coerceIn(0f, 1f)
         }
 
-/** The end of the swipe: the two ways to a cover by hand, beside what is left of the last cover. */
+/**
+ * The end of the swipe: the two ways to a cover by hand, two tiles that fill the place beside what
+ * is left of the last cover, clear of the status bar ([topInset] high).
+ */
 @Composable
-internal fun EndSheet(tags: SongTagsView, actions: SwipeActions) {
-    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+internal fun EndSheet(tags: SongTagsView, actions: SwipeActions, topInset: Dp) {
+    Row(Modifier.fillMaxSize()) {
         Spacer(Modifier.weight(PEEK))
         Column(
-            Modifier.weight(1 - PEEK).padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.weight(1 - PEEK).padding(start = 8.dp, end = 8.dp, top = 8.dp + topInset),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            CoverButton(
+            val inner = 6.dp
+            CoverTile(
                 R.drawable.ic_swipe_picture,
                 stringResource(R.string.song_swipe_pick),
                 actions.pick,
+                RoundedCornerShape(CoverCorner, CoverCorner, inner, inner),
+                Modifier.weight(1f),
             )
-            CoverButton(
+            CoverTile(
                 R.drawable.ic_swipe_search,
                 stringResource(R.string.song_swipe_cov),
                 { actions.openCov(covAddress(tags.artist, tags.album)) },
+                RoundedCornerShape(inner, inner, CoverCorner, CoverCorner),
+                Modifier.weight(1f),
                 leavesApp = true,
             )
         }
@@ -203,34 +213,47 @@ internal fun SwipeLabel(state: SongState, swipe: SwipeView?, current: Int) {
 }
 
 @Composable
-private fun CoverButton(
+private fun CoverTile(
     icon: Int,
     text: String,
     onClick: () -> Unit,
+    shape: Shape,
+    modifier: Modifier,
     leavesApp: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     Button(
         onClick,
-        Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        shape = RoundedCornerShape(28.dp),
+        modifier.fillMaxWidth(),
+        shape = shape,
         colors = ButtonDefaults.buttonColors(colors.primaryContainer, colors.onPrimaryContainer),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(16.dp),
     ) {
-        Icon(painterResource(icon), contentDescription = null, Modifier.size(20.dp))
-        Text(
-            text,
-            Modifier.weight(1f, fill = false).padding(horizontal = 8.dp),
-            fontSize = 15.sp,
-            lineHeight = 20.sp,
-            fontWeight = FontWeight(650),
-        )
-        if (leavesApp) {
-            Icon(
-                painterResource(R.drawable.ic_open_page),
-                contentDescription = null,
-                Modifier.size(16.dp),
-            )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(painterResource(icon), contentDescription = null, Modifier.size(44.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text,
+                    Modifier.weight(1f, fill = false),
+                    fontSize = 20.sp,
+                    lineHeight = 26.sp,
+                    fontWeight = FontWeight(720),
+                    textAlign = TextAlign.Center,
+                )
+                if (leavesApp) {
+                    Icon(
+                        painterResource(R.drawable.ic_open_page),
+                        contentDescription = null,
+                        Modifier.size(20.dp),
+                    )
+                }
+            }
         }
     }
 }
