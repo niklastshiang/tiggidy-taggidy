@@ -58,11 +58,12 @@ class LibraryScheduler(private val workManager: WorkManager) {
 
     /**
      * Registers the one-time run that waits for the charger (SPEC-library, *Work that waits for the
-     * charger starts when it comes*), with the job's network rule; [policy] KEEP leaves a waiting
-     * one alone. A charging run that queues its successor passes APPEND_OR_REPLACE, as the trigger
-     * run does, because a running unique work must not be replaced by itself.
+     * charger starts when it comes*), with the job's network rule; a waiting one is left alone. A
+     * charging run queues its [successor] behind itself, because a running unique work must not be
+     * replaced by itself, and with a delay: WorkManager goes by the battery's status and the run by
+     * the plug, and where they differ it would start itself again at once.
      */
-    fun enqueueWhenCharging(policy: ExistingWorkPolicy = ExistingWorkPolicy.KEEP) {
+    fun enqueueWhenCharging(successor: Boolean = false) {
         val constraints =
             Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.UNMETERED)
@@ -71,8 +72,11 @@ class LibraryScheduler(private val workManager: WorkManager) {
         val request =
             OneTimeWorkRequestBuilder<LibraryWorker>()
                 .setConstraints(constraints)
+                .setInitialDelay(if (successor) SUCCESSOR_DELAY_MINUTES else 0, TimeUnit.MINUTES)
                 .addTag(CHARGING_TAG)
                 .build()
+        val policy =
+            if (successor) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.KEEP
         workManager.enqueueUniqueWork(CHARGING_WORK, policy, request)
     }
 
@@ -111,6 +115,9 @@ class LibraryScheduler(private val workManager: WorkManager) {
 
         /** Unique name of the run that waits for the charger. */
         const val CHARGING_WORK = "library-charging"
+
+        /** How long the successor of a run that waited for the charger waits at least. */
+        private const val SUCCESSOR_DELAY_MINUTES = 15L
 
         /** Tag that marks a run as coming from the work that waits for the charger. */
         const val CHARGING_TAG = "library-charging"

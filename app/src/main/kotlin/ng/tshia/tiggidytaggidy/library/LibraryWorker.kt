@@ -66,14 +66,7 @@ class LibraryWorker(
                 // `pipeline`'s step after a run: the battery notice, the alignment service.
                 afterRun(manual)
                 if (!manual && !pluggedIn() && workLeft()) {
-                    // Running now, the charging run must not be replaced by itself.
-                    val policy =
-                        if (LibraryScheduler.CHARGING_TAG in tags) {
-                            ExistingWorkPolicy.APPEND_OR_REPLACE
-                        } else {
-                            ExistingWorkPolicy.KEEP
-                        }
-                    scheduler.enqueueWhenCharging(policy)
+                    scheduler.enqueueWhenCharging(successor = LibraryScheduler.CHARGING_TAG in tags)
                 }
             }
         }

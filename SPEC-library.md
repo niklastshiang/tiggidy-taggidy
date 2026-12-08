@@ -136,6 +136,11 @@ finding 1).
   (queued songs, or songs waiting for alignment) queues one one-time run that requires charging
   (WorkManager's charging constraint, with the job's network rule as for every run; one at a
   time, kept if one already waits). It does what a plugged-in run does. The periodic run stays.
+  When that run itself ends unplugged with work left, the next one starts 15 minutes later at the
+  earliest (library-22, 2026-12-08). WorkManager goes by the battery's status ("charging" or "full"),
+  the job by the plug, and the two can differ, for instance "full" with the charger already
+  gone. Without the wait the run started itself again at once: on the emulator 225 times in 20
+  seconds. (15 minutes is Claude's choice: WorkManager's shortest interval, as for the periodic run.)
 - **Long work in job pieces:** lookups, tags and covers run inside the job; alignment runs in the
   foreground service the job starts (SPEC-pipeline, decision 1; allowed with battery optimisation
   off, `spikes/fgs-speed`). The job works in pieces that end well before JobScheduler's 10-minute limit per run; while

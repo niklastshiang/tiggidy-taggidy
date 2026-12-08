@@ -122,6 +122,16 @@ is written here as it is done.
 - [x] tags-20 (2026-12-08), found by the check over real files: with two `ID3v2` tags in front of an MP3,
       every write put the second's values over the first's (SPEC-tags, "Files from elsewhere"). Releases
       1 to 3 have it too; of the owner's 1,281 local MP3s one would have lost a title and a genre.
+- [x] library-22 (2026-12-08), found on the emulator: the run that waits for the charger queued itself
+      again at once while the battery's status said "charging" and the plug was out (225 runs in 20
+      seconds). Releases 1 to 3 have it too, but there little work waited for the charger; since the tempo
+      nearly every library has some. The successor now waits 15 minutes (SPEC-library).
+- [x] Checkpoint: explicit and the clean-up (2026-12-08), passed on the emulator (Android 17, flight mode, the
+      debug build of tags-20 over release 2's, so the database went up to version 14 too). Eight built
+      songs: MP3, FLAC, M4A, Opus and Ogg Vorbis, plain and synced. The "E" set by hand and taken back;
+      one song cleaned and taken back; five cleaned at once with a sixth unticked, and taken back
+      together. Compared with mutagen: only the lyrics changed, the audio never; after each undo every
+      file was the same byte for byte. `-gpu swiftshader_indirect` crashes the emulator on this PC.
 
 ## Release 3: preparation (2026-12-08, `docs/release-checklist.md`)
 

@@ -448,6 +448,19 @@ class LibraryWorkerTest {
     }
 
     @Test
+    fun onlyTheChargingRunsOwnSuccessorWaitsSoThatItDoesNotStartItselfForEver() = runBlocking {
+        // WorkManager may take the phone for charging ("full") when the plug is already out.
+        plugged = false
+        workLeft = true
+        build().doWork()
+        assertEquals(0L, chargingRuns().single().initialDelayMillis)
+        manager.cancelUniqueWork(LibraryScheduler.CHARGING_WORK).result.get()
+        manager.pruneWork().result.get()
+        build(LibraryScheduler.CHARGING_TAG).doWork()
+        assertEquals(15 * 60_000L, chargingRuns().single().initialDelayMillis)
+    }
+
+    @Test
     fun workIsLeftWhenSongsAreQueuedOrWaitForAlignmentAndRespectsTheBacklogSetting() {
         val song = { id: Int ->
             Song(

@@ -155,7 +155,7 @@ class LibrarySchedulerTest {
     @Test
     fun aChargingRunQueuesBehindTheOneThatIsRunning() {
         scheduler.enqueueWhenCharging()
-        scheduler.enqueueWhenCharging(ExistingWorkPolicy.APPEND_OR_REPLACE)
+        scheduler.enqueueWhenCharging(successor = true)
         assertEquals(2, infos(LibraryScheduler.CHARGING_WORK).size)
     }
 

@@ -84,7 +84,7 @@ before phase 5, and nothing else waits for it.
       (12, 15, 16). Size: M
 
 ### Checkpoint: explicit and the clean-up
-- [ ] `scripts/check.sh task` green; on the emulator: the "E" set by hand and taken back, one song
+- [x] `scripts/check.sh task` green; on the emulator: the "E" set by hand and taken back, one song
       and all songs cleaned and taken back, files compared byte for byte
 
 ### Phase 5: the tempo
@@ -107,6 +107,8 @@ before phase 5, and nothing else waits for it.
 - [x] identify-12: an album tag no release has gives the song no release (SPEC-identify 3). Size: S
 - [x] `lofty` 0.26.0 (ADR 0003), its own commit, with the checks over real files. Size: M
 - [x] tags-20: a second `ID3v2` tag no longer overwrites the first (found by those checks). Size: S
+- [x] library-22: the run that waits for the charger no longer starts itself again without a pause
+      (found on the emulator). Size: S
 - [x] cover-5: every song gets a cover, also one whose album tag no release has ("Song - Single",
       "Album (Deluxe)"); the way there goes into SPEC-cover 4 first. Size: M
 - [x] tempo-4: a range in the BPM field ("120-130") is replaced by the measured whole number
