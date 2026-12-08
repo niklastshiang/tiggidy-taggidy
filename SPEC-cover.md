@@ -152,7 +152,7 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
    and 5). The write check reads the
    chosen picture back and compares its SHA-256.
 8. **One write per song:** what the job found for a song in one run (synced lyrics from LRCLIB,
-   the basic tags from `identify`, the cover) is one `library.write`, so one undo step; an
+   the basic tags from `identify`, the cover, the BPM) is one `library.write`, so one undo step; an
    alignment later is its own write, as today.
 9. **The cover before the app:** before the app's first change of a song's cover, the picture
    the song had (if any) is kept in `filesDir/covers/before/`, by URI. It is the "before the app"
@@ -161,7 +161,7 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
    original is kept here too.
 10. **Network:** `coverartarchive.org`, which redirects to `archive.org`; the job
     runs only on a network without a data limit, as for the lyrics; the swipe and the write of a
-    chosen cover also use mobile data; the User-Agent of SPEC-identify rule 7; at most 10 MB per download, one
+    chosen cover also use mobile data; the User-Agent of SPEC-identify rule 7; at most 10 MB per download and per picture from a file (a larger one is not taken, without a word), one
     download at a time in the job and one in the song view; a 408, a 429, a 5xx or a network failure ends the run for now (`NOT_READY`), nothing
     is remembered.
 11. **Memory:** per song and stamp, next to `identify`'s (`QueueDatabase` version 11): done (the
@@ -183,8 +183,8 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     at the first swipe, not ahead (intent). In this order:
     - the cover in the file now;
     - the cover before the app (9), when it differs;
-    - from the Cover Art Archive: the chosen release group's front, the chosen release's (without a
-      release: the cover releases' groups, rule 4), then the
+    - from the Cover Art Archive: the chosen release group's front, the chosen release's, the cover
+      releases' groups (rule 4: what the job would take next, so a sampler can be among them), then the
       fronts of the recording's other releases (regular albums, EPs, singles, compilations), the
       same picture only once (by hash), at most 8; shown from their 500 px thumbnails;
     - a picture the owner picked from a file ("Your own picture"; a second pick takes its place).

@@ -55,7 +55,7 @@ pub fn align_lyrics(fd: i32, hint: Option<String>, text: String, models_dir: Str
 pub struct Aligned { pub lines: Vec<AlignedLine>, pub agreement: f32 }  // `timed_share` until 2026-12-02
 pub struct AlignedLine { pub text: String, pub start_ms: Option<u32>, pub confidence: f64 }
 pub trait Progress { fn step(&self, done: u32, total: u32); }   // UniFFI callback interface
-pub enum LyricsError { Audio(String), Model(String), NoText, LowConfidence, LowAgreement, Cancelled }
+pub enum LyricsError { Audio(String), Model(String), NoText, LowConfidence, LowAgreement, Cancelled, TooLong }
 ```
 
 `TimedLine` is `tags`' type; `Aligned` turns into it one to one (`text`, `start_ms`). Kotlin gets a
@@ -64,7 +64,8 @@ request rules are tested with a fake.
 
 ### Rules (tested)
 
-- **Where the text comes from, in order:** (1) LRCLIB's synced lyrics, used as they are;
+- **Where the text comes from, in order:** (1) LRCLIB's synced lyrics, used as they are
+  but for credits and adverts (since release 4, SPEC-lyrics-cleanup 8);
   (2) LRCLIB's instrumental flag → `Instrumental` (`tags` writes the marker `.lrc`); (3) plain
   lyrics already in the file (`LyricsState.plain`), aligned; (4) LRCLIB's plain lyrics, aligned.
   The song's own plain text comes before LRCLIB's because it belongs to this exact download.
@@ -150,6 +151,7 @@ scripts/check.sh task        # before every commit (Rust and Kotlin coverage as 
 ```
 core/src/lyrics/mod.rs        align_lyrics, Aligned, LyricsError, CancelToken
 core/src/lyrics/lrclib.rs     choose_lrclib (pure)
+core/src/lyrics/clean.rs      credits and adverts (pure, SPEC-lyrics-cleanup)
 core/src/lyrics/text.rs       line cleaning and MMS normalisation (pure)
 core/src/lyrics/ctc.rs        forced alignment (pure)
 core/src/lyrics/separate.rs   STFT, windows, overlap-add around htdemucs

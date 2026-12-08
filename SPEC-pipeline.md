@@ -3,8 +3,8 @@
 Status: approved by the owner on 2026-11-30 (decisions 1–4: option a; decision 5: the texts as
 proposed). Drafted on 2026-11-29 while the owner was away. Built and checked on the Pixel 6 (2026-12-02 and 2026-12-03; `tasks/todo.md`).
 
-Module `pipeline` from `CAPABILITY-MAP.md`. Depends on `tags`, `lyrics`, `library`, `identify`
-and `cover` (and on `models` for the files). The rules that decide what happens to a song are pure and live in Rust;
+Module `pipeline` from `CAPABILITY-MAP.md`. Depends on `tags`, `lyrics`, `library`, `identify`,
+`cover` and `tempo` (and on `models` for the files). The rules that decide what happens to a song are pure and live in Rust;
 the orchestration (the job, the foreground service, the queue, the notification) is Kotlin, because
 those are Android's.
 
@@ -56,7 +56,8 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
   `DONE` without a request for lyrics (tags and cover may still be asked for, SPEC-identify). The `.lrc` next to the song is not read (pipeline-3, 2026-11-30):
   another app's `.lrc` is invisible to this app (library-9), and its own exists only next to tags
   it wrote.
-- **Order of sources** (SPEC-lyrics): LRCLIB synced → write; LRCLIB instrumental → write the
+- **Order of sources** (SPEC-lyrics): LRCLIB synced → write (without credits and adverts,
+  SPEC-lyrics-cleanup 8); LRCLIB instrumental → write the
   marker; the song's own plain lyrics → align; LRCLIB plain → align. LRCLIB is asked once per song
   and run; its answer is kept with the song for the alignment step.
 - **A song without a title or an artist** (pipeline-21; owner, 2026-12-08) is recognised first
@@ -171,14 +172,14 @@ with each other (`tasks/todo.md`, lyrics-9). An option in the settings, **off by
 ### For app-shell (owner, 2026-12-02; SPEC-app-shell)
 
 - **Lyrics dropped from the bar:** when the setting drops "synced lyrics", `Pipeline.process`
-  answers `SKIPPED` without a lookup unless a basic tag or the cover is on the bar (then only those
+  answers `SKIPPED` without a lookup unless a basic tag, the cover or, at the charger, the BPM is on the bar (then only those
   are worked on), and `AfterRun` does not start the service; the memory stays
   as it is, so waiting songs continue when the item is switched on again.
 - **New before existing:** the service aligns waiting songs of origin `NEW` before those of origin
   `BACKLOG` (`library`'s queue), and none of origin `BACKLOG` while "Also work on existing songs"
   is off (SPEC-library-existing-songs).
 - **Retry:** `PipelineMemory.forget(uri)` drops the song's outcome (`no_lyrics`, `failed`), so the
-  next run treats it as new; `identify`'s and `cover`'s memories and "taken back" go with it.
+  next run treats it as new; `identify`'s, `cover`'s and `tempo`'s memories and "taken back" go with it.
 - **Progress for the app:** the service publishes its current song and `n` of `m` in the process
   (a state the app's list reads while it is open); the notification stays as it is.
 

@@ -30,8 +30,16 @@ that matters adds a line under "Tried by hand".
       replaced or made smaller as SPEC-cover says (compare the fields).
 - [ ] A song without any tags, with an AcoustID key connected: tags, cover and lyrics in one write;
       "Connect AcoustID" and "Remove key" in the settings.
-- [ ] The cover swipe: another cover is written on leaving, the file's own writes nothing; "Picture
-      from file"; "Search on COV" opens the browser.
+- [ ] The cover swipe: another cover is written on leaving, the file's own writes nothing, nor does one
+      that came in by itself without a tap, nor the end; there "Picture from file", and "Search on COV"
+      opens the browser.
+- [ ] A song without a cover whose album the archive has no picture of: another release's, and the song
+      view says whose.
+- [ ] The BPM: filled in at the charger; ×2, ÷2 and "Use" written on leaving.
+- [ ] The switch "Explicit" on and off; the "E" in the list.
+- [ ] "Clean up lyrics" for one song and for all: the lines shown are the ones that go; taken back.
+- [ ] The list: the search, A–Z with its bar of letters, weeks that fold.
+- [ ] The bar while the models download.
 - [ ] Undo of one song and of the last run: the files byte for byte as before.
 - [ ] An Opus file: tags, cover and synced lyrics written, the audio packets the same.
 - [ ] A song for which LRCLIB has only plain text: aligned by the service while charging; the

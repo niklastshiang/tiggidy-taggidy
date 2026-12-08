@@ -3,8 +3,8 @@
 Status: approved by the owner on 2026-11-29 (Opus: option A, not in V1); built, measured on the
 owner's Pixel 6 and accepted by the owner on 2026-11-29.
 
-Module `audio` from `CAPABILITY-MAP.md`. Rust, in `core/`. Depends on no other module; `lyrics`
-and `identify` (the fingerprint, `decode_head`) use it (in Rust, so the samples never cross UniFFI).
+Module `audio` from `CAPABILITY-MAP.md`. Rust, in `core/`. Depends on no other module; `lyrics`,
+`identify` (the fingerprint, `decode_head`) and `tempo` (`decode_to`) use it (in Rust, so the samples never cross UniFFI).
 
 ## Objective
 
@@ -63,6 +63,8 @@ cut short would agree with.
   subtract it.
 - **Memory:** the whole song is held once at the target rate (a 6-minute song: about 23 MB for
   Speech, 127 MB for Separation, f32). Streaming is not needed for V1; measured on the phone.
+  `tempo` hears a song while it is decoded (`decode_to`, release 4): decided by Claude while building,
+  though streaming stood under "Ask first"; for the owner to confirm.
 
 ## Tech Stack
 
@@ -101,7 +103,7 @@ core/tests/audio_*.rs        decoding generated files
 ## Boundaries
 
 - **Always:** read only; keep timing exact (no shift from resampling); count what was skipped.
-- **Ask first:** a new dependency; streaming or chunked decoding; Opus.
+- **Ask first:** a new dependency; streaming or chunked decoding beyond `decode_to`; Opus.
 - **Never:** write to the file; decode in Kotlin (V1).
 
 ## Success Criteria
@@ -120,7 +122,7 @@ core/tests/audio_*.rs        decoding generated files
 ## Out of Scope (Deferred)
 
 - Opus (owner, 2026-11-29: 3 of about 1800 songs; later version).
-- Streaming/chunked decoding; ALAC, WAV and others outside `library`'s seven MIME types.
+- Streaming/chunked decoding for the alignment; ALAC, WAV and others outside `library`'s seven MIME types.
 
 ## Decisions (owner, 2026-11-29)
 

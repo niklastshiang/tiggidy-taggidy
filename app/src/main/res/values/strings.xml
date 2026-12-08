@@ -460,7 +460,7 @@
     <string name="settings_sub_year">The app fills it when it is empty: the album’s year</string>
     <string name="settings_sub_cover">Square, %1$d px or more · the app finds, replaces and shrinks it</string>
     <string name="settings_sub_subgenre">More exact than “Electronic” · shown only</string>
-    <string name="settings_sub_bpm">Measured while charging, when it is empty</string>
+    <string name="settings_sub_bpm">Measured while charging, filled in when it is empty</string>
     <string name="settings_sub_lyrics">Looked up, or timed on the phone</string>
     <string name="settings_sub_quality">Low quality does not meet the bar</string>
     <string name="settings_cover_title">Cover quality</string>

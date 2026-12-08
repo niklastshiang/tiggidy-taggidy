@@ -16,7 +16,9 @@ and `Download/` against the owner's bar: new songs on top, grouped by calendar w
 were there at the setup below them, foldable into one line. A song opens to its cover, its tags and
 a quality traffic light. The settings say what belongs to the bar, and what the user drops is
 neither counted nor worked on. The actions in V1 are "Synchronise now" (owner, 2026-12-02) and "Retry" for a song with nothing found or a
-failure; later came undo (SPEC-undo) and the cover chosen by hand (SPEC-cover 12 to 14).
+failure; later came undo (SPEC-undo) and the cover chosen by hand (SPEC-cover 12 to 14), and with release 4 the
+explicit mark (SPEC-explicit), the BPM's ×2, ÷2 and "Use" (SPEC-tempo 5, 6) and the lyrics' clean-up
+(SPEC-lyrics-cleanup).
 
 The user opens the app to check, not to work: the work happens in the background (`library`'s job,
 `pipeline`'s service). Success is that the owner, after a fresh setup on the Pixel 6, sees their
@@ -58,6 +60,8 @@ without a data limit").
 
 ### The list
 
+The search, "By time / A–Z", the bar of letters and the weeks that fold are in SPEC-long-list.
+
 - **Top:** notices (missing requirements, "models not downloaded"), then, while `pipeline`'s
   service runs, a progress card with the song's title, "<n> of <m>" and Cancel (decision 6;
   its look and texts since release 2: SPEC-expressive-look 9 and 23).
@@ -88,7 +92,7 @@ without a data limit").
   from the bar), so the user knows what "Start" will and will not do (owner, 2026-12-02).
 - **A row:** title (else the file name), artist, a small cover (decision 9), and one mark per item
   of the bar: met, missing, or missing and greyed when no module of this version can fill it yet
-  (since release 3: subgenre, mood, BPM and quality). The row's lyrics state also shows "waiting for alignment", "nothing
+  (since release 4: subgenre, mood and quality). The row's lyrics state also shows "waiting for alignment", "nothing
   found (asked again on <date>)" and "failed".
 - **What the marks mean** (owner, 2026-12-02: the strip is not self-explaining): a tap on a
   row's strip and its line opens a sheet with every chosen item of the bar and its state for
@@ -98,6 +102,10 @@ without a data limit").
 - **Filter:** "Only songs that miss something" (off by default).
 
 ### A song
+
+As built for V1; since release 4 the lyrics card stands above the tags and has the clean-up
+(SPEC-lyrics-cleanup), and the tags have the switch "Explicit" (SPEC-explicit) and the BPM's buttons
+(SPEC-tempo).
 
 Top to bottom: the cover, as large as the width allows; the tags (title, artist, album, album
 artist, year, track number, genre, mood, BPM, and the lyrics state with the synced lines in a part
@@ -115,7 +123,7 @@ had no button).
 
 ### Settings
 
-The section AcoustID is in SPEC-identify ("app-shell").
+The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPEC-lyrics-cleanup.
 
 - **The bar:** a switch per item (title, artist, album, year, track number, cover, subgenre, mood,
   BPM, synced lyrics, quality if decision 2 makes it an item); all on by default.
@@ -192,7 +200,7 @@ The section AcoustID is in SPEC-identify ("app-shell").
   is one line above the songs, and a song taken back reads "Lyrics: taken back" in its row. The
   settings have a section "Undo": the room the undo data takes, or that there is none, and
   "Delete undo data" behind a dialog.
-- **Retry** clears the song's memory in `pipeline` (nothing found, failed) and queues it again in
+- **Retry** clears the song's memory in `pipeline` (nothing found, failed), `identify`, `cover` and `tempo`, and queues it again in
   `library`'s queue (`requeue`, its place by origin as before: new songs before existing ones); it
   takes effect at the next run, which the button starts at once
   as a one-time job (the job's own rules still apply: plugged in for work, unmetered network for
@@ -222,7 +230,7 @@ The section AcoustID is in SPEC-identify ("app-shell").
 
 A table in `QueueDatabase` (version 3, with an upgrade step from 2), one row per in-scope song,
 keyed by URI and stamp: title, artist, album, album artist, year, track number, genre, mood, BPM,
-cover size (width, height) and whether a cover exists, the lyrics state from `tags` with the
+the explicit mark (version 12), cover size (width, height) and whether a cover exists, the lyrics state from `tags` with the
 lyric lines themselves (owner, 2026-12-02: the song view shows them without reading the file
 again), the quality
 facts and light from `quality`, `DATE_ADDED`, new or existing, and a small cover thumbnail file in
@@ -333,7 +341,8 @@ settings and return values, tested without Compose. Android calls stay in thin a
   text in resources; check each screen against its approved drawing.
 - **Ask first:** a new dependency (navigation, image loading); an experimental Material API
   (`@OptIn(ExperimentalMaterial3ExpressiveApi::class)`); an action beyond Retry; a new setting.
-- **Never:** edit tags or lyrics by hand (covers: SPEC-cover 12 to 14); start alignment from the app outside "Synchronise now" and
+- **Never:** edit tags or lyrics by hand beyond SPEC-cover 12 to 14, SPEC-explicit, SPEC-tempo 6 and
+  SPEC-lyrics-cleanup; start alignment from the app outside "Synchronise now" and
   `pipeline`'s rules; touch a song outside `library`'s scope.
 
 ## Success Criteria
@@ -353,11 +362,11 @@ settings and return values, tested without Compose. Android calls stay in thin a
 
 ## Out of Scope (Deferred)
 
-- Editing tags or lyrics; rejecting an LRCLIB match (intent: later).
+- Editing tags or lyrics freely; rejecting an LRCLIB match (intent: later).
 - Choosing the scanned folders and excluding folders inside them (owner, 2026-12-02: later).
 - The real quality check (damage, upscaled transcodes): `quality`, later.
 - Running lyrics as progress (an idea, `docs/intent/tiggidy-taggidy.md`).
-- Sorting by other fields, a player. Search and A–Z come with release 4 (`SPEC-long-list.md`).
+- Sorting by other fields, a player. Search and A–Z came with release 4 (`SPEC-long-list.md`).
 
 ## Decisions (owner, 2026-12-02)
 

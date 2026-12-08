@@ -68,8 +68,9 @@ write and the check after it (SPEC-library); the scope rules; the bar.
    an undo does not queue the song.
 5. **Runs.** A counter in `QueueDatabase` goes up when a run of the job starts that may hand
    songs over (not a continuation of one that reached its budget), "Synchronise now" and Retry's
-   run included; the alignment service, and a cover the owner chose (SPEC-cover 13), use the counter as it
-   stands when they write. Every step
+   run included, and when the clean-up of all songs starts (SPEC-lyrics-cleanup); the alignment service, and
+   what the owner chose in the song view (cover, explicit mark, BPM), use the counter as it stands when
+   they write. Every step
    carries it. *The last run* is the highest number any step ever carried; it is remembered
    apart, so that taking the last run back does not make the run before it the last one.
    `UndoTaker.takeBackLastRun()` takes back the newest step of every song that has a step of the

@@ -170,7 +170,7 @@ class SettingsScreenTest {
         // What the app fills since release 3 says so (drawing `release3/Settings.dc.html`).
         compose.onAllNodesWithText("The app fills it when it is empty").assertCountEquals(4)
         compose.onNodeWithText("The app fills it when it is empty: the album’s year").assertExists()
-        compose.onNodeWithText("Measured while charging, when it is empty").assertExists()
+        compose.onNodeWithText("Measured while charging, filled in when it is empty").assertExists()
         compose.onNodeWithText("Shown only; the app cannot fill it yet").assertExists()
         compose
             .onNodeWithText("Square, 600 px or more · the app finds, replaces and shrinks it")

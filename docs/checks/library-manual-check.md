@@ -33,7 +33,7 @@ Before you start:
 | 6 | The existing library is queued once as backlog, new songs first, progress survives a restart | Fresh install, grant everything, open the queue screen. Download one song. Restart the phone, open the queue screen. | Existing songs listed as BACKLOG, the new one as NEW at the top; after the restart the same states. |
 | 7 | With a permission revoked, the job pauses and a notification names it | Revoke "Media management apps" in Settings. Force a job run. Grant it again, run again. | Notification "Tiggidy Taggidy is paused / Missing: MANAGE_MEDIA"; it goes away after the next run with everything granted. |
 | 8 | Changing the check interval re-schedules the periodic run; the value survives a restart | Setup screen: choose 1 h. Check `dumpsys jobscheduler`. Restart the phone, open the setup screen. | The periodic job's interval follows (1 h); after the restart "1 h (selected)". |
-| 9 | `scripts/check.sh task` green, Kotlin line coverage ≥ 95 % | `scripts/check.sh task`; `./gradlew :app:koverLogDebug` in the container. | Green, coverage ≥ 95 %. |
+| 9 | `scripts/check.sh task` green, Kotlin line coverage ≥ 95 % (85 % since ADR 0010 and 0011) | `scripts/check.sh task`; `./gradlew :app:koverLogDebug` in the container. | Green, coverage ≥ 95 %. |
 
 Also on the phone, from the library tasks (details in `tasks/todo.md`, "Phone steps for library"):
 the GrapheneOS hint on the setup screen; the first run of
@@ -57,7 +57,7 @@ GrapheneOS build 2026111801, Android 17, debug build at 5edd57d/65ba342, phone o
 | 8 | Interval change passed; the stored value survived a reinstall and a restart (a changed value across a restart was not shown: the tap meant to set 30 min missed). |
 | 9 | Passed (192 tests, 99.36 %). |
 
-## Open
+## Open (as of 2026-11-29; `pipeline` exists since 2026-12-02)
 
 - **Criteria 1, 2 and 5 end to end before `pipeline` exists.** The placeholder sink only logs
   and leaves every song queued, and nothing passes `.lrc` text yet. Checking the whole path now

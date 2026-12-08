@@ -1,10 +1,10 @@
 # Spec: tempo — every song its BPM
 
 Status: approved by the owner on 2026-12-07 ("Ja, freigegeben"), with Claude's choices below.
-Built: tempo-1 to tempo-3, tags-18, library-21, pipeline-18 and app-shell-52 (2026-12-08); the steps on
-the Pixel 6 and the run over real files are open. Intent: `docs/intent/release-4.md`
+Built: tempo-1 to tempo-4, tags-18, library-21, pipeline-18 and app-shell-52 (2026-12-08); run over
+real files the same day; the steps on the Pixel 6 are open. Intent: `docs/intent/release-4.md`
 (confirmed by the owner on 2026-12-07). Release 4. **The method: `taktus`**, by
-the spike's own bar (below); its numbers are with the owner. The rules hold for every method.
+the spike's own bar (below), confirmed by the owner on 2026-12-08. The rules hold for every method.
 
 Module `tempo` from `CAPABILITY-MAP.md`. Depends on `audio` and `tags`, and on `models` if the
 spike chooses a model. Measuring and comparing are Rust; when it runs, the memory and the screens
@@ -142,7 +142,7 @@ kept in memory, so an hour of music needs no more than a minute (decided while b
     beside it the value the owner chose, which is "the owner's" as long as the file has that value:
     after an undo the old value is no longer theirs and is compared again. A measured song is not
     measured again; a value that could not be written in its run is written from the memory. Retry
-    clears it.
+    clears it, where the song view offers it (SPEC-app-shell: not for a missing tempo alone).
 11. **A tag that cannot be walked** is not filled: the song keeps its gap, and its other finds are
     written. **Songs that cannot be measured:** Opus (the core does not decode it, SPEC-audio) and damaged
     files keep their gap. The song view says "This format cannot be measured" for a format without a

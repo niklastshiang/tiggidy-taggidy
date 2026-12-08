@@ -75,7 +75,7 @@ pub enum Choice { Match { identity: Identity }, Unsure { reason: String }, NotFo
 pub struct Identity { recording_id: String, title: String, artist: String,
                       release: Option<Release>, via: Via,
                       other_groups: Vec<OtherGroup>,    // up to 5, compilations first (SPEC-cover 5)
-                      cover_releases: Vec<CoverRelease> }   // up to 3, only without a release (rule 3)
+                      cover_releases: Vec<CoverRelease> }   // up to 3 (rule 3)
 pub struct CoverRelease { id: String, group_id: String, title: String, year: Option<u16>,
                           same_album: bool, compilation: bool }
 pub struct Release { id: String, group_id: String, title: String, year: Option<u16>,
@@ -221,7 +221,8 @@ class Identifier { fun identify(song, stamp, details, fingerprint): Identified }
    over). A test shows that the app's own write of the basic tags does not make the song be
    identified again.
    The update to release 4 (`QueueDatabase` version 14) forgets once what rules 1 and 3 now answer
-   differently: every "not found", every match without a release and `cover`'s "no cover found".
+   differently: every "not found", every match without a release or
+   whose cover was not found, and `cover`'s "no cover found".
    Those songs are due in the next run, not after 7 or 30 days.
    Every write of the app moves the memory: the job's, the alignment service's, the owner's on
    leaving, and an undo (pipeline-20, 2026-12-07, found on the phone: the undo and the service

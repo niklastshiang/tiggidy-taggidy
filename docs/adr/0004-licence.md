@@ -19,6 +19,7 @@ Licences of what the app builds on, read on 2026-11-28:
 | ONNX Runtime | MIT | Compatible |
 | JNA | Apache-2.0 OR LGPL-2.1-or-later | Compatible |
 | `rusty-chromaprint` (since release 3) | MIT, as declared in its `Cargo.toml` | Compatible |
+| `taktus` (since release 4) | Apache-2.0, with a NOTICE | Compatible with GPLv3 |
 | Model weights: MMS (CC BY-NC 4.0), Demucs (unclear), Essentia models (CC BY-NC-SA 4.0) | Not code | Separate works with their own licences; accepted by the owner on 2026-11-28 (`docs/intent/tiggidy-taggidy.md`) |
 
 ## Options

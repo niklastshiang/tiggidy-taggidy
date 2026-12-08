@@ -113,7 +113,8 @@ data class CoverSize(val width: Int, val height: Int)
  * Everything a song's screen draws except the large cover, which is loaded separately
  * ([CoverSource]). [heading] is the title, else the file name; [thumbnail] is the cache file of the
  * small cover; [hasCover] says whether there is one to load, [coverSize] how large it is (null when
- * the file does not say). [canRetry] is true for "nothing found", "failed" and "taken back" only.
+ * the file does not say). [canRetry] is true for "nothing found", "failed", "taken back" and a song
+ * not recognised or not for sure.
  */
 data class SongState(
     val uri: Uri,

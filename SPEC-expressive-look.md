@@ -115,7 +115,7 @@ sheets (owner, 2026-12-03; backlog).
     colours), else from the decoded cover; the colours are then simply there, without an
     animation of their own.
     Who can change the view's colours: opening the view, and the cover swipe (SPEC-cover 12)
-    settling on a candidate. A rebuild of the song's state (a run, Retry, "Take back change")
+    settling on a candidate, but for one that came in by itself (SPEC-cover 13). A rebuild of the song's state (a run, Retry, "Take back change")
     does not find the hue again (tested).
     **The swipe** (owner, 2026-12-06, at the drawings of app-shell-37: "Seitenfarben ändern sich,
     wenn sich Cover auch ändert"): the scheme follows the candidate shown. When the pager settles

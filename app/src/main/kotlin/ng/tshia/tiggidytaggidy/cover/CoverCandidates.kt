@@ -41,10 +41,10 @@ class Candidates(val list: List<Candidate>, val note: ArchiveNote?)
 
 /**
  * Loads the swipe's candidates at the first swipe (rule 12): the file's cover, the one before the
- * app when it differs, the archive's fronts (the chosen release group's, the chosen release's, or
- * without a release those of the groups the job would take the cover from, then the other release
- * groups `identify` kept, albums before compilations; the same picture once, at most
- * [MAX_ARCHIVE]). Blocking: called off the main thread.
+ * app when it differs, the archive's fronts (the chosen release group's, the chosen release's,
+ * those of the groups the job would take the cover from next, then the other release groups
+ * `identify` kept, albums before compilations; the same picture once, at most [MAX_ARCHIVE]).
+ * Blocking: called off the main thread.
  */
 class CoverCandidates(
     private val archive: CoverArchive,

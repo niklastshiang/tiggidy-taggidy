@@ -13,7 +13,10 @@ decides the lyrics part of the owner's bar ("a song is done when synchronised ly
 embedded or sit next to it as an `.lrc` file; an instrumental is marked as one",
 `docs/intent/tiggidy-taggidy.md`). The rest of the bar (mood, genre, basic tags, cover, quality)
 belongs to later modules. Since release 3 the module also writes the empty basic tags and the cover
-(`write_basic_tags`, `write_cover`); their rules are in `SPEC-identify.md` and `SPEC-cover.md`.
+(`write_basic_tags`, `write_cover`); their rules are in `SPEC-identify.md` and `SPEC-cover.md`. Since
+release 4 it writes the BPM (`write_bpm`, `SPEC-tempo.md`), the explicit mark (`write_explicit`,
+`SPEC-explicit.md`) and lyrics without their credits (`write_plain_lyrics`, `replace_synced_lyrics`,
+`SPEC-lyrics-cleanup.md`).
 
 What V1 writes (owner, 2026-11-29, amending assumption 3 of `CAPABILITY-MAP.md`): an `.lrc` file
 next to every song (written by `library`, text made here); **the LRC text in the file's lyrics
@@ -132,8 +135,9 @@ writing.
     where they are. (64 kB is Claude's choice: far above what was seen, and a file that is no
     song is still given up quickly.)
   - *An `ID3v2` tag in front of a FLAC stream* (17 FLAC): the lyrics go into the Vorbis
-    comments as for any FLAC, and the tag in front stays byte for byte. The app does not read
-    it and does not write into it.
+    comments as for any FLAC, and the tag in front stays byte for byte. It is read only for
+    what the Vorbis comments do not have, and written into only when the owner switches "Explicit"
+    off (SPEC-explicit 6).
   - *Two `ID3v2` tags in front* (4 MP3, 2026-12-08: an old one of `ffmpeg` behind the one a tag editor
     wrote): the first is edited and written as it stands alone, the second stays byte for byte.
     Before, the second's values were written over the first's; one song would have lost a longer
@@ -177,6 +181,9 @@ core/src/tags/read.rs     read_tags, lyrics_done
 core/src/tags/write.rs    write_synced_lyrics
 core/src/tags/basic.rs    write_basic_tags
 core/src/tags/cover.rs    write_cover
+core/src/tags/bpm.rs      write_bpm, bpm_is_open (SPEC-tempo)
+core/src/tags/explicit.rs write_explicit (SPEC-explicit)
+core/src/tags/in_place.rs lyrics that are there, changed where they stand (SPEC-lyrics-cleanup)
 core/src/tags/bar.rs      the bar (SPEC-tags-bar)
 core/src/tags/details.rs  read_song_details, FileFacts
 core/src/tags/guard.rs    no frame lost: the raw ID3v2 tag walked and compared
@@ -214,14 +221,15 @@ Plain functions on values; `lofty` and the descriptor stay at the edges. Errors 
 ## Boundaries
 
 - **Always:** leave the audio data untouched; write only the lyrics field and `SYLT` (MP3), and what
-  SPEC-identify and SPEC-cover allow; keep
+  SPEC-identify, SPEC-cover, SPEC-tempo, SPEC-explicit and SPEC-lyrics-cleanup allow; keep
   every other field's value; skip a file `lofty` cannot read; round-trip tests before any change
   to the write path. "Every other field" means the format's native tag is edited, never
   `lofty`'s generic `Tag` (a lossy copy: on 2026-12-02 a FLAC written on the phone lost
   `ESSENTIA_MOOD`, `ESSENTIA_GENRE`, `RELEASESTATUS`, `TOTALTRACKS`, `TOTALDISCS`,
   `ORIGINALYEAR` and `ORGANIZATION`); `core/tests/tags_keep_fields.rs` holds every format to
   it with unknown fields, both spellings of totals, multi-valued fields and a picture.
-  `UNSYNCEDLYRICS` is the user's field and is not touched.
+  `UNSYNCEDLYRICS` is the user's field; only the clean-up the owner starts changes it
+  (SPEC-lyrics-cleanup 13).
 - **Ask first:** writing anything else into files (other frames, other formats); a new dependency; changing the LRC format written.
 - **Never:** re-encode or repair audio; write a file that failed to read; panic across UniFFI.
 

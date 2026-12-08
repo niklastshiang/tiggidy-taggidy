@@ -453,7 +453,7 @@
     <string name="settings_sub_year">Die App ergänzt es, wenn es fehlt: das Jahr des Albums</string>
     <string name="settings_sub_cover">Quadratisch, %1$d px oder mehr · die App sucht, ersetzt und verkleinert es</string>
     <string name="settings_sub_subgenre">Genauer als „Electronic“ · nur angezeigt</string>
-    <string name="settings_sub_bpm">Wird am Ladegerät gemessen, wenn der Wert fehlt</string>
+    <string name="settings_sub_bpm">Am Ladegerät gemessen und ergänzt, wenn der Wert fehlt</string>
     <string name="settings_sub_lyrics">Wird gesucht oder auf dem Handy synchronisiert</string>
     <string name="settings_sub_quality">Niedrige Qualität erfüllt die Messlatte nicht</string>
     <string name="settings_cover_title">Cover-Qualität</string>

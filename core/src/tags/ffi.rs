@@ -149,7 +149,8 @@ pub fn write_explicit(fd: i32, on: bool) -> Result<(), TagsError> {
     write_explicit_to(&mut duplicate(fd)?, on)
 }
 
-/// Whether the job may fill the tempo of the song behind descriptor `fd`: it has none, or 0.
+/// Whether the job may fill the tempo of the song behind descriptor `fd`: it has none, 0 or a
+/// range.
 ///
 /// # Errors
 ///

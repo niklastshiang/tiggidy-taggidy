@@ -19,6 +19,7 @@ pub struct SongDetails {
     pub genre: Option<String>,
     pub mood: Option<String>,
     pub bpm: Option<u32>,
+    pub explicit: bool,                       // since release 4 (SPEC-explicit)
     pub cover: Option<CoverInfo>,             // the chosen picture, see "Rules"
     pub file: FileFacts,                      // what `quality` judges (SPEC-quality)
 }
@@ -53,7 +54,7 @@ round; `check_bar` gets the quality result as a plain `bool`).
 - **Fields** (`lofty` 0.25.5, read on 2026-12-02 at docs.rs): album artist `ItemKey::AlbumArtist`;
   year from `ItemKey::Year`, else the first four digits of `RecordingDate`, else of
   `ReleaseDate`; track number `TrackNumber`; genre `Genre`; mood `Mood`; BPM `IntegerBpm`, else
-  `Bpm` rounded; the primary tag first, then the others, as `read_tags` does.
+  `Bpm` rounded (in MP4 `tmpo` first); the primary tag first, then the others, as `read_tags` does.
 - **File facts:** `FileProperties` (`audio_bitrate`, `sample_rate`, `bit_depth`, `channels`); the
   codec from `lofty`'s file type (MPEG → MP3, FLAC, Vorbis, Opus, AAC) and, for MP4, from its
   properties' codec (AAC or ALAC; the exact API is checked against the docs when built; anything

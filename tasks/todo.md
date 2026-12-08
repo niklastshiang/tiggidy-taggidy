@@ -2592,18 +2592,18 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 - [ ] Left-handed mode, maybe (owner, 2026-12-05: "Linkshänder-Modus"): not specified; what it
       changes (which buttons and gestures move to the other side) is asked in an interview
       first.
-- [ ] A long list made shorter (owner, 2026-12-05, after scrolling some 730 songs on the Pixel 6:
+- [x] (release 4) A long list made shorter (owner, 2026-12-05, after scrolling some 730 songs on the Pixel 6:
       "Wie man die Liste vielleicht zusammenfassen oder kürzen kann. Sonst scrollt man sich ja
       zu tode"), for one of the next releases. Scrolling itself was smooth. How (grouping by
       artist or album, folding groups that meet the bar, a search, jumping by letter) is asked
       in an interview first. **Release 4** (owner, 2026-12-07): `SPEC-long-list.md`, approved.
-- [ ] A fitting progress bar while the models download (owner, 2026-12-05: "Bei Modelle laden
+- [x] (release 4) A fitting progress bar while the models download (owner, 2026-12-05: "Bei Modelle laden
       einen passenden Ladebalken"), for one of the next releases: the setup's model step and the
       settings' "Download" show no indicator of their own today (the setup has its step dots,
       the scan its wavy line). How far the download is is known (bytes of the file's size), so
       a determinate wavy line in the app's look (SPEC-expressive-look, 6). **Release 4** (owner,
       2026-12-07): `SPEC-download-progress.md`, approved.
-- [ ] Explicit songs marked (owner, 2026-12-06: "abchecken, ob ein Song explicit ist und es mit
+- [x] (release 4) Explicit songs marked (owner, 2026-12-06: "abchecken, ob ein Song explicit ist und es mit
       einem E mit diesem Kästchen herum markieren"): find out whether a song is explicit and show
       the boxed "E" next to it. Not specified. Open points for the interview first: where the
       fact comes from (the file's own tag: iTunes `rtng` in MP4, `ITUNESADVISORY` and similar in
@@ -2611,7 +2611,7 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       checked on the web on the day; the lyrics' words would be a guess), where the "E" shows
       (list, song view), and whether the app also writes the tag. **Release 4** (owner,
       2026-12-07): `SPEC-explicit.md`, approved.
-- [ ] BPM (`tempo`) in release 4 (owner, 2026-12-07: "Wir machen in dem Release auch noch die
+- [x] (release 4) BPM (`tempo`) in release 4 (owner, 2026-12-07: "Wir machen in dem Release auch noch die
       BPM"): `SPEC-tempo.md`, approved; the spike that chooses the method comes first, with what
       Stickler found (owner, 2026-12-07).
 
@@ -2904,7 +2904,7 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       `*` stretches with vocal energy); when a long stretch does, try the text again from there
       (repeats), or mark the song "lyrics may be incomplete" in the app instead of done. Needs
       measuring on songs with known repeats before any rule.
-- [ ] **A clean-up mode for lyrics** (release 4, owner, 2026-12-07: `SPEC-lyrics-cleanup.md`, approved;
+- [x] (release 4) **A clean-up mode for lyrics** (release 4, owner, 2026-12-07: `SPEC-lyrics-cleanup.md`, approved;
       the open points below are answered there): remove the irrelevant extras that LRCLIB texts
       sometimes carry ("so irrelevante Infos, die manchmal von LRCLib kommen"). Today `lyrics` only drops
       empty lines and lines wholly in square brackets from the text given to the aligner

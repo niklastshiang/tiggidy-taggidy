@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: ad99ae3 (2026-12-08; before that 2a8e577, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
+Read through: 84da708 (2026-12-08; before that ad99ae3, the same day, and 2a8e577, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -13,7 +13,9 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 
 - **Seen:** 2026-12-02, 4acf9da, eea8f39, f05f345; and again 2026-12-03, d2dee2b; and a third
   time 2026-12-03, 862aa3b (the copy written back after a failed write changed the stamp, and
-  the song read as new in every run; found by a reviewer, the test doubles' stamps did not move)
+  the song read as new in every run; found by a reviewer, the test doubles' stamps did not move);
+  and a fourth time 2026-12-08, 9d6c793 (the run that waits for the charger planned its own
+  successor with the same condition, already met: 225 starts in 20 seconds on the emulator)
 - **What happened:** the fix for the lost tags (4acf9da) left index rows that the old reader had
   written, which needed a read version (eea8f39). Songs replaced by retagged files stayed "done",
   which needed "a changed song is looked at again" (f05f345). That rule then also fired on the
@@ -234,4 +236,40 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   with exit 2 until it was set back to `.githooks`.
 - **Next time:** a subagent's brief says that it does not change git settings, and after it
   returns `git config core.hooksPath` still reads `.githooks`.
+- **Became a rule:** not yet.
+
+## A merge is checked for its second parent
+
+- **Seen:** 2026-12-08, a65f0fe, mended by 865d62b
+- **What happened:** the commit that took release 3 into `release-4` had the right files but only one
+  parent, so git did not know that `main` was in it; the next merge would have met every change
+  again. It was found while planning, not by a check.
+- **Next time:** after a merge, `git merge-base --is-ancestor <merged branch> HEAD` before the push.
+- **Became a rule:** not yet.
+
+## "Every song" is built from the list of ways a song is left out
+
+- **Seen:** 2026-12-08, 4d5d17b (cover-5) and a170a14 (cover-6)
+- **What happened:** the owner wanted a cover for every song. cover-5 mended the way that had been
+  seen, songs without a release. A song whose own release has no picture went on without one (6 of
+  80 albums asked) until the owner asked whether anything was left.
+- **Next time:** when a goal says "every" or "as many as possible", the spec first lists every end of
+  the code at which a song is left out, and says for each whether it stays.
+- **Became a rule:** not yet.
+
+## A new arrangement is shown to the owner before it is finished
+
+- **Seen:** 2026-12-08, 0fe0dba, ff8bda2, 7c27b94, f199c7f (the cover's two buttons, four commits)
+- **What happened:** the place of the buttons was the owner's idea; size, shape and corners were
+  guessed, built, tested and committed one guess at a time, each with the whole task tier.
+- **Next time:** for a question of looks, two or three variants as pictures first, then the one chosen
+  is built with its tests. A small change the owner sees at once is committed when they like it.
+- **Became a rule:** not yet.
+
+## A setting of the phone is read before a check changes it
+
+- **Seen:** 2026-12-08 (no commit: the dark mode was switched on for a screenshot and then off, and
+  whether the owner's schedule had been active was not known any more)
+- **Next time:** read the setting, change it, put back what was read. The app has its own way to be
+  seen dark in a test in native graphics mode.
 - **Became a rule:** not yet.

@@ -4,7 +4,7 @@ Source specs: `SPEC-download-progress.md`, `SPEC-long-list.md`, `SPEC-explicit.m
 `SPEC-lyrics-cleanup.md`, `SPEC-tempo.md` (approved by the owner on 2026-12-07, "Ja, freigegeben").
 Intent: `docs/intent/release-4.md`. Tasks are named by their module; their state is kept in
 `tasks/todo.md`, section "Release 4". `tasks/plan.md` is release 3's
-plan and stays until release 3 is out.
+plan.
 
 Status: approved by the owner on 2026-12-07 ("build auto"), with the branch `release-4`.
 

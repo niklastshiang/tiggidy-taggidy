@@ -38,7 +38,7 @@ later the song carries its lyrics with a time for every line the app can place, 
 next to it, and your player shows them as the song plays.
 
 For the lyrics it asks [LRCLIB](https://lrclib.net). When LRCLIB has the lyrics with times, they are
-written as they are, within seconds. When it has only the plain text, or the song already carries
+written within seconds, without the credits and adverts some of them carry. When it has only the plain text, or the song already carries
 plain lyrics, the app times the text itself: two open models on the phone listen to the song and
 place every line. That takes minutes per song.
 
@@ -46,13 +46,17 @@ It recognises the song at [MusicBrainz](https://musicbrainz.org) by its tags or 
 its sound if you connect an [AcoustID](https://acoustid.org) key of your own. Then it fills in the
 title, artist, album, year and track number where the file has none, and gets a cover from the
 [Cover Art Archive](https://coverartarchive.org) when the song's own is missing, too small or
-another release's. A song it does not recognise for sure gets no tags and no cover from there.
+another release's. A song without any cover whose own album has none there gets the one of another
+release it is on, and the app says so. A song it does not recognise for sure gets no tags and no cover
+from there.
+
+It measures the tempo on the phone and writes the BPM where the file has none.
 
 All of this happens while the phone charges, on a network without a data limit, or when you tap
-**Synchronise now**.
+**Synchronise now** (the tempo only on the charger).
 
 The app also shows every song against a bar you set: synchronised lyrics, title, artist, album,
-year, track number, genre, mood, tempo, cover, file quality. **Genre, mood and tempo are only shown
+year, track number, genre, mood, tempo, cover, file quality. **Genre and mood are only shown
 so far**; filling them in is the plan (see [`> ROADMAP`](#-roadmap)). The quality is judged, not
 changed. What the app wrote can be taken back.
 
@@ -80,8 +84,11 @@ changed. What the app wrote can be taken back.
    picked up when they arrive and at the check interval you set.
 4. Open the app whenever you like: the list shows each song and what it still lacks. **Synchronise
    now** starts a run without the charger, down to 20 % battery.
-5. If you want another cover: open the song and swipe its cover, or take a picture from a file. The
-   one shown when you go back to the list is written into the song.
+5. If you want another cover: open the song and swipe its cover. The one you went to is written into
+   the song when you go back to the list. At the end of the swipe you can take a picture from a file
+   or search on COV; leaving from there changes nothing.
+6. In a song you can also mark it as explicit, halve or double its BPM, and take credits and adverts
+   out of its lyrics; the settings do the last for all songs. You see the lines before they go.
 
 ---
 
@@ -91,10 +98,13 @@ Read this before you install it.
 
 - **The app writes into your music files.** The lyrics go into the file's lyrics field (and a
   `SYLT` frame in MP3), and an `.lrc` file is put next to the song. Title, artist, album, year and
-  track number are filled in where they are empty; a field that has a value is never changed. Every
-  other tag stays as it is. Before each write the app keeps a copy of the file, reads the file again
+  track number are filled in where they are empty, and so is the BPM (a range such as "120-130" counts
+  as empty); any other value is never changed unasked. What you change by hand (the explicit mark, the
+  BPM, the lyrics' clean-up, the cover) is written too. Every other tag stays as it is. Before each write the app keeps a copy of the file, reads the file again
   afterwards and puts the copy back unless it has the same audio format and length as before and
   holds what was meant to be written.
+- **A cover can be another release's** when the song had none and its own album has none at the
+  archive, even a sampler's. The song says which one it is.
 - **Covers are replaced without a question** when they are too small or belong to another release, and
   made smaller when they are over 1200 pixels or 1 MB. Other pictures in the file (a back cover) stay.
   Switch "Cover" off in the settings' bar if you do not want that.
@@ -103,8 +113,8 @@ Read this before you install it.
   file its write changed and the cover the song had before; the settings show how much room that takes and can delete it. Keep a
   backup of music you cannot replace all the same.
 - **It works on your existing songs too**, not only on new ones, unless you switch "Also work on
-  existing songs" off in the settings. After the update from release 2, songs that were done are
-  worked on again for their tags and covers.
+  existing songs" off in the settings. After the update to release 4 every song without a BPM gets
+  one at the charger, and songs that were not recognised or got no cover are looked for once more.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
@@ -112,11 +122,14 @@ Read this before you install it.
   written and compared, 78 new covers looked at, and none was another song's. That was before the
   last fixes. With the release APK itself: the update, three test songs, undo, Retry and a cover
   chosen by hand. The setup from a fresh install was only gone through on an emulator.
+- **The BPM can be half or double** of what you would count, and three times too high for songs in 6/8
+  or 12/8. The song has buttons for half and double.
 - **LRCLIB marks some sung songs as instrumental.** The app then writes the line "♪ Instrumental ♪"
   into the song; it can be taken back.
 - **Not supported:** songs longer than 20 minutes (not timed on the phone), phones that are not
-  64-bit ARM, Android 15 and older. Opus files get LRCLIB's timed lyrics, tags and covers, but are
-  not timed on the phone and not recognised by their sound.
+  64-bit ARM, Android 15 and older. Opus files and ALAC
+  (`.m4a`) get LRCLIB's timed lyrics, tags and covers, but are not timed on the phone, not recognised by
+  their sound and get no BPM.
 - **The models are for non-commercial use**, see [`> MODELS`](#-models).
 - **What leaves the phone** is in the table below. No audio is ever sent. Without an AcoustID key
   nothing names you; with one, each lookup by sound carries your key.
@@ -131,10 +144,11 @@ Read this before you install it.
 | Hugging Face | the download of the models | once, after you agree |
 
 <details>
-<summary><b>Known in release 3</b>: smaller things that are not fixed yet</summary>
+<summary><b>Known in release 4</b>: smaller things that are not fixed yet</summary>
 
-- When LRCLIB, MusicBrainz, the Cover Art Archive or AcoustID cannot be reached, the run ends and the
-  song is tried again at the next one.
+- When LRCLIB, MusicBrainz, the Cover Art Archive or AcoustID cannot be reached, the song is tried again
+  at the next run; three such songs in a row, or the first one of a run, end the run.
+- A picture over 10 MB taken with "Picture from file" is not used, and the app does not say why.
 - MusicBrainz takes one request a second and often refuses for a while. The first run over a large
   collection takes many hours of charging.
 - "Delete models" while a download is running can leave the download going.
@@ -232,8 +246,9 @@ without their tags: 193 were recognised, none of them as another song (2026-12-0
 - **Recognising.** MusicBrainz is searched by the tags or the file name, and with your AcoustID key the
   sound is asked for as well. When the two name different songs, nothing is written. A song without a
   title or an artist is recognised before its lyrics are looked up.
-- **Cover.** From the album's other songs on the phone, or from the Cover Art Archive. LRCLIB's lyrics,
-  the tags and the cover are one write with one undo step.
+- **Cover.** From the album's other songs on the phone, or from the Cover Art Archive.
+- **Tempo.** [`taktus`](https://crates.io/crates/taktus) listens to the whole song on the phone, while it
+  charges. LRCLIB's lyrics, the tags, the cover and the BPM of one run are one write with one undo step.
 - **Writing.** A copy first, then the write, then the file is read again and compared. A write
   that was cut off is repaired from the copy at the next start.
 - **The parts.** The interface is Kotlin with Jetpack Compose (`app/`). Tags, decoding, the
@@ -264,15 +279,15 @@ Hugging Face. The app names the licences before the download. Read on 2026-12-03
 
 **Next**
 
-- [ ] Tempo, a search and an A to Z bar for long lists, cleaner lyrics, the explicit mark, the progress of the
-  model download (release 4)
 - [ ] Subgenre and mood from models on the phone
 - [ ] Warnings for damaged files and upscaled transcodes
-- [ ] Opus: timing on the phone and recognition by sound
+- [ ] Opus: timing on the phone, recognition by sound and the BPM
 - [ ] F-Droid
 
 **Done**
 
+- [x] **Release 4:** the tempo; a search, A to Z and weeks that fold for long lists; lyrics without
+  credits and adverts; the explicit mark; a cover for more songs; the progress of the model download
 - [x] **Release 3:** covers and the basic tags, recognition by sound with an AcoustID key of your own, a
   cover chosen by hand
 - [x] **Release 2:** undo, per song or for the last run; a louder look (Material 3 Expressive),
@@ -362,8 +377,8 @@ subscription the real cost differs; this is what the same work would cost on the
 
 ```
 tiggidy-taggidy/
-├── app/                 # the Android app (Kotlin, Compose): library, pipeline, lyrics, identify, cover, shell, models
-├── core/                # the Rust core: audio, tags, lyrics, identify, cover, models, quality, pipeline
+├── app/                 # the Android app (Kotlin, Compose): library, pipeline, lyrics, identify, cover, tempo, shell, models
+├── core/                # the Rust core: audio, tags, lyrics, identify, cover, tempo, models, quality, pipeline
 ├── CAPABILITY-MAP.md    # the modules; SPEC-<module>.md next to it, one per module
 ├── CONSTRAINTS.md       # the quality bar and its floor
 ├── docs/                # intent, evaluation, adr/, drawings/, lessons, usage/, release checklist
