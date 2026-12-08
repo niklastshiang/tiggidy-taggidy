@@ -124,6 +124,8 @@ is written here as it is done.
       (SPEC-cover 12). The end chooses nothing, for the way there goes over the last cover. The dots are
       there from the start. Looked at on the Pixel 6. Then (owner, the same day) two tiles in the middle of the
       place beside the cover, 132 dp high, looked at there.
+- [x] app-shell-55 (2026-12-08; owner: yes): a cover that comes in on the page that was loading is not
+      chosen by that; a tap chooses it, or swiping away and back (SPEC-cover 13).
 - [x] `lofty` 0.26.0 (2026-12-08, ADR 0003): both versions over 2,161 files, the order of fields is the
       only difference. Found: `remove` now minds the case of a comment's name; the tests for it were
       there. The FLAC without audio that 0.25.5 cut (tags-7) is written right now.
@@ -316,7 +318,7 @@ order there; what each task found is written here as it is done.
       the other two hold what stays (not recognised, lyrics off the bar). On the Pixel 6 three songs
       without tags got tags, cover and synced lyrics in one write each.
 - [ ] Seen at the phone check, small, for the owner to decide: a cover candidate that loads on the
-      page swiped to counts as chosen on leaving; "<title>: Cover changed" stands at the top of the
+      page swiped to counts as chosen on leaving (mended in release 4, app-shell-55, owner: yes); "<title>: Cover changed" stands at the top of the
       list, out of sight when it is scrolled, and stays after an undo (release 4 mends the second);
       the dialog of "Synchronise now" speaks only of lyrics; a long release name cuts off the year
       and "Compilation" under the cover.

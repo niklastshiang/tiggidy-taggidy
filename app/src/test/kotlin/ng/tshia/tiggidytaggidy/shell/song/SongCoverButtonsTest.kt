@@ -10,6 +10,7 @@ import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -211,6 +212,33 @@ class SongCoverButtonsTest {
         tap("Search on COV")
         compose.runOnIdle { controller.leave() }
         assertEquals(emptyList<Candidate>(), kept)
+    }
+
+    /** Swipes to the page that loads; the covers arrive there. */
+    private fun letACoverComeIn() {
+        show()
+        compose.onNodeWithTag("cover").performTouchInput { swipeLeft() }
+        compose.waitForIdle()
+        compose.runOnIdle { candidates.complete(Unit) }
+        compose.waitForIdle()
+        assertShown("Before the app", "2 of 4")
+    }
+
+    @Test
+    fun leavingWritesNoCoverThatCameInByItself() {
+        letACoverComeIn()
+        compose.runOnIdle { controller.leave() }
+        assertEquals(emptyList<Candidate>(), kept)
+    }
+
+    @Test
+    fun aTappedCoverStaysChosenWhenTheViewIsBuiltAgain() {
+        letACoverComeIn()
+        compose.onNodeWithTag("cover").performTouchInput { click() }
+        restoration.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        compose.runOnIdle { controller.leave() }
+        assertTrue(kept.single() is Candidate.BeforeApp)
     }
 
     @Test

@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -228,7 +230,7 @@ class SongSwipeScreenTest {
         swipe.value = SwipeView(pages, null)
         compose.setContent {
             val pager = rememberCoverPager(swipe.value)
-            SwipeEffects(pager, swipe.value, SwipeActions())
+            SwipeEffects(pager, swipe.value, SwipeActions(), remember { mutableStateOf(true) })
             HorizontalPager(
                 pager,
                 Modifier.size(100.dp).layout { measurable, constraints ->
@@ -245,6 +247,35 @@ class SongSwipeScreenTest {
         swipe.value = SwipeView(pages + SwipePage(own, picture, null), null, picks = 1)
         compose.waitForIdle()
         assertEquals(listOf(5 to 0, 6 to 4), layouts.distinct())
+    }
+
+    @Test
+    fun aCoverThatComesInUnderTheOwnerIsChosenByATapOnly() {
+        show()
+        swipeTo(1)
+        swipe.value = SwipeView(pages, null)
+        compose.onNodeWithText("Before the app").assertExists()
+        compose.onNodeWithText("This cover is used when you leave").assertDoesNotExist()
+        compose.onNodeWithText("Tap the cover to use it").assertExists()
+        assertEquals(listOf(0), settled)
+        compose.onNodeWithTag("cover").performTouchInput { click() }
+        compose.onNodeWithText("Tap the cover to use it").assertDoesNotExist()
+        compose.onNodeWithText("This cover is used when you leave").assertExists()
+        assertEquals(listOf(0, 1), settled)
+    }
+
+    @Test
+    fun swipingAwayAndBackChoosesTheCoverThatCameInToo() {
+        show()
+        swipeTo(1)
+        swipe.value = SwipeView(pages, null)
+        compose.waitForIdle()
+        swipeTo(1)
+        compose.onNodeWithText("This cover is used when you leave").assertExists()
+        compose.onNodeWithTag("cover").performTouchInput { swipeRight() }
+        compose.onNodeWithText("Before the app").assertExists()
+        compose.onNodeWithText("This cover is used when you leave").assertExists()
+        assertEquals(listOf(0, 2, 1), settled)
     }
 
     @Test

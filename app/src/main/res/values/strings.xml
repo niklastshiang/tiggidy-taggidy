@@ -389,6 +389,8 @@
     <string name="song_fact_unknown">—</string>
     <string name="song_channels_mono">1 (mono)</string>
     <string name="song_channels_stereo">2 (stereo)</string>
+    <string name="song_swipe_tap">Tap the cover to use it</string>
+    <string name="song_swipe_choose">Use this cover</string>
     <string name="song_swipe_used">This cover is used when you leave</string>
     <!-- %2$s: what was changed, the next three, joined by commas -->
     <string name="owners_change_done">%1$s: %2$s</string>

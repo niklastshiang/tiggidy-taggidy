@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -109,7 +110,8 @@ fun SongScreen(
             // A swipe goes through the cover's candidates (SPEC-cover 12); the first page is the
             // file's cover.
             val pager = rememberCoverPager(swipe)
-            SwipeEffects(pager, swipe, swipeActions)
+            val offered = rememberSaveable { mutableStateOf(true) }
+            SwipeEffects(pager, swipe, swipeActions, offered)
             Box(Modifier.fillMaxWidth().aspectRatio(1f).testTag("cover")) {
                 val end = swipe.end
                 HorizontalPager(
@@ -123,7 +125,14 @@ fun SongScreen(
                         when (index) {
                             end -> EndSheet(state.tags, swipeActions, topInset)
                             0 -> FileCover(state, shown)
-                            else -> SwipeSheet(swipe?.pages?.getOrNull(index))
+                            else -> {
+                                val choosable =
+                                    swipe != null && index == LOADING_PAGE && offered.value
+                                SwipeSheet(
+                                    swipe?.pages?.getOrNull(index),
+                                    { offered.value = false }.takeIf { choosable },
+                                )
+                            }
                         }
                     }
                 }
@@ -143,7 +152,7 @@ fun SongScreen(
                 }
             }
             SwipeLabel(state, swipe, pager.currentPage)
-            SwipeLines(swipe, pager.currentPage, covOpened)
+            SwipeLines(swipe, pager.currentPage, offered.value, covOpened)
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp)) {
                 HeroText(
                     state.heading,

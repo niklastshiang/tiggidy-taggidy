@@ -228,7 +228,10 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
 13. **Keeping another** (decision 5: no button): the candidate shown when the owner leaves the
     song view (back to the list, or to another song) is written, when it is not the file's
     cover. While such a candidate is shown, a line under the cover says "This cover is used
-    when you leave"; swiping back to "In the file" cancels it. The app going to the background
+    when you leave"; swiping back to "In the file" cancels it. **A cover that comes in under the
+    owner**, on the page that was loading, is not chosen by that (owner, 2026-12-08: only a cover
+    the owner went to counts): the line says "Tap the cover to use it", the view's colours stay the
+    file's, and leaving writes nothing. The tap chooses it, and so does swiping away and back. The app going to the background
     or being closed by the system writes nothing; the candidate shown is kept as long
     as the process lives and written when the owner leaves it later. The write uses the
     1200 px version (a file's picture made smaller by rule 6), one undo step; the list shows its

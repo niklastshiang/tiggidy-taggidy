@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.song
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -51,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.net.URLEncoder
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.cover.ArchiveNote
@@ -95,17 +98,46 @@ internal fun SwipeView?.keyOf(index: Int): Any =
         else -> index
     }
 
-/** Asks for the candidates at the first swipe and reports each page the pager settles on. */
+/** The page that loads before the candidates are there; the first of them takes its place. */
+internal const val LOADING_PAGE = 1
+
+/**
+ * Asks for the candidates at the first swipe and reports each page the owner chose by going to it.
+ * [offered] says that the cover on [LOADING_PAGE] came in by itself: it is not chosen until the
+ * owner taps it or comes back to it (SPEC-cover 13).
+ */
 @Composable
-internal fun SwipeEffects(pager: PagerState, swipe: SwipeView?, actions: SwipeActions) {
+internal fun SwipeEffects(
+    pager: PagerState,
+    swipe: SwipeView?,
+    actions: SwipeActions,
+    offered: MutableState<Boolean>,
+) {
     val shown by rememberUpdatedState(swipe)
     LaunchedEffect(pager) {
         snapshotFlow { pager.isScrollInProgress }.first { it }
         actions.start()
     }
     LaunchedEffect(pager) {
-        // The end chooses nothing: the file's cover stays.
-        snapshotFlow { shown?.let { pager.settledPage.takeIf { page -> page < it.end } ?: 0 } }
+        // Once the pager rests elsewhere, the owner's next way to that page is a choice.
+        snapshotFlow {
+            when {
+                shown == null -> true
+                !pager.isScrollInProgress && pager.settledPage != LOADING_PAGE -> false
+                else -> null
+            }
+        }
+            .filterNotNull()
+            .collect { offered.value = it }
+    }
+    LaunchedEffect(pager) {
+        // The end and a cover that came in by itself choose nothing: the file's cover stays.
+        snapshotFlow {
+            shown?.let {
+                val page = pager.settledPage
+                if (page >= it.end || page == LOADING_PAGE && offered.value) 0 else page
+            }
+        }
             .distinctUntilChanged()
             .collect { page -> if (page != null) actions.settle(page) }
     }
@@ -116,18 +148,32 @@ internal fun SwipeEffects(pager: PagerState, swipe: SwipeView?, actions: SwipeAc
     var followed by rememberSaveable { mutableIntStateOf(0) }
     SideEffect {
         val picks = swipe?.picks ?: 0
-        if (swipe != null && picks > followed) pager.requestScrollToPage(swipe.pages.lastIndex)
+        if (swipe != null && picks > followed) {
+            pager.requestScrollToPage(swipe.pages.lastIndex)
+            offered.value = false
+        }
         followed = picks
     }
 }
 
-/** A page after the first: a candidate's picture, or the page that loads. */
+/**
+ * A page after the first: a candidate's picture, or the page that loads. [onChoose] is the tap on a
+ * cover that is not chosen yet, null when there is nothing to choose.
+ */
 @Composable
-internal fun SwipeSheet(page: SwipePage?) {
+internal fun SwipeSheet(page: SwipePage?, onChoose: (() -> Unit)?) {
     Box(
         Modifier.fillMaxSize()
             .clip(RoundedCornerShape(bottomStart = CoverCorner, bottomEnd = CoverCorner))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .then(
+                if (onChoose == null) Modifier
+                else
+                    Modifier.clickable(
+                        onClickLabel = stringResource(R.string.song_swipe_choose),
+                        onClick = onChoose,
+                    ),
+            ),
         contentAlignment = Alignment.Center,
     ) {
         if (page == null) TiggidyLoading(stringResource(R.string.song_swipe_loading))
@@ -255,19 +301,28 @@ private fun CoverTile(
 }
 
 /**
- * Under the cover: that the one shown is used on leaving; then how to go on after COV, or why the
- * archive's covers are missing.
+ * Under the cover: that the one shown is used on leaving, or, while it is only [offered], how to
+ * choose it; then how to go on after COV, or why the archive's covers are missing.
  */
 @Composable
-internal fun SwipeLines(swipe: SwipeView?, current: Int, covOpened: Boolean) {
+internal fun SwipeLines(swipe: SwipeView?, current: Int, offered: Boolean, covOpened: Boolean) {
     val colors = MaterialTheme.colorScheme
     if (swipe?.pages?.getOrNull(current)?.candidate != null) {
-        Line(
-            R.drawable.ic_swipe_leave,
-            stringResource(R.string.song_swipe_used),
-            colors.primary,
-            colors.onPrimary,
-        )
+        if (current == LOADING_PAGE && offered) {
+            Line(
+                R.drawable.ic_swipe_picture,
+                stringResource(R.string.song_swipe_tap),
+                colors.surfaceContainerHigh,
+                colors.onSurface,
+            )
+        } else {
+            Line(
+                R.drawable.ic_swipe_leave,
+                stringResource(R.string.song_swipe_used),
+                colors.primary,
+                colors.onPrimary,
+            )
+        }
     }
     if (covOpened) {
         Line(

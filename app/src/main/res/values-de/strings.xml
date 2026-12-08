@@ -383,6 +383,8 @@
     <string name="song_fact_unknown">—</string>
     <string name="song_channels_mono">1 (Mono)</string>
     <string name="song_channels_stereo">2 (Stereo)</string>
+    <string name="song_swipe_tap">Tippe auf das Cover, um es zu nehmen</string>
+    <string name="song_swipe_choose">Dieses Cover nehmen</string>
     <string name="song_swipe_used">Dieses Cover wird übernommen, wenn du die Ansicht verlässt</string>
     <string name="owners_change_done">%1$s: %2$s</string>
     <string name="owners_change_cover">Cover geändert</string>
