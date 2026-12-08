@@ -120,5 +120,5 @@ before phase 5, and nothing else waits for it.
 
 ## Open Questions
 
-lyrics-12 and tempo-1 are done (2026-12-07). Decided by the owner on 2026-12-08: `taktus` is used, and
-LRC headers go. Open: whether the song view gets ×3 and ÷3 (SPEC-tempo, "The method"), before app-shell-52.
+lyrics-12 and tempo-1 are done (2026-12-07). Decided by the owner on 2026-12-08: `taktus` is used, LRC
+headers go, and the song view gets no ×3 and ÷3 (SPEC-tempo, "The method"). Nothing is open.
