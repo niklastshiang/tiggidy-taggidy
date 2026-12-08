@@ -104,6 +104,7 @@ class PipelineExtrasTest {
     private var answer: LookupResult = LookupResult.Answer(Found.NotFound)
     private var lyricsWanted = true
     private var asked = 0
+    private val queries = mutableListOf<List<String?>>()
 
     @Before
     fun open() {
@@ -118,13 +119,17 @@ class PipelineExtrasTest {
         context.deleteDatabase(name)
     }
 
-    private fun tags() = SongTags("Song", "Band", null, 200_000u, LyricsState(null, null, false))
+    private var title: String? = "Song"
+    private var artist: String? = "Band"
+
+    private fun tags() = SongTags(title, artist, null, 200_000u, LyricsState(null, null, false))
 
     private fun pipeline() =
         Pipeline(
             files,
-            { _, _, _, _ ->
+            { title, artist, album, _ ->
                 asked++
+                queries += listOf(title, artist, album)
                 answer
             },
             memory,
@@ -206,6 +211,82 @@ class PipelineExtrasTest {
         answer = LookupResult.TryLater("HTTP 503")
         assertEquals(SinkResult.NOT_READY, process())
         assertEquals(0, extras.asked)
+    }
+
+    /** The song has no tags, and is recognised as "Found" by "Her" on "LP". */
+    private fun untaggedButRecognised() {
+        title = null
+        artist = " "
+        val all = BasicTags("Found", "Her", "LP", 1990u, 3u)
+        extras.found = ExtrasFound.Write(all, cover, null, emptyList())
+    }
+
+    @Test
+    fun aSongWithoutTagsIsLookedUpAsWhatItWasRecognisedAsInOneWrite() {
+        untaggedButRecognised()
+        answer = LookupResult.Answer(Found.Synced(lines))
+        assertEquals(SinkResult.DONE, process())
+        assertEquals(listOf(listOf<String?>("Found", "Her", "LP")), queries)
+        assertEquals(1, extras.asked)
+        val write = files.batches.single()
+        assertEquals(lines, write.lyrics)
+        assertEquals("Found", write.basic?.title)
+        assertArrayEquals(cover, write.cover)
+    }
+
+    @Test
+    fun aTitleInTheFileIsKeptForTheLookupWhenOnlyTheArtistWasMissing() {
+        artist = null
+        val found = BasicTags(null, "Her", null, null, null)
+        extras.found = ExtrasFound.Write(found, null, null, emptyList())
+        process()
+        assertEquals(listOf(listOf<String?>("Song", "Her", null)), queries)
+    }
+
+    @Test
+    fun nothingFoundForWantOfTagsDoesNotHoldOnceTheSongIsRecognised() {
+        untaggedButRecognised()
+        memory.remember(song.uri, before, Memory.NoLyrics(3u, 19_999))
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(1, asked)
+        // Now LRCLIB was asked, once.
+        assertEquals(Memory.NoLyrics(1u, 20_000), memory.recall(song.uri, after))
+    }
+
+    @Test
+    fun aRecognisedSongWithPlainLyricsWaitsForItsAlignmentUnderTheNewStamp() {
+        untaggedButRecognised()
+        answer = LookupResult.Answer(Found.Plain("one\ntwo"))
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.Waiting("one\ntwo"), memory.recall(song.uri, after))
+    }
+
+    @Test
+    fun aSongWithoutTagsThatIsNotRecognisedStaysNothingFound() {
+        title = null
+        extras.found = ExtrasFound.Nothing
+        memory.remember(song.uri, before, Memory.NoLyrics(1u, 19_999))
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(0, asked)
+        assertEquals(Memory.NoLyrics(1u, 19_999), memory.recall(song.uri, before))
+    }
+
+    @Test
+    fun withLyricsOffTheBarARecognisedSongIsNotLookedUp() {
+        untaggedButRecognised()
+        lyricsWanted = false
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(0, asked)
+        assertEquals("Found", files.batches.single().basic?.title)
+    }
+
+    @Test
+    fun noLyricsAnswerAfterTheRecognitionEndsTheRunWithoutAWrite() {
+        untaggedButRecognised()
+        answer = LookupResult.TryLater("HTTP 503")
+        assertEquals(SinkResult.NOT_READY, process())
+        assertEquals(emptyList<SongResult>(), files.batches)
+        assertEquals(Memory.New, memory.recall(song.uri, before))
     }
 
     @Test

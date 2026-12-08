@@ -199,7 +199,8 @@ class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): 
   that has a value, and leaves every other field and picture as it is (SPEC-tags' rules on
   unknown fields hold). SPEC-tags' "Ask first: … basic tags" is answered by the intent.
   `fillable_items()` adds `Title`, `Artist`, `Album`, `Year` and `TrackNumber`.
-- **`pipeline`:** after the lyrics step of a song, the job calls `Identifier` when the song
+- **`pipeline`:** after the lyrics step of a song (before it when the title or the artist is
+  missing: SPEC-pipeline, pipeline-21), the job calls `Identifier` when the song
   misses a basic tag or `cover` needs a release (SPEC-cover); the memory of rule 8 sits next to
   the lyrics memory; Retry clears both. As for the lyrics (SPEC-pipeline, "For app-shell"), a
   basic tag is filled only while its item is on the bar; with lyrics off the bar the basic tags
