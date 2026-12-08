@@ -3,6 +3,76 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## Release 3: preparation (2026-12-08, `docs/release-checklist.md`)
+
+- [x] Versions checked on the web (ADR 0003). Claude's proposal: update nothing for release 3, and
+      `lofty` 0.26.0 first thing afterwards, with the checks over real files.
+- [x] Security alerts: Dependabot, code scanning and secret scanning are switched off for the
+      repository (the API answers 403/404); `cargo deny check` is clean.
+- [x] Libraries added since release 2: `rusty-chromaprint` only, a Rust crate without a manifest. No
+      Android library was added or updated.
+- [x] Lessons read through to ad99ae3: three entries. Proposed to the owner as a rule for `CLAUDE.md`,
+      because it was seen twice: a memory kept per file moves along in every write path.
+- [x] Opus on the phone (2026-12-08, three files, the audio packets the same in all): a 500 px cover
+      replaced, a missing cover and album filled, a 4000 px cover made smaller with the back cover
+      untouched; all three taken back byte for byte.
+- [ ] Seen there, for the owner to decide, not new in release 3: LRCLIB marks some sung songs as
+      instrumental (every record of "We Made It" within 2 s of the file's length), and the app writes
+      the marker. Proposed: an instrumental record of the search counts only when no record of the
+      answer has lyrics, whatever its length.
+- [x] A fresh install on the emulator (debug build of ad99ae3, Android 17): the six steps of the
+      setup, every skipped one shown as a notice, German and dark looked at, no crash in the log. Not
+      on the phone: uninstalling there would delete the owner's AcoustID key and the undo data.
+- [x] CI was red on `main` at ad99ae3 (run 48004270758): `ListWiringTest` left the list's first build
+      running. Fixed in 4e33f77; the failure could not be produced on demand.
+- [x] Code review of everything since release 2 by a subagent, the findings reproduced before they
+      were fixed. Fixed, each with a test seen red:
+      1. A cover the core refuses (WebP, GIF) after lyrics and tags were written left the file
+         changed, without check and without undo step.
+      2. A song a service always refuses (a sound under 3 s, a title of thousands of characters)
+         ended every run at the same place; the songs behind it waited for ever.
+      3. A track number "A1" or an unreadable date made the song's whole write fail. With it finding
+         9: an unreadable year of an ID3v2.3 tag was written over.
+      4. An album whose cover is not good itself was worked through once per song (20 songs, 210
+         passes).
+      5. A back cover alone was taken for the song's cover.
+      6. Of several artists with the same title, one much-reported recording outweighed the artist
+         with the most reports. Measured again over the 200 saved answers: 193 recognised, none as
+         another song, the same choices as before.
+      7. "Too many requests" from the Cover Art Archive was remembered as "no cover" for 30 days.
+      10. Without room for the old cover, the owner's choice of a cover ended the app.
+- [x] The documents read against the code by a subagent: specs, ADRs, README and the app's texts
+      corrected; Retry now also shows for a song with lyrics that was not recognised or taken back.
+- [x] The tag writer over real files again, because it was changed: the basic tags filled in copies of
+      323 of the owner's files (150 MP3, 150 FLAC, 20 M4A, 3 Opus), as they were and with album, year
+      and track removed; the audio the same in all. Found and fixed: link frames (SPEC-tags, "What
+      `lofty` evens out").
+- [x] The release number is 3 on the branch `release-3-prep`; the release APK is built with the owner's
+      key, its certificate as in ADR 0006.
+- [x] With the release APK on the Pixel 6 (2026-12-08, build of 9f56867 with the release number raised):
+      installed over the debug build of ad99ae3, list and settings kept; a song with the track number
+      "A1" got album, year, cover and lyrics and kept the "A1"; a song without tags got tags, cover and
+      lyrics in one write; a sound of 2 s did not stop the run; "Take back the last run" gave both files
+      back byte for byte; Retry wrote again; a swiped cover was written on leaving. Connections seen:
+      lrclib.net, api.acoustid.org, coverartarchive.org, archive.org. The owner's files are unchanged,
+      the test songs deleted.
+- [ ] Of the checklist not done with the release APK: a fresh install on the phone; an alignment and its
+      Cancel; "Synchronise now" without power and the stop at 20 %; switching the bar, the colours and
+      the models in the settings; "Picture from file" and COV; English and dark; Opus (done with the
+      debug build).
+- [ ] The owner's approval, then: merge to `main`, tag 3, the GitHub release with the APK and
+      `tasks/release-3-notes.md`.
+- [ ] Left open from the review, for the owner:
+      8. Year, track number and cover can come from another album than the one the album tag names,
+         when MusicBrainz does not know that album. Proposed: no release then, so only title and
+         artist.
+      11. The song view keeps the colours of the old cover after a new one was written.
+      12. A wrong cover is replaced from the archive only, never from the album's other songs (the
+          spec says so now).
+- [ ] For the owner: lines without a timestamp are in the `.lrc` only and not in the file's lyrics
+      tag, against decision 3a of SPEC-pipeline. Keep it and change the decision, or write them?
+- [ ] For the owner: GitHub's security alerts are off for the repository. Switch them on?
+
 ## Release 3: identify and cover (SPEC-identify.md, SPEC-cover.md)
 
 Specs approved by the owner on 2026-12-06 ("identify: alles a"; "cover 1a, 2c, 3b, 4b, 5b").

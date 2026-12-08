@@ -62,7 +62,8 @@ Google's developer verification: decided when it reaches Germany, not now.
 
 ## Consequences
 
-- The release workflow builds a signed APK (schemes v1, v2 and v3) and attaches it to a GitHub
+- A signed APK (schemes v1, v2 and v3) is built and attached by hand
+  (`docs/release-checklist.md`; amended 2026-12-08, there is no release workflow) to a GitHub
   release whose tag is the version number, so Obtainium can find it.
 - The owner creates one signing key valid for at least 25 years and keeps it, with a backup,
   outside the repository. CI gets it only as a secret. Creating the key is a step 3 decision
