@@ -69,6 +69,8 @@ before phase 5, and nothing else waits for it.
 - [x] lyrics-12: `clean_up` over real lyrics, every line that would go read by hand, the lists
       corrected in the spec, the numbers recorded; no lyrics in the repository. **Needs the
       owner's music.** Nothing below is wired before it. Size: S
+- [ ] lyrics-13: LRC header lines go from texts without times (SPEC-lyrics-cleanup 3; owner,
+      2026-12-08). Before pipeline-17. Size: S
 - [ ] tags-17: `write_plain_lyrics` for every format. Size: S
 - [ ] pipeline-16: LRCLIB's lyrics cleaned before writing and aligning, the check on the cleaned
       lines (8–10). Size: S
@@ -118,5 +120,5 @@ before phase 5, and nothing else waits for it.
 
 ## Open Questions
 
-lyrics-12 and tempo-1 are done (2026-12-07). Two questions on the tempo wait for the owner before
-tempo-2 (SPEC-tempo, "The method"), one on LRC headers (`tasks/todo.md`, lyrics-12) before pipeline-17.
+lyrics-12 and tempo-1 are done (2026-12-07). Decided by the owner on 2026-12-08: `taktus` is used, and
+LRC headers go. Open: whether the song view gets ×3 and ÷3 (SPEC-tempo, "The method"), before app-shell-52.

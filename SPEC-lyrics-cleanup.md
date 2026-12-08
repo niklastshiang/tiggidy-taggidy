@@ -48,6 +48,8 @@ Pure; plain text goes through it as lines without a time.
      "Lyrics provided by", "Lyrics powered by", "Lyrics licensed by", "Lyrics from" or
      "Songtext von"; at the start, "<number> Contributors … Lyrics";
    - the last line that has text: exactly "Embed", or a number and "Embed".
+   - LRC header lines in a text without times ("[ti:…]", "[ar:…]", "[by:…]"), found in three real
+     texts by lyrics-12 (owner, 2026-12-08: they go). Not built yet: lyrics-13, before pipeline-17.
 4. **"Embed" stuck to a sung line:** when the last line that has text ends in an optional number
    and "Embed" without a space before it ("see you again12Embed"), that ending is cut and the line
    stays. This is the only change inside a line. A number that is a word of its own may be sung and

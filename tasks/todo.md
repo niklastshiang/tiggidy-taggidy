@@ -64,7 +64,8 @@ is written here as it is done.
       lines in 19 texts would go, each read, all credits. Found: a block of roles at the end of
       Chinese `.lrc` files the list did not know; added to the spec and the code. LRCLIB's 2430
       texts have nothing to clean. **For the owner:** three texts without times start with an LRC
-      header ("[ti:…]", "[ar:…]", "[by:…]"), which stays; should such lines go too?
+      header ("[ti:…]", "[ar:…]", "[by:…]"), which stays; should such lines go too? Yes (owner,
+      2026-12-08): lyrics-13.
 - [x] tempo-1 (2026-12-07): `spikes/tempo/RESULTS.md`. `taktus` is right for 84.9 % of 179 songs, 95.5 %
       with half and double, and takes 2.6 s a song on the Pixel 6's small cores: it runs in the
       background job, without a model. Not done: the two songs every candidate contradicts were

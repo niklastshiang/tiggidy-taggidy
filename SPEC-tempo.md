@@ -85,12 +85,10 @@ and 92.7 %). A 4-minute song takes 2.6 s on the Pixel 6's small cores, decoding 
 lyrics are aligned), so rule 8 gives it to the job; there is no model to download, and rule 9 has
 nothing to load.
 
-For the owner, before tempo-2:
-
 1. **The crate is young:** one author, one day of commits, no users to speak of. It is one file without
-   dependencies, under Apache-2.0. Proposed: use it at the pinned version; take the file into the
-   repository if it disappears.
-2. **6/8 and 12/8:** of four such songs two came out at three times the tempo. Proposed: ×3 and ÷3 are
+   dependencies, under Apache-2.0. Decided (owner, 2026-12-08): it is used at the pinned version; the
+   file is taken into the repository if it disappears.
+2. **6/8 and 12/8,** still for the owner, before app-shell-52: of four such songs two came out at three times the tempo. Proposed: ×3 and ÷3 are
    not added, and rule 4 goes on counting triple as a deviation; the owner sees it in the song view
    but has to correct it elsewhere. The other way: two more buttons.
 
