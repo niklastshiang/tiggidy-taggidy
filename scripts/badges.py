@@ -10,7 +10,8 @@ The coverage figures are measured by running the two coverage tools, the version
 `gradle.properties`, the AI figures from every device's record in `docs/usage/`. Run it inside the
 toolbox container, where the toolchain is (CLAUDE.md, *Toolchain*):
 
-    toolbox run -c tiggidy python3 scripts/badges.py     # before a release
+    toolbox run -c tiggidy bash -c 'source scripts/env.sh; source scripts/onnxruntime.sh;
+      provide_onnxruntime; python3 scripts/badges.py'     # before a release
 """
 
 from __future__ import annotations

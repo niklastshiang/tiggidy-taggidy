@@ -1,7 +1,8 @@
 package ng.tshia.tiggidytaggidy.shell.owner
 
 import android.net.Uri
-import ng.tshia.tiggidytaggidy.core.isTooLarge
+import android.util.Log
+import java.io.IOException
 import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.cover.CoverArchive
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
@@ -64,7 +65,7 @@ class OwnersWrite(
     private val write: suspend (SongResult) -> Pair<WriteResult, FileStamp?>,
     /** Moves the memories to the stamp after the write ([memoriesFollow]). */
     private val follow: (Uri, FileStamp, FileStamp) -> Unit,
-    private val prepare: (ByteArray) -> ByteArray? = ::prepared,
+    private val prepare: (ByteArray) -> ByteArray? = Pictures::prepared,
 ) {
     /** Writes [choice] into [song]; null when there is nothing to write. */
     suspend fun keep(song: Song, stamp: FileStamp, choice: OwnersChoice): OwnersResult? {
@@ -84,10 +85,20 @@ class OwnersWrite(
         if (parts.isEmpty()) {
             return if (missing.isEmpty()) null else OwnersResult(emptyList(), missing)
         }
-        if (cover != null) keepBefore(song.uri, current(song))
+        try {
+            if (cover != null) keepBefore(song.uri, current(song))
+        } catch (e: IOException) {
+            Log.w(TAG, "the cover before cannot be kept, nothing is written: $e")
+            return OwnersResult(emptyList(), missing + NotWritten(parts, NotWrittenWhy.NO_ROOM))
+        }
         val edit = songEdit(null, null, cover, choice.explicit)
         val (result, after) =
-            write(SongResult(song, stamp, edit, cover = cover, explicit = choice.explicit))
+            try {
+                write(SongResult(song, stamp, edit, cover = cover, explicit = choice.explicit))
+            } catch (e: IOException) {
+                Log.w(TAG, "what the owner changed is not written: $e")
+                return OwnersResult(emptyList(), missing + NotWritten(parts, NotWrittenWhy.FAILED))
+            }
         val refused = why(result)
         if (refused != null) {
             return OwnersResult(emptyList(), missing + NotWritten(parts, refused))
@@ -117,6 +128,10 @@ class OwnersWrite(
             WriteResult.NO_ROOM -> NotWrittenWhy.NO_ROOM
             WriteResult.UNSUPPORTED -> NotWrittenWhy.UNSUPPORTED
         }
+
+    private companion object {
+        const val TAG = "TiggidyOwner"
+    }
 }
 
 /**
@@ -130,9 +145,3 @@ fun memoriesFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit
         IdentityMemory(database).follow(song, before, after)
         CoverMemory(database).follow(song, before, after)
     }
-
-/** A picture as it may be written: made smaller when too large; null when it cannot be read. */
-private fun prepared(bytes: ByteArray): ByteArray? {
-    val picture = Pictures.facts(bytes) ?: return null
-    return if (isTooLarge(picture)) Pictures.shrink(bytes) else bytes
-}

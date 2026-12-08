@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: 2a8e577 (2026-12-05; before that cd319df, the same day). The commits up to 2026-12-01 were read by their subjects
+Read through: ad99ae3 (2026-12-08; before that 2a8e577, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -24,6 +24,44 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   setting), write down in the spec who can cause that change, the app itself included, and add
   the test "the app's own action does not trigger it" with the rule.
 - **Became a rule:** 2026-12-03, `CLAUDE.md` ("Triggers").
+
+## A new module is tried on a phone that comes from the release before
+
+- **Seen:** 2026-12-07, 17deb9f (pipeline-19)
+- **What happened:** `identify` and `cover` passed their tests and the emulator, both with songs new
+  to the app. On the owner's phone, updated from release 2, 30 of 35 songs were already "done"
+  with their lyrics and were never handed to the new modules: the release would have done next to
+  nothing for the one person who uses it.
+- **Next time:** a module that gives existing songs something new has a test that starts from the
+  state the last release leaves behind (songs done, no row in the new tables), and its spec says
+  how those songs come to it.
+- **Became a rule:** not yet.
+
+## A state that goes along with a file goes along in every write path
+
+- **Seen:** 2026-12-06, 7f67352 (the lyrics memory was left behind by the write of the tags), and
+  again 2026-12-07, f40493b (pipeline-20: `identify`'s and `cover`'s were left behind by the undo
+  and by the alignment service)
+- **What happened:** every memory is kept per file stamp, and the app's own write changes the stamp.
+  Each new memory was moved in the write path it was built with; the other paths (the service, the
+  owner's change, the undo) were forgotten. This is the rule "Triggers" from a third side.
+- **Next time:** a new memory is added to the one list of things that move with a file, and its test
+  runs over every path that writes: job, service, owner's change, undo.
+- **Became a rule:** 2026-12-08, `CLAUDE.md` ("Memories"); release 4's plan has "One place that moves
+  the memories to the new stamp".
+
+## A choice from a service's answers is measured over many real answers with a known truth
+
+- **Seen:** 2026-12-08, d89691d (identify-11)
+- **What happened:** the choice from AcoustID's answers was tested over five saved answers, fetched by
+  track id, and each was clean. Real answers also hold what single files were wrongly reported as.
+  On the phone one of nine songs got another song's title and cover; over 200 songs with known
+  recordings it was 7 of 193. The measurement took ten minutes and would have shown it on the day
+  the rule was written.
+- **Next time:** a rule that picks from an outside service's answers is run over some 200 real ones
+  whose right answer is known (the owner's tagged music) before it counts as done, as
+  "Files from elsewhere" asks for writes.
+- **Became a rule:** not yet.
 
 ## A new part of a screen is looked at on the phone before the owner is told
 
@@ -166,7 +204,8 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 
 - **Seen:** 2026-12-04, 39b1e5a (one unnamed test of 1274 failed in CI and passed in the next
   run); and again 2026-12-05, CI red at cd319df (`CoverFlightTest` with
-  `UncaughtExceptionsBeforeTest`, an exception left behind by an earlier test)
+  `UncaughtExceptionsBeforeTest`, an exception left behind by an earlier test); and again
+  2026-12-08, CI red at ad99ae3 (`ListWiringTest` left the list's first build running, 4e33f77)
 - **What happened:** the second time the cause was found in a test report kept locally:
   `AlignmentServiceTest` started alignment loops and ended without joining them, so a loop
   threw into whatever test ran next (3eaa273). The first failure left no report, so its cause
@@ -174,7 +213,7 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Next time:** a test that starts a loop, a thread or a service keeps a handle to it and waits
   for it in `@After`. A failure that goes away on the next run is read in its report before the
   run is started again.
-- **Became a rule:** not yet (the first case's cause is not known).
+- **Became a rule:** 2026-12-08, `CLAUDE.md` ("Background work in tests").
 
 ## Work that arrives by cherry-pick or rebase passes the task tier again
 

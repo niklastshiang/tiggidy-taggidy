@@ -1,7 +1,7 @@
 # Spec: identify — which recording and which release a song is
 
 Status: approved by the owner on 2026-12-06 ("identify: alles a": decisions 1 to 5, option a).
-Nothing is built.
+Built; checked on the Pixel 6 on 2026-12-07 and 2026-12-08 (`tasks/todo.md`).
 Intent: `docs/intent/cover.md` (confirmed by the owner on 2026-12-05): its parts "Recognising
 the song", "Which release" and "Basic tags" are this module's; the rest is `SPEC-cover.md`'s.
 Release 3, together with `cover` (owner, 2026-12-06: two specs, the module ids of
@@ -57,8 +57,8 @@ cover, which the intent's success line rules out ("no song has a wrong one").
   link stops working at `expires`. Asked the same day with a made-up user key: `link_status`
   answers `unknown`, a lookup HTTP 400 with error 6, "invalid user API key".
 - **Chromaprint in Rust:** `rusty-chromaprint` 0.3.0 of 2024-10-26, "an in-progress port of
-  chromaprint"; it claims no compatibility with the C library's fingerprints, its licence was not
-  found on the pages read (<https://docs.rs/crate/rusty-chromaprint/latest>,
+  chromaprint"; it claims no compatibility with the C library's fingerprints, it is under MIT
+  as declared in its `Cargo.toml`, without a licence file (ADR 0003) (<https://docs.rs/crate/rusty-chromaprint/latest>,
   <https://github.com/darksv/rusty-chromaprint>). The C library is LGPL 2.1 and would need a C
   build in the NDK and an `unsafe` boundary (`docs/evaluation.md`). Hence the spike identify-1.
 
@@ -85,15 +85,16 @@ pub fn identify_by_fingerprint(clues: &SongClues, acoustid_body: &str,
 ```
 
 ```kotlin
-interface MusicBrainz { suspend fun searchRecordings(query: String): Answer }   // + release lookup
-interface AcoustId { suspend fun lookup(fp: Fingerprint, durationS: Int, userKey: String): Answer }
-class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): IdentifyResult }
+// The shapes; the exact signatures are in the code.
+class MusicBrainzClient { fun search(clues, heard): SearchResult }
+class AcoustIdClient { fun lookup(fingerprint, durationSeconds, userKey): AcoustIdResult }
+class Identifier { fun identify(song, stamp, details, fingerprint): Identified }
 ```
 
 ### Rules (tested)
 
 1. **What is searched by:** title and artist from the tags; when either is empty, the file name
-   split at its first ` - ` into artist and title (the file name without its extension and
+   split at its first ` - ` (or an en or em dash) into artist and title (the file name without its extension and
    without a leading track number such as `03 ` or `03. `). With neither, no text search. The
    album tag, when present, narrows the search (`release:`), and the duration (`dur:` ±3 s) when
    the file has one. A file name alone is never written as a tag: only a match is.
@@ -153,8 +154,10 @@ class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): 
    and cover: 1568 files had reported the right recording, one the wrong. So the lookup also asks
    for `sources` (how many files were reported as a recording; missing: one), and for `Fingerprint`
    only the title with the most reports counts (normalised, added up over its recordings and
-   over the results), and of its recordings those that share an artist with the most reported
-   one. Two titles that lead alike: `Unsure`. Over 200 songs of the owner's archive with known
+   over the results), and of its recordings those by the artist with the most reports (an artist's
+   recordings added up; review of release 3, finding 6: one much-reported recording of another
+   artist outweighed five of the right one). Two titles, or two artists, that lead alike:
+   `Unsure`, unless the two artists are always named together. Over 200 songs of the owner's archive with known
    recordings, asked without their tags, 193 were recognised; the old rule took 7 of them for
    another song, the new one none.
 5. **Order:** with a key, the fingerprint first and the text search second (to confirm, or as
@@ -166,15 +169,22 @@ class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): 
    artist, album, year (the chosen release's year) and track number (the track's position on
    the chosen release's medium: `track-offset` plus one, not the printed number, which reads
    `B4` on vinyl); without a release (3) only title and artist for each that is empty in the file, nothing for a field that
-   has any value. Written by `library` in one write per song, together with `cover`'s picture
+   has any value. A value that is no number or no date (a record's "A1", "02.05.1999") is a
+   value: the bar shows the item as missing, the app leaves it alone (`empty_basic_fields` says
+   which fields a write would fill; review of release 3, finding 3: the check after the write
+   missed the number and the song got nothing). In ID3v2.3 such a year stops every write into
+   the file (SPEC-tags, "A frame lofty cannot parse"). Written by `library` in one write per song, together with `cover`'s picture
    when there is one (SPEC-cover, "One write per song").
-7. **Pacing:** MusicBrainz at most one request per second for the whole process (the job, the
-   service and the song view share one client); a 503 is asked again up to five times, after 5,
+7. **Pacing:** MusicBrainz at most one request per second for the whole process (only the job
+   asks it; the pacer is the process's); a 503 is asked again up to five times, after 5,
    10, 20, 40 and 60 s; only when the sixth answer is a 503 too does the run stop handing over
    songs (`NOT_READY`, as LRCLIB's `TryLater`). The waits are 135 s together, so a song begun at
    the last moment (5 minutes, `WorkBudget`) still fits into JobScheduler's 10 minutes. (Owner,
    2026-12-08; before, one wait of 5 s: at the phone check 80 songs ended 37 runs.) AcoustID at most 2 requests per
-   second; a 429 waits for `Retry-After` once, then the same. The User-Agent is LRCLIB's
+   second; a 429 waits for `Retry-After` once, then the same. A request that will never be taken
+   is not asked again: an AcoustID error of its own with a 4xx (an invalid fingerprint) leaves the
+   text search, a 400, 413, 414 or 431 from MusicBrainz leaves the sound, else "not found"
+   (review of release 3, finding 2). The User-Agent is LRCLIB's
    (`Tiggidy-Taggidy/<version> (https://github.com/niklastshiang/tiggidy-taggidy)`).
 8. **Memory:** per song and stamp, in `QueueDatabase` (version 11, a table `identity`): the
    `Identity` found, or "not found" with its date and number of misses, or "unsure". Not found:
@@ -190,7 +200,7 @@ class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): 
    archive covers to swipe to, and an aligned song would have been searched again).
 9. **Errors:** a network failure or an answer that does not parse ends the run for now
    (`NOT_READY`), nothing is remembered; a song whose audio cannot be decoded for the
-   fingerprint is searched by text only.
+   fingerprint, or is too short for one (under about 3 s), is searched by text only.
 
 ### Changes to shipped modules (delta)
 
@@ -229,7 +239,8 @@ class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): 
   <artist> · <album> (<year>)" ("AcoustID: …" for the sound alone, with "The title tag said
   “…”" when the tag said something else). Not found: "Not recognised", Retry asks again.
   Unsure: "Not recognised for sure", with the reason (sound and tags name different songs; a
-  match only without the version in brackets); nothing was written. A song not asked about
+  match only without the version in brackets; or none named, when the sound is known under
+  several titles); nothing was written. A song not asked about
   yet has no card.
   The section (app-shell-38, drawings `docs/drawings/release3/Settings.dc.html` and
   `AcoustId.dc.html`), only in a build with the app's key. Its states, kept in the app's private
@@ -250,15 +261,16 @@ class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): 
 
 ## Tech Stack
 
-Rust: `serde_json` (already there) for both answers; the fingerprint after identify-1
-(`rusty-chromaprint` or the C library, a new dependency either way; decision 1). `audio`'s
+Rust: `serde_json` (already there) for both answers; the fingerprint with
+`rusty-chromaprint` 0.3.0 (identify-1, decision 1). `audio`'s
 decoder feeds it. Kotlin: `HttpURLConnection`, as `LrclibHttp`. No other new dependency.
 
 ## Project Structure
 
 ```
-core/src/identify/            clues, query, parsing, choose, fill_empty, fingerprint, ffi
-app/src/main/…/identify/      MusicBrainzHttp, AcoustIdHttp, Identifier, IdentityMemory, the pacer
+core/src/identify/            mod, text, answer, choose, fingerprint, memory
+app/src/main/…/identify/      MusicBrainzClient, AcoustIdClient, AcoustIdLinker, AcoustIdWiring,
+                              ServiceHttp, Identifier, IdentityMemory, Pacer
 ```
 
 ## Testing Strategy
@@ -288,7 +300,8 @@ app/src/main/…/identify/      MusicBrainzHttp, AcoustIdHttp, Identifier, Ident
 - **Ask first:** changing a field that has a value (intent: later, with rules of its own);
   writing MusicBrainz ids into the files; any other source of tags.
 - **Never:** guess a tag from the file name alone; send anything but the search fields, the
-  fingerprint and the duration to the services; ship a user key with the app.
+  fingerprint, the duration and the two AcoustID keys to the services (and, on "Connect AcoustID",
+  the app's name with the phone's model); ship a user key with the app.
 
 ## Success Criteria
 

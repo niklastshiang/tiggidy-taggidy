@@ -1,7 +1,7 @@
 # Delta spec: tags — the bar's facts
 
-Status: approved by the owner on 2026-12-02, with SPEC-app-shell (decisions 3a, 4a, 5a). Nothing is
-built on it yet.
+Status: approved by the owner on 2026-12-02, with SPEC-app-shell (decisions 3a, 4a, 5a). Built
+since release 1.
 
 Changes the shipped module `tags` (`SPEC-tags.md`). Reason: `app-shell` shows every song against
 the owner's whole bar (`docs/intent/app-shell.md`), and `CAPABILITY-MAP.md` gives "decide whether
@@ -38,8 +38,9 @@ pub struct ItemCheck { pub item: BarItem, pub state: ItemState }
 
 fn read_song_details(fd: i32) -> Result<SongDetails, TagsError>;   // one read for the index
 fn read_cover(fd: i32) -> Result<Option<Vec<u8>>, TagsError>;  // the chosen picture's bytes
-fn check_bar(details: &SongDetails, quality_met: bool, items: &[BarItem]) -> BarResult;
-fn fillable_items() -> Vec<BarItem>;                           // V1: SyncedLyrics only
+fn check_bar(details: &SongDetails, quality_met: bool, items: &[BarItem], cover_min_px: u32) -> BarResult;
+fn fillable_items() -> Vec<BarItem>;                           // SyncedLyrics; since release 3 also Title,
+                                                               // Artist, Album, Year, TrackNumber, Cover
 ```
 
 `read_tags` stays for `pipeline`. `FileFacts` is defined here because `tags` reads it; `quality`

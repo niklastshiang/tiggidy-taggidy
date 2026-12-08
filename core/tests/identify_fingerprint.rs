@@ -153,3 +153,17 @@ fn the_probe_is_the_file_fpcalc_was_given() {
         );
     }
 }
+
+/// Review of release 3, finding 2: `AcoustID` refuses the empty fingerprint of a sound of one or
+/// two seconds, so there is none to ask with.
+#[test]
+fn a_sound_too_short_for_a_fingerprint_has_none() {
+    for seconds in [1, 2] {
+        let flac = support::flac_of(&support::music_like(seconds, 44_100, 2), 44_100, 2);
+        let result = raw_fingerprint(Cursor::new(flac), None);
+        assert!(
+            matches!(result, Err(IdentifyError::Audio(_))),
+            "{seconds} s: {result:?}"
+        );
+    }
+}

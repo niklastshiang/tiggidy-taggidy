@@ -18,7 +18,7 @@ Licences of what the app builds on, read on 2026-11-28:
 | `ort`, lofty, Jetpack Compose, Kotlin standard library | MIT, Apache-2.0 or both | Compatible; Apache-2.0 is compatible with GPLv3, not with GPLv2 |
 | ONNX Runtime | MIT | Compatible |
 | JNA | Apache-2.0 OR LGPL-2.1-or-later | Compatible |
-| Chromaprint, if used | MIT own code, LGPL-2.1 as a whole | Compatible |
+| `rusty-chromaprint` (since release 3) | MIT, as declared in its `Cargo.toml` | Compatible |
 | Model weights: MMS (CC BY-NC 4.0), Demucs (unclear), Essentia models (CC BY-NC-SA 4.0) | Not code | Separate works with their own licences; accepted by the owner on 2026-11-28 (`docs/intent/tiggidy-taggidy.md`) |
 
 ## Options
@@ -39,8 +39,7 @@ parts keep their own licences, the model weights included.
 ## Consequences
 
 - `LICENSE` holds the GPL-3.0 text from gnu.org. The licence appears as `GPL-3.0-or-later` in the
-  places that carry one: `Cargo.toml` (`license` field), the README, and the app's About screen
-  once it exists.
+  places that carry one: `Cargo.toml` (`license` field), the README, and the app's About screen.
 - The model weights are not covered by the GPL and keep their own licences. The README and the
   app name each model and its licence. Weights are never committed to the repository. Whether
   they are bundled in the APK or downloaded on first use is decided in the spec.

@@ -7,7 +7,7 @@
 </h1>
 
 <p align="center">
-  <strong>Synchronised lyrics for every new song. On the phone, without being asked.</strong>
+  <strong>Synchronised lyrics, tags and a good cover for every new song. On the phone, without being asked.</strong>
 </p>
 
 <p align="center">
@@ -33,18 +33,28 @@
 ## `> WHAT IS THIS`
 
 **Tiggidy Taggidy** is an Android app that notices the songs you download and gives each one
-synchronised lyrics, by itself. You copy or download a song into `Music/` or `Download/`; a little
-later the song carries its lyrics with a time for every line, in the file and as an `.lrc` file
+synchronised lyrics, the basic tags it lacks and a good cover, by itself. You copy or download a song into `Music/` or `Download/`; a little
+later the song carries its lyrics with a time for every line the app can place, in the file and as an `.lrc` file
 next to it, and your player shows them as the song plays.
 
-It asks [LRCLIB](https://lrclib.net) first. When LRCLIB has the lyrics with times, they are
+For the lyrics it asks [LRCLIB](https://lrclib.net). When LRCLIB has the lyrics with times, they are
 written as they are, within seconds. When it has only the plain text, or the song already carries
 plain lyrics, the app times the text itself: two open models on the phone listen to the song and
-place every line. That takes minutes per song, so it happens while the phone charges.
+place every line. That takes minutes per song.
+
+It recognises the song at [MusicBrainz](https://musicbrainz.org) by its tags or its file name, and by
+its sound if you connect an [AcoustID](https://acoustid.org) key of your own. Then it fills in the
+title, artist, album, year and track number where the file has none, and gets a cover from the
+[Cover Art Archive](https://coverartarchive.org) when the song's own is missing, too small or
+another release's. A song it does not recognise for sure gets no tags and no cover from there.
+
+All of this happens while the phone charges, on a network without a data limit, or when you tap
+**Synchronise now**.
 
 The app also shows every song against a bar you set: synchronised lyrics, title, artist, album,
-year, genre, mood, tempo, cover. **So far it fills in the lyrics only**; the other items are shown
-and are the plan (see [`> ROADMAP`](#-roadmap)). What it wrote can be taken back.
+year, track number, genre, mood, tempo, cover, file quality. **Genre, mood and tempo are only shown
+so far**; filling them in is the plan (see [`> ROADMAP`](#-roadmap)). The quality is judged, not
+changed. What the app wrote can be taken back.
 
 ---
 
@@ -62,14 +72,16 @@ and are the plan (see [`> ROADMAP`](#-roadmap)). What it wrote can be taken back
 
 **How it goes**
 
-1. Start the app and walk through the setup: seven steps, each one permission or setting with the
+1. Start the app and walk through the setup: six steps (seven on GrapheneOS), each one permission or setting with the
    reason for it. A step can be skipped and fixed later from the list.
-2. In the last step, agree to the download of the two models (441 MB, once), or skip it: then the
-   app only uses what LRCLIB has with times.
+2. In the last step, agree to the download of the two models (441 MB, once), or skip it: then no
+   text is timed on the phone; LRCLIB's timed lyrics, tags and covers still come.
 3. Put the phone on the charger. The app reads your songs once and starts on them; new songs are
    picked up when they arrive and at the check interval you set.
 4. Open the app whenever you like: the list shows each song and what it still lacks. **Synchronise
    now** starts a run without the charger, down to 20 % battery.
+5. If you want another cover: open the song and swipe its cover, or take a picture from a file. The
+   one shown when you go back to the list is written into the song.
 
 ---
 
@@ -78,34 +90,53 @@ and are the plan (see [`> ROADMAP`](#-roadmap)). What it wrote can be taken back
 Read this before you install it.
 
 - **The app writes into your music files.** The lyrics go into the file's lyrics field (and a
-  `SYLT` frame in MP3), and an `.lrc` file is put next to the song. Every other tag and the cover
-  stay as they are; before each write the app keeps a copy of the file, reads the file again
-  afterwards and puts the copy back unless the audio is unchanged and the lyrics are the ones it
-  meant to write.
+  `SYLT` frame in MP3), and an `.lrc` file is put next to the song. Title, artist, album, year and
+  track number are filled in where they are empty; a field that has a value is never changed. Every
+  other tag stays as it is. Before each write the app keeps a copy of the file, reads the file again
+  afterwards and puts the copy back unless it has the same audio format and length as before and
+  holds what was meant to be written.
+- **Covers are replaced without a question** when they are too small or belong to another release, and
+  made smaller when they are over 1200 pixels or 1 MB. Other pictures in the file (a back cover) stay.
+  Switch "Cover" off in the settings' bar if you do not want that.
 - **What the app wrote can be taken back**, per song or the last run as a whole, as long as
-  the song has not been changed by another program since. The app keeps only the part of the
-  file its write changed; the settings show how much room that takes and can delete it. Keep a
+  the song has not been changed by another program since. The app keeps the part of the
+  file its write changed and the cover the song had before; the settings show how much room that takes and can delete it. Keep a
   backup of music you cannot replace all the same.
 - **It works on your existing songs too**, not only on new ones, unless you switch "Also work on
-  existing songs" off in the settings.
+  existing songs" off in the settings. After the update from release 2, songs that were done are
+  worked on again for their tags and covers.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
-- **Release 2 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17: with a handful
-  of songs for the timing on the phone and the undo, and with some 730 songs for the list and a
-  run of lyrics from LRCLIB. "Synchronise now" without the charger and its stop at 20 % were not
-  tried by hand this time (the battery stood near 100 %); the tests cover them.
-- **Not supported:** Opus files (skipped), songs longer than 20 minutes (not timed on the phone),
-  phones that are not 64-bit ARM, Android 15 and older.
+- **Release 3 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17: 98 real files were
+  written and compared, 78 new covers looked at, and none was another song's. That was before the
+  last fixes. With the release APK itself: the update, three test songs, undo, Retry and a cover
+  chosen by hand. The setup from a fresh install was only gone through on an emulator.
+- **LRCLIB marks some sung songs as instrumental.** The app then writes the line "♪ Instrumental ♪"
+  into the song; it can be taken back.
+- **Not supported:** songs longer than 20 minutes (not timed on the phone), phones that are not
+  64-bit ARM, Android 15 and older. Opus files get LRCLIB's timed lyrics, tags and covers, but are
+  not timed on the phone and not recognised by their sound.
 - **The models are for non-commercial use**, see [`> MODELS`](#-models).
-- **What leaves the phone:** for each song one or two requests to `lrclib.net` with the song's
-  title, artist, album and length, and the model download from Hugging Face. Nothing else, and
-  nothing about you.
+- **What leaves the phone** is in the table below. No audio is ever sent. Without an AcoustID key
+  nothing names you; with one, each lookup by sound carries your key.
+
+| To | What | When |
+|---|---|---|
+| `lrclib.net` | title, artist, album, length | looking for lyrics |
+| `musicbrainz.org` | title, artist, album, length; parts of the file name when the title or artist is missing | recognising a song |
+| `coverartarchive.org`, `archive.org` | the MusicBrainz number of the release | looking for a cover, also when you swipe |
+| `api.acoustid.org` | a fingerprint of the first two minutes, the length, the app's key and yours; the phone's model when you tap "Connect AcoustID" | only if you connect a key |
+| `covers.musichoarders.xyz` | artist and album, in your browser | only when you tap "Search on COV" |
+| Hugging Face | the download of the models | once, after you agree |
 
 <details>
-<summary><b>Known in release 2</b>: smaller things that are not fixed yet</summary>
+<summary><b>Known in release 3</b>: smaller things that are not fixed yet</summary>
 
-- After LRCLIB could not be reached, the song is tried again only at the next run.
+- When LRCLIB, MusicBrainz, the Cover Art Archive or AcoustID cannot be reached, the run ends and the
+  song is tried again at the next one.
+- MusicBrainz takes one request a second and often refuses for a while. The first run over a large
+  collection takes many hours of charging.
 - "Delete models" while a download is running can leave the download going.
 - Two songs with the same name and different endings in one folder (`Song.mp3`, `Song.flac`) share
   one `.lrc` file.
@@ -127,10 +158,10 @@ Every [release](https://github.com/niklastshiang/tiggidy-taggidy/releases) has o
 | What | How much |
 |---|---|
 | System | Android 16 or newer on a 64-bit ARM phone |
-| The app | 42 MB |
+| The app | 43 MB |
 | Download on first start | 441 MB for the two models, after you agree; only on a network without a data limit |
 | Memory | about 2.8 GB while a song is timed on the phone |
-| Time | seconds for a song LRCLIB has with times; 7 to 14 minutes on a Pixel 6 for one timed on the phone |
+| Time | usually seconds for a song LRCLIB has with times, longer when MusicBrainz is busy; 7 to 14 minutes on a Pixel 6 for one timed on the phone |
 
 **With [Obtainium](https://obtainium.imranr.dev)** (recommended, it also brings the updates): add
 the app with the address `https://github.com/niklastshiang/tiggidy-taggidy`.
@@ -144,8 +175,8 @@ an app may change media files without a question each time), the right to change
 without asking, notifications (for the progress while songs are timed), unrestricted
 battery use, and the model download. On GrapheneOS it also asks for the Network permission.
 
-**Removing it:** uninstall the app as any other; its models and its data go with it. The lyrics it
-wrote stay in your songs.
+**Removing it:** uninstall the app as any other; its models and its data go with it, the undo data too.
+The lyrics, tags and covers it wrote stay in your songs.
 
 ---
 
@@ -165,11 +196,15 @@ they are clearly off.
 
 **What it costs on a Pixel 6**, measured with real songs: 7 to 14 minutes per song of three to
 five minutes, a peak of 2.8 GB of memory, the battery up to 38 °C. That is why songs are timed
-only while the phone charges, one at a time, in a service that shows a notification and can be
+only while the phone charges (or when you tap Synchronise now), one at a time, in a service that shows a notification and can be
 cancelled there or in the app.
 
 The measurements and how they were made: [`spikes/alignment-quality/RESULTS.md`](spikes/alignment-quality/RESULTS.md),
 [`spikes/alignment-phone/RESULTS.md`](spikes/alignment-phone/RESULTS.md), [`SPEC-lyrics.md`](SPEC-lyrics.md).
+
+**How well songs are recognised by their sound.** 200 songs whose recording is known, asked at AcoustID
+without their tags: 193 were recognised, none of them as another song (2026-12-08,
+[`SPEC-identify.md`](SPEC-identify.md)).
 
 ---
 
@@ -194,6 +229,11 @@ The measurements and how they were made: [`spikes/alignment-quality/RESULTS.md`]
   that [Demucs](https://github.com/adefossez/demucs) separates, once on the plain mix. Every line
   gets the start from the vocals; the share of lines on which both passes agree says whether the
   text belongs to the song at all.
+- **Recognising.** MusicBrainz is searched by the tags or the file name, and with your AcoustID key the
+  sound is asked for as well. When the two name different songs, nothing is written. A song without a
+  title or an artist is recognised before its lyrics are looked up.
+- **Cover.** From the album's other songs on the phone, or from the Cover Art Archive. LRCLIB's lyrics,
+  the tags and the cover are one write with one undo step.
 - **Writing.** A copy first, then the write, then the file is read again and compared. A write
   that was cut off is repaired from the copy at the next start.
 - **The parts.** The interface is Kotlin with Jetpack Compose (`app/`). Tags, decoding, the
@@ -224,16 +264,17 @@ Hugging Face. The app names the licences before the download. Read on 2026-12-03
 
 **Next**
 
-- [ ] Covers and the basic tags: from MusicBrainz and the Cover Art Archive, a fingerprint with
-  an AcoustID key of your own, a cover chosen by hand (release 3)
+- [ ] Tempo, a search and an A to Z bar for long lists, cleaner lyrics, the explicit mark, the progress of the
+  model download (release 4)
 - [ ] Subgenre and mood from models on the phone
-- [ ] Tempo
 - [ ] Warnings for damaged files and upscaled transcodes
-- [ ] Opus
+- [ ] Opus: timing on the phone and recognition by sound
 - [ ] F-Droid
 
 **Done**
 
+- [x] **Release 3:** covers and the basic tags, recognition by sound with an AcoustID key of your own, a
+  cover chosen by hand
 - [x] **Release 2:** undo, per song or for the last run; a louder look (Material 3 Expressive),
   a song shown in the colours of its cover
 - [x] **Release 1:** synchronised lyrics for new songs, without being asked, on the phone
@@ -256,6 +297,9 @@ scripts/run.sh                        # build, install on a phone over USB, star
 
 Without a phone: `./gradlew -Ptiggidy.emulator=true :app:assembleDebug` adds x86_64 for an Android
 17 emulator.
+
+A build of your own has no AcoustID section in its settings unless you set an application key of your own
+as the Gradle property `tiggidy.acoustid.client`.
 
 ---
 
@@ -282,7 +326,7 @@ the phone.
   `SPEC-<module>.md`, the plan in [`tasks/`](tasks/). Decisions are recorded in
   [`docs/adr/`](docs/adr/).
 - **Tests first** and a minimum line coverage of 85 %, for the Rust core and the Kotlin app
-  each; a mutation run shows what the core's tests check.
+  each; a mutation run, made when the owner asks for one, shows what the core's tests check.
 - **A floor guard checks every diff.** It triggers when checks are silenced, tests are skipped or
   limits are lowered. Such a commit is blocked, see [`CONSTRAINTS.md`](CONSTRAINTS.md).
 - **Measure on the phone.** What a song costs and how exact the timing is was measured in spikes
@@ -293,7 +337,7 @@ the phone.
 </details>
 
 <details>
-<summary><b>What the AI cost</b>: about 465 USD at API prices for releases 1 and 2 (about 155 for release 2)</summary>
+<summary><b>What the AI cost</b>: about 600 USD at API prices for releases 1 to 3 (about 135 since release 2, the first work on release 4 included)</summary>
 
 Claude Code logs the tokens of every response;
 [`scripts/ai_usage.py`](scripts/ai_usage.py) sums them and prices them with Anthropic's
@@ -303,9 +347,9 @@ subscription the real cost differs; this is what the same work would cost on the
 
 | Device | Days | Active time | Responses | Tokens | Cost (API, USD) |
 |---|---|---:|---:|---:|---:|
-| linux | 2026-11-28 to 2026-12-05 | 30.7 h | 4,727 | 1,011 M | 414.43 |
-| windows | 2026-11-30 to 2026-12-03 | 8.2 h | 637 | 152 M | 50.50 |
-| **Total** | | 38.9 h | 5,364 | 1,163 M | 464.93 |
+| linux | 2026-11-28 to 2026-12-08 | 41.2 h | 5,932 | 1,292 M | 531.57 |
+| windows | 2026-11-30 to 2026-12-07 | 13.3 h | 818 | 190 M | 69.55 |
+| **Total** | | 54.5 h | 6,750 | 1,482 M | 601.12 |
 
 </details>
 
@@ -318,13 +362,13 @@ subscription the real cost differs; this is what the same work would cost on the
 
 ```
 tiggidy-taggidy/
-├── app/                 # the Android app (Kotlin, Compose): library, pipeline, shell, models
-├── core/                # the Rust core: audio, tags, lyrics, models, quality, pipeline
+├── app/                 # the Android app (Kotlin, Compose): library, pipeline, lyrics, identify, cover, shell, models
+├── core/                # the Rust core: audio, tags, lyrics, identify, cover, models, quality, pipeline
 ├── CAPABILITY-MAP.md    # the modules; SPEC-<module>.md next to it, one per module
 ├── CONSTRAINTS.md       # the quality bar and its floor
 ├── docs/                # intent, evaluation, adr/, drawings/, lessons, usage/, release checklist
-├── scripts/             # check.sh, floor_guard.py, run.sh, ai_usage.py, badges.py
-├── spikes/              # eight finished experiments with their results
+├── scripts/             # check.sh, floor_guard.py, run.sh, ai_usage.py, badges.py, licences.py …
+├── spikes/              # finished experiments with their results
 └── tasks/               # plans and the task list with every phone check
 ```
 
@@ -350,7 +394,9 @@ whose licence does not fit the GPL. The app lists them all with their licence te
 which makes the fingerprints for AcoustID, publishes no licence text: it is under MIT, as declared
 in its `Cargo.toml`.
 
-**The lyrics** come from [LRCLIB](https://lrclib.net) and belong to their authors.
+**The lyrics** come from [LRCLIB](https://lrclib.net) and belong to their authors. **The covers** come from
+the [Cover Art Archive](https://coverartarchive.org) and belong to their owners. **The tags** come from
+[MusicBrainz](https://musicbrainz.org), whose core data is in the public domain (CC0).
 
 ---
 

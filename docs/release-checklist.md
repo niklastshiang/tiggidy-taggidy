@@ -15,7 +15,7 @@ that matters adds a line under "Tried by hand".
       code changed since the last release. Their findings are fixed or listed as known.
 - [ ] `python3 scripts/ai_usage.py --record <device>` on every device that worked on it, then
       `--summary`; the README's figures are regenerated.
-- [ ] The release number raised by one (`gradle.properties`); the tests that hold `versionName` and
+- [ ] The release number raised by one (`gradle.properties`, `core/Cargo.toml`, `core/fd/Cargo.toml`); the tests that hold `versionName` and
       `versionCode` pass.
 - [ ] The release APK built with the owner's key and its signature checked
       (`apksigner verify --print-certs`, the certificate's digest as in ADR 0006).
@@ -23,17 +23,26 @@ that matters adds a line under "Tried by hand".
 ## Tried by hand, on the phone, with the release APK
 
 - [ ] Install over the previous release: the app starts, settings, queue and index are kept.
-- [ ] Fresh install: the setup's seven steps, GrapheneOS's own dialogs included; a skipped step
+- [ ] Fresh install: the setup's steps (seven on GrapheneOS, six elsewhere), GrapheneOS's own dialogs included; a skipped step
       shows as a notice and can be fixed from the list.
 - [ ] A song without lyrics copied into `Music/`: it appears in the list, gets LRCLIB's synced
-      lyrics without a tap; every other tag and the cover are unchanged (compare the fields).
+      lyrics without a tap; filled tags are unchanged, empty basic tags are filled, the cover is kept,
+      replaced or made smaller as SPEC-cover says (compare the fields).
+- [ ] A song without any tags, with an AcoustID key connected: tags, cover and lyrics in one write;
+      "Connect AcoustID" and "Remove key" in the settings.
+- [ ] The cover swipe: another cover is written on leaving, the file's own writes nothing; "Picture
+      from file"; "Search on COV" opens the browser.
+- [ ] Undo of one song and of the last run: the files byte for byte as before.
+- [ ] An Opus file: tags, cover and synced lyrics written, the audio packets the same.
 - [ ] A song for which LRCLIB has only plain text: aligned by the service while charging; the
       progress card and the notification show; Cancel stops it.
 - [ ] "Synchronise now" without power; the stop at 20 %.
 - [ ] Settings: an item of the bar switched off changes the list at once; the colours (original,
       Material You, own colour); the cover quality; "Delete models" asks, and "Download" brings
       them back.
-- [ ] The app's connections during one run: only LRCLIB and the models' host.
+- [ ] The app's connections during one run: only lrclib.net, musicbrainz.org,
+      coverartarchive.org, archive.org, the models' host (Hugging Face) and, with a key connected,
+      api.acoustid.org.
 - [ ] Light and dark, German and English, each main screen once.
 - [ ] The tag writer run over real files from several sources (other programs' tags), not only
       the built fixtures; each compared before and after.

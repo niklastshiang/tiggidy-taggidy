@@ -32,7 +32,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "core" / "tests" / "data" / "identify"
-USER_AGENT = "Tiggidy-Taggidy/2 ( https://github.com/niklastshiang/tiggidy-taggidy )"
+USER_AGENT = "Tiggidy-Taggidy/3 ( https://github.com/niklastshiang/tiggidy-taggidy )"
 MB = "https://musicbrainz.org/ws/2"
 CAA = "https://coverartarchive.org"
 TOLERANCE_MS = 3000

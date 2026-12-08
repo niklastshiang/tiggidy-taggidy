@@ -108,6 +108,18 @@ CI, for the scaffold:
   and AGP 9.3.3 were patch releases above that, which the table allows with possible warnings.
   No advisory in OSV for a pinned version; `cargo deny` (the full tier in CI) covers the whole
   `Cargo.lock`.
+- **2026-12-08, before release 3** (crates.io, Google Maven, Maven Central, the Gradle and Rust
+  release channels and GitHub releases read that day). Newer than the pinned ones: those held on
+  2026-12-05 (Compose BOM 2026.12.00, Gradle 9.9.3, AGP 9.5.3, `onnxruntime-android` 1.32.0 with no
+  `ort` after rc.15, `graphics-shapes` 1.1.0), and new since then `lofty` 0.26.0 (2026-12-05) and
+  cargo-llvm-cov 0.9.4 (2026-12-06). Claude's proposal: update nothing for release 3. `lofty` writes the
+  owner's files; 0.26.0 is three days old and changes how ID3v2, Vorbis comments and MP4 are read
+  and written, so the checks over real files would have to be made again. It belongs at the start
+  of the work after release 3, with those checks. What speaks for it: it ends an endless loop on
+  damaged raw AAC files; until then such a song is left alone after three attempts
+  (SPEC-pipeline, "One song never stops the others"). `serde_json` went to 1.0.157 on 2026-12-07 for
+  two advisories (060bd14). `cargo deny check` is clean (advisories, licences, bans, sources).
+  **Decided by the owner on 2026-12-08:** as proposed.
 
 ## Consequences
 

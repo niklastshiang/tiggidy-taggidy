@@ -10,6 +10,7 @@ import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.Reason
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Song
@@ -226,5 +227,22 @@ class SongStateBuilderTest {
     fun aSongWithAStepCarriesWhenItWasWritten() {
         assertEquals(null, songState(TestRows.complete(1)).undoWrittenAt)
         assertEquals(77L, songState(TestRows.complete(1), undoWrittenAt = 77L).undoWrittenAt)
+    }
+
+    @Test
+    fun aSongWithItsLyricsCanBeRetriedWhenItWasNotRecognisedOrTakenBack() {
+        // The text under "Not recognised" names Retry, and there was no button.
+        fun canRetry(identity: Recalled, takenBack: Boolean = false): Boolean {
+            val builder =
+                SongStateBuilder({ _, _ -> takenBack }, identity = { _, _ -> identity }) { _, _ ->
+                    Memory.New
+                }
+            val row = TestRows.complete(1)
+            return builder.build(row, queueEntry(row), false, SettingsSnapshot()).canRetry
+        }
+        assertTrue(canRetry(Recalled.NotFound(1u, 20_000)))
+        assertTrue(canRetry(Recalled.Unsure("why")))
+        assertTrue(canRetry(Recalled.New, takenBack = true))
+        assertFalse(canRetry(Recalled.New))
     }
 }

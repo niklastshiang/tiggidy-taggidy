@@ -4,7 +4,7 @@ Status: approved by the owner on 2026-11-29 (Opus: option A, not in V1); built, 
 owner's Pixel 6 and accepted by the owner on 2026-11-29.
 
 Module `audio` from `CAPABILITY-MAP.md`. Rust, in `core/`. Depends on no other module; `lyrics`
-uses it (in Rust, so the samples never cross UniFFI).
+and `identify` (the fingerprint, `decode_head`) use it (in Rust, so the samples never cross UniFFI).
 
 ## Objective
 
@@ -44,7 +44,8 @@ cut short would agree with.
 ### Rules (tested)
 
 - **Formats:** MP3, FLAC, Ogg Vorbis, AAC-LC in MP4/M4A and in ADTS, through Symphonia. Opus is
-  not in V1 (owner, 2026-11-29): `Unsupported`, the song is skipped and left untouched. Anything else → `Unsupported`; a file Symphonia cannot open → `Unreadable`.
+  not in V1 (owner, 2026-11-29): `Unsupported`: the song is neither aligned nor
+  fingerprinted; LRCLIB's synced lyrics, tags and cover are still written into it. Anything else → `Unsupported`; a file Symphonia cannot open → `Unreadable`.
 - **Channels:** more than one channel is mixed to mono by the average of the channels (Speech); a
   mono source is duplicated to both channels (Separation).
 - **Resampling:** `rubato`'s FFT resampler for the fixed ratio (44.1 or 48 kHz → 16 kHz, other

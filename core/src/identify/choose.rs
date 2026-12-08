@@ -1,6 +1,6 @@
 //! Which recording a song is, and which release (SPEC-identify rules 2 to 5).
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::answer::{FoundRelease, Heard, Recording};
 use super::text::{artist_names, normalise};
@@ -61,45 +61,75 @@ pub fn choose_heard(
         (false, _) => match most_reported(&counted) {
             Some(recordings) => matched(&recordings, album.as_deref(), Via::Fingerprint),
             None => Choice::Unsure {
-                reason: "the sound is known under several titles".to_owned(),
+                reason: "the sound is known under several titles or artists".to_owned(),
             },
         },
     }
 }
 
-/// Of the recordings heard, each once, those with the title most files were reported with and an
-/// artist of the most reported one among them; `None` when two titles lead alike. `AcoustID` also
-/// links what a single file with wrong tags was reported as.
+/// Of the recordings heard, each once, those with the title most files were reported with and,
+/// among them, by the artist most files were reported with (an artist's recordings added up);
+/// `None` when two titles or two artists lead alike. `AcoustID` also links what a single file with
+/// wrong tags was reported as.
 fn most_reported<'a>(counted: &[&'a Recording]) -> Option<Vec<&'a Recording>> {
-    let mut reports: HashMap<String, u64> = HashMap::new();
-    for recording in counted {
-        *reports.entry(normalise(&recording.title)).or_default() += u64::from(recording.sources);
-    }
-    let most = reports.values().copied().max()?;
-    let mut leading = reports.iter().filter(|(_, count)| **count == most);
-    let (title, _) = leading.next()?;
-    if leading.next().is_some() {
-        return None;
-    }
-    let titled = || {
-        counted
-            .iter()
-            .copied()
-            .filter(|recording| normalise(&recording.title) == *title)
+    let title = leading(
+        counted,
+        |recording| vec![normalise(&recording.title)],
+        |_| false,
+    )?;
+    let titled: Vec<&Recording> = counted
+        .iter()
+        .copied()
+        .filter(|recording| normalise(&recording.title) == title)
+        .collect();
+    // Artists who are always named together are one credit, not two that lead alike.
+    let together = |both: &[String]| {
+        titled.iter().all(|recording| {
+            let names = artist_ids(recording);
+            both.iter().all(|id| names.contains(id)) || !both.iter().any(|id| names.contains(id))
+        })
     };
-    let leader = titled().max_by_key(|recording| recording.sources)?;
+    let artist = leading(&titled, artist_ids, together)?;
     let mut kept: Vec<&Recording> = Vec::new();
-    for recording in titled() {
-        let same_artist = recording.id == leader.id
-            || recording
-                .artists
-                .iter()
-                .any(|artist| leader.artists.iter().any(|l| l.id == artist.id));
-        if same_artist && !kept.iter().any(|k| k.id == recording.id) {
+    for recording in titled {
+        if artist_ids(recording).contains(&artist) && !kept.iter().any(|k| k.id == recording.id) {
             kept.push(recording);
         }
     }
     Some(kept)
+}
+
+/// The ids of a recording's artists; its own id when it names none.
+fn artist_ids(recording: &Recording) -> Vec<String> {
+    if recording.artists.is_empty() {
+        return vec![recording.id.clone()];
+    }
+    let ids: BTreeSet<&String> = recording.artists.iter().map(|artist| &artist.id).collect();
+    ids.into_iter().cloned().collect()
+}
+
+/// The key most files were reported with, a recording's reports counting for each of its `keys`;
+/// `None` when several lead alike, unless they are `one` all the same.
+fn leading(
+    recordings: &[&Recording],
+    keys: impl Fn(&Recording) -> Vec<String>,
+    one: impl Fn(&[String]) -> bool,
+) -> Option<String> {
+    let mut reports: BTreeMap<String, u64> = BTreeMap::new();
+    for recording in recordings {
+        for key in keys(recording) {
+            *reports.entry(key).or_default() += u64::from(recording.sources);
+        }
+    }
+    let most = reports.values().copied().max()?;
+    let mut leading: Vec<String> = reports
+        .into_iter()
+        .filter_map(|(key, count)| (count == most).then_some(key))
+        .collect();
+    if leading.len() > 1 && !one(&leading) {
+        return None;
+    }
+    leading.pop()
 }
 
 /// The recordings heard that count, in `AcoustID`'s order; one linked to two results twice.

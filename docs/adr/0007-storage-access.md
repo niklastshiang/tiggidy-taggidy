@@ -74,7 +74,8 @@ Read on 2026-11-28 (the two points marked * checked a second time at the primary
   trigger fires for a browser download, and audio in `Download/` is in `MediaStore.Audio.Media`.
 - **Also from the spike:** the job may not start a `mediaProcessing` foreground service (all three
   variants refused), so long work runs inside the job in pieces under JobScheduler's 10-minute
-  limit. A job waiting for the "charging" constraint did not start on its own on a mains charger,
+  limit. (Amended: with battery optimisation off the start is allowed, `spikes/fgs-speed`; alignment
+  runs in that service, SPEC-pipeline decision 1.) A job waiting for the "charging" constraint did not start on its own on a mains charger,
   so the job does not use it; it reads the plug state itself and runs on the trigger and at an
   interval the user sets (owner, 2026-11-29; SPEC-library, "Noticing new songs").
 - **Added 2026-11-29 (owner, `spikes/job-start/RESULTS.md`):** the manifest also declares

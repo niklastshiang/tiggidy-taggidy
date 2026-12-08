@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.owner
 
 import android.net.Uri
+import java.io.IOException
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.Memory
@@ -57,6 +58,9 @@ class OwnersWriteTest {
 
     private var asked = 0
 
+    private var keepFails = false
+    private var writeFails = false
+
     private val owners =
         OwnersWrite(
             archive,
@@ -64,9 +68,13 @@ class OwnersWriteTest {
                 asked++
                 current
             },
-            keepBefore = { u, b -> kept += u to b },
+            keepBefore = { u, b ->
+                if (keepFails) throw IOException("no space left")
+                kept += u to b
+            },
             remember = { u, s, r -> remembered += Triple(u, s, r) },
             write = {
+                if (writeFails) throw IOException("cannot be opened")
                 written += it
                 answer to (if (answer == WriteResult.WRITTEN) after else null)
             },
@@ -143,6 +151,28 @@ class OwnersWriteTest {
             keep(Candidate.BeforeApp(byteArrayOf(2))),
         )
         assertEquals(emptyList<Any>(), remembered)
+    }
+
+    @Test
+    fun withoutRoomForTheCoverBeforeNothingIsWrittenAndTheOwnerIsTold() {
+        // Review of release 3, finding 10: the exception ended the app.
+        keepFails = true
+        assertEquals(
+            notWritten(NotWrittenWhy.NO_ROOM),
+            keep(Candidate.OwnPicture(byteArrayOf(2))),
+        )
+        assertEquals(emptyList<SongResult>(), written)
+    }
+
+    @Test
+    fun aWriteThatThrowsIsToldAsNotWritten() {
+        writeFails = true
+        assertEquals(
+            notWritten(NotWrittenWhy.FAILED),
+            keep(Candidate.OwnPicture(byteArrayOf(2))),
+        )
+        assertEquals(emptyList<Any>(), remembered)
+        assertEquals(emptyList<Any>(), followed)
     }
 
     @Test

@@ -18,6 +18,12 @@ sealed interface AcoustIdResult {
     /** Refused with error 6: AcoustID does not accept the owner's user key (any more). */
     data object UserKeyRefused : AcoustIdResult
 
+    /**
+     * Refused for good with another error (an invalid fingerprint, the app's key not accepted):
+     * asking again gives the same answer, so the song is searched by text.
+     */
+    data class Refused(val reason: String) : AcoustIdResult
+
     /** No usable answer now; the run stops handing over songs. */
     data class TryLater(val reason: String) : AcoustIdResult
 }
@@ -76,6 +82,9 @@ class AcoustIdClient(
                 AcoustIdResult.Answer(reply.body)
             errorCode(answer) == USER_KEY_REQUIRED -> AcoustIdResult.UserKeyRequired
             errorCode(answer) == USER_KEY_INVALID -> AcoustIdResult.UserKeyRefused
+            // Only an error AcoustID itself names: a 4xx without one may be the network's.
+            errorCode(answer) != null && reply.status in CLIENT_ERRORS && reply.status !in BUSY ->
+                AcoustIdResult.Refused(reason(reply, answer))
             else -> AcoustIdResult.TryLater(reason(reply, answer))
         }
     }
@@ -166,6 +175,8 @@ class AcoustIdClient(
         const val NETWORK = 0
         const val OK = 200
         const val TOO_MANY = 429
+        val CLIENT_ERRORS = 400..499
+        val BUSY = setOf(408, TOO_MANY)
         const val USER_KEY_REQUIRED = 21
         const val USER_KEY_INVALID = 6
         const val DEFAULT_RETRY_SECONDS = 5L

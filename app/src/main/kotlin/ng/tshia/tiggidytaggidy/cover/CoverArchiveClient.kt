@@ -116,7 +116,7 @@ class CoverArchiveClient(
                 reply.status in REDIRECTS && reply.location != null ->
                     url = URI(url).resolve(reply.location).toString()
                 reply.status == OK && !reply.tooLarge -> return Followed(reply.bytes, hop > 0)
-                reply.status == REFUSED || reply.status >= SERVER_ERROR ->
+                reply.status in BUSY || reply.status >= SERVER_ERROR ->
                     throw Stop("HTTP ${reply.status}")
                 else -> return Followed(null, hop > 0)
             }
@@ -131,8 +131,9 @@ class CoverArchiveClient(
         const val MAX_BYTES = 10_000_000
         private const val MAX_REDIRECTS = 5
         private const val OK = 200
-        private const val REFUSED = 503
         private const val SERVER_ERROR = 500
+        /** No answer now, though not a server error: timed out, too many requests. */
+        private val BUSY = setOf(408, 429)
         private val REDIRECTS = setOf(301, 302, 303, 307, 308)
     }
 }

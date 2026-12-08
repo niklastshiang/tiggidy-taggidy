@@ -164,7 +164,19 @@ class MusicBrainzClientTest {
 
     @Test
     fun anyOtherStatusEndsTheRunForNow() {
-        val result = client(FakeService(HttpReply(400, "{}"))).search(clues)
-        assertEquals(SearchResult.TryLater("HTTP 400"), result)
+        val result = client(FakeService(HttpReply(403, "{}"))).search(clues)
+        assertEquals(SearchResult.TryLater("HTTP 403"), result)
+    }
+
+    @Test
+    fun aSearchMusicBrainzWillNeverTakeIsNotFoundAndTheSoundStillCounts() {
+        // Review of release 3, finding 2: a title of 2,800 characters is answered with 414.
+        for (status in listOf(400, 413, 414, 431)) {
+            val byText = client(FakeService(HttpReply(status, ""))).search(clues)
+            assertEquals(SearchResult.Answer(Choice.NotFound), byText)
+            val heard = client(FakeService(HttpReply(status, ""))).search(clues, heard("r2"))
+            val identity = ((heard as SearchResult.Answer).choice as Choice.Match).identity
+            assertEquals(Via.FINGERPRINT, identity.via)
+        }
     }
 }

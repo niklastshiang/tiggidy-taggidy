@@ -95,7 +95,12 @@ class WriteGuard(
     private val readCover: (ParcelFileDescriptor) -> ByteArray? = ::coverWithCore,
 ) {
     /** A write between its row and its end. */
-    inner class Ticket internal constructor(private val row: Long, private val copy: String) {
+    inner class Ticket
+    internal constructor(
+        private val row: Long,
+        private val copy: String,
+        private val shaBefore: String?,
+    ) {
         /** The song as it was before the edit; null when the core could not read it then. */
         internal var before: SongDetails? = null
 
@@ -132,6 +137,19 @@ class WriteGuard(
             finish()
             storageShort?.isShort = false
         }
+
+        /**
+         * Whether the file behind [descriptor] is byte for byte what it was before the edit. An
+         * edit has up to three parts (lyrics, tags, cover), and one the core refuses may come after
+         * one it wrote. Not known counts as no.
+         */
+        fun isUntouched(descriptor: ParcelFileDescriptor): Boolean =
+            try {
+                shaBefore != null && sha256(channelOf(descriptor)) == shaBefore
+            } catch (e: IOException) {
+                Log.w(TAG, "the file after a refused edit cannot be read: $e")
+                false
+            }
 
         /** The edit did not touch the file: the row and the copy go. */
         fun untouched() = finish()
@@ -177,6 +195,7 @@ class WriteGuard(
         if (!copies.hasRoomFor(needed))
             return refused(uri, "no room for a copy of ${stamp.size} B and the undo part")
         val name = copies.newName()
+        var shaBefore: String? = null
         // Copy, row and registration in one step: a restore never sees a copy without its row.
         val row =
             synchronized(active) {
@@ -195,7 +214,7 @@ class WriteGuard(
                 }
                 // The file before, by its checksum: a settling finds a file that is still it whole
                 // without decoding it. Unknown, a settling decodes instead.
-                val shaBefore =
+                shaBefore =
                     try {
                         FileInputStream(copies.file(name)).channel.use { sha256(it) }
                     } catch (e: IOException) {
@@ -209,7 +228,7 @@ class WriteGuard(
                     throw e
                 }
             }
-        val ticket = Ticket(row, name)
+        val ticket = Ticket(row, name, shaBefore)
         // A song the core cannot read now is no reason to stop; the check then asks less.
         ticket.before = runCatching { inspect(descriptor) }.getOrNull()
         return ticket

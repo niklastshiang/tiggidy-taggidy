@@ -5,8 +5,8 @@ use super::fd::duplicate;
 use super::lrc::{self, Lrc};
 use super::{
     BarItem, BarResult, BasicTags, LyricsState, SongDetails, SongTags, TagsError, TimedLine,
-    read_cover_from, read_song_details_from, read_tags_from, write_basic_tags_to, write_cover_to,
-    write_explicit_to, write_synced_lyrics_to,
+    empty_basic_fields_of, read_cover_from, read_cover_to_replace_from, read_song_details_from,
+    read_tags_from, write_basic_tags_to, write_cover_to, write_explicit_to, write_synced_lyrics_to,
 };
 
 /// Reads everything the index keeps about the song behind descriptor `fd` (SPEC-tags-bar); the
@@ -28,6 +28,27 @@ pub fn read_song_details(fd: i32) -> Result<SongDetails, TagsError> {
 #[uniffi::export]
 pub fn read_cover(fd: i32) -> Result<Option<Vec<u8>>, TagsError> {
     read_cover_from(&mut duplicate(fd)?)
+}
+
+/// The bytes of the cover that `write_cover` would replace, `None` when it would add one; the
+/// caller keeps `fd`.
+///
+/// # Errors
+///
+/// The errors of `duplicate` and `read_cover_to_replace_from`.
+#[uniffi::export]
+pub fn read_cover_to_replace(fd: i32) -> Result<Option<Vec<u8>>, TagsError> {
+    read_cover_to_replace_from(&mut duplicate(fd)?)
+}
+
+/// The basic fields `write_basic_tags` would fill; the caller keeps `fd`.
+///
+/// # Errors
+///
+/// The errors of `duplicate` and `empty_basic_fields_of`.
+#[uniffi::export]
+pub fn empty_basic_fields(fd: i32) -> Result<Vec<BarItem>, TagsError> {
+    empty_basic_fields_of(&mut duplicate(fd)?)
 }
 
 /// Checks the chosen `items` of the bar against a song's details; `cover_min_px` is the

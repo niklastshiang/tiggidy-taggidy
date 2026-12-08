@@ -303,24 +303,20 @@ class ListScreenTest {
     @Test
     fun theNoticeForAShortStorageShowsWhenTheWriteWasRefused() {
         show(mainState().copy(storageShort = true))
-        compose.onNodeWithText("Storage is short: lyrics cannot be written").assertExists()
+        compose.onNodeWithText("Storage is short: songs cannot be changed").assertExists()
     }
 
     @Test
     fun noNoticeForAShortStorageWhenNothingWasRefused() {
         show(mainState())
-        compose
-            .onAllNodesWithText("Storage is short: lyrics cannot be written")
-            .assertCountEquals(0)
+        compose.onAllNodesWithText("Storage is short: songs cannot be changed").assertCountEquals(0)
     }
 
     @Test
     @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
     fun theGermanNoticeForAShortStorageSpeaksGerman() {
         show(mainState().copy(storageShort = true))
-        compose
-            .onNodeWithText("Speicher knapp: Songtexte können nicht geschrieben werden")
-            .assertExists()
+        compose.onNodeWithText("Speicher knapp: Songs können nicht geändert werden").assertExists()
     }
 
     @Test
@@ -419,9 +415,11 @@ class ListScreenTest {
             .assertExists()
         compose.onNodeWithText("Without it the app cannot see your songs.").assertExists()
         compose.onNodeWithText("Needed to write into your songs without a question.").assertExists()
-        compose.onNodeWithText("Needed to write lyrics and tags in the background.").assertExists()
+        compose
+            .onNodeWithText("Needed to write lyrics, tags and covers in the background.")
+            .assertExists()
         compose.onNodeWithText("The app cannot tell you what it is doing.").assertExists()
-        compose.onNodeWithText("Lyrics cannot be looked up or downloaded.").assertExists()
+        compose.onNodeWithText("Lyrics, tags and covers cannot be looked up.").assertExists()
         compose.onNodeWithText("Download").performClick()
         assertEquals(SetupStep.MODELS, fixed.single().step)
     }
@@ -587,7 +585,7 @@ class ListScreenTest {
         openSync(mainState().copy(progress = null, waitingForAlignment = 3))
         compose
             .onNodeWithText(
-                "The app looks for new songs, looks up their lyrics and aligns the lyrics of the songs that wait for it.",
+                "The app looks for new songs, looks up their lyrics, missing tags and covers, and aligns the lyrics of the songs that wait for it.",
             )
             .assertExists()
         compose.onNodeWithText("3 songs are waiting for alignment.").assertExists()
@@ -643,7 +641,7 @@ class ListScreenTest {
         openSync(mainState().copy(progress = null, lyricsWanted = false))
         compose
             .onNodeWithText(
-                "Synced lyrics are switched off in the bar, so only the search for new songs runs.",
+                "Synced lyrics are switched off in the bar, so only the search for new songs, their tags and covers runs.",
             )
             .assertExists()
     }
@@ -675,7 +673,7 @@ class ListScreenTest {
             .assertExists()
         compose
             .onNodeWithText(
-                "Synchronisierte Songtexte sind in der Messlatte ausgeschaltet, deshalb läuft nur die Suche nach neuen Songs.",
+                "Synchronisierte Songtexte sind in der Messlatte ausgeschaltet, deshalb läuft nur die Suche nach neuen Songs, ihren Tags und Covern.",
             )
             .assertExists()
     }

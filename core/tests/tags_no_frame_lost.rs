@@ -528,3 +528,38 @@ fn a_raw_aac_whose_tag_gets_smaller_keeps_its_duration() {
     assert!(written.len() < bytes.len());
     assert_eq!(duration(&written), duration(&bytes));
 }
+
+/// A link frame (`WXXX`) as other programs write it: description in UTF-16, address in Latin-1
+/// (ID3v2.3 4.3.2: "The URL is always encoded with ISO-8859-1").
+fn link(description: &str, address: &str) -> Vec<u8> {
+    let mut body = vec![1, 0xFF, 0xFE];
+    body.extend(description.encode_utf16().flat_map(u16::to_le_bytes));
+    body.extend([0, 0]);
+    body.extend(address.as_bytes());
+    body
+}
+
+#[test]
+fn the_address_of_a_link_with_a_utf16_description_stays_readable() {
+    // Found on 2026-12-08 in one of 150 real MP3 files: lofty wrote the address in UTF-16 too,
+    // and other programs read "ÿþh".
+    let links = [
+        link("", "https://example.org/shop"),
+        link("Кино", "https://example.org/film"),
+        link("日本", "https://example.org/tape"),
+    ];
+    let title = support::text_body("Title");
+    for version in [3, 4] {
+        let mut frames: Vec<(&str, &[u8])> = vec![("TIT2", &title)];
+        frames.extend(links.iter().map(|body| ("WXXX", body.as_slice())));
+        let written = write(support::mp3_with_id3(version, &frames, 64)).expect("writes");
+        for body in &links {
+            assert!(
+                written.windows(body.len()).any(|part| part == body),
+                "v2.{version}: {body:?} is not in the file as it was"
+            );
+        }
+        let count = ids(&written).iter().filter(|id| *id == "WXXX").count();
+        assert_eq!(count, links.len(), "v2.{version}");
+    }
+}

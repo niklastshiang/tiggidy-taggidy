@@ -1,7 +1,7 @@
 [package]
 name = "tiggidy-fd"
 # Not released on its own; it ships inside tiggidy-core, whose version carries the release number.
-version = "2.0.0"
+version = "3.0.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

@@ -234,7 +234,7 @@ class SettingsAcoustIdTest {
             .onNodeWithText("fingerprint of the first two minutes", substring = true)
             .assertExists()
         compose
-            .onNodeWithText("Not connected · songs are recognised by their tags only")
+            .onNodeWithText("Not connected · songs are recognised by their tags or file name only")
             .assertExists()
         compose.onNodeWithText("Connect AcoustID").performScrollTo().performClick()
         assertEquals(1, connects)

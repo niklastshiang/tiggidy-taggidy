@@ -67,6 +67,11 @@ class LibraryRun(
      * aside, and the stop reason is [StopReason.SINK_NOT_READY]. The next run starts behind them;
      * its first finished song brings them back, and from then on an I/O error is the song's own
      * ("Those three are set aside").
+     *
+     * A song the sink is not ready for ends the run and is set aside the same way, as long as no
+     * song of this run was finished: the service is taken to be away. Once one was, such a song is
+     * skipped, and only [NOT_READY_IN_A_ROW] in a row end the run. So a song a service never
+     * answers for does not keep the songs behind it waiting.
      */
     suspend fun run(manual: Boolean = false, continuation: Boolean = false): RunOutcome =
         lock.withLock {
@@ -103,6 +108,7 @@ class LibraryRun(
         finished: () -> Unit,
     ): StopReason {
         val ioErrors = mutableListOf<Song>()
+        var notReady = 0
         // A song of this run was finished: the system works, and an I/O error is a song's own.
         var systemWorks = false
         // The songs set aside were brought back because nothing else was queued: once per run.
@@ -126,6 +132,7 @@ class LibraryRun(
             }
             val result = process(song)
             if (result != SinkResult.IO_ERROR) ioErrors.clear()
+            if (result != SinkResult.NOT_READY) notReady = 0
             when (result) {
                 SinkResult.DONE -> {
                     queue.markDone(song)
@@ -146,7 +153,14 @@ class LibraryRun(
                     }
                     queue.markSkipped(song)
                 }
-                SinkResult.NOT_READY -> return StopReason.SINK_NOT_READY
+                SinkResult.NOT_READY -> {
+                    notReady++
+                    if (!systemWorks || notReady >= NOT_READY_IN_A_ROW) {
+                        queue.setAside(listOf(song))
+                        return StopReason.SINK_NOT_READY
+                    }
+                    queue.markSkipped(song)
+                }
             }
         }
     }
@@ -190,6 +204,9 @@ class LibraryRun(
     companion object {
         /** Songs in a row with an I/O error that end a run. */
         private const val IO_ERRORS_IN_A_ROW = 3
+
+        /** Songs in a row the sink is not ready for that end a run in which one was finished. */
+        private const val NOT_READY_IN_A_ROW = 3
 
         private val lock = Mutex()
 

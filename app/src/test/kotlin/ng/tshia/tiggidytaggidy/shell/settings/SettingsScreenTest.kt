@@ -404,7 +404,11 @@ class SettingsScreenTest {
     fun checkingLyricsFromLrclibIsAnOffSwitchInTheWorkSection() {
         show(state())
         compose.onNodeWithText("Check lyrics from LRCLIB on the phone").assertIsOff()
-        compose.onNodeWithText("About 10 minutes per song, only while charging").assertExists()
+        compose
+            .onNodeWithText(
+                "About 10 minutes per song, only while charging or with “Synchronise now”",
+            )
+            .assertExists()
         compose.onNodeWithText("Check lyrics from LRCLIB on the phone").performClick()
         assertEquals(listOf(true), checks)
     }
@@ -705,7 +709,11 @@ class SettingsScreenTest {
         compose.onNodeWithText("Eigene Farbe").assertExists()
         compose.onNodeWithText("Auch vorhandene Songs bearbeiten").assertExists()
         compose.onNodeWithText("Songtexte von LRCLIB am Handy prüfen").assertExists()
-        compose.onNodeWithText("Etwa 10 Minuten pro Song, nur am Ladekabel").assertExists()
+        compose
+            .onNodeWithText(
+                "Etwa 10 Minuten pro Song, nur am Ladekabel oder mit „Jetzt synchronisieren“",
+            )
+            .assertExists()
         compose.onNodeWithText("Nach neuen Songs suchen alle").assertExists()
         compose.onAllNodesWithText("1 Std.").assertCountEquals(1)
         compose.onNodeWithText("Songtext-Modelle").assertExists()

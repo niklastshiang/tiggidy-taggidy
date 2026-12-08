@@ -6,12 +6,12 @@ index of what exists.
 
 | Module id | Responsibility | Depends on | Version |
 |---|---|---|---|
-| `audio` | Decode a song (Symphonia; Opus through MediaCodec or libopus after a spike) and resample to 16 kHz mono | — | V1 |
+| `audio` | Decode a song (Symphonia; Opus through MediaCodec or libopus after a spike) and resample to 16 kHz mono, or 44.1 kHz stereo for the separation | — | V1 |
 | `tags` | Read and write tags (lofty), `SYLT` in MP3 and the `.lrc` text; decide whether a song meets the bar | — | V1 |
 | `models` | Load ONNX Runtime; download the model files after the user's consent from a pinned source (a conversion on Hugging Face at a fixed commit, SPEC-models decision 1: the original authors publish no ONNX files), check them against pinned SHA-256 sums, store them | — | V1 |
 | `library` *(Kotlin)* | Notice new songs in the media index (`Music/`, `Download/`); the permissions from ADR 0007; the background job; open songs for reading; write tags and `.lrc` files back | — | V1 |
 | `lyrics` | Fetch lyrics from LRCLIB; align plain lyrics with MMS on the mix and on the vocals Demucs separates, on every song (assumption 2 as amended); a confidence per line | `audio`, `models` | V1 |
-| `pipeline` | Per song, decide what is missing, run the modules in order, write the result, remember what was done | `tags`, `lyrics`, `library` | V1 |
+| `pipeline` | Per song, decide what is missing, run the modules in order, write the result, remember what was done | `tags`, `lyrics`, `library`, `identify`, `cover` | V1 |
 | `app-shell` *(Kotlin)* | The interface: songs and their state, progress, settings, setup of permissions and the model download | `pipeline`, `quality` | V1 |
 | `identify` | A text search on MusicBrainz, and with the user's AcoustID key a Chromaprint fingerprint; the release; the basic tags where empty (`SPEC-identify.md`) | `audio`, `tags` | release 3 |
 | `cover` | A good, right cover: from the album's other songs or the Cover Art Archive (1200 px), very large ones made smaller, chosen by hand by a swipe (`SPEC-cover.md`) | `identify` | release 3 |

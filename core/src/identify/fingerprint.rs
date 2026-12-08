@@ -17,7 +17,8 @@ pub const SECONDS: u32 = 120;
 ///
 /// # Errors
 ///
-/// `Audio` when the song does not decode.
+/// `Audio` when the song does not decode or is too short (under about 3 s) for a fingerprint:
+/// `AcoustID` refuses an empty one.
 pub fn raw_fingerprint<R: Read + Seek + Send + Sync + 'static>(
     reader: R,
     hint: Option<&str>,
@@ -34,7 +35,11 @@ pub fn raw_fingerprint<R: Read + Seek + Send + Sync + 'static>(
         .map_err(|error| IdentifyError::Audio(format!("{error:?}")))?;
     printer.consume(&samples);
     printer.finish();
-    Ok(printer.fingerprint().to_vec())
+    let raw = printer.fingerprint();
+    if raw.is_empty() {
+        return Err(IdentifyError::Audio("too short for a fingerprint".into()));
+    }
+    Ok(raw.to_vec())
 }
 
 /// A sample between -1.0 and 1.0 as 16 bits, the inverse of the decoder's division by 32768,

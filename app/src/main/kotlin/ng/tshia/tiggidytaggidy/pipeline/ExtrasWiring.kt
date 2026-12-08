@@ -6,7 +6,7 @@ import android.util.Log
 import java.io.File
 import java.time.LocalDate
 import kotlin.coroutines.cancellation.CancellationException
-import ng.tshia.tiggidytaggidy.core.readCover
+import ng.tshia.tiggidytaggidy.core.readCoverToReplace
 import ng.tshia.tiggidytaggidy.cover.AlbumSongs
 import ng.tshia.tiggidytaggidy.cover.BeforeCovers
 import ng.tshia.tiggidytaggidy.cover.CoverArchiveClient
@@ -70,10 +70,13 @@ fun tagsAndCover(context: Context, database: QueueDatabase, queue: SongQueue): T
     )
 }
 
-/** The chosen cover of the song at [uri]; null when it has none or cannot be read. */
+/**
+ * The cover of the song at [uri], a back cover alone not counted; null when it has none or cannot
+ * be read.
+ */
 private fun coverOf(files: MediaStoreFiles, uri: Uri): ByteArray? =
     try {
-        files.openRead(uri).use { readCover(it.fd) }
+        files.openRead(uri).use { readCoverToReplace(it.fd) }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

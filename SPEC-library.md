@@ -24,7 +24,7 @@ background on the owner's phone, so no notification tap is needed (ADR 0007).
 ```kotlin
 /** `pipeline` implements it; the background job hands it one queued song at a time. */
 fun interface SongSink {
-    suspend fun process(song: Song): SinkResult   // DONE, SKIPPED or NOT_READY
+    suspend fun process(song: Song): SinkResult   // DONE, SKIPPED, NOT_READY or IO_ERROR
 }
 
 interface Library {
@@ -46,14 +46,19 @@ skipped songs go back into the queue at the start of the next run, so a file sti
 is not retried at once (not at the start of a follow-up run, which continues the same work: review
 before release 1, 2026-12-03; until then a library with more skipped songs than one run's budget
 handles would queue them all again in every follow-up, never reach the songs behind them and never
-stop); `NOT_READY` leaves it queued and ends the hand-over.
+stop); `NOT_READY` leaves it queued and ends the hand-over, or skips it once a song of the run was
+finished (SPEC-pipeline, "A song that is never ready").
 
 `OpenedSong` holds the descriptor and the file's stamp at reading time: size, `DATE_MODIFIED` and
 `GENERATION_MODIFIED` (the generation as well, because `DATE_MODIFIED` counts whole seconds).
 `SongResult` carries, per song, that stamp, the tag changes (as a function that edits an open
-read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.lrc` text.
+read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.lrc` text; for the check after the write also the lyrics, the basic tags and
+the cover it meant to write.
 `WriteOutcome` lists each song as written, changed or gone since it was read (both skipped), refused
-(write access not granted) or failed (the edit threw).
+(write access not granted), without room, unsupported or failed (the edit threw). A refusal of the
+core counts as unsupported only when the file is byte for byte as before; when an earlier part of the
+same edit is already in it, the safety copy goes back and the song has failed (review of release 3,
+finding 1).
 
 ### Scope rules (tested)
 
@@ -78,7 +83,8 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
   among the rows above the stored generation whose state is done is queued again, with its
   origin kept (a new song stays new, an existing one existing); `pipeline` then decides as for
   any song, so a song that still has everything is read once and is done again without a write.
-  A song that is gone takes its entry in `pipeline`'s memory with it.
+  A song that is gone takes its entry in `pipeline`'s memory with it (as built, `identify`'s
+  and `cover`'s rows stay behind).
 - **The app's own write does not queue the song again** (owner, 2026-12-03; before, the one
   extra read was accepted, and on the phone a song whose lyrics had just been written without
   power read "queued" until the charger came). After a write through `library`, the song's
@@ -130,9 +136,9 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
   (queued songs, or songs waiting for alignment) queues one one-time run that requires charging
   (WorkManager's charging constraint, with the job's network rule as for every run; one at a
   time, kept if one already waits). It does what a plugged-in run does. The periodic run stays.
-- **Long work in job pieces:** Android does not let the job start a foreground service from the
-  background (spike, question b). Long work (alignment takes minutes per song) therefore runs
-  inside the job, in pieces that end well before JobScheduler's 10-minute limit per run; while
+- **Long work in job pieces:** lookups, tags and covers run inside the job; alignment runs in the
+  foreground service the job starts (SPEC-pipeline, decision 1; allowed with battery optimisation
+  off, `spikes/fgs-speed`). The job works in pieces that end well before JobScheduler's 10-minute limit per run; while
   songs are left, the job queues a follow-up run (one-time work, same constraint) until the queue is
   empty. Between songs it re-reads the plug state and stops when unplugged; an unfinished song stays
   queued. Progress is shown in an ordinary notification.
@@ -168,7 +174,7 @@ read-write file descriptor, done in Rust by `tags`) and, from library-9, the `.l
     duration, sample rate, channels) must equal those from before (a raw AAC's duration may
     grow by up to a tenth: `lofty` estimates it from the file's size, and a first tag's header
     counts as audio; a smaller tag does not shorten it, `core/tests/tags_no_frame_lost.rs`),
-    and its lyrics must be the ones written. If so, the row and the copy go. If not, the copy is written back over the
+    and its lyrics, basic tags and cover must be the ones written. If so, the row and the copy go. If not, the copy is written back over the
     file, the row goes, and the song is `failed`. When the copy cannot be written back, row and
     copy stay, and the next settling of unfinished writes (below) takes them up, in this
     process as well as after a restart (second review, finding H, 2026-12-05: such a write

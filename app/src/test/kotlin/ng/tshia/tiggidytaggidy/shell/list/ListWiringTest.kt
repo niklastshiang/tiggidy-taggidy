@@ -4,9 +4,11 @@ import android.Manifest
 import android.app.Application
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Looper
 import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
 import java.nio.file.Files
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -100,7 +102,16 @@ class ListWiringTest {
 
     @Test
     fun theViewModelHoldsTheController() {
-        assertNotNull(ListViewModel(app).controller)
+        val state = ListViewModel(app).controller.state
+        // The first build runs on Dispatchers.IO. A test that ended before it left it to run in
+        // the next test's Robolectric environment, and its exception failed that one (CI,
+        // 2026-12-08: UncaughtExceptionsBeforeTest in SettingsAcoustIdRouteTest).
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30)
+        while (state.value == null && System.nanoTime() < deadline) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(5)
+        }
+        assertNotNull(state.value)
     }
 
     @Test

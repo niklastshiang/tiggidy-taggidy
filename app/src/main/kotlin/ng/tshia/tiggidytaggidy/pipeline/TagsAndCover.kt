@@ -8,15 +8,19 @@ import ng.tshia.tiggidytaggidy.core.IdentifyException
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.Picture
 import ng.tshia.tiggidytaggidy.core.SongDetails
+import ng.tshia.tiggidytaggidy.core.TagsException
+import ng.tshia.tiggidytaggidy.core.emptyBasicFields
 import ng.tshia.tiggidytaggidy.core.fillEmpty
 import ng.tshia.tiggidytaggidy.core.fingerprint
 import ng.tshia.tiggidytaggidy.core.isGood
+import ng.tshia.tiggidytaggidy.core.readCoverToReplace
 import ng.tshia.tiggidytaggidy.core.readSongDetails
 import ng.tshia.tiggidytaggidy.cover.AlbumSongs
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.CoverResult
 import ng.tshia.tiggidytaggidy.cover.Coverer
+import ng.tshia.tiggidytaggidy.cover.Pictures
 import ng.tshia.tiggidytaggidy.identify.Identified
 import ng.tshia.tiggidytaggidy.identify.Identifier
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
@@ -46,7 +50,11 @@ class TagsAndCover(
     private val bar: () -> Set<BarItem>,
     private val minSide: () -> UInt,
     private val readDetails: (Int) -> SongDetails = ::readSongDetails,
-    private val readCover: (Int) -> ByteArray? = { ng.tshia.tiggidytaggidy.core.readCover(it) },
+    /** The cover a write would replace: a back cover alone is not the song's cover. */
+    private val readCover: (Int) -> ByteArray? = { readCoverToReplace(it) },
+    /** The basic fields a write would fill. */
+    private val emptyFields: (Int) -> List<BarItem> = ::emptyFieldsOrNone,
+    private val pictureOf: (ByteArray) -> Picture? = Pictures::facts,
     private val fingerprintOf: (Int) -> String? = ::fingerprintOrNull,
 ) : SongExtras {
 
@@ -79,12 +87,15 @@ class TagsAndCover(
         val missing = missing(details, basicItems)
         val coverWork = coverWanted && coverer.wantsWork(song.uri, stamp)
         if (missing.isEmpty() && !coverWork) return null
+        // A value that cannot be read (a record's "A1", "02.05.1999") is missing for the bar, but
+        // the write leaves it alone: it is not asked for, or the check would miss it.
+        val toFill = if (missing.isEmpty()) missing else missing intersect emptyFields(fd).toSet()
         val current = if (coverWork) readCover(fd) else null
         // The file is open only here: the fingerprint is made now, for the lookup in `find`.
         val fingerprint =
             if (identifier.wantsFingerprint(song.uri, stamp)) fingerprintOf(fd) else null
         return PendingExtras {
-            find(song, stamp, details, missing, coverWork, current, fingerprint)
+            find(song, stamp, details, toFill, coverWork, current, fingerprint)
         }
     }
 
@@ -92,7 +103,7 @@ class TagsAndCover(
         song: Song,
         stamp: FileStamp,
         details: SongDetails,
-        missing: Set<BarItem>,
+        toFill: Set<BarItem>,
         coverWork: Boolean,
         current: ByteArray?,
         fingerprint: String?,
@@ -103,7 +114,7 @@ class TagsAndCover(
                 is Identified.TryLater -> return ExtrasFound.TryLater(identified.reason)
                 else -> null
             }
-        val basic = identity?.let { only(fillEmpty(details, it), missing) }
+        val basic = identity?.let { only(fillEmpty(details, it), toFill) }
         val album = albumOf(song.uri, details, basic, identity)
         val cover =
             if (coverWork) {
@@ -146,6 +157,9 @@ class TagsAndCover(
         }
         if (found?.cover == null) return
         if (after != null) covers.remember(song.uri, after, CoverRecalled.Done(found.replaced))
+        // A cover that is not good itself (not square, too small) is none the album's other songs
+        // could take: queued again, each would send all the others round once more.
+        if (pictureOf(found.cover)?.let { isGood(it, minSide()) } != true) return
         for (other in found.album) {
             val row = indexed(other) ?: continue
             if (hasGoodCover(row)) continue
@@ -207,4 +221,17 @@ private fun fingerprintOrNull(fd: Int): String? =
     } catch (e: IdentifyException) {
         Log.i("TiggidyPipeline", "no fingerprint, searched by text only: $e")
         null
+    }
+
+/**
+ * The basic fields of the song behind [fd] that a write would fill; none when its tag cannot be
+ * walked, which the write would refuse as well.
+ */
+private fun emptyFieldsOrNone(fd: Int): List<BarItem> =
+    try {
+        emptyBasicFields(fd)
+    } catch (e: TagsException) {
+        if (e is TagsException.Io) throw e
+        Log.i("TiggidyPipeline", "the empty fields cannot be read, none is filled: $e")
+        emptyList()
     }

@@ -16,7 +16,7 @@ and `Download/` against the owner's bar: new songs on top, grouped by calendar w
 were there at the setup below them, foldable into one line. A song opens to its cover, its tags and
 a quality traffic light. The settings say what belongs to the bar, and what the user drops is
 neither counted nor worked on. The actions in V1 are "Synchronise now" (owner, 2026-12-02) and "Retry" for a song with nothing found or a
-failure.
+failure; later came undo (SPEC-undo) and the cover chosen by hand (SPEC-cover 12 to 14).
 
 The user opens the app to check, not to work: the work happens in the background (`library`'s job,
 `pipeline`'s service). Success is that the owner, after a fresh setup on the Pixel 6, sees their
@@ -88,7 +88,7 @@ without a data limit").
   from the bar), so the user knows what "Start" will and will not do (owner, 2026-12-02).
 - **A row:** title (else the file name), artist, a small cover (decision 9), and one mark per item
   of the bar: met, missing, or missing and greyed when no module of this version can fill it yet
-  (V1: everything but lyrics). The row's lyrics state also shows "waiting for alignment", "nothing
+  (since release 3: subgenre, mood, BPM and quality). The row's lyrics state also shows "waiting for alignment", "nothing
   found (asked again on <date>)" and "failed".
 - **What the marks mean** (owner, 2026-12-02: the strip is not self-explaining): a tap on a
   row's strip and its line opens a sheet with every chosen item of the bar and its state for
@@ -109,9 +109,13 @@ were room above it, and green is the highest light),
 unfolding to the details (format, codec, bitrate, sample rate, bit depth,
 channels, duration, file size, path) and "Damage and upscaled transcodes: not checked yet". A
 missing item of the bar is marked as in the list. "Retry" shows for a song whose lyrics state is
-"nothing found" or "failed".
+"nothing found" or "failed", and, its lyrics in place or not, for one that was not recognised or
+that was taken back (2026-12-08: SPEC-identify and SPEC-undo promise it, and a song with lyrics
+had no button).
 
 ### Settings
+
+The section AcoustID is in SPEC-identify ("app-shell").
 
 - **The bar:** a switch per item (title, artist, album, year, track number, cover, subgenre, mood,
   BPM, synced lyrics, quality if decision 2 makes it an item); all on by default.
@@ -124,7 +128,7 @@ missing item of the bar is marked as in the list. "Retry" shows for a song whose
   shorter side counts, the sides still differ by at most 2 % (SPEC-tags-bar). Until now the
   rule was a fixed 1000 px: with the new default more songs meet the bar.
 - **Check lyrics from LRCLIB on the phone** (owner, 2026-12-02; off by default): a switch with
-  the line "about 10 minutes per song, only while charging" (SPEC-pipeline, "Checking LRCLIB's
+  the line "about 10 minutes per song, while charging or with Synchronise now" (SPEC-pipeline, "Checking LRCLIB's
   synced lyrics on the phone").
 - **Grouping of new songs:** week (default), day, month.
 - **Also work on existing songs:** on by default (the `library` delta below).
@@ -329,7 +333,7 @@ settings and return values, tested without Compose. Android calls stay in thin a
   text in resources; check each screen against its approved drawing.
 - **Ask first:** a new dependency (navigation, image loading); an experimental Material API
   (`@OptIn(ExperimentalMaterial3ExpressiveApi::class)`); an action beyond Retry; a new setting.
-- **Never:** edit tags, lyrics or covers by hand in V1; start alignment from the app outside "Synchronise now" and
+- **Never:** edit tags or lyrics by hand (covers: SPEC-cover 12 to 14); start alignment from the app outside "Synchronise now" and
   `pipeline`'s rules; touch a song outside `library`'s scope.
 
 ## Success Criteria
@@ -349,7 +353,7 @@ settings and return values, tested without Compose. Android calls stay in thin a
 
 ## Out of Scope (Deferred)
 
-- Editing tags, lyrics or covers; rejecting an LRCLIB match (intent: later).
+- Editing tags or lyrics; rejecting an LRCLIB match (intent: later).
 - Choosing the scanned folders and excluding folders inside them (owner, 2026-12-02: later).
 - The real quality check (damage, upscaled transcodes): `quality`, later.
 - Running lyrics as progress (an idea, `docs/intent/tiggidy-taggidy.md`).

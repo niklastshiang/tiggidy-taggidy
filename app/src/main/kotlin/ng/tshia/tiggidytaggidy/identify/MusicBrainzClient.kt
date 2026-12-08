@@ -57,6 +57,12 @@ class MusicBrainzClient(
             } catch (e: IOException) {
                 return SearchResult.TryLater("network: ${e.message ?: e.javaClass.simpleName}")
             }
+        if (reply.status in NEVER_TAKEN) {
+            // This search will never be taken (a title of thousands of characters): the sound
+            // decides, or the song is not found. Later, it would stop every run.
+            return heard?.let { decide { identifyByFingerprint(clues, it, null) } }
+                ?: SearchResult.Answer(Choice.NotFound)
+        }
         if (reply.status != OK) return SearchResult.TryLater("HTTP ${reply.status}")
         return decide {
             if (heard == null) {
@@ -91,6 +97,9 @@ class MusicBrainzClient(
     private companion object {
         const val OK = 200
         const val REFUSED = 503
+
+        /** The request itself is at fault: not understood, or too long. */
+        val NEVER_TAKEN = setOf(400, 413, 414, 431)
 
         /** 135 s together: a song begun at `WorkBudget`'s cutoff still ends within the job. */
         val REFUSED_WAITS_MS = longArrayOf(5_000L, 10_000L, 20_000L, 40_000L, 60_000L)

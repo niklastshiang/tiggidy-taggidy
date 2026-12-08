@@ -54,7 +54,7 @@
 
     <!-- Setup step 2: media location -->
     <string name="setup_location_title">Write without asking, part 1</string>
-    <string name="setup_location_text">Together with the next step, this lets the app write lyrics into your songs without a question for every file.</string>
+    <string name="setup_location_text">Together with the next step, this lets the app write lyrics, tags and covers into your songs without a question for every file.</string>
     <string name="setup_location_hint_label">What Android shows</string>
     <string name="setup_location_hint">The dialog asks about “Photos and videos”. That is how Android words this permission; the app only touches songs. Choose “Allow all” there.</string>
     <string name="setup_location_action">Allow</string>
@@ -63,7 +63,7 @@
 
     <!-- Setup step 3: media management -->
     <string name="setup_manage_title">Write without asking, part 2</string>
-    <string name="setup_manage_text">Switch on “Media management” for Tiggidy Taggidy, so lyrics and tags are written in the background.</string>
+    <string name="setup_manage_text">Switch on “Media management” for Tiggidy Taggidy, so lyrics, tags and covers are written in the background.</string>
     <string name="setup_manage_hint_label">On GrapheneOS</string>
     <string name="setup_manage_hint">GrapheneOS shows its own dialog first. Confirm it, then switch the app on in the list.</string>
     <string name="setup_manage_action">Open the setting</string>
@@ -79,7 +79,7 @@
 
     <!-- Setup step 5: network (GrapheneOS) -->
     <string name="setup_network_title">Let it reach the network</string>
-    <string name="setup_network_text">Lyrics are looked up at LRCLIB, and the lyrics models are downloaded once. Keep the Network permission on.</string>
+    <string name="setup_network_text">Lyrics come from LRCLIB, tags from MusicBrainz and covers from the Cover Art Archive; the lyrics models are downloaded once. Keep the Network permission on.</string>
     <string name="setup_network_hint_label">On GrapheneOS only</string>
     <string name="setup_network_hint">Storage Scopes does not work with this app. Leave it off.</string>
     <string name="setup_network_state_off">Network: off</string>
@@ -141,11 +141,11 @@
     <string name="notice_location_title">Media location needed</string>
     <string name="notice_location_text">Needed to write into your songs without a question.</string>
     <string name="notice_manage_title">Media management needed</string>
-    <string name="notice_manage_text">Needed to write lyrics and tags in the background.</string>
+    <string name="notice_manage_text">Needed to write lyrics, tags and covers in the background.</string>
     <string name="notice_notifications_title">Notifications are off</string>
     <string name="notice_notifications_text">The app cannot tell you what it is doing.</string>
     <string name="notice_network_title">Network is off</string>
-    <string name="notice_network_text">Lyrics cannot be looked up or downloaded.</string>
+    <string name="notice_network_text">Lyrics, tags and covers cannot be looked up.</string>
     <string name="notice_battery_title">Battery setting needed</string>
     <string name="notice_battery_text">Lyrics are aligned only with the battery setting “Unrestricted”.</string>
     <plurals name="notice_battery_waiting">
@@ -242,7 +242,7 @@
     <string name="song_cover_size_unknown">Size not known</string>
     <string name="sync_button">Synchronise now</string>
     <string name="sync_title">Synchronise now</string>
-    <string name="sync_what">The app looks for new songs, looks up their lyrics and aligns the lyrics of the songs that wait for it.</string>
+    <string name="sync_what">The app looks for new songs, looks up their lyrics, missing tags and covers, and aligns the lyrics of the songs that wait for it.</string>
     <plurals name="sync_waiting">
         <item quantity="one">%1$d song is waiting for alignment.</item>
         <item quantity="other">%1$d songs are waiting for alignment.</item>
@@ -252,7 +252,7 @@
     <string name="sync_stop">It stops when the battery reaches %1$d %% and the phone is not charging.</string>
     <string name="sync_no_models">The lyrics models are not downloaded. Alignment needs them, so only the search for new songs and the lookups run.</string>
     <string name="sync_no_battery">Nothing will be aligned: the battery setting “Unrestricted” is missing.</string>
-    <string name="sync_no_lyrics">Synced lyrics are switched off in the bar, so only the search for new songs runs.</string>
+    <string name="sync_no_lyrics">Synced lyrics are switched off in the bar, so only the search for new songs, their tags and covers runs.</string>
     <string name="sync_running">Songs are being aligned right now. Stop it with Cancel on the progress card or in the notification.</string>
     <string name="sync_start">Start</string>
     <string name="dialog_close">Close</string>
@@ -414,7 +414,7 @@
     <string name="settings_work_existing">Also work on existing songs</string>
     <string name="settings_work_existing_sub">New songs always come first.</string>
     <string name="settings_work_check">Check lyrics from LRCLIB on the phone</string>
-    <string name="settings_work_check_sub">About 10 minutes per song, only while charging</string>
+    <string name="settings_work_check_sub">About 10 minutes per song, only while charging or with “Synchronise now”</string>
     <string name="settings_interval_title">Check for new songs every</string>
     <string name="settings_interval_15">15 min</string>
     <string name="settings_interval_60">1 h</string>
@@ -433,7 +433,7 @@
     <string name="settings_model_delete">Delete models</string>
     <string name="settings_consent_title">Download the lyrics models?</string>
     <string name="settings_consent_text">%1$s, only on a network without a data limit (usually Wi-Fi). The download starts as soon as such a network is there.</string>
-    <string name="notice_storage_short">Storage is short: lyrics cannot be written</string>
+    <string name="notice_storage_short">Storage is short: songs cannot be changed</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, non-commercial. htdemucs: code MIT, weights not clear, possibly non-commercial.</string>
     <string name="settings_delete_title">Delete the lyrics models?</string>
     <string name="settings_delete_text">%1$s are freed. Lyrics cannot be synchronised on the phone until they are downloaded again.</string>
@@ -449,8 +449,8 @@
     <string name="settings_requirement_battery">Battery</string>
     <string name="settings_acoustid_title">AcoustID</string>
     <string name="settings_acoustid_what">Recognise songs by their sound</string>
-    <string name="settings_acoustid_why">For songs whose tags are wrong or missing. The app sends a fingerprint of the first two minutes to acoustid.org, never the song itself. You need a free account there.</string>
-    <string name="settings_acoustid_none">Not connected · songs are recognised by their tags only</string>
+    <string name="settings_acoustid_why">For songs whose tags are wrong or missing. The app sends a fingerprint of the first two minutes, the song’s length and your key to acoustid.org, never the song itself; connecting also sends the phone’s model. You need a free account there.</string>
+    <string name="settings_acoustid_none">Not connected · songs are recognised by their tags or file name only</string>
     <string name="settings_acoustid_expired">Not connected: the link expired before it was approved</string>
     <string name="settings_acoustid_declined">Not connected: the link was declined</string>
     <string name="settings_acoustid_not_accepted">Not connected: AcoustID no longer accepts the key</string>
