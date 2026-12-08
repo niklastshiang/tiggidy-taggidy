@@ -37,7 +37,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -161,21 +160,17 @@ internal fun EndSheet(tags: SongTagsView, actions: SwipeActions, topInset: Dp) {
         Spacer(Modifier.weight(PEEK))
         Column(
             Modifier.weight(1 - PEEK).padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            val outer = 36.dp
-            val inner = 6.dp
             CoverTile(
                 R.drawable.ic_swipe_picture,
                 stringResource(R.string.song_swipe_pick),
                 actions.pick,
-                RoundedCornerShape(outer, outer, inner, inner),
             )
             CoverTile(
                 R.drawable.ic_swipe_search,
                 stringResource(R.string.song_swipe_cov),
                 { actions.openCov(covAddress(tags.artist, tags.album)) },
-                RoundedCornerShape(inner, inner, outer, outer),
                 leavesApp = true,
             )
         }
@@ -220,14 +215,13 @@ private fun CoverTile(
     icon: Int,
     text: String,
     onClick: () -> Unit,
-    shape: Shape,
     leavesApp: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     Button(
         onClick,
         Modifier.fillMaxWidth().heightIn(min = 132.dp),
-        shape = shape,
+        shape = RoundedCornerShape(36.dp),
         colors = ButtonDefaults.buttonColors(colors.primaryContainer, colors.onPrimaryContainer),
         contentPadding = PaddingValues(16.dp),
     ) {

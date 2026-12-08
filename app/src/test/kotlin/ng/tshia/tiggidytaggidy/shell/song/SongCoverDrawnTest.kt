@@ -101,13 +101,23 @@ class SongCoverDrawnTest {
         val pick = bounds("Picture from file")
         val cov = bounds("Search on COV")
         val dp = cover.width / 412
+        val drawn = compose.onNodeWithTag("cover").captureToImage().toPixelMap()
         assertEquals(pick.top - 40 * dp, cover.bottom - cov.bottom, 2f)
         assertEquals(132 * dp, pick.height, 1f)
         assertEquals(132 * dp, cov.height, 1f)
-        assertEquals(3 * dp, cov.top - pick.bottom, 1f)
+        assertEquals(12 * dp, cov.top - pick.bottom, 1f)
         for (tile in listOf(pick, cov)) {
             assertEquals(cover.width / 4 + 20 * dp, tile.left, 1f)
             assertEquals(cover.right - 20 * dp, tile.right, 1f)
+            // Every corner is equally round: the ground shows 8 dp in from it, the tile 14 dp in.
+            for ((inset, ground) in listOf(8 * dp to true, 14 * dp to false)) {
+                for (x in listOf(tile.left + inset, tile.right - inset)) {
+                    for (y in listOf(tile.top + inset, tile.bottom - inset)) {
+                        val colour = drawn[(x - cover.left).toInt(), (y - cover.top).toInt()]
+                        assertEquals("$x, $y", ground, colour == LightColorScheme.background)
+                    }
+                }
+            }
         }
     }
 
