@@ -11,7 +11,7 @@ use std::io::Read;
 
 use lofty::id3::v2::{upgrade_v2, upgrade_v3};
 
-use super::raw::ADVISORY_KEY;
+use super::raw::{ADVISORY_KEY, BPM_KEY};
 use super::read::TagsError;
 
 /// The frames of v2.4 that v2.3 has no place for; `lofty` drops them when it writes v2.3.
@@ -171,6 +171,16 @@ fn is_ours_body(body: &[u8], sylt: bool) -> bool {
 
 /// Whether a frame is the "explicit" mark's: a `TXXX` named `ITUNESADVISORY`, in any case.
 fn is_advisory(frame: &RawFrame<'_>) -> bool {
+    is_user_text(frame, ADVISORY_KEY)
+}
+
+/// Whether a frame holds a tempo: `TBPM`, or a `TXXX` named `BPM`, in any case.
+fn is_bpm(frame: &RawFrame<'_>) -> bool {
+    key(&frame.id) == "TBPM" || is_user_text(frame, BPM_KEY)
+}
+
+/// Whether a frame is a `TXXX` with this name (plain ASCII), in any case.
+fn is_user_text(frame: &RawFrame<'_>, wanted: &str) -> bool {
     if upgrade_v2(&frame.id).unwrap_or(&frame.id) != "TXXX" {
         return false;
     }
@@ -192,7 +202,7 @@ fn is_advisory(frame: &RawFrame<'_>) -> bool {
             .collect(),
         _ => return false,
     };
-    name.eq_ignore_ascii_case(ADVISORY_KEY.as_bytes())
+    name.eq_ignore_ascii_case(wanted.as_bytes())
 }
 
 /// The raw tag (header and body) without the "explicit" mark's frames, as long as it was: what
@@ -240,15 +250,18 @@ fn key(id: &str) -> String {
 }
 
 /// Frame keys and counts of a tag, the app's own `USLT` and (for an MP3) `SYLT` apart, and the
-/// "explicit" mark's frames when they may go. The merged keys count once, whatever the number of
-/// frames they stand for.
+/// frames that may go. The merged keys count once, whatever the number of frames they stand for.
 fn counts(frames: &[RawFrame<'_>], mp3: bool, goes: Goes) -> BTreeMap<String, usize> {
     let mut counts = BTreeMap::new();
     for frame in frames {
         let ours = match upgrade_v2(&frame.id).unwrap_or(&frame.id) {
             "USLT" => is_ours_body(frame.body, false),
             "SYLT" => mp3 && is_ours_body(frame.body, true),
-            _ => goes == Goes::Advisory && is_advisory(frame),
+            _ => match goes {
+                Goes::Nothing => false,
+                Goes::Advisory => is_advisory(frame),
+                Goes::Bpm => is_bpm(frame),
+            },
         };
         if ours {
             continue;
@@ -267,6 +280,8 @@ pub(super) enum Goes {
     Nothing,
     /// The "explicit" mark's.
     Advisory,
+    /// The tempo's, which the write replaces.
+    Bpm,
 }
 
 /// Compares the raw tag the file has with the raw tag that would replace it.

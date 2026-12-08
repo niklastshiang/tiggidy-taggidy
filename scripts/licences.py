@@ -150,7 +150,10 @@ def rust(packages: list[dict], linked: set[tuple[str, str]]) -> list[dict]:
         folder = Path(package["manifest_path"]).parent
         file = licence_file([path.name for path in folder.iterdir() if path.is_file()], licence)
         if file:
-            texts = [_clean((folder / file).read_text(encoding="utf-8"))]
+            # Apache-2.0, section 4 (d): a NOTICE goes along with the licence.
+            notice = [path.name for path in folder.iterdir() if path.name.lower() in ("notice", "notice.txt", "notice.md")]
+            carried = [file] + (sorted(notice) if licence == "Apache-2.0" else [])
+            texts = [_clean((folder / each).read_text(encoding="utf-8")) for each in carried]
         elif name in CRATE_TEXTS:
             texts = [_stored(CRATE_TEXTS[name])] if CRATE_TEXTS[name] else []
         else:

@@ -320,6 +320,7 @@ class SongIndexTest {
         index.put(full(1).copy(explicit = true))
         db.writableDatabase.execSQL("UPDATE song_index SET read_version = 2")
         db.writableDatabase.execSQL("ALTER TABLE song_index DROP COLUMN explicit")
+        db.writableDatabase.execSQL("DROP TABLE tempo")
         db.writableDatabase.version = 11
         db.close()
         db = QueueDatabase(context, name)

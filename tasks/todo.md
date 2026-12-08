@@ -90,6 +90,19 @@ is written here as it is done.
       bottom of the screen without a handle to drag: material3's own sheet is experimental.
 - [x] app-shell-51 (2026-12-08): the settings' row and its page. The clean-up belongs to the process, not
       to the page; the page looks through the index again when it comes to the front and at the end.
+- [x] tempo-2 (2026-12-08): `measure_tempo`, `tempo_fits`. The song is heard while it is decoded, not
+      kept in memory. `taktus` is pinned; its NOTICE goes along in the licences (`scripts/licences.py`).
+- [x] tags-18 (2026-12-08): `write_bpm`, `bpm_is_empty`. **For the owner:** the tempo of M4A files was
+      never read before (`lofty`'s generic tag leaves `tmpo` out), so such songs counted as without BPM.
+      A field with text that is no number ("120-130") is left alone by the job.
+- [x] library-21 (2026-12-08): the write's check reads the BPM back, else the copy goes back.
+- [x] tempo-3 (2026-12-08): `TempoMemory`, `QueueDatabase` version 13. It follows the file in the job, the
+      service, the owner's change, the clean-up and the undo, with one test over them.
+- [x] pipeline-18 (2026-12-08): `TempoStep` around the other extras. Songs are queued for their tempo only
+      with a charger; without one they count as work left, so that the run at the charger is planned. A
+      song the job leaves alone (failed, taken back) is not among them.
+- [x] app-shell-52 (2026-12-08): the BPM row. ÷2 and then ×2 gives an odd number back as it was (75, 38,
+      75). A measurement the file does not have, as after an undo, is offered too.
 
 ## Release 3: preparation (2026-12-08, `docs/release-checklist.md`)
 

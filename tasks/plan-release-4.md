@@ -91,14 +91,14 @@ before phase 5, and nothing else waits for it.
 - [x] tempo-1: the spike (SPEC-tempo, "The spike"), `spikes/tempo/RESULTS.md`; the method goes to the
       owner and into the spec. **Needs the owner's music and the Pixel 6.** The programs and the
       click tracks can be prepared without them. Size: L
-- [ ] tempo-2: `measure_tempo` and `tempo_fits` with the method chosen (2, 4). Size: M
-- [ ] tags-18: `write_bpm` for every format, a decimal value next to it replaced. Size: S
-- [ ] library-21: the write's check reads the BPM back. Size: S
-- [ ] tempo-3: the memory in `QueueDatabase` (a new version) and what clears it (10–12). Size: M
-- [ ] pipeline-18: the step in the job or the service, as the spike's timing says; only while
+- [x] tempo-2: `measure_tempo` and `tempo_fits` with the method chosen (2, 4). Size: M
+- [x] tags-18: `write_bpm` for every format, a decimal value next to it replaced. Size: S
+- [x] library-21: the write's check reads the BPM back. Size: S
+- [x] tempo-3: the memory in `QueueDatabase` (a new version) and what clears it (10–12). Size: M
+- [x] pipeline-18: the step in the job or the service, as the spike's timing says; only while
       plugged in; "Synchronise now"; undo and the app's own write; `fillable_items` adds `Bpm` in
       the same task, not before (1–3, 7–9, 13, 14). Size: L
-- [ ] app-shell-52: the BPM row with ×2 and ÷2, the deviation and "Use", its place in the write on
+- [x] app-shell-52: the BPM row with ×2 and ÷2, the deviation and "Use", its place in the write on
       leaving, the texts of 7 and 11 (5, 6). Size: M
 
 ### Phase 6: from the check of release 3 (owner, 2026-12-08)

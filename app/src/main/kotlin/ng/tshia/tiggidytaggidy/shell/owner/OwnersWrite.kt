@@ -5,11 +5,9 @@ import android.util.Log
 import java.io.IOException
 import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.cover.CoverArchive
-import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.FrontResult
 import ng.tshia.tiggidytaggidy.cover.Pictures
-import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
@@ -17,15 +15,21 @@ import ng.tshia.tiggidytaggidy.library.SongResult
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.library.songEdit
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.pipeline.extrasFollow
 
 /** What the owner changed in one visit to a song's view; a part that is null stays as it is. */
-data class OwnersChoice(val cover: Candidate? = null, val explicit: Boolean? = null)
+data class OwnersChoice(
+    val cover: Candidate? = null,
+    val explicit: Boolean? = null,
+    val bpm: UInt? = null,
+)
 
 /** A part of a song the owner changed. */
 enum class ChangedPart {
     COVER,
     MARKED_EXPLICIT,
     UNMARKED_EXPLICIT,
+    BPM,
 }
 
 /** Why a part was not written. */
@@ -52,8 +56,8 @@ data class OwnersResult(val written: List<ChangedPart>, val not: List<NotWritten
  * front, or the picture itself, made smaller when too large (SPEC-cover 6); the cover the song had
  * is kept as the one before the app (SPEC-cover 9), and the song's cover is then the owner's
  * ([CoverRecalled.KeptByOwner]), so the job leaves it alone until the file changes from outside or
- * Retry. A change of the mark alone says nothing about the cover. Blocking parts run on the
- * caller's dispatcher.
+ * Retry; so is the tempo's value ([rememberTempo], SPEC-tempo 6). A change of the mark alone says
+ * nothing about the cover. Blocking parts run on the caller's dispatcher.
  */
 class OwnersWrite(
     private val archive: CoverArchive,
@@ -61,6 +65,7 @@ class OwnersWrite(
     private val current: suspend (Song) -> ByteArray?,
     private val keepBefore: (Uri, ByteArray?) -> Unit,
     private val remember: (Uri, FileStamp, CoverRecalled) -> Unit,
+    private val rememberTempo: (Uri, FileStamp, UInt) -> Unit,
     /** Writes one song; its result and the stamp after the write, when there is one. */
     private val write: suspend (SongResult) -> Pair<WriteResult, FileStamp?>,
     /** Moves the memories to the stamp after the write ([memoriesFollow]). */
@@ -81,6 +86,7 @@ class OwnersWrite(
             choice.explicit?.let {
                 add(if (it) ChangedPart.MARKED_EXPLICIT else ChangedPart.UNMARKED_EXPLICIT)
             }
+            if (choice.bpm != null) add(ChangedPart.BPM)
         }
         if (parts.isEmpty()) {
             return if (missing.isEmpty()) null else OwnersResult(emptyList(), missing)
@@ -91,10 +97,19 @@ class OwnersWrite(
             Log.w(TAG, "the cover before cannot be kept, nothing is written: $e")
             return OwnersResult(emptyList(), missing + NotWritten(parts, NotWrittenWhy.NO_ROOM))
         }
-        val edit = songEdit(null, null, cover, choice.explicit)
+        val edit = songEdit(null, null, cover, choice.explicit, choice.bpm)
+        val wanted =
+            SongResult(
+                song,
+                stamp,
+                edit,
+                cover = cover,
+                explicit = choice.explicit,
+                bpm = choice.bpm,
+            )
         val (result, after) =
             try {
-                write(SongResult(song, stamp, edit, cover = cover, explicit = choice.explicit))
+                write(wanted)
             } catch (e: IOException) {
                 Log.w(TAG, "what the owner changed is not written: $e")
                 return OwnersResult(emptyList(), missing + NotWritten(parts, NotWrittenWhy.FAILED))
@@ -106,6 +121,7 @@ class OwnersWrite(
         after?.let {
             follow(song.uri, stamp, it)
             if (cover != null) remember(song.uri, it, CoverRecalled.KeptByOwner)
+            if (choice.bpm != null) rememberTempo(song.uri, it, choice.bpm)
         }
         return OwnersResult(parts, missing)
     }
@@ -142,6 +158,5 @@ class OwnersWrite(
 fun memoriesFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
     { song, before, after ->
         PipelineMemory(database).follow(song, before, after)
-        IdentityMemory(database).follow(song, before, after)
-        CoverMemory(database).follow(song, before, after)
+        extrasFollow(database)(song, before, after)
     }

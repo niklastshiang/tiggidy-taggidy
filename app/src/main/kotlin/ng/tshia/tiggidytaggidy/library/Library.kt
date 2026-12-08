@@ -63,6 +63,8 @@ class SongResult(
     val explicit: Boolean? = null,
     /** The lyrics [edit] puts in the place of the song's own; null: unchecked. */
     val replaced: ReplacedLyrics? = null,
+    /** The tempo [edit] writes; null: unchecked. */
+    val bpm: UInt? = null,
 )
 
 /** What became of one song of a batch. */
@@ -358,6 +360,7 @@ class MediaLibrary(
                     result.cover,
                     result.explicit,
                     result.replaced,
+                    result.bpm,
                 ) ->
                 try {
                     ticket.keepStep(result.song.uri, descriptor)?.let {

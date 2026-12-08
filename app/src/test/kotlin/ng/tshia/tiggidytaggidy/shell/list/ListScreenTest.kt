@@ -647,6 +647,22 @@ class ListScreenTest {
     }
 
     @Test
+    fun theDialogSaysThatTheBpmNeedsTheCharger() {
+        openSync(mainState().copy(progress = null))
+        compose
+            .onNodeWithText(
+                "The BPM is measured only while the phone is charging. Without the charger it is left out.",
+            )
+            .assertExists()
+    }
+
+    @Test
+    fun withTheBpmOffTheBarTheDialogDoesNotNameIt() {
+        openSync(mainState().copy(progress = null, bpmWanted = false))
+        compose.onAllNodesWithText("BPM is measured", substring = true).assertCountEquals(0)
+    }
+
+    @Test
     fun whenNothingIsMissingTheDialogHasNoSuchSentence() {
         openSync(mainState().copy(progress = null))
         compose.onAllNodesWithText("Nothing will be aligned", substring = true).assertCountEquals(0)
@@ -876,6 +892,19 @@ class ListScreenTest {
     fun theOwnersLineNamesEverythingThatChanged() {
         showNote(listOf(ChangedPart.COVER, ChangedPart.MARKED_EXPLICIT))
         compose.onNodeWithText("Gravity: cover changed, marked as explicit").assertExists()
+    }
+
+    @Test
+    fun theOwnersTempoIsNamedWrittenOrNot() {
+        showNote(
+            listOf(ChangedPart.BPM),
+            NotWritten(listOf(ChangedPart.BPM), NotWrittenWhy.GONE),
+        )
+        compose
+            .onNodeWithText(
+                "Gravity: BPM changed\nGravity: the BPM could not be written: the file is gone",
+            )
+            .assertExists()
     }
 
     @Test

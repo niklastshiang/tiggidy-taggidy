@@ -1,7 +1,8 @@
 # Spec: tempo — every song its BPM
 
 Status: approved by the owner on 2026-12-07 ("Ja, freigegeben"), with Claude's choices below.
-Nothing is built. Intent: `docs/intent/release-4.md`
+Built: tempo-1 to tempo-3, tags-18, library-21, pipeline-18 and app-shell-52 (2026-12-08); the steps on
+the Pixel 6 and the run over real files are open. Intent: `docs/intent/release-4.md`
 (confirmed by the owner on 2026-12-07). Release 4. **The method: `taktus`**, by
 the spike's own bar (below); its numbers are with the owner. The rules hold for every method.
 
@@ -95,14 +96,15 @@ nothing to load.
 ### What it provides
 
 ```rust
-pub fn measure_tempo(fd: i32, hint: Option<String>, …) -> Result<Option<f64>, TempoError>;
+pub fn measure_tempo(fd: i32) -> Result<Option<f64>, TempoError>;   // Unsupported, Damaged
 pub fn tempo_fits(file_bpm: u32, measured: f64) -> bool;
 // tags
 pub fn write_bpm(fd: i32, bpm: u32) -> Result<(), TagsError>;
+pub fn bpm_is_empty(fd: i32) -> Result<bool, TagsError>;            // no value, or 0 (rule 2)
 ```
 
-`None` is a song without a beat the method can find. What else `measure_tempo` takes (a model's
-folder, a token to cancel) follows from the spike.
+`None` is a song without a beat the method can find. The song is heard while it is decoded and not
+kept in memory, so an hour of music needs no more than a minute (decided while building, 2026-12-08).
 
 ## Rules
 
@@ -110,29 +112,39 @@ folder, a token to cancel) follows from the spike.
    existing ones only while "Also work on existing songs" is on.
 2. **Empty field** (no value, or 0): the most likely value is written, rounded to a whole number,
    also when the method is unsure (owner). A measurement below 40 or above 250 counts as none.
+   A field with text that is no number ("120-130") is not empty: the job leaves it alone, as
+   `identify` does with such a track number (decided while building, 2026-12-08).
 3. **Filled field:** measured too, never changed by the job (owner). The measurement is remembered.
 4. **Fits:** the file's value fits when it is within 4 % of the measurement, of half of it or of
    double of it (owner: half and double count as the same). Anything else is a deviation.
 5. **The song view:** the BPM row shows the file's value with ×2 and ÷2; a button whose result
    would lie below 20 or above 400 is off. With a deviation, a line below says "Measured:
-   <value>" with "Use <value>". The list shows no deviation.
+   <value>" with "Use <value>"; the same when the file has no value and the measurement is
+   remembered, as after an undo. The list shows no deviation.
 6. **The owner's change** (×2, ÷2, "Use") shows at once and is written on leaving the song view,
    together with everything else changed in that visit, as one write with one undo step
-   (SPEC-explicit 5). ×2 and then ÷2 writes nothing. From then on the value is the owner's: no
+   (SPEC-explicit 5). ×2 and then ÷2 writes nothing, nor does ÷2 and then ×2 on an odd number.
+   From then on the value is the owner's: no
    deviation is shown for it until the file changes from outside or Retry.
 7. **When:** only while the phone is plugged in (owner), read again before each song. "Synchronise
    now" measures too when the phone is plugged in; without the charger it leaves the BPM out, and
-   its dialog says so.
+   its dialog says so. Without the charger a song is not queued for its tempo; it counts as work
+   left, so that a run waits for the charger.
 8. **Where it runs:** in the background job when a 4-minute song takes at most 15 s on the small
    cores (the spike); then a song's lyrics, tags, cover and BPM of one run are one write. Otherwise
    in the foreground service, before the songs that wait for their alignment, and the service then
    also starts when only BPM is open, without the lyrics' models.
 9. **No network.** Only a model, if one is chosen, is downloaded, by the rules of SPEC-models
    (consent, pinned source and sum, unmetered network). Songs wait for it; nothing else does.
-10. **The memory:** per song and stamp: the measurement, "no tempo found", "cannot be decoded", or
-    "the owner's". A measured song is not measured again. Retry clears it.
-11. **Songs that cannot be measured:** Opus (the core does not decode it, SPEC-audio) and damaged
-    files keep their gap. The song view says "No tempo found" or "This format cannot be measured".
+10. **The memory:** per song and stamp: the measurement, "no tempo found" or "cannot be decoded", and
+    beside it the value the owner chose, which is "the owner's" as long as the file has that value:
+    after an undo the old value is no longer theirs and is compared again. A measured song is not
+    measured again; a value that could not be written in its run is written from the memory. Retry
+    clears it.
+11. **A tag that cannot be walked** is not filled: the song keeps its gap, and its other finds are
+    written. **Songs that cannot be measured:** Opus (the core does not decode it, SPEC-audio) and damaged
+    files keep their gap. The song view says "This format cannot be measured" for a format without a
+    decoder, and "No tempo found" for a damaged file as for a song without a beat.
     They are not tried again until the file changes or Retry.
 12. **One song never stops the others:** attempts are counted as in SPEC-pipeline.
 13. **Undo:** every write leaves a step. A song the owner took back is left alone (SPEC-undo 9).
@@ -145,10 +157,13 @@ folder, a token to cancel) follows from the spike.
 ### Changes to shipped modules (delta)
 
 - **`tags`:** `write_bpm`: `TBPM` in ID3v2, `tmpo` in MP4, `BPM` in Vorbis comments, always a whole
-  number. A decimal value next to it (MP4's `----:com.apple.iTunes:BPM`, a `BPM` with decimals) is
-  replaced, so that the file does not say two things. `fillable_items()` adds `Bpm`.
+  number. A decimal value next to it (MP4's `----:com.apple.iTunes:BPM`, a `BPM` with decimals, a
+  `TXXX:BPM`) is replaced, so that the file does not say two things. `fillable_items()` adds `Bpm`.
+  **Reading** changes too (found while building, 2026-12-08): `tmpo` was never read, because `lofty`'s
+  generic tag leaves out every MP4 atom that holds a number, so every M4A with a tempo counted as
+  without one; and the format's own tag decides before one in front of a FLAC stream.
 - **`library`:** the write's check reads the value back.
-- **`pipeline`:** the step of rule 8; the memory in `QueueDatabase` (a new version).
+- **`pipeline`:** the step of rule 8; the memory in `QueueDatabase` (version 13, a table `tempo`).
 - **`app-shell`:** the BPM row (5), the item "BPM" marked "the app fills it", the texts of 7 and 11
   in English and German. Drawn for the owner first.
 

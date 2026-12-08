@@ -114,11 +114,10 @@ class SongScreenTest {
         compose.onAllNodesWithContentDescription("Met").assertCountEquals(8)
         compose
             .onAllNodesWithContentDescription("Missing, cannot be filled in this version")
-            .assertCountEquals(2)
+            .assertCountEquals(1)
+        compose.onAllNodesWithContentDescription("Missing").assertCountEquals(1)
         compose
-            .onNodeWithContentDescription(
-                "9 of 11 · mood and BPM cannot be filled in this version yet",
-            )
+            .onNodeWithContentDescription("9 of 11 · mood cannot be filled in this version yet")
             .assertExists()
     }
 
@@ -210,7 +209,8 @@ class SongScreenTest {
         show(songState(missingLyrics(), Memory.Waiting("text")))
         compose.onNodeWithText("Waiting for alignment").assertExists()
         compose.onAllNodesWithText("Retry").assertCountEquals(0)
-        compose.onNodeWithContentDescription("Missing").assertExists()
+        // The lyrics and the BPM, which the app both fills.
+        compose.onAllNodesWithContentDescription("Missing").assertCountEquals(2)
     }
 
     @Test
@@ -356,7 +356,7 @@ class SongScreenTest {
         compose.onNodeWithText("Abtastrate").assertExists()
         compose.onNodeWithText("44,1 kHz").assertExists()
         compose.onNodeWithText("2 (Stereo)").assertExists()
-        compose.onNodeWithText("Stimmung und BPM", substring = true).assertExists()
+        compose.onNodeWithText("Stimmung lässt sich", substring = true).assertExists()
     }
 
     @Test

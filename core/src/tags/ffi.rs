@@ -5,9 +5,9 @@ use super::fd::duplicate;
 use super::lrc::{self, Lrc};
 use super::{
     BarItem, BarResult, BasicTags, LyricsState, SongDetails, SongTags, TagsError, TimedLine,
-    empty_basic_fields_of, read_cover_from, read_cover_to_replace_from, read_song_details_from,
-    read_tags_from, replace_synced_lyrics_to, write_basic_tags_to, write_cover_to,
-    write_explicit_to, write_plain_lyrics_to, write_synced_lyrics_to,
+    bpm_is_empty_of, empty_basic_fields_of, read_cover_from, read_cover_to_replace_from,
+    read_song_details_from, read_tags_from, replace_synced_lyrics_to, write_basic_tags_to,
+    write_bpm_to, write_cover_to, write_explicit_to, write_plain_lyrics_to, write_synced_lyrics_to,
 };
 
 /// Reads everything the index keeps about the song behind descriptor `fd` (SPEC-tags-bar); the
@@ -147,6 +147,27 @@ pub fn write_cover(fd: i32, cover: Vec<u8>) -> Result<(), TagsError> {
 #[uniffi::export]
 pub fn write_explicit(fd: i32, on: bool) -> Result<(), TagsError> {
     write_explicit_to(&mut duplicate(fd)?, on)
+}
+
+/// Whether the job may fill the tempo of the song behind descriptor `fd`: it has none, or 0.
+///
+/// # Errors
+///
+/// The errors of `duplicate` and `bpm_is_empty_of`.
+#[uniffi::export]
+pub fn bpm_is_empty(fd: i32) -> Result<bool, TagsError> {
+    bpm_is_empty_of(&mut duplicate(fd)?)
+}
+
+/// Writes the tempo of the song behind descriptor `fd`, in place of the one it has (SPEC-tempo).
+/// The descriptor must allow writing; the caller keeps it.
+///
+/// # Errors
+///
+/// The errors of `duplicate` and `write_bpm_to`.
+#[uniffi::export]
+pub fn write_bpm(fd: i32, bpm: u32) -> Result<(), TagsError> {
+    write_bpm_to(&mut duplicate(fd)?, bpm)
 }
 
 /// LRC text for `lines`.

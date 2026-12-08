@@ -253,6 +253,7 @@
     <string name="sync_no_models">Die Songtext-Modelle sind nicht heruntergeladen. Ohne sie geht keine Synchronisierung, nur die Suche nach neuen Songs und nach Songtexten, Tags und Covern läuft.</string>
     <string name="sync_no_battery">Nichts wird synchronisiert: Die Akkueinstellung „Uneingeschränkt“ fehlt.</string>
     <string name="sync_no_lyrics">Synchronisierte Songtexte sind in der Messlatte ausgeschaltet, deshalb läuft nur die Suche nach neuen Songs, ihren Tags und Covern.</string>
+    <string name="sync_bpm">BPM misst die App nur, während das Handy lädt. Ohne Ladegerät bleiben sie aus.</string>
     <string name="sync_running">Gerade werden Songs synchronisiert. Mit Abbrechen auf der Fortschrittskarte oder in der Benachrichtigung hörst du auf.</string>
     <string name="sync_start">Starten</string>
     <string name="dialog_close">Schließen</string>
@@ -388,6 +389,14 @@
     <string name="owners_change_explicit_on">als explizit markiert</string>
     <string name="owners_change_explicit_off">nicht mehr als explizit markiert</string>
     <string name="owners_change_not">%1$s: Die Änderungen konnten nicht geschrieben werden: %2$s</string>
+    <string name="owners_change_bpm">BPM geändert</string>
+    <string name="bpm_change_not">%1$s: Die BPM konnten nicht geschrieben werden: %2$s</string>
+    <string name="song_tempo_half">Halbieren: %1$d</string>
+    <string name="song_tempo_double">Verdoppeln: %1$d</string>
+    <string name="song_tempo_measured">Gemessen: %1$d</string>
+    <string name="song_tempo_use">%1$d übernehmen</string>
+    <string name="song_tempo_none">Kein Tempo gefunden</string>
+    <string name="song_tempo_unsupported">Dieses Format lässt sich nicht messen</string>
     <string name="explicit_change_not">%1$s: Die Markierung „Explizit“ konnte nicht geschrieben werden: %2$s</string>
     <string name="song_explicit">Explizit</string>
     <string name="song_used_on_leaving">Wird übernommen, wenn du die Ansicht verlässt</string>
@@ -439,6 +448,7 @@
     <string name="settings_sub_year">Die App ergänzt es, wenn es fehlt: das Jahr des Albums</string>
     <string name="settings_sub_cover">Quadratisch, %1$d px oder mehr · die App sucht, ersetzt und verkleinert es</string>
     <string name="settings_sub_subgenre">Genauer als „Electronic“ · nur angezeigt</string>
+    <string name="settings_sub_bpm">Wird am Ladegerät gemessen, wenn der Wert fehlt</string>
     <string name="settings_sub_lyrics">Wird gesucht oder auf dem Handy synchronisiert</string>
     <string name="settings_sub_quality">Niedrige Qualität erfüllt die Messlatte nicht</string>
     <string name="settings_cover_title">Cover-Qualität</string>

@@ -16,7 +16,11 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
+import ng.tshia.tiggidytaggidy.tempo.Heard
+import ng.tshia.tiggidytaggidy.tempo.TempoMemory
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -510,6 +514,27 @@ class LibraryWorkerTest {
         assertFalse(factory.workLeft(db))
         existingSongsStore(context).workOnExisting = true
         settingsStore(context).setOnBar(BarItem.SYNCED_LYRICS, false)
+        assertFalse(factory.workLeft(db))
+    }
+
+    @Test
+    fun aSongToMeasureIsWorkLeftForTheChargerWhileBpmIsWanted() {
+        val row = TestRows.complete(1).copy(origin = Origin.BACKLOG)
+        SongIndex(db).put(row)
+        val factory = LibraryWorkerFactory(context)
+        assertTrue(factory.workLeft(db))
+        existingSongsStore(context).workOnExisting = false
+        assertFalse(factory.workLeft(db))
+        existingSongsStore(context).workOnExisting = true
+        settingsStore(context).setOnBar(BarItem.BPM, false)
+        assertFalse(factory.workLeft(db))
+        settingsStore(context).setOnBar(BarItem.BPM, true)
+        // Taken back: the job leaves the song alone, so nothing waits for a charger.
+        PipelineMemory(db).rememberTakingBack(row.uri)
+        assertFalse(factory.workLeft(db))
+        PipelineMemory(db).forget(row.uri)
+        assertTrue(factory.workLeft(db))
+        TempoMemory(db).remember(row.uri, row.stamp, Heard.NoTempo)
         assertFalse(factory.workLeft(db))
     }
 

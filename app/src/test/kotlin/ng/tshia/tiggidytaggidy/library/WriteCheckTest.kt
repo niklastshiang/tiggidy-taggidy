@@ -196,6 +196,24 @@ class WriteCheckTest {
     }
 
     @Test
+    fun theTempoIsWrittenAndReadBackElseTheCopyGoesBack() {
+        for ((bytes, name) in listOf(silentMp3Bytes() to "a.mp3", minimalFlacBytes() to "a.flac")) {
+            val (outcome, song) =
+                write(bytes, name) { s, stamp ->
+                    SongResult(s, stamp, songEdit(null, null, null, bpm = 98u), bpm = 98u)
+                }
+            assertEquals(name, WriteResult.WRITTEN, outcome)
+            assertEquals(name, 98u, read(song) { readSongDetails(it) }.bpm)
+            val (other, untouched) =
+                write(bytes, name) { s, stamp ->
+                    SongResult(s, stamp, songEdit(null, null, null, bpm = 98u), bpm = 99u)
+                }
+            assertEquals(name, WriteResult.FAILED, other)
+            assertArrayEquals(name, bytes, untouched.readBytes())
+        }
+    }
+
+    @Test
     fun coverAndMarkGoInOneEdit() {
         val cover = png(600)
         val (outcome, song) =

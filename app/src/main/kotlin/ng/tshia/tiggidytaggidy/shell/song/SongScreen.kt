@@ -81,6 +81,8 @@ fun SongScreen(
     covOpened: Boolean = false,
     explicitChoice: Boolean? = null,
     onExplicit: (Boolean) -> Unit = {},
+    tempoChoice: TempoChoice? = null,
+    onTempo: (TempoChoice) -> Unit = {},
     cleanedUp: CleanedUp? = null,
     onCleanUp: (SongToClean) -> Unit = {},
 ) {
@@ -196,7 +198,7 @@ fun SongScreen(
             }
             if (state.facts.isNotEmpty()) FactsCard(state.facts)
             LyricsCard(state, onRetry, beingAligned, cleanedUp, onCleanUp)
-            TagsCard(state, explicitChoice, onExplicit)
+            TagsCard(state, explicitChoice, onExplicit, tempoChoice, onTempo)
             UndoCard(state.undoWrittenAt, undoResult, onTakeBack)
             QualityCard(state.quality)
             Spacer(Modifier.height(16.dp))

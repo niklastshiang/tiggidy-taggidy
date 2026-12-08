@@ -6,6 +6,7 @@ import android.util.Log
 import java.io.File
 import java.time.LocalDate
 import kotlin.coroutines.cancellation.CancellationException
+import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.readCoverToReplace
 import ng.tshia.tiggidytaggidy.cover.AlbumSongs
 import ng.tshia.tiggidytaggidy.cover.BeforeCovers
@@ -19,11 +20,62 @@ import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.MusicBrainzClient
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.identify.acoustIdLookUp
+import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
+import ng.tshia.tiggidytaggidy.tempo.TempoMemory
+
+/** The job's real [TempoStep] around [tagsAndCover], the plug state read for every song. */
+fun songExtras(context: Context, database: QueueDatabase, queue: SongQueue): TempoStep {
+    val others = tagsAndCover(context, database, queue)
+    return TempoStep(
+        others,
+        others::due,
+        tempoDue(context, database),
+        TempoMemory(database),
+        pluggedIn = { readPluggedIn(context) },
+    )
+}
+
+/** The songs whose tempo is still to be measured, by the index and the memories of [database]. */
+fun tempoDue(context: Context, database: QueueDatabase): TempoDue {
+    val memory = PipelineMemory(database)
+    return TempoDue(
+        TempoMemory(database),
+        SongIndex(database)::all,
+        leftAlone = { uri, stamp ->
+            memory.recall(uri, stamp) == Memory.Failed || memory.isTakenBack(uri, stamp)
+        },
+        bar = { settingsStore(context).barItems.toSet() },
+    )
+}
+
+/**
+ * A write of the app that is not the job's changed a file from one stamp to another: what
+ * `identify`, `cover` and `tempo` remember of the song goes along (SPEC-identify 8, SPEC-cover 11,
+ * SPEC-tempo 14).
+ */
+fun extrasFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
+    { song, before, after ->
+        IdentityMemory(database).follow(song, before, after)
+        CoverMemory(database).follow(song, before, after)
+        TempoMemory(database).follow(song, before, after)
+    }
+
+/**
+ * An undo changed a file from one stamp to another: what `identify` and `tempo` remember goes
+ * along. The cover's memory is of the cover that was taken back and stays behind on purpose
+ * (SPEC-cover 11).
+ */
+fun undoFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
+    { song, before, after ->
+        IdentityMemory(database).follow(song, before, after)
+        TempoMemory(database).follow(song, before, after)
+    }
 
 /**
  * The job's real [TagsAndCover]: MusicBrainz and the Cover Art Archive over HTTP, the memories in

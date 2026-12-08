@@ -919,6 +919,16 @@
    ]
   },
   {
+   "name": "taktus",
+   "version": "0.1.0",
+   "licence": "Apache-2.0",
+   "url": "https://github.com/shakibbinkabir/taktus",
+   "texts": [
+    "c71d239df91726fc.txt",
+    "5b34c79401eff859.txt"
+   ]
+  },
+  {
    "name": "tempfile",
    "version": "3.27.0",
    "licence": "MIT",

@@ -55,6 +55,7 @@ class OwnersWriteTest {
     private val written = mutableListOf<SongResult>()
     private var answer: WriteResult = WriteResult.WRITTEN
     private val followed = mutableListOf<Triple<Uri, FileStamp, FileStamp>>()
+    private val tempos = mutableListOf<Triple<Uri, FileStamp, UInt>>()
 
     private var asked = 0
 
@@ -73,6 +74,11 @@ class OwnersWriteTest {
                 kept += u to b
             },
             remember = { u, s, r -> remembered += Triple(u, s, r) },
+            rememberTempo = { u, s, bpm ->
+                // The memory has gone along by then, or its measurement would be lost.
+                assertEquals(1, followed.size)
+                tempos += Triple(u, s, bpm)
+            },
             write = {
                 if (writeFails) throw IOException("cannot be opened")
                 written += it
@@ -193,6 +199,31 @@ class OwnersWriteTest {
         assertEquals(0, asked)
         assertEquals(OwnersResult(listOf(ChangedPart.UNMARKED_EXPLICIT)), mark(false))
         assertEquals(false, written.last().explicit)
+    }
+
+    @Test
+    fun theTempoIsWrittenWithTheRestAndIsTheOwnersFromThen() {
+        val choice = OwnersChoice(explicit = true, bpm = 98u)
+        assertEquals(
+            OwnersResult(listOf(ChangedPart.MARKED_EXPLICIT, ChangedPart.BPM)),
+            runBlocking { owners.keep(song, stamp, choice) },
+        )
+        assertEquals(98u, written.single().bpm)
+        assertEquals(true, written.single().explicit)
+        assertEquals(listOf(Triple(uri, after, 98u)), tempos)
+    }
+
+    @Test
+    fun aTempoThatWasNotWrittenIsNotTheOwners() {
+        answer = WriteResult.FAILED
+        assertEquals(
+            OwnersResult(
+                emptyList(),
+                listOf(NotWritten(listOf(ChangedPart.BPM), NotWrittenWhy.FAILED)),
+            ),
+            runBlocking { owners.keep(song, stamp, OwnersChoice(bpm = 98u)) },
+        )
+        assertEquals(emptyList<Any>(), tempos)
     }
 
     @Test

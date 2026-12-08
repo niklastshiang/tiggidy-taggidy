@@ -248,7 +248,8 @@ class WriteGuard(
      * what was written: it opens; its codec, duration, sample rate and channels equal those of
      * before (when before could be read); its lyrics are [lyrics], each field given in [basic]
      * reads back as given, its chosen picture has the SHA-256 of [cover], it is marked as
-     * [explicit] or not, and its lyrics are the [replaced] ones ([null]: not compared).
+     * [explicit] or not, its lyrics are the [replaced] ones, and its tempo is [bpm] ([null]: not
+     * compared).
      */
     fun checks(
         ticket: Ticket,
@@ -258,6 +259,7 @@ class WriteGuard(
         cover: ByteArray? = null,
         explicit: Boolean? = null,
         replaced: ReplacedLyrics? = null,
+        bpm: UInt? = null,
     ): Boolean {
         val after =
             try {
@@ -289,6 +291,10 @@ class WriteGuard(
         }
         if (replaced != null && !holds(after.tags.lyrics, replaced)) {
             Log.w(TAG, "the lyrics read back are not the ones that came in place of the old")
+            return false
+        }
+        if (bpm != null && after.bpm != bpm) {
+            Log.w(TAG, "the tempo read back is not the one written")
             return false
         }
         return true

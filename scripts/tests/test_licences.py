@@ -75,6 +75,16 @@ class RustTest(unittest.TestCase):
         self.assertEqual(["MIT\nCopyright X\n"], found[0]["texts"])
         self.assertEqual("https://crates.io/crates/a", found[0]["url"])
 
+    def test_the_notice_of_an_apache_crate_goes_along(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "LICENSE").write_text("Text\n", encoding="utf-8")
+            (Path(folder) / "NOTICE").write_text("Made by X\n", encoding="utf-8")
+            package = self.package(folder, "a")
+            mit = licences.rust([package], {("a", "1.0.0")})
+            apache = licences.rust([{**package, "license": "Apache-2.0"}], {("a", "1.0.0")})
+        self.assertEqual(["Text\n"], mit[0]["texts"])
+        self.assertEqual(["Text\n", "Made by X\n"], apache[0]["texts"])
+
     def test_a_crate_not_linked_is_left_out(self):
         with tempfile.TemporaryDirectory() as folder:
             self.assertEqual([], licences.rust([self.package(folder, "a")], set()))

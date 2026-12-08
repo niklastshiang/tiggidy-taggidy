@@ -31,6 +31,20 @@ pub(super) const ADVISORY_KEY: &str = "ITUNESADVISORY";
 /// The MP4 atom of the "explicit" mark.
 pub(super) const RTNG: [u8; 4] = *b"rtng";
 
+/// The name of the tempo's field in Vorbis comments, and of a decimal one beside `TBPM` or `tmpo`.
+pub(super) const BPM_KEY: &str = "BPM";
+
+/// The MP4 atom of the tempo.
+pub(super) const TMPO: [u8; 4] = *b"tmpo";
+
+/// Whether an MP4 atom holds a tempo: `tmpo`, or a freeform item named `BPM` in any case.
+pub(super) fn is_bpm_atom(ident: &AtomIdent<'_>) -> bool {
+    match ident {
+        AtomIdent::Fourcc(name) => *name == TMPO,
+        AtomIdent::Freeform { name, .. } => name.eq_ignore_ascii_case(BPM_KEY),
+    }
+}
+
 /// FLAC's metadata block types this module counts.
 const VORBIS_COMMENT: u8 = 4;
 const FLAC_PICTURE: u8 = 6;

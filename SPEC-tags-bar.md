@@ -40,7 +40,8 @@ fn read_song_details(fd: i32) -> Result<SongDetails, TagsError>;   // one read f
 fn read_cover(fd: i32) -> Result<Option<Vec<u8>>, TagsError>;  // the chosen picture's bytes
 fn check_bar(details: &SongDetails, quality_met: bool, items: &[BarItem], cover_min_px: u32) -> BarResult;
 fn fillable_items() -> Vec<BarItem>;                           // SyncedLyrics; since release 3 also Title,
-                                                               // Artist, Album, Year, TrackNumber, Cover
+                                                               // Artist, Album, Year, TrackNumber, Cover;
+                                                               // since release 4 also Bpm
 ```
 
 `read_tags` stays for `pipeline`. `FileFacts` is defined here because `tags` reads it; `quality`

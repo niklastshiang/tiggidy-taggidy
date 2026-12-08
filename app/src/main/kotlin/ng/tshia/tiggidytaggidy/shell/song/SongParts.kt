@@ -131,9 +131,8 @@ private fun tagCells(state: SongState): List<TagCell> {
             BarItem.MOOD.label(),
             tags.mood?.takeIf { it.isNotBlank() },
             state.mark(BarItem.MOOD),
-            false,
+            true,
         ),
-        TagCell(BarItem.BPM.label(), tags.bpm?.toString(), state.mark(BarItem.BPM), false),
         TagCell(BarItem.COVER.label(), cover, state.mark(BarItem.COVER), true),
     )
 }
@@ -147,6 +146,8 @@ internal fun TagsCard(
     state: SongState,
     explicitChoice: Boolean? = null,
     onExplicit: (Boolean) -> Unit = {},
+    tempoChoice: TempoChoice? = null,
+    onTempo: (TempoChoice) -> Unit = {},
 ) {
     val cells = tagCells(state)
     val rows = mutableListOf<List<TagCell>>()
@@ -156,22 +157,30 @@ internal fun TagsCard(
         rows += if (alone) listOf(cells[i]) else listOf(cells[i], cells[i + 1])
         i += if (alone) 1 else 2
     }
-    // The mark stands before the cover, the last row (docs/drawings/release4/Song.dc.html).
-    if (state.writable) rows.add(rows.lastIndex, emptyList())
+    // The BPM and the mark stand before the cover, the last row
+    // (docs/drawings/release4/Song.dc.html).
+    val beforeCover = rows.lastIndex
+    val count = rows.size + if (state.writable) 2 else 1
     Column(
         Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp).fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         rows.forEachIndexed { index, row ->
-            val (top, bottom) = segmentedCorners(index, rows.size)
-            if (row.isEmpty()) {
-                ExplicitRow(
-                    state.explicit,
-                    explicitChoice ?: state.explicit,
-                    onExplicit,
-                    RoundedCornerShape(top, top, bottom, bottom),
-                )
-            } else if (row.size == 1) {
+            if (index == beforeCover) {
+                val inner = RoundedCornerShape(INNER)
+                TempoRow(state, tempoChoice, onTempo, inner)
+                if (state.writable) {
+                    ExplicitRow(
+                        state.explicit,
+                        explicitChoice ?: state.explicit,
+                        onExplicit,
+                        inner,
+                    )
+                }
+            }
+            val (top, bottom) =
+                segmentedCorners(if (index == beforeCover) count - 1 else index, count)
+            if (row.size == 1) {
                 TagCellView(
                     row[0],
                     Modifier.fillMaxWidth(),
@@ -279,7 +288,7 @@ private fun TagCellView(cell: TagCell, modifier: Modifier, shape: Shape) {
  * this version cannot. A screen reader hears what the mark said before.
  */
 @Composable
-private fun GapPill(fillable: Boolean) {
+internal fun GapPill(fillable: Boolean, modifier: Modifier = Modifier) {
     val own = LocalTiggidyColors.current
     val said =
         stringResource(
@@ -288,8 +297,8 @@ private fun GapPill(fillable: Boolean) {
     val shape = RoundedCornerShape(12.dp)
     Text(
         stringResource(R.string.song_gap),
-        (if (fillable) Modifier.background(own.onGapContainer, shape)
-            else Modifier.border(1.5.dp, own.onGapContainer, shape))
+        (if (fillable) modifier.background(own.onGapContainer, shape)
+            else modifier.border(1.5.dp, own.onGapContainer, shape))
             .padding(horizontal = 10.dp, vertical = 4.dp)
             .semantics { contentDescription = said },
         color = if (fillable) own.gapContainer else own.onGapContainer,

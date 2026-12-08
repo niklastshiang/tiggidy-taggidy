@@ -238,15 +238,30 @@ class SongController(
         marked.value = on
     }
 
+    private val tempo = MutableStateFlow<TempoChoice?>(null)
+
+    /** The tempo the owner chose in this visit; null while it is untouched. */
+    val tempoChoice: StateFlow<TempoChoice?> = tempo
+
+    /** ×2, ÷2 or "Use" was tapped; written on leaving, when it differs from the file then. */
+    fun setTempo(choice: TempoChoice) {
+        tempo.value = choice
+    }
+
     /**
      * The owner leaves the view (back to the list): the candidate shown, when it is not the file's
-     * cover, and the mark, when it is not the file's, are written, once and together. Not called
-     * when the app goes to the background.
+     * cover, and the mark and the tempo, when they are not the file's, are written, once and
+     * together. Not called when the app goes to the background.
      */
     fun leave() {
         if (left) return
         left = true
-        val choice = OwnersChoice(shown, marked.value.takeIf { it != built.value?.explicit })
+        val choice =
+            OwnersChoice(
+                shown,
+                marked.value.takeIf { it != built.value?.explicit },
+                tempo.value?.bpm?.takeIf { it != built.value?.tags?.bpm }?.toUInt(),
+            )
         if (choice != OwnersChoice()) keep(choice)
     }
 

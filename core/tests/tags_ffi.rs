@@ -7,9 +7,9 @@ use std::os::fd::AsRawFd;
 use std::path::PathBuf;
 
 use tiggidy_core::tags::ffi::{
-    check_bar, fillable_items, format_lrc, instrumental_lrc, lyrics_done, parse_lrc, read_cover,
-    read_song_details, read_tags, replace_synced_lyrics, write_basic_tags, write_cover,
-    write_explicit, write_plain_lyrics, write_synced_lyrics,
+    bpm_is_empty, check_bar, fillable_items, format_lrc, instrumental_lrc, lyrics_done, parse_lrc,
+    read_cover, read_song_details, read_tags, replace_synced_lyrics, write_basic_tags, write_bpm,
+    write_cover, write_explicit, write_plain_lyrics, write_synced_lyrics,
 };
 use tiggidy_core::tags::{BarItem, BasicTags, Codec, ItemState, LyricsState, TagsError, TimedLine};
 
@@ -182,6 +182,7 @@ fn the_bar_wrappers_answer_like_the_module() {
             BarItem::Year,
             BarItem::TrackNumber,
             BarItem::Cover,
+            BarItem::Bpm,
             BarItem::SyncedLyrics,
         ]
     );
@@ -243,6 +244,24 @@ fn write_explicit_then_read_song_details_round_trips() {
     write_explicit(rw.as_raw_fd(), false).expect("writes");
     assert!(!explicit());
     assert!(matches!(write_explicit(-1, true), Err(TagsError::Io(_))));
+}
+
+#[test]
+fn write_bpm_then_read_song_details_round_trips() {
+    let temp = Temp::new("bpm.flac", &support::flac());
+    let rw = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&temp.0)
+        .expect("opens");
+    assert_eq!(bpm_is_empty(rw.as_raw_fd()), Ok(true));
+    write_bpm(rw.as_raw_fd(), 98).expect("writes");
+    let ro = File::open(&temp.0).expect("opens");
+    let details = read_song_details(ro.as_raw_fd()).expect("reads");
+    assert_eq!(details.bpm, Some(98));
+    assert_eq!(bpm_is_empty(ro.as_raw_fd()), Ok(false));
+    assert!(matches!(write_bpm(-1, 98), Err(TagsError::Io(_))));
+    assert!(matches!(bpm_is_empty(-1), Err(TagsError::Io(_))));
 }
 
 #[test]

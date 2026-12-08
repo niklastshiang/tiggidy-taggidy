@@ -21,6 +21,9 @@ import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import ng.tshia.tiggidytaggidy.tempo.Heard
+import ng.tshia.tiggidytaggidy.tempo.TempoMemory
+import ng.tshia.tiggidytaggidy.tempo.TempoRecalled
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,6 +45,7 @@ class SongRetryTest {
     private lateinit var retry: SongRetry
     private lateinit var identities: IdentityMemory
     private lateinit var covers: CoverMemory
+    private lateinit var tempos: TempoMemory
 
     private val row = TestRows.bare(1, origin = Origin.BACKLOG)
     private val song = Song(row.uri, "Download/", row.displayName, "audio/mpeg", 180_000L, 1L)
@@ -56,7 +60,8 @@ class SongRetryTest {
         manager = WorkManager.getInstance(context)
         identities = IdentityMemory(db)
         covers = CoverMemory(db)
-        retry = SongRetry(memory, identities, covers, queue, LibraryScheduler(manager))
+        tempos = TempoMemory(db)
+        retry = SongRetry(memory, identities, covers, tempos, queue, LibraryScheduler(manager))
         queue.enqueue("external_primary", listOf(song), 1)
         queue.markDone(song)
     }
@@ -89,10 +94,13 @@ class SongRetryTest {
     }
 
     @Test
-    fun retryClearsWhatIdentifyAndCoverRememberToo() {
+    fun retryClearsWhatIdentifyCoverAndTempoRememberToo() {
         identities.remember(song.uri, row.stamp, Recalled.NotFound(2u, 20_000))
         covers.remember(song.uri, row.stamp, CoverRecalled.KeptByOwner)
+        tempos.remember(song.uri, row.stamp, Heard.Measured(98.0))
+        tempos.rememberOwners(song.uri, row.stamp, 196u)
         retry.retry(song)
+        assertEquals(TempoRecalled(), tempos.recall(song.uri, row.stamp))
         assertEquals(Recalled.New, identities.recall(song.uri, row.stamp))
         assertEquals(CoverRecalled.New, covers.recall(song.uri, row.stamp))
     }

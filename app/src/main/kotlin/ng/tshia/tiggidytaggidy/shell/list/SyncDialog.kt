@@ -23,8 +23,9 @@ import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
  * costs (how many songs wait, about 12 minutes each, also without the charger), that it stops at 20
  * % battery when the phone is not charging, and Start and Cancel. With no song waiting it says so
  * instead of a count; with the lyrics models missing it says that alignment needs them and only the
- * search and the lookups run. While an alignment already runs (the progress card is shown) there is
- * nothing to start: it says so and only closes.
+ * search and the lookups run; with BPM on the bar, that it is measured only with the charger
+ * (SPEC-tempo 7). While an alignment already runs (the progress card is shown) there is nothing to
+ * start: it says so and only closes.
  */
 @Composable
 internal fun SyncDialog(state: ListState, onStart: () -> Unit, onDismiss: () -> Unit) {
@@ -72,6 +73,7 @@ internal fun SyncDialog(state: ListState, onStart: () -> Unit, onDismiss: () -> 
                         Line(stringResource(R.string.sync_no_models))
                     }
                     if (!state.lyricsWanted) Line(stringResource(R.string.sync_no_lyrics))
+                    if (state.bpmWanted) Line(stringResource(R.string.sync_bpm))
                 }
             }
         },

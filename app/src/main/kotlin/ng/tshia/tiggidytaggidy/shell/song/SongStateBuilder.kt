@@ -19,6 +19,7 @@ import ng.tshia.tiggidytaggidy.shell.cleanup.songToClean
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.lyricsLine
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import ng.tshia.tiggidytaggidy.tempo.TempoRecalled
 
 /**
  * Builds a song's state from its index row alone (no second read of the tags, SPEC-app-shell, *The
@@ -34,6 +35,8 @@ class SongStateBuilder(
     private val identity: (Uri, FileStamp) -> Recalled = { _, _ -> Recalled.New },
     /** What `cover` remembers of the song as the file is. */
     private val cover: (Uri, FileStamp) -> CoverRecalled = { _, _ -> CoverRecalled.New },
+    /** What `tempo` remembers of the song as the file is. */
+    private val tempo: (Uri, FileStamp) -> TempoRecalled = { _, _ -> TempoRecalled() },
     private val recall: (Uri, FileStamp) -> Memory,
 ) {
 
@@ -119,6 +122,7 @@ class SongStateBuilder(
             explicit = row.explicit,
             writable = row.file.codec != Codec.OTHER,
             toClean = songToClean(row),
+            tempo = tempoView(row.bpm, tempo(row.uri, row.stamp)),
         )
     }
 

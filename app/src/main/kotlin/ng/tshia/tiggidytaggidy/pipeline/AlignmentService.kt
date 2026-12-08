@@ -17,8 +17,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.core.alignLyrics
-import ng.tshia.tiggidytaggidy.cover.CoverMemory
-import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
@@ -129,10 +127,8 @@ open class AlignmentService : Service() {
                         SongQueue(QueueDatabase.shared(this)),
                         writeGuard(this),
                     ),
-                ) { uri, before, after ->
-                    IdentityMemory(QueueDatabase.shared(this)).follow(uri, before, after)
-                    CoverMemory(QueueDatabase.shared(this)).follow(uri, before, after)
-                },
+                    extrasFollow(QueueDatabase.shared(this)),
+                ),
                 songIndexer(this),
             ),
             PipelineMemory(QueueDatabase.shared(this)),

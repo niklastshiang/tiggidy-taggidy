@@ -197,6 +197,56 @@ fn decode_up_to<R: Read + Seek + Send + Sync + 'static>(
     hint: Option<&str>,
     seconds: Option<u32>,
 ) -> Result<Source, AudioError> {
+    let mut samples: Vec<f32> = Vec::new();
+    let stream = decode_each(reader, hint, seconds, |chunk, _, _| {
+        samples.extend_from_slice(chunk);
+    })?;
+    if let Some(cap) = stream.cap {
+        samples.truncate(cap);
+    }
+    Ok(Source {
+        pcm: Pcm {
+            samples,
+            rate: stream.rate,
+            channels: stream.channels,
+        },
+        skipped_packets: stream.skipped_packets,
+        leading_offset_ms: stream.leading_offset_ms,
+    })
+}
+
+/// Decodes the whole song as [`decode_source`] does, but gives the samples to `sink` (with the rate
+/// and the channels) as they come and keeps none: a long song needs no more memory than a short
+/// one. Each call gets whole frames.
+///
+/// # Errors
+///
+/// As [`decode_source`].
+pub fn decode_to<R: Read + Seek + Send + Sync + 'static>(
+    reader: R,
+    hint: Option<&str>,
+    sink: impl FnMut(&[f32], u32, u16),
+) -> Result<(), AudioError> {
+    decode_each(reader, hint, None, sink).map(drop)
+}
+
+/// What [`decode_each`] says of the stream it decoded.
+struct Stream {
+    rate: u32,
+    channels: u16,
+    skipped_packets: u32,
+    leading_offset_ms: u32,
+    /// The samples of the seconds asked for; the last packet may have given more.
+    cap: Option<usize>,
+}
+
+/// Decodes the song packet by packet into `sink`, up to the first `seconds` when given.
+fn decode_each<R: Read + Seek + Send + Sync + 'static>(
+    reader: R,
+    hint: Option<&str>,
+    seconds: Option<u32>,
+    mut sink: impl FnMut(&[f32], u32, u16),
+) -> Result<Stream, AudioError> {
     let Opened {
         mut format,
         mut decoder,
@@ -208,7 +258,8 @@ fn decode_up_to<R: Read + Seek + Send + Sync + 'static>(
         ..
     } = open(reader, hint)?;
 
-    let mut samples: Vec<f32> = Vec::new();
+    let width = u16::try_from(channels).unwrap_or(u16::MAX);
+    let mut given = 0_usize;
     let mut chunk: Vec<f32> = Vec::new();
     let mut decoded_any = false;
     let mut skipped_packets = 0_u32;
@@ -222,7 +273,7 @@ fn decode_up_to<R: Read + Seek + Send + Sync + 'static>(
     });
     // Anything but the end of the stream ends decoding with what has been read so far.
     while let Ok(Some(packet)) = format.next_packet() {
-        if cap.is_some_and(|cap| samples.len() >= cap) {
+        if cap.is_some_and(|cap| given >= cap) {
             break;
         }
         if packet.track_id != track_id {
@@ -236,37 +287,37 @@ fn decode_up_to<R: Read + Seek + Send + Sync + 'static>(
                 skipped_packets +=
                     u32::try_from(missing.div_ceil(packet_frames.max(1))).unwrap_or(u32::MAX);
                 gap_left -= missing;
-                push_silence(&mut samples, missing, channels);
+                chunk.clear();
+                push_silence(&mut chunk, missing, channels);
+                given += chunk.len();
+                sink(&chunk, rate, width);
             }
         }
         expected_pts = Some(packet.pts.get().saturating_add(block));
         match decoder.decode(&packet) {
             Ok(buffer) if buffer.spec().channels().count() == channels => {
                 buffer.copy_to_vec_interleaved(&mut chunk);
-                samples.extend_from_slice(&chunk);
                 decoded_any = true;
             }
             Ok(_) | Err(Error::DecodeError(_) | Error::IoError(_)) => {
                 skipped_packets = skipped_packets.saturating_add(1);
-                push_silence(&mut samples, packet_frames, channels);
+                chunk.clear();
+                push_silence(&mut chunk, packet_frames, channels);
             }
             Err(_) => break,
         }
+        given += chunk.len();
+        sink(&chunk, rate, width);
     }
     if !decoded_any {
         return Err(AudioError::Empty);
     }
-    if let Some(cap) = cap {
-        samples.truncate(cap);
-    }
-    Ok(Source {
-        pcm: Pcm {
-            samples,
-            rate,
-            channels: u16::try_from(channels).unwrap_or(u16::MAX),
-        },
+    Ok(Stream {
+        rate,
+        channels: width,
         skipped_packets,
         leading_offset_ms,
+        cap,
     })
 }
 

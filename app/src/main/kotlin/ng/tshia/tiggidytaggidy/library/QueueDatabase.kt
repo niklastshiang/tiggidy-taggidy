@@ -15,7 +15,8 @@ import android.database.sqlite.SQLiteOpenHelper
  * release 2, finding 1) the `sha_before` and `sha_after` columns of `safety`: the checksums of the
  * file before and after the write, null in rows of older versions, version 11 (identify-8, cover-4)
  * the `identity` and `cover` tables: what `identify` found and `cover` did per song and file,
- * version 12 (app-shell-48) the `explicit` column of `song_index`.
+ * version 12 (app-shell-48) the `explicit` column of `song_index`, version 13 (tempo-3) the `tempo`
+ * table: what was measured per song and file, and the value the owner chose.
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -50,6 +51,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         createUndo(db)
         createIdentity(db)
         createCover(db)
+        createTempo(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -83,13 +85,31 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         if (oldVersion in 3..11) {
             db.execSQL("ALTER TABLE song_index ADD COLUMN explicit INTEGER NOT NULL DEFAULT 0")
         }
+        if (oldVersion < 13) createTempo(db)
     }
 
     /**
-     * What `identify` found per song, for the file as it was (SPEC-identify rule 8): `outcome` is
-     * `found` (with the identity as JSON in `identity`), `not_found` (with `misses` and `last_day`)
-     * or `unsure` (with its reason in `identity`).
+     * What `tempo` heard per song, for the file as it was (SPEC-tempo rule 10): `outcome` is
+     * `measured` (with the BPM in `measured`), `no_tempo`, `unsupported`, or `not_yet` for a song
+     * that has only `owners`, the value the owner chose.
      */
+    private fun createTempo(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE tempo (
+                uri TEXT PRIMARY KEY,
+                size INTEGER NOT NULL,
+                date_modified INTEGER NOT NULL,
+                generation_modified INTEGER NOT NULL,
+                outcome TEXT NOT NULL,
+                measured REAL,
+                owners INTEGER
+            )
+            """
+                .trimIndent(),
+        )
+    }
+
     /**
      * What `cover` did per song, for the file as it was (SPEC-cover rule 11): `outcome` is `done`
      * (`note`: the release of a wrong cover replaced), `none_found` (`misses`, `last_day`),
@@ -113,6 +133,11 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         )
     }
 
+    /**
+     * What `identify` found per song, for the file as it was (SPEC-identify rule 8): `outcome` is
+     * `found` (with the identity as JSON in `identity`), `not_found` (with `misses` and `last_day`)
+     * or `unsure` (with its reason in `identity`).
+     */
     private fun createIdentity(db: SQLiteDatabase) {
         db.execSQL(
             """
@@ -269,7 +294,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 12
+        private const val VERSION = 13
 
         @Volatile private var shared: QueueDatabase? = null
 

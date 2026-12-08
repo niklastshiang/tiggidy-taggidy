@@ -452,6 +452,14 @@ class ListStateBuilderTest {
         assertFalse(builder.build(input(songs, settings = noLyrics)).lyricsWanted)
     }
 
+    @Test
+    fun theStateSaysWhetherTheBpmIsOnTheBar() {
+        val songs = listOf(TestRows.bare(1))
+        assertTrue(builder.build(input(songs)).bpmWanted)
+        val noBpm = SettingsSnapshot(barItems = BarItem.entries - BarItem.BPM)
+        assertFalse(builder.build(input(songs, settings = noBpm)).bpmWanted)
+    }
+
     private fun missing(step: SetupStep) = StepStatus(step, false, Fix.AppSettings)
 
     @Test

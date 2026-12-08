@@ -25,7 +25,7 @@ use lofty::probe::Probe;
 use super::TimedLine;
 use super::guard::{self, Goes};
 use super::lrc::format_lrc;
-use super::raw::{self, ADVISORY_KEY, LYR, LYRICS_KEY, RTNG};
+use super::raw::{self, ADVISORY_KEY, BPM_KEY, LYR, LYRICS_KEY, RTNG};
 use super::read::{TagsError, lenient_options, parse_options};
 
 /// The language `SYLT` is written in: "undetermined".
@@ -320,9 +320,15 @@ pub(super) fn edit_fields<F: FileLike>(
     mp4: impl FnOnce(&mut Ilst) -> Result<(), TagsError>,
 ) -> Result<(), TagsError> {
     let mut had = raw::field_counts(file, file_type)?;
-    if goes == Goes::Advisory {
-        had.remove(ADVISORY_KEY);
-        had.remove(&raw::atom_key(&AtomIdent::Fourcc(RTNG)));
+    match goes {
+        Goes::Nothing => {}
+        Goes::Advisory => {
+            had.remove(ADVISORY_KEY);
+            had.remove(&raw::atom_key(&AtomIdent::Fourcc(RTNG)));
+        }
+        Goes::Bpm => {
+            had.remove(BPM_KEY);
+        }
     }
     rewind(file)?;
     let options = parse_options().implicit_conversions(false);
@@ -366,6 +372,11 @@ pub(super) fn edit_fields<F: FileLike>(
         _ => {
             let mut parsed = Mp4File::read_from(&mut *file, options).map_err(unreadable)?;
             let mut ilst = parsed.ilst().cloned().unwrap_or_default();
+            if goes == Goes::Bpm {
+                for atom in (&ilst).into_iter().filter(|a| raw::is_bpm_atom(a.ident())) {
+                    had.remove(&raw::atom_key(atom.ident()));
+                }
+            }
             mp4(&mut ilst)?;
             guard::missing(&had, &ilst_counts(&ilst))?;
             parsed.set_ilst(ilst);

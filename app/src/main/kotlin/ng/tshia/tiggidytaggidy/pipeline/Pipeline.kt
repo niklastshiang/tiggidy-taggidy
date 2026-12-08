@@ -46,8 +46,8 @@ fun interface Lookup {
  * tags it wrote. What a single song throws is caught for that song, and an attempt is counted in
  * the memory before the step that can fail (SPEC-pipeline, "One song never stops the others").
  * After the lyrics step (before it for a song without a title or an artist, which is then looked up
- * as what it was recognised as), [extras] (`identify` and `cover`) add the basic tags and the
- * cover; what a run found for a song is one write (SPEC-cover rule 8).
+ * as what it was recognised as), [extras] (`identify`, `cover` and `tempo`) add the basic tags, the
+ * cover and the BPM; what a run found for a song is one write (SPEC-cover rule 8).
  */
 class Pipeline(
     private val library: Library,
@@ -58,7 +58,7 @@ class Pipeline(
     private val decide: (SongFacts) -> Step = ::nextStep,
     private val lyricsWanted: () -> Boolean = { true },
     private val checkWanted: () -> Boolean = { false },
-    /** What `identify` and `cover` add to the song's write; null: lyrics only. */
+    /** What `identify`, `cover` and `tempo` add to the song's write; null: lyrics only. */
     private val extras: SongExtras? = null,
 ) : SongSink {
 
@@ -315,11 +315,12 @@ class Pipeline(
                     SongResult(
                         song,
                         stamp,
-                        songEdit(lines, found?.basic, found?.cover),
+                        songEdit(lines, found?.basic, found?.cover, bpm = found?.bpm),
                         lrc = lyrics.lrc,
                         lyrics = lines,
                         basic = found?.basic,
                         cover = found?.cover,
+                        bpm = found?.bpm,
                     ),
                 ),
             )

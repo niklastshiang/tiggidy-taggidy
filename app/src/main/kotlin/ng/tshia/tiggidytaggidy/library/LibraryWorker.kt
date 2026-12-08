@@ -15,7 +15,8 @@ import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.alignmentStep
-import ng.tshia.tiggidytaggidy.pipeline.tagsAndCover
+import ng.tshia.tiggidytaggidy.pipeline.songExtras
+import ng.tshia.tiggidytaggidy.pipeline.tempoDue
 import ng.tshia.tiggidytaggidy.shell.index.IndexRowListener
 import ng.tshia.tiggidytaggidy.shell.index.IndexingLibrary
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
@@ -129,7 +130,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     private val mediaSource by lazy { MediaStoreSource(context) }
     private val memory by lazy { PipelineMemory(database) }
     private val indexer by lazy { songIndexer(context) }
-    private val extras by lazy { tagsAndCover(context, database, queue) }
+    private val extras by lazy { songExtras(context, database, queue) }
     private val pipeline by lazy {
         val lrclib = LrclibClient(HttpLrclibHttp())
         Pipeline(
@@ -148,12 +149,15 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
 
     /**
      * Whether work is left that only a charger lets go on: queued songs the run could not hand
-     * over, or songs waiting for alignment or to check while lyrics are wanted ([workLeft]).
+     * over, songs waiting for alignment or to check while lyrics are wanted, or songs whose tempo
+     * is to be measured, which are queued only with a charger ([workLeft]).
      */
     internal fun workLeft(db: QueueDatabase = database): Boolean {
         val backlog = existingSongsStore(context).workOnExisting
         return workLeft(SongQueue(db), backlog) {
-            if (settingsStore(context).lyricsWanted) PipelineMemory(db).toAlign(backlog) else 0
+            val lyrics =
+                if (settingsStore(context).lyricsWanted) PipelineMemory(db).toAlign(backlog) else 0
+            if (lyrics > 0) lyrics else tempoDue(context, db).songs(backlog).size
         }
     }
 
@@ -201,8 +205,8 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
 
 /**
  * Whether songs are left for a run that has a charger: any song queued (new ones only without
- * [includeBacklog]), or [waitingForAlignment] songs, which `pipeline` counts (the songs waiting for
- * their lyrics and those to check).
+ * [includeBacklog]), or [waiting] songs, which `pipeline` counts (the songs waiting for their
+ * lyrics, those to check and those to measure).
  */
-fun workLeft(queue: SongQueue, includeBacklog: Boolean, waitingForAlignment: () -> Int): Boolean =
-    queue.next(1, includeBacklog).isNotEmpty() || waitingForAlignment() > 0
+fun workLeft(queue: SongQueue, includeBacklog: Boolean, waiting: () -> Int): Boolean =
+    queue.next(1, includeBacklog).isNotEmpty() || waiting() > 0

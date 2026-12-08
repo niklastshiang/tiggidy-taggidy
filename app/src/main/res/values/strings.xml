@@ -253,6 +253,7 @@
     <string name="sync_no_models">The lyrics models are not downloaded. Alignment needs them, so only the search for new songs and the lookups run.</string>
     <string name="sync_no_battery">Nothing will be aligned: the battery setting “Unrestricted” is missing.</string>
     <string name="sync_no_lyrics">Synced lyrics are switched off in the bar, so only the search for new songs, their tags and covers runs.</string>
+    <string name="sync_bpm">The BPM is measured only while the phone is charging. Without the charger it is left out.</string>
     <string name="sync_running">Songs are being aligned right now. Stop it with Cancel on the progress card or in the notification.</string>
     <string name="sync_start">Start</string>
     <string name="dialog_close">Close</string>
@@ -395,6 +396,14 @@
     <string name="owners_change_explicit_on">marked as explicit</string>
     <string name="owners_change_explicit_off">no longer marked as explicit</string>
     <string name="owners_change_not">%1$s: the changes could not be written: %2$s</string>
+    <string name="owners_change_bpm">BPM changed</string>
+    <string name="bpm_change_not">%1$s: the BPM could not be written: %2$s</string>
+    <string name="song_tempo_half">Half: %1$d</string>
+    <string name="song_tempo_double">Double: %1$d</string>
+    <string name="song_tempo_measured">Measured: %1$d</string>
+    <string name="song_tempo_use">Use %1$d</string>
+    <string name="song_tempo_none">No tempo found</string>
+    <string name="song_tempo_unsupported">This format cannot be measured</string>
     <string name="explicit_change_not">%1$s: the explicit mark could not be written: %2$s</string>
     <string name="song_explicit">Explicit</string>
     <string name="song_used_on_leaving">Used when you leave</string>
@@ -446,6 +455,7 @@
     <string name="settings_sub_year">The app fills it when it is empty: the album’s year</string>
     <string name="settings_sub_cover">Square, %1$d px or more · the app finds, replaces and shrinks it</string>
     <string name="settings_sub_subgenre">More exact than “Electronic” · shown only</string>
+    <string name="settings_sub_bpm">Measured while charging, when it is empty</string>
     <string name="settings_sub_lyrics">Looked up, or timed on the phone</string>
     <string name="settings_sub_quality">Low quality does not meet the bar</string>
     <string name="settings_cover_title">Cover quality</string>

@@ -135,6 +135,7 @@ class ListStateBuilder(
                         (song.origin == Origin.NEW || input.settings.workOnExisting)
                 } + if (input.settings.lyricsWanted) input.toCheck else 0,
             lyricsWanted = input.settings.lyricsWanted,
+            bpmWanted = BarItem.BPM in input.settings.barItems,
             emptyReason = emptyReason(input),
             storageShort = input.storageShort,
             lastRunSongs = input.lastRunSongs,

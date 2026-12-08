@@ -89,6 +89,8 @@ data class ListState(
     val waitingForAlignment: Int = 0,
     /** Whether synced lyrics are on the bar; without them nothing is looked up or aligned. */
     val lyricsWanted: Boolean = true,
+    /** Whether the BPM is on the bar: it is measured only with the charger (SPEC-tempo 7). */
+    val bpmWanted: Boolean = true,
     /** Set only when the index holds no song at all. */
     val emptyReason: EmptyReason? = null,
     /** The last write was refused for lack of room for the safety copy (library-15). */

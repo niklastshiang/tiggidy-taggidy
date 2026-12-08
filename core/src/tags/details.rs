@@ -5,11 +5,12 @@ use std::io::{Read, Seek, SeekFrom};
 
 use lofty::config::ParseOptions;
 use lofty::file::{AudioFile, FileType, TaggedFile, TaggedFileExt};
-use lofty::mp4::{Mp4Codec, Mp4File};
+use lofty::mp4::{AtomData, AtomIdent, Mp4Codec, Mp4File};
 use lofty::picture::{Picture, PictureInformation, PictureType};
 use lofty::tag::{Accessor, ItemKey};
 
 use super::explicit::explicit_of;
+use super::raw::TMPO;
 use super::read::{first_of, probe, song_tags, text_of};
 use super::{SongTags, TagsError};
 
@@ -76,7 +77,10 @@ pub struct FileFacts {
 pub fn read_song_details_from<R: Read + Seek>(reader: &mut R) -> Result<SongDetails, TagsError> {
     let file = probe(reader)?;
     let tags = song_tags(reader, &file);
-    let codec = codec_of(reader, &file);
+    let mp4 = (file.file_type() == FileType::Mp4)
+        .then(|| mp4_again(reader))
+        .flatten();
+    let codec = codec_of(&file, mp4.as_ref());
     let explicit = explicit_of(reader, &file);
     let properties = file.properties();
     Ok(SongDetails {
@@ -92,10 +96,19 @@ pub fn read_song_details_from<R: Read + Seek>(reader: &mut R) -> Result<SongDeta
             .find_map(Accessor::track),
         genre: first_of(&file, Accessor::genre),
         mood: text_of(&file, ItemKey::Mood),
-        bpm: bpm_of(
-            text_of(&file, ItemKey::IntegerBpm).as_deref(),
-            text_of(&file, ItemKey::Bpm).as_deref(),
-        ),
+        // The first tag that has a tempo decides, the format's own before the others: a value
+        // written there is the one read back, whatever a tag in front says.
+        bpm: mp4.as_ref().and_then(tmpo_of).or_else(|| {
+            file.primary_tag()
+                .into_iter()
+                .chain(file.tags())
+                .find_map(|tag| {
+                    bpm_of(
+                        tag.get_string(ItemKey::IntegerBpm),
+                        tag.get_string(ItemKey::Bpm),
+                    )
+                })
+        }),
         cover: chosen_cover(&file).map(cover_info),
         explicit,
         file: FileFacts {
@@ -190,28 +203,44 @@ fn cover_info(picture: &Picture) -> CoverInfo {
     }
 }
 
-/// The codec from the file type; for MP4 from the container's audio description.
-fn codec_of<R: Read + Seek>(reader: &mut R, file: &TaggedFile) -> Codec {
+/// The codec from the file type; for MP4 from the container's audio description ([`mp4_again`]).
+fn codec_of(file: &TaggedFile, mp4: Option<&Mp4File>) -> Codec {
     match file.file_type() {
         FileType::Mpeg => Codec::Mp3,
         FileType::Aac => Codec::Aac,
         FileType::Vorbis => Codec::Vorbis,
         FileType::Opus => Codec::Opus,
         FileType::Flac => Codec::Flac,
-        FileType::Mp4 => mp4_codec(reader),
+        FileType::Mp4 => mp4_codec(mp4),
         _ => Codec::Other,
     }
 }
 
-/// Reads the MP4 again for its codec, which the generic properties leave out. Any problem means
-/// `Other`: the file was read fine a moment ago.
-fn mp4_codec<R: Read + Seek>(reader: &mut R) -> Codec {
-    let codec = reader
-        .seek(SeekFrom::Start(0))
-        .ok()
-        .and_then(|_| Mp4File::read_from(reader, ParseOptions::new()).ok())
-        .and_then(|mp4| mp4.properties().codec());
-    match codec {
+/// Reads the MP4 again for what the generic properties and tags leave out: its codec, and `tmpo`,
+/// because `lofty` takes over no atom that holds a number. Any problem means "nothing": the file
+/// was read fine a moment ago.
+fn mp4_again<R: Read + Seek>(reader: &mut R) -> Option<Mp4File> {
+    reader.seek(SeekFrom::Start(0)).ok()?;
+    Mp4File::read_from(reader, ParseOptions::new()).ok()
+}
+
+/// The tempo in `tmpo`, whatever kind of number it is declared as; only a value above zero counts.
+fn tmpo_of(mp4: &Mp4File) -> Option<u32> {
+    let atom = mp4.ilst()?.get(&AtomIdent::Fourcc(TMPO))?;
+    atom.data()
+        .find_map(|data| match data {
+            AtomData::SignedInteger(number) => u32::try_from(*number).ok(),
+            AtomData::UnsignedInteger(number) => Some(*number),
+            AtomData::Unknown { data, .. } if data.len() <= 4 => {
+                Some(data.iter().fold(0, |n, &byte| n << 8 | u32::from(byte)))
+            }
+            _ => None,
+        })
+        .filter(|bpm| *bpm > 0)
+}
+
+fn mp4_codec(mp4: Option<&Mp4File>) -> Codec {
+    match mp4.and_then(|mp4| mp4.properties().codec()) {
         Some(Mp4Codec::AAC) => Codec::Aac,
         Some(Mp4Codec::ALAC) => Codec::Alac,
         Some(Mp4Codec::MP3) => Codec::Mp3,

@@ -24,6 +24,7 @@ internal val BarItem.subLine: Int
             BarItem.YEAR -> R.string.settings_sub_year
             BarItem.COVER -> R.string.settings_sub_cover
             BarItem.SUBGENRE -> R.string.settings_sub_subgenre
+            BarItem.BPM -> R.string.settings_sub_bpm
             BarItem.SYNCED_LYRICS -> R.string.settings_sub_lyrics
             BarItem.QUALITY -> R.string.settings_sub_quality
             else -> R.string.settings_sub_later
@@ -31,7 +32,7 @@ internal val BarItem.subLine: Int
 
 /**
  * Whether the item's sub-line says the app fills it (drawn in the primary colour): the basic tags
- * and the cover since release 3.
+ * and the cover since release 3, the BPM since release 4.
  */
 internal val BarItem.isFilled: Boolean
     get() =
@@ -43,6 +44,7 @@ internal val BarItem.isFilled: Boolean
                 BarItem.YEAR,
                 BarItem.TRACK_NUMBER,
                 BarItem.COVER,
+                BarItem.BPM,
             )
 
 /** The sub-line of [item]'s switch; the cover's names the minimum size [quality] asks for. */

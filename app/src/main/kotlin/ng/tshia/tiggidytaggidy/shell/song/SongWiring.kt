@@ -31,6 +31,7 @@ import ng.tshia.tiggidytaggidy.library.undoTaker
 import ng.tshia.tiggidytaggidy.library.writeGuard
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.pipeline.undoFollow
 import ng.tshia.tiggidytaggidy.shell.cleanup.cleanUpRun
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
@@ -42,6 +43,7 @@ import ng.tshia.tiggidytaggidy.shell.owner.memoriesFollow
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.shell.settings.snapshot
 import ng.tshia.tiggidytaggidy.shell.theme.coverHueOf
+import ng.tshia.tiggidytaggidy.tempo.TempoMemory
 
 /** One song's state holder on the real index, queue, memory and library. */
 fun songController(
@@ -61,6 +63,7 @@ fun songController(
             memory,
             IdentityMemory(database),
             CoverMemory(database),
+            TempoMemory(database),
             queue,
             LibraryScheduler(WorkManager.getInstance(app)),
         )
@@ -81,6 +84,7 @@ fun songController(
                 undoWrittenAt = { UndoSteps(database).newest(it)?.createdAt },
                 identity = IdentityMemory(database)::recall,
                 cover = CoverMemory(database)::recall,
+                tempo = TempoMemory(database)::recall,
                 recall = memory::recall,
             ),
         covers = LibraryCoverSource(MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))),
@@ -123,6 +127,7 @@ private fun keepOwnersChoice(app: Context, uri: Uri, choice: OwnersChoice) {
                 LibraryCoverSource(library)::cover,
                 BeforeCovers(File(app.filesDir, "covers/before"))::keep,
                 CoverMemory(database)::remember,
+                TempoMemory(database)::rememberOwners,
                 write = { result ->
                     val outcome = library.write(listOf(result))
                     (outcome.results[uri] ?: WriteResult.FAILED) to outcome.after[uri]
@@ -159,7 +164,7 @@ fun songUndo(context: Context): SongUndo {
     val memory = PipelineMemory(database)
     // The memory learns of the undo before the file changes (SPEC-undo, 9).
     val taker =
-        undoTaker(app, memory::rememberTakingBack, IdentityMemory(database)::follow) {
+        undoTaker(app, memory::rememberTakingBack, undoFollow(database)) {
             AlignmentProgress.now.value != null
         }
     val indexer = songIndexer(app)

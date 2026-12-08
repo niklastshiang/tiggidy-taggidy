@@ -138,4 +138,6 @@ data class SongState(
     val writable: Boolean = false,
     /** The credits and adverts in the song's lyrics; null: there are none (SPEC-lyrics-cleanup). */
     val toClean: SongToClean? = null,
+    /** What the tempo's measurement came to (SPEC-tempo 5 and 11). */
+    val tempo: TempoView = TempoView(),
 )

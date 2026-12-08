@@ -98,6 +98,7 @@ class BarCoreTest {
                 BarItem.YEAR,
                 BarItem.TRACK_NUMBER,
                 BarItem.COVER,
+                BarItem.BPM,
                 BarItem.SYNCED_LYRICS,
             ),
             items,

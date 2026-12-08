@@ -6,10 +6,10 @@ import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Song
 
 /**
- * What `identify` and `cover` add to a song's one write (SPEC-identify "pipeline", SPEC-cover rule
- * 8). The job asks in two steps: [read] while the song is open, [PendingExtras.find] after the
- * lyrics step (lyrics, then `Identifier`, then `Coverer`); [written] once the song's write went
- * through.
+ * What `identify`, `cover` and `tempo` add to a song's one write (SPEC-identify "pipeline",
+ * SPEC-cover rule 8, SPEC-tempo 8). The job asks in two steps: [read] while the song is open,
+ * [PendingExtras.find] after the lyrics step (lyrics, then `Identifier`, then `Coverer`); [written]
+ * once the song's write went through.
  */
 interface SongExtras {
     /** Whether any item of the bar is theirs to fill; read for every song. */
@@ -41,14 +41,15 @@ sealed interface ExtrasFound {
     data object Nothing : ExtrasFound
 
     /**
-     * Write [basic] and [cover] (either may be null); [replaced] names the release of a wrong
-     * cover; [album] are the album's other songs (SPEC-cover rule 4).
+     * Write [basic], [cover] and the tempo [bpm] (each may be null); [replaced] names the release
+     * of a wrong cover; [album] are the album's other songs (SPEC-cover rule 4).
      */
     class Write(
         val basic: BasicTags?,
         val cover: ByteArray?,
         val replaced: String?,
         val album: List<Uri>,
+        val bpm: UInt? = null,
     ) : ExtrasFound
 
     /** No answer now; the run stops handing over songs. */

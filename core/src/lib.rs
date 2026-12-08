@@ -8,6 +8,7 @@ pub mod models;
 pub mod pipeline;
 pub mod quality;
 pub mod tags;
+pub mod tempo;
 
 uniffi::setup_scaffolding!();
 
