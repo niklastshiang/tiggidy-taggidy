@@ -19,7 +19,14 @@ pub struct CleanUp { pub lines: Vec<TimedLine>, pub changes: Vec<LineChange> }
 pub struct LineChange { pub before: String, pub after: Option<String> }   // None: the line goes
 ```
 
-Pure; plain text goes through it as lines without a time.
+Pure; plain text goes through it as lines without a time:
+
+```rust
+pub fn clean_up_text(text: &str, title: Option<&str>, artist: Option<&str>) -> CleanText;
+pub struct CleanText { pub text: String, pub changes: Vec<LineChange> }
+```
+
+It keeps the line endings the text has; a text in which nothing goes comes back as it was.
 
 1. **The edge.** Most of these lines stand at the start or the end of the lyrics, and that is what
    tells "Written by Jane Doe" from a sung "written by the stars". The *edge* is the run of lines
@@ -48,8 +55,10 @@ Pure; plain text goes through it as lines without a time.
      "Lyrics provided by", "Lyrics powered by", "Lyrics licensed by", "Lyrics from" or
      "Songtext von"; at the start, "<number> Contributors … Lyrics";
    - the last line that has text: exactly "Embed", or a number and "Embed".
-   - LRC header lines in a text without times ("[ti:…]", "[ar:…]", "[by:…]"), found in three real
-     texts by lyrics-12 (owner, 2026-12-08: they go). Not built yet: lyrics-13, before pipeline-17.
+   - at the start of a text without times: the lines of an LRC header ("[ti:…]", "[ar:…]", "[by:…]"),
+     found in three real texts by lyrics-12 (owner, 2026-12-08: they go). Only the names the LRC format
+     knows count (ti, ar, al, au, lr, by, la, re, tool, ve, length, offset): "[Chorus: <name>]" has the
+     same form, is a section name and stays. With times `parse_lrc` has dropped the header already.
 4. **"Embed" stuck to a sung line:** when the last line that has text ends in an optional number
    and "Embed" without a space before it ("see you again12Embed"), that ending is cut and the line
    stays. This is the only change inside a line. A number that is a word of its own may be sung and
@@ -60,7 +69,7 @@ Pure; plain text goes through it as lines without a time.
    line before it. A line that is the title stays also when it reads like a credit or an advert. Section names keep the treatment they have: the alignment drops them
    (SPEC-lyrics, "Text for MMS").
 6. **In doubt, nothing.** When more than half of the lines with text would go, or none would be
-   left, the lyrics stay as they are.
+   left, or synced lyrics would keep no line with a time, the lyrics stay as they are.
 7. Cleaning twice gives the same as cleaning once.
 
 The first lists came from general knowledge. lyrics-12 ran them over the owner's 655 texts and
@@ -87,10 +96,16 @@ texts go, all of them credits, no sung line; the roles of the Chinese block came
     reads the index, which holds the lyrics, not the files. With nothing to do it says so. Songs
     the owner took back are left out here; their song view still offers the clean-up.
 13. **The write:** synced lyrics as today (the lyrics field, `SYLT` for MP3, the `.lrc` when it is
-    the app's); plain lyrics into the lyrics field as plain text, without an `.lrc`
-    (`write_plain_lyrics`, new in `tags`, for every format `write_synced_lyrics` takes). The file
-    is read again first: when its stamp is no longer the index's, the song is left out and
-    counted.
+    the app's); plain lyrics as plain text, without an `.lrc` (`write_plain_lyrics`, new in `tags`,
+    for every format `write_synced_lyrics` takes). The plain text is replaced **where it stands**:
+    every lyrics value that is the plain text `read_tags` gives (a `USLT` of any language, `LYRICS`,
+    `UNSYNCEDLYRICS`, `©lyr`) gets the new one and keeps its field, language and description; another
+    text next to it stays. Written into the app's own field only, the old text would still be the one
+    the app and other players read. Lyrics that stand only in a tag the app
+    does not write (an APE tag) are refused, and the song is counted. The app's `.lrc` is cleaned by
+    its own lines, because it may hold lines without a time that the file does not; where there is
+    none, none is created. The file is read again first: when its stamp is no longer the index's, the
+    song is left out and counted.
 14. **Undo:** one step per song. The clean-up of all songs counts as a run of its own (SPEC-undo
     5), so "Take back the last run" takes the whole clean-up back.
 15. **Not during work:** while a run of the job or the alignment service is at work, the two

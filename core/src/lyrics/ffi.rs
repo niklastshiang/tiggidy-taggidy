@@ -1,5 +1,5 @@
-//! `align_lyrics`, the function Kotlin calls through `UniFFI`: opens the song and the two models
-//! and hands them to `align::align_decoded`.
+//! The functions Kotlin calls through `UniFFI`: the clean-up, and `align_lyrics`, which opens
+//! the song and the two models and hands them to `align::align_decoded`.
 
 use std::io::Seek;
 use std::path::Path;
@@ -8,13 +8,14 @@ use std::sync::Arc;
 use super::align::{
     Aligned, CancelToken, LyricsError, MAX_SONG_MS, Passes, Progress, align_decoded_passes,
 };
+use super::clean::{self, CleanText, CleanUp};
 use super::text::clean_lines;
 use crate::audio::{Target, decode};
 use crate::models::ffi::ANDROID_LIBRARY;
 use crate::models::networks::{Demucs, Mms};
 use crate::models::{Settings, init_runtime};
 use crate::tags::fd::duplicate;
-use crate::tags::read_tags_from;
+use crate::tags::{TimedLine, read_tags_from};
 
 /// The file name of the separation model in the models directory.
 const DEMUCS_FILE: &str = "htdemucs.onnx";
@@ -121,4 +122,20 @@ pub fn align_lyrics(
         &**progress,
         cancel,
     )
+}
+
+/// `lines` without credits and adverts; see `clean::clean_up`. `title` and `artist` are blank when the
+/// song has none.
+#[uniffi::export]
+#[must_use]
+pub fn clean_up(lines: &[TimedLine], title: &str, artist: &str) -> CleanUp {
+    clean::clean_up(lines, Some(title), Some(artist))
+}
+
+/// `text`, lyrics without times, without credits and adverts; see `clean::clean_up_text`.
+/// `title` and `artist` as in `clean_up`.
+#[uniffi::export]
+#[must_use]
+pub fn clean_up_text(text: &str, title: &str, artist: &str) -> CleanText {
+    clean::clean_up_text(text, Some(title), Some(artist))
 }

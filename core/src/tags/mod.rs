@@ -9,6 +9,7 @@ pub(crate) mod fd;
 pub mod ffi;
 mod guard;
 pub mod lrc;
+mod plain;
 mod raw;
 mod read;
 mod write;
@@ -22,6 +23,7 @@ pub use details::{
     read_song_details_from,
 };
 pub use explicit::write_explicit_to;
+pub use plain::write_plain_lyrics_to;
 pub use read::{LyricsState, SongTags, TagsError, lyrics_done, read_tags_from};
 pub use write::write_synced_lyrics_to;
 

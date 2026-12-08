@@ -305,6 +305,41 @@ class PipelineTest {
         assertEquals(Memory.Waiting("own words"), remembered())
     }
 
+    private val sung =
+        listOf("a lamp", "a boat", "the water").mapIndexed { i, text ->
+            TimedLine((i + 2).toUInt() * 1_000u, text)
+        }
+    private val credit = TimedLine(1_000u, "Written by Jane Doe")
+
+    @Test
+    fun lrclibsSyncedLyricsAreWrittenAndCheckedWithoutTheirCredits() {
+        queueTheSong()
+        checkWanted = true
+        lrclib.answer = LookupResult.Answer(Found.Synced(listOf(credit) + sung))
+        assertEquals(SinkResult.DONE, process())
+        val written = library.batches.single().single()
+        assertEquals(sung, written.lyrics)
+        assertEquals(formatLrc(sung), written.lrc)
+        // What is checked on the phone is what was written (SPEC-lyrics-cleanup 10).
+        assertEquals(sung, memory.checks().single().lines)
+    }
+
+    @Test
+    fun lrclibsPlainLyricsWaitForTheirAlignmentWithoutTheirCredits() {
+        lrclib.answer = LookupResult.Answer(Found.Plain("Title\nMixed by X\none\ntwo\nthree"))
+        assertEquals(SinkResult.SKIPPED, process())
+        // The title is the song's own, so it stays, and the credit behind it is found.
+        assertEquals(Memory.Waiting("Title\none\ntwo\nthree"), remembered())
+    }
+
+    @Test
+    fun theSongsOwnTextIsNotCleanedWithoutATap() {
+        val own = "one\ntwo\nthree\nMixed by X"
+        tags = tags(plain = own)
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.Waiting(own), remembered())
+    }
+
     @Test
     fun aWaitingSongIsNotLookedUpAgain() {
         memory.remember(song.uri, STAMP, Memory.Waiting("kept"))

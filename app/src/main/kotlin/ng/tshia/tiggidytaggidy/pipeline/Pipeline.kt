@@ -4,12 +4,15 @@ import android.util.Log
 import java.time.LocalDate
 import kotlin.coroutines.cancellation.CancellationException
 import ng.tshia.tiggidytaggidy.core.BasicTags
+import ng.tshia.tiggidytaggidy.core.Found
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.SongFacts
 import ng.tshia.tiggidytaggidy.core.SongTags
 import ng.tshia.tiggidytaggidy.core.Step
 import ng.tshia.tiggidytaggidy.core.TagsException
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.cleanUp
+import ng.tshia.tiggidytaggidy.core.cleanUpText
 import ng.tshia.tiggidytaggidy.core.formatLrc
 import ng.tshia.tiggidytaggidy.core.instrumentalLrc
 import ng.tshia.tiggidytaggidy.core.lyricsDone
@@ -163,7 +166,7 @@ class Pipeline(
                     val answer =
                         lrclib.lookup(tags.title, tags.artist, tags.album, tags.durationMs.toLong())
                 ) {
-                    is LookupResult.Answer -> facts.copy(lookup = answer.found)
+                    is LookupResult.Answer -> facts.copy(lookup = cleaned(answer.found, tags))
                     LookupResult.NoQuery -> facts.copy(canAsk = false)
                     is LookupResult.TryLater -> {
                         Log.i(TAG, "LRCLIB: try later (${answer.reason}): ${song.displayName}")
@@ -173,6 +176,22 @@ class Pipeline(
             step = decide(facts)
         }
         return carryOut(song, stamp, remembered, step)
+    }
+
+    /**
+     * What LRCLIB gave without credits and adverts (SPEC-lyrics-cleanup 8): before it is written,
+     * or kept for its alignment. The song's own text is cleaned only when the owner asks for it
+     * (9).
+     */
+    private fun cleaned(found: Found, tags: SongTags): Found {
+        val title = tags.title.orEmpty()
+        val artist = tags.artist.orEmpty()
+        return when (found) {
+            is Found.Synced -> Found.Synced(cleanUp(found.lines, title, artist).lines)
+            is Found.Plain -> Found.Plain(cleanUpText(found.text, title, artist).text)
+            Found.Instrumental,
+            Found.NotFound -> found
+        }
     }
 
     /**

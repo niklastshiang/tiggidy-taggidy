@@ -71,6 +71,14 @@ is written here as it is done.
       background job, without a model. Not done: the two songs every candidate contradicts were
       not tapped by hand; they count as wrong. Two questions for the owner in SPEC-tempo, "The
       method".
+- [x] lyrics-13 (2026-12-08): an LRC header goes from the start of a text without times. Only the names
+      the LRC format knows count: "[Chorus: <name>]" has the same form. `clean_up_text` takes a text
+      and keeps its line endings. Added to rule 6: synced lyrics never lose their last time.
+- [x] tags-17 (2026-12-08): `write_plain_lyrics` replaces the text where it stands (SPEC-lyrics-cleanup
+      13): written into the app's own field only, the text of a `USLT` in "eng" or of `UNSYNCEDLYRICS`
+      would still be the one that is read, and the song would be offered again for ever.
+- [x] pipeline-16 (2026-12-08): LRCLIB's lyrics are cleaned before they are written or kept for their
+      alignment; the check on the phone gets the lines that were written.
 
 ## Release 3: preparation (2026-12-08, `docs/release-checklist.md`)
 
@@ -85,7 +93,7 @@ is written here as it is done.
 - [x] Opus on the phone (2026-12-08, three files, the audio packets the same in all): a 500 px cover
       replaced, a missing cover and album filled, a 4000 px cover made smaller with the back cover
       untouched; all three taken back byte for byte.
-- [ ] **Release 4** (owner, 2026-12-08: yes to the proposal). Seen there, not new in release 3: LRCLIB marks some sung songs as
+- [x] **Release 4** (owner, 2026-12-08: yes to the proposal; lyrics-14, 2026-12-08). Seen there, not new in release 3: LRCLIB marks some sung songs as
       instrumental (every record of "We Made It" within 2 s of the file's length), and the app writes
       the marker. Proposed: an instrumental record of the search counts only when no record of the
       answer has lyrics, whatever its length.
@@ -134,7 +142,9 @@ is written here as it is done.
 - [ ] Left open from the review:
       8. Year, track number and cover can come from another album than the one the album tag names,
          when MusicBrainz does not know that album. **Release 4** (owner, 2026-12-08: yes): no
-         release then, so only title and artist.
+         release then, so only title and artist. Done (identify-12, 2026-12-08). To be counted over
+         real songs before the release: tags like "Song - Single" or "Album (Deluxe)", which
+         MusicBrainz writes without the addition, now get no year and no cover either.
       11. The song view keeps the colours of the old cover after a new one was written.
       12. A wrong cover is replaced from the archive only, never from the album's other songs (the
           spec says so now).

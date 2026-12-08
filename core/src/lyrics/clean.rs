@@ -5,7 +5,7 @@ use crate::identify::text::normalise;
 use crate::tags::TimedLine;
 
 /// Lyrics without credits and adverts, and what was changed for that.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct CleanUp {
     /// The lines left, in their order and with their times.
     pub lines: Vec<TimedLine>,
@@ -14,11 +14,20 @@ pub struct CleanUp {
 }
 
 /// A line of the lyrics that changes.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct LineChange {
     pub before: String,
     /// `None`: the line goes.
     pub after: Option<String>,
+}
+
+/// A text without times, without credits and adverts, and what was changed for that.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct CleanText {
+    /// The text left, with the line endings it had.
+    pub text: String,
+    /// As `CleanUp::changes`.
+    pub changes: Vec<LineChange>,
 }
 
 /// What can stand before "by".
@@ -95,6 +104,11 @@ const ROLES: [&str; 45] = [
     "主人声",
 ];
 
+/// The names of an LRC header's lines. "[Chorus: …]" has the same form and is none.
+const HEADERS: [&str; 12] = [
+    "ti", "ar", "al", "au", "lr", "by", "la", "re", "tool", "ve", "length", "offset",
+];
+
 /// How a line that names where the lyrics are from starts.
 const SOURCES: [&str; 5] = [
     "lyrics provided by",
@@ -136,13 +150,14 @@ struct Names {
 /// A line on its way: its place in the song and its text as far as it was cut.
 struct Left<'a> {
     at: usize,
+    timed: bool,
     text: &'a str,
 }
 
 /// `lines` without credits at the start and the end and without adverts. `title` and `artist` are
 /// the song's: a line that is the title, or has both, stays.
 ///
-/// When more than half of the lines with text would go, nothing changes.
+/// When more than half of the lines with text would go, or every line with a time, nothing changes.
 #[must_use]
 pub fn clean_up(lines: &[TimedLine], title: Option<&str>, artist: Option<&str>) -> CleanUp {
     let names = Names {
@@ -154,6 +169,7 @@ pub fn clean_up(lines: &[TimedLine], title: Option<&str>, artist: Option<&str>) 
         .enumerate()
         .map(|(at, line)| Left {
             at,
+            timed: line.start_ms.is_some(),
             text: &line.text,
         })
         .collect();
@@ -162,7 +178,8 @@ pub fn clean_up(lines: &[TimedLine], title: Option<&str>, artist: Option<&str>) 
 
     let with_text = lines.iter().filter(|l| !l.text.trim().is_empty()).count();
     let still = left.iter().filter(|l| !l.text.trim().is_empty()).count();
-    if still * 2 < with_text {
+    let was_timed = lines.iter().any(|l| l.start_ms.is_some());
+    if still * 2 < with_text || (was_timed && !left.iter().any(|l| l.timed)) {
         return CleanUp {
             lines: lines.to_vec(),
             changes: Vec::new(),
@@ -191,10 +208,50 @@ pub fn clean_up(lines: &[TimedLine], title: Option<&str>, artist: Option<&str>) 
     }
 }
 
+/// `clean_up` for a text without times. Line endings stay as they are; a text in which nothing goes
+/// comes back as it was.
+#[must_use]
+pub fn clean_up_text(text: &str, title: Option<&str>, artist: Option<&str>) -> CleanText {
+    // A carriage return before a line feed stays with its line; alone it ends one, as old programs
+    // wrote it.
+    let end = if text.contains('\r') && !text.contains('\n') {
+        "\r"
+    } else {
+        "\n"
+    };
+    let lines: Vec<TimedLine> = text
+        .split(end)
+        .map(|line| TimedLine {
+            start_ms: None,
+            text: line.to_owned(),
+        })
+        .collect();
+    let CleanUp { lines, mut changes } = clean_up(&lines, title, artist);
+    for change in &mut changes {
+        let shown = change.before.trim_end_matches('\r').len();
+        change.before.truncate(shown);
+    }
+    let left: Vec<String> = lines.into_iter().map(|line| line.text).collect();
+    CleanText {
+        text: left.join(end),
+        changes,
+    }
+}
+
 /// Takes out of `left` what can be seen to go; whether anything changed.
 fn pass(left: &mut Vec<Left>, names: &Names) -> bool {
     let cut = cut_embed(left, names);
-    let kinds: Vec<Kind> = left.iter().map(|l| names.kind(l.text)).collect();
+    let untimed = !left.iter().any(|l| l.timed);
+    let kinds: Vec<Kind> = left
+        .iter()
+        .map(|l| {
+            if untimed && is_header(l.text) {
+                Kind::Start
+            } else {
+                names.kind(l.text)
+            }
+        })
+        .collect();
     let at_start = kinds.iter().take_while(|&&kind| kind != Kind::Other);
     let at_end = kinds
         .iter()
@@ -316,6 +373,15 @@ fn words(text: Option<&str>) -> Vec<String> {
         .split_whitespace()
         .map(str::to_owned)
         .collect()
+}
+
+/// "[ti:…]" and its like: a line of an LRC header.
+fn is_header(line: &str) -> bool {
+    line.trim()
+        .strip_prefix('[')
+        .and_then(|rest| rest.strip_suffix(']'))
+        .and_then(|inner| inner.split_once(':'))
+        .is_some_and(|(name, _)| HEADERS.iter().any(|h| h.eq_ignore_ascii_case(name)))
 }
 
 /// "12 contributors … lyrics", the first line of a copied page.

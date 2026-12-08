@@ -69,10 +69,10 @@ before phase 5, and nothing else waits for it.
 - [x] lyrics-12: `clean_up` over real lyrics, every line that would go read by hand, the lists
       corrected in the spec, the numbers recorded; no lyrics in the repository. **Needs the
       owner's music.** Nothing below is wired before it. Size: S
-- [ ] lyrics-13: LRC header lines go from texts without times (SPEC-lyrics-cleanup 3; owner,
+- [x] lyrics-13: LRC header lines go from texts without times (SPEC-lyrics-cleanup 3; owner,
       2026-12-08). Before pipeline-17. Size: S
-- [ ] tags-17: `write_plain_lyrics` for every format. Size: S
-- [ ] pipeline-16: LRCLIB's lyrics cleaned before writing and aligning, the check on the cleaned
+- [x] tags-17: `write_plain_lyrics` for every format. Size: S
+- [x] pipeline-16: LRCLIB's lyrics cleaned before writing and aligning, the check on the cleaned
       lines (8–10). Size: S
 - [ ] pipeline-17: the clean-up's write: the stamp read again, one step per song, a run of its own,
       not during other work, waiting texts and checks replaced, the next run leaves the song alone
@@ -98,6 +98,12 @@ before phase 5, and nothing else waits for it.
       the same task, not before (1–3, 7–9, 13, 14). Size: L
 - [ ] app-shell-52: the BPM row with ×2 and ÷2, the deviation and "Use", its place in the write on
       leaving, the texts of 7 and 11 (5, 6). Size: M
+
+### Phase 6: from the check of release 3 (owner, 2026-12-08)
+- [x] lyrics-14: an instrumental record of LRCLIB's search counts only when no record of the answer has
+      lyrics (SPEC-lyrics, "Lookup"). Size: S
+- [x] identify-12: an album tag no release has gives the song no release (SPEC-identify 3). Size: S
+- [ ] `lofty` 0.26.0 (ADR 0003), its own commit, with the checks over real files. Size: M
 
 ### Checkpoint: Complete
 - [ ] Real files (CLAUDE.md, "Files from elsewhere"): the three new writes and their undo over the

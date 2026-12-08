@@ -1,7 +1,8 @@
 //! Credits and adverts go, sung lines stay (SPEC-lyrics-cleanup 1 to 7). Every text here is made up.
 
 use proptest::prelude::*;
-use tiggidy_core::lyrics::clean::{CleanUp, LineChange, clean_up};
+use tiggidy_core::lyrics::clean::{CleanUp, LineChange, clean_up, clean_up_text};
+use tiggidy_core::lyrics::ffi;
 use tiggidy_core::tags::TimedLine;
 
 fn lines(texts: &[&str]) -> Vec<TimedLine> {
@@ -458,6 +459,148 @@ fn the_changes_name_every_line_with_text_that_goes_in_order() {
     assert_eq!(result.lines[1].start_ms, Some(2000));
 }
 
+fn untimed(texts: &[&str]) -> Vec<TimedLine> {
+    texts
+        .iter()
+        .map(|text| TimedLine {
+            start_ms: None,
+            text: (*text).to_owned(),
+        })
+        .collect()
+}
+
+fn cleaned_untimed(texts: &[&str]) -> Vec<String> {
+    texts_of(&clean_up(
+        &untimed(texts),
+        Some("Paper Moon"),
+        Some("The Lanterns"),
+    ))
+}
+
+#[test]
+fn an_lrc_header_goes_at_the_start_of_a_text_without_times() {
+    for header in [
+        "[ti:Paper Moon]",
+        "[ar:The Lanterns]",
+        "[ti:The Lanterns - Paper Moon]",
+        "[al:Somewhere]",
+        "[au:Jane Doe]",
+        "[lr:Jane Doe]",
+        "[by:some program (source: somewhere)]",
+        "[la:en]",
+        "[re:some editor]",
+        "[tool:some editor]",
+        "[ve:1.0]",
+        "[length:03:12]",
+        "[offset:+120]",
+        "[TI: Paper Moon]",
+        "  [by:]  ",
+    ] {
+        let before = [&[header], &SUNG[..]].concat();
+        assert_eq!(cleaned_untimed(&before), SUNG, "{header}");
+        // In the middle or at the end it is no header, and with times the parser took it out.
+        let middle = [&SUNG[..2], &[header], &SUNG[2..]].concat();
+        assert_eq!(cleaned_untimed(&middle), middle, "{header}");
+        let after = [&SUNG[..], &[header]].concat();
+        assert_eq!(cleaned_untimed(&after), after, "{header}");
+    }
+    let timed = [&["[by:some program]"], &SUNG[..]].concat();
+    assert_eq!(cleaned(&timed), timed);
+}
+
+#[test]
+fn a_header_with_credits_and_empty_lines_behind_it_goes_as_one() {
+    let texts = [
+        &["[ti:Paper Moon]", "[by:x]", "", "Written by Jane Doe", ""],
+        &SUNG[..],
+    ]
+    .concat();
+    assert_eq!(cleaned_untimed(&texts), [&[""], &SUNG[..]].concat());
+}
+
+#[test]
+fn section_names_with_a_colon_are_no_header() {
+    for section in [
+        "[Chorus: Jane Doe]",
+        "[Verse: 1]",
+        "[Intro:]",
+        "[Byron: spoken]",
+        "[Chorus]",
+        "[ti]",
+        "ti: Paper",
+        "[ti:Paper] Moon",
+    ] {
+        let texts = [&[section], &SUNG[..]].concat();
+        assert_eq!(cleaned_untimed(&texts), texts, "{section}");
+    }
+}
+
+#[test]
+fn a_text_is_cleaned_line_by_line_and_keeps_its_line_endings() {
+    let clean = |text: &str| clean_up_text(text, Some("Paper Moon"), Some("The Lanterns"));
+    for end in ["\n", "\r\n", "\r"] {
+        let text = [&["[by:x]"], &SUNG[..], &["Written by Jane Doe", ""]]
+            .concat()
+            .join(end);
+        let result = clean(&text);
+        // The line before the credit keeps its end only when it is part of the line ("\r\n").
+        assert_eq!(
+            result.text.trim_end_matches('\r'),
+            SUNG.join(end),
+            "{end:?}"
+        );
+        let befores: Vec<&str> = result.changes.iter().map(|c| c.before.as_str()).collect();
+        assert_eq!(befores, ["[by:x]", "Written by Jane Doe"], "{end:?}");
+    }
+    let cut = clean("one\r\ntwo\r\nsee you12Embed\r\n");
+    assert_eq!(
+        cut.changes,
+        [LineChange {
+            before: "see you12Embed".to_owned(),
+            after: Some("see you".to_owned()),
+        }],
+    );
+}
+
+#[test]
+fn a_text_in_which_nothing_goes_comes_back_as_it_was() {
+    for text in ["", "\n", "one\r\n\r\ntwo\n\n", "one\rtwo\r", " one \n two"] {
+        let result = clean_up_text(text, None, None);
+        assert_eq!((result.text.as_str(), result.changes), (text, vec![]));
+    }
+}
+
+#[test]
+fn kotlins_functions_take_a_blank_title_and_artist_for_none() {
+    let texts = [&["Paper Moon by Jane", "Written by Jane Doe"], &SUNG[..]].concat();
+    assert_eq!(
+        ffi::clean_up(&lines(&texts), "", ""),
+        clean_up(&lines(&texts), None, None)
+    );
+    let named = [&["Paper Moon", "Written by Jane Doe"], &SUNG[..]].concat();
+    let left = [&["Paper Moon"], &SUNG[..]].concat();
+    assert_eq!(
+        texts_of(&ffi::clean_up(&lines(&named), "Paper Moon", "")),
+        left
+    );
+    let text = ffi::clean_up_text(&named.join("\n"), "Paper Moon", "");
+    assert_eq!(text.text, left.join("\n"));
+}
+
+#[test]
+fn a_song_with_times_is_not_left_without_any() {
+    let mut song = untimed(&SUNG);
+    song.insert(
+        0,
+        TimedLine {
+            start_ms: Some(0),
+            text: "Written by Jane Doe".to_owned(),
+        },
+    );
+    let result = clean_up(&song, None, None);
+    assert_eq!((result.lines, result.changes), (song, vec![]));
+}
+
 fn any_line() -> impl Strategy<Value = String> {
     prop_oneof![
         3 => "[a-z]{1,6}( [a-z]{1,6}){0,3}",
@@ -467,6 +610,7 @@ fn any_line() -> impl Strategy<Value = String> {
             "You might also like", "www.example.com", "example.com", "Embed", "3Embed",
             "Lyrics from Somebody", "12 Contributors Paper Moon Lyrics", "Paper Moon",
             "The Lanterns – Paper Moon", "[Chorus]", "EmbedEmbed", "Written by Embed",
+            "[ti:Paper Moon]", "[by:x]", "[Chorus: x]",
         ]).prop_map(str::to_owned),
         1 => "[a-z ]{0,8}[0-9]{0,2}(Embed){1,2}",
         1 => any::<String>(),
@@ -474,11 +618,19 @@ fn any_line() -> impl Strategy<Value = String> {
 }
 
 fn any_lyrics() -> impl Strategy<Value = Vec<TimedLine>> {
-    prop::collection::vec(
+    let timed = prop::collection::vec(
         (prop::option::of(0_u32..300_000), any_line())
             .prop_map(|(start_ms, text)| TimedLine { start_ms, text }),
         0..16,
-    )
+    );
+    let plain = prop::collection::vec(
+        any_line().prop_map(|text| TimedLine {
+            start_ms: None,
+            text,
+        }),
+        0..16,
+    );
+    prop_oneof![timed, plain]
 }
 
 proptest! {
@@ -501,6 +653,9 @@ proptest! {
                 "{line:?} of {song:?}",
             );
         }
+        // Synced lyrics stay synced.
+        let timed = |all: &[TimedLine]| all.iter().any(|l| l.start_ms.is_some());
+        prop_assert_eq!(timed(&result.lines), timed(&song));
         // At least half of the lines with text are left, and no change means no change.
         let with_text = |all: &[TimedLine]| all.iter().filter(|l| !l.text.trim().is_empty()).count();
         prop_assert!(with_text(&result.lines) * 2 >= with_text(&song));

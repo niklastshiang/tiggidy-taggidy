@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use tiggidy_core::tags::ffi::{
     check_bar, fillable_items, format_lrc, instrumental_lrc, lyrics_done, parse_lrc, read_cover,
     read_song_details, read_tags, write_basic_tags, write_cover, write_explicit,
-    write_synced_lyrics,
+    write_plain_lyrics, write_synced_lyrics,
 };
 use tiggidy_core::tags::{BarItem, BasicTags, Codec, ItemState, LyricsState, TagsError, TimedLine};
 
@@ -243,4 +243,23 @@ fn write_explicit_then_read_song_details_round_trips() {
     write_explicit(rw.as_raw_fd(), false).expect("writes");
     assert!(!explicit());
     assert!(matches!(write_explicit(-1, true), Err(TagsError::Io(_))));
+}
+
+#[test]
+fn write_plain_lyrics_then_read_tags_round_trips() {
+    let comments = support::vorbis_comments(b"vendor", &[b"UNSYNCEDLYRICS=one\nMixed by X"]);
+    let temp = Temp::new("plain.flac", &support::flac_with_blocks(&[(4, &comments)]));
+    let rw = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&temp.0)
+        .expect("opens");
+    write_plain_lyrics(rw.as_raw_fd(), "one").expect("writes");
+    let ro = File::open(&temp.0).expect("opens");
+    let tags = read_tags(ro.as_raw_fd()).expect("reads");
+    assert_eq!(tags.lyrics.plain.as_deref(), Some("one"));
+    assert!(matches!(
+        write_plain_lyrics(-1, "one"),
+        Err(TagsError::Io(_))
+    ));
 }
