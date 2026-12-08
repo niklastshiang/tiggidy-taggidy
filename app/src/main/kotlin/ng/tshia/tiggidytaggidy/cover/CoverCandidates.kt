@@ -32,7 +32,7 @@ sealed interface Candidate {
 
 /** Why the archive's candidates are missing (rule 14). */
 enum class ArchiveNote {
-    OFFLINE,
+    UNREACHABLE,
     NOT_RECOGNISED,
 }
 
@@ -73,7 +73,9 @@ class CoverCandidates(
         return Candidates(list, note)
     }
 
-    /** Adds the archive's fronts to [list]; [OFFLINE][ArchiveNote.OFFLINE] when it stopped. */
+    /**
+     * Adds the archive's fronts to [list]; [UNREACHABLE][ArchiveNote.UNREACHABLE] when it stopped.
+     */
     private fun fromArchive(
         identity: Identity,
         list: MutableList<Candidate>,
@@ -123,7 +125,7 @@ class CoverCandidates(
                         taken++
                     }
                 FrontResult.NoneThere -> Unit
-                is FrontResult.TryLater -> return ArchiveNote.OFFLINE
+                is FrontResult.TryLater -> return ArchiveNote.UNREACHABLE
             }
         }
         return null

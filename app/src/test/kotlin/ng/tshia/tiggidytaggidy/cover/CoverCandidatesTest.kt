@@ -147,7 +147,7 @@ class CoverCandidatesTest {
             listOf("file", "archive:release-group/group"),
             candidates.list.kinds(),
         )
-        assertEquals(ArchiveNote.OFFLINE, candidates.note)
+        assertEquals(ArchiveNote.UNREACHABLE, candidates.note)
         assertEquals(listOf("release-group/group", "release/rel"), asked)
     }
 

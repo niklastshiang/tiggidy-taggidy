@@ -206,19 +206,23 @@ class SongSwipeScreenTest {
     @Test
     fun onceCovWasOpenedALineSaysHowToGoOnInPlaceOfTheArchives() {
         val goOn = "Saved a picture on COV? Take it with “Picture from file”."
-        swipe.value = SwipeView(pages, ArchiveNote.OFFLINE)
+        swipe.value = SwipeView(pages, ArchiveNote.UNREACHABLE)
         show()
         compose.onNodeWithText(goOn).assertDoesNotExist()
         covOpened.value = true
         compose.onNodeWithText(goOn).assertExists()
-        compose.onNodeWithText("No network, so no covers from the archive").assertDoesNotExist()
+        compose
+            .onNodeWithText("The archive cannot be reached, its covers are missing")
+            .assertDoesNotExist()
     }
 
     @Test
     fun aLineSaysWhyTheArchivesCoversAreMissing() {
-        swipe.value = SwipeView(pages.take(1), ArchiveNote.OFFLINE)
+        swipe.value = SwipeView(pages.take(1), ArchiveNote.UNREACHABLE)
         show()
-        compose.onNodeWithText("No network, so no covers from the archive").assertExists()
+        compose
+            .onNodeWithText("The archive cannot be reached, its covers are missing")
+            .assertExists()
         swipe.value = SwipeView(pages.take(1), ArchiveNote.NOT_RECOGNISED)
         compose.onNodeWithText("Not recognised, so no covers from the archive").assertExists()
     }

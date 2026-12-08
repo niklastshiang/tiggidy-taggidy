@@ -246,8 +246,9 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     the process (`OwnersWrites`), not the view's, and the list's line names the song: "<title>:
     cover changed", "<title>: the cover could not be written: <reason>"; it stays until the next
     such write or until that song is taken back (app-shell-49).
-14. Without a network the archive's candidates are missing and a line says so; the two buttons
-    work. A song `identify` did not recognise has no archive candidates; the line says that.
+14. When the archive cannot be reached (no network, or its server does not answer) its candidates
+    are missing and a line says so, without naming the network: with Wi-Fi on that was wrong (seen on
+    the Pixel, 2026-12-08). The two buttons work. A song `identify` did not recognise has no archive candidates; the line says that.
 15. All texts in English and German.
 
 ### Changes to shipped modules (delta)

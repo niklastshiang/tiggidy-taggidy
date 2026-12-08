@@ -339,7 +339,7 @@ internal fun SwipeLines(swipe: SwipeView?, current: Int, offered: Boolean, covOp
             R.drawable.ic_fact_none,
             stringResource(
                 when (note) {
-                    ArchiveNote.OFFLINE -> R.string.song_swipe_offline
+                    ArchiveNote.UNREACHABLE -> R.string.song_swipe_unreachable
                     ArchiveNote.NOT_RECOGNISED -> R.string.song_swipe_not_recognised
                 },
             ),

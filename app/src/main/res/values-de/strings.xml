@@ -423,7 +423,7 @@
     <string name="song_swipe_cov">Auf COV suchen</string>
     <string name="song_swipe_cov_back">Auf COV ein Bild gespeichert? Nimm es mit „Bild aus Datei“.</string>
     <string name="song_swipe_loading">Suche nach Covern</string>
-    <string name="song_swipe_offline">Kein Netz, darum keine Cover aus dem Archiv</string>
+    <string name="song_swipe_unreachable">Das Archiv ist nicht erreichbar, Cover daraus fehlen</string>
     <string name="song_swipe_not_recognised">Nicht erkannt, darum keine Cover aus dem Archiv</string>
     <string name="song_swipe_dots">%1$d von %2$d</string>
     <string name="song_fact_by_tags">An den Tags erkannt</string>

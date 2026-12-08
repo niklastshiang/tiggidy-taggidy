@@ -123,14 +123,14 @@ class SongSwipeTest {
 
     @Test
     fun theArchivesNoteIsPassedOn() {
-        found = Candidates(emptyList(), ArchiveNote.OFFLINE)
+        found = Candidates(emptyList(), ArchiveNote.UNREACHABLE)
         controller.show(1080)
         controller.loadSwipe(1080)
-        assertEquals(ArchiveNote.OFFLINE, controller.swipe.value!!.note)
+        assertEquals(ArchiveNote.UNREACHABLE, controller.swipe.value!!.note)
         // A picked picture does not take the line away.
         picked[first] = byteArrayOf(7)
         controller.picked(first, 1080)
-        assertEquals(ArchiveNote.OFFLINE, controller.swipe.value!!.note)
+        assertEquals(ArchiveNote.UNREACHABLE, controller.swipe.value!!.note)
     }
 
     @Test

@@ -430,7 +430,7 @@
     <string name="song_swipe_cov">Search on COV</string>
     <string name="song_swipe_cov_back">Saved a picture on COV? Take it with “Picture from file”.</string>
     <string name="song_swipe_loading">Looking for covers</string>
-    <string name="song_swipe_offline">No network, so no covers from the archive</string>
+    <string name="song_swipe_unreachable">The archive cannot be reached, its covers are missing</string>
     <string name="song_swipe_not_recognised">Not recognised, so no covers from the archive</string>
     <string name="song_swipe_dots">%1$d of %2$d</string>
     <string name="song_fact_by_tags">Recognised by its tags</string>
