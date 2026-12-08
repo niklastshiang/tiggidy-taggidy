@@ -247,8 +247,8 @@ class WriteGuard(
      * Whether the file behind [descriptor], read again after the edit, is what it was and holds
      * what was written: it opens; its codec, duration, sample rate and channels equal those of
      * before (when before could be read); its lyrics are [lyrics], each field given in [basic]
-     * reads back as given, its chosen picture has the SHA-256 of [cover], and it is marked as
-     * [explicit] or not ([null]: not compared).
+     * reads back as given, its chosen picture has the SHA-256 of [cover], it is marked as
+     * [explicit] or not, and its lyrics are the [replaced] ones ([null]: not compared).
      */
     fun checks(
         ticket: Ticket,
@@ -257,6 +257,7 @@ class WriteGuard(
         basic: BasicTags? = null,
         cover: ByteArray? = null,
         explicit: Boolean? = null,
+        replaced: ReplacedLyrics? = null,
     ): Boolean {
         val after =
             try {
@@ -284,6 +285,10 @@ class WriteGuard(
         }
         if (explicit != null && after.explicit != explicit) {
             Log.w(TAG, "the explicit mark read back is not the one written")
+            return false
+        }
+        if (replaced != null && !holds(after.tags.lyrics, replaced)) {
+            Log.w(TAG, "the lyrics read back are not the ones that came in place of the old")
             return false
         }
         return true
@@ -441,6 +446,18 @@ internal fun holds(read: LyricsState, written: List<TimedLine>): Boolean {
     val asSylt = timed.map { it.startMs to it.text.trim() }
     val asLrc = parseLrc(formatLrc(timed))?.lines?.map { it.startMs to it.text.trim() }
     return got == asSylt || got == asLrc
+}
+
+/**
+ * Whether [read] holds the lyrics [written] in place of the old ones, the lines without a start
+ * too; synced ones are compared as LRC text, which is what most fields hold.
+ */
+internal fun holds(read: LyricsState, written: ReplacedLyrics): Boolean {
+    fun asLrc(lines: List<TimedLine>) = formatLrc(lines.map { it.copy(text = it.text.trim()) })
+    return when (written) {
+        is ReplacedLyrics.Synced -> read.synced?.let(::asLrc) == asLrc(written.lines)
+        is ReplacedLyrics.Plain -> read.plain == written.text
+    }
 }
 
 /** Whether [read] holds every field given in [written]; texts are compared trimmed. */

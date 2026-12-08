@@ -47,6 +47,7 @@ class TiggidyShellTest {
             song = { destination, _ -> Text("a song: ${destination.uri}") },
             settings = { Text("the settings") },
             onLeave = { left += it },
+            cleanUp = { onTop -> Text("the clean-up, on top: $onTop") },
             licences = { Text("the licences") },
             licence = { Text("the licence of ${it.id}") },
         )
@@ -76,6 +77,8 @@ class TiggidyShellTest {
         compose.onNodeWithText("a song: content://x/1").assertExists()
         compose.runOnIdle { navigator.open(Destination.Settings) }
         compose.onNodeWithText("the settings").assertExists()
+        compose.runOnIdle { navigator.open(Destination.CleanUp) }
+        compose.onNodeWithText("the clean-up, on top: true").assertExists()
         compose.runOnIdle { navigator.open(Destination.Licences) }
         compose.onNodeWithText("the licences").assertExists()
         compose.runOnIdle { navigator.open(Destination.Licence("lofty 1")) }

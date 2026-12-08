@@ -22,6 +22,9 @@ sealed interface Destination {
     /** The settings. */
     data object Settings : Destination
 
+    /** The clean-up of every song's lyrics (SPEC-lyrics-cleanup 12). */
+    data object CleanUp : Destination
+
     /** The licences of the app and everything in it. */
     data object Licences : Destination
 
@@ -83,6 +86,7 @@ class Navigator(start: List<Destination>) {
         private const val LIST = "list"
         private const val SETTINGS = "settings"
         private const val SONG = "song:"
+        private const val CLEAN_UP = "clean-up"
         private const val LICENCES = "licences"
         private const val LICENCE = "licence:"
 
@@ -92,6 +96,7 @@ class Navigator(start: List<Destination>) {
                 Destination.List -> LIST
                 Destination.Settings -> SETTINGS
                 is Destination.Song -> SONG + destination.uri
+                Destination.CleanUp -> CLEAN_UP
                 Destination.Licences -> LICENCES
                 is Destination.Licence -> LICENCE + destination.id
             }
@@ -101,6 +106,7 @@ class Navigator(start: List<Destination>) {
                 text == SETUP -> Destination.Setup
                 text == SETTINGS -> Destination.Settings
                 text.startsWith(SONG) -> Destination.Song(text.removePrefix(SONG).toUri())
+                text == CLEAN_UP -> Destination.CleanUp
                 text == LICENCES -> Destination.Licences
                 text.startsWith(LICENCE) -> Destination.Licence(text.removePrefix(LICENCE))
                 else -> Destination.List

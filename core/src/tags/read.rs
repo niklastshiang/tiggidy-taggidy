@@ -193,7 +193,7 @@ fn sylt_lines(tag: &Id3v2Tag) -> Option<Vec<TimedLine>> {
 }
 
 /// Maps a `SYLT` frame to lines; `None` for MPEG-frame timestamps or no text.
-fn sylt_to_lines(sylt: &SynchronizedTextFrame<'_>) -> Option<Vec<TimedLine>> {
+pub(super) fn sylt_to_lines(sylt: &SynchronizedTextFrame<'_>) -> Option<Vec<TimedLine>> {
     if sylt.timestamp_format != TimestampFormat::MS {
         return None;
     }

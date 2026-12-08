@@ -15,6 +15,7 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.barView
+import ng.tshia.tiggidytaggidy.shell.cleanup.songToClean
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.lyricsLine
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
@@ -117,6 +118,7 @@ class SongStateBuilder(
             facts = facts,
             explicit = row.explicit,
             writable = row.file.codec != Codec.OTHER,
+            toClean = songToClean(row),
         )
     }
 

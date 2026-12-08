@@ -329,6 +329,42 @@ class PipelineMemory(private val db: QueueDatabase) {
     }
 
     /**
+     * The owner had the lyrics of [uri] cleaned up, whose file now is [stamp]: a text that waits
+     * for its alignment goes through [text], the lines of a check still to make through [lines], so
+     * that neither brings back what was removed (SPEC-lyrics-cleanup 17). Its place among the
+     * waiting songs stays.
+     */
+    fun cleanUp(
+        uri: Uri,
+        stamp: FileStamp,
+        text: (String) -> String,
+        lines: (List<TimedLine>) -> List<TimedLine>,
+    ) {
+        db.writableDatabase.transaction {
+            val where =
+                "uri = ? AND size = ? AND date_modified = ? AND generation_modified = ? " +
+                    "AND outcome IN ('$WAITING', '$CHECK') AND text IS NOT NULL"
+            val args =
+                arrayOf(
+                    uri.toString(),
+                    stamp.size.toString(),
+                    stamp.dateModified.toString(),
+                    stamp.generationModified.toString(),
+                )
+            val (outcome, old) =
+                rawQuery("SELECT outcome, text FROM $TABLE WHERE $where", args).use {
+                    if (it.moveToFirst()) it.getString(0) to it.getString(1) else return@transaction
+                }
+            val new =
+                if (outcome == WAITING) text(old)
+                else parseLrc(old)?.let { formatLrc(lines(it.lines)) } ?: old
+            val row = ContentValues()
+            row.put("text", new)
+            update(TABLE, row, where, args)
+        }
+    }
+
+    /**
      * The songs waiting for alignment: new songs before existing ones, each the longest waiting
      * first; without [includeBacklog] new songs only (SPEC-pipeline, "For app-shell").
      */

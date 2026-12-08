@@ -289,6 +289,69 @@
     <string name="song_lyrics_show_fewer">Show fewer lines</string>
     <string name="song_lyrics_taken_back">Taken back. The app leaves this song alone.</string>
     <string name="song_retry">Retry</string>
+    <!-- Lyrics without credits and adverts (SPEC-lyrics-cleanup 11 to 16) -->
+    <string name="clean_up_title">Clean up lyrics</string>
+    <!-- The same for one song, in its view -->
+    <string name="clean_up_song">Clean up lyrics</string>
+    <string name="clean_up_sub">Finds credits and adverts in your songs’ lyrics. You see every line first.</string>
+    <plurals name="clean_up_found">
+        <item quantity="one">%1$d line has credits or adverts</item>
+        <item quantity="other">%1$d lines have credits or adverts</item>
+    </plurals>
+    <plurals name="clean_up_goes">
+        <item quantity="one">%1$d line goes</item>
+        <item quantity="other">%1$d lines go</item>
+    </plurals>
+    <plurals name="clean_up_changes">
+        <item quantity="one">%1$d line changes</item>
+        <item quantity="other">%1$d lines change</item>
+    </plurals>
+    <string name="clean_up_before">Before</string>
+    <string name="clean_up_after">After</string>
+    <!-- For screen readers: a line of the page that goes, and one that changes -->
+    <string name="clean_up_line_goes">Goes: %1$s</string>
+    <string name="clean_up_line_changes">%1$s → %2$s</string>
+    <string name="clean_up_undo_hint">You can take it back in the song view.</string>
+    <string name="clean_up_confirm">Clean up</string>
+    <string name="clean_up_song_done">The lyrics are cleaned up.</string>
+    <!-- %1$s: why, one of cover_change_why_… -->
+    <string name="clean_up_song_not">The lyrics could not be cleaned up: %1$s.</string>
+    <plurals name="clean_up_intro">
+        <item quantity="one">%1$d song has credits or adverts in its lyrics. Untick it to leave it as it is.</item>
+        <item quantity="other">%1$d songs have credits or adverts in their lyrics. Untick a song to leave it as it is.</item>
+    </plurals>
+    <plurals name="clean_up_songs">
+        <item quantity="one">Clean up %1$d song</item>
+        <item quantity="other">Clean up %1$d songs</item>
+    </plurals>
+    <string name="clean_up_none_ticked">No song is ticked</string>
+    <string name="clean_up_running">Cleaning up</string>
+    <!-- The quantity is %2$d, all songs of the clean-up. -->
+    <plurals name="clean_up_progress">
+        <item quantity="one">%1$d of %2$d song</item>
+        <item quantity="other">%1$d of %2$d songs</item>
+    </plurals>
+    <string name="clean_up_stop">Stop after this song</string>
+    <string name="clean_up_stopping">Stops after this song</string>
+    <string name="clean_up_leave_hint">You can leave this page, the clean-up goes on.</string>
+    <plurals name="clean_up_done">
+        <item quantity="one">%1$d song cleaned up</item>
+        <item quantity="other">%1$d songs cleaned up</item>
+    </plurals>
+    <!-- %2$s: why, one of cover_change_why_… -->
+    <plurals name="clean_up_left_out">
+        <item quantity="one">%1$d song was left out: %2$s.</item>
+        <item quantity="other">%1$d songs were left out: %2$s.</item>
+    </plurals>
+    <string name="clean_up_take_back">“Take back the last run” in the list takes the whole clean-up back.</string>
+    <plurals name="clean_up_still">
+        <item quantity="one">%1$d song still has credits or adverts in its lyrics.</item>
+        <item quantity="other">%1$d songs still have credits or adverts in their lyrics.</item>
+    </plurals>
+    <string name="clean_up_empty_title">Nothing to clean up</string>
+    <string name="clean_up_empty_text">No credits or adverts were found in your songs’ lyrics.</string>
+    <string name="clean_up_looking">Looking through the lyrics</string>
+    <string name="settings_lyrics_title">Lyrics</string>
     <string name="song_undo_label">Undo</string>
     <string name="song_undo_written">The app changed this file on %1$s.</string>
     <string name="song_undo_action">Take back change</string>

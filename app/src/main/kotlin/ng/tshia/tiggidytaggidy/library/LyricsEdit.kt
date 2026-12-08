@@ -3,9 +3,11 @@ package ng.tshia.tiggidytaggidy.library
 import android.os.ParcelFileDescriptor
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.replaceSyncedLyrics
 import ng.tshia.tiggidytaggidy.core.writeBasicTags
 import ng.tshia.tiggidytaggidy.core.writeCover
 import ng.tshia.tiggidytaggidy.core.writeExplicit
+import ng.tshia.tiggidytaggidy.core.writePlainLyrics
 import ng.tshia.tiggidytaggidy.core.writeSyncedLyrics
 
 /**
@@ -17,6 +19,26 @@ import ng.tshia.tiggidytaggidy.core.writeSyncedLyrics
  */
 fun syncedLyricsEdit(lines: List<TimedLine>): (ParcelFileDescriptor) -> Unit = { descriptor ->
     writeSyncedLyrics(descriptor.fd, lines)
+}
+
+/**
+ * Lyrics the song has, in another wording: they come in place of the old ones, where those stand
+ * (SPEC-lyrics-cleanup 13).
+ */
+sealed interface ReplacedLyrics {
+    /** [lines] in place of the synced lyrics; those without a start stay without one. */
+    data class Synced(val lines: List<TimedLine>) : ReplacedLyrics
+
+    /** [text] in place of the plain lyrics. */
+    data class Plain(val text: String) : ReplacedLyrics
+}
+
+/** The edit that puts [lyrics] in the place of the song's own; errors as in [syncedLyricsEdit]. */
+fun replacedLyricsEdit(lyrics: ReplacedLyrics): (ParcelFileDescriptor) -> Unit = { descriptor ->
+    when (lyrics) {
+        is ReplacedLyrics.Synced -> replaceSyncedLyrics(descriptor.fd, lyrics.lines)
+        is ReplacedLyrics.Plain -> writePlainLyrics(descriptor.fd, lyrics.text)
+    }
 }
 
 /**

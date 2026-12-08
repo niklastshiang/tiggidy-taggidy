@@ -289,6 +289,63 @@
     <string name="song_lyrics_show_fewer">Weniger Zeilen anzeigen</string>
     <string name="song_lyrics_taken_back">Zurückgenommen. Die App lässt diesen Song in Ruhe.</string>
     <string name="song_retry">Nochmal versuchen</string>
+    <string name="clean_up_title">Songtexte aufräumen</string>
+    <string name="clean_up_song">Songtext aufräumen</string>
+    <string name="clean_up_sub">Findet Credits und Werbung in deinen Songtexten. Du siehst vorher jede Zeile.</string>
+    <plurals name="clean_up_found">
+        <item quantity="one">%1$d Zeile mit Credits oder Werbung</item>
+        <item quantity="other">%1$d Zeilen mit Credits oder Werbung</item>
+    </plurals>
+    <plurals name="clean_up_goes">
+        <item quantity="one">%1$d Zeile fällt weg</item>
+        <item quantity="other">%1$d Zeilen fallen weg</item>
+    </plurals>
+    <plurals name="clean_up_changes">
+        <item quantity="one">%1$d Zeile ändert sich</item>
+        <item quantity="other">%1$d Zeilen ändern sich</item>
+    </plurals>
+    <string name="clean_up_before">Vorher</string>
+    <string name="clean_up_after">Nachher</string>
+    <string name="clean_up_line_goes">Fällt weg: %1$s</string>
+    <string name="clean_up_line_changes">%1$s → %2$s</string>
+    <string name="clean_up_undo_hint">Du kannst es in der Songansicht zurücknehmen.</string>
+    <string name="clean_up_confirm">Aufräumen</string>
+    <string name="clean_up_song_done">Der Songtext ist aufgeräumt.</string>
+    <string name="clean_up_song_not">Der Songtext konnte nicht aufgeräumt werden: %1$s.</string>
+    <plurals name="clean_up_intro">
+        <item quantity="one">%1$d Song hat Credits oder Werbung im Songtext. Ohne Häkchen bleibt er, wie er ist.</item>
+        <item quantity="other">%1$d Songs haben Credits oder Werbung im Songtext. Ohne Häkchen bleibt ein Song, wie er ist.</item>
+    </plurals>
+    <plurals name="clean_up_songs">
+        <item quantity="one">%1$d Song aufräumen</item>
+        <item quantity="other">%1$d Songs aufräumen</item>
+    </plurals>
+    <string name="clean_up_none_ticked">Kein Song angehakt</string>
+    <string name="clean_up_running">Wird aufgeräumt</string>
+    <plurals name="clean_up_progress">
+        <item quantity="one">%1$d von %2$d Song</item>
+        <item quantity="other">%1$d von %2$d Songs</item>
+    </plurals>
+    <string name="clean_up_stop">Nach diesem Song anhalten</string>
+    <string name="clean_up_stopping">Hält nach diesem Song an</string>
+    <string name="clean_up_leave_hint">Du kannst diese Seite verlassen, das Aufräumen läuft weiter.</string>
+    <plurals name="clean_up_done">
+        <item quantity="one">%1$d Song aufgeräumt</item>
+        <item quantity="other">%1$d Songs aufgeräumt</item>
+    </plurals>
+    <plurals name="clean_up_left_out">
+        <item quantity="one">%1$d Song wurde ausgelassen: %2$s.</item>
+        <item quantity="other">%1$d Songs wurden ausgelassen: %2$s.</item>
+    </plurals>
+    <string name="clean_up_take_back">„Letzten Lauf zurücknehmen“ in der Liste nimmt das ganze Aufräumen zurück.</string>
+    <plurals name="clean_up_still">
+        <item quantity="one">%1$d Song hat noch Credits oder Werbung im Songtext.</item>
+        <item quantity="other">%1$d Songs haben noch Credits oder Werbung im Songtext.</item>
+    </plurals>
+    <string name="clean_up_empty_title">Nichts aufzuräumen</string>
+    <string name="clean_up_empty_text">In deinen Songtexten wurden keine Credits und keine Werbung gefunden.</string>
+    <string name="clean_up_looking">Die Songtexte werden durchgesehen</string>
+    <string name="settings_lyrics_title">Songtexte</string>
     <string name="song_undo_label">Rückgängig</string>
     <string name="song_undo_written">Die App hat diese Datei am %1$s geändert.</string>
     <string name="song_undo_action">Änderung zurücknehmen</string>

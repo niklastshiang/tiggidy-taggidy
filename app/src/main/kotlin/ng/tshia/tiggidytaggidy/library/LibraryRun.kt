@@ -210,7 +210,20 @@ class LibraryRun(
 
         private val lock = Mutex()
 
-        /** Whether a run of the job is at work in this process. */
+        /** Whether a run of the job, or work in its place, is going on in this process. */
         fun isRunning(): Boolean = lock.isLocked
+
+        /**
+         * Does [work] while no run of the job can: one that starts meanwhile waits for its end.
+         * Null, and nothing done, when a run is at work (SPEC-lyrics-cleanup 15).
+         */
+        suspend fun <T : Any> inPlaceOfARun(work: suspend () -> T): T? {
+            if (!lock.tryLock()) return null
+            return try {
+                work()
+            } finally {
+                lock.unlock()
+            }
+        }
     }
 }

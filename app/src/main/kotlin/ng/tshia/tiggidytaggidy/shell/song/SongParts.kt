@@ -52,6 +52,7 @@ import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.MarkState
+import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
 import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.list.dashedOutline
 import ng.tshia.tiggidytaggidy.shell.parts.MainButton
@@ -338,7 +339,13 @@ internal fun MarkDot(state: MarkState?) {
  * that unfolds, and Retry where it applies.
  */
 @Composable
-internal fun LyricsCard(state: SongState, onRetry: () -> Unit, beingAligned: Boolean = false) {
+internal fun LyricsCard(
+    state: SongState,
+    onRetry: () -> Unit,
+    beingAligned: Boolean = false,
+    cleanedUp: CleanedUp? = null,
+    onCleanUp: (SongToClean) -> Unit = {},
+) {
     val colors = MaterialTheme.colorScheme
     val lyrics = state.lyrics
     val lines = lyricLines(lyrics.synced, lyrics.plain)
@@ -389,18 +396,19 @@ internal fun LyricsCard(state: SongState, onRetry: () -> Unit, beingAligned: Boo
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 shown.forEachIndexed { index, line -> LyricLineView(line, index) }
             }
-            if (lines.size > FOLDED_LINES) {
-                MainButton(
-                    if (open) stringResource(R.string.song_lyrics_show_fewer)
-                    else
-                        pluralStringResource(
-                            R.plurals.song_lyrics_show_all,
-                            lines.size,
-                            lines.size,
-                        ),
-                    onClick = { open = !open },
-                )
-            }
+        }
+        LyricsToClean(state.toClean, cleanedUp, onCleanUp)
+        if (lines.size > FOLDED_LINES) {
+            MainButton(
+                if (open) stringResource(R.string.song_lyrics_show_fewer)
+                else
+                    pluralStringResource(
+                        R.plurals.song_lyrics_show_all,
+                        lines.size,
+                        lines.size,
+                    ),
+                onClick = { open = !open },
+            )
         }
         if (state.canRetry) {
             MainButton(

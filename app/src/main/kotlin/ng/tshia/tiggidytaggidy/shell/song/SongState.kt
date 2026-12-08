@@ -10,6 +10,7 @@ import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.core.Via
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
+import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
 
 /** The tags a song's screen lists (SPEC-app-shell, *A song*), as the index row holds them. */
@@ -135,4 +136,6 @@ data class SongState(
     val explicit: Boolean = false,
     /** The app can write this kind of file: the mark has its switch (SPEC-explicit 4). */
     val writable: Boolean = false,
+    /** The credits and adverts in the song's lyrics; null: there are none (SPEC-lyrics-cleanup). */
+    val toClean: SongToClean? = null,
 )

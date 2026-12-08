@@ -61,6 +61,8 @@ class SongResult(
     val cover: ByteArray? = null,
     /** Whether [edit] sets or removes the "explicit" mark; null: unchecked. */
     val explicit: Boolean? = null,
+    /** The lyrics [edit] puts in the place of the song's own; null: unchecked. */
+    val replaced: ReplacedLyrics? = null,
 )
 
 /** What became of one song of a batch. */
@@ -355,6 +357,7 @@ class MediaLibrary(
                     result.basic,
                     result.cover,
                     result.explicit,
+                    result.replaced,
                 ) ->
                 try {
                     ticket.keepStep(result.song.uri, descriptor)?.let {

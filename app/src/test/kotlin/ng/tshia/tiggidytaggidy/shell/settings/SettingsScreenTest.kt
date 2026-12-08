@@ -111,6 +111,7 @@ class SettingsScreenTest {
 
     private var undoDeletes = 0
     private var licences = 0
+    private var cleanUps = 0
 
     private fun show(state: SettingsState, dark: Boolean = false) = showChanging(dark) { state }
 
@@ -133,6 +134,7 @@ class SettingsScreenTest {
                     onFix = { fixed += it },
                     onDeleteUndo = { undoDeletes++ },
                     onLicences = { licences++ },
+                    onCleanUp = { cleanUps++ },
                 )
             }
         }
@@ -175,6 +177,15 @@ class SettingsScreenTest {
         compose.onNodeWithText("More exact than “Electronic” · shown only").assertExists()
         compose.onNodeWithText("Looked up, or timed on the phone").assertExists()
         compose.onNodeWithText("Low quality does not meet the bar").assertExists()
+    }
+
+    @Test
+    fun aRowOpensTheCleanUpOfTheLyrics() {
+        show(state())
+        compose.onNodeWithText("Lyrics").assertExists()
+        compose.onNodeWithText("Clean up lyrics").assertHeightIsAtLeast(48.dp).performClick()
+        assertEquals(1, cleanUps)
+        assertEquals(0, licences)
     }
 
     @Test

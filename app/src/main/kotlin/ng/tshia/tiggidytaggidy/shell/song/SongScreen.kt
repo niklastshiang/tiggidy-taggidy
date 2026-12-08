@@ -50,6 +50,7 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.MarksDialog
+import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
 import ng.tshia.tiggidytaggidy.shell.list.Strip
 import ng.tshia.tiggidytaggidy.shell.parts.CookieShape
 import ng.tshia.tiggidytaggidy.shell.parts.HeroText
@@ -80,6 +81,8 @@ fun SongScreen(
     covOpened: Boolean = false,
     explicitChoice: Boolean? = null,
     onExplicit: (Boolean) -> Unit = {},
+    cleanedUp: CleanedUp? = null,
+    onCleanUp: (SongToClean) -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     var explaining by remember { mutableStateOf(false) }
@@ -192,7 +195,7 @@ fun SongScreen(
                 )
             }
             if (state.facts.isNotEmpty()) FactsCard(state.facts)
-            LyricsCard(state, onRetry, beingAligned)
+            LyricsCard(state, onRetry, beingAligned, cleanedUp, onCleanUp)
             TagsCard(state, explicitChoice, onExplicit)
             UndoCard(state.undoWrittenAt, undoResult, onTakeBack)
             QualityCard(state.quality)

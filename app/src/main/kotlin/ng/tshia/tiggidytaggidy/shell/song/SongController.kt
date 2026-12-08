@@ -22,7 +22,9 @@ import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
+import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
+import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersChoice
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
@@ -71,6 +73,8 @@ class SongController(
      * SPEC-explicit 5).
      */
     private val keep: (OwnersChoice) -> Unit = {},
+    /** Cleans the song's lyrics up (SPEC-lyrics-cleanup 11); null while other work goes on. */
+    private val cleanUp: suspend (SongToClean) -> WriteResult? = { null },
 ) {
     /** True while this song is the one being aligned (SPEC-expressive-look, 6). */
     val beingAligned: StateFlow<Boolean> =
@@ -89,6 +93,19 @@ class SongController(
             undone.value =
                 withContext(io) { sources.entry(uri)?.let { takeBack(it) } }
                     ?: TakeBackResult.NOTHING
+            show(widthPx)
+        }
+    }
+
+    private val cleaned = MutableStateFlow<CleanedUp?>(null)
+
+    /** What became of the last "Clean up" on this screen; null before the first. */
+    val cleanUpResult: StateFlow<CleanedUp?> = cleaned
+
+    /** "Clean up" was tapped below the lines of [song]: writes it, then builds again. */
+    fun cleanUp(song: SongToClean, widthPx: Int) {
+        scope.launch {
+            cleaned.value = CleanedUp(withContext(io) { cleanUp(song) })
             show(widthPx)
         }
     }
@@ -286,6 +303,9 @@ class SongController(
         return decode(bytes, widthPx)
     }
 }
+
+/** What became of a song's clean-up; [result] is null when other work was going on. */
+data class CleanedUp(val result: WriteResult?)
 
 /**
  * A page of the cover swipe: its [candidate] (null for the file's cover, the first page), the

@@ -79,6 +79,17 @@ is written here as it is done.
       would still be the one that is read, and the song would be offered again for ever.
 - [x] pipeline-16 (2026-12-08): LRCLIB's lyrics are cleaned before they are written or kept for their
       alignment; the check on the phone gets the lines that were written.
+- [x] tags-19 (2026-12-08): `replace_synced_lyrics`. Not planned: `write_synced_lyrics` leaves out the
+      lines without a time, which are to stay, and writes the app's own field only, so another
+      program's text would have kept its credits beside the new one. **For the owner:** synced lyrics
+      are therefore replaced where they stand, in every field that holds them (SPEC-lyrics-cleanup 13).
+- [x] pipeline-17 (2026-12-08): the clean-up's write (`shell/cleanup`). It holds the job's lock, so a run
+      that starts meanwhile waits for its end. The memories also follow the stamp after a write that
+      failed and whose copy went back: that change is the app's as well.
+- [x] app-shell-50 (2026-12-08): the strip in the lyrics card and the sheet. The sheet is a dialog at the
+      bottom of the screen without a handle to drag: material3's own sheet is experimental.
+- [x] app-shell-51 (2026-12-08): the settings' row and its page. The clean-up belongs to the process, not
+      to the page; the page looks through the index again when it comes to the front and at the end.
 
 ## Release 3: preparation (2026-12-08, `docs/release-checklist.md`)
 

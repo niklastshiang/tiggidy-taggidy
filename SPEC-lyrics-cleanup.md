@@ -1,8 +1,9 @@
 # Delta spec: lyrics clean-up — no credits, no adverts
 
 Status: approved by the owner on 2026-12-07 ("Ja, freigegeben"), with Claude's choices below.
-Built: lyrics-11 and the check over real lyrics, lyrics-12 (2026-12-07); not wired yet. Intent: `docs/intent/release-4.md`
-(confirmed by the owner on 2026-12-07). Release 4.
+Built: lyrics-11 to lyrics-13, tags-17, tags-19, pipeline-16, pipeline-17, app-shell-50 and app-shell-51
+(2026-12-08); the steps on the Pixel 6 are open. Intent: `docs/intent/release-4.md` (confirmed by the
+owner on 2026-12-07). Release 4.
 
 Changes the shipped modules `lyrics` (it decides which lines go), `tags` (plain lyrics can be
 written), `pipeline` (what LRCLIB gives is cleaned; the memories go along) and `app-shell` (the
@@ -95,13 +96,15 @@ texts go, all of them credits, no sung line; the roles of the Chinese block came
     found, each with its lines and a tick (all set), and the button "Clean up <n> songs". The page
     reads the index, which holds the lyrics, not the files. With nothing to do it says so. Songs
     the owner took back are left out here; their song view still offers the clean-up.
-13. **The write:** synced lyrics as today (the lyrics field, `SYLT` for MP3, the `.lrc` when it is
-    the app's); plain lyrics as plain text, without an `.lrc` (`write_plain_lyrics`, new in `tags`,
-    for every format `write_synced_lyrics` takes). The plain text is replaced **where it stands**:
-    every lyrics value that is the plain text `read_tags` gives (a `USLT` of any language, `LYRICS`,
-    `UNSYNCEDLYRICS`, `©lyr`) gets the new one and keeps its field, language and description; another
-    text next to it stays. Written into the app's own field only, the old text would still be the one
-    the app and other players read. Lyrics that stand only in a tag the app
+13. **The write:** the lyrics are replaced **where they stand**, for every format
+    `write_synced_lyrics` takes: every lyrics value that is the plain text `read_tags` gives
+    (`write_plain_lyrics`), or holds the synced lyrics it gives (`replace_synced_lyrics`: LRC text,
+    and `SYLT` for MP3), gets the new one and keeps its field (a `USLT` of any language, `LYRICS`,
+    `UNSYNCEDLYRICS`, `©lyr`), language and description; another text next to it stays. Written into
+    the app's own field only, the old text would still be the one other players read. Synced
+    lyrics do not go through `write_synced_lyrics` (changed while building, 2026-12-08): it leaves out
+    the lines without a time, which are to stay (5). A song with synced and plain lyrics has its synced
+    ones cleaned, the ones the app shows. Lyrics that stand only in a tag the app
     does not write (an APE tag) are refused, and the song is counted. The app's `.lrc` is cleaned by
     its own lines, because it may hold lines without a time that the file does not; where there is
     none, none is created. The file is read again first: when its stamp is no longer the index's, the

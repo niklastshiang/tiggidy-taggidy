@@ -12,6 +12,7 @@ import ng.tshia.tiggidytaggidy.core.readSongDetails
 import ng.tshia.tiggidytaggidy.core.writeBasicTags
 import ng.tshia.tiggidytaggidy.core.writeCover
 import ng.tshia.tiggidytaggidy.core.writeExplicit
+import ng.tshia.tiggidytaggidy.flacWithComments
 import ng.tshia.tiggidytaggidy.minimalFlacBytes
 import ng.tshia.tiggidytaggidy.silentMp3Bytes
 import org.junit.After
@@ -126,6 +127,41 @@ class WriteCheckTest {
             }
         assertEquals(WriteResult.FAILED, outcome)
         assertArrayEquals(bytes, song.readBytes())
+    }
+
+    @Test
+    fun replacedLyricsThatDoNotReadBackAsDeclaredPutTheCopyBack() {
+        val bytes = flacWithComments("LYRICS" to "[00:01.00]one\n[00:02.00]two")
+        val one = TimedLine(1_000u, "one")
+        for ((declared, expected) in
+            listOf(
+                ReplacedLyrics.Synced(listOf(one)) to WriteResult.WRITTEN,
+                ReplacedLyrics.Synced(listOf(one.copy(text = "One"))) to WriteResult.FAILED,
+                ReplacedLyrics.Plain("one") to WriteResult.FAILED,
+            )) {
+            val edit = replacedLyricsEdit(ReplacedLyrics.Synced(listOf(one)))
+            val (outcome, song) =
+                write(bytes, "a.flac") { s, stamp ->
+                    SongResult(s, stamp, edit, replaced = declared)
+                }
+            assertEquals("$declared", expected, outcome)
+            if (expected == WriteResult.FAILED) assertArrayEquals(bytes, song.readBytes())
+        }
+    }
+
+    @Test
+    fun replacedPlainLyricsThatDoNotReadBackAsDeclaredPutTheCopyBack() {
+        val bytes = flacWithComments("LYRICS" to "one\ntwo")
+        for ((declared, expected) in
+            listOf("one" to WriteResult.WRITTEN, "two" to WriteResult.FAILED)) {
+            val edit = replacedLyricsEdit(ReplacedLyrics.Plain("one"))
+            val (outcome, song) =
+                write(bytes, "a.flac") { s, stamp ->
+                    SongResult(s, stamp, edit, replaced = ReplacedLyrics.Plain(declared))
+                }
+            assertEquals(declared, expected, outcome)
+            if (expected == WriteResult.FAILED) assertArrayEquals(bytes, song.readBytes())
+        }
     }
 
     @Test

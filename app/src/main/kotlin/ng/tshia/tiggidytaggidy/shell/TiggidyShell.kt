@@ -70,9 +70,9 @@ private class BackJobs {
  * screen finishes leaving in [EXIT_MILLIS] and the stack is popped, with everything reset in the
  * same frame; cancelled, it settles back in [SETTLE_MILLIS]. A back that is no gesture (the back
  * button, an in-app arrow calling the activity's back dispatcher) takes the same exit. [setup]
- * draws the setup, [list] the list, [song] a song and [settings] the settings; each is given
- * whether it is on top. [licences] and [licence] draw the list of licences and one of them, which
- * do nothing when they come to the front.
+ * draws the setup, [list] the list, [song] a song, [settings] the settings and [cleanUp] the
+ * clean-up of the lyrics; each is given whether it is on top. [licences] and [licence] draw the
+ * list of licences and one of them, which do nothing when they come to the front.
  */
 @Composable
 fun TiggidyShell(
@@ -84,6 +84,7 @@ fun TiggidyShell(
     flight: CoverFlight = remember { CoverFlight() },
     /** A song's view is left by back (not by the app going to the background, SPEC-cover 13). */
     onLeave: (Destination.Song) -> Unit = {},
+    cleanUp: @Composable (onTop: Boolean) -> Unit = {},
     licences: @Composable () -> Unit = {},
     licence: @Composable (Destination.Licence) -> Unit = {},
 ) {
@@ -152,6 +153,7 @@ fun TiggidyShell(
                     Destination.List -> list(onTop)
                     is Destination.Song -> song(destination, onTop)
                     Destination.Settings -> settings(onTop)
+                    Destination.CleanUp -> cleanUp(onTop)
                     Destination.Licences -> licences()
                     is Destination.Licence -> licence(destination)
                 }

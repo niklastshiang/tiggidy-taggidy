@@ -10,6 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewModelScope
 import ng.tshia.tiggidytaggidy.shell.Destination
 import ng.tshia.tiggidytaggidy.shell.TiggidyShell
+import ng.tshia.tiggidytaggidy.shell.cleanup.CleanUpRoute
+import ng.tshia.tiggidytaggidy.shell.cleanup.CleanUpViewModel
 import ng.tshia.tiggidytaggidy.shell.licences.LicenceRoute
 import ng.tshia.tiggidytaggidy.shell.licences.LicencesRoute
 import ng.tshia.tiggidytaggidy.shell.licences.licenceSource
@@ -34,6 +36,7 @@ class MainActivity : ComponentActivity() {
     private val list: ListViewModel by viewModels()
     private val songs: SongViewModel by viewModels()
     private val settings: SettingsViewModel by viewModels()
+    private val cleanUp: CleanUpViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,7 +83,14 @@ class MainActivity : ComponentActivity() {
                             onBack = backs::onBackPressed,
                             onTop = onTop,
                             onLicences = { navigator.open(Destination.Licences) },
+                            onCleanUp = {
+                                cleanUp.controller.open()
+                                navigator.open(Destination.CleanUp)
+                            },
                         )
+                    },
+                    cleanUp = { onTop ->
+                        CleanUpRoute(cleanUp.controller, onBack = backs::onBackPressed, onTop)
                     },
                     licences = {
                         LicencesRoute(

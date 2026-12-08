@@ -74,11 +74,13 @@ before phase 5, and nothing else waits for it.
 - [x] tags-17: `write_plain_lyrics` for every format. Size: S
 - [x] pipeline-16: LRCLIB's lyrics cleaned before writing and aligning, the check on the cleaned
       lines (8–10). Size: S
-- [ ] pipeline-17: the clean-up's write: the stamp read again, one step per song, a run of its own,
+- [x] tags-19: `replace_synced_lyrics`: synced lyrics replaced where they stand, the lines without a time
+      kept (13, changed while building). Size: S
+- [x] pipeline-17: the clean-up's write: the stamp read again, one step per song, a run of its own,
       not during other work, waiting texts and checks replaced, the next run leaves the song alone
       (13–15, 17). Size: M
-- [ ] app-shell-50: "Clean up lyrics" in the song view with its sheet (11). Size: S
-- [ ] app-shell-51: the settings' row and its page: songs, ticks, progress, stop, the result
+- [x] app-shell-50: "Clean up lyrics" in the song view with its sheet (11). Size: S
+- [x] app-shell-51: the settings' row and its page: songs, ticks, progress, stop, the result
       (12, 15, 16). Size: M
 
 ### Checkpoint: explicit and the clean-up

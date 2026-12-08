@@ -70,11 +70,11 @@ import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 /**
  * The settings as drawn in `docs/drawings/Settings.dc.html`: the bar's switches, the grouping as a
  * connected button group, the colours as a connected button group with the own colour's picker, the
- * work settings with the check interval, the models, the setup's requirements and the way to the
- * licences. Stateless: every change is reported at once ([onBar], [onGrouping], …); only the
- * unreleased slider position and the consent and delete dialogs are kept here. [onDownload] is
- * called when the user agreed (at once when [SettingsState.modelsConsented], else after the
- * dialog).
+ * work settings with the check interval, the way to the lyrics' clean-up, the models, the setup's
+ * requirements and the way to the licences. Stateless: every change is reported at once ([onBar],
+ * [onGrouping], …); only the unreleased slider position and the consent and delete dialogs are kept
+ * here. [onDownload] is called when the user agreed (at once when [SettingsState.modelsConsented],
+ * else after the dialog).
  */
 @Composable
 fun SettingsScreen(
@@ -95,6 +95,7 @@ fun SettingsScreen(
     onDeleteUndo: () -> Unit = {},
     acoustId: AcoustIdActions = AcoustIdActions(),
     onLicences: () -> Unit = {},
+    onCleanUp: () -> Unit = {},
 ) {
     var asking by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
@@ -160,6 +161,13 @@ fun SettingsScreen(
             Section(R.string.settings_acoustid_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
             AcoustIdSection(view, acoustId)
         }
+        Section(R.string.settings_lyrics_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
+        LinkRow(
+            stringResource(R.string.clean_up_title),
+            stringResource(R.string.clean_up_sub),
+            segmentedShape(0, 1),
+            onCleanUp,
+        )
         Section(R.string.settings_models_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
         Card {
             for (row in state.models) {

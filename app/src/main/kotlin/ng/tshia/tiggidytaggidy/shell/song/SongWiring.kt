@@ -10,6 +10,7 @@ import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.cover.BeforeCovers
@@ -30,6 +31,7 @@ import ng.tshia.tiggidytaggidy.library.undoTaker
 import ng.tshia.tiggidytaggidy.library.writeGuard
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.shell.cleanup.cleanUpRun
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersChoice
@@ -99,6 +101,8 @@ fun songController(
         },
         readPicture = { readPicked(app, it) },
         keep = { choice -> keepOwnersChoice(app, uri, choice) },
+        // In the process's scope: a write that began is finished when the view is left.
+        cleanUp = { song -> OwnersWrites.scope.async { cleanUpRun(app).cleanOne(song) }.await() },
     )
 }
 

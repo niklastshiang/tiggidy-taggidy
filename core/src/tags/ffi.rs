@@ -6,8 +6,8 @@ use super::lrc::{self, Lrc};
 use super::{
     BarItem, BarResult, BasicTags, LyricsState, SongDetails, SongTags, TagsError, TimedLine,
     empty_basic_fields_of, read_cover_from, read_cover_to_replace_from, read_song_details_from,
-    read_tags_from, write_basic_tags_to, write_cover_to, write_explicit_to, write_plain_lyrics_to,
-    write_synced_lyrics_to,
+    read_tags_from, replace_synced_lyrics_to, write_basic_tags_to, write_cover_to,
+    write_explicit_to, write_plain_lyrics_to, write_synced_lyrics_to,
 };
 
 /// Reads everything the index keeps about the song behind descriptor `fd` (SPEC-tags-bar); the
@@ -103,6 +103,17 @@ pub fn write_synced_lyrics(fd: i32, lines: &[TimedLine]) -> Result<(), TagsError
 #[uniffi::export]
 pub fn write_plain_lyrics(fd: i32, text: &str) -> Result<(), TagsError> {
     write_plain_lyrics_to(&mut duplicate(fd)?, text)
+}
+
+/// Replaces the synced lyrics of the song behind descriptor `fd` by `lines`, where they stand
+/// (SPEC-lyrics-cleanup 13). The descriptor must allow writing; the caller keeps it.
+///
+/// # Errors
+///
+/// The errors of `duplicate` and `replace_synced_lyrics_to`.
+#[uniffi::export]
+pub fn replace_synced_lyrics(fd: i32, lines: &[TimedLine]) -> Result<(), TagsError> {
+    replace_synced_lyrics_to(&mut duplicate(fd)?, lines)
 }
 
 /// Writes the given basic tags into the song behind descriptor `fd`, each only where the song
