@@ -132,6 +132,19 @@ is written here as it is done.
       one song cleaned and taken back; five cleaned at once with a sixth unticked, and taken back
       together. Compared with mutagen: only the lyrics changed, the audio never; after each undo every
       file was the same byte for byte. `-gpu swiftshader_indirect` crashes the emulator on this PC.
+- [x] The tempo on the emulator (2026-12-08), seven built songs with a known beat: unplugged nothing is
+      written; after plugging in, five get the right number without a tap, the range "120-130" becomes 126,
+      the 97 of a song with 128 stays and "Use 128" writes it, Opus is left out. Each taken back byte for
+      byte. A steady tone without any beat is given 94 (rule 2: also when the method is unsure).
+- [x] The spike's songs with the app's code (2026-12-08): the owner's 155 local songs with a BPM value that can
+      be decoded, 88.4 % right, 97.4 % with half and double, the same as in the spike.
+- [x] Real files for release 4 (2026-12-08). On the PC, in memory: BPM, explicit and the two lyrics
+      clean-ups over the owner's 1,800 local files, each compared with mutagen and the audio with ffmpeg:
+      no value lost, the audio the same, only what SPEC-tags says `lofty` evens out. On the emulator:
+      27 copies (MP3, FLAC, M4A, Opus; link frames, two tags, a tag in front of a FLAC) went through
+      a whole run, and 25 were written (lyrics, cover, BPM); all taken back byte for byte, their `.lrc` gone.
+- [x] cover-5 on the emulator (2026-12-08): "<title> - Single" and an album that does not exist both got a cover;
+      the song view says "Cover from <album> (<year>)". Still to be seen on the Pixel 6.
 
 ## Release 3: preparation (2026-12-08, `docs/release-checklist.md`)
 

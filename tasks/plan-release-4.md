@@ -117,7 +117,7 @@ before phase 5, and nothing else waits for it.
       lost. Recorded by 865d62b before the merge to `main`. Size: S
 
 ### Checkpoint: Complete
-- [ ] Real files (CLAUDE.md, "Files from elsewhere"): the three new writes and their undo over the
+- [x] Real files (CLAUDE.md, "Files from elsewhere"): the three new writes and their undo over the
       owner's music outside the repository, every format; the spike's songs with the app's code
 - [ ] On the Pixel 6: the success criteria of the five specs
 - [ ] `scripts/check.sh full` green, CI green. A mutation run only if the owner asks (ADR 0010)
