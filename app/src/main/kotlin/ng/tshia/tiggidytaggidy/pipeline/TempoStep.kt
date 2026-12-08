@@ -6,7 +6,7 @@ import kotlin.math.roundToInt
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.TagsException
 import ng.tshia.tiggidytaggidy.core.TempoException
-import ng.tshia.tiggidytaggidy.core.bpmIsEmpty
+import ng.tshia.tiggidytaggidy.core.bpmIsOpen
 import ng.tshia.tiggidytaggidy.core.measureTempo
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
@@ -45,9 +45,10 @@ class TempoDue(
 /**
  * `tempo` in the job (SPEC-tempo 1 to 3, 7, 8), around the [others] of a song's one write: while
  * the phone is plugged in and "BPM" is on the bar, a song is measured once, while it is open, and
- * the measurement is remembered at once. An empty field gets it in the song's write; a run that
- * could not write it leaves it to the next, which does not measure again. A field with a value is
- * never written here. After the app's own write the memory goes along with the file ([written]).
+ * the measurement is remembered at once. A field that is empty or holds a range gets it in the
+ * song's write; a run that could not write it leaves it to the next, which does not measure again.
+ * A field with a value is never written here. After the app's own write the memory goes along with
+ * the file ([written]).
  */
 class TempoStep(
     private val others: SongExtras,
@@ -56,7 +57,7 @@ class TempoStep(
     private val memory: TempoMemory,
     private val pluggedIn: () -> Boolean,
     private val measure: (Int) -> Double? = ::measureTempo,
-    private val isEmpty: (Int) -> Boolean = ::bpmIsEmpty,
+    private val isOpen: (Int) -> Boolean = ::bpmIsOpen,
 ) : SongExtras {
 
     private fun now() = due.wanted() && pluggedIn()
@@ -86,7 +87,7 @@ class TempoStep(
         }
     }
 
-    /** The tempo for the song's empty field, measured now or before; null: nothing to write. */
+    /** The tempo for the song's open field, measured now or before; null: nothing to write. */
     private fun bpmToWrite(song: Song, stamp: FileStamp, fd: Int): UInt? {
         val remembered = memory.recall(song.uri, stamp).heard
         val heard =
@@ -96,10 +97,13 @@ class TempoStep(
         return heard.bpm.roundToInt().toUInt()
     }
 
-    /** Whether the field is empty; not when its tag cannot be walked: the write would refuse it. */
+    /**
+     * Whether the field has no value or a range; not when its tag cannot be walked: the write would
+     * refuse it.
+     */
     private fun mayFill(song: Song, fd: Int): Boolean =
         try {
-            isEmpty(fd)
+            isOpen(fd)
         } catch (e: TagsException) {
             if (e is TagsException.Io) throw e
             Log.i("TiggidyPipeline", "${song.displayName}: its BPM cannot be filled: $e")

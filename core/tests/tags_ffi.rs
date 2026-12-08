@@ -7,7 +7,7 @@ use std::os::fd::AsRawFd;
 use std::path::PathBuf;
 
 use tiggidy_core::tags::ffi::{
-    bpm_is_empty, check_bar, fillable_items, format_lrc, instrumental_lrc, lyrics_done, parse_lrc,
+    bpm_is_open, check_bar, fillable_items, format_lrc, instrumental_lrc, lyrics_done, parse_lrc,
     read_cover, read_song_details, read_tags, replace_synced_lyrics, write_basic_tags, write_bpm,
     write_cover, write_explicit, write_plain_lyrics, write_synced_lyrics,
 };
@@ -254,14 +254,14 @@ fn write_bpm_then_read_song_details_round_trips() {
         .write(true)
         .open(&temp.0)
         .expect("opens");
-    assert_eq!(bpm_is_empty(rw.as_raw_fd()), Ok(true));
+    assert_eq!(bpm_is_open(rw.as_raw_fd()), Ok(true));
     write_bpm(rw.as_raw_fd(), 98).expect("writes");
     let ro = File::open(&temp.0).expect("opens");
     let details = read_song_details(ro.as_raw_fd()).expect("reads");
     assert_eq!(details.bpm, Some(98));
-    assert_eq!(bpm_is_empty(ro.as_raw_fd()), Ok(false));
+    assert_eq!(bpm_is_open(ro.as_raw_fd()), Ok(false));
     assert!(matches!(write_bpm(-1, 98), Err(TagsError::Io(_))));
-    assert!(matches!(bpm_is_empty(-1), Err(TagsError::Io(_))));
+    assert!(matches!(bpm_is_open(-1), Err(TagsError::Io(_))));
 }
 
 #[test]

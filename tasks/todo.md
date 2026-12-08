@@ -95,9 +95,9 @@ is written here as it is done.
 - [x] tags-18 (2026-12-08): `write_bpm`, `bpm_is_empty`. **For the owner:** the tempo of M4A files was
       never read before (`lofty`'s generic tag leaves `tmpo` out), so such songs counted as without BPM.
       A field with text that is no number ("120-130") is left alone by the job.
-      **Owner, 2026-12-08:** "Da will ich ne ganze Zahl statt ne Spanne haben." Open as tempo-4, for
-      release 4. Also open: no test proves the look at M4A's own items in `bpm_is_empty_of`; the one
-      with a small `bpm` stays green without it.
+      **Owner, 2026-12-08:** "Da will ich ne ganze Zahl statt ne Spanne haben." Done (tempo-4,
+      2026-12-08), with a test for an M4A item of another program, which only `bpm_is_open_in`'s own
+      look finds.
 - [x] library-21 (2026-12-08): the write's check reads the BPM back, else the copy goes back.
 - [x] tempo-3 (2026-12-08): `TempoMemory`, `QueueDatabase` version 13. It follows the file in the job, the
       service, the owner's change, the clean-up and the undo, with one test over them.
@@ -106,6 +106,8 @@ is written here as it is done.
       song the job leaves alone (failed, taken back) is not among them.
 - [x] app-shell-52 (2026-12-08): the BPM row. ÷2 and then ×2 gives an odd number back as it was (75, 38,
       75). A measurement the file does not have, as after an undo, is offered too.
+- [x] tempo-4 (2026-12-08): a range counts as empty and gives way to the measured whole number, also
+      when that lies outside the range. `bpm_is_empty` is now called `bpm_is_open`.
 - [x] cover-5 (2026-12-08): a song without a release takes its cover from up to three other releases
       (SPEC-cover 4, SPEC-identify 3): the same album without its addition, the artist's own, a
       sampler. The larger part was found on the way: the search required the album tag, so "Song -

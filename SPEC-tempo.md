@@ -100,7 +100,7 @@ pub fn measure_tempo(fd: i32) -> Result<Option<f64>, TempoError>;   // Unsupport
 pub fn tempo_fits(file_bpm: u32, measured: f64) -> bool;
 // tags
 pub fn write_bpm(fd: i32, bpm: u32) -> Result<(), TagsError>;
-pub fn bpm_is_empty(fd: i32) -> Result<bool, TagsError>;            // no value, or 0 (rule 2)
+pub fn bpm_is_open(fd: i32) -> Result<bool, TagsError>;             // no value, 0 or a range (rule 2)
 ```
 
 `None` is a song without a beat the method can find. The song is heard while it is decoded and not
@@ -112,10 +112,10 @@ kept in memory, so an hour of music needs no more than a minute (decided while b
    existing ones only while "Also work on existing songs" is on.
 2. **Empty field** (no value, or 0): the most likely value is written, rounded to a whole number,
    also when the method is unsure (owner). A measurement below 40 or above 250 counts as none.
-   A field with text that is no number ("120-130") is not empty: the job leaves it alone, as
-   `identify` does with such a track number (decided while building, 2026-12-08).
-   **Changed by the owner on 2026-12-08, not built yet (tempo-4):** "Da will ich ne ganze Zahl statt
-   ne Spanne haben": the job replaces a range with the measured whole number.
+   A range ("120-130", "97.5 – 98.5 BPM": two numbers with a dash between them) counts as empty: the
+   measured whole number replaces it (owner, 2026-12-08: "Da will ich ne ganze Zahl statt ne Spanne
+   haben"; tempo-4), also when it lies outside the range. Any other text that is no number ("slow",
+   "120/60") is a value: the job leaves it alone, as `identify` does with such a track number.
 3. **Filled field:** measured too, never changed by the job (owner). The measurement is remembered.
 4. **Fits:** the file's value fits when it is within 4 % of the measurement, of half of it or of
    double of it (owner: half and double count as the same). Anything else is a deviation.
@@ -191,7 +191,7 @@ kept in memory, so an hour of music needs no more than a minute (decided while b
 
 ## Boundaries
 
-- **Always:** a filled value changes only on the owner's tap; one undo step per write.
+- **Always:** a filled value changes only on the owner's tap (a range is none, rule 2); one undo step per write.
 - **Ask first:** another method than the spike's; a model under another licence; measuring on
   battery; decimals.
 - **Never:** send audio anywhere; write a value that was not measured or chosen by the owner.

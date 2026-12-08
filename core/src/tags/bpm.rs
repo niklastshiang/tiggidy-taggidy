@@ -84,14 +84,14 @@ pub fn write_bpm_to<F: FileLike>(file: &mut F, bpm: u32) -> Result<(), TagsError
     }
 }
 
-/// Whether the song has no value for its tempo, or 0: what the job may fill (SPEC-tempo 2). A value
-/// that is no number ("120-130") is a value all the same, and so is one that only the write knows
-/// (a `TXXX` or an iTunes item named `bpm` in small letters): it would be replaced.
+/// Whether the job may write the song's tempo (SPEC-tempo 2): there is no value, or only 0 or a
+/// range ("120-130"), which a whole number replaces. Any other text is a value, also where only the
+/// write knows it (a `TXXX` named `bpm` in small letters, another program's MP4 item).
 ///
 /// # Errors
 ///
 /// As `read_song_details_from` and `write_synced_lyrics_to`.
-pub fn bpm_is_empty_of<F: FileLike>(file: &mut F) -> Result<bool, TagsError> {
+pub fn bpm_is_open_in<F: FileLike>(file: &mut F) -> Result<bool, TagsError> {
     if read_song_details_from(file)?.bpm.is_some() {
         return Ok(false);
     }
@@ -101,7 +101,7 @@ pub fn bpm_is_empty_of<F: FileLike>(file: &mut F) -> Result<bool, TagsError> {
     let known = tagged.tags().iter().any(|tag| {
         [ItemKey::IntegerBpm, ItemKey::Bpm]
             .into_iter()
-            .any(|key| tag.get_strings(key).any(says_something))
+            .any(|key| tag.get_strings(key).any(is_value))
     });
     rewind(file)?;
     let beside = match kind {
@@ -109,7 +109,7 @@ pub fn bpm_is_empty_of<F: FileLike>(file: &mut F) -> Result<bool, TagsError> {
             .into_iter()
             .any(|frame| {
                 matches!(&frame, Frame::UserText(text)
-                    if is_decimal(&frame) && says_something(&text.content))
+                    if is_decimal(&frame) && is_value(&text.content))
             }),
         FileType::Mp4 => Mp4File::read_from(file, parse_options())
             .map_err(|e| TagsError::Unreadable(e.to_string()))?
@@ -118,17 +118,29 @@ pub fn bpm_is_empty_of<F: FileLike>(file: &mut F) -> Result<bool, TagsError> {
                 ilst.into_iter()
                     .filter(|atom| is_bpm_atom(atom.ident()))
                     .flat_map(Atom::data)
-                    .any(|data| matches!(data, AtomData::UTF8(text) if says_something(text)))
+                    .any(|data| matches!(data, AtomData::UTF8(text) if is_value(text)))
             }),
         _ => false,
     };
     Ok(!known && !beside)
 }
 
-/// Whether a field's text is a value: neither blank nor 0.
-fn says_something(text: &str) -> bool {
+/// Whether a field's text is a value: neither blank nor 0 nor a range.
+fn is_value(text: &str) -> bool {
     let text = text.trim();
-    !text.is_empty() && !text.parse::<f64>().is_ok_and(|number| number.abs() < 0.5)
+    !text.is_empty()
+        && !text.parse::<f64>().is_ok_and(|number| number.abs() < 0.5)
+        && !is_range(text)
+}
+
+/// Whether `text` is two tempos with a dash between them, "BPM" behind them or not.
+fn is_range(text: &str) -> bool {
+    let lower = text.to_lowercase();
+    let numbers = lower.strip_suffix("bpm").unwrap_or(&lower);
+    let tempo = |part: &str| part.trim().parse::<f64>().is_ok_and(|number| number >= 0.5);
+    numbers
+        .split_once(['-', '–', '—'])
+        .is_some_and(|(from, to)| tempo(from) && tempo(to))
 }
 
 /// `ID3v2`'s frame for the tempo.

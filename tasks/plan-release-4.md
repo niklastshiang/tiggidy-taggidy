@@ -108,7 +108,7 @@ before phase 5, and nothing else waits for it.
 - [ ] `lofty` 0.26.0 (ADR 0003), its own commit, with the checks over real files. Size: M
 - [x] cover-5: every song gets a cover, also one whose album tag no release has ("Song - Single",
       "Album (Deluxe)"); the way there goes into SPEC-cover 4 first. Size: M
-- [ ] tempo-4: a range in the BPM field ("120-130") is replaced by the measured whole number
+- [x] tempo-4: a range in the BPM field ("120-130") is replaced by the measured whole number
       (SPEC-tempo 2). Size: S
 - [x] `a65f0fe` took in release 3 but is no merge commit: its second parent, `4e95937` (`main`), was
       lost. Recorded by 865d62b before the merge to `main`. Size: S

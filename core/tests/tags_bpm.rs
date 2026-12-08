@@ -6,7 +6,7 @@ mod support;
 use std::io::Cursor;
 
 use tiggidy_core::tags::{
-    SongDetails, TagsError, bpm_is_empty_of, read_song_details_from, write_bpm_to,
+    SongDetails, TagsError, bpm_is_open_in, read_song_details_from, write_bpm_to,
 };
 
 fn details(bytes: &[u8]) -> SongDetails {
@@ -131,28 +131,64 @@ fn formats(whole: Option<&str>, decimal: Option<&str>) -> Vec<(&'static str, Vec
 }
 
 #[test]
-fn only_a_field_without_a_value_or_with_0_is_empty() {
-    for (decimal, empty) in [
+fn a_field_without_a_value_with_0_or_with_a_range_is_open() {
+    for (decimal, open) in [
         (None, true),
         (Some("0"), true),
         (Some("0.0"), true),
         (Some(" "), true),
         (Some("97.6"), false),
-        (Some("120-130"), false),
+        (Some("120-130"), true),
+        (Some("97.5 - 98.5 BPM"), true),
+        (Some("120-"), false),
+        (Some("120-fast"), false),
+        (Some("0-130"), false),
+        (Some("120-130-140"), false),
+        (Some("120/60"), false),
         (Some("slow"), false),
     ] {
         for (name, bytes) in formats(None, decimal) {
-            let found = bpm_is_empty_of(&mut Cursor::new(bytes)).expect("reads");
-            assert_eq!(found, empty, "{name}: {decimal:?}");
+            let found = bpm_is_open_in(&mut Cursor::new(bytes)).expect("reads");
+            assert_eq!(found, open, "{name}: {decimal:?}");
         }
     }
-    let small = m4a(None, Some(("bpm", "120-130")));
-    assert_eq!(bpm_is_empty_of(&mut Cursor::new(small)), Ok(false));
-    for (whole, empty) in [("0", true), ("98", false)] {
+    // The long dashes, which the MP3s' ISO-8859-1 here has no place for.
+    for range in ["BPM=120–130", "BPM=120 — 130"] {
+        let found = bpm_is_open_in(&mut Cursor::new(flac(&[range.as_bytes()])));
+        assert_eq!(found, Ok(true), "{range}");
+    }
+    let small = m4a(None, Some(("bpm", "slow")));
+    assert_eq!(bpm_is_open_in(&mut Cursor::new(small)), Ok(false));
+    // An item of another program: the write would replace it, the generic tag does not know it.
+    let others = support::ilst_item(
+        *b"----",
+        &[
+            support::freeform_part(*b"mean", "org.example"),
+            support::freeform_part(*b"name", "BPM"),
+            support::data_box(0, 1, b"slow"),
+        ],
+    );
+    let others = support::mp4_with_ilst(Some(&[others]));
+    assert_eq!(bpm_is_open_in(&mut Cursor::new(others)), Ok(false));
+    for (whole, open) in [("0", true), ("98", false)] {
         for (name, bytes) in formats(Some(whole), None) {
-            let found = bpm_is_empty_of(&mut Cursor::new(bytes)).expect("reads");
-            assert_eq!(found, empty, "{name}: {whole}");
+            let found = bpm_is_open_in(&mut Cursor::new(bytes)).expect("reads");
+            assert_eq!(found, open, "{name}: {whole}");
         }
+    }
+}
+
+#[test]
+fn a_range_gives_way_to_the_whole_number() {
+    for (name, bytes) in formats(None, Some("120-130")) {
+        let written = write(&bytes, 125);
+        assert_eq!(bpm(&written), Some(125), "{name}");
+        assert_eq!(count(&written, b"120-130"), 0, "{name}");
+        assert_eq!(
+            bpm_is_open_in(&mut Cursor::new(written)),
+            Ok(false),
+            "{name}"
+        );
     }
 }
 

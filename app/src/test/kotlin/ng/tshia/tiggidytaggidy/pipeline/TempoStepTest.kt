@@ -101,7 +101,7 @@ class TempoStepTest {
                 measured++
                 heard()
             },
-            isEmpty = {
+            isOpen = {
                 broken?.let { throw it }
                 empty
             },

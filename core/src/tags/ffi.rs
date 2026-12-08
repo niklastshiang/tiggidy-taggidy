@@ -5,7 +5,7 @@ use super::fd::duplicate;
 use super::lrc::{self, Lrc};
 use super::{
     BarItem, BarResult, BasicTags, LyricsState, SongDetails, SongTags, TagsError, TimedLine,
-    bpm_is_empty_of, empty_basic_fields_of, read_cover_from, read_cover_to_replace_from,
+    bpm_is_open_in, empty_basic_fields_of, read_cover_from, read_cover_to_replace_from,
     read_song_details_from, read_tags_from, replace_synced_lyrics_to, write_basic_tags_to,
     write_bpm_to, write_cover_to, write_explicit_to, write_plain_lyrics_to, write_synced_lyrics_to,
 };
@@ -153,10 +153,10 @@ pub fn write_explicit(fd: i32, on: bool) -> Result<(), TagsError> {
 ///
 /// # Errors
 ///
-/// The errors of `duplicate` and `bpm_is_empty_of`.
+/// The errors of `duplicate` and `bpm_is_open_in`.
 #[uniffi::export]
-pub fn bpm_is_empty(fd: i32) -> Result<bool, TagsError> {
-    bpm_is_empty_of(&mut duplicate(fd)?)
+pub fn bpm_is_open(fd: i32) -> Result<bool, TagsError> {
+    bpm_is_open_in(&mut duplicate(fd)?)
 }
 
 /// Writes the tempo of the song behind descriptor `fd`, in place of the one it has (SPEC-tempo).
