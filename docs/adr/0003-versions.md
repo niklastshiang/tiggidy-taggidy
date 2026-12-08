@@ -33,7 +33,7 @@ Option A, and the rest as proposed ("Option A. Passt sonst").
 | Gradle | 9.7.1 | 2026-08-19 | Kotlin table (2.5.0: 8.14 to 9.8.1); AGP 9.3 minimum 9.5.0 |
 | Android Gradle Plugin | 9.3.3 | 2026-09-17 | Kotlin table (2.5.0: 8.8.2 to 9.4.1); AGP 9.3 release notes |
 | Kotlin and Compose compiler plugin | 2.5.0 | 2026-12-02 | Kotlin releases; compose plugin 2.5.0 on Maven Central; from 2.4.21 on 2026-12-05 (owner) |
-| Compose BOM | 2026.11.01 (material3 1.5.0) | 2026-11-18 (material3) | BOM mapping |
+| Compose BOM | 2026.12.00 (Compose 1.13.1, material3 1.5.0) | 2026-12-02 | its POM; from 2026.11.01 on 2026-12-08 |
 | compileSdk | 37.1 | — | AGP 9.3: maximum API level 37. Raised from 37 during the scaffold on 2026-11-28: the libraries of the Compose BOM 2026.11.01 require compiling against 37.1, and AGP 9.3.3 builds with it |
 | targetSdk | 37 (Android 17) | — | AGP 9.3: maximum API level 37 |
 | Build Tools | 36.0.0 | — | AGP 9.3 default |
@@ -58,7 +58,7 @@ Option A, and the rest as proposed ("Option A. Passt sonst").
 | rust-android-gradle | 0.11.0 | 2026-11-16 | Requires AGP 9 and Gradle 9.1 or newer |
 | Robolectric | 4.18.1 | 2026-11-18 | SDK 37 supported since 4.17; needs Java 21 for it |
 | Kover | 0.9.11 | 2026-09-29 | AGP 9 supported since an earlier 0.9 release |
-| cargo-llvm-cov | 0.9.3 | 2026-12-03 | MSRV 1.87; from 0.9.2 on 2026-12-05 (owner) |
+| cargo-llvm-cov | 0.9.4 | 2026-12-06 | MSRV 1.87; from 0.9.3 on 2026-12-08 |
 | cargo-deny | 0.22.3 | 2026-12-03 | Added in the scaffold (licence check, ADR 0004); from 0.22.2 on 2026-12-05 (owner) |
 | androidx.activity:activity-compose | 1.13.0 | — | Added in the scaffold; newest stable on Google's Maven on 2026-11-28 |
 | JUnit | 4.13.2 | — | The framework Android's local tests document |
@@ -130,6 +130,13 @@ CI, for the scaffold:
     (`remove_comments`).
   - Lyrics3 tags are read now. Their lyrics do not count (SPEC-tags).
   - The app's own way around the link addresses (`WXXX`) is gone: `lofty` writes them right.
+- **2026-12-08, before release 4** (Google Maven, Maven Central, the Gradle plugin portal, the Gradle and
+  Rust release channels, crates.io and the actions' GitHub releases read that day). Taken: the Compose BOM
+  2026.12.00 (Compose 1.13.1, a patch release: one fix in foundation, material3 unchanged; the merged
+  manifest is the same as before) and cargo-llvm-cov 0.9.4. Held as before: Gradle 9.9.3 and AGP 9.5.3
+  (outside Kotlin 2.5.0's range), `onnxruntime-android` 1.32.0 (no `ort` after rc.15),
+  `graphics-shapes` 1.1.0. Everything else is the newest stable release. No open security alert in the
+  repository, `cargo deny` green.
 
 ## Consequences
 

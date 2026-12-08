@@ -285,7 +285,7 @@ Written after the decisions below, each as its own document:
 
 ## Tech Stack
 
-Kotlin, Jetpack Compose (BOM 2026.11.01, material3 1.5.0), `activity-compose` (`BackHandler`,
+Kotlin, Jetpack Compose (BOM 2026.12.00, material3 1.5.0), `activity-compose` (`BackHandler`,
 predictive back), SQLite as `library` uses it, `SharedPreferences` for settings. **No new
 dependency:** navigation between the screens is a small state holder with the back stack in a
 `rememberSaveable` list (no navigation library); the cover is decoded with `BitmapFactory` from
