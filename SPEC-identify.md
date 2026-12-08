@@ -140,13 +140,23 @@ class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): 
    in 3. When the text search also finds a match and AcoustID's recording is among those that
    passed it: `Both`. When it is not: `Unsure`; nothing is written, and the song view says so.
    Refined on 2026-12-06 over AcoustID's saved answers (identify-9): the lookup asks
-   `meta=recordings releasegroups releases tracks` (without `tracks` a release has no medium
+   `meta=recordings sources releasegroups releases tracks` (without `tracks` a release has no medium
    and no position, so no track number); every recording of every result of at least 0.9
    counts, each once, and a recording or a file without a length does not count. AcoustID gives
    no release status, so every release it names counts as official in 3. `Both` chooses the
    release among the text search's passing recordings that were heard, from MusicBrainz's
    answer (which has the status); `Fingerprint` (the text search found none that passes, or
    there was none) from AcoustID's.
+   Refined on 2026-12-08 (identify-11), found on the phone: AcoustID links a sound to every
+   recording a file was ever reported as, also by a single file with wrong tags, and rule 3 then
+   preferred whichever had the earlier album. A song without tags got another song's title, album
+   and cover: 1568 files had reported the right recording, one the wrong. So the lookup also asks
+   for `sources` (how many files were reported as a recording; missing: one), and for `Fingerprint`
+   only the title with the most reports counts (normalised, added up over its recordings and
+   over the results), and of its recordings those that share an artist with the most reported
+   one. Two titles that lead alike: `Unsure`. Over 200 songs of the owner's archive with known
+   recordings, asked without their tags, 193 were recognised; the old rule took 7 of them for
+   another song, the new one none.
 5. **Order:** with a key, the fingerprint first and the text search second (to confirm, or as
    the fallback when AcoustID knows nothing); without a key, the text search only. One
    MusicBrainz search per song and run (`limit=25`; its answer holds each release with its

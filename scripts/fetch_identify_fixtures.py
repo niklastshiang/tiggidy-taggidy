@@ -65,7 +65,7 @@ ACOUSTID = {
     "ghostbusters": ("ef0f234d-f392-40e7-a141-ec365efee438", "a song found on samplers"),
 }
 ACOUSTID_URL = "https://api.acoustid.org/v2"
-ACOUSTID_META = "recordings releasegroups releases tracks"
+ACOUSTID_META = "recordings sources releasegroups releases tracks"
 ACOUSTID_DROP = {"country", "releaseevents", "track_count", "medium_count"}
 
 DROP = {

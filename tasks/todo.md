@@ -48,14 +48,29 @@ order there; what each task found is written here as it is done.
     looked at for one.
   - **Hosts** (SPEC-identify, criterion 5): sampled during part of a run, only MusicBrainz and the Cover Art
     Archive with archive.org; LRCLIB's and AcoustID's traffic was not sampled.
-  - **Open:** AcoustID on the phone (no user key is connected); a file with several pictures; the
-    app in English.
+  - **Open:** the app in English. (AcoustID and files with several pictures: 2026-12-08, below.)
 - [x] identify-10 (2026-12-08, decided by the owner): MusicBrainz often refuses (503), from the PC as
       well (5 of 8 requests on 2026-12-07 at 22:44). One wait of 5 s and then the run's end meant 37
       stops for the 80 songs of the phone check, 50 minutes in all, and only because a script started
       the next run every 20 s. A 503 is now asked again up to five times, after 5, 10, 20, 40 and
       60 s (SPEC-identify 7). Two of the four tests were red before (five retries, the sixth 503);
       the other two hold what was true already. Not yet seen on the phone.
+- [x] identify-11 (2026-12-08), **found with the owner's AcoustID key on the phone, a blocker for release
+      3:** a copy of one song without tags got the title, album and cover of another by the same
+      artist. AcoustID also links what a single wrongly tagged file was reported as, and the earlier
+      album won. Now the title most files were reported with counts, and an artist of the most
+      reported recording (SPEC-identify 4). Over 200 songs of the owner's archive, asked without
+      their tags, the old rule took 7 of 193 recognised songs for another one, the new rule none.
+      The new tests were red before; the saved AcoustID answers were fetched again with the counts.
+- [x] AcoustID on the phone (2026-12-08, Pixel 6, the debug build of f40493b, ten copies made for it,
+      the audio the same in all ten): wrong tags and no tags recognised by the sound (FLAC, MP3, AAC in
+      M4A), right tags "by both" (FLAC, MP3, Ogg Vorbis), another song's tags `Unsure` with no tag or
+      cover written. One of the nine it could hear was wrong: identify-11. Opus is searched by text
+      only, as specified. In a FLAC and an MP3 with three pictures only the front was replaced, the
+      back and the artist's picture stayed byte for byte. The owner's 66 files did not change.
+- [ ] Seen there, for the owner to decide: a song without tags that is recognised by its sound gets its
+      lyrics only a week later. They are looked up before the recognition, without a title, which
+      counts as "nothing found" for 7 days.
 - [ ] Seen at the phone check, small, for the owner to decide: a cover candidate that loads on the
       page swiped to counts as chosen on leaving; "<title>: Cover changed" stands at the top of the
       list, out of sight when it is scrolled, and stays after an undo (release 4 mends the second);

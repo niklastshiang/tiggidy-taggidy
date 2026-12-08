@@ -232,10 +232,96 @@ fn of_several_recordings_heard_only_the_one_of_the_files_length_counts() {
 fn every_recording_heard_counts_for_the_release() {
     // The first is on no release; the album is the second's.
     let group = r#"{"id":"g","title":"LP","type":"Album","releases":[{"id":"x"}]}"#;
-    let answer = built(&[("first", ""), ("second", group)]);
+    let answer = reported(&[("first", "Song", 9, ""), ("second", "Song", 1, group)]);
     let identity = matched(identify_by_fingerprint(&bare(200_000), &answer, None).expect("parses"));
     assert_eq!(identity.recording_id, "second");
     assert_eq!(identity.release.expect("a release").title, "LP");
+}
+
+/// An answer with the recordings `(id, title, sources, releases)`, each 200 s long and by artist `a`.
+fn reported(recordings: &[(&str, &str, u32, &str)]) -> String {
+    let list: Vec<String> = recordings
+        .iter()
+        .map(|(id, title, sources, groups)| {
+            format!(
+                r#"{{"id":"{id}","title":"{title}","duration":200,"sources":{sources},
+                    "artists":[{{"id":"a","name":"A"}}],"releasegroups":[{groups}]}}"#
+            )
+        })
+        .collect();
+    format!(
+        r#"{{"status":"ok","results":[{{"id":"x","score":1.0,"recordings":[{}]}}]}}"#,
+        list.join(",")
+    )
+}
+
+const EARLY: &str = r#"{"id":"g","title":"Early LP","type":"Album",
+    "releases":[{"id":"x","date":{"year":2002}}]}"#;
+const LATE: &str = r#"{"id":"h","title":"Late LP","type":"Album",
+    "releases":[{"id":"y","date":{"year":2005}}]}"#;
+
+#[test]
+fn a_title_hardly_anyone_reported_does_not_win_by_its_earlier_album() {
+    // Found on the phone: one wrong report among 1600 gave a song another one's title and album.
+    let answer = reported(&[("wrong", "Other", 1, EARLY), ("right", "Song", 1568, LATE)]);
+    let identity = matched(identify_by_fingerprint(&bare(200_000), &answer, None).expect("parses"));
+    assert_eq!(identity.title, "Song");
+    assert_eq!(identity.release.expect("a release").title, "Late LP");
+}
+
+#[test]
+fn the_reports_of_one_title_are_added_up_however_it_is_written() {
+    let answer = reported(&[
+        ("wrong", "Other", 5, EARLY),
+        ("a", "The Song", 3, ""),
+        ("b", "the song!", 3, LATE),
+    ]);
+    let identity = matched(identify_by_fingerprint(&bare(200_000), &answer, None).expect("parses"));
+    assert_eq!(identity.recording_id, "b");
+}
+
+#[test]
+fn the_reports_of_every_result_count() {
+    let answer = reported(&[("wrong", "Other", 5, EARLY), ("right", "Song", 3, LATE)]);
+    let more = reported(&[("right", "Song", 3, LATE)]);
+    let result = |body: &str| {
+        let list = body.split_once("\"results\":[").expect("results").1;
+        list.strip_suffix("]}").expect("the end").to_owned()
+    };
+    let both = format!(
+        r#"{{"status":"ok","results":[{},{}]}}"#,
+        result(&answer),
+        result(&more)
+    );
+    let identity = matched(identify_by_fingerprint(&bare(200_000), &both, None).expect("parses"));
+    assert_eq!(identity.title, "Song");
+}
+
+#[test]
+fn another_artists_song_of_the_same_title_does_not_win_by_its_earlier_album() {
+    let answer = reported(&[("wrong", "Song", 1, EARLY), ("right", "Song", 90, LATE)]).replacen(
+        r#"{"id":"a","name":"A"}"#,
+        r#"{"id":"b","name":"B"}"#,
+        1,
+    );
+    let identity = matched(identify_by_fingerprint(&bare(200_000), &answer, None).expect("parses"));
+    assert_eq!(identity.artist, "A");
+    assert_eq!(identity.release.expect("a release").title, "Late LP");
+}
+
+#[test]
+fn two_titles_reported_alike_are_unsure() {
+    let answer = reported(&[("one", "Other", 4, EARLY), ("two", "Song", 4, LATE)]);
+    let choice = identify_by_fingerprint(&bare(200_000), &answer, None).expect("parses");
+    assert!(matches!(choice, Choice::Unsure { .. }), "{choice:?}");
+}
+
+#[test]
+fn a_recording_without_a_count_was_reported_once() {
+    let answer = reported(&[("one", "Other", 1, EARLY), ("two", "Song", 2, LATE)])
+        .replace("\"sources\":1,", "");
+    let identity = matched(identify_by_fingerprint(&bare(200_000), &answer, None).expect("parses"));
+    assert_eq!(identity.title, "Song");
 }
 
 #[test]
