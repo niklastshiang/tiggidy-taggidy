@@ -73,7 +73,9 @@ writing.
   and was aligned again at every run). Header lines alone (`[ti:…]`) are not timestamps.
 - **LRC:** `[mm:ss.xx]text` lines, also `[mm:ss.xxx]` and `[mm:ss]` when parsing; header tags
   (`[ar:…]`, `[ti:…]`, `[offset:…]`) are read (offset applied) and not written; several
-  timestamps on one line give several lines; `format_lrc` writes `[mm:ss.xx]` sorted by time,
+  timestamps on one line give several lines; a name the format does not know counts as a header only
+  in small letters ("[id: …]"): "[Chorus: <name>]" is a section name and stays a line (2026-12-08, review
+  of release 4: the clean-up dropped it, against SPEC-lyrics-cleanup 5); `format_lrc` writes `[mm:ss.xx]` sorted by time,
   and a line without a timestamp as plain text (players show it, `lyrics` decides when that
   happens). Round trip: `parse_lrc(format_lrc(x)) == x` for timestamped lines (tested with
   property tests over generated input).

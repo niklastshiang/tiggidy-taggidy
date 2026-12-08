@@ -65,7 +65,7 @@ It keeps the line endings the text has; a text in which nothing goes comes back 
    stays. This is the only change inside a line. A number that is a word of its own may be sung and
    stays: "back in 1999Embed" becomes "back in 1999".
 5. **What stays:** section names such as `[Chorus]` (owner), title lines (owner), empty lines
-   between verses, every other line and every time. When lines go at the edge, the empty lines
+   between verses (also in a song that sings only its title), every other line and every time. When lines go at the edge, the empty lines
    beyond them go too; one between them and the sung lines stays, because with a time it ends the
    line before it. A line that is the title stays also when it reads like a credit or an advert. Section names keep the treatment they have: the alignment drops them
    (SPEC-lyrics, "Text for MMS").
@@ -100,7 +100,8 @@ texts go, all of them credits, no sung line; the roles of the Chinese block came
     `write_synced_lyrics` takes: every lyrics value that is the plain text `read_tags` gives
     (`write_plain_lyrics`), or holds the synced lyrics it gives (`replace_synced_lyrics`: LRC text,
     and `SYLT` for MP3), gets the new one and keeps its field (a `USLT` of any language, `LYRICS`,
-    `UNSYNCEDLYRICS`, `©lyr`), language and description; another text next to it stays. Written into
+    `UNSYNCEDLYRICS`, `©lyr`), language and description, and a `SYLT` its line breaks, which in lyrics by words say where a line
+    begins; another text next to it stays. Written into
     the app's own field only, the old text would still be the one other players read. Synced
     lyrics do not go through `write_synced_lyrics` (changed while building, 2026-12-08): it leaves out
     the lines without a time, which are to stay (5). A song with synced and plain lyrics has its synced

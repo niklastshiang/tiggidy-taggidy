@@ -84,24 +84,52 @@ impl Replacement<'_> {
     fn text(&self, value: &str) -> Option<String> {
         match self {
             Self::Plain { old, new } => (value == old).then(|| (*new).to_owned()),
-            // Compared as LRC: a `SYLT` has milliseconds, the same lyrics as text do not.
             Self::Synced { old, new } => parse_lrc(value)
-                .filter(|lrc| format_lrc(&lrc.lines) == format_lrc(old))
+                .filter(|lrc| as_compared(&lrc.lines) == as_compared(old))
                 .map(|_| format_lrc(new)),
         }
     }
 
-    /// The new lines for a `SYLT` that holds the old lyrics, `None` for any other.
-    fn timed(&self, sylt: &SynchronizedTextFrame<'_>) -> Option<Vec<(u32, &str)>> {
-        match self {
-            Self::Synced { old, new } if sylt_to_lines(sylt).as_ref() == Some(old) => Some(
-                new.iter()
-                    .filter_map(|line| Some((line.start_ms?, line.text.as_str())))
-                    .collect(),
-            ),
-            _ => None,
+    /// The new content for a `SYLT` that holds the old lyrics, `None` for any other. A line break
+    /// before or behind a text stays: some programs start every line with one, and in lyrics by
+    /// words it is what says where a line begins.
+    fn timed(&self, sylt: &SynchronizedTextFrame<'_>) -> Option<Vec<(u32, String)>> {
+        let Self::Synced { old, new } = self else {
+            return None;
+        };
+        if sylt_to_lines(sylt).as_ref() != Some(old) {
+            return None;
         }
+        let mut before = sylt.content.iter();
+        let entry = |line: &TimedLine| {
+            let start = line.start_ms?;
+            // The clean-up's lines are old ones in their order, at most cut at their end.
+            let kept = before.clone().position(|(ms, text)| {
+                *ms == start && text.trim_start_matches('\n').starts_with(&line.text)
+            });
+            let Some((_, text)) = kept.and_then(|at| before.nth(at)) else {
+                return Some((start, line.text.clone()));
+            };
+            let inner = text.trim_start_matches('\n');
+            let first = &text[..text.len() - inner.len()];
+            let last = &inner[inner.trim_end_matches('\n').len()..];
+            Some((start, format!("{first}{}{last}", line.text)))
+        };
+        Some(new.iter().filter_map(entry).collect())
     }
+}
+
+/// `lines` as they are compared: as LRC, because a `SYLT` has milliseconds and the same lyrics as
+/// text do not, and without the spaces around a line, one of which reading LRC takes away.
+fn as_compared(lines: &[TimedLine]) -> String {
+    let trimmed: Vec<TimedLine> = lines
+        .iter()
+        .map(|line| TimedLine {
+            start_ms: line.start_ms,
+            text: line.text.trim().to_owned(),
+        })
+        .collect();
+    format_lrc(&trimmed)
 }
 
 /// Replaces the lyrics of the file by what `with` makes of those it has (`None`: it has none).
@@ -198,19 +226,9 @@ fn in_sylt(
     let Some(old) = parse_sylt(binary) else {
         return Ok(None);
     };
-    let Some(lines) = new.timed(&old) else {
+    let Some(content) = new.timed(&old) else {
         return Ok(None);
     };
-    // Some programs start every line with a line break, and their players count on it.
-    let start = if old.content.iter().any(|(_, text)| text.starts_with('\n')) {
-        "\n"
-    } else {
-        ""
-    };
-    let content = lines
-        .into_iter()
-        .map(|(ms, text)| (ms, format!("{start}{text}")))
-        .collect();
     let data = SynchronizedTextFrame::new(
         encoding,
         old.language,

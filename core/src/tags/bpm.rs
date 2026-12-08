@@ -11,7 +11,7 @@ use lofty::prelude::*;
 use lofty::probe::Probe;
 
 use super::details::read_song_details_from;
-use super::guard::Goes;
+use super::guard::{Goes, read_raw_tag, walk};
 use super::raw::{BPM_KEY, TMPO, is_bpm_atom};
 use super::read::{TagsError, parse_options, probe};
 use super::write::{edit_fields, edit_id3v2, read_id3v2, remove_comments, rewind};
@@ -86,7 +86,8 @@ pub fn write_bpm_to<F: FileLike>(file: &mut F, bpm: u32) -> Result<(), TagsError
 
 /// Whether the job may write the song's tempo (SPEC-tempo 2): there is no value, or only 0 or a
 /// range ("120-130"), which a whole number replaces. Any other text is a value, also where only the
-/// write knows it (a `TXXX` named `bpm` in small letters, another program's MP4 item).
+/// write knows it (a `TXXX` named `bpm` in small letters, another program's MP4 item), and so is
+/// anything in a second `ID3v2` tag: only the first is written, and the second's would still be read.
 ///
 /// # Errors
 ///
@@ -105,12 +106,16 @@ pub fn bpm_is_open_in<F: FileLike>(file: &mut F) -> Result<bool, TagsError> {
     });
     rewind(file)?;
     let beside = match kind {
-        FileType::Mpeg | FileType::Aac => read_id3v2(file, kind == FileType::Mpeg)?
-            .into_iter()
-            .any(|frame| {
-                matches!(&frame, Frame::UserText(text)
-                    if is_decimal(&frame) && is_value(&text.content))
-            }),
+        FileType::Mpeg | FileType::Aac => {
+            let decimal = read_id3v2(file, kind == FileType::Mpeg)?
+                .into_iter()
+                .any(|frame| {
+                    matches!(&frame, Frame::UserText(text)
+                        if is_decimal(&frame) && is_value(&text.content))
+                });
+            rewind(file)?;
+            decimal || second_tag_has_bpm(file)
+        }
         FileType::Mp4 => Mp4File::read_from(file, parse_options())
             .map_err(|e| TagsError::Unreadable(e.to_string()))?
             .ilst()
@@ -123,6 +128,17 @@ pub fn bpm_is_open_in<F: FileLike>(file: &mut F) -> Result<bool, TagsError> {
         _ => false,
     };
     Ok(!known && !beside)
+}
+
+/// Whether an `ID3v2` tag right behind the first one has a `TBPM` (`TBP` in v2.2), or may have one
+/// because it cannot be walked.
+fn second_tag_has_bpm<F: FileLike>(file: &mut F) -> bool {
+    let tags = std::iter::from_fn(|| read_raw_tag(file).ok().flatten());
+    tags.skip(1).any(|tag| {
+        walk(&tag).map_or(true, |frames| {
+            frames.iter().any(|f| f.id == TBPM || f.id == "TBP")
+        })
+    })
 }
 
 /// Whether a field's text is a value: neither blank nor 0 nor a range.

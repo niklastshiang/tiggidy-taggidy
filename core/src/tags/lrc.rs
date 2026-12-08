@@ -6,6 +6,16 @@ use std::fmt::Write;
 /// The text of the one line that marks a song as instrumental.
 const INSTRUMENTAL_TEXT: &str = "♪ Instrumental ♪";
 
+/// The names the LRC format has for its header lines.
+const HEADERS: [&str; 12] = [
+    "ti", "ar", "al", "au", "lr", "by", "la", "re", "tool", "ve", "length", "offset",
+];
+
+/// Whether `name` is one of the header names the format knows, in any case.
+pub(crate) fn is_header_name(name: &str) -> bool {
+    HEADERS.iter().any(|h| h.eq_ignore_ascii_case(name))
+}
+
 /// The result of reading LRC text.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct Lrc {
@@ -118,10 +128,14 @@ fn apply_offset(ms: u32, offset_ms: i64) -> u32 {
     u32::try_from(shifted.max(0)).unwrap_or(u32::MAX)
 }
 
-/// Reads `[key:value]` that makes up a whole line, with an alphabetic key.
+/// Reads `[key:value]` that makes up a whole line, with an alphabetic key. Programs have keys of
+/// their own ("[id: …]", "[encoding:…]"), in small letters; one the format does not know that begins
+/// with a capital is a section name ("[Chorus: …]") and no header.
 fn header(line: &str) -> Option<(&str, &str)> {
     let (key, value) = line.strip_prefix('[')?.strip_suffix(']')?.split_once(':')?;
-    (!key.is_empty() && key.bytes().all(|b| b.is_ascii_alphabetic())).then_some((key, value))
+    let small = key.starts_with(|c: char| c.is_ascii_lowercase());
+    let is_key = key.bytes().all(|b| b.is_ascii_alphabetic());
+    (is_key && (small || is_header_name(key))).then_some((key, value))
 }
 
 /// Reads one `[mm:ss]`, `[mm:ss.x]`, `[mm:ss.xx]` or `[mm:ss.xxx]` at the start of `text`.
@@ -275,6 +289,25 @@ mod tests {
         let text =
             "[ar:Artist]\n[ti:Title]\n[al:Album]\n[by:Me]\n[length:03:20]\n[re:x]\n[00:01.00]a";
         assert_eq!(lines(text), vec![timed(1_000, "a")]);
+    }
+
+    #[test]
+    fn a_section_name_with_the_singer_is_a_line_and_no_header() {
+        let text =
+            "[id: $02000000]\n[AR:Artist]\n[Intro: B]\n[00:01.00]a\n[Chorus: B]\n[00:02.00]b";
+        let untimed = |text: &str| TimedLine {
+            start_ms: None,
+            text: text.to_owned(),
+        };
+        assert_eq!(
+            lines(text),
+            vec![
+                untimed("[Intro: B]"),
+                timed(1_000, "a"),
+                untimed("[Chorus: B]"),
+                timed(2_000, "b"),
+            ]
+        );
     }
 
     #[test]

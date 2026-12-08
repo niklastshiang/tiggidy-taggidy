@@ -179,6 +179,21 @@ fn a_field_without_a_value_with_0_or_with_a_range_is_open() {
 }
 
 #[test]
+fn a_tempo_in_a_second_tag_is_not_open_because_only_the_first_is_written() {
+    // Review of release 4: the second tag's 0 was read back instead of the number written, the
+    // write failed its check, and the song's lyrics and cover went with it.
+    let front = mp3(3, None, None);
+    let front = &front[..tag_len(&front)];
+    for value in ["0", "120-130"] {
+        let two = [front, &mp3(3, Some(value), None)].concat();
+        let found = bpm_is_open_in(&mut Cursor::new(two));
+        assert_eq!(found, Ok(false), "{value}");
+    }
+    let without = [front, &mp3(3, None, None)].concat();
+    assert_eq!(bpm_is_open_in(&mut Cursor::new(without)), Ok(true));
+}
+
+#[test]
 fn a_range_gives_way_to_the_whole_number() {
     for (name, bytes) in formats(None, Some("120-130")) {
         let written = write(&bytes, 125);

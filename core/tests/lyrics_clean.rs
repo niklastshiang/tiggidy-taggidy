@@ -346,6 +346,17 @@ fn title_lines_stay_and_credits_behind_them_are_found() {
 }
 
 #[test]
+fn a_song_that_sings_only_its_title_keeps_its_empty_lines() {
+    let verses = ["Paper Moon", "", "Paper Moon", "", "Paper Moon"];
+    let credits = ["", "Written by Jane Doe", "", "Mixed by Jane Doe", ""];
+    let texts = [&verses[..], &credits].concat();
+    // The empty line before the credits stays: with a time it ends the last sung line.
+    assert_eq!(cleaned(&texts), [&verses[..], &[""]].concat());
+    let texts = [&["", "Written by Jane Doe", ""], &verses[..]].concat();
+    assert_eq!(cleaned(&texts), [&[""], &verses[..]].concat());
+}
+
+#[test]
 fn a_title_that_reads_like_a_credit_or_an_advert_stays() {
     for (title, artist, line) in [
         ("Music by Night", "The Lanterns", "Music by Night"),

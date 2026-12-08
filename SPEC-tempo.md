@@ -115,7 +115,10 @@ kept in memory, so an hour of music needs no more than a minute (decided while b
    A range ("120-130", "97.5 – 98.5 BPM": two numbers with a dash between them) counts as empty: the
    measured whole number replaces it (owner, 2026-12-08: "Da will ich ne ganze Zahl statt ne Spanne
    haben"; tempo-4), also when it lies outside the range. Any other text that is no number ("slow",
-   "120/60") is a value: the job leaves it alone, as `identify` does with such a track number.
+   "120/60") is a value: the job leaves it alone, as `identify` does with such a track number. So is
+   anything in a second `ID3v2` tag, 0 and a range included: the app writes only the first tag, the
+   second's would still be read, and the failed write would take the song's lyrics and cover with it
+   (2026-12-08, review of release 4).
 3. **Filled field:** measured too, never changed by the job (owner). The measurement is remembered.
 4. **Fits:** the file's value fits when it is within 4 % of the measurement, of half of it or of
    double of it (owner: half and double count as the same). Anything else is a deviation.

@@ -375,6 +375,66 @@ fn a_sylt_of_another_program_keeps_its_language_its_description_and_its_line_bre
 }
 
 #[test]
+fn a_sylt_by_words_keeps_its_lines() {
+    // A line break begins a line, and the words behind it have none.
+    let old = sylt(
+        "eng",
+        "",
+        &[
+            (1000, "\nI "),
+            (1200, "love "),
+            (1400, "you"),
+            (2000, "\nso12Embed"),
+            (3000, "\nMusic: Jane Doe"),
+        ],
+    );
+    let new = [
+        timed(1000, "I "),
+        timed(1200, "love "),
+        timed(1400, "you"),
+        timed(2000, "so"),
+    ];
+    let after = replace(&mp3_of(&[("SYLT", &old)]), &new);
+    let words = [
+        (1000, "\nI "),
+        (1200, "love "),
+        (1400, "you"),
+        (2000, "\nso"),
+    ];
+    let text: Vec<u8> = sylt("eng", "", &words)[7..].to_vec();
+    assert_eq!(count(&after, &text), 1);
+    assert_eq!(count(&after, b"Jane Doe"), 0);
+}
+
+#[test]
+fn a_line_the_sylt_did_not_have_is_written_as_it_is() {
+    let old = sylt("eng", "", &[(1000, "one"), (2000, "two")]);
+    let new = [timed(1000, "one"), timed(1500, "more"), timed(2000, "two")];
+    let after = replace(&mp3_of(&[("SYLT", &old)]), &new);
+    assert_eq!(lyrics(&after).synced.as_deref(), Some(&new[..]));
+}
+
+#[test]
+fn a_space_before_a_line_does_not_keep_the_old_text_beside_the_sylt() {
+    let old = sylt(
+        "eng",
+        "",
+        &[(1000, "one"), (2000, " two"), (3000, "Music: Jane Doe")],
+    );
+    let text = uslt(
+        "eng",
+        "",
+        "[00:01.00]one\n[00:02.00] two\n[00:03.00]Music: Jane Doe\n",
+    );
+    let after = replace(
+        &mp3_of(&[("SYLT", &old), ("USLT", &text)]),
+        &[timed(1000, "one"), timed(2000, " two")],
+    );
+    assert_eq!(count(&after, b"Jane Doe"), 0);
+    assert_eq!((count(&after, b"SYLT"), count(&after, b"USLT")), (1, 1));
+}
+
+#[test]
 fn plain_and_other_synced_lyrics_next_to_the_replaced_ones_stay() {
     let other = "[00:01.00]eins";
     let before = flac(&[

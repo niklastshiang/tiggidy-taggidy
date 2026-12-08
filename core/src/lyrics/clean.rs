@@ -3,6 +3,7 @@
 
 use crate::identify::text::normalise;
 use crate::tags::TimedLine;
+use crate::tags::lrc::is_header_name;
 
 /// Lyrics without credits and adverts, and what was changed for that.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
@@ -102,11 +103,6 @@ const ROLES: [&str; 45] = [
     "器乐",
     "人声",
     "主人声",
-];
-
-/// The names of an LRC header's lines. "[Chorus: …]" has the same form and is none.
-const HEADERS: [&str; 12] = [
-    "ti", "ar", "al", "au", "lr", "by", "la", "re", "tool", "ve", "length", "offset",
 ];
 
 /// How a line that names where the lyrics are from starts.
@@ -271,12 +267,21 @@ fn pass(left: &mut Vec<Left>, names: &Names) -> bool {
         .last()
         .map_or(kinds.len(), |(i, _)| kinds.len() - 1 - i);
 
+    // Without any other line the title is what is sung, and the empty lines from the first on are
+    // those between verses.
+    let sung = if kinds.contains(&Kind::Other) {
+        kinds.len()
+    } else {
+        let first = kinds.iter().position(|&kind| kind == Kind::Title);
+        first.unwrap_or(kinds.len())
+    };
+
     let before = left.len();
     let mut i = 0;
     left.retain(|_| {
         let kind = kinds[i];
         let stays = if i < start {
-            kind == Kind::Title
+            kind == Kind::Title || (kind == Kind::Empty && (sung..end).contains(&i))
         } else {
             i < end && kind != Kind::Advert
         };
@@ -381,7 +386,7 @@ fn is_header(line: &str) -> bool {
         .strip_prefix('[')
         .and_then(|rest| rest.strip_suffix(']'))
         .and_then(|inner| inner.split_once(':'))
-        .is_some_and(|(name, _)| HEADERS.iter().any(|h| h.eq_ignore_ascii_case(name)))
+        .is_some_and(|(name, _)| is_header_name(name))
 }
 
 /// "12 contributors … lyrics", the first line of a copied page.
