@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.shell.song
 import android.app.Application
 import android.content.Context
 import android.net.Uri
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
@@ -35,8 +36,10 @@ import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.undoFollow
 import ng.tshia.tiggidytaggidy.shell.cleanup.cleanUpRun
+import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
+import ng.tshia.tiggidytaggidy.shell.owner.ChangedPart
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersChoice
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersNote
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrite
@@ -106,24 +109,50 @@ fun songController(
             }
         },
         readPicture = { readPicked(app, it) },
-        keep = { choice -> keepOwnersChoice(app, uri, choice) },
+        keep = { choice, picture -> keepOwnersChoice(app, uri, choice, picture) },
         cleanUp = { song -> OwnersWrites.inTurn { cleanUpRun(app).cleanOne(song) } },
     )
 }
 
 /**
  * Writes [choice] into [uri] in the process's scope (SPEC-cover 13, SPEC-explicit 5): through the
- * library and its undo step, then the index learns of it and the list says what became of it.
+ * library and its undo step, then the index learns of it and the list says what became of it. The
+ * list shows a chosen cover's [picture] meanwhile.
  */
-private fun keepOwnersChoice(app: Context, uri: Uri, choice: OwnersChoice) {
-    OwnersWrites.scope.launch { OwnersWrites.inTurn { writeOwnersChoice(app, uri, choice) } }
+private fun keepOwnersChoice(
+    app: Context,
+    uri: Uri,
+    choice: OwnersChoice,
+    picture: ImageBitmap?,
+) {
+    picture?.let { OwnersWrites.coverChosen(uri, it) }
+    OwnersWrites.scope.launch {
+        var before: IndexedSong? = null
+        var written = false
+        try {
+            OwnersWrites.inTurn {
+                before = SongIndex(QueueDatabase.shared(app)).get(uri)
+                written = before?.let { writeOwnersChoice(app, it, choice) } ?: false
+            }
+        } finally {
+            picture?.let {
+                if (written) OwnersWrites.coverWritten(uri, it, before?.thumbnail)
+                else OwnersWrites.letCoverGo(uri, it)
+            }
+        }
+    }
 }
 
-private suspend fun writeOwnersChoice(app: Context, uri: Uri, choice: OwnersChoice) {
+/** Writes [choice] into the song of [row]; whether its cover is in the file now. */
+private suspend fun writeOwnersChoice(
+    app: Context,
+    row: IndexedSong,
+    choice: OwnersChoice,
+): Boolean {
+    val uri = row.uri
     val database = QueueDatabase.shared(app)
     val queue = SongQueue(database)
-    val song = queue.all().firstOrNull { it.uri == uri } ?: return
-    val row = SongIndex(database).get(uri) ?: return
+    val song = queue.all().firstOrNull { it.uri == uri } ?: return false
     val library = MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))
     val owners =
         OwnersWrite(
@@ -138,12 +167,13 @@ private suspend fun writeOwnersChoice(app: Context, uri: Uri, choice: OwnersChoi
             },
             follow = memoriesFollow(database),
         )
-    val result = owners.keep(song, row.stamp, choice) ?: return
+    val result = owners.keep(song, row.stamp, choice) ?: return false
     songIndexer(app).update(song)
     RunSignal.emit()
     OwnersWrites.tell(
         OwnersNote(uri, row.title?.takeIf { it.isNotBlank() } ?: row.displayName, result),
     )
+    return ChangedPart.COVER in result.written
 }
 
 /** A picture the owner picked, at most as large as a download may be (SPEC-cover 10). */

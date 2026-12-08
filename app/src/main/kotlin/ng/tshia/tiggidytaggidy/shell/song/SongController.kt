@@ -71,9 +71,9 @@ class SongController(
     private val pictureSize: (ByteArray) -> CoverSize? = ::sizeOfPicture,
     /**
      * Writes what the owner changed in this visit, beyond the view's life (SPEC-cover 13,
-     * SPEC-explicit 5).
+     * SPEC-explicit 5); with a cover comes its picture as shown.
      */
-    private val keep: (OwnersChoice) -> Unit = {},
+    private val keep: (OwnersChoice, ImageBitmap?) -> Unit = { _, _ -> },
     /** Cleans the song's lyrics up (SPEC-lyrics-cleanup 11); null while other work goes on. */
     private val cleanUp: suspend (SongToClean) -> WriteResult? = { null },
 ) {
@@ -178,6 +178,8 @@ class SongController(
     private var fileHue: Int? = null
     private var settling: Job? = null
     private var shown: Candidate? = null
+    /** The picture of [shown]; null with it. */
+    private var shownPicture: ImageBitmap? = null
     private var others: List<SwipePage> = emptyList()
     private var own: SwipePage? = null
     private var note: ArchiveNote? = null
@@ -221,6 +223,7 @@ class SongController(
 
     private fun settle(page: SwipePage) {
         shown = page.candidate
+        shownPicture = page.image.takeIf { page.candidate != null }
         settling?.cancel()
         settling = scope.launch {
             tone.value =
@@ -263,7 +266,7 @@ class SongController(
                 marked.value.takeIf { it != built.value?.explicit },
                 tempo.value?.bpm?.takeIf { it != built.value?.tags?.bpm }?.toUInt(),
             )
-        if (choice != OwnersChoice()) keep(choice)
+        if (choice != OwnersChoice()) keep(choice, shownPicture)
     }
 
     /**

@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -74,6 +75,7 @@ import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.nameRes
+import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrites
 import ng.tshia.tiggidytaggidy.shell.parts.CookieShape
 import ng.tshia.tiggidytaggidy.shell.parts.CoverDeparture
 import ng.tshia.tiggidytaggidy.shell.parts.DONE_MARK
@@ -409,7 +411,7 @@ internal fun SongCardView(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Thumbnail(row.thumbnail, thumbnails, departure, size = 108.dp, corner = 26.dp, icon = 40.dp)
+        Thumbnail(row, thumbnails, departure, size = 108.dp, corner = 26.dp, icon = 40.dp)
         Column(Modifier.weight(1f)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -530,7 +532,7 @@ internal fun SongRowView(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Thumbnail(row.thumbnail, thumbnails, departure, size = 52.dp, corner = 14.dp, icon = 22.dp)
+        Thumbnail(row, thumbnails, departure, size = 52.dp, corner = 14.dp, icon = 22.dp)
         Column(Modifier.weight(1f)) {
             TitleWithMark(
                 row,
@@ -732,13 +734,17 @@ internal fun Modifier.dashedOutline(color: Color, width: Dp, radius: Dp): Modifi
 
 private const val NOTE_LINE = 1.35f
 
+/** The small cover called [name], as far as it could be read. */
+private class ReadThumbnail(val name: String?, val image: ImageBitmap?)
+
 /**
- * A song's cover from the cache, else the note symbol in a dashed outline. It is where the cover's
- * flight into the song view starts ([departure]).
+ * A song's cover from the cache, else the note symbol in a dashed outline; a cover the owner has
+ * just chosen at once, while it is written (SPEC-cover 13). It is where the cover's flight into the
+ * song view starts ([departure]).
  */
 @Composable
 private fun Thumbnail(
-    name: String?,
+    row: SongRow,
     loader: ThumbnailLoader,
     departure: CoverDeparture,
     size: Dp,
@@ -747,7 +753,18 @@ private fun Thumbnail(
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(corner)
-    if (name == null) {
+    val name = row.thumbnail
+    val read by
+        produceState(ReadThumbnail(null, null), name) {
+            value = ReadThumbnail(name, name?.let { loader.load(it) })
+        }
+    val covers by OwnersWrites.covers.collectAsState()
+    val latest = covers[row.uri]
+    val chosen = latest?.takeIf { it.goesBefore(name, loaded = read.name == name) }
+    if (latest != null && chosen == null) {
+        LaunchedEffect(latest) { OwnersWrites.letCoverGo(row.uri, latest.picture) }
+    }
+    if (name == null && chosen == null) {
         Box(
             Modifier.coverStart(departure, null)
                 .size(size)
@@ -758,7 +775,7 @@ private fun Thumbnail(
         }
         return
     }
-    val image by produceState<ImageBitmap?>(null, name) { value = loader.load(name) }
+    val image = chosen?.picture ?: read.image
     Box(
         Modifier.coverStart(departure, image)
             .size(size)

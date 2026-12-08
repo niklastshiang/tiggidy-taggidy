@@ -58,7 +58,7 @@ class SongExplicitTest {
             retry = {},
             candidates = { _, _ -> Candidates(listOf(before), null) },
             pictureSize = { null },
-            keep = { kept += it },
+            keep = { choice, _ -> kept += choice },
         )
     }
 

@@ -55,6 +55,7 @@ class SongSwipeTest {
     private val first = Uri.parse("content://media/picker/1")
     private val second = Uri.parse("content://media/picker/2")
     private val kept = mutableListOf<Candidate>()
+    private val keptPictures = mutableListOf<ImageBitmap?>()
 
     private val controller by lazy {
         SongController(
@@ -77,7 +78,10 @@ class SongSwipeTest {
             },
             readPicture = { picked[it] },
             pictureSize = { CoverSize(it[0] * 100, it[0] * 100) },
-            keep = { kept += it.cover!! },
+            keep = { choice, picture ->
+                kept += choice.cover!!
+                keptPictures += picture
+            },
         )
     }
 
@@ -232,6 +236,8 @@ class SongSwipeTest {
         controller.leave()
         assertEquals(1, kept.size)
         assertTrue(kept.single() is Candidate.FromArchive)
+        // The picture goes along: the list shows it until the file is written.
+        assertSame(bitmapOf(byteArrayOf(3)), keptPictures.single())
     }
 
     @Test

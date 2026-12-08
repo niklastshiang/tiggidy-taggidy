@@ -246,6 +246,9 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     the process (`OwnersWrites`), not the view's, and the list's line names the song: "<title>:
     cover changed", "<title>: the cover could not be written: <reason>"; it stays until the next
     such write or until that song is taken back (app-shell-49).
+    The list shows the chosen cover from the moment the owner leaves (owner, 2026-12-08: it had come
+    only once the file was written and read again, some seconds later, which looked as if nothing had
+    happened). It gives way to the file's own when that is read, and to the old one when the write fails.
 14. When the archive cannot be reached (no network, or its server does not answer) its candidates
     are missing and a line says so, without naming the network: with Wi-Fi on that was wrong (seen on
     the Pixel, 2026-12-08). The two buttons work. A song `identify` did not recognise has no archive candidates; the line says that.

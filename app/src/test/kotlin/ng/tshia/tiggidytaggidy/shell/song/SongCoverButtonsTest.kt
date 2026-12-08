@@ -89,7 +89,7 @@ class SongCoverButtonsTest {
             },
             readPicture = { byteArrayOf(it.lastPathSegment!!.toByte()) },
             pictureSize = { CoverSize(it[0] * 100, it[0] * 100) },
-            keep = { kept += it.cover!! },
+            keep = { choice, _ -> kept += choice.cover!! },
         )
     }
 

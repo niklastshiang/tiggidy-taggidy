@@ -62,7 +62,7 @@ class SongTempoTest {
                 },
             decode = { _, _ -> ImageBitmap(1, 1) },
             retry = {},
-            keep = { kept += it },
+            keep = { choice, _ -> kept += choice },
         )
     }
 
