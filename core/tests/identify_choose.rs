@@ -375,6 +375,17 @@ fn the_album_tag_names_the_release_even_when_it_is_a_sampler() {
 }
 
 #[test]
+fn an_album_tag_no_release_has_gives_the_song_without_a_release() {
+    let releases = [release("lp", "LP", "1990", "Album", "")];
+    let body = answer(&[("Song", Some(200_000), &releases)]);
+    let clues = clues("Song", Some("Another Album"), Some(200_000));
+    let Ok(Choice::Match { identity }) = identify_by_text(&clues, &body) else {
+        panic!("a match");
+    };
+    assert_eq!((identity.title.as_str(), identity.release), ("Song", None));
+}
+
+#[test]
 fn the_other_release_groups_are_listed_for_the_cover_comparison() {
     let identity = identity("bohemian_rhapsody");
     let chosen = identity

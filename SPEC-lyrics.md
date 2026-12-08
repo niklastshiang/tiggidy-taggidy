@@ -75,7 +75,9 @@ request rules are tested with a fake.
   `GET /api/get` with `track_name`, `artist_name`, `album_name` (when known) and `duration` in whole
   seconds (LRCLIB matches ±2 s). On 404, or a record with nothing usable, `GET /api/search` with `track_name` and `artist_name`; of
   its up to 20 records, those within 2 s of the song's duration count; synced before plain, then
-  the smallest duration difference, then LRCLIB's order. A record whose synced text does not parse
+  the smallest duration difference, then LRCLIB's order. An instrumental record of the search counts
+  only when no record of the answer has lyrics, whatever its length: LRCLIB marks some sung songs as
+  instrumental (seen at release 3's check; owner, 2026-12-08). Otherwise nothing is found. A record whose synced text does not parse
   as LRC (`tags`' `parse_lrc`) counts as plain.
 - **Being a good client** (LRCLIB docs, read 2026-11-29): requests one after another, at least
   500 ms apart; the User-Agent from decision 3 (`Tiggidy-Taggidy/<versionName>

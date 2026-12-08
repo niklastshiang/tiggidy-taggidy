@@ -66,8 +66,9 @@ impl Content {
 ///   parses as LRC with a timed line → `Synced`; else non-blank `plainLyrics` → `Plain`. Synced
 ///   text that does not parse is treated as missing, never as plain text.
 /// - Otherwise the search records within 2 s (inclusive) of `duration_ms` compete: synced before
-///   plain before instrumental (an instrumental record only wins when no record within 2 s has
-///   lyrics), then the smallest duration difference, then LRCLIB's order.
+///   plain, then the smallest duration difference, then LRCLIB's order. An instrumental one wins
+///   only when no record of the answer has lyrics, whatever its length: LRCLIB marks some sung
+///   songs as instrumental.
 /// - Malformed JSON, a body of the wrong shape, a record without a duration (search) or without
 ///   usable content counts as nothing. Nothing at all → `NotFound`.
 #[uniffi::export]
@@ -109,7 +110,16 @@ fn best_of_search(records: &Value, duration_ms: u64) -> Option<Content> {
             best = Some((found.rank(), diff, found));
         }
     }
+    let sung = || {
+        records.as_array().is_some_and(|records| {
+            records
+                .iter()
+                .filter_map(content)
+                .any(|found| found != Content::Instrumental)
+        })
+    };
     best.map(|(_, _, found)| found)
+        .filter(|found| *found != Content::Instrumental || !sung())
 }
 
 fn content(record: &Value) -> Option<Content> {
@@ -227,6 +237,24 @@ mod tests {
         let only =
             r#"[{"duration":181.0,"instrumental":true},{"duration":180.5,"instrumental":true}]"#;
         assert_eq!(choose(None, Some(only)), Found::Instrumental);
+    }
+
+    #[test]
+    fn an_instrumental_record_does_not_count_next_to_lyrics_of_another_length() {
+        for lyrics in [
+            r#""plainLyrics":"words""#,
+            r#""syncedLyrics":"[00:01.00] x""#,
+        ] {
+            for length in [r#""duration":240.0,"#, ""] {
+                let search =
+                    format!(r#"[{{"duration":180.0,"instrumental":true}},{{{length}{lyrics}}}]"#);
+                assert_eq!(choose(None, Some(&search)), Found::NotFound, "{search}");
+            }
+        }
+        // A record without usable lyrics says nothing.
+        let search =
+            r#"[{"duration":180.0,"instrumental":true},{"duration":240.0,"plainLyrics":" "}]"#;
+        assert_eq!(choose(None, Some(search)), Found::Instrumental);
     }
 
     #[test]

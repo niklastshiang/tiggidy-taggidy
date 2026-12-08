@@ -284,11 +284,11 @@ fn pick_release<'a>(
     let plain = |release: &FoundRelease, kind: &str| {
         release.primary_type.as_deref() == Some(kind) && release.secondary_types.is_empty()
     };
-    album
-        .and_then(|album| earliest(&|_, release| normalise(&release.title) == album))
-        .or_else(|| {
-            earliest(&|recording, release| own(recording, release) && plain(release, "Album"))
-        })
+    if let Some(album) = album {
+        // Another album's year, track number and cover are not the song's.
+        return earliest(&|_, release| normalise(&release.title) == album);
+    }
+    earliest(&|recording, release| own(recording, release) && plain(release, "Album"))
         .or_else(|| earliest(&|recording, release| own(recording, release) && plain(release, "EP")))
         .or_else(|| {
             earliest(&|recording, release| own(recording, release) && plain(release, "Single"))
