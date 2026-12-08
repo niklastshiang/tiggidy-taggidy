@@ -49,44 +49,49 @@ def genres(entity):
     return [[g["name"], g["count"]] for g in found if g["count"] > 0]
 
 
-songs = json.load(open("work/songs.json"))
-if not os.path.exists("work/sample.json"):
-    known = [i for i, s in enumerate(songs) if s["title"] and s["artist"] and s["genre"] and s["seconds"] > 60]
-    json.dump(random.Random(5).sample(known, int(sys.argv[1])), open("work/sample.json", "w"))
-sample = json.load(open("work/sample.json"))
-out = "work/musicbrainz.jsonl"
-done = {json.loads(line)["song"] for line in open(out)} if os.path.exists(out) else set()
-artists = {}
-with open(out, "a") as sink:
-    for i in sample:
-        if i in done:
-            continue
-        song = songs[i]
-        artist = re.split(r";| feat\.? | ft\.? ", song["artist"][0], flags=re.I)[0].strip()
-        title = re.sub(r"\s*[(\[](feat|ft)\.? .*?[)\]]", "", song["title"][0], flags=re.I).strip()
-        found = get("recording", query=f"recording:{quoted(title)} AND artist:{quoted(artist)}", limit=10)
-        hits = [r for r in found.get("recordings", []) if plain(r["title"]) == plain(title)
-                and abs((r.get("length") or 0) / 1000 - song["seconds"]) <= 3][:3]
-        row = {"song": i, "found": bool(hits)}
-        if hits:
-            hit = hits[0]
-            total = {}
-            for r in hits:
-                for name, count in genres(get("recording/" + r["id"], inc="genres")):
-                    total[name] = total.get(name, 0) + count
-            row["recording"] = sorted(total.items(), key=lambda g: -g[1])
-            groups = [g["release-group"] for r in hits for g in r.get("releases", []) if "release-group" in g]
-            groups.sort(key=lambda g: "Compilation" in g.get("secondary-types", []))
-            if groups:
-                row["group"] = genres(get("release-group/" + groups[0]["id"], inc="genres"))
-            who = hit["artist-credit"][0]["artist"]["id"]
-            if who not in artists:
-                artists[who] = genres(get("artist/" + who, inc="genres"))
-            row["artist"] = artists[who]
-        sink.write(json.dumps(row, ensure_ascii=False) + "\n")
-        sink.flush()
-rows = [json.loads(line) for line in open(out)]
-print("songs", len(rows), "found", sum(r["found"] for r in rows))
-for k in ("recording", "group", "artist"):
-    print(k, "has genres", sum(bool(r.get(k)) for r in rows))
-print("any", sum(any(r.get(k) for k in ("recording", "group", "artist")) for r in rows))
+def main():
+    songs = json.load(open("work/songs.json"))
+    if not os.path.exists("work/sample.json"):
+        known = [i for i, s in enumerate(songs) if s["title"] and s["artist"] and s["genre"] and s["seconds"] > 60]
+        json.dump(random.Random(5).sample(known, int(sys.argv[1])), open("work/sample.json", "w"))
+    sample = json.load(open("work/sample.json"))
+    out = "work/musicbrainz.jsonl"
+    done = {json.loads(line)["song"] for line in open(out)} if os.path.exists(out) else set()
+    artists = {}
+    with open(out, "a") as sink:
+        for i in sample:
+            if i in done:
+                continue
+            song = songs[i]
+            artist = re.split(r";| feat\.? | ft\.? ", song["artist"][0], flags=re.I)[0].strip()
+            title = re.sub(r"\s*[(\[](feat|ft)\.? .*?[)\]]", "", song["title"][0], flags=re.I).strip()
+            found = get("recording", query=f"recording:{quoted(title)} AND artist:{quoted(artist)}", limit=10)
+            hits = [r for r in found.get("recordings", []) if plain(r["title"]) == plain(title)
+                    and abs((r.get("length") or 0) / 1000 - song["seconds"]) <= 3][:3]
+            row = {"song": i, "found": bool(hits)}
+            if hits:
+                hit = hits[0]
+                total = {}
+                for r in hits:
+                    for name, count in genres(get("recording/" + r["id"], inc="genres")):
+                        total[name] = total.get(name, 0) + count
+                row["recording"] = sorted(total.items(), key=lambda g: -g[1])
+                groups = [g["release-group"] for r in hits for g in r.get("releases", []) if "release-group" in g]
+                groups.sort(key=lambda g: "Compilation" in g.get("secondary-types", []))
+                if groups:
+                    row["group"] = genres(get("release-group/" + groups[0]["id"], inc="genres"))
+                who = hit["artist-credit"][0]["artist"]["id"]
+                if who not in artists:
+                    artists[who] = genres(get("artist/" + who, inc="genres"))
+                row["artist"] = artists[who]
+            sink.write(json.dumps(row, ensure_ascii=False) + "\n")
+            sink.flush()
+    rows = [json.loads(line) for line in open(out)]
+    print("songs", len(rows), "found", sum(r["found"] for r in rows))
+    for k in ("recording", "group", "artist"):
+        print(k, "has genres", sum(bool(r.get(k)) for r in rows))
+    print("any", sum(any(r.get(k) for k in ("recording", "group", "artist")) for r in rows))
+
+
+if __name__ == "__main__":
+    main()

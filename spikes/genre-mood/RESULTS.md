@@ -1,61 +1,74 @@
 # Spike genre-mood: are genre and mood right often enough?
 
-Run on 2026-12-08 on the PC and the Pixel 6, over a random sample of 200 songs of the owner's music
-(`~/Musik`, read only). The songs, their names and single values stay in `work/`, the models in `models/`,
-both outside git.
+Run on 2026-12-08 on the PC and the Pixel 6, over the owner's music (`~/Musik`, read only): a random sample of
+200 songs, and 800 others to test what was set on the first. The songs, their names and single values stay in
+`work/`, the models in `models/`, both outside git.
 
-**Result: yes, with MusicBrainz first and a model for the rest.** By the owner's verdict on 30 songs the
-main genre is right for 26 with the larger model and for 24 with the small one (the intent asks for 25),
-and the main mood for 29.
+**Result: yes.** MusicBrainz first, where it has a precise genre for the recording or its album; the larger model
+(MAEST) for the rest; the small one (EffNet) for the mood. That should give about 27 right main genres in 30 (the
+intent asks for 25), with EffNet for the genre about 25. The main mood was right for 68 of 75 songs. For the owner
+to decide.
 
 ## The candidates
 
 | | Size | Says | From |
 |---|---|---|---|
-| **EffNet** (Discogs-EffNet) | 18 MB, and 2.6 MB for five moods | 400 Discogs styles; aggressive, happy, party, relaxed, sad | copies on Hugging Face and GitHub, see "Open" |
-| **MAEST** (30 s, quantised ONNX) | 92 MB | the same 400 styles, no mood | a conversion of the authors' model `mtg-upf/discogs-maest-30s-pw-73e-ts` (CC BY-NC-SA 4.0 there) |
+| **EffNet** (Discogs-EffNet) | 18 MB, and 2.6 MB for five moods | 400 Discogs styles; aggressive, happy, party, relaxed, sad | essentia.upf.edu |
+| **MAEST** (30 s, quantised ONNX) | 92 MB | the same 400 styles, no mood | `Xenova/discogs-maest-30s-pw-73e-ts`, a conversion of the authors' `mtg-upf/discogs-maest-30s-pw-73e-ts` |
 
 Both take the same 96 mel bands at 16 kHz. EffNet heard the whole song, MAEST three windows of 30 s.
 
-## The owner's verdict (30 songs, first in the random order, at most two by one artist)
+## MusicBrainz (200 songs)
 
-The page named neither the files' own genres nor which model was which (`page.py`, `verdict.py`).
+Asked close to the app's rule (same title and artist, length within 3 s): 164 found. The most precise source with a
+genre that is no top category: the recording for 52 songs, its album for 62, only the artist for 28, none for 58.
+For 36 songs no recording was found; for 28 of them the artist alone has a precise genre (`artists.py`).
+
+## The owner's verdict (main genre, main mood)
+
+Two pages, without the files' own genres and without the source of a suggestion (`page.py`, `verdict.py`). Round 1:
+the first 30 songs in the random order, at most two by one artist. Round 2: every other song of the sample without a
+genre from a found recording.
 
 | | Right |
 |---|---|
-| MusicBrainz, where it has a precise genre | 17 of 17 |
-| EffNet alone / where MusicBrainz has none / **after MusicBrainz** | 20 of 30 / 7 of 13 / **24 of 30** |
-| MAEST alone / where MusicBrainz has none / **after MusicBrainz** | 21 of 30 / 9 of 13 / **26 of 30** |
-| Mood | 29 of 30 |
+| MusicBrainz, recording or album | 16 of 16 |
+| MusicBrainz, the artist of a found recording | 1 of 1 |
+| **The 58 songs without:** MAEST | **44 of 58** (76 %) |
+| EffNet | 35 of 58 (60 %) |
+| The artist's genre, where there is one | 19 of 28; MAEST on the same 28: 19, EffNet: 18 |
+| Round 1 as a whole: MusicBrainz, then MAEST / then EffNet | 26 of 30 / 24 of 30 |
+| Mood | 29 of 30 and 39 of 45 |
 
-Three songs (7, 8, 12) have the same main genre from both models and only one of the two marked wrong: there
-the further genres seem to have counted. MusicBrainz knows all three, so the figures after it stay. "Alone" is
-19 and 19 when the main genre only counts.
+- Only MAEST right: 14 songs; only EffNet: 5 (by chance: 6 %). EffNet calls German rap "Grime".
+- **The artist's genre is no better than the model.** It is right for 5 songs where MAEST is wrong and the other way
+  round for 5. It seems to help where MAEST is unsure (below 0.4), but that was read off 28 songs: to be tested
+  before it becomes a rule.
+- **The estimate for the collection:** 114 of 200 songs by recording or album, taken as right (16 of 16 is few), 86 by
+  the model at 76 % or 60 %: 90 % with MAEST, 83 % with EffNet.
+- In round 1 three songs (7, 8, 12) have the same main genre from both models and only one marked wrong; MusicBrainz
+  knows all three, so no figure above depends on them. Round 2 asks for each genre once.
 
-## Against the files' own genres (139 songs)
+## Against the files' own genres
 
-A yardstick, no truth. 19 songs whose genres look like EffNet's own answer are left out (`judge.py`).
+A yardstick, no truth. Songs whose genres look like EffNet's own answer are left out (`judge.py`, `compare.py`).
 
-| | First right | One of the best three right |
+| | First 200: 139 songs | 800 others: 517 songs |
 |---|---|---|
-| EffNet | 36 % | 64 % |
-| MAEST | 41 % | 71 % |
+| Main genre right: EffNet / MAEST | 37 % / 41 % | 39 % / 43 % |
+| One of the best three styles right: EffNet / MAEST | 64 % / 71 % | 60 % / 69 % |
 
-With the draft rules of `choose.py` (one genre, more only when sure) MAEST has a right genre 23 times where
-EffNet has none, and 11 times the other way round (by chance: 6 %). Averaging both gains nothing over MAEST.
-So MAEST is probably better, by a little; 30 songs alone would not show it.
+Over the 517, MAEST's main genre is right 75 times where EffNet's is not, and 57 times the other way round (by
+chance: 14 %). So the lead is small, but the same in every test, and larger in the owner's verdict.
 
-## MusicBrainz
-
-Asked as the app asks (same title and artist, length within 3 s). After 60 of the 200 songs: 47 found, a
-precise genre from the recording or its album for 27, with the artist's genres for 36. To be completed.
+- **One window instead of three** (39 % on the main genre) loses the lead over EffNet; two (41 %) keep half of it.
+- Averaging both models gains nothing over MAEST.
 
 ## Mood
 
 The raw numbers are no use: "party" is the highest for 148 of 200 songs, "sad" for none. Measured against a
-threshold per mood (`choose.py`, `MOOD`) they spread: aggressive 73, party 82, happy 53, relaxed 40, sad 24;
-one mood for 135 songs, two for 58, three for 7. The thresholds were set on this sample, which the 30 songs
-are part of.
+threshold per mood (`choose.py`, `MOOD`, set on the first 200) they spread on the 800 others too: main mood
+aggressive 31 %, happy 24 %, party 21 %, relaxed 16 %, sad 7 %; one mood for 571 songs, two for 208, three for 21.
 
 ## On the Pixel 6
 
@@ -65,14 +78,19 @@ A song of 4 minutes, four threads, the network only (no decoding, no mel bands),
 | | Small cores (0–3), as a background job | Cores 0–5, as the foreground service | Memory |
 |---|---|---|---|
 | EffNet | 6.5 s | 5.3 s | 181 MB |
-| MAEST | 28.5 s | 19.2 s | 788 MB |
+| MAEST, three windows | 28.5 s | 19.2 s | 788 MB |
+
+## Licence and source (2026-12-08)
+
+- essentia.upf.edu/models.html: "All the models created by the MTG are licensed under CC BY-NC-SA 4.0"; the authors'
+  page of MAEST on Hugging Face says the same. The owner accepted it on 2026-11-28. The LICENSE file beside the models
+  could not be fetched; a project that ships them says it names CC BY-NC-ND 4.0. The app would use EffNet and the mood
+  models unchanged, which both allow.
+- The server answered about one request in four that evening, so the app cannot download from it.
+- The copies measured are the originals byte for byte: EffNet and four of the five moods; "sad" was not fetched yet.
 
 ## Open
 
-- **The original files:** essentia.upf.edu did not answer from the evening of 2026-12-08 on. The EffNet copy has
-  the size the original's listing named before that; its content and the mood models are still to be compared.
-- **The licence of EffNet and the mood models:** CC BY-NC-SA 4.0 on the website according to
-  `docs/evaluation.md`, CC BY-NC-ND 4.0 in the LICENSE file beside the models according to a project that ships
-  them. To be read at the source before the spec.
-- The order of the mood models' two answers comes from two other projects that agree, not from the original.
+- MAEST's 788 MB inside the app, beside the rest of the job: measured only as a program over USB.
 - The mel bands were Essentia's own; the app needs them in Rust, checked against these.
+- How Symfonium reads several genres and moods.

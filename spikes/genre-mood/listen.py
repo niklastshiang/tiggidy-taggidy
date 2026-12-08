@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""listen.py: the small model (Discogs-EffNet) over the songs of work/sample.json, with Essentia's own
+"""listen.py [new]: the small model (Discogs-EffNet) over the songs of work/sample.json, or over 800 others, with Essentia's own
 audio front end, and the five mood heads on its embeddings. Writes the song's mean of the 400 styles, the
-embeddings and the moods to work/effnet.npz."""
+embeddings and the moods to work/effnet.npz (work/effnet-new.npz)."""
 import json
 import multiprocessing
+import random
 import subprocess
 import sys
 import time
@@ -36,6 +37,17 @@ def patches(path):
     return np.stack([rows[s:s + PATCH] for s in range(0, len(rows) - PATCH + 1, PATCH_HOP)])
 
 
+def wanted():
+    """The songs to run over, and what the results' file is called after the model's name."""
+    songs = json.load(open("work/songs.json"))
+    first = json.load(open("work/sample.json"))
+    if sys.argv[1:] == ["new"]:
+        # The rules of choose.py were set on the first songs; these test them.
+        rest = [i for i, s in enumerate(songs) if i not in set(first) and s["genre"] and 60 < s["seconds"] < 900]
+        return [(i, songs[i]["path"]) for i in random.Random(6).sample(rest, 800)], "-new"
+    return [(i, songs[i]["path"]) for i in first], ""
+
+
 def start():
     global net, heads
     options = onnxruntime.SessionOptions()
@@ -59,10 +71,9 @@ def song(job):
 
 
 if __name__ == "__main__":
-    songs = json.load(open("work/songs.json"))
-    jobs = [(i, songs[i]["path"]) for i in json.load(open("work/sample.json"))]
-    with multiprocessing.Pool(8, start) as pool:
+    jobs, suffix = wanted()
+    with multiprocessing.Pool(4, start) as pool:
         got = [g for g in pool.imap_unordered(song, jobs) if g[1] is not None]
-    np.savez_compressed("work/effnet.npz", song=[g[0] for g in got], style=np.stack([g[1] for g in got]),
+    np.savez_compressed(f"work/effnet{suffix}.npz", song=[g[0] for g in got], style=np.stack([g[1] for g in got]),
                         embedding=np.stack([g[2] for g in got]), mood=np.array([g[4] for g in got]))
     print("songs", len(got), "of", len(jobs), "seconds in the network, one thread:", round(np.mean([g[3] for g in got]), 1))

@@ -36,7 +36,7 @@ classes = json.load(open("models/discogs400.json"))["classes"]
 styles = [c.split("---")[1] for c in classes]
 known = {s.lower() for s in styles}
 got = np.load(f"work/{sys.argv[1]}.npz")
-heard = np.load("work/effnet.npz")
+heard = np.load("work/effnet-new.npz" if sys.argv[1].endswith("-new") else "work/effnet.npz")
 # Tags that name the small model's own answer in its order came from it or its like: no yardstick.
 echo = set()
 for i, p in zip(heard["song"], heard["style"]):
