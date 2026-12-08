@@ -3,7 +3,7 @@
 
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
-use std::io::SeekFrom;
+use std::io::{Cursor, SeekFrom};
 
 use lofty::TextEncoding;
 use lofty::aac::AacFile;
@@ -137,6 +137,9 @@ pub(super) fn edit_id3v2<F: FileLike>(
         None => false,
     };
     let mut tag = read_id3v2(file, mp3)?;
+    if let Some(raw) = &raw {
+        tag = first_tag(raw)?;
+    }
     let left_out = match &raw {
         Some(raw) => frames_left_out(raw, &tag)?,
         None => Vec::new(),
@@ -422,6 +425,19 @@ pub(super) fn read_id3v2<F: FileLike>(file: &mut F, mp3: bool) -> Result<Id3v2Ta
             .map_err(|e| TagsError::Unreadable(e.to_string()))?
     };
     Ok(id3.unwrap_or_default())
+}
+
+/// The tag in `raw` alone. `lofty` reads a second `ID3v2` tag behind it into the same one, its values
+/// over the first's, but only the first is written (SPEC-tags, "Files from elsewhere").
+fn first_tag(raw: &[u8]) -> Result<Id3v2Tag, TagsError> {
+    // Zero bytes in place of the audio: `lofty` looks for the tags at the end of a file there.
+    let alone = [raw, &[0; 256]].concat();
+    MpegFile::read_from(
+        &mut Cursor::new(alone),
+        lenient_options().read_properties(false),
+    )
+    .map(|file| file.id3v2().cloned().unwrap_or_default())
+    .map_err(|e| TagsError::Unreadable(e.to_string()))
 }
 
 /// Moves to the start of the file.

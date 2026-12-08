@@ -134,6 +134,11 @@ writing.
   - *An `ID3v2` tag in front of a FLAC stream* (17 FLAC): the lyrics go into the Vorbis
     comments as for any FLAC, and the tag in front stays byte for byte. The app does not read
     it and does not write into it.
+  - *Two `ID3v2` tags in front* (4 MP3, 2026-12-08: an old one of `ffmpeg` behind the one a tag editor
+    wrote): the first is edited and written as it stands alone, the second stays byte for byte.
+    Before, the second's values were written over the first's; one song would have lost a longer
+    title and its genre. Reading still takes both as one tag, the second's values first, so a field the
+    app writes and the second has too fails the check after the write, and the file is put back.
   - *A frame lofty cannot parse* (1 MP3: a `TDRC` holding two years): an MP3 or AAC file is
     read leniently, so one such frame no longer makes the file unreadable; the frame's value
     is then not there for the app. In the write, a frame of the file that the lenient reading

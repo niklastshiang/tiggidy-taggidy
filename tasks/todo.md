@@ -119,6 +119,9 @@ is written here as it is done.
 - [x] `lofty` 0.26.0 (2026-12-08, ADR 0003): both versions over 2,161 files, the order of fields is the
       only difference. Found: `remove` now minds the case of a comment's name; the tests for it were
       there. The FLAC without audio that 0.25.5 cut (tags-7) is written right now.
+- [x] tags-20 (2026-12-08), found by the check over real files: with two `ID3v2` tags in front of an MP3,
+      every write put the second's values over the first's (SPEC-tags, "Files from elsewhere"). Releases
+      1 to 3 have it too; of the owner's 1,281 local MP3s one would have lost a title and a genre.
 
 ## Release 3: preparation (2026-12-08, `docs/release-checklist.md`)
 

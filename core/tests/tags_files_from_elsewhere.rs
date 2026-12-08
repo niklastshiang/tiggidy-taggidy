@@ -149,3 +149,30 @@ fn lyrics_in_a_lyrics3_tag_are_not_the_songs_lyrics() {
         );
     }
 }
+
+#[test]
+fn a_second_id3v2_tag_does_not_overwrite_the_first_and_stays_as_it_is() {
+    // An old tag of `ffmpeg` behind the one a tag editor put in front; `lofty` reads both as one, the
+    // values of the second over those of the first.
+    let (long, short) = (
+        support::text_body("Song (ft. B)"),
+        support::text_body("Song"),
+    );
+    let genre = support::text_body("House");
+    let coder = support::text_body("Lavf52");
+    let front = support::mp3_with_id3(4, &[("TIT2", &long), ("TCON", &genre)], 0);
+    let behind = support::mp3_with_id3(4, &[("TIT2", &short), ("TENC", &coder)], 0);
+    let front = &front[..tag_len(&front)];
+    for audio in [support::mp3(), support::aac()] {
+        let second = &behind[..tag_len(&behind)];
+        let written = write([front, second, &audio].concat()).expect("writes");
+        let end = tag_len(&written);
+        let has = |text: &[u8]| written[..end].windows(text.len()).any(|w| w == text);
+        assert!(has(b"Song (ft. B)") && has(b"House") && has(b"USLT"));
+        assert!(
+            !has(b"TENC"),
+            "a frame of the second tag went into the first"
+        );
+        assert!(written[end..] == [second, &audio].concat());
+    }
+}
