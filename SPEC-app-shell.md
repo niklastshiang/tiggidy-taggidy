@@ -195,7 +195,8 @@ The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPE
 - **Undo** (owner, 2026-12-03; SPEC-undo, 10 to 12): a song the app wrote shows a card "Undo"
   with the day of the write and "Take back change", which asks once; what became of it is said
   on the card. A song taken back reads "Taken back. The app leaves this song alone." on its
-  lyrics card, not in the error colour, with Retry. The list's bar has "Take back the last run"
+  lyrics card, not in the error colour, with Retry; with its lyrics in the file it reads their
+  number of lines, in the normal colour too (only "Nothing found" and "Failed" are errors). The list's bar has "Take back the last run"
   (an icon, only while the last run has steps); its dialog names the number of songs, the result
   is one line above the songs, and a song taken back reads "Lyrics: taken back" in its row. The
   settings have a section "Undo": the room the undo data takes, or that there is none, and

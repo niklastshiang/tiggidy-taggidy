@@ -3,10 +3,12 @@ package ng.tshia.tiggidytaggidy.shell.song
 import android.graphics.Bitmap
 import android.provider.Settings
 import android.text.format.Formatter
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
@@ -28,6 +30,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
+import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.CoverInfo
@@ -43,6 +46,7 @@ import ng.tshia.tiggidytaggidy.shell.parts.StripFill
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -420,6 +424,35 @@ class SongScreenTest {
         show(songState(missingLyrics(), Memory.Failed, takenBack = true))
         compose.onNodeWithText("Taken back. The app leaves this song alone.").assertExists()
         compose.onNodeWithText("Retry").assertExists()
+    }
+
+    @Test
+    fun theLyricsLineIsInTheErrorColourOnlyWhereTheLyricsWentWrong() {
+        var state by mutableStateOf(songState(teardrop()))
+        var error = Color.Unspecified
+        compose.setContent {
+            TiggidyTheme(darkTheme = false) {
+                error = MaterialTheme.colorScheme.error
+                SongScreen(state, null, onBack = {}, onRetry = {})
+            }
+        }
+        fun isError(text: String): Boolean {
+            val results = mutableListOf<TextLayoutResult>()
+            val node = compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
+            val _ = node.config[SemanticsActions.GetTextLayoutResult].action!!(results)
+            return results.single().layoutInput.style.color == error
+        }
+        assertFalse(isError("38 lines, 37 timed"))
+        // A clean-up taken back: the lyrics are in the file, and Retry is there for the rest.
+        state = songState(teardrop(), Memory.Failed, takenBack = true)
+        compose.onNodeWithText("Retry").assertExists()
+        assertFalse(isError("38 lines, 37 timed"))
+        state = songState(missingLyrics(), Memory.Failed, takenBack = true)
+        assertFalse(isError("Taken back. The app leaves this song alone."))
+        state = songState(missingLyrics(), Memory.Failed)
+        assertTrue(
+            isError(RuntimeEnvironment.getApplication().getString(R.string.song_lyrics_failed)),
+        )
     }
 
     @Test

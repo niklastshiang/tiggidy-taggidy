@@ -380,8 +380,11 @@ internal fun LyricsCard(
                     fontWeight = FontWeight(700),
                     letterSpacing = 0.3.sp,
                 )
-                // An error only where something went wrong: taking back was the owner's choice.
-                val wrong = state.canRetry && lyrics.line != LyricsLine.TakenBack
+                // An error only where the lyrics went wrong: taking back was the owner's choice,
+                // and
+                // Retry is also there for a song that was not recognised.
+                val wrong =
+                    lyrics.line is LyricsLine.Failed || lyrics.line is LyricsLine.NothingFound
                 Text(
                     lyrics.text(),
                     color = if (wrong) colors.error else colors.onPrimaryContainer,
