@@ -5,10 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -70,36 +70,42 @@ class SwipeActions(
 )
 
 /**
- * The pager over the cover: before the first swipe the file's cover and a page that loads; then one
- * page per candidate.
+ * The pager over the cover: before the first swipe the file's cover and a page that loads, then one
+ * page per candidate; after them the end ([EndSheet]).
  */
 @Composable
 internal fun rememberCoverPager(swipe: SwipeView?): PagerState {
     val pages by rememberUpdatedState(swipe)
-    return rememberPagerState { pages?.pages?.size ?: 2 }
+    return rememberPagerState { pages.end + 1 }
 }
+
+/** The index of the pager's last page, the end with the two ways by hand. */
+internal val SwipeView?.end: Int
+    get() = this?.pages?.size ?: 2
 
 /**
  * What the pager knows page [index] by: a page that moves when others come in stays the one shown.
  */
 internal fun SwipeView?.keyOf(index: Int): Any =
-    when (this?.pages?.getOrNull(index)?.candidate) {
-        is Candidate.OwnPicture -> "own"
+    when {
+        index == end -> "end"
+        this?.pages?.getOrNull(index)?.candidate is Candidate.OwnPicture -> "own"
         else -> index
     }
 
 /** Asks for the candidates at the first swipe and reports each page the pager settles on. */
 @Composable
 internal fun SwipeEffects(pager: PagerState, swipe: SwipeView?, actions: SwipeActions) {
-    val loaded by rememberUpdatedState(swipe != null)
+    val shown by rememberUpdatedState(swipe)
     LaunchedEffect(pager) {
         snapshotFlow { pager.isScrollInProgress }.first { it }
         actions.start()
     }
     LaunchedEffect(pager) {
-        snapshotFlow { pager.settledPage to loaded }
+        // The end chooses nothing: the file's cover stays.
+        snapshotFlow { shown?.let { pager.settledPage.takeIf { page -> page < it.end } ?: 0 } }
             .distinctUntilChanged()
-            .collect { (page, there) -> if (there) actions.settle(page) }
+            .collect { page -> if (page != null) actions.settle(page) }
     }
     // A picked picture is shown at once: in the frame it comes in, so that no frame shows the page
     // before with the new page's dots. Saved, so that the view built again (a rotation, back from
@@ -130,13 +136,46 @@ internal fun SwipeSheet(page: SwipePage?) {
     }
 }
 
+/** Lets the last cover, page [index], stop with its right quarter in view when the end comes in. */
+internal fun Modifier.peeking(pager: PagerState, index: Int, end: Int): Modifier =
+    if (index != end - 1) this
+    else
+        graphicsLayer {
+            val gone = pager.currentPage - index + pager.currentPageOffsetFraction
+            translationX = size.width * PEEK * gone.coerceIn(0f, 1f)
+        }
+
+/** The end of the swipe: the two ways to a cover by hand, beside what is left of the last cover. */
+@Composable
+internal fun EndSheet(tags: SongTagsView, actions: SwipeActions) {
+    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+        Spacer(Modifier.weight(PEEK))
+        Column(
+            Modifier.weight(1 - PEEK).padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            CoverButton(
+                R.drawable.ic_swipe_picture,
+                stringResource(R.string.song_swipe_pick),
+                actions.pick,
+            )
+            CoverButton(
+                R.drawable.ic_swipe_search,
+                stringResource(R.string.song_swipe_cov),
+                { actions.openCov(covAddress(tags.artist, tags.album)) },
+                leavesApp = true,
+            )
+        }
+    }
+}
+
 /**
  * Under the cover: where the page shown is from and its size, one line each so that what follows
- * stays in its place, and the pager's dots when there is more than one page.
+ * stays in its place, and the pager's dots.
  */
 @Composable
 internal fun SwipeLabel(state: SongState, swipe: SwipeView?, current: Int) {
-    val (from, size) = labelOf(state, swipe?.pages?.getOrNull(current), current)
+    val (from, size) = labelOf(state, swipe, current)
     Row(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -159,33 +198,7 @@ internal fun SwipeLabel(state: SongState, swipe: SwipeView?, current: Int) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        swipe?.pages?.size?.takeIf { it > 1 }?.let { Dots(it, current) }
-    }
-}
-
-/** The two ways to a cover by hand: a picture from a file, and COV in the browser (12). */
-@Composable
-internal fun CoverButtons(tags: SongTagsView, actions: SwipeActions) {
-    Row(
-        Modifier.fillMaxWidth()
-            .padding(start = 12.dp, end = 12.dp, top = 12.dp)
-            .height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        val place = Modifier.weight(1f).fillMaxHeight()
-        CoverButton(
-            R.drawable.ic_swipe_picture,
-            stringResource(R.string.song_swipe_pick),
-            actions.pick,
-            place,
-        )
-        CoverButton(
-            R.drawable.ic_swipe_search,
-            stringResource(R.string.song_swipe_cov),
-            { actions.openCov(covAddress(tags.artist, tags.album)) },
-            place,
-            leavesApp = true,
-        )
+        Dots(swipe.end + 1, current)
     }
 }
 
@@ -194,14 +207,13 @@ private fun CoverButton(
     icon: Int,
     text: String,
     onClick: () -> Unit,
-    modifier: Modifier,
     leavesApp: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     Button(
         onClick,
-        modifier.heightIn(min = 48.dp),
-        shape = RoundedCornerShape(24.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = ButtonDefaults.buttonColors(colors.primaryContainer, colors.onPrimaryContainer),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
     ) {
@@ -224,8 +236,8 @@ private fun CoverButton(
 }
 
 /**
- * Under the buttons: that the cover shown is used on leaving; then how to go on after COV, or why
- * the archive's covers are missing.
+ * Under the cover: that the one shown is used on leaving; then how to go on after COV, or why the
+ * archive's covers are missing.
  */
 @Composable
 internal fun SwipeLines(swipe: SwipeView?, current: Int, covOpened: Boolean) {
@@ -305,7 +317,12 @@ private fun Dots(count: Int, current: Int) {
 
 /** The page's name and its second line. */
 @Composable
-private fun labelOf(state: SongState, page: SwipePage?, current: Int): Pair<String, String?> {
+private fun labelOf(state: SongState, swipe: SwipeView?, current: Int): Pair<String, String?> {
+    if (current == swipe.end) {
+        val stays = if (state.hasCover) R.string.song_swipe_stays else R.string.song_swipe_no_cover
+        return stringResource(R.string.song_swipe_end) to stringResource(stays)
+    }
+    val page = swipe?.pages?.getOrNull(current)
     if (current == 0) {
         return stringResource(R.string.song_swipe_in_file) to
             (state.coverSize?.let { stringResource(R.string.song_cover_size, it.width, it.height) }
@@ -348,5 +365,8 @@ internal fun covAddress(artist: String?, album: String?): String {
         }
     return "https://$COV_HOST/" + if (query.isEmpty()) "" else "?$query"
 }
+
+/** The part of the last cover that stays in view at the end. */
+private const val PEEK = 0.25f
 
 private const val COV_HOST = "covers.musichoarders.xyz"

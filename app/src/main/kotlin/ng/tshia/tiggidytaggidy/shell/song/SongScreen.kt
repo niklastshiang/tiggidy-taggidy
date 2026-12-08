@@ -111,11 +111,20 @@ fun SongScreen(
             val pager = rememberCoverPager(swipe)
             SwipeEffects(pager, swipe, swipeActions)
             Box(Modifier.fillMaxWidth().aspectRatio(1f).testTag("cover")) {
-                HorizontalPager(pager, Modifier.fillMaxSize(), key = { swipe.keyOf(it) }) { index ->
-                    if (index == 0) {
-                        FileCover(state, shown)
-                    } else {
-                        SwipeSheet(swipe?.pages?.getOrNull(index))
+                val end = swipe.end
+                HorizontalPager(
+                    pager,
+                    Modifier.fillMaxSize(),
+                    // At the end a part of the cover before it stays in view.
+                    beyondViewportPageCount = if (pager.currentPage == end) 1 else 0,
+                    key = { swipe.keyOf(it) },
+                ) { index ->
+                    Box(Modifier.peeking(pager, index, end)) {
+                        when (index) {
+                            end -> EndSheet(state.tags, swipeActions)
+                            0 -> FileCover(state, shown)
+                            else -> SwipeSheet(swipe?.pages?.getOrNull(index))
+                        }
                     }
                 }
                 IconButton(
@@ -134,7 +143,6 @@ fun SongScreen(
                 }
             }
             SwipeLabel(state, swipe, pager.currentPage)
-            CoverButtons(state.tags, swipeActions)
             SwipeLines(swipe, pager.currentPage, covOpened)
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp)) {
                 HeroText(

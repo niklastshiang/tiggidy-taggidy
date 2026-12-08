@@ -113,6 +113,7 @@ before phase 5, and nothing else waits for it.
       "Album (Deluxe)"); the way there goes into SPEC-cover 4 first. Size: M
 - [x] cover-6: a song whose own release has no picture at the archive takes another's too (SPEC-cover
       4). Size: S
+- [x] app-shell-54: the cover's two buttons at the end of the swipe (SPEC-cover 12). Size: S
 - [x] tempo-4: a range in the BPM field ("120-130") is replaced by the measured whole number
       (SPEC-tempo 2). Size: S
 - [x] `a65f0fe` took in release 3 but is no merge commit: its second parent, `4e95937` (`main`), was

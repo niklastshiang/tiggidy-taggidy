@@ -422,6 +422,8 @@
     <string name="song_swipe_compilation">%1$s · compilation</string>
     <string name="song_swipe_own">Your own picture</string>
     <string name="song_swipe_own_large">%1$s · used at 1200 px</string>
+    <string name="song_swipe_end">Another picture</string>
+    <string name="song_swipe_stays">The cover in the file stays</string>
     <string name="song_swipe_pick">Picture from file</string>
     <string name="song_swipe_cov">Search on COV</string>
     <string name="song_swipe_cov_back">Saved a picture on COV? Take it with “Picture from file”.</string>

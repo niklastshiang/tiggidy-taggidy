@@ -1,7 +1,6 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
 import android.graphics.Bitmap
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
@@ -10,6 +9,8 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.text.TextLayoutResult
 import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.shell.theme.LightColorScheme
@@ -35,14 +36,25 @@ import org.robolectric.annotation.GraphicsMode
 class SongCoverDrawnTest {
     @get:Rule val compose = createComposeRule()
 
-    private fun assertWhole(vararg texts: String) {
+    private val red =
+        Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)
+            .apply { eraseColor(android.graphics.Color.RED) }
+            .asImageBitmap()
+
+    /** The song view with the file's cover alone, swiped to the end. */
+    private fun showEnd() {
         val state = songState(teardrop())
+        val swipe = SwipeView(listOf(SwipePage(null, red, null)), null)
         compose.setContent {
-            TiggidyTheme(darkTheme = false) {
-                SongScreen(state, cover = null, onBack = {}, onRetry = {})
-            }
+            TiggidyTheme(darkTheme = false) { SongScreen(state, red, {}, {}, swipe = swipe) }
         }
-        val tops = texts.map { text ->
+        compose.onNodeWithTag("cover").performTouchInput { swipeLeft() }
+        compose.waitForIdle()
+    }
+
+    private fun assertWhole(vararg texts: String) {
+        showEnd()
+        for (text in texts) {
             val node = compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
             val results = mutableListOf<TextLayoutResult>()
             val _ = node.config[SemanticsActions.GetTextLayoutResult].action!!(results)
@@ -52,45 +64,33 @@ class SongCoverDrawnTest {
                 "$text needs ${paragraph.maxIntrinsicWidth} px of ${paragraph.width}",
                 paragraph.maxIntrinsicWidth <= paragraph.width,
             )
-            node.positionInRoot.y
         }
-        assertEquals("one row", 1, tops.distinct().size)
     }
 
-    @Test fun englishTextsAreWhole() = assertWhole("Picture from file", "Search on COV")
+    @Test
+    fun englishTextsAreWhole() =
+        assertWhole("Picture from file", "Search on COV", "The cover in the file stays")
 
     @Test
     @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
-    fun germanTextsAreWhole() = assertWhole("Bild aus Datei", "Auf COV suchen")
+    fun germanTextsAreWhole() =
+        assertWhole("Bild aus Datei", "Auf COV suchen", "Das Cover in der Datei bleibt")
 
     @Test
-    fun aLongNameDoesNotMoveTheButtons() {
-        val archive = { title: String ->
-            val candidate = Candidate.FromArchive(byteArrayOf(3), "release/r", title, 1999, true)
-            val pages = listOf(SwipePage(null, null, null), SwipePage(candidate, null, null))
-            SwipeView(pages, null, picks = 1)
-        }
-        val swipe = mutableStateOf(archive("Short"))
-        val state = songState(teardrop())
-        compose.setContent {
-            TiggidyTheme(darkTheme = false) { SongScreen(state, null, {}, {}, swipe = swipe.value) }
-        }
-        fun top() =
-            compose.onNodeWithText("Picture from file").fetchSemanticsNode().positionInRoot.y
-        compose.onNodeWithText("Short · 1999 · compilation").assertExists()
-        val before = top()
-        val long = "A very long album title ".repeat(6).trim()
-        swipe.value = archive(long)
-        compose.onNodeWithText("$long · 1999 · compilation").assertExists()
-        assertEquals(before, top())
+    fun atTheEndTheRightQuarterOfTheLastCoverStaysInView() {
+        showEnd()
+        val drawn = compose.onNodeWithTag("cover").captureToImage().toPixelMap()
+        val quarter = drawn.width / 4
+        val y = drawn.height / 4
+        assertEquals(Color.Red, drawn[quarter - 4, y])
+        assertEquals(LightColorScheme.background, drawn[quarter + 4, y])
+        // Its round corner is there, so it is the cover's right side.
+        assertEquals(LightColorScheme.background, drawn[quarter - 4, drawn.height - 4])
+        assertEquals(Color.Red, drawn[4, drawn.height - 4])
     }
 
     @Test
     fun aSwipedPictureHasTheCoversRoundCorners() {
-        val red =
-            Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888)
-                .apply { eraseColor(android.graphics.Color.RED) }
-                .asImageBitmap()
         val pages =
             listOf(
                 SwipePage(null, red, null),

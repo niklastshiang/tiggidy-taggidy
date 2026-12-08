@@ -123,7 +123,7 @@ class SongSwipeScreenTest {
     fun eachPageIsNamedAndTheSettledOneIsReported() {
         swipe.value = SwipeView(pages, null)
         show()
-        compose.onNodeWithContentDescription("1 of 4").assertExists()
+        compose.onNodeWithContentDescription("1 of 5").assertExists()
         swipeTo(1)
         compose.onNodeWithText("Before the app").assertExists()
         compose.onNodeWithText("3000 × 3000 px").assertExists()
@@ -136,8 +136,12 @@ class SongSwipeScreenTest {
     }
 
     @Test
-    fun theButtonsAreThereBeforeASwipeAndPickAPictureOrOpenCov() {
+    fun theButtonsStandAtTheEndAndPickAPictureOrOpenCov() {
+        swipe.value = SwipeView(pages, null)
         show()
+        compose.onNodeWithText("Picture from file").assertDoesNotExist()
+        swipeTo(4)
+        compose.onNodeWithContentDescription("5 of 5").assertExists()
         compose.onNodeWithText("Picture from file").performClick()
         assertEquals(1, picks)
         compose.onNodeWithText("Search on COV").performClick()
@@ -145,39 +149,55 @@ class SongSwipeScreenTest {
             listOf("https://covers.musichoarders.xyz/?artist=Massive+Attack&album=Mezzanine"),
             opened,
         )
-        // Neither is a swipe.
-        assertEquals(0, starts)
     }
 
     @Test
     fun covOpensWithWhatTheTagsHave() {
         show(teardrop().copy(artist = " ", album = null))
+        swipeTo(2)
         compose.onNodeWithText("Search on COV").performClick()
         assertEquals(listOf("https://covers.musichoarders.xyz/"), opened)
     }
 
     @Test
-    fun theButtonsStayInTheirPlaceWhateverIsShown() {
+    fun theEndChoosesNothing() {
+        swipe.value = SwipeView(pages, null)
         show()
-        fun top() =
-            compose.onNodeWithText("Picture from file").fetchSemanticsNode().positionInRoot.y
-        val before = top()
+        swipeTo(3)
+        compose.onNodeWithText("This cover is used when you leave").assertExists()
         swipeTo(1)
-        compose.onAllNodesWithText("Looking for covers").assertCountEquals(1)
-        assertEquals(before, top())
-        swipe.value = SwipeView(pages.take(3), ArchiveNote.OFFLINE)
-        compose.onNodeWithText("Before the app").assertExists()
-        assertEquals(before, top())
+        compose.onNodeWithText("This cover is used when you leave").assertDoesNotExist()
+        compose.onNodeWithText("The cover in the file stays").assertExists()
+        assertEquals(listOf(0, 1, 2, 3, 0), settled)
     }
 
     @Test
-    fun onePageHasNoDotsAndWithNoOtherCoverTheFilesIsShownAgain() {
+    fun withoutACoverTheEndDoesNotSayThatItStays() {
+        show(teardrop().copy(cover = null))
+        swipeTo(2)
+        compose.onNodeWithText("No cover").assertExists()
+        compose.onNodeWithText("The cover in the file stays").assertDoesNotExist()
+    }
+
+    @Test
+    fun theEndIsThereWhileTheCoversLoadAndStaysWhenTheyArrive() {
+        show()
+        compose.onNodeWithContentDescription("1 of 3").assertExists()
+        swipeTo(2)
+        compose.onNodeWithText("Picture from file").assertExists()
+        swipe.value = SwipeView(pages, null)
+        compose.onNodeWithContentDescription("5 of 5").assertExists()
+        compose.onNodeWithText("Picture from file").assertExists()
+        assertEquals(0, settled.last())
+    }
+
+    @Test
+    fun withNoOtherCoverTheEndIsShownBesideTheFiles() {
         show()
         swipeTo(1)
-        compose.onNodeWithText("In the file").assertDoesNotExist()
         swipe.value = SwipeView(pages.take(1), ArchiveNote.NOT_RECOGNISED)
-        compose.onNodeWithText("In the file").assertExists()
-        compose.onNodeWithContentDescription("1 of 1").assertDoesNotExist()
+        compose.onNodeWithContentDescription("2 of 2").assertExists()
+        compose.onNodeWithText("Picture from file").assertExists()
         assertEquals(0, settled.last())
     }
 
@@ -224,7 +244,7 @@ class SongSwipeScreenTest {
         val own = Candidate.OwnPicture(byteArrayOf(7))
         swipe.value = SwipeView(pages + SwipePage(own, picture, null), null, picks = 1)
         compose.waitForIdle()
-        assertEquals(listOf(4 to 0, 5 to 4), layouts.distinct())
+        assertEquals(listOf(5 to 0, 6 to 4), layouts.distinct())
     }
 
     @Test

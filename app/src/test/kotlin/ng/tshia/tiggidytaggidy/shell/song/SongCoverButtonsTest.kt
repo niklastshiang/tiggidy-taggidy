@@ -12,11 +12,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.core.app.ActivityOptionsCompat
 import kotlinx.coroutines.CompletableDeferred
@@ -118,7 +120,14 @@ class SongCoverButtonsTest {
         compose.waitForIdle()
     }
 
+    /** Taps a button at the end of the swipe, going there first. */
     private fun tap(text: String) {
+        repeat(5) {
+            if (compose.onAllNodesWithText(text).fetchSemanticsNodes().isEmpty()) {
+                compose.onNodeWithTag("cover").performTouchInput { swipeLeft() }
+                compose.waitForIdle()
+            }
+        }
         compose.onNodeWithText(text).performClick()
         compose.waitForIdle()
     }
@@ -132,10 +141,10 @@ class SongCoverButtonsTest {
     fun aPickedPictureIsShownAtOnceAndStaysShownWhenTheCandidatesArrive() {
         show()
         tap("Picture from file")
-        assertShown("Your own picture", "2 of 2")
+        assertShown("Your own picture", "2 of 3")
         compose.runOnIdle { candidates.complete(Unit) }
         compose.waitForIdle()
-        assertShown("Your own picture", "4 of 4")
+        assertShown("Your own picture", "4 of 5")
         compose.onNodeWithText("700 × 700 px").assertExists()
         assertEquals(80, controller.coverHue.value)
         compose.runOnIdle { controller.leave() }
@@ -147,13 +156,13 @@ class SongCoverButtonsTest {
         val _ = candidates.complete(Unit)
         show()
         tap("Picture from file")
-        assertShown("Your own picture", "4 of 4")
+        assertShown("Your own picture", "4 of 5")
         compose.onNodeWithTag("cover").performTouchInput { swipeRight() }
         compose.waitForIdle()
-        assertShown("Album · 2007", "3 of 4")
+        assertShown("Album · 2007", "3 of 5")
         answer = Uri.parse("content://media/picker/8")
         tap("Picture from file")
-        assertShown("Your own picture", "4 of 4")
+        assertShown("Your own picture", "4 of 5")
         compose.onNodeWithText("800 × 800 px").assertExists()
     }
 
@@ -166,7 +175,7 @@ class SongCoverButtonsTest {
         compose.waitForIdle()
         restoration.emulateSavedInstanceStateRestore()
         compose.waitForIdle()
-        assertShown("Album · 2007", "3 of 4")
+        assertShown("Album · 2007", "3 of 5")
     }
 
     @Test
@@ -174,8 +183,9 @@ class SongCoverButtonsTest {
         answer = null
         show()
         tap("Picture from file")
-        compose.onNodeWithText("In the file").assertExists()
-        assertNull(controller.swipe.value)
+        compose.onNodeWithText("The cover in the file stays").assertExists()
+        compose.runOnIdle { controller.leave() }
+        assertEquals(emptyList<Candidate>(), kept)
     }
 
     @Test
@@ -192,6 +202,15 @@ class SongCoverButtonsTest {
         compose.onNodeWithText(GO_ON).assertExists()
         tap("Picture from file")
         compose.onNodeWithText(GO_ON).assertDoesNotExist()
+    }
+
+    @Test
+    fun leavingFromTheEndWritesNothingThoughTheWayWentOverOtherCovers() {
+        val _ = candidates.complete(Unit)
+        show()
+        tap("Search on COV")
+        compose.runOnIdle { controller.leave() }
+        assertEquals(emptyList<Candidate>(), kept)
     }
 
     @Test

@@ -188,13 +188,16 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
       fronts of the recording's other releases (regular albums, EPs, singles, compilations), the
       same picture only once (by hash), at most 8; shown from their 500 px thumbnails;
     - a picture the owner picked from a file ("Your own picture"; a second pick takes its place).
-    Two buttons under the cover are the ways by hand (owner, 2026-12-07: "ob man das nicht besser
-    per Buttons löst", drawn in `docs/drawings/release3/cover-buttons/`; until then they were two
-    tiles at the end of the swipe): **"Picture from file"** (the system's picture picker) and
-    **"Search on COV"** (covers.musichoarders.xyz), which opens COV in the browser with the artist
-    and album filled in. They are there from the start, without a swipe, and stay in the same
-    place whatever is shown: the two lines that name the picture above them are one line high
-    each. Once COV was opened, a line under the buttons says how to go on ("Saved a picture on
+    **The end of the swipe** is the place of the two ways by hand (owner, 2026-12-08: the buttons
+    under the cover were restless; they come when one swipes all the way, with a quarter of the last
+    cover still there): the last cover stops with its right quarter in view, and beside it stand
+    **"Picture from file"** (the system's picture picker) and **"Search on COV"**
+    (covers.musichoarders.xyz), which opens COV in the browser with the artist and album filled in.
+    Nothing stands under the cover but its name and the dots. The end is there before the candidates
+    are, after the page that loads, and stays the page shown when they arrive. It chooses nothing: the
+    name under it says that the cover in the file stays, and leaving from it writes nothing, for the
+    way to the buttons goes over the last cover (tested). (From 2026-12-07 to then the buttons were
+    under the cover, before that two tiles.) Once COV was opened, a line under the cover says how to go on ("Saved a picture on
     COV? Take it with “Picture from file”."), in place of the archive's line (14), until a picture
     is picked or the view is left. Who brings it up: the owner's tap on "Search on COV" alone. A
     phone without a browser stays where it is, without the line.
@@ -205,7 +208,7 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     page.
     Each candidate names its size and where it is from ("In the file", "Before the app",
     "<release title> · <year>" with "Cover Art Archive", "compilation" when it is one), under the
-    cover with the pager's dots (with one page there are none); the view's colours follow the
+    cover with the pager's dots, the end counted; the view's colours follow the
     picture shown (SPEC-expressive-look 15).
     Built in app-shell-40 (Claude's choice, for the owner to confirm): the "other releases" are
     the up to five other release groups `identify` keeps with the song (`other_groups`), albums
@@ -216,8 +219,8 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     forum thread that builds such links, https://community.mp3tag.de/t/user-defined-tool-for-cover-lookup/59761,
     read on 2026-12-06; COV documents no parameters of its own). Before the
     first swipe the pager has the file's cover and a page that loads; the name under the cover is
-    there from the start, the dots once the candidates are. With no other candidate the pager goes
-    back to the file's cover.
+    there from the start, and so are the dots, which show that there is more. With no other candidate
+    the page that loads gives way to the end, beside the file's cover.
 13. **Keeping another** (decision 5: no button): the candidate shown when the owner leaves the
     song view (back to the list, or to another song) is written, when it is not the file's
     cover. While such a candidate is shown, a line under the cover says "This cover is used
