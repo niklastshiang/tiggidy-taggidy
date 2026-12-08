@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -148,31 +149,33 @@ internal fun Modifier.peeking(pager: PagerState, index: Int, end: Int): Modifier
         }
 
 /**
- * The end of the swipe: the two ways to a cover by hand, two tiles that fill the place beside what
- * is left of the last cover, clear of the status bar ([topInset] high).
+ * The end of the swipe: the two ways to a cover by hand, two tiles in the middle of the place
+ * beside what is left of the last cover, clear of the status bar ([topInset] high).
  */
 @Composable
 internal fun EndSheet(tags: SongTagsView, actions: SwipeActions, topInset: Dp) {
-    Row(Modifier.fillMaxSize()) {
+    Row(
+        Modifier.fillMaxSize().padding(top = topInset),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Spacer(Modifier.weight(PEEK))
         Column(
-            Modifier.weight(1 - PEEK).padding(start = 8.dp, end = 8.dp, top = 8.dp + topInset),
+            Modifier.weight(1 - PEEK).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
+            val outer = 36.dp
             val inner = 6.dp
             CoverTile(
                 R.drawable.ic_swipe_picture,
                 stringResource(R.string.song_swipe_pick),
                 actions.pick,
-                RoundedCornerShape(CoverCorner, CoverCorner, inner, inner),
-                Modifier.weight(1f),
+                RoundedCornerShape(outer, outer, inner, inner),
             )
             CoverTile(
                 R.drawable.ic_swipe_search,
                 stringResource(R.string.song_swipe_cov),
                 { actions.openCov(covAddress(tags.artist, tags.album)) },
-                RoundedCornerShape(inner, inner, CoverCorner, CoverCorner),
-                Modifier.weight(1f),
+                RoundedCornerShape(inner, inner, outer, outer),
                 leavesApp = true,
             )
         }
@@ -218,22 +221,21 @@ private fun CoverTile(
     text: String,
     onClick: () -> Unit,
     shape: Shape,
-    modifier: Modifier,
     leavesApp: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     Button(
         onClick,
-        modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().heightIn(min = 132.dp),
         shape = shape,
         colors = ButtonDefaults.buttonColors(colors.primaryContainer, colors.onPrimaryContainer),
         contentPadding = PaddingValues(16.dp),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Icon(painterResource(icon), contentDescription = null, Modifier.size(44.dp))
+            Icon(painterResource(icon), contentDescription = null, Modifier.size(36.dp))
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -241,8 +243,8 @@ private fun CoverTile(
                 Text(
                     text,
                     Modifier.weight(1f, fill = false),
-                    fontSize = 20.sp,
-                    lineHeight = 26.sp,
+                    fontSize = 18.sp,
+                    lineHeight = 24.sp,
                     fontWeight = FontWeight(720),
                     textAlign = TextAlign.Center,
                 )
@@ -250,7 +252,7 @@ private fun CoverTile(
                     Icon(
                         painterResource(R.drawable.ic_open_page),
                         contentDescription = null,
-                        Modifier.size(20.dp),
+                        Modifier.size(18.dp),
                     )
                 }
             }

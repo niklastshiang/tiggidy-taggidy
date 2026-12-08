@@ -94,20 +94,20 @@ class SongCoverDrawnTest {
     }
 
     @Test
-    fun theTwoWaysByHandFillThePlaceBesideTheCover() {
+    fun theTwoWaysByHandAreTilesInTheMiddleOfThePlaceBesideTheCover() {
         showEnd(topInset = 40.dp)
         fun bounds(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot
         val cover = compose.onNodeWithTag("cover").fetchSemanticsNode().boundsInRoot
         val pick = bounds("Picture from file")
         val cov = bounds("Search on COV")
         val dp = cover.width / 412
-        assertEquals(40 * dp + 8 * dp, pick.top, 1f)
-        assertEquals(cover.bottom, cov.bottom, 1f)
-        assertEquals(pick.height, cov.height, 1f)
+        assertEquals(pick.top - 40 * dp, cover.bottom - cov.bottom, 2f)
+        assertEquals(132 * dp, pick.height, 1f)
+        assertEquals(132 * dp, cov.height, 1f)
         assertEquals(3 * dp, cov.top - pick.bottom, 1f)
         for (tile in listOf(pick, cov)) {
-            assertEquals(cover.width / 4 + 8 * dp, tile.left, 1f)
-            assertEquals(cover.right - 8 * dp, tile.right, 1f)
+            assertEquals(cover.width / 4 + 20 * dp, tile.left, 1f)
+            assertEquals(cover.right - 20 * dp, tile.right, 1f)
         }
     }
 

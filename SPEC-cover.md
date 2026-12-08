@@ -193,9 +193,10 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     cover still there): the last cover stops with its right quarter in view, and beside it stand
     **"Picture from file"** (the system's picture picker) and **"Search on COV"**
     (covers.musichoarders.xyz), which opens COV in the browser with the artist and album filled in.
-    They are two tiles of the same size that fill the place beside the cover, from under the status
-    bar to the cover's lower edge, 3 dp apart like a group's rows, their outer corners the cover's
-    44 dp (owner, the same day: the buttons shall fit the place's shape and size).
+    They are two tiles of the same size, 132 dp high, in the middle of the place beside the cover
+    and under the status bar, 20 dp from its sides, 3 dp apart like a group's rows, with outer corners
+    of 36 dp (owner, the same day: the buttons shall fit the place's shape and size; then: a bit
+    smaller than the whole place).
     Nothing stands under the cover but its name and the dots. The end is there before the candidates
     are, after the page that loads, and stays the page shown when they arrive. It chooses nothing: the
     name under it says that the cover in the file stays, and leaving from it writes nothing, for the

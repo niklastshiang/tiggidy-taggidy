@@ -122,8 +122,8 @@ is written here as it is done.
 - [x] app-shell-54 (2026-12-08; owner: the buttons under the cover are restless): "Picture from file" and
       "Search on COV" stand at the end of the swipe, beside the right quarter of the last cover
       (SPEC-cover 12). The end chooses nothing, for the way there goes over the last cover. The dots are
-      there from the start. Looked at on the Pixel 6. Then (owner, the same day) two tiles that fill the
-      place beside the cover, light and dark looked at there.
+      there from the start. Looked at on the Pixel 6. Then (owner, the same day) two tiles in the middle of the
+      place beside the cover, 132 dp high, looked at there.
 - [x] `lofty` 0.26.0 (2026-12-08, ADR 0003): both versions over 2,161 files, the order of fields is the
       only difference. Found: `remove` now minds the case of a comment's name; the tests for it were
       there. The FLAC without audio that 0.25.5 cut (tags-7) is written right now.
