@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.identify
 
 import android.net.Uri
+import android.util.Log
 import ng.tshia.tiggidytaggidy.core.Choice
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.SongClues
@@ -99,6 +100,10 @@ class Identifier(
                 // the key's state.
                 AcoustIdResult.UserKeyRequired,
                 AcoustIdResult.UserKeyRefused -> null
+                is AcoustIdResult.Refused -> {
+                    Log.w("TiggidyIdentify", "${song.displayName}: ${looked.reason}, by text only")
+                    null
+                }
                 is AcoustIdResult.TryLater -> return Identified.TryLater(looked.reason)
                 null -> null
             }

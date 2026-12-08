@@ -6,6 +6,7 @@ import android.graphics.Color
 import androidx.core.graphics.scale
 import java.io.ByteArrayOutputStream
 import ng.tshia.tiggidytaggidy.core.Picture
+import ng.tshia.tiggidytaggidy.core.isTooLarge
 import ng.tshia.tiggidytaggidy.core.pictureHash
 
 /** Reads, compares and shrinks pictures with Android's decoder (SPEC-cover rules 5 and 6). */
@@ -89,6 +90,24 @@ object Pictures {
             }
             .firstOrNull { it.size <= MAX_BYTES }
     }
+
+    /** Whether the core writes [bytes] as a cover: JPEG or PNG, by their first bytes. */
+    fun isWritable(bytes: ByteArray): Boolean = JPEG.startsIn(bytes) || PNG.startsIn(bytes)
+
+    /**
+     * The picture as it may be written (rules 6 and 7): as it is when it is a JPEG or PNG that is
+     * not too large, else made a JPEG within the limits; null when it cannot be.
+     */
+    fun prepared(bytes: ByteArray): ByteArray? {
+        val picture = facts(bytes) ?: return null
+        return if (isTooLarge(picture) || !isWritable(bytes)) shrink(bytes) else bytes
+    }
+
+    private fun ByteArray.startsIn(bytes: ByteArray) =
+        bytes.size >= size && indices.all { bytes[it] == this[it] }
+
+    private val JPEG = byteArrayOf(-1, -40, -1)
+    private val PNG = byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10)
 
     private fun bounds(bytes: ByteArray): Pair<Int, Int>? {
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }

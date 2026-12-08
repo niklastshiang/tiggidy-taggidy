@@ -109,6 +109,15 @@ class CoverArchiveClientTest {
     }
 
     @Test
+    fun tooManyRequestsIsNoAnswerNowNotAMissingCover() {
+        // Review of release 3, finding 7: it was remembered as "no cover" for 30 days.
+        for (status in listOf(408, 429)) {
+            val busy = Fake("$base/release-group/g/front-1200" to BytesReply(status, ByteArray(0)))
+            assertEquals(FrontResult.TryLater("HTTP $status"), client(busy).front("g", "r"))
+        }
+    }
+
+    @Test
     fun endlessRedirectsEndTheRunForNow() {
         val fake =
             Fake("$base/release-group/g/front-1200" to redirect("$base/release-group/g/front-1200"))

@@ -232,6 +232,15 @@ class IdentifierTest {
     }
 
     @Test
+    fun aFingerprintAcoustIdRefusesLeavesTheTextSearch() {
+        acoustIdAnswers += AcoustIdResult.Refused("AcoustID error 3 (HTTP 400)")
+        answers += SearchResult.Answer(Choice.Match(identity))
+        val result = listening.identify(song, stamp, details(), fingerprint = "AQAA")
+        assertEquals(Identified.Known(identity), result)
+        assertEquals(listOf<String?>(null), passedOn)
+    }
+
+    @Test
     fun aKeyConnectedAfterTheIdentifierWasMadeIsUsed() {
         // The job keeps its Identifier for the process; the owner connects a key meanwhile.
         var connected: ((String, Long) -> AcoustIdResult)? = null

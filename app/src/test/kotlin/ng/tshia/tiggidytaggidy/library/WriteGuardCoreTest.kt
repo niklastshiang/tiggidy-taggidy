@@ -4,6 +4,7 @@ import android.net.Uri
 import java.io.File
 import java.nio.file.Files
 import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.minimalFlacBytes
 import ng.tshia.tiggidytaggidy.silentMp3Bytes
@@ -168,4 +169,35 @@ class WriteGuardCoreTest {
     private fun readTags(file: File) =
         android.os.ParcelFileDescriptor.open(file, android.os.ParcelFileDescriptor.MODE_READ_ONLY)
             .use { ng.tshia.tiggidytaggidy.core.readTags(it.fd) }
+
+    @Test
+    fun aCoverTheCoreRefusesAfterTheLyricsAndTagsAreInPutsTheCopyBack() {
+        // Review of release 3, finding 1: the refusal of the third part was taken for a file that
+        // was not touched; lyrics and tags stayed in it without a check and without an undo step.
+        val song = File(dir, "a.flac").also { it.writeBytes(minimalFlacBytes()) }
+        val before = song.readBytes()
+        val files = ContentFiles(mutableMapOf(uri to song))
+        val guard =
+            WriteGuard(
+                SafetyCopies(File(dir, "safety")) { Long.MAX_VALUE },
+                SafetyRows(db),
+                ::inspectWithCore,
+            )
+        val library = MediaLibrary(files, { _, _ -> }, guard, settle = {}, pause = {})
+        val tags = BasicTags("Song", "Band", "LP", 1990u, 3u)
+        val webp = "RIFF\u0000\u0000\u0000\u0000WEBP".toByteArray()
+        val result =
+            SongResult(
+                Song(uri, "Music/", "a.flac", "audio/flac", 1, 1),
+                files.stamp(uri)!!,
+                songEdit(lines, tags, webp),
+                lyrics = lines,
+                basic = tags,
+                cover = webp,
+            )
+        val outcome = runBlocking { library.write(listOf(result)).results.getValue(uri) }
+        assertEquals(WriteResult.FAILED, outcome)
+        assertArrayEquals(before, song.readBytes())
+        assertEquals(emptyList<String>(), File(dir, "safety").list().orEmpty().toList())
+    }
 }

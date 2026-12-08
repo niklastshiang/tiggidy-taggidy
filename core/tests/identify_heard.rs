@@ -413,3 +413,62 @@ fn the_text_search_decides_when_nothing_was_heard() {
     );
     assert_eq!(identity.via, Via::Text);
 }
+
+// ---- one title by several artists (review of release 3, finding 6) ---------------------------
+
+/// `AcoustID`'s answer with recordings of one title, each `(id, artist, reports)`.
+fn one_title(recordings: &[(&str, &str, u32)]) -> String {
+    let recordings: Vec<serde_json::Value> = recordings
+        .iter()
+        .map(|(id, artist, sources)| {
+            serde_json::json!({
+                "id": id, "title": "Intro", "duration": 200, "sources": sources,
+                "artists": artist.split('+').map(|name| serde_json::json!({
+                    "id": name, "name": name
+                })).collect::<Vec<_>>(),
+            })
+        })
+        .collect();
+    serde_json::json!({
+        "status": "ok",
+        "results": [{"id": "t", "score": 0.99, "recordings": recordings}]
+    })
+    .to_string()
+}
+
+fn choice_of(recordings: &[(&str, &str, u32)]) -> Choice {
+    identify_by_fingerprint(&bare(200_000), &one_title(recordings), None).expect("parses")
+}
+
+#[test]
+fn the_reports_of_an_artist_are_added_up() {
+    let choice = choice_of(&[
+        ("1", "Right", 40),
+        ("2", "Right", 40),
+        ("3", "Wrong", 50),
+        ("4", "Right", 40),
+    ]);
+    assert_eq!(matched(choice).artist, "Right");
+}
+
+#[test]
+fn two_artists_reported_alike_are_unsure_in_any_order() {
+    for recordings in [
+        [("1", "One", 5), ("2", "Other", 5)],
+        [("2", "Other", 5), ("1", "One", 5)],
+    ] {
+        assert!(matches!(choice_of(&recordings), Choice::Unsure { .. }));
+    }
+}
+
+#[test]
+fn two_artists_always_named_together_are_one_credit() {
+    let choice = choice_of(&[("1", "One+Other", 5), ("2", "Third", 2)]);
+    assert_eq!(matched(choice).recording_id, "1");
+}
+
+#[test]
+fn a_duet_does_not_join_the_reports_of_its_two_artists() {
+    let choice = choice_of(&[("1", "One", 50), ("2", "Other", 45), ("3", "One+Other", 1)]);
+    assert_eq!(matched(choice).recording_id, "1");
+}

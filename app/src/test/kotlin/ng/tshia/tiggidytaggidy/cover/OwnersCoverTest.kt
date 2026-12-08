@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.cover
 
 import android.net.Uri
+import java.io.IOException
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Song
@@ -120,5 +121,43 @@ class OwnersCoverTest {
     fun theFilesOwnCoverIsNotWrittenAgain() {
         assertNull(keep(Candidate.InFile(current)))
         assertEquals(emptyList<SongResult>(), written)
+    }
+
+    @Test
+    fun withoutRoomForTheCoverBeforeNothingIsWrittenAndTheOwnerIsTold() {
+        // Review of release 3, finding 10: the exception ended the app.
+        val full =
+            OwnersCover(
+                archive,
+                keepBefore = { _, _ -> throw IOException("no space left") },
+                remember = { u, s, r -> remembered += Triple(u, s, r) },
+                write = {
+                    written += it
+                    WriteResult.WRITTEN to after
+                },
+                prepare = { it },
+            )
+        val change = runBlocking {
+            full.keep(song, stamp, current, Candidate.OwnPicture(byteArrayOf(2)))
+        }
+        assertEquals(CoverChange.NotWritten(NotWrittenWhy.NO_ROOM), change)
+        assertEquals(emptyList<SongResult>(), written)
+    }
+
+    @Test
+    fun aWriteThatThrowsIsToldAsNotWritten() {
+        val failing =
+            OwnersCover(
+                archive,
+                keepBefore = { _, _ -> },
+                remember = { u, s, r -> remembered += Triple(u, s, r) },
+                write = { throw IOException("cannot be opened") },
+                prepare = { it },
+            )
+        val change = runBlocking {
+            failing.keep(song, stamp, current, Candidate.OwnPicture(byteArrayOf(2)))
+        }
+        assertEquals(CoverChange.NotWritten(NotWrittenWhy.FAILED), change)
+        assertEquals(emptyList<Any>(), remembered)
     }
 }

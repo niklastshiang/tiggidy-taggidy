@@ -1,6 +1,7 @@
 # Spec: cover — every song a good, right cover
 
-Status: approved by the owner on 2026-12-06 ("cover 1a, 2c, 3b, 4b, 5b"). Nothing is built.
+Status: approved by the owner on 2026-12-06 ("cover 1a, 2c, 3b, 4b, 5b"). Built; checked
+on the Pixel 6 on 2026-12-07 and 2026-12-08 (`tasks/todo.md`).
 Decisions 3, 4 and 5 differ from the recommendation; the rules below follow the owner's choice.
 Intent: `docs/intent/cover.md` (confirmed by the owner on 2026-12-05); sources:
 `docs/cover-sources.md` (decided by the owner on 2026-12-05). Release 3, together with
@@ -35,25 +36,27 @@ the user to pick by hand, with visible text naming it (`docs/cover-sources.md`).
 
 ```rust
 // Pure, tested in Rust, exported through UniFFI.
-pub struct Picture { width: u32, height: u32, bytes: u64, sha256: String, hash: Option<u64> }
+pub struct Picture { width: u32, height: u32, bytes: u64 }
 pub fn is_good(p: &Picture, min_side: u32) -> bool;           // the bar's rule (SPEC-tags-bar)
 pub fn is_better(new: &Picture, old: &Picture) -> bool;       // rule 2
 pub fn is_too_large(p: &Picture) -> bool;                     // rule 6: > 1200 px or > 1 MB
-pub fn picture_hash(gray_9x8: &[u8]) -> u64;                  // a difference hash, rule 5
+pub fn picture_hash(grey_9x8: Vec<u8>) -> Option<u64>;             // a difference hash, rule 5
 pub fn same_picture(a: u64, b: u64) -> bool;                  // Hamming distance ≤ 10
 pub fn parse_listing(json: &str) -> Result<Vec<ArchiveImage>, CoverError>;
 pub fn plan(facts: &CoverFacts) -> CoverStep;
 pub enum CoverStep { Keep, Shrink, TakeFromAlbum { from: String }, Fetch { group_id: String,
                      release_id: String }, Compare { group_id: String },
-                     ReplaceWrong { group_id: String, was: String },
+                     UseFetched, WrongStays { was: String },
+                     ReplaceWrong { group_id: String, release_id: String, was: String },
                      NothingToDo { reason: String } }
 ```
 
 ```kotlin
-interface CoverArchive { suspend fun front(id: ReleaseId, size: Int): Fetched; … }
-object Pictures { fun facts(bytes: ByteArray): Picture; fun shrink(bytes: ByteArray): ByteArray }
-class Coverer(…) { suspend fun work(song: Song, details: SongDetails, identity: Identity?): CoverResult }
-class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // for the swipe
+// The shapes; the exact signatures are in the code.
+interface CoverArchive { fun front(groupId, releaseId): FrontResult; fun small(groupId): FrontResult; … }
+object Pictures { facts, hash, shrink }
+class Coverer { fun work(uri, stamp, current, identity, album): CoverResult }
+class CoverCandidates { fun load(uri, stamp, inFile) }                   // for the swipe
 ```
 
 ### Rules (tested)
@@ -88,7 +91,9 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
    - Nothing found: the song is remembered as "no cover found"; asked again after 30 days, then
      not any more, unless the owner taps Retry.
    After a song's cover is written, the other songs of its album that miss a good cover are
-   worked on in the same run (their picture comes from that song).
+   worked on in the same run (their picture comes from that song), when the cover written is
+   good itself; one that is not is no cover they could take (review of release 3, finding 4: 20
+   songs of one album took 210 passes).
 5. **A wrong cover** (intent: "a cover from another release than the song's … is recognised,
    and the right one is offered"; decision 3: replaced by itself): when `identify` has a match
    with a release (`Text`, `Fingerprint` or `Both`, never `Unsure`) and the song has a
@@ -96,9 +101,9 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
    of the pixels it stands for, 64 bits) is
    compared with that of the chosen release group's `front-250`. The same picture (`same_picture`):
    right. Not the same: the `front-250` of up to five other release groups of the recording are
-   compared, compilations first. The same as one of them: the cover is **from another release**,
-   and the job replaces it with the chosen release's cover (fetched as in rule 4, the album's
-   other songs first), in the song's write of that run, with its undo step. The song view then
+   compared, compilations first (as built, all of them are fetched with the first one). The same as one of them: the cover is **from another release**,
+   and the job replaces it with the chosen release's cover (as built always
+   from the archive, not from the album's other songs), in the song's write of that run, with its undo step. The song view then
    says "Cover replaced: it was the one of <release title> (<year>)"; the old cover is the
    "before the app" candidate of the swipe (9). When the chosen release has no cover at the
    archive, the wrong one stays and the song view says "Cover from <release title> (<year>)".
@@ -116,7 +121,7 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
    about 1 MB"; decision 4: everything over the target): a cover whose longer side is over
    1200 px or whose bytes are over 1 MB is made smaller: scaled to 1200 px on its longer side
    when it is longer (the sides' ratio kept), encoded as JPEG at quality 90, and if still over
-   1 MB at 85, 80, 75; a picture that is not under 1 MB even at 75 is left as it is and logged.
+   1 MB at 85, 80, 75; a picture that is not under 1 MB even at 75 is left as it is.
    The picture's type and description stay. A cover the app fetches or the owner picks from a
    file is shrunk by the same rule before it is written. This rewrites every song whose cover
    is over the target once (a write and an undo step each); a cover of 1200 px or less is only
@@ -129,19 +134,23 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
    every MP4 picture); a first picture of another type (a back cover alone) stays and a
    `CoverFront` is added, which the bar then reads. The replaced picture keeps its type and
    description. MIME
-   type from the bytes (JPEG or PNG; anything else is not written). The write check reads the
+   type from the bytes (JPEG or PNG; anything else, such as WebP or GIF, is made a JPEG first as
+   in rule 6, and not written when that fails). A back cover alone is not the song's cover for
+   rules 3 to 6 either, nor one the album's other songs take (review of release 3, findings 1
+   and 5). The write check reads the
    chosen picture back and compares its SHA-256.
 8. **One write per song:** what the job found for a song in one run (synced lyrics from LRCLIB,
    the basic tags from `identify`, the cover) is one `library.write`, so one undo step; an
    alignment later is its own write, as today.
 9. **The cover before the app:** before the app's first change of a song's cover, the picture
    the song had (if any) is kept in `filesDir/covers/before/`, by URI. It is the "before the app"
-   candidate of the swipe. It goes when the song has no undo step left, and with "Delete undo
+   candidate of the swipe. It goes at the next start after the song has no undo step left, and with "Delete undo
    data" (SPEC-undo 7, 12). A shrunk cover (6) counts as a change of the cover: the large
    original is kept here too.
-10. **Network:** `coverartarchive.org`, which redirects to `archive.org`; mobile data allowed
-    (intent); the User-Agent of SPEC-identify rule 7; at most 10 MB per download, at most one
-    download at a time; a 503 or a network failure ends the run for now (`NOT_READY`), nothing
+10. **Network:** `coverartarchive.org`, which redirects to `archive.org`; the job
+    runs only on a network without a data limit, as for the lyrics; the swipe and the write of a
+    chosen cover also use mobile data; the User-Agent of SPEC-identify rule 7; at most 10 MB per download, one
+    download at a time in the job and one in the song view; a 408, a 429, a 5xx or a network failure ends the run for now (`NOT_READY`), nothing
     is remembered.
 11. **Memory:** per song and stamp, next to `identify`'s (`QueueDatabase` version 11): done (the
     cover is good and right, or was written), no cover found (with its date), from another
@@ -164,7 +173,7 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
     - the cover before the app (9), when it differs;
     - from the Cover Art Archive: the chosen release group's front, the chosen release's, then the
       fronts of the recording's other releases (regular albums, EPs, singles, compilations), the
-      same picture only once (by hash), at most 12; shown from their 500 px thumbnails;
+      same picture only once (by hash), at most 7; shown from their 500 px thumbnails;
     - a picture the owner picked from a file ("Your own picture"; a second pick takes its place).
     Two buttons under the cover are the ways by hand (owner, 2026-12-07: "ob man das nicht besser
     per Buttons löst", drawn in `docs/drawings/release3/cover-buttons/`; until then they were two
@@ -200,8 +209,8 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
     song view (back to the list, or to another song) is written, when it is not the file's
     cover. While such a candidate is shown, a line under the cover says "This cover is used
     when you leave"; swiping back to "In the file" cancels it. The app going to the background
-    or being closed by the system writes nothing; the candidate shown is remembered for the
-    view (`rememberSaveable`) and written when the owner leaves it later. The write uses the
+    or being closed by the system writes nothing; the candidate shown is kept as long
+    as the process lives and written when the owner leaves it later. The write uses the
     1200 px version (a file's picture made smaller by rule 6), one undo step; the list shows its
     result in one line ("Cover changed", "The cover could not be written: <reason>"). A song
     whose cover the owner chose is not changed by the job any more (rules 3, 5 and 6 included)
@@ -236,23 +245,23 @@ class Candidates(…) { suspend fun load(song: Song): List<Candidate> }    // fo
   marked "the app fills it". The two lines (app-shell-39) are lines of the song view's card
   (SPEC-identify, app-shell): "Cover replaced", "It was the one of <release> (<year>)."; and
   "Cover from <release> (<year>)", "The archive has no cover for this song's release, so this
-  one stays." "Swipe to see it" joins the first with the swipe (app-shell-40). The settings'
+  one stays." The settings'
   sub-lines of the basic tags and the cover say the app fills them, in the primary colour. The
   swipe uses Compose's own
   `HorizontalPager`, no new dependency.
 
 ## Tech Stack
 
-Rust: `serde_json` (already there), `sha2` or the SHA-256 the core already computes for undo
-(checked when built). Kotlin: `HttpURLConnection`, `BitmapFactory` and `Bitmap.compress` for
+Rust: `serde_json` (already there), no other. Kotlin: `MessageDigest` for the SHA-256, `HttpURLConnection`, `BitmapFactory` and `Bitmap.compress` for
 decoding, the grey 9 × 8 version and shrinking; the system picture picker
 (`ActivityResultContracts.PickVisualMedia`, no permission). No new dependency.
 
 ## Project Structure
 
 ```
-core/src/cover/               picture rules, hash, listing, plan, ffi
-app/src/main/…/cover/         CoverArchiveHttp, Pictures, Coverer, Candidates, CoverMemory
+core/src/cover/               mod, plan, listing
+app/src/main/…/cover/         CoverArchiveClient, PictureHttp, Pictures, Coverer, CoverCandidates,
+                              CoverMemory, OwnersCover, CoverChanges, BeforeCovers, AlbumSongs
 app/src/main/…/shell/song/    the swipe and the write on leaving
 ```
 

@@ -93,8 +93,24 @@ class AcoustIdClientTest {
     }
 
     @Test
+    fun aRequestAcoustIdWillNeverTakeIsRefusedNotTriedLater() {
+        // Review of release 3, finding 2: an invalid fingerprint (3) or app key (4) was asked
+        // about again in every run, and no song behind it was worked on.
+        for (code in listOf(3, 4)) {
+            val result = client(FakeService(HttpReply(400, error(code)))).lookup("AQAA", 180, "u")
+            assertEquals(AcoustIdResult.Refused("AcoustID error $code (HTTP 400)"), result)
+        }
+    }
+
+    @Test
     fun otherFailuresEndTheRunForNow() {
-        val replies = listOf(HttpReply(400, error(4)), HttpReply(502, ""), HttpReply(200, "<html>"))
+        val replies =
+            listOf(
+                HttpReply(400, "<html>"),
+                HttpReply(502, ""),
+                HttpReply(500, error(5)),
+                HttpReply(200, "<html>"),
+            )
         for (reply in replies) {
             val result = client(FakeService(reply)).lookup("AQAA", 180, null)
             assertTrue("${reply.status}", result is AcoustIdResult.TryLater)

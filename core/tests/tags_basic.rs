@@ -10,7 +10,10 @@ use lofty::flac::FlacFile;
 use lofty::mp4::{AtomIdent, Mp4File};
 use lofty::mpeg::MpegFile;
 use lofty::prelude::*;
-use tiggidy_core::tags::{BasicTags, SongDetails, read_song_details_from, write_basic_tags_to};
+use tiggidy_core::tags::{
+    BarItem, BasicTags, SongDetails, TagsError, empty_basic_fields_of, read_song_details_from,
+    write_basic_tags_to,
+};
 
 fn all() -> BasicTags {
     BasicTags {
@@ -236,4 +239,116 @@ fn nothing_to_write_leaves_the_file_as_it_is() {
 fn a_file_that_is_not_a_song_is_an_error() {
     let mut cursor = Cursor::new(b"not a song at all".to_vec());
     assert!(write_basic_tags_to(&mut cursor, &all()).is_err());
+}
+
+fn empty(bytes: &[u8]) -> Vec<BarItem> {
+    empty_basic_fields_of(&mut Cursor::new(bytes.to_vec())).expect("reads")
+}
+
+/// Every format with one field that holds `value`: a track number or a date.
+fn with_field(track: bool, value: &str) -> Vec<(String, Vec<u8>)> {
+    let text = support::text_body(value);
+    let band = support::text_body("Band");
+    let comment = format!("{}={value}", if track { "TRACKNUMBER" } else { "DATE" });
+    let comments = support::vorbis_comments(b"v", &[comment.as_bytes()]);
+    let mut files = vec![
+        (
+            "flac".to_owned(),
+            support::flac_with_blocks(&[(4, &comments)]),
+        ),
+        ("opus".to_owned(), support::opus_with(&[comment.as_bytes()])),
+    ];
+    let frames: &[(u8, &str)] = if track {
+        &[(3, "TRCK"), (4, "TRCK")]
+    } else {
+        &[(3, "TYER"), (4, "TDRC")]
+    };
+    for (version, id) in frames {
+        files.push((
+            format!("ID3v2.{version} {id}"),
+            support::mp3_with_id3(*version, &[("TPE1", &band), (id, &text)], 64),
+        ));
+    }
+    if !track {
+        let day = support::ilst_item(*b"\xa9day", &[support::data_box(0, 1, value.as_bytes())]);
+        files.push(("m4a".to_owned(), support::mp4_with_ilst(Some(&[day]))));
+    }
+    files
+}
+
+/// Review of release 3, finding 3: such a field reads as no number or no year, but the write
+/// leaves it alone, so it must not be asked for (the check after the write would miss it).
+#[test]
+fn a_value_that_cannot_be_read_is_not_empty_and_stays() {
+    for (track, value) in [
+        (true, "A1"),
+        (false, "02.05.1999"),
+        (false, "99"),
+        (false, "unknown"),
+    ] {
+        let item = if track {
+            BarItem::TrackNumber
+        } else {
+            BarItem::Year
+        };
+        for (name, bytes) in with_field(track, value) {
+            assert!(!empty(&bytes).contains(&item), "{name}, {value}");
+            if name == "ID3v2.3 TYER" && value.len() != 4 {
+                // lofty drops this frame while reading; the guard then refuses any write
+                // (SPEC-tags, "A frame lofty cannot parse"). The year is not written over.
+                let mut file = Cursor::new(bytes.clone());
+                let refused = write_basic_tags_to(&mut file, &all());
+                assert!(matches!(refused, Err(TagsError::Unsupported(_))), "{value}");
+                assert_eq!(file.into_inner(), bytes, "{value}: the file was touched");
+                continue;
+            }
+            let written = details(&write(bytes, &all()));
+            assert_eq!(written.tags.title, all().title, "{name}, {value}");
+            let read = if track {
+                written.track_number
+            } else {
+                written.year.map(u32::from)
+            };
+            let given = if track { Some(11) } else { Some(1975) };
+            assert_ne!(
+                read, given,
+                "{name}, {value}: the file's value was replaced"
+            );
+        }
+    }
+}
+
+/// What is named empty is what the write fills, in every format.
+#[test]
+fn the_empty_fields_are_the_ones_a_write_fills() {
+    let fields = [
+        BarItem::Title,
+        BarItem::Artist,
+        BarItem::Album,
+        BarItem::Year,
+        BarItem::TrackNumber,
+    ];
+    for bytes in [
+        support::mp3(),
+        support::flac(),
+        support::ogg_vorbis(),
+        support::opus(),
+        support::speex(),
+        support::mp4(),
+        support::aac(),
+    ] {
+        assert_eq!(empty(&bytes), fields);
+        assert_eq!(empty(&write(bytes, &all())), []);
+    }
+}
+
+#[test]
+fn an_empty_year_frame_of_v23_is_filled_and_one_of_v24_left_alone() {
+    let blank = support::text_body("");
+    let band = support::text_body("Band");
+    let v23 = support::mp3_with_id3(3, &[("TPE1", &band), ("TYER", &blank)], 64);
+    assert!(empty(&v23).contains(&BarItem::Year));
+    assert_eq!(details(&write(v23, &all())).year, Some(1975));
+    let v24 = support::mp3_with_id3(4, &[("TPE1", &band), ("TDRC", &blank)], 64);
+    assert!(!empty(&v24).contains(&BarItem::Year));
 }

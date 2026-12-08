@@ -60,6 +60,7 @@ class SongStateBuilder(
                 null
             }
         val file = row.file
+        val facts = facts(row)
         return SongState(
             uri = row.uri,
             heading = row.title?.takeIf { it.isNotBlank() } ?: row.displayName,
@@ -107,9 +108,13 @@ class SongStateBuilder(
             canRetry =
                 line is LyricsLine.NothingFound ||
                     line is LyricsLine.Failed ||
-                    line is LyricsLine.TakenBack,
+                    line is LyricsLine.TakenBack ||
+                    // With its lyrics in place a song has no such line, and Retry is the only way
+                    // to have it recognised again (SPEC-identify) or worked on after an undo.
+                    facts.any { it is SongFact.NotRecognised || it is SongFact.Unsure } ||
+                    takenBack(row.uri, row.stamp),
             undoWrittenAt = undoWrittenAt(row.uri),
-            facts = facts(row),
+            facts = facts,
         )
     }
 

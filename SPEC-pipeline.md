@@ -3,8 +3,8 @@
 Status: approved by the owner on 2026-11-30 (decisions 1–4: option a; decision 5: the texts as
 proposed). Drafted on 2026-11-29 while the owner was away. Built and checked on the Pixel 6 (2026-12-02 and 2026-12-03; `tasks/todo.md`).
 
-Module `pipeline` from `CAPABILITY-MAP.md`. Depends on `tags`, `lyrics` and `library` (and on
-`models` for the files). The rules that decide what happens to a song are pure and live in Rust;
+Module `pipeline` from `CAPABILITY-MAP.md`. Depends on `tags`, `lyrics`, `library`, `identify`
+and `cover` (and on `models` for the files). The rules that decide what happens to a song are pure and live in Rust;
 the orchestration (the job, the foreground service, the queue, the notification) is Kotlin, because
 those are Android's.
 
@@ -53,7 +53,7 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
 ### Rules
 
 - **Already done:** `tags`' `lyrics_done` (embedded synced lyrics or the instrumental marker) →
-  `DONE` without any request. The `.lrc` next to the song is not read (pipeline-3, 2026-11-30):
+  `DONE` without a request for lyrics (tags and cover may still be asked for, SPEC-identify). The `.lrc` next to the song is not read (pipeline-3, 2026-11-30):
   another app's `.lrc` is invisible to this app (library-9), and its own exists only next to tags
   it wrote.
 - **Order of sources** (SPEC-lyrics): LRCLIB synced → write; LRCLIB instrumental → write the
@@ -68,13 +68,14 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
   the order is as before: lyrics, then recognition, then the cover.
 - **Writing:** synced lines as `tags`' `write_synced_lyrics` (lyrics field, `SYLT` for MP3) and the
   `.lrc` next to the song, in one `library.write` batch per song; aligned lyrics the same way, lines
-  without a timestamp included as plain text (decision 3).
+  without a timestamp included as plain text (decision 3). As built, such a line is in the `.lrc` only:
+  the lyrics field and `SYLT` leave it out. Open for the owner (`tasks/todo.md`, 2026-12-08).
 - **Lookups and alignment apart:** a lookup is quick (under a second) and runs in the job for every
   queued song; alignment runs only in the foreground service (decision 1). A song that needs
   alignment goes back to `library` as `SKIPPED` (so it does not stop the run for the songs behind
   it) and is marked in the memory as waiting, with its text.
 - **Memory** (a table next to `library`'s queue, keyed by URI and the file's stamp): per song the last
-  outcome (`done`, `no_lyrics`, `try_later`, `failed`) and its date, and the LRCLIB text when it is
+  outcome (`no_lyrics`, `waiting`, `check`, `failed`, `trying`, `taken_back`) and its date, and the LRCLIB text when it is
   waiting for alignment. A changed file (new stamp) starts over.
 - **Without the battery setting** (decision 2): the job still does the lookups and writes synced
   lyrics; songs that need alignment wait, and the notice "Battery setting needed to align <n>
@@ -83,6 +84,11 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
   again after 7 days, then after 30 days, then not any more (decision 4); it stays open, and
   `app-shell` can offer a manual retry. `TryLater` (429, 5xx, network): the
   run stops handing over songs (`NOT_READY`) and the next run tries again.
+  **A song that is never ready does not keep the others waiting** (review of release 3, finding 2,
+  2026-12-08; Claude's choice, told to the owner): as long as no song of the run was finished, a
+  `NOT_READY` ends the run and the song is set aside like the three below, so the next run starts
+  behind it; once one was finished, the service answers, the song is skipped until the next run,
+  and only three `NOT_READY` in a row end the run.
 - **The service's loop:** the job starts the service when it is plugged in, songs need alignment,
   the models are ready and the start is allowed; the service takes the songs the memory marks as
   waiting, one at a time, re-reads the plug state between songs, and stops when the queue has none left, the phone is
@@ -94,7 +100,7 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
   the download is `app-shell`'s (the consent screen).
 - **Errors:** `LyricsError::NoText`, `LowConfidence` (owner, 2026-12-02: option a) and
   `LowAgreement` (owner, 2026-12-02) → no lyrics
-  (as nothing found: the text is not written, the 7/30-day rule and Retry apply); `Audio` (file unreadable) →
+  (as nothing found: the text is not written, the 7/30-day rule and Retry apply); `Audio` (file unreadable) and `TooLong` →
   `failed`, skipped for good until the file changes; `Model` → the run stops, a notice.
 - **One song never stops the others** (review before release 1, 2026-12-03; until then a song
   that threw, or that answered "not ready" every time, crashed the service at every start or
@@ -128,7 +134,7 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
     stays counted, the song is skipped and the run goes on, however many come in a row; the
     third counted attempt parks the song as any other. When nothing else is queued, the songs
     set aside are tried again, once per run, so that they are not forgotten when the fault was
-    the system's after all. Who can set a song aside: only the run, at that stop. Who brings it
+    the system's after all. Who can set a song aside: only the run, at that stop or at a `NOT_READY`. Who brings it
     back: only the run, in the two cases above; `requeueSkipped`, Retry and a changed file do
     not touch the mark, and a song that is gone takes it with it. A song set aside still reads
     as queued everywhere else (the list, the counts); "work left" does not count it, so it does
@@ -165,13 +171,14 @@ with each other (`tasks/todo.md`, lyrics-9). An option in the settings, **off by
 ### For app-shell (owner, 2026-12-02; SPEC-app-shell)
 
 - **Lyrics dropped from the bar:** when the setting drops "synced lyrics", `Pipeline.process`
-  answers `SKIPPED` without a lookup, and `AfterRun` does not start the service; the memory stays
+  answers `SKIPPED` without a lookup unless a basic tag or the cover is on the bar (then only those
+  are worked on), and `AfterRun` does not start the service; the memory stays
   as it is, so waiting songs continue when the item is switched on again.
 - **New before existing:** the service aligns waiting songs of origin `NEW` before those of origin
   `BACKLOG` (`library`'s queue), and none of origin `BACKLOG` while "Also work on existing songs"
   is off (SPEC-library-existing-songs).
 - **Retry:** `PipelineMemory.forget(uri)` drops the song's outcome (`no_lyrics`, `failed`), so the
-  next run treats it as new.
+  next run treats it as new; `identify`'s and `cover`'s memories and "taken back" go with it.
 - **Progress for the app:** the service publishes its current song and `n` of `m` in the process
   (a state the app's list reads while it is open); the notification stays as it is.
 
@@ -193,7 +200,7 @@ and Rust (`next_step`, UniFFI). No new dependency.
 
 ## Boundaries
 
-- **Always:** never work unplugged; never write a song whose stamp changed since reading; one song
+- **Always:** never work unplugged, except for "Synchronise now"; never write a song whose stamp changed since reading; one song
   at a time; LRCLIB's rules (SPEC-lyrics).
 - **Ask first:** another source; working while unplugged; parallel songs; another retry rule.
 - **Never:** touch a song outside `library`'s scope; write lyrics `lyrics` did not agree on.

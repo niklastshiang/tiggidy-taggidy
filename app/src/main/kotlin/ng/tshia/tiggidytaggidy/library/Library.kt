@@ -321,7 +321,8 @@ class MediaLibrary(
      * The edit between the copy and the check. The row of the copy is written before the edit
      * starts and goes after the check passed; when the edit throws (a failure, or a cancel), or the
      * check does not pass, the copy is written back through the same descriptor. A refusal of the
-     * core leaves the file alone, so there is nothing to write back.
+     * core leaves the file alone, so there is nothing to write back; when an earlier part of the
+     * edit is in the file already, the copy goes back and the write has failed.
      */
     private fun guarded(
         result: SongResult,
@@ -340,7 +341,7 @@ class MediaLibrary(
         // Before the check: a process that dies from here on leaves a row that knows this file.
         if (written == WriteResult.WRITTEN) ticket.edited(descriptor)
         return when {
-            written == WriteResult.UNSUPPORTED -> {
+            written == WriteResult.UNSUPPORTED && ticket.isUntouched(descriptor) -> {
                 ticket.untouched()
                 written
             }

@@ -113,6 +113,29 @@ pub fn read_cover_from<R: Read + Seek>(reader: &mut R) -> Result<Option<Vec<u8>>
     Ok(chosen_cover(&file).map(|picture| picture.data().to_vec()))
 }
 
+/// The bytes of the cover that `write_cover_to` would replace: the front cover, else an untyped
+/// first picture; `None` when it would add one. A back cover alone is what the bar shows
+/// (`read_cover_from`), but it is not the song's cover to work on (SPEC-cover rule 7).
+///
+/// # Errors
+///
+/// As `read_song_details_from`.
+pub fn read_cover_to_replace_from<R: Read + Seek>(
+    reader: &mut R,
+) -> Result<Option<Vec<u8>>, TagsError> {
+    let file = probe(reader)?;
+    let untyped = file.file_type() == FileType::Mp4;
+    Ok(chosen_cover(&file)
+        .filter(|picture| {
+            untyped
+                || matches!(
+                    picture.pic_type(),
+                    PictureType::CoverFront | PictureType::Other
+                )
+        })
+        .map(|picture| picture.data().to_vec()))
+}
+
 /// The first four digits of a year or date text, when they start it ("2019", "2019-05-03").
 fn year_of(text: &str) -> Option<u16> {
     let digits = text.trim().get(..4)?;

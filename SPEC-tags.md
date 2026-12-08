@@ -12,7 +12,8 @@ Module `tags` from `CAPABILITY-MAP.md`. Rust, in `core/`, called from Kotlin thr
 decides the lyrics part of the owner's bar ("a song is done when synchronised lyrics are
 embedded or sit next to it as an `.lrc` file; an instrumental is marked as one",
 `docs/intent/tiggidy-taggidy.md`). The rest of the bar (mood, genre, basic tags, cover, quality)
-belongs to later modules.
+belongs to later modules. Since release 3 the module also writes the empty basic tags and the cover
+(`write_basic_tags`, `write_cover`); their rules are in `SPEC-identify.md` and `SPEC-cover.md`.
 
 What V1 writes (owner, 2026-11-29, amending assumption 3 of `CAPABILITY-MAP.md`): an `.lrc` file
 next to every song (written by `library`, text made here); **the LRC text in the file's lyrics
@@ -130,7 +131,8 @@ writing.
     fields read raw (above).
 - **Instrumental marker** (owner, 2026-11-29): an `.lrc` holding exactly the line
   `[00:00.00]♪ Instrumental ♪` (`instrumental_lrc()` makes it; `parse_lrc` reports it as
-  instrumental). No tag is written for it. Where the decision comes from is `lyrics`' (LRCLIB's
+  instrumental). As built, the line goes into the file's lyrics field too (and `SYLT` in an MP3),
+  as any synced line. Where the decision comes from is `lyrics`' (LRCLIB's
   `instrumental` flag, or the alignment finding no vocals).
 - **Done** (`lyrics_done`): synced lyrics embedded, or an `.lrc` next to it that parses as LRC,
   or the instrumental marker.
@@ -156,6 +158,10 @@ scripts/check.sh task        # before every commit (cargo llvm-cov as CONSTRAINT
 core/src/tags/mod.rs      the module and its public types
 core/src/tags/read.rs     read_tags, lyrics_done
 core/src/tags/write.rs    write_synced_lyrics
+core/src/tags/basic.rs    write_basic_tags
+core/src/tags/cover.rs    write_cover
+core/src/tags/bar.rs      the bar (SPEC-tags-bar)
+core/src/tags/details.rs  read_song_details, FileFacts
 core/src/tags/guard.rs    no frame lost: the raw ID3v2 tag walked and compared
 core/src/tags/raw.rs      no field lost: Vorbis comments and MP4 atoms read raw
 core/src/tags/ffi.rs      the UniFFI exports
@@ -190,7 +196,8 @@ Plain functions on values; `lofty` and the descriptor stay at the edges. Errors 
 
 ## Boundaries
 
-- **Always:** leave the audio data untouched; write only the lyrics field and `SYLT` (MP3); keep
+- **Always:** leave the audio data untouched; write only the lyrics field and `SYLT` (MP3), and what
+  SPEC-identify and SPEC-cover allow; keep
   every other field's value; skip a file `lofty` cannot read; round-trip tests before any change
   to the write path. "Every other field" means the format's native tag is edited, never
   `lofty`'s generic `Tag` (a lossy copy: on 2026-12-02 a FLAC written on the phone lost
@@ -198,8 +205,7 @@ Plain functions on values; `lofty` and the descriptor stay at the edges. Errors 
   `ORIGINALYEAR` and `ORGANIZATION`); `core/tests/tags_keep_fields.rs` holds every format to
   it with unknown fields, both spellings of totals, multi-valued fields and a picture.
   `UNSYNCEDLYRICS` is the user's field and is not touched.
-- **Ask first:** writing anything else into files (other frames, other formats, cover, basic
-  tags); a new dependency; changing the LRC format written.
+- **Ask first:** writing anything else into files (other frames, other formats); a new dependency; changing the LRC format written.
 - **Never:** re-encode or repair audio; write a file that failed to read; panic across UniFFI.
 
 ## Success Criteria
@@ -221,7 +227,7 @@ Plain functions on values; `lofty` and the descriptor stay at the edges. Errors 
 
 ## Out of Scope (Deferred)
 
-- Basic tags, mood, genre, cover, quality (later modules).
+- Mood, genre, quality (other modules).
 - Byte-exact preservation of the rest of the tag (owner, 2026-11-29: values are kept, the tag may
   be rewritten).
 

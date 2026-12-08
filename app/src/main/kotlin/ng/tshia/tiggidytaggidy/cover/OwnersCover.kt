@@ -1,7 +1,8 @@
 package ng.tshia.tiggidytaggidy.cover
 
 import android.net.Uri
-import ng.tshia.tiggidytaggidy.core.isTooLarge
+import android.util.Log
+import java.io.IOException
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
@@ -41,7 +42,7 @@ class OwnersCover(
     private val remember: (Uri, FileStamp, CoverRecalled) -> Unit,
     /** Writes one song; its result and the stamp after the write, when there is one. */
     private val write: suspend (SongResult) -> Pair<WriteResult, FileStamp?>,
-    private val prepare: (ByteArray) -> ByteArray? = ::prepared,
+    private val prepare: (ByteArray) -> ByteArray? = Pictures::prepared,
     /**
      * Moves `pipeline`'s and `identify`'s memories to the stamp after the write (SPEC-identify 8),
      * so the app's own write does not make the job start over.
@@ -65,9 +66,19 @@ class OwnersCover(
                         ?: return CoverChange.NotWritten(NotWrittenWhy.NO_PICTURE)
             }
         val bytes = prepare(picture) ?: return CoverChange.NotWritten(NotWrittenWhy.NO_PICTURE)
-        keepBefore(song.uri, current)
+        try {
+            keepBefore(song.uri, current)
+        } catch (e: IOException) {
+            Log.w(TAG, "the cover before cannot be kept, nothing is written: $e")
+            return CoverChange.NotWritten(NotWrittenWhy.NO_ROOM)
+        }
         val (result, after) =
-            write(SongResult(song, stamp, songEdit(null, null, bytes), cover = bytes))
+            try {
+                write(SongResult(song, stamp, songEdit(null, null, bytes), cover = bytes))
+            } catch (e: IOException) {
+                Log.w(TAG, "the owner's cover is not written: $e")
+                return CoverChange.NotWritten(NotWrittenWhy.FAILED)
+            }
         if (result != WriteResult.WRITTEN) return CoverChange.NotWritten(why(result))
         after?.let {
             follow(song.uri, stamp, it)
@@ -86,10 +97,8 @@ class OwnersCover(
             WriteResult.NO_ROOM -> NotWrittenWhy.NO_ROOM
             WriteResult.UNSUPPORTED -> NotWrittenWhy.UNSUPPORTED
         }
-}
 
-/** A picture as it may be written: made smaller when too large; null when it cannot be read. */
-private fun prepared(bytes: ByteArray): ByteArray? {
-    val picture = Pictures.facts(bytes) ?: return null
-    return if (isTooLarge(picture)) Pictures.shrink(bytes) else bytes
+    private companion object {
+        const val TAG = "TiggidyCover"
+    }
 }

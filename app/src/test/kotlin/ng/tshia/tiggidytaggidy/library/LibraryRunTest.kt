@@ -206,14 +206,49 @@ class LibraryRunTest {
 
     @Test
     fun aSinkThatDoesNotFinishStopsTheRun() = runBlocking {
-        val sink = RecordingSink {
-            if (it.displayName == "track2.mp3") SinkResult.NOT_READY else SinkResult.DONE
-        }
+        val sink = RecordingSink { SinkResult.NOT_READY }
         val outcome = run(CountingSource(3), sink).run()
-        assertEquals(RunOutcome.HandedOver(1, StopReason.SINK_NOT_READY), outcome)
-        assertEquals(listOf("track1.mp3", "track2.mp3"), sink.seen)
-        assertEquals(2, queue.queuedCount())
+        assertEquals(RunOutcome.HandedOver(0, StopReason.SINK_NOT_READY), outcome)
+        assertEquals(listOf("track1.mp3"), sink.seen)
+        // Still queued, but set aside: the next run starts behind it.
+        assertEquals(QueueState.QUEUED, queue.state(songOf(1)))
         assertEquals("track2.mp3", queue.next(1).single().displayName)
+    }
+
+    @Test
+    fun aSongThatIsNeverReadyDoesNotKeepTheOthersWaiting() = runBlocking {
+        // Review of release 3, finding 2: one song a service always refuses ended every run.
+        val sink = RecordingSink {
+            if (it.displayName == "track1.mp3") SinkResult.NOT_READY else SinkResult.DONE
+        }
+        run(CountingSource(4), sink).run()
+        val second = run(CountingSource(4), sink).run()
+        assertEquals(RunOutcome.HandedOver(3, StopReason.EMPTY), second)
+        for (id in 2..4) assertEquals(QueueState.DONE, queue.state(songOf(id)))
+        assertEquals(QueueState.SKIPPED, queue.state(songOf(1)))
+        // It is tried again in the next run, not for ever in this one.
+        assertEquals(2, sink.seen.count { it == "track1.mp3" })
+    }
+
+    @Test
+    fun afterAFinishedSongThreeThatAreNotReadyInARowEndTheRun() = runBlocking {
+        val sink = RecordingSink {
+            if (it.displayName == "track1.mp3") SinkResult.DONE else SinkResult.NOT_READY
+        }
+        val outcome = run(CountingSource(6), sink).run()
+        assertEquals(RunOutcome.HandedOver(1, StopReason.SINK_NOT_READY), outcome)
+        assertEquals(listOf("track1.mp3", "track2.mp3", "track3.mp3", "track4.mp3"), sink.seen)
+    }
+
+    @Test
+    fun aFinishedSongStartsTheCountOfSongsNotReadyOver() = runBlocking {
+        val done = setOf("track1.mp3", "track4.mp3")
+        val sink = RecordingSink {
+            if (it.displayName in done) SinkResult.DONE else SinkResult.NOT_READY
+        }
+        val outcome = run(CountingSource(6), sink).run()
+        assertEquals(RunOutcome.HandedOver(2, StopReason.EMPTY), outcome)
+        assertEquals(6, sink.seen.size)
     }
 
     @Test

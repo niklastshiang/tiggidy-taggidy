@@ -71,7 +71,7 @@ request rules are tested with a fake.
   Nothing found → `NotFound`; `pipeline` decides when to ask again (LRCLIB's docs say missing
   songs may be added later by its background fetcher).
 - **Lookup:** without a title or an artist there is no request (`NoQuery`, so `pipeline` can tell
-  it from "asked, nothing there"; `identify` is later). First
+  it from "asked, nothing there"; since release 3 such a song is recognised first, SPEC-pipeline). First
   `GET /api/get` with `track_name`, `artist_name`, `album_name` (when known) and `duration` in whole
   seconds (LRCLIB matches ±2 s). On 404, or a record with nothing usable, `GET /api/search` with `track_name` and `artist_name`; of
   its up to 20 records, those within 2 s of the song's duration count; synced before plain, then
@@ -213,7 +213,6 @@ app/src/main/…/lyrics/        LrclibClient (HTTP), a fake for tests
   reports steps only.
 - Publishing aligned lyrics to LRCLIB (open owner question in `tasks/todo.md`).
 - Other scripts (Cyrillic, CJK through a romaniser such as uroman); spoken numbers.
-- Checking LRCLIB's synced lyrics against the audio (Run This Town's shift).
 - Detecting an instrumental from the audio when no lyrics exist anywhere.
 - Word timestamps.
 

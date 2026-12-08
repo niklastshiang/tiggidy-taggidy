@@ -5,16 +5,20 @@ use std::borrow::Cow;
 
 use lofty::TextEncoding;
 use lofty::file::FileType;
+use lofty::flac::FlacFile;
 use lofty::id3::v2::{Frame, FrameId, Id3v2Tag, TextInformationFrame, TimestampFrame};
 use lofty::io::FileLike;
-use lofty::mp4::{AtomData, AtomIdent, Ilst};
+use lofty::mp4::{AtomData, AtomIdent, Ilst, Mp4File};
 use lofty::ogg::tag::VorbisComments;
+use lofty::ogg::{OpusFile, SpeexFile, VorbisFile};
 use lofty::prelude::*;
 use lofty::probe::Probe;
 use lofty::tag::items::Timestamp;
 
+use super::bar::BarItem;
+use super::guard;
 use super::read::{TagsError, parse_options};
-use super::write::{edit_fields, edit_id3v2, rewind};
+use super::write::{edit_fields, edit_id3v2, read_id3v2, rewind};
 
 /// The basic tags to write into a song: `None` leaves a field as it is.
 #[derive(Debug, Clone, Default, PartialEq, Eq, uniffi::Record)]
@@ -41,6 +45,110 @@ impl BasicTags {
             && self.year.is_none()
             && self.track_number.is_none()
     }
+
+    /// The fields that are among `items`; the others are left out.
+    fn only(&self, items: &[BarItem]) -> Self {
+        let has = |item| items.contains(&item);
+        Self {
+            title: self.title.clone().filter(|_| has(BarItem::Title)),
+            artist: self.artist.clone().filter(|_| has(BarItem::Artist)),
+            album: self.album.clone().filter(|_| has(BarItem::Album)),
+            year: self.year.filter(|_| has(BarItem::Year)),
+            track_number: self.track_number.filter(|_| has(BarItem::TrackNumber)),
+        }
+    }
+}
+
+/// The basic fields the file has no value in: what [`write_basic_tags_to`] fills. A value that is
+/// no number or no date (a record's "A1", "02.05.1999") is a value all the same. A kind of file
+/// whose tags this module does not write has none.
+///
+/// # Errors
+///
+/// As `write_synced_lyrics_to`.
+pub fn empty_basic_fields_of<F: FileLike>(file: &mut F) -> Result<Vec<BarItem>, TagsError> {
+    let kind = kind_of(file)?.ok_or_else(|| TagsError::Unreadable("unknown file type".into()))?;
+    empty_fields(file, kind)
+}
+
+/// The kind of the file, read from its start; the file is back at its start.
+fn kind_of<F: FileLike>(file: &mut F) -> Result<Option<FileType>, TagsError> {
+    rewind(file)?;
+    let kind = Probe::new(&mut *file)
+        .options(parse_options())
+        .guess_file_type()
+        .map_err(|e| TagsError::Io(e.to_string()))?
+        .file_type();
+    rewind(file)?;
+    Ok(kind)
+}
+
+fn empty_fields<F: FileLike>(file: &mut F, kind: FileType) -> Result<Vec<BarItem>, TagsError> {
+    let options = parse_options().implicit_conversions(false);
+    let unreadable = |e: lofty::error::FileParseError| TagsError::Unreadable(e.to_string());
+    let comments = match kind {
+        FileType::Mpeg | FileType::Aac => {
+            let raw = guard::read_raw_tag(file)?;
+            rewind(file)?;
+            let dated = raw.as_deref().map_or(Ok(false), has_date)?;
+            let tag = read_id3v2(file, kind == FileType::Mpeg)?;
+            return Ok(empty_id3v2(&tag, dated));
+        }
+        FileType::Mp4 => {
+            let parsed = Mp4File::read_from(file, options).map_err(unreadable)?;
+            return Ok(empty_ilst(&parsed.ilst().cloned().unwrap_or_default()));
+        }
+        FileType::Flac => FlacFile::read_from(file, options)
+            .map_err(unreadable)?
+            .vorbis_comments()
+            .cloned()
+            .unwrap_or_default(),
+        FileType::Vorbis => VorbisFile::read_from(file, options)
+            .map_err(unreadable)?
+            .vorbis_comments()
+            .clone(),
+        FileType::Opus => OpusFile::read_from(file, options)
+            .map_err(unreadable)?
+            .vorbis_comments()
+            .clone(),
+        FileType::Speex => SpeexFile::read_from(file, options)
+            .map_err(unreadable)?
+            .vorbis_comments()
+            .clone(),
+        _ => return Ok(Vec::new()),
+    };
+    Ok(empty_vorbis(&comments))
+}
+
+/// The items whose field is empty, from one answer per field, in the order of `BasicTags`.
+fn items(empty: [bool; 5]) -> Vec<BarItem> {
+    const FIELDS: [BarItem; 5] = [
+        BarItem::Title,
+        BarItem::Artist,
+        BarItem::Album,
+        BarItem::Year,
+        BarItem::TrackNumber,
+    ];
+    FIELDS
+        .into_iter()
+        .zip(empty)
+        .filter_map(|(item, empty)| empty.then_some(item))
+        .collect()
+}
+
+/// Whether the raw `ID3v2` tag has a date frame with a value. `lofty` drops a v2.3 `TYER` it
+/// cannot read as a year, so the tag it gives does not tell. In a v2.4 tag an empty frame counts
+/// too: the write keeps it, and a second one next to it would not be read.
+fn has_date(raw: &[u8]) -> Result<bool, TagsError> {
+    let v24 = raw.get(3) == Some(&4);
+    Ok(guard::walk(raw)?.iter().any(|frame| {
+        let date = matches!(frame.id.as_str(), "TYER" | "TDRC" | "TYE");
+        let text = frame.body.get(1..).unwrap_or_default();
+        let blank = text
+            .iter()
+            .all(|byte| matches!(byte, 0 | b' ' | 0xFE | 0xFF));
+        date && (v24 || !blank)
+    }))
 }
 
 /// Writes the given fields into the file's own tag, each only where the file has no value.
@@ -52,13 +160,21 @@ pub fn write_basic_tags_to<F: FileLike>(file: &mut F, tags: &BasicTags) -> Resul
     if tags.is_empty() {
         return Ok(());
     }
-    let file_type = Probe::new(&mut *file)
-        .options(parse_options())
-        .guess_file_type()
-        .map_err(|e| TagsError::Io(e.to_string()))?
-        .file_type();
+    let file_type = kind_of(file)?;
+    let empty = file_type.map_or_else(|| Ok(Vec::new()), |kind| empty_fields(file, kind))?;
     rewind(file)?;
+    let tags = &tags.only(&empty);
     match file_type {
+        // Every field given has a value: the file stays as it is.
+        Some(
+            FileType::Mpeg
+            | FileType::Aac
+            | FileType::Flac
+            | FileType::Vorbis
+            | FileType::Opus
+            | FileType::Speex
+            | FileType::Mp4,
+        ) if tags.is_empty() => Ok(()),
         Some(kind @ (FileType::Mpeg | FileType::Aac)) => {
             edit_id3v2(file, kind == FileType::Mpeg, |tag, encoding, _| {
                 fill_id3v2(tag, encoding, tags);
@@ -101,9 +217,54 @@ fn no_track(value: Option<&str>) -> bool {
     })
 }
 
+fn id3_text(tag: &Id3v2Tag, name: &'static str) -> Option<String> {
+    tag.get_text(&FrameId::Valid(Cow::Borrowed(name)))
+        .map(str::to_owned)
+}
+
+fn empty_id3v2(tag: &Id3v2Tag, dated: bool) -> Vec<BarItem> {
+    let none = |name| blank(id3_text(tag, name).as_deref());
+    // lofty reads a v2.3 `TYER` as `TDRC`; a `TDRC` that is not a date stays a text frame.
+    let no_frame = |name| tag.get(&FrameId::Valid(Cow::Borrowed(name))).is_none();
+    items([
+        none("TIT2"),
+        none("TPE1"),
+        none("TALB"),
+        !dated && no_frame("TDRC") && no_frame("TYER"),
+        no_track(id3_text(tag, "TRCK").as_deref()),
+    ])
+}
+
+fn empty_vorbis(comments: &VorbisComments) -> Vec<BarItem> {
+    items([
+        blank(comments.get("TITLE")),
+        blank(comments.get("ARTIST")),
+        blank(comments.get("ALBUM")),
+        blank(comments.get("DATE")) && blank(comments.get("YEAR")),
+        no_track(comments.get("TRACKNUMBER")),
+    ])
+}
+
+fn empty_ilst(ilst: &Ilst) -> Vec<BarItem> {
+    let day = ilst
+        .get(&AtomIdent::Fourcc(*b"\xa9day"))
+        .and_then(|atom| atom.data().next())
+        .and_then(|data| match data {
+            AtomData::UTF8(text) => Some(text.clone()),
+            _ => None,
+        });
+    items([
+        blank(ilst.title().as_deref()),
+        blank(ilst.artist().as_deref()),
+        blank(ilst.album().as_deref()),
+        blank(day.as_deref()),
+        ilst.track().is_none_or(|n| n == 0),
+    ])
+}
+
+/// Sets the fields given, all of them empty in `tag`.
 fn fill_id3v2(tag: &mut Id3v2Tag, encoding: TextEncoding, tags: &BasicTags) {
     let id = |name: &'static str| FrameId::Valid(Cow::Borrowed(name));
-    let text = |tag: &Id3v2Tag, name: &'static str| tag.get_text(&id(name)).map(str::to_owned);
     let set = |tag: &mut Id3v2Tag, name: &'static str, value: String| {
         tag.insert(Frame::Text(TextInformationFrame::new(
             id(name),
@@ -116,17 +277,11 @@ fn fill_id3v2(tag: &mut Id3v2Tag, encoding: TextEncoding, tags: &BasicTags) {
         ("TPE1", &tags.artist),
         ("TALB", &tags.album),
     ] {
-        if let Some(value) = value
-            && blank(text(tag, name).as_deref())
-        {
+        if let Some(value) = value {
             set(tag, name, value.clone());
         }
     }
-    // lofty reads a v2.3 `TYER` as `TDRC`; a `TDRC` that is not a date stays a text frame.
-    if let Some(year) = tags.year
-        && tag.get(&id("TDRC")).is_none()
-        && tag.get(&id("TYER")).is_none()
-    {
+    if let Some(year) = tags.year {
         // A timestamp frame, which lofty writes as `TYER` into a v2.3 tag; a text frame it drops.
         tag.insert(Frame::Timestamp(TimestampFrame::new(
             id("TDRC"),
@@ -134,9 +289,7 @@ fn fill_id3v2(tag: &mut Id3v2Tag, encoding: TextEncoding, tags: &BasicTags) {
             year_only(year),
         )));
     }
-    if let Some(track) = tags.track_number
-        && no_track(text(tag, "TRCK").as_deref())
-    {
+    if let Some(track) = tags.track_number {
         let value = match tag.track_total() {
             Some(total) => format!("{track}/{total}"),
             None => track.to_string(),
@@ -145,62 +298,36 @@ fn fill_id3v2(tag: &mut Id3v2Tag, encoding: TextEncoding, tags: &BasicTags) {
     }
 }
 
+/// Sets the fields given, all of them empty in `comments`.
 fn fill_vorbis(comments: &mut VorbisComments, tags: &BasicTags) {
     for (key, value) in [
-        ("TITLE", &tags.title),
-        ("ARTIST", &tags.artist),
-        ("ALBUM", &tags.album),
+        ("TITLE", tags.title.clone()),
+        ("ARTIST", tags.artist.clone()),
+        ("ALBUM", tags.album.clone()),
+        ("DATE", tags.year.map(|year| year.to_string())),
+        ("TRACKNUMBER", tags.track_number.map(|n| n.to_string())),
     ] {
-        if let Some(value) = value
-            && blank(comments.get(key))
-        {
-            comments.insert(key.to_owned(), value.clone());
+        if let Some(value) = value {
+            comments.insert(key.to_owned(), value);
         }
-    }
-    if let Some(year) = tags.year
-        && blank(comments.get("DATE"))
-        && blank(comments.get("YEAR"))
-    {
-        comments.insert("DATE".to_owned(), year.to_string());
-    }
-    if let Some(track) = tags.track_number
-        && no_track(comments.get("TRACKNUMBER"))
-    {
-        comments.insert("TRACKNUMBER".to_owned(), track.to_string());
     }
 }
 
+/// Sets the fields given, all of them empty in `ilst`.
 fn fill_ilst(ilst: &mut Ilst, tags: &BasicTags) {
-    if let Some(title) = &tags.title
-        && blank(ilst.title().as_deref())
-    {
+    if let Some(title) = &tags.title {
         ilst.set_title(title.clone());
     }
-    if let Some(artist) = &tags.artist
-        && blank(ilst.artist().as_deref())
-    {
+    if let Some(artist) = &tags.artist {
         ilst.set_artist(artist.clone());
     }
-    if let Some(album) = &tags.album
-        && blank(ilst.album().as_deref())
-    {
+    if let Some(album) = &tags.album {
         ilst.set_album(album.clone());
     }
-    let day = ilst
-        .get(&AtomIdent::Fourcc(*b"\xa9day"))
-        .and_then(|atom| atom.data().next())
-        .and_then(|data| match data {
-            AtomData::UTF8(text) => Some(text.clone()),
-            _ => None,
-        });
-    if let Some(year) = tags.year
-        && blank(day.as_deref())
-    {
+    if let Some(year) = tags.year {
         ilst.set_date(year_only(year));
     }
-    if let Some(track) = tags.track_number
-        && ilst.track().is_none_or(|n| n == 0)
-    {
+    if let Some(track) = tags.track_number {
         ilst.set_track(track);
     }
 }

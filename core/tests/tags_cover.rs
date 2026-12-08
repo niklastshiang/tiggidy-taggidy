@@ -10,7 +10,9 @@ use lofty::file::FileType;
 use lofty::picture::{MimeType, Picture, PictureType};
 use lofty::prelude::*;
 use lofty::tag::Tag;
-use tiggidy_core::tags::{TagsError, read_cover_from, read_song_details_from, write_cover_to};
+use tiggidy_core::tags::{
+    TagsError, read_cover_from, read_cover_to_replace_from, read_song_details_from, write_cover_to,
+};
 
 /// The start of a PNG: signature and an `IHDR` chunk with the given size.
 fn png(width: u32, height: u32) -> Vec<u8> {
@@ -268,4 +270,49 @@ fn a_picture_that_is_neither_jpeg_nor_png_is_not_written() {
 fn a_file_that_is_not_a_song_is_an_error() {
     let mut cursor = Cursor::new(b"not a song at all".to_vec());
     assert!(write_cover_to(&mut cursor, jpeg(10, 10)).is_err());
+}
+
+/// Review of release 3, finding 5: a back cover alone was taken for the song's cover and, made
+/// smaller, written as its front cover.
+#[test]
+fn the_cover_to_replace_is_the_one_the_write_replaces() {
+    let to_replace =
+        |bytes: &[u8]| read_cover_to_replace_from(&mut Cursor::new(bytes.to_vec())).expect("reads");
+    for (name, build, file_type) in TYPED {
+        let with = |kinds: &[(PictureType, u32)]| {
+            let pictures = kinds
+                .iter()
+                .map(|(kind, side)| picture(*kind, png(*side, *side)));
+            with_pictures(build(), file_type, pictures.collect())
+        };
+        let back = with(&[(PictureType::CoverBack, 700)]);
+        assert_eq!(to_replace(&back), None, "{name}: a back cover alone");
+        assert_eq!(
+            cover(&back),
+            Some(png(700, 700)),
+            "{name}: the bar reads it"
+        );
+        let both = with(&[
+            (PictureType::CoverBack, 700),
+            (PictureType::CoverFront, 800),
+        ]);
+        assert_eq!(
+            to_replace(&both),
+            Some(png(800, 800)),
+            "{name}: a front cover"
+        );
+        let untyped = with(&[(PictureType::Other, 900)]);
+        assert_eq!(
+            to_replace(&untyped),
+            Some(png(900, 900)),
+            "{name}: an untyped one"
+        );
+        assert_eq!(to_replace(&build()), None, "{name}: none");
+    }
+    let m4a = with_pictures(
+        support::mp4(),
+        FileType::Mp4,
+        vec![picture(PictureType::Other, png(600, 600))],
+    );
+    assert_eq!(to_replace(&m4a), Some(png(600, 600)));
 }

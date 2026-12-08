@@ -2,7 +2,10 @@ package ng.tshia.tiggidytaggidy.pipeline
 
 import android.content.Context
 import android.net.Uri
+import java.awt.image.BufferedImage
+import java.io.ByteArrayOutputStream
 import java.io.File
+import javax.imageio.ImageIO
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.Choice
@@ -11,6 +14,7 @@ import ng.tshia.tiggidytaggidy.core.CoverInfo
 import ng.tshia.tiggidytaggidy.core.FileFacts
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.LyricsState
+import ng.tshia.tiggidytaggidy.core.Picture
 import ng.tshia.tiggidytaggidy.core.Release
 import ng.tshia.tiggidytaggidy.core.SongDetails
 import ng.tshia.tiggidytaggidy.core.SongTags
@@ -70,7 +74,11 @@ class TagsAndCoverTest {
     private val after = FileStamp(1_200, 1_700_000_100, 43)
     private val identity =
         Identity("r", "Song", "Band", Release("x", "g", "LP", 1990u, 3u), Via.TEXT, emptyList())
-    private val front = byteArrayOf(1, 2, 3)
+    /** A real picture: what is written is a JPEG or PNG that can be read. */
+    private val front =
+        ByteArrayOutputStream()
+            .also { ImageIO.write(BufferedImage(700, 700, BufferedImage.TYPE_INT_RGB), "png", it) }
+            .toByteArray()
 
     @Before
     fun open() {
@@ -147,6 +155,8 @@ class TagsAndCoverTest {
             minSide = { 600u },
             readDetails = { details },
             readCover = { current },
+            emptyFields = { emptyFields },
+            pictureOf = { writtenPicture },
             fingerprintOf = { fd ->
                 printed += fd
                 "AQAA"
@@ -154,6 +164,8 @@ class TagsAndCoverTest {
         )
     }
 
+    private var emptyFields = BarItem.entries.toList()
+    private var writtenPicture: Picture? = Picture(1200u, 1200u, 4u)
     private val printed = mutableListOf<Int>()
     private val passedOn = mutableListOf<String?>()
     private var lookUp: ((String, Long) -> AcoustIdResult)? = null
@@ -174,6 +186,26 @@ class TagsAndCoverTest {
         bar = bar - BarItem.COVER - BarItem.YEAR
         searches += SearchResult.Answer(Choice.Match(identity))
         assertEquals(BasicTags(null, null, "LP", null, 3u), (find() as ExtrasFound.Write).basic)
+    }
+
+    @Test
+    fun aFieldWithAValueThatCannotBeReadIsNotAskedFor() {
+        // Review of release 3, finding 3: a track number "A1" reads as none, the core leaves it
+        // alone, and the check after the write missed the number: the song got nothing at all.
+        bar = bar - BarItem.COVER
+        emptyFields = listOf(BarItem.ALBUM, BarItem.YEAR)
+        searches += SearchResult.Answer(Choice.Match(identity))
+        assertEquals(BasicTags(null, null, "LP", 1990u, null), (find() as ExtrasFound.Write).basic)
+    }
+
+    @Test
+    fun aSongWhoseOnlyGapCannotBeFilledIsSearchedOnceAndNotWritten() {
+        details = details("LP", 1990u, null)
+        covers.remember(song.uri, stamp, CoverRecalled.Done(null))
+        emptyFields = emptyList()
+        searches += SearchResult.Answer(Choice.Match(identity))
+        assertEquals(ExtrasFound.Nothing, find())
+        assertEquals(Recalled.Found(identity), identities.recall(song.uri, stamp))
     }
 
     @Test
@@ -258,6 +290,16 @@ class TagsAndCoverTest {
         extras.written(song, stamp, after, found)
         assertEquals(listOf(bare.uri, small.uri), requeued)
         assertEquals(CoverRecalled.New, covers.recall(bare.uri, bare.stamp))
+    }
+
+    @Test
+    fun aCoverThatIsNotGoodItselfDoesNotSendTheAlbumsSongsRoundAgain() {
+        // Review of release 3, finding 4: 20 songs of one album took 210 passes.
+        index[TestRows.uri(2)] = TestRows.complete(2).copy(cover = null)
+        writtenPicture = Picture(1200u, 1100u, 4u)
+        val found = ExtrasFound.Write(null, front, null, listOf(TestRows.uri(2)))
+        extras.written(song, stamp, after, found)
+        assertTrue(requeued.isEmpty())
     }
 
     @Test

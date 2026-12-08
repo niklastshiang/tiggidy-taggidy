@@ -183,6 +183,29 @@ class CovererTest {
         assertEquals(emptyList<String>(), archive.asked)
     }
 
+    /** A picture Android reads and the core does not write. */
+    private fun webp(side: Int): ByteArray {
+        val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+        bitmap.eraseColor(Color.RED)
+        return ByteArrayOutputStream()
+            .also { bitmap.compress(Bitmap.CompressFormat.WEBP_LOSSY, 80, it) }
+            .toByteArray()
+    }
+
+    @Test
+    fun aPictureThatIsNeitherJpegNorPngIsWrittenAsAJpeg() {
+        // Review of release 3, finding 1: the album's other songs, or the archive's original.
+        covers[uri(2)] = webp(800)
+        val fromAlbum = work(null, identity = null, album = listOf(uri(2))) as CoverResult.Write
+        assertTrue(Pictures.isWritable(fromAlbum.bytes))
+        assertEquals(800u, Pictures.facts(fromAlbum.bytes)?.width)
+        covers.clear()
+        archive.fronts["g"] = FrontResult.Found(webp(700))
+        val fetched = work(null) as CoverResult.Write
+        assertTrue(Pictures.isWritable(fetched.bytes))
+        assertEquals(700u, Pictures.facts(fetched.bytes)?.width)
+    }
+
     @Test
     fun nothingFoundIsRememberedAndAskedAgainAfterThirtyDays() {
         assertTrue(work(null) is CoverResult.Nothing)

@@ -1,7 +1,7 @@
 # Spec: quality — V1 (thresholds)
 
-Status: approved by the owner on 2026-12-02, with SPEC-app-shell (decisions 1a, 2a). Nothing is
-built on it yet.
+Status: approved by the owner on 2026-12-02, with SPEC-app-shell (decisions 1a, 2a). Built
+since release 1.
 
 Module `quality` from `CAPABILITY-MAP.md`, split on 2026-12-02 (owner): the thresholds part is V1,
 the check for damage and upscaled transcodes comes later. Rust, in `core/`, exported through
@@ -60,7 +60,8 @@ Rust 1.100.1, UniFFI 0.33.0. No new dependency: the facts come from `lofty` thro
 ## Project Structure
 
 ```
-core/src/quality/mod.rs     FileFacts, Verdict, quality_verdict, the UniFFI exports
+core/src/quality/mod.rs     Verdict, quality_verdict, the UniFFI exports
+core/src/tags/details.rs    FileFacts
 ```
 
 ## Testing Strategy

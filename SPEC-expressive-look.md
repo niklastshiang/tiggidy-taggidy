@@ -1,7 +1,7 @@
 # Delta spec: a louder look — the list, the song view and, lightly, the settings
 
 Status: approved by the owner on 2026-12-03 ("passt"), with Claude's five choices below and the
-settings' drawing. Being built (`tasks/plan.md`).
+settings' drawing. Built in release 2.
 Intent: `docs/intent/expressive-look.md` (confirmed by the owner on 2026-12-03). Evaluation:
 `docs/evaluation-expressive-look.md`. Drawings: `docs/drawings/expressive/` (five screens,
 approved by the owner on 2026-12-03, "Neues Design gefällt mir"; the settings' drawing with the

@@ -54,7 +54,7 @@
 
     <!-- Setup step 2: media location -->
     <string name="setup_location_title">Ohne Nachfrage schreiben, Teil 1</string>
-    <string name="setup_location_text">Zusammen mit dem nächsten Schritt kann die App Songtexte in deine Songs schreiben, ohne bei jeder Datei zu fragen.</string>
+    <string name="setup_location_text">Zusammen mit dem nächsten Schritt kann die App Songtexte, Tags und Cover in deine Songs schreiben, ohne bei jeder Datei zu fragen.</string>
     <string name="setup_location_hint_label">Was Android zeigt</string>
     <string name="setup_location_hint">Der Dialog fragt nach „Fotos und Videos“. So nennt Android diese Berechtigung; die App fasst nur Songs an. Wähle dort „Vollen Zugriff erlauben“.</string>
     <string name="setup_location_action">Erlauben</string>
@@ -63,7 +63,7 @@
 
     <!-- Setup step 3: media management -->
     <string name="setup_manage_title">Ohne Nachfrage schreiben, Teil 2</string>
-    <string name="setup_manage_text">Schalte „Medienverwaltung“ für Tiggidy Taggidy ein, damit Songtexte und Tags im Hintergrund geschrieben werden.</string>
+    <string name="setup_manage_text">Schalte „Medienverwaltung“ für Tiggidy Taggidy ein, damit Songtexte, Tags und Cover im Hintergrund geschrieben werden.</string>
     <string name="setup_manage_hint_label">Auf GrapheneOS</string>
     <string name="setup_manage_hint">GrapheneOS zeigt zuerst einen eigenen Dialog. Bestätige ihn und schalte die App dann in der Liste ein.</string>
     <string name="setup_manage_action">Einstellung öffnen</string>
@@ -79,7 +79,7 @@
 
     <!-- Setup step 5: network (GrapheneOS) -->
     <string name="setup_network_title">Netzwerkzugriff zulassen</string>
-    <string name="setup_network_text">Songtexte werden bei LRCLIB gesucht, und die Modelle für die Songtexte werden einmal heruntergeladen. Lass die Netzwerkberechtigung eingeschaltet.</string>
+    <string name="setup_network_text">Songtexte kommen von LRCLIB, Tags von MusicBrainz und Cover vom Cover Art Archive; die Modelle für die Songtexte werden einmal heruntergeladen. Lass die Netzwerkberechtigung eingeschaltet.</string>
     <string name="setup_network_hint_label">Nur auf GrapheneOS</string>
     <string name="setup_network_hint">Storage Scopes funktioniert mit dieser App nicht. Lass es ausgeschaltet.</string>
     <string name="setup_network_state_off">Netzwerk: aus</string>
@@ -127,11 +127,11 @@
     <string name="notice_location_title">Medienstandort nötig</string>
     <string name="notice_location_text">Nötig, um ohne Rückfrage in deine Songs zu schreiben.</string>
     <string name="notice_manage_title">Medienverwaltung nötig</string>
-    <string name="notice_manage_text">Nötig, um Songtexte und Tags im Hintergrund zu schreiben.</string>
+    <string name="notice_manage_text">Nötig, um Songtexte, Tags und Cover im Hintergrund zu schreiben.</string>
     <string name="notice_notifications_title">Benachrichtigungen sind aus</string>
     <string name="notice_notifications_text">Die App kann dir nicht sagen, was sie gerade tut.</string>
     <string name="notice_network_title">Netzwerk ist aus</string>
-    <string name="notice_network_text">Songtexte lassen sich weder suchen noch laden.</string>
+    <string name="notice_network_text">Songtexte, Tags und Cover lassen sich nicht suchen.</string>
     <string name="notice_battery_title">Akkueinstellung nötig</string>
     <string name="notice_battery_text">Songtexte werden nur mit der Akkueinstellung „Uneingeschränkt“ synchronisiert.</string>
     <plurals name="notice_battery_waiting">
@@ -220,7 +220,7 @@
     <string name="song_cover_size_unknown">Größe unbekannt</string>
     <string name="sync_button">Jetzt synchronisieren</string>
     <string name="sync_title">Jetzt synchronisieren</string>
-    <string name="sync_what">Die App sucht nach neuen Songs, sucht ihre Songtexte und synchronisiert die Songtexte der wartenden Songs.</string>
+    <string name="sync_what">Die App sucht nach neuen Songs, sucht ihre Songtexte, fehlenden Tags und Cover und synchronisiert die Songtexte der wartenden Songs.</string>
     <plurals name="sync_waiting">
         <item quantity="one">%1$d Song wartet auf die Synchronisierung.</item>
         <item quantity="other">%1$d Songs warten auf die Synchronisierung.</item>
@@ -228,9 +228,9 @@
     <string name="sync_none">Noch wartet kein Song auf die Synchronisierung.</string>
     <string name="sync_cost">Jeder Song dauert etwa 12 Minuten, auch ohne Ladegerät. Das kostet Akku und macht das Handy warm.</string>
     <string name="sync_stop">Bei %1$d %% Akku hört es auf, wenn das Handy nicht lädt.</string>
-    <string name="sync_no_models">Die Songtext-Modelle sind nicht heruntergeladen. Ohne sie geht keine Synchronisierung, nur die Suche nach neuen Songs und die Songtext-Suche laufen.</string>
+    <string name="sync_no_models">Die Songtext-Modelle sind nicht heruntergeladen. Ohne sie geht keine Synchronisierung, nur die Suche nach neuen Songs und nach Songtexten, Tags und Covern läuft.</string>
     <string name="sync_no_battery">Nichts wird synchronisiert: Die Akkueinstellung „Uneingeschränkt“ fehlt.</string>
-    <string name="sync_no_lyrics">Synchronisierte Songtexte sind in der Messlatte ausgeschaltet, deshalb läuft nur die Suche nach neuen Songs.</string>
+    <string name="sync_no_lyrics">Synchronisierte Songtexte sind in der Messlatte ausgeschaltet, deshalb läuft nur die Suche nach neuen Songs, ihren Tags und Covern.</string>
     <string name="sync_running">Gerade werden Songs synchronisiert. Mit Abbrechen auf der Fortschrittskarte oder in der Benachrichtigung hörst du auf.</string>
     <string name="sync_start">Starten</string>
     <string name="dialog_close">Schließen</string>
@@ -384,7 +384,7 @@
     <string name="settings_work_existing">Auch vorhandene Songs bearbeiten</string>
     <string name="settings_work_existing_sub">Neue Songs kommen immer zuerst.</string>
     <string name="settings_work_check">Songtexte von LRCLIB am Handy prüfen</string>
-    <string name="settings_work_check_sub">Etwa 10 Minuten pro Song, nur am Ladekabel</string>
+    <string name="settings_work_check_sub">Etwa 10 Minuten pro Song, nur am Ladekabel oder mit „Jetzt synchronisieren“</string>
     <string name="settings_interval_title">Nach neuen Songs suchen alle</string>
     <string name="settings_interval_15">15 Min.</string>
     <string name="settings_interval_60">1 Std.</string>
@@ -403,7 +403,7 @@
     <string name="settings_model_delete">Modelle löschen</string>
     <string name="settings_consent_title">Songtext-Modelle laden?</string>
     <string name="settings_consent_text">%1$s, nur in einem Netz ohne Datenlimit (meist WLAN). Das Laden beginnt, sobald ein solches Netz da ist.</string>
-    <string name="notice_storage_short">Speicher knapp: Songtexte können nicht geschrieben werden</string>
+    <string name="notice_storage_short">Speicher knapp: Songs können nicht geändert werden</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, nicht kommerziell. htdemucs: Code MIT, Gewichte ungeklärt, möglicherweise nicht kommerziell.</string>
     <string name="settings_delete_title">Songtext-Modelle löschen?</string>
     <string name="settings_delete_text">%1$s werden frei. Songtexte lassen sich erst wieder auf dem Handy synchronisieren, wenn die Modelle neu geladen sind.</string>
@@ -419,8 +419,8 @@
     <string name="settings_requirement_battery">Akku</string>
     <string name="settings_acoustid_title">AcoustID</string>
     <string name="settings_acoustid_what">Songs am Klang erkennen</string>
-    <string name="settings_acoustid_why">Für Songs mit falschen oder fehlenden Tags. Die App schickt einen Fingerabdruck der ersten zwei Minuten an acoustid.org, nie den Song selbst. Dafür brauchst du dort ein kostenloses Konto.</string>
-    <string name="settings_acoustid_none">Nicht verbunden · Songs werden nur an ihren Tags erkannt</string>
+    <string name="settings_acoustid_why">Für Songs mit falschen oder fehlenden Tags. Die App schickt einen Fingerabdruck der ersten zwei Minuten, die Länge des Songs und deinen Schlüssel an acoustid.org, nie den Song selbst; beim Verbinden auch das Modell des Handys. Dafür brauchst du dort ein kostenloses Konto.</string>
+    <string name="settings_acoustid_none">Nicht verbunden · Songs werden nur an ihren Tags oder am Dateinamen erkannt</string>
     <string name="settings_acoustid_expired">Nicht verbunden: Der Link ist abgelaufen, bevor er freigegeben wurde</string>
     <string name="settings_acoustid_declined">Nicht verbunden: Der Link wurde abgelehnt</string>
     <string name="settings_acoustid_not_accepted">Nicht verbunden: AcoustID nimmt den Schlüssel nicht mehr an</string>

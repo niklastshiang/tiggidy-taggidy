@@ -378,7 +378,7 @@ fn save<F: FileLike>(
 }
 
 /// The file's `ID3v2` tag, empty when it has none.
-fn read_id3v2<F: FileLike>(file: &mut F, mp3: bool) -> Result<Id3v2Tag, TagsError> {
+pub(super) fn read_id3v2<F: FileLike>(file: &mut F, mp3: bool) -> Result<Id3v2Tag, TagsError> {
     let options = lenient_options();
     let id3 = if mp3 {
         MpegFile::read_from(&mut *file, options)

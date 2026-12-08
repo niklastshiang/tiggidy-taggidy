@@ -11,7 +11,6 @@ import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.OtherCover
 import ng.tshia.tiggidytaggidy.core.ReleaseRef
 import ng.tshia.tiggidytaggidy.core.fetchAgain
-import ng.tshia.tiggidytaggidy.core.isTooLarge
 import ng.tshia.tiggidytaggidy.core.plan
 import ng.tshia.tiggidytaggidy.library.FileStamp
 
@@ -102,7 +101,11 @@ class Coverer(
                     val bytes =
                         albumCovers.firstOrNull { it.first.song == step.from }?.second
                             ?: return CoverResult.Nothing("the album's cover could not be read")
-                    return write(uri, current, prepared(bytes) ?: bytes, null)
+                    val writable =
+                        Pictures.prepared(bytes)
+                            ?: bytes.takeIf(Pictures::isWritable)
+                            ?: return done(uri, stamp, "the album's cover cannot be written")
+                    return write(uri, current, writable, null)
                 }
                 is CoverStep.Compare -> {
                     val right =
@@ -127,7 +130,7 @@ class Coverer(
                 is CoverStep.Fetch -> {
                     when (val front = archive.front(step.groupId, step.releaseId)) {
                         is FrontResult.Found -> {
-                            fetched = prepared(front.bytes)
+                            fetched = Pictures.prepared(front.bytes)
                             val picture = fetched?.let(Pictures::facts)
                             facts =
                                 facts.copy(
@@ -144,7 +147,8 @@ class Coverer(
                     when (val front = archive.front(step.groupId, step.releaseId)) {
                         is FrontResult.Found -> {
                             val bytes =
-                                prepared(front.bytes) ?: return wrongStays(uri, stamp, step.was)
+                                Pictures.prepared(front.bytes)
+                                    ?: return wrongStays(uri, stamp, step.was)
                             return write(uri, current, bytes, step.was)
                         }
                         FrontResult.NoneThere -> return wrongStays(uri, stamp, step.was)
@@ -165,12 +169,6 @@ class Coverer(
         val bytes = readCover(song) ?: return null
         val picture = Pictures.facts(bytes) ?: return null
         return AlbumCover(song.toString(), sha256(bytes), picture) to bytes
-    }
-
-    /** A picture as it may be written: shrunk when too large; null when it cannot be. */
-    private fun prepared(bytes: ByteArray): ByteArray? {
-        val picture = Pictures.facts(bytes) ?: return null
-        return if (isTooLarge(picture)) Pictures.shrink(bytes) else bytes
     }
 
     private fun write(
