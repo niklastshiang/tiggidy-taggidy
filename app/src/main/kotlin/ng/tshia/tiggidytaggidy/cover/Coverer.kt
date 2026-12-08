@@ -147,17 +147,15 @@ class Coverer(
                         }
                     val picture = fetched?.let(Pictures::facts)
                     facts =
-                        when {
-                            picture != null -> facts.copy(fetched = Fetched.Picture(picture))
-                            facts.release != null -> facts.copy(fetched = Fetched.NoneThere)
+                        if (picture != null) {
+                            facts.copy(fetched = Fetched.Picture(picture))
+                        } else {
                             // The next release the cover may come from is asked.
-                            else ->
-                                facts.copy(
-                                    standIns =
-                                        facts.standIns.filter {
-                                            it.release.groupId != step.groupId
-                                        },
-                                )
+                            facts.copy(
+                                fetched = Fetched.NoneThere,
+                                standIns =
+                                    facts.standIns.filter { it.release.groupId != step.groupId },
+                            )
                         }
                     standIn =
                         identity
@@ -221,7 +219,7 @@ class Coverer(
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
     private companion object {
-        /** `plan` decides in at most four steps (three releases fetched, then the answer). */
+        /** `plan` decides in at most five steps (four releases fetched, then the answer). */
         const val MAX_STEPS = 6
     }
 }

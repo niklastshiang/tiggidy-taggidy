@@ -112,10 +112,13 @@ is written here as it is done.
       (SPEC-cover 4, SPEC-identify 3): the same album without its addition, the artist's own, a
       sampler. The larger part was found on the way: the search required the album tag, so "Song -
       Single" or "Album (Deluxe)" gave no answer at all and the song was not recognised. The album is
-      now an optional clause, still one request. Decided while building, for the owner to confirm: a
+      now an optional clause, still one request. Decided while building, confirmed by the owner the same day: a
       cover from another album only goes to a song without any, never in place of a small one; the
       song view says where it is from; year and track number stay empty; the update forgets "not
       found" and "no cover found" once, so these songs are searched in the next run.
+- [x] cover-6 (2026-12-08; owner: as many songs as possible shall have a cover): a song whose release has
+      no picture at the archive (6 of 80 albums asked) goes through the same other releases. The line in
+      the song view now fits both cases.
 - [x] `lofty` 0.26.0 (2026-12-08, ADR 0003): both versions over 2,161 files, the order of fields is the
       only difference. Found: `remove` now minds the case of a comment's name; the tests for it were
       there. The FLAC without audio that 0.25.5 cut (tags-7) is written right now.

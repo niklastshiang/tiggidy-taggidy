@@ -13,7 +13,7 @@ pub struct ReleaseRef {
     pub release_id: String,
 }
 
-/// A release the cover of a song without a release may come from (rule 4).
+/// A release other than the song's that its cover may come from (rule 4).
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct StandIn {
     /// The release.
@@ -65,7 +65,7 @@ pub enum Fetched {
         /// Its size.
         picture: Picture,
     },
-    /// The archive has no front for the release or its group.
+    /// The archive has no front for the release or its group, nor for the stand-ins taken out.
     NoneThere,
 }
 
@@ -82,8 +82,8 @@ pub struct CoverFacts {
     pub kept_by_owner: bool,
     /// The release `identify` chose, `None` when it chose none.
     pub release: Option<ReleaseRef>,
-    /// Without a release: those the cover may come from, the best first; one the archive has no
-    /// front for is taken out.
+    /// The others the cover may come from, without a release or when the archive has no front of
+    /// it, the best first; one the archive has no front for is taken out.
     pub stand_ins: Vec<StandIn>,
     /// The covers of the album's other songs (rule 4).
     pub album: Vec<AlbumCover>,
@@ -166,17 +166,17 @@ pub fn plan(facts: &CoverFacts) -> CoverStep {
             from: album.song.clone(),
         };
     }
-    if let Some(release) = facts.release.as_ref().or_else(|| stand_in(facts)) {
-        match &facts.fetched {
-            None => {
-                return CoverStep::Fetch {
-                    group_id: release.group_id.clone(),
-                    release_id: release.release_id.clone(),
-                };
-            }
-            Some(Fetched::Picture { picture }) if better(picture) => return CoverStep::UseFetched,
-            Some(_) => {}
-        }
+    let next = match &facts.fetched {
+        Some(Fetched::Picture { picture }) if better(picture) => return CoverStep::UseFetched,
+        Some(Fetched::Picture { .. }) => None,
+        Some(Fetched::NoneThere) => stand_in(facts),
+        None => facts.release.as_ref().or_else(|| stand_in(facts)),
+    };
+    if let Some(release) = next {
+        return CoverStep::Fetch {
+            group_id: release.group_id.clone(),
+            release_id: release.release_id.clone(),
+        };
     }
     if current.is_some_and(|current| is_too_large(&current)) {
         return CoverStep::Shrink;

@@ -97,6 +97,9 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
      stand-in is no cover of the album: the album's other songs take it only when they have no
      cover at all and no song of the album has a good one of its own; it is a stand-in there too.
      Rule 5 compares nothing for such a song: there is no right cover to compare with.
+   - **For a song with a release the archive has no front for**, the same cover releases, by the same
+     rules (cover-6; owner, 2026-12-08: as many songs as possible shall have a cover). Asked that
+     day for 80 release groups of real albums, the archive had no front for 6.
    - Nothing found: the song is remembered as "no cover found"; asked again after 30 days, then
      not any more, unless the owner taps Retry.
    After a song's cover is written, the other songs of its album that miss a good cover are
@@ -255,8 +258,8 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
   marked "the app fills it". The two lines (app-shell-39) are lines of the song view's card
   (SPEC-identify, app-shell): "Cover replaced", "It was the one of <release> (<year>)."; and
   "Cover from <release> (<year>)", "The archive has no cover for this song's release, so this
-  one stays."; for a stand-in (4) "Cover from <release> (<year>)", "This song's own album was not
-  found, so the app took this cover." The settings'
+  one stays."; for a stand-in (4) "Cover from <release> (<year>)", "There was no cover for this song's
+  own album, so the app took this one." The settings'
   sub-lines of the basic tags and the cover say the app fills them, in the primary colour. The
   swipe uses Compose's own
   `HorizontalPager`, no new dependency.

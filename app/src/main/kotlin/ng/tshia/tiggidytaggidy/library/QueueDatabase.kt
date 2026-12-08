@@ -16,9 +16,9 @@ import android.database.sqlite.SQLiteOpenHelper
  * file before and after the write, null in rows of older versions, version 11 (identify-8, cover-4)
  * the `identity` and `cover` tables: what `identify` found and `cover` did per song and file,
  * version 12 (app-shell-48) the `explicit` column of `song_index`, version 13 (tempo-3) the `tempo`
- * table: what was measured per song and file, and the value the owner chose, version 14 (cover-5)
- * no column: it forgets the songs not found, recognised without a release or left without a cover,
- * which are now searched and given a cover in another way.
+ * table: what was measured per song and file, and the value the owner chose, version 14 (cover-5,
+ * -6) no column: it forgets the songs not found, recognised without a release or left without a
+ * cover, which are now searched and given a cover in another way.
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -91,7 +91,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         if (oldVersion in 11..13) {
             db.execSQL(
                 "DELETE FROM identity WHERE outcome = 'not_found' " +
-                    "OR (outcome = 'found' AND identity LIKE '%\"release\":null%')",
+                    "OR (outcome = 'found' AND (identity LIKE '%\"release\":null%' " +
+                    "OR uri IN (SELECT uri FROM cover WHERE outcome = 'none_found')))",
             )
             db.execSQL("DELETE FROM cover WHERE outcome = 'none_found'")
         }

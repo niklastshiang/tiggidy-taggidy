@@ -85,7 +85,7 @@ class CoverCandidates(
                 add(Wanted("release-group/${r.groupId}", r.title, year, false))
                 add(Wanted("release/${r.id}", r.title, year, false))
             }
-            // Without a release: where the job would take the cover from (rule 4).
+            // Where the job takes the cover from when the release has none (rule 4).
             identity.coverReleases.forEach { r ->
                 add(Wanted("$GROUP${r.groupId}", r.title, r.year?.toInt(), r.compilation))
             }

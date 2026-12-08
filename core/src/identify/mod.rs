@@ -147,12 +147,13 @@ pub struct Identity {
     /// Up to five other release groups the song is on, compilations first: their fronts tell a
     /// cover from another release (SPEC-cover rule 5).
     pub other_groups: Vec<OtherGroup>,
-    /// Without a release: up to three releases the cover may come from, the best first (rule 3).
+    /// Up to three other releases the cover may come from, the best first (rule 3): without a
+    /// release, or when the archive has no cover of it.
     #[uniffi(default = [])]
     pub cover_releases: Vec<CoverRelease>,
 }
 
-/// A release that gives a song without a release its cover, and nothing else.
+/// A release other than the song's that gives it its cover, and nothing else.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct CoverRelease {
     /// The `MusicBrainz` release id.

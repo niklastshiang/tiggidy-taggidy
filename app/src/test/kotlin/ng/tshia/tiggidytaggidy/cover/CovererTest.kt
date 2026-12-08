@@ -259,6 +259,25 @@ class CovererTest {
     }
 
     @Test
+    fun aReleaseTheArchiveHasNoCoverOfGivesWayToTheOthersAndSaysSo() {
+        val front = cover(1, 1200)
+        archive.fronts["hits"] = FrontResult.Found(front)
+        val song =
+            identity()
+                .copy(
+                    coverReleases =
+                        listOf(from("lp", true), from("own", false), from("hits", false)),
+                )
+        val written = work(null, song) as CoverResult.Write
+        assertArrayEquals(front, written.bytes)
+        assertEquals("Title hits (1999)", written.standIn)
+        assertEquals(listOf("front g", "front lp", "front own", "front hits"), archive.asked)
+        // The release's own cover comes first and is no stand-in.
+        archive.fronts["g"] = FrontResult.Found(cover(2, 1200))
+        assertNull((work(null, song) as CoverResult.Write).standIn)
+    }
+
+    @Test
     fun theSameAlbumUnderAnotherNameIsNoStandInAndReplacesASmallCover() {
         archive.fronts["lp"] = FrontResult.Found(cover(1, 1200))
         archive.fronts["own"] = FrontResult.Found(cover(2, 1200))

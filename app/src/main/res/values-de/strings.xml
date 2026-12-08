@@ -438,7 +438,7 @@
     <string name="song_fact_cover_replaced_text">Es war das von %1$s.</string>
     <string name="song_fact_cover_from">Cover von %1$s</string>
     <string name="song_fact_cover_from_text">Das Archiv hat kein Cover für das Release dieses Songs, darum bleibt dieses.</string>
-    <string name="song_fact_cover_stand_in_text">Das eigene Album dieses Songs wurde nicht gefunden, darum hat die App dieses Cover genommen.</string>
+    <string name="song_fact_cover_stand_in_text">Zum eigenen Album dieses Songs gab es kein Cover, darum hat die App dieses genommen.</string>
     <string name="song_deep_check">Beschädigung und hochgerechnete Transcodes: noch nicht geprüft</string>
 
     <!-- Settings -->

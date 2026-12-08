@@ -143,7 +143,7 @@ class Identifier { fun identify(song, stamp, details, fingerprint): Identified }
      gives title and artist, but no album, year, track number or cover, so that a sampler's
      name and picture never reach the song (the saved answers for "Ghostbusters" at 3:59 held
      only samplers).
-   **Cover releases** (cover-5, 2026-12-08): a match without a release names up to three releases
+   **Cover releases** (cover-5, 2026-12-08): a match names up to three releases
    `cover` may take a picture from, each of another release group, in this order:
    1. the earliest whose title is the album tag's once the additions of both are dropped: the same
       album under another name (`same_album`). An addition is a last part in brackets or after a
@@ -153,7 +153,9 @@ class Identifier { fun identify(song, stamp, details, fingerprint): Identified }
    2. the one that would be chosen without an album tag;
    3. the earliest of the artist's own of any type (live, soundtrack, best of), else the earliest
       of all, a sampler.
-   They give a picture only, never an album, a year or a track number.
+   They give a picture only, never an album, a year or a track number. A match with a release names
+   them too, for when the archive has no picture of it (cover-6, 2026-12-08): the chosen release's
+   group is left out, and its title stands for the album tag in 1.
    "Earliest" compares the year (a release without a date comes last), then the date, a date
    with only a year or a month counting as the end of it (so "1975-11-21" comes before "1975");
    then MusicBrainz's order. The track number is the position on the medium, which is right

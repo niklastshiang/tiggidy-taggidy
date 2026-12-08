@@ -255,6 +255,33 @@ fn a_small_cover_gives_way_to_the_same_albums_only() {
 }
 
 #[test]
+fn a_release_without_a_front_gives_way_to_the_stand_ins() {
+    let others = [("own", false), ("hits", false)];
+    let mut song = CoverFacts {
+        release: Some(release()),
+        ..without_release(None, &others)
+    };
+    assert_eq!(
+        plan(&song),
+        CoverStep::Fetch {
+            group_id: "group".to_owned(),
+            release_id: "release".to_owned()
+        }
+    );
+    song.fetched = Some(Fetched::NoneThere);
+    assert_eq!(plan(&song), fetch("own"));
+    song.stand_ins.clear();
+    assert!(matches!(plan(&song), CoverStep::NothingToDo { .. }));
+    // A small cover gives way to the same album's only.
+    let mut small = compared(recognised(Some(square(300))), None, &[]);
+    small.fetched = Some(Fetched::NoneThere);
+    small.stand_ins = without_release(None, &others).stand_ins;
+    assert!(matches!(plan(&small), CoverStep::NothingToDo { .. }));
+    small.stand_ins = without_release(None, &[("lp", true)]).stand_ins;
+    assert_eq!(plan(&small), fetch("lp"));
+}
+
+#[test]
 fn a_good_cover_stays_whatever_the_stand_ins_are() {
     let song = without_release(Some(square(1000)), &[("lp", true), ("own", false)]);
     assert_eq!(plan(&song), CoverStep::Keep);

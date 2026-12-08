@@ -202,7 +202,9 @@ class SongFactsTest {
         )
         compose.onNodeWithText("Cover from Dirty Wings (2007)").assertExists()
         compose
-            .onNodeWithText("This song’s own album was not found, so the app took this cover.")
+            .onNodeWithText(
+                "There was no cover for this song’s own album, so the app took this one.",
+            )
             .assertExists()
         compose.onNodeWithText("Recognised by its sound and its tags").assertExists()
     }

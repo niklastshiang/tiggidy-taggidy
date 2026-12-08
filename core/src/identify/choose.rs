@@ -202,10 +202,6 @@ fn matched(passing: &[&Recording], clues: &SongClues, via: Via) -> Choice {
         Some((recording, release)) => (recording, Some(release)),
         None => (passing[0], None),
     };
-    let cover_releases = match release {
-        Some(_) => Vec::new(),
-        None => cover_releases(&pool, clues),
-    };
     Choice::Match {
         identity: Identity {
             recording_id: recording.id.clone(),
@@ -220,7 +216,7 @@ fn matched(passing: &[&Recording], clues: &SongClues, via: Via) -> Choice {
             }),
             via,
             other_groups: other_groups(passing, release.map(|r| r.group_id.as_str())),
-            cover_releases,
+            cover_releases: cover_releases(&pool, release, clues.album.as_deref()),
         },
     }
 }
@@ -312,18 +308,25 @@ fn own_release<'a>(pool: &[Carried<'a>]) -> Option<Carried<'a>> {
     })
 }
 
-/// Rule 3, "Cover releases": where the cover of a song without a release comes from, the best
-/// first, each release group once.
-fn cover_releases(pool: &[Carried], clues: &SongClues) -> Vec<CoverRelease> {
+/// Rule 3, "Cover releases": where the cover comes from without a release or when the archive has
+/// none of the `chosen` one, the best first, each release group once.
+fn cover_releases(
+    pool: &[Carried],
+    chosen: Option<&FoundRelease>,
+    album: Option<&str>,
+) -> Vec<CoverRelease> {
+    let chosen_group = chosen.map(|release| release.group_id.as_str());
     let pool: Vec<Carried> = pool
         .iter()
-        .filter(|(_, release)| !release.group_id.is_empty())
+        .filter(|(_, release)| {
+            !release.group_id.is_empty() && Some(release.group_id.as_str()) != chosen_group
+        })
         .copied()
         .collect();
     let name = |album: &str| normalise(without_addition(album));
-    let same = clues
-        .album
-        .as_deref()
+    let same = chosen
+        .map(|release| release.title.as_str())
+        .or(album)
         .map(name)
         .filter(|album| !album.is_empty())
         .and_then(|album| earliest(&pool, |_, release| name(&release.title) == album));

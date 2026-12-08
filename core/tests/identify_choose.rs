@@ -480,15 +480,42 @@ fn a_song_only_on_samplers_takes_the_artists_best_of_before_an_earlier_sampler()
 }
 
 #[test]
-fn a_release_without_a_group_gives_no_cover_and_a_song_with_a_release_needs_none() {
+fn a_release_without_a_group_gives_no_cover() {
     let no_group = release("x", "Hits", "1990", "Album", COMPILATION).replace("g-x", "");
     let song = clues("Song", None, Some(200_000));
     let body = answer(&[("Song", Some(200_000), &[no_group])]);
     assert_eq!(cover_releases(&song, &body), found(&[]));
-    assert_eq!(identity("bohemian_rhapsody").cover_releases, []);
     let ghostbusters = identity("ghostbusters").cover_releases;
     assert_eq!(ghostbusters.len(), 1);
     assert!(ghostbusters[0].compilation);
+}
+
+#[test]
+fn a_song_with_a_release_names_the_others_its_cover_may_come_from() {
+    let releases = [
+        release("lp", "LP", "1990", "Album", ""),
+        release("deluxe", "LP (Deluxe Edition)", "2010", "Album", ""),
+        release("second", "Second", "1995", "Album", ""),
+        release("hits", "Hits", "1992", "Album", COMPILATION),
+    ];
+    let body = answer(&[("Song", Some(200_000), &releases)]);
+    for album in [None, Some("LP")] {
+        let Ok(Choice::Match { identity }) =
+            identify_by_text(&clues("Song", album, Some(200_000)), &body)
+        else {
+            panic!("a match");
+        };
+        assert_eq!(identity.release.map(|r| r.id), Some("lp".to_owned()));
+        let groups: Vec<_> = identity
+            .cover_releases
+            .into_iter()
+            .map(|r| (r.group_id, r.same_album))
+            .collect();
+        assert_eq!(
+            groups,
+            found(&[("g-deluxe", true), ("g-second", false), ("g-hits", false)])
+        );
+    }
 }
 
 #[test]

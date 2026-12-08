@@ -145,13 +145,16 @@ class IdentityMemoryTest {
         covers.remember(uri(1), stamp, CoverRecalled.KeptByOwner)
         covers.remember(uri(2), stamp, CoverRecalled.NoneFound(2u, 20_000))
         covers.remember(uri(3), stamp, CoverRecalled.Done("Hits (1999)"))
+        // Recognised with a release the archive has no cover of: the others are looked for now.
+        memory.remember(uri(5), stamp, Recalled.Found(identity))
+        covers.remember(uri(5), stamp, CoverRecalled.NoneFound(1u, 20_000))
         db.writableDatabase.version = 13
         db.close()
         db = QueueDatabase(context, name)
         memory = IdentityMemory(db)
         assertEquals(
-            listOf(Recalled.Found(identity), Recalled.New, Recalled.New, unsure),
-            (1..4).map { memory.recall(uri(it), stamp) },
+            listOf(Recalled.Found(identity), Recalled.New, Recalled.New, unsure, Recalled.New),
+            (1..5).map { memory.recall(uri(it), stamp) },
         )
         assertEquals(
             listOf(CoverRecalled.KeptByOwner, CoverRecalled.New, CoverRecalled.Done("Hits (1999)")),
