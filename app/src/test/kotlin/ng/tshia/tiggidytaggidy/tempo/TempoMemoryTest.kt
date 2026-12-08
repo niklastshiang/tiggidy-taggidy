@@ -7,14 +7,23 @@ import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
+import ng.tshia.tiggidytaggidy.library.Difference
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.SafetyRow
+import ng.tshia.tiggidytaggidy.library.SafetyRows
+import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.extrasFollow
+import ng.tshia.tiggidytaggidy.pipeline.settledFollow
 import ng.tshia.tiggidytaggidy.pipeline.undoFollow
 import ng.tshia.tiggidytaggidy.shell.owner.memoriesFollow
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -97,10 +106,33 @@ class TempoMemoryTest {
         assertEquals(TempoRecalled(Heard.NoTempo), memory.recall(uri(2), stamp))
     }
 
+    private fun settle(uri: Uri, before: FileStamp, after: FileStamp) =
+        settledFollow(db)(SafetyRow(1, uri, "c", before, SafetyRows.WRITING, "b", "a"), after)
+
+    @Test
+    fun aSettledWriteTakesTheLyricsMemoryAndTheKeptStampAlongAndASettledUndoIsAnUndo() {
+        val song = Song(uri(1), "Music/", "a.mp3", "audio/mpeg", 1, 1)
+        SongQueue(db).enqueue("external_primary", listOf(song), 1)
+        // The count of the attempts goes along: a song whose write kills the app is left alone.
+        repeat(3) { assertTrue(PipelineMemory(db).beginAttempt(uri(1), stamp)) }
+        settle(uri(1), stamp, written)
+        assertFalse(PipelineMemory(db).beginAttempt(uri(1), written))
+        assertEquals(written, SongQueue(db).keptStamp(uri(1)))
+
+        // The newest step went from "b" to "a"; a row that goes back from "a" to "b" is its undo.
+        CoverMemory(db).remember(uri(1), stamp, CoverRecalled.KeptByOwner)
+        val _ = UndoSteps(db).add(uri(1), "part", Difference(0, 0, 1, 1, "b", "a"))
+        settledFollow(db)(
+            SafetyRow(1, uri(1), "c", stamp, SafetyRows.WRITING, "a", "b"),
+            written,
+        )
+        assertEquals(CoverRecalled.New, CoverMemory(db).recall(uri(1), written))
+    }
+
     /**
      * CLAUDE.md, "Memories": the memory goes along in every path that writes the file. The job's is
      * in `TempoStepTest`, the paths here are the alignment service's, the owner's change with the
-     * clean-up, and the undo.
+     * clean-up, the undo, and the settling of a write that did not end.
      */
     @Test
     fun everyPathThatWritesTheFileTakesTheMemoryAlong() {
@@ -109,6 +141,7 @@ class TempoMemoryTest {
                 "service" to extrasFollow(db),
                 "owner, clean-up" to memoriesFollow(db),
                 "undo" to undoFollow(db),
+                "settling" to { uri, before, after -> settle(uri, before, after) },
             )
         for ((path, follow) in paths) {
             PipelineMemory(db).remember(uri(1), stamp, Memory.Failed)

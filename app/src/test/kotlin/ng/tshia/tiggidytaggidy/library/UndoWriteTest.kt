@@ -61,7 +61,7 @@ class UndoWriteTest {
         short.isShort = false
     }
 
-    private fun library(files: MediaFiles) =
+    private fun library(files: MediaFiles, settle: suspend (Long) -> Unit = {}) =
         MediaLibrary(
             files,
             { _, _ -> },
@@ -77,7 +77,7 @@ class UndoWriteTest {
                 short,
                 undo = UndoStore(parts, steps),
             ),
-            settle = {},
+            settle = settle,
             pause = {},
         )
 
@@ -144,6 +144,42 @@ class UndoWriteTest {
         write(files, "a.mp3")
         assertEquals(LrcChange.NONE, steps.newest(uri)!!.lrc)
         assertEquals("[00:09.00]theirs", files.lrc)
+    }
+
+    @Test
+    fun aSongIsNotWrittenAgainBeforeTheMediaIndexShowsTheFirstWrite() {
+        val song = File(dir, "a.mp3").also { it.writeBytes(silentMp3Bytes()) }
+        val old = FileStamp(song.length(), 1, 1)
+        var indexed = old
+        val files =
+            object : MediaFiles by Disk(song) {
+                override fun stamp(uri: Uri) = indexed
+            }
+        fun result(text: String) =
+            listOf(TimedLine(1_000u, text)).let { lines ->
+                SongResult(
+                    Song(uri, "Music/", "a.mp3", "audio/mpeg", 1, 1),
+                    old,
+                    syncedLyricsEdit(lines),
+                    lyrics = lines,
+                )
+            }
+        // While the first waits for its stamp, the job comes with what it read before.
+        var second: WriteResult? = null
+        val first = runBlocking {
+            library(files) {
+                    second = library(files).write(listOf(result("the job"))).results[uri]
+                    indexed = FileStamp(song.length(), 2, 2)
+                }
+                .write(listOf(result("the owner")))
+        }
+        assertEquals(WriteResult.WRITTEN, first.results[uri])
+        assertEquals(WriteResult.NO_ROOM, second)
+        assertEquals(1, steps.all().size)
+        assertFalse(short.isShort)
+        // Afterwards what was read before is no longer the file.
+        val third = runBlocking { library(files).write(listOf(result("the job"))) }
+        assertEquals(WriteResult.CHANGED, third.results[uri])
     }
 
     @Test

@@ -72,6 +72,7 @@ class WriteGuardTest {
         active: ActiveWrites = ActiveWrites(),
         copiesFolder: File = safety,
         judge: (ParcelFileDescriptor) -> Completeness = { Completeness.UNKNOWN },
+        settled: (SafetyRow, FileStamp) -> Unit = { _, _ -> },
     ): WriteGuard {
         val db = QueueDatabase(context, dbName).also { dbs += it }
         return WriteGuard(
@@ -81,6 +82,7 @@ class WriteGuardTest {
             short,
             active,
             judge = judge,
+            settled = settled,
         )
     }
 
@@ -563,6 +565,52 @@ class WriteGuardTest {
         assertEquals(1, rows().size)
         ticket.done()
         assertNothingLeft()
+    }
+
+    /** What a settling tells of the file that [leave] left after a write that did not end. */
+    private fun settledAfter(leave: (WriteGuard.Ticket, ParcelFileDescriptor) -> Unit) =
+        runBlocking {
+            song.writeBytes(original)
+            val before = FileStamp(original.size.toLong(), 1, 1)
+            val descriptor = files.openWrite(uri)!!
+            leave(guard().begin(uri, descriptor, before)!!, descriptor)
+            val now = FileStamp(original.size.toLong(), 2, 2)
+            val moved =
+                object : MediaFiles by files {
+                    override fun stamp(uri: Uri): FileStamp? = now
+                }
+            val told = mutableListOf<Triple<Uri, FileStamp, FileStamp>>()
+            guard(
+                    inspect = ::byBytes,
+                    settled = { row, after -> told += Triple(row.uri, row.stamp, after) },
+                )
+                .restoreInterrupted(moved)
+            assertEquals(emptyList<SafetyRow>(), rows())
+            told to listOf(Triple(uri, before, now))
+        }
+
+    @Test
+    fun aSettlingTellsTheStampItGaveTheFileSoThatTheMemoriesGoAlong() {
+        // The copy goes back.
+        val (back, expected) = settledAfter { _, descriptor -> damage(descriptor) }
+        assertEquals(expected, back)
+        // The write was through, only its bookkeeping was not.
+        val (through, _) =
+            settledAfter { ticket, descriptor ->
+                java.io.FileOutputStream(descriptor.fileDescriptor).channel.apply {
+                    position(size())
+                    write(java.nio.ByteBuffer.wrap(appended()))
+                }
+                ticket.edited(descriptor)
+            }
+        assertEquals(expected, through)
+    }
+
+    @Test
+    fun aSettlingTellsNothingOfAFileSomeoneElseChangedSince() {
+        val (told, _) =
+            settledAfter { _, _ -> song.writeBytes(original.reversedArray().also { it[0] = 1 }) }
+        assertEquals(emptyList<Any>(), told)
     }
 
     @Test

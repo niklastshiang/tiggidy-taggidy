@@ -3,6 +3,8 @@ package ng.tshia.tiggidytaggidy.pipeline
 import android.util.Log
 import java.time.LocalDate
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.core.Aligned
 import ng.tshia.tiggidytaggidy.core.AlignedLine
 import ng.tshia.tiggidytaggidy.core.CheckVerdict
@@ -224,6 +226,16 @@ class AlignmentLoop(
             }
         }
         val lines = aligned.lines.map { TimedLine(it.startMs, it.text) }
+        // A loop that is stopped meanwhile ends after the write and what is remembered of it.
+        return withContext(NonCancellable) { writeAligned(waiting, lines, aligned.agreement) }
+    }
+
+    private suspend fun writeAligned(
+        waiting: WaitingSong,
+        lines: List<TimedLine>,
+        agreement: Float,
+    ): LoopEnd? {
+        val song = waiting.song
         val outcome =
             library.write(
                 listOf(
@@ -237,7 +249,7 @@ class AlignmentLoop(
                 ),
             )
         val written = outcome.results.getValue(song.uri)
-        Log.i(TAG, "${song.displayName}: aligned (agreement ${aligned.agreement}), $written")
+        Log.i(TAG, "${song.displayName}: aligned (agreement $agreement), $written")
         return when (written) {
             WriteResult.WRITTEN,
             WriteResult.CHANGED,
@@ -296,15 +308,20 @@ class AlignmentLoop(
         val verdict = decide(check.lines, aligned.lines)
         Log.i(TAG, "${song.displayName}: checked (agreement ${aligned.agreement}), $verdict")
         if (verdict !is CheckVerdict.Replace) return over(check)
+        return withContext(NonCancellable) { writeReplaced(check, verdict.lines) }
+    }
+
+    private suspend fun writeReplaced(check: CheckSong, lines: List<TimedLine>): LoopEnd? {
+        val song = check.song
         val outcome =
             library.write(
                 listOf(
                     SongResult(
                         song,
                         check.stamp,
-                        syncedLyricsEdit(verdict.lines),
-                        lrc = formatLrc(verdict.lines),
-                        lyrics = verdict.lines,
+                        syncedLyricsEdit(lines),
+                        lrc = formatLrc(lines),
+                        lyrics = lines,
                     ),
                 ),
             )

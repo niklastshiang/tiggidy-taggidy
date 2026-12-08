@@ -6,8 +6,10 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.yield
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Song
@@ -43,9 +45,12 @@ class SongControllerTest {
     private val runs = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val aligning = MutableStateFlow<AligningNow?>(null)
 
+    private val scope = CoroutineScope(Dispatchers.Unconfined)
+    private var whileTakingBack: suspend () -> Unit = {}
+
     private val controller by lazy {
         SongController(
-            scope = CoroutineScope(Dispatchers.Unconfined),
+            scope = scope,
             io = Dispatchers.Unconfined,
             uri = TestRows.uri(1),
             sources =
@@ -70,6 +75,7 @@ class SongControllerTest {
             retry = { retried += it },
             runs = runs,
             takeBack = {
+                whileTakingBack()
                 takenBack += it
                 takeBackAnswer
             },
@@ -98,6 +104,17 @@ class SongControllerTest {
         assertEquals(listOf(entry), takenBack)
         assertEquals(TakeBackResult.CHANGED_OUTSIDE, controller.undoResult.value)
         assertEquals("Before", controller.state.value!!.heading)
+    }
+
+    @Test
+    fun leavingTheViewDoesNotStopATakeBackThatBegan() {
+        controller.show(1080)
+        whileTakingBack = {
+            scope.cancel()
+            yield()
+        }
+        controller.takeBack(1080)
+        assertEquals(listOf(entry), takenBack)
     }
 
     @Test

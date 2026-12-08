@@ -3,6 +3,8 @@ package ng.tshia.tiggidytaggidy.pipeline
 import android.util.Log
 import java.time.LocalDate
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.Found
 import ng.tshia.tiggidytaggidy.core.Memory
@@ -300,9 +302,17 @@ class Pipeline(
     /**
      * The song's one write (SPEC-cover rule 8): the [lyrics]' lines and what the extras found
      * ([found]). Written, the memories go along with the file: the lyrics memory is done with when
-     * lines were written, else it follows the stamp; the extras learn the new stamp.
+     * lines were written, else it follows the stamp; the extras learn the new stamp. A run that is
+     * stopped meanwhile ends after that: a write nobody remembers reads as a change from outside.
      */
     private suspend fun write(
+        song: Song,
+        stamp: FileStamp,
+        lyrics: LyricsPart,
+        found: ExtrasFound.Write?,
+    ): SinkResult = withContext(NonCancellable) { writeToItsEnd(song, stamp, lyrics, found) }
+
+    private suspend fun writeToItsEnd(
         song: Song,
         stamp: FileStamp,
         lyrics: LyricsPart,

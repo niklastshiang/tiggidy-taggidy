@@ -361,6 +361,32 @@ class SongIndexerTest {
     }
 
     @Test
+    fun aSongWhoseCopyWentBackIsReadAgainTooBecauseTheMemoriesAreAtItsNewStamp() {
+        val song = song(1)
+        update(song)
+        val before = library.stamps.getValue(song.uri)
+        val after = FileStamp(101, 9, 9)
+        for (result in listOf(WriteResult.FAILED, WriteResult.NO_ROOM)) {
+            library.stamps[song.uri] = before
+            update(song)
+            val putBack =
+                object : Library by library {
+                    override suspend fun write(batch: List<SongResult>): WriteOutcome {
+                        library.stamps[song.uri] = after
+                        return WriteOutcome(
+                            mapOf(song.uri to result),
+                            after = mapOf(song.uri to after),
+                        )
+                    }
+                }
+            runBlocking {
+                IndexingLibrary(putBack, indexer).write(listOf(SongResult(song, before, {})))
+            }
+            assertEquals("$result", after, index.get(song.uri)!!.stamp)
+        }
+    }
+
+    @Test
     fun aFailingIndexNeverFailsTheWrite() {
         val song = song(1)
         library.stamps[song.uri] = FileStamp(1, 1, 1)

@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * What became of the owner's change to the song [uri], named [song] (SPEC-cover 13, SPEC-explicit
@@ -22,6 +24,14 @@ data class OwnersNote(val uri: Uri, val song: String, val result: OwnersResult)
 object OwnersWrites {
     /** Where an owner's write runs: not the view's scope, which ends as the view is left. */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    private val turn = Mutex()
+
+    /**
+     * Runs [write], a write the owner asked for (a change on leaving, a clean-up, a take-back),
+     * after the one before it: each then finds the song as the last one left it.
+     */
+    suspend fun <T> inTurn(write: suspend () -> T): T = turn.withLock { write() }
 
     private val latest = MutableStateFlow<OwnersNote?>(null)
 

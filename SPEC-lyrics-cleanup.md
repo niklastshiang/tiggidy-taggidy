@@ -101,7 +101,8 @@ texts go, all of them credits, no sung line; the roles of the Chinese block came
     (`write_plain_lyrics`), or holds the synced lyrics it gives (`replace_synced_lyrics`: LRC text,
     and `SYLT` for MP3), gets the new one and keeps its field (a `USLT` of any language, `LYRICS`,
     `UNSYNCEDLYRICS`, `©lyr`), language and description, and a `SYLT` its line breaks, which in lyrics by words say where a line
-    begins; another text next to it stays. Written into
+    begins; another text next to it stays. Known limit (second review of release 4): an MP3 whose `USLT`
+    has the lines of its `SYLT` and section names besides counts as another text and keeps its credits. Written into
     the app's own field only, the old text would still be the one other players read. Synced
     lyrics do not go through `write_synced_lyrics` (changed while building, 2026-12-08): it leaves out
     the lines without a time, which are to stay (5). A song with synced and plain lyrics has its synced
@@ -115,7 +116,8 @@ texts go, all of them credits, no sung line; the roles of the Chinese block came
 15. **Not during work:** while a run of the job or the alignment service is at work, the two
     buttons say so and do nothing, as the undo does (SPEC-undo 6). While the clean-up of all songs
     runs, the page shows how far it is and can be stopped after the song at hand; leaving the page
-    does not stop it. When the process ends, the songs not reached stay as they are and are
+    does not stop it. What the owner asks for in song views (a change on leaving, a clean-up, a take-back)
+    is written one after the other. When the process ends, the songs not reached stay as they are and are
     offered again.
 16. **The result** in one line: "<n> songs cleaned up", and how many could not be and why.
 

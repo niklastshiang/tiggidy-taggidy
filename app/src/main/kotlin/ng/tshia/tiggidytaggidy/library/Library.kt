@@ -269,10 +269,23 @@ class MediaLibrary(
         val uri = result.song.uri
         // A song being taken back or written right now is left alone, and tried again in a later
         // run, as when the room is short (SPEC-undo, 6; review of release 2, finding 4).
-        if (guard.isBusy(uri)) {
+        if (!guard.claim(uri)) {
             Log.w(TAG, "$uri is being written or taken back, it is tried again later")
             return WriteResult.NO_ROOM
         }
+        return try {
+            writeClaimed(result, after, steps)
+        } finally {
+            guard.release(uri)
+        }
+    }
+
+    private suspend fun writeClaimed(
+        result: SongResult,
+        after: MutableMap<Uri, FileStamp>,
+        steps: MutableMap<Uri, Long>,
+    ): WriteResult {
+        val uri = result.song.uri
         val descriptor =
             try {
                 openWithRetries(uri)

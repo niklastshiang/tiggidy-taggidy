@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -91,7 +92,7 @@ class SongController(
     fun takeBack(widthPx: Int) {
         scope.launch {
             undone.value =
-                withContext(io) { sources.entry(uri)?.let { takeBack(it) } }
+                withContext(io + NonCancellable) { sources.entry(uri)?.let { takeBack(it) } }
                     ?: TakeBackResult.NOTHING
             show(widthPx)
         }
@@ -105,7 +106,7 @@ class SongController(
     /** "Clean up" was tapped below the lines of [song]: writes it, then builds again. */
     fun cleanUp(song: SongToClean, widthPx: Int) {
         scope.launch {
-            cleaned.value = CleanedUp(withContext(io) { cleanUp(song) })
+            cleaned.value = CleanedUp(withContext(io + NonCancellable) { cleanUp(song) })
             show(widthPx)
         }
     }
@@ -300,7 +301,7 @@ class SongController(
     /** Retry was pressed: clears the song's memory, queues it again, then builds again. */
     fun retry(widthPx: Int) {
         scope.launch {
-            withContext(io) { sources.entry(uri)?.let(retry) }
+            withContext(io + NonCancellable) { sources.entry(uri)?.let(retry) }
             show(widthPx)
         }
     }

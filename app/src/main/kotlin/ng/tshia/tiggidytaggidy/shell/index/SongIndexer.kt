@@ -208,8 +208,9 @@ class IndexRowListener(private val indexer: SongIndexer) : RowListener {
 
 /**
  * The hook after `pipeline` wrote a song: a [Library] that reads a song into the index again after
- * [write] reported it written (the stamp changed). Used for the job's `pipeline` and the alignment
- * service's loop alike. A failing index never fails the write.
+ * [write] reported it written or put its copy back (the stamp changed, and the memories are looked
+ * up by the index's). Used for the job's `pipeline` and the alignment service's loop alike. A
+ * failing index never fails the write.
  */
 class IndexingLibrary(private val inner: Library, private val indexer: SongIndexer) : Library {
     override fun openForReading(song: Song): OpenedSong = inner.openForReading(song)
@@ -217,7 +218,8 @@ class IndexingLibrary(private val inner: Library, private val indexer: SongIndex
     override suspend fun write(batch: List<SongResult>): WriteOutcome {
         val outcome = inner.write(batch)
         for (result in batch) {
-            if (outcome.results[result.song.uri] == WriteResult.WRITTEN) {
+            val uri = result.song.uri
+            if (outcome.results[uri] == WriteResult.WRITTEN || uri in outcome.after) {
                 try {
                     indexer.update(result.song)
                 } catch (e: CancellationException) {

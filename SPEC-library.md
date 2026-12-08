@@ -176,7 +176,9 @@ finding 1).
     either, and tried again in a later run as when the room is short, without the notice
     (SPEC-undo, 6; 2026-12-05, review of release 2, finding 4). This is looked at again under the
     lock that registers a write, for a write as for an undo (2026-12-08, review of release 4: two
-    writes of one song could both begin, and the second copied a half-written file).
+    writes of one song could both begin, and the second copied a half-written file). A song stays
+    held until the media index shows the write, and its stamp is compared only once it is held: the
+    next one to write never goes by the file before (second review of release 4).
   - After the edit the file is read again with `tags`: it must open, its audio facts (codec,
     duration, sample rate, channels) must equal those from before (a raw AAC's duration may
     grow by up to a tenth: `lofty` estimates it from the file's size, and a first tag's header
@@ -189,8 +191,11 @@ finding 1).
     over). Writing the copy back gives the file a new stamp, and that is the app's own doing: `WriteOutcome.after` carries the stamp the file has
     after a write or after the copy went back (also when it went back because there was no room for
     the undo step). Everything remembered of the song goes along to it in every path that writes: the
-    job, the alignment service, the owner's change and the clean-up (2026-12-08, review of release 4:
-    after a failed write a cover the owner had chosen no longer counted as theirs). `pipeline`
+    job, the alignment service, the owner's change, the clean-up, and the settling of a write that did
+    not end (below; not when someone else changed the file since); the index reads the file again
+    (2026-12-08, reviews of release 4: after a failed write a cover the owner had chosen no longer
+    counted as theirs). A run that is stopped during a write ends after the write and what is
+    remembered of it. `pipeline`
     remembers `failed` under that stamp (second review, 2026-12-03: remembered under the stamp from before, the song read as
     new at the next run and was looked up, written, found wrong and overwritten with its copy
     again in every run). Who can change the stamp here: the app's write, the app's writing

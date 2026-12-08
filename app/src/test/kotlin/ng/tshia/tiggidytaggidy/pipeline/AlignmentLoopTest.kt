@@ -6,10 +6,12 @@ import android.os.ParcelFileDescriptor
 import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import ng.tshia.tiggidytaggidy.core.Aligned
 import ng.tshia.tiggidytaggidy.core.AlignedLine
 import ng.tshia.tiggidytaggidy.core.LyricsException
@@ -61,6 +63,7 @@ private class Files(private val folder: File) : Library {
     override suspend fun write(batch: List<SongResult>): WriteOutcome {
         batches += batch
         writeFails?.let { throw it }
+        meanwhile()
         val uri = batch.single().song.uri
         val restored = stampAfterRestore
         if (outcome != WriteResult.WRITTEN && restored != null) {
@@ -68,6 +71,9 @@ private class Files(private val folder: File) : Library {
         }
         return WriteOutcome(mapOf(uri to outcome))
     }
+
+    /** What happens while the file is written. */
+    var meanwhile: suspend () -> Unit = {}
 
     /** The stamp the file has after the copy went back over it; null: it does not move. */
     var stampAfterRestore: FileStamp? = null
@@ -173,32 +179,34 @@ class AlignmentLoopTest {
         assertEquals(listOf(song(1).uri.toString(), song(2).uri.toString()), notices.uris)
     }
 
-    private fun run(manual: Boolean = false, onAlign: (String) -> Unit = {}): LoopEnd {
-        val loop =
-            AlignmentLoop(
-                files,
-                memory,
-                { fd, hint, text, progress, _ ->
-                    check(fd >= 0 && hint == "audio/mpeg")
-                    aligned += text
-                    onAlign(text)
-                    progress.step(1u, 2u)
-                    failure?.let { throw it }
-                    result
-                },
-                { plugged.removeFirstOrNull() ?: true },
-                notices,
-                cancel,
-                { DAY },
-                includeBacklog = { backlog },
-                batteryPercent = {
-                    (level.removeFirstOrNull() ?: 100).also { levelsRead += it }
-                },
-                manual = manual,
-                titleOf = { titles[it.uri.toString()] },
-            )
-        return runBlocking { loop.run() }
-    }
+    private fun run(manual: Boolean = false, onAlign: (String) -> Unit = {}): LoopEnd =
+        runBlocking {
+            loop(manual, onAlign).run()
+        }
+
+    private fun loop(manual: Boolean = false, onAlign: (String) -> Unit = {}) =
+        AlignmentLoop(
+            files,
+            memory,
+            { fd, hint, text, progress, _ ->
+                check(fd >= 0 && hint == "audio/mpeg")
+                aligned += text
+                onAlign(text)
+                progress.step(1u, 2u)
+                failure?.let { throw it }
+                result
+            },
+            { plugged.removeFirstOrNull() ?: true },
+            notices,
+            cancel,
+            { DAY },
+            includeBacklog = { backlog },
+            batteryPercent = {
+                (level.removeFirstOrNull() ?: 100).also { levelsRead += it }
+            },
+            manual = manual,
+            titleOf = { titles[it.uri.toString()] },
+        )
 
     private fun recall(id: Int) = memory.recall(song(id).uri, STAMP)
 
@@ -433,6 +441,27 @@ class AlignmentLoopTest {
         files.stampAfterRestore = FileStamp(10, 25, 35)
         assertEquals(LoopEnd.EMPTY, run())
         assertEquals(Memory.Failed, memory.recall(song(1).uri, FileStamp(10, 25, 35)))
+    }
+
+    @Test
+    fun aLoopThatIsStoppedDuringAWriteStillRemembersIt() = runBlocking {
+        for (start in listOf({ waiting(1) }, { checking(1) })) {
+            start()
+            alignedEarlier(5_000u)
+            files.batches.clear()
+            val run =
+                launch(start = CoroutineStart.LAZY) {
+                    val _ = loop().run()
+                }
+            files.meanwhile = {
+                run.cancel()
+                yield()
+            }
+            run.join()
+            assertEquals(1, files.batches.size)
+            assertEquals(emptyList<WaitingSong>(), memory.waiting())
+            assertEquals(emptyList<CheckSong>(), memory.checks())
+        }
     }
 
     @Test

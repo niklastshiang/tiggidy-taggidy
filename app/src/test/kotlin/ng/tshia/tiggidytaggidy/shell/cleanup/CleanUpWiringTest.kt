@@ -65,7 +65,8 @@ class CleanUpWiringTest {
 
     @Test
     fun aSongTheQueueDoesNotKnowIsGone() = runBlocking {
-        fill(withCredit(1, "Alpha"))
+        // A song of its own: another test class may have left song 1 in the process's queue.
+        fill(withCredit(77, "Alpha"))
         val song = songsToClean(database).single()
         assertEquals(WriteResult.GONE, newCleanUpRun(app).cleanOne(song))
     }

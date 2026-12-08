@@ -23,7 +23,9 @@ import ng.tshia.tiggidytaggidy.identify.acoustIdLookUp
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.SafetyRow
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
@@ -76,6 +78,24 @@ fun undoFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
         IdentityMemory(database).follow(song, before, after)
         TempoMemory(database).follow(song, before, after)
     }
+
+/**
+ * The app settled a write that did not end (the process died in it), which gave the file another
+ * stamp: everything remembered of the song goes along, the count of its attempts too. When the row
+ * is of an undo (it leads from the newest step's file after back to the one before), what an undo
+ * takes along does.
+ */
+fun settledFollow(database: QueueDatabase): (SafetyRow, FileStamp) -> Unit = { row, after ->
+    SongQueue(database).keep(row.uri, after)
+    val step = UndoSteps(database).newest(row.uri)
+    val undo = step != null && step.shaAfter == row.shaBefore && step.shaBefore == row.shaAfter
+    if (undo) {
+        undoFollow(database)(row.uri, row.stamp, after)
+    } else {
+        PipelineMemory(database).follow(row.uri, row.stamp, after)
+        extrasFollow(database)(row.uri, row.stamp, after)
+    }
+}
 
 /**
  * The job's real [TagsAndCover]: MusicBrainz and the Cover Art Archive over HTTP, the memories in

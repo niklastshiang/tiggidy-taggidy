@@ -2,10 +2,12 @@ package ng.tshia.tiggidytaggidy.shell.song
 
 import android.app.Application
 import android.net.Uri
+import androidx.lifecycle.viewModelScope
 import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
@@ -69,6 +71,23 @@ class SongWiringTest {
                 .get()
         assertEquals(1, work.size)
         assertTrue(controller.state.value!!.lyrics.line != null)
+    }
+
+    @Test
+    fun nothingOfASongThatWasLeftOrReplacedGoesOn() {
+        val models = SongViewModel(app)
+        val views = checkNotNull(models.viewModelScope.coroutineContext[Job])
+        for (i in 1..5) {
+            val _ = models.controller(TestRows.uri(i))
+            models.leave(TestRows.uri(i))
+        }
+        assertEquals(0, views.children.count { it.isActive })
+        val _ = models.controller(TestRows.uri(6))
+        val one = views.children.count { it.isActive }
+        val _ = models.controller(TestRows.uri(7))
+        assertEquals(one, views.children.count { it.isActive })
+        models.leave(TestRows.uri(7))
+        assertEquals(0, views.children.count { it.isActive })
     }
 
     @Test

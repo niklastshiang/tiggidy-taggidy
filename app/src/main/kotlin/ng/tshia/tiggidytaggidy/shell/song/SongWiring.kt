@@ -10,7 +10,9 @@ import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.cover.BeforeCovers
@@ -90,7 +92,7 @@ fun songController(
         covers = LibraryCoverSource(MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))),
         decode = ::decodeCover,
         retry = retry::retry,
-        takeBack = songUndo(app)::takeBack,
+        takeBack = { song -> OwnersWrites.inTurn { songUndo(app).takeBack(song) } },
         hueOf = ::coverHueOf,
         aligning = AlignmentProgress.now,
         candidates = { row, inFile ->
@@ -105,8 +107,7 @@ fun songController(
         },
         readPicture = { readPicked(app, it) },
         keep = { choice -> keepOwnersChoice(app, uri, choice) },
-        // In the process's scope: a write that began is finished when the view is left.
-        cleanUp = { song -> OwnersWrites.scope.async { cleanUpRun(app).cleanOne(song) }.await() },
+        cleanUp = { song -> OwnersWrites.inTurn { cleanUpRun(app).cleanOne(song) } },
     )
 }
 
@@ -115,32 +116,34 @@ fun songController(
  * library and its undo step, then the index learns of it and the list says what became of it.
  */
 private fun keepOwnersChoice(app: Context, uri: Uri, choice: OwnersChoice) {
-    OwnersWrites.scope.launch {
-        val database = QueueDatabase.shared(app)
-        val queue = SongQueue(database)
-        val song = queue.all().firstOrNull { it.uri == uri } ?: return@launch
-        val row = SongIndex(database).get(uri) ?: return@launch
-        val library = MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))
-        val owners =
-            OwnersWrite(
-                CoverArchiveClient(HttpPictureHttp()),
-                LibraryCoverSource(library)::cover,
-                BeforeCovers(File(app.filesDir, "covers/before"))::keep,
-                CoverMemory(database)::remember,
-                TempoMemory(database)::rememberOwners,
-                write = { result ->
-                    val outcome = library.write(listOf(result))
-                    (outcome.results[uri] ?: WriteResult.FAILED) to outcome.after[uri]
-                },
-                follow = memoriesFollow(database),
-            )
-        val result = owners.keep(song, row.stamp, choice) ?: return@launch
-        songIndexer(app).update(song)
-        RunSignal.emit()
-        OwnersWrites.tell(
-            OwnersNote(uri, row.title?.takeIf { it.isNotBlank() } ?: row.displayName, result),
+    OwnersWrites.scope.launch { OwnersWrites.inTurn { writeOwnersChoice(app, uri, choice) } }
+}
+
+private suspend fun writeOwnersChoice(app: Context, uri: Uri, choice: OwnersChoice) {
+    val database = QueueDatabase.shared(app)
+    val queue = SongQueue(database)
+    val song = queue.all().firstOrNull { it.uri == uri } ?: return
+    val row = SongIndex(database).get(uri) ?: return
+    val library = MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))
+    val owners =
+        OwnersWrite(
+            CoverArchiveClient(HttpPictureHttp()),
+            LibraryCoverSource(library)::cover,
+            BeforeCovers(File(app.filesDir, "covers/before"))::keep,
+            CoverMemory(database)::remember,
+            TempoMemory(database)::rememberOwners,
+            write = { result ->
+                val outcome = library.write(listOf(result))
+                (outcome.results[uri] ?: WriteResult.FAILED) to outcome.after[uri]
+            },
+            follow = memoriesFollow(database),
         )
-    }
+    val result = owners.keep(song, row.stamp, choice) ?: return
+    songIndexer(app).update(song)
+    RunSignal.emit()
+    OwnersWrites.tell(
+        OwnersNote(uri, row.title?.takeIf { it.isNotBlank() } ?: row.displayName, result),
+    )
 }
 
 /** A picture the owner picked, at most as large as a download may be (SPEC-cover 10). */
@@ -173,24 +176,37 @@ fun songUndo(context: Context): SongUndo {
 
 /** Holds the screen's [SongController] across a turn of the screen; one song at a time. */
 class SongViewModel(application: Application) : AndroidViewModel(application) {
-    private var current: Pair<Uri, SongController>? = null
+    /** The open song's controller, and the scope it lives in, which ends with the view. */
+    private class Open(val uri: Uri, val controller: SongController, val scope: CoroutineScope)
+
+    private var current: Open? = null
 
     /**
      * The owner leaves the view of [uri]: its controller writes what was changed and is dropped, so
      * the song opened again starts with what its file has.
      */
     fun leave(uri: Uri) {
-        current?.takeIf { it.first == uri }?.second?.leave()
+        current?.takeIf { it.uri == uri }?.controller?.leave()
+        drop()
+    }
+
+    private fun drop() {
+        current?.scope?.cancel()
         current = null
     }
 
     /** The controller of [uri]; the one of the song before is dropped. */
     fun controller(uri: Uri): SongController {
         current
-            ?.takeIf { it.first == uri }
+            ?.takeIf { it.uri == uri }
             ?.let {
-                return it.second
+                return it.controller
             }
-        return songController(getApplication(), uri, viewModelScope).also { current = uri to it }
+        drop()
+        val views = viewModelScope.coroutineContext
+        val scope = CoroutineScope(views + SupervisorJob(views[Job]))
+        val controller = songController(getApplication(), uri, scope)
+        current = Open(uri, controller, scope)
+        return controller
     }
 }

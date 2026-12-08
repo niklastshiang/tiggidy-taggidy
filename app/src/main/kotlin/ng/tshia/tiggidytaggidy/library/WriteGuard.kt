@@ -25,6 +25,7 @@ import ng.tshia.tiggidytaggidy.core.parseLrc
 import ng.tshia.tiggidytaggidy.core.readCover
 import ng.tshia.tiggidytaggidy.core.readSongDetails
 import ng.tshia.tiggidytaggidy.cover.BeforeCovers
+import ng.tshia.tiggidytaggidy.pipeline.settledFollow
 
 /**
  * The writes of this process that have begun and not ended, by the id of their row, and the songs
@@ -33,6 +34,7 @@ import ng.tshia.tiggidytaggidy.cover.BeforeCovers
 class ActiveWrites {
     private val uris = ConcurrentHashMap<Long, Uri>()
     private val undoing = ConcurrentHashMap.newKeySet<Uri>()
+    private val claimed = ConcurrentHashMap.newKeySet<Uri>()
 
     internal fun add(id: Long, uri: Uri) {
         uris[id] = uri
@@ -44,7 +46,25 @@ class ActiveWrites {
 
     internal fun has(id: Long) = uris.containsKey(id)
 
-    internal fun hasUri(uri: Uri) = uris.containsValue(uri) || uri in undoing
+    internal fun hasUri(uri: Uri) = uris.containsValue(uri) || uri in undoing || uri in claimed
+
+    /** Whether a write of [uri] has its row, or the song is being taken back. */
+    internal fun hasBegun(uri: Uri) = uris.containsValue(uri) || uri in undoing
+
+    /**
+     * A write of [uri] comes, unless another one or an undo of it is going on: false then. The song
+     * is held until [releaseWrite], which is after the media index shows the write: whoever comes
+     * next then compares its stamp with the file as it is.
+     */
+    internal fun claimWrite(uri: Uri): Boolean =
+        synchronized(this) {
+            if (hasUri(uri)) false else claimed.add(uri)
+        }
+
+    /** The write of [uri] is over, and its stamp is known. */
+    internal fun releaseWrite(uri: Uri) {
+        claimed.remove(uri)
+    }
 
     /**
      * An undo of [uri] begins, unless a write or another undo of it is going on: false then. Under
@@ -90,6 +110,11 @@ class WriteGuard(
     private val judge: (ParcelFileDescriptor) -> Completeness = ::completenessWithCore,
     /** The chosen cover of the song behind a descriptor (the core's `read_cover`). */
     private val readCover: (ParcelFileDescriptor) -> ByteArray? = ::coverWithCore,
+    /**
+     * Told of a write that did not end and is settled now: its row and the stamp the file has by
+     * it, so that the memories go along. Not told when someone else changed the file since.
+     */
+    private val settled: (SafetyRow, FileStamp) -> Unit = { _, _ -> },
 ) {
     /** A write between its row and its end. */
     inner class Ticket
@@ -199,7 +224,7 @@ class WriteGuard(
             synchronized(active) {
                 // A write or an undo of the song began since the caller looked: a copy made now
                 // would be one of a half-written file. The song is left for a later run.
-                if (active.hasUri(uri)) {
+                if (active.hasBegun(uri)) {
                     Log.w(TAG, "$uri is being written or taken back, it is not written now")
                     return null
                 }
@@ -233,8 +258,14 @@ class WriteGuard(
         return ticket
     }
 
-    /** Whether a write or an undo of [uri] is going on in this process. */
-    fun isBusy(uri: Uri): Boolean = active.hasUri(uri)
+    /**
+     * Holds [uri] for one write, from before its stamp is compared until the stamp after the write
+     * is known; false when a write or an undo of it is going on in this process.
+     */
+    internal fun claim(uri: Uri): Boolean = active.claimWrite(uri)
+
+    /** Lets go of what [claim] held. */
+    internal fun release(uri: Uri) = active.releaseWrite(uri)
 
     private fun refused(uri: Uri, why: String): Ticket? {
         Log.w(TAG, "$uri is not written: $why")
@@ -330,7 +361,14 @@ class WriteGuard(
                     for (name in copies.names()) if (name !in known) copies.delete(name)
                     rows.writing().filter { !active.has(it.id) && !active.hasUri(it.uri) }
                 }
-            for (row in stale) restoreOne(row, files, pause)
+            for (row in stale) {
+                if (!active.claimWrite(row.uri)) continue
+                try {
+                    restoreOne(row, files, pause)
+                } finally {
+                    active.releaseWrite(row.uri)
+                }
+            }
         }
 
     private suspend fun restoreOne(
@@ -363,9 +401,15 @@ class WriteGuard(
             Log.w(TAG, "${row.uri}: no write access, the copy stays for the next start")
             return
         }
+        val atOpen = files.stamp(row.uri)
+        var ours = true
         val back = descriptor.use {
-            if (isWhole(row, it)) {
+            if (isOurs(row, it)) {
                 Log.w(TAG, "${row.uri}: the file is whole, the copy is not written back")
+                true
+            } else if (isWhole(row, it)) {
+                Log.w(TAG, "${row.uri}: the file was changed since and is whole, it stays")
+                ours = false
                 true
             } else {
                 copies.copyBack(row.copy, it).also { back ->
@@ -374,6 +418,7 @@ class WriteGuard(
             }
         }
         if (back) {
+            if (ours) tellSettled(row, files, atOpen, pause)
             rows.delete(row.id)
             copies.delete(row.copy)
         } else {
@@ -382,11 +427,36 @@ class WriteGuard(
     }
 
     /**
+     * The file has the stamp the dead write or this settling gave it: the app's own doing. Read
+     * after the descriptor is closed; the media index may need a moment, as after a write.
+     */
+    private suspend fun tellSettled(
+        row: SafetyRow,
+        files: MediaFiles,
+        atOpen: FileStamp?,
+        pause: suspend (Long) -> Unit,
+    ) {
+        var now = files.stamp(row.uri)
+        for (attempt in 1 until STAMP_TRIES) {
+            if (now != atOpen) break
+            pause(STAMP_RETRY_MS)
+            now = files.stamp(row.uri)
+        }
+        if (now != null && now != row.stamp) settled(row, now)
+    }
+
+    /** Whether the file is byte for byte the one before or after the write of [row]. */
+    private fun isOurs(row: SafetyRow, descriptor: ParcelFileDescriptor): Boolean {
+        val now = runCatching { sha256(channelOf(descriptor)) }.getOrNull()
+        return now != null && (now == row.shaBefore || now == row.shaAfter)
+    }
+
+    /**
      * Whether the file behind [descriptor] is whole, so that it is left as it is (SPEC-library,
      * review of release 2, finding 1): a file that is byte for byte the one before or after the
-     * write of [row] (its checksums) is whole. Any other must open with the core and decode to its
-     * end ([judge]): complete, it is whole (someone changed it since); incomplete, it is not (a
-     * write that died while the file was written again leaves its start, which opens with the
+     * write of [row] is whole ([isOurs], asked first). Any other must open with the core and decode
+     * to its end ([judge]): complete, it is whole (someone changed it since); incomplete, it is not
+     * (a write that died while the file was written again leaves its start, which opens with the
      * length of the whole song). When decoding cannot tell (Opus, or a header that claims no
      * length), the audio facts of the copy decide ([sameAudio]): for those a file cut short reads
      * shorter. When the copy itself cannot be read then, a file that opens is whole all the same:
@@ -394,8 +464,6 @@ class WriteGuard(
      * the copy, the best there is.
      */
     private fun isWhole(row: SafetyRow, descriptor: ParcelFileDescriptor): Boolean {
-        val now = runCatching { sha256(channelOf(descriptor)) }.getOrNull()
-        if (now != null && (now == row.shaBefore || now == row.shaAfter)) return true
         val file = runCatching { inspect(descriptor) }.getOrNull() ?: return false
         when (judge(descriptor)) {
             Completeness.COMPLETE -> return true
@@ -415,6 +483,8 @@ class WriteGuard(
         const val TAG = "TiggidyLibrary"
         const val TRIES = 5
         const val RETRY_MS = 1000L
+        const val STAMP_TRIES = 4
+        const val STAMP_RETRY_MS = 250L
         val lock = Mutex()
     }
 }
@@ -514,6 +584,7 @@ fun writeGuard(context: Context): WriteGuard {
         ::inspectWithCore,
         storageShort(context),
         undo = undoStore(context),
+        settled = settledFollow(QueueDatabase.shared(context)),
     )
 }
 

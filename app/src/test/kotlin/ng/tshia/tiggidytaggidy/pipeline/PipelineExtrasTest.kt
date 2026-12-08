@@ -4,7 +4,10 @@ import android.content.Context
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import java.io.File
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.Found
 import ng.tshia.tiggidytaggidy.core.LyricsState
@@ -66,8 +69,12 @@ class PipelineExtrasTest {
             return OpenedSong(song, descriptor, stamp)
         }
 
+        /** What happens while the file is written. */
+        var meanwhile: suspend () -> Unit = {}
+
         override suspend fun write(batch: List<SongResult>): WriteOutcome {
             batches += batch
+            meanwhile()
             if (result != WriteResult.WRITTEN && !putBack) {
                 return WriteOutcome(mapOf(song.uri to result))
             }
@@ -300,6 +307,22 @@ class PipelineExtrasTest {
         assertEquals(SinkResult.SKIPPED, process())
         assertEquals(Memory.Failed, memory.recall(song.uri, before))
         assertEquals(emptyList<Any>(), extras.written)
+    }
+
+    @Test
+    fun aRunThatIsStoppedDuringAWriteStillRemembersIt() = runBlocking {
+        val run =
+            launch(start = CoroutineStart.LAZY) {
+                val _ = pipeline().process(song)
+            }
+        files.meanwhile = {
+            // The Wi-Fi goes: WorkManager stops the run, and the write is at its next suspension.
+            run.cancel()
+            yield()
+        }
+        run.join()
+        assertEquals(1, files.batches.size)
+        assertEquals(after, extras.written.single().second)
     }
 
     @Test

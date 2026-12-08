@@ -48,7 +48,9 @@ pub fn parse_lrc(text: &str) -> Option<Lrc> {
         if stamps.is_empty() {
             let line = line.trim_end();
             match header(line) {
-                Some(("offset", value)) => offset_ms = value.trim().parse().unwrap_or(offset_ms),
+                Some((key, value)) if key.eq_ignore_ascii_case("offset") => {
+                    offset_ms = value.trim().parse().unwrap_or(offset_ms);
+                }
                 Some(_) => {}
                 None => lines.push(TimedLine {
                     start_ms: None,
@@ -314,6 +316,7 @@ mod tests {
     fn positive_offset_makes_lyrics_appear_sooner() {
         assert_eq!(lines("[offset:+500]\n[00:01.00]a"), vec![timed(500, "a")]);
         assert_eq!(lines("[offset:500]\n[00:01.00]a"), vec![timed(500, "a")]);
+        assert_eq!(lines("[Offset:500]\n[00:01.00]a"), vec![timed(500, "a")]);
     }
 
     #[test]
