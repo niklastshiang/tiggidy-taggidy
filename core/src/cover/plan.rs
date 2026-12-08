@@ -13,6 +13,15 @@ pub struct ReleaseRef {
     pub release_id: String,
 }
 
+/// A release the cover of a song without a release may come from (rule 4).
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct StandIn {
+    /// The release.
+    pub release: ReleaseRef,
+    /// It is the song's album under another name, so its cover is the song's.
+    pub same_album: bool,
+}
+
 /// The cover of another song of the same album (rule 4).
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct AlbumCover {
@@ -22,6 +31,8 @@ pub struct AlbumCover {
     pub sha256: String,
     /// Its size.
     pub picture: Picture,
+    /// It came from a release that is not the album.
+    pub stand_in: bool,
 }
 
 /// Another release group's front, for telling a wrong cover (rule 5).
@@ -71,6 +82,9 @@ pub struct CoverFacts {
     pub kept_by_owner: bool,
     /// The release `identify` chose, `None` when it chose none.
     pub release: Option<ReleaseRef>,
+    /// Without a release: those the cover may come from, the best first; one the archive has no
+    /// front for is taken out.
+    pub stand_ins: Vec<StandIn>,
     /// The covers of the album's other songs (rule 4).
     pub album: Vec<AlbumCover>,
     /// The comparison, once made.
@@ -152,7 +166,7 @@ pub fn plan(facts: &CoverFacts) -> CoverStep {
             from: album.song.clone(),
         };
     }
-    if let Some(release) = &facts.release {
+    if let Some(release) = facts.release.as_ref().or_else(|| stand_in(facts)) {
         match &facts.fetched {
             None => {
                 return CoverStep::Fetch {
@@ -208,14 +222,32 @@ fn wrong_cover(facts: &CoverFacts) -> Option<CoverStep> {
     })
 }
 
+/// Rule 4: the release that stands in for the song's. A cover that is there may be the right one,
+/// so it gives way to the same album's only.
+fn stand_in(facts: &CoverFacts) -> Option<&ReleaseRef> {
+    facts
+        .stand_ins
+        .iter()
+        .find(|stand_in| stand_in.same_album || facts.current.is_none())
+        .map(|stand_in| &stand_in.release)
+}
+
 /// Rule 4: the good cover the album's other songs agree on, `None` when they have none or
-/// different ones.
+/// different ones. Their stand-ins count only when no song has a good cover of the album's own, and
+/// only for a song without a cover.
 fn album_cover(facts: &CoverFacts) -> Option<&AlbumCover> {
-    let mut good = facts
+    let (stand_ins, own): (Vec<_>, Vec<_>) = facts
         .album
         .iter()
-        .filter(|album| is_good(&album.picture, facts.min_side));
-    let first = good.next()?;
-    good.all(|album| album.sha256 == first.sha256)
+        .filter(|album| is_good(&album.picture, facts.min_side))
+        .partition(|album| album.stand_in);
+    let good = if own.is_empty() && facts.current.is_none() {
+        stand_ins
+    } else {
+        own
+    };
+    let first = *good.first()?;
+    good.iter()
+        .all(|album| album.sha256 == first.sha256)
         .then_some(first)
 }

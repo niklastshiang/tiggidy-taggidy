@@ -84,12 +84,19 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
    - **The Cover Art Archive**, for the release `identify` chose: `front-1200` of its release
      group (the picture the archive takes as the album's front, so every song of the album gets
      the same one whichever country's release it was matched to); without one, `front-1200` of
-     the release. A song `identify` matched without a release (only samplers, or an album tag no
-     release has) gets nothing from the archive. **To be changed, not built yet (cover-5; owner,
-     2026-12-08: "alle sollen ein Cover bekommen"):** such a song gets a cover too. When the 1200
+     the release. When the 1200
      thumbnail answers 404, the original, if it is at most
      10 MB, made smaller by rule 6. (Refined on 2026-12-06, identify-2: one album is many
      releases, one per country and format, which the release's own picture would split.)
+   - **For a song `identify` matched without a release** (only samplers, or an album tag no release
+     has), the archive's front of its cover releases (SPEC-identify 3), the first that has one
+     (cover-5; owner, 2026-12-08: "alle sollen ein Cover bekommen"; the order confirmed the same
+     day). The same album under another name ("Album (Deluxe)", "Song - Single") counts as the
+     song's release for rule 3. Any other is a **stand-in**: only a song without a cover gets it, for
+     a small cover that is there may be the right one, and the song view says where it is from. A
+     stand-in is no cover of the album: the album's other songs take it only when they have no
+     cover at all and no song of the album has a good one of its own; it is a stand-in there too.
+     Rule 5 compares nothing for such a song: there is no right cover to compare with.
    - Nothing found: the song is remembered as "no cover found"; asked again after 30 days, then
      not any more, unless the owner taps Retry.
    After a song's cover is written, the other songs of its album that miss a good cover are
@@ -155,7 +162,7 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     download at a time in the job and one in the song view; a 408, a 429, a 5xx or a network failure ends the run for now (`NOT_READY`), nothing
     is remembered.
 11. **Memory:** per song and stamp, next to `identify`'s (`QueueDatabase` version 11): done (the
-    cover is good and right, or was written), no cover found (with its date), from another
+    cover is good and right, or was written), a stand-in (4, with its release), no cover found (with its date), from another
     release (with the release, while the right one has no cover at the archive; and the
     release of a wrong cover the job replaced, for the song view's line), kept by the owner
     (13). The app's own writes move the memory to the new stamp
@@ -173,9 +180,10 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     at the first swipe, not ahead (intent). In this order:
     - the cover in the file now;
     - the cover before the app (9), when it differs;
-    - from the Cover Art Archive: the chosen release group's front, the chosen release's, then the
+    - from the Cover Art Archive: the chosen release group's front, the chosen release's (without a
+      release: the cover releases' groups, rule 4), then the
       fronts of the recording's other releases (regular albums, EPs, singles, compilations), the
-      same picture only once (by hash), at most 7; shown from their 500 px thumbnails;
+      same picture only once (by hash), at most 8; shown from their 500 px thumbnails;
     - a picture the owner picked from a file ("Your own picture"; a second pick takes its place).
     Two buttons under the cover are the ways by hand (owner, 2026-12-07: "ob man das nicht besser
     per Buttons löst", drawn in `docs/drawings/release3/cover-buttons/`; until then they were two
@@ -247,7 +255,8 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
   marked "the app fills it". The two lines (app-shell-39) are lines of the song view's card
   (SPEC-identify, app-shell): "Cover replaced", "It was the one of <release> (<year>)."; and
   "Cover from <release> (<year>)", "The archive has no cover for this song's release, so this
-  one stays." The settings'
+  one stays."; for a stand-in (4) "Cover from <release> (<year>)", "This song's own album was not
+  found, so the app took this cover." The settings'
   sub-lines of the basic tags and the cover say the app fills them, in the primary colour. The
   swipe uses Compose's own
   `HorizontalPager`, no new dependency.

@@ -11,7 +11,7 @@ mod plan;
 
 pub use listing::{ArchiveImage, parse_listing};
 pub use plan::{
-    AlbumCover, Comparison, CoverFacts, CoverStep, Fetched, OtherCover, ReleaseRef, plan,
+    AlbumCover, Comparison, CoverFacts, CoverStep, Fetched, OtherCover, ReleaseRef, StandIn, plan,
 };
 
 /// Why an answer of the archive could not be used.

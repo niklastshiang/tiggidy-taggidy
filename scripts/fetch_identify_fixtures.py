@@ -13,6 +13,10 @@ The search answers are stored without the fields the app never reads (areas, ids
 label info), so the fixtures stay small; `mb_search_full_do_they_know.json` keeps one answer
 whole, to show the parser copes with everything the service sends.
 
+    python3 scripts/fetch_identify_fixtures.py blinding_lights_single …
+
+fetches the named cases only and leaves the others' files as they are.
+
     python3 scripts/fetch_identify_fixtures.py --acoustid
 
 fetches only the AcoustID answers (identify-9): for each recording in ACOUSTID, its AcoustID tracks
@@ -53,6 +57,7 @@ CASES = {
     "radio_sylvan_esso": ("Radio", "Sylvan Esso", "What Now", 212000, "a one-word title, album named"),
     "dragonborn": ("Dragonborn", "Headhunterz", None, None, "no duration known"),
     "do_they_know": ("Do They Know It's Christmas?", "Band Aid", None, 222000, "straight and curly apostrophes"),
+    "blinding_lights_single": ("Blinding Lights", "The Weeknd", "Blinding Lights - Single", 200000, "an album tag with an addition MusicBrainz does not have"),
     "nothing": ("Zqxj Vorpal Wobble Nine", "Nobody In Particular", None, 200000, "nothing found"),
 }
 
@@ -95,11 +100,13 @@ def lucene(text: str) -> str:
 
 def query(title: str, artist: str, album: str | None, duration: int | None) -> str:
     parts = [f"recording:{lucene(title)}", f"artist:{lucene(artist)}"]
-    if album:
-        parts.append(f"release:{lucene(album)}")
     if duration is not None:
         parts.append(f"dur:[{duration - TOLERANCE_MS} TO {duration + TOLERANCE_MS}]")
-    return " AND ".join(parts)
+    if not album:
+        return " AND ".join(parts)
+    # Of the additions the core drops, the cases have this one.
+    names = dict.fromkeys([album, album.removesuffix(" - Single")])
+    return " ".join([f"+{part}" for part in parts] + [f"release:{lucene(name)}" for name in names])
 
 
 def mb(path: str, params: dict[str, str]) -> bytes | None:
@@ -198,10 +205,15 @@ def main() -> int:
     if "--acoustid" in sys.argv[1:]:
         return fetch_acoustid()
     OUT.mkdir(parents=True, exist_ok=True)
-    for old in [*OUT.glob("mb_*.json"), *OUT.glob("caa_*.json")]:
-        old.unlink()
+    named = sys.argv[1:]
     manifest = {}
-    for name, (title, artist, album, duration, why) in CASES.items():
+    if named:
+        manifest = json.loads((OUT / "cases.json").read_text())
+    else:
+        for old in [*OUT.glob("mb_*.json"), *OUT.glob("caa_*.json")]:
+            old.unlink()
+    for name in named or CASES:
+        title, artist, album, duration, why = CASES[name]
         q = query(title, artist, album, duration)
         body = mb("recording", {"query": q, "limit": "25", "fmt": "json"})
         search = json.loads(body)

@@ -41,9 +41,10 @@ class Candidates(val list: List<Candidate>, val note: ArchiveNote?)
 
 /**
  * Loads the swipe's candidates at the first swipe (rule 12): the file's cover, the one before the
- * app when it differs, the archive's fronts (the chosen release group's, the chosen release's, then
- * the other release groups `identify` kept, albums before compilations; the same picture once, at
- * most [MAX_ARCHIVE]). Blocking: called off the main thread.
+ * app when it differs, the archive's fronts (the chosen release group's, the chosen release's, or
+ * without a release those of the groups the job would take the cover from, then the other release
+ * groups `identify` kept, albums before compilations; the same picture once, at most
+ * [MAX_ARCHIVE]). Blocking: called off the main thread.
  */
 class CoverCandidates(
     private val archive: CoverArchive,
@@ -84,7 +85,12 @@ class CoverCandidates(
                 add(Wanted("release-group/${r.groupId}", r.title, year, false))
                 add(Wanted("release/${r.id}", r.title, year, false))
             }
+            // Without a release: where the job would take the cover from (rule 4).
+            identity.coverReleases.forEach { r ->
+                add(Wanted("$GROUP${r.groupId}", r.title, r.year?.toInt(), r.compilation))
+            }
             identity.otherGroups
+                .filter { group -> identity.coverReleases.none { it.groupId == group.id } }
                 .sortedBy { it.compilation }
                 .forEach {
                     add(
@@ -131,7 +137,7 @@ class CoverCandidates(
     )
 
     private companion object {
-        const val MAX_ARCHIVE = 12
+        const val MAX_ARCHIVE = 8
         const val GROUP = "release-group/"
         const val RELEASE = "release/"
     }

@@ -91,7 +91,8 @@ private val SongFact.icon: Int
             SongFact.NotRecognised,
             is SongFact.Unsure -> R.drawable.ic_fact_none
             is SongFact.CoverReplaced,
-            is SongFact.CoverFromAnother -> R.drawable.ic_fact_swap
+            is SongFact.CoverFromAnother,
+            is SongFact.CoverStandIn -> R.drawable.ic_fact_swap
         }
 
 /** The fact's title and its line under it. */
@@ -130,4 +131,7 @@ private fun SongFact.text(): Pair<String, String> =
         is SongFact.CoverFromAnother ->
             stringResource(R.string.song_fact_cover_from, release) to
                 stringResource(R.string.song_fact_cover_from_text)
+        is SongFact.CoverStandIn ->
+            stringResource(R.string.song_fact_cover_from, release) to
+                stringResource(R.string.song_fact_cover_stand_in_text)
     }

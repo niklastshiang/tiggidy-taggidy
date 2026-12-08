@@ -106,6 +106,14 @@ is written here as it is done.
       song the job leaves alone (failed, taken back) is not among them.
 - [x] app-shell-52 (2026-12-08): the BPM row. ÷2 and then ×2 gives an odd number back as it was (75, 38,
       75). A measurement the file does not have, as after an undo, is offered too.
+- [x] cover-5 (2026-12-08): a song without a release takes its cover from up to three other releases
+      (SPEC-cover 4, SPEC-identify 3): the same album without its addition, the artist's own, a
+      sampler. The larger part was found on the way: the search required the album tag, so "Song -
+      Single" or "Album (Deluxe)" gave no answer at all and the song was not recognised. The album is
+      now an optional clause, still one request. Decided while building, for the owner to confirm: a
+      cover from another album only goes to a song without any, never in place of a small one; the
+      song view says where it is from; year and track number stay empty; the update forgets "not
+      found" and "no cover found" once, so these songs are searched in the next run.
 
 ## Release 3: preparation (2026-12-08, `docs/release-checklist.md`)
 
@@ -173,7 +181,7 @@ is written here as it is done.
          real songs before the release: tags like "Song - Single" or "Album (Deluxe)", which
          MusicBrainz writes without the addition, now get no year and no cover either.
          **Owner, 2026-12-08:** "Das mit dem Cover müssen wir noch anpassen, alle sollen ein Cover
-         bekommen." Open as cover-5, for release 4. To settle in the spec: where the cover comes
+         bekommen." Done (cover-5, 2026-12-08). To settle in the spec: where the cover comes
          from when no release has the album's name, and what happens to songs known only from
          samplers, which get none today either. Year and track number were not part of the remark.
       11. The song view keeps the colours of the old cover after a new one was written.

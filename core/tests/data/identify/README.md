@@ -2,7 +2,9 @@
 
 Fetched on 2026-12-06 by `scripts/fetch_identify_fixtures.py`, as the services
 answered then; `cases.json` names each case, its clues and the query asked. `404` means the
-archive had no listing for that release.
+archive had no listing for that release. The cases with an album tag were fetched again on
+2026-12-08, when the album became an optional clause of the search (cover-5), and
+`blinding_lights_single` added.
 
 ## `fpcalc_probe.json`
 

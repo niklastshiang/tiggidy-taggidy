@@ -15,6 +15,9 @@ sealed interface CoverRecalled {
     /** The cover is good and right, or was written; [replaced] names a wrong one replaced. */
     data class Done(val replaced: String?) : CoverRecalled
 
+    /** The cover written is [release]'s, for want of one of the song's own album (rule 4). */
+    data class StandIn(val release: String) : CoverRecalled
+
     /** No cover found [misses] times, the last on [lastDay] (days since 1970-01-01). */
     data class NoneFound(val misses: UInt, val lastDay: Long) : CoverRecalled
 
@@ -54,6 +57,10 @@ class CoverMemory(private val db: QueueDatabase) {
                 row.put("outcome", DONE)
                 row.put("note", recalled.replaced)
             }
+            is CoverRecalled.StandIn -> {
+                row.put("outcome", STAND_IN)
+                row.put("note", recalled.release)
+            }
             is CoverRecalled.NoneFound -> {
                 row.put("outcome", NONE_FOUND)
                 row.put("misses", recalled.misses.toLong())
@@ -68,6 +75,19 @@ class CoverMemory(private val db: QueueDatabase) {
         }
         db.writableDatabase.insertWithOnConflict(TABLE, null, row, SQLiteDatabase.CONFLICT_REPLACE)
     }
+
+    /**
+     * The release whose cover stands in for [uri]'s own, null when none does. Asked of the album's
+     * other songs, whose files may have a newer stamp than their rows in the index: whatever the
+     * stamp, for a picture taken for a stand-in by mistake is only not spread.
+     */
+    fun standIn(uri: Uri): String? =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT note FROM $TABLE WHERE uri = ? AND outcome = ?",
+                arrayOf(uri.toString(), STAND_IN),
+            )
+            .use { if (it.moveToFirst()) it.getString(0) else null }
 
     /** The app's own write changed the file from [before] to [after]: the memory goes along. */
     fun follow(uri: Uri, before: FileStamp, after: FileStamp) {
@@ -94,6 +114,7 @@ class CoverMemory(private val db: QueueDatabase) {
     private fun Cursor.toRecalled(): CoverRecalled =
         when (getString(0)) {
             DONE -> CoverRecalled.Done(getString(1))
+            STAND_IN -> CoverRecalled.StandIn(getString(1).orEmpty())
             NONE_FOUND -> CoverRecalled.NoneFound(getLong(2).toUInt(), getLong(3))
             FROM_ANOTHER -> CoverRecalled.FromAnotherRelease(getString(1).orEmpty())
             KEPT -> CoverRecalled.KeptByOwner
@@ -104,6 +125,7 @@ class CoverMemory(private val db: QueueDatabase) {
         const val TABLE = "cover"
         const val SAME_FILE = "size = ? AND date_modified = ? AND generation_modified = ?"
         const val DONE = "done"
+        const val STAND_IN = "stand_in"
         const val NONE_FOUND = "none_found"
         const val FROM_ANOTHER = "from_another"
         const val KEPT = "kept"

@@ -5,6 +5,8 @@ import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.Release
 import ng.tshia.tiggidytaggidy.core.Via
+import ng.tshia.tiggidytaggidy.cover.CoverMemory
+import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import org.junit.After
@@ -130,5 +132,30 @@ class IdentityMemoryTest {
         }
         memory.remember(uri(1), stamp, Recalled.Found(identity))
         assertEquals(Recalled.Found(identity), memory.recall(uri(1), stamp))
+    }
+
+    @Test
+    fun theUpgradeToVersionFourteenForgetsOnlyWhatIsNowSearchedInAnotherWay() {
+        val unsure = Recalled.Unsure("the sound and the tags name different recordings")
+        memory.remember(uri(1), stamp, Recalled.Found(identity))
+        memory.remember(uri(2), stamp, Recalled.Found(identity.copy(release = null)))
+        memory.remember(uri(3), stamp, Recalled.NotFound(3u, 20_000))
+        memory.remember(uri(4), stamp, unsure)
+        val covers = CoverMemory(db)
+        covers.remember(uri(1), stamp, CoverRecalled.KeptByOwner)
+        covers.remember(uri(2), stamp, CoverRecalled.NoneFound(2u, 20_000))
+        covers.remember(uri(3), stamp, CoverRecalled.Done("Hits (1999)"))
+        db.writableDatabase.version = 13
+        db.close()
+        db = QueueDatabase(context, name)
+        memory = IdentityMemory(db)
+        assertEquals(
+            listOf(Recalled.Found(identity), Recalled.New, Recalled.New, unsure),
+            (1..4).map { memory.recall(uri(it), stamp) },
+        )
+        assertEquals(
+            listOf(CoverRecalled.KeptByOwner, CoverRecalled.New, CoverRecalled.Done("Hits (1999)")),
+            (1..3).map { CoverMemory(db).recall(uri(it), stamp) },
+        )
     }
 }

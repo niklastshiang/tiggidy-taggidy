@@ -3,7 +3,7 @@
 
 use tiggidy_core::cover::{
     AlbumCover, Comparison, CoverFacts, CoverStep, Fetched, OtherCover, Picture, ReleaseRef,
-    parse_listing, plan,
+    StandIn, parse_listing, plan,
 };
 
 const STEP: u32 = 600;
@@ -31,6 +31,7 @@ fn facts(current: Option<Picture>) -> CoverFacts {
         min_side: STEP,
         kept_by_owner: false,
         release: None,
+        stand_ins: Vec::new(),
         album: Vec::new(),
         comparison: None,
         fetched: None,
@@ -67,8 +68,33 @@ fn album(covers: &[(&str, &str, u32)]) -> Vec<AlbumCover> {
             song: (*song).to_owned(),
             sha256: (*sha).to_owned(),
             picture: square(*side),
+            stand_in: false,
         })
         .collect()
+}
+
+/// A song recognised without a release; its cover releases and which is the same album.
+fn without_release(current: Option<Picture>, releases: &[(&str, bool)]) -> CoverFacts {
+    CoverFacts {
+        stand_ins: releases
+            .iter()
+            .map(|(group, same_album)| StandIn {
+                release: ReleaseRef {
+                    group_id: (*group).to_owned(),
+                    release_id: format!("r-{group}"),
+                },
+                same_album: *same_album,
+            })
+            .collect(),
+        ..facts(current)
+    }
+}
+
+fn fetch(group: &str) -> CoverStep {
+    CoverStep::Fetch {
+        group_id: group.to_owned(),
+        release_id: format!("r-{group}"),
+    }
 }
 
 const MINE: u64 = 0xAAAA_0000_0000_0000;
@@ -205,6 +231,68 @@ fn a_recognised_song_without_a_cover_fetches_from_the_archive() {
             release_id: "release".to_owned()
         }
     );
+}
+
+#[test]
+fn a_song_without_a_release_and_without_a_cover_fetches_its_first_stand_in() {
+    let mut song = without_release(None, &[("own", false), ("hits", false)]);
+    assert_eq!(plan(&song), fetch("own"));
+    song.fetched = Some(Fetched::Picture {
+        picture: square(1200),
+    });
+    assert_eq!(plan(&song), CoverStep::UseFetched);
+}
+
+#[test]
+fn a_small_cover_gives_way_to_the_same_albums_only() {
+    let small = Some(square(300));
+    assert!(matches!(
+        plan(&without_release(small, &[("own", false)])),
+        CoverStep::NothingToDo { .. }
+    ));
+    let same = without_release(small, &[("lp", true), ("own", false)]);
+    assert_eq!(plan(&same), fetch("lp"));
+}
+
+#[test]
+fn a_good_cover_stays_whatever_the_stand_ins_are() {
+    let song = without_release(Some(square(1000)), &[("lp", true), ("own", false)]);
+    assert_eq!(plan(&song), CoverStep::Keep);
+}
+
+#[test]
+fn the_albums_stand_in_is_taken_only_by_a_song_without_a_cover() {
+    let mut song = facts(None);
+    song.album = album(&[("a", "sha1", 1000)]);
+    song.album[0].stand_in = true;
+    assert_eq!(
+        plan(&song),
+        CoverStep::TakeFromAlbum {
+            from: "a".to_owned()
+        }
+    );
+    let small = CoverFacts {
+        album: song.album,
+        ..facts(Some(square(300)))
+    };
+    assert!(matches!(plan(&small), CoverStep::NothingToDo { .. }));
+}
+
+#[test]
+fn an_albums_own_cover_comes_before_a_stand_in() {
+    let mut song = facts(None);
+    song.album = album(&[("a", "sha1", 1000), ("b", "sha2", 1000)]);
+    song.album[0].stand_in = true;
+    assert_eq!(
+        plan(&song),
+        CoverStep::TakeFromAlbum {
+            from: "b".to_owned()
+        }
+    );
+    // Own covers that differ: the archive decides, not the stand-in.
+    song.album.extend(album(&[("c", "sha3", 1000)]));
+    song.stand_ins = without_release(None, &[("own", false)]).stand_ins;
+    assert_eq!(plan(&song), fetch("own"));
 }
 
 #[test]

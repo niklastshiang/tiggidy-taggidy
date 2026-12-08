@@ -2,7 +2,8 @@
 //! searched again, and an identity as text and back.
 
 use tiggidy_core::identify::{
-    Identity, OtherGroup, Release, Via, identity_from_json, identity_to_json, search_again,
+    CoverRelease, Identity, OtherGroup, Release, Via, identity_from_json, identity_to_json,
+    search_again,
 };
 
 #[test]
@@ -34,6 +35,7 @@ fn full() -> Identity {
             year: None,
             compilation: true,
         }],
+        cover_releases: Vec::new(),
     }
 }
 
@@ -52,6 +54,14 @@ fn an_identity_without_a_release_comes_back_too() {
         release: None,
         via: Via::Text,
         other_groups: Vec::new(),
+        cover_releases: vec![CoverRelease {
+            id: "y".to_owned(),
+            group_id: "h".to_owned(),
+            title: "Hits".to_owned(),
+            year: Some(1999),
+            same_album: true,
+            compilation: true,
+        }],
         ..full()
     };
     assert_eq!(
@@ -66,6 +76,13 @@ fn an_identity_without_a_release_comes_back_too() {
         identity_from_json(&identity_to_json(&fingerprint)),
         Some(fingerprint)
     );
+}
+
+#[test]
+fn an_identity_kept_by_release_3_is_read_without_cover_releases() {
+    let text = identity_to_json(&full()).replace(r#""cover_releases":[],"#, "");
+    assert!(!text.contains("cover_releases"));
+    assert_eq!(identity_from_json(&text), Some(full()));
 }
 
 #[test]

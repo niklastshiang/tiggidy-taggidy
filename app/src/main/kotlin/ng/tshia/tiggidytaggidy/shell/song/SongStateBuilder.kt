@@ -138,6 +138,7 @@ class SongStateBuilder(
             when (val recalled = cover(row.uri, row.stamp)) {
                 is CoverRecalled.Done -> recalled.replaced?.let { SongFact.CoverReplaced(it) }
                 is CoverRecalled.FromAnotherRelease -> SongFact.CoverFromAnother(recalled.release)
+                is CoverRecalled.StandIn -> SongFact.CoverStandIn(recalled.release)
                 else -> null
             }
         return listOfNotNull(recognition, coverFact)

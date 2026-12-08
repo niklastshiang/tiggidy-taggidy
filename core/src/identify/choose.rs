@@ -3,8 +3,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::answer::{FoundRelease, Heard, Recording};
-use super::text::{artist_names, normalise};
-use super::{Choice, Identity, OtherGroup, Release, SongClues, TOLERANCE_MS, Via, search_terms};
+use super::text::{artist_names, normalise, without_addition};
+use super::{
+    Choice, CoverRelease, Identity, OtherGroup, Release, SongClues, TOLERANCE_MS, Via, search_terms,
+};
 
 /// The choice among the recordings a text search found.
 ///
@@ -14,7 +16,7 @@ use super::{Choice, Identity, OtherGroup, Release, SongClues, TOLERANCE_MS, Via,
 #[must_use]
 pub fn choose(clues: &SongClues, recordings: &[Recording]) -> Choice {
     match passing(clues, recordings) {
-        Passed::Some(passing) => matched(&passing, wanted_album(clues).as_deref(), Via::Text),
+        Passed::Some(passing) => matched(&passing, clues, Via::Text),
         Passed::Close => Choice::Unsure {
             reason: "a recording matches only without the version in brackets".to_owned(),
         },
@@ -42,7 +44,6 @@ pub fn choose_heard(
 ) -> Choice {
     let counted = counted(clues, heard);
     let text = recordings.map_or(Passed::None, |recordings| passing(clues, recordings));
-    let album = wanted_album(clues);
     match (counted.is_empty(), text) {
         (true, _) => recordings.map_or(Choice::NotFound, |recordings| choose(clues, recordings)),
         (false, Passed::Some(passing)) => {
@@ -55,11 +56,11 @@ pub fn choose_heard(
                     reason: "the sound and the tags name different recordings".to_owned(),
                 }
             } else {
-                matched(&both, album.as_deref(), Via::Both)
+                matched(&both, clues, Via::Both)
             }
         }
         (false, _) => match most_reported(&counted) {
-            Some(recordings) => matched(&recordings, album.as_deref(), Via::Fingerprint),
+            Some(recordings) => matched(&recordings, clues, Via::Fingerprint),
             None => Choice::Unsure {
                 reason: "the sound is known under several titles or artists".to_owned(),
             },
@@ -195,10 +196,15 @@ fn passing<'a>(clues: &SongClues, recordings: &'a [Recording]) -> Passed<'a> {
 
 /// The match among `passing` (not empty): the release by rule 3 and the recording that carries
 /// it, or the first without a release.
-fn matched(passing: &[&Recording], album: Option<&str>, via: Via) -> Choice {
-    let (recording, release) = match pick_release(passing, album) {
+fn matched(passing: &[&Recording], clues: &SongClues, via: Via) -> Choice {
+    let pool = release_pool(passing);
+    let (recording, release) = match pick_release(&pool, wanted_album(clues).as_deref()) {
         Some((recording, release)) => (recording, Some(release)),
         None => (passing[0], None),
+    };
+    let cover_releases = match release {
+        Some(_) => Vec::new(),
+        None => cover_releases(&pool, clues),
     };
     Choice::Match {
         identity: Identity {
@@ -214,6 +220,7 @@ fn matched(passing: &[&Recording], album: Option<&str>, via: Via) -> Choice {
             }),
             via,
             other_groups: other_groups(passing, release.map(|r| r.group_id.as_str())),
+            cover_releases,
         },
     }
 }
@@ -254,12 +261,12 @@ impl Wanted {
     }
 }
 
-/// Rule 3 over the releases of every passing recording.
-fn pick_release<'a>(
-    passing: &[&'a Recording],
-    album: Option<&str>,
-) -> Option<(&'a Recording, &'a FoundRelease)> {
-    let pool: Vec<(&Recording, &FoundRelease)> = passing
+/// A release with the recording that carries it.
+type Carried<'a> = (&'a Recording, &'a FoundRelease);
+
+/// The releases of every passing recording, the official ones only when there are any.
+fn release_pool<'a>(passing: &[&'a Recording]) -> Vec<Carried<'a>> {
+    let mut pool: Vec<Carried> = passing
         .iter()
         .flat_map(|recording| {
             recording
@@ -268,31 +275,76 @@ fn pick_release<'a>(
                 .map(move |release| (*recording, release))
         })
         .collect();
-    let any_official = pool.iter().any(|(_, release)| release.official);
-    let pool: Vec<(usize, &Recording, &FoundRelease)> = pool
-        .into_iter()
-        .filter(|(_, release)| release.official || !any_official)
-        .enumerate()
-        .map(|(order, (recording, release))| (order, recording, release))
-        .collect();
-    let earliest = |keep: &dyn Fn(&Recording, &FoundRelease) -> bool| {
-        pool.iter()
-            .filter(|(_, recording, release)| keep(recording, release))
-            .min_by_key(|(order, _, release)| (date_key(release), *order))
-            .map(|(_, recording, release)| (*recording, *release))
-    };
-    let plain = |release: &FoundRelease, kind: &str| {
-        release.primary_type.as_deref() == Some(kind) && release.secondary_types.is_empty()
-    };
-    if let Some(album) = album {
-        // Another album's year, track number and cover are not the song's.
-        return earliest(&|_, release| normalise(&release.title) == album);
+    if pool.iter().any(|(_, release)| release.official) {
+        pool.retain(|(_, release)| release.official);
     }
-    earliest(&|recording, release| own(recording, release) && plain(release, "Album"))
-        .or_else(|| earliest(&|recording, release| own(recording, release) && plain(release, "EP")))
-        .or_else(|| {
-            earliest(&|recording, release| own(recording, release) && plain(release, "Single"))
+    pool
+}
+
+/// The earliest release of `pool` that `keep` takes, the first of several alike.
+fn earliest<'a>(
+    pool: &[Carried<'a>],
+    keep: impl Fn(&Recording, &FoundRelease) -> bool,
+) -> Option<Carried<'a>> {
+    pool.iter()
+        .filter(|(recording, release)| keep(recording, release))
+        .min_by_key(|(_, release)| date_key(release))
+        .copied()
+}
+
+/// Rule 3: the release the album tag names, or without a tag the artist's own.
+fn pick_release<'a>(pool: &[Carried<'a>], album: Option<&str>) -> Option<Carried<'a>> {
+    match album {
+        // Another album's year and track number are not the song's.
+        Some(album) => earliest(pool, |_, release| normalise(&release.title) == album),
+        None => own_release(pool),
+    }
+}
+
+/// The artist's earliest plain album, else EP, else single.
+fn own_release<'a>(pool: &[Carried<'a>]) -> Option<Carried<'a>> {
+    ["Album", "EP", "Single"].iter().find_map(|kind| {
+        earliest(pool, |recording, release| {
+            own(recording, release)
+                && release.primary_type.as_deref() == Some(kind)
+                && release.secondary_types.is_empty()
         })
+    })
+}
+
+/// Rule 3, "Cover releases": where the cover of a song without a release comes from, the best
+/// first, each release group once.
+fn cover_releases(pool: &[Carried], clues: &SongClues) -> Vec<CoverRelease> {
+    let pool: Vec<Carried> = pool
+        .iter()
+        .filter(|(_, release)| !release.group_id.is_empty())
+        .copied()
+        .collect();
+    let name = |album: &str| normalise(without_addition(album));
+    let same = clues
+        .album
+        .as_deref()
+        .map(name)
+        .filter(|album| !album.is_empty())
+        .and_then(|album| earliest(&pool, |_, release| name(&release.title) == album));
+    let any = earliest(&pool, own).or_else(|| earliest(&pool, |_, _| true));
+    let mut found: Vec<CoverRelease> = Vec::new();
+    for (release, same_album) in [(same, true), (own_release(&pool), false), (any, false)] {
+        let Some((recording, release)) = release else {
+            continue;
+        };
+        if found.iter().all(|f| f.group_id != release.group_id) {
+            found.push(CoverRelease {
+                id: release.id.clone(),
+                group_id: release.group_id.clone(),
+                title: release.title.clone(),
+                year: release.year,
+                same_album,
+                compilation: compilation(recording, release),
+            });
+        }
+    }
+    found
 }
 
 /// How many other release groups are listed for the cover comparison.
@@ -314,14 +366,18 @@ fn other_groups(passing: &[&Recording], chosen: Option<&str>) -> Vec<OtherGroup>
                 id: release.group_id.clone(),
                 title: release.title.clone(),
                 year: release.year,
-                compilation: release.secondary_types.iter().any(|t| t == "Compilation")
-                    || !own(recording, release),
+                compilation: compilation(recording, release),
             });
         }
     }
     groups.sort_by_key(|group| !group.compilation);
     groups.truncate(OTHER_GROUPS);
     groups
+}
+
+/// A compilation by its type, or by a credit to someone else.
+fn compilation(recording: &Recording, release: &FoundRelease) -> bool {
+    release.secondary_types.iter().any(|t| t == "Compilation") || !own(recording, release)
 }
 
 /// A release credited to (one of) the recording's artists.

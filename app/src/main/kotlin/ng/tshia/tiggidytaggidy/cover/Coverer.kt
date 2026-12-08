@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.cover
 
 import android.net.Uri
+import androidx.core.net.toUri
 import java.security.MessageDigest
 import ng.tshia.tiggidytaggidy.core.AlbumCover
 import ng.tshia.tiggidytaggidy.core.Comparison
@@ -10,14 +11,19 @@ import ng.tshia.tiggidytaggidy.core.Fetched
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.OtherCover
 import ng.tshia.tiggidytaggidy.core.ReleaseRef
+import ng.tshia.tiggidytaggidy.core.StandIn
 import ng.tshia.tiggidytaggidy.core.fetchAgain
 import ng.tshia.tiggidytaggidy.core.plan
 import ng.tshia.tiggidytaggidy.library.FileStamp
 
 /** What working on a song's cover came to. */
 sealed interface CoverResult {
-    /** Write [bytes] as the song's cover; [replaced] names the release of a wrong cover. */
-    class Write(val bytes: ByteArray, val replaced: String?) : CoverResult
+    /**
+     * Write [bytes] as the song's cover; [replaced] names the release of a wrong cover, [standIn]
+     * the release the picture is from when that is not the song's album.
+     */
+    class Write(val bytes: ByteArray, val replaced: String?, val standIn: String? = null) :
+        CoverResult
 
     /** Nothing to write, for [reason]. */
     data class Nothing(val reason: String) : CoverResult
@@ -83,11 +89,16 @@ class Coverer(
                 minSide = minSide(),
                 keptByOwner = false,
                 release = identity?.release?.let { ReleaseRef(it.groupId, it.id) },
+                standIns =
+                    identity?.coverReleases.orEmpty().map {
+                        StandIn(ReleaseRef(it.groupId, it.id), it.sameAlbum)
+                    },
                 album = albumCovers.map { it.first },
                 comparison = null,
                 fetched = null,
             )
         var fetched: ByteArray? = null
+        var standIn: String? = null
         repeat(MAX_STEPS) {
             when (val step = plan(facts)) {
                 CoverStep.Keep -> return done(uri, stamp, "the cover is good")
@@ -105,7 +116,7 @@ class Coverer(
                         Pictures.prepared(bytes)
                             ?: bytes.takeIf(Pictures::isWritable)
                             ?: return done(uri, stamp, "the album's cover cannot be written")
-                    return write(uri, current, writable, null)
+                    return write(uri, current, writable, null, memory.standIn(step.from.toUri()))
                 }
                 is CoverStep.Compare -> {
                     val right =
@@ -128,21 +139,34 @@ class Coverer(
                     facts = facts.copy(comparison = Comparison(right, others))
                 }
                 is CoverStep.Fetch -> {
-                    when (val front = archive.front(step.groupId, step.releaseId)) {
-                        is FrontResult.Found -> {
-                            fetched = Pictures.prepared(front.bytes)
-                            val picture = fetched?.let(Pictures::facts)
-                            facts =
+                    fetched =
+                        when (val front = archive.front(step.groupId, step.releaseId)) {
+                            is FrontResult.Found -> Pictures.prepared(front.bytes)
+                            FrontResult.NoneThere -> null
+                            is FrontResult.TryLater -> return CoverResult.TryLater(front.reason)
+                        }
+                    val picture = fetched?.let(Pictures::facts)
+                    facts =
+                        when {
+                            picture != null -> facts.copy(fetched = Fetched.Picture(picture))
+                            facts.release != null -> facts.copy(fetched = Fetched.NoneThere)
+                            // The next release the cover may come from is asked.
+                            else ->
                                 facts.copy(
-                                    fetched =
-                                        picture?.let { Fetched.Picture(it) } ?: Fetched.NoneThere,
+                                    standIns =
+                                        facts.standIns.filter {
+                                            it.release.groupId != step.groupId
+                                        },
                                 )
                         }
-                        FrontResult.NoneThere -> facts = facts.copy(fetched = Fetched.NoneThere)
-                        is FrontResult.TryLater -> return CoverResult.TryLater(front.reason)
-                    }
+                    standIn =
+                        identity
+                            ?.coverReleases
+                            ?.firstOrNull { it.groupId == step.groupId && !it.sameAlbum }
+                            ?.let { r -> r.year?.let { "${r.title} ($it)" } ?: r.title }
                 }
-                CoverStep.UseFetched -> return write(uri, current, checkNotNull(fetched), null)
+                CoverStep.UseFetched ->
+                    return write(uri, current, checkNotNull(fetched), null, standIn)
                 is CoverStep.ReplaceWrong ->
                     when (val front = archive.front(step.groupId, step.releaseId)) {
                         is FrontResult.Found -> {
@@ -168,7 +192,8 @@ class Coverer(
     private fun albumCover(song: Uri): Pair<AlbumCover, ByteArray>? {
         val bytes = readCover(song) ?: return null
         val picture = Pictures.facts(bytes) ?: return null
-        return AlbumCover(song.toString(), sha256(bytes), picture) to bytes
+        val standIn = memory.standIn(song) != null
+        return AlbumCover(song.toString(), sha256(bytes), picture, standIn) to bytes
     }
 
     private fun write(
@@ -176,9 +201,10 @@ class Coverer(
         current: ByteArray?,
         bytes: ByteArray,
         replaced: String?,
+        standIn: String? = null,
     ): CoverResult {
         before.keep(uri, current)
-        return CoverResult.Write(bytes, replaced)
+        return CoverResult.Write(bytes, replaced, standIn)
     }
 
     private fun done(uri: Uri, stamp: FileStamp, reason: String): CoverResult {
@@ -195,7 +221,7 @@ class Coverer(
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
     private companion object {
-        /** `plan` decides in at most three steps (compare, fetch, then the answer). */
+        /** `plan` decides in at most four steps (three releases fetched, then the answer). */
         const val MAX_STEPS = 6
     }
 }

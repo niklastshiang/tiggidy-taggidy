@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.cover
 
 import android.net.Uri
+import ng.tshia.tiggidytaggidy.core.CoverRelease
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.OtherGroup
 import ng.tshia.tiggidytaggidy.core.Release
@@ -161,7 +162,27 @@ class CoverCandidatesTest {
     }
 
     @Test
-    fun atMostTwelveComeFromTheArchive() {
+    fun withoutAReleaseTheGroupsTheJobTakesACoverFromComeFirstAndOnce() {
+        val releases =
+            listOf(
+                CoverRelease("a", "album", "Dirty Wings", 2007u, true, false),
+                CoverRelease("b", "sampler", "Free Music Sampler Vol. 2", 2011u, false, true),
+            )
+        identity = Recalled.Found(gravity.copy(release = null, coverReleases = releases))
+        listOf("album", "sampler", "single").forEachIndexed { i, group ->
+            previews["release-group/$group"] = FrontResult.Found(picture(3 + i))
+        }
+        val archived = load().list.filterIsInstance<Candidate.FromArchive>()
+        assertEquals(
+            listOf("release-group/album", "release-group/sampler", "release-group/single"),
+            archived.map { it.path },
+        )
+        assertEquals(listOf(false, true, false), archived.map { it.compilation })
+        assertEquals(archived.map { it.path }, asked)
+    }
+
+    @Test
+    fun atMostEightComeFromTheArchive() {
         val many = (1..20).map { OtherGroup("g$it", "Album $it", null, false) }
         identity = Recalled.Found(gravity.copy(otherGroups = many))
         previews["release-group/group"] = FrontResult.Found(picture(30))
@@ -170,7 +191,7 @@ class CoverCandidatesTest {
             previews["release-group/${g.id}"] = FrontResult.Found(picture(40 + i))
         }
         val archived = load().list.filterIsInstance<Candidate.FromArchive>()
-        assertEquals(12, archived.size)
-        assertEquals(12, asked.size)
+        assertEquals(8, archived.size)
+        assertEquals(8, asked.size)
     }
 }

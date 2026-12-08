@@ -16,7 +16,9 @@ import android.database.sqlite.SQLiteOpenHelper
  * file before and after the write, null in rows of older versions, version 11 (identify-8, cover-4)
  * the `identity` and `cover` tables: what `identify` found and `cover` did per song and file,
  * version 12 (app-shell-48) the `explicit` column of `song_index`, version 13 (tempo-3) the `tempo`
- * table: what was measured per song and file, and the value the owner chose.
+ * table: what was measured per song and file, and the value the owner chose, version 14 (cover-5)
+ * no column: it forgets the songs not found, recognised without a release or left without a cover,
+ * which are now searched and given a cover in another way.
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -86,6 +88,13 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
             db.execSQL("ALTER TABLE song_index ADD COLUMN explicit INTEGER NOT NULL DEFAULT 0")
         }
         if (oldVersion < 13) createTempo(db)
+        if (oldVersion in 11..13) {
+            db.execSQL(
+                "DELETE FROM identity WHERE outcome = 'not_found' " +
+                    "OR (outcome = 'found' AND identity LIKE '%\"release\":null%')",
+            )
+            db.execSQL("DELETE FROM cover WHERE outcome = 'none_found'")
+        }
     }
 
     /**
@@ -112,8 +121,9 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
 
     /**
      * What `cover` did per song, for the file as it was (SPEC-cover rule 11): `outcome` is `done`
-     * (`note`: the release of a wrong cover replaced), `none_found` (`misses`, `last_day`),
-     * `from_another` (`note`: that release) or `kept` (the owner chose the cover).
+     * (`note`: the release of a wrong cover replaced), `stand_in` (`note`: the release the cover is
+     * from), `none_found` (`misses`, `last_day`), `from_another` (`note`: that release) or `kept`
+     * (the owner chose the cover).
      */
     private fun createCover(db: SQLiteDatabase) {
         db.execSQL(
@@ -294,7 +304,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 13
+        private const val VERSION = 14
 
         @Volatile private var shared: QueueDatabase? = null
 

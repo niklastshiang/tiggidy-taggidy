@@ -106,12 +106,12 @@ before phase 5, and nothing else waits for it.
       lyrics (SPEC-lyrics, "Lookup"). Size: S
 - [x] identify-12: an album tag no release has gives the song no release (SPEC-identify 3). Size: S
 - [ ] `lofty` 0.26.0 (ADR 0003), its own commit, with the checks over real files. Size: M
-- [ ] cover-5: every song gets a cover, also one whose album tag no release has ("Song - Single",
+- [x] cover-5: every song gets a cover, also one whose album tag no release has ("Song - Single",
       "Album (Deluxe)"); the way there goes into SPEC-cover 4 first. Size: M
 - [ ] tempo-4: a range in the BPM field ("120-130") is replaced by the measured whole number
       (SPEC-tempo 2). Size: S
-- [ ] `a65f0fe` took in release 3 but is no merge commit: its second parent, `4e95937` (`main`), was
-      lost. Record it before the merge to `main`. Size: S
+- [x] `a65f0fe` took in release 3 but is no merge commit: its second parent, `4e95937` (`main`), was
+      lost. Recorded by 865d62b before the merge to `main`. Size: S
 
 ### Checkpoint: Complete
 - [ ] Real files (CLAUDE.md, "Files from elsewhere"): the three new writes and their undo over the

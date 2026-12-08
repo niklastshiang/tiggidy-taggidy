@@ -142,6 +142,8 @@ class SongFactsTest {
             SongFact.CoverFromAnother("Free Music Sampler Vol. 2 (2011)"),
             state().facts.last(),
         )
+        cover = CoverRecalled.StandIn("Dirty Wings (2007)")
+        assertEquals(SongFact.CoverStandIn("Dirty Wings (2007)"), state().facts.last())
         // A cover found where there was none, or kept by the owner, needs no line.
         for (quiet in listOf(CoverRecalled.Done(null), CoverRecalled.KeptByOwner)) {
             cover = quiet
@@ -194,7 +196,14 @@ class SongFactsTest {
         compose
             .onNodeWithText("The archive has no cover for this song’s release, so this one stays.")
             .assertExists()
-        show(SongFact.Recognised(Via.BOTH, "Gravity · Josh Woodward"))
+        show(
+            SongFact.Recognised(Via.BOTH, "Gravity · Josh Woodward"),
+            SongFact.CoverStandIn("Dirty Wings (2007)"),
+        )
+        compose.onNodeWithText("Cover from Dirty Wings (2007)").assertExists()
+        compose
+            .onNodeWithText("This song’s own album was not found, so the app took this cover.")
+            .assertExists()
         compose.onNodeWithText("Recognised by its sound and its tags").assertExists()
     }
 

@@ -139,12 +139,15 @@ class TempoStepTest {
         val basic = BasicTags(null, null, "LP", null, null)
         val album = listOf(TestRows.uri(2))
         val cover = byteArrayOf(1)
-        others.pending = PendingExtras { ExtrasFound.Write(basic, cover, "Hits", album) }
+        others.pending = PendingExtras {
+            ExtrasFound.Write(basic, cover, "Hits", album, null, "LP")
+        }
         val found = find() as ExtrasFound.Write
         assertEquals(98u, found.bpm)
         assertEquals(basic, found.basic)
         assertSame(cover, found.cover)
         assertEquals("Hits", found.replaced)
+        assertEquals("LP", found.standIn)
         assertEquals(album, found.album)
     }
 

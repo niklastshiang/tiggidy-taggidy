@@ -127,7 +127,13 @@ class TagsAndCover(
                 null
             }
         if (basic == null && cover == null) return ExtrasFound.Nothing
-        return ExtrasFound.Write(basic, cover?.bytes, cover?.replaced, album)
+        return ExtrasFound.Write(
+            basic,
+            cover?.bytes,
+            cover?.replaced,
+            album,
+            standIn = cover?.standIn,
+        )
     }
 
     /** The album's other songs, by the tags the song will have after its write. */
@@ -156,13 +162,20 @@ class TagsAndCover(
             covers.follow(song.uri, before, after)
         }
         if (found?.cover == null) return
-        if (after != null) covers.remember(song.uri, after, CoverRecalled.Done(found.replaced))
+        if (after != null) {
+            val recalled =
+                found.standIn?.let { CoverRecalled.StandIn(it) }
+                    ?: CoverRecalled.Done(found.replaced)
+            covers.remember(song.uri, after, recalled)
+        }
         // A cover that is not good itself (not square, too small) is none the album's other songs
         // could take: queued again, each would send all the others round once more.
         if (pictureOf(found.cover)?.let { isGood(it, minSide()) } != true) return
         for (other in found.album) {
             val row = indexed(other) ?: continue
             if (hasGoodCover(row)) continue
+            // A stand-in is only for songs without a cover: the others would go round for nothing.
+            if (found.standIn != null && row.cover != null) continue
             // A cover the owner chose stays theirs (SPEC-cover 13).
             if (covers.recall(other, row.stamp) == CoverRecalled.KeptByOwner) continue
             covers.forget(other)

@@ -1,6 +1,6 @@
 //! SPEC-identify rules 1 and 2: what a song is searched by, and how titles and artists compare.
 
-use tiggidy_core::identify::text::{artist_names, normalise, split_file_name};
+use tiggidy_core::identify::text::{artist_names, normalise, split_file_name, without_addition};
 use tiggidy_core::identify::{SongClues, search_query};
 
 fn clues(title: Option<&str>, artist: Option<&str>, file_name: &str) -> SongClues {
@@ -229,11 +229,52 @@ fn a_duration_near_zero_does_not_go_below_zero() {
 }
 
 #[test]
+fn the_album_tag_ranks_the_answer_with_and_without_its_addition() {
+    let query = |album: &str| {
+        let mut c = clues(Some("Song"), Some("A"), "f.mp3");
+        c.album = Some(album.to_owned());
+        c.duration_ms = Some(200_000);
+        search_query(&c).expect("a query")
+    };
+    let required = r#"+recording:"Song" +artist:"A" +dur:[197000 TO 203000]"#;
+    assert_eq!(query("LP"), format!(r#"{required} release:"LP""#));
+    assert_eq!(
+        query("LP (Deluxe)"),
+        format!(r#"{required} release:"LP (Deluxe)" release:"LP""#)
+    );
+}
+
+#[test]
+fn an_albums_addition_is_dropped_and_another_albums_name_is_not() {
+    for (album, name) in [
+        ("Blinding Lights - Single", "Blinding Lights"),
+        ("Night Moves – EP", "Night Moves"),
+        ("Song [Single]", "Song"),
+        ("After Hours (Deluxe)", "After Hours"),
+        ("After Hours - Deluxe Edition", "After Hours"),
+        ("Abbey Road (Remastered)", "Abbey Road"),
+        ("LP (Deluxe Edition) [2011 Remaster]", "LP"),
+        ("LP (Deluxe (2011) Edition)", "LP"),
+        ("Album", "Album"),
+        ("Live at Home (Live)", "Live at Home (Live)"),
+        ("Greatest Hits (Volume 2)", "Greatest Hits (Volume 2)"),
+        ("Red (Taylor's Version)", "Red (Taylor's Version)"),
+        ("Solo - Piano", "Solo - Piano"),
+        ("Single", "Single"),
+        ("(Deluxe)", "(Deluxe)"),
+        ("Odd Deluxe)", "Odd Deluxe)"),
+        ("", ""),
+    ] {
+        assert_eq!(without_addition(album), name, "{album}");
+    }
+}
+
+#[test]
 fn the_queries_of_the_saved_answers_are_the_ones_the_app_asks() {
     let cases: serde_json::Value =
         serde_json::from_str(include_str!("data/identify/cases.json")).expect("cases.json parses");
     let cases = cases.as_object().expect("an object");
-    assert_eq!(cases.len(), 15);
+    assert_eq!(cases.len(), 16);
     for (name, case) in cases {
         let text = |key: &str| case[key].as_str().map(str::to_owned);
         let c = SongClues {

@@ -1,7 +1,7 @@
 //! Which recording and which release a song is (SPEC-identify rules 2 and 3, task identify-5),
 //! over the answers saved by identify-2 and over built ones.
 
-use tiggidy_core::identify::{Choice, Identity, SongClues, Via, identify_by_text};
+use tiggidy_core::identify::{Choice, CoverRelease, Identity, SongClues, Via, identify_by_text};
 
 fn case(name: &str) -> (SongClues, String) {
     let cases: serde_json::Value =
@@ -383,6 +383,112 @@ fn an_album_tag_no_release_has_gives_the_song_without_a_release() {
         panic!("a match");
     };
     assert_eq!((identity.title.as_str(), identity.release), ("Song", None));
+}
+
+/// The groups of the releases a picture may come from, and which is the same album.
+fn cover_releases(clues: &SongClues, body: &str) -> Vec<(String, bool)> {
+    let Ok(Choice::Match { identity }) = identify_by_text(clues, body) else {
+        panic!("a match");
+    };
+    assert_eq!(identity.release, None);
+    identity
+        .cover_releases
+        .into_iter()
+        .map(|release| (release.group_id, release.same_album))
+        .collect()
+}
+
+fn found(groups: &[(&str, bool)]) -> Vec<(String, bool)> {
+    groups
+        .iter()
+        .map(|(group, same)| ((*group).to_owned(), *same))
+        .collect()
+}
+
+const COMPILATION: &str = r#","secondary-types":["Compilation"]"#;
+
+#[test]
+fn without_a_release_the_cover_is_the_same_albums_then_the_own_albums_then_a_samplers() {
+    let releases = [
+        release("hits", "Hits", "1980", "Album", COMPILATION),
+        release("first", "First", "1990", "Album", ""),
+        release("lp", "LP - Deluxe Edition", "2001", "Album", ""),
+        release("lp0", "LP", "2000", "Album", ""),
+    ];
+    let body = answer(&[("Song", Some(200_000), &releases)]);
+    assert_eq!(
+        cover_releases(
+            &clues("Song", Some("LP (Remastered)"), Some(200_000)),
+            &body
+        ),
+        found(&[("g-lp0", true), ("g-first", false), ("g-hits", false)])
+    );
+    assert_eq!(
+        cover_releases(&clues("Song", Some("Mixtape"), Some(200_000)), &body),
+        found(&[("g-first", false), ("g-hits", false)])
+    );
+}
+
+#[test]
+fn a_song_tagged_as_a_single_gets_the_singles_cover() {
+    let identity = identity("blinding_lights_single");
+    assert_eq!(identity.release, None);
+    let first = &identity.cover_releases[0];
+    assert_eq!(
+        (first.title.as_str(), first.year),
+        ("Blinding Lights", Some(2019))
+    );
+    assert!(first.same_album);
+    assert_eq!(identity.cover_releases[1].title, "After Hours");
+}
+
+#[test]
+fn a_cover_release_carries_its_id_title_and_year() {
+    let releases = [release("x", "Song", "2019-11-29", "Single", "")];
+    let body = answer(&[("Song", Some(200_000), &releases)]);
+    let clues = clues("Song", Some("Song - Single"), Some(200_000));
+    let Ok(Choice::Match { identity }) = identify_by_text(&clues, &body) else {
+        panic!("a match");
+    };
+    // The same release group is named once, by its first place in the order.
+    assert_eq!(
+        identity.cover_releases,
+        [CoverRelease {
+            id: "x".to_owned(),
+            group_id: "g-x".to_owned(),
+            title: "Song".to_owned(),
+            year: Some(2019),
+            same_album: true,
+            compilation: false,
+        }]
+    );
+}
+
+#[test]
+fn a_song_only_on_samplers_takes_the_artists_best_of_before_an_earlier_sampler() {
+    let sampler = release("various", "Party", "1970", "Album", COMPILATION).replacen(
+        '{',
+        r#"{"artist-credit":[{"artist":{"id":"v"},"name":"Various Artists"}],"#,
+        1,
+    );
+    let best = release("best", "Best Of", "1999", "Album", COMPILATION);
+    let song = clues("Song", None, Some(200_000));
+    let both = answer(&[("Song", Some(200_000), &[sampler.clone(), best])]);
+    assert_eq!(cover_releases(&song, &both), found(&[("g-best", false)]));
+    let one = answer(&[("Song", Some(200_000), &[sampler])]);
+    assert_eq!(cover_releases(&song, &one), found(&[("g-various", false)]));
+}
+
+#[test]
+fn a_release_without_a_group_gives_no_cover_and_a_song_with_a_release_needs_none() {
+    let no_group = release("x", "Hits", "1990", "Album", COMPILATION).replace("g-x", "");
+    let song = clues("Song", None, Some(200_000));
+    let body = answer(&[("Song", Some(200_000), &[no_group])]);
+    assert_eq!(cover_releases(&song, &body), found(&[]));
+    assert_eq!(identity("bohemian_rhapsody").cover_releases, []);
+    let ghostbusters = identity("ghostbusters").cover_releases;
+    assert_eq!(ghostbusters.len(), 1);
+    assert!(ghostbusters[0].compilation);
 }
 
 #[test]

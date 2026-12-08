@@ -74,7 +74,10 @@ pub fn identify_by_text(clues: &SongClues, search_body: &str) -> Result<Choice, 
 pub enum Choice { Match { identity: Identity }, Unsure { reason: String }, NotFound }
 pub struct Identity { recording_id: String, title: String, artist: String,
                       release: Option<Release>, via: Via,
-                      other_groups: Vec<OtherGroup> }   // up to 5, compilations first (SPEC-cover 5)
+                      other_groups: Vec<OtherGroup>,    // up to 5, compilations first (SPEC-cover 5)
+                      cover_releases: Vec<CoverRelease> }   // up to 3, only without a release (rule 3)
+pub struct CoverRelease { id: String, group_id: String, title: String, year: Option<u16>,
+                          same_album: bool, compilation: bool }
 pub struct Release { id: String, group_id: String, title: String, year: Option<u16>,
                      track_number: Option<u32> }
 pub enum Via { Text, Fingerprint, Both }
@@ -96,8 +99,14 @@ class Identifier { fun identify(song, stamp, details, fingerprint): Identified }
 1. **What is searched by:** title and artist from the tags; when either is empty, the file name
    split at its first ` - ` (or an en or em dash) into artist and title (the file name without its extension and
    without a leading track number such as `03 ` or `03. `). With neither, no text search. The
-   album tag, when present, narrows the search (`release:`), and the duration (`dur:` ±3 s) when
+   album tag, when present, ranks the answer (`release:` as an optional clause, as the tag says it
+   and without its addition, rule 3), and the duration (`dur:` ±3 s) narrows it when
    the file has one. A file name alone is never written as a tag: only a match is.
+   (Changed on 2026-12-08, cover-5; until then the album was required. Asked that day: "Blinding
+   Lights - Single", "After Hours (Deluxe)" and "Abbey Road (Remastered)" gave no recording at all,
+   so such a song was not recognised without its sound. As an optional clause the same searches give
+   9 to 24 recordings, those on the album the tag names first, also for "Bleach (Deluxe)" among 63
+   recordings, of which one answer holds 25.)
 2. **When a recording counts as the song** (`choose`, all must hold):
    - its title equals the clue's title, compared normalised: lower case, `&` as `and`,
      punctuation and runs of spaces removed, a trailing `(feat. …)`, `[feat. …]`, `ft.`, `feat.`
@@ -123,8 +132,9 @@ class Identifier { fun identify(song, stamp, details, fingerprint): Identified }
    - when the song has an album tag, the release whose title equals it (normalised as above);
      several: the earliest; none: **no release** (as below): the year, the track number and the cover
      of another album do not belong to the album the tag names (review of release 3, finding 8;
-     owner, 2026-12-08. Until release 3: as if there were no album tag). The cover is to come all
-     the same (owner, later on 2026-12-08; cover-5, not built yet);
+     owner, 2026-12-08. Until release 3: as if there were no album tag). The cover comes all the
+     same (owner, later on 2026-12-08: "alle sollen ein Cover bekommen"), from the cover releases
+     below;
    - without an album tag, the earliest of the artist's own releases whose release group is an `Album` with no
      secondary type (not `Compilation`, `Soundtrack`, `Live`, `Remix`, `DJ-mix`,
      `Mixtape/Street`);
@@ -133,6 +143,17 @@ class Identifier { fun identify(song, stamp, details, fingerprint): Identified }
      gives title and artist, but no album, year, track number or cover, so that a sampler's
      name and picture never reach the song (the saved answers for "Ghostbusters" at 3:59 held
      only samplers).
+   **Cover releases** (cover-5, 2026-12-08): a match without a release names up to three releases
+   `cover` may take a picture from, each of another release group, in this order:
+   1. the earliest whose title is the album tag's once the additions of both are dropped: the same
+      album under another name (`same_album`). An addition is a last part in brackets or after a
+      dash that is "Single" or "EP", or has one of the words deluxe, edition, remaster, remastered,
+      expanded, anniversary, reissue, bonus, explicit. "(Live)", "(Volume 2)" and "(Taylor's
+      Version)" are none: they name another album;
+   2. the one that would be chosen without an album tag;
+   3. the earliest of the artist's own of any type (live, soundtrack, best of), else the earliest
+      of all, a sampler.
+   They give a picture only, never an album, a year or a track number.
    "Earliest" compares the year (a release without a date comes last), then the date, a date
    with only a year or a month counting as the end of it (so "1975-11-21" comes before "1975");
    then MusicBrainz's order. The track number is the position on the medium, which is right
@@ -197,6 +218,9 @@ class Identifier { fun identify(song, stamp, details, fingerprint): Identified }
    stamp `WriteOutcome.after` names, it does not start over), another app, the user (it starts
    over). A test shows that the app's own write of the basic tags does not make the song be
    identified again.
+   The update to release 4 (`QueueDatabase` version 14) forgets once what rules 1 and 3 now answer
+   differently: every "not found", every match without a release and `cover`'s "no cover found".
+   Those songs are due in the next run, not after 7 or 30 days.
    Every write of the app moves the memory: the job's, the alignment service's, the owner's on
    leaving, and an undo (pipeline-20, 2026-12-07, found on the phone: the undo and the service
    left it behind. A song whose wrong cover was just taken back read "not recognised" and had no

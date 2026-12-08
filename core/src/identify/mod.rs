@@ -55,21 +55,29 @@ pub struct SongClues {
 #[must_use]
 pub fn search_query(clues: &SongClues) -> Option<String> {
     let (title, artist) = search_terms(clues)?;
-    let mut parts = vec![
+    let mut required = vec![
         format!("recording:{}", phrase(&title)),
         format!("artist:{}", phrase(&artist)),
     ];
-    if let Some(album) = filled(clues.album.as_ref()) {
-        parts.push(format!("release:{}", phrase(&album)));
-    }
     if let Some(duration) = clues.duration_ms {
-        parts.push(format!(
+        required.push(format!(
             "dur:[{} TO {}]",
             duration.saturating_sub(TOLERANCE_MS),
             duration + TOLERANCE_MS
         ));
     }
-    Some(parts.join(" AND "))
+    let Some(album) = filled(clues.album.as_ref()) else {
+        return Some(required.join(" AND "));
+    };
+    // Optional clauses: the recordings on the album come first, and an album `MusicBrainz` does not
+    // know under this name hides none.
+    let mut parts: Vec<String> = required.iter().map(|part| format!("+{part}")).collect();
+    parts.push(format!("release:{}", phrase(&album)));
+    let name = text::without_addition(&album);
+    if name != album {
+        parts.push(format!("release:{}", phrase(name)));
+    }
+    Some(parts.join(" "))
 }
 
 /// Title and artist a song is searched by: its tags when both are filled, else its file name.
@@ -139,6 +147,26 @@ pub struct Identity {
     /// Up to five other release groups the song is on, compilations first: their fronts tell a
     /// cover from another release (SPEC-cover rule 5).
     pub other_groups: Vec<OtherGroup>,
+    /// Without a release: up to three releases the cover may come from, the best first (rule 3).
+    #[uniffi(default = [])]
+    pub cover_releases: Vec<CoverRelease>,
+}
+
+/// A release that gives a song without a release its cover, and nothing else.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct CoverRelease {
+    /// The `MusicBrainz` release id.
+    pub id: String,
+    /// Its release group's id.
+    pub group_id: String,
+    /// Its title.
+    pub title: String,
+    /// The year of its date.
+    pub year: Option<u16>,
+    /// The album the tag names, but for an addition such as "(Deluxe)".
+    pub same_album: bool,
+    /// A compilation, as in [`OtherGroup`].
+    pub compilation: bool,
 }
 
 /// A release group the song is on, other than the chosen one.

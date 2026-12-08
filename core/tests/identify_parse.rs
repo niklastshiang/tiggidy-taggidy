@@ -33,7 +33,7 @@ fn every_saved_answer_parses_with_all_its_recordings() {
     for (name, count) in [
         ("bohemian_rhapsody", 25),
         ("das_model", 7),
-        ("radio_sylvan_esso", 1),
+        ("radio_sylvan_esso", 5),
         ("full_do_they_know", 18),
         ("nothing", 0),
     ] {

@@ -101,6 +101,9 @@ sealed interface SongFact {
 
     /** The cover is one of another release, [release]; the archive has none for the right one. */
     data class CoverFromAnother(val release: String) : SongFact
+
+    /** The app took the cover of [release], for want of one of the song's own album. */
+    data class CoverStandIn(val release: String) : SongFact
 }
 
 /** The cover's size in pixels, as the tags report it. */

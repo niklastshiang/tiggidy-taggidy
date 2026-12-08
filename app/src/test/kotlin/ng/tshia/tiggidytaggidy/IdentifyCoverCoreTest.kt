@@ -77,6 +77,7 @@ class IdentifyCoverCoreTest {
                 minSide = 600u,
                 keptByOwner = false,
                 release = ReleaseRef("g", "x"),
+                standIns = emptyList(),
                 album = emptyList(),
                 comparison = null,
                 fetched = null,

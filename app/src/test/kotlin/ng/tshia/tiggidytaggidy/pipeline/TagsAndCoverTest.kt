@@ -11,6 +11,7 @@ import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.Choice
 import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.CoverInfo
+import ng.tshia.tiggidytaggidy.core.CoverRelease
 import ng.tshia.tiggidytaggidy.core.FileFacts
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.LyricsState
@@ -291,6 +292,29 @@ class TagsAndCoverTest {
         extras.written(song, stamp, after, found)
         assertEquals(listOf(bare.uri, small.uri), requeued)
         assertEquals(CoverRecalled.New, covers.recall(bare.uri, bare.stamp))
+    }
+
+    @Test
+    fun aStandInIsRememberedAsOneAndSendsOnlySongsWithoutACoverRoundAgain() {
+        val hits = CoverRelease("y", "hits", "Hits", 1999u, false, true)
+        val samplersOnly = identity.copy(release = null, coverReleases = listOf(hits))
+        searches += SearchResult.Answer(Choice.Match(samplersOnly))
+        fronts["hits"] = FrontResult.Found(front)
+        val bare = TestRows.complete(2).copy(cover = null)
+        val small = TestRows.complete(3).copy(cover = CoverInfo(300u, 300u, "image/jpeg"))
+        listOf(bare, small).forEach { index[it.uri] = it }
+        val found = find() as ExtrasFound.Write
+        assertEquals("Hits (1999)", found.standIn)
+        // Its picture only: no album, year or track number of the sampler.
+        assertNull(found.basic)
+        val album = listOf(bare.uri, small.uri)
+        val write = ExtrasFound.Write(null, found.cover, null, album, standIn = found.standIn)
+        extras.written(song, stamp, after, write)
+        assertEquals(CoverRecalled.StandIn("Hits (1999)"), covers.recall(song.uri, after))
+        assertEquals(listOf(bare.uri), requeued)
+        // The app's own write is no reason to work on the song again.
+        details = complete()
+        assertNull(find(after))
     }
 
     @Test

@@ -42,7 +42,8 @@ sealed interface ExtrasFound {
 
     /**
      * Write [basic], [cover] and the tempo [bpm] (each may be null); [replaced] names the release
-     * of a wrong cover; [album] are the album's other songs (SPEC-cover rule 4).
+     * of a wrong cover, [standIn] the release of a cover that is not the song's album's; [album]
+     * are the album's other songs (SPEC-cover rule 4).
      */
     class Write(
         val basic: BasicTags?,
@@ -50,6 +51,7 @@ sealed interface ExtrasFound {
         val replaced: String?,
         val album: List<Uri>,
         val bpm: UInt? = null,
+        val standIn: String? = null,
     ) : ExtrasFound
 
     /** No answer now; the run stops handing over songs. */

@@ -7,6 +7,7 @@ import android.net.Uri
 import java.io.ByteArrayOutputStream
 import java.io.File
 import kotlin.random.Random
+import ng.tshia.tiggidytaggidy.core.CoverRelease
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.OtherGroup
 import ng.tshia.tiggidytaggidy.core.Release
@@ -232,6 +233,62 @@ class CovererTest {
         archive.fronts["g"] = FrontResult.TryLater("HTTP 503")
         assertEquals(CoverResult.TryLater("HTTP 503"), work(null))
         assertEquals(CoverRecalled.New, memory.recall(song, stamp))
+    }
+
+    private fun from(group: String, sameAlbum: Boolean, year: UShort? = 1999u) =
+        CoverRelease("r-$group", group, "Title $group", year, sameAlbum, false)
+
+    private fun withoutRelease(vararg releases: CoverRelease) =
+        identity().copy(release = null, coverReleases = releases.toList())
+
+    @Test
+    fun aSongWithoutAReleaseTakesTheFirstCoverThereIsAndSaysWhereItIsFrom() {
+        val releases = withoutRelease(from("lp", true), from("own", false), from("hits", false))
+        val front = cover(1, 1200)
+        archive.fronts["hits"] = FrontResult.Found(front)
+        val last = work(null, releases) as CoverResult.Write
+        assertArrayEquals(front, last.bytes)
+        assertEquals("Title hits (1999)", last.standIn)
+        assertEquals(listOf("front lp", "front own", "front hits"), archive.asked)
+        // A picture that cannot be read is none.
+        archive.fronts["lp"] = FrontResult.Found(byteArrayOf(1, 2, 3))
+        archive.fronts["own"] = FrontResult.Found(front)
+        assertEquals("Title own (1999)", (work(null, releases) as CoverResult.Write).standIn)
+        val undated = withoutRelease(from("own", false, year = null))
+        assertEquals("Title own", (work(null, undated) as CoverResult.Write).standIn)
+    }
+
+    @Test
+    fun theSameAlbumUnderAnotherNameIsNoStandInAndReplacesASmallCover() {
+        archive.fronts["lp"] = FrontResult.Found(cover(1, 1200))
+        archive.fronts["own"] = FrontResult.Found(cover(2, 1200))
+        val same = withoutRelease(from("lp", true), from("own", false))
+        assertNull((work(null, same) as CoverResult.Write).standIn)
+        assertNull((work(cover(3, 300), same) as CoverResult.Write).standIn)
+        archive.asked.clear()
+        // A small cover may be the right one: another release's does not take its place.
+        assertTrue(work(cover(3, 300), withoutRelease(from("own", false))) is CoverResult.Nothing)
+        assertEquals(emptyList<String>(), archive.asked)
+    }
+
+    @Test
+    fun aSongWithoutAReleaseAndWithoutAnyCoverAtTheArchiveIsRememberedAsNoneFound() {
+        val none = withoutRelease(from("lp", true), from("own", false), from("hits", false))
+        assertTrue(work(null, none) is CoverResult.Nothing)
+        assertEquals(CoverRecalled.NoneFound(1u, 20_000), memory.recall(song, stamp))
+    }
+
+    @Test
+    fun theAlbumsStandInStaysOneInTheNextSongAndLeavesASmallCoverAlone() {
+        val standIn = cover(6, 1000)
+        covers[uri(2)] = standIn
+        // The stamp the index has may be older than the memory's.
+        memory.remember(uri(2), FileStamp(5, 5, 5), CoverRecalled.StandIn("Hits (1999)"))
+        val taken = work(null, identity = null, album = listOf(uri(2))) as CoverResult.Write
+        assertArrayEquals(standIn, taken.bytes)
+        assertEquals("Hits (1999)", taken.standIn)
+        val small = work(cover(3, 300), identity = null, album = listOf(uri(2)))
+        assertTrue(small is CoverResult.Nothing)
     }
 
     @Test

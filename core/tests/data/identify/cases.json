@@ -16,7 +16,7 @@
   "artist": "Queen",
   "album": "A Night at the Opera",
   "duration_ms": 354000,
-  "query": "recording:\"Bohemian Rhapsody\" AND artist:\"Queen\" AND release:\"A Night at the Opera\" AND dur:[351000 TO 357000]",
+  "query": "+recording:\"Bohemian Rhapsody\" +artist:\"Queen\" +dur:[351000 TO 357000] release:\"A Night at the Opera\"",
   "why": "the album tag names it",
   "listings": [
    "b31739ea-db2f-4fa2-aa22-9a99e1543376",
@@ -63,7 +63,7 @@
   "artist": "Nirvana",
   "album": "MTV Unplugged in New York",
   "duration_ms": 217000,
-  "query": "recording:\"About a Girl\" AND artist:\"Nirvana\" AND release:\"MTV Unplugged in New York\" AND dur:[214000 TO 220000]",
+  "query": "+recording:\"About a Girl\" +artist:\"Nirvana\" +dur:[214000 TO 220000] release:\"MTV Unplugged in New York\"",
   "why": "the live one",
   "listings": [
    "d62dfed0-38dd-4d2a-b12e-0cb593100791"
@@ -132,10 +132,11 @@
   "artist": "Sylvan Esso",
   "album": "What Now",
   "duration_ms": 212000,
-  "query": "recording:\"Radio\" AND artist:\"Sylvan Esso\" AND release:\"What Now\" AND dur:[209000 TO 215000]",
+  "query": "+recording:\"Radio\" +artist:\"Sylvan Esso\" +dur:[209000 TO 215000] release:\"What Now\"",
   "why": "a one-word title, album named",
   "listings": [
-   "5ec8a0f6-d3e8-4c98-a453-e12f20b193d9"
+   "5ec8a0f6-d3e8-4c98-a453-e12f20b193d9",
+   "6864a95b-2b70-4faa-ae39-33a0fa5aff6e"
   ]
  },
  "dragonborn": {
@@ -170,5 +171,17 @@
   "query": "recording:\"Zqxj Vorpal Wobble Nine\" AND artist:\"Nobody In Particular\" AND dur:[197000 TO 203000]",
   "why": "nothing found",
   "listings": []
+ },
+ "blinding_lights_single": {
+  "title": "Blinding Lights",
+  "artist": "The Weeknd",
+  "album": "Blinding Lights - Single",
+  "duration_ms": 200000,
+  "query": "+recording:\"Blinding Lights\" +artist:\"The Weeknd\" +dur:[197000 TO 203000] release:\"Blinding Lights - Single\" release:\"Blinding Lights\"",
+  "why": "an album tag with an addition MusicBrainz does not have",
+  "listings": [
+   "6e355f73-3b40-46d6-a28e-11a39105568f",
+   "0b291e42-8e77-4cb5-ba31-900071edcd8a"
+  ]
  }
 }

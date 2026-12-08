@@ -3,7 +3,7 @@
 
 use serde_json::{Value, json};
 
-use super::{Identity, OtherGroup, Release, Via};
+use super::{CoverRelease, Identity, OtherGroup, Release, Via};
 use crate::pipeline::wait_after;
 
 /// Whether a song not found `misses` times, the last time on `last_day`, is searched again
@@ -39,6 +39,14 @@ pub fn identity_to_json(identity: &Identity) -> String {
             "title": group.title,
             "year": group.year,
             "compilation": group.compilation,
+        })).collect::<Vec<_>>(),
+        "cover_releases": identity.cover_releases.iter().map(|release| json!({
+            "id": release.id,
+            "group_id": release.group_id,
+            "title": release.title,
+            "year": release.year,
+            "same_album": release.same_album,
+            "compilation": release.compilation,
         })).collect::<Vec<_>>(),
     })
     .to_string()
@@ -78,6 +86,23 @@ pub fn identity_from_json(text: &str) -> Option<Identity> {
             })
         })
         .collect::<Option<Vec<_>>>()?;
+    // Release 3 kept none.
+    let cover_releases = value
+        .get("cover_releases")
+        .and_then(Value::as_array)
+        .map_or(&[][..], Vec::as_slice)
+        .iter()
+        .map(|release| {
+            Some(CoverRelease {
+                id: string(release, "id")?,
+                group_id: string(release, "group_id")?,
+                title: string(release, "title")?,
+                year: number(release, "year").and_then(|year| u16::try_from(year).ok()),
+                same_album: release.get("same_album")?.as_bool()?,
+                compilation: release.get("compilation")?.as_bool()?,
+            })
+        })
+        .collect::<Option<Vec<_>>>()?;
     Some(Identity {
         recording_id: string(&value, "recording_id")?,
         title: string(&value, "title")?,
@@ -85,6 +110,7 @@ pub fn identity_from_json(text: &str) -> Option<Identity> {
         release,
         via,
         other_groups,
+        cover_releases,
     })
 }
 

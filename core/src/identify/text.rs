@@ -94,6 +94,62 @@ pub fn artist_names(artist: &str) -> Vec<String> {
     names
 }
 
+/// Words that make an album's last part an addition: the same album, sold another way.
+const ADDITIONS: [&str; 9] = [
+    "deluxe",
+    "edition",
+    "remaster",
+    "remastered",
+    "expanded",
+    "anniversary",
+    "reissue",
+    "bonus",
+    "explicit",
+];
+
+/// An album's title without its additions (SPEC-identify rule 3): last parts in brackets or after
+/// a dash such as "(Deluxe)", "[2011 Remaster]" or "- Single". Any other last part ("(Live)")
+/// names another album and stays, and so does a title that is nothing but an addition.
+#[must_use]
+pub fn without_addition(album: &str) -> &str {
+    let mut name = album.trim();
+    while let Some((before, last)) = last_part(name) {
+        let last = normalise(last);
+        let addition = last == "single"
+            || last == "ep"
+            || last.split(' ').any(|word| ADDITIONS.contains(&word));
+        if before.is_empty() || !addition {
+            break;
+        }
+        name = before;
+    }
+    name
+}
+
+/// A title split before its last part: a bracketed one at its end, else what follows its last
+/// dash. `None` without such a part.
+fn last_part(title: &str) -> Option<(&str, &str)> {
+    if title.ends_with([')', ']']) {
+        let mut depth = 0_u32;
+        for (at, c) in title.char_indices().rev() {
+            match c {
+                ')' | ']' => depth += 1,
+                '(' | '[' => depth -= 1,
+                _ => {}
+            }
+            if depth == 0 {
+                return Some((title[..at].trim_end(), &title[at..]));
+            }
+        }
+        return None;
+    }
+    [" - ", " – ", " — "]
+        .iter()
+        .filter_map(|dash| title.rfind(dash).map(|at| (at, dash.len())))
+        .max()
+        .map(|(at, dash)| (title[..at].trim_end(), &title[at + dash..]))
+}
+
 /// Artist and title from a file name of the form `Artist - Title.ext`, a leading track number
 /// left out (`03 `, `03. `, `3. `, `12 - `); split at the first ` - ` (or an en or em dash).
 /// `None` when there is no such separator or a side is empty.

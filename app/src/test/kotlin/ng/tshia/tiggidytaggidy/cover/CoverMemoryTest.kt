@@ -51,6 +51,7 @@ class CoverMemoryTest {
             listOf(
                 CoverRecalled.Done(replaced = null),
                 CoverRecalled.Done(replaced = "Hits (1999)"),
+                CoverRecalled.StandIn("Hits (1999)"),
                 CoverRecalled.NoneFound(1u, 20_000),
                 CoverRecalled.FromAnotherRelease("Hits (1999)"),
                 CoverRecalled.KeptByOwner,
@@ -61,6 +62,17 @@ class CoverMemoryTest {
         }
         assertEquals(CoverRecalled.New, memory.recall(uri(1), stamp.copy(size = 1)))
         assertEquals(CoverRecalled.New, memory.recall(uri(2), stamp))
+    }
+
+    @Test
+    fun onlyAStandInIsNamedAsOneWhateverTheStamp() {
+        assertNull(memory.standIn(uri(1)))
+        memory.remember(uri(1), stamp, CoverRecalled.Done("Hits (1999)"))
+        assertNull(memory.standIn(uri(1)))
+        memory.remember(uri(1), stamp, CoverRecalled.StandIn("Hits (1999)"))
+        memory.follow(uri(1), stamp, written)
+        assertEquals("Hits (1999)", memory.standIn(uri(1)))
+        assertNull(memory.standIn(uri(2)))
     }
 
     @Test
