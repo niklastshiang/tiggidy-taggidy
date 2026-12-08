@@ -89,6 +89,29 @@ fn the_holes_of_a_file_are_filled_with_at_most_sixty_seconds_of_silence_in_total
 }
 
 #[test]
+fn a_damaged_packet_is_filled_with_silence_only_as_far_as_a_hole_would_be() {
+    // Review of release 4: the packet's length is what the file says, so a few bytes could ask for
+    // gigabytes of silence.
+    let whole = [(1024, true); 10];
+    let samples = |damaged: &[(u32, bool)]| {
+        let packets = [&whole[..], damaged, &whole].concat();
+        let source = decode(support::m4a_of_packets(&packets), Some("m4a")).expect("decodes");
+        let damaged = u32::try_from(damaged.len()).expect("few");
+        assert_eq!(source.skipped_packets, damaged);
+        source.pcm.samples.len()
+    };
+    let minute = 60 * 44_100;
+    assert_eq!(samples(&[(1024, false)]), 21 * 1024);
+    assert_eq!(samples(&[(minute, false)]), 20 * 1024 + 60 * 44_100);
+    assert_eq!(samples(&[(minute + 1, false)]), 20 * 1024);
+    // All of them together, not each.
+    assert_eq!(
+        samples(&[(minute - 1024, false), (1024, false), (1024, false)]),
+        20 * 1024 + 60 * 44_100
+    );
+}
+
+#[test]
 fn silent_mp3_decodes() {
     let source = decode(support::mp3(), Some("mp3")).expect("decodes");
     assert_eq!(source.pcm.rate, 44_100);

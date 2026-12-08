@@ -55,7 +55,9 @@ cut short would agree with.
   per chunk, so the anti-aliasing cutoff for 16 kHz sits at about 7.96 kHz instead of 7.3 kHz; the
   lost 7.3–8 kHz band changed the alignment of hard-dance songs (`tasks/todo.md`, lyrics-4).*
 - **Damage:** a packet that fails to decode is skipped and counted (`skipped_packets`); the
-  missing time is filled with silence so later timestamps stay right. A file with no decodable
+  missing time is filled with silence so later timestamps stay right, at most 60 s in a song, holes
+  in its timestamps included: how long a packet is says only the file, and a few damaged bytes could
+  ask for gigabytes (2026-12-08, review of release 4). A file with no decodable
   packet → `Empty`.
 - **Timing:** gapless trimming (encoder delay and padding) is applied where Symphonia supports it
   (MP3, FLAC, Vorbis). For AAC it does not, so the output starts with the encoder's priming

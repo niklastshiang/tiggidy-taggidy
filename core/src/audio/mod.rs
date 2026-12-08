@@ -114,9 +114,10 @@ pub struct Decoded {
 /// The priming of an AAC-LC encoder in samples, when the file does not say (SPEC-audio, *Timing*).
 const AAC_LC_DELAY: u32 = 2112;
 
-/// The most silence, in total, that holes in a file's timestamps are filled with: a bigger hole is
-/// taken for a broken timestamp, not for missing audio, and must not make the song gigantic
-/// (SPEC-lyrics, "Boundaries": 60 s in all, since release 1; before, 600 s for each hole).
+/// The most silence, in total, that holes in a file's timestamps and packets that cannot be decoded
+/// are filled with: more is taken for a broken timestamp, not for missing audio, and must not make
+/// the song gigantic (SPEC-lyrics, "Boundaries": 60 s in all, since release 1; before, 600 s for
+/// each hole; the packets count since release 4).
 const MAX_GAP_SECONDS: u64 = 60;
 
 /// Adapts any seekable reader to what Symphonia reads from.
@@ -302,7 +303,11 @@ fn decode_each<R: Read + Seek + Send + Sync + 'static>(
             Ok(_) | Err(Error::DecodeError(_) | Error::IoError(_)) => {
                 skipped_packets = skipped_packets.saturating_add(1);
                 chunk.clear();
-                push_silence(&mut chunk, packet_frames, channels);
+                // The length is what the file says: it counts as a hole does.
+                if packet_frames <= gap_left {
+                    gap_left -= packet_frames;
+                    push_silence(&mut chunk, packet_frames, channels);
+                }
             }
             Err(_) => break,
         }

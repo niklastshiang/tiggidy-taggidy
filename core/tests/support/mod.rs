@@ -646,9 +646,14 @@ fn sample_entry() -> Vec<u8> {
     )
 }
 
+/// `stsd` with the one sample entry.
+fn sample_description() -> Vec<u8> {
+    full_box(*b"stsd", 0, &cat(&[&1_u32.to_be_bytes(), &sample_entry()]))
+}
+
 /// `stbl`: the sample description and four empty sample tables.
 fn sample_table() -> Vec<u8> {
-    let description = full_box(*b"stsd", 0, &cat(&[&1_u32.to_be_bytes(), &sample_entry()]));
+    let description = sample_description();
     let sizes = full_box(*b"stsz", 0, &[0; 8]);
     mp4_box(
         *b"stbl",
@@ -689,13 +694,8 @@ pub fn freeform_part(kind: [u8; 4], text: &str) -> Vec<u8> {
     full_box(kind, 0, text.as_bytes())
 }
 
-/// `mp4()` with `moov.udta.meta.ilst` holding `items` as they are (none: no `udta`).
-#[must_use]
-pub fn mp4_with_ilst(items: Option<&[Vec<u8>]>) -> Vec<u8> {
-    let ftyp = mp4_box(
-        *b"ftyp",
-        &cat(&[b"M4A ", &0_u32.to_be_bytes(), b"M4A mp42isom"]),
-    );
+/// `trak`: the one audio track with the sample table `table`.
+fn track(table: &[u8]) -> Vec<u8> {
     let handler = full_box(*b"hdlr", 0, &cat(&[&[0; 4], b"soun", &[0; 12], b"\0"]));
     let url = full_box(*b"url ", 1, &[]);
     let refs = full_box(*b"dref", 0, &cat(&[&1_u32.to_be_bytes(), &url]));
@@ -704,11 +704,69 @@ pub fn mp4_with_ilst(items: Option<&[Vec<u8>]>) -> Vec<u8> {
         &cat(&[
             &full_box(*b"smhd", 0, &[0; 4]),
             &mp4_box(*b"dinf", &refs),
-            &sample_table(),
+            table,
         ]),
     );
     let media = mp4_box(*b"mdia", &cat(&[&media_header(), &handler, &media_info]));
-    let track = mp4_box(*b"trak", &cat(&[&track_header(), &media]));
+    mp4_box(*b"trak", &cat(&[&track_header(), &media]))
+}
+
+/// An M4A of one packet per entry of `packets`, each given by the frames it claims to last and
+/// whether it can be decoded: a silent one of 1024 frames, or a damaged one of three zero bytes.
+#[must_use]
+pub fn m4a_of_packets(packets: &[(u32, bool)]) -> Vec<u8> {
+    let adts = aac();
+    let silent = &adts[7..adts.len() / 44];
+    let bytes = |whole: bool| if whole { silent } else { &[0; 3][..] };
+    let table = |kind, entries: u32, values: &[u32]| {
+        let values: Vec<u8> = values.iter().flat_map(|v| v.to_be_bytes()).collect();
+        full_box(kind, 0, &cat(&[&entries.to_be_bytes(), &values]))
+    };
+    let count = u32::try_from(packets.len()).expect("few packets");
+    let times: Vec<u32> = packets
+        .iter()
+        .flat_map(|&(frames, _)| [1, frames])
+        .collect();
+    let sizes: Vec<u32> = std::iter::once(count)
+        .chain(
+            packets
+                .iter()
+                .map(|&(_, whole)| u32::try_from(bytes(whole).len()).expect("small packets")),
+        )
+        .collect();
+    let ftyp = mp4_box(
+        *b"ftyp",
+        &cat(&[b"M4A ", &0_u32.to_be_bytes(), b"M4A mp42isom"]),
+    );
+    let audio: Vec<u8> = packets
+        .iter()
+        .flat_map(|&(_, whole)| bytes(whole))
+        .copied()
+        .collect();
+    let start = u32::try_from(ftyp.len() + 8).expect("at the front");
+    let samples = mp4_box(
+        *b"stbl",
+        &cat(&[
+            &sample_description(),
+            &table(*b"stts", count, &times),
+            // One chunk with every packet; `stsz` begins with 0 for "sizes differ".
+            &table(*b"stsc", 1, &[1, count, 1]),
+            &table(*b"stsz", 0, &sizes),
+            &table(*b"stco", 1, &[start]),
+        ]),
+    );
+    let movie = mp4_box(*b"moov", &cat(&[&movie_header(), &track(&samples)]));
+    cat(&[&ftyp, &mp4_box(*b"mdat", &audio), &movie])
+}
+
+/// `mp4()` with `moov.udta.meta.ilst` holding `items` as they are (none: no `udta`).
+#[must_use]
+pub fn mp4_with_ilst(items: Option<&[Vec<u8>]>) -> Vec<u8> {
+    let ftyp = mp4_box(
+        *b"ftyp",
+        &cat(&[b"M4A ", &0_u32.to_be_bytes(), b"M4A mp42isom"]),
+    );
+    let track = track(&sample_table());
     let udta = items.map_or_else(Vec::new, |items| {
         let handler = full_box(*b"hdlr", 0, &cat(&[&[0; 4], b"mdirappl", &[0; 8], b"\0"]));
         let ilst = mp4_box(*b"ilst", &items.concat());
@@ -789,6 +847,7 @@ fn every_builder_builds_a_file() {
         opus(),
         speex(),
         mp4(),
+        m4a_of_packets(&[(1024, true), (1024, false)]),
         mp4_with_ilst(Some(&[ilst_item(
             *b"----",
             &[
