@@ -17,6 +17,7 @@ import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
+import ng.tshia.tiggidytaggidy.library.WriteOutcome
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.library.syncedLyricsEdit
 import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
@@ -248,7 +249,10 @@ class AlignmentLoop(
             // No write access, or no room for the safety copy: the next songs would fare no
             // better. The song stays waiting, with its text, for a later loop.
             WriteResult.REFUSED,
-            WriteResult.NO_ROOM -> LoopEnd.NOT_READY
+            WriteResult.NO_ROOM -> {
+                followPutBack(song, waiting.stamp, outcome)
+                LoopEnd.NOT_READY
+            }
             WriteResult.FAILED,
             WriteResult.UNSUPPORTED -> {
                 // Under the stamp the file has now: the copy that went back changed it.
@@ -307,10 +311,18 @@ class AlignmentLoop(
         val written = outcome.results.getValue(song.uri)
         Log.i(TAG, "${song.displayName}: replaced, $written")
         return if (written == WriteResult.REFUSED || written == WriteResult.NO_ROOM) {
+            followPutBack(song, check.stamp, outcome)
             LoopEnd.NOT_READY
         } else {
             over(check)
         }
+    }
+
+    /**
+     * A copy that went back over the file gave it a new stamp: what waits for [song] goes along.
+     */
+    private fun followPutBack(song: Song, before: FileStamp, outcome: WriteOutcome) {
+        outcome.after[song.uri]?.let { memory.follow(song.uri, before, it) }
     }
 
     /** The check of [check] is over; the loop goes on. */

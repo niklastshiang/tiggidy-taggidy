@@ -114,12 +114,13 @@ class OwnersWrite(
                 Log.w(TAG, "what the owner changed is not written: $e")
                 return OwnersResult(emptyList(), missing + NotWritten(parts, NotWrittenWhy.FAILED))
             }
+        // After a failed write the copy went back over the file: a new stamp too, the app's doing.
+        after?.let { follow(song.uri, stamp, it) }
         val refused = why(result)
         if (refused != null) {
             return OwnersResult(emptyList(), missing + NotWritten(parts, refused))
         }
         after?.let {
-            follow(song.uri, stamp, it)
             if (cover != null) remember(song.uri, it, CoverRecalled.KeptByOwner)
             if (choice.bpm != null) rememberTempo(song.uri, it, choice.bpm)
         }

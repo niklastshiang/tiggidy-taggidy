@@ -150,13 +150,21 @@ class UndoWriteTest {
     fun withoutRoomForTheStepTheSongIsAsItWasAndIsNotWritten() {
         val bytes = silentMp3Bytes()
         val song = File(dir, "a.mp3").also { it.writeBytes(bytes) }
-        val files = Disk(song)
+        val disk = Disk(song)
+        // The media index counts every change, also one back to the same bytes.
+        val files =
+            object : MediaFiles by disk {
+                override fun stamp(uri: Uri): FileStamp? =
+                    disk.stamp(uri)?.copy(generationModified = if (short.isShort) 2 else 1)
+            }
         undoRoom = 0
         val outcome = write(files, "a.mp3")
         assertEquals(WriteResult.NO_ROOM, outcome.results.getValue(uri))
         assertEquals(bytes.toList(), song.readBytes().toList())
+        // The copy that went back gave the file a new stamp, and the memories are to follow it.
+        assertEquals(files.stamp(uri), outcome.after[uri])
         assertNull(steps.newest(uri))
-        assertNull(files.lrc)
+        assertNull(disk.lrc)
         assertTrue(short.isShort)
         assertEquals(emptyList<String>(), File(dir, "safety").list().orEmpty().toList())
     }

@@ -63,13 +63,13 @@ private class Files(private val folder: File) : Library {
         writeFails?.let { throw it }
         val uri = batch.single().song.uri
         val restored = stampAfterRestore
-        if (outcome == WriteResult.FAILED && restored != null) {
+        if (outcome != WriteResult.WRITTEN && restored != null) {
             return WriteOutcome(mapOf(uri to outcome), after = mapOf(uri to restored))
         }
         return WriteOutcome(mapOf(uri to outcome))
     }
 
-    /** The stamp the file has after a failed write's copy went back; null: it does not move. */
+    /** The stamp the file has after the copy went back over it; null: it does not move. */
     var stampAfterRestore: FileStamp? = null
 }
 
@@ -433,6 +433,28 @@ class AlignmentLoopTest {
         files.stampAfterRestore = FileStamp(10, 25, 35)
         assertEquals(LoopEnd.EMPTY, run())
         assertEquals(Memory.Failed, memory.recall(song(1).uri, FileStamp(10, 25, 35)))
+    }
+
+    @Test
+    fun aSongWhoseCopyWentBackForWantOfRoomStillWaitsWithItsText() {
+        waiting(1)
+        files.outcome = WriteResult.NO_ROOM
+        files.stampAfterRestore = FileStamp(10, 25, 35)
+        assertEquals(LoopEnd.NOT_READY, run())
+        assertEquals(
+            Memory.Waiting("text 1"),
+            memory.recall(song(1).uri, FileStamp(10, 25, 35)),
+        )
+    }
+
+    @Test
+    fun aCheckWhoseCopyWentBackForWantOfRoomIsStillToBeMade() {
+        alignedEarlier(5_000u)
+        checking(1)
+        files.outcome = WriteResult.NO_ROOM
+        files.stampAfterRestore = FileStamp(10, 25, 35)
+        assertEquals(LoopEnd.NOT_READY, run())
+        assertEquals(FileStamp(10, 25, 35), memory.checks().single().stamp)
     }
 
     @Test

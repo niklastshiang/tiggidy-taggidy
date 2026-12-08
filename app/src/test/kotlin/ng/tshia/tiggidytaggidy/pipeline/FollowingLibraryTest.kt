@@ -56,13 +56,13 @@ class FollowingLibraryTest {
     }
 
     @Test
-    fun aFailedWriteMovesNothing() {
+    fun aFailedWriteMovesThemTooBecauseTheCopyThatWentBackHasANewStamp() {
         covers.remember(song.uri, before, CoverRecalled.KeptByOwner)
         answer =
             WriteOutcome(mapOf(song.uri to WriteResult.FAILED), after = mapOf(song.uri to after))
         assertEquals(answer, write())
-        assertEquals(CoverRecalled.New, remembered(after))
-        assertEquals(CoverRecalled.KeptByOwner, remembered(before))
+        assertEquals(CoverRecalled.KeptByOwner, remembered(after))
+        assertEquals(CoverRecalled.New, remembered(before))
     }
 
     @Test

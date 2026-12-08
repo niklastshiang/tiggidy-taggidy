@@ -72,7 +72,7 @@ private class FakeLibrary(private val folder: File) : Library {
         }
         val uri = batch.single().song.uri
         val restored = stampAfterRestore
-        if (outcome == WriteResult.FAILED && restored != null) {
+        if (outcome != WriteResult.WRITTEN && restored != null) {
             // The real library writes the copy back, which gives the file a new stamp.
             stamp = restored
             return WriteOutcome(mapOf(uri to outcome), after = mapOf(uri to restored))
@@ -80,7 +80,7 @@ private class FakeLibrary(private val folder: File) : Library {
         return WriteOutcome(mapOf(uri to outcome))
     }
 
-    /** The stamp the file has after a failed write's copy went back; null: it does not move. */
+    /** The stamp the file has after the copy went back over it; null: it does not move. */
     var stampAfterRestore: FileStamp? = null
 }
 
@@ -596,6 +596,20 @@ class PipelineTest {
         assertEquals(SinkResult.SKIPPED, process())
         assertEquals(1, library.batches.size)
         assertEquals(1, lrclib.asked.size)
+    }
+
+    @Test
+    fun whatIsRememberedOfTheLyricsFollowsACopyThatWentBackForWantOfRoom() {
+        memory.remember(song.uri, STAMP, Memory.NoLyrics(1u, DAY - 1_000))
+        lrclib.answer = LookupResult.Answer(Found.Synced(lines))
+        library.outcome = WriteResult.NO_ROOM
+        library.stampAfterRestore = FileStamp(10, 25, 35)
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(1, library.batches.size)
+        assertEquals(
+            Memory.NoLyrics(1u, DAY - 1_000),
+            memory.recall(song.uri, FileStamp(10, 25, 35)),
+        )
     }
 
     @Test

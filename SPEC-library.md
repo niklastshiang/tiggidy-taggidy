@@ -174,7 +174,9 @@ finding 1).
     and ended the alignment loop at the same song each time).
     A song that is being taken back or written in the process at that moment is not written
     either, and tried again in a later run as when the room is short, without the notice
-    (SPEC-undo, 6; 2026-12-05, review of release 2, finding 4).
+    (SPEC-undo, 6; 2026-12-05, review of release 2, finding 4). This is looked at again under the
+    lock that registers a write, for a write as for an undo (2026-12-08, review of release 4: two
+    writes of one song could both begin, and the second copied a half-written file).
   - After the edit the file is read again with `tags`: it must open, its audio facts (codec,
     duration, sample rate, channels) must equal those from before (a raw AAC's duration may
     grow by up to a tenth: `lofty` estimates it from the file's size, and a first tag's header
@@ -185,8 +187,11 @@ finding 1).
     process as well as after a restart (second review, finding H, 2026-12-05: such a write
     counted as going on until the process ended, and every settling in between passed it
     over). Writing the copy back gives the file a new stamp, and that is the app's own doing: `WriteOutcome.after` carries the stamp the file has
-    after a write or after the copy went back, and `pipeline` remembers `failed` under that
-    one (second review, 2026-12-03: remembered under the stamp from before, the song read as
+    after a write or after the copy went back (also when it went back because there was no room for
+    the undo step). Everything remembered of the song goes along to it in every path that writes: the
+    job, the alignment service, the owner's change and the clean-up (2026-12-08, review of release 4:
+    after a failed write a cover the owner had chosen no longer counted as theirs). `pipeline`
+    remembers `failed` under that stamp (second review, 2026-12-03: remembered under the stamp from before, the song read as
     new at the next run and was looked up, written, found wrong and overwritten with its copy
     again in every run). Who can change the stamp here: the app's write, the app's writing
     back, another app, the user; only the last two make the song new again.

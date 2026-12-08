@@ -48,8 +48,8 @@ class ActiveWrites {
 
     /**
      * An undo of [uri] begins, unless a write or another undo of it is going on: false then. Under
-     * this object's monitor, which [WriteGuard.begin] holds while it registers a write, so that a
-     * write and an undo of one song never both begin.
+     * this object's monitor, which [WriteGuard.begin] holds while it registers a write, so that two
+     * writes of one song, or a write and an undo, never both begin.
      */
     internal fun claimUndo(uri: Uri): Boolean =
         synchronized(this) {
@@ -60,9 +60,6 @@ class ActiveWrites {
     internal fun releaseUndo(uri: Uri) {
         undoing.remove(uri)
     }
-
-    /** Whether [uri] is being taken back. */
-    internal fun isUndoing(uri: Uri) = uri in undoing
 
     internal companion object {
         /** What every guard of the process shares: the job and the service write in one process. */
@@ -182,8 +179,9 @@ class WriteGuard(
 
     /**
      * Makes the copy and its row for the song behind [descriptor] (opened for writing; [stamp] is
-     * its stamp at reading). Null when the room is short, or the song is being taken back: nothing
-     * is left behind and the song is not written. The row is written before this returns.
+     * its stamp at reading). Null when the room is short, or the song is being written or taken
+     * back: nothing is left behind and the song is not written. The row is written before this
+     * returns.
      *
      * @throws CopyFailed when the copy cannot be made although there is room: an error of this song
      *   (it cannot be read to its end), not a matter of storage. Nothing is left behind.
@@ -199,9 +197,10 @@ class WriteGuard(
         // Copy, row and registration in one step: a restore never sees a copy without its row.
         val row =
             synchronized(active) {
-                // An undo of the song began since the caller looked: it is left for a later run.
-                if (active.isUndoing(uri)) {
-                    Log.w(TAG, "$uri is being taken back, it is not written now")
+                // A write or an undo of the song began since the caller looked: a copy made now
+                // would be one of a half-written file. The song is left for a later run.
+                if (active.hasUri(uri)) {
+                    Log.w(TAG, "$uri is being written or taken back, it is not written now")
                     return null
                 }
                 try {

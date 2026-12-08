@@ -282,16 +282,17 @@ class MediaLibrary(
                 if (files.stamp(uri) == null) return WriteResult.GONE
                 throw e
             } ?: return WriteResult.REFUSED
-        val written = descriptor.use {
-            val now = files.stamp(uri)
-            when {
-                now == null -> WriteResult.GONE
-                now != result.stamp -> WriteResult.CHANGED
-                else -> guarded(result, descriptor, now, steps)
+        val (written, touched) =
+            descriptor.use {
+                val now = files.stamp(uri)
+                when {
+                    now == null -> Guarded(WriteResult.GONE, touched = false)
+                    now != result.stamp -> Guarded(WriteResult.CHANGED, touched = false)
+                    else -> guarded(result, descriptor, now, steps)
+                }
             }
-        }
         // A restored file has a new stamp too, and it is the app's own doing, not a change.
-        if (written == WriteResult.WRITTEN || written == WriteResult.FAILED) {
+        if (touched) {
             keepStampOfWrite(uri, result.stamp)?.let { stamp ->
                 after[uri] = stamp
                 steps[uri]?.let { guard.undo?.stampAfter(it, stamp) }
@@ -323,6 +324,9 @@ class MediaLibrary(
         return after
     }
 
+    /** What became of a write, and whether the file was written to, if only to put it back. */
+    private data class Guarded(val result: WriteResult, val touched: Boolean)
+
     /**
      * The edit between the copy and the check. The row of the copy is written before the edit
      * starts and goes after the check passed; when the edit throws (a failure, or a cancel), or the
@@ -335,8 +339,10 @@ class MediaLibrary(
         descriptor: ParcelFileDescriptor,
         at: FileStamp,
         steps: MutableMap<Uri, Long>,
-    ): WriteResult {
-        val ticket = guard.begin(result.song.uri, descriptor, at) ?: return WriteResult.NO_ROOM
+    ): Guarded {
+        val ticket =
+            guard.begin(result.song.uri, descriptor, at)
+                ?: return Guarded(WriteResult.NO_ROOM, touched = false)
         val written =
             try {
                 edit(result, descriptor)
@@ -349,7 +355,7 @@ class MediaLibrary(
         return when {
             written == WriteResult.UNSUPPORTED && ticket.isUntouched(descriptor) -> {
                 ticket.untouched()
-                written
+                Guarded(written, touched = false)
             }
             written == WriteResult.WRITTEN &&
                 guard.checks(
@@ -367,17 +373,17 @@ class MediaLibrary(
                         steps[result.song.uri] = it
                     }
                     ticket.done()
-                    written
+                    Guarded(written, touched = true)
                 } catch (e: IOException) {
                     // Without the step, no write (SPEC-undo, 2): the song is as it was and is
                     // tried again in a later run.
                     Log.w(TAG, "no undo step for ${result.song.uri}, the write is undone: $e")
                     ticket.restore(descriptor)
-                    WriteResult.NO_ROOM
+                    Guarded(WriteResult.NO_ROOM, touched = true)
                 }
             else -> {
                 ticket.restore(descriptor)
-                WriteResult.FAILED
+                Guarded(WriteResult.FAILED, touched = true)
             }
         }
     }

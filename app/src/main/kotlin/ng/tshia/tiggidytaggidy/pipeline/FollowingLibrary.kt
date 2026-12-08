@@ -5,12 +5,12 @@ import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.SongResult
 import ng.tshia.tiggidytaggidy.library.WriteOutcome
-import ng.tshia.tiggidytaggidy.library.WriteResult
 
 /**
  * A [Library] whose writes take the memories of `identify` and `cover` along ([follow], given the
  * stamps before and after), for the alignment service: its write is the app's own and starts
- * neither over (SPEC-identify 8, SPEC-cover 11). The job's write moves them in [TagsAndCover].
+ * neither over (SPEC-identify 8, SPEC-cover 11), nor does a copy that went back over the file. The
+ * job's write moves them in [TagsAndCover].
  */
 class FollowingLibrary(
     private val inner: Library,
@@ -21,7 +21,7 @@ class FollowingLibrary(
         for (result in batch) {
             val uri = result.song.uri
             val after = outcome.after[uri] ?: continue
-            if (outcome.results[uri] == WriteResult.WRITTEN) follow(uri, result.stamp, after)
+            follow(uri, result.stamp, after)
         }
         return outcome
     }

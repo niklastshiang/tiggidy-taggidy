@@ -9,7 +9,7 @@ import ng.tshia.tiggidytaggidy.library.Song
  * What `identify`, `cover` and `tempo` add to a song's one write (SPEC-identify "pipeline",
  * SPEC-cover rule 8, SPEC-tempo 8). The job asks in two steps: [read] while the song is open,
  * [PendingExtras.find] after the lyrics step (lyrics, then `Identifier`, then `Coverer`); [written]
- * once the song's write went through.
+ * once the song's file has another stamp by the app's write.
  */
 interface SongExtras {
     /** Whether any item of the bar is theirs to fill; read for every song. */
@@ -24,7 +24,9 @@ interface SongExtras {
     /**
      * The app's own write of [song] went through: the file went from [before] to [after] (null: the
      * media index did not say); [found] is what the write carried of the extras (null: the lyrics
-     * only).
+     * only). Also told when the write did not go through and the copy went back over the file,
+     * which then has the stamp [after] as well; [found] is null then, because nothing of it is in
+     * the file.
      */
     fun written(song: Song, before: FileStamp, after: FileStamp?, found: ExtrasFound.Write?)
 }

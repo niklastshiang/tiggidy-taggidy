@@ -82,7 +82,7 @@ class OwnersWriteTest {
             write = {
                 if (writeFails) throw IOException("cannot be opened")
                 written += it
-                answer to (if (answer == WriteResult.WRITTEN) after else null)
+                answer to after.takeIf { answer in setOf(WriteResult.WRITTEN, WriteResult.FAILED) }
             },
             // A picture of 9 is too large: it is made the picture 4.
             prepare = { if (it[0] == 9.toByte()) byteArrayOf(4) else it },
@@ -118,9 +118,18 @@ class OwnersWriteTest {
         // Lesson of 2026-12-03: the app's own write must not read as a change from outside.
         keep(Candidate.BeforeApp(byteArrayOf(2)))
         assertEquals(listOf(Triple(uri, stamp, after)), followed)
+    }
+
+    @Test
+    fun theMemoriesFollowAFailedWriteTooBecauseTheCopyThatWentBackHasANewStamp() {
         answer = WriteResult.FAILED
-        keep(Candidate.BeforeApp(byteArrayOf(2)))
-        assertEquals(1, followed.size)
+        assertEquals(
+            notWritten(NotWrittenWhy.FAILED),
+            keep(Candidate.BeforeApp(byteArrayOf(2))),
+        )
+        assertEquals(listOf(Triple(uri, stamp, after)), followed)
+        // What the owner wanted is not in the file, so it is not remembered as theirs.
+        assertEquals(emptyList<Any>(), remembered)
     }
 
     @Test

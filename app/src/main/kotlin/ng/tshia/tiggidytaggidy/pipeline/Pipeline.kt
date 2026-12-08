@@ -326,6 +326,13 @@ class Pipeline(
             )
         val written = outcome.results.getValue(song.uri)
         Log.i(TAG, "${song.displayName}: $written, lrc ${outcome.lrc[song.uri]}")
+        if (written != WriteResult.WRITTEN) {
+            // The copy went back over the file: a new stamp, and the app's own doing.
+            outcome.after[song.uri]?.let { after ->
+                memory.follow(song.uri, stamp, after)
+                extras?.written(song, stamp, after, null)
+            }
+        }
         return when (written) {
             WriteResult.WRITTEN -> {
                 val after = outcome.after[song.uri]

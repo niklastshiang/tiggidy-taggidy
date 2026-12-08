@@ -53,6 +53,9 @@ class PipelineExtrasTest {
     private inner class Files : Library {
         var stamp = before
         var result = WriteResult.WRITTEN
+
+        /** Whether a write that did not go through put the copy back, which moves the stamp. */
+        var putBack = false
         val batches = mutableListOf<SongResult>()
         var opened = 0
 
@@ -65,7 +68,9 @@ class PipelineExtrasTest {
 
         override suspend fun write(batch: List<SongResult>): WriteOutcome {
             batches += batch
-            if (result != WriteResult.WRITTEN) return WriteOutcome(mapOf(song.uri to result))
+            if (result != WriteResult.WRITTEN && !putBack) {
+                return WriteOutcome(mapOf(song.uri to result))
+            }
             stamp = after
             return WriteOutcome(mapOf(song.uri to result), after = mapOf(song.uri to after))
         }
@@ -295,5 +300,18 @@ class PipelineExtrasTest {
         assertEquals(SinkResult.SKIPPED, process())
         assertEquals(Memory.Failed, memory.recall(song.uri, before))
         assertEquals(emptyList<Any>(), extras.written)
+    }
+
+    @Test
+    fun theExtrasLearnTheStampOfACopyThatWentBackAndThatNothingOfTheirsIsInTheFile() {
+        files.putBack = true
+        for (result in listOf(WriteResult.FAILED, WriteResult.NO_ROOM)) {
+            files.stamp = before
+            files.result = result
+            extras.written.clear()
+            memory.remember(song.uri, before, Memory.New)
+            assertEquals(SinkResult.SKIPPED, process())
+            assertEquals("$result", listOf(Triple(before, after, null)), extras.written)
+        }
     }
 }

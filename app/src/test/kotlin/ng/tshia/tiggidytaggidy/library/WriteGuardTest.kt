@@ -689,6 +689,21 @@ class WriteGuardTest {
     }
 
     @Test
+    fun aWriteThatReachesItsCopyWhileItsSongIsWrittenIsNotMade() {
+        val live = ActiveWrites()
+        val stamp = FileStamp(original.size.toLong(), 1, 1)
+        val first = checkNotNull(guard(active = live).begin(uri, files.openWrite(uri)!!, stamp))
+        // The second looked before the first had its row; its copy would be of a half-written file.
+        assertEquals(null, guard(active = live).begin(uri, files.openWrite(uri)!!, stamp))
+        assertEquals(1, rows().size)
+        assertFalse(short.isShort)
+        // When the first is over, the song can be written again.
+        first.untouched()
+        assertNothingLeft()
+        checkNotNull(guard(active = live).begin(uri, files.openWrite(uri)!!, stamp)).untouched()
+    }
+
+    @Test
     fun theRowKnowsTheChecksumOfTheCopyAndOfTheEditedFileBeforeTheCheck() {
         var atTheEdit: SafetyRow? = null
         var atTheCheck: SafetyRow? = null
