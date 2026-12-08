@@ -157,6 +157,7 @@ pub(super) fn edit_id3v2<F: FileLike>(
     };
 
     name_unknown_languages(&mut tag);
+    keep_link_addresses(&mut tag);
     edit(&mut tag, encoding, options)?;
     let mut dumped = Vec::new();
     tag.dump_to(&mut dumped, options)
@@ -229,6 +230,40 @@ fn name_unknown_languages(tag: &mut Id3v2Tag) {
     for frame in renamed {
         tag.insert(frame);
     }
+}
+
+/// Holds the file's link frames (`WXXX`) with a UTF-16 description as bytes: `lofty` writes their
+/// address in UTF-16 too, which other programs cannot read; `ID3v2` has it in Latin-1 always.
+fn keep_link_addresses(tag: &mut Id3v2Tag) {
+    let utf16 = |frame: &Frame<'_>| {
+        matches!(frame, Frame::UserUrl(link)
+            if matches!(link.encoding, TextEncoding::UTF16 | TextEncoding::UTF16BE))
+    };
+    let links: Vec<Vec<u8>> = (&*tag)
+        .into_iter()
+        .filter(|frame| utf16(frame))
+        .filter_map(|frame| match frame {
+            Frame::UserUrl(link) => Some(link_body(&link.description, &link.content)),
+            _ => None,
+        })
+        .collect();
+    tag.retain(|frame| !utf16(frame));
+    for body in links {
+        tag.insert(Frame::Binary(BinaryFrame::new(
+            FrameId::Valid(Cow::Borrowed("WXXX")),
+            body,
+        )));
+    }
+}
+
+/// The content of a link frame: the description in UTF-16 with a byte order mark, the address in
+/// Latin-1 (as it was read, so every character has a byte).
+fn link_body(description: &str, address: &str) -> Vec<u8> {
+    let mut body = vec![1, 0xFF, 0xFE];
+    body.extend(description.encode_utf16().flat_map(u16::to_le_bytes));
+    body.extend([0, 0]);
+    body.extend(address.chars().filter_map(|c| u8::try_from(c).ok()));
+    body
 }
 
 /// FLAC, Ogg Vorbis, Opus, Speex and MP4: the LRC text as the `LYRICS` or `©lyr` value, replacing
