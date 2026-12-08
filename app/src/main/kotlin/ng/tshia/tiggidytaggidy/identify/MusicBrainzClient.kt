@@ -25,8 +25,8 @@ sealed interface SearchResult {
 
 /**
  * Searches MusicBrainz for a song's recording (SPEC-identify rules 1, 5, 7, 9): one search per
- * song, paced by [pacer] (shared by every client in the process); a 503 waits 5 s once. Only the
- * song's title, artist, album and length are sent.
+ * song, paced by [pacer] (shared by every client in the process); a 503 is asked again after each
+ * of [REFUSED_WAITS_MS]. Only the song's title, artist, album and length are sent.
  */
 class MusicBrainzClient(
     private val http: ServiceHttp,
@@ -53,14 +53,7 @@ class MusicBrainzClient(
             )
         val reply =
             try {
-                send(request).let { first ->
-                    if (first.status == REFUSED) {
-                        sleep(REFUSED_WAIT_MS)
-                        send(request)
-                    } else {
-                        first
-                    }
-                }
+                sendUntilTaken(request)
             } catch (e: IOException) {
                 return SearchResult.TryLater("network: ${e.message ?: e.javaClass.simpleName}")
             }
@@ -82,11 +75,24 @@ class MusicBrainzClient(
             SearchResult.TryLater("unusable answer: ${e.message}")
         }
 
+    /** The first answer that is no refusal, or the last refusal once every wait is used up. */
+    private fun sendUntilTaken(request: ServiceRequest): HttpReply {
+        var reply = send(request)
+        for (wait in REFUSED_WAITS_MS) {
+            if (reply.status != REFUSED) break
+            sleep(wait)
+            reply = send(request)
+        }
+        return reply
+    }
+
     private fun send(request: ServiceRequest): HttpReply = pacer.paced { http.send(request) }
 
     private companion object {
         const val OK = 200
         const val REFUSED = 503
-        const val REFUSED_WAIT_MS = 5_000L
+
+        /** 135 s together: a song begun at `WorkBudget`'s cutoff still ends within the job. */
+        val REFUSED_WAITS_MS = longArrayOf(5_000L, 10_000L, 20_000L, 40_000L, 60_000L)
     }
 }

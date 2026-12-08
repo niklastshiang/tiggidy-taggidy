@@ -159,8 +159,11 @@ class Identifier(…) { suspend fun identify(song: Song, details: SongDetails): 
    has any value. Written by `library` in one write per song, together with `cover`'s picture
    when there is one (SPEC-cover, "One write per song").
 7. **Pacing:** MusicBrainz at most one request per second for the whole process (the job, the
-   service and the song view share one client); a 503 waits 5 s once, then the run stops
-   handing over songs (`NOT_READY`, as LRCLIB's `TryLater`). AcoustID at most 2 requests per
+   service and the song view share one client); a 503 is asked again up to five times, after 5,
+   10, 20, 40 and 60 s; only when the sixth answer is a 503 too does the run stop handing over
+   songs (`NOT_READY`, as LRCLIB's `TryLater`). The waits are 135 s together, so a song begun at
+   the last moment (5 minutes, `WorkBudget`) still fits into JobScheduler's 10 minutes. (Owner,
+   2026-12-08; before, one wait of 5 s: at the phone check 80 songs ended 37 runs.) AcoustID at most 2 requests per
    second; a 429 waits for `Retry-After` once, then the same. The User-Agent is LRCLIB's
    (`Tiggidy-Taggidy/<version> (https://github.com/niklastshiang/tiggidy-taggidy)`).
 8. **Memory:** per song and stamp, in `QueueDatabase` (version 11, a table `identity`): the
