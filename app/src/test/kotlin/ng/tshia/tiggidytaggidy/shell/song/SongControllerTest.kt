@@ -118,6 +118,30 @@ class SongControllerTest {
     }
 
     @Test
+    fun aCoverTakenBackIsNoLongerShown() {
+        row = TestRows.complete(1)
+        controller.show(1080)
+        assertEquals(bitmap, controller.cover.value)
+        row = TestRows.bare(1).copy(stamp = FileStamp(9, 9, 9))
+        controller.takeBack(1080)
+        assertNull(controller.cover.value)
+    }
+
+    @Test
+    fun aFileThatChangedShowsItsNewCover() {
+        row = TestRows.complete(1)
+        controller.show(1080)
+        val other = Bitmap.createBitmap(3, 3, Bitmap.Config.ARGB_8888).asImageBitmap()
+        decodes = other
+        runs.tryEmit(Unit)
+        assertEquals(bitmap, controller.cover.value)
+        row = TestRows.complete(1).copy(stamp = FileStamp(9, 9, 9))
+        runs.tryEmit(Unit)
+        assertEquals(other, controller.cover.value)
+        assertEquals(2, covers.size)
+    }
+
+    @Test
     fun aSongWithoutACoverLoadsNone() {
         controller.show(1080)
         assertNotNull(controller.state.value)

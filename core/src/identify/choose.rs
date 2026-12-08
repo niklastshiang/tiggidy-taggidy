@@ -1,5 +1,7 @@
 //! Which recording a song is, and which release (SPEC-identify rules 2 to 5).
 
+use std::collections::HashMap;
+
 use super::answer::{FoundRelease, Heard, Recording};
 use super::text::{artist_names, normalise};
 use super::{Choice, Identity, OtherGroup, Release, SongClues, TOLERANCE_MS, Via, search_terms};
@@ -30,7 +32,8 @@ pub const MIN_SCORE: f64 = 0.9;
 /// the file's (both must be known). None counts: the text search alone decides. When the text
 /// search finds recordings that pass rule 2, one of them must be among those heard (`Both`, the
 /// release chosen among those), else `Unsure`; when it finds none, what was heard decides
-/// (`Fingerprint`), title and artist not compared with the tags.
+/// (`Fingerprint`), title and artist not compared with the tags, by the title most files were
+/// reported with.
 #[must_use]
 pub fn choose_heard(
     clues: &SongClues,
@@ -55,11 +58,51 @@ pub fn choose_heard(
                 matched(&both, album.as_deref(), Via::Both)
             }
         }
-        (false, _) => matched(&counted, album.as_deref(), Via::Fingerprint),
+        (false, _) => match most_reported(&counted) {
+            Some(recordings) => matched(&recordings, album.as_deref(), Via::Fingerprint),
+            None => Choice::Unsure {
+                reason: "the sound is known under several titles".to_owned(),
+            },
+        },
     }
 }
 
-/// The recordings heard that count, each once, in `AcoustID`'s order.
+/// Of the recordings heard, each once, those with the title most files were reported with and an
+/// artist of the most reported one among them; `None` when two titles lead alike. `AcoustID` also
+/// links what a single file with wrong tags was reported as.
+fn most_reported<'a>(counted: &[&'a Recording]) -> Option<Vec<&'a Recording>> {
+    let mut reports: HashMap<String, u64> = HashMap::new();
+    for recording in counted {
+        *reports.entry(normalise(&recording.title)).or_default() += u64::from(recording.sources);
+    }
+    let most = reports.values().copied().max()?;
+    let mut leading = reports.iter().filter(|(_, count)| **count == most);
+    let (title, _) = leading.next()?;
+    if leading.next().is_some() {
+        return None;
+    }
+    let titled = || {
+        counted
+            .iter()
+            .copied()
+            .filter(|recording| normalise(&recording.title) == *title)
+    };
+    let leader = titled().max_by_key(|recording| recording.sources)?;
+    let mut kept: Vec<&Recording> = Vec::new();
+    for recording in titled() {
+        let same_artist = recording.id == leader.id
+            || recording
+                .artists
+                .iter()
+                .any(|artist| leader.artists.iter().any(|l| l.id == artist.id));
+        if same_artist && !kept.iter().any(|k| k.id == recording.id) {
+            kept.push(recording);
+        }
+    }
+    Some(kept)
+}
+
+/// The recordings heard that count, in `AcoustID`'s order; one linked to two results twice.
 fn counted<'a>(clues: &SongClues, heard: &'a [Heard]) -> Vec<&'a Recording> {
     let mut counted: Vec<&Recording> = Vec::new();
     for result in heard.iter().filter(|result| result.score >= MIN_SCORE) {
@@ -68,7 +111,7 @@ fn counted<'a>(clues: &SongClues, heard: &'a [Heard]) -> Vec<&'a Recording> {
                 (Some(length), Some(duration)) => length.abs_diff(duration) <= TOLERANCE_MS,
                 _ => false,
             };
-            if fits && !counted.iter().any(|kept| kept.id == recording.id) {
+            if fits {
                 counted.push(recording);
             }
         }

@@ -27,7 +27,7 @@ import org.robolectric.RobolectricTestRunner
 /** The cover swipe's state in the song's controller (SPEC-cover 12 and 14, expressive-look 15). */
 @RunWith(RobolectricTestRunner::class)
 class SongSwipeTest {
-    private val row = TestRows.complete(1)
+    private var row = TestRows.complete(1)
     private val entry = Song(row.uri, "Music/", "file1.flac", "audio/flac", 1L, 1L)
 
     /** Each picture is one byte; its decoded bitmap and its hue are told by that byte. */
@@ -108,6 +108,17 @@ class SongSwipeTest {
         assertTrue(pages[2].candidate is Candidate.FromArchive)
         assertSame(bitmapOf(byteArrayOf(3)), pages[2].image)
         assertNull(controller.swipe.value!!.note)
+    }
+
+    @Test
+    fun theFirstPageFollowsAFileThatChanged() {
+        controller.show(1080)
+        controller.loadSwipe(1080)
+        row = TestRows.bare(1).copy(stamp = FileStamp(9, 9, 9))
+        controller.show(1080)
+        val pages = controller.swipe.value!!.pages
+        assertNull(pages[0].image)
+        assertEquals(3, pages.size)
     }
 
     @Test

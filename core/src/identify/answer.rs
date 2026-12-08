@@ -28,6 +28,8 @@ pub struct Recording {
     pub length_ms: Option<u64>,
     /// The releases it is on.
     pub releases: Vec<FoundRelease>,
+    /// How many files were reported to `AcoustID` as this recording; 0 in a search's answer.
+    pub sources: u32,
 }
 
 /// A release a recording is on, with the recording's track on it.
@@ -66,7 +68,8 @@ pub struct Heard {
     pub recordings: Vec<Recording>,
 }
 
-/// Reads an `AcoustID` lookup answer (`meta=recordings releasegroups releases tracks`).
+/// Reads an `AcoustID` lookup answer (`meta=recordings sources releasegroups releases
+/// tracks`).
 ///
 /// # Errors
 ///
@@ -130,6 +133,10 @@ fn heard_recording(value: &Value) -> Option<Recording> {
             .and_then(Value::as_f64)
             .and_then(milliseconds),
         releases,
+        sources: value
+            .get("sources")
+            .and_then(Value::as_u64)
+            .map_or(1, |sources| u32::try_from(sources).unwrap_or(u32::MAX)),
     })
 }
 
@@ -235,6 +242,7 @@ fn recording(value: &Value) -> Option<Recording> {
         credit: credit_text,
         length_ms: value.get("length").and_then(Value::as_u64),
         releases,
+        sources: 0,
     })
 }
 

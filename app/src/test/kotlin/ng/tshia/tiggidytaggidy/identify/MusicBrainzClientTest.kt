@@ -114,21 +114,40 @@ class MusicBrainzClientTest {
         assertTrue(fake.times[1] - fake.times[0] >= 1000)
     }
 
+    /** [count] refusals. */
+    private fun refusals(count: Int) = Array<Any>(count) { HttpReply(503, "") }
+
     @Test
-    fun a503WaitsFiveSecondsOnceAndAsksAgain() {
-        val fake = FakeService(HttpReply(503, ""), HttpReply(200, answer))
+    fun a503WaitsFiveSecondsAndAsksAgain() {
+        val fake = FakeService(*refusals(1), HttpReply(200, answer))
         val result = client(fake).search(clues)
         assertTrue(result is SearchResult.Answer)
+        assertEquals(listOf(5_000L), clock.sleeps)
         assertEquals(2, fake.requests.size)
-        assertTrue(fake.times[1] - fake.times[0] >= 5000)
     }
 
     @Test
-    fun aSecond503EndsTheRunForNow() {
-        val fake = FakeService(HttpReply(503, ""), HttpReply(503, ""))
+    fun a503IsAskedAgainFiveTimesWithGrowingWaits() {
+        val fake = FakeService(*refusals(5), HttpReply(200, answer))
         val result = client(fake).search(clues)
-        assertTrue(result is SearchResult.TryLater)
-        assertEquals(2, fake.requests.size)
+        assertTrue(result is SearchResult.Answer)
+        assertEquals(listOf(5_000L, 10_000L, 20_000L, 40_000L, 60_000L), clock.sleeps)
+        assertEquals(1, fake.requests.distinct().size)
+    }
+
+    @Test
+    fun theSixth503EndsTheRunForNow() {
+        val fake = FakeService(*refusals(6))
+        assertEquals(SearchResult.TryLater("HTTP 503"), client(fake).search(clues))
+        assertEquals(6, fake.requests.size)
+        assertEquals(135_000L, clock.sleeps.sum())
+    }
+
+    @Test
+    fun anotherFailureAfterA503EndsTheRunWithoutMoreWaits() {
+        val fake = FakeService(*refusals(1), HttpReply(500, ""))
+        assertEquals(SearchResult.TryLater("HTTP 500"), client(fake).search(clues))
+        assertEquals(listOf(5_000L), clock.sleeps)
     }
 
     @Test
