@@ -7,10 +7,10 @@ use std::io::{Read, Seek, SeekFrom};
 use lofty::aac::AacFile;
 use lofty::config::{ParseOptions, ParsingMode};
 use lofty::file::{AudioFile, FileType, TaggedFile, TaggedFileExt};
-use lofty::id3::v2::{Frame, Id3v2Tag, SynchronizedTextFrame, TimestampFormat};
+use lofty::id3::v2::{BinaryFrame, Frame, Id3v2Tag, SynchronizedTextFrame, TimestampFormat};
 use lofty::mpeg::MpegFile;
 use lofty::probe::Probe;
-use lofty::tag::{Accessor, ItemKey, Tag};
+use lofty::tag::{Accessor, ItemKey, Tag, TagType};
 
 use super::TimedLine;
 use super::lrc::parse_lrc;
@@ -130,10 +130,12 @@ pub(super) fn text_of(file: &TaggedFile, key: ItemKey) -> Option<String> {
 }
 
 /// Every non-blank text stored under `key`, the primary tag first, a repeated field once per value.
+/// The old Lyrics3 tags do not count: players do not show their lyrics, so the song still needs some.
 fn texts_of(file: &TaggedFile, key: ItemKey) -> Vec<String> {
     file.primary_tag()
         .into_iter()
         .chain(file.tags())
+        .filter(|tag| !matches!(tag.tag_type(), TagType::Lyrics3 | TagType::Lyrics3v2))
         .flat_map(|tag| tag.get_strings(key))
         .filter(|text| !text.trim().is_empty())
         .map(str::to_owned)
@@ -178,6 +180,11 @@ fn id3v2_lyrics<R: Read + Seek>(
     Some((sylt_lines(&id3), texts))
 }
 
+/// The content of a `SYLT` frame, read as leniently as the tag it is in; `None` when it is damaged.
+pub(super) fn parse_sylt(binary: &BinaryFrame<'_>) -> Option<SynchronizedTextFrame<'static>> {
+    SynchronizedTextFrame::parse(&binary.data, ParsingMode::Relaxed, binary.flags()).ok()
+}
+
 /// The lines of the first `SYLT` frame that has millisecond timestamps and any text.
 fn sylt_lines(tag: &Id3v2Tag) -> Option<Vec<TimedLine>> {
     tag.into_iter().find_map(|frame| {
@@ -187,8 +194,7 @@ fn sylt_lines(tag: &Id3v2Tag) -> Option<Vec<TimedLine>> {
         if binary.id().as_str() != "SYLT" {
             return None;
         }
-        let sylt = SynchronizedTextFrame::parse(&binary.data, binary.flags()).ok()?;
-        sylt_to_lines(&sylt)
+        sylt_to_lines(&parse_sylt(binary)?)
     })
 }
 

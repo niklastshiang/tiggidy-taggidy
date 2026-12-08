@@ -14,7 +14,7 @@ use super::details::read_song_details_from;
 use super::guard::Goes;
 use super::raw::{BPM_KEY, TMPO, is_bpm_atom};
 use super::read::{TagsError, parse_options, probe};
-use super::write::{edit_fields, edit_id3v2, read_id3v2, rewind};
+use super::write::{edit_fields, edit_id3v2, read_id3v2, remove_comments, rewind};
 
 /// Writes `bpm` into the format's own field in place of every value it has there, a decimal one
 /// next to it included (`TXXX:BPM`, MP4's `----:com.apple.iTunes:BPM`, a `BPM` with decimals), so
@@ -62,7 +62,7 @@ pub fn write_bpm_to<F: FileLike>(file: &mut F, bpm: u32) -> Result<(), TagsError
             kind,
             Goes::Bpm,
             |comments| {
-                comments.remove(BPM_KEY).for_each(drop);
+                remove_comments(comments, BPM_KEY);
                 comments.push(BPM_KEY.to_owned(), number.to_string());
                 Ok(())
             },

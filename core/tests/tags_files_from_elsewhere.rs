@@ -108,3 +108,44 @@ fn a_year_frame_with_two_values_is_still_there_byte_for_byte_after_a_write() {
     let tag = &after[..tag_len(&after)];
     assert!(tag.windows(year.len()).any(|w| w == year));
 }
+
+#[test]
+fn a_damaged_aac_whose_frame_says_it_is_empty_does_not_hold_the_reader_for_ever() {
+    // The header of a frame of 0 bytes, right before the next one: `lofty` 0.25.5 found it again and
+    // again.
+    let mut bytes = support::aac();
+    let mut empty = bytes[..7].to_vec();
+    empty[4] = 0;
+    empty[5] &= 0x1F;
+    let second = usize::from(bytes[4]) << 3 | usize::from(bytes[5] >> 5);
+    bytes.splice(second..second, empty);
+    let (done, read) = std::sync::mpsc::channel();
+    std::thread::spawn(move || done.send(read_tags_from(&mut Cursor::new(bytes)).is_ok()));
+    let read = read.recv_timeout(std::time::Duration::from_secs(20));
+    assert_eq!(read, Ok(true));
+}
+
+#[test]
+fn lyrics_in_a_lyrics3_tag_are_not_the_songs_lyrics() {
+    // `lofty` reads these tags since 0.26.0; players do not, so the song still needs its lyrics.
+    let line = "[00:00]First line";
+    let fields = format!("LYRICSBEGININD0000220LYR{:05}{line}", line.len());
+    let tags = [
+        format!("LYRICSBEGIN{line}LYRICSEND"),
+        format!("{fields}{:06}LYRICS200", fields.len()),
+    ];
+    let mut id3v1 = [0; 128];
+    id3v1[..8].copy_from_slice(b"TAGTitle");
+    for tag in tags {
+        let mut bytes = support::mp3();
+        bytes.extend(tag.as_bytes());
+        bytes.extend(id3v1);
+        let tags = read_tags_from(&mut Cursor::new(bytes)).expect("reads");
+        assert_eq!(tags.title.as_deref(), Some("Title"), "{tag}");
+        assert_eq!(
+            (tags.lyrics.synced, tags.lyrics.plain),
+            (None, None),
+            "{tag}"
+        );
+    }
+}

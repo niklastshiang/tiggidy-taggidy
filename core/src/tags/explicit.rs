@@ -16,7 +16,7 @@ use lofty::tag::{ItemKey, TagType};
 use super::guard::{self, Goes};
 use super::raw::{ADVISORY_KEY, RTNG};
 use super::read::{TagsError, parse_options, probe, text_of};
-use super::write::{edit_fields, edit_id3v2, rewind};
+use super::write::{edit_fields, edit_id3v2, remove_comments, rewind};
 
 /// Whether a file `probe` read from `reader` carries the mark: the format's own tag decides
 /// before the others. Only 1 and 4 (a value Apple used in the past) mean explicit.
@@ -108,7 +108,7 @@ pub fn write_explicit_to<F: FileLike>(file: &mut F, on: bool) -> Result<(), Tags
                 kind,
                 Goes::Advisory,
                 |comments| {
-                    comments.remove(ADVISORY_KEY).for_each(drop);
+                    remove_comments(comments, ADVISORY_KEY);
                     if on {
                         comments.push(ADVISORY_KEY.to_owned(), "1".to_owned());
                     }

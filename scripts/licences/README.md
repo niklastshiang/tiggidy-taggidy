@@ -5,7 +5,7 @@ cannot find there, read on 2026-12-07:
 
 | File | For | Source |
 |------|-----|--------|
-| `lofty.txt` | `lofty`, `ogg_pager` | `LICENSE-MIT` of <https://github.com/Serial-ATA/lofty-rs>, tag `0.25.5` |
+| `lofty.txt` | `lofty`, `ogg_pager` | `LICENSE-MIT` of <https://github.com/Serial-ATA/lofty-rs>, tag `0.26.0` (read on 2026-12-08, unchanged) |
 | `uniffi.txt` | `uniffi`, `uniffi_core`, `uniffi_pipeline` | `LICENSE` of <https://github.com/mozilla/uniffi-rs>, tag `v0.33.0` |
 | `rust-std.txt` | the Rust standard library | `LICENSE-MIT` of <https://github.com/rust-lang/rust>, tag `1.100.1` |
 | `apache-2.0.txt` | the Android libraries under Apache-2.0 | `AL2.0` of <https://github.com/java-native-access/jna>, tag `5.19.1`: the licence's own text |

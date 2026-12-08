@@ -112,6 +112,9 @@ writing.
   place where the write changes a frame it does not own on purpose; what `lofty` evens out is in
   the next point. (Not chosen: shipping it as known;
   checking before the alignment and leaving such songs without lyrics.)
+- **Lyrics3 tags do not count** (2026-12-08; `lofty` reads them since 0.26.0): the lyrics of such an old
+  tag at the end of an MP3 are not the song's lyrics, because players do not show them. The tag
+  stays in the file. (Claude's choice: it is what the app did before.)
 - **What `lofty` evens out** when it writes a tag back (2026-12-08, the basic tags filled in copies
   of 323 of the owner's files, every field compared with another library, mutagen): an empty value
   of a field the app does not own goes (`copyright=` in a FLAC, an empty `USLT`), `image/jpg`
@@ -119,6 +122,7 @@ writing.
   was the same in every file. One fault was found there and is fixed: the address of a link
   frame (`WXXX`) with a UTF-16 description was written in UTF-16 too and read as "ÿþh" elsewhere;
   ID3v2 has it in Latin-1 always. Releases 1 and 2 had it as well; a link they broke is not mended.
+  Since `lofty` 0.26.0 (2026-12-08) the library writes it right by itself.
 - **Files from elsewhere** (owner, 2026-12-03: "Vor Undo beheben"; a lyrics write in memory
   over the owner's 1,797 local files refused 38). Each kind is rebuilt in
   `core/tests/tags_files_from_elsewhere.rs`:
@@ -147,8 +151,8 @@ writing.
 
 ## Tech Stack
 
-Rust 1.100.1 (edition 2024), `lofty` =0.25.5 (MIT OR Apache-2.0, named in ADR 0002; read on
-2026-11-29: released 2026-10-25, MSRV 1.89, `SynchronizedTextFrame` reads and writes `SYLT`,
+Rust 1.100.1 (edition 2024), `lofty` =0.26.0 (MIT OR Apache-2.0, named in ADR 0002; read on
+2026-12-08: released 2026-12-05, MSRV 1.89, `SynchronizedTextFrame` reads and writes `SYLT`,
 `AudioFile::read_from` / `save_to` work on any Read + Write + Seek + Truncate + Length type),
 UniFFI 0.33.0. A property-test crate for the LRC round trip (`proptest`, dev-dependency;
 version checked when added). Versions go into ADR 0003's table.

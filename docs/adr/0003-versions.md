@@ -44,7 +44,7 @@ Option A, and the rest as proposed ("Option A. Passt sonst").
 | UniFFI | 0.33.0 | 2026-11-25 | Supports edition 2024; Kotlin bindings need JNA 5.12.0 or newer |
 | JNA (`@aar`) | 5.19.1 | 2026-06-12 | Maven Central latest |
 | `androidx.graphics:graphics-shapes` | 1.0.1 | — | Named in the catalog on 2026-12-03 for the louder look's shapes; the version material3 1.5.0 brings along, so no new library; its manifest declares no component and no permission (read 2026-12-05) |
-| lofty | 0.25.5 | 2026-10-25 | MSRV 1.89 |
+| lofty | 0.26.0 | 2026-12-05 | MSRV 1.89; from 0.25.5 on 2026-12-08 |
 | Symphonia | 0.6.1 | 2026-08-13 | Decoding for the `audio` module (ADR 0002); MPL-2.0, MSRV 1.85; features `aac`, `flac`, `id3v2`, `isomp4`, `mp3`, `ogg`, `vorbis` only; no released Opus decoder; read on 2026-11-29 |
 | rubato | 5.1.0 | 2026-11-12 | Resampling for the `audio` module, approved by the owner on 2026-11-29; MIT OR Apache-2.0, MSRV 1.87; default feature `fft_resampler` only; read on 2026-11-29 |
 | rustfft | 6.4.1 | 2025-09-18 | FFT for the Demucs STFT in `lyrics` (`lyrics-2`); newest on crates.io, MIT OR Apache-2.0, MSRV 1.61; already in `Cargo.lock` through rubato, so no new crate; plain complex FFT chosen over `realfft` (3.5.1, MIT, a wrapper around it) to keep one direct dependency, the cost is negligible next to the network; read on 2026-11-29 |
@@ -63,7 +63,7 @@ Option A, and the rest as proposed ("Option A. Passt sonst").
 | JUnit | 4.13.2 | — | The framework Android's local tests document |
 | WorkManager (`androidx.work`) | 2.12.0 | — | Added for the `library` module with the owner's approval on 2026-11-28; newest stable on Google's Maven that day |
 | proptest (dev-dependency) | 1.12.0 | — | Added for the `tags` module's LRC round trip with the owner's approval on 2026-11-29; newest on crates.io that day |
-| lofty | 0.25.5 | 2026-10-25 | Tags for the `tags` module (ADR 0002); MIT OR Apache-2.0, MSRV 1.89; several write-corruption fixes in 0.24–0.25.5, so pinned exactly; read on 2026-11-29 |
+| lofty | 0.26.0 | 2026-12-05 | Tags for the `tags` module (ADR 0002); MIT OR Apache-2.0, MSRV 1.89; several write-corruption fixes in 0.24–0.25.5, so pinned exactly; read on 2026-11-29; from 0.25.5 on 2026-12-08, see below |
 | Spotless Gradle plugin | 8.12.0 | 2026-11-21 | Default ktfmt 0.65 |
 | ktfmt | 0.65.1 | 2026-11-25 | — |
 
@@ -120,6 +120,15 @@ CI, for the scaffold:
   (SPEC-pipeline, "One song never stops the others"). `serde_json` went to 1.0.157 on 2026-12-07 for
   two advisories (060bd14). `cargo deny check` is clean (advisories, licences, bans, sources).
   **Decided by the owner on 2026-12-08:** as proposed.
+- **2026-12-08, `lofty` 0.26.0 for release 4.** Every write of the app was made in memory with both
+  versions over 2,161 files (1,800 of the owner's, the rest test files of Rust crates). Where the
+  results differ, only the order of the fields does, and every audio stream is the same: `lofty` no
+  longer shuffles the other fields when it takes one out. Three things in the code changed with it:
+  - `VorbisComments::remove` takes only the exact case since 0.26.0 (not in its changelog), so a
+    `bpm` would have stayed beside the new `BPM`. The app takes out every case itself
+    (`remove_comments`).
+  - Lyrics3 tags are read now. Their lyrics do not count (SPEC-tags).
+  - The app's own way around the link addresses (`WXXX`) is gone: `lofty` writes them right.
 
 ## Consequences
 

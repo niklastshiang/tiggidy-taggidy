@@ -18,8 +18,10 @@ use super::TimedLine;
 use super::guard::Goes;
 use super::lrc::{format_lrc, parse_lrc};
 use super::raw::{LYR, LYRICS_KEY};
-use super::read::{LyricsState, TagsError, parse_options, read_tags_from, sylt_to_lines};
-use super::write::{edit_fields, edit_id3v2, rewind};
+use super::read::{
+    LyricsState, TagsError, parse_options, parse_sylt, read_tags_from, sylt_to_lines,
+};
+use super::write::{edit_fields, edit_id3v2, remove_comments, rewind};
 
 /// The other lyrics field of Vorbis comments; the app writes `LYRICS`.
 const UNSYNCED_KEY: &str = "UNSYNCEDLYRICS";
@@ -193,7 +195,7 @@ fn in_sylt(
     options: WriteOptions,
     new: &Replacement<'_>,
 ) -> Result<Option<Frame<'static>>, TagsError> {
-    let Ok(old) = SynchronizedTextFrame::parse(&binary.data, binary.flags()) else {
+    let Some(old) = parse_sylt(binary) else {
         return Ok(None);
     };
     let Some(lines) = new.timed(&old) else {
@@ -233,7 +235,7 @@ fn in_comments(comments: &mut VorbisComments, new: &Replacement<'_>) -> Result<(
             continue;
         }
         any = true;
-        comments.remove(key).for_each(drop);
+        remove_comments(comments, key);
         for value in values {
             comments.push(key.to_owned(), new.text(&value).unwrap_or(value));
         }

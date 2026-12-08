@@ -105,7 +105,7 @@ before phase 5, and nothing else waits for it.
 - [x] lyrics-14: an instrumental record of LRCLIB's search counts only when no record of the answer has
       lyrics (SPEC-lyrics, "Lookup"). Size: S
 - [x] identify-12: an album tag no release has gives the song no release (SPEC-identify 3). Size: S
-- [ ] `lofty` 0.26.0 (ADR 0003), its own commit, with the checks over real files. Size: M
+- [x] `lofty` 0.26.0 (ADR 0003), its own commit, with the checks over real files. Size: M
 - [x] cover-5: every song gets a cover, also one whose album tag no release has ("Song - Single",
       "Album (Deluxe)"); the way there goes into SPEC-cover 4 first. Size: M
 - [x] tempo-4: a range in the BPM field ("120-130") is replaced by the measured whole number

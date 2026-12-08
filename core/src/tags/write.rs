@@ -2,7 +2,7 @@
 //! frame in an MP3.
 
 use std::borrow::Cow;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::SeekFrom;
 
 use lofty::TextEncoding;
@@ -26,7 +26,7 @@ use super::TimedLine;
 use super::guard::{self, Goes};
 use super::lrc::format_lrc;
 use super::raw::{self, ADVISORY_KEY, BPM_KEY, LYR, LYRICS_KEY, RTNG};
-use super::read::{TagsError, lenient_options, parse_options};
+use super::read::{TagsError, lenient_options, parse_options, parse_sylt};
 
 /// The language `SYLT` is written in: "undetermined".
 const LANGUAGE: [u8; 3] = *b"und";
@@ -159,7 +159,6 @@ pub(super) fn edit_id3v2<F: FileLike>(
     };
 
     name_unknown_languages(&mut tag);
-    keep_link_addresses(&mut tag);
     edit(&mut tag, encoding, options)?;
     let mut dumped = Vec::new();
     tag.dump_to(&mut dumped, options)
@@ -234,38 +233,17 @@ fn name_unknown_languages(tag: &mut Id3v2Tag) {
     }
 }
 
-/// Holds the file's link frames (`WXXX`) with a UTF-16 description as bytes: `lofty` writes their
-/// address in UTF-16 too, which other programs cannot read; `ID3v2` has it in Latin-1 always.
-fn keep_link_addresses(tag: &mut Id3v2Tag) {
-    let utf16 = |frame: &Frame<'_>| {
-        matches!(frame, Frame::UserUrl(link)
-            if matches!(link.encoding, TextEncoding::UTF16 | TextEncoding::UTF16BE))
-    };
-    let links: Vec<Vec<u8>> = (&*tag)
-        .into_iter()
-        .filter(|frame| utf16(frame))
-        .filter_map(|frame| match frame {
-            Frame::UserUrl(link) => Some(link_body(&link.description, &link.content)),
-            _ => None,
-        })
+/// Takes every comment named `key` out, in whatever case the file has it: to Vorbis comments `bpm` and
+/// `BPM` are one field. `lofty`'s own `remove` takes only the exact case since 0.26.0.
+pub(super) fn remove_comments(comments: &mut VorbisComments, key: &str) {
+    let names: BTreeSet<String> = comments
+        .items()
+        .filter(|(name, _)| name.eq_ignore_ascii_case(key))
+        .map(|(name, _)| name.to_owned())
         .collect();
-    tag.retain(|frame| !utf16(frame));
-    for body in links {
-        tag.insert(Frame::Binary(BinaryFrame::new(
-            FrameId::Valid(Cow::Borrowed("WXXX")),
-            body,
-        )));
+    for name in names {
+        comments.remove(&name).for_each(drop);
     }
-}
-
-/// The content of a link frame: the description in UTF-16 with a byte order mark, the address in
-/// Latin-1 (as it was read, so every character has a byte).
-fn link_body(description: &str, address: &str) -> Vec<u8> {
-    let mut body = vec![1, 0xFF, 0xFE];
-    body.extend(description.encode_utf16().flat_map(u16::to_le_bytes));
-    body.extend([0, 0]);
-    body.extend(address.chars().filter_map(|c| u8::try_from(c).ok()));
-    body
 }
 
 /// FLAC, Ogg Vorbis, Opus, Speex and MP4: the LRC text as the `LYRICS` or `©lyr` value, replacing
@@ -460,7 +438,7 @@ fn is_ours(frame: &Frame<'_>, mp3: bool) -> bool {
         Frame::UnsynchronizedText(uslt) => uslt.language == LANGUAGE && uslt.description.is_empty(),
         Frame::Binary(binary) => {
             mp3 && binary.id().as_str() == "SYLT"
-                && SynchronizedTextFrame::parse(&binary.data, binary.flags()).is_ok_and(|sylt| {
+                && parse_sylt(binary).is_some_and(|sylt| {
                     sylt.language == LANGUAGE
                         && sylt.description.as_deref().unwrap_or("").is_empty()
                 })

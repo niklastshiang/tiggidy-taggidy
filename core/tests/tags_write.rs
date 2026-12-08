@@ -9,7 +9,7 @@ use std::io::Cursor;
 
 use lofty::TextEncoding;
 use lofty::aac::AacFile;
-use lofty::config::{ParseOptions, WriteOptions};
+use lofty::config::{ParseOptions, ParsingMode, WriteOptions};
 use lofty::id3::v2::{
     BinaryFrame, Frame, FrameId, Id3v2Tag, Id3v2Version, SyncTextContentType,
     SynchronizedTextFrame, TextInformationFrame, TimestampFormat, UnsynchronizedTextFrame,
@@ -71,9 +71,10 @@ fn sylt_frames(bytes: &[u8]) -> Vec<SynchronizedTextFrame<'static>> {
     id3v2(bytes)
         .iter()
         .filter_map(|frame| match frame {
-            Frame::Binary(binary) if binary.id().as_str() == "SYLT" => {
-                Some(SynchronizedTextFrame::parse(&binary.data, binary.flags()).expect("parses"))
-            }
+            Frame::Binary(binary) if binary.id().as_str() == "SYLT" => Some(
+                SynchronizedTextFrame::parse(&binary.data, ParsingMode::Strict, binary.flags())
+                    .expect("parses"),
+            ),
             _ => None,
         })
         .collect()

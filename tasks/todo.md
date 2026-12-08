@@ -116,6 +116,9 @@ is written here as it is done.
       cover from another album only goes to a song without any, never in place of a small one; the
       song view says where it is from; year and track number stay empty; the update forgets "not
       found" and "no cover found" once, so these songs are searched in the next run.
+- [x] `lofty` 0.26.0 (2026-12-08, ADR 0003): both versions over 2,161 files, the order of fields is the
+      only difference. Found: `remove` now minds the case of a comment's name; the tests for it were
+      there. The FLAC without audio that 0.25.5 cut (tags-7) is written right now.
 
 ## Release 3: preparation (2026-12-08, `docs/release-checklist.md`)
 
@@ -191,7 +194,8 @@ is written here as it is done.
           spec says so now).
 - [ ] **Later** (owner, 2026-12-08: "später nachrüsten"): lines without a timestamp are in the `.lrc` only and not in the file's lyrics
       tag, against decision 3a of SPEC-pipeline. They are to be written into the tag too.
-- [ ] After release 3: `lofty` 0.26.0 (ADR 0003), its own commit, with the checks over real files.
+- [x] After release 3: `lofty` 0.26.0 (ADR 0003), its own commit, with the checks over real files
+      (2026-12-08, see release 4).
 
 ## Release 3: identify and cover (SPEC-identify.md, SPEC-cover.md)
 
