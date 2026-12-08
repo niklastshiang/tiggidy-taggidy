@@ -81,9 +81,12 @@ order there; what each task found is written here as it is done.
       only on the phone and then got its test). All four tests were red before.
 - [ ] Seen there, small: in English the list's line "Lyrics: nothing found · asked again on …" is cut
       before the date.
-- [ ] Seen there, for the owner to decide: a song without tags that is recognised by its sound gets its
-      lyrics only a week later. They are looked up before the recognition, without a title, which
-      counts as "nothing found" for 7 days.
+- [x] pipeline-21 (2026-12-08, owner: yes), seen there: a song without tags that was recognised by its
+      sound got its lyrics only a week later, because they were looked up first, without a title,
+      and that counted as "nothing found". Such a song is now recognised first and looked up with what it
+      was recognised as, in the same write (SPEC-pipeline). Five of the seven tests were red before;
+      the other two hold what stays (not recognised, lyrics off the bar). On the Pixel 6 three songs
+      without tags got tags, cover and synced lyrics in one write each.
 - [ ] Seen at the phone check, small, for the owner to decide: a cover candidate that loads on the
       page swiped to counts as chosen on leaving; "<title>: Cover changed" stands at the top of the
       list, out of sight when it is scrolled, and stays after an undo (release 4 mends the second);

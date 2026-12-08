@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.pipeline
 import android.util.Log
 import java.time.LocalDate
 import kotlin.coroutines.cancellation.CancellationException
+import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.SongFacts
 import ng.tshia.tiggidytaggidy.core.SongTags
@@ -41,8 +42,9 @@ fun interface Lookup {
  * not read: other apps' files are invisible to the app (library-9), and its own exist only next to
  * tags it wrote. What a single song throws is caught for that song, and an attempt is counted in
  * the memory before the step that can fail (SPEC-pipeline, "One song never stops the others").
- * After the lyrics step, [extras] (`identify` and `cover`) add the basic tags and the cover; what a
- * run found for a song is one write (SPEC-cover rule 8).
+ * After the lyrics step (before it for a song without a title or an artist, which is then looked up
+ * as what it was recognised as), [extras] (`identify` and `cover`) add the basic tags and the
+ * cover; what a run found for a song is one write (SPEC-cover rule 8).
  */
 class Pipeline(
     private val library: Library,
@@ -93,22 +95,47 @@ class Pipeline(
                 is ReadOutcome.Read -> read
                 is ReadOutcome.Stop -> return read.result
             }
+        // Lyrics, then `Identifier`, then `Coverer` (SPEC-identify "pipeline"); without a title or
+        // an artist LRCLIB cannot be asked, so the song is recognised first (pipeline-21).
+        val recogniseFirst = !tags.canAsk()
+        val early = if (recogniseFirst) pending.findNow(song) else null
+        if (early is ExtrasFound.TryLater) return SinkResult.NOT_READY
+        val known = (early as? ExtrasFound.Write)?.basic?.let { tags.filledWith(it) } ?: tags
         val lyrics =
             if (lyricsWanted()) {
-                lyricsPart(song, tags, stamp, remembered) ?: return SinkResult.NOT_READY
+                // Nothing was found only because LRCLIB could not be asked: that is over now.
+                val asksFirst = recogniseFirst && known.canAsk() && remembered is Memory.NoLyrics
+                lyricsPart(song, known, stamp, if (asksFirst) Memory.New else remembered)
+                    ?: return SinkResult.NOT_READY
             } else {
                 LyricsPart(SinkResult.SKIPPED)
             }
-        // Lyrics, then `Identifier`, then `Coverer` (SPEC-identify "pipeline").
-        val found = pending?.find() ?: ExtrasFound.Nothing
-        if (found is ExtrasFound.TryLater) {
-            Log.i(TAG, "identify or cover: try later (${found.reason}): ${song.displayName}")
-            return SinkResult.NOT_READY
-        }
+        val found = early ?: pending.findNow(song)
+        if (found is ExtrasFound.TryLater) return SinkResult.NOT_READY
         val write = found as? ExtrasFound.Write
         if (lyrics.lines == null && write == null) return lyrics.result
         return write(song, stamp, lyrics, write)
     }
+
+    /** What the extras find for [song]; nothing when none of their items is to be filled. */
+    private fun PendingExtras?.findNow(song: Song): ExtrasFound {
+        val found = this?.find() ?: ExtrasFound.Nothing
+        if (found is ExtrasFound.TryLater) {
+            Log.i(TAG, "identify or cover: try later (${found.reason}): ${song.displayName}")
+        }
+        return found
+    }
+
+    /** Whether LRCLIB can be asked with these tags. */
+    private fun SongTags.canAsk() = !title.isNullOrBlank() && !artist.isNullOrBlank()
+
+    /** The tags as the file has them once [basic], which names only empty fields, is written. */
+    private fun SongTags.filledWith(basic: BasicTags) =
+        copy(
+            title = basic.title ?: title,
+            artist = basic.artist ?: artist,
+            album = basic.album ?: album,
+        )
 
     /**
      * What the lyrics step comes to for [song]: lines to write, or a result without a write (its
@@ -124,7 +151,7 @@ class Pipeline(
             SongFacts(
                 done = lyricsDone(tags.lyrics, null),
                 ownPlain = tags.lyrics.plain,
-                canAsk = !tags.title.isNullOrBlank() && !tags.artist.isNullOrBlank(),
+                canAsk = tags.canAsk(),
                 lookup = null,
                 memory = remembered,
                 today = today(),

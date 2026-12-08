@@ -59,6 +59,13 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
 - **Order of sources** (SPEC-lyrics): LRCLIB synced → write; LRCLIB instrumental → write the
   marker; the song's own plain lyrics → align; LRCLIB plain → align. LRCLIB is asked once per song
   and run; its answer is kept with the song for the alignment step.
+- **A song without a title or an artist** (pipeline-21; owner, 2026-12-08) is recognised first
+  (SPEC-identify), and the lyrics are then looked up with the title, artist and album the same
+  write gives the file; lyrics, tags and cover stay one write. Until then the lookup came first,
+  could not ask, and counted as "nothing found" for 7 days. What an earlier run remembered as
+  nothing found does not hold here: LRCLIB was never asked. A song that is not recognised, or
+  whose title or artist is off the bar, stays as it was: nothing found. With both tags in the file
+  the order is as before: lyrics, then recognition, then the cover.
 - **Writing:** synced lines as `tags`' `write_synced_lyrics` (lyrics field, `SYLT` for MP3) and the
   `.lrc` next to the song, in one `library.write` batch per song; aligned lyrics the same way, lines
   without a timestamp included as plain text (decision 3).
