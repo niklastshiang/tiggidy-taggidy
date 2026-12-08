@@ -123,7 +123,8 @@ class Identifier { fun identify(song, stamp, details, fingerprint): Identified }
    - when the song has an album tag, the release whose title equals it (normalised as above);
      several: the earliest; none: **no release** (as below): the year, the track number and the cover
      of another album do not belong to the album the tag names (review of release 3, finding 8;
-     owner, 2026-12-08. Until release 3: as if there were no album tag);
+     owner, 2026-12-08. Until release 3: as if there were no album tag). The cover is to come all
+     the same (owner, later on 2026-12-08; cover-5, not built yet);
    - without an album tag, the earliest of the artist's own releases whose release group is an `Album` with no
      secondary type (not `Compilation`, `Soundtrack`, `Live`, `Remix`, `DJ-mix`,
      `Mixtape/Street`);

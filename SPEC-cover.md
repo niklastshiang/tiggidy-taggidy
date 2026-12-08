@@ -84,8 +84,10 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
    - **The Cover Art Archive**, for the release `identify` chose: `front-1200` of its release
      group (the picture the archive takes as the album's front, so every song of the album gets
      the same one whichever country's release it was matched to); without one, `front-1200` of
-     the release. A song `identify` matched without a release (only samplers) gets nothing
-     from the archive. When the 1200 thumbnail answers 404, the original, if it is at most
+     the release. A song `identify` matched without a release (only samplers, or an album tag no
+     release has) gets nothing from the archive. **To be changed, not built yet (cover-5; owner,
+     2026-12-08: "alle sollen ein Cover bekommen"):** such a song gets a cover too. When the 1200
+     thumbnail answers 404, the original, if it is at most
      10 MB, made smaller by rule 6. (Refined on 2026-12-06, identify-2: one album is many
      releases, one per country and format, which the release's own picture would split.)
    - Nothing found: the song is remembered as "no cover found"; asked again after 30 days, then

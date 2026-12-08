@@ -95,6 +95,9 @@ is written here as it is done.
 - [x] tags-18 (2026-12-08): `write_bpm`, `bpm_is_empty`. **For the owner:** the tempo of M4A files was
       never read before (`lofty`'s generic tag leaves `tmpo` out), so such songs counted as without BPM.
       A field with text that is no number ("120-130") is left alone by the job.
+      **Owner, 2026-12-08:** "Da will ich ne ganze Zahl statt ne Spanne haben." Open as tempo-4, for
+      release 4. Also open: no test proves the look at M4A's own items in `bpm_is_empty_of`; the one
+      with a small `bpm` stays green without it.
 - [x] library-21 (2026-12-08): the write's check reads the BPM back, else the copy goes back.
 - [x] tempo-3 (2026-12-08): `TempoMemory`, `QueueDatabase` version 13. It follows the file in the job, the
       service, the owner's change, the clean-up and the undo, with one test over them.
@@ -169,6 +172,10 @@ is written here as it is done.
          release then, so only title and artist. Done (identify-12, 2026-12-08). To be counted over
          real songs before the release: tags like "Song - Single" or "Album (Deluxe)", which
          MusicBrainz writes without the addition, now get no year and no cover either.
+         **Owner, 2026-12-08:** "Das mit dem Cover müssen wir noch anpassen, alle sollen ein Cover
+         bekommen." Open as cover-5, for release 4. To settle in the spec: where the cover comes
+         from when no release has the album's name, and what happens to songs known only from
+         samplers, which get none today either. Year and track number were not part of the remark.
       11. The song view keeps the colours of the old cover after a new one was written.
       12. A wrong cover is replaced from the archive only, never from the album's other songs (the
           spec says so now).

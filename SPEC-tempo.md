@@ -114,6 +114,8 @@ kept in memory, so an hour of music needs no more than a minute (decided while b
    also when the method is unsure (owner). A measurement below 40 or above 250 counts as none.
    A field with text that is no number ("120-130") is not empty: the job leaves it alone, as
    `identify` does with such a track number (decided while building, 2026-12-08).
+   **Changed by the owner on 2026-12-08, not built yet (tempo-4):** "Da will ich ne ganze Zahl statt
+   ne Spanne haben": the job replaces a range with the measured whole number.
 3. **Filled field:** measured too, never changed by the job (owner). The measurement is remembered.
 4. **Fits:** the file's value fits when it is within 4 % of the measurement, of half of it or of
    double of it (owner: half and double count as the same). Anything else is a deviation.
