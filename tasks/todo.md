@@ -43,12 +43,12 @@ order there; what each task found is written here as it is done.
     swipe, an own picture, leaving and Home as the spec says. Not shown: that the album's other
     songs made no request.
   - **Undo:** the owner's covers and the job's writes taken back byte for byte, an MP4 with AAC among
-    them. Not tried: the undo of a write that filled album and year.
+    them. The undo of a write that filled album and year: 2026-12-08, below.
   - **Alignment:** five songs aligned and written meanwhile; that the memories went along was
     looked at for one.
   - **Hosts** (SPEC-identify, criterion 5): sampled during part of a run, only MusicBrainz and the Cover Art
     Archive with archive.org; LRCLIB's and AcoustID's traffic was not sampled.
-  - **Open:** the app in English. (AcoustID and files with several pictures: 2026-12-08, below.)
+  - **Open then,** done on 2026-12-08 (below): AcoustID, files with several pictures, the app in English.
 - [x] identify-10 (2026-12-08, decided by the owner): MusicBrainz often refuses (503), from the PC as
       well (5 of 8 requests on 2026-12-07 at 22:44). One wait of 5 s and then the run's end meant 37
       stops for the 80 songs of the phone check, 50 minutes in all, and only because a script started
@@ -68,6 +68,19 @@ order there; what each task found is written here as it is done.
       cover written. One of the nine it could hear was wrong: identify-11. Opus is searched by text
       only, as specified. In a FLAC and an MP3 with three pictures only the front was replaced, the
       back and the artist's picture stayed byte for byte. The owner's 66 files did not change.
+- [x] The fix on the phone (2026-12-08, the debug build with identify-10 and -11): seven songs
+      without tags, each taken for another song by the old rule, all recognised as what they
+      are. The undo of a write that filled title, artist, album, year, track number and cover: three
+      files compared, the same byte for byte. The list, the song view, the dialog of "Synchronise now"
+      and the top of the settings looked at in English. MusicBrainz refused nothing meanwhile, so the
+      longer waits of identify-10 were not seen at work.
+- [x] app-shell-53 (2026-12-08), found there: after "Take back change" the open song view went on showing
+      the cover that was just taken out of the file, until it was opened again; the same when a run
+      changed the cover meanwhile. The view loads the cover again when the file has changed, and the
+      list's small picture no longer stands in for a file without a cover (the second half was seen
+      only on the phone and then got its test). All four tests were red before.
+- [ ] Seen there, small: in English the list's line "Lyrics: nothing found · asked again on …" is cut
+      before the date.
 - [ ] Seen there, for the owner to decide: a song without tags that is recognised by its sound gets its
       lyrics only a week later. They are looked up before the recognition, without a title, which
       counts as "nothing found" for 7 days.

@@ -18,6 +18,7 @@ import ng.tshia.tiggidytaggidy.cover.ArchiveNote
 import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.cover.Candidates
 import ng.tshia.tiggidytaggidy.cover.Pictures
+import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
@@ -95,7 +96,8 @@ class SongController(
     private var hueSought = false
     private val built = MutableStateFlow<SongState?>(null)
     private val large = MutableStateFlow<ImageBitmap?>(null)
-    private var coverLoaded = false
+    /** The file whose cover [large] is; null before the first was looked for. */
+    private var coverOf: FileStamp? = null
     private var shownAt: Int? = null
 
     /** The song to draw; null while it is read, or when the index does not know it. */
@@ -115,13 +117,15 @@ class SongController(
                 // The row's small cover is there at once: with its hue found first, the view
                 // comes in already in its colours.
                 request.standIn?.let { seekHue(it) }
-                val state = withContext(io) { build() }
+                val (state, stamp) = withContext(io) { build() } ?: (null to null)
                 built.value = state
-                if (state != null && state.hasCover && !coverLoaded) {
-                    coverLoaded = true
-                    val decoded = withContext(io) { loadCover(request.widthPx) }
+                if (state != null && stamp != coverOf) {
+                    coverOf = stamp
+                    val decoded =
+                        if (state.hasCover) withContext(io) { loadCover(request.widthPx) } else null
                     decoded?.let { seekHue(it) }
                     large.value = decoded
+                    if (swiping.value != null) showPages()
                 }
             }
         }
@@ -130,8 +134,9 @@ class SongController(
     }
 
     /**
-     * The screen is on show, [widthPx] wide: builds the state (again) and loads the cover once.
-     * [standIn] is the row's small cover when the song was opened from the list.
+     * The screen is on show, [widthPx] wide: builds the state (again) and loads the cover, once for
+     * the file as it is: a take-back or a run can have changed it. [standIn] is the row's small
+     * cover when the song was opened from the list.
      */
     fun show(widthPx: Int, standIn: ImageBitmap? = null) {
         shownAt = widthPx
@@ -252,10 +257,11 @@ class SongController(
         }
     }
 
-    private fun build(): SongState? {
+    /** The song as it is now, and the file it was read from. */
+    private fun build(): Pair<SongState, FileStamp>? {
         val row = sources.row(uri) ?: return null
         val entry = sources.entry(uri) ?: return null
-        return builder.build(row, entry, sources.queued(uri), sources.settings())
+        return builder.build(row, entry, sources.queued(uri), sources.settings()) to row.stamp
     }
 
     private suspend fun loadCover(widthPx: Int): ImageBitmap? {

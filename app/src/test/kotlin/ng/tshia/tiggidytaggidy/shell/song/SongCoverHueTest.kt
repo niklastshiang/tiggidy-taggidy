@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -123,6 +124,23 @@ class SongCoverHueTest {
         controller.show(1080)
         assertNull(controller.coverHue.value)
         assertEquals(emptyList<ImageBitmap>(), asked)
+    }
+
+    @Test
+    fun aCoverTakenBackLeavesNeitherTheLargeNorTheRowsSmallOne() {
+        val flight = CoverFlight()
+        flight.depart(TestRows.uri(1), CoverStart().apply { picture = small })
+        compose.setContent {
+            TiggidyTheme(darkTheme = false) {
+                CompositionLocalProvider(LocalCoverFlight provides flight) {
+                    SongRoute(controller, onBack = {}, onTop = true)
+                }
+            }
+        }
+        compose.onNodeWithText("No cover yet").assertDoesNotExist()
+        row = TestRows.bare(1).copy(stamp = FileStamp(9, 9, 9))
+        controller.takeBack(1080)
+        compose.onNodeWithText("No cover yet").assertExists()
     }
 
     @Test

@@ -96,8 +96,9 @@ fun SongScreen(
             // The cover starts at the very top, under the status bar ([topInset] high); only the
             // back button keeps clear of it (owner, 2026-12-03).
             // Opened from the list, the row's cover grows into this one and back (21): until this
-            // one is decoded, the row's small one stands in for it.
-            val shown = cover ?: LocalCoverFlight.current?.standIn(state.uri)
+            // one is decoded, the row's small one stands in for it, but not once the file has none.
+            val standIn = LocalCoverFlight.current?.standIn(state.uri)
+            val shown = cover ?: standIn.takeIf { state.hasCover }
             // A swipe goes through the cover's candidates (SPEC-cover 12); the first page is the
             // file's cover.
             val pager = rememberCoverPager(swipe)
