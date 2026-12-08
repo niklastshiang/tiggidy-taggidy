@@ -3,6 +3,13 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## Release 5: genre and mood, names, untimed lines, the dots (`docs/intent/release-5.md`)
+
+- [x] The intent (2026-12-08) and the spike `spikes/genre-mood` (the same day; the owner chose the method).
+- [ ] The owner approves the specs, proposed on 2026-12-08: `SPEC-genre-mood.md` (with decision 1, where the models
+      come from), `SPEC-names.md`, `SPEC-untimed-lines.md`, SPEC-cover 12 ("From release 5 on").
+- [ ] Then the plan, `tasks/plan-release-5.md`.
+
 ## Release 4: long list, lyrics clean-up, explicit, tempo
 
 Plan: `tasks/plan-release-4.md`, approved by the owner on 2026-12-07 ("build auto"); the task list

@@ -15,7 +15,7 @@ index of what exists.
 | `app-shell` *(Kotlin)* | The interface: songs and their state, progress, settings, setup of permissions and the model download | `pipeline`, `quality` | V1 |
 | `identify` | A text search on MusicBrainz, and with the user's AcoustID key a Chromaprint fingerprint; the release; the basic tags where empty (`SPEC-identify.md`) | `audio`, `tags` | release 3 |
 | `cover` | A good, right cover: from the album's other songs or the Cover Art Archive (1200 px), very large ones made smaller, chosen by hand by a swipe (`SPEC-cover.md`) | `identify` | release 3 |
-| `genre-mood` | Subgenre and mood from the Essentia models on one shared backbone | `audio`, `models` | later |
+| `genre-mood` | One to three precise genres, from MusicBrainz or heard by a model, and one to three moods (`SPEC-genre-mood.md`) | `audio`, `tags`, `models`, `identify` | release 5 |
 | `tempo` | The song's BPM, measured with `taktus`, beat tracking in Rust (`SPEC-tempo.md`) | `audio`, `tags` | release 4 |
 | `quality` | Warnings: the file's facts (format, bitrate, sample rate, bit depth) against thresholds as one traffic light; later damage and suspected upscaled transcode | `audio`, `tags` | V1 (thresholds), later (damage, transcode) |
 
@@ -34,6 +34,11 @@ Release 4 (owner, 2026-12-07, `docs/intent/release-4.md`): `tempo` moves ahead o
 Four delta specs change shipped modules: `SPEC-download-progress.md` (`app-shell`),
 `SPEC-lyrics-cleanup.md` (`lyrics`, `tags`, `pipeline`, `app-shell`), `SPEC-long-list.md`
 (`app-shell`) and `SPEC-explicit.md` (`tags`, `library`, `app-shell`).
+
+Release 5 (owner, 2026-12-08, `docs/intent/release-5.md`): `genre-mood`; it also depends on `tags` and
+`identify`, because MusicBrainz is asked before a model listens. Two delta specs, proposed:
+`SPEC-names.md` (`identify`, `tags`, `library`, `pipeline`, `app-shell`) and `SPEC-untimed-lines.md`
+(`tags`, `library`); the dots under the cover are in SPEC-cover 12.
 
 ## V1
 

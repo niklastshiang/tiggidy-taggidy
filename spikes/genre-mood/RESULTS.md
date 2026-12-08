@@ -6,8 +6,8 @@ Run on 2026-12-08 on the PC and the Pixel 6, over the owner's music (`~/Musik`, 
 
 **Result: yes.** MusicBrainz first, where it has a precise genre for the recording or its album; the larger model
 (MAEST) for the rest; the small one (EffNet) for the mood. That should give about 27 right main genres in 30 (the
-intent asks for 25), with EffNet for the genre about 25. The main mood was right for 68 of 75 songs. For the owner
-to decide.
+intent asks for 25), with EffNet for the genre about 25. The main mood was right for 68 of 75 songs. Decided
+by the owner the same day: so it is built (`SPEC-genre-mood.md`).
 
 ## The candidates
 
@@ -87,7 +87,8 @@ A song of 4 minutes, four threads, the network only (no decoding, no mel bands),
   could not be fetched; a project that ships them says it names CC BY-NC-ND 4.0. The app would use EffNet and the mood
   models unchanged, which both allow.
 - The server answered about one request in four that evening, so the app cannot download from it.
-- The copies measured are the originals byte for byte: EffNet and four of the five moods; "sad" was not fetched yet.
+- The copies measured are the originals byte for byte: EffNet and the five moods. The
+  originals' descriptions confirm the order of the answers for four moods; that of "party" was not fetched.
 
 ## Open
 

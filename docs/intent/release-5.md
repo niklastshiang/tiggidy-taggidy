@@ -38,9 +38,8 @@ The specs: one per part (below, "Open").
 - **Out of scope:** renaming files, correcting album names, editing genre or mood by hand, the manual
   mode, running lyrics, funnier texts.
 - **Open:**
-  - **A spike first** (`spikes/genre-mood`): how often genre and mood are right on the owner's music, and
-    how often MusicBrainz knows a precise genre. If mood is no good, the owner decides whether it is
-    dropped.
+  - **A spike first** (`spikes/genre-mood`): done on 2026-12-08. The owner's decision the same day ("ja, genau
+    so"): MusicBrainz, then the larger model, and the small one for the mood, which stays.
   - Which genre names count as too detailed, and which moods there are: after the spike.
   - How Symfonium reads several genres and moods from a local file: tried with real files.
   - The specs: `SPEC-genre-mood.md`; delta specs for the names and for the lyrics lines; SPEC-cover 12

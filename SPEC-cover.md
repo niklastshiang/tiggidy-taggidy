@@ -225,6 +225,17 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     first swipe the pager has the file's cover and a page that loads; the name under the cover is
     there from the start, and so are the dots, which show that there is more. With no other candidate
     the page that loads gives way to the end, beside the file's cover.
+    **From release 5 on** (proposed on 2026-12-08; variant B, chosen by the owner that day,
+    `docs/drawings/release5/cover-dots.png`) the dots say what they stand for:
+    - **the page that loads** is a small magnifier before the first swipe. While the candidates load it
+      is the app's moving loading shape, also when another page is shown; with animations removed the
+      shape stands still. Then it gives way to one dot per cover found, or to none;
+    - **the end** is a small "+", on a filled circle while the end is shown;
+    - **a cover** is a dot, the one shown the long bar, as before.
+    The row keeps its height of 22 dp and its place. TalkBack reads it as one, as before ("2 of 5"); the name
+    beside it says "Looking for covers" and "Another picture". Who changes the signs: the
+    owner's swipe and pick, and the candidates' arrival; the arrival does not move the page shown
+    (tested). Nothing about what is loaded, chosen or written changes.
 13. **Keeping another** (decision 5: no button): the candidate shown when the owner leaves the
     song view (back to the list, or to another song) is written, when it is not the file's
     cover. While such a candidate is shown, a line under the cover says "This cover is used

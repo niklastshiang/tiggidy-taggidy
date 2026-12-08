@@ -1,0 +1,82 @@
+# Delta spec: names — title and artist checked
+
+Status: proposed on 2026-12-08, for the owner to approve. Intent: `docs/intent/release-5.md` (confirmed by the owner on
+2026-12-08). Release 5.
+
+Changes the shipped modules `identify` (cleaning, suggesting), `tags` (a write over a filled title or artist), `library` (its
+check), `pipeline` (when) and `app-shell` (the suggestion). Until now the app only fills an empty title or artist.
+
+### What was counted (2026-12-08)
+
+Of 1,744 titles on the owner's PC none has such junk, and none of the 35 songs in the Pixel 6's `Music` folder. Two have
+"(Official Anthem)" and "(Official Dominator Anthem)", which belong to the song. So the cleaning is for downloads to come,
+and its first duty is to leave good titles alone.
+
+## What changes
+
+### Junk goes unasked
+
+1. **In the title:** a part in round or square brackets, or the last part after " | " or " - ", goes when **every** word in it
+   is on the list of junk words and at least one is a strong one. Strong: video, musikvideo, videoclip, audio, lyric,
+   lyrics, visualizer, visualiser, HD, HQ, 4K, 1080p, 720p. Beside a strong one also: official, offizielles, music, full,
+   with, mit, on, screen, clip, and "free download" and "out now" as a whole. So "(Official Video)", "[HD]", "(Lyrics)" go;
+   "(Official Anthem)", "(Video Edit)", "(Remix)", "(Live)", "(feat. …)", "(Radio Edit)" stay.
+2. **The artist at the front of the title:** "Artist - Title" becomes "Title" when the part before the first " - " (or an en or em
+   dash) equals the artist tag or its first name, compared as `identify` compares (SPEC-identify 2), and something is left.
+3. **In the artist:** a last " - Topic" goes, YouTube's name for a channel it made itself.
+4. A title or artist never becomes empty. Cleaning twice changes nothing more. Nothing else is touched: no case, no "&", no
+   spaces inside.
+5. **When:** in the job, before the lyrics and the recognition are looked up, so that they are asked with the clean name; one
+   write with all the rest of the song's run. Only while "Title" or "Artist" is on the bar, for songs in scope, existing ones
+   only with their switch. No network.
+
+### Everything else is only suggested
+
+6. **What is suggested:** a title and an artist MusicBrainz or AcoustID knows, when the song is
+   - **swapped:** it has exactly this artist as title and this title as artist;
+   - **misspelt:** the title, the artist or both differ, each in at most two letters and at most a fifth of its length;
+   - **another song by its sound:** recognised by the fingerprint alone, with another name than the tags.
+   The length is within 3 s in all three. Names that are equal as `identify` compares them are mere spelling: no suggestion.
+7. **What it costs:** one more MusicBrainz search, only for a song the first did not find, under the same pacer. Several songs
+   that fit alike: no suggestion.
+8. **The song view:** a card "Is this “<title>” by <artist>?" with "Use" and "Keep". "Use" shows at once and is written on
+   leaving, with everything else changed in that visit as one write and one undo step (SPEC-explicit 5). "Keep" is
+   remembered for the song as long as its title and artist stay the same; it is not asked again, also not after Retry.
+9. **The list** has one line above it, "<n> songs may have a wrong name", which shows these songs; without it nobody would find
+   the cards. No notification.
+10. **What follows a new name:** "nothing found" of the lyrics, "not recognised" and "no cover found" are forgotten for that song,
+    so the next run asks with the new name. This is the one place where the app's own write starts work, on purpose: for
+    1 to 3 and for "Use". Everything found before goes along to the new stamp. It cannot run in a circle: the cleaned name
+    cleans to itself (4), and "Use" is the owner's tap. Both are tested.
+11. **Undo:** the old name comes back; the song is then left alone (SPEC-undo 9), its name is not cleaned again.
+12. `write_names(fd, title, artist)` changes only these two fields, in the tag the format reads first, by the rules of
+    SPEC-tags; the sort names and the album artist stay. `library`'s check reads both back.
+13. All texts in English and German. The card and the line are drawn for the owner first.
+
+## Claude's choices, for the owner
+
+- The word list of 1, " - Topic" (3), the two letters of 6.
+- The line above the list (9): the owner spoke of the song view only.
+
+## Testing Strategy
+
+- **Rust:** a table of titles that change and, longer, of titles that must not; the 1,744 real titles before the release: no
+  change that was not read. Property: cleaning twice is cleaning once; never empty. The three kinds of 6 over saved answers.
+- **Kotlin:** 5 (the lookups get the clean name; one write), 8 to 11, "Keep" after a restart and after Retry.
+- **On the Pixel 6:** a file named like a YouTube download; one with title and artist swapped.
+
+## Boundaries
+
+- **Always:** when in doubt, leave the name.
+- **Ask first:** a new kind of junk; changing a name without the owner beyond 1 to 3.
+- **Never:** change mere spelling; rename the file; touch the album.
+
+## Success Criteria
+
+1. The tests pass; `scripts/check.sh task` is green. None of the owner's good titles changes.
+2. On the Pixel 6: "Artist - Title (Official Video)" becomes "Title" without a tap and is recognised; a swapped song shows the card,
+   and "Use" mends it; "Keep" is not asked again.
+
+## Out of Scope (Deferred)
+
+Album names; "feat." moved between title and artist; names like "ArtistVEVO"; file names; a switch that suggests the junk too.
