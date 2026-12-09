@@ -71,9 +71,19 @@ built in.
       a song with a line missing, timed or not, or with one too many gets its copy back. Size: S
 
 ### Checkpoint: the dots and the lines
-- [ ] `scripts/check.sh task` green; on the emulator: the dots before, during and after the search, light and
-      dark, English and German, screenshots read; a song with a line of digits aligned, the line in its own
-      lyrics, "Take back change" byte for byte
+- [x] Passed on 2026-12-09 on the Linux PC's emulator (Android 17, 4 GB, the emulator build of 057135f).
+      `scripts/check.sh task` green. **The dots,** screenshots read, light in English and dark in German: before
+      the search the pill, the magnifier and the "+"; during it a dot, the moving shape and "Looking for covers";
+      after it one dot per cover (six pages) and the "+", the cover in the file still the chosen one. A song that
+      is not recognised has no magnifier. **The lines:** a copy of one of the owner's songs with its own plain
+      text and a line "1 2 3 4" put in, under another name. Aligned in the service (agreement 0.55) and written:
+      32 lines read back, the one without a time at its place; the `USLT` in `und` is the `.lrc` byte for
+      byte, the `SYLT` has the 31 timed lines; the song view says "32 lines, 31 timed". "Take back change" gave
+      the file back with the SHA-256 it was pushed with, and the `.lrc` went. Two built songs (silence, noise)
+      were refused before that, as they should be (`LowConfidence`, `LowAgreement`), and nothing was written.
+      Not done: Symfonium (genre-mood-2, the owner's), and no phone. The alignment took 19 min here, the
+      emulator was short of memory: no timing is meant by that. Left on the emulator: the three test songs in
+      `Download/`, the lyrics' models, RAM 4096 in the AVD's `config.ini` (it was 2G).
 
 ### Phase 3: the names
 - [x] library-24 (2026-12-09): `QueueDatabase` 14 → 15 with songs in it: `genre_mood` (the stamp, an outcome
