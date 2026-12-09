@@ -19,6 +19,7 @@ use lofty::picture::{MimeType, Picture, PictureType};
 use lofty::prelude::*;
 use lofty::probe::Probe;
 use lofty::tag::{Tag, TagType};
+use proptest::prelude::*;
 use tiggidy_core::tags::lrc::format_lrc;
 use tiggidy_core::tags::{TagsError, TimedLine, read_tags_from, write_synced_lyrics_to};
 
@@ -249,16 +250,31 @@ fn a_v24_file_stays_v24() {
 }
 
 #[test]
-fn lines_without_a_time_are_left_out() {
+fn the_sylt_keeps_the_timed_lines_only_in_both_versions() {
+    // A frame of times has no place for a line without one (SPEC-untimed-lines 2).
     let lines = vec![
-        untimed("skipped"),
-        timed(5, "kept"),
-        untimed("also skipped"),
+        untimed("12"),
+        timed(20, "b"),
+        untimed("34"),
+        untimed("56"),
+        timed(10, "a"),
+        untimed("78"),
     ];
-    assert_eq!(
-        synced(written(support::mp3(), &lines)),
-        Some(vec![timed(5, "kept")])
-    );
+    for v23 in [true, false] {
+        let bytes = written(tagged(vec![text("TIT2", "Title")], v23), &lines);
+        let frames = sylt_frames(&bytes);
+        assert_eq!(frames.len(), 1, "v2.3: {v23}");
+        assert_eq!(
+            frames[0].content,
+            vec![(10, "a".to_owned()), (20, "b".to_owned())],
+            "v2.3: {v23}"
+        );
+        assert_eq!(
+            lyrics_values(&CASES[0], &bytes),
+            vec![format_lrc(&lines)],
+            "v2.3: {v23}"
+        );
+    }
 }
 
 #[test]
@@ -527,17 +543,86 @@ fn every_format_holds_the_lrc_text_in_its_lyrics_field() {
     }
 }
 
+/// Lyrics with a line without a time first, in the middle, last and two in a row.
+fn with_untimed_lines() -> [(&'static str, Vec<TimedLine>); 4] {
+    let (a, b) = (timed(1000, "one"), timed(2500, "two"));
+    [
+        ("first", vec![untimed("12"), a.clone(), b.clone()]),
+        ("middle", vec![a.clone(), untimed("12"), b.clone()]),
+        ("last", vec![a.clone(), b.clone(), untimed("12")]),
+        (
+            "two in a row",
+            vec![a, untimed("12"), untimed("ひらがな"), b],
+        ),
+    ]
+}
+
 #[test]
-fn lines_without_a_time_stay_out_of_the_lyrics_field_and_the_rest_is_sorted() {
-    let lines = vec![untimed("skipped"), timed(20, "b"), timed(10, "a")];
+fn every_format_holds_the_lines_without_a_time_in_its_lyrics_field() {
+    for case in &CASES {
+        for (place, lines) in with_untimed_lines() {
+            let bytes = written((case.build)(), &lines);
+            assert_eq!(
+                lyrics_values(case, &bytes),
+                vec![format_lrc(&lines)],
+                "{}, {place}",
+                case.name
+            );
+        }
+    }
+}
+
+#[test]
+fn a_line_without_a_time_stays_behind_the_line_before_it_when_the_rest_is_sorted() {
+    let lines = vec![
+        untimed("first"),
+        timed(20, "b"),
+        untimed("12"),
+        timed(10, "a"),
+    ];
     for case in &CASES {
         let bytes = written((case.build)(), &lines);
         assert_eq!(
             lyrics_values(case, &bytes),
-            vec!["[00:00.01]a\n[00:00.02]b\n".to_owned()],
+            vec!["first\n[00:00.01]a\n[00:00.02]b\n12\n".to_owned()],
             "{}",
             case.name
         );
+    }
+}
+
+#[test]
+fn a_format_without_a_sylt_reads_the_lines_without_a_time_back() {
+    for case in CASES.iter().filter(|case| case.name != "mp3") {
+        for (place, lines) in with_untimed_lines() {
+            let bytes = written((case.build)(), &lines);
+            assert_eq!(synced(bytes), Some(lines), "{}, {place}", case.name);
+        }
+    }
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(32))]
+
+    /// The field's text is the `.lrc`'s (SPEC-untimed-lines 1), and no time is made up (7).
+    #[test]
+    fn the_lyrics_field_is_the_lrc_text_of_all_lines(
+        first in 0u32..6_000_000,
+        rest in proptest::collection::vec(
+            (proptest::option::of(0u32..6_000_000), "[a-z0-9äß日][a-z0-9 äß日,.!?'-]{0,20}"),
+            0..12,
+        ),
+    ) {
+        let mut lines = vec![timed(first, "sung")];
+        lines.extend(rest.into_iter().map(|(start_ms, text)| TimedLine { start_ms, text }));
+        for case in &CASES {
+            let bytes = written((case.build)(), &lines);
+            prop_assert_eq!(lyrics_values(case, &bytes), vec![format_lrc(&lines)], "{}", case.name);
+            if case.name == "mp3" {
+                let times = lines.iter().filter(|line| line.start_ms.is_some()).count();
+                prop_assert_eq!(sylt_frames(&bytes)[0].content.len(), times);
+            }
+        }
     }
 }
 

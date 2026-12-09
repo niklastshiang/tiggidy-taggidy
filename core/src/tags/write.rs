@@ -1,5 +1,5 @@
-//! Writing synchronised lyrics: the LRC text in the lyrics field of every format, plus a `SYLT`
-//! frame in an MP3.
+//! Writing synchronised lyrics: the LRC text of every line in the lyrics field of every format,
+//! plus a `SYLT` frame with the timed ones in an MP3.
 
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
@@ -31,15 +31,16 @@ use super::read::{TagsError, lenient_options, parse_options, parse_sylt};
 /// The language `SYLT` is written in: "undetermined".
 const LANGUAGE: [u8; 3] = *b"und";
 
-/// Writes the timed lines as LRC text into the lyrics field of the file and, for an MP3, also as
-/// one `SYLT` frame (milliseconds, lyrics, language `und`, empty description).
+/// Writes the lines as LRC text into the lyrics field of the file, a line without a start as plain
+/// text behind the line before it (SPEC-untimed-lines 1), and for an MP3 the timed ones also as one
+/// `SYLT` frame (milliseconds, lyrics, language `und`, empty description).
 ///
 /// The lyrics field is `USLT` (MP3, AAC; language `und`, empty description), `LYRICS` (FLAC, Ogg
 /// Vorbis, Opus) or `©lyr` (MP4). Only an existing value of exactly that field is replaced (for
 /// `ID3v2`: a `USLT` or `SYLT` with the same language and description); every other field keeps its
 /// value, although `lofty` rewrites the tag. The audio is untouched. An `ID3v2` file keeps its
-/// version (UTF-16 text for v2.3, UTF-8 for v2.4); a file without a tag gets v2.4. Lines without a
-/// start are left out.
+/// version (UTF-16 text for v2.3, UTF-8 for v2.4); a file without a tag gets v2.4. No time is made
+/// up for a line without a start: a `SYLT`, a frame of times, has no place for it.
 ///
 /// Nothing is written when an error is returned.
 ///
@@ -60,6 +61,7 @@ pub fn write_synced_lyrics_to<F: FileLike>(
         return Err(TagsError::NothingToWrite);
     }
     content.sort_by_key(|&(start, _)| start);
+    let text = format_lrc(lines);
 
     let file_type = Probe::new(&mut *file)
         .options(parse_options())
@@ -68,35 +70,25 @@ pub fn write_synced_lyrics_to<F: FileLike>(
         .file_type();
     rewind(file)?;
     match file_type {
-        Some(FileType::Mpeg | FileType::Aac) => write_id3v2(file, file_type, content),
+        Some(FileType::Mpeg | FileType::Aac) => write_id3v2(file, file_type, text, content),
         Some(
             kind @ (FileType::Flac
             | FileType::Vorbis
             | FileType::Opus
             | FileType::Speex
             | FileType::Mp4),
-        ) => write_lyrics_field(file, kind, &content),
+        ) => write_lyrics_field(file, kind, text),
         Some(other) => Err(TagsError::Unsupported(format!("{other:?} file"))),
         None => Err(TagsError::Unreadable("unknown file type".to_owned())),
     }
 }
 
-/// The LRC text of the lines.
-fn lrc_text(content: &[(u32, String)]) -> String {
-    let lines: Vec<TimedLine> = content
-        .iter()
-        .map(|(start, text)| TimedLine {
-            start_ms: Some(*start),
-            text: text.clone(),
-        })
-        .collect();
-    format_lrc(&lines)
-}
-
-/// MP3 and AAC: a `USLT` frame, and for an MP3 a `SYLT` frame, in the file's `ID3v2` tag.
+/// MP3 and AAC: a `USLT` frame with `text`, and for an MP3 a `SYLT` frame with the timed lines,
+/// in the file's `ID3v2` tag.
 fn write_id3v2<F: FileLike>(
     file: &mut F,
     file_type: Option<FileType>,
+    text: String,
     content: Vec<(u32, String)>,
 ) -> Result<(), TagsError> {
     let mp3 = file_type == Some(FileType::Mpeg);
@@ -106,7 +98,7 @@ fn write_id3v2<F: FileLike>(
             encoding,
             LANGUAGE,
             String::new(),
-            lrc_text(&content),
+            text,
         )));
         if mp3 {
             tag.insert(sylt_frame(content, encoding, options)?);
@@ -261,9 +253,8 @@ pub(super) fn remove_comments(comments: &mut VorbisComments, key: &str) {
 fn write_lyrics_field<F: FileLike>(
     file: &mut F,
     file_type: FileType,
-    content: &[(u32, String)],
+    text: String,
 ) -> Result<(), TagsError> {
-    let text = lrc_text(content);
     let mp4_text = text.clone();
     edit_fields(
         file,

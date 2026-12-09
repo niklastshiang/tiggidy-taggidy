@@ -511,16 +511,20 @@ internal fun sameAudio(a: SongDetails, b: SongDetails): Boolean {
 private const val AAC_DRIFT = 10u
 
 /**
- * Whether [read] holds [written] as the core wrote it: only the lines with a start go into the tag;
- * an MP3's `SYLT` keeps their exact milliseconds, any other field is LRC text, which reads back
- * with centiseconds. Texts are compared trimmed.
+ * Whether [read] holds [written] as the core wrote it (SPEC-untimed-lines 4): every line of the
+ * lyrics field, the ones without a start too, in the order of the LRC text, which reads back with
+ * centiseconds; the timed lines of an MP3 come from its `SYLT` and keep their exact milliseconds.
+ * Texts are compared trimmed.
  */
 internal fun holds(read: LyricsState, written: List<TimedLine>): Boolean {
-    val got = read.synced?.map { it.startMs to it.text.trim() } ?: return false
-    val timed = written.filter { it.startMs != null }.sortedBy { it.startMs }
-    val asSylt = timed.map { it.startMs to it.text.trim() }
-    val asLrc = parseLrc(formatLrc(timed))?.lines?.map { it.startMs to it.text.trim() }
-    return got == asSylt || got == asLrc
+    fun compared(lines: List<TimedLine>) = lines.map { it.startMs to it.text.trim() }
+    val got = compared(read.synced ?: return false)
+    val asLrc = parseLrc(formatLrc(written))?.lines ?: return false
+    val exact = written.filter { it.startMs != null }.sortedBy { it.startMs }
+    if (asLrc.count { it.startMs != null } != exact.size) return got == compared(asLrc)
+    val times = exact.iterator()
+    val asSylt = asLrc.map { if (it.startMs == null) it else times.next() }
+    return got == compared(asSylt) || got == compared(asLrc)
 }
 
 /**

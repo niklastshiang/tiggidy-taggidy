@@ -287,20 +287,33 @@ class WriteGuardTest {
     @Test
     fun theLyricsReadBackMustBeTheOnesWritten() {
         val lines =
-            listOf(TimedLine(1_000u, "one "), TimedLine(2_550u, "two"), TimedLine(null, "plain"))
-        // An MP3's SYLT: the exact milliseconds, the lines without a time left out.
-        val sylt = details(synced = listOf(TimedLine(1_000u, "one"), TimedLine(2_550u, "two")))
+            listOf(TimedLine(1_000u, "one "), TimedLine(2_554u, "two"), TimedLine(null, "plain"))
+        val plain = TimedLine(null, "plain")
+        // An MP3: the exact milliseconds of its SYLT, the line without a time from its text
+        // (SPEC-untimed-lines 3, 4).
+        val sylt =
+            details(synced = listOf(TimedLine(1_000u, "one"), TimedLine(2_554u, "two"), plain))
         assertEquals(
             WriteResult.WRITTEN,
             write(guard(inspect = { sylt }), result(lines) { damage(it) }),
         )
-        // An LRC text: centiseconds; the line without a time is in no tag.
-        val lrc = details(synced = listOf(TimedLine(1_000u, "one"), TimedLine(2_550u, "two")))
+        // An LRC text: centiseconds, and the line without a time.
+        val lrc =
+            details(synced = listOf(TimedLine(1_000u, "one"), TimedLine(2_550u, "two"), plain))
         song.writeBytes(original)
         assertEquals(
             WriteResult.WRITTEN,
             write(guard(inspect = { lrc }), result(lines) { damage(it) }),
         )
+        // Until release 4 the line without a time was in no tag; now a song without it is refused.
+        val timedOnly = details(synced = listOf(TimedLine(1_000u, "one"), TimedLine(2_554u, "two")))
+        song.writeBytes(original)
+        val reads = mutableListOf(details(), timedOnly)
+        assertEquals(
+            WriteResult.FAILED,
+            write(guard(inspect = { reads.removeAt(0) }), result(lines) { damage(it) }),
+        )
+        assertOriginal()
     }
 
     @Test

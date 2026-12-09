@@ -5,7 +5,10 @@ import java.io.File
 import java.nio.file.Files
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.core.BasicTags
+import ng.tshia.tiggidytaggidy.core.LyricsState
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.formatLrc
+import ng.tshia.tiggidytaggidy.core.parseLrc
 import ng.tshia.tiggidytaggidy.minimalFlacBytes
 import ng.tshia.tiggidytaggidy.silentMp3Bytes
 import ng.tshia.tiggidytaggidy.sineFlacBytes
@@ -42,7 +45,12 @@ class WriteGuardCoreTest {
         dir.deleteRecursively()
     }
 
-    private fun written(bytes: ByteArray, name: String): Pair<WriteResult, File> {
+    /** Writes [inFile] into the song and declares [lines] as its lyrics. */
+    private fun written(
+        bytes: ByteArray,
+        name: String,
+        inFile: List<TimedLine> = lines,
+    ): Pair<WriteResult, File> {
         val song = File(dir, name).also { it.writeBytes(bytes) }
         val files = ContentFiles(mutableMapOf(uri to song))
         val guard =
@@ -59,7 +67,7 @@ class WriteGuardCoreTest {
                         SongResult(
                             Song(uri, "Music/", name, "audio/mpeg", 1, 1),
                             files.stamp(uri)!!,
-                            syncedLyricsEdit(lines),
+                            syncedLyricsEdit(inFile),
                             lyrics = lines,
                         ),
                     ),
@@ -70,11 +78,15 @@ class WriteGuardCoreTest {
         return outcome to song
     }
 
+    private val songs
+        get() = listOf(silentMp3Bytes() to "a.mp3", minimalFlacBytes() to "a.flac")
+
     @Test
     fun anMp3WrittenByTheCoreReadsBackAsWritten() {
         val (outcome, song) = written(silentMp3Bytes(), "a.mp3")
         assertEquals(WriteResult.WRITTEN, outcome)
-        assertTrue(readTags(song).lyrics.synced.orEmpty().size >= 3)
+        // The line without a time too (SPEC-untimed-lines 3), and the `SYLT`'s milliseconds.
+        assertEquals(lines, readTags(song).lyrics.synced)
         assertEquals(
             emptyList<String>(),
             File(context.filesDir, "safety").list().orEmpty().toList(),
@@ -85,7 +97,41 @@ class WriteGuardCoreTest {
     fun aFlacWrittenByTheCoreReadsBackAsWritten() {
         val (outcome, song) = written(minimalFlacBytes(), "a.flac")
         assertEquals(WriteResult.WRITTEN, outcome)
-        assertTrue(readTags(song).lyrics.synced.orEmpty().isNotEmpty())
+        assertEquals(
+            listOf(1_000u, 2_550u, null, 4_000u),
+            readTags(song).lyrics.synced.orEmpty().map { it.startMs },
+        )
+    }
+
+    @Test
+    fun aSongThatLacksALineOfItsLyricsIsRefusedAndStaysAsItWas() {
+        // SPEC-untimed-lines 4: every line of the field counts, the ones without a time too.
+        val plain = lines.filter { it.startMs == null }
+        for (missing in listOf(plain, listOf(lines.first()), listOf(lines.last()))) {
+            for ((bytes, name) in songs) {
+                val (outcome, song) = written(bytes, name, inFile = lines - missing.toSet())
+                assertEquals("$name without $missing", WriteResult.FAILED, outcome)
+                assertArrayEquals(name, bytes, song.readBytes())
+            }
+        }
+    }
+
+    @Test
+    fun aLineThatReadsAsTwoIsComparedAsTheTextItBecomes() {
+        // A line break inside a line: the file's text has two lines, and no time is theirs alone.
+        val odd = listOf(TimedLine(1_000u, "one\n[00:02.00]two"))
+        val read = LyricsState(parseLrc(formatLrc(odd))!!.lines, null, false)
+        assertEquals(2, read.synced!!.size)
+        assertTrue(holds(read, odd))
+        assertTrue(!holds(read, odd + TimedLine(null, "more")))
+    }
+
+    @Test
+    fun aSongWithALineTooManyIsRefused() {
+        for ((bytes, name) in songs) {
+            val more = lines + TimedLine(null, "one more")
+            assertEquals(name, WriteResult.FAILED, written(bytes, name, inFile = more).first)
+        }
     }
 
     @Test

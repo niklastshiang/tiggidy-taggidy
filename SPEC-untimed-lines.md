@@ -21,6 +21,8 @@ line is in the `.lrc` next to the song but not in the file's lyrics, so a player
    milliseconds where LRC text has hundredths; "the same" is compared as LRC text, without the spaces around a line. A text
    without an untimed line changes nothing.
 4. `library`'s check compares all lines of the field, and the timed ones of `SYLT`.
+   As built (library-23, 2026-12-09): the check reads the song as the core gives it (3), so a field with a line missing or
+   one too many puts the copy back; the timed lines of an MP3 are compared with their milliseconds.
 5. The clean-up (SPEC-lyrics-cleanup 13) keeps the untimed lines of both, as it does now.
 6. **Songs written before** are not written again for this: few songs have such lines, and their `.lrc` has them.
 7. No time is made up for a line.

@@ -83,7 +83,8 @@ writing.
 - **SYLT written** as: ID3v2.4 when the file has ID3v2.4, else the file's version; encoding
   UTF-8 for v2.4 and UTF-16 for v2.3; language `und`; timestamp format milliseconds; content
   type lyrics; description empty. An existing `SYLT` with the same language and description is
-  replaced; other frames stay untouched. Lines without a timestamp are left out of `SYLT`.
+  replaced; other frames stay untouched. Lines without a timestamp are left out of `SYLT`;
+  the lyrics field has them from release 5 on (SPEC-untimed-lines 1).
 - **No frame is lost by the write** (owner, 2026-12-03; found by the review before release 1:
   lofty writes a v2.3 tag without the frames that belong to v2.4 only, `TSOA`, `TSOP`, `TSOT`,
   `TMOO`, `TSST`, `RVA2`, `TDRL`, `TDEN`, `TDTG`, `TPRO`, `ASPI`, `EQU2`, `SEEK`, `SIGN`, and
