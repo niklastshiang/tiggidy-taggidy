@@ -128,9 +128,23 @@ built in.
       identity on each build to find those heard by their sound; not timed on the phone yet. Size: S
 
 ### Checkpoint: the names
-- [ ] `scripts/check.sh task` green; on the emulator: "Artist - Title (Official Video)" becomes "Title" without a
-      tap and is recognised; a swapped song shows the card, "Use" mends it, "Keep" stays kept after a restart and
-      after Retry; both taken back byte for byte
+- [x] Passed on 2026-12-09 on the Linux PC's emulator (Android 17, the emulator build of 4846c35).
+      `scripts/check.sh task` green. Five built songs (a tone of 354 s, MP3 with ID3v2.3 and v2.4, FLAC) under
+      the names of a recording MusicBrainz has, pushed to `Download/`; MusicBrainz and LRCLIB were asked for real.
+      **Cleaning:** "Queen - Bohemian Rhapsody (Official Video)" by "Queen" became "Bohemian Rhapsody" without a
+      tap and was recognised in the same run (album, year, track number, cover), as one write: one "Take back
+      change" gave the file back with the SHA-256 it was pushed with. **The card and the line,** screenshots read,
+      dark in German and light in English: the line counted the songs (2, then 1), its filter listed them and
+      closed by itself after the last; the card asked "Is this “Bohemian Rhapsody” by Queen?" with the reason for
+      a misspelt and for a swapped name. **"Use"** (a misspelt and a swapped song): the name showed at once with
+      "Used when you leave", was written on leaving, the list said "name changed", and the next run recognised
+      the song. Taking back, step by step: the file before "Use" byte for byte (SHA-256), then the file as it
+      was pushed. **"Keep"** (the FLAC): the card went, the file stayed untouched; after Retry (the song was
+      searched again) and a restart of the app it was not asked again. A minute after the undos no file had
+      changed again (11). Not done: a song heard under another name (needs the AcoustID key and real music), and
+      no phone. Seen on the way, not changed: the list's line after "Use" names the song by its old title
+      ("Queen: name changed"); the German texts say "Künstler" in two older places and "Interpret" elsewhere.
+      Left on the emulator: the five songs `tiggidy-names-*` in `Download/`, one name kept.
 
 ### Phase 4: listening (the checks of SPEC-genre-mood come first)
 - [ ] genre-mood-3: the 96 mel bands at 16 kHz in Rust, against saved values for built signals. Size: M
