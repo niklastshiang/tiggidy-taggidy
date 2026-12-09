@@ -90,10 +90,12 @@ built in.
       and a list each for genres and moods, the genres' source) and the kept names (`names_kept`: title and
       artist per song). An upgraded database has the same columns as a new one (tested). Size: S
 - [x] identify-13 (2026-12-09): `clean_names`: the junk words, the artist at the front, " - Topic"; never empty,
-      twice is once (SPEC-names 1–4). 52 titles and artists that change, 77 that must not, and two properties
-      (twice is once; nothing becomes empty, nothing is added). Nothing calls it yet. Size: M
-- [ ] identify-14: the 1,744 titles of the owner's PC through `clean_names`: every change read; none of the good
-      titles changes. **Needs the owner's music.** Nothing below is wired before it. Size: S
+      twice is once (SPEC-names 1–4). A table of titles and artists that change, a longer one of those that must
+      not (56 good titles among them), and two properties (twice is once; nothing becomes empty, nothing is
+      added). Nothing calls it yet. Size: M
+- [x] identify-14 (2026-12-09): the owner's music on this PC (`~/Musik`, read only) through `clean_names`: 1,800
+      files, all read, 1,799 with a title; **no title and no artist changes**, so there was no change to read.
+      (SPEC-names counted 1,744 titles on 2026-12-08; the folder has more files now.) Size: S
 - [ ] tags-23: `write_names`: only title and artist, in the tag the format reads first (12). Size: S
 - [ ] library-25: the write's check reads both back (12). Size: S
 - [ ] pipeline-22: the cleaning in the job before the lookups, one write with the rest of the run, only for the
