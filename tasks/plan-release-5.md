@@ -102,7 +102,9 @@ built in.
       ID3v2 tag behind the first, whose names win when read: such a file is refused and stays (a built fixture).
       Found on the way, not changed: the other writes (lyrics, basic tags, tempo, explicit) do not look for a second
       tag; whether one of them is read back wrongly from such a file was not tried. Size: S
-- [ ] library-25: the write's check reads both back (12). Size: S
+- [x] library-25 (2026-12-09): the write's check reads both back (12): `NewNames` in `SongResult` and `songEdit`,
+      on the real core for MP3 and FLAC; a name that reads back as another puts the copy back, byte for byte.
+      Size: S
 - [ ] pipeline-22: the cleaning in the job before the lookups, one write with the rest of the run, only for the
       items on the bar; the lookups that found nothing are forgotten after a new name, the memories go along, no
       circle (5, 10). Size: M

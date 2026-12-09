@@ -65,7 +65,15 @@ class SongResult(
     val replaced: ReplacedLyrics? = null,
     /** The tempo [edit] writes; null: unchecked. */
     val bpm: UInt? = null,
+    /** The title and artist [edit] puts in the place of the song's own; null: unchecked. */
+    val names: NewNames? = null,
 )
+
+/**
+ * A title and an artist that come in the place of a song's own (SPEC-names 12); a null one is left
+ * as it is.
+ */
+data class NewNames(val title: String?, val artist: String?)
 
 /** What became of one song of a batch. */
 enum class WriteResult {
@@ -380,6 +388,7 @@ class MediaLibrary(
                     result.explicit,
                     result.replaced,
                     result.bpm,
+                    result.names,
                 ) ->
                 try {
                     ticket.keepStep(result.song.uri, descriptor)?.let {

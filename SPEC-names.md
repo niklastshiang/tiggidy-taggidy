@@ -60,6 +60,9 @@ and its first duty is to leave good titles alone.
     blank one, is `NothingToWrite`. A field with several values (two `ARTIST` comments) gets the one. An MP3 with a
     second ID3v2 tag behind the first is refused (`Unsupported`) and stays as it is: the core reads both tags and the
     second one's names win, so the write would not be read back. One of the owner's 1,281 MP3s is such a file.
+    As built (library-25, 2026-12-09): the edit writes the names first, so that the basic tags of the same run find
+    them there; the check compares each name that was given, trimmed like the basic tags, and the copy goes back when
+    one differs.
 13. All texts in English and German. The card and the line are drawn for the owner first.
 
 ## Claude's choices, for the owner

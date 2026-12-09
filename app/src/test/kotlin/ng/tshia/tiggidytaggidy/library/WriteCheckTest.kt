@@ -237,4 +237,65 @@ class WriteCheckTest {
         assertEquals(null, read(song) { readCover(it) })
         assertEquals(null, read(song) { readSongDetails(it) }.tags.lyrics.synced)
     }
+
+    /** A song that came with the names of a download, and an album. */
+    private fun downloaded(bytes: ByteArray, name: String): ByteArray {
+        val before = BasicTags("Band - Song (Official Video)", "Band - Topic", "LP", null, null)
+        val (outcome, song) =
+            write(bytes, name) { s, stamp -> SongResult(s, stamp, songEdit(null, before, null)) }
+        assertEquals(name, WriteResult.WRITTEN, outcome)
+        return song.readBytes()
+    }
+
+    @Test
+    fun theNamesComeInPlaceOfTheSongsOwnAndAreReadBack() {
+        for ((bytes, name) in listOf(silentMp3Bytes() to "a.mp3", minimalFlacBytes() to "a.flac")) {
+            val names = NewNames("Song", "Band")
+            val (outcome, song) =
+                write(downloaded(bytes, name), name) { s, stamp ->
+                    SongResult(s, stamp, songEdit(null, null, null, names = names), names = names)
+                }
+            assertEquals(name, WriteResult.WRITTEN, outcome)
+            val tags = read(song) { readSongDetails(it) }.tags
+            assertEquals(
+                name,
+                listOf("Song", "Band", "LP"),
+                listOf(tags.title, tags.artist, tags.album),
+            )
+        }
+    }
+
+    @Test
+    fun aNameThatIsNotGivenStaysAndIsNotCompared() {
+        val names = NewNames("Song", null)
+        val (outcome, song) =
+            write(downloaded(minimalFlacBytes(), "a.flac"), "a.flac") { s, stamp ->
+                SongResult(s, stamp, songEdit(null, null, null, names = names), names = names)
+            }
+        assertEquals(WriteResult.WRITTEN, outcome)
+        val tags = read(song) { readSongDetails(it) }.tags
+        assertEquals("Song" to "Band - Topic", tags.title to tags.artist)
+    }
+
+    @Test
+    fun namesThatDoNotReadBackAsDeclaredPutTheCopyBack() {
+        for ((bytes, name) in listOf(silentMp3Bytes() to "a.mp3", minimalFlacBytes() to "a.flac")) {
+            val before = downloaded(bytes, name)
+            for ((written, declared) in
+                listOf(
+                    NewNames("Song", "Band") to NewNames("Song", "Bands"),
+                    NewNames("Song", "Band") to NewNames("Other", "Band"),
+                    NewNames("Song", null) to NewNames("Song", "Band"),
+                    NewNames(null, "Band") to NewNames("Song", "Band"),
+                )) {
+                val (outcome, song) =
+                    write(before, name) { s, stamp ->
+                        val edit = songEdit(null, null, null, names = written)
+                        SongResult(s, stamp, edit, names = declared)
+                    }
+                assertEquals("$name $declared", WriteResult.FAILED, outcome)
+                assertArrayEquals("$name $declared", before, song.readBytes())
+            }
+        }
+    }
 }

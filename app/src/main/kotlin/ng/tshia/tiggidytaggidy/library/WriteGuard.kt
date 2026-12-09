@@ -279,7 +279,7 @@ class WriteGuard(
      * before (when before could be read); its lyrics are [lyrics], each field given in [basic]
      * reads back as given, its chosen picture has the SHA-256 of [cover], it is marked as
      * [explicit] or not, its lyrics are the [replaced] ones, and its tempo is [bpm] ([null]: not
-     * compared).
+     * compared), and its title and artist are the [names] given.
      */
     fun checks(
         ticket: Ticket,
@@ -290,6 +290,7 @@ class WriteGuard(
         explicit: Boolean? = null,
         replaced: ReplacedLyrics? = null,
         bpm: UInt? = null,
+        names: NewNames? = null,
     ): Boolean {
         val after =
             try {
@@ -325,6 +326,10 @@ class WriteGuard(
         }
         if (bpm != null && after.bpm != bpm) {
             Log.w(TAG, "the tempo read back is not the one written")
+            return false
+        }
+        if (names != null && !holds(after, names)) {
+            Log.w(TAG, "the title and artist read back are not the ones written")
             return false
         }
         return true
@@ -548,6 +553,10 @@ internal fun holds(read: SongDetails, written: BasicTags): Boolean {
         (written.year == null || read.year == written.year) &&
         (written.trackNumber == null || read.trackNumber == written.trackNumber)
 }
+
+/** Whether [read] holds each name given in [written] (SPEC-names 12); compared trimmed. */
+internal fun holds(read: SongDetails, written: NewNames): Boolean =
+    holds(read, BasicTags(written.title, written.artist, null, null, null))
 
 /** Whether [read] is [written] byte for byte, compared by SHA-256 (SPEC-cover rule 7). */
 internal fun sameBytes(read: ByteArray?, written: ByteArray): Boolean {

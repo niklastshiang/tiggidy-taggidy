@@ -8,6 +8,7 @@ import ng.tshia.tiggidytaggidy.core.writeBasicTags
 import ng.tshia.tiggidytaggidy.core.writeBpm
 import ng.tshia.tiggidytaggidy.core.writeCover
 import ng.tshia.tiggidytaggidy.core.writeExplicit
+import ng.tshia.tiggidytaggidy.core.writeNames
 import ng.tshia.tiggidytaggidy.core.writePlainLyrics
 import ng.tshia.tiggidytaggidy.core.writeSyncedLyrics
 
@@ -46,9 +47,9 @@ fun replacedLyricsEdit(lyrics: ReplacedLyrics): (ParcelFileDescriptor) -> Unit =
  * The one edit of a song that carries what the job found for it in a run (SPEC-cover rule 8), or
  * what the owner changed in one visit (SPEC-explicit 5): [lines] as synced lyrics, the [basic] tags
  * (only into empty fields, the core's rule), the [cover] as the chosen picture, the [explicit] mark
- * set or removed and the tempo [bpm] in place of the one there, each through the core; a null part
- * is left as it is. A `TagsException` propagates, as in [syncedLyricsEdit], and the copy goes back
- * over the file.
+ * set or removed, the tempo [bpm] in place of the one there and the [names] in place of the song's
+ * own (first, so that [basic] finds them there), each through the core; a null part is left as it
+ * is. A `TagsException` propagates, as in [syncedLyricsEdit], and the copy goes back over the file.
  */
 fun songEdit(
     lines: List<TimedLine>?,
@@ -56,7 +57,9 @@ fun songEdit(
     cover: ByteArray?,
     explicit: Boolean? = null,
     bpm: UInt? = null,
+    names: NewNames? = null,
 ): (ParcelFileDescriptor) -> Unit = { descriptor ->
+    names?.let { writeNames(descriptor.fd, it.title, it.artist) }
     lines?.let { writeSyncedLyrics(descriptor.fd, it) }
     basic?.let { writeBasicTags(descriptor.fd, it) }
     cover?.let { writeCover(descriptor.fd, it) }
