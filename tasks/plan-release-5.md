@@ -58,6 +58,12 @@ built in.
       with an untimed line in its lyrics (SPEC-untimed-lines, testing); the owner reads them in Symfonium. If it
       lists "Electronic; Hardstyle" as one genre, rule 7 goes back to the owner before tags-25. **Needs the
       owner.** Size: S
+      Built (2026-12-09), waiting for the owner: 14 files in `spikes/genre-mood/work/symfonium/` (outside git):
+      `tiggidy-joined-*` (one value "Hardstyle; Frenchcore; Gabber", moods "Aggressive; Party") and
+      `tiggidy-separate-*` (the same as several values) as MP3 with ID3v2.4 and v2.3, FLAC, Ogg Vorbis, Opus
+      and M4A, and `tiggidy-untimed-mp3.mp3` and `-flac.flac` with six lines of lyrics, two of them untimed,
+      written by the app's own `write_synced_lyrics_to`. The owner copies them to the phone and reads in
+      Symfonium: how many genres each song has, and what the untimed lines look like.
 - [ ] genre-mood-9: the Jamendo spike (SPEC-genre-mood, "Open: more moods"; owner, 2026-12-09): the 56-class head
       over the first spike's songs, the classes that are moods, a threshold each, its answer beside the five moods'
       on a page for the owner; `spikes/genre-mood/RESULTS.md`. **Needs the owner's PC** (the music and the first
@@ -186,6 +192,22 @@ built in.
       the file). The real models have not heard a song through this code yet: genre-mood-5.
 - [ ] genre-mood-5: the app's code against Essentia over the spike's songs: the same main genre and main mood for
       at least 99 %, the spike's numbers within 2 points (success 2). **Needs the spike's songs.** Size: M
+      Measured (2026-12-09), not passed, the numbers are the owner's: `core/examples/hear_songs.rs` ran the
+      core's listening with the real models over the spike's 1,000 songs (997 heard, 3 Opus not, as
+      SPEC-audio says), `spikes/genre-mood/app.py compare` set it beside the spike's saved answers.
+      First run: main mood the same for 86.3 % of the first 200. Cause: the spike's ffmpeg mixes stereo
+      √2 louder than the mean; the core now does the same (SPEC-genre-mood 4, as built; 3 tests, red first).
+      After that: main mood the same for 984 of 997 (98.7 %; 99.5 % of the first 200, 98.5 % of the 800),
+      main genre for 959 of 997 (96.2 %; 97.5 % and 95.9 %); numbers apart: moods median 0.006, largest
+      0.048; styles median 0.016, largest 0.104. Against the genres in the files the app and the spike are
+      level: first 41.6 % and 40.1 % of 137, 42.9 % and 42.6 % of 517; the moods' spread is the same to a
+      point. So "within 2 points" holds, "99 % the same" does not. The five songs of the first 200 with
+      another main genre have their two best styles 0.003 to 0.018 apart, and for three of them ffmpeg
+      with another resampler already picks the other one: the rest is the decoder and the resampler
+      (Symphonia and rubato here, ffmpeg there), not the mel bands (genre-mood-3: 0.00026). The 33 of the
+      800 were not looked at one by one. For the owner: take 96 % and 98.7 % as passed, or name what to
+      try (ffmpeg's resampler rebuilt in the core). On this PC, one thread, median: moods 3 s, styles 27 to
+      31 s a song.
 - [ ] genre-mood-6: MAEST inside the app on the Pixel 6, in the service, the app in the background: time and
       memory with the app's own decoding. If the system stops it, the numbers go to the owner; EffNet is the way
       out. **Needs the Pixel 6.** Size: M

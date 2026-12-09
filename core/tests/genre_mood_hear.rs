@@ -104,6 +104,23 @@ fn sweep(frames: usize) -> Vec<i16> {
         .collect()
 }
 
+/// Two channels as the models hear them: mixed and brought to 16 kHz as the core does it everywhere,
+/// and then louder by the square root of 2, because the spike's ffmpeg mixed stereo to
+/// `0.707 * (left + right)` and every threshold was set on what was heard that way.
+fn heard_stereo(stereo: &[i16], rate: u32) -> Vec<f32> {
+    let pcm = Pcm {
+        samples: decoded(stereo),
+        rate,
+        channels: 2,
+    };
+    resample(to_mono(pcm), 16_000)
+        .expect("resamples")
+        .samples
+        .into_iter()
+        .map(|sample| sample * std::f32::consts::SQRT_2)
+        .collect()
+}
+
 /// The samples as the decoder gives them.
 fn decoded(samples: &[i16]) -> Vec<f32> {
     samples
@@ -243,17 +260,30 @@ fn a_song_shorter_than_a_window_is_filled_up_with_silence() {
 #[test]
 fn a_song_at_another_rate_in_stereo_is_heard_as_mono_at_16_khz() {
     let stereo: Vec<i16> = support::music_like(35, 44_100, 2);
-    let pcm = Pcm {
-        samples: decoded(&stereo),
-        rate: 44_100,
-        channels: 2,
-    };
-    let rows = rows(&resample(to_mono(pcm), 16_000).expect("resamples").samples);
+    let rows = rows(&heard_stereo(&stereo, 44_100));
     let left = rows.len() - WINDOW;
     let heard = styles(&support::flac_of(&stereo, 44_100, 2)).expect("heard");
     assert_close(
         &heard,
         &styles_of(&rows, &[left / 4, left / 2, left * 3 / 4]),
+    );
+}
+
+#[test]
+fn one_channel_is_heard_as_it_is_and_two_alike_louder() {
+    let song = sweep(5 * 16_000);
+    let twice: Vec<i16> = song.iter().flat_map(|sample| [*sample, *sample]).collect();
+    let mono = styles(&support::flac_of(&song, 16_000, 1)).expect("heard");
+    assert_close(&mono, &styles_of(&rows(&decoded(&song)), &[0]));
+    let stereo = styles(&support::flac_of(&twice, 16_000, 2)).expect("heard");
+    assert_close(
+        &stereo,
+        &styles_of(&rows(&heard_stereo(&twice, 16_000)), &[0]),
+    );
+    assert!(
+        mono.iter()
+            .zip(&stereo)
+            .any(|(one, two)| (one - two).abs() > 0.001)
     );
 }
 
@@ -327,12 +357,7 @@ fn each_mood_is_the_mean_of_its_heads_number_over_the_whole_song() {
 #[test]
 fn the_moods_of_a_song_in_stereo_at_another_rate() {
     let stereo: Vec<i16> = support::music_like(5, 48_000, 2);
-    let pcm = Pcm {
-        samples: decoded(&stereo),
-        rate: 48_000,
-        channels: 2,
-    };
-    let rows = rows(&resample(to_mono(pcm), 16_000).expect("resamples").samples);
+    let rows = rows(&heard_stereo(&stereo, 48_000));
     let flac = Cursor::new(support::flac_of(&stereo, 48_000, 2));
     let levels = mood_levels_of(flac, &mut mood_nets()).expect("heard");
     assert_close(&levels, &levels_of(&rows));

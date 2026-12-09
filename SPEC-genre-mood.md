@@ -78,6 +78,12 @@ genre-mood-7).
    band is normalised as MAEST's makers do, `(band - 2.0676) / (2 * 1.2683)`; its answer goes through a sigmoid.
    `hear_styles_of` gives the 400 scores and `choose_genres` the choice; `hear_genres`, which names them, needs the
    name table and comes with genre-mood-7.
+   As built (genre-mood-5, 2026-12-09): a song in stereo is heard √2 louder than the mean of its channels, for the
+   genre and the mood. The spike's ffmpeg mixed stereo to 0.707·(left + right), and the thresholds of 4 and 6 and
+   the owner's verdict stand on what the models heard that way; with the plain mean every band was lower by
+   log10 2 and the main mood the same for 86 % only. One channel is heard as it is; more than two as their mean
+   (the spike met none). Claude's choice, open for the owner: the other way is the plain mean, as Essentia's own
+   loader mixes, with new thresholds and a new verdict.
 5. **The names:** one table in the core says for every name of each source: a genre, a top category, or none
    ("Experimental", "Instrumental", "Spoken Word"; "K-pop" from the model, which says it of pop from anywhere). A genre has one spelling, MusicBrainz's in
    title case ("Drum and Bass", not "Drum n Bass"; "Gangsta Rap", not "Gangsta"), so that Symfonium does not list it

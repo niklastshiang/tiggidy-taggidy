@@ -214,6 +214,26 @@ pub fn choose_moods(levels: [f32; 5]) -> Vec<Mood> {
         .collect()
 }
 
+/// How much louder than their mean two channels are heard: the spike's ffmpeg mixed stereo to
+/// `0.707 * (left + right)`, and the thresholds of rules 4 and 6 were set, and the owner's verdict
+/// given, on what the models heard that way (genre-mood-5). One channel, or more than two, which
+/// the spike did not meet, are heard as their mean.
+fn gain(channels: u16) -> Option<f32> {
+    (channels == 2).then_some(std::f32::consts::SQRT_2)
+}
+
+/// Passes `given` on, louder by `gain`; `loud` is the room for it.
+fn pass(given: &[f32], gain: Option<f32>, loud: &mut Vec<f32>, each: &mut impl FnMut(&[f32])) {
+    match gain {
+        None => each(given),
+        Some(gain) => {
+            loud.clear();
+            loud.extend(given.iter().map(|sample| sample * gain));
+            each(loud);
+        }
+    }
+}
+
 /// Decodes the song in `reader` and gives `each` its audio as the models hear it, mono at 16 kHz,
 /// piece by piece. Returns the song's frames and rate.
 fn listen<R: Read + Seek + Send + Sync + 'static>(
@@ -223,13 +243,17 @@ fn listen<R: Read + Seek + Send + Sync + 'static>(
     let mut flow: Option<Flow> = None;
     let mut heard = Ok(());
     let mut song_rate = 0;
+    let mut louder = None;
+    let mut loud = Vec::new();
     decode_to(reader, None, |samples, rate, channels| {
         if heard.is_ok() {
             song_rate = rate;
+            louder = gain(channels);
+            let mut sink = |given: &[f32]| pass(given, louder, &mut loud, &mut each);
             heard = match &mut flow {
-                Some(flow) => flow.hear(samples, &mut each),
+                Some(flow) => flow.hear(samples, &mut sink),
                 None => Flow::new(rate, channels, RATE).and_then(|mut new| {
-                    let done = new.hear(samples, &mut each);
+                    let done = new.hear(samples, &mut sink);
                     flow = Some(new);
                     done
                 }),
@@ -239,7 +263,7 @@ fn listen<R: Read + Seek + Send + Sync + 'static>(
     heard?;
     let mut frames = 0;
     if let Some(mut flow) = flow {
-        flow.finish(&mut each)?;
+        flow.finish(&mut |given| pass(given, louder, &mut loud, &mut each))?;
         frames = flow.frames();
     }
     Ok((frames, song_rate))
