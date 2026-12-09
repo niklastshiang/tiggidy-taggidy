@@ -55,9 +55,9 @@ built in.
       spike's `work/`). The moods are wired (pipeline-23, app-shell-60) only after the owner's decision. Size: M
 
 ### Phase 1: the dots (SPEC-cover 12)
-- [ ] app-shell-57: the magnifier, the moving loading shape (still with animations removed), one dot per cover,
-      the "+" at the end; 22 dp, one TalkBack text; the candidates' arrival does not move the page shown (tested).
-      Size: S
+- [x] app-shell-57 (2026-12-09; seen on the emulator at the checkpoint): the magnifier, the moving loading
+      shape (still with animations removed), one dot per cover, the "+" at the end; 22 dp, one TalkBack text; the candidates' arrival does not move the page
+      shown (tested). Size: S
 
 ### Phase 2: untimed lines
 - [ ] tags-21: `write_synced_lyrics` puts every line into the lyrics field, `SYLT` keeps the timed ones; no time

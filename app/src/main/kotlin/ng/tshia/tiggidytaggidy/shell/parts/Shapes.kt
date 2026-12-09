@@ -74,18 +74,24 @@ class CookieShape(private val progress: Float = 1f) : Shape {
 
 /**
  * The app's indicator for work of unknown length (SPEC-expressive-look, 6); [description] is what a
- * screen reader says. The only place that opts into material3's experimental indicator.
+ * screen reader says, null where what stands around it says it already. The only place that opts
+ * into material3's experimental indicator.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TiggidyLoading(
-    description: String,
+    description: String?,
     modifier: Modifier = Modifier,
     size: Dp = 48.dp,
     color: Color = MaterialTheme.colorScheme.primary,
 ) {
     LoadingIndicator(
-        modifier.size(size).semantics { contentDescription = description },
+        modifier
+            .size(size)
+            .then(
+                if (description == null) Modifier
+                else Modifier.semantics { contentDescription = description },
+            ),
         color = color,
     )
 }

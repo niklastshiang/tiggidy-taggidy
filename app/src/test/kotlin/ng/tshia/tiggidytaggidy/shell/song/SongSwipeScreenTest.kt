@@ -1,6 +1,8 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.provider.Settings
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -13,7 +15,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -23,6 +27,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
 import ng.tshia.tiggidytaggidy.cover.ArchiveNote
 import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
@@ -295,5 +300,98 @@ class SongSwipeScreenTest {
         compose.onNodeWithTag("cover").performTouchInput { swipeRight() }
         compose.waitForIdle()
         compose.onNodeWithText("This cover is used when you leave").assertDoesNotExist()
+    }
+
+    // The signs under the cover from release 5 on (SPEC-cover 12, variant B,
+    // `docs/drawings/release5/cover-dots.png`).
+
+    private fun signs(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true)
+
+    @Test
+    fun beforeTheFirstSwipeTheSignsAreTheCoverAMagnifierAndAPlus() {
+        show()
+        signs(SIGN_COVER).assertCountEquals(1)
+        signs(SIGN_LOOKING).assertCountEquals(1)
+        signs(SIGN_END).assertCountEquals(1)
+        signs(SIGN_LOADING).assertCountEquals(0)
+        signs(SIGN_END_SHOWN).assertCountEquals(0)
+        compose.onNodeWithContentDescription("1 of 3").assertExists()
+    }
+
+    @Test
+    fun whileTheCoversLoadTheMagnifierIsTheMovingShapeAlsoOnAnotherPage() {
+        show()
+        swipeTo(1)
+        signs(SIGN_LOADING).assertCountEquals(1)
+        signs(SIGN_LOOKING).assertCountEquals(0)
+        swipeTo(1)
+        signs(SIGN_LOADING).assertCountEquals(1)
+        signs(SIGN_STILL).assertCountEquals(0)
+    }
+
+    @Test
+    fun withAnimationsRemovedTheShapeStandsStill() {
+        Settings.Global.putFloat(
+            ApplicationProvider.getApplicationContext<Context>().contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            0f,
+        )
+        show()
+        swipeTo(1)
+        signs(SIGN_STILL).assertCountEquals(1)
+        signs(SIGN_LOADING).assertCountEquals(0)
+    }
+
+    @Test
+    fun theCoversFoundAreOneDotEachAndTheirArrivalMovesNoPage() {
+        show()
+        swipeTo(1)
+        swipe.value = SwipeView(pages, null)
+        compose.waitForIdle()
+        signs(SIGN_COVER).assertCountEquals(4)
+        signs(SIGN_LOADING).assertCountEquals(0)
+        signs(SIGN_LOOKING).assertCountEquals(0)
+        signs(SIGN_END).assertCountEquals(1)
+        compose.onNodeWithContentDescription("2 of 5").assertExists()
+    }
+
+    @Test
+    fun withNoCoverFoundTheShapeGivesWayToNothing() {
+        show()
+        swipeTo(2)
+        swipe.value = SwipeView(pages.take(1), null)
+        compose.waitForIdle()
+        signs(SIGN_COVER).assertCountEquals(1)
+        signs(SIGN_LOADING).assertCountEquals(0)
+        signs(SIGN_END_SHOWN).assertCountEquals(1)
+        compose.onNodeWithContentDescription("2 of 2").assertExists()
+    }
+
+    @Test
+    fun theEndIsAPlusOnAFilledCircleWhileItIsShown() {
+        swipe.value = SwipeView(pages, null)
+        show()
+        signs(SIGN_END).assertCountEquals(1)
+        signs(SIGN_END_SHOWN).assertCountEquals(0)
+        swipeTo(4)
+        signs(SIGN_END).assertCountEquals(0)
+        signs(SIGN_END_SHOWN).assertCountEquals(1)
+        compose.onNodeWithContentDescription("5 of 5").assertExists()
+    }
+
+    @Test
+    fun aRotationDuringTheSearchKeepsTheMovingShape() {
+        val restore = StateRestorationTester(compose)
+        val state = songState(teardrop())
+        restore.setContent {
+            TiggidyTheme(darkTheme = false) {
+                SongScreen(state, picture, onBack = {}, onRetry = {}, swipe = swipe.value)
+            }
+        }
+        swipeTo(1)
+        signs(SIGN_LOADING).assertCountEquals(1)
+        restore.emulateSavedInstanceStateRestore()
+        signs(SIGN_LOADING).assertCountEquals(1)
+        signs(SIGN_LOOKING).assertCountEquals(0)
     }
 }

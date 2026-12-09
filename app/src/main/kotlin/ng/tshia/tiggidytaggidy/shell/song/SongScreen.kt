@@ -111,7 +111,8 @@ fun SongScreen(
             // file's cover.
             val pager = rememberCoverPager(swipe)
             val offered = rememberSaveable { mutableStateOf(true) }
-            SwipeEffects(pager, swipe, swipeActions, offered)
+            val searching = rememberSaveable { mutableStateOf(false) }
+            SwipeEffects(pager, swipe, swipeActions, offered, searching)
             Box(Modifier.fillMaxWidth().aspectRatio(1f).testTag("cover")) {
                 val end = swipe.end
                 HorizontalPager(
@@ -151,7 +152,7 @@ fun SongScreen(
                     )
                 }
             }
-            SwipeLabel(state, swipe, pager.currentPage)
+            SwipeLabel(state, swipe, pager.currentPage, searching.value)
             SwipeLines(swipe, pager.currentPage, offered.value, covOpened)
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp)) {
                 HeroText(

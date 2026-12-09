@@ -31,6 +31,8 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -41,6 +43,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -59,7 +63,9 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.cover.ArchiveNote
 import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.cover.Pictures
+import ng.tshia.tiggidytaggidy.shell.parts.CookieShape
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidyLoading
+import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
 import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
 
 /** What the cover swipe reports; the real ones are the [SongController]'s and the route's. */
@@ -104,7 +110,8 @@ internal const val LOADING_PAGE = 1
 /**
  * Asks for the candidates at the first swipe and reports each page the owner chose by going to it.
  * [offered] says that the cover on [LOADING_PAGE] came in by itself: it is not chosen until the
- * owner taps it or comes back to it (SPEC-cover 13).
+ * owner taps it or comes back to it (SPEC-cover 13). [searching] turns true when the candidates are
+ * asked for; the view keeps it, so that a rotation during the search keeps its sign.
  */
 @Composable
 internal fun SwipeEffects(
@@ -112,10 +119,12 @@ internal fun SwipeEffects(
     swipe: SwipeView?,
     actions: SwipeActions,
     offered: MutableState<Boolean>,
+    searching: MutableState<Boolean> = remember { mutableStateOf(false) },
 ) {
     val shown by rememberUpdatedState(swipe)
     LaunchedEffect(pager) {
         snapshotFlow { pager.isScrollInProgress }.first { it }
+        searching.value = true
         actions.start()
     }
     LaunchedEffect(pager) {
@@ -225,10 +234,15 @@ internal fun EndSheet(tags: SongTagsView, actions: SwipeActions, topInset: Dp) {
 
 /**
  * Under the cover: where the page shown is from and its size, one line each so that what follows
- * stays in its place, and the pager's dots.
+ * stays in its place, and the pager's signs; [searching]: the candidates are being looked for.
  */
 @Composable
-internal fun SwipeLabel(state: SongState, swipe: SwipeView?, current: Int) {
+internal fun SwipeLabel(
+    state: SongState,
+    swipe: SwipeView?,
+    current: Int,
+    searching: Boolean = false,
+) {
     val (from, size) = labelOf(state, swipe, current)
     Row(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp),
@@ -252,7 +266,7 @@ internal fun SwipeLabel(state: SongState, swipe: SwipeView?, current: Int) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Dots(swipe.end + 1, current)
+        Dots(swipe.signs(searching), current)
     }
 }
 
@@ -370,21 +384,96 @@ private fun Line(icon: Int, text: String, ground: Color, ink: Color) {
     }
 }
 
+/** What a page's sign under the cover says it is (SPEC-cover 12, from release 5 on). */
+internal enum class PageSign {
+    /** A cover: a dot, the long bar while it is shown. */
+    COVER,
+
+    /** The page that loads, before the first swipe: a small magnifier. */
+    LOOKING,
+
+    /** The page that loads while the candidates are looked for: the moving loading shape. */
+    LOADING,
+
+    /** The end with the two ways by hand: a "+", on a filled circle while it is shown. */
+    END,
+}
+
+/**
+ * One sign per page of the pager. The page that loads is there only until the candidates are
+ * ([LOADING_PAGE]); then each cover found has its dot, and with none found the end follows the
+ * file's cover.
+ */
+internal fun SwipeView?.signs(searching: Boolean): List<PageSign> =
+    List(end + 1) { index ->
+        when {
+            index == end -> PageSign.END
+            this == null && index == LOADING_PAGE ->
+                if (searching) PageSign.LOADING else PageSign.LOOKING
+            else -> PageSign.COVER
+        }
+    }
+
+/** The pager's signs in a row 22 dp high, which a screen reader reads as one ("2 of 5"). */
 @Composable
-private fun Dots(count: Int, current: Int) {
+private fun Dots(signs: List<PageSign>, current: Int) {
     val colors = MaterialTheme.colorScheme
-    val label = stringResource(R.string.song_swipe_dots, current + 1, count)
+    val label = stringResource(R.string.song_swipe_dots, current + 1, signs.size)
+    val moving = motionAllowed(LocalContext.current)
     Row(
         Modifier.height(22.dp).semantics { contentDescription = label },
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        repeat(count) { i ->
-            Box(
-                Modifier.width(if (i == current) 22.dp else 8.dp)
-                    .height(8.dp)
-                    .background(if (i == current) colors.primary else colors.outline, CircleShape),
-            )
+        signs.forEachIndexed { i, sign ->
+            val shown = i == current
+            val ink = if (shown) colors.primary else colors.outline
+            when (sign) {
+                PageSign.COVER ->
+                    Box(
+                        Modifier.testTag(SIGN_COVER)
+                            .width(if (shown) 22.dp else 8.dp)
+                            .height(8.dp)
+                            .background(ink, CircleShape),
+                    )
+                PageSign.LOOKING ->
+                    Icon(
+                        painterResource(R.drawable.ic_swipe_search),
+                        contentDescription = null,
+                        Modifier.testTag(SIGN_LOOKING).size(14.dp),
+                        tint = ink,
+                    )
+                PageSign.LOADING ->
+                    // With animations removed the shape stands still (SPEC-expressive-look 7).
+                    if (moving) {
+                        TiggidyLoading(null, Modifier.testTag(SIGN_LOADING), 18.dp, ink)
+                    } else {
+                        Box(Modifier.testTag(SIGN_STILL).size(14.dp).background(ink, CookieShape()))
+                    }
+                PageSign.END ->
+                    if (shown) {
+                        Box(
+                            Modifier.testTag(SIGN_END_SHOWN)
+                                .size(18.dp)
+                                .background(colors.primary, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.ic_swipe_more),
+                                contentDescription = null,
+                                Modifier.size(12.dp),
+                                tint = colors.onPrimary,
+                            )
+                        }
+                    } else {
+                        Icon(
+                            painterResource(R.drawable.ic_swipe_more),
+                            contentDescription = null,
+                            Modifier.testTag(SIGN_END).size(14.dp),
+                            tint = ink,
+                        )
+                    }
+            }
         }
     }
 }
@@ -444,3 +533,11 @@ internal fun covAddress(artist: String?, album: String?): String {
 private const val PEEK = 0.25f
 
 private const val COV_HOST = "covers.musichoarders.xyz"
+
+/** The test tags of the signs under the cover, one per page (SPEC-cover 12, from release 5 on). */
+internal const val SIGN_COVER = "sign_cover"
+internal const val SIGN_LOOKING = "sign_looking"
+internal const val SIGN_LOADING = "sign_loading"
+internal const val SIGN_STILL = "sign_still"
+internal const val SIGN_END = "sign_end"
+internal const val SIGN_END_SHOWN = "sign_end_shown"

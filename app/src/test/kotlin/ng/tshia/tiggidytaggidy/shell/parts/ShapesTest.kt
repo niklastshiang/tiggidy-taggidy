@@ -1,15 +1,19 @@
 package ng.tshia.tiggidytaggidy.shell.parts
 
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -18,6 +22,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -88,5 +93,18 @@ class ShapesTest {
             .onNodeWithContentDescription("Reading songs")
             .assertWidthIsEqualTo(48.dp)
             .assertHeightIsEqualTo(48.dp)
+    }
+
+    @Test
+    fun withoutADescriptionTheLoadingIndicatorSaysNothing() {
+        compose.setContent {
+            TiggidyTheme(darkTheme = false) {
+                TiggidyLoading(null, Modifier.testTag("shape"), size = 18.dp)
+            }
+        }
+        val shape = compose.onNodeWithTag("shape").assertWidthIsEqualTo(18.dp)
+        assertFalse(
+            SemanticsProperties.ContentDescription in shape.fetchSemanticsNode().config,
+        )
     }
 }
