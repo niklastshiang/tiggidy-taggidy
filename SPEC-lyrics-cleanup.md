@@ -102,7 +102,8 @@ texts go, all of them credits, no sung line; the roles of the Chinese block came
     and `SYLT` for MP3), gets the new one and keeps its field (a `USLT` of any language, `LYRICS`,
     `UNSYNCEDLYRICS`, `©lyr`), language and description, and a `SYLT` its line breaks, which in lyrics by words say where a line
     begins; another text next to it stays. Known limit (second review of release 4): an MP3 whose `USLT`
-    has the lines of its `SYLT` and section names besides counts as another text and keeps its credits. Written into
+    has the lines of its `SYLT` and section names besides counts as another text and keeps its credits; gone since
+    release 5, which reads such a song's lines from the text (SPEC-untimed-lines 3) and cleans both. Written into
     the app's own field only, the old text would still be the one other players read. Synced
     lyrics do not go through `write_synced_lyrics` (changed while building, 2026-12-08): it leaves out
     the lines without a time, which are to stay (5). A song with synced and plain lyrics has its synced

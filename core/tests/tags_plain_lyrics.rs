@@ -357,6 +357,31 @@ fn what_the_app_wrote_into_an_mp3_is_replaced_in_both_frames() {
 }
 
 #[test]
+fn the_lines_without_a_time_stay_in_the_text_of_an_mp3_and_its_sylt_keeps_the_timed_ones() {
+    // What the app writes since release 5 (SPEC-untimed-lines 1, 2), and the clean-up of it (5).
+    let old = sylt(
+        "und",
+        "",
+        &[(1004, "one"), (2509, "two"), (4001, "Music: Jane Doe")],
+    );
+    let text = uslt(
+        "und",
+        "",
+        "[00:01.00]one\n12\n[00:02.50]two\n[00:04.00]Music: Jane Doe\n",
+    );
+    let stray = TimedLine {
+        start_ms: None,
+        text: "12".to_owned(),
+    };
+    let new = [timed(1004, "one"), stray, timed(2509, "two")];
+    let after = replace(&mp3_of(&[("SYLT", &old), ("USLT", &text)]), &new);
+    assert_eq!(lyrics(&after).synced.as_deref(), Some(&new[..]));
+    assert_eq!(count(&after, b"Jane Doe"), 0);
+    assert_eq!(count(&after, b"[00:01.00]one\n12\n[00:02.50]two\n"), 1);
+    assert_eq!(count(&after, b"one\0\0\0\x03\xectwo\0\0\0\x09\xcd"), 1);
+}
+
+#[test]
 fn a_sylt_of_another_program_keeps_its_language_its_description_and_its_line_breaks() {
     let old = sylt(
         "eng",

@@ -17,6 +17,9 @@ line is in the `.lrc` next to the song but not in the file's lyrics, so a player
 2. `SYLT` (MP3) keeps the timed lines only: a frame of times has no place for the others.
 3. **Reading:** when an MP3's `SYLT` and its lyrics field have the same timed lines, the field is read, because it has the others
    too. When they differ, `SYLT` first, as before. So the song view shows all lines in every format.
+   As built (tags-22, 2026-12-09): the lines are the field's and the times of the timed ones stay the `SYLT`'s, which has
+   milliseconds where LRC text has hundredths; "the same" is compared as LRC text, without the spaces around a line. A text
+   without an untimed line changes nothing.
 4. `library`'s check compares all lines of the field, and the timed ones of `SYLT`.
 5. The clean-up (SPEC-lyrics-cleanup 13) keeps the untimed lines of both, as it does now.
 6. **Songs written before** are not written again for this: few songs have such lines, and their `.lrc` has them.

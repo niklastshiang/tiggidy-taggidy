@@ -106,6 +106,19 @@ pub fn format_lrc(lines: &[TimedLine]) -> String {
     out
 }
 
+/// `lines` as they are compared: as LRC, because a `SYLT` has milliseconds and the same lyrics as
+/// text do not, and without the spaces around a line, one of which reading LRC takes away.
+pub(super) fn as_compared(lines: &[TimedLine]) -> String {
+    let trimmed: Vec<TimedLine> = lines
+        .iter()
+        .map(|line| TimedLine {
+            start_ms: line.start_ms,
+            text: line.text.trim().to_owned(),
+        })
+        .collect();
+    format_lrc(&trimmed)
+}
+
 /// The LRC text that marks a song as instrumental.
 #[must_use]
 pub fn instrumental_lrc() -> String {

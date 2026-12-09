@@ -62,7 +62,10 @@ built in.
 ### Phase 2: untimed lines
 - [ ] tags-21: `write_synced_lyrics` puts every line into the lyrics field, `SYLT` keeps the timed ones; no time
       made up; the clean-up keeps both (SPEC-untimed-lines 1, 2, 5, 7). Size: S
-- [ ] tags-22: an MP3 whose `SYLT` and field have the same timed lines is read from the field (3). Size: S
+- [x] tags-22 (2026-12-09, built before tags-21: the app's check of a write reads the file back, so the
+      reading comes first): an MP3 whose `SYLT` and field have the same timed lines is read from the field (3).
+      The times stay the `SYLT`'s (milliseconds). The clean-up now replaces both frames of such a song, which
+      lifts a known limit of SPEC-lyrics-cleanup 13. Size: S
 - [ ] library-23: the write's check compares all lines of the field and the timed ones of `SYLT` (4). Size: S
 
 ### Checkpoint: the dots and the lines

@@ -67,7 +67,8 @@ writing.
   skipped, never written.
 - **Synced lyrics found** when: an ID3v2 `SYLT` frame with millisecond timestamps (MP3), or a
   `LYRICS` Vorbis comment (FLAC, Ogg, Opus), `©lyr` (MP4) or `USLT` (MP3) whose text parses as
-  LRC with at least one timestamped line. Several sources: `SYLT` first, then any lyrics field
+  LRC with at least one timestamped line. Several sources: `SYLT` first (from release 5 with the
+  lines without a timestamp of a lyrics field that has the same timed lines, SPEC-untimed-lines 3), then any lyrics field
   with timestamps, `LYRICS` before `UNSYNCEDLYRICS` and every `USLT` frame looked at (found on the
   phone, 2026-12-02: a FLAC with plain text in `UNSYNCEDLYRICS` hid the LRC written to `LYRICS`
   and was aligned again at every run). Header lines alone (`[ti:…]`) are not timestamps.

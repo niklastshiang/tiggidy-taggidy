@@ -13,7 +13,7 @@ use lofty::probe::Probe;
 use lofty::tag::{Accessor, ItemKey, Tag, TagType};
 
 use super::TimedLine;
-use super::lrc::parse_lrc;
+use super::lrc::{as_compared, parse_lrc};
 
 /// What a song already has, read once before the pipeline decides what to do.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
@@ -214,7 +214,39 @@ pub(super) fn sylt_to_lines(sylt: &SynchronizedTextFrame<'_>) -> Option<Vec<Time
     (!lines.is_empty()).then_some(lines)
 }
 
-/// Combines a `SYLT` result with the lyrics texts. `SYLT` wins, then the first text holding LRC
+/// The lines of `sylt` with the lines without a time of the first of `texts` that has the same
+/// timed lines (SPEC-untimed-lines 3): a `SYLT` has no place for them, the text beside it has. The
+/// times stay the `SYLT`'s, which has milliseconds. Without such a text, `sylt` as it is.
+fn with_untimed<'a>(
+    sylt: Vec<TimedLine>,
+    mut texts: impl Iterator<Item = &'a String>,
+) -> Vec<TimedLine> {
+    let mut by_time = sylt.clone();
+    by_time.sort_by_key(|line| line.start_ms);
+    let same = as_compared(&by_time);
+    let all = texts.find_map(|text| {
+        let lines = parse_lrc(text)?.lines;
+        let timed: Vec<TimedLine> = lines
+            .iter()
+            .filter(|line| line.start_ms.is_some())
+            .cloned()
+            .collect();
+        (timed.len() < lines.len() && as_compared(&timed) == same).then_some(lines)
+    });
+    let Some(all) = all else {
+        return sylt;
+    };
+    let mut timed = by_time.into_iter();
+    all.into_iter()
+        .filter_map(|line| match line.start_ms {
+            Some(_) => timed.next(),
+            None => Some(line),
+        })
+        .collect()
+}
+
+/// Combines a `SYLT` result with the lyrics texts. `SYLT` wins, with the lines without a time of a
+/// text that has its timed lines (`with_untimed`), then the first text holding LRC
 /// with timestamps (`lyrics` before `unsynced`: `LYRICS` is the field this app writes); header
 /// lines alone do not make a text LRC. The first text that is not LRC is the plain lyrics
 /// (`unsynced` before `lyrics`), even next to synced ones.
@@ -234,7 +266,9 @@ fn lyrics_state(
         .find(|text| parse_lrc(text).is_none())
         .cloned();
     LyricsState {
-        synced: sylt.or_else(|| parsed.map(|lrc| lrc.lines)),
+        synced: sylt
+            .map(|sylt| with_untimed(sylt, lyrics.iter().chain(unsynced)))
+            .or_else(|| parsed.map(|lrc| lrc.lines)),
         plain,
         instrumental,
     }

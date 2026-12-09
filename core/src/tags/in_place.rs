@@ -16,7 +16,7 @@ use lofty::probe::Probe;
 
 use super::TimedLine;
 use super::guard::Goes;
-use super::lrc::{format_lrc, parse_lrc};
+use super::lrc::{as_compared, format_lrc, parse_lrc};
 use super::raw::{LYR, LYRICS_KEY};
 use super::read::{
     LyricsState, TagsError, parse_options, parse_sylt, read_tags_from, sylt_to_lines,
@@ -90,14 +90,19 @@ impl Replacement<'_> {
         }
     }
 
-    /// The new content for a `SYLT` that holds the old lyrics, `None` for any other. A line break
+    /// The new content for a `SYLT` that holds the old lyrics, `None` for any other: their timed
+    /// lines, for the others may come from the text beside it (SPEC-untimed-lines 3). A line break
     /// before or behind a text stays: some programs start every line with one, and in lyrics by
     /// words it is what says where a line begins.
     fn timed(&self, sylt: &SynchronizedTextFrame<'_>) -> Option<Vec<(u32, String)>> {
         let Self::Synced { old, new } = self else {
             return None;
         };
-        if sylt_to_lines(sylt).as_ref() != Some(old) {
+        let held = sylt_to_lines(sylt)?;
+        if !held
+            .iter()
+            .eq(old.iter().filter(|line| line.start_ms.is_some()))
+        {
             return None;
         }
         let mut before = sylt.content.iter();
@@ -117,19 +122,6 @@ impl Replacement<'_> {
         };
         Some(new.iter().filter_map(entry).collect())
     }
-}
-
-/// `lines` as they are compared: as LRC, because a `SYLT` has milliseconds and the same lyrics as
-/// text do not, and without the spaces around a line, one of which reading LRC takes away.
-fn as_compared(lines: &[TimedLine]) -> String {
-    let trimmed: Vec<TimedLine> = lines
-        .iter()
-        .map(|line| TimedLine {
-            start_ms: line.start_ms,
-            text: line.text.trim().to_owned(),
-        })
-        .collect();
-    format_lrc(&trimmed)
 }
 
 /// Replaces the lyrics of the file by what `with` makes of those it has (`None`: it has none).

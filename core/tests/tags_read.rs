@@ -301,3 +301,100 @@ fn a_file_with_only_a_blank_uslt_frame_has_no_plain_lyrics() {
     assert_eq!(tags.lyrics.plain, None);
     assert_eq!(tags.lyrics.synced, None);
 }
+
+// ---- an MP3 whose lyrics field has more lines than its `SYLT` (SPEC-untimed-lines 3) --------
+
+fn untimed(text: &str) -> TimedLine {
+    TimedLine {
+        start_ms: None,
+        text: text.to_owned(),
+    }
+}
+
+/// An MP3 with a `SYLT` of `times` and a `USLT` of `text`.
+fn mp3_with_both(times: &[(u32, &str)], text: &str) -> Vec<u8> {
+    let frame = SynchronizedTextFrame::new(
+        TextEncoding::UTF8,
+        *b"und",
+        TimestampFormat::MS,
+        SyncTextContentType::Lyrics,
+        None,
+        times.iter().map(|(ms, t)| (*ms, (*t).to_owned())).collect(),
+    );
+    let data = frame.as_bytes(WriteOptions::default()).expect("encodes");
+    let mut generic = Tag::new(TagType::Id3v2);
+    generic.insert_text(ItemKey::UnsyncLyrics, text.to_owned());
+    let mut id3 = Id3v2Tag::from(generic);
+    id3.insert(Frame::Binary(BinaryFrame::new(
+        FrameId::Valid(std::borrow::Cow::Borrowed("SYLT")),
+        data,
+    )));
+    let mut cursor = Cursor::new(support::mp3());
+    id3.save_to(&mut cursor, WriteOptions::default())
+        .expect("writes");
+    cursor.into_inner()
+}
+
+fn synced(bytes: Vec<u8>) -> Vec<TimedLine> {
+    read(bytes).expect("reads").lyrics.synced.expect("synced")
+}
+
+#[test]
+fn an_mp3_whose_field_has_the_sylts_timed_lines_reads_the_fields_other_lines_too() {
+    let times = [(1000, "one"), (2500, "two")];
+    for (place, text, lines) in [
+        (
+            "first",
+            "12\n[00:01.00]one\n[00:02.50]two\n",
+            vec![untimed("12"), timed(1000, "one"), timed(2500, "two")],
+        ),
+        (
+            "middle",
+            "[00:01.00]one\n12\n[00:02.50]two\n",
+            vec![timed(1000, "one"), untimed("12"), timed(2500, "two")],
+        ),
+        (
+            "last",
+            "[00:01.00]one\n[00:02.50]two\n12\n",
+            vec![timed(1000, "one"), timed(2500, "two"), untimed("12")],
+        ),
+        (
+            "two in a row",
+            "[00:01.00]one\n12\nひらがな\n[00:02.50]two\n",
+            vec![
+                timed(1000, "one"),
+                untimed("12"),
+                untimed("ひらがな"),
+                timed(2500, "two"),
+            ],
+        ),
+    ] {
+        assert_eq!(synced(mp3_with_both(&times, text)), lines, "{place}");
+    }
+}
+
+#[test]
+fn the_times_stay_the_sylts_which_has_milliseconds() {
+    // LRC text has hundredths: the same lines read from the field alone would start at 1000 and 2500.
+    let bytes = mp3_with_both(
+        &[(2509, "two"), (1004, "one")],
+        "[00:01.00]one\n12\n[00:02.50]two\n",
+    );
+    assert_eq!(
+        synced(bytes),
+        vec![timed(1004, "one"), untimed("12"), timed(2509, "two")]
+    );
+}
+
+#[test]
+fn an_mp3_whose_field_has_other_timed_lines_is_read_from_its_sylt_as_before() {
+    let times = [(1000, "one"), (2500, "two")];
+    for text in [
+        "[00:01.00]one\n12\n[00:02.50]zwei\n",
+        "[00:01.00]one\n12\n",
+        "[00:01.00]one\n12\n[00:02.50]two\n[00:03.00]three\n",
+        "[00:01.10]one\n12\n[00:02.50]two\n",
+    ] {
+        assert_eq!(synced(mp3_with_both(&times, text)), lrc_lines(), "{text}");
+    }
+}
