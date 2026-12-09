@@ -105,9 +105,11 @@ built in.
 - [x] library-25 (2026-12-09): the write's check reads both back (12): `NewNames` in `SongResult` and `songEdit`,
       on the real core for MP3 and FLAC; a name that reads back as another puts the copy back, byte for byte.
       Size: S
-- [ ] pipeline-22: the cleaning in the job before the lookups, one write with the rest of the run, only for the
-      items on the bar; the lookups that found nothing are forgotten after a new name, the memories go along, no
-      circle (5, 10). Size: M
+- [x] pipeline-22 (2026-12-09): the cleaning in the job before the lookups, one write with the rest of the run,
+      only for the items on the bar; the lookups that found nothing are forgotten after a new name, the memories
+      go along, no circle (5, 10). `NameCleaning` and `NamesDue` in `pipeline`, wired in `LibraryWorkerFactory`;
+      `SongExtras.read` takes the names. 18 new tests (14 in `PipelineNamesTest`). Not yet run on a device:
+      that is the checkpoint below. Size: M
 - [ ] identify-15: the suggestions: swapped, misspelt, another song by its sound; the one more search under the
       pacer; several that fit alike give none (6, 7). Size: M
 - [ ] app-shell-58: the card "Use" / "Keep" in the song view; "Use" in the write on leaving; "Keep" remembered

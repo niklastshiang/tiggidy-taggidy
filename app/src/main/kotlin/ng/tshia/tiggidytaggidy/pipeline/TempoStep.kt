@@ -9,6 +9,7 @@ import ng.tshia.tiggidytaggidy.core.TempoException
 import ng.tshia.tiggidytaggidy.core.bpmIsOpen
 import ng.tshia.tiggidytaggidy.core.measureTempo
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
@@ -67,8 +68,8 @@ class TempoStep(
     /** The songs with work that is due, the others' first; none for its tempo while unplugged. */
     fun due(): List<Uri> = (othersDue() + if (pluggedIn()) due.songs() else emptyList()).distinct()
 
-    override fun read(song: Song, stamp: FileStamp, fd: Int): PendingExtras? {
-        val pending = others.read(song, stamp, fd)
+    override fun read(song: Song, stamp: FileStamp, fd: Int, names: NewNames?): PendingExtras? {
+        val pending = others.read(song, stamp, fd, names)
         val bpm = (if (now()) bpmToWrite(song, stamp, fd) else null) ?: return pending
         return PendingExtras {
             when (val found = pending?.find() ?: ExtrasFound.Nothing) {

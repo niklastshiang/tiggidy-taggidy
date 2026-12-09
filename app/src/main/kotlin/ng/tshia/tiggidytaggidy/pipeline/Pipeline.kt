@@ -23,6 +23,7 @@ import ng.tshia.tiggidytaggidy.core.parseLrc
 import ng.tshia.tiggidytaggidy.core.readTags
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
+import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.OpenedSong
 import ng.tshia.tiggidytaggidy.library.SinkResult
 import ng.tshia.tiggidytaggidy.library.Song
@@ -49,7 +50,9 @@ fun interface Lookup {
  * the memory before the step that can fail (SPEC-pipeline, "One song never stops the others").
  * After the lyrics step (before it for a song without a title or an artist, which is then looked up
  * as what it was recognised as), [extras] (`identify`, `cover` and `tempo`) add the basic tags, the
- * cover and the BPM; what a run found for a song is one write (SPEC-cover rule 8).
+ * cover and the BPM; what a run found for a song is one write (SPEC-cover rule 8). Before any of
+ * that, [cleaning] takes the junk from the title and the artist (SPEC-names 5): the lookups are
+ * asked with the clean name, which goes into the same write.
  */
 class Pipeline(
     private val library: Library,
@@ -62,12 +65,16 @@ class Pipeline(
     private val checkWanted: () -> Boolean = { false },
     /** What `identify`, `cover` and `tempo` add to the song's write; null: lyrics only. */
     private val extras: SongExtras? = null,
+    /** The cleaning of title and artist (SPEC-names 1 to 5); null: names stay as they are. */
+    private val cleaning: NameCleaning? = null,
 ) : SongSink {
 
     override suspend fun process(song: Song): SinkResult {
         // Lyrics dropped from the bar: no lookup, the memory stays (SPEC-pipeline "For app-shell");
         // the basic tags and the cover are still worked on, when they are on the bar.
-        if (!lyricsWanted() && extras?.wanted() != true) return SinkResult.SKIPPED
+        if (!lyricsWanted() && extras?.wanted() != true && cleaning?.wanted() != true) {
+            return SinkResult.SKIPPED
+        }
         val opened = open(song) ?: return SinkResult.SKIPPED
         val stamp = opened.stamp
         val result =
@@ -95,11 +102,16 @@ class Pipeline(
 
     /** The job's step for [song], opened as [opened] (closed here); an attempt is counted in it. */
     private suspend fun handle(song: Song, opened: OpenedSong): SinkResult {
-        val (tags, stamp, remembered, pending) =
+        val read =
             when (val read = read(song, opened)) {
                 is ReadOutcome.Read -> read
                 is ReadOutcome.Stop -> return read.result
             }
+        val (tags, stamp, _, pending) = read
+        val names = read.names
+        // What was not found under the old name is asked again with the new one (SPEC-names 10).
+        val remembered =
+            if (names != null && read.memory is Memory.NoLyrics) Memory.New else read.memory
         // Lyrics, then `Identifier`, then `Coverer` (SPEC-identify "pipeline"); without a title or
         // an artist LRCLIB cannot be asked, so the song is recognised first (pipeline-21).
         val recogniseFirst = !tags.canAsk()
@@ -118,8 +130,8 @@ class Pipeline(
         val found = early ?: pending.findNow(song)
         if (found is ExtrasFound.TryLater) return SinkResult.NOT_READY
         val write = found as? ExtrasFound.Write
-        if (lyrics.lines == null && write == null) return lyrics.result
-        return write(song, stamp, lyrics, write)
+        if (lyrics.lines == null && write == null && names == null) return lyrics.result
+        return write(song, stamp, lyrics, write, names)
     }
 
     /** What the extras find for [song]; nothing when none of their items is to be filled. */
@@ -209,12 +221,16 @@ class Pipeline(
 
     /** What reading a song before deciding came to. */
     private sealed interface ReadOutcome {
-        /** The tags, the stamp and the memory of the song, and what the extras read of it. */
+        /**
+         * The tags (with the [names] the run's write gives the song in the place of its own, null:
+         * none), the stamp and the memory of the song, and what the extras read of it.
+         */
         data class Read(
             val tags: SongTags,
             val stamp: FileStamp,
             val memory: Memory,
             val pending: PendingExtras?,
+            val names: NewNames? = null,
         ) : ReadOutcome
 
         /** Nothing to decide; [result] goes back to the run. */
@@ -253,9 +269,14 @@ class Pipeline(
             return ReadOutcome.Stop(SinkResult.SKIPPED)
         }
         try {
-            val tags = readTags(it.descriptor.fd)
-            val pending = extras?.read(song, it.stamp, it.descriptor.fd)
-            ReadOutcome.Read(tags, it.stamp, remembered, pending)
+            val own = readTags(it.descriptor.fd)
+            // Cleaned before anything is looked up, so that it is asked with the clean name
+            // (SPEC-names 5).
+            val names = cleaning?.of(own.title, own.artist)
+            val tags =
+                own.copy(title = names?.title ?: own.title, artist = names?.artist ?: own.artist)
+            val pending = extras?.read(song, it.stamp, it.descriptor.fd, names)
+            ReadOutcome.Read(tags, it.stamp, remembered, pending, names)
         } catch (e: TagsException) {
             if (e is TagsException.Io) throw e
             Log.i(TAG, "unreadable, left alone until it changes: ${song.displayName}: $e")
@@ -300,23 +321,26 @@ class Pipeline(
         }
 
     /**
-     * The song's one write (SPEC-cover rule 8): the [lyrics]' lines and what the extras found
-     * ([found]). Written, the memories go along with the file: the lyrics memory is done with when
-     * lines were written, else it follows the stamp; the extras learn the new stamp. A run that is
-     * stopped meanwhile ends after that: a write nobody remembers reads as a change from outside.
+     * The song's one write (SPEC-cover rule 8): the [lyrics]' lines, what the extras found
+     * ([found]) and the cleaned [names]. Written, the memories go along with the file: the lyrics
+     * memory is done with when lines were written, else it follows the stamp; the extras learn the
+     * new stamp. A run that is stopped meanwhile ends after that: a write nobody remembers reads as
+     * a change from outside.
      */
     private suspend fun write(
         song: Song,
         stamp: FileStamp,
         lyrics: LyricsPart,
         found: ExtrasFound.Write?,
-    ): SinkResult = withContext(NonCancellable) { writeToItsEnd(song, stamp, lyrics, found) }
+        names: NewNames?,
+    ): SinkResult = withContext(NonCancellable) { writeToItsEnd(song, stamp, lyrics, found, names) }
 
     private suspend fun writeToItsEnd(
         song: Song,
         stamp: FileStamp,
         lyrics: LyricsPart,
         found: ExtrasFound.Write?,
+        names: NewNames?,
     ): SinkResult {
         val lines = lyrics.lines
         val outcome =
@@ -325,12 +349,19 @@ class Pipeline(
                     SongResult(
                         song,
                         stamp,
-                        songEdit(lines, found?.basic, found?.cover, bpm = found?.bpm),
+                        songEdit(
+                            lines,
+                            found?.basic,
+                            found?.cover,
+                            bpm = found?.bpm,
+                            names = names,
+                        ),
                         lrc = lyrics.lrc,
                         lyrics = lines,
                         basic = found?.basic,
                         cover = found?.cover,
                         bpm = found?.bpm,
+                        names = names,
                     ),
                 ),
             )

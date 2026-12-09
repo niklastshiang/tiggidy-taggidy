@@ -14,6 +14,7 @@ import ng.tshia.tiggidytaggidy.core.TagsException
 import ng.tshia.tiggidytaggidy.core.TempoException
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
+import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.OpenedSong
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
@@ -70,7 +71,12 @@ class TempoStepTest {
 
             override fun wanted() = wanted
 
-            override fun read(song: Song, stamp: FileStamp, fd: Int) = pending
+            val names = mutableListOf<NewNames?>()
+
+            override fun read(song: Song, stamp: FileStamp, fd: Int, names: NewNames?) =
+                pending.also {
+                    this.names += names
+                }
 
             override fun written(
                 song: Song,
@@ -314,5 +320,12 @@ class TempoStepTest {
         val _ = process(files)
         assertEquals(0, measured)
         assertTrue(files.batches.isEmpty())
+    }
+
+    @Test
+    fun theNamesOfTheRunsWriteArePassedOnToTheOthers() {
+        val names = NewNames("Song", null)
+        step.read(song, before, -1, names)
+        assertEquals(listOf<NewNames?>(names), others.names)
     }
 }

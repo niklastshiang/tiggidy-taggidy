@@ -16,6 +16,7 @@ import ng.tshia.tiggidytaggidy.core.SongTags
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
+import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.OpenedSong
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SinkResult
@@ -91,7 +92,12 @@ class PipelineExtrasTest {
 
         override fun wanted() = wanted
 
-        override fun read(song: Song, stamp: FileStamp, fd: Int): PendingExtras? =
+        override fun read(
+            song: Song,
+            stamp: FileStamp,
+            fd: Int,
+            names: NewNames?,
+        ): PendingExtras? =
             if (!wanted) {
                 null
             } else {

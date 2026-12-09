@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.pipeline
 import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.Song
 
 /**
@@ -17,9 +18,11 @@ interface SongExtras {
 
     /**
      * Reads what is needed of [song], open as [fd] with [stamp]; null when nothing on the bar is
-     * theirs to fill for this song.
+     * theirs to fill for this song. [names] are the title and artist this run's write gives the
+     * song in the place of its own (SPEC-names 5): the services are asked with them, and what was
+     * not found under the old name is forgotten (10).
      */
-    fun read(song: Song, stamp: FileStamp, fd: Int): PendingExtras?
+    fun read(song: Song, stamp: FileStamp, fd: Int, names: NewNames? = null): PendingExtras?
 
     /**
      * The app's own write of [song] went through: the file went from [before] to [after] (null: the

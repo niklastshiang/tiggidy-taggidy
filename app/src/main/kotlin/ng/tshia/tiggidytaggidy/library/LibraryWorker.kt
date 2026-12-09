@@ -15,6 +15,8 @@ import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.alignmentStep
+import ng.tshia.tiggidytaggidy.pipeline.nameCleaning
+import ng.tshia.tiggidytaggidy.pipeline.namesDue
 import ng.tshia.tiggidytaggidy.pipeline.songExtras
 import ng.tshia.tiggidytaggidy.pipeline.tempoDue
 import ng.tshia.tiggidytaggidy.shell.index.IndexRowListener
@@ -136,8 +138,10 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             lyricsWanted = { settingsStore(context).lyricsWanted },
             checkWanted = { settingsStore(context).checkLyrics },
             extras = extras,
+            cleaning = nameCleaning(context),
         )
     }
+    private val namesDue by lazy { namesDue(context, database) }
     private val afterRun by lazy { alignmentStep(context, memory) }
 
     /**
@@ -178,7 +182,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
                 { readBatteryPercent(context) },
                 { memory.takeBackAttempt(it.uri) },
                 { UndoSteps(database).nextRun() },
-                extras::due,
+                { (extras.due() + namesDue.songs()).distinct() },
             )
         }
         return LibraryWorker(

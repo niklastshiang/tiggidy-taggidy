@@ -56,6 +56,21 @@ fun tempoDue(context: Context, database: QueueDatabase): TempoDue {
     )
 }
 
+/** The job's cleaning of names, the bar read from the settings for every song. */
+fun nameCleaning(context: Context) = NameCleaning({ settingsStore(context).barItems.toSet() })
+
+/** The songs whose name the job would clean, by the index and the memory of [database]. */
+fun namesDue(context: Context, database: QueueDatabase): NamesDue {
+    val memory = PipelineMemory(database)
+    return NamesDue(
+        nameCleaning(context),
+        SongIndex(database)::all,
+        leftAlone = { uri, stamp ->
+            memory.recall(uri, stamp) == Memory.Failed || memory.isTakenBack(uri, stamp)
+        },
+    )
+}
+
 /**
  * A write of the app that is not the job's changed a file from one stamp to another: what
  * `identify`, `cover` and `tempo` remember of the song goes along (SPEC-identify 8, SPEC-cover 11,

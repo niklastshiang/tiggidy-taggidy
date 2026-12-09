@@ -17,6 +17,7 @@ import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.LyricsState
 import ng.tshia.tiggidytaggidy.core.Picture
 import ng.tshia.tiggidytaggidy.core.Release
+import ng.tshia.tiggidytaggidy.core.SongClues
 import ng.tshia.tiggidytaggidy.core.SongDetails
 import ng.tshia.tiggidytaggidy.core.SongTags
 import ng.tshia.tiggidytaggidy.core.Via
@@ -33,6 +34,7 @@ import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.identify.SearchResult
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.shell.TestRows
@@ -62,6 +64,7 @@ class TagsAndCoverTest {
     private lateinit var folder: File
     private val searches = mutableListOf<SearchResult>()
     private var searched = 0
+    private val searchedBy = mutableListOf<SongClues>()
     private val fronts = mutableMapOf<String, FrontResult>()
     private var bar = BarItem.entries.toSet()
     private var details = details()
@@ -129,8 +132,9 @@ class TagsAndCoverTest {
         TagsAndCover(
             identifier =
                 Identifier(
-                    search = { _, heard ->
+                    search = { clues, heard ->
                         searched++
+                        searchedBy += clues
                         passedOn += heard
                         searches.removeAt(0)
                     },
@@ -431,5 +435,56 @@ class TagsAndCoverTest {
         // The index read the file again after the write.
         indexed(TestRows.complete(1).copy(uri = song.uri, stamp = after))
         assertTrue(extras.due().isEmpty())
+    }
+
+    private fun downloaded() =
+        details.copy(
+            tags =
+                details.tags.copy(title = "Band - Song (Official Video)", artist = "Band - Topic"),
+        )
+
+    @Test
+    fun aSongIsSearchedByTheNamesItsWriteGivesIt() {
+        bar = bar - BarItem.COVER
+        details = downloaded()
+        searches += SearchResult.Answer(Choice.Match(identity))
+        extras.read(song, stamp, -1, NewNames("Song", null))?.find()
+        assertEquals("Song" to "Band - Topic", searchedBy.single().let { it.title to it.artist })
+        searches += SearchResult.Answer(Choice.Match(identity))
+        identities.forget(song.uri)
+        extras.read(song, stamp, -1, NewNames("Song", "Band"))?.find()
+        assertEquals("Song" to "Band", searchedBy.last().let { it.title to it.artist })
+    }
+
+    @Test
+    fun notRecognisedAndNoCoverFoundAreForgottenForANewName() {
+        details = downloaded()
+        for (recalled in listOf(Recalled.NotFound(1u, 20_000), Recalled.Unsure("two fit"))) {
+            identities.remember(song.uri, stamp, recalled)
+            covers.remember(song.uri, stamp, CoverRecalled.NoneFound(1u, 20_000))
+            // The name stays: neither is asked again today.
+            assertEquals("$recalled", ExtrasFound.Nothing, find())
+            assertEquals("$recalled", 0, searched)
+            fronts["g"] = FrontResult.Found(front)
+            searches += SearchResult.Answer(Choice.Match(identity))
+            val found = extras.read(song, stamp, -1, NewNames("Song", "Band"))?.find()
+            assertEquals("$recalled", 1, searched)
+            assertArrayEquals("$recalled", front, (found as ExtrasFound.Write).cover)
+            searched = 0
+            identities.forget(song.uri)
+            covers.forget(song.uri)
+        }
+    }
+
+    @Test
+    fun whatWasFoundBeforeStaysForANewName() {
+        details = downloaded()
+        identities.remember(song.uri, stamp, Recalled.Found(identity))
+        covers.remember(song.uri, stamp, CoverRecalled.Done(null))
+        val found = extras.read(song, stamp, -1, NewNames("Song", "Band"))?.find()
+        assertEquals(0, searched)
+        assertEquals(BasicTags(null, null, "LP", 1990u, 3u), (found as ExtrasFound.Write).basic)
+        assertNull(found.cover)
+        assertEquals(CoverRecalled.Done(null), covers.recall(song.uri, stamp))
     }
 }

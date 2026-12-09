@@ -35,6 +35,12 @@ and its first duty is to leave good titles alone.
    write with all the rest of the song's run. Only while "Title" or "Artist" is on the bar, for songs in scope, existing ones
    only with their switch. No network.
 
+   As built (pipeline-22, 2026-12-09, `NameCleaning` in `pipeline`): with only one of the two on the bar, only that one
+   is written; the artist at the front of the title is still found by the cleaned artist. A song that is done and
+   whose name would be cleaned is queued again at the start of a run (`NamesDue`, by the index), unless the job
+   leaves it alone (failed, or taken back). The names are the first part of the song's one write; when the core
+   refuses them (12), the song is left alone until it changes, its lyrics of that run too.
+
 ### Everything else is only suggested
 
 6. **What is suggested:** a title and an artist MusicBrainz or AcoustID knows, when the song is
@@ -53,6 +59,11 @@ and its first duty is to leave good titles alone.
     so the next run asks with the new name. This is the one place where the app's own write starts work, on purpose: for
     1 to 3 and for "Use". Everything found before goes along to the new stamp. It cannot run in a circle: the cleaned name
     cleans to itself (4), and "Use" is the owner's tap. Both are tested.
+    As built (pipeline-22, 2026-12-09): in the job the forgetting comes before the lookups of the same run, which
+    then ask with the clean name; "not recognised" is both "not found" and "unsure". Who can change the name: the job
+    (1 to 3), the owner ("Use", an undo) and other apps. The job's own write does not start it again
+    (`theAppsOwnWriteOfANameStartsNoSecondOne`); an undo leaves the song alone (11); another app's change is a new
+    file to the app, as always.
 11. **Undo:** the old name comes back; the song is then left alone (SPEC-undo 9), its name is not cleaned again.
 12. `write_names(fd, title, artist)` changes only these two fields, in the tag the format reads first, by the rules of
     SPEC-tags; the sort names and the album artist stay. `library`'s check reads both back.
