@@ -10,6 +10,8 @@ import ng.tshia.tiggidytaggidy.core.LyricsState
 import ng.tshia.tiggidytaggidy.core.SongClues
 import ng.tshia.tiggidytaggidy.core.SongDetails
 import ng.tshia.tiggidytaggidy.core.SongTags
+import ng.tshia.tiggidytaggidy.core.Suggestion
+import ng.tshia.tiggidytaggidy.core.SuggestionKind
 import ng.tshia.tiggidytaggidy.core.Via
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
@@ -294,5 +296,96 @@ class IdentifierTest {
         val result = identifier.identify(song, stamp, details(title = null, artist = null))
         assertEquals(Identified.NoClues, result)
         assertEquals(Recalled.New, memory.recall(song.uri, stamp))
+    }
+
+    // ---- the names that are only suggested (SPEC-names 6, 7) ----
+
+    private val suggestions = mutableListOf<SuggestResult>()
+    private val suggestedFor = mutableListOf<SongClues>()
+    private val suggestion = Suggestion("Song", "Band", SuggestionKind.SWAPPED)
+
+    private val suggesting by lazy {
+        Identifier(
+            search = { clues, _ ->
+                asked += clues
+                answers.removeAt(0)
+            },
+            memory = memory,
+            today = { today },
+            suggest = { clues ->
+                suggestedFor += clues
+                suggestions.removeAt(0)
+            },
+        )
+    }
+
+    private val swapped = details(title = "Band", artist = "Song")
+
+    @Test
+    fun aSongNotFoundIsSearchedOnceMoreAndTheSuggestionRemembered() {
+        answers += SearchResult.Answer(Choice.NotFound)
+        suggestions += SuggestResult.Answer(suggestion)
+        assertEquals(Identified.NotFound, suggesting.identify(song, stamp, swapped))
+        assertEquals(asked, suggestedFor)
+        assertEquals(Recalled.NotFound(1u, 20_000, suggestion), memory.recall(song.uri, stamp))
+        // Not asked again while the song is not searched again.
+        assertEquals(Identified.NotFound, suggesting.identify(song, stamp, swapped))
+        assertEquals(1, suggestedFor.size)
+    }
+
+    @Test
+    fun aSongNotFoundWithNothingLikeItIsRememberedWithoutASuggestion() {
+        answers += SearchResult.Answer(Choice.NotFound)
+        suggestions += SuggestResult.Answer(null)
+        assertEquals(Identified.NotFound, suggesting.identify(song, stamp, swapped))
+        assertEquals(Recalled.NotFound(1u, 20_000), memory.recall(song.uri, stamp))
+    }
+
+    @Test
+    fun aSongFoundOrUnsureIsNotSearchedOnceMore() {
+        answers += SearchResult.Answer(Choice.Match(identity))
+        suggesting.identify(song, stamp, details())
+        memory.forget(song.uri)
+        answers += SearchResult.Answer(Choice.Unsure("two fit"))
+        suggesting.identify(song, stamp, details())
+        assertEquals(emptyList<SongClues>(), suggestedFor)
+    }
+
+    @Test
+    fun aSearchForASuggestionWithoutAnAnswerLeavesTheSongForLater() {
+        answers += SearchResult.Answer(Choice.NotFound)
+        suggestions += SuggestResult.TryLater("HTTP 503")
+        assertEquals(Identified.TryLater("HTTP 503"), suggesting.identify(song, stamp, swapped))
+        assertEquals(Recalled.New, memory.recall(song.uri, stamp))
+    }
+
+    @Test
+    fun whenTheSongIsSearchedAgainItsSuggestionIsSearchedAgainToo() {
+        answers += SearchResult.Answer(Choice.NotFound)
+        answers += SearchResult.Answer(Choice.NotFound)
+        suggestions += SuggestResult.Answer(suggestion)
+        suggestions += SuggestResult.Answer(null)
+        suggesting.identify(song, stamp, swapped)
+        today += 7
+        suggesting.identify(song, stamp, swapped)
+        assertEquals(2, suggestedFor.size)
+        assertEquals(Recalled.NotFound(2u, 20_007), memory.recall(song.uri, stamp))
+    }
+
+    @Test
+    fun whatIsRememberedOfASongSaysWhatToSuggestForIt() {
+        val clues = SongClues("Band", "Song", null, 200_000u, "a.mp3")
+        assertEquals(suggestion, Recalled.NotFound(1u, 20_000, suggestion).suggestion(clues))
+        assertEquals(null, Recalled.NotFound(1u, 20_000).suggestion(clues))
+        assertEquals(null, Recalled.New.suggestion(clues))
+        assertEquals(null, Recalled.Unsure("two fit").suggestion(clues))
+        // Recognised by its sound alone, under another name than its tags.
+        val heard = Recalled.Found(identity.copy(via = Via.FINGERPRINT))
+        assertEquals(
+            Suggestion("Song", "Band", SuggestionKind.HEARD),
+            heard.suggestion(SongClues("Track 7", "Various", null, 200_000u, "a.mp3")),
+        )
+        assertEquals(null, heard.suggestion(SongClues("song", "BAND", null, 200_000u, "a.mp3")))
+        assertEquals(null, Recalled.Found(identity).suggestion(clues))
     }
 }

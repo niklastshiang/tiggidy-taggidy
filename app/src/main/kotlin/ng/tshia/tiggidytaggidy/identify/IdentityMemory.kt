@@ -4,11 +4,18 @@ import android.content.ContentValues
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
+import android.util.Log
 import ng.tshia.tiggidytaggidy.core.Identity
+import ng.tshia.tiggidytaggidy.core.SongClues
+import ng.tshia.tiggidytaggidy.core.Suggestion
+import ng.tshia.tiggidytaggidy.core.SuggestionKind
 import ng.tshia.tiggidytaggidy.core.identityFromJson
 import ng.tshia.tiggidytaggidy.core.identityToJson
+import ng.tshia.tiggidytaggidy.core.suggestHeard
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import org.json.JSONException
+import org.json.JSONObject
 
 /** What is remembered of a song's identity. */
 sealed interface Recalled {
@@ -18,8 +25,15 @@ sealed interface Recalled {
     /** Recognised as [identity]. */
     data class Found(val identity: Identity) : Recalled
 
-    /** Not found [misses] times, the last on [lastDay] (days since 1970-01-01). */
-    data class NotFound(val misses: UInt, val lastDay: Long) : Recalled
+    /**
+     * Not found [misses] times, the last on [lastDay] (days since 1970-01-01); [suggestion] is the
+     * name MusicBrainz knows when the song's seems swapped or misspelt (SPEC-names 6).
+     */
+    data class NotFound(
+        val misses: UInt,
+        val lastDay: Long,
+        val suggestion: Suggestion? = null,
+    ) : Recalled
 
     /** Unsure, for [reason]; nothing is written. */
     data class Unsure(val reason: String) : Recalled
@@ -58,6 +72,8 @@ class IdentityMemory(private val db: QueueDatabase) {
                 row.put("outcome", NOT_FOUND)
                 row.put("misses", recalled.misses.toLong())
                 row.put("last_day", recalled.lastDay)
+                // The column a found song's identity is in: a song not found has none.
+                row.put("identity", recalled.suggestion?.let(::suggestionToJson))
             }
             is Recalled.Unsure -> {
                 row.put("outcome", UNSURE)
@@ -104,7 +120,8 @@ class IdentityMemory(private val db: QueueDatabase) {
     private fun Cursor.toRecalled(): Recalled =
         when (getString(0)) {
             FOUND -> identityFromJson(getString(1))?.let { Recalled.Found(it) } ?: Recalled.New
-            NOT_FOUND -> Recalled.NotFound(getLong(2).toUInt(), getLong(3))
+            NOT_FOUND ->
+                Recalled.NotFound(getLong(2).toUInt(), getLong(3), suggestionFromJson(getString(1)))
             UNSURE -> Recalled.Unsure(getString(1).orEmpty())
             else -> Recalled.New
         }
@@ -115,5 +132,37 @@ class IdentityMemory(private val db: QueueDatabase) {
         const val FOUND = "found"
         const val NOT_FOUND = "not_found"
         const val UNSURE = "unsure"
+    }
+}
+
+/**
+ * The title and artist to suggest for a song with the tags of [clues], from what is remembered of
+ * it (SPEC-names 6): the name found for a swapped or misspelt one, or the name the song was
+ * recognised under by its sound alone when its tags say otherwise. Null: nothing to suggest.
+ */
+fun Recalled.suggestion(clues: SongClues): Suggestion? =
+    when (this) {
+        is Recalled.NotFound -> suggestion
+        is Recalled.Found -> suggestHeard(clues, identity)
+        else -> null
+    }
+
+private fun suggestionToJson(suggestion: Suggestion): String =
+    JSONObject()
+        .put("title", suggestion.title)
+        .put("artist", suggestion.artist)
+        .put("kind", suggestion.kind.name)
+        .toString()
+
+/** The suggestion [json] holds; null for none, or for one this version cannot read. */
+private fun suggestionFromJson(json: String?): Suggestion? {
+    if (json == null) return null
+    return try {
+        val read = JSONObject(json)
+        val kind = SuggestionKind.entries.firstOrNull { it.name == read.getString("kind") }
+        kind?.let { Suggestion(read.getString("title"), read.getString("artist"), it) }
+    } catch (e: JSONException) {
+        Log.w("TiggidyIdentify", "a remembered suggestion cannot be read: $e")
+        null
     }
 }

@@ -31,17 +31,20 @@ sealed interface Identified {
 /**
  * Recognises a song (SPEC-identify rules 1, 4, 5, 8, 9): what is remembered for the file as it is
  * answers without a request; a song not found is searched again after 7, then 30 days; an answer is
- * remembered, a failure is not. [search] is the MusicBrainz search, given what AcoustID heard when
- * it was asked; [today] the day (days since 1970-01-01). [lookUp] gives what asks AcoustID for a
- * fingerprint and the song's length in seconds; it gives one only with the owner's key (decision
- * 2), and then a song's fingerprint is looked up first. It is asked for every song, because the
- * owner can connect or remove the key while the job's `Identifier` lives.
+ * remembered, a failure is not. A song not found is searched once more ([suggest]) for a name to
+ * suggest, which is remembered with it (SPEC-names 6, 7). [search] is the MusicBrainz search, given
+ * what AcoustID heard when it was asked; [today] the day (days since 1970-01-01). [lookUp] gives
+ * what asks AcoustID for a fingerprint and the song's length in seconds; it gives one only with the
+ * owner's key (decision 2), and then a song's fingerprint is looked up first. It is asked for every
+ * song, because the owner can connect or remove the key while the job's `Identifier` lives.
  */
 class Identifier(
     private val search: (SongClues, String?) -> SearchResult,
     private val memory: IdentityMemory,
     private val today: () -> Long,
     private val lookUp: () -> ((String, Long) -> AcoustIdResult)? = { null },
+    /** The one more search for a song the first did not find (SPEC-names 7). */
+    private val suggest: (SongClues) -> SuggestResult = { SuggestResult.Answer(null) },
 ) {
     /**
      * Whether [identify] would look a fingerprint up for the file at [uri] as it is ([stamp]): with
@@ -110,7 +113,7 @@ class Identifier(
         return when (val result = search(clues, heard)) {
             SearchResult.NoQuery -> Identified.NoClues
             is SearchResult.TryLater -> Identified.TryLater(result.reason)
-            is SearchResult.Answer -> remember(song, stamp, result.choice, misses)
+            is SearchResult.Answer -> remember(song, stamp, result.choice, misses, clues)
         }
     }
 
@@ -121,7 +124,13 @@ class Identifier(
         return ask(fingerprint, seconds.toLong())
     }
 
-    private fun remember(song: Song, stamp: FileStamp, choice: Choice, misses: UInt): Identified =
+    private fun remember(
+        song: Song,
+        stamp: FileStamp,
+        choice: Choice,
+        misses: UInt,
+        clues: SongClues,
+    ): Identified =
         when (choice) {
             is Choice.Match -> {
                 memory.remember(song.uri, stamp, Recalled.Found(choice.identity))
@@ -131,10 +140,17 @@ class Identifier(
                 memory.remember(song.uri, stamp, Recalled.Unsure(choice.reason))
                 Identified.Unsure(choice.reason)
             }
-            Choice.NotFound -> {
-                memory.remember(song.uri, stamp, Recalled.NotFound(misses + 1u, today()))
-                Identified.NotFound
-            }
+            // One more search, for a name to suggest; without its answer nothing is remembered,
+            // so that the song is searched again and not left without its suggestion.
+            Choice.NotFound ->
+                when (val more = suggest(clues)) {
+                    is SuggestResult.TryLater -> Identified.TryLater(more.reason)
+                    is SuggestResult.Answer -> {
+                        val missed = Recalled.NotFound(misses + 1u, today(), more.suggestion)
+                        memory.remember(song.uri, stamp, missed)
+                        Identified.NotFound
+                    }
+                }
         }
 
     private companion object {

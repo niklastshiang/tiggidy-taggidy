@@ -50,6 +50,22 @@ and its first duty is to leave good titles alone.
    The length is within 3 s in all three. Names that are equal as `identify` compares them are mere spelling: no suggestion.
 7. **What it costs:** one more MusicBrainz search, only for a song the first did not find, under the same pacer. Several songs
    that fit alike: no suggestion.
+   As built (identify-15, 2026-12-09; `core/src/identify/suggest.rs`, `MusicBrainzClient.suggest`, `Identifier`):
+   - The one more search asks for recordings of the song's length (±3 s) whose title and artist have the tags' words,
+     each up to two letters off (Lucene's `word~`), or the tags swapped as phrases; "and" is left out of the words,
+     because the tags' "&" is compared as "and" and MusicBrainz does not index it. Tried at MusicBrainz on 2026-12-09
+     with a misspelt and a swapped "Bohemian Rhapsody" (the saved answers `suggest_*.json`).
+   - "A fifth of its length" is of the tag's name as `identify` compares it: a name of four letters may not be off at
+     all, one of five to nine by one letter, a longer one by two. Title and artist are each measured alone.
+   - A recording of that length under the song's own name means the name is not wrong: nothing is suggested, whatever
+     else was found. Several recordings under one name are one suggestion; two names that fit are none.
+   - "By its sound alone" is `Via::Fingerprint` of SPEC-identify 4 with both tags filled and at least one of them
+     another name; it needs no search and no memory of its own, it is read from the remembered identity.
+   - The suggestion of a song not found is remembered with its "not found" (the same row, so it goes along with the
+     app's own writes and is searched again when the song is, after 7 and 30 days). When the one more search gets no
+     answer, nothing is remembered and the run stops for now, as for the first search.
+   - **A limit:** a song is only searched when one of its basic tags is missing or its cover is to be worked on
+     (SPEC-identify "pipeline"), so a song that has every tag and a good cover gets no suggestion, swapped or not.
 8. **The song view:** a card "Is this “<title>” by <artist>?" with "Use" and "Keep". "Use" shows at once and is written on
    leaving, with everything else changed in that visit as one write and one undo step (SPEC-explicit 5). "Keep" is
    remembered for the song as long as its title and artist stay the same; it is not asked again, also not after Retry.

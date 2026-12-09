@@ -4,7 +4,10 @@ import java.io.IOException
 import java.net.URLEncoder
 import ng.tshia.tiggidytaggidy.core.Choice
 import ng.tshia.tiggidytaggidy.core.SongClues
+import ng.tshia.tiggidytaggidy.core.Suggestion
+import ng.tshia.tiggidytaggidy.core.SuggestionKind
 import ng.tshia.tiggidytaggidy.core.Via
+import ng.tshia.tiggidytaggidy.core.suggestionQuery
 import ng.tshia.tiggidytaggidy.lyrics.HttpReply
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -177,6 +180,85 @@ class MusicBrainzClientTest {
             val heard = client(FakeService(HttpReply(status, ""))).search(clues, heard("r2"))
             val identity = ((heard as SearchResult.Answer).choice as Choice.Match).identity
             assertEquals(Via.FINGERPRINT, identity.via)
+        }
+    }
+
+    // ---- the one more search for a suggestion (SPEC-names 7) ----
+
+    private val misspelt = SongClues("Sonng Title", "Bandname", null, 200_000u, "song.mp3")
+
+    private val known =
+        """
+        {"recordings":[{"id":"r1","title":"Song Title","length":201000,
+          "artist-credit":[{"artist":{"id":"a","name":"Bandname"},"name":"Bandname"}]}]}
+        """
+            .trimIndent()
+
+    private val suggestion = Suggestion("Song Title", "Bandname", SuggestionKind.MISSPELT)
+
+    @Test
+    fun aSuggestionIsOneMoreGetWithItsQueryAndTheNameMusicBrainzKnows() {
+        val fake = FakeService(HttpReply(200, known))
+        assertEquals(SuggestResult.Answer(suggestion), client(fake).suggest(misspelt))
+        val request = fake.requests.single()
+        assertEquals(
+            "https://musicbrainz.org/ws/2/recording?query=" +
+                URLEncoder.encode(suggestionQuery(misspelt)!!, Charsets.UTF_8) +
+                "&limit=25&fmt=json",
+            request.url,
+        )
+        assertEquals("UA/1", request.headers["User-Agent"])
+    }
+
+    @Test
+    fun theSearchForASuggestionWaitsItsTurnBehindTheSearch() {
+        val pacer = clock.pacer(1000)
+        val fake = FakeService(HttpReply(200, answer), HttpReply(200, known))
+        client(fake, pacer).search(misspelt)
+        client(fake, pacer).suggest(misspelt)
+        assertEquals(2, fake.times.size)
+        assertTrue(fake.times[1] - fake.times[0] >= 1000)
+    }
+
+    @Test
+    fun aSongWithoutBothNamesOrALengthIsNotAskedForASuggestion() {
+        val fake = FakeService()
+        for (clues in
+            listOf(
+                misspelt.copy(title = null),
+                misspelt.copy(artist = " "),
+                misspelt.copy(durationMs = null),
+            )) {
+            assertEquals(SuggestResult.Answer(null), client(fake).suggest(clues))
+        }
+        assertEquals(0, fake.requests.size)
+    }
+
+    @Test
+    fun anAnswerWithNothingLikeTheSongIsNoSuggestion() {
+        val fake = FakeService(HttpReply(200, """{"recordings":[]}"""))
+        assertEquals(SuggestResult.Answer(null), client(fake).suggest(misspelt))
+        assertEquals(1, fake.requests.size)
+    }
+
+    @Test
+    fun aSearchForASuggestionThatGetsNoAnswerEndsTheRunForNow() {
+        val refused = FakeService(*refusals(1), HttpReply(200, known))
+        assertEquals(SuggestResult.Answer(suggestion), client(refused).suggest(misspelt))
+        assertEquals(listOf(5_000L), clock.sleeps)
+        val network = client(FakeService(IOException("no route"))).suggest(misspelt)
+        assertEquals(SuggestResult.TryLater("network: no route"), network)
+        val status = client(FakeService(HttpReply(500, ""))).suggest(misspelt)
+        assertEquals(SuggestResult.TryLater("HTTP 500"), status)
+        val html = client(FakeService(HttpReply(200, "<html>"))).suggest(misspelt)
+        assertTrue(html is SuggestResult.TryLater)
+    }
+
+    @Test
+    fun aSearchForASuggestionMusicBrainzWillNeverTakeIsNoSuggestion() {
+        for (status in listOf(400, 413, 414, 431)) {
+            val result = client(FakeService(HttpReply(status, ""))).suggest(misspelt)
+            assertEquals("$status", SuggestResult.Answer(null), result)
         }
     }
 }

@@ -1,0 +1,23 @@
+{
+ "misspelt": {
+  "title": "Bohemain Rhapsody",
+  "artist": "Queen",
+  "duration_ms": 354000,
+  "query": "((recording:(+bohemain~ +rhapsody~) AND artist:(+queen~)) OR (recording:\"Queen\" AND artist:\"Bohemain Rhapsody\")) AND dur:[351000 TO 357000]",
+  "why": "two letters of the title the wrong way round"
+ },
+ "swapped": {
+  "title": "Queen",
+  "artist": "Bohemian Rhapsody",
+  "duration_ms": 354000,
+  "query": "((recording:(+queen~) AND artist:(+bohemian~ +rhapsody~)) OR (recording:\"Bohemian Rhapsody\" AND artist:\"Queen\")) AND dur:[351000 TO 357000]",
+  "why": "the artist as title and the title as artist"
+ },
+ "nothing": {
+  "title": "Zqxj Vorpal Wobble Nine",
+  "artist": "Nobody In Particular",
+  "duration_ms": 200000,
+  "query": "((recording:(+zqxj~ +vorpal~ +wobble~ +nine~) AND artist:(+nobody~ +in~ +particular~)) OR (recording:\"Nobody In Particular\" AND artist:\"Zqxj Vorpal Wobble Nine\")) AND dur:[197000 TO 203000]",
+  "why": "nothing like it"
+ }
+}

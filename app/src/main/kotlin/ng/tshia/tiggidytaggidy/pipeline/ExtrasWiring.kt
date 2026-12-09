@@ -124,15 +124,17 @@ fun tagsAndCover(context: Context, database: QueueDatabase, queue: SongQueue): T
     val files = MediaStoreFiles(context)
     val today = { LocalDate.now().toEpochDay() }
     val minSide = { settingsStore(context).coverQuality.minPx.toUInt() }
+    val musicBrainz = MusicBrainzClient(HttpServiceHttp())
     return TagsAndCover(
         // AcoustID is asked only with the app's and the owner's key (decision 2), read for every
         // song; without them songs are searched by text.
         identifier =
             Identifier(
-                MusicBrainzClient(HttpServiceHttp())::search,
+                musicBrainz::search,
                 identities,
                 today,
                 lookUp = { acoustIdLookUp(context) },
+                suggest = musicBrainz::suggest,
             ),
         identities = identities,
         coverer =

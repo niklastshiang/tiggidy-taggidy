@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.Release
+import ng.tshia.tiggidytaggidy.core.Suggestion
+import ng.tshia.tiggidytaggidy.core.SuggestionKind
 import ng.tshia.tiggidytaggidy.core.Via
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
@@ -164,5 +166,26 @@ class IdentityMemoryTest {
             listOf(CoverRecalled.KeptByOwner, CoverRecalled.New, CoverRecalled.Done("Hits (1999)")),
             (1..3).map { CoverMemory(db).recall(uri(it), stamp) },
         )
+    }
+
+    @Test
+    fun aSuggestionIsRecalledWithItsSongAndGoesAlongWithTheAppsOwnWrite() {
+        for (kind in SuggestionKind.entries) {
+            val suggested =
+                Recalled.NotFound(1u, 20_000, Suggestion("It's \"Über\"", "Band & Söhne", kind))
+            memory.remember(uri(1), stamp, suggested)
+            assertEquals(suggested, memory.recall(uri(1), stamp))
+            memory.follow(uri(1), stamp, written)
+            assertEquals(suggested, memory.recall(uri(1), written))
+            memory.forget(uri(1))
+        }
+    }
+
+    @Test
+    fun aSongFoundLaterForgetsItsSuggestion() {
+        val suggestion = Suggestion("Song", "Band", SuggestionKind.MISSPELT)
+        memory.remember(uri(1), stamp, Recalled.NotFound(1u, 20_000, suggestion))
+        memory.remember(uri(1), stamp, Recalled.NotFound(2u, 20_007))
+        assertEquals(Recalled.NotFound(2u, 20_007), memory.recall(uri(1), stamp))
     }
 }

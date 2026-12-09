@@ -25,3 +25,11 @@ tracks`, the answer a fingerprint gets when AcoustID knows it (score 1.0). Store
 fields the app never reads (country, release events, counts, the tracks' titles and credits);
 `acoustid_full_get_lucky.json` is one answer whole. Ghostbusters' track links four recordings of
 226, 238, 245 and 246 s.
+
+## `suggest_*.json`
+
+MusicBrainz's answers to the one more search of SPEC-names 7 (`suggestion_query`), fetched on
+2026-12-09 by `scripts/fetch_identify_fixtures.py --suggest`: a title with two letters the wrong
+way round, a title and an artist swapped, and a name nobody has. `suggest_cases.json` names the
+tags and the query of each; `tests/identify_suggest.rs` compares that query with the core's. Of
+each answer the first five recordings are kept, stored like the searches above.

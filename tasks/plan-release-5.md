@@ -110,8 +110,12 @@ built in.
       go along, no circle (5, 10). `NameCleaning` and `NamesDue` in `pipeline`, wired in `LibraryWorkerFactory`;
       `SongExtras.read` takes the names. 18 new tests (14 in `PipelineNamesTest`). Not yet run on a device:
       that is the checkpoint below. Size: M
-- [ ] identify-15: the suggestions: swapped, misspelt, another song by its sound; the one more search under the
-      pacer; several that fit alike give none (6, 7). Size: M
+- [x] identify-15 (2026-12-09): the suggestions: swapped, misspelt, another song by its sound; the one more search
+      under the pacer; several that fit alike give none (6, 7). Core: `suggestion_query`, `suggest_by_text`,
+      `suggest_heard` (19 tests, three saved answers fetched today with `fetch_identify_fixtures.py --suggest`).
+      Kotlin: `MusicBrainzClient.suggest`, the suggestion remembered with "not found", `Recalled.suggestion` for
+      the song view and the list (14 tests). Nothing shows it yet. For the owner at the checkpoint: a song with
+      every tag and a good cover is never searched, so it gets no suggestion (SPEC-names 7, "A limit"). Size: M
 - [ ] app-shell-58: the card "Use" / "Keep" in the song view; "Use" in the write on leaving; "Keep" remembered
       while the name stays, also after Retry; undo leaves the song alone (8, 10, 11, 13). Size: M
 - [ ] app-shell-59: the list's line and the songs it shows (9, 13). Size: S

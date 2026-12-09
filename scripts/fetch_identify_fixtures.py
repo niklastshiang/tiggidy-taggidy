@@ -24,10 +24,17 @@ fetches only the AcoustID answers (identify-9): for each recording in ACOUSTID, 
 That needs the application key, read from `~/.gradle/gradle.properties`
 (`tiggidy.acoustid.client`) without printing it, and sent as a header. Stored without the fields
 the app never reads; `acoustid_full_get_lucky.json` keeps one answer whole.
+
+    python3 scripts/fetch_identify_fixtures.py --suggest
+
+fetches only the answers to the one more search of SPEC-names 7 (identify-15), for the cases in
+SUGGEST, into `suggest_<name>.json` (the first five recordings of each answer) and
+`suggest_cases.json`. A test compares the query written here with the core's.
 """
 
 import json
 import pathlib
+import re
 import sys
 import time
 import urllib.error
@@ -60,6 +67,15 @@ CASES = {
     "blinding_lights_single": ("Blinding Lights", "The Weeknd", "Blinding Lights - Single", 200000, "an album tag with an addition MusicBrainz does not have"),
     "nothing": ("Zqxj Vorpal Wobble Nine", "Nobody In Particular", None, 200000, "nothing found"),
 }
+
+# name: title tag, artist tag, duration in ms, what the case is for (SPEC-names 6)
+SUGGEST = {
+    "misspelt": ("Bohemain Rhapsody", "Queen", 354000, "two letters of the title the wrong way round"),
+    "swapped": ("Queen", "Bohemian Rhapsody", 354000, "the artist as title and the title as artist"),
+    "nothing": ("Zqxj Vorpal Wobble Nine", "Nobody In Particular", 200000, "nothing like it"),
+}
+
+SUGGEST_KEPT = 5
 
 # name: the MusicBrainz recording whose AcoustID track is looked up, what the case is for
 ACOUSTID = {
@@ -107,6 +123,36 @@ def query(title: str, artist: str, album: str | None, duration: int | None) -> s
     # Of the additions the core drops, the cases have this one.
     names = dict.fromkeys([album, album.removesuffix(" - Single")])
     return " ".join([f"+{part}" for part in parts] + [f"release:{lucene(name)}" for name in names])
+
+
+def suggestion_query(title: str, artist: str, duration: int) -> str:
+    """The core's `suggestion_query`, for names of plain letters, digits and spaces."""
+
+    def words(name: str) -> str:
+        return " ".join(f"+{word}~" for word in re.findall(r"\w+", name.lower()) if word != "and")
+
+    return (
+        f"((recording:({words(title)}) AND artist:({words(artist)})) "
+        f"OR (recording:{lucene(artist)} AND artist:{lucene(title)})) "
+        f"AND dur:[{duration - TOLERANCE_MS} TO {duration + TOLERANCE_MS}]"
+    )
+
+
+def fetch_suggest() -> int:
+    manifest = {}
+    for name, (title, artist, duration, why) in SUGGEST.items():
+        q = suggestion_query(title, artist, duration)
+        body = mb("recording", {"query": q, "limit": "25", "fmt": "json"})
+        if body is None:
+            raise SystemExit(f"{name}: no answer")
+        search = strip(json.loads(body))
+        # The first few are enough to choose from, and the whole answer is 290 kB.
+        search["recordings"] = (search.get("recordings") or [])[:SUGGEST_KEPT]
+        write_json(f"suggest_{name}.json", search)
+        manifest[name] = {"title": title, "artist": artist, "duration_ms": duration, "query": q, "why": why}
+        print(name, "done:", why, file=sys.stderr)
+    (OUT / "suggest_cases.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
+    return 0
 
 
 def mb(path: str, params: dict[str, str]) -> bytes | None:
@@ -204,6 +250,8 @@ def fetch_acoustid() -> int:
 def main() -> int:
     if "--acoustid" in sys.argv[1:]:
         return fetch_acoustid()
+    if "--suggest" in sys.argv[1:]:
+        return fetch_suggest()
     OUT.mkdir(parents=True, exist_ok=True)
     named = sys.argv[1:]
     manifest = {}

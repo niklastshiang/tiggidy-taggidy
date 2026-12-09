@@ -5,9 +5,12 @@ import java.net.URLEncoder
 import ng.tshia.tiggidytaggidy.core.Choice
 import ng.tshia.tiggidytaggidy.core.IdentifyException
 import ng.tshia.tiggidytaggidy.core.SongClues
+import ng.tshia.tiggidytaggidy.core.Suggestion
 import ng.tshia.tiggidytaggidy.core.identifyByFingerprint
 import ng.tshia.tiggidytaggidy.core.identifyByText
 import ng.tshia.tiggidytaggidy.core.searchQuery
+import ng.tshia.tiggidytaggidy.core.suggestByText
+import ng.tshia.tiggidytaggidy.core.suggestionQuery
 import ng.tshia.tiggidytaggidy.lyrics.HttpReply
 import ng.tshia.tiggidytaggidy.lyrics.lrclibUserAgent
 
@@ -23,10 +26,20 @@ sealed interface SearchResult {
     data class TryLater(val reason: String) : SearchResult
 }
 
+/** What the one more search for a suggestion came to (SPEC-names 7). */
+sealed interface SuggestResult {
+    /** MusicBrainz answered, or was not asked; [suggestion] is null when there is none. */
+    data class Answer(val suggestion: Suggestion?) : SuggestResult
+
+    /** No usable answer now; the run stops handing over songs. */
+    data class TryLater(val reason: String) : SuggestResult
+}
+
 /**
- * Searches MusicBrainz for a song's recording (SPEC-identify rules 1, 5, 7, 9): one search per
- * song, paced by [pacer] (shared by every client in the process); a 503 is asked again after each
- * of [REFUSED_WAITS_MS]. Only the song's title, artist, album and length are sent.
+ * Searches MusicBrainz for a song's recording (SPEC-identify rules 1, 5, 7, 9): one search per song
+ * (and one more for a suggestion, when that found nothing: SPEC-names 7), paced by [pacer] (shared
+ * by every client in the process); a 503 is asked again after each of [REFUSED_WAITS_MS]. Only the
+ * song's title, artist, album and length are sent.
  */
 class MusicBrainzClient(
     private val http: ServiceHttp,
@@ -45,15 +58,9 @@ class MusicBrainzClient(
             searchQuery(clues)
                 ?: return heard?.let { decide { identifyByFingerprint(clues, it, null) } }
                     ?: SearchResult.NoQuery
-        val request =
-            ServiceRequest(
-                "$baseUrl/ws/2/recording?query=${URLEncoder.encode(query, Charsets.UTF_8)}" +
-                    "&limit=25&fmt=json",
-                mapOf("User-Agent" to userAgent, "Accept" to "application/json"),
-            )
         val reply =
             try {
-                sendUntilTaken(request)
+                sendUntilTaken(request(query))
             } catch (e: IOException) {
                 return SearchResult.TryLater("network: ${e.message ?: e.javaClass.simpleName}")
             }
@@ -72,6 +79,37 @@ class MusicBrainzClient(
             }
         }
     }
+
+    /**
+     * The one more search for a song the first did not find (SPEC-names 7), paced like every other:
+     * a title and an artist MusicBrainz knows, when the song's are swapped or misspelt. Without a
+     * title, an artist and a length nothing is asked.
+     */
+    fun suggest(clues: SongClues): SuggestResult {
+        val query = suggestionQuery(clues) ?: return SuggestResult.Answer(null)
+        val reply =
+            try {
+                sendUntilTaken(request(query))
+            } catch (e: IOException) {
+                return SuggestResult.TryLater("network: ${e.message ?: e.javaClass.simpleName}")
+            }
+        // A search that will never be taken finds nothing to suggest.
+        if (reply.status in NEVER_TAKEN) return SuggestResult.Answer(null)
+        if (reply.status != OK) return SuggestResult.TryLater("HTTP ${reply.status}")
+        return try {
+            SuggestResult.Answer(suggestByText(clues, reply.body))
+        } catch (e: IdentifyException) {
+            SuggestResult.TryLater("unusable answer: ${e.message}")
+        }
+    }
+
+    /** The recording search for [query]. */
+    private fun request(query: String) =
+        ServiceRequest(
+            "$baseUrl/ws/2/recording?query=${URLEncoder.encode(query, Charsets.UTF_8)}" +
+                "&limit=25&fmt=json",
+            mapOf("User-Agent" to userAgent, "Accept" to "application/json"),
+        )
 
     /** The choice, or no answer now when an answer does not parse (rule 9). */
     private fun decide(choose: () -> Choice): SearchResult =

@@ -6,6 +6,7 @@ pub mod choose;
 pub mod fingerprint;
 mod memory;
 mod names;
+pub mod suggest;
 pub mod text;
 
 use std::fmt;
@@ -14,6 +15,7 @@ pub use crate::tags::BasicTags;
 use crate::tags::SongDetails;
 pub use memory::{identity_from_json, identity_to_json, search_again};
 pub use names::{Names, clean_names};
+pub use suggest::{Suggestion, SuggestionKind, suggest_by_text, suggest_heard, suggestion_query};
 
 /// Why an answer could not be used.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Error)]
