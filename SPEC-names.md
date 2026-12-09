@@ -26,6 +26,11 @@ and its first duty is to leave good titles alone.
 3. **In the artist:** a last " - Topic" goes, YouTube's name for a channel it made itself.
 4. A title or artist never becomes empty. Cleaning twice changes nothing more. Nothing else is touched: no case, no "&", no
    spaces inside.
+   As built (identify-13, 2026-12-09, `clean_names` in `core/src/identify/names.rs`): the rules run until none finds
+   anything, which is what makes twice the same as once ("Artist - Artist - Song" becomes "Song"). A part goes only when
+   something is left, so of "[HD] (Lyrics)" the second stays. With a junk part goes one space beside it, and the title's
+   spaces at its ends; a title no rule touches keeps even those. "free download" and "out now" are junk only beside a
+   strong word, like the other weak ones: "(Free Download)" alone stays. Brackets that do not close are no part.
 5. **When:** in the job, before the lyrics and the recognition are looked up, so that they are asked with the clean name; one
    write with all the rest of the song's run. Only while "Title" or "Artist" is on the bar, for songs in scope, existing ones
    only with their switch. No network.

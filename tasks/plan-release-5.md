@@ -89,8 +89,9 @@ built in.
 - [x] library-24 (2026-12-09): `QueueDatabase` 14 → 15 with songs in it: `genre_mood` (the stamp, an outcome
       and a list each for genres and moods, the genres' source) and the kept names (`names_kept`: title and
       artist per song). An upgraded database has the same columns as a new one (tested). Size: S
-- [ ] identify-13: `clean_names`: the junk words, the artist at the front, " - Topic"; never empty, twice is once
-      (SPEC-names 1–4). A table of titles that change and a longer one of titles that must not. Size: M
+- [x] identify-13 (2026-12-09): `clean_names`: the junk words, the artist at the front, " - Topic"; never empty,
+      twice is once (SPEC-names 1–4). 52 titles and artists that change, 77 that must not, and two properties
+      (twice is once; nothing becomes empty, nothing is added). Nothing calls it yet. Size: M
 - [ ] identify-14: the 1,744 titles of the owner's PC through `clean_names`: every change read; none of the good
       titles changes. **Needs the owner's music.** Nothing below is wired before it. Size: S
 - [ ] tags-23: `write_names`: only title and artist, in the tag the format reads first (12). Size: S
