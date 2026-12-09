@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Song view: name card, genre and mood</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..900&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 412px; height: 1340px; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: {{c.bg}}; color: {{c.on}}; font-family: 'Roboto Flex', Roboto, system-ui, sans-serif">
+  <div style="position: relative; flex: none">
+    <div role="img" aria-label="{{t.coverAlt}}" style="position: relative; width: 412px; height: 412px; border-radius: 0 0 44px 44px; overflow: hidden; background: {{c.coverA}}">
+      <div style="position: absolute; left: 190px; top: 90px; width: 220px; height: 220px; border-radius: 110px; background: {{c.coverB}}"></div>
+    </div>
+    <button aria-label="{{t.back}}" style="position: absolute; left: 12px; top: 52px; width: 56px; height: 56px; padding: 0; border: none; border-radius: 28px; background: {{c.bg}}; color: {{c.on}}; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+    </button>
+  </div>
+
+  <div style="flex: none; padding: 22px 20px 0 20px; display: flex; flex-direction: column">
+    <h1 style="margin: 0; font-size: 45px; line-height: 50px; font-weight: 820; letter-spacing: -1px; color: {{c.prim}}">{{v.title}}</h1>
+    <span style="font-size: 22px; line-height: 30px; font-weight: 550; margin-top: 2px">{{v.artist}}</span>
+    <div role="img" aria-label="{{t.barAlt}}" style="display: flex; gap: 5px; margin-top: 16px">
+      <sc-for list="{{segs}}" as="seg" hint-placeholder-count="12">
+        <div style="flex: 1; height: 14px; box-sizing: border-box; border-radius: 7px; background: {{seg.bg}}; border: {{seg.border}}"></div>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- new: the name MusicBrainz knows, to use or to keep (SPEC-names 8) -->
+  <sc-if value="{{v.card}}" hint-placeholder-val="{{ true }}">
+    <section aria-label="{{t.cardAlt}}" style="flex: none; margin: 20px 12px 0 12px; padding: 18px 16px 14px 20px; border-radius: 32px; background: {{c.terC}}; color: {{c.onTerC}}; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; line-height: 18px; font-weight: 650; letter-spacing: 0.2px">{{t.cardKicker}}</span>
+      <span style="font-size: 22px; line-height: 28px; font-weight: 720; letter-spacing: -0.3px">{{t.cardQ}}</span>
+      <span style="font-size: 14px; line-height: 20px">{{t.cardWhy}}</span>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px">
+        <button style="height: 48px; padding: 0 20px; border: none; border-radius: 24px; background: transparent; color: {{c.onTerC}}; font: 650 15px/20px 'Roboto Flex', Roboto, sans-serif">{{t.keep}}</button>
+        <button style="height: 48px; padding: 0 24px; border: none; border-radius: 24px; background: {{c.ter}}; color: {{c.onTer}}; font: 650 15px/20px 'Roboto Flex', Roboto, sans-serif">{{t.use}}</button>
+      </div>
+    </section>
+  </sc-if>
+
+  <!-- the lyrics card stays as built; shortened here -->
+  <div style="flex: none; margin: 20px 12px 0 12px; padding: 18px 20px; border-radius: 32px; background: {{c.primC}}; color: {{c.onPrimC}}; display: flex; align-items: baseline; justify-content: space-between">
+    <h2 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 700; letter-spacing: 0.3px">{{t.lyrics}}</h2>
+    <span style="font-size: 14px; line-height: 20px">{{t.lyricsLine}}</span>
+  </div>
+
+  <!-- tags: Genre with where it came from, Mood new -->
+  <div style="flex: none; display: flex; flex-direction: column; gap: 3px; padding: 16px 12px 0 12px">
+    <div style="min-height: 64px; box-sizing: border-box; padding: 12px 18px; border-radius: 24px 24px 6px 6px; background: {{c.cont}}; display: flex; flex-direction: column">
+      <span style="font-size: 12px; line-height: 16px; font-weight: 600; color: {{c.onVar}}">{{t.genre}}</span>
+      <span style="font-size: 17px; line-height: 24px; font-weight: 550; color: {{v.genreColor}}">{{v.genre}}</span>
+      <span style="display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; line-height: 18px; color: {{c.onVar}}">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{v.genreIcon}}"></path></svg>
+        <span>{{v.genreSrc}}</span>
+      </span>
+    </div>
+    <div style="min-height: 64px; box-sizing: border-box; padding: 12px 18px; border-radius: 6px; background: {{c.cont}}; display: flex; flex-direction: column">
+      <span style="font-size: 12px; line-height: 16px; font-weight: 600; color: {{c.onVar}}">{{t.mood}}</span>
+      <sc-if value="{{v.hasMood}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px">
+          <sc-for list="{{v.moods}}" as="m" hint-placeholder-count="2">
+            <span style="height: 32px; padding: 0 14px; border-radius: 16px; background: {{c.secC}}; color: {{c.onSecC}}; display: inline-flex; align-items: center; font-size: 15px; line-height: 20px; font-weight: 600">{{m}}</span>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{v.noMood}}" hint-placeholder-val="{{ false }}">
+        <span style="font-size: 17px; line-height: 24px; font-weight: 550; color: {{c.onVar}}">{{t.moodNone}}</span>
+        <span style="margin-top: 4px; font-size: 13px; line-height: 18px; color: {{c.onVar}}">{{t.moodWhy}}</span>
+      </sc-if>
+    </div>
+    <div style="min-height: 64px; box-sizing: border-box; padding: 10px 18px; border-radius: 6px; background: {{c.cont}}; display: flex; flex-direction: column; justify-content: center">
+      <span style="font-size: 12px; line-height: 16px; font-weight: 600; color: {{c.onVar}}">BPM</span>
+      <span style="font-size: 24px; line-height: 30px; font-weight: 720">150</span>
+    </div>
+    <div style="min-height: 64px; box-sizing: border-box; padding: 10px 18px; border-radius: 6px 6px 24px 24px; background: {{c.cont}}; display: flex; flex-direction: column; justify-content: center">
+      <span style="font-size: 12px; line-height: 16px; font-weight: 600; color: {{c.onVar}}">{{t.cover}}</span>
+      <span style="font-size: 17px; line-height: 24px; font-weight: 550">1200 × 1200 px</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"lang":{"editor":"enum","options":["en","de"],"default":"en"},"state":{"editor":"enum","options":["found","heard","none"],"default":"found"},"$preview":{"width":412,"height":1340}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const de = (this.props.lang ?? 'en') === 'de';
+    const state = this.props.state ?? 'found';
+    const c = dark
+      ? { bg: '#1A1112', cont: '#271D1E', on: '#F0DEDF', onVar: '#D7C1C3', outline: '#9F8C8E', prim: '#FFB2BA', onPrim: '#561D27', primC: '#72333C', onPrimC: '#FFD9DC', secC: '#5C3F42', onSecC: '#FFD9DC', ter: '#E6BF86', onTer: '#422C00', terC: '#5C4210', onTerC: '#FFDEA8', coverA: '#8E1F33', coverB: '#F4EBDD' }
+      : { bg: '#FFF8F7', cont: '#FBEAEA', on: '#22191A', onVar: '#524345', outline: '#857375', prim: '#8F4A52', onPrim: '#FFFFFF', primC: '#FFD9DC', onPrimC: '#3B0712', secC: '#F5DCDE', onSecC: '#2C1517', ter: '#7A5917', onTer: '#FFFFFF', terC: '#FFDEA8', onTerC: '#271900', coverA: '#A3243B', coverB: '#F6EEE0' };
+    const t = de
+      ? { coverAlt: 'Das Cover des Songs', back: 'Zurück', barAlt: '10 von 12 Punkten der Latte erfüllt', cardAlt: 'Anderer Name vorgeschlagen', cardKicker: 'Name prüfen', cardQ: 'Ist das „Concrete Summer“ von The Placeholders?', cardWhy: 'MusicBrainz kennt den Song unter diesem Namen; er ist ähnlich geschrieben und gleich lang.', keep: 'Behalten', use: 'Übernehmen', lyrics: 'Synchronisierter Liedtext', lyricsLine: '34 Zeilen, 34 mit Zeit', genre: 'Genre', mood: 'Stimmung', cover: 'Cover', fromMb: 'Von MusicBrainz', heard: 'Auf diesem Telefon gehört', noGenre: 'Kein Genre', noGenreWhy: 'Opus-Dateien kann das Telefon nicht anhören, und MusicBrainz kennt keins.', moodNone: 'Noch keine', moodWhy: 'Braucht die Modelle für Genre und Stimmung', moods: { a: 'Fröhlich', b: 'Party', c: 'Aggressiv' } }
+      : { coverAlt: 'The song’s cover', back: 'Back', barAlt: '10 of 12 items of the bar met', cardAlt: 'Another name suggested', cardKicker: 'Check the name', cardQ: 'Is this “Concrete Summer” by The Placeholders?', cardWhy: 'MusicBrainz knows the song by this name; it is spelt alike and just as long.', keep: 'Keep', use: 'Use', lyrics: 'Synced lyrics', lyricsLine: '34 lines, 34 timed', genre: 'Genre', mood: 'Mood', cover: 'Cover', fromMb: 'From MusicBrainz', heard: 'Heard on this phone', noGenre: 'No genre', noGenreWhy: 'Opus files can’t be heard on the phone, and MusicBrainz knows none.', moodNone: 'None yet', moodWhy: 'Needs the genre and mood models', moods: { a: 'Happy', b: 'Party', c: 'Aggressive' } };
+    const found = state === 'found', heard = state === 'heard', none = state === 'none';
+    const mb = 'M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0 M4 12h16 M12 4c3 3 3 13 0 16 M12 4c-3 3 -3 13 0 16';
+    const ear = 'M7 9a5 5 0 0 1 10 0c0 4 -4 4 -4 8a3 3 0 0 1 -6 0 M10 9a2 2 0 0 1 4 0';
+    const warn = 'M12 8v5 M12 16.5v0.5 M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0';
+    const met = none ? 'mmmmmmmmmmgg' : 'mmmmmmmmmmmm';
+    const segs = met.split('').map((k) => k === 'm' ? { bg: c.prim, border: 'none' } : { bg: 'transparent', border: '1.5px dashed ' + c.outline });
+    const v = {
+      card: found,
+      title: found ? 'Concrete Sumer' : 'Concrete Summer',
+      artist: found ? 'The Placeholder' : 'The Placeholders',
+      genre: none ? t.noGenre : (heard ? 'Hardstyle' : 'Hardstyle; Frenchcore'),
+      genreColor: none ? c.onVar : c.on,
+      genreSrc: none ? t.noGenreWhy : (heard ? t.heard : t.fromMb),
+      genreIcon: none ? warn : (heard ? ear : mb),
+      hasMood: !none, noMood: none,
+      moods: heard ? [t.moods.c] : [t.moods.a, t.moods.b],
+    };
+    return { c, t, v, segs };
+  }
+}
+</script>
+</body>
+</html>

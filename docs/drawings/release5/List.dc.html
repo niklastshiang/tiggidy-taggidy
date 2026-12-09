@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>List: the notice after the update, the names' line</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..900&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 412px; height: 915px; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: {{c.bg}}; color: {{c.on}}; font-family: 'Roboto Flex', Roboto, system-ui, sans-serif; padding: 52px 12px 24px 12px">
+
+  <!-- top: as built; with the filter of the names' line the title says what is shown -->
+  <div style="display: flex; align-items: center; gap: 8px; padding: 0 4px 0 8px; min-height: 64px">
+    <sc-if value="{{v.filtered}}" hint-placeholder-val="{{ false }}">
+      <button aria-label="{{t.close}}" style="width: 48px; height: 48px; flex: none; padding: 0; border: none; border-radius: 24px; background: {{c.cont}}; color: {{c.on}}; display: flex; align-items: center; justify-content: center">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </sc-if>
+    <h1 style="flex: 1; margin: 0; font-size: {{v.titleSize}}; line-height: {{v.titleLine}}; font-weight: 820; letter-spacing: -0.8px; color: {{c.prim}}">{{v.title}}</h1>
+  </div>
+
+  <!-- new: after the update, while Genre or Mood is on the bar and nothing was decided (SPEC-genre-mood 10) -->
+  <sc-if value="{{v.notice}}" hint-placeholder-val="{{ true }}">
+    <section aria-label="{{t.noticeTitle}}" style="margin-top: 12px; padding: 20px 16px 14px 20px; border-radius: 32px; background: {{c.primC}}; color: {{c.onPrimC}}; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <div style="width: 44px; height: 44px; flex: none; border-radius: 16px; background: {{c.prim}}; color: {{c.onPrim}}; display: flex; align-items: center; justify-content: center">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12 M9 18a3 3 0 1 1 -6 0a3 3 0 1 1 6 0 M19 16a3 3 0 1 1 -6 0a3 3 0 1 1 6 0"></path></svg>
+        </div>
+        <span style="font-size: 19px; line-height: 25px; font-weight: 720">{{t.noticeTitle}}</span>
+      </div>
+      <span style="font-size: 14px; line-height: 20px">{{t.noticeText}}</span>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px">
+        <button style="height: 48px; padding: 0 20px; border: none; border-radius: 24px; background: transparent; color: {{c.onPrimC}}; font: 650 15px/20px 'Roboto Flex', Roboto, sans-serif">{{t.notNow}}</button>
+        <button style="height: 48px; padding: 0 24px; border: none; border-radius: 24px; background: {{c.prim}}; color: {{c.onPrim}}; font: 650 15px/20px 'Roboto Flex', Roboto, sans-serif">{{t.download}}</button>
+      </div>
+    </section>
+  </sc-if>
+
+  <!-- new: the songs whose name may be wrong (SPEC-names 9) -->
+  <sc-if value="{{v.line}}" hint-placeholder-val="{{ true }}">
+    <button style="margin-top: 12px; min-height: 56px; padding: 8px 12px 8px 18px; border: none; border-radius: 28px; background: {{c.terC}}; color: {{c.onTerC}}; display: flex; align-items: center; gap: 12px; text-align: left; font-family: inherit">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M4 20h4L19 9l-4-4L4 16z M13 7l4 4"></path></svg>
+      <span style="flex: 1; font-size: 16px; line-height: 22px; font-weight: 600">{{t.line}}</span>
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M9 6l6 6-6 6"></path></svg>
+    </button>
+  </sc-if>
+
+  <sc-if value="{{v.filtered}}" hint-placeholder-val="{{ false }}">
+    <p style="margin: 8px 8px 0 8px; font-size: 14px; line-height: 20px; color: {{c.onVar}}">{{t.filteredText}}</p>
+  </sc-if>
+
+  <h2 style="margin: 22px 8px 8px 8px; font-size: 14px; line-height: 20px; font-weight: 700; color: {{c.onVar}}">{{v.group}}</h2>
+  <div style="display: flex; flex-direction: column; gap: 3px">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+      <div style="min-height: 76px; box-sizing: border-box; padding: 10px 16px 10px 10px; border-radius: {{r.radius}}; background: {{c.cont}}; display: flex; align-items: center; gap: 12px">
+        <div style="width: 56px; height: 56px; flex: none; border-radius: 16px; background: {{r.tile}}"></div>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+          <span style="display: flex; flex-direction: column">
+            <span style="font-size: 17px; line-height: 22px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.title}}</span>
+            <span style="font-size: 14px; line-height: 19px; color: {{c.onVar}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.artist}}</span>
+          </span>
+          <span style="display: flex; gap: 3px">
+            <sc-for list="{{r.segs}}" as="s" hint-placeholder-count="12"><span style="flex: 1; height: 6px; box-sizing: border-box; border-radius: 3px; background: {{s.bg}}; border: {{s.border}}"></span></sc-for>
+          </span>
+        </span>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"lang":{"editor":"enum","options":["en","de"],"default":"en"},"state":{"editor":"enum","options":["notice","filtered"],"default":"notice"},"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+  pal(d) {
+    return d
+      ? { bg: '#141318', cont: '#201F25', on: '#E5E1E9', onVar: '#C9C5D0', outline: '#938F99', prim: '#C6BFFF', onPrim: '#2D1F88', primC: '#44399F', onPrimC: '#E4DFFF', terC: '#633B48', onTerC: '#FFD9E3', tiles: ['#5C4B8A', '#7A3E52', '#3E5C6E', '#6B5A2E', '#4E6A4A'] }
+      : { bg: '#FCF8FF', cont: '#F0ECF9', on: '#1C1B21', onVar: '#48464F', outline: '#79767F', prim: '#5B4AB8', onPrim: '#FFFFFF', primC: '#E4DFFF', onPrimC: '#2A1C85', terC: '#FFD9E3', onTerC: '#3E001D', tiles: ['#B9AEF0', '#E6A6B8', '#9CC4D8', '#E0C98C', '#A9CFA3'] };
+  }
+  renderVals() {
+    const c = this.pal(this.props.dark ?? false);
+    const de = (this.props.lang ?? 'en') === 'de';
+    const filtered = (this.props.state ?? 'notice') === 'filtered';
+    const t = de
+      ? { close: 'Filter schließen', songs: 'Songs', wrong: 'Vielleicht falscher Name', noticeTitle: 'Genre und Stimmung', noticeText: 'Um Genre und Stimmung auf dem Telefon zu hören, lädt die App einmal drei Modelle: 113 MB, nur ohne Datenlimit.', notNow: 'Nicht jetzt', download: 'Laden', line: '3 Songs haben vielleicht einen falschen Namen', filteredText: 'Öffne einen Song, um den Namen zu übernehmen oder zu behalten.', today: 'Heute', these: '3 Songs' }
+      : { close: 'Close the filter', songs: 'Songs', wrong: 'May have a wrong name', noticeTitle: 'Genre and mood', noticeText: 'To hear genre and mood on the phone, the app downloads three models once: 113 MB, only without a data limit.', notNow: 'Not now', download: 'Download', line: '3 songs may have a wrong name', filteredText: 'Open a song to use the other name or keep its own.', today: 'Today', these: '3 songs' };
+    const seg = (pat) => pat.split('').map((k) => k === 'm' ? { bg: c.prim, border: 'none' } : { bg: 'transparent', border: '1.5px dashed ' + c.outline });
+    const all = [
+      { title: 'Concrete Sumer', artist: 'The Placeholder', pat: 'mmmmmmmmmmmm', wrong: true },
+      { title: 'Placeholder Anthem', artist: 'Sample Crew', pat: 'mmmmmmmmmmgg', wrong: false },
+      { title: 'Night Shift (Radio Edit)', artist: 'Example Artist', pat: 'mmmmmmmmmmmm', wrong: false },
+      { title: 'Example Artist', artist: 'Lorem Lights', pat: 'mmmmmmmmmmmg', wrong: true },
+      { title: 'Second Placeholder', artist: 'Demo Band', pat: 'mmmmmmmmmmmm', wrong: false },
+      { title: 'Midnight Sampel', artist: 'Demo Band', pat: 'mmmmmmmmmmmm', wrong: true },
+    ];
+    const list = filtered ? all.filter((r) => r.wrong) : all.slice(0, 5);
+    const rows = list.map((r, i) => ({ ...r, segs: seg(r.pat), tile: c.tiles[i % 5], radius: i === 0 ? '24px 24px 6px 6px' : (i === list.length - 1 ? '6px 6px 24px 24px' : '6px') }));
+    const v = { filtered, notice: !filtered, line: !filtered, title: filtered ? t.wrong : t.songs, titleSize: filtered ? '28px' : '45px', titleLine: filtered ? '34px' : '52px', group: filtered ? t.these : t.today };
+    return { c, t, v, rows };
+  }
+}
+</script>
+</body>
+</html>

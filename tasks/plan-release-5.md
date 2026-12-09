@@ -36,7 +36,8 @@ built in.
 ## Task List
 
 ### Phase 0: before the code
-- [ ] app-shell-56: drawings for the owner, light and dark, English and German, published privately as before:
+- [x] app-shell-56 (2026-12-09, approved by the owner the same day, "Zeichnungen freigegeben";
+      `docs/drawings/release5/`, its section in `docs/drawings/README.md`): drawings for the owner, light and dark, English and German, published privately as before:
       the song view (Genre and Mood with their source line, why there is none, the names card), the list's line
       "<n> songs may have a wrong name", the settings' and the setup's genre-mood models (consent with size and
       licence, progress, "Delete"), the notice after the update. The dots are drawn already
@@ -159,7 +160,8 @@ built in.
 ## Open Questions
 
 Open in the spec: more moods, after the Jamendo spike (genre-mood-9, owner, 2026-12-09). Waiting for the owner, in
-this order: the drawings (app-shell-56), the name table and the count (genre-mood-1), the Symfonium files
-(genre-mood-2), the Jamendo spike's page (genre-mood-9). The owner's music is needed for genre-mood-1,
+this order: the name table and the count (genre-mood-1), the Symfonium files (genre-mood-2), the Jamendo
+spike's page (genre-mood-9, on the owner's other PC, owner, 2026-12-09); the drawings were approved on
+2026-12-09. The owner's music is needed for genre-mood-1,
 identify-14 and the last checkpoint; the spike's songs for genre-mood-5; the Pixel 6 for genre-mood-6 and the
 last checkpoint.

@@ -75,3 +75,23 @@ except for the check mark on finished weeks; it is now a line of text ("12 songs
 | `Settings.dc.html` | The BPM's new sub-line, the row "Clean up lyrics", the models with a bar that moves and one that waits |
 | `CleanUp.dc.html` | The clean-up of all songs; `state`: `pick`, `run` (`CleanUpRun`), `done` (`CleanUpDone`), `empty` (`CleanUpEmpty`) |
 | `Setup.dc.html` | The setup's model step with its bar |
+
+## Release 5: genre, mood, names (`release5/`)
+
+Copied from the private design canvas (https://claude.ai/artifact/1aqQrdgfa7niJuGFwJKweh) on
+2026-12-09 for app-shell-56; approved by the owner the same day ("Zeichnungen freigegeben"). Each board
+takes `dark` for the dark scheme and `lang` (`en`, `de`); the canvas shows the English boards light and dark
+and the German ones beside them. The covers are plain tiles, the songs placeholders.
+
+| File | Screen |
+|------|--------|
+| `Main.dc.html` | The song view: Genre and Mood with their source line, the names card ("May have a wrong name"); `state`: `found` (from MusicBrainz), `heard` (heard while charging), `none` (why there is none) |
+| `SongHeard.dc.html`, `SongNone.dc.html`, `SongDe.dc.html` | The same, one state each, the last in German (they import `Main`) |
+| `List.dc.html` | The list; `state`: `notice` (the notice after the update, "Genre and mood"), `filtered` (the songs that may have a wrong name, with how to go on) |
+| `ListFiltered.dc.html`, `ListDe.dc.html` | The same, the filter, and the notice in German |
+| `Settings.dc.html` | The bar's sub-lines for subgenre, mood and BPM, and the section "Genre and mood models" with its two models and their licence; `state`: `loading` (the bars), `consent` (the dialog with size and licence) |
+| `SettingsConsent.dc.html`, `SettingsDe.dc.html` | The dialog, and the settings in German |
+| `Setup.dc.html`, `SetupDe.dc.html` | The setup's last step (8 of 8), the genre-mood models |
+| `cover-dots.png` | The dots under the cover (SPEC-cover rule 12, variant B, chosen on 2026-12-08) |
+
+`canvas.json`, the canvas's layout, stays out of the repository as in earlier releases.

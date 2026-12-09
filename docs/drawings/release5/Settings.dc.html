@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings: genre and mood on the bar, their models</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..900&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 412px; height: 915px; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; background: {{c.bg}}; color: {{c.on}}; font-family: 'Roboto Flex', Roboto, system-ui, sans-serif; padding: 24px 12px 24px 12px">
+
+  <!-- "Your bar": Genre and Mood are filled now -->
+  <div style="display: flex; flex-direction: column; gap: 3px">
+    <sc-for list="{{items}}" as="it" hint-placeholder-count="3">
+      <label style="min-height: 60px; box-sizing: border-box; padding: 8px 18px; border-radius: {{it.radius}}; background: {{c.cont}}; display: flex; align-items: center; gap: 12px">
+        <span style="flex: 1; display: flex; flex-direction: column">
+          <span style="font-size: 17px; line-height: 24px; font-weight: 550">{{it.name}}</span>
+          <span style="font-size: 12px; line-height: 16px; color: {{c.onVar}}">{{it.sub}}</span>
+        </span>
+        <button role="switch" aria-checked="true" aria-label="{{it.name}}" style="width: 52px; height: 32px; flex: none; box-sizing: border-box; padding: 0 2px; border-radius: 16px; border: 2px solid {{c.prim}}; background: {{c.prim}}; display: flex; align-items: center; justify-content: flex-end"><span style="width: 24px; height: 24px; border-radius: 12px; background: {{c.onPrim}}; display: block"></span></button>
+      </label>
+    </sc-for>
+  </div>
+
+  <h2 style="margin: 28px 8px 10px 8px; font-size: 20px; line-height: 26px; font-weight: 720; color: {{c.prim}}">{{t.lyricsModels}}</h2>
+  <div style="padding: 14px 18px; border-radius: 28px; background: {{c.cont}}; display: flex; align-items: center; gap: 12px">
+    <span style="flex: 1; display: flex; flex-direction: column">
+      <span style="font-size: 17px; line-height: 24px; font-weight: 550">{{t.lyricsPair}}</span>
+      <span style="font-size: 13px; line-height: 18px; color: {{c.onVar}}">{{t.lyricsReady}}</span>
+    </span>
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{c.prim}}" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M5 12l5 5 9-10"></path></svg>
+  </div>
+
+  <!-- new: a group of its own, with its own consent, progress and Delete (SPEC-genre-mood 10) -->
+  <h2 style="margin: 28px 8px 10px 8px; font-size: 20px; line-height: 26px; font-weight: 720; color: {{c.prim}}">{{t.gmModels}}</h2>
+  <div style="display: flex; flex-direction: column; gap: 3px">
+    <sc-for list="{{models}}" as="m" hint-placeholder-count="2">
+      <div style="padding: 14px 18px; border-radius: {{m.radius}}; background: {{c.cont}}; display: flex; flex-direction: column">
+        <span style="font-size: 17px; line-height: 24px; font-weight: 550">{{m.name}}</span>
+        <span style="font-size: 13px; line-height: 18px; color: {{c.onVar}}">{{m.line}}</span>
+        <sc-if value="{{m.loading}}" hint-placeholder-val="{{ false }}">
+          <svg aria-hidden="true" width="352" height="18" viewBox="0 0 352 18" fill="none" stroke-width="6" stroke-linecap="round" style="margin-top: 8px"><path d="{{m.bar.done}}" stroke="{{c.prim}}"></path><path d="{{m.bar.rest}}" stroke="{{c.track}}"></path></svg>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+  <p style="margin: 10px 8px 0 8px; font-size: 13px; line-height: 18px; color: {{c.onVar}}">{{t.licence}}</p>
+  <div style="display: flex; justify-content: flex-end; gap: 4px; margin-top: 4px">
+    <button style="height: 48px; padding: 0 18px; border: none; border-radius: 24px; background: transparent; color: {{c.err}}; font: 650 14px/20px 'Roboto Flex', Roboto, sans-serif">{{t.delete}}</button>
+  </div>
+
+  <!-- the consent before the download, its own for this group -->
+  <sc-if value="{{v.consent}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.45)"></div>
+    <section role="dialog" aria-label="{{t.consentTitle}}" style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 12px 20px 28px 20px; border-radius: 40px 40px 0 0; background: {{c.bg}}; display: flex; flex-direction: column">
+      <div style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: {{c.outline}}"></div>
+      <h2 style="margin: 18px 4px 0 4px; font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -0.5px; color: {{c.prim}}">{{t.consentTitle}}</h2>
+      <p style="margin: 12px 4px 0 4px; font-size: 16px; line-height: 23px">{{t.consentText}}</p>
+      <div style="margin-top: 16px; padding: 14px 16px; border-radius: 20px; background: {{c.cont}}; display: grid; grid-template-columns: 96px minmax(0, 1fr); row-gap: 8px; align-items: baseline">
+        <span style="font-size: 13px; line-height: 18px; font-weight: 600; color: {{c.onVar}}">{{t.size}}</span><span style="font-size: 15px; line-height: 20px; font-weight: 550">113 MB</span>
+        <span style="font-size: 13px; line-height: 18px; font-weight: 600; color: {{c.onVar}}">{{t.from}}</span><span style="font-size: 15px; line-height: 20px; font-weight: 550">Music Technology Group, Universitat Pompeu Fabra</span>
+        <span style="font-size: 13px; line-height: 18px; font-weight: 600; color: {{c.onVar}}">{{t.lic}}</span><span style="font-size: 15px; line-height: 20px; font-weight: 550">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · {{t.nonComm}}</span>
+      </div>
+      <p style="margin: 12px 4px 0 4px; font-size: 14px; line-height: 20px; color: {{c.onVar}}">{{t.wifi}}</p>
+      <div style="display: flex; gap: 8px; margin-top: 18px">
+        <button style="height: 64px; padding: 0 24px; border: none; border-radius: 32px; background: transparent; color: {{c.prim}}; font: 650 16px/22px 'Roboto Flex', Roboto, sans-serif">{{t.cancel}}</button>
+        <button style="flex: 1; height: 64px; border: none; border-radius: 32px; background: {{c.prim}}; color: {{c.onPrim}}; font: 650 17px/24px 'Roboto Flex', Roboto, sans-serif">{{t.download}}</button>
+      </div>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"lang":{"editor":"enum","options":["en","de"],"default":"en"},"state":{"editor":"enum","options":["loading","consent"],"default":"loading"},"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+  pal(d) {
+    return d
+      ? { bg: '#141318', cont: '#201F25', on: '#E5E1E9', onVar: '#C9C5D0', outline: '#938F99', prim: '#C6BFFF', onPrim: '#2D1F88', track: '#48464F', err: '#FFB4AB' }
+      : { bg: '#FCF8FF', cont: '#F0ECF9', on: '#1C1B21', onVar: '#48464F', outline: '#79767F', prim: '#5B4AB8', onPrim: '#FFFFFF', track: '#D5CFF0', err: '#BA1A1A' };
+  }
+  bar(width, share, flat) {
+    const end = Math.max(1, Math.round((width * share - 4) / 14));
+    const x = 4 + end * 14;
+    return { done: flat ? 'M4 9 H' + x : 'M4 9 q7 -10 14 0' + ' t14 0'.repeat(end - 1), rest: 'M' + (x + 12) + ' 9 H' + (width - 4) };
+  }
+  renderVals() {
+    const c = this.pal(this.props.dark ?? false);
+    const de = (this.props.lang ?? 'en') === 'de';
+    const consent = (this.props.state ?? 'loading') === 'consent';
+    const t = de
+      ? { subgenre: 'Subgenre', subgenreSub: 'Von MusicBrainz, sonst beim Laden gehört', mood: 'Stimmung', moodSub: 'Beim Laden gehört, wenn sie fehlt', bpm: 'BPM', bpmSub: 'Beim Laden gemessen, wenn sie fehlt', lyricsModels: 'Modelle für Liedtexte', lyricsPair: 'Ausrichtung und Gesang', lyricsReady: '441 MB · bereit', gmModels: 'Modelle für Genre und Stimmung', effnet: 'Stimmung (EffNet und fünf Stimmungen)', maest: 'Genre (MAEST)', ready: 'bereit', loadingLine: '40 MB von 92 MB geladen', notLoaded: 'nicht geladen', licence: 'Frei für nicht-kommerzielle Nutzung: CC BY-NC-ND 4.0 und CC BY-NC-SA 4.0, Music Technology Group, Barcelona.', delete: 'Modelle löschen', consentTitle: 'Modelle für Genre und Stimmung laden?', consentText: 'Damit hört die App Genre und Stimmung auf dem Telefon selbst. Nichts von deiner Musik verlässt das Telefon.', size: 'Größe', from: 'Von', lic: 'Lizenz', nonComm: 'nicht kommerziell', wifi: 'Nur in einem Netz ohne Datenlimit (meist WLAN). Du kannst die Modelle jederzeit löschen.', cancel: 'Abbrechen', download: 'Laden' }
+      : { subgenre: 'Subgenre', subgenreSub: 'From MusicBrainz, else heard while charging', mood: 'Mood', moodSub: 'Heard while charging, when it is empty', bpm: 'BPM', bpmSub: 'Measured while charging, when it is empty', lyricsModels: 'Lyrics models', lyricsPair: 'Aligner and vocal separation', lyricsReady: '441 MB · ready', gmModels: 'Genre and mood models', effnet: 'Mood (EffNet and five moods)', maest: 'Genre (MAEST)', ready: 'ready', loadingLine: '40 MB of 92 MB downloaded', notLoaded: 'not downloaded', licence: 'Free for non-commercial use: CC BY-NC-ND 4.0 and CC BY-NC-SA 4.0, Music Technology Group, Barcelona.', delete: 'Delete models', consentTitle: 'Download the genre and mood models?', consentText: 'With them the app hears genre and mood on the phone itself. Nothing of your music leaves the phone.', size: 'Size', from: 'From', lic: 'Licence', nonComm: 'non-commercial', wifi: 'Only on a network without a data limit (usually Wi-Fi). You can delete the models at any time.', cancel: 'Cancel', download: 'Download' };
+    const items = [
+      { name: t.subgenre, sub: t.subgenreSub, radius: '6px' },
+      { name: t.mood, sub: t.moodSub, radius: '6px' },
+      { name: t.bpm, sub: t.bpmSub, radius: '6px 6px 28px 28px' },
+    ];
+    const models = consent
+      ? [ { name: t.effnet, line: '21 MB · ' + t.notLoaded, loading: false, radius: '28px 28px 6px 6px' }, { name: t.maest, line: '92 MB · ' + t.notLoaded, loading: false, radius: '6px 6px 28px 28px' } ]
+      : [ { name: t.effnet, line: '21 MB · ' + t.ready, loading: false, radius: '28px 28px 6px 6px' }, { name: t.maest, line: '92 MB · ' + t.loadingLine, loading: true, bar: this.bar(352, 40 / 92, false), radius: '6px 6px 28px 28px' } ];
+    return { c, t, items, models, v: { consent } };
+  }
+}
+</script>
+</body>
+</html>
