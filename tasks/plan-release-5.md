@@ -1,0 +1,160 @@
+# Implementation Plan: release 5, genre and mood, names, untimed lines, the dots
+
+Source specs: `SPEC-genre-mood.md`, `SPEC-names.md`, `SPEC-untimed-lines.md` and SPEC-cover 12 ("From
+release 5 on"), approved by the owner on 2026-12-09 ("Ja, freigeben"). Intent: `docs/intent/release-5.md`.
+Tasks are named by their module; their state is kept in `tasks/todo.md`, section "Release 5". The models are
+in `niklastshiang/models`, release `genre-mood-1` (SPEC-genre-mood, decision 1).
+
+Status: written on 2026-12-09, approved by the owner the same day ("Ja, freigeben"), with the branch `release-5`.
+
+## Overview
+
+The screens are drawn first and built only after the owner's yes. Then four parts, the small ones first, each
+usable on its own when it is done: the dots under the cover, the untimed lines, the names, then genre and mood.
+Genre and mood begin with the three checks SPEC-genre-mood puts before anything else (the mel bands against
+Essentia, MAEST inside the app on the Pixel 6, Symfonium); what they find goes to the owner before the rest of
+that part is wired. The name table and the count of the new top categories go to the owner too, before they are
+built in.
+
+## Architecture Decisions
+
+- **The branch `release-5`** until the release; a fix to release 4 goes to `main` and is merged into it.
+- **Choosing and listening in Rust, the rest in Kotlin** (SPEC-genre-mood): the mel bands, the windows, the
+  thresholds, the name table and the names' cleaning are Rust; requests, memory, timing and screens are Kotlin.
+- **The mel bands are the core's own**, checked against Essentia's; no new dependency unless the FFT they need is
+  not already in the tree, and then the owner is asked first (ADR 0003).
+- **`QueueDatabase` 14 → 15 once**, for both parts that need it: the table `genre_mood` (SPEC-genre-mood 11) and
+  the names the owner kept (SPEC-names 8). One migration task, with songs in the database.
+- **The memories go along in the one place** that moves them to a new stamp (release 4); the new ones are added
+  there, and the test over every path that writes (CLAUDE.md, "Memories") covers them.
+- **One write per song and run stays:** the clean names, MusicBrainz's genre and the mood join the job's write; a
+  heard genre is the service's second write (SPEC-genre-mood 9).
+- **`ModelStore` gets groups:** the lyrics' group as today (its manifest still points at `Mes51/potlyrics-align`,
+  unchanged) and a genre-mood group from `niklastshiang/models`, each with its own consent, state and "Delete".
+- **MusicBrainz through `identify`'s pacer** for the genre lookups and the names' extra search.
+
+## Task List
+
+### Phase 0: before the code
+- [ ] app-shell-56: drawings for the owner, light and dark, English and German, published privately as before:
+      the song view (Genre and Mood with their source line, why there is none, the names card), the list's line
+      "<n> songs may have a wrong name", the settings' and the setup's genre-mood models (consent with size and
+      licence, progress, "Delete"), the notice after the update. The dots are drawn already
+      (`docs/drawings/release5/cover-dots.png`). Size: M
+- [ ] genre-mood-1: the name table proposed from the spike's `choose.py` and `known.py` with the genres of the
+      owner's music, and the count of the owner's songs the new top categories turn from met to missing (tags
+      delta); both to the owner. **Needs the owner's music.** Size: M
+- [ ] genre-mood-2: files for Symfonium: one per format with three genres and two moods joined by "; ", and one
+      with an untimed line in its lyrics (SPEC-untimed-lines, testing); the owner reads them in Symfonium. If it
+      lists "Electronic; Hardstyle" as one genre, rule 7 goes back to the owner before tags-25. **Needs the
+      owner.** Size: S
+
+### Phase 1: the dots (SPEC-cover 12)
+- [ ] app-shell-57: the magnifier, the moving loading shape (still with animations removed), one dot per cover,
+      the "+" at the end; 22 dp, one TalkBack text; the candidates' arrival does not move the page shown (tested).
+      Size: S
+
+### Phase 2: untimed lines
+- [ ] tags-21: `write_synced_lyrics` puts every line into the lyrics field, `SYLT` keeps the timed ones; no time
+      made up; the clean-up keeps both (SPEC-untimed-lines 1, 2, 5, 7). Size: S
+- [ ] tags-22: an MP3 whose `SYLT` and field have the same timed lines is read from the field (3). Size: S
+- [ ] library-23: the write's check compares all lines of the field and the timed ones of `SYLT` (4). Size: S
+
+### Checkpoint: the dots and the lines
+- [ ] `scripts/check.sh task` green; on the emulator: the dots before, during and after the search, light and
+      dark, English and German, screenshots read; a song with a line of digits aligned, the line in its own
+      lyrics, "Take back change" byte for byte
+
+### Phase 3: the names
+- [ ] library-24: `QueueDatabase` 14 → 15 with songs in it: `genre_mood` and the kept names. Size: S
+- [ ] identify-13: `clean_names`: the junk words, the artist at the front, " - Topic"; never empty, twice is once
+      (SPEC-names 1–4). A table of titles that change and a longer one of titles that must not. Size: M
+- [ ] identify-14: the 1,744 titles of the owner's PC through `clean_names`: every change read; none of the good
+      titles changes. **Needs the owner's music.** Nothing below is wired before it. Size: S
+- [ ] tags-23: `write_names`: only title and artist, in the tag the format reads first (12). Size: S
+- [ ] library-25: the write's check reads both back (12). Size: S
+- [ ] pipeline-22: the cleaning in the job before the lookups, one write with the rest of the run, only for the
+      items on the bar; the lookups that found nothing are forgotten after a new name, the memories go along, no
+      circle (5, 10). Size: M
+- [ ] identify-15: the suggestions: swapped, misspelt, another song by its sound; the one more search under the
+      pacer; several that fit alike give none (6, 7). Size: M
+- [ ] app-shell-58: the card "Use" / "Keep" in the song view; "Use" in the write on leaving; "Keep" remembered
+      while the name stays, also after Retry; undo leaves the song alone (8, 10, 11, 13). Size: M
+- [ ] app-shell-59: the list's line and the songs it shows (9, 13). Size: S
+
+### Checkpoint: the names
+- [ ] `scripts/check.sh task` green; on the emulator: "Artist - Title (Official Video)" becomes "Title" without a
+      tap and is recognised; a swapped song shows the card, "Use" mends it, "Keep" stays kept after a restart and
+      after Retry; both taken back byte for byte
+
+### Phase 4: listening (the checks of SPEC-genre-mood come first)
+- [ ] genre-mood-3: the 96 mel bands at 16 kHz in Rust, against saved values for built signals. Size: M
+- [ ] genre-mood-4: `hear_genres` (three windows, silence for a short song, `TooShort`, the mean, the thresholds of
+      4) and `hear_moods` (the whole song, the thresholds of 6) through `models`; an hour without more memory.
+      Size: M
+- [ ] genre-mood-5: the app's code against Essentia over the spike's songs: the same main genre and main mood for
+      at least 99 %, the spike's numbers within 2 points (success 2). **Needs the spike's songs.** Size: M
+- [ ] genre-mood-6: MAEST inside the app on the Pixel 6, in the service, the app in the background: time and
+      memory with the app's own decoding. If the system stops it, the numbers go to the owner; EffNet is the way
+      out. **Needs the Pixel 6.** Size: M
+
+### Checkpoint: before the wiring
+- [ ] genre-mood-2, -5 and -6 passed, or their numbers are with the owner and the spec says what follows
+
+### Phase 5: the genre's names, the lookups, the writes, the models
+- [ ] genre-mood-7: the name table as the owner approved it in genre-mood-1, with its properties (every style of
+      the model in it, one spelling per genre, no top category ever written); `read_genres` and `known_genres`
+      over saved answers (3, 5). Size: M
+- [ ] tags-24: the new top categories (SPEC-genre-mood, delta), the count told in genre-mood-1. Size: S
+- [ ] tags-25: `write_genre` and `write_mood` for every format: "; ", `TXXX:MOOD` in ID3v2.3, `gnre` beside `©gen`
+      goes, the comment "Essentia Mood" untouched (7). Size: M
+- [ ] library-26: the write's check reads both fields back. Size: S
+- [ ] models-6: groups of files, each with its source, consent, state and "Delete"; the genre-mood group from
+      `niklastshiang/models` at the release `genre-mood-1` (not the task), each file checked by its hash (10). Size: M
+- [ ] identify-16: a song that misses only its genre is recognised for it (3). Size: S
+
+### Phase 6: the wiring
+- [ ] genre-mood-8: the memory in `genre_mood`: per stamp, the source, why there is none; Retry and a changed
+      file clear it; attempts counted, `Model` ends the listening of a run only (11–13). Size: M
+- [ ] pipeline-23: the job: MusicBrainz's genre and the mood in the run's one write, only while plugged in for the
+      mood; new before existing; undo and the app's own write; `fillable_items` adds `Subgenre` and `Mood` in the
+      same task, not before (1–3, 6, 8, 14, 15). Size: L
+- [ ] pipeline-24: the service: the heard genre as a second write, its place before the songs that wait for their
+      alignment, started for them alone, never with the aligner's models open, the notice counts the songs that
+      wait without the battery setting (9). Size: L
+- [ ] app-shell-60: Genre and Mood in the song view: what the file says, the source line, the five moods
+      translated, why there is none (12, 16). Size: M
+- [ ] app-shell-61: the genre-mood models in the setup and the settings, the notice after the update and its "Not
+      now" (10). Size: M
+- [ ] app-shell-62: README and the app's licences: the models, their authors and their licences. Size: S
+
+### Checkpoint: Complete
+- [ ] Real files (CLAUDE.md, "Files from elsewhere"): names, genre, mood and the untimed lines written and taken back
+      over the owner's music outside the repository, every format; the spike's 1,000 songs once more with the app's
+      code, the numbers compared
+- [ ] On the Pixel 6, plugged in: a new song without genre and mood gets both without a tap; after some nights no
+      song in scope misses them but those of SPEC-genre-mood 12, counted; both found in Symfonium
+- [ ] The owner's sample: of 30 songs picked at random the main genre right for at least 25
+- [ ] `scripts/check.sh full` green, CI green. A mutation run only if the owner asks (ADR 0010)
+- [ ] Review with the owner; then release 5 (`docs/release-checklist.md`)
+
+## Risks and Mitigations
+
+| Risk | Impact | Mitigation |
+|------|--------|------------|
+| Android stops the service while MAEST holds 788 MB | High | genre-mood-6 before any wiring; the numbers to the owner; EffNet, loaded anyway, as the way out |
+| The mel bands differ from Essentia's and the genres with them | High | genre-mood-5 against Essentia over the spike's songs before the wiring, 99 % or back to work |
+| Symfonium shows "A; B" as one genre | Medium | genre-mood-2 before tags-25; rule 7 goes back to the owner |
+| The names' cleaning changes a good title | High | Every word must be junk and one a strong one; the 1,744 real titles before the wiring; undo |
+| A new name starts work again and again | Medium | The cleaned name cleans to itself, "Use" is a tap; both tested (SPEC-names 10) |
+| The new top categories turn many of the owner's songs from met to missing | Medium | Counted and told before tags-24 |
+| `niklastshiang/models` or a file in it changes | Medium | Pinned by tag and hash; a file in a release is never changed or removed |
+| Release 4 needs a fix while release 5 is built | Medium | The fix goes to `main` and is merged into `release-5` |
+| The update's version 15 reads songs again | Low | As with earlier versions: once, in the background |
+
+## Open Questions
+
+Nothing about the specs is open. Waiting for the owner, in this order: the drawings (app-shell-56), the name table
+and the count (genre-mood-1), the Symfonium files (genre-mood-2). The owner's music is needed for genre-mood-1,
+identify-14 and the last checkpoint; the spike's songs for genre-mood-5; the Pixel 6 for genre-mood-6 and the
+last checkpoint.

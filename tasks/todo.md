@@ -13,7 +13,8 @@ from the kickoff follows below.
       weights is not clear: owner, the same day), each file downloaded back and checked by its hash.
 - [x] The specs, approved by the owner on 2026-12-09 ("Ja, freigeben"), Claude's choices in them included:
       `SPEC-genre-mood.md`, `SPEC-names.md`, `SPEC-untimed-lines.md`, SPEC-cover 12 ("From release 5 on").
-- [ ] Then the plan, `tasks/plan-release-5.md`.
+- [x] The plan, `tasks/plan-release-5.md`, written on 2026-12-09 and approved by the owner the same day ("Ja,
+      freigeben"). Its tasks follow, from app-shell-56 on; their state is kept in the plan's list.
 
 ## Release 4: long list, lyrics clean-up, explicit, tempo
 
