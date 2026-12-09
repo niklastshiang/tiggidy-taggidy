@@ -1,0 +1,477 @@
+//! Listening (SPEC-genre-mood 4 and 6): MAEST over three windows for the styles, `EffNet` and its
+//! five heads over the whole song for the moods, and what is chosen from their numbers. The song
+//! is heard while it is decoded, so a long one needs no more memory than a short one.
+
+use std::fmt;
+use std::io::{Read, Seek};
+use std::path::Path;
+
+use super::mel::{BANDS, Rows, rows_of};
+use crate::audio::flow::{Flow, frames_at};
+use crate::audio::{AudioError, decode_to};
+use crate::models::ffi::ANDROID_LIBRARY;
+use crate::models::networks::{EffNet, MAEST_ROWS, MEL_BANDS, Maest, MoodHead, PATCH_ROWS};
+use crate::models::{ModelError, Settings, init_runtime};
+use crate::tags::fd::duplicate;
+
+const _: () = assert!(
+    BANDS == MEL_BANDS,
+    "the networks take the rows as they are made"
+);
+
+/// The rate the models hear at.
+const RATE: u32 = 16_000;
+/// A song shorter than this many seconds is too short to say anything about (rule 4).
+const SHORTEST_S: u64 = 3;
+/// What MAEST's makers take from every band, and divide it by (twice the spread), before the
+/// network sees it (`spikes/genre-mood/maest.py`).
+const MAEST_MEAN: f32 = 2.067_556_9;
+const MAEST_SPREAD: f32 = 2.536_585_6;
+/// Rows from one `EffNet` patch to the next.
+const PATCH_HOP: usize = 64;
+/// Patches `EffNet` gets at once.
+const BATCH: usize = 32;
+/// A second or third genre needs this score, and this part of the first one's (rule 4).
+const MORE_FROM: f32 = 0.35;
+const MORE_PART: f32 = 0.6;
+
+/// Why a song's genre or mood could not be heard.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Error)]
+pub enum GenreError {
+    /// A format the core does not decode, Opus among them.
+    Unsupported(String),
+    /// A file that is damaged or is no audio.
+    Damaged(String),
+    /// A song under three seconds.
+    TooShort,
+    /// A model that is missing, does not load or does not run.
+    Model(String),
+}
+
+impl fmt::Display for GenreError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Unsupported(what) => write!(f, "cannot be heard: {what}"),
+            Self::Damaged(why) => write!(f, "cannot be read: {why}"),
+            Self::TooShort => write!(f, "shorter than {SHORTEST_S} seconds"),
+            Self::Model(why) => write!(f, "the model failed: {why}"),
+        }
+    }
+}
+
+impl std::error::Error for GenreError {}
+
+impl From<AudioError> for GenreError {
+    fn from(error: AudioError) -> Self {
+        match error {
+            AudioError::Unsupported(what) => Self::Unsupported(what),
+            other => Self::Damaged(other.to_string()),
+        }
+    }
+}
+
+impl From<ModelError> for GenreError {
+    fn from(error: ModelError) -> Self {
+        Self::Model(error.to_string())
+    }
+}
+
+/// A mood the models know.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, uniffi::Enum)]
+pub enum Mood {
+    Aggressive,
+    Happy,
+    Party,
+    Relaxed,
+    Sad,
+}
+
+impl Mood {
+    /// The five, in the order of every array of five in this module.
+    pub const ALL: [Self; 5] = [
+        Self::Aggressive,
+        Self::Happy,
+        Self::Party,
+        Self::Relaxed,
+        Self::Sad,
+    ];
+
+    /// What the mood's number has to reach to say something about a song (rule 6).
+    #[must_use]
+    pub fn threshold(self) -> f32 {
+        match self {
+            Self::Aggressive => 0.65,
+            Self::Happy => 0.45,
+            Self::Party => 0.95,
+            Self::Relaxed => 0.40,
+            Self::Sad => 0.18,
+        }
+    }
+
+    /// Which of its head's two numbers says yes: the heads' files order them differently.
+    fn yes(self) -> usize {
+        match self {
+            Self::Aggressive | Self::Happy => 0,
+            Self::Party | Self::Relaxed | Self::Sad => 1,
+        }
+    }
+}
+
+/// Where the files of the mood models are.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct MoodModels {
+    /// `discogs-effnet-bsdynamic-1.onnx`.
+    pub effnet: String,
+    /// `mood_aggressive-discogs-effnet-1.onnx`.
+    pub aggressive: String,
+    /// `mood_happy-discogs-effnet-1.onnx`.
+    pub happy: String,
+    /// `mood_party-discogs-effnet-1.onnx`.
+    pub party: String,
+    /// `mood_relaxed-discogs-effnet-1.onnx`.
+    pub relaxed: String,
+    /// `mood_sad-discogs-effnet-1.onnx`.
+    pub sad: String,
+}
+
+/// `EffNet` and the five heads, open.
+#[derive(Debug)]
+pub struct MoodNets {
+    effnet: EffNet,
+    heads: [MoodHead; 5],
+}
+
+impl MoodNets {
+    /// Opens the six models; the runtime must be initialised.
+    ///
+    /// # Errors
+    ///
+    /// What `Session::open` returns for the first file that fails.
+    pub fn open(models: &MoodModels, settings: Settings) -> Result<Self, ModelError> {
+        let head = |path: &String| MoodHead::open(Path::new(path), settings);
+        Ok(Self {
+            effnet: EffNet::open(Path::new(&models.effnet), settings)?,
+            heads: [
+                head(&models.aggressive)?,
+                head(&models.happy)?,
+                head(&models.party)?,
+                head(&models.relaxed)?,
+                head(&models.sad)?,
+            ],
+        })
+    }
+
+    /// Each mood's number, added up over `patches`.
+    fn sums(&mut self, patches: &[f32]) -> Result<[f32; 5], ModelError> {
+        let embeddings = self.effnet.run(patches)?;
+        let mut sums = [0.0; 5];
+        for ((sum, head), mood) in sums.iter_mut().zip(&mut self.heads).zip(Mood::ALL) {
+            let pairs = head.run(&embeddings)?;
+            *sum = pairs
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|pair| pair[mood.yes()])
+                .sum();
+        }
+        Ok(sums)
+    }
+}
+
+/// The best of `candidates` (a genre and its score each), and up to two more that are sure on
+/// their own and close to the first (rule 4), the best first. None of none.
+#[must_use]
+pub fn choose_genres<T>(mut candidates: Vec<(T, f32)>) -> Vec<T> {
+    candidates.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let best = candidates.first().map_or(0.0, |first| first.1);
+    candidates
+        .into_iter()
+        .take(3)
+        .enumerate()
+        .filter(|(place, (_, score))| {
+            *place == 0 || (*score >= MORE_FROM && *score >= MORE_PART * best)
+        })
+        .map(|(_, (genre, _))| genre)
+        .collect()
+}
+
+/// The moods of a song with these numbers (rule 6): each is measured by its threshold; the one
+/// that is highest that way always, and up to two more that reach theirs.
+#[must_use]
+pub fn choose_moods(levels: [f32; 5]) -> Vec<Mood> {
+    let mut ratios: Vec<(Mood, f32)> = Mood::ALL
+        .into_iter()
+        .zip(levels)
+        .map(|(mood, level)| (mood, level / mood.threshold()))
+        .collect();
+    ratios.sort_by(|a, b| b.1.total_cmp(&a.1));
+    ratios
+        .into_iter()
+        .take(3)
+        .enumerate()
+        .filter(|(place, (_, ratio))| *place == 0 || *ratio >= 1.0)
+        .map(|(_, (mood, _))| mood)
+        .collect()
+}
+
+/// Decodes the song in `reader` and gives `each` its audio as the models hear it, mono at 16 kHz,
+/// piece by piece. Returns the song's frames and rate.
+fn listen<R: Read + Seek + Send + Sync + 'static>(
+    reader: R,
+    mut each: impl FnMut(&[f32]),
+) -> Result<(u64, u32), GenreError> {
+    let mut flow: Option<Flow> = None;
+    let mut heard = Ok(());
+    let mut song_rate = 0;
+    decode_to(reader, None, |samples, rate, channels| {
+        if heard.is_ok() {
+            song_rate = rate;
+            heard = match &mut flow {
+                Some(flow) => flow.hear(samples, &mut each),
+                None => Flow::new(rate, channels, RATE).and_then(|mut new| {
+                    let done = new.hear(samples, &mut each);
+                    flow = Some(new);
+                    done
+                }),
+            };
+        }
+    })?;
+    heard?;
+    let mut frames = 0;
+    if let Some(mut flow) = flow {
+        flow.finish(&mut each)?;
+        frames = flow.frames();
+    }
+    Ok((frames, song_rate))
+}
+
+/// The three windows MAEST hears of a song (rule 4), filled row by row as the song goes by. A
+/// song shorter than a window has one, filled up with silence.
+#[derive(Debug)]
+pub struct Windows {
+    starts: Vec<usize>,
+    values: Vec<Vec<f32>>,
+    at: usize,
+}
+
+impl Windows {
+    /// The windows of a song of `rows` rows: they start at 1/4, 1/2 and 3/4 of what is left after
+    /// a window's length.
+    #[must_use]
+    pub fn new(rows: usize) -> Self {
+        let starts: Vec<usize> = match rows.saturating_sub(MAEST_ROWS) {
+            0 => vec![0],
+            left => (1..=3).map(|quarter| left * quarter / 4).collect(),
+        };
+        let silence = -MAEST_MEAN / MAEST_SPREAD;
+        Self {
+            values: vec![vec![silence; MAEST_ROWS * BANDS]; starts.len()],
+            starts,
+            at: 0,
+        }
+    }
+
+    /// Takes the song's next row.
+    pub fn row(&mut self, row: &[f32; BANDS]) {
+        for (start, values) in self.starts.iter().zip(&mut self.values) {
+            let place = self
+                .at
+                .checked_sub(*start)
+                .filter(|place| *place < MAEST_ROWS);
+            if let Some(place) = place {
+                for (slot, band) in values[place * BANDS..][..BANDS].iter_mut().zip(row) {
+                    *slot = (band - MAEST_MEAN) / MAEST_SPREAD;
+                }
+            }
+        }
+        self.at += 1;
+    }
+
+    /// The numbers kept: the same for a song of an hour as for one of a minute.
+    #[must_use]
+    pub fn held(&self) -> usize {
+        self.values.iter().map(Vec::len).sum()
+    }
+}
+
+/// What MAEST says of the song `source` opens: a score from 0 to 1 for each of its styles, in the
+/// model's order, the mean of its windows. `source` is asked twice, for the song's length and
+/// for the song.
+///
+/// # Errors
+///
+/// `Unsupported` and `Damaged` as the decoder says, `TooShort` for a song under three seconds,
+/// `Model` when the network fails; and what `source` returns.
+pub fn hear_styles_of<R: Read + Seek + Send + Sync + 'static>(
+    mut source: impl FnMut() -> Result<R, GenreError>,
+    maest: &mut Maest,
+) -> Result<Vec<f32>, GenreError> {
+    let (mut frames, mut song_rate) = (0_u64, 0_u32);
+    decode_to(source()?, None, |samples, rate, channels| {
+        let heard = samples.len() / usize::from(channels.max(1));
+        frames += u64::try_from(heard).unwrap_or(u64::MAX);
+        song_rate = rate;
+    })?;
+    if frames < SHORTEST_S * u64::from(song_rate) {
+        return Err(GenreError::TooShort);
+    }
+    let rows = rows_of(frames_at(frames, song_rate, RATE));
+    let mut windows = Windows::new(usize::try_from(rows).unwrap_or(usize::MAX));
+    let mut mel = Rows::new();
+    listen(source()?, |samples| {
+        mel.hear(samples, |row| windows.row(row));
+    })?;
+    mel.finish(|row| windows.row(row));
+    let mut sums: Vec<f32> = Vec::new();
+    let mut count = 0.0_f32;
+    for window in &windows.values {
+        let scores = maest.run(window)?;
+        sums.resize(scores.len(), 0.0);
+        for (sum, score) in sums.iter_mut().zip(scores) {
+            *sum += 1.0 / (1.0 + (-score).exp());
+        }
+        count += 1.0;
+    }
+    Ok(sums.into_iter().map(|sum| sum / count).collect())
+}
+
+/// Hears a song for its moods as its audio comes: the rows become patches, the patches go to
+/// the networks in batches, and only the sums are kept.
+#[derive(Debug)]
+pub struct MoodEar<'a> {
+    mel: Rows,
+    patches: Patches<'a>,
+}
+
+#[derive(Debug)]
+struct Patches<'a> {
+    nets: &'a mut MoodNets,
+    /// The rows of the patch that is growing.
+    patch: Vec<f32>,
+    /// The patches that wait for a full batch.
+    batch: Vec<f32>,
+    sums: [f32; 5],
+    count: f32,
+    failed: Option<ModelError>,
+}
+
+impl Patches<'_> {
+    fn row(&mut self, row: &[f32; BANDS]) {
+        self.patch.extend_from_slice(row);
+        if self.patch.len() == PATCH_ROWS * BANDS {
+            self.batch.extend_from_slice(&self.patch);
+            self.patch.drain(..PATCH_HOP * BANDS);
+            self.count += 1.0;
+            if self.batch.len() == BATCH * PATCH_ROWS * BANDS {
+                self.run();
+            }
+        }
+    }
+
+    /// Runs the batch, unless a run has failed already.
+    fn run(&mut self) {
+        if self.failed.is_none() && !self.batch.is_empty() {
+            match self.nets.sums(&self.batch) {
+                Ok(sums) => self
+                    .sums
+                    .iter_mut()
+                    .zip(sums)
+                    .for_each(|(all, new)| *all += new),
+                Err(error) => self.failed = Some(error),
+            }
+        }
+        self.batch.clear();
+    }
+}
+
+impl<'a> MoodEar<'a> {
+    /// An ear that asks `nets`.
+    pub fn new(nets: &'a mut MoodNets) -> Self {
+        Self {
+            mel: Rows::new(),
+            patches: Patches {
+                nets,
+                patch: Vec::new(),
+                batch: Vec::new(),
+                sums: [0.0; 5],
+                count: 0.0,
+                failed: None,
+            },
+        }
+    }
+
+    /// Takes the next audio, mono at 16 kHz.
+    pub fn hear(&mut self, samples: &[f32]) {
+        let Self { mel, patches } = self;
+        mel.hear(samples, |row| patches.row(row));
+    }
+
+    /// The numbers kept between two calls: the same for a song of an hour as for one of a minute.
+    #[must_use]
+    pub fn held(&self) -> usize {
+        self.mel.held() + self.patches.patch.len() + self.patches.batch.len()
+    }
+
+    /// Each mood's number for the song, in the order of [`Mood::ALL`]: the mean over its patches.
+    ///
+    /// # Errors
+    ///
+    /// `Model` when a network failed, `TooShort` for audio that fills no patch.
+    pub fn finish(mut self) -> Result<[f32; 5], GenreError> {
+        let Self { mel, patches } = &mut self;
+        mel.finish(|row| patches.row(row));
+        patches.run();
+        if let Some(error) = self.patches.failed {
+            return Err(error.into());
+        }
+        if self.patches.count == 0.0 {
+            return Err(GenreError::TooShort);
+        }
+        Ok(self.patches.sums.map(|sum| sum / self.patches.count))
+    }
+}
+
+/// Each mood's number for the song in `reader`, in the order of [`Mood::ALL`].
+///
+/// # Errors
+///
+/// `Unsupported` and `Damaged` as the decoder says, `TooShort` for a song under three seconds,
+/// `Model` when a network fails.
+pub fn mood_levels_of<R: Read + Seek + Send + Sync + 'static>(
+    reader: R,
+    nets: &mut MoodNets,
+) -> Result<[f32; 5], GenreError> {
+    let mut ear = MoodEar::new(nets);
+    let (frames, rate) = listen(reader, |samples| ear.hear(samples))?;
+    if frames < SHORTEST_S * u64::from(rate) {
+        return Err(GenreError::TooShort);
+    }
+    ear.finish()
+}
+
+/// The one to three moods of the song open as `fd`, with ONNX Runtime loaded from `library`.
+///
+/// # Errors
+///
+/// As [`mood_levels_of`]; `Damaged` also when the descriptor cannot be used, `Model` also when
+/// the runtime or a model file does not load.
+pub fn hear_moods_with_library(
+    library: &Path,
+    fd: i32,
+    models: &MoodModels,
+) -> Result<Vec<Mood>, GenreError> {
+    let file = duplicate(fd).map_err(|error| GenreError::Damaged(error.to_string()))?;
+    init_runtime(library)?;
+    let mut nets = MoodNets::open(models, Settings::default())?;
+    mood_levels_of(file, &mut nets).map(choose_moods)
+}
+
+/// The one to three moods of the song open as `fd`, the surest first (rule 6).
+///
+/// # Errors
+///
+/// As [`hear_moods_with_library`].
+#[uniffi::export]
+pub fn hear_moods(fd: i32, models: &MoodModels) -> Result<Vec<Mood>, GenreError> {
+    hear_moods_with_library(Path::new(ANDROID_LIBRARY), fd, models)
+}

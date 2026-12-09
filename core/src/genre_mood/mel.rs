@@ -160,3 +160,54 @@ impl MelBands {
         rows
     }
 }
+
+/// How many rows `samples` samples give.
+#[must_use]
+pub fn rows_of(samples: u64) -> u64 {
+    match samples {
+        0 => 0,
+        n => 1 + n.saturating_sub(512).div_ceil(256),
+    }
+}
+
+/// Rows from audio that comes in pieces: the rows [`MelBands::rows`] gives for the whole of it,
+/// while never more than a frame and the newest piece are kept.
+#[derive(Debug, Default)]
+pub struct Rows {
+    bands: MelBands,
+    pending: Vec<f32>,
+}
+
+impl Rows {
+    /// Nothing heard yet.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Takes the next samples and gives `sink` every row that is complete and not the last.
+    pub fn hear(&mut self, samples: &[f32], mut sink: impl FnMut(&[f32; BANDS])) {
+        self.pending.extend_from_slice(samples);
+        let mut at = 0;
+        // A frame that ends with the audio so far may be the last one: finish gives it.
+        while self.pending.len() - at > FRAME {
+            sink(&self.bands.row(&self.pending[at..at + FRAME]));
+            at += HOP;
+        }
+        self.pending.drain(..at);
+    }
+
+    /// Gives `sink` the last row when the audio has ended.
+    pub fn finish(&mut self, mut sink: impl FnMut(&[f32; BANDS])) {
+        if !self.pending.is_empty() {
+            sink(&self.bands.row(&self.pending));
+            self.pending.clear();
+        }
+    }
+
+    /// The samples kept for the next row.
+    #[must_use]
+    pub fn held(&self) -> usize {
+        self.pending.len()
+    }
+}

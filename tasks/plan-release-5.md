@@ -156,9 +156,25 @@ built in.
       0.001, and the bands reach from 0 to above 3. 8 tests; 6 were red against a stub, 2 could not be (the
       guard over the saved values, and that an ear used twice hears as a fresh one). Not shown here: that the
       models answer the same over real songs, which is genre-mood-5.
-- [ ] genre-mood-4: `hear_genres` (three windows, silence for a short song, `TooShort`, the mean, the thresholds of
+- [x] genre-mood-4 (2026-12-09): `hear_genres` (three windows, silence for a short song, `TooShort`, the mean, the thresholds of
       4) and `hear_moods` (the whole song, the thresholds of 6) through `models`; an hour without more memory.
       Size: M
+      Done: `core/src/genre_mood/hear.rs` (`hear_styles_of`, `choose_genres`, `mood_levels_of`, `choose_moods`,
+      `hear_moods` for Kotlin), the networks `Maest`, `EffNet` and `MoodHead` in `models`, and `audio::flow::Flow`,
+      which mixes and resamples a song piece by piece: for built songs bit for bit what the whole song gives.
+      The tests run stand-in networks built in code, which answer with means of what they got, so a test sees
+      which rows reached them: the windows at the quarters (rows 234, 468 and 702 of 2,812 for 45 s), the
+      silence after a short song, stereo at 44.1 and 48 kHz, 42 patches in two batches, each head's own number.
+      An hour fed to the mood's ear keeps at most 393,632 numbers (1.6 MB), a minute 388,704; the genre's
+      windows keep 540,288 for any length. The real models' input and output names and shapes were read
+      from the spike's files and are the ones the code uses. 34 new tests (6 for `Flow`, 3 for rows in pieces, 24
+      for listening, 1 over the stand-in graphs; the hour takes 12 s); not red against a stub: a missing model or closed
+      descriptor, audio that fills no patch, the errors' texts, no audio gives no row, nothing heard gives
+      nothing. **Not in this task, said plainly:** `hear_genres` itself, the function that gives names: it
+      needs the name table the owner approves in genre-mood-1 and comes with genre-mood-7; until then the
+      genre has no export for Kotlin. Found on the way: two descriptors made by `duplicate` share one
+      position, so the second pass over a file has to rewind first (to be done where `hear_genres` opens
+      the file). The real models have not heard a song through this code yet: genre-mood-5.
 - [ ] genre-mood-5: the app's code against Essentia over the spike's songs: the same main genre and main mood for
       at least 99 %, the spike's numbers within 2 points (success 2). **Needs the spike's songs.** Size: M
 - [ ] genre-mood-6: MAEST inside the app on the Pixel 6, in the service, the app in the background: time and

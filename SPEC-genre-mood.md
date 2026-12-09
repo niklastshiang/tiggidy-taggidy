@@ -53,7 +53,8 @@ pub fn write_genre(fd: i32, genres: &[String]) -> Result<(), TagsError>;
 pub fn write_mood(fd: i32, moods: &[String]) -> Result<(), TagsError>;
 ```
 
-`GenreError`: `Unsupported`, `Damaged`, `TooShort`, `Model`, `BadAnswer`.
+`GenreError`: `Unsupported`, `Damaged`, `TooShort`, `Model`, `BadAnswer` (the last one comes with `read_genres`,
+genre-mood-7).
 
 ## Rules
 
@@ -71,6 +72,12 @@ pub fn write_mood(fd: i32, moods: &[String]) -> Result<(), TagsError>;
    window's length; a song under 30 s is filled up with silence, one under 3 s is `TooShort`. The mean of the
    windows. The best style is always written, the best guess if need be (owner); a second and third only from 0.35
    on and at least 0.6 of the first.
+   As built (genre-mood-4, 2026-12-09, `core/src/genre_mood/hear.rs`): the song is decoded twice, once for its length
+   and once for the windows, so that only the three windows are kept (2.2 MB), whatever its length. A song that is
+   shorter than a window is heard once, not three times: its three windows would be the same. Before the network each
+   band is normalised as MAEST's makers do, `(band - 2.0676) / (2 * 1.2683)`; its answer goes through a sigmoid.
+   `hear_styles_of` gives the 400 scores and `choose_genres` the choice; `hear_genres`, which names them, needs the
+   name table and comes with genre-mood-7.
 5. **The names:** one table in the core says for every name of each source: a genre, a top category, or none
    ("Experimental", "Instrumental", "Spoken Word"; "K-pop" from the model, which says it of pop from anywhere). A genre has one spelling, MusicBrainz's in
    title case ("Drum and Bass", not "Drum n Bass"; "Gangsta Rap", not "Gangsta"), so that Symfonium does not list it
@@ -82,6 +89,10 @@ pub fn write_mood(fd: i32, moods: &[String]) -> Result<(), TagsError>;
    the song, each by its threshold (aggressive 0.65, happy 0.45, party 0.95, relaxed 0.40, sad 0.18). The highest of
    these ratios is always written, two more when they reach their threshold (owner: "bester Tipp oder beste drei").
    In the file in English: "Aggressive", "Happy", "Party", "Relaxed", "Sad". A mood in the file stays.
+   As built (genre-mood-4, 2026-12-09, `hear_moods`): patches of 128 rows every 64 (about 2 s, one a second), as the
+   spike cut them, 32 at a time; rows at the end that fill no patch are left out. Only the sums are kept: an hour
+   keeps no more than a minute (at most 31 patches, 1.6 MB). A song under 3 s is `TooShort` here too (Claude's
+   choice; rule 4 says it of the genre). The order of the answer is by how far each mood is over its threshold.
 7. **In the file:** several values as one, joined by "; ", as the owner's files have them. Genre: `TCON`, `GENRE`, `©gen`.
    Mood: `TMOO`, `MOOD`, `----:com.apple.iTunes:MOOD`. ID3v2.3 has no `TMOO`: there `TXXX:MOOD`, and that is read
    too. The comment "Essentia Mood" is neither read nor changed. A `gnre` beside `©gen` goes, so that the file does

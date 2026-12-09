@@ -2,7 +2,7 @@
 //! values Essentia gives for the same signals (`scripts/build_mel_fixtures.py`, which builds the
 //! signals of this file from the same whole numbers).
 
-use tiggidy_core::genre_mood::mel::{BANDS, MelBands};
+use tiggidy_core::genre_mood::mel::{BANDS, MelBands, Rows, rows_of};
 
 /// How far a band may be from Essentia's, in the bands' own unit (`log10(1 + 10000 * energy)`).
 /// The saved values are rounded to five decimals; both sides count in 32 bits.
@@ -148,4 +148,44 @@ fn the_same_ear_hears_a_second_signal_as_a_fresh_one_does() {
     let mut ear = MelBands::new();
     ear.rows(&saw());
     assert_eq!(ear.rows(&noise()), MelBands::new().rows(&noise()));
+}
+
+/// The rows of `samples` when they come in pieces of `piece`.
+fn in_pieces(samples: &[f32], piece: usize) -> Vec<[f32; BANDS]> {
+    let mut rows = Rows::new();
+    let mut out = Vec::new();
+    for part in samples.chunks(piece) {
+        rows.hear(part, |row| out.push(*row));
+        assert!(rows.held() <= 512, "more than a frame is kept");
+    }
+    rows.finish(|row| out.push(*row));
+    assert_eq!(rows.held(), 0);
+    out
+}
+
+#[test]
+fn audio_in_pieces_gives_the_rows_of_the_whole() {
+    let whole = MelBands::new().rows(&sweep());
+    assert_eq!(in_pieces(&sweep(), 100), whole);
+    assert_eq!(in_pieces(&sweep(), 5000), whole);
+    // Pieces that end where a frame ends: the last frame is still the last row only once.
+    assert_eq!(in_pieces(&sweep(), 256), whole);
+    assert_eq!(in_pieces(&noise(), 512), MelBands::new().rows(&noise()));
+}
+
+#[test]
+fn no_audio_in_pieces_gives_no_row() {
+    assert_eq!(in_pieces(&[], 100), [] as [[f32; BANDS]; 0]);
+}
+
+#[test]
+fn the_count_of_rows_is_known_from_the_count_of_samples() {
+    for samples in [0_u16, 1, 511, 512, 513, 768, 769, 1000, 1024, 1025, 8192] {
+        let rows = MelBands::new().rows(&vec![0.5; usize::from(samples)]).len();
+        assert_eq!(
+            rows_of(u64::from(samples)),
+            u64::try_from(rows).unwrap(),
+            "{samples}"
+        );
+    }
 }

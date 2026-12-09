@@ -20,10 +20,26 @@ pub(crate) fn output_frames(frames: u64, from_rate: u32, to_rate: u32) -> u64 {
 /// 3000 output frames) cuts at about 7.96 kHz, as ffmpeg's resampler keeps the band to 8 kHz
 /// (lyrics-4: the lost band changed the alignment of a hard-dance song). The longer delay is
 /// removed as before.
-const CHUNK_FRAMES: usize = 8192;
+pub(crate) const CHUNK_FRAMES: usize = 8192;
 
 /// One FFT block per chunk (see `CHUNK_FRAMES`).
 const SUB_CHUNKS: usize = 1;
+
+/// The resampler from `rate` to `to_rate` for `channels` channels, which takes `CHUNK_FRAMES` frames
+/// at a time: the one every conversion of the core uses.
+pub(crate) fn planned(rate: u32, to_rate: u32, channels: usize) -> Result<Fft<f32>, AudioError> {
+    let fail = |why: &dyn std::fmt::Display| AudioError::Unreadable(format!("resampling: {why}"));
+    Fft::<f32>::new_custom(
+        usize::try_from(rate).map_err(|e| fail(&e))?,
+        usize::try_from(to_rate).map_err(|e| fail(&e))?,
+        CHUNK_FRAMES,
+        SUB_CHUNKS,
+        channels,
+        WindowFunction::BlackmanHarris2,
+        FixedSync::Input,
+    )
+    .map_err(|e| fail(&e))
+}
 
 /// Converts the audio to `to_rate`.
 ///
@@ -55,16 +71,7 @@ pub fn resample(pcm: Pcm, to_rate: u32) -> Result<Pcm, AudioError> {
     let mut samples = if frames == 0 {
         Vec::new()
     } else {
-        let mut resampler = Fft::<f32>::new_custom(
-            usize::try_from(pcm.rate).map_err(|e| fail(&e))?,
-            usize::try_from(to_rate).map_err(|e| fail(&e))?,
-            CHUNK_FRAMES,
-            SUB_CHUNKS,
-            channels,
-            WindowFunction::BlackmanHarris2,
-            FixedSync::Input,
-        )
-        .map_err(|e| fail(&e))?;
+        let mut resampler = planned(pcm.rate, to_rate, channels)?;
         let input = InterleavedSlice::new(&pcm.samples[..frames * channels], channels, frames)
             .map_err(|e| fail(&e))?;
         resampler

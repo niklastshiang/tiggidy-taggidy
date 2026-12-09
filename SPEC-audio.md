@@ -54,6 +54,9 @@ cut short would agree with.
   *Amended 2026-11-29 (owner, SPEC-lyrics checkpoint, option A): one FFT block of 8192 input frames
   per chunk, so the anti-aliasing cutoff for 16 kHz sits at about 7.96 kHz instead of 7.3 kHz; the
   lost 7.3–8 kHz band changed the alignment of hard-dance songs (`tasks/todo.md`, lyrics-4).*
+  **As a flow** (genre-mood-4, 2026-12-09, `audio::flow::Flow`): the same mix to one channel and the same
+  resampler, fed piece by piece while the song is decoded (`decode_to`), so that a long song is never in memory
+  as a whole. For built songs it gives the samples `resample(to_mono(…))` gives, bit for bit.
 - **Damage:** a packet that fails to decode is skipped and counted (`skipped_packets`); the
   missing time is filled with silence so later timestamps stay right, at most 60 s in a song, holes
   in its timestamps included: how long a packet is says only the file, and a few damaged bytes could

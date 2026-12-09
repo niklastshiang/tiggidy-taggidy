@@ -212,3 +212,118 @@ pub fn two_identities(
         17,
     )
 }
+
+/// An `AttributeProto` holding one integer: name = 1, i = 3, type = 20 (INT = 2).
+fn int_attribute(name: &str, value: u64) -> Vec<u8> {
+    let mut attr = bytes_field(1, name.as_bytes());
+    attr.extend(int_field(3, value));
+    attr.extend(int_field(20, 2));
+    attr
+}
+
+/// An `AttributeProto` holding a list of one integer: name = 1, ints = 8, type = 20 (INTS = 7).
+fn ints_attribute(name: &str, value: u64) -> Vec<u8> {
+    let mut attr = bytes_field(1, name.as_bytes());
+    attr.extend(int_field(8, value));
+    attr.extend(int_field(20, 7));
+    attr
+}
+
+/// `NodeProto` with any attributes.
+fn node_with(op: &str, input: &str, output: &str, attributes: &[Vec<u8>]) -> Vec<u8> {
+    let mut out = bytes_field(1, input.as_bytes());
+    out.extend(bytes_field(2, output.as_bytes()));
+    out.extend(bytes_field(4, op.as_bytes()));
+    for attribute in attributes {
+        out.extend(bytes_field(5, attribute));
+    }
+    out
+}
+
+/// `out = ReduceMean(input, axes = [axis], keepdims = 0)`.
+fn mean_node(input: &str, out: &str, axis: u64) -> Vec<u8> {
+    let attributes = [ints_attribute("axes", axis), int_attribute("keepdims", 0)];
+    node_with("ReduceMean", input, out, &attributes)
+}
+
+/// A stand-in for MAEST: `logits = mean over the rows of input_values`, `[1, rows, bands]` in,
+/// `[1, bands]` out. What comes out shows which rows went in.
+#[must_use]
+pub fn mean_of_rows(rows: i64, bands: i64) -> Vec<u8> {
+    let dims_in = [Dim::Fixed(1), Dim::Fixed(rows), Dim::Fixed(bands)];
+    let dims_out = [Dim::Fixed(1), Dim::Fixed(bands)];
+    model_with(
+        &[mean_node("input_values", "logits", 1)],
+        &[value_info("input_values", FLOAT, &dims_in)],
+        &[value_info("logits", FLOAT, &dims_out)],
+        17,
+    )
+}
+
+/// A stand-in for `EffNet`: `[n, rows, bands]` in; the first output is the mean over each patch's
+/// rows (`[n, bands]`), the second, `embeddings`, the mean over the bands of each of its rows
+/// (`[n, rows]`).
+#[must_use]
+pub fn means_of_patches(rows: i64, bands: i64) -> Vec<u8> {
+    let dims_in = [Dim::Dynamic("n"), Dim::Fixed(rows), Dim::Fixed(bands)];
+    model_with(
+        &[
+            mean_node("melspectrogram", "activations", 1),
+            mean_node("melspectrogram", "embeddings", 2),
+        ],
+        &[value_info("melspectrogram", FLOAT, &dims_in)],
+        &[
+            value_info(
+                "activations",
+                FLOAT,
+                &[Dim::Dynamic("n"), Dim::Fixed(bands)],
+            ),
+            value_info("embeddings", FLOAT, &[Dim::Dynamic("n"), Dim::Fixed(rows)]),
+        ],
+        17,
+    )
+}
+
+/// A stand-in for a mood head: of `embeddings` (`[n, size]`) the two columns from `from` on, as
+/// `[n, 2]` (operator set 9, where `Slice` takes its bounds as attributes).
+#[must_use]
+pub fn two_columns(from: u64) -> Vec<u8> {
+    let attributes = [
+        ints_attribute("axes", 1),
+        ints_attribute("starts", from),
+        ints_attribute("ends", from + 2),
+    ];
+    model_with(
+        &[node_with("Slice", "embeddings", "activations", &attributes)],
+        &[value_info(
+            "embeddings",
+            FLOAT,
+            &[Dim::Dynamic("n"), Dim::Dynamic("size")],
+        )],
+        &[value_info(
+            "activations",
+            FLOAT,
+            &[Dim::Dynamic("n"), Dim::Fixed(2)],
+        )],
+        9,
+    )
+}
+
+/// Every test file that takes this module uses some of its graphs; this uses all of them.
+#[test]
+fn every_graph_is_built() {
+    let dims = [Dim::Dynamic("n"), Dim::Fixed(2)];
+    let graphs = [
+        identity(&dims),
+        binary("Add", &dims),
+        cast_to_int(&dims),
+        identity_named("in", "out", &dims),
+        binary_named("Mul", "a", "b", "c", &dims),
+        unsqueeze_last("in", "out"),
+        two_identities("a", "b", "c", "d", &dims, &dims),
+        mean_of_rows(4, 2),
+        means_of_patches(4, 2),
+        two_columns(1),
+    ];
+    assert!(graphs.iter().all(|graph| !graph.is_empty()));
+}
