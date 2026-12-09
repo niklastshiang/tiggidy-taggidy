@@ -133,6 +133,13 @@ genre-mood-7).
   turns from met to missing is counted and told before it is built.
 - **`library`:** the write's check reads both fields back.
 - **`identify`:** also runs for a song that misses only its genre (3).
+  As built (identify-16, 2026-12-09, `TagsAndCover`): while "Subgenre" is on the bar, a song whose genre the bar
+  reads as missing is searched once, also when its tags and cover are complete; a done one becomes due for it. Nothing
+  is written by that: the identity is remembered for the genre's lookup (pipeline-23). Not found or unsure is
+  remembered too, and asked again by `identify`'s own days; the listening does not wait for them (3). Who can make
+  such a song due: whoever empties its genre or leaves only a top category in it (the owner, another app, an undo);
+  a genre the app wrote ends it. The search waits until the job can fill the genre (`fillable_items` names
+  "Subgenre", from pipeline-23): before that it would be a request for nothing.
 - **`models`:** several groups of files, each with its source, consent and state. "Never download without consent" stays.
 - **`pipeline`:** the steps of 3, 6 and 9; the memory.
 - **`app-shell`:** 10, 12 and 16, and the two items marked "the app fills it". Drawn for the owner first.

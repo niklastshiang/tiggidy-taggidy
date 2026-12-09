@@ -110,7 +110,8 @@ class TagsAndCoverTest {
             albumArtist = null,
             year = year,
             trackNumber = track,
-            genre = null,
+            // A precise genre: a song without one is recognised for it (SPEC-genre-mood 3).
+            genre = "Shoegaze",
             mood = null,
             bpm = null,
             cover = cover,
@@ -162,6 +163,7 @@ class TagsAndCoverTest {
             readDetails = { details },
             readCover = { current },
             emptyFields = { emptyFields },
+            fillable = { fillable },
             pictureOf = { writtenPicture },
             fingerprintOf = { fd ->
                 printed += fd
@@ -171,6 +173,7 @@ class TagsAndCoverTest {
     }
 
     private var emptyFields = BarItem.entries.toList()
+    private var fillable = BarItem.entries.toList()
     private var writtenPicture: Picture? = Picture(1200u, 1200u, 4u)
     private val printed = mutableListOf<Int>()
     private val passedOn = mutableListOf<String?>()
@@ -486,5 +489,101 @@ class TagsAndCoverTest {
         assertEquals(BasicTags(null, null, "LP", 1990u, 3u), (found as ExtrasFound.Write).basic)
         assertNull(found.cover)
         assertEquals(CoverRecalled.Done(null), covers.recall(song.uri, stamp))
+    }
+
+    // ---- recognised for its genre (SPEC-genre-mood 3, identify-16) ----
+
+    @Test
+    fun aSongThatMissesOnlyItsGenreIsRecognisedForIt() {
+        details = complete().copy(genre = null)
+        covers.remember(song.uri, stamp, CoverRecalled.Done(null))
+        searches += SearchResult.Answer(Choice.Match(identity))
+        // Nothing of it is written here: the identity is what the genre's lookup needs.
+        assertEquals(ExtrasFound.Nothing, find())
+        assertEquals(1, searched)
+        assertEquals(Recalled.Found(identity), identities.recall(song.uri, stamp))
+    }
+
+    @Test
+    fun aTopCategoryAloneIsNoGenre() {
+        details = complete().copy(genre = "Electronic")
+        covers.remember(song.uri, stamp, CoverRecalled.Done(null))
+        searches += SearchResult.Answer(Choice.Match(identity))
+        assertEquals(ExtrasFound.Nothing, find())
+        assertEquals(1, searched)
+    }
+
+    @Test
+    fun aSongWithAPreciseGenreIsNotRecognisedForIt() {
+        details = complete().copy(genre = "Electronic; Hardstyle")
+        covers.remember(song.uri, stamp, CoverRecalled.Done(null))
+        assertNull(extras.read(song, stamp, -1))
+    }
+
+    @Test
+    fun withSubgenreOffTheBarNoSongIsRecognisedForItsGenre() {
+        details = complete().copy(genre = null)
+        covers.remember(song.uri, stamp, CoverRecalled.Done(null))
+        bar = bar - BarItem.SUBGENRE
+        assertNull(extras.read(song, stamp, -1))
+    }
+
+    @Test
+    fun whileTheJobCannotFillTheGenreNoSongIsRecognisedForIt() {
+        // Until the genre is wired into the job (pipeline-23) the search would be for nothing.
+        fillable = fillable - BarItem.SUBGENRE
+        details = complete().copy(genre = null)
+        covers.remember(song.uri, stamp, CoverRecalled.Done(null))
+        assertNull(extras.read(song, stamp, -1))
+        coverDone(indexed(TestRows.complete(2).copy(genre = null)))
+        assertTrue(extras.due().isEmpty())
+        bar = setOf(BarItem.SUBGENRE)
+        assertTrue(!extras.wanted())
+    }
+
+    @Test
+    fun aSongRecognisedForItsGenreIsNotAskedAboutAgain() {
+        details = complete().copy(genre = null)
+        covers.remember(song.uri, stamp, CoverRecalled.Done(null))
+        searches += SearchResult.Answer(Choice.Match(identity))
+        find()
+        assertNull(extras.read(song, stamp, -1))
+        assertEquals(1, searched)
+    }
+
+    @Test
+    fun subgenreAloneOnTheBarIsWorkForTheStep() {
+        bar = setOf(BarItem.SUBGENRE)
+        assertTrue(extras.wanted())
+        bar = setOf(BarItem.MOOD, BarItem.BPM)
+        assertTrue(!extras.wanted())
+    }
+
+    @Test
+    fun aDoneSongWithoutAGenreIsDueUntilItWasSearched() {
+        val row = coverDone(indexed(TestRows.complete(2).copy(genre = "Rock")))
+        assertEquals(listOf(row.uri), extras.due())
+        identities.remember(row.uri, row.stamp, Recalled.Found(identity))
+        assertTrue(extras.due().isEmpty())
+    }
+
+    @Test
+    fun aDoneSongWithoutAGenreIsNotDueWhileSubgenreIsOffTheBar() {
+        coverDone(indexed(TestRows.complete(2).copy(genre = null)))
+        bar = bar - BarItem.SUBGENRE
+        assertTrue(extras.due().isEmpty())
+        bar = setOf(BarItem.SUBGENRE)
+        assertEquals(listOf(TestRows.uri(2)), extras.due())
+    }
+
+    @Test
+    fun aGenreTheAppWroteDoesNotMakeTheSongDue() {
+        // Who changes the field: the job's and the service's write, the owner, another app. With a
+        // precise genre in it the song is not due, whoever wrote it.
+        val row = coverDone(indexed(TestRows.complete(2).copy(genre = null)))
+        assertEquals(listOf(row.uri), extras.due())
+        index[row.uri] = row.copy(genre = "Hardstyle", stamp = after)
+        covers.remember(row.uri, after, CoverRecalled.Done(null))
+        assertTrue(extras.due().isEmpty())
     }
 }

@@ -203,7 +203,12 @@ built in.
 - [ ] library-26: the write's check reads both fields back. Size: S
 - [ ] models-6: groups of files, each with its source, consent, state and "Delete"; the genre-mood group from
       `niklastshiang/models` at the release `genre-mood-1` (not the task), each file checked by its hash (10). Size: M
-- [ ] identify-16: a song that misses only its genre is recognised for it (3). Size: S
+- [x] identify-16 (2026-12-09): a song that misses only its genre is recognised for it (3). Size: S
+      Done: `TagsAndCover` asks `Identifier` once for a song whose genre the bar reads as missing (`checkBar`, the
+      one rule) while "Subgenre" is on the bar and the job can fill it (`fillable_items`); done songs become
+      due for it; nothing is written. 10 tests, 8 red first; not red: a song with a precise genre, and
+      Subgenre off the bar. Asleep until pipeline-23 adds "Subgenre" to `fillable_items`: without that gate
+      the job opened every song for a genre it cannot write (`SettingsTest` caught it in the task check).
 
 ### Phase 6: the wiring
 - [ ] genre-mood-8: the memory in `genre_mood`: per stamp, the source, why there is none; Retry and a changed

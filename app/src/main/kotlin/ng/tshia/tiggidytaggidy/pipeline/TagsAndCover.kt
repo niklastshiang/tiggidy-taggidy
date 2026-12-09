@@ -6,11 +6,14 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.IdentifyException
 import ng.tshia.tiggidytaggidy.core.Identity
+import ng.tshia.tiggidytaggidy.core.ItemState
 import ng.tshia.tiggidytaggidy.core.Picture
 import ng.tshia.tiggidytaggidy.core.SongDetails
 import ng.tshia.tiggidytaggidy.core.TagsException
+import ng.tshia.tiggidytaggidy.core.checkBar
 import ng.tshia.tiggidytaggidy.core.emptyBasicFields
 import ng.tshia.tiggidytaggidy.core.fillEmpty
+import ng.tshia.tiggidytaggidy.core.fillableItems
 import ng.tshia.tiggidytaggidy.core.fingerprint
 import ng.tshia.tiggidytaggidy.core.isGood
 import ng.tshia.tiggidytaggidy.core.readCoverToReplace
@@ -34,10 +37,12 @@ import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
  * worked on for the items of the [bar] that are theirs, the basic tags only where the file's field
  * is empty, the cover while its memory asks for it. `Identifier` is asked when a basic tag is
  * missing or the cover is to be worked on, then `Coverer` with what it found and the album's other
- * songs ([albumSongs]). After the song's write the memories go along with the file ([written]), and
- * the album's songs without a good cover are worked on again in the run, their cover memory
- * forgotten ([requeue]; a deliberate step, not a reaction to a stamp, rule 4). [indexed] gives a
- * song's row in the index, [allIndexed] every row, [minSide] the owner's step.
+ * songs ([albumSongs]). A song that misses only its genre, while "Subgenre" is on the bar, is
+ * recognised too, once: nothing of it is written here, the identity is what the genre's lookup
+ * needs (SPEC-genre-mood 3). After the song's write the memories go along with the file
+ * ([written]), and the album's songs without a good cover are worked on again in the run, their
+ * cover memory forgotten ([requeue]; a deliberate step, not a reaction to a stamp, rule 4).
+ * [indexed] gives a song's row in the index, [allIndexed] every row, [minSide] the owner's step.
  */
 class TagsAndCover(
     private val identifier: Identifier,
@@ -57,9 +62,18 @@ class TagsAndCover(
     private val emptyFields: (Int) -> List<BarItem> = ::emptyFieldsOrNone,
     private val pictureOf: (ByteArray) -> Picture? = Pictures::facts,
     private val fingerprintOf: (Int) -> String? = ::fingerprintOrNull,
+    /** What the job can fill (`fillable_items`): a genre it cannot write is not searched for. */
+    private val fillable: () -> List<BarItem> = ::fillableItems,
 ) : SongExtras {
 
-    override fun wanted(): Boolean = bar().any { it in BASIC || it == BarItem.COVER }
+    override fun wanted(): Boolean =
+        bar().let { items ->
+            items.any { it in BASIC || it == BarItem.COVER } || genreWanted(items)
+        }
+
+    /** Whether songs are recognised for their genre: it is on the bar and the job can fill it. */
+    private fun genreWanted(items: Set<BarItem>): Boolean =
+        BarItem.SUBGENRE in items && BarItem.SUBGENRE in fillable()
 
     /**
      * The songs with work that is due, by their rows in the index and what is remembered for them
@@ -69,11 +83,14 @@ class TagsAndCover(
         val items = bar()
         val basicItems = BASIC.filter { it in items }
         val coverWanted = BarItem.COVER in items
-        if (basicItems.isEmpty() && !coverWanted) return emptyList()
+        val genreWanted = genreWanted(items)
+        if (basicItems.isEmpty() && !coverWanted && !genreWanted) return emptyList()
         return allIndexed()
             .filter { row ->
+                val details = row.toDetails()
                 (coverWanted && coverer.wantsWork(row.uri, row.stamp)) ||
-                    (missing(row.toDetails(), basicItems).isNotEmpty() &&
+                    ((missing(details, basicItems).isNotEmpty() ||
+                        (genreWanted && missesGenre(details))) &&
                         identifier.wantsSearch(row.uri, row.stamp))
             }
             .map { it.uri }
@@ -83,12 +100,16 @@ class TagsAndCover(
         val items = bar()
         val basicItems = BASIC.filter { it in items }
         val coverWanted = BarItem.COVER in items
-        if (basicItems.isEmpty() && !coverWanted) return null
+        val genreWanted = genreWanted(items)
+        if (basicItems.isEmpty() && !coverWanted && !genreWanted) return null
         if (names != null) forgetNameMisses(identities, covers, song.uri, stamp)
         val details = readDetails(fd).named(names)
         val missing = missing(details, basicItems)
         val coverWork = coverWanted && coverer.wantsWork(song.uri, stamp)
-        if (missing.isEmpty() && !coverWork) return null
+        // For its genre alone a song is searched once, not in every run.
+        val genreWork =
+            genreWanted && missesGenre(details) && identifier.wantsSearch(song.uri, stamp)
+        if (missing.isEmpty() && !coverWork && !genreWork) return null
         // A value that cannot be read (a record's "A1", "02.05.1999") is missing for the bar, but
         // the write leaves it alone: it is not asked for, or the check would miss it.
         val toFill = if (missing.isEmpty()) missing else missing intersect emptyFields(fd).toSet()
@@ -217,6 +238,11 @@ class TagsAndCover(
 
         fun missing(details: SongDetails, items: List<BarItem>): Set<BarItem> =
             items.filterNot { filled(details, it) }.toSet()
+
+        /** Whether the file has no genre more precise than a top category, as the bar reads it. */
+        fun missesGenre(details: SongDetails): Boolean =
+            checkBar(details, false, listOf(BarItem.SUBGENRE), 0u).items.single().state ==
+                ItemState.MISSING
 
         fun filled(details: SongDetails, item: BarItem): Boolean =
             when (item) {
