@@ -90,9 +90,39 @@ A song of 4 minutes, four threads, the network only (no decoding, no mel bands),
 - The server answered about one request in four that evening, so the app cannot download from it.
 - The copies measured are the originals byte for byte: EffNet and the five moods. The
   originals' descriptions confirm the order of the answers for four moods; that of "party" was not fetched.
+  *2026-12-09:* it gives `non_party, party` (`niklastshiang/models`, `genre-mood/`): the answer is the second column,
+  as `listen.py` reads it.
 
 ## Open
 
 - MAEST's 788 MB inside the app, beside the rest of the job: measured only as a program over USB.
 - The mel bands were Essentia's own; the app needs them in Rust, checked against these.
 - How Symfonium reads several genres and moods.
+
+## More moods: the Jamendo head (prepared on 2026-12-09, not run yet)
+
+The owner asked for more moods than five and chose a spike first (SPEC-genre-mood, "Open: more moods"). `jamendo.py`
+puts the MTG-Jamendo mood/theme head on Discogs-EffNet beside the five: one multi-label head, 56 classes, 2,739,322 B,
+SHA-256 `7d6270ac…99ef10ff`; its inputs are EffNet's 1280 embeddings of each patch, its outputs 56 activations from
+0 to 1. Its own description gives PR-AUC 0.14 and ROC-AUC 0.76 on its test set.
+
+- **The classes that are moods:** 30 of the 56 (`MOODS` in `jamendo.py`); themes and uses (advertising, christmas,
+  film, trailer, …), tempo and form are left out. Claude's choice, for the owner.
+- **The threshold:** each class's 90th percentile over the 800 others, so that it is said of about one song in ten;
+  the best class over its threshold always, two more when they reach theirs, as rule 6.
+- **The page:** 40 songs, the 30 of round 1 and 10 more of the sample; for each the five's answer and the head's, as X
+  and Y in a random order; the owner taps every word that does not fit.
+
+Tried on 2026-12-09 on made-up songs with the real head (60 songs, random embeddings): it loads, the 30 classes are
+all among its 56, the page and the count work. No song of the owner's has been heard by it yet.
+
+**To run on the PC**, in `spikes/genre-mood` with the first spike's `work/`, `models/` and environment:
+
+```sh
+H=https://essentia.upf.edu/models/classification-heads/mtg_jamendo_moodtheme/mtg_jamendo_moodtheme-discogs-effnet-1
+curl -fO "$H.onnx" -fO "$H.json" --output-dir models
+python3 jamendo.py listen && python3 jamendo.py listen new   # about 25 minutes, four processes
+python3 jamendo.py spread
+python3 jamendo.py page                                      # work/jamendo-urteil.html, for the owner
+python3 jamendo.py verdict "Falsch: …"                       # the owner's line
+```

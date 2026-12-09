@@ -48,6 +48,10 @@ built in.
       with an untimed line in its lyrics (SPEC-untimed-lines, testing); the owner reads them in Symfonium. If it
       lists "Electronic; Hardstyle" as one genre, rule 7 goes back to the owner before tags-25. **Needs the
       owner.** Size: S
+- [ ] genre-mood-9: the Jamendo spike (SPEC-genre-mood, "Open: more moods"; owner, 2026-12-09): the 56-class head
+      over the first spike's songs, the classes that are moods, a threshold each, its answer beside the five moods'
+      on a page for the owner; `spikes/genre-mood/RESULTS.md`. **Needs the owner's PC** (the music and the first
+      spike's `work/`). The moods are wired (pipeline-23, app-shell-60) only after the owner's decision. Size: M
 
 ### Phase 1: the dots (SPEC-cover 12)
 - [ ] app-shell-57: the magnifier, the moving loading shape (still with animations removed), one dot per cover,
@@ -154,7 +158,8 @@ built in.
 
 ## Open Questions
 
-Nothing about the specs is open. Waiting for the owner, in this order: the drawings (app-shell-56), the name table
-and the count (genre-mood-1), the Symfonium files (genre-mood-2). The owner's music is needed for genre-mood-1,
+Open in the spec: more moods, after the Jamendo spike (genre-mood-9, owner, 2026-12-09). Waiting for the owner, in
+this order: the drawings (app-shell-56), the name table and the count (genre-mood-1), the Symfonium files
+(genre-mood-2), the Jamendo spike's page (genre-mood-9). The owner's music is needed for genre-mood-1,
 identify-14 and the last checkpoint; the spike's songs for genre-mood-5; the Pixel 6 for genre-mood-6 and the
 last checkpoint.

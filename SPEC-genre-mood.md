@@ -171,8 +171,24 @@ pub fn write_mood(fd: i32, moods: &[String]) -> Result<(), TagsError>;
 
 ## Out of Scope (Deferred)
 
-Editing genre or mood by hand; more moods than five; the artist's genre where the model is unsure (it looked better there,
-on 28 songs); genres for Opus by listening; genre as a filter in the app.
+Editing genre or mood by hand; more moods than five, unless the Jamendo spike says otherwise (below); the artist's
+genre where the model is unsure (it looked better there, on 28 songs); genres for Opus by listening; genre as a filter
+in the app.
+
+## Open: more moods, the Jamendo spike
+
+The owner asked on 2026-12-09 whether there are more moods than five ("Essentia kann deutlich mehr") and chose a spike
+first ("Jamendo-Spike"). On top of EffNet, which the app runs anyway, the MTG offers `mtg_jamendo_moodtheme-discogs-effnet-1`
+(read on 2026-12-09 from its description beside the file): one multi-label head of 2.7 MB with 56 classes, trained on
+18,486 songs of the MTG-Jamendo set, its own test figures PR-AUC 0.14 and ROC-AUC 0.76; many of its classes are themes
+or uses ("advertising", "trailer", "christmas"), not moods. Besides it, `mood_acoustic`, `mood_electronic` and
+`danceability`, two classes each. Models on other backbones (MIREX's five clusters, arousal and valence) would need a
+second network and are not tried.
+
+The spike (`spikes/genre-mood`, `jamendo.py`, task genre-mood-9) runs the head over the first spike's songs, keeps the
+classes that are moods, sets a threshold per class as rule 6 does, and puts its answer beside the five moods' for the
+owner to judge. Rule 6, the five moods in the app's texts and the Out of Scope above change only after the owner's
+decision on its numbers; nothing of the mood is wired before it (pipeline-23 waits).
 
 ## Decision 1: where the models come from
 
