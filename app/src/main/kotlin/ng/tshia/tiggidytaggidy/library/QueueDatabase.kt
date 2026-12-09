@@ -18,7 +18,9 @@ import android.database.sqlite.SQLiteOpenHelper
  * version 12 (app-shell-48) the `explicit` column of `song_index`, version 13 (tempo-3) the `tempo`
  * table: what was measured per song and file, and the value the owner chose, version 14 (cover-5,
  * -6) no column: it forgets the songs not found, recognised without a release or left without a
- * cover, which are now searched and given a cover in another way.
+ * cover, which are now searched and given a cover in another way, version 15 (library-24) the
+ * `genre_mood` table: the genres and moods found per song and file, and the `names_kept` table: the
+ * title and artist the owner kept against a suggestion.
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -54,6 +56,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         createIdentity(db)
         createCover(db)
         createTempo(db)
+        createGenreMood(db)
+        createNamesKept(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -96,6 +100,52 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
             )
             db.execSQL("DELETE FROM cover WHERE outcome = 'none_found'")
         }
+        if (oldVersion < 15) {
+            createGenreMood(db)
+            createNamesKept(db)
+        }
+    }
+
+    /**
+     * What `genre-mood` found per song, for the file as it was (SPEC-genre-mood rule 11): the
+     * genres and the moods, each list joined by "; " as in the file, with the genres' source
+     * (`musicbrainz`, `heard`); an outcome says whether a list was asked for yet and, without one,
+     * why there is none.
+     */
+    private fun createGenreMood(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE genre_mood (
+                uri TEXT PRIMARY KEY,
+                size INTEGER NOT NULL,
+                date_modified INTEGER NOT NULL,
+                generation_modified INTEGER NOT NULL,
+                genre_outcome TEXT NOT NULL,
+                genres TEXT,
+                genre_source TEXT,
+                mood_outcome TEXT NOT NULL,
+                moods TEXT
+            )
+            """
+                .trimIndent(),
+        )
+    }
+
+    /**
+     * The title and artist the owner kept for a song against a suggestion (SPEC-names rule 8): the
+     * answer holds while the song has exactly these two.
+     */
+    private fun createNamesKept(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE names_kept (
+                uri TEXT PRIMARY KEY,
+                title TEXT NOT NULL,
+                artist TEXT NOT NULL
+            )
+            """
+                .trimIndent(),
+        )
     }
 
     /**
@@ -305,7 +355,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 14
+        private const val VERSION = 15
 
         @Volatile private var shared: QueueDatabase? = null
 

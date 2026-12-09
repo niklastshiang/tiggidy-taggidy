@@ -76,7 +76,9 @@ built in.
       lyrics, "Take back change" byte for byte
 
 ### Phase 3: the names
-- [ ] library-24: `QueueDatabase` 14 → 15 with songs in it: `genre_mood` and the kept names. Size: S
+- [x] library-24 (2026-12-09): `QueueDatabase` 14 → 15 with songs in it: `genre_mood` (the stamp, an outcome
+      and a list each for genres and moods, the genres' source) and the kept names (`names_kept`: title and
+      artist per song). An upgraded database has the same columns as a new one (tested). Size: S
 - [ ] identify-13: `clean_names`: the junk words, the artist at the front, " - Topic"; never empty, twice is once
       (SPEC-names 1–4). A table of titles that change and a longer one of titles that must not. Size: M
 - [ ] identify-14: the 1,744 titles of the owner's PC through `clean_names`: every change read; none of the good

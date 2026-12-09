@@ -169,6 +169,8 @@ class TempoMemoryTest {
     fun theUpgradeFromVersionTwelveKeepsTheSongsAndAddsTheTable() {
         CoverMemory(db).remember(uri(1), stamp, CoverRecalled.KeptByOwner)
         db.writableDatabase.execSQL("DROP TABLE tempo")
+        db.writableDatabase.execSQL("DROP TABLE genre_mood")
+        db.writableDatabase.execSQL("DROP TABLE names_kept")
         db.writableDatabase.version = 12
         db.close()
         db = QueueDatabase(context, name)

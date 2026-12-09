@@ -122,6 +122,8 @@ class IdentityMemoryTest {
         db.writableDatabase.execSQL("DROP TABLE cover")
         db.writableDatabase.execSQL("ALTER TABLE song_index DROP COLUMN explicit")
         db.writableDatabase.execSQL("DROP TABLE tempo")
+        db.writableDatabase.execSQL("DROP TABLE genre_mood")
+        db.writableDatabase.execSQL("DROP TABLE names_kept")
         db.writableDatabase.version = 10
         db.close()
         db = QueueDatabase(context, name)
@@ -148,6 +150,8 @@ class IdentityMemoryTest {
         // Recognised with a release the archive has no cover of: the others are looked for now.
         memory.remember(uri(5), stamp, Recalled.Found(identity))
         covers.remember(uri(5), stamp, CoverRecalled.NoneFound(1u, 20_000))
+        db.writableDatabase.execSQL("DROP TABLE genre_mood")
+        db.writableDatabase.execSQL("DROP TABLE names_kept")
         db.writableDatabase.version = 13
         db.close()
         db = QueueDatabase(context, name)
