@@ -42,9 +42,18 @@ built in.
       "<n> songs may have a wrong name", the settings' and the setup's genre-mood models (consent with size and
       licence, progress, "Delete"), the notice after the update. The dots are drawn already
       (`docs/drawings/release5/cover-dots.png`). Size: M
-- [ ] genre-mood-1: the name table proposed from the spike's `choose.py` and `known.py` with the genres of the
+- [x] genre-mood-1 (2026-12-09, proposed; **the owner's yes is open**, and genre-mood-7 and tags-24 wait for it):
+      the name table proposed from the spike's `choose.py` and `known.py` with the genres of the
       owner's music, and the count of the owner's songs the new top categories turn from met to missing (tags
       delta); both to the owner. **Needs the owner's music.** Size: M
+      Done: `spikes/genre-mood/NAMES.md`, written by `names.py` from the model's 400 styles, MusicBrainz's list
+      of 2,229 genres (fetched on 2026-12-09, `musicbrainz-genres.txt`) and the genre fields of the 1,744 songs
+      on the PC. Of the 400 styles 348 become a genre (328 names, one spelling each; 51 of them spelt otherwise
+      than the model does, 32 kept though MusicBrainz lacks them), 9 are a top category, 43 are none. 69
+      genres of the owner's music that MusicBrainz has and the model has not are added. **The count:** 1,441
+      songs meet "Subgenre" today; the seven new top categories turn 9 of them to missing, the German and
+      Russian names one more. Claude's proposals in it, each marked: the German and Russian names, the renames
+      that join two styles, Ambient as a genre from MusicBrainz too.
 - [ ] genre-mood-2: files for Symfonium: one per format with three genres and two moods joined by "; ", and one
       with an untimed line in its lyrics (SPEC-untimed-lines, testing); the owner reads them in Symfonium. If it
       lists "Electronic; Hardstyle" as one genre, rule 7 goes back to the owner before tags-25. **Needs the
