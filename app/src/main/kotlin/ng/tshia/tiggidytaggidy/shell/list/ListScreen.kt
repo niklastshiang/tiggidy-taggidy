@@ -92,6 +92,7 @@ fun ListScreen(
     search: ListSearch = remember { ListSearch() },
     onToggleGroup: (GroupId) -> Unit = {},
     onOrder: (ListOrder) -> Unit = {},
+    onToggleNames: () -> Unit = {},
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
     var syncing by remember { mutableStateOf(false) }
@@ -118,6 +119,12 @@ fun ListScreen(
     }
     explained?.let { MarksDialog(it.title, it.marks) { explained = null } }
     Column(modifier.fillMaxSize()) {
+        // The line's filter: only the songs that may have a wrong name (SPEC-names 9).
+        if (state.wrongNamed != null) {
+            BackHandler(enabled = onTop, onBack = onToggleNames)
+            WrongNamed(state.wrongNamed, thumbnails, onOpenSong, { explained = it }, onToggleNames)
+            return@Column
+        }
         var opening by remember { mutableStateOf(false) }
         val field = search.input
         if (field == null) {
@@ -168,6 +175,7 @@ fun ListScreen(
                         state.storageShort,
                         state.lastRunResult != null,
                         state.ownersNote != null,
+                        state.wrongNames > 0,
                         state.emptyReason != null,
                         state.progress != null,
                     )
@@ -212,6 +220,7 @@ fun ListScreen(
                         if (state.storageShort) StorageShortNotice()
                         state.lastRunResult?.let { result -> LastRunLine(result) }
                         state.ownersNote?.let { note -> OwnersLine(note) }
+                        if (state.wrongNames > 0) NamesLine(state.wrongNames, onToggleNames)
                         state.emptyReason?.let { reason -> EmptyText(reason) }
                         state.progress?.let { card -> ProgressCard(card, onCancel) }
                     }

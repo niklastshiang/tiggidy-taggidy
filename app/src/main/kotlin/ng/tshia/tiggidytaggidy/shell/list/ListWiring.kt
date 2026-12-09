@@ -9,6 +9,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import ng.tshia.tiggidytaggidy.identify.IdentityMemory
+import ng.tshia.tiggidytaggidy.identify.NamesKept
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.storageShort
@@ -18,6 +20,7 @@ import ng.tshia.tiggidytaggidy.pipeline.AlignmentService
 import ng.tshia.tiggidytaggidy.pipeline.ManualSync
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.undoFollow
+import ng.tshia.tiggidytaggidy.shell.WrongNames
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
 import ng.tshia.tiggidytaggidy.shell.index.thumbnailFolder
@@ -65,6 +68,9 @@ fun listController(
                 toCheck = { memory.checks(settings.workOnExisting).size },
                 storageShort = short::isShort,
                 lastRunSongs = taker::songsOfLastRun,
+                wrongNames =
+                    WrongNames(IdentityMemory(database)::suggesting, NamesKept(database)::isKept)::
+                        of,
             ),
         builder =
             ListStateBuilder(memory::recall, takenBack = memory::isTakenBack, folds = processFolds),

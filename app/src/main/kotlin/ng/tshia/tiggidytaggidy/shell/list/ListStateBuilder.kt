@@ -44,6 +44,10 @@ data class ListInput(
     /** The first build since the list came to the front: complete groups fold now. */
     val cameToFront: Boolean = false,
     val order: ListOrder = ListOrder.TIME,
+    /** The songs that may have a wrong name (SPEC-names 9). */
+    val wrongNames: Set<Uri> = emptySet(),
+    /** The line's filter is on: only those songs are shown. */
+    val onlyWrongNames: Boolean = false,
 )
 
 /**
@@ -117,6 +121,7 @@ class ListStateBuilder(
         val listed = checked.filter { !input.onlyMissing || !it.second.meets }
         val byName = if (input.order == ListOrder.NAME) alphabetical(listed) { it.first } else null
 
+        val wrong = checked.filter { it.first.uri in input.wrongNames }
         val summary =
             ExistingSummary(
                 existing.size,
@@ -140,6 +145,12 @@ class ListStateBuilder(
             storageShort = input.storageShort,
             lastRunSongs = input.lastRunSongs,
             lastRunResult = input.lastRunResult,
+            wrongNames = wrong.size,
+            // Without such a song there is nothing to filter: the list is the usual one.
+            wrongNamed =
+                wrong
+                    .takeIf { input.onlyWrongNames && it.isNotEmpty() }
+                    ?.map { rows.getValue(it.first.uri) },
             songs =
                 (byName?.map { it.second } ?: listed).map { (song, _) ->
                     ListedSong(rows.getValue(song.uri), searchedText(song))

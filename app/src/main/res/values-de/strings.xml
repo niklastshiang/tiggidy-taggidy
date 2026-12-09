@@ -394,6 +394,13 @@
     <string name="owners_change_bpm">BPM geändert</string>
     <string name="bpm_change_not">%1$s: Die BPM konnten nicht geschrieben werden: %2$s</string>
     <string name="owners_change_name">Name geändert</string>
+    <plurals name="list_wrong_names">
+        <item quantity="one">%1$d Song hat vielleicht einen falschen Namen</item>
+        <item quantity="other">%1$d Songs haben vielleicht einen falschen Namen</item>
+    </plurals>
+    <string name="list_wrong_names_title">Vielleicht falscher Name</string>
+    <string name="list_wrong_names_text">Öffne einen Song, um den Namen zu übernehmen oder zu behalten.</string>
+    <string name="list_wrong_names_close">Filter schließen</string>
     <string name="name_change_not">%1$s: Der Name konnte nicht geschrieben werden: %2$s</string>
     <string name="song_name_kicker">Name prüfen</string>
     <string name="song_name_question">Ist das „%1$s“ von %2$s?</string>

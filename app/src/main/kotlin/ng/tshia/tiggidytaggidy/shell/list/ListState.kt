@@ -110,6 +110,10 @@ data class ListState(
      * while it is by time. In A–Z there are no groups by time.
      */
     val letters: List<LetterGroup>? = null,
+    /** How many songs may have a wrong name; 0: the line is not shown (SPEC-names 9). */
+    val wrongNames: Int = 0,
+    /** Those songs, newest first, while the line's filter is on; null: the list as usual. */
+    val wrongNamed: List<SongRow>? = null,
 ) {
     /** The order the list is in. */
     val order: ListOrder

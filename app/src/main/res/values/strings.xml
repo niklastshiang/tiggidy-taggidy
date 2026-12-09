@@ -401,6 +401,13 @@
     <string name="owners_change_bpm">BPM changed</string>
     <string name="bpm_change_not">%1$s: the BPM could not be written: %2$s</string>
     <string name="owners_change_name">name changed</string>
+    <plurals name="list_wrong_names">
+        <item quantity="one">%1$d song may have a wrong name</item>
+        <item quantity="other">%1$d songs may have a wrong name</item>
+    </plurals>
+    <string name="list_wrong_names_title">May have a wrong name</string>
+    <string name="list_wrong_names_text">Open a song to use the other name or keep its own.</string>
+    <string name="list_wrong_names_close">Close the filter</string>
     <string name="name_change_not">%1$s: the name could not be written: %2$s</string>
     <string name="song_name_kicker">Check the name</string>
     <string name="song_name_question">Is this “%1$s” by %2$s?</string>

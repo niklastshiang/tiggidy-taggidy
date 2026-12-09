@@ -86,6 +86,14 @@ and its first duty is to leave good titles alone.
      (10), and only then is the song queued again and a run started; with nothing forgotten no work starts.
 9. **The list** has one line above it, "<n> songs may have a wrong name", which shows these songs; without it nobody would find
    the cards. No notification.
+   As built (app-shell-59, 2026-12-09; drawing `release5/List.dc.html`; `NamesLine`, `WrongNames`):
+   - The line stands under the notices, in both orders of the list, as long as one song has a card to show. It
+     counts the songs `identify` remembers a name for, whose file is still the one it was remembered for, whose own
+     name the owner did not keep and which the app can write: the same rule as the card's (`suggestionFor`).
+   - A tap shows only these songs, new and existing together, newest first, under "May have a wrong name" with a
+     button that closes the filter; Back closes it too. The filter "only songs that miss something" does not count
+     there. When the last such song is settled the filter closes by itself and stays closed.
+   - The search and the order's switch are not shown while the filter is on.
 10. **What follows a new name:** "nothing found" of the lyrics, "not recognised" and "no cover found" are forgotten for that song,
     so the next run asks with the new name. This is the one place where the app's own write starts work, on purpose: for
     1 to 3 and for "Use". Everything found before goes along to the new stamp. It cannot run in a circle: the cleaned name

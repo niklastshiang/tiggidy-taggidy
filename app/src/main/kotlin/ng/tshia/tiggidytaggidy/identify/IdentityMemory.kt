@@ -9,6 +9,7 @@ import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.SongClues
 import ng.tshia.tiggidytaggidy.core.Suggestion
 import ng.tshia.tiggidytaggidy.core.SuggestionKind
+import ng.tshia.tiggidytaggidy.core.Via
 import ng.tshia.tiggidytaggidy.core.identityFromJson
 import ng.tshia.tiggidytaggidy.core.identityToJson
 import ng.tshia.tiggidytaggidy.core.suggestHeard
@@ -101,6 +102,31 @@ class IdentityMemory(private val db: QueueDatabase) {
             arrayOf(uri.toString()) + before.args(),
         )
     }
+
+    /**
+     * The songs that may have a name to suggest (SPEC-names 9), each with the file it is remembered
+     * for: those not found that have a suggestion, and those recognised by their sound alone.
+     */
+    fun suggesting(): Map<Uri, Pair<FileStamp, Recalled>> =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT outcome, identity, misses, last_day, uri, size, date_modified, " +
+                    "generation_modified FROM $TABLE " +
+                    "WHERE outcome = ? OR (outcome = ? AND identity IS NOT NULL)",
+                arrayOf(FOUND, NOT_FOUND),
+            )
+            .use { rows ->
+                buildMap {
+                    while (rows.moveToNext()) {
+                        val recalled = rows.toRecalled()
+                        val heard = (recalled as? Recalled.Found)?.identity?.via == Via.FINGERPRINT
+                        if (heard || (recalled as? Recalled.NotFound)?.suggestion != null) {
+                            val stamp = FileStamp(rows.getLong(5), rows.getLong(6), rows.getLong(7))
+                            put(Uri.parse(rows.getString(4)), stamp to recalled)
+                        }
+                    }
+                }
+            }
 
     /** Forgets [uri] (Retry): the next run identifies the song anew. */
     fun forget(uri: Uri) {

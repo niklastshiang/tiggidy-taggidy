@@ -122,7 +122,10 @@ built in.
       forgetting of 10 is one function now, used by the job and by "Use" (`forgetNameMisses`). Not looked at on
       a device yet: that is the checkpoint. For the owner there: the wording of the two other reasons and of the
       list's "name changed" (SPEC-names 8, as built). Size: M
-- [ ] app-shell-59: the list's line and the songs it shows (9, 13). Size: S
+- [x] app-shell-59 (2026-12-09): the list's line and the songs it shows (9, 13). 12 tests (`ListNamesTest` 5,
+      `NameSuggestionTest` 3, the builder +2, the controller +2, `IdentityMemoryTest` +1). The card and the line
+      ask one rule (`suggestionFor`). Found on the way, not changed: the list reads every recognised song's
+      identity on each build to find those heard by their sound; not timed on the phone yet. Size: S
 
 ### Checkpoint: the names
 - [ ] `scripts/check.sh task` green; on the emulator: "Artist - Title (Official Video)" becomes "Title" without a

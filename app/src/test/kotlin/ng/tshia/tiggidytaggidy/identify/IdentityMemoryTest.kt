@@ -188,4 +188,21 @@ class IdentityMemoryTest {
         memory.remember(uri(1), stamp, Recalled.NotFound(2u, 20_007))
         assertEquals(Recalled.NotFound(2u, 20_007), memory.recall(uri(1), stamp))
     }
+
+    @Test
+    fun theSongsThatMayHaveANameToSuggestAreListedWithTheirFile() {
+        val suggested = Recalled.NotFound(1u, 20_000, Suggestion("S", "B", SuggestionKind.SWAPPED))
+        val heard = Recalled.Found(identity.copy(via = Via.FINGERPRINT))
+        memory.remember(uri(1), stamp, suggested)
+        memory.remember(uri(2), written, heard)
+        // Nothing to suggest: found by its tags, not found without a suggestion, not sure.
+        memory.remember(uri(3), stamp, Recalled.Found(identity.copy(via = Via.TEXT)))
+        memory.remember(uri(4), stamp, Recalled.Found(identity.copy(via = Via.BOTH)))
+        memory.remember(uri(5), stamp, Recalled.NotFound(1u, 20_000))
+        memory.remember(uri(6), stamp, Recalled.Unsure("two fit"))
+        assertEquals(
+            mapOf(uri(1) to (stamp to suggested), uri(2) to (written to heard)),
+            memory.suggesting(),
+        )
+    }
 }

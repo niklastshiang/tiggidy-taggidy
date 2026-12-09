@@ -51,6 +51,7 @@ class ListControllerTest {
     private var scans = 0
     private var short = false
     private var lastRunSongs = 0
+    private var wrong = emptySet<Uri>()
     private var cancels = 0
     private var syncs = 0
     private val refusals = mutableListOf<SetupStep>()
@@ -71,6 +72,7 @@ class ListControllerTest {
                     steps = { steps },
                     storageShort = { short },
                     lastRunSongs = { lastRunSongs },
+                    wrongNames = { all -> wrong intersect all.map { it.uri }.toSet() },
                 ),
             builder = ListStateBuilder({ _, _ -> Memory.New }),
             fold = fold,
@@ -322,5 +324,34 @@ class ListControllerTest {
         assertEquals(3, controller.state.value!!.letters!!.sumOf { it.rows.size })
         controller.setOrder(ListOrder.TIME)
         assertNull(controller.state.value!!.letters)
+    }
+
+    // ---- the songs that may have a wrong name (SPEC-names 9) ----
+
+    @Test
+    fun theLinesFilterShowsTheSongsAndIsClosedAgain() {
+        wrong = setOf(TestRows.uri(2), TestRows.uri(3))
+        controller.reload()
+        assertEquals(2, controller.state.value!!.wrongNames)
+        assertNull(controller.state.value!!.wrongNamed)
+        controller.toggleNames()
+        assertEquals(2, controller.state.value!!.wrongNamed!!.size)
+        controller.toggleNames()
+        assertNull(controller.state.value!!.wrongNamed)
+    }
+
+    @Test
+    fun whenTheLastSuchSongIsSettledTheFilterClosesAndStaysClosed() {
+        wrong = setOf(TestRows.uri(2))
+        controller.toggleNames()
+        assertEquals(1, controller.state.value!!.wrongNamed!!.size)
+        wrong = emptySet()
+        runs.tryEmit(Unit)
+        assertNull(controller.state.value!!.wrongNamed)
+        // A song found later does not bring the filter back by itself.
+        wrong = setOf(TestRows.uri(3))
+        runs.tryEmit(Unit)
+        assertEquals(1, controller.state.value!!.wrongNames)
+        assertNull(controller.state.value!!.wrongNamed)
     }
 }

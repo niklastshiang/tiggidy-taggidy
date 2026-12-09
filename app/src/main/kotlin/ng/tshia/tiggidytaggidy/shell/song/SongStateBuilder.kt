@@ -5,13 +5,10 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.Memory
-import ng.tshia.tiggidytaggidy.core.SongClues
-import ng.tshia.tiggidytaggidy.core.Suggestion
 import ng.tshia.tiggidytaggidy.core.Via
 import ng.tshia.tiggidytaggidy.core.qualityVerdict
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.identify.Recalled
-import ng.tshia.tiggidytaggidy.identify.suggestion
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Song
@@ -22,6 +19,7 @@ import ng.tshia.tiggidytaggidy.shell.cleanup.songToClean
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.lyricsLine
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import ng.tshia.tiggidytaggidy.shell.suggestionFor
 import ng.tshia.tiggidytaggidy.tempo.TempoRecalled
 
 /**
@@ -129,18 +127,8 @@ class SongStateBuilder(
             writable = row.file.codec != Codec.OTHER,
             toClean = songToClean(row),
             tempo = tempoView(row.bpm, tempo(row.uri, row.stamp)),
-            suggestion = suggestion(row, recalled),
+            suggestion = suggestionFor(row, recalled, kept),
         )
-    }
-
-    /** The name to offer instead of the song's own, unless the owner kept that one. */
-    private fun suggestion(row: IndexedSong, recalled: Recalled): Suggestion? {
-        // A file the app cannot write cannot take the name.
-        if (row.file.codec == Codec.OTHER) return null
-        val clues = SongClues(row.title, row.artist, row.album, row.durationMs, row.displayName)
-        return recalled.suggestion(clues)?.takeUnless {
-            kept(row.uri, row.title.orEmpty(), row.artist.orEmpty())
-        }
     }
 
     private fun facts(row: IndexedSong, recalled: Recalled): List<SongFact> {

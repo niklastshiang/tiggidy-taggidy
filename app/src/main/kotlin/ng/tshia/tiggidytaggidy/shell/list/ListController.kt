@@ -44,6 +44,8 @@ class ListSources(
     val storageShort: () -> Boolean = { false },
     /** How many songs the last run's undo would take back; 0 by default. */
     val lastRunSongs: () -> Int = { 0 },
+    /** Which of the songs may have a wrong name (SPEC-names 9); none by default. */
+    val wrongNames: (List<IndexedSong>) -> Set<Uri> = { emptySet() },
 )
 
 /**
@@ -83,6 +85,7 @@ class ListController(
     }
 
     private val onlyMissing = MutableStateFlow(false)
+    private val onlyWrongNames = MutableStateFlow(false)
     /** The next build is the first since the list came to the front, as the very first one is. */
     private val front = AtomicBoolean(true)
     private val requests = Channel<Unit>(Channel.CONFLATED)
@@ -123,6 +126,12 @@ class ListController(
     /** The filter chip was pressed. */
     fun toggleFilter() {
         onlyMissing.update { !it }
+        reload()
+    }
+
+    /** The line of the songs that may have a wrong name was pressed, or its filter closed. */
+    fun toggleNames() {
+        onlyWrongNames.update { !it }
         reload()
     }
 
@@ -195,11 +204,12 @@ class ListController(
         }
     }
 
-    private fun build(): ListState =
-        builder
-            .build(
+    private fun build(): ListState {
+        val songs = sources.songs()
+        val state =
+            builder.build(
                 ListInput(
-                    songs = sources.songs(),
+                    songs = songs,
                     queued = sources.queued(),
                     settings = sources.settings(),
                     steps = sources.steps(),
@@ -212,7 +222,12 @@ class ListController(
                     lastRunResult = lastRun.value,
                     cameToFront = front.getAndSet(false),
                     order = fold.order,
+                    wrongNames = sources.wrongNames(songs),
+                    onlyWrongNames = onlyWrongNames.value,
                 ),
             )
-            .copy(ownersNote = ownersWrites.value)
+        // The last such song was settled: the filter is closed, and stays closed.
+        if (state.wrongNamed == null) onlyWrongNames.value = false
+        return state.copy(ownersNote = ownersWrites.value)
+    }
 }

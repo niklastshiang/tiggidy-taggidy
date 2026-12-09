@@ -728,4 +728,38 @@ class ListStateBuilderTest {
             folds(songs, front = false),
         )
     }
+
+    // ---- the songs that may have a wrong name (SPEC-names 9) ----
+
+    @Test
+    fun theLineCountsTheSongsThatMayHaveAWrongNameAndTheFilterShowsThem() {
+        val songs =
+            listOf(
+                TestRows.complete(1, at("2026-12-01")),
+                TestRows.bare(2, at("2026-12-02")),
+                TestRows.complete(3, at("2026-11-01"), Origin.BACKLOG),
+                TestRows.complete(4, at("2026-11-02"), Origin.BACKLOG),
+            )
+        val wrong = setOf(TestRows.uri(2), TestRows.uri(3), TestRows.uri(99))
+        val usual = builder.build(input(songs).copy(wrongNames = wrong))
+        assertEquals(2, usual.wrongNames)
+        assertNull(usual.wrongNamed)
+        val filtered = builder.build(input(songs).copy(wrongNames = wrong, onlyWrongNames = true))
+        assertEquals(2, filtered.wrongNames)
+        // New and existing songs together, the newest first; the other filter does not count.
+        assertEquals(listOf(2, 3), filtered.wrongNamed!!.map { it.uri.lastPathSegment!!.toInt() })
+        val both =
+            builder.build(
+                input(songs, onlyMissing = true).copy(wrongNames = wrong, onlyWrongNames = true),
+            )
+        assertEquals(2, both.wrongNamed!!.size)
+    }
+
+    @Test
+    fun withoutSuchSongsThereIsNoLineAndNoFilter() {
+        val songs = listOf(TestRows.complete(1, at("2026-12-01")))
+        val state = builder.build(input(songs).copy(onlyWrongNames = true))
+        assertEquals(0, state.wrongNames)
+        assertNull(state.wrongNamed)
+    }
 }
