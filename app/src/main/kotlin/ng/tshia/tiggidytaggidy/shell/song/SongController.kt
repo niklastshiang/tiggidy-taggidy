@@ -15,11 +15,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import ng.tshia.tiggidytaggidy.core.Suggestion
 import ng.tshia.tiggidytaggidy.cover.ArchiveNote
 import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.cover.Candidates
 import ng.tshia.tiggidytaggidy.cover.Pictures
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
@@ -76,6 +78,8 @@ class SongController(
     private val keep: (OwnersChoice, ImageBitmap?) -> Unit = { _, _ -> },
     /** Cleans the song's lyrics up (SPEC-lyrics-cleanup 11); null while other work goes on. */
     private val cleanUp: suspend (SongToClean) -> WriteResult? = { null },
+    /** Remembers that the owner keeps this title and artist for the song (SPEC-names 8). */
+    private val keepName: (Uri, String, String) -> Unit = { _, _, _ -> },
 ) {
     /** True while this song is the one being aligned (SPEC-expressive-look, 6). */
     val beingAligned: StateFlow<Boolean> =
@@ -242,6 +246,27 @@ class SongController(
         marked.value = on
     }
 
+    private val named = MutableStateFlow<Suggestion?>(null)
+
+    /** The name the owner took with "Use" in this visit; null while the song has its own. */
+    val nameUsed: StateFlow<Suggestion?> = named
+
+    /** "Use" was tapped: the suggested name shows at once and is written on leaving. */
+    fun useName() {
+        named.value = built.value?.suggestion
+    }
+
+    /** "Keep" was tapped: remembered for the song's name as it is, then builds again. */
+    fun keepName(widthPx: Int) {
+        val tags = built.value?.tags ?: return
+        scope.launch {
+            withContext(io + NonCancellable) {
+                keepName(uri, tags.title.orEmpty(), tags.artist.orEmpty())
+            }
+            show(widthPx)
+        }
+    }
+
     private val tempo = MutableStateFlow<TempoChoice?>(null)
 
     /** The tempo the owner chose in this visit; null while it is untouched. */
@@ -254,8 +279,8 @@ class SongController(
 
     /**
      * The owner leaves the view (back to the list): the candidate shown, when it is not the file's
-     * cover, and the mark and the tempo, when they are not the file's, are written, once and
-     * together. Not called when the app goes to the background.
+     * cover, the mark and the tempo, when they are not the file's, and a name taken with "Use" are
+     * written, once and together. Not called when the app goes to the background.
      */
     fun leave() {
         if (left) return
@@ -265,6 +290,7 @@ class SongController(
                 shown,
                 marked.value.takeIf { it != built.value?.explicit },
                 tempo.value?.bpm?.takeIf { it != built.value?.tags?.bpm }?.toUInt(),
+                named.value?.let { NewNames(it.title, it.artist) },
             )
         if (choice != OwnersChoice()) keep(choice, shownPicture)
     }

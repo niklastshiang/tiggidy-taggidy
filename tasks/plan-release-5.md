@@ -116,8 +116,12 @@ built in.
       Kotlin: `MusicBrainzClient.suggest`, the suggestion remembered with "not found", `Recalled.suggestion` for
       the song view and the list (14 tests). Nothing shows it yet. For the owner at the checkpoint: a song with
       every tag and a good cover is never searched, so it gets no suggestion (SPEC-names 7, "A limit"). Size: M
-- [ ] app-shell-58: the card "Use" / "Keep" in the song view; "Use" in the write on leaving; "Keep" remembered
-      while the name stays, also after Retry; undo leaves the song alone (8, 10, 11, 13). Size: M
+- [x] app-shell-58 (2026-12-09): the card "Use" / "Keep" in the song view; "Use" in the write on leaving; "Keep"
+      remembered while the name stays, also after Retry; undo leaves the song alone (8, 10, 11, 13). 19 tests
+      (`SongNameTest` 8, `NamesKeptTest` 3, `NewNameTest` 4, `OwnersWriteTest` +3, `SongRetryTest` +1). The
+      forgetting of 10 is one function now, used by the job and by "Use" (`forgetNameMisses`). Not looked at on
+      a device yet: that is the checkpoint. For the owner there: the wording of the two other reasons and of the
+      list's "name changed" (SPEC-names 8, as built). Size: M
 - [ ] app-shell-59: the list's line and the songs it shows (9, 13). Size: S
 
 ### Checkpoint: the names

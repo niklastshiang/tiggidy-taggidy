@@ -9,6 +9,7 @@ import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.FrontResult
 import ng.tshia.tiggidytaggidy.cover.Pictures
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
@@ -22,6 +23,8 @@ data class OwnersChoice(
     val cover: Candidate? = null,
     val explicit: Boolean? = null,
     val bpm: UInt? = null,
+    /** The title and artist suggested for the song, taken with "Use" (SPEC-names 8). */
+    val names: NewNames? = null,
 )
 
 /** A part of a song the owner changed. */
@@ -30,6 +33,7 @@ enum class ChangedPart {
     MARKED_EXPLICIT,
     UNMARKED_EXPLICIT,
     BPM,
+    NAME,
 }
 
 /** Why a part was not written. */
@@ -56,8 +60,9 @@ data class OwnersResult(val written: List<ChangedPart>, val not: List<NotWritten
  * front, or the picture itself, made smaller when too large (SPEC-cover 6); the cover the song had
  * is kept as the one before the app (SPEC-cover 9), and the song's cover is then the owner's
  * ([CoverRecalled.KeptByOwner]), so the job leaves it alone until the file changes from outside or
- * Retry; so is the tempo's value ([rememberTempo], SPEC-tempo 6). A change of the mark alone says
- * nothing about the cover. Blocking parts run on the caller's dispatcher.
+ * Retry; so is the tempo's value ([rememberTempo], SPEC-tempo 6). A name taken with "Use" has what
+ * was not found under the old one asked again ([newName], SPEC-names 10). A change of the mark
+ * alone says nothing about the cover. Blocking parts run on the caller's dispatcher.
  */
 class OwnersWrite(
     private val archive: CoverArchive,
@@ -71,6 +76,8 @@ class OwnersWrite(
     /** Moves the memories to the stamp after the write ([memoriesFollow]). */
     private val follow: (Uri, FileStamp, FileStamp) -> Unit,
     private val prepare: (ByteArray) -> ByteArray? = Pictures::prepared,
+    /** The song has a new name in the file with this stamp (SPEC-names 10). */
+    private val newName: (Song, FileStamp) -> Unit = { _, _ -> },
 ) {
     /** Writes [choice] into [song]; null when there is nothing to write. */
     suspend fun keep(song: Song, stamp: FileStamp, choice: OwnersChoice): OwnersResult? {
@@ -87,6 +94,7 @@ class OwnersWrite(
                 add(if (it) ChangedPart.MARKED_EXPLICIT else ChangedPart.UNMARKED_EXPLICIT)
             }
             if (choice.bpm != null) add(ChangedPart.BPM)
+            if (choice.names != null) add(ChangedPart.NAME)
         }
         if (parts.isEmpty()) {
             return if (missing.isEmpty()) null else OwnersResult(emptyList(), missing)
@@ -97,7 +105,7 @@ class OwnersWrite(
             Log.w(TAG, "the cover before cannot be kept, nothing is written: $e")
             return OwnersResult(emptyList(), missing + NotWritten(parts, NotWrittenWhy.NO_ROOM))
         }
-        val edit = songEdit(null, null, cover, choice.explicit, choice.bpm)
+        val edit = songEdit(null, null, cover, choice.explicit, choice.bpm, names = choice.names)
         val wanted =
             SongResult(
                 song,
@@ -106,6 +114,7 @@ class OwnersWrite(
                 cover = cover,
                 explicit = choice.explicit,
                 bpm = choice.bpm,
+                names = choice.names,
             )
         val (result, after) =
             try {
@@ -123,6 +132,7 @@ class OwnersWrite(
         after?.let {
             if (cover != null) remember(song.uri, it, CoverRecalled.KeptByOwner)
             if (choice.bpm != null) rememberTempo(song.uri, it, choice.bpm)
+            if (choice.names != null) newName(song, it)
         }
         return OwnersResult(parts, missing)
     }

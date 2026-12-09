@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.core.Suggestion
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.MarksDialog
@@ -86,6 +87,9 @@ fun SongScreen(
     onTempo: (TempoChoice) -> Unit = {},
     cleanedUp: CleanedUp? = null,
     onCleanUp: (SongToClean) -> Unit = {},
+    nameUsed: Suggestion? = null,
+    onUseName: () -> Unit = {},
+    onKeepName: () -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     var explaining by remember { mutableStateOf(false) }
@@ -155,20 +159,31 @@ fun SongScreen(
             SwipeLabel(state, swipe, pager.currentPage, searching.value)
             SwipeLines(swipe, pager.currentPage, offered.value, covOpened)
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp)) {
+                // A name taken with "Use" shows at once (SPEC-names 8).
                 HeroText(
-                    state.heading,
+                    nameUsed?.title ?: state.heading,
                     steps = SongTitleSteps,
                     weight = 820,
                     explicit = state.explicit,
                 )
                 Text(
-                    state.tags.artist?.takeIf { it.isNotBlank() }
+                    nameUsed?.artist
+                        ?: state.tags.artist?.takeIf { it.isNotBlank() }
                         ?: stringResource(R.string.row_unknown_artist),
                     Modifier.padding(top = 2.dp),
                     fontSize = 22.sp,
                     lineHeight = 30.sp,
                     fontWeight = FontWeight(550),
                 )
+                if (nameUsed != null) {
+                    Text(
+                        stringResource(R.string.song_used_on_leaving),
+                        color = colors.primary,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                        fontWeight = FontWeight(650),
+                    )
+                }
             }
             val summary = barSummary(state.marks)
             // Opening the view is the owner's event: the segments met at that moment fill one after
@@ -214,6 +229,7 @@ fun SongScreen(
                     lineHeight = 20.sp,
                 )
             }
+            if (nameUsed == null) state.suggestion?.let { NameCard(it, onKeepName, onUseName) }
             if (state.facts.isNotEmpty()) FactsCard(state.facts)
             LyricsCard(state, onRetry, beingAligned, cleanedUp, onCleanUp)
             TagsCard(state, explicitChoice, onExplicit, tempoChoice, onTempo)

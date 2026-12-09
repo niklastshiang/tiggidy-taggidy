@@ -393,6 +393,15 @@
     <string name="owners_change_not">%1$s: Die Änderungen konnten nicht geschrieben werden: %2$s</string>
     <string name="owners_change_bpm">BPM geändert</string>
     <string name="bpm_change_not">%1$s: Die BPM konnten nicht geschrieben werden: %2$s</string>
+    <string name="owners_change_name">Name geändert</string>
+    <string name="name_change_not">%1$s: Der Name konnte nicht geschrieben werden: %2$s</string>
+    <string name="song_name_kicker">Name prüfen</string>
+    <string name="song_name_question">Ist das „%1$s“ von %2$s?</string>
+    <string name="song_name_why_misspelt">MusicBrainz kennt den Song unter diesem Namen; er ist ähnlich geschrieben und gleich lang.</string>
+    <string name="song_name_why_swapped">MusicBrainz kennt den Song unter diesem Namen; Titel und Interpret sind wohl vertauscht.</string>
+    <string name="song_name_why_heard">Der Song klingt wie diese Aufnahme bei MusicBrainz; seine Tags nennen eine andere.</string>
+    <string name="song_name_keep">Behalten</string>
+    <string name="song_name_use">Übernehmen</string>
     <string name="song_tempo_half">Halbieren: %1$d</string>
     <string name="song_tempo_double">Verdoppeln: %1$d</string>
     <string name="song_tempo_measured">Gemessen: %1$d</string>

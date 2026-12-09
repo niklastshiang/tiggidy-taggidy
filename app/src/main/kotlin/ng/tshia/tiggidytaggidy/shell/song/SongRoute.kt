@@ -48,6 +48,7 @@ fun SongRoute(
     val explicitChoice by controller.explicitChoice.collectAsState()
     val tempoChoice by controller.tempoChoice.collectAsState()
     val cleanedUp by controller.cleanUpResult.collectAsState()
+    val nameUsed by controller.nameUsed.collectAsState()
     val context = LocalContext.current
     var covOpened by rememberSaveable { mutableStateOf(false) }
     val picker =
@@ -97,6 +98,9 @@ fun SongRoute(
                 onTempo = controller::setTempo,
                 cleanedUp = cleanedUp,
                 onCleanUp = { controller.cleanUp(it, widthPx) },
+                nameUsed = nameUsed,
+                onUseName = controller::useName,
+                onKeepName = { controller.keepName(widthPx) },
             )
         }
     }

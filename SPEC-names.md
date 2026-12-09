@@ -69,6 +69,21 @@ and its first duty is to leave good titles alone.
 8. **The song view:** a card "Is this “<title>” by <artist>?" with "Use" and "Keep". "Use" shows at once and is written on
    leaving, with everything else changed in that visit as one write and one undo step (SPEC-explicit 5). "Keep" is
    remembered for the song as long as its title and artist stay the same; it is not asked again, also not after Retry.
+   As built (app-shell-58, 2026-12-09; drawing `release5/Main.dc.html`; `NameCard`, `NamesKept`, `NewName`):
+   - The card stands under the bar, before the card that says how the song was recognised. After "Use" the card
+     goes, the heading shows the new title and artist, and under them stands "Used when you leave", as for the
+     tempo; the tags' card below still lists what the file says. There is no way back within the visit; the write
+     can be taken back afterwards.
+   - "Keep" is written at once (the table `names_kept`: the song, its title and its artist as they are). Retry
+     does not clear it; another title or artist is a new question.
+   - The card's second line says why, per kind. The misspelt one's is the drawing's; **the other two are Claude's
+     wording, for the owner:** "MusicBrainz knows the song by this name; title and artist seem to be swapped." and
+     "The song sounds like this recording at MusicBrainz; its tags name another." The list's line after the write
+     says "name changed" (also Claude's).
+   - A file the app cannot write has no card. A name the core refuses to write (12) is told on the list like every
+     other change that was not written.
+   - After the write of "Use", "nothing found" of the lyrics, "not recognised" and "no cover found" are forgotten
+     (10), and only then is the song queued again and a run started; with nothing forgotten no work starts.
 9. **The list** has one line above it, "<n> songs may have a wrong name", which shows these songs; without it nobody would find
    the cards. No notification.
 10. **What follows a new name:** "nothing found" of the lyrics, "not recognised" and "no cover found" are forgotten for that song,

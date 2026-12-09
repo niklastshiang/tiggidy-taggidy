@@ -10,6 +10,7 @@ import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
+import ng.tshia.tiggidytaggidy.identify.NamesKept
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.Origin
@@ -122,5 +123,13 @@ class SongRetryTest {
         memory.remember(song.uri, row.stamp, Memory.Waiting("la la"))
         retry.retry(song)
         assertTrue(memory.waiting().isEmpty())
+    }
+
+    @Test
+    fun aNameTheOwnerKeptStaysKeptAfterRetry() {
+        val kept = NamesKept(db)
+        kept.keep(song.uri, "Band", "Song")
+        retry.retry(song)
+        assertTrue(kept.isKept(song.uri, "Band", "Song"))
     }
 }

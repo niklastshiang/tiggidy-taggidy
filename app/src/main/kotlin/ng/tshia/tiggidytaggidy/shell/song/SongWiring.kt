@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkManager
 import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
@@ -22,6 +23,7 @@ import ng.tshia.tiggidytaggidy.cover.CoverCandidates
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.HttpPictureHttp
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
+import ng.tshia.tiggidytaggidy.identify.NamesKept
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
@@ -33,6 +35,7 @@ import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.library.undoTaker
 import ng.tshia.tiggidytaggidy.library.writeGuard
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
+import ng.tshia.tiggidytaggidy.pipeline.NewName
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.undoFollow
 import ng.tshia.tiggidytaggidy.shell.cleanup.cleanUpRun
@@ -90,6 +93,7 @@ fun songController(
                 identity = IdentityMemory(database)::recall,
                 cover = CoverMemory(database)::recall,
                 tempo = TempoMemory(database)::recall,
+                kept = NamesKept(database)::isKept,
                 recall = memory::recall,
             ),
         covers = LibraryCoverSource(MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))),
@@ -111,6 +115,7 @@ fun songController(
         readPicture = { readPicked(app, it) },
         keep = { choice, picture -> keepOwnersChoice(app, uri, choice, picture) },
         cleanUp = { song -> OwnersWrites.inTurn { cleanUpRun(app).cleanOne(song) } },
+        keepName = NamesKept(database)::keep,
     )
 }
 
@@ -166,6 +171,16 @@ private suspend fun writeOwnersChoice(
                 (outcome.results[uri] ?: WriteResult.FAILED) to outcome.after[uri]
             },
             follow = memoriesFollow(database),
+            newName =
+                NewName(
+                    PipelineMemory(database),
+                    IdentityMemory(database),
+                    CoverMemory(database),
+                    queue::requeue,
+                ) {
+                    LibraryScheduler(WorkManager.getInstance(app))
+                        .enqueueFollowUp(ExistingWorkPolicy.KEEP)
+                }::written,
         )
     val result = owners.keep(song, row.stamp, choice) ?: return false
     songIndexer(app).update(song)

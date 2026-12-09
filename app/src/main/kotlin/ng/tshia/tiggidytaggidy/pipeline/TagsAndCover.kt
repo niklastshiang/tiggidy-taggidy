@@ -24,7 +24,6 @@ import ng.tshia.tiggidytaggidy.cover.Pictures
 import ng.tshia.tiggidytaggidy.identify.Identified
 import ng.tshia.tiggidytaggidy.identify.Identifier
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
-import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.Song
@@ -85,7 +84,7 @@ class TagsAndCover(
         val basicItems = BASIC.filter { it in items }
         val coverWanted = BarItem.COVER in items
         if (basicItems.isEmpty() && !coverWanted) return null
-        if (names != null) forgetMisses(song.uri, stamp)
+        if (names != null) forgetNameMisses(identities, covers, song.uri, stamp)
         val details = readDetails(fd).named(names)
         val missing = missing(details, basicItems)
         val coverWork = coverWanted && coverer.wantsWork(song.uri, stamp)
@@ -152,16 +151,6 @@ class TagsAndCover(
                     ),
             )
         }
-
-    /**
-     * The song gets a new name: "not recognised" and "no cover found" under the old one are
-     * forgotten, so that both are asked with the new one (SPEC-names 10). What was found stays.
-     */
-    private fun forgetMisses(uri: Uri, stamp: FileStamp) {
-        val identity = identities.recall(uri, stamp)
-        if (identity is Recalled.NotFound || identity is Recalled.Unsure) identities.forget(uri)
-        if (covers.recall(uri, stamp) is CoverRecalled.NoneFound) covers.forget(uri)
-    }
 
     /** The album's other songs, by the tags the song will have after its write. */
     private fun albumOf(

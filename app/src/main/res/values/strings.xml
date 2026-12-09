@@ -400,6 +400,15 @@
     <string name="owners_change_not">%1$s: the changes could not be written: %2$s</string>
     <string name="owners_change_bpm">BPM changed</string>
     <string name="bpm_change_not">%1$s: the BPM could not be written: %2$s</string>
+    <string name="owners_change_name">name changed</string>
+    <string name="name_change_not">%1$s: the name could not be written: %2$s</string>
+    <string name="song_name_kicker">Check the name</string>
+    <string name="song_name_question">Is this “%1$s” by %2$s?</string>
+    <string name="song_name_why_misspelt">MusicBrainz knows the song by this name; it is spelt alike and just as long.</string>
+    <string name="song_name_why_swapped">MusicBrainz knows the song by this name; title and artist seem to be swapped.</string>
+    <string name="song_name_why_heard">The song sounds like this recording at MusicBrainz; its tags name another.</string>
+    <string name="song_name_keep">Keep</string>
+    <string name="song_name_use">Use</string>
     <string name="song_tempo_half">Half: %1$d</string>
     <string name="song_tempo_double">Double: %1$d</string>
     <string name="song_tempo_measured">Measured: %1$d</string>

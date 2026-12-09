@@ -5,10 +5,13 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.core.SongClues
+import ng.tshia.tiggidytaggidy.core.Suggestion
 import ng.tshia.tiggidytaggidy.core.Via
 import ng.tshia.tiggidytaggidy.core.qualityVerdict
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.identify.Recalled
+import ng.tshia.tiggidytaggidy.identify.suggestion
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Song
@@ -37,6 +40,8 @@ class SongStateBuilder(
     private val cover: (Uri, FileStamp) -> CoverRecalled = { _, _ -> CoverRecalled.New },
     /** What `tempo` remembers of the song as the file is. */
     private val tempo: (Uri, FileStamp) -> TempoRecalled = { _, _ -> TempoRecalled() },
+    /** Whether the owner kept this title and artist for the song (SPEC-names 8). */
+    private val kept: (Uri, String, String) -> Boolean = { _, _, _ -> false },
     private val recall: (Uri, FileStamp) -> Memory,
 ) {
 
@@ -64,7 +69,8 @@ class SongStateBuilder(
                 null
             }
         val file = row.file
-        val facts = facts(row)
+        val recalled = identity(row.uri, row.stamp)
+        val facts = facts(row, recalled)
         return SongState(
             uri = row.uri,
             heading = row.title?.takeIf { it.isNotBlank() } ?: row.displayName,
@@ -123,12 +129,23 @@ class SongStateBuilder(
             writable = row.file.codec != Codec.OTHER,
             toClean = songToClean(row),
             tempo = tempoView(row.bpm, tempo(row.uri, row.stamp)),
+            suggestion = suggestion(row, recalled),
         )
     }
 
-    private fun facts(row: IndexedSong): List<SongFact> {
+    /** The name to offer instead of the song's own, unless the owner kept that one. */
+    private fun suggestion(row: IndexedSong, recalled: Recalled): Suggestion? {
+        // A file the app cannot write cannot take the name.
+        if (row.file.codec == Codec.OTHER) return null
+        val clues = SongClues(row.title, row.artist, row.album, row.durationMs, row.displayName)
+        return recalled.suggestion(clues)?.takeUnless {
+            kept(row.uri, row.title.orEmpty(), row.artist.orEmpty())
+        }
+    }
+
+    private fun facts(row: IndexedSong, recalled: Recalled): List<SongFact> {
         val recognition =
-            when (val recalled = identity(row.uri, row.stamp)) {
+            when (recalled) {
                 is Recalled.Found -> recognised(recalled.identity, row.title)
                 is Recalled.NotFound -> SongFact.NotRecognised
                 is Recalled.Unsure -> SongFact.Unsure(unsureWhy(recalled.reason))

@@ -15,6 +15,7 @@ import ng.tshia.tiggidytaggidy.cover.FrontResult
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
@@ -58,6 +59,7 @@ class OwnersWriteTest {
     private val tempos = mutableListOf<Triple<Uri, FileStamp, UInt>>()
 
     private var asked = 0
+    private val renamed = mutableListOf<Pair<Song, FileStamp>>()
 
     private var keepFails = false
     private var writeFails = false
@@ -87,6 +89,11 @@ class OwnersWriteTest {
             // A picture of 9 is too large: it is made the picture 4.
             prepare = { if (it[0] == 9.toByte()) byteArrayOf(4) else it },
             follow = { u, b, a -> followed += Triple(u, b, a) },
+            newName = { s, st ->
+                // What is forgotten is forgotten at the new stamp, after the memories went along.
+                assertEquals(1, followed.size)
+                renamed += s to st
+            },
         )
 
     private fun keep(candidate: Candidate) = runBlocking {
@@ -307,5 +314,40 @@ class OwnersWriteTest {
         // A change from outside is still one.
         assertEquals(CoverRecalled.New, CoverMemory(database).recall(uri, stamp))
         database.close()
+    }
+
+    // ---- "Use" of a suggested name (SPEC-names 8 and 10) ----
+
+    private val names = NewNames("Gravity", "The Band")
+
+    @Test
+    fun aNameTakenWithUseIsWrittenWithTheRestAsOneWrite() {
+        val choice = OwnersChoice(explicit = true, names = names)
+        assertEquals(
+            OwnersResult(listOf(ChangedPart.MARKED_EXPLICIT, ChangedPart.NAME)),
+            runBlocking { owners.keep(song, stamp, choice) },
+        )
+        assertEquals(names, written.single().names)
+        assertEquals(true, written.single().explicit)
+        assertEquals(listOf(song to after), renamed)
+    }
+
+    @Test
+    fun aNameThatWasNotWrittenStartsNothing() {
+        answer = WriteResult.UNSUPPORTED
+        assertEquals(
+            OwnersResult(
+                emptyList(),
+                listOf(NotWritten(listOf(ChangedPart.NAME), NotWrittenWhy.UNSUPPORTED)),
+            ),
+            runBlocking { owners.keep(song, stamp, OwnersChoice(names = names)) },
+        )
+        assertEquals(emptyList<Any>(), renamed)
+    }
+
+    @Test
+    fun aWriteWithoutANameIsNoNewName() {
+        mark(true)
+        assertEquals(emptyList<Any>(), renamed)
     }
 }

@@ -6,6 +6,7 @@ import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.core.Reason
+import ng.tshia.tiggidytaggidy.core.Suggestion
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.core.Via
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
@@ -144,4 +145,6 @@ data class SongState(
     val toClean: SongToClean? = null,
     /** What the tempo's measurement came to (SPEC-tempo 5 and 11). */
     val tempo: TempoView = TempoView(),
+    /** Another title and artist to use or to keep the song's own; null: none (SPEC-names 8). */
+    val suggestion: Suggestion? = null,
 )
