@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use tiggidy_core::tags::ffi::{
     bpm_is_open, check_bar, fillable_items, format_lrc, instrumental_lrc, lyrics_done, parse_lrc,
     read_cover, read_song_details, read_tags, replace_synced_lyrics, write_basic_tags, write_bpm,
-    write_cover, write_explicit, write_plain_lyrics, write_synced_lyrics,
+    write_cover, write_explicit, write_names, write_plain_lyrics, write_synced_lyrics,
 };
 use tiggidy_core::tags::{BarItem, BasicTags, Codec, ItemState, LyricsState, TagsError, TimedLine};
 
@@ -307,4 +307,22 @@ fn replace_synced_lyrics_then_read_tags_round_trips() {
         replace_synced_lyrics(-1, lines),
         Err(TagsError::Io(_))
     ));
+}
+
+#[test]
+fn write_names_writes_through_a_descriptor_number() {
+    let temp = Temp::new("names.flac", &support::flac());
+    let rw = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&temp.0)
+        .expect("opens");
+    write_names(rw.as_raw_fd(), Some("Song".to_owned()), None).expect("writes");
+    let ro = File::open(&temp.0).expect("opens");
+    let tags = read_tags(ro.as_raw_fd()).expect("reads");
+    assert_eq!((tags.title.as_deref(), tags.artist), (Some("Song"), None));
+    assert_eq!(
+        write_names(rw.as_raw_fd(), None, None),
+        Err(TagsError::NothingToWrite)
+    );
 }

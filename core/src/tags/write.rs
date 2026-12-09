@@ -301,6 +301,11 @@ pub(super) fn edit_fields<F: FileLike>(
         Goes::Bpm => {
             had.remove(BPM_KEY);
         }
+        Goes::Names { title, artist } => {
+            for key in super::names::keys_that_go(title, artist) {
+                had.remove(&key);
+            }
+        }
     }
     rewind(file)?;
     let options = parse_options().implicit_conversions(false);

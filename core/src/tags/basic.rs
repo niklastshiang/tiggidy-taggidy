@@ -72,7 +72,7 @@ pub fn empty_basic_fields_of<F: FileLike>(file: &mut F) -> Result<Vec<BarItem>, 
 }
 
 /// The kind of the file, read from its start; the file is back at its start.
-fn kind_of<F: FileLike>(file: &mut F) -> Result<Option<FileType>, TagsError> {
+pub(super) fn kind_of<F: FileLike>(file: &mut F) -> Result<Option<FileType>, TagsError> {
     rewind(file)?;
     let kind = Probe::new(&mut *file)
         .options(parse_options())

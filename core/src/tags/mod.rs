@@ -11,6 +11,7 @@ pub mod ffi;
 mod guard;
 mod in_place;
 pub mod lrc;
+mod names;
 mod raw;
 mod read;
 mod write;
@@ -26,6 +27,7 @@ pub use details::{
 };
 pub use explicit::write_explicit_to;
 pub use in_place::{replace_synced_lyrics_to, write_plain_lyrics_to};
+pub use names::write_names_to;
 pub use read::{LyricsState, SongTags, TagsError, lyrics_done, read_tags_from};
 pub use write::write_synced_lyrics_to;
 

@@ -258,7 +258,7 @@ fn counts(frames: &[RawFrame<'_>], mp3: bool, goes: Goes) -> BTreeMap<String, us
             "USLT" => is_ours_body(frame.body, false),
             "SYLT" => mp3 && is_ours_body(frame.body, true),
             _ => match goes {
-                Goes::Nothing => false,
+                Goes::Nothing | Goes::Names { .. } => false,
                 Goes::Advisory => is_advisory(frame),
                 Goes::Bpm => is_bpm(frame),
             },
@@ -282,6 +282,11 @@ pub(super) enum Goes {
     Advisory,
     /// The tempo's, which the write replaces.
     Bpm,
+    /// The title's and the artist's, each when the write replaces it: several values become one.
+    Names {
+        title: bool,
+        artist: bool,
+    },
 }
 
 /// Compares the raw tag the file has with the raw tag that would replace it.

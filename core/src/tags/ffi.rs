@@ -7,7 +7,8 @@ use super::{
     BarItem, BarResult, BasicTags, LyricsState, SongDetails, SongTags, TagsError, TimedLine,
     bpm_is_open_in, empty_basic_fields_of, read_cover_from, read_cover_to_replace_from,
     read_song_details_from, read_tags_from, replace_synced_lyrics_to, write_basic_tags_to,
-    write_bpm_to, write_cover_to, write_explicit_to, write_plain_lyrics_to, write_synced_lyrics_to,
+    write_bpm_to, write_cover_to, write_explicit_to, write_names_to, write_plain_lyrics_to,
+    write_synced_lyrics_to,
 };
 
 /// Reads everything the index keeps about the song behind descriptor `fd` (SPEC-tags-bar); the
@@ -125,6 +126,24 @@ pub fn replace_synced_lyrics(fd: i32, lines: &[TimedLine]) -> Result<(), TagsErr
 #[uniffi::export]
 pub fn write_basic_tags(fd: i32, tags: &BasicTags) -> Result<(), TagsError> {
     write_basic_tags_to(&mut duplicate(fd)?, tags)
+}
+
+/// Writes `title` and `artist` in place of the ones the song behind descriptor `fd` has
+/// (SPEC-names rule 12); `None` leaves a field as it is. The descriptor must allow writing; the
+/// caller keeps it.
+///
+/// # Errors
+///
+/// The errors of `duplicate` and `write_names_to`.
+// UniFFI cannot lift `Option<&str>`, so the parameters are owned.
+#[uniffi::export]
+pub fn write_names(
+    fd: i32,
+    title: Option<String>,
+    artist: Option<String>,
+) -> Result<(), TagsError> {
+    let [title, artist] = [title, artist];
+    write_names_to(&mut duplicate(fd)?, title.as_deref(), artist.as_deref())
 }
 
 /// Writes `cover` (JPEG or PNG) as the chosen picture of the song behind descriptor `fd`

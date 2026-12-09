@@ -186,6 +186,7 @@ core/src/tags/write.rs    write_synced_lyrics
 core/src/tags/basic.rs    write_basic_tags
 core/src/tags/cover.rs    write_cover
 core/src/tags/bpm.rs      write_bpm, bpm_is_open (SPEC-tempo)
+core/src/tags/names.rs    write_names (SPEC-names 12)
 core/src/tags/explicit.rs write_explicit (SPEC-explicit)
 core/src/tags/in_place.rs lyrics that are there, changed where they stand (SPEC-lyrics-cleanup)
 core/src/tags/bar.rs      the bar (SPEC-tags-bar)

@@ -96,7 +96,12 @@ built in.
 - [x] identify-14 (2026-12-09): the owner's music on this PC (`~/Musik`, read only) through `clean_names`: 1,800
       files, all read, 1,799 with a title; **no title and no artist changes**, so there was no change to read.
       (SPEC-names counted 1,744 titles on 2026-12-08; the folder has more files now.) Size: S
-- [ ] tags-23: `write_names`: only title and artist, in the tag the format reads first (12). Size: S
+- [x] tags-23 (2026-12-09): `write_names`: only title and artist, in the tag the format reads first (12). Over
+      copies in memory of the owner's 1,800 songs (496 FLAC, 20 M4A, 3 Opus, 1,281 MP3): 1,799 written, read back
+      with the new names and every other field as before, and the old names written back; one MP3 has a second
+      ID3v2 tag behind the first, whose names win when read: such a file is refused and stays (a built fixture).
+      Found on the way, not changed: the other writes (lyrics, basic tags, tempo, explicit) do not look for a second
+      tag; whether one of them is read back wrongly from such a file was not tried. Size: S
 - [ ] library-25: the write's check reads both back (12). Size: S
 - [ ] pipeline-22: the cleaning in the job before the lookups, one write with the rest of the run, only for the
       items on the bar; the lookups that found nothing are forgotten after a new name, the memories go along, no

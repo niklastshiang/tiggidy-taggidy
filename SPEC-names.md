@@ -56,6 +56,10 @@ and its first duty is to leave good titles alone.
 11. **Undo:** the old name comes back; the song is then left alone (SPEC-undo 9), its name is not cleaned again.
 12. `write_names(fd, title, artist)` changes only these two fields, in the tag the format reads first, by the rules of
     SPEC-tags; the sort names and the album artist stay. `library`'s check reads both back.
+    As built (tags-23, 2026-12-09, `core/src/tags/names.rs`): `None` leaves a field as it is; neither given, or a
+    blank one, is `NothingToWrite`. A field with several values (two `ARTIST` comments) gets the one. An MP3 with a
+    second ID3v2 tag behind the first is refused (`Unsupported`) and stays as it is: the core reads both tags and the
+    second one's names win, so the write would not be read back. One of the owner's 1,281 MP3s is such a file.
 13. All texts in English and German. The card and the line are drawn for the owner first.
 
 ## Claude's choices, for the owner
