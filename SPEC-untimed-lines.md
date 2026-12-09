@@ -1,7 +1,7 @@
 # Delta spec: untimed-lines — every line of the lyrics in the file
 
-Status: proposed on 2026-12-08, for the owner to approve. Intent: `docs/intent/release-5.md` (confirmed by the owner on
-2026-12-08). Release 5. Builds decision 3a of SPEC-pipeline, which the app has kept only for the `.lrc`.
+Status: proposed on 2026-12-08; approved by the owner on 2026-12-09 ("Ja, freigeben"), with Claude's choices below.
+Intent: `docs/intent/release-5.md` (confirmed by the owner on 2026-12-08). Release 5. Builds decision 3a of SPEC-pipeline, which the app has kept only for the `.lrc`.
 
 Changes the shipped module `tags`; `library`'s check follows.
 

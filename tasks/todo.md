@@ -6,8 +6,13 @@ from the kickoff follows below.
 ## Release 5: genre and mood, names, untimed lines, the dots (`docs/intent/release-5.md`)
 
 - [x] The intent (2026-12-08) and the spike `spikes/genre-mood` (the same day; the owner chose the method).
-- [ ] The owner approves the specs, proposed on 2026-12-08: `SPEC-genre-mood.md` (with decision 1, where the models
-      come from), `SPEC-names.md`, `SPEC-untimed-lines.md`, SPEC-cover 12 ("From release 5 on").
+- [x] SPEC-genre-mood decision 1, where the models come from: (a), a public repository of the owner's (owner,
+      2026-12-09); the LICENSE file beside the models read the same day.
+- [x] The public model repository `niklastshiang/models` (owner's yes, 2026-12-09): releases `genre-mood-1` (seven
+      files) and `lyrics-1` (`mms.onnx`, `mms_vocab.json`, and `htdemucs.onnx` with a note that the licence of its
+      weights is not clear: owner, the same day), each file downloaded back and checked by its hash.
+- [x] The specs, approved by the owner on 2026-12-09 ("Ja, freigeben"), Claude's choices in them included:
+      `SPEC-genre-mood.md`, `SPEC-names.md`, `SPEC-untimed-lines.md`, SPEC-cover 12 ("From release 5 on").
 - [ ] Then the plan, `tasks/plan-release-5.md`.
 
 ## Release 4: long list, lyrics clean-up, explicit, tempo

@@ -36,8 +36,8 @@ Four delta specs change shipped modules: `SPEC-download-progress.md` (`app-shell
 (`app-shell`) and `SPEC-explicit.md` (`tags`, `library`, `app-shell`).
 
 Release 5 (owner, 2026-12-08, `docs/intent/release-5.md`): `genre-mood`; it also depends on `tags` and
-`identify`, because MusicBrainz is asked before a model listens. Two delta specs, proposed:
-`SPEC-names.md` (`identify`, `tags`, `library`, `pipeline`, `app-shell`) and `SPEC-untimed-lines.md`
+`identify`, because MusicBrainz is asked before a model listens. Two delta specs, approved with the rest
+by the owner on 2026-12-09: `SPEC-names.md` (`identify`, `tags`, `library`, `pipeline`, `app-shell`) and `SPEC-untimed-lines.md`
 (`tags`, `library`); the dots under the cover are in SPEC-cover 12.
 
 ## V1

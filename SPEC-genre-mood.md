@@ -1,7 +1,7 @@
 # Spec: genre-mood — a precise genre and a mood for every song
 
-Status: proposed on 2026-12-08, for the owner to approve. Intent: `docs/intent/release-5.md` (confirmed by the
-owner on 2026-12-08). Release 5. **The method** is decided (owner, 2026-12-08: "ja, genau so"): MusicBrainz first,
+Status: proposed on 2026-12-08; decision 1 decided and the spec approved by the owner on 2026-12-09 ("Ja,
+freigeben"), with Claude's choices below. Intent: `docs/intent/release-5.md` (confirmed by the owner on 2026-12-08). Release 5. **The method** is decided (owner, 2026-12-08: "ja, genau so"): MusicBrainz first,
 then the larger model, MAEST; the small one, EffNet, for the mood (`spikes/genre-mood/RESULTS.md`).
 
 Module `genre-mood` from `CAPABILITY-MAP.md`. Depends on `audio`, `tags`, `models` and `identify`. Choosing and
@@ -29,11 +29,16 @@ owner finds them in Symfonium. Genre and mood are the last items of the bar the 
 
 | File | Size | SHA-256 | Licence |
 |---|---|---|---|
-| EffNet, `discogs-effnet-bsdynamic-1.onnx` | 18,027,718 B | `a280825b…45e43c` | CC BY-NC-SA 4.0 (essentia.upf.edu/models.html, read on 2026-12-08) |
-| Five moods, `mood_<name>-discogs-effnet-1.onnx` | 514 kB each | pinned when built | the same |
-| MAEST, quantised, 30 s, 400 styles | 92,155,617 B | `c8a403ce…e8fac` | CC BY-NC-SA 4.0 (the authors' page on Hugging Face, the same day) |
+| EffNet, `discogs-effnet-bsdynamic-1.onnx` | 18,027,718 B | `a280825b…45e43c` | CC BY-NC-ND 4.0 (the LICENSE file beside the models, read on 2026-12-09) |
+| Aggressive, `mood_aggressive-discogs-effnet-1.onnx` | 514,107 B | `de36550b…dbfb400` | the same |
+| Happy, `mood_happy-discogs-effnet-1.onnx` | 514,097 B | `0ca32281…6f81e06` | the same |
+| Party, `mood_party-discogs-effnet-1.onnx` | 514,097 B | `c50ac210…3745f04` | the same |
+| Relaxed, `mood_relaxed-discogs-effnet-1.onnx` | 514,101 B | `8ba6515a…1efdfff` | the same |
+| Sad, `mood_sad-discogs-effnet-1.onnx` | 514,093 B | `1a50d11c…4cb08805` | the same |
+| MAEST, checkpoint `discogs-maest-30s-pw-73e-ts`, quantised, 400 styles: `discogs-maest-30s-pw-73e-ts-quantized.onnx` | 92,155,617 B | `c8a403ce…e8fac` | CC BY-NC-SA 4.0 (the authors' page on Hugging Face, 2026-12-08 and 2026-12-09) |
 
-Together about 113 MB. Where the app loads them from: decision 1, open.
+Together about 113 MB. The full hashes are in `genre-mood/README.md` of the model repository. Where the app loads them
+from: decision 1, `https://github.com/niklastshiang/models/releases/download/genre-mood-1/<file>`.
 
 ### What it provides
 
@@ -169,14 +174,35 @@ pub fn write_mood(fd: i32, moods: &[String]) -> Result<(), TagsError>;
 Editing genre or mood by hand; more moods than five; the artist's genre where the model is unsure (it looked better there,
 on 28 songs); genres for Opus by listening; genre as a filter in the app.
 
-## Open: decision 1, where the models come from
+## Decision 1: where the models come from
 
-The authors' server answered about one request in four on 2026-12-08, so the app cannot load from it.
+**Decided by the owner on 2026-12-09: (a), a public repository of the owner's** ("(a) Eigenes Repo"). The authors' server
+answered about one request in four on 2026-12-08, so the app cannot load from it; this project's own repository is private,
+and its releases cannot be loaded without a login. The other choice was (b): to load from where the files are now, two
+strangers' repositories on Hugging Face and a stranger's GitHub release, which new installs would lose with any of them.
 
-- **(a, recommended) A public repository of the owner's**, for the model files alone, with the authors' names and the
-  licence: one place, pinned, not dependent on strangers. This project's own repository is private, its releases cannot be
-  loaded without a login. It is public under the owner's name, so it is only made after a yes to exactly that. Before it, the
-  LICENSE file beside the models is read (a project that ships them says it names CC BY-NC-ND 4.0; unchanged files may be
-  passed on under both, the converted MAEST only under NC-SA, which its authors' page names).
-- **(b) Where they are now:** EffNet and MAEST at fixed commits in two strangers' repositories on Hugging Face, the moods in a
-  stranger's GitHub release of 2026-11-30. Nothing to set up; when one goes, new installs get no genre or no mood.
+- **What it holds:** the model files alone, unchanged, each with its SHA-256, the authors' names, the copyright and a link to
+  where it came from; nothing of the app. The app loads each file by a URL pinned to a fixed tag, and checks its hash.
+- **The licence, read on 2026-12-09:** the LICENSE file beside the models (essentia.upf.edu/models/LICENSE) names CC BY-NC-ND
+  4.0 in its text for all model files there, "copyrighted by Universitat Pompeu Fabra 2019-2021", and links to the NC-SA
+  legal code; models.html and MAEST's page on Hugging Face name CC BY-NC-SA 4.0. Both allow passing on unchanged files for
+  non-commercial use with attribution, so EffNet and the five moods go in under NC-ND, as the stricter. The quantised MAEST
+  is a conversion by another hand, which only NC-SA allows: it goes in under NC-SA, naming who converted it and that it was
+  converted. The repository carries both licence texts and, per file, which one applies.
+- **Attribution:** EffNet: Alonso-Jiménez, Serra, Bogdanov, "Music Representation Learning Based on Editorial Metadata
+  from Discogs", ISMIR 2022. MAEST: the same authors, "Efficient Supervised Training of Audio Transformers for Music
+  Representation Learning", ISMIR 2023. The moods (by Pablo Alonso): their data set, as their own descriptions name it,
+  Laurier, Meyers, Serrà, Blech, Herrera, "Music Mood Annotator Design and Integration", CBMI 2009. The README and the
+  app's licences say the same.
+- **Made on 2026-12-09**, after the owner's yes to its name and contents ("Ja, anlegen"; the name "models", because other
+  models may go in later): <https://github.com/niklastshiang/models>, public. The release `genre-mood-1` holds the seven
+  files: EffNet and the moods downloaded from essentia.upf.edu, MAEST from `Xenova/discogs-maest-30s-pw-73e-ts` at commit
+  `871d594c757456f78484b006da89116d0ed52075` (`onnx/model_quantized.onnx`, renamed). EffNet and MAEST have the hashes
+  the spike measured; the moods are the originals, which the spike found its copies to be byte for byte. Every file
+  was downloaded back from the release and checked by its hash; a `Range` request is answered with 206, so the download
+  can resume. A file in a release is never changed or removed; a new version of a file goes into a new release.
+- **The lyrics' models** are there too, as a copy (owner, 2026-12-09: "damit die gesichert sind"): release `lyrics-1`
+  holds `mms.onnx`, `mms_vocab.json` and `htdemucs.onnx`, the same bytes as SPEC-models pins. The licence of htdemucs'
+  weights is not clear (SPEC-models); the owner chose to pass it on all the same, with a note that says so, claims no
+  licence and asks for non-commercial use only (owner, 2026-12-09: "Ja, mit Hinweis"). The app still loads the lyrics'
+  models from `Mes51/potlyrics-align`; moving it is not part of this release.

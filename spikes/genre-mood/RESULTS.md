@@ -85,7 +85,8 @@ A song of 4 minutes, four threads, the network only (no decoding, no mel bands),
 - essentia.upf.edu/models.html: "All the models created by the MTG are licensed under CC BY-NC-SA 4.0"; the authors'
   page of MAEST on Hugging Face says the same. The owner accepted it on 2026-11-28. The LICENSE file beside the models
   could not be fetched; a project that ships them says it names CC BY-NC-ND 4.0. The app would use EffNet and the mood
-  models unchanged, which both allow.
+  models unchanged, which both allow. *Read on 2026-12-09:* its text is CC BY-NC-ND 4.0, though it links to the NC-SA legal
+  code (SPEC-genre-mood, decision 1).
 - The server answered about one request in four that evening, so the app cannot download from it.
 - The copies measured are the originals byte for byte: EffNet and the five moods. The
   originals' descriptions confirm the order of the answers for four moods; that of "party" was not fetched.

@@ -1,7 +1,7 @@
 # Delta spec: names — title and artist checked
 
-Status: proposed on 2026-12-08, for the owner to approve. Intent: `docs/intent/release-5.md` (confirmed by the owner on
-2026-12-08). Release 5.
+Status: proposed on 2026-12-08; approved by the owner on 2026-12-09 ("Ja, freigeben"), with Claude's choices below.
+Intent: `docs/intent/release-5.md` (confirmed by the owner on 2026-12-08). Release 5.
 
 Changes the shipped modules `identify` (cleaning, suggesting), `tags` (a write over a filled title or artist), `library` (its
 check), `pipeline` (when) and `app-shell` (the suggestion). Until now the app only fills an empty title or artist.

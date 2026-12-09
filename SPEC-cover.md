@@ -225,8 +225,8 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     first swipe the pager has the file's cover and a page that loads; the name under the cover is
     there from the start, and so are the dots, which show that there is more. With no other candidate
     the page that loads gives way to the end, beside the file's cover.
-    **From release 5 on** (proposed on 2026-12-08; variant B, chosen by the owner that day,
-    `docs/drawings/release5/cover-dots.png`) the dots say what they stand for:
+    **From release 5 on** (proposed on 2026-12-08, approved by the owner on 2026-12-09; variant B,
+    chosen by the owner on 2026-12-08, `docs/drawings/release5/cover-dots.png`) the dots say what they stand for:
     - **the page that loads** is a small magnifier before the first swipe. While the candidates load it
       is the app's moving loading shape, also when another page is shown; with animations removed the
       shape stands still. Then it gives way to one dot per cover found, or to none;
