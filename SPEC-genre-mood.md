@@ -140,6 +140,11 @@ pub fn write_mood(fd: i32, moods: &[String]) -> Result<(), TagsError>;
    in the background. If the system stops it, the numbers go to the owner; EffNet, which is loaded anyway, is
    the way out.
 2. **The mel bands in Rust** against Essentia's: over the same songs the same main genre and main mood for at least 99 %.
+   As built (genre-mood-3, 2026-12-09, `core/src/genre_mood/mel.rs`): Essentia's `TensorflowInputMusiCNN` is frames
+   of 512 samples every 256 (the last one filled up with silence), a symmetric Hann window, the power spectrum, 96
+   triangles on Slaney's mel scale from 0 to 8,000 Hz, each of the area 1, and `log10(1 + 10000 * energy)`; read off
+   Essentia 2.1b6 by trying its parameters against its own answer. For four built signals the core's bands are within
+   0.0003 of Essentia's (`scripts/build_mel_fixtures.py`). The songs themselves are genre-mood-5.
 3. **Symfonium:** one file of each format with three genres and two moods, read there by the owner.
 
 ## Testing Strategy

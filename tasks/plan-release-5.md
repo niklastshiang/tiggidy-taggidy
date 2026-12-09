@@ -147,7 +147,15 @@ built in.
       Left on the emulator: the five songs `tiggidy-names-*` in `Download/`, one name kept.
 
 ### Phase 4: listening (the checks of SPEC-genre-mood come first)
-- [ ] genre-mood-3: the 96 mel bands at 16 kHz in Rust, against saved values for built signals. Size: M
+- [x] genre-mood-3 (2026-12-09): the 96 mel bands at 16 kHz in Rust, against saved values for built signals. Size: M
+      Done: `MelBands` in `core/src/genre_mood/mel.rs`, with `rustfft`, which the core has already; no new
+      dependency. Essentia's recipe was found by trying its parameters against its own answer (SPEC-genre-mood,
+      "First" 2). Four signals built from whole numbers, the same in Python and in Rust (a sawtooth, a sweep
+      through every band, noise that ends inside a frame, a click): 51 rows of 96 bands from Essentia 2.1b6, saved
+      by `scripts/build_mel_fixtures.py`; the core's largest distance is 0.00026 (sawtooth), the test allows
+      0.001, and the bands reach from 0 to above 3. 8 tests; 6 were red against a stub, 2 could not be (the
+      guard over the saved values, and that an ear used twice hears as a fresh one). Not shown here: that the
+      models answer the same over real songs, which is genre-mood-5.
 - [ ] genre-mood-4: `hear_genres` (three windows, silence for a short song, `TooShort`, the mean, the thresholds of
       4) and `hear_moods` (the whole song, the thresholds of 6) through `models`; an hour without more memory.
       Size: M

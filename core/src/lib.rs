@@ -2,6 +2,7 @@
 
 pub mod audio;
 pub mod cover;
+pub mod genre_mood;
 pub mod identify;
 pub mod lyrics;
 pub mod models;
