@@ -365,7 +365,7 @@ class ModelDownloadWorkerTest {
                 ListenableWorker.Result.retry(),
                 runBlocking { (genreMood as ModelDownloadWorker).doWork() },
             )
-            assertTrue(served.calls.all { it.first.contains("genre-mood-1") })
+            assertTrue(served.calls.all { it.first.contains("genre-mood-2") })
             served.calls.clear()
             assertEquals(
                 ListenableWorker.Result.failure(),

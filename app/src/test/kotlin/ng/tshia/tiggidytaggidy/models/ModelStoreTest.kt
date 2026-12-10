@@ -457,7 +457,7 @@ class ModelStoreTest {
     }
 
     @Test
-    fun theGenreMoodManifestIsTheSevenFilesOfTheRelease() {
+    fun theGenreMoodManifestIsTheThreeFilesOfTheRelease() {
         val m = Manifest.GENRE_MOOD
         assertEquals(
             listOf(
@@ -467,29 +467,9 @@ class ModelStoreTest {
                     "a280825b334797cf677939db8cd5762c0392aedd0ca6415dbc1cd083f045e43c",
                 ),
                 Triple(
-                    "mood_aggressive-discogs-effnet-1.onnx",
-                    514_107L,
-                    "de36550b5d1660791ad732ed6de6ebfdc3e65dcf50b928b2578ddf103dbfb400",
-                ),
-                Triple(
-                    "mood_happy-discogs-effnet-1.onnx",
-                    514_097L,
-                    "0ca322819ef137b4b87e9866bffe7370a630e6f1165184ec106326cef6f81e06",
-                ),
-                Triple(
-                    "mood_party-discogs-effnet-1.onnx",
-                    514_097L,
-                    "c50ac2106ec2f209dd04ad48756582df0e3f3512235310d1a4a3fcc453745f04",
-                ),
-                Triple(
-                    "mood_relaxed-discogs-effnet-1.onnx",
-                    514_101L,
-                    "8ba6515a1e5943a72b3b475e3a25fc7a2ff04142c3eaa6aa0716fca371efdfff",
-                ),
-                Triple(
-                    "mood_sad-discogs-effnet-1.onnx",
-                    514_093L,
-                    "1a50d11c23181bdfdeabc7d6032a2dad829dfc19c3776d2ee57ef1724cb08805",
+                    "mtg_jamendo_moodtheme-discogs-effnet-1.onnx",
+                    2_739_322L,
+                    "7d6270acaa5f4bba4b115a0d6849aca05ed6bd153dcb6d9da4f6ab9f99ef10ff",
                 ),
                 Triple(
                     "discogs-maest-30s-pw-73e-ts-quantized.onnx",
@@ -499,11 +479,11 @@ class ModelStoreTest {
             ),
             m.files.map { Triple(it.name, it.size, it.sha256) },
         )
-        assertEquals(112_753_830L, m.totalSize)
+        assertEquals(112_922_657L, m.totalSize)
         assertEquals(
-            "https://github.com/niklastshiang/models/releases/download/genre-mood-1/" +
-                "mood_sad-discogs-effnet-1.onnx",
-            m.url(m.files[5]),
+            "https://github.com/niklastshiang/models/releases/download/genre-mood-2/" +
+                "mtg_jamendo_moodtheme-discogs-effnet-1.onnx",
+            m.url(m.files[1]),
         )
     }
 
@@ -532,7 +512,7 @@ class ModelStoreTest {
         assertTrue(
             urls.all {
                 it.startsWith(
-                    "https://github.com/niklastshiang/models/releases/download/genre-mood-1/",
+                    "https://github.com/niklastshiang/models/releases/download/genre-mood-2/",
                 )
             },
         )
