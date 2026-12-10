@@ -107,11 +107,14 @@ pub(super) fn probe<R: Read + Seek>(reader: &mut R) -> Result<TaggedFile, TagsEr
 
 /// The basic tags, duration and lyrics of a file `probe` read from `reader`.
 pub(super) fn song_tags<R: Read + Seek>(reader: &mut R, file: &TaggedFile) -> SongTags {
-    let id3 = match file.file_type() {
-        FileType::Mpeg | FileType::Aac => id3v2_lyrics(reader, file.file_type()),
-        _ => None,
-    };
-    let (sylt, mut unsynced) = id3.unwrap_or_default();
+    let id3 = id3v2_of(reader, file.file_type());
+    song_tags_with(file, id3.as_ref())
+}
+
+/// As `song_tags`, with the `ID3v2` tag of an MP3 or AAC file that `id3v2_of` read, so that a
+/// caller that needs the tag too reads it once.
+pub(super) fn song_tags_with(file: &TaggedFile, id3: Option<&Id3v2Tag>) -> SongTags {
+    let (sylt, mut unsynced) = id3.map_or_default(id3v2_lyrics);
     unsynced.splice(0..0, texts_of(file, ItemKey::UnsyncLyrics));
     let lyrics = lyrics_state(sylt, &texts_of(file, ItemKey::Lyrics), &unsynced);
 
@@ -156,19 +159,23 @@ pub(super) fn first_of<'a>(
 }
 
 /// Reads the `ID3v2` tag again as an MP3 or AAC file, because the generic tag drops `SYLT` and
-/// keeps only one `USLT`: the lines of the first `SYLT`, and the text of every `USLT` frame.
-/// Any problem means "nothing": the file was read fine a moment ago.
-fn id3v2_lyrics<R: Read + Seek>(
-    reader: &mut R,
-    file_type: FileType,
-) -> Option<(Option<Vec<TimedLine>>, Vec<String>)> {
+/// keeps only one `USLT`, and knows a genre only by its old meaning. `None` for any other file,
+/// one without the tag, and any problem: the file was read fine a moment ago.
+pub(super) fn id3v2_of<R: Read + Seek>(reader: &mut R, file_type: FileType) -> Option<Id3v2Tag> {
+    if !matches!(file_type, FileType::Mpeg | FileType::Aac) {
+        return None;
+    }
     reader.seek(SeekFrom::Start(0)).ok()?;
     let options = lenient_options();
-    let id3 = if file_type == FileType::Mpeg {
+    if file_type == FileType::Mpeg {
         MpegFile::read_from(reader, options).ok()?.id3v2().cloned()
     } else {
         AacFile::read_from(reader, options).ok()?.id3v2().cloned()
-    }?;
+    }
+}
+
+/// The lines of the first `SYLT` frame, and the text of every `USLT` frame.
+fn id3v2_lyrics(id3: &Id3v2Tag) -> (Option<Vec<TimedLine>>, Vec<String>) {
     let texts = id3
         .iter()
         .filter_map(|frame| match frame {
@@ -177,7 +184,7 @@ fn id3v2_lyrics<R: Read + Seek>(
         })
         .filter(|text| !text.trim().is_empty())
         .collect();
-    Some((sylt_lines(&id3), texts))
+    (sylt_lines(id3), texts)
 }
 
 /// The content of a `SYLT` frame, read as leniently as the tag it is in; `None` when it is damaged.

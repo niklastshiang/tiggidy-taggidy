@@ -10,6 +10,7 @@ import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.core.readCover
 import ng.tshia.tiggidytaggidy.core.readSongDetails
 import ng.tshia.tiggidytaggidy.core.writeBasicTags
+import ng.tshia.tiggidytaggidy.core.writeBpm
 import ng.tshia.tiggidytaggidy.core.writeCover
 import ng.tshia.tiggidytaggidy.core.writeExplicit
 import ng.tshia.tiggidytaggidy.flacWithComments
@@ -18,6 +19,7 @@ import ng.tshia.tiggidytaggidy.silentMp3Bytes
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -36,6 +38,11 @@ class WriteCheckTest {
     private val uri = Uri.parse("content://media/external/audio/media/1")
     private val lines = listOf(TimedLine(1_000u, "one"), TimedLine(2_500u, "two"))
     private val tags = BasicTags("Song", "Band", "LP", 1990u, 3u)
+    private val genres = listOf("Electronic", "Hardstyle")
+    private val moods = listOf("Energetic", "Dark")
+
+    /** The stamps the library kept as the app's own write left them, by song. */
+    private val kept = mutableMapOf<Uri, FileStamp?>()
 
     @After
     fun tearDown() {
@@ -63,7 +70,14 @@ class WriteCheckTest {
                         SafetyRows(db),
                         ::inspectWithCore,
                     )
-                val library = MediaLibrary(files, { _, _ -> }, guard, settle = {}, pause = {})
+                val library =
+                    MediaLibrary(
+                        files,
+                        { uri, stamp -> kept[uri] = stamp },
+                        guard,
+                        settle = {},
+                        pause = {},
+                    )
                 val outcome = runBlocking {
                     library
                         .write(
@@ -296,6 +310,137 @@ class WriteCheckTest {
                 assertEquals("$name $declared", WriteResult.FAILED, outcome)
                 assertArrayEquals("$name $declared", before, song.readBytes())
             }
+        }
+    }
+
+    @Test
+    fun theGenreAndTheMoodAreWrittenAndReadBackAsOneValueEach() {
+        for ((bytes, name) in listOf(silentMp3Bytes() to "a.mp3", minimalFlacBytes() to "a.flac")) {
+            val (outcome, song) =
+                write(bytes, name) { s, stamp ->
+                    val edit = songEdit(null, null, null, genres = genres, moods = moods)
+                    SongResult(s, stamp, edit, genres = genres, moods = moods)
+                }
+            assertEquals(name, WriteResult.WRITTEN, outcome)
+            val details = read(song) { readSongDetails(it) }
+            assertEquals(name, "Electronic; Hardstyle", details.genre)
+            assertEquals(name, "Energetic; Dark", details.mood)
+        }
+    }
+
+    @Test
+    fun aGenreWithoutAMoodLeavesTheMoodAloneAndNotCompared() {
+        val before = flacWithComments("MOOD" to "Calm")
+        val (outcome, song) =
+            write(before, "a.flac") { s, stamp ->
+                SongResult(
+                    s,
+                    stamp,
+                    songEdit(null, null, null, genres = genres),
+                    genres = genres,
+                )
+            }
+        assertEquals(WriteResult.WRITTEN, outcome)
+        val details = read(song) { readSongDetails(it) }
+        assertEquals("Electronic; Hardstyle" to "Calm", details.genre to details.mood)
+    }
+
+    @Test
+    fun aGenreOrAMoodThatDoesNotReadBackAsDeclaredPutsTheCopyBack() {
+        for ((bytes, name) in listOf(silentMp3Bytes() to "a.mp3", minimalFlacBytes() to "a.flac")) {
+            for ((declaredGenres, declaredMoods) in
+                listOf(
+                    listOf("Electronic") to moods,
+                    genres.reversed() to moods,
+                    genres to listOf("Energetic"),
+                    genres to moods.reversed(),
+                    listOf("Electronic; Hardstyle") to moods,
+                )) {
+                val (outcome, song) =
+                    write(bytes, name) { s, stamp ->
+                        val edit = songEdit(null, null, null, genres = genres, moods = moods)
+                        SongResult(s, stamp, edit, genres = declaredGenres, moods = declaredMoods)
+                    }
+                val case = "$name $declaredGenres $declaredMoods"
+                // Joined, the last one is what the file holds: it is the same value.
+                val expected =
+                    if (declaredGenres == listOf("Electronic; Hardstyle") && declaredMoods == moods)
+                        WriteResult.WRITTEN
+                    else WriteResult.FAILED
+                assertEquals(case, expected, outcome)
+                if (expected == WriteResult.FAILED) assertArrayEquals(case, bytes, song.readBytes())
+            }
+        }
+    }
+
+    @Test
+    fun aGenreOrAMoodTheFileDoesNotHoldAtAllPutsTheCopyBack() {
+        for (declared in listOf(genres to null, null to moods)) {
+            val bytes = silentMp3Bytes()
+            val (outcome, song) =
+                write(bytes, "a.mp3") { s, stamp ->
+                    SongResult(
+                        s,
+                        stamp,
+                        { writeBpm(it.fd, 98u) },
+                        genres = declared.first,
+                        moods = declared.second,
+                    )
+                }
+            assertEquals("$declared", WriteResult.FAILED, outcome)
+            assertArrayEquals("$declared", bytes, song.readBytes())
+        }
+    }
+
+    @Test
+    fun theAppsOwnWriteOfAGenreAndAMoodKeepsTheStampItLeft() {
+        for ((bytes, name) in listOf(silentMp3Bytes() to "a.mp3", minimalFlacBytes() to "a.flac")) {
+            kept.clear()
+            val before = bytes.size.toLong()
+            val (outcome, song) =
+                write(bytes, name) { s, stamp ->
+                    val edit = songEdit(null, null, null, genres = genres, moods = moods)
+                    SongResult(s, stamp, edit, genres = genres, moods = moods)
+                }
+            assertEquals(name, WriteResult.WRITTEN, outcome)
+            // The stamp of the file as the write left it, so that the song is not new again.
+            val stamp = kept.getValue(uri)
+            assertEquals(name, FileStamp(song.length(), 1, 1), stamp)
+            assertNotEquals(name, before, stamp?.size)
+        }
+    }
+
+    @Test
+    fun aGenreNameThatLooksLikeAnId3v1ReferenceIsWrittenAsItIsAndNotJudgedFailed() {
+        // Review of tags-25: lofty reads "(Post) Punk" as "Post" from an ID3v2 tag; the app reads
+        // it as
+        // the tag holds it.
+        val genre = listOf("(Post) Punk")
+        val (outcome, song) =
+            write(silentMp3Bytes(), "a.mp3") { s, stamp ->
+                SongResult(s, stamp, songEdit(null, null, null, genres = genre), genres = genre)
+            }
+        assertEquals(WriteResult.WRITTEN, outcome)
+        assertEquals("(Post) Punk", read(song) { readSongDetails(it) }.genre)
+    }
+
+    @Test
+    fun aGenreNameThatIsAnOldReferenceIsRefusedForAnMp3AndTheFileStaysButWrittenToAFlac() {
+        for (genre in listOf("17", "(17)", "RX", "CR", "(17)Rock")) {
+            val names = listOf(genre)
+            val mp3 = silentMp3Bytes()
+            val (refused, song) =
+                write(mp3, "a.mp3") { s, stamp ->
+                    SongResult(s, stamp, songEdit(null, null, null, genres = names), genres = names)
+                }
+            assertEquals(genre, WriteResult.UNSUPPORTED, refused)
+            assertArrayEquals(genre, mp3, song.readBytes())
+            val (written, flac) =
+                write(minimalFlacBytes(), "a.flac") { s, stamp ->
+                    SongResult(s, stamp, songEdit(null, null, null, genres = names), genres = names)
+                }
+            assertEquals(genre, WriteResult.WRITTEN, written)
+            assertEquals(genre, genre, read(flac) { readSongDetails(it) }.genre)
         }
     }
 }

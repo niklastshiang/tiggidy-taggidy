@@ -10,8 +10,9 @@ use lofty::picture::{Picture, PictureInformation, PictureType};
 use lofty::tag::{Accessor, ItemKey};
 
 use super::explicit::explicit_of;
+use super::genre_mood::{genre_in_text, mood_in_text};
 use super::raw::TMPO;
-use super::read::{first_of, probe, song_tags, text_of};
+use super::read::{first_of, id3v2_of, probe, song_tags_with, text_of};
 use super::{SongTags, TagsError};
 
 /// Everything the index keeps about a song, read once.
@@ -76,7 +77,9 @@ pub struct FileFacts {
 /// fails.
 pub fn read_song_details_from<R: Read + Seek>(reader: &mut R) -> Result<SongDetails, TagsError> {
     let file = probe(reader)?;
-    let tags = song_tags(reader, &file);
+    // One read of the `ID3v2` tag for the lyrics, the genre and the mood.
+    let id3 = id3v2_of(reader, file.file_type());
+    let tags = song_tags_with(&file, id3.as_ref());
     let mp4 = (file.file_type() == FileType::Mp4)
         .then(|| mp4_again(reader))
         .flatten();
@@ -94,8 +97,12 @@ pub fn read_song_details_from<R: Read + Seek>(reader: &mut R) -> Result<SongDeta
             .into_iter()
             .chain(file.tags())
             .find_map(Accessor::track),
-        genre: first_of(&file, Accessor::genre),
-        mood: text_of(&file, ItemKey::Mood),
+        // The tag's own text, except an old reference, which has the generic tag's meaning.
+        genre: id3
+            .as_ref()
+            .and_then(genre_in_text)
+            .or_else(|| first_of(&file, Accessor::genre)),
+        mood: text_of(&file, ItemKey::Mood).or_else(|| id3.as_ref().and_then(mood_in_text)),
         // The first tag that has a tempo decides, the format's own before the others: a value
         // written there is the one read back, whatever a tag in front says.
         bpm: mp4.as_ref().and_then(tmpo_of).or_else(|| {

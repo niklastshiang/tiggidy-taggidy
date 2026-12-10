@@ -101,7 +101,7 @@ pub fn write_names_to<F: FileLike>(
 /// Whether another `ID3v2` tag follows the one at the start of the file. `lofty` reads both and
 /// lets the second one's frames win, so names written into the first would not be read back. The
 /// file is back at its start.
-fn has_second_tag<F: FileLike>(file: &mut F) -> Result<bool, TagsError> {
+pub(super) fn has_second_tag<F: FileLike>(file: &mut F) -> Result<bool, TagsError> {
     rewind(file)?;
     let mut next = Vec::new();
     if guard::read_raw_tag(file)?.is_some() {

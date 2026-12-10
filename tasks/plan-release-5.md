@@ -101,7 +101,7 @@ built in.
             The numbers are nearly the same; with 30 classes and thresholds of 0.007 to 0.24 a small difference
             (the decoder and the resampler, as in genre-mood-5) changes which mood is first more often than with
             five (98.7 % there). The spread of the main moods is the same on both sides. No bar was set for this
-            measurement; **whether 96.3 % is enough is the owner's**. The same run, MAEST again: main genre the
+            measurement; **taken as passed by the owner on 2026-12-10** ("ja"). The same run, MAEST again: main genre the
             same 959 of 997 (96.2 %), as genre-mood-5 found.
       - [x] (2026-12-10; the owner's yes: "ja"; the head fetched from the MTG's server that day is byte for byte
             the spike's file; licence read that day, unchanged: the LICENSE file names BY-NC-ND, models.html
@@ -319,9 +319,24 @@ built in.
       field, which no field can make red, since "rap" and "hip hop" are categories by themselves). The old test
       that held "Hip-Hop" to be precise lost that entry: it is a top category now. The nine fields of the owner's
       music from genre-mood-1 are a test. Written by a subagent, the diff read by Claude.
-- [ ] tags-25: `write_genre` and `write_mood` for every format: "; ", `TXXX:MOOD` in ID3v2.3, `gnre` beside `©gen`
+- [x] tags-25 (2026-12-10): `write_genre` and `write_mood` for every format: "; ", `TXXX:MOOD` in ID3v2.3, `gnre` beside `©gen`
       goes, the comment "Essentia Mood" untouched (7). Size: M
-- [ ] library-26: the write's check reads both fields back. Size: S
+      Done: `write_genre` and `write_mood` (`core/src/tags/genre_mood.rs`), one value joined by "; " in place of
+      every old one, in MP3 and AAC (ID3v2.4 and v2.3), FLAC, Ogg Vorbis, Opus, Speex and M4A; the mood is read
+      from `TXXX:MOOD` when there is no `TMOO`. What rule 7 left open is in SPEC-genre-mood 7, "As built".
+      Written by a subagent; reviewed by a second one, which ran real names through every format and found one
+      defect: a genre ID3 reads as an old reference ("(Post) Punk" came back as "Post", "17" as "Rock") failed
+      the write's check. Closed by the first: the genre of an ID3v2 tag is read as the tag holds it, a true
+      reference keeps its old meaning (pinned by a test over existing files, green before and after), and a
+      name that is such a reference is not written into an MP3 or AAC. The mood's extra read of the tag became
+      one read for lyrics, genre and mood. The reviewer's three failing tests were brought in line with that
+      decision the same day (the reference names are refused in MP3 and AAC instead of written). Diff read by
+      Claude. Not done: no run over real files from several sources (before the release, with pipeline-23).
+- [x] library-26 (2026-12-10): the write's check reads both fields back. Size: S
+      Done: `WriteGuard.checks` reads genre and mood back and compares each with the declared values joined by
+      "; "; a mismatch puts the copy back. `songEdit` takes `genres` and `moods`; no caller sets them yet
+      (pipeline-23/24). No new write path, nothing new kept per file; the app's own write keeps its stamp
+      (tested).
 - [x] models-6 (2026-12-10): groups of files, each with its source, consent, state and "Delete"; the genre-mood group from
       `niklastshiang/models` at the release `genre-mood-1` (not the task), each file checked by its hash (10). Size: M
       Done: `ModelGroup` (`lyrics`, `genre-mood`) names a manifest, a consent key and a job name; a `ModelStore` is

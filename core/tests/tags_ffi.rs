@@ -9,7 +9,8 @@ use std::path::PathBuf;
 use tiggidy_core::tags::ffi::{
     bpm_is_open, check_bar, fillable_items, format_lrc, instrumental_lrc, lyrics_done, parse_lrc,
     read_cover, read_song_details, read_tags, replace_synced_lyrics, write_basic_tags, write_bpm,
-    write_cover, write_explicit, write_names, write_plain_lyrics, write_synced_lyrics,
+    write_cover, write_explicit, write_genre, write_mood, write_names, write_plain_lyrics,
+    write_synced_lyrics,
 };
 use tiggidy_core::tags::{BarItem, BasicTags, Codec, ItemState, LyricsState, TagsError, TimedLine};
 
@@ -262,6 +263,35 @@ fn write_bpm_then_read_song_details_round_trips() {
     assert_eq!(bpm_is_open(ro.as_raw_fd()), Ok(false));
     assert!(matches!(write_bpm(-1, 98), Err(TagsError::Io(_))));
     assert!(matches!(bpm_is_open(-1), Err(TagsError::Io(_))));
+}
+
+#[test]
+fn write_genre_and_write_mood_then_read_song_details_round_trip() {
+    let temp = Temp::new("genre-mood.flac", &support::flac());
+    let rw = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&temp.0)
+        .expect("opens");
+    let names = |values: &[&str]| values.iter().map(|v| (*v).to_owned()).collect::<Vec<_>>();
+    write_genre(rw.as_raw_fd(), &names(&["Electronic", "Hardstyle"])).expect("writes");
+    write_mood(rw.as_raw_fd(), &names(&["Energetic", "Dark"])).expect("writes");
+    let ro = File::open(&temp.0).expect("opens");
+    let details = read_song_details(ro.as_raw_fd()).expect("reads");
+    assert_eq!(details.genre.as_deref(), Some("Electronic; Hardstyle"));
+    assert_eq!(details.mood.as_deref(), Some("Energetic; Dark"));
+    assert_eq!(
+        write_genre(rw.as_raw_fd(), &[]),
+        Err(TagsError::NothingToWrite)
+    );
+    assert!(matches!(
+        write_genre(-1, &names(&["A"])),
+        Err(TagsError::Io(_))
+    ));
+    assert!(matches!(
+        write_mood(-1, &names(&["A"])),
+        Err(TagsError::Io(_))
+    ));
 }
 
 #[test]

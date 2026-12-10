@@ -45,6 +45,26 @@ pub(super) fn is_bpm_atom(ident: &AtomIdent<'_>) -> bool {
     }
 }
 
+/// The name of the mood's field in Vorbis comments, in a `TXXX` frame and in a freeform MP4 item.
+pub(super) const MOOD_KEY: &str = "MOOD";
+
+/// The name of the genre's field in Vorbis comments.
+pub(super) const GENRE_KEY: &str = "GENRE";
+
+/// The MP4 atom of the genre as text, and the old one that holds a number.
+pub(super) const GEN: [u8; 4] = *b"\xa9gen";
+pub(super) const GNRE: [u8; 4] = *b"gnre";
+
+/// Whether an MP4 atom holds a genre: `©gen`, or the old `gnre`.
+pub(super) fn is_genre_atom(ident: &AtomIdent<'_>) -> bool {
+    matches!(ident, AtomIdent::Fourcc(name) if *name == GEN || *name == GNRE)
+}
+
+/// Whether an MP4 atom holds a mood: a freeform item named `MOOD` in any case.
+pub(super) fn is_mood_atom(ident: &AtomIdent<'_>) -> bool {
+    matches!(ident, AtomIdent::Freeform { name, .. } if name.eq_ignore_ascii_case(MOOD_KEY))
+}
+
 /// FLAC's metadata block types this module counts.
 const VORBIS_COMMENT: u8 = 4;
 const FLAC_PICTURE: u8 = 6;

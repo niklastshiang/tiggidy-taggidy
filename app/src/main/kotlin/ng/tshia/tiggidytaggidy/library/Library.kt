@@ -67,6 +67,10 @@ class SongResult(
     val bpm: UInt? = null,
     /** The title and artist [edit] puts in the place of the song's own; null: unchecked. */
     val names: NewNames? = null,
+    /** The genres [edit] writes as one value in place of the song's own; null: unchecked. */
+    val genres: List<String>? = null,
+    /** The moods [edit] writes as one value in place of the song's own; null: unchecked. */
+    val moods: List<String>? = null,
 )
 
 /**
@@ -389,6 +393,8 @@ class MediaLibrary(
                     result.replaced,
                     result.bpm,
                     result.names,
+                    result.genres,
+                    result.moods,
                 ) ->
                 try {
                     ticket.keepStep(result.song.uri, descriptor)?.let {

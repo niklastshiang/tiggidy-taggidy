@@ -25,7 +25,7 @@ use lofty::probe::Probe;
 use super::TimedLine;
 use super::guard::{self, Goes};
 use super::lrc::format_lrc;
-use super::raw::{self, ADVISORY_KEY, BPM_KEY, LYR, LYRICS_KEY, RTNG};
+use super::raw::{self, ADVISORY_KEY, BPM_KEY, GENRE_KEY, LYR, LYRICS_KEY, MOOD_KEY, RTNG};
 use super::read::{TagsError, lenient_options, parse_options, parse_sylt};
 
 /// The language `SYLT` is written in: "undetermined".
@@ -301,6 +301,12 @@ pub(super) fn edit_fields<F: FileLike>(
         Goes::Bpm => {
             had.remove(BPM_KEY);
         }
+        Goes::Genre => {
+            had.remove(GENRE_KEY);
+        }
+        Goes::Mood => {
+            had.remove(MOOD_KEY);
+        }
         Goes::Names { title, artist } => {
             for key in super::names::keys_that_go(title, artist) {
                 had.remove(&key);
@@ -349,10 +355,14 @@ pub(super) fn edit_fields<F: FileLike>(
         _ => {
             let mut parsed = Mp4File::read_from(&mut *file, options).map_err(unreadable)?;
             let mut ilst = parsed.ilst().cloned().unwrap_or_default();
-            if goes == Goes::Bpm {
-                for atom in (&ilst).into_iter().filter(|a| raw::is_bpm_atom(a.ident())) {
-                    had.remove(&raw::atom_key(atom.ident()));
-                }
+            let goes_with = |ident: &AtomIdent<'_>| match goes {
+                Goes::Bpm => raw::is_bpm_atom(ident),
+                Goes::Genre => raw::is_genre_atom(ident),
+                Goes::Mood => raw::is_mood_atom(ident),
+                _ => false,
+            };
+            for atom in (&ilst).into_iter().filter(|a| goes_with(a.ident())) {
+                had.remove(&raw::atom_key(atom.ident()));
             }
             mp4(&mut ilst)?;
             guard::missing(&had, &ilst_counts(&ilst))?;

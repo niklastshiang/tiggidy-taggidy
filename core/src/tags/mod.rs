@@ -8,6 +8,7 @@ mod details;
 mod explicit;
 pub(crate) mod fd;
 pub mod ffi;
+mod genre_mood;
 mod guard;
 mod in_place;
 pub mod lrc;
@@ -29,6 +30,7 @@ pub use details::{
     read_song_details_from,
 };
 pub use explicit::write_explicit_to;
+pub use genre_mood::{write_genre_to, write_mood_to};
 pub use in_place::{replace_synced_lyrics_to, write_plain_lyrics_to};
 pub use names::write_names_to;
 pub use read::{LyricsState, SongTags, TagsError, lyrics_done, read_tags_from};

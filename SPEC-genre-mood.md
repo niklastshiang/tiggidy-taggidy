@@ -149,6 +149,8 @@ genre-mood-7).
      the five (models-7), from a new release `genre-mood-2` of the model repository, since a file of a release is
      never changed or removed. Publishing that release is the owner's yes.
      Published on 2026-12-10 (owner: "ja"): `genre-mood-2` holds EffNet, the head and MAEST, 112,922,657 B.
+     As measured (genre-mood-10, 2026-12-10): the core's main mood is the spike's for 96.3 % of 997 songs, the
+     set of moods for 92.8 %, the numbers 0.0001 apart in the median; taken as passed by the owner that day.
    As built (genre-mood-4, 2026-12-09, `hear_moods`): patches of 128 rows every 64 (about 2 s, one a second), as the
    spike cut them, 32 at a time; rows at the end that fill no patch are left out. Only the sums are kept: an hour
    keeps no more than a minute (at most 31 patches, 1.6 MB). A song under 3 s is `TooShort` here too (Claude's
@@ -157,6 +159,20 @@ genre-mood-7).
    Mood: `TMOO`, `MOOD`, `----:com.apple.iTunes:MOOD`. ID3v2.3 has no `TMOO`: there `TXXX:MOOD`, and that is read
    too. The comment "Essentia Mood" is neither read nor changed. A `gnre` beside `©gen` goes, so that the file does
    not say two things.
+   As built (tags-25, 2026-12-10), what the rule left open:
+   - **Nothing to write:** no value, or a blank one, is refused (`NothingToWrite`) and the file stays.
+   - **A name ID3 would read as something else:** in an ID3v2 tag a genre that is a number ("17"), "RX", "CR" or
+     starts with a number in brackets ("(17)", "(17)Rock") is an old reference to a list of genres, and a reader
+     shows "Rock", "Remix" or "Cover" for it. The app does not write such a name into an MP3 or AAC
+     (`Unsupported`, the file stays); none of the table's 515 rows is one. Any other name with brackets
+     ("(Post) Punk") is written and read back as it is: the app reads the genre's text as the tag holds it and
+     takes the old meaning only for those references.
+   - **The mood's field in the other version:** a `TXXX:MOOD` in an ID3v2.4 tag is read when there is no `TMOO`,
+     and a mood write replaces both, as it replaces a freeform MP4 item named `MOOD` of any owner and in any
+     case, so that the file does not say two things (the tempo's precedent).
+   - **A second ID3v2 tag behind the first:** the write is refused, as for the names.
+   - **Two `TCON` frames in an ID3v2.3 tag:** a genre write makes them one; a write of another field alone is
+     refused by the guard and the file stays (no file of the owner's has them).
 8. **When it listens:** only while the phone is plugged in, read again before each song; "Synchronise now" as for the
    tempo (SPEC-tempo 7). The lookups of 3 need no charger.
 9. **Where it listens:** by SPEC-tempo's limit of 15 s on the small cores the mood runs in the background job and the

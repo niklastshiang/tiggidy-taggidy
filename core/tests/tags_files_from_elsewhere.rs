@@ -6,7 +6,10 @@ mod support;
 
 use std::io::Cursor;
 
-use tiggidy_core::tags::{TagsError, TimedLine, read_tags_from, write_synced_lyrics_to};
+use tiggidy_core::tags::{
+    TagsError, TimedLine, read_song_details_from, read_tags_from, write_genre_to, write_mood_to,
+    write_synced_lyrics_to,
+};
 
 fn lines() -> Vec<TimedLine> {
     vec![TimedLine {
@@ -175,4 +178,74 @@ fn a_second_id3v2_tag_does_not_overwrite_the_first_and_stays_as_it_is() {
         );
         assert!(written[end..] == [second, &audio].concat());
     }
+}
+
+/// The file after a genre and a mood, and the genre and the mood it reads back.
+type Written = (Vec<u8>, Option<String>, Option<String>);
+
+/// The genre and the mood written into `bytes`, and what the file reads back.
+fn genre_and_mood(bytes: Vec<u8>) -> Result<Written, TagsError> {
+    let values = |a: &str, b: &str| vec![a.to_owned(), b.to_owned()];
+    // One cursor for each write, as one descriptor for each in the app.
+    let mut cursor = Cursor::new(bytes);
+    write_genre_to(&mut cursor, &values("Electronic", "Hardstyle"))?;
+    let mut cursor = Cursor::new(cursor.into_inner());
+    write_mood_to(&mut cursor, &values("Energetic", "Dark"))?;
+    let bytes = cursor.into_inner();
+    let details = read_song_details_from(&mut Cursor::new(bytes.clone()))?;
+    Ok((bytes, details.genre, details.mood))
+}
+
+const GENRE: &str = "Electronic; Hardstyle";
+const MOOD: &str = "Energetic; Dark";
+
+#[test]
+fn an_mp3_with_zero_bytes_behind_its_tag_gets_a_genre_and_a_mood_and_what_follows_the_tag_stays() {
+    for junk in [1000, 60_000] {
+        let before = mp3_with_junk(junk);
+        let (after, genre, mood) = genre_and_mood(before.clone()).expect("writes");
+        assert_eq!(
+            (genre.as_deref(), mood.as_deref()),
+            (Some(GENRE), Some(MOOD))
+        );
+        assert!(after.ends_with(&before[tag_len(&before)..]));
+    }
+}
+
+#[test]
+fn a_flac_behind_an_id3_tag_gets_a_genre_and_a_mood_and_the_tag_in_front_stays_as_it_is() {
+    let (before, len) = flac_behind_id3();
+    let (after, genre, mood) = genre_and_mood(before.clone()).expect("writes");
+    assert_eq!(&after[..len], &before[..len]);
+    assert_eq!(&after[len..len + 4], b"fLaC");
+    assert_eq!(
+        (genre.as_deref(), mood.as_deref()),
+        (Some(GENRE), Some(MOOD))
+    );
+}
+
+#[test]
+fn a_year_frame_with_two_values_is_still_there_byte_for_byte_after_a_genre_and_a_mood() {
+    let title = support::text_body("Title");
+    let year: &[u8] = b"\x002011\x002011\x00";
+    let bytes = support::mp3_with_id3(4, &[("TIT2", &title), ("TDRC", year)], 16);
+    let (after, genre, mood) = genre_and_mood(bytes).expect("writes");
+    assert_eq!(
+        (genre.as_deref(), mood.as_deref()),
+        (Some(GENRE), Some(MOOD))
+    );
+    let tag = &after[..tag_len(&after)];
+    assert!(tag.windows(year.len()).any(|w| w == year));
+}
+
+#[test]
+fn a_second_id3v2_tag_behind_the_first_stops_a_genre_and_a_mood_and_stays_as_it_is() {
+    // `lofty` reads both tags as one, the second one's values over the first's.
+    let (front, behind) = (
+        support::mp3_with_id3(4, &[("TCON", &support::text_body("House"))], 0),
+        support::mp3_with_id3(4, &[("TCON", &support::text_body("Techno"))], 0),
+    );
+    let bytes = [&front[..tag_len(&front)], &behind[..]].concat();
+    let error = genre_and_mood(bytes).expect_err("refused");
+    assert!(matches!(error, TagsError::Unsupported(_)), "{error:?}");
 }

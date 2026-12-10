@@ -8,6 +8,8 @@ import ng.tshia.tiggidytaggidy.core.writeBasicTags
 import ng.tshia.tiggidytaggidy.core.writeBpm
 import ng.tshia.tiggidytaggidy.core.writeCover
 import ng.tshia.tiggidytaggidy.core.writeExplicit
+import ng.tshia.tiggidytaggidy.core.writeGenre
+import ng.tshia.tiggidytaggidy.core.writeMood
 import ng.tshia.tiggidytaggidy.core.writeNames
 import ng.tshia.tiggidytaggidy.core.writePlainLyrics
 import ng.tshia.tiggidytaggidy.core.writeSyncedLyrics
@@ -48,8 +50,9 @@ fun replacedLyricsEdit(lyrics: ReplacedLyrics): (ParcelFileDescriptor) -> Unit =
  * what the owner changed in one visit (SPEC-explicit 5): [lines] as synced lyrics, the [basic] tags
  * (only into empty fields, the core's rule), the [cover] as the chosen picture, the [explicit] mark
  * set or removed, the tempo [bpm] in place of the one there and the [names] in place of the song's
- * own (first, so that [basic] finds them there), each through the core; a null part is left as it
- * is. A `TagsException` propagates, as in [syncedLyricsEdit], and the copy goes back over the file.
+ * own (first, so that [basic] finds them there), the [genres] and the [moods] each as one value in
+ * place of the song's own (SPEC-genre-mood 7), each through the core; a null part is left as it is.
+ * A `TagsException` propagates, as in [syncedLyricsEdit], and the copy goes back over the file.
  */
 fun songEdit(
     lines: List<TimedLine>?,
@@ -58,6 +61,8 @@ fun songEdit(
     explicit: Boolean? = null,
     bpm: UInt? = null,
     names: NewNames? = null,
+    genres: List<String>? = null,
+    moods: List<String>? = null,
 ): (ParcelFileDescriptor) -> Unit = { descriptor ->
     names?.let { writeNames(descriptor.fd, it.title, it.artist) }
     lines?.let { writeSyncedLyrics(descriptor.fd, it) }
@@ -65,4 +70,6 @@ fun songEdit(
     cover?.let { writeCover(descriptor.fd, it) }
     explicit?.let { writeExplicit(descriptor.fd, it) }
     bpm?.let { writeBpm(descriptor.fd, it) }
+    genres?.let { writeGenre(descriptor.fd, it) }
+    moods?.let { writeMood(descriptor.fd, it) }
 }

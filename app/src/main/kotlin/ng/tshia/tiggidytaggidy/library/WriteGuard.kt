@@ -279,7 +279,8 @@ class WriteGuard(
      * before (when before could be read); its lyrics are [lyrics], each field given in [basic]
      * reads back as given, its chosen picture has the SHA-256 of [cover], it is marked as
      * [explicit] or not, its lyrics are the [replaced] ones, and its tempo is [bpm] ([null]: not
-     * compared), and its title and artist are the [names] given.
+     * compared), its title and artist are the [names] given, and its genre and mood are each the
+     * [genres] and the [moods] given, joined as the core writes them ([null]: not compared).
      */
     fun checks(
         ticket: Ticket,
@@ -291,6 +292,8 @@ class WriteGuard(
         replaced: ReplacedLyrics? = null,
         bpm: UInt? = null,
         names: NewNames? = null,
+        genres: List<String>? = null,
+        moods: List<String>? = null,
     ): Boolean {
         val after =
             try {
@@ -330,6 +333,14 @@ class WriteGuard(
         }
         if (names != null && !holds(after, names)) {
             Log.w(TAG, "the title and artist read back are not the ones written")
+            return false
+        }
+        if (genres != null && after.genre != genres.joinToString(VALUE_SEPARATOR)) {
+            Log.w(TAG, "the genre read back is not the one written")
+            return false
+        }
+        if (moods != null && after.mood != moods.joinToString(VALUE_SEPARATOR)) {
+            Log.w(TAG, "the mood read back is not the one written")
             return false
         }
         return true
@@ -490,6 +501,9 @@ class WriteGuard(
         const val RETRY_MS = 1000L
         const val STAMP_TRIES = 4
         const val STAMP_RETRY_MS = 250L
+
+        /** What the core puts between several genres or moods that it writes as one value. */
+        const val VALUE_SEPARATOR = "; "
         val lock = Mutex()
     }
 }

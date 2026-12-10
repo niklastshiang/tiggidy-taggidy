@@ -7,8 +7,8 @@ use super::{
     BarItem, BarResult, BasicTags, LyricsState, SongDetails, SongTags, TagsError, TimedLine,
     bpm_is_open_in, empty_basic_fields_of, read_cover_from, read_cover_to_replace_from,
     read_song_details_from, read_tags_from, replace_synced_lyrics_to, write_basic_tags_to,
-    write_bpm_to, write_cover_to, write_explicit_to, write_names_to, write_plain_lyrics_to,
-    write_synced_lyrics_to,
+    write_bpm_to, write_cover_to, write_explicit_to, write_genre_to, write_mood_to, write_names_to,
+    write_plain_lyrics_to, write_synced_lyrics_to,
 };
 
 /// Reads everything the index keeps about the song behind descriptor `fd` (SPEC-tags-bar); the
@@ -188,6 +188,28 @@ pub fn bpm_is_open(fd: i32) -> Result<bool, TagsError> {
 #[uniffi::export]
 pub fn write_bpm(fd: i32, bpm: u32) -> Result<(), TagsError> {
     write_bpm_to(&mut duplicate(fd)?, bpm)
+}
+
+/// Writes `genres` as one value, joined by "; ", in place of the genre the song behind descriptor
+/// `fd` has (SPEC-genre-mood 7). The descriptor must allow writing; the caller keeps it.
+///
+/// # Errors
+///
+/// The errors of `duplicate` and `write_genre_to`.
+#[uniffi::export]
+pub fn write_genre(fd: i32, genres: &[String]) -> Result<(), TagsError> {
+    write_genre_to(&mut duplicate(fd)?, genres)
+}
+
+/// Writes `moods` as one value, joined by "; ", in place of the mood the song behind descriptor
+/// `fd` has (SPEC-genre-mood 7). The descriptor must allow writing; the caller keeps it.
+///
+/// # Errors
+///
+/// The errors of `duplicate` and `write_mood_to`.
+#[uniffi::export]
+pub fn write_mood(fd: i32, moods: &[String]) -> Result<(), TagsError> {
+    write_mood_to(&mut duplicate(fd)?, moods)
 }
 
 /// LRC text for `lines`.
