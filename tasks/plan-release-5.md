@@ -416,6 +416,10 @@ built in.
       fails, the wiring tests and rule 15's test (written after the code).
 - [ ] app-shell-60: Genre and Mood in the song view: what the file says, the source line, the five moods
       translated, why there is none (12, 16). Size: M
+      Built on 2026-12-10 by a subagent in a worktree, the diff read by Claude: the drawings' rows, the source line,
+      the 30 moods as chips (German from `jamendo.py`), the two reasons and, for the mood, the missing models. Not
+      drawn, so worded by the subagent in the tempo's style, for the owner: "nothing heard" and the mood's Opus line.
+      The outlined pill for "Needs the models" is open for the owner. Not yet seen on the phone or the emulator.
 - [ ] app-shell-61: the genre-mood models in the setup and the settings, the notice after the update and its "Not
       now" (10). Size: M
 - [ ] app-shell-62: README and the app's licences: the models, their authors and their licences. Size: S

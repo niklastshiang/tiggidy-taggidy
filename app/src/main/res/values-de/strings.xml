@@ -420,6 +420,16 @@
     <string name="song_tempo_use">%1$d übernehmen</string>
     <string name="song_tempo_none">Kein Tempo gefunden</string>
     <string name="song_tempo_unsupported">Dieses Format lässt sich nicht messen</string>
+    <string name="song_genre_from_musicbrainz">Von MusicBrainz</string>
+    <string name="song_genre_heard">Auf diesem Telefon gehört</string>
+    <string name="song_genre_none">Kein Genre</string>
+    <string name="song_genre_cannot_be_heard">Opus-Dateien kann das Telefon nicht anhören, und MusicBrainz kennt keins.</string>
+    <string name="song_genre_nothing_heard">In diesem Song war nichts zu hören, und MusicBrainz kennt kein Genre.</string>
+    <string name="song_mood_none">Keine Stimmung</string>
+    <string name="song_mood_not_yet">Noch keine</string>
+    <string name="song_mood_cannot_be_heard">Opus-Dateien kann das Telefon nicht anhören.</string>
+    <string name="song_mood_nothing_heard">In diesem Song war nichts zu hören.</string>
+    <string name="song_mood_needs_models">Braucht die Modelle für Genre und Stimmung</string>
     <string name="explicit_change_not">%1$s: Die Markierung „Explizit“ konnte nicht geschrieben werden: %2$s</string>
     <string name="song_explicit">Explizit</string>
     <string name="song_used_on_leaving">Wird übernommen, wenn du die Ansicht verlässt</string>
@@ -583,4 +593,36 @@
     <string name="licences_library_declared">%1$s · %2$s, laut eigener Angabe</string>
     <string name="licences_page">Projektseite</string>
     <string name="licences_no_text">Diese Bibliothek veröffentlicht keinen Lizenztext. Ihre Cargo.toml nennt die Lizenz %1$s.</string>
+
+    <!-- The 30 moods (SPEC-genre-mood 6), as the song view shows them -->
+    <string name="mood_calm">Ruhig</string>
+    <string name="mood_cool">Cool</string>
+    <string name="mood_dark">Düster</string>
+    <string name="mood_deep">Tief</string>
+    <string name="mood_dramatic">Dramatisch</string>
+    <string name="mood_dream">Verträumt</string>
+    <string name="mood_emotional">Emotional</string>
+    <string name="mood_energetic">Energisch</string>
+    <string name="mood_epic">Episch</string>
+    <string name="mood_fun">Spaßig</string>
+    <string name="mood_funny">Witzig</string>
+    <string name="mood_groovy">Groovig</string>
+    <string name="mood_happy">Fröhlich</string>
+    <string name="mood_heavy">Schwer</string>
+    <string name="mood_hopeful">Hoffnungsvoll</string>
+    <string name="mood_inspiring">Inspirierend</string>
+    <string name="mood_love">Liebe</string>
+    <string name="mood_meditative">Meditativ</string>
+    <string name="mood_melancholic">Melancholisch</string>
+    <string name="mood_motivational">Motivierend</string>
+    <string name="mood_party">Party</string>
+    <string name="mood_positive">Positiv</string>
+    <string name="mood_powerful">Kraftvoll</string>
+    <string name="mood_relaxing">Entspannend</string>
+    <string name="mood_romantic">Romantisch</string>
+    <string name="mood_sad">Traurig</string>
+    <string name="mood_sexy">Sexy</string>
+    <string name="mood_soft">Sanft</string>
+    <string name="mood_upbeat">Beschwingt</string>
+    <string name="mood_uplifting">Erhebend</string>
 </resources>

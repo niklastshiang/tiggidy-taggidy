@@ -145,6 +145,8 @@ data class SongState(
     val toClean: SongToClean? = null,
     /** What the tempo's measurement came to (SPEC-tempo 5 and 11). */
     val tempo: TempoView = TempoView(),
+    /** Where the genre came from and why genre or mood is empty (SPEC-genre-mood 12 and 16). */
+    val genreMood: GenreMoodView = GenreMoodView(),
     /** Another title and artist to use or to keep the song's own; null: none (SPEC-names 8). */
     val suggestion: Suggestion? = null,
 )

@@ -1,10 +1,12 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -49,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Light
+import ng.tshia.tiggidytaggidy.genremood.GenreSource
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.MarkState
@@ -73,7 +76,16 @@ private class TagCell(
     val value: String?,
     val mark: MarkState?,
     val wide: Boolean,
+    /** The mood's words, drawn as chips in place of the [value]. */
+    val chips: List<String> = emptyList(),
+    /** The line below the value: where a genre came from, or why there is none. */
+    val note: CellNote? = null,
+    /** The [value] says why there is none: it is not a value of the file. */
+    val reason: Boolean = false,
 )
+
+/** A line with a small [icon] below the value of a cell (docs/drawings/release5/Main.dc.html). */
+private class CellNote(@DrawableRes val icon: Int, val text: String)
 
 @Composable
 private fun tagCells(state: SongState): List<TagCell> {
@@ -89,6 +101,10 @@ private fun tagCells(state: SongState): List<TagCell> {
                 )
             else -> stringResource(R.string.song_cover_size_unknown)
         }
+    val genreMood = state.genreMood
+    val genreNone = genreMood.genreWhy
+    val moodNone = genreMood.moodWhy
+    val moods = moodsShown(tags.mood) { stringResource(it) }
     return listOf(
         TagCell(
             BarItem.TITLE.label(),
@@ -123,15 +139,60 @@ private fun tagCells(state: SongState): List<TagCell> {
         ),
         TagCell(
             stringResource(R.string.song_tag_genre),
-            tags.genre?.takeIf { it.isNotBlank() },
+            tags.genre?.takeIf { it.isNotBlank() }
+                ?: genreNone?.let { stringResource(R.string.song_genre_none) },
             state.mark(BarItem.SUBGENRE),
             true,
+            note =
+                when {
+                    genreNone == NoneBecause.CANNOT_BE_HEARD ->
+                        CellNote(
+                            R.drawable.ic_genre_unheard,
+                            stringResource(R.string.song_genre_cannot_be_heard),
+                        )
+                    genreNone != null ->
+                        CellNote(
+                            R.drawable.ic_genre_unheard,
+                            stringResource(R.string.song_genre_nothing_heard),
+                        )
+                    genreMood.genreSource == GenreSource.MUSICBRAINZ ->
+                        CellNote(
+                            R.drawable.ic_genre_musicbrainz,
+                            stringResource(R.string.song_genre_from_musicbrainz),
+                        )
+                    genreMood.genreSource == GenreSource.HEARD ->
+                        CellNote(
+                            R.drawable.ic_genre_heard,
+                            stringResource(R.string.song_genre_heard),
+                        )
+                    else -> null
+                },
+            reason = genreNone != null,
         ),
         TagCell(
             BarItem.MOOD.label(),
-            tags.mood?.takeIf { it.isNotBlank() },
+            when (moodNone) {
+                null -> null
+                NoneBecause.NEEDS_MODELS -> stringResource(R.string.song_mood_not_yet)
+                else -> stringResource(R.string.song_mood_none)
+            },
             state.mark(BarItem.MOOD),
             true,
+            chips = moods,
+            note =
+                moodNone?.let {
+                    CellNote(
+                        R.drawable.ic_genre_unheard,
+                        stringResource(
+                            when (it) {
+                                NoneBecause.CANNOT_BE_HEARD -> R.string.song_mood_cannot_be_heard
+                                NoneBecause.NOTHING_HEARD -> R.string.song_mood_nothing_heard
+                                NoneBecause.NEEDS_MODELS -> R.string.song_mood_needs_models
+                            },
+                        ),
+                    )
+                },
+            reason = moodNone != null,
         ),
         TagCell(BarItem.COVER.label(), cover, state.mark(BarItem.COVER), true),
     )
@@ -271,16 +332,64 @@ private fun TagCellView(cell: TagCell, modifier: Modifier, shape: Shape) {
                 lineHeight = 16.sp,
                 fontWeight = FontWeight(600),
             )
-            Text(
-                cell.value ?: stringResource(R.string.song_missing_value),
-                color = if (cell.value == null) soft else text,
-                fontSize = 17.sp,
-                lineHeight = 24.sp,
-                fontWeight = FontWeight(550),
-            )
+            if (cell.chips.isNotEmpty()) {
+                FlowRow(
+                    Modifier.padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    cell.chips.forEach { MoodChip(it) }
+                }
+            } else {
+                Text(
+                    cell.value ?: stringResource(R.string.song_missing_value),
+                    color = if (cell.value == null || cell.reason) soft else text,
+                    fontSize = 17.sp,
+                    lineHeight = 24.sp,
+                    fontWeight = FontWeight(550),
+                )
+            }
+            cell.note?.let { note ->
+                Row(
+                    Modifier.padding(top = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        painterResource(note.icon),
+                        contentDescription = null,
+                        Modifier.size(16.dp),
+                        tint = soft,
+                    )
+                    Text(
+                        note.text,
+                        Modifier.weight(1f),
+                        color = soft,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                    )
+                }
+            }
         }
-        if (gap) GapPill(cell.mark == MarkState.MISSING_FILLABLE) else MarkDot(cell.mark)
+        if (gap) GapPill(cell.mark == MarkState.MISSING_FILLABLE && !cell.reason)
+        else MarkDot(cell.mark)
     }
+}
+
+/** One mood of the song as a chip (docs/drawings/release5/Main.dc.html). */
+@Composable
+private fun MoodChip(mood: String) {
+    val colors = MaterialTheme.colorScheme
+    Text(
+        mood,
+        Modifier.heightIn(min = 32.dp)
+            .background(colors.secondaryContainer, RoundedCornerShape(16.dp))
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+        color = colors.onSecondaryContainer,
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+        fontWeight = FontWeight(600),
+    )
 }
 
 /**

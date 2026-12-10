@@ -38,6 +38,7 @@ import ng.tshia.tiggidytaggidy.library.writeGuard
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.NewName
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.pipeline.moodModels
 import ng.tshia.tiggidytaggidy.pipeline.undoFollow
 import ng.tshia.tiggidytaggidy.shell.cleanup.cleanUpRun
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
@@ -95,6 +96,8 @@ fun songController(
                 identity = IdentityMemory(database)::recall,
                 cover = CoverMemory(database)::recall,
                 tempo = TempoMemory(database)::recall,
+                genreMood = GenreMoodMemory(database)::recall,
+                moodModelsReady = { moodModels(app) != null },
                 kept = NamesKept(database)::isKept,
                 recall = memory::recall,
             ),

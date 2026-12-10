@@ -427,6 +427,16 @@
     <string name="song_tempo_use">Use %1$d</string>
     <string name="song_tempo_none">No tempo found</string>
     <string name="song_tempo_unsupported">This format cannot be measured</string>
+    <string name="song_genre_from_musicbrainz">From MusicBrainz</string>
+    <string name="song_genre_heard">Heard on this phone</string>
+    <string name="song_genre_none">No genre</string>
+    <string name="song_genre_cannot_be_heard">Opus files can’t be heard on the phone, and MusicBrainz knows none.</string>
+    <string name="song_genre_nothing_heard">Nothing could be heard in this song, and MusicBrainz knows none.</string>
+    <string name="song_mood_none">No mood</string>
+    <string name="song_mood_not_yet">None yet</string>
+    <string name="song_mood_cannot_be_heard">Opus files can’t be heard on the phone.</string>
+    <string name="song_mood_nothing_heard">Nothing could be heard in this song.</string>
+    <string name="song_mood_needs_models">Needs the genre and mood models</string>
     <string name="explicit_change_not">%1$s: the explicit mark could not be written: %2$s</string>
     <string name="song_explicit">Explicit</string>
     <string name="song_used_on_leaving">Used when you leave</string>
@@ -590,4 +600,36 @@
     <string name="licences_library_declared">%1$s · %2$s, as declared</string>
     <string name="licences_page">Project page</string>
     <string name="licences_no_text">This library publishes no licence text. Its Cargo.toml declares the %1$s licence.</string>
+
+    <!-- The 30 moods (SPEC-genre-mood 6), as the song view shows them -->
+    <string name="mood_calm">Calm</string>
+    <string name="mood_cool">Cool</string>
+    <string name="mood_dark">Dark</string>
+    <string name="mood_deep">Deep</string>
+    <string name="mood_dramatic">Dramatic</string>
+    <string name="mood_dream">Dream</string>
+    <string name="mood_emotional">Emotional</string>
+    <string name="mood_energetic">Energetic</string>
+    <string name="mood_epic">Epic</string>
+    <string name="mood_fun">Fun</string>
+    <string name="mood_funny">Funny</string>
+    <string name="mood_groovy">Groovy</string>
+    <string name="mood_happy">Happy</string>
+    <string name="mood_heavy">Heavy</string>
+    <string name="mood_hopeful">Hopeful</string>
+    <string name="mood_inspiring">Inspiring</string>
+    <string name="mood_love">Love</string>
+    <string name="mood_meditative">Meditative</string>
+    <string name="mood_melancholic">Melancholic</string>
+    <string name="mood_motivational">Motivational</string>
+    <string name="mood_party">Party</string>
+    <string name="mood_positive">Positive</string>
+    <string name="mood_powerful">Powerful</string>
+    <string name="mood_relaxing">Relaxing</string>
+    <string name="mood_romantic">Romantic</string>
+    <string name="mood_sad">Sad</string>
+    <string name="mood_sexy">Sexy</string>
+    <string name="mood_soft">Soft</string>
+    <string name="mood_upbeat">Upbeat</string>
+    <string name="mood_uplifting">Uplifting</string>
 </resources>

@@ -8,6 +8,7 @@ import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.Via
 import ng.tshia.tiggidytaggidy.core.qualityVerdict
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
+import ng.tshia.tiggidytaggidy.genremood.GenreMoodRecalled
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
@@ -40,6 +41,12 @@ class SongStateBuilder(
     private val tempo: (Uri, FileStamp) -> TempoRecalled = { _, _ -> TempoRecalled() },
     /** Whether the owner kept this title and artist for the song (SPEC-names 8). */
     private val kept: (Uri, String, String) -> Boolean = { _, _, _ -> false },
+    /** What `genre-mood` remembers of the song as the file is. */
+    private val genreMood: (Uri, FileStamp) -> GenreMoodRecalled = { _, _ ->
+        GenreMoodRecalled()
+    },
+    /** Whether the mood models are on the phone. */
+    private val moodModelsReady: () -> Boolean = { true },
     private val recall: (Uri, FileStamp) -> Memory,
 ) {
 
@@ -127,6 +134,15 @@ class SongStateBuilder(
             writable = row.file.codec != Codec.OTHER,
             toClean = songToClean(row),
             tempo = tempoView(row.bpm, tempo(row.uri, row.stamp)),
+            genreMood =
+                genreMoodView(
+                    genreMood(row.uri, row.stamp),
+                    row.genre,
+                    row.mood,
+                    genreOnBar = BarItem.SUBGENRE in settings.barItems,
+                    moodOnBar = BarItem.MOOD in settings.barItems,
+                    modelsReady = moodModelsReady(),
+                ),
             suggestion = suggestionFor(row, recalled, kept),
         )
     }
