@@ -60,6 +60,19 @@ private class BreakingStream(private val inner: InputStream, private var left: I
     }
 }
 
+/** [size] zero bytes, made as they are read. */
+private class ZeroStream(private var left: Long) : InputStream() {
+    override fun read(): Int = throw UnsupportedOperationException()
+
+    override fun read(b: ByteArray, off: Int, len: Int): Int {
+        if (left == 0L) return -1
+        val n = minOf(len.toLong(), left).toInt()
+        b.fill(0, off, off + n)
+        left -= n
+        return n
+    }
+}
+
 @RunWith(RobolectricTestRunner::class)
 class ModelStoreTest {
     private val context: Context = RuntimeEnvironment.getApplication()
@@ -385,6 +398,206 @@ class ModelStoreTest {
         assertTrue(s.state().values.all { it == FileState.Missing })
         assertFalse(s.hasConsent)
         assertNull(s.readyPath("small.json"))
+    }
+
+    private val other = "another group's file".toByteArray()
+    private val otherManifest =
+        Manifest(
+            "https://example.test/other",
+            listOf(ModelFile("other.onnx", other.size.toLong(), sha(other))),
+        )
+    private val otherData = mapOf("other.onnx" to other)
+
+    private fun otherStore() =
+        ModelStore(dir, prefs, otherManifest, ModelGroup.GENRE_MOOD.consentKey)
+
+    @Test
+    fun theConsentOfOneGroupDoesNotLetTheOtherDownload() {
+        val source = FakeSource(data + otherData)
+        store().consent()
+        assertFalse(otherStore().hasConsent)
+        assertEquals(DownloadResult.NoConsent, otherStore().download(source))
+        assertTrue(source.calls.isEmpty())
+
+        prefs.edit().clear().commit()
+        otherStore().consent()
+        assertFalse(store().hasConsent)
+        assertEquals(DownloadResult.NoConsent, store().download(source))
+        assertTrue(source.calls.isEmpty())
+    }
+
+    @Test
+    fun deletingOneGroupLeavesTheOthersFilesPartsFailuresAndConsent() {
+        val a = store()
+        val b = otherStore()
+        a.consent()
+        b.consent()
+        a.download(FakeSource(data))
+        b.download(FakeSource(otherData))
+        File(dir, "other.onnx.part").writeBytes(ByteArray(3))
+        prefs.edit().putString("failure.other.onnx", "HTTP 503").commit()
+
+        a.delete()
+
+        assertFalse(a.hasConsent)
+        assertTrue(a.state().values.all { it == FileState.Missing })
+        assertTrue(b.hasConsent)
+        assertTrue(File(dir, "other.onnx").isFile)
+        assertTrue(File(dir, "other.onnx.part").isFile)
+        assertEquals("HTTP 503", prefs.getString("failure.other.onnx", null))
+
+        a.consent()
+        a.download(FakeSource(data))
+        b.delete()
+        assertTrue(a.hasConsent)
+        assertEquals(
+            mapOf("big.onnx" to FileState.Ready, "small.json" to FileState.Ready),
+            a.state(),
+        )
+    }
+
+    @Test
+    fun theGenreMoodManifestIsTheSevenFilesOfTheRelease() {
+        val m = Manifest.GENRE_MOOD
+        assertEquals(
+            listOf(
+                Triple(
+                    "discogs-effnet-bsdynamic-1.onnx",
+                    18_027_718L,
+                    "a280825b334797cf677939db8cd5762c0392aedd0ca6415dbc1cd083f045e43c",
+                ),
+                Triple(
+                    "mood_aggressive-discogs-effnet-1.onnx",
+                    514_107L,
+                    "de36550b5d1660791ad732ed6de6ebfdc3e65dcf50b928b2578ddf103dbfb400",
+                ),
+                Triple(
+                    "mood_happy-discogs-effnet-1.onnx",
+                    514_097L,
+                    "0ca322819ef137b4b87e9866bffe7370a630e6f1165184ec106326cef6f81e06",
+                ),
+                Triple(
+                    "mood_party-discogs-effnet-1.onnx",
+                    514_097L,
+                    "c50ac2106ec2f209dd04ad48756582df0e3f3512235310d1a4a3fcc453745f04",
+                ),
+                Triple(
+                    "mood_relaxed-discogs-effnet-1.onnx",
+                    514_101L,
+                    "8ba6515a1e5943a72b3b475e3a25fc7a2ff04142c3eaa6aa0716fca371efdfff",
+                ),
+                Triple(
+                    "mood_sad-discogs-effnet-1.onnx",
+                    514_093L,
+                    "1a50d11c23181bdfdeabc7d6032a2dad829dfc19c3776d2ee57ef1724cb08805",
+                ),
+                Triple(
+                    "discogs-maest-30s-pw-73e-ts-quantized.onnx",
+                    92_155_617L,
+                    "c8a403cea617539eeb37f4b72ee152816dc17eabfa6491dbf2ca4abdf81e8fac",
+                ),
+            ),
+            m.files.map { Triple(it.name, it.size, it.sha256) },
+        )
+        assertEquals(112_753_830L, m.totalSize)
+        assertEquals(
+            "https://github.com/niklastshiang/models/releases/download/genre-mood-1/" +
+                "mood_sad-discogs-effnet-1.onnx",
+            m.url(m.files[5]),
+        )
+    }
+
+    @Test
+    fun noFileNameIsInBothGroups() {
+        val lyrics = Manifest.PINNED.files.map { it.name }
+        val genreMood = Manifest.GENRE_MOOD.files.map { it.name }
+        assertTrue(lyrics.intersect(genreMood.toSet()).isEmpty())
+        assertTrue(
+            (lyrics + genreMood).none { it.endsWith(".part") },
+        )
+    }
+
+    @Test
+    fun theGenreMoodGroupLoadsEachFileFromTheReleaseAndKeepsNoneWithAWrongHash() {
+        val gm = ModelStore(dir, prefs, Manifest.GENRE_MOOD, ModelGroup.GENRE_MOOD.consentKey)
+        gm.consent()
+        val urls = mutableListOf<String>()
+        val zeros = ModelSource { url, _ ->
+            urls += url
+            val size = Manifest.GENRE_MOOD.files.first { url.endsWith("/" + it.name) }.size
+            Download(ZeroStream(size), 200, size)
+        }
+        val result = gm.download(zeros) as DownloadResult.Finished
+        assertEquals(Manifest.GENRE_MOOD.files.map { Manifest.GENRE_MOOD.url(it) }, urls)
+        assertTrue(
+            urls.all {
+                it.startsWith(
+                    "https://github.com/niklastshiang/models/releases/download/genre-mood-1/",
+                )
+            },
+        )
+        assertTrue(result.files.values.all { it == FileState.Failed(HASH_MISMATCH) })
+        assertEquals(0, dir.list()!!.size)
+    }
+
+    @Test
+    fun theKeysOfAnInstalledLyricsGroupAreRead() {
+        val models = File(context.filesDir, "models").also { it.mkdirs() }
+        File(models, "mms_vocab.json").writeBytes(byteArrayOf(1))
+        File(models, "htdemucs.onnx.part").writeBytes(ByteArray(7))
+        context
+            .getSharedPreferences("models", Context.MODE_PRIVATE)
+            .edit()
+            .clear()
+            .putBoolean("consent", true)
+            .putString("failure.mms.onnx", "HTTP 503")
+            .commit()
+        try {
+            val lyrics = modelStore(context)
+            assertTrue(lyrics.hasConsent)
+            assertEquals(
+                mapOf(
+                    "mms.onnx" to FileState.Failed("HTTP 503"),
+                    "mms_vocab.json" to FileState.Ready,
+                    "htdemucs.onnx" to FileState.Partial(7),
+                ),
+                lyrics.state(),
+            )
+            assertFalse(genreMoodStore(context).hasConsent)
+            assertEquals("consent.genre-mood", ModelGroup.GENRE_MOOD.consentKey)
+            assertEquals("consent", ModelGroup.LYRICS.consentKey)
+        } finally {
+            models.deleteRecursively()
+            context.getSharedPreferences("models", Context.MODE_PRIVATE).edit().clear().commit()
+        }
+    }
+
+    @Test
+    fun theGenreMoodStoreKeepsItsFilesBesideTheLyricsFilesWithItsOwnConsent() {
+        val prefsOfApp = context.getSharedPreferences("models", Context.MODE_PRIVATE)
+        prefsOfApp.edit().clear().commit()
+        try {
+            genreMoodStore(context).consent()
+            assertTrue(genreMoodStore(context).hasConsent)
+            assertFalse(modelStore(context).hasConsent)
+            assertEquals(
+                Manifest.GENRE_MOOD.files.map { it.name },
+                genreMoodStore(context).state().keys.toList(),
+            )
+        } finally {
+            prefsOfApp.edit().clear().commit()
+        }
+    }
+
+    @Test
+    fun groupsAreFoundByTheirId() {
+        assertEquals(ModelGroup.LYRICS, ModelGroup.byId("lyrics"))
+        assertEquals(ModelGroup.GENRE_MOOD, ModelGroup.byId("genre-mood"))
+        assertNull(ModelGroup.byId("other"))
+        assertEquals(Manifest.PINNED, ModelGroup.LYRICS.manifest)
+        assertEquals(Manifest.GENRE_MOOD, ModelGroup.GENRE_MOOD.manifest)
+        assertEquals("models-download", ModelGroup.LYRICS.workName)
+        assertEquals("models-download-genre-mood", ModelGroup.GENRE_MOOD.workName)
     }
 
     @Test

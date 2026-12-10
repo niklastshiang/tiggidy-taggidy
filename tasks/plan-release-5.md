@@ -42,7 +42,8 @@ built in.
       "<n> songs may have a wrong name", the settings' and the setup's genre-mood models (consent with size and
       licence, progress, "Delete"), the notice after the update. The dots are drawn already
       (`docs/drawings/release5/cover-dots.png`). Size: M
-- [x] genre-mood-1 (2026-12-09, proposed; **the owner's yes is open**, and genre-mood-7 and tags-24 wait for it):
+- [x] genre-mood-1 (2026-12-09, proposed; **approved by the owner on 2026-12-10**, "ja passt alles, wie du gesagt hast",
+      after the table was shown and the Russian names explained: they are read as top categories, never written):
       the name table proposed from the spike's `choose.py` and `known.py` with the genres of the
       owner's music, and the count of the owner's songs the new top categories turn from met to missing (tags
       delta); both to the owner. **Needs the owner's music.** Size: M
@@ -54,6 +55,8 @@ built in.
       songs meet "Subgenre" today; the seven new top categories turn 9 of them to missing, the German and
       Russian names one more. Claude's proposals in it, each marked: the German and Russian names, the renames
       that join two styles, Ambient as a genre from MusicBrainz too.
+      Approved as proposed, Claude's proposals included: the count of 9 and 10, the 25 German and Russian
+      names, the renames, "Not a genre" as `choose.py` has it, Ambient as a genre. genre-mood-7 and tags-24 are free.
 - [ ] genre-mood-2: files for Symfonium: one per format with three genres and two moods joined by "; ", and one
       with an untimed line in its lyrics (SPEC-untimed-lines, testing); the owner reads them in Symfonium. If it
       lists "Electronic; Hardstyle" as one genre, rule 7 goes back to the owner before tags-25. **Needs the
@@ -255,8 +258,18 @@ built in.
 - [ ] tags-25: `write_genre` and `write_mood` for every format: "; ", `TXXX:MOOD` in ID3v2.3, `gnre` beside `©gen`
       goes, the comment "Essentia Mood" untouched (7). Size: M
 - [ ] library-26: the write's check reads both fields back. Size: S
-- [ ] models-6: groups of files, each with its source, consent, state and "Delete"; the genre-mood group from
+- [x] models-6 (2026-12-10): groups of files, each with its source, consent, state and "Delete"; the genre-mood group from
       `niklastshiang/models` at the release `genre-mood-1` (not the task), each file checked by its hash (10). Size: M
+      Done: `ModelGroup` (`lyrics`, `genre-mood`) names a manifest, a consent key and a job name; a `ModelStore` is
+      one group's. The lyrics' group keeps release 4's keys (`consent`, `failure.<name>`) and job name
+      (`models-download`), so an installed app needs no migration; the new group has `consent.genre-mood` and
+      `models-download-genre-mood`. Both keep their files in `filesDir/models/` (no name is in both, held by a
+      test). The job carries its group in its input; one without it, as release 4 enqueued it, is the lyrics';
+      an unknown group builds no worker (the subagent's choice, kept). `Manifest.GENRE_MOOD`: the seven files,
+      112,753,830 B; size and SHA-256 of each the same in the spec, in `spikes/genre-mood/models/` and in the
+      release's own list (`gh release view`, 2026-12-10). 11 tests, 10 seen red by breaking the code one way at
+      a time; "no name in both groups" was not made red. Nothing shows the group yet: app-shell-61.
+      Written by a subagent, the diff read by Claude.
 - [x] identify-16 (2026-12-09): a song that misses only its genre is recognised for it (3). Size: S
       Done: `TagsAndCover` asks `Identifier` once for a song whose genre the bar reads as missing (`checkBar`, the
       one rule) while "Subgenre" is on the bar and the job can fill it (`fillable_items`); done songs become
@@ -306,7 +319,7 @@ built in.
 ## Open Questions
 
 Open in the spec: more moods, after the Jamendo spike (genre-mood-9, owner, 2026-12-09). Waiting for the owner, in
-this order: the name table and the count (genre-mood-1), the Symfonium files (genre-mood-2), the Jamendo
+this order: the numbers of genre-mood-5 (96.2 % and 98.7 %), the Symfonium files (genre-mood-2), the Jamendo
 spike's page (genre-mood-9, on the owner's other PC, owner, 2026-12-09); the drawings were approved on
 2026-12-09. The owner's music is needed for genre-mood-1,
 identify-14 and the last checkpoint; the spike's songs for genre-mood-5; the Pixel 6 for genre-mood-6 and the

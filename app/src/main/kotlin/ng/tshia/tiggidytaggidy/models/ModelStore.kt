@@ -55,20 +55,47 @@ sealed interface DownloadResult {
 }
 
 /**
- * The model files in [dir], with consent and the last failure per file kept in [prefs]. A file is
- * only in its final place after size and SHA-256 matched; until then it is `<name>.part`.
+ * One group of model files: the lyrics' models, or the genre-and-mood models. Each has its source
+ * ([manifest]), its own consent under [consentKey], and its own unique job name [workName]. The
+ * lyrics' keys are the ones of release 4, so an installed app needs no migration.
+ */
+enum class ModelGroup(
+    val id: String,
+    val manifest: Manifest,
+    val consentKey: String,
+    val workName: String,
+) {
+    LYRICS("lyrics", Manifest.PINNED, "consent", ModelDownloadScheduler.WORK),
+    GENRE_MOOD(
+        "genre-mood",
+        Manifest.GENRE_MOOD,
+        "consent.genre-mood",
+        "models-download-genre-mood",
+    );
+
+    companion object {
+        /** The group with [id], or null. */
+        fun byId(id: String): ModelGroup? = entries.firstOrNull { it.id == id }
+    }
+}
+
+/**
+ * The model files of one group in [dir], with consent (under [consentKey]) and the last failure per
+ * file kept in [prefs]. A file is only in its final place after size and SHA-256 matched; until
+ * then it is `<name>.part`. The names of two groups never meet, so they share [dir] and [prefs].
  */
 class ModelStore(
     private val dir: File,
     private val prefs: SharedPreferences,
     private val manifest: Manifest = Manifest.PINNED,
+    private val consentKey: String = ModelGroup.LYRICS.consentKey,
 ) {
     /** Whether the user agreed to the download. */
     val hasConsent: Boolean
-        get() = prefs.getBoolean(CONSENT_KEY, false)
+        get() = prefs.getBoolean(consentKey, false)
 
     /** Records the user's consent. */
-    fun consent() = prefs.edit { putBoolean(CONSENT_KEY, true) }
+    fun consent() = prefs.edit { putBoolean(consentKey, true) }
 
     /** The state of each manifest file, from the disk and the last recorded failure. */
     fun state(): Map<String, FileState> = manifest.files.associate { it.name to stateOf(it) }
@@ -79,7 +106,7 @@ class ModelStore(
         return finalFile(file).takeIf { stateOf(file) == FileState.Ready }
     }
 
-    /** Removes every model file and part and the failures, and takes the consent back. */
+    /** Removes this group's model files and parts and failures, and takes its consent back. */
     fun delete() {
         manifest.files.forEach {
             finalFile(it).delete()
@@ -87,7 +114,7 @@ class ModelStore(
         }
         prefs.edit {
             manifest.files.forEach { remove(failureKey(it)) }
-            remove(CONSENT_KEY)
+            remove(consentKey)
         }
     }
 
@@ -214,16 +241,23 @@ class ModelStore(
     private fun toHex(bytes: ByteArray) = bytes.joinToString("") { "%02x".format(it) }
 
     private companion object {
-        const val CONSENT_KEY = "consent"
         const val OK = 200
         const val PARTIAL = 206
         const val BUFFER = 64 * 1024
     }
 }
 
-/** The store on `filesDir/models/` and the app's "models" preferences. */
-fun modelStore(context: Context) =
+/** The store of [group] on `filesDir/models/` and the app's "models" preferences. */
+fun modelStore(context: Context, group: ModelGroup) =
     ModelStore(
         File(context.filesDir, "models"),
         context.getSharedPreferences("models", Context.MODE_PRIVATE),
+        group.manifest,
+        group.consentKey,
     )
+
+/** The store of the lyrics' models. */
+fun modelStore(context: Context) = modelStore(context, ModelGroup.LYRICS)
+
+/** The store of the genre-and-mood models. */
+fun genreMoodStore(context: Context) = modelStore(context, ModelGroup.GENRE_MOOD)

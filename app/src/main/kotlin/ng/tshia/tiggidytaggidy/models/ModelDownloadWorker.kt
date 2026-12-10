@@ -28,6 +28,9 @@ fun parseProgress(data: Data): Progress? =
         null
     }
 
+/** The input key that names the group to download; a job without it is the lyrics' one. */
+const val GROUP_KEY = "group"
+
 private const val KEY_DONE = "done"
 private const val KEY_TOTAL = "total"
 
@@ -89,7 +92,10 @@ class ModelDownloadWorker(
     }
 }
 
-/** Builds [ModelDownloadWorker] on the app's store; other classes are left to WorkManager. */
+/**
+ * Builds [ModelDownloadWorker] on the store of the group in its input; other classes are left to
+ * WorkManager.
+ */
 class ModelDownloadWorkerFactory(
     private val context: Context,
     private val source: ModelSource = httpModelSource(),
@@ -100,6 +106,8 @@ class ModelDownloadWorkerFactory(
         workerParameters: WorkerParameters,
     ): ListenableWorker? {
         if (workerClassName != ModelDownloadWorker::class.java.name) return null
-        return ModelDownloadWorker(appContext, workerParameters, modelStore(context), source)
+        val id = workerParameters.inputData.getString(GROUP_KEY) ?: ModelGroup.LYRICS.id
+        val group = ModelGroup.byId(id) ?: return null
+        return ModelDownloadWorker(appContext, workerParameters, modelStore(context, group), source)
     }
 }

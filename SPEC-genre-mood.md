@@ -147,6 +147,10 @@ genre-mood-7).
   a genre the app wrote ends it. The search waits until the job can fill the genre (`fillable_items` names
   "Subgenre", from pipeline-23): before that it would be a request for nothing.
 - **`models`:** several groups of files, each with its source, consent and state. "Never download without consent" stays.
+  As built (models-6, 2026-12-10, `ModelGroup`): two groups, `lyrics` and `genre-mood`, each with its manifest, its
+  consent and its download job; the lyrics' group keeps the keys and the job name of release 4, so nothing is
+  migrated. "Delete" of one leaves the other's files, failures and consent. The seven files are pinned by size and
+  SHA-256 at `releases/download/genre-mood-1`.
 - **`pipeline`:** the steps of 3, 6 and 9; the memory.
 - **`app-shell`:** 10, 12 and 16, and the two items marked "the app fills it". Drawn for the owner first.
 - **README and licences:** the models, their authors and their licence.

@@ -11,6 +11,7 @@ import androidx.work.WorkerParameters
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
+import androidx.work.workDataOf
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
@@ -224,6 +225,142 @@ class ModelDownloadWorkerTest {
         scheduler.cancel()
         val info = manager.getWorkInfosForUniqueWork(ModelDownloadScheduler.WORK).get().single()
         assertEquals(androidx.work.WorkInfo.State.CANCELLED, info.state)
+    }
+
+    @Test
+    fun eachGroupHasItsOwnConsentJobAndUniqueName() {
+        val other = ModelStore(dir, prefs, MANIFEST, ModelGroup.GENRE_MOOD.consentKey)
+        val lyrics = ModelDownloadScheduler(manager, store)
+        val genreMood = ModelDownloadScheduler(manager, other, ModelGroup.GENRE_MOOD)
+        assertTrue(ModelGroup.LYRICS.workName != ModelGroup.GENRE_MOOD.workName)
+
+        assertFalse(genreMood.enqueue())
+        store.consent()
+        assertFalse(genreMood.enqueue())
+        assertTrue(lyrics.enqueue())
+        val name = ModelGroup.GENRE_MOOD.workName
+        assertEquals(0, manager.getWorkInfosForUniqueWork(name).get().size)
+
+        other.consent()
+        assertTrue(genreMood.enqueue())
+        assertEquals(1, manager.getWorkInfosForUniqueWork(name).get().size)
+        assertEquals(1, manager.getWorkInfosForUniqueWork(ModelGroup.LYRICS.workName).get().size)
+
+        genreMood.cancel()
+        assertEquals(
+            WorkInfo.State.CANCELLED,
+            manager.getWorkInfosForUniqueWork(name).get().single().state,
+        )
+        assertEquals(
+            WorkInfo.State.ENQUEUED,
+            manager.getWorkInfosForUniqueWork(ModelGroup.LYRICS.workName).get().single().state,
+        )
+    }
+
+    @Test
+    fun theEnqueuedJobCarriesItsGroupInItsInput() {
+        val inputs = mutableListOf<String?>()
+        WorkManagerTestInitHelper.initializeTestWorkManager(
+            context,
+            Configuration.Builder()
+                .setExecutor(SynchronousExecutor())
+                .setWorkerFactory(
+                    object : WorkerFactory() {
+                        override fun createWorker(
+                            appContext: Context,
+                            workerClassName: String,
+                            workerParameters: WorkerParameters,
+                        ): ListenableWorker {
+                            inputs += workerParameters.inputData.getString(GROUP_KEY)
+                            return ModelDownloadWorker(appContext, workerParameters, store, served)
+                        }
+                    },
+                )
+                .build(),
+        )
+        val testManager = WorkManager.getInstance(context)
+        val other = ModelStore(dir, prefs, MANIFEST, ModelGroup.GENRE_MOOD.consentKey)
+        store.consent()
+        other.consent()
+        ModelDownloadScheduler(testManager, store).enqueue()
+        ModelDownloadScheduler(testManager, other, ModelGroup.GENRE_MOOD).enqueue()
+        val driver = WorkManagerTestInitHelper.getTestDriver(context)!!
+        for (name in listOf(ModelGroup.LYRICS.workName, ModelGroup.GENRE_MOOD.workName)) {
+            driver.setAllConstraintsMet(
+                testManager.getWorkInfosForUniqueWork(name).get().single().id,
+            )
+        }
+        assertEquals(listOf("lyrics", "genre-mood"), inputs)
+    }
+
+    @Test
+    fun theFactoryBuildsTheWorkerOfTheGroupNamedInTheInput() {
+        val factory = ModelDownloadWorkerFactory(context, served)
+        val prefsOfApp = context.getSharedPreferences("models", Context.MODE_PRIVATE)
+        prefsOfApp.edit().clear().commit()
+        try {
+            genreMoodStore(context).consent()
+            val genreMood =
+                factory.createWorker(
+                    context,
+                    ModelDownloadWorker::class.java.name,
+                    paramsOf(ModelGroup.GENRE_MOOD),
+                )
+            val lyrics =
+                factory.createWorker(
+                    context,
+                    ModelDownloadWorker::class.java.name,
+                    paramsOf(ModelGroup.LYRICS),
+                )
+            val none =
+                factory.createWorker(context, ModelDownloadWorker::class.java.name, paramsOf(null))
+            val unknown =
+                factory.createWorker(
+                    context,
+                    ModelDownloadWorker::class.java.name,
+                    paramsWith("no-such-group"),
+                )
+            assertEquals(
+                ListenableWorker.Result.retry(),
+                runBlocking { (genreMood as ModelDownloadWorker).doWork() },
+            )
+            assertTrue(served.calls.all { it.first.contains("genre-mood-1") })
+            served.calls.clear()
+            assertEquals(
+                ListenableWorker.Result.failure(),
+                runBlocking { (lyrics as ModelDownloadWorker).doWork() },
+            )
+            assertEquals(
+                ListenableWorker.Result.failure(),
+                runBlocking { (none as ModelDownloadWorker).doWork() },
+            )
+            assertTrue(served.calls.isEmpty())
+            assertNull(unknown)
+        } finally {
+            prefsOfApp.edit().clear().commit()
+            File(context.filesDir, "models").deleteRecursively()
+        }
+    }
+
+    private fun paramsOf(group: ModelGroup?) = paramsWith(group?.id)
+
+    private fun paramsWith(id: String?): WorkerParameters {
+        val builder = TestListenableWorkerBuilder<ModelDownloadWorker>(context)
+        if (id != null) builder.setInputData(workDataOf(GROUP_KEY to id))
+        builder.setWorkerFactory(
+            object : WorkerFactory() {
+                override fun createWorker(
+                    appContext: Context,
+                    workerClassName: String,
+                    workerParameters: WorkerParameters,
+                ): ListenableWorker {
+                    lastParams = workerParameters
+                    return ModelDownloadWorker(appContext, workerParameters, store, served)
+                }
+            },
+        )
+        builder.build()
+        return lastParams!!
     }
 
     @Test
