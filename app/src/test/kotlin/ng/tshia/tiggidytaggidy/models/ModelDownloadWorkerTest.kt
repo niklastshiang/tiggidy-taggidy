@@ -17,6 +17,9 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.security.MessageDigest
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -101,6 +104,7 @@ class ModelDownloadWorkerTest {
 
     @After
     fun cleanUp() {
+        WorkManager.getInstance(context).cancelAllWork().result.get()
         dir.deleteRecursively()
         prefs.edit().clear().commit()
     }
@@ -259,7 +263,24 @@ class ModelDownloadWorkerTest {
 
     @Test
     fun theEnqueuedJobCarriesItsGroupInItsInput() {
-        val inputs = mutableListOf<String?>()
+        assertEquals(
+            mapOf(
+                ModelGroup.LYRICS.workName to "lyrics",
+                ModelGroup.GENRE_MOOD.workName to "genre-mood",
+            ),
+            groupInputOfEachJob(),
+        )
+    }
+
+    /**
+     * Runs one download job per group on a test WorkManager and returns, by unique work name, the
+     * group each job's worker was built with. WorkManager builds and runs a worker on its own task
+     * executor, not on the test's thread, so the test waits for both jobs to end (and leaves no
+     * work running) before it looks at anything; the order of the two workers is not guaranteed and
+     * not asserted.
+     */
+    private fun groupInputOfEachJob(): Map<String, String?> {
+        val seen = ConcurrentHashMap<UUID, String?>()
         WorkManagerTestInitHelper.initializeTestWorkManager(
             context,
             Configuration.Builder()
@@ -271,7 +292,8 @@ class ModelDownloadWorkerTest {
                             workerClassName: String,
                             workerParameters: WorkerParameters,
                         ): ListenableWorker {
-                            inputs += workerParameters.inputData.getString(GROUP_KEY)
+                            seen[workerParameters.id] =
+                                workerParameters.inputData.getString(GROUP_KEY)
                             return ModelDownloadWorker(appContext, workerParameters, store, served)
                         }
                     },
@@ -279,18 +301,37 @@ class ModelDownloadWorkerTest {
                 .build(),
         )
         val testManager = WorkManager.getInstance(context)
-        val other = ModelStore(dir, prefs, MANIFEST, ModelGroup.GENRE_MOOD.consentKey)
-        store.consent()
-        other.consent()
-        ModelDownloadScheduler(testManager, store).enqueue()
-        ModelDownloadScheduler(testManager, other, ModelGroup.GENRE_MOOD).enqueue()
-        val driver = WorkManagerTestInitHelper.getTestDriver(context)!!
-        for (name in listOf(ModelGroup.LYRICS.workName, ModelGroup.GENRE_MOOD.workName)) {
-            driver.setAllConstraintsMet(
-                testManager.getWorkInfosForUniqueWork(name).get().single().id,
-            )
+        val otherDir = File(context.filesDir, "worker-models-other")
+        otherDir.deleteRecursively()
+        try {
+            val other = ModelStore(otherDir, prefs, MANIFEST, ModelGroup.GENRE_MOOD.consentKey)
+            store.consent()
+            other.consent()
+            ModelDownloadScheduler(testManager, store).enqueue()
+            ModelDownloadScheduler(testManager, other, ModelGroup.GENRE_MOOD).enqueue()
+            val driver = WorkManagerTestInitHelper.getTestDriver(context)!!
+            val ids =
+                listOf(ModelGroup.LYRICS.workName, ModelGroup.GENRE_MOOD.workName).associateWith {
+                    testManager.getWorkInfosForUniqueWork(it).get().single().id
+                }
+            ids.values.forEach { driver.setAllConstraintsMet(it) }
+            ids.forEach { (name, id) -> awaitEnd(testManager, name, id) }
+            return ids.mapValues { seen[it.value] }
+        } finally {
+            WorkManager.getInstance(context).cancelAllWork().result.get()
+            otherDir.deleteRecursively()
         }
-        assertEquals(listOf("lyrics", "genre-mood"), inputs)
+    }
+
+    private fun awaitEnd(manager: WorkManager, name: String, id: UUID) {
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)
+        while (manager.getWorkInfoById(id).get()?.state?.isFinished != true) {
+            check(System.nanoTime() < deadline) {
+                "job '$name' did not end within 20 s, last state " +
+                    "${manager.getWorkInfoById(id).get()?.state}"
+            }
+            Thread.sleep(5)
+        }
     }
 
     @Test

@@ -294,6 +294,12 @@ built in.
       release's own list (`gh release view`, 2026-12-10). 11 tests, 10 seen red by breaking the code one way at
       a time; "no name in both groups" was not made red. Nothing shows the group yet: app-shell-61.
       Written by a subagent, the diff read by Claude.
+      CI was red once on this commit (run 48558430681): `theEnqueuedJobCarriesItsGroupInItsInput` looked at what
+      the two workers had been given before the second one was built; WorkManager builds and runs a worker on its
+      own task executor, whatever executor the test sets. Fixed the same day: the test waits for the end of both
+      jobs and leaves none running (22 of 100 runs failed before, 0 of 300 after; seen red for its own reason
+      with the scheduler's input taken out). CLAUDE.md's rule "Background work in tests", missed by the
+      subagent and by Claude's reading; a brief for work that touches WorkManager now names the rule.
 - [x] identify-16 (2026-12-09): a song that misses only its genre is recognised for it (3). Size: S
       Done: `TagsAndCover` asks `Identifier` once for a song whose genre the bar reads as missing (`checkBar`, the
       one rule) while "Subgenre" is on the bar and the job can fill it (`fillable_items`); done songs become
