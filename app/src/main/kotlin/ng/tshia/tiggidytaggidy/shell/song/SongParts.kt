@@ -82,6 +82,10 @@ private class TagCell(
     val note: CellNote? = null,
     /** The [value] says why there is none: it is not a value of the file. */
     val reason: Boolean = false,
+    /**
+     * The reason is settled: this version cannot fill the gap, and the pill is the outlined one.
+     */
+    val settled: Boolean = false,
 )
 
 /** A line with a small [icon] below the value of a cell (docs/drawings/release5/Main.dc.html). */
@@ -167,7 +171,8 @@ private fun tagCells(state: SongState): List<TagCell> {
                         )
                     else -> null
                 },
-            reason = genreNone != null,
+            reason = genreNone != null && tags.genre.isNullOrBlank(),
+            settled = genreNone != null,
         ),
         TagCell(
             BarItem.MOOD.label(),
@@ -193,6 +198,7 @@ private fun tagCells(state: SongState): List<TagCell> {
                     )
                 },
             reason = moodNone != null,
+            settled = moodNone != null && moodNone != NoneBecause.NEEDS_MODELS,
         ),
         TagCell(BarItem.COVER.label(), cover, state.mark(BarItem.COVER), true),
     )
@@ -371,7 +377,7 @@ private fun TagCellView(cell: TagCell, modifier: Modifier, shape: Shape) {
                 }
             }
         }
-        if (gap) GapPill(cell.mark == MarkState.MISSING_FILLABLE && !cell.reason)
+        if (gap) GapPill(cell.mark == MarkState.MISSING_FILLABLE && !cell.settled)
         else MarkDot(cell.mark)
     }
 }

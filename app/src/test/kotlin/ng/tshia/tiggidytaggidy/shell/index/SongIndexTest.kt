@@ -407,7 +407,7 @@ class SongIndexTest {
         assertEquals(listOf(song(1)), SongQueue(upgraded).next(10))
         assertEquals(7L, SongQueue(upgraded).storedGeneration("external_primary"))
         assertEquals(
-            listOf(WaitingSong(song(1), stamp, "words")),
+            listOf(WaitingSong(song(1), stamp, "words", Origin.BACKLOG)),
             PipelineMemory(upgraded).waiting(),
         )
         assertEquals(Memory.Waiting("words"), PipelineMemory(upgraded).recall(uri(1), stamp))

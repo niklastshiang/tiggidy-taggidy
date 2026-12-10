@@ -429,12 +429,12 @@
     <string name="song_genre_from_musicbrainz">Von MusicBrainz</string>
     <string name="song_genre_heard">Auf diesem Telefon gehört</string>
     <string name="song_genre_none">Kein Genre</string>
-    <string name="song_genre_cannot_be_heard">Opus-Dateien kann das Telefon nicht anhören, und MusicBrainz kennt keins.</string>
-    <string name="song_genre_nothing_heard">In diesem Song war nichts zu hören, und MusicBrainz kennt kein Genre.</string>
+    <string name="song_genre_cannot_be_heard">Opus-Dateien kann das Telefon nicht anhören, und MusicBrainz kennt kein Genre.</string>
+    <string name="song_genre_nothing_heard">Zu kurz oder beschädigt, um gehört zu werden, und MusicBrainz kennt kein Genre.</string>
     <string name="song_mood_none">Keine Stimmung</string>
     <string name="song_mood_not_yet">Noch keine</string>
     <string name="song_mood_cannot_be_heard">Opus-Dateien kann das Telefon nicht anhören.</string>
-    <string name="song_mood_nothing_heard">In diesem Song war nichts zu hören.</string>
+    <string name="song_mood_nothing_heard">Zu kurz oder beschädigt, um gehört zu werden.</string>
     <string name="song_mood_needs_models">Braucht die Modelle für Genre und Stimmung</string>
     <string name="explicit_change_not">%1$s: Die Markierung „Explizit“ konnte nicht geschrieben werden: %2$s</string>
     <string name="song_explicit">Explizit</string>
@@ -649,4 +649,6 @@
     <string name="mood_soft">Sanft</string>
     <string name="mood_upbeat">Beschwingt</string>
     <string name="mood_uplifting">Erhebend</string>
+    <string name="mood_aggressive">Aggressiv</string>
+    <string name="mood_relaxed">Entspannt</string>
 </resources>

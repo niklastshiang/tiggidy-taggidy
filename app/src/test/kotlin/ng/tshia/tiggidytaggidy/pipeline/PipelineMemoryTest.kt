@@ -6,6 +6,7 @@ import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
@@ -156,6 +157,18 @@ class PipelineMemoryTest {
     }
 
     @Test
+    fun theWaitingListSaysWhetherASongIsNewOrExisting() {
+        SongQueue(db).enqueue("external_primary", listOf(song(1)), 1)
+        SongQueue(db).enqueue("external_primary", listOf(song(2)), 2)
+        memory.remember(song(1).uri, stamp, Memory.Waiting("old"))
+        memory.remember(song(2).uri, stamp, Memory.Waiting("fresh"))
+        assertEquals(
+            listOf(Origin.NEW, Origin.BACKLOG),
+            memory.waiting().map { it.origin },
+        )
+    }
+
+    @Test
     fun theWaitingListHoldsQueuedWaitingSongsInTheOrderTheyStartedWaiting() {
         SongQueue(db).enqueue("external_primary", listOf(song(1), song(2), song(3), song(4)), 4)
         memory.remember(song(3).uri, stamp, Memory.Waiting("third"))
@@ -166,7 +179,10 @@ class PipelineMemoryTest {
         memory.remember(song(9).uri, stamp, Memory.Waiting("gone"))
 
         assertEquals(
-            listOf(WaitingSong(song(3), stamp, "third"), WaitingSong(song(1), stamp, "first")),
+            listOf(
+                WaitingSong(song(3), stamp, "third", Origin.BACKLOG),
+                WaitingSong(song(1), stamp, "first", Origin.BACKLOG),
+            ),
             memory.waiting(),
         )
     }
@@ -220,7 +236,10 @@ class PipelineMemoryTest {
         assertEquals(7L, queue.storedGeneration("external_primary"))
         memory = PipelineMemory(db)
         memory.remember(song(1).uri, stamp, Memory.Waiting("after the upgrade"))
-        assertEquals(listOf(WaitingSong(song(1), stamp, "after the upgrade")), memory.waiting())
+        assertEquals(
+            listOf(WaitingSong(song(1), stamp, "after the upgrade", Origin.BACKLOG)),
+            memory.waiting(),
+        )
     }
 
     private val theirs =
@@ -350,7 +369,7 @@ class PipelineMemoryTest {
             memory.endAttempt(song(id).uri)
             assertEquals(0, attempts(id))
         }
-        assertEquals(listOf(WaitingSong(song(1), stamp, "text")), memory.waiting())
+        assertEquals(listOf(WaitingSong(song(1), stamp, "text", Origin.BACKLOG)), memory.waiting())
         assertEquals(listOf(CheckSong(song(2), stamp, theirs)), memory.checks())
     }
 
@@ -455,7 +474,7 @@ class PipelineMemoryTest {
 
         db = QueueDatabase(context, name)
         memory = PipelineMemory(db)
-        assertEquals(listOf(WaitingSong(song(1), stamp, "words")), memory.waiting())
+        assertEquals(listOf(WaitingSong(song(1), stamp, "words", Origin.NEW)), memory.waiting())
         assertEquals(0, attempts(1))
         assertEquals(true, memory.beginAttempt(song(1).uri, stamp))
         assertEquals(1, attempts(1))

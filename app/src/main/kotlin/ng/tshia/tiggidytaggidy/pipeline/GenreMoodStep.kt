@@ -91,12 +91,21 @@ class GenreMoodDue(
         if (!genreWanted()) return emptyList()
         return allIndexed()
             .filter { includeBacklog || it.origin != Origin.BACKLOG }
-            .filter { row -> missesGenre(row.toDetails()) && heardFor(row) }
-            .filterNot { leftAlone(it.uri, it.stamp) }
+            .filter(::hearable)
             .sortedWith(
                 compareBy({ it.origin != Origin.NEW }, { it.dateAdded }, { it.uri.toString() }),
             )
     }
+
+    /**
+     * Whether [row] is a song to hear as [toHear] reads it (the bar's genre, the memory, not left
+     * alone); the check the service makes again for one song before it hears it.
+     */
+    fun hearable(row: IndexedSong): Boolean =
+        genreWanted() &&
+            missesGenre(row.toDetails()) &&
+            heardFor(row) &&
+            !leftAlone(row.uri, row.stamp)
 
     private fun heardFor(row: IndexedSong): Boolean =
         when (memory.recall(row.uri, row.stamp).genre.state) {

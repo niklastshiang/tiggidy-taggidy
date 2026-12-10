@@ -26,6 +26,7 @@ import ng.tshia.tiggidytaggidy.genremood.GenreSource
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.OpenedSong
+import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.Song
@@ -824,12 +825,21 @@ class AlignmentLoopTest {
 
     private fun genreMemory() = GenreMoodMemory(db)
 
-    private fun hearing(vararg ids: Int) {
-        toHear = ids.map { SongToHear(song(it), STAMP) }
+    private var listReads = 0
+    private val noLongerDue = mutableSetOf<Uri>()
+
+    private fun hearing(vararg ids: Int) = hearingOf(ids.map { it to Origin.NEW })
+
+    private fun hearingOf(rows: List<Pair<Int, Origin>>) {
+        toHear = rows.map { (id, origin) -> SongToHear(song(id), STAMP, origin) }
         genre =
             GenreHearing(
                 // As the job's list leaves a failed song alone.
-                { toHear.filter { memory.recall(it.song.uri, it.stamp) != Memory.Failed } },
+                {
+                    listReads++
+                    toHear.filter { memory.recall(it.song.uri, it.stamp) != Memory.Failed }
+                },
+                { it.song.uri !in noLongerDue },
                 genreMemory(),
                 { if (maestReady) "maest.onnx" else null },
                 { fd, model ->
@@ -1073,5 +1083,76 @@ class AlignmentLoopTest {
         }
         assertEquals(LoopEnd.CANCELLED, runGenre())
         assertEquals(1, hearCalls)
+    }
+
+    @Test
+    fun theListOfSongsToHearIsReadOnceForTheLoop() {
+        hearing(1, 2, 3, 4)
+        assertEquals(LoopEnd.EMPTY, runGenre())
+        assertEquals(4, hearCalls)
+        assertEquals(1, listReads)
+    }
+
+    @Test
+    fun theHeadOfTheListIsCheckedAgainAndASongThatNoLongerQualifiesIsSkipped() {
+        hearing(1, 2, 3)
+        listening = {
+            noLongerDue += song(2).uri
+            names
+        }
+        assertEquals(LoopEnd.EMPTY, runGenre())
+        assertEquals(listOf(song(1), song(3)), files.batches.map { it.song })
+        assertEquals(2, hearCalls)
+        assertEquals(FieldState.NotYet, heardState(2).state)
+    }
+
+    private fun worked() =
+        notices.calls.filter { it.startsWith("hearing") || it.startsWith("aligning") }
+
+    @Test
+    fun aNewWaitingSongIsAlignedBeforeAnExistingSongIsHeard() {
+        waiting(1)
+        waiting(2)
+        assertEquals(Origin.NEW, SongQueue(db).origin(song(2)))
+        hearingOf(listOf(3 to Origin.BACKLOG))
+        assertEquals(LoopEnd.EMPTY, runGenre())
+        assertEquals(listOf("align text 2", "hear", "align text 1"), order)
+    }
+
+    @Test
+    fun aNewSongIsHeardBeforeANewWaitingSong() {
+        waiting(1)
+        waiting(2)
+        hearingOf(listOf(3 to Origin.NEW))
+        assertEquals(LoopEnd.EMPTY, runGenre())
+        assertEquals(listOf("hear", "align text 2", "align text 1"), order)
+    }
+
+    @Test
+    fun anExistingSongIsHeardBeforeAnExistingWaitingSong() {
+        waiting(1)
+        hearingOf(listOf(3 to Origin.BACKLOG))
+        assertEquals(Origin.BACKLOG, SongQueue(db).origin(song(1)))
+        assertEquals(LoopEnd.EMPTY, runGenre())
+        assertEquals(listOf("hear", "align text 1"), order)
+    }
+
+    @Test
+    fun theChecksComeAfterEveryKindOfHearingAndAligning() {
+        waiting(1)
+        checking(5)
+        waiting(2)
+        hearingOf(listOf(3 to Origin.BACKLOG, 4 to Origin.NEW))
+        assertEquals(LoopEnd.EMPTY, runGenre())
+        assertEquals(
+            listOf(
+                "hearing song4",
+                "aligning song2",
+                "hearing song3",
+                "aligning song1",
+                "aligning song5",
+            ),
+            worked().map { it.split(" ").take(2).joinToString(" ") },
+        )
     }
 }

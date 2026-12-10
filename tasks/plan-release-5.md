@@ -408,25 +408,28 @@ built in.
       good; 400 stopped the run; a song's 503 waits could pass the job's limit (SPEC-genre-mood 3, as built). Not taken:
       a `Model` error counted against the song (the aligner's is not either). The three tests not seen red were seen
       red then. Not tested: `workLeft` itself (it needs hash-checked model files; `songs()` unplugged is).
-- [ ] pipeline-24: the service: the heard genre as a second write, its place before the songs that wait for their
+- [x] pipeline-24: the service: the heard genre as a second write, its place before the songs that wait for their
       alignment, started for them alone, never with the aligner's models open, the notice counts the songs that
       wait without the battery setting (9). Size: L
-      Built on 2026-12-10 by a subagent, the diff read by Claude; an independent review is still to come. As built:
+      Built on 2026-12-10 by a subagent, the diff read by Claude; reviewed independently the same day, the findings decided in SPEC-genre-mood 9 and mended (order new before existing over both kinds of work, the list read once per loop). As built:
       SPEC-genre-mood 9. Not seen red: the negative cases of `toHear` (an empty stub passed them), the open that
       fails, the wiring tests and rule 15's test (written after the code).
-- [ ] app-shell-60: Genre and Mood in the song view: what the file says, the source line, the five moods
+- [x] app-shell-60: Genre and Mood in the song view: what the file says, the source line, the five moods
       translated, why there is none (12, 16). Size: M
       Built on 2026-12-10 by a subagent in a worktree, the diff read by Claude: the drawings' rows, the source line,
       the 30 moods as chips (German from `jamendo.py`), the two reasons and, for the mood, the missing models. Not
       drawn, so worded by the subagent in the tempo's style, for the owner: "nothing heard" and the mood's Opus line.
-      The outlined pill for "Needs the models" is open for the owner. Not yet seen on the phone or the emulator.
-- [ ] app-shell-61: the genre-mood models in the setup and the settings, the notice after the update and its "Not
+      Not yet seen on the phone or the emulator.
+      Reviewed independently the same day; the findings decided in SPEC-genre-mood 16 and mended by a subagent, the
+      diff read by Claude: the source line only while the file holds it, the reason also beside a top category,
+      "Aggressiv" and "Entspannt", moods read tolerantly, the filled pill for the missing models.
+- [x] app-shell-61: the genre-mood models in the setup and the settings, the notice after the update and its "Not
       now" (10). Size: M
       Built on 2026-12-10 by a subagent, the diff read by Claude, with the in-app half of app-shell-62 (the licences
       screen). "Decided" is kept once per group in the models' preferences: consent, "Not now" or Skip; Delete
       leaves it. Not as drawn: the consent is a dialog, not a sheet (the sheet is experimental); "five moods" is now
       "EffNet and the mood model"; Download buttons on the rows. Not yet seen on the phone or the emulator.
-- [ ] app-shell-62: README and the app's licences: the models, their authors and their licences. Size: S
+- [x] app-shell-62: README and the app's licences: the models, their authors and their licences. Size: S
       2026-12-10: the README by Claude (what the app writes, the setup, the downloads, the models with authors and
       licences, what leaves the phone); the licences screen with app-shell-61. The mood head's own paper is not named:
       the MTG's page is read again on the day of the release (decision 1).

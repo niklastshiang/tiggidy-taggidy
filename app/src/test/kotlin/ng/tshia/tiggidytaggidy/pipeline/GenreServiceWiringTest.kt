@@ -13,6 +13,7 @@ import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.genremood.GenreSource
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
+import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
@@ -90,7 +91,31 @@ class GenreServiceWiringTest {
     @Test
     fun theHearingNamesTheSongsRowAndTheFilesStamp() {
         val pending = genreHearing(context, db).pending(includeBacklog = true)
-        assertEquals(listOf(SongToHear(song, row.stamp)), pending)
+        assertEquals(listOf(SongToHear(song, row.stamp, row.origin)), pending)
+    }
+
+    @Test
+    fun theHeadIsCheckedAgainAgainstTheRowAndTheMemory() {
+        val hearing = genreHearing(context, db)
+        val next = hearing.pending(true).single()
+        assertTrue(hearing.stillToHear(next))
+        // Heard meanwhile: its genre is found, so the song is no longer to be heard.
+        GenreMoodMemory(db)
+            .remember(
+                row.uri,
+                row.stamp,
+                genre = Field.found(listOf("Hardstyle"), GenreSource.HEARD),
+            )
+        assertFalse(hearing.stillToHear(next))
+    }
+
+    @Test
+    fun aSongWhoseFileChangedOrWhoseRowIsGoneIsNoLongerToBeHeard() {
+        val hearing = genreHearing(context, db)
+        val next = hearing.pending(true).single()
+        assertFalse(hearing.stillToHear(next.copy(stamp = FileStamp(1, 2, 3))))
+        SongIndex(db).delete(row.uri)
+        assertFalse(hearing.stillToHear(next))
     }
 
     @Test

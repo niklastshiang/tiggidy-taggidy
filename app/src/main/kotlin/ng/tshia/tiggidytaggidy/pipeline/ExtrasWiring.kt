@@ -100,6 +100,7 @@ fun maestPath(context: Context): String? = genreMoodStore(context).readyPath(MAE
 fun genreHearing(context: Context, database: QueueDatabase): GenreHearing {
     val due = genreMoodDue(context, database)
     val queue = SongQueue(database)
+    val index = SongIndex(database)
     return GenreHearing(
         { includeBacklog ->
             val rows = due.toHear(includeBacklog)
@@ -107,8 +108,13 @@ fun genreHearing(context: Context, database: QueueDatabase): GenreHearing {
                 emptyList()
             } else {
                 val songs = queue.all().associateBy { it.uri }
-                rows.mapNotNull { row -> songs[row.uri]?.let { SongToHear(it, row.stamp) } }
+                rows.mapNotNull { row ->
+                    songs[row.uri]?.let { SongToHear(it, row.stamp, row.origin) }
+                }
             }
+        },
+        { next ->
+            index.get(next.song.uri)?.let { it.stamp == next.stamp && due.hearable(it) } ?: false
         },
         GenreMoodMemory(database),
         { maestPath(context) },

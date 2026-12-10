@@ -1,5 +1,6 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
+import java.util.Locale
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.genremood.Field
 import ng.tshia.tiggidytaggidy.genremood.FieldState
@@ -28,18 +29,26 @@ data class GenreMoodView(
     val moodWhy: NoneBecause? = null,
 )
 
-/** The separator of several values in one tag (SPEC-genre-mood 7). */
+/** The separator the app writes between several values of one tag (SPEC-genre-mood 7). */
 private const val JOINED = "; "
+
+/** The values of a tag as the file has them: split at ";" with or without spaces around it. */
+private val SEPARATOR = Regex("\\s*;\\s*")
+
+internal fun valuesOf(text: String): List<String> =
+    text.split(SEPARATOR).map { it.trim() }.filter { it.isNotEmpty() }
 
 /**
  * The view of the genre [inFile] and the mood [moodInFile] by what [recalled] says of the file as
- * it is. [genreOnBar] and [moodOnBar] say whether the items are on the bar and [modelsReady]
- * whether the mood models are on the phone.
+ * it is. [genreMissing] says whether the bar reads the genre as empty (nothing, or a top category
+ * alone); [genreOnBar] and [moodOnBar] whether the items are on the bar and [modelsReady] whether
+ * the mood models are on the phone.
  */
 internal fun genreMoodView(
     recalled: GenreMoodRecalled,
     inFile: String?,
     moodInFile: String?,
+    genreMissing: Boolean,
     genreOnBar: Boolean,
     moodOnBar: Boolean,
     modelsReady: Boolean,
@@ -48,7 +57,7 @@ internal fun genreMoodView(
     val mood = moodInFile?.takeIf { it.isNotBlank() }
     return GenreMoodView(
         genreSource = genre?.let { recalled.genre.sourceOf(it) },
-        genreWhy = if (genre == null && genreOnBar) recalled.genre.why() else null,
+        genreWhy = if (genreMissing && genreOnBar) recalled.genre.why() else null,
         moodWhy =
             if (mood == null && moodOnBar) {
                 recalled.mood.why() ?: NoneBecause.NEEDS_MODELS.takeUnless { modelsReady }
@@ -58,11 +67,11 @@ internal fun genreMoodView(
     )
 }
 
-/** What the app wrote, by the memory: a written genre, or a found one the file holds already. */
+/** What the app wrote, by the memory: a genre written or found, while the file holds just it. */
 private fun Field.sourceOf(inFile: String): GenreSource? =
     when (state) {
-        FieldState.Written -> source
-        FieldState.Found -> source.takeIf { inFile.split(JOINED) == values }
+        FieldState.Written,
+        FieldState.Found -> source.takeIf { valuesOf(inFile) == values }
         else -> null
     }
 
@@ -73,7 +82,10 @@ private fun Field.why(): NoneBecause? =
         else -> null
     }
 
-/** The 30 moods (SPEC-genre-mood 6) as the file has them, and the text of each. */
+/**
+ * The 30 moods (SPEC-genre-mood 6) and "Aggressive" and "Relaxed", the five older moods' two that
+ * are not among them, as the file has them, and the text of each.
+ */
 internal val MOOD_WORDS: Map<String, Int> =
     mapOf(
         "Calm" to R.string.mood_calm,
@@ -106,16 +118,20 @@ internal val MOOD_WORDS: Map<String, Int> =
         "Soft" to R.string.mood_soft,
         "Upbeat" to R.string.mood_upbeat,
         "Uplifting" to R.string.mood_uplifting,
+        "Aggressive" to R.string.mood_aggressive,
+        "Relaxed" to R.string.mood_relaxed,
     )
 
+private val MOODS_BY_LOWER_CASE: Map<String, Int> = MOOD_WORDS.mapKeys {
+    it.key.lowercase(Locale.ROOT)
+}
+
 /**
- * The moods of [inFile] (several joined by "; "), each in the phone's language when it is one of
- * the 30, as it is otherwise; [word] gives a string's text.
+ * The moods of [inFile] (several joined by ";", with or without spaces around it), each in the
+ * phone's language when it is one of the 32 in any case, as the file has it otherwise; [word] gives
+ * a string's text.
  */
 internal inline fun moodsShown(inFile: String?, word: (Int) -> String): List<String> =
-    inFile
-        ?.split(JOINED)
-        ?.map { it.trim() }
-        ?.filter { it.isNotEmpty() }
-        ?.map { mood -> MOOD_WORDS[mood]?.let(word) ?: mood }
-        .orEmpty()
+    inFile?.let(::valuesOf)?.map { mood -> moodWordFor(mood)?.let(word) ?: mood }.orEmpty()
+
+internal fun moodWordFor(mood: String): Int? = MOODS_BY_LOWER_CASE[mood.lowercase(Locale.ROOT)]

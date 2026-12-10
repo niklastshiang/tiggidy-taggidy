@@ -13,6 +13,7 @@ import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.pipeline.missesGenre
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.barView
@@ -139,6 +140,7 @@ class SongStateBuilder(
                     genreMood(row.uri, row.stamp),
                     row.genre,
                     row.mood,
+                    genreMissing = missesGenre(row.toDetails()),
                     genreOnBar = BarItem.SUBGENRE in settings.barItems,
                     moodOnBar = BarItem.MOOD in settings.barItems,
                     modelsReady = moodModelsReady(),

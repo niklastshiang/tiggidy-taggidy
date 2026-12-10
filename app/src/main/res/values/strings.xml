@@ -437,11 +437,11 @@
     <string name="song_genre_heard">Heard on this phone</string>
     <string name="song_genre_none">No genre</string>
     <string name="song_genre_cannot_be_heard">Opus files can’t be heard on the phone, and MusicBrainz knows none.</string>
-    <string name="song_genre_nothing_heard">Nothing could be heard in this song, and MusicBrainz knows none.</string>
+    <string name="song_genre_nothing_heard">Too short or damaged to be heard, and MusicBrainz knows none.</string>
     <string name="song_mood_none">No mood</string>
     <string name="song_mood_not_yet">None yet</string>
     <string name="song_mood_cannot_be_heard">Opus files can’t be heard on the phone.</string>
-    <string name="song_mood_nothing_heard">Nothing could be heard in this song.</string>
+    <string name="song_mood_nothing_heard">Too short or damaged to be heard.</string>
     <string name="song_mood_needs_models">Needs the genre and mood models</string>
     <string name="explicit_change_not">%1$s: the explicit mark could not be written: %2$s</string>
     <string name="song_explicit">Explicit</string>
@@ -656,4 +656,7 @@
     <string name="mood_soft">Soft</string>
     <string name="mood_upbeat">Upbeat</string>
     <string name="mood_uplifting">Uplifting</string>
+    <!-- The two of the five older moods that are not among the 30 -->
+    <string name="mood_aggressive">Aggressive</string>
+    <string name="mood_relaxed">Relaxed</string>
 </resources>

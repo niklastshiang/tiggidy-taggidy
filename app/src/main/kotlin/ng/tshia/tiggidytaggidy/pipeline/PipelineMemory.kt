@@ -13,8 +13,16 @@ import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 
-/** A song waiting for alignment: the song as queued, the file it was read as, and the text. */
-data class WaitingSong(val song: Song, val stamp: FileStamp, val text: String)
+/**
+ * A song waiting for alignment: the song as queued, the file it was read as, the text and the
+ * song's [origin] (new songs come before existing ones).
+ */
+data class WaitingSong(
+    val song: Song,
+    val stamp: FileStamp,
+    val text: String,
+    val origin: Origin,
+)
 
 /**
  * A song to check: the song as queued, the file's stamp after LRCLIB's lyrics were written to it,
@@ -369,14 +377,16 @@ class PipelineMemory(private val db: QueueDatabase) {
      * first; without [includeBacklog] new songs only (SPEC-pipeline, "For app-shell").
      */
     fun waiting(includeBacklog: Boolean = true): List<WaitingSong> =
-        rows(WAITING, includeBacklog) { song, stamp, text -> WaitingSong(song, stamp, text) }
+        rows(WAITING, includeBacklog) { song, stamp, text, origin ->
+            WaitingSong(song, stamp, text, origin)
+        }
 
     /**
      * The songs to check, in the order of [waiting]. A row whose lines cannot be read back is left
      * out.
      */
     fun checks(includeBacklog: Boolean = true): List<CheckSong> =
-        rows(CHECK, includeBacklog) { song, stamp, text ->
+        rows(CHECK, includeBacklog) { song, stamp, text, _ ->
             parseLrc(text)?.let { CheckSong(song, stamp, it.lines) }
         }
 
@@ -387,13 +397,13 @@ class PipelineMemory(private val db: QueueDatabase) {
     private fun <T : Any> rows(
         outcome: String,
         includeBacklog: Boolean,
-        build: (Song, FileStamp, String) -> T?,
+        build: (Song, FileStamp, String, Origin) -> T?,
     ): List<T> =
         db.readableDatabase
             .rawQuery(
                 """
                 SELECT s.uri, s.relative_path, s.display_name, s.mime_type, s.duration_ms,
-                       s.generation_added, p.size, p.date_modified, p.generation_modified, p.text
+                       s.generation_added, p.size, p.date_modified, p.generation_modified, p.text, s.origin
                 FROM pipeline p JOIN songs s ON s.uri = p.uri
                 WHERE p.outcome = ? AND (s.origin = ? OR ? = '1')
                 ORDER BY CASE s.origin WHEN ? THEN 0 ELSE 1 END, p.since, p.uri
@@ -420,7 +430,13 @@ class PipelineMemory(private val db: QueueDatabase) {
                             )
                         val stamp =
                             FileStamp(cursor.getLong(6), cursor.getLong(7), cursor.getLong(8))
-                        build(song, stamp, cursor.getString(9))?.let(::add)
+                        build(
+                                song,
+                                stamp,
+                                cursor.getString(9),
+                                Origin.valueOf(cursor.getString(10)),
+                            )
+                            ?.let(::add)
                     }
                 }
             }

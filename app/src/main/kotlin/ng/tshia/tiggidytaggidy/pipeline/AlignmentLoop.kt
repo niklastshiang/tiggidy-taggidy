@@ -19,6 +19,7 @@ import ng.tshia.tiggidytaggidy.genremood.Field
 import ng.tshia.tiggidytaggidy.genremood.GenreSource
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
+import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
@@ -139,6 +140,7 @@ class AlignmentLoop(
         val tried = mutableSetOf<String>()
         val heard = mutableSetOf<String>()
         var listeningStopped = false
+        var hearList: List<SongToHear>? = null
         var n = 0
         try {
             while (true) {
@@ -165,22 +167,29 @@ class AlignmentLoop(
                     } else {
                         emptyList()
                     }
-                // The genre's songs come first (SPEC-genre-mood 9), one at a time, between the
-                // aligner's calls: never while its models are open.
-                val toHear =
-                    if (genre != null && plugged && !listeningStopped) {
-                        genre.pending(includeBacklog()).filter { it.song.uri.toString() !in heard }
-                    } else {
-                        emptyList()
+                // The order (SPEC-genre-mood 9): new songs to hear, new songs waiting to be
+                // aligned, existing songs to hear, existing songs to align, then the checks. The
+                // genre's songs are heard one at a time, between the aligner's calls: never while
+                // its models are open. The list is read once per loop, its head checked again.
+                fun nextToHear(origin: Origin): SongToHear? {
+                    if (genre == null || !plugged || listeningStopped) return null
+                    val list = hearList ?: genre.pending(includeBacklog()).also { hearList = it }
+                    for (candidate in list) {
+                        val key = candidate.song.uri.toString()
+                        if (candidate.origin != origin || key in heard) continue
+                        if (genre.stillToHear(candidate)) return candidate
+                        heard += key
                     }
-                val next = toHear.firstOrNull()
-                if (next != null) {
+                    return null
+                }
+                suspend fun hear(next: SongToHear): LoopEnd? {
+                    val toHear = hearList.orEmpty().count { it.song.uri.toString() !in heard }
                     heard += next.song.uri.toString()
                     n++
                     notice.hearing(
                         titleFor(next.song),
                         n,
-                        n - 1 + toHear.size + waiting.size + checks.size,
+                        n - 1 + toHear + waiting.size + checks.size,
                         next.song.uri.toString(),
                     )
                     val end =
@@ -188,8 +197,23 @@ class AlignmentLoop(
                             hearOne(next, genre!!) { listeningStopped = true }
                         }
                     RunSignal.emit()
-                    if (end != null) return end
+                    return end
+                }
+                val hearNew = nextToHear(Origin.NEW)
+                if (hearNew != null) {
+                    hear(hearNew)?.let {
+                        return it
+                    }
                     continue
+                }
+                if (waiting.firstOrNull()?.origin != Origin.NEW) {
+                    val hearExisting = nextToHear(Origin.BACKLOG)
+                    if (hearExisting != null) {
+                        hear(hearExisting)?.let {
+                            return it
+                        }
+                        continue
+                    }
                 }
                 // Songs waiting for their first lyrics come before the checks.
                 val song = waiting.firstOrNull()?.song ?: checks.firstOrNull()?.song
