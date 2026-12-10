@@ -27,8 +27,11 @@ fun readBatteryExempt(context: Context): Boolean =
 
 /** Tells the owner that songs wait because the battery setting is missing (decision 2a). */
 interface BatteryNotice {
-    /** Shows the notice for [waiting] songs. */
-    fun show(waiting: Int)
+    /**
+     * Shows the notice for [waiting] songs, [forGenre] of which only wait to be heard for their
+     * genre (the rest wait for their alignment).
+     */
+    fun show(waiting: Int, forGenre: Int = 0)
 
     /** The setting is made or nothing waits; the notice goes away. */
     fun clear()
@@ -41,10 +44,17 @@ interface BatteryNotice {
 class BatteryNotifier(private val context: Context) : BatteryNotice {
     private val manager = NotificationManagerCompat.from(context)
 
-    override fun show(waiting: Int) {
+    override fun show(waiting: Int, forGenre: Int) {
+        // "Align" is true only while every song waits for its alignment.
+        val plural =
+            if (forGenre > 0) {
+                R.plurals.notification_battery_title_genre
+            } else {
+                R.plurals.notification_battery_title
+            }
         val title =
             context.resources.getQuantityString(
-                R.plurals.notification_battery_title,
+                plural,
                 waiting,
                 waiting,
             )
@@ -92,21 +102,34 @@ class BatteryNotifier(private val context: Context) : BatteryNotice {
     }
 }
 
+/** What waits for the service, and whether the battery setting is made. */
+data class BatteryState(val align: Int, val genre: Int, val exempt: Boolean)
+
 /**
- * After each run of the job: with songs waiting for alignment and battery optimisation on, the
- * notice says which setting is missing; otherwise it goes away. Returns whether alignment may run
- * (pipeline-6 starts the service only then).
+ * After each run of the job: with songs waiting for alignment or to be heard for their genre and
+ * battery optimisation on, the notice says which setting is missing; otherwise it goes away.
+ * Returns whether the service may run (pipeline-6 starts it only then).
  */
 class BatteryCheck(
     private val waiting: () -> Int,
     private val exempt: () -> Boolean,
     private val notice: BatteryNotice,
+    private val genreWaiting: () -> Int = { 0 },
 ) {
+    /** Updates the notice and says what waits. */
+    fun state(): BatteryState {
+        val state = BatteryState(waiting(), genreWaiting(), exempt())
+        if (state.align + state.genre > 0 && !state.exempt) {
+            notice.show(state.align + state.genre, state.genre)
+        } else {
+            notice.clear()
+        }
+        return state
+    }
+
     /** Updates the notice; true when songs wait and the service may be started. */
     fun update(): Boolean {
-        val count = waiting()
-        val allowed = exempt()
-        if (count > 0 && !allowed) notice.show(count) else notice.clear()
-        return count > 0 && allowed
+        val state = state()
+        return state.align + state.genre > 0 && state.exempt
     }
 }

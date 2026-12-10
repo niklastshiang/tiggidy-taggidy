@@ -49,6 +49,18 @@ class AlignmentNotifierTest {
     }
 
     @Test
+    fun aSongBeingHeardForItsGenreIsNotSaidToBeAligned() {
+        grant()
+        AlignmentNotifier(context, cancel).hearing("Bohemian Rhapsody", 1, 4, "content://song")
+        val n = shown(AlignmentNotifier.ID)
+        assertEquals(
+            "Listening for the genre: Bohemian Rhapsody (1 of 4)",
+            text(n, "android.title"),
+        )
+        assertEquals("Cancel", n.actions.single().title.toString())
+    }
+
+    @Test
     fun progressKeepsTheTitleAndFillsTheBar() {
         grant()
         val notifier = AlignmentNotifier(context, cancel)

@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkManager
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.existingSongsStore
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.models.FileState
 import ng.tshia.tiggidytaggidy.models.modelStore
@@ -13,18 +15,37 @@ import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
  * `pipeline`'s step after each run of the job with the real battery check, plug state, model files,
  * lyrics setting and service start.
  */
-fun alignmentStep(context: Context, memory: PipelineMemory): AfterRun =
-    AfterRun(
+fun alignmentStep(context: Context, memory: PipelineMemory): AfterRun {
+    val genre = genreHearing(context, QueueDatabase.shared(context))
+    return AfterRun(
         BatteryCheck(
-            memory::toAlign,
+            { if (settingsStore(context).lyricsWanted) memory.toAlign() else 0 },
             { readBatteryExempt(context) },
             BatteryNotifier(context),
+            { genreWaiting(context, memory, genre) },
         ),
         { readPluggedIn(context) },
         { modelStore(context).state().values.all { it == FileState.Ready } },
         { manual -> AlignmentService.start(context, manual) },
         { settingsStore(context).lyricsWanted },
     )
+}
+
+/**
+ * The songs that wait to be heard for their genre and not also for their alignment (a song that
+ * waits for both is counted once, with the alignment); none while the MAEST file is not ready.
+ */
+private fun genreWaiting(context: Context, memory: PipelineMemory, genre: GenreHearing): Int {
+    val aligning =
+        if (settingsStore(context).lyricsWanted) {
+            (memory.waiting().map { it.song.uri } + memory.checks().map { it.song.uri }).toSet()
+        } else {
+            emptySet()
+        }
+    return genre.pending(existingSongsStore(context).workOnExisting).count {
+        it.song.uri !in aligning
+    }
+}
 
 /**
  * The owner's "Synchronise now" (SPEC-app-shell, *The list*; SPEC-pipeline, *The service's loop*).

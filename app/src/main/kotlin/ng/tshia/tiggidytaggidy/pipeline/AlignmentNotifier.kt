@@ -37,6 +37,11 @@ class AlignmentNotifier(private val context: Context, private val cancel: Pendin
         post(build(this.title, 0, 0))
     }
 
+    override fun hearing(title: String, n: Int, m: Int, uri: String) {
+        this.title = context.getString(R.string.notification_hearing_song, title, n, m)
+        post(build(this.title, 0, 0))
+    }
+
     override fun progress(done: Int, total: Int) = post(build(title, done, total))
 
     override fun modelProblem(reason: String) {

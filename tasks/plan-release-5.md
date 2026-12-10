@@ -411,6 +411,9 @@ built in.
 - [ ] pipeline-24: the service: the heard genre as a second write, its place before the songs that wait for their
       alignment, started for them alone, never with the aligner's models open, the notice counts the songs that
       wait without the battery setting (9). Size: L
+      Built on 2026-12-10 by a subagent, the diff read by Claude; an independent review is still to come. As built:
+      SPEC-genre-mood 9. Not seen red: the negative cases of `toHear` (an empty stub passed them), the open that
+      fails, the wiring tests and rule 15's test (written after the code).
 - [ ] app-shell-60: Genre and Mood in the song view: what the file says, the source line, the five moods
       translated, why there is none (12, 16). Size: M
 - [ ] app-shell-61: the genre-mood models in the setup and the settings, the notice after the update and its "Not

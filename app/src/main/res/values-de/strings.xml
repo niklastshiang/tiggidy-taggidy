@@ -27,6 +27,10 @@
         <item quantity="one">Akkueinstellung nötig, um %1$d Song zu synchronisieren</item>
         <item quantity="other">Akkueinstellung nötig, um %1$d Songs zu synchronisieren</item>
     </plurals>
+    <plurals name="notification_battery_title_genre">
+        <item quantity="one">Akkueinstellung nötig, um %1$d Song zu bearbeiten</item>
+        <item quantity="other">Akkueinstellung nötig, um %1$d Songs zu bearbeiten</item>
+    </plurals>
     <string name="notification_battery_text">Einstellungen → Apps → Tiggidy Taggidy → Akku: Uneingeschränkt</string>
     <string name="notification_low_battery_title">Synchronisierung bei %1$d %% Akku pausiert</string>
     <plurals name="notification_low_battery_text">
@@ -35,6 +39,7 @@
     </plurals>
     <string name="notification_aligning">Songtexte werden synchronisiert</string>
     <string name="notification_aligning_song">Songtexte synchronisieren: %1$s (%2$d von %3$d)</string>
+    <string name="notification_hearing_song">Genre wird gehört: %1$s (%2$d von %3$d)</string>
     <string name="notification_cancel">Abbrechen</string>
     <string name="notification_models_title">Synchronisierung gestoppt</string>
     <string name="notification_models_text">Die Modelle für die Songtexte fehlen oder sind defekt: %1$s</string>

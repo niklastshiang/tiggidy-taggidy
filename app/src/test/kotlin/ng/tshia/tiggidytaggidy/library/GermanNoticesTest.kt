@@ -53,6 +53,21 @@ class GermanNoticesTest {
     }
 
     @Test
+    fun theBatteryNoticeForSongsToHearSaysTheyAreWorkedOnInGerman() {
+        val notifier = BatteryNotifier(context)
+        notifier.show(1, forGenre = 1)
+        assertEquals(
+            "Akkueinstellung nötig, um 1 Song zu bearbeiten",
+            text(posted(3), "android.title"),
+        )
+        notifier.show(4, forGenre = 3)
+        assertEquals(
+            "Akkueinstellung nötig, um 4 Songs zu bearbeiten",
+            text(posted(3), "android.title"),
+        )
+    }
+
+    @Test
     fun theBatteryNoticeUsesTheGermanPlural() {
         val notifier = BatteryNotifier(context)
         notifier.show(1)

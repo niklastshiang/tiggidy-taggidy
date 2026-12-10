@@ -90,6 +90,32 @@ fun moodModels(context: Context): MoodModels? {
     return MoodModels(effnet.path, head.path)
 }
 
+/** The MAEST file (SPEC-genre-mood 4) when it is ready; null while it is not. */
+fun maestPath(context: Context): String? = genreMoodStore(context).readyPath(MAEST)?.path
+
+/**
+ * The service's hearing of genres (pipeline-24): the songs [GenreMoodDue.toHear] names, with the
+ * file's MAEST model, over the memory of [database].
+ */
+fun genreHearing(context: Context, database: QueueDatabase): GenreHearing {
+    val due = genreMoodDue(context, database)
+    val queue = SongQueue(database)
+    return GenreHearing(
+        { includeBacklog ->
+            val rows = due.toHear(includeBacklog)
+            if (rows.isEmpty()) {
+                emptyList()
+            } else {
+                val songs = queue.all().associateBy { it.uri }
+                rows.mapNotNull { row -> songs[row.uri]?.let { SongToHear(it, row.stamp) } }
+            }
+        },
+        GenreMoodMemory(database),
+        { maestPath(context) },
+    )
+}
+
+private const val MAEST = "discogs-maest-30s-pw-73e-ts-quantized.onnx"
 private const val EFFNET = "discogs-effnet-bsdynamic-1.onnx"
 private const val MOOD_HEAD = "mtg_jamendo_moodtheme-discogs-effnet-1.onnx"
 

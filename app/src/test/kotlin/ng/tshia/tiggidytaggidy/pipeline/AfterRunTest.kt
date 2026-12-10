@@ -12,7 +12,7 @@ import org.robolectric.shadows.ShadowLog
 class AfterRunTest {
     private val notice =
         object : BatteryNotice {
-            override fun show(waiting: Int) = Unit
+            override fun show(waiting: Int, forGenre: Int) = Unit
 
             override fun clear() = Unit
         }
@@ -122,5 +122,56 @@ class AfterRunTest {
         assertTrue(
             ShadowLog.getLogsForTag("TiggidyPipeline").any { it.msg.contains("not allowed") },
         )
+    }
+
+    private data class Case(
+        val align: Int,
+        val hear: Int,
+        val exempt: Boolean,
+        val plugged: Boolean,
+        val manual: Boolean,
+        val ready: Boolean,
+        val lyrics: Boolean,
+        val started: Boolean,
+    )
+
+    @Test
+    fun songsToHearForTheirGenreStartTheServiceWithoutLyricsOrTheirModels() {
+        val table =
+            listOf(
+                Case(0, 2, true, true, false, false, false, true),
+                Case(0, 2, true, true, true, false, false, true),
+                Case(0, 2, true, true, false, true, true, true),
+                // The genre is heard only while plugged in, a manual run too.
+                Case(0, 2, true, false, false, true, true, false),
+                Case(0, 2, true, false, true, true, true, false),
+                Case(0, 2, false, true, false, true, true, false),
+                Case(0, 0, true, true, false, true, false, false),
+                // Songs to align and to hear: either one is enough, each by its own rules.
+                Case(3, 2, true, false, true, true, true, true),
+                Case(3, 2, true, false, false, true, true, false),
+                Case(3, 2, true, true, false, false, true, true),
+                Case(3, 2, true, false, true, false, true, false),
+                Case(3, 0, true, true, false, false, true, false),
+                Case(3, 2, true, true, false, true, false, true),
+                Case(3, 0, true, true, false, true, false, false),
+            )
+        for (case in table) {
+            val manuals = mutableListOf<Boolean>()
+            val step =
+                AfterRun(
+                    BatteryCheck({ case.align }, { case.exempt }, notice, { case.hear }),
+                    { case.plugged },
+                    { case.ready },
+                    { manuals += it },
+                    lyricsWanted = { case.lyrics },
+                )
+            assertEquals("$case", case.started, step.run(manual = case.manual))
+            assertEquals(
+                "$case",
+                if (case.started) listOf(case.manual) else emptyList<Boolean>(),
+                manuals,
+            )
+        }
     }
 }

@@ -4,10 +4,12 @@ import android.util.Log
 
 /**
  * `pipeline`'s step after each run of the job (SPEC-pipeline, *The service's loop*): the battery
- * notice, then the alignment service, started only when songs wait, the exemption is granted, the
- * phone is plugged in and the model files are ready. A run the owner started with "Synchronise now"
- * is [manual][run]: it does not wait for the charger, and the service it starts is told so. A
- * refused start is logged; the next run tries again.
+ * notice, then the foreground service, started only when the exemption is granted and there is work
+ * it can do now. Songs to align count while lyrics are wanted; they need the phone plugged in (a
+ * run the owner started with "Synchronise now" is [manual][run] and does not wait for the charger,
+ * and the service it starts is told so) and the lyrics' model files. Songs to hear for their genre
+ * (SPEC-genre-mood 8, 9) need the phone plugged in whatever the run, and need neither the lyrics
+ * nor their models. A refused start is logged; the next run tries again.
  */
 class AfterRun(
     private val battery: BatteryCheck,
@@ -16,15 +18,16 @@ class AfterRun(
     private val startService: (manual: Boolean) -> Unit,
     private val lyricsWanted: () -> Boolean = { true },
 ) {
-    /**
-     * Runs the step; true when the service was started. Nothing while lyrics are dropped. A
-     * [manual] run starts the service unplugged too (SPEC-pipeline, *The service's loop*).
-     */
+    /** Runs the step; true when the service was started. */
     fun run(manual: Boolean = false): Boolean {
-        if (!lyricsWanted()) return false
-        if (!battery.update()) return false
-        if (!manual && !pluggedIn()) return false
-        if (!modelsReady()) {
+        val state = battery.state()
+        val toAlign = if (lyricsWanted()) state.align else 0
+        if (!state.exempt || toAlign + state.genre == 0) return false
+        val plugged = pluggedIn()
+        val canAlign = toAlign > 0 && (manual || plugged)
+        val canHear = state.genre > 0 && plugged
+        if (!canAlign && !canHear) return false
+        if (!canHear && !modelsReady()) {
             Log.i(TAG, "songs wait for alignment, but the model files are not ready")
             return false
         }

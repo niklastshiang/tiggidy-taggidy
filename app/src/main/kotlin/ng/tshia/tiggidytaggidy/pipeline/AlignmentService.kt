@@ -27,9 +27,12 @@ import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
 import ng.tshia.tiggidytaggidy.library.writeGuard
 import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
+import ng.tshia.tiggidytaggidy.models.FileState
+import ng.tshia.tiggidytaggidy.models.modelStore
 import ng.tshia.tiggidytaggidy.shell.index.IndexingLibrary
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
+import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 
 /** [Aligner] on the core's `align_lyrics` with the model files in [modelsDir]. */
 fun coreAligner(modelsDir: File) = Aligner { fd, hint, text, progress, cancel ->
@@ -140,6 +143,11 @@ open class AlignmentService : Service() {
             batteryPercent = { readBatteryPercent(this) },
             manual = manual,
             titleOf = { SongIndex(QueueDatabase.shared(this)).get(it.uri)?.title },
+            genre = genreHearing(this, QueueDatabase.shared(this)),
+            alignWanted = {
+                settingsStore(this).lyricsWanted &&
+                    modelStore(this).state().values.all { it == FileState.Ready }
+            },
         )
 
     /** The system ends a mediaProcessing service after its time limit: cancel and stop at once. */

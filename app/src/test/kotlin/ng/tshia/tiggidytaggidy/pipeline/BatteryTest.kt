@@ -20,8 +20,8 @@ import org.robolectric.shadows.ShadowLog
 private class RecordingBatteryNotice : BatteryNotice {
     val calls = mutableListOf<String>()
 
-    override fun show(waiting: Int) {
-        calls += "show $waiting"
+    override fun show(waiting: Int, forGenre: Int) {
+        calls += if (forGenre == 0) "show $waiting" else "show $waiting genre $forGenre"
     }
 
     override fun clear() {
@@ -55,6 +55,49 @@ class BatteryTest {
             assertEquals("$waiting $exempt", allowed, check.update())
             assertEquals("$waiting $exempt", listOf(call), notice.calls)
         }
+    }
+
+    @Test
+    fun theSongsToHearCountWithTheOnesToAlign() {
+        // (to align, to hear, exempt, the notice's call, may the service start)
+        val table =
+            listOf(
+                listOf(0, 0, false, "clear", false),
+                listOf(0, 2, false, "show 2 genre 2", false),
+                listOf(3, 2, false, "show 5 genre 2", false),
+                listOf(3, 0, false, "show 3", false),
+                listOf(0, 2, true, "clear", true),
+                listOf(3, 2, true, "clear", true),
+            )
+        for ((align, hear, exempt, call, allowed) in table) {
+            val notice = RecordingBatteryNotice()
+            val check =
+                BatteryCheck({ align as Int }, { exempt as Boolean }, notice, { hear as Int })
+            assertEquals("$align $hear $exempt", allowed, check.update())
+            assertEquals("$align $hear $exempt", listOf(call), notice.calls)
+        }
+    }
+
+    @Test
+    fun theStateSaysWhatWaitsForWhat() {
+        val check = BatteryCheck({ 3 }, { false }, RecordingBatteryNotice(), { 2 })
+        assertEquals(BatteryState(align = 3, genre = 2, exempt = false), check.state())
+    }
+
+    @Test
+    fun aNoticeForSongsToHearDoesNotSayTheyAreAligned() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val notifier = BatteryNotifier(context)
+        notifier.show(1, forGenre = 1)
+        assertEquals(
+            "Battery setting needed to work on 1 song",
+            text(posted().single(), "android.title"),
+        )
+        notifier.show(5, forGenre = 2)
+        assertEquals(
+            "Battery setting needed to work on 5 songs",
+            text(posted().single(), "android.title"),
+        )
     }
 
     @Test

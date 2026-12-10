@@ -8,12 +8,15 @@ import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.core.Aligned
 import ng.tshia.tiggidytaggidy.core.AlignedLine
 import ng.tshia.tiggidytaggidy.core.CheckVerdict
+import ng.tshia.tiggidytaggidy.core.GenreException
 import ng.tshia.tiggidytaggidy.core.LyricsException
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.Progress
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.core.checkLyrics
 import ng.tshia.tiggidytaggidy.core.formatLrc
+import ng.tshia.tiggidytaggidy.genremood.Field
+import ng.tshia.tiggidytaggidy.genremood.GenreSource
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.RunSignal
@@ -21,6 +24,7 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
 import ng.tshia.tiggidytaggidy.library.WriteOutcome
 import ng.tshia.tiggidytaggidy.library.WriteResult
+import ng.tshia.tiggidytaggidy.library.songEdit
 import ng.tshia.tiggidytaggidy.library.syncedLyricsEdit
 import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
 
@@ -43,6 +47,11 @@ fun interface Aligner {
 interface AlignmentNotice {
     /** Song [n] of [m], [title], is being aligned; [uri] is the song's. */
     fun aligning(title: String, n: Int, m: Int, uri: String)
+
+    /**
+     * Song [n] of [m], [title], is being heard for its genre (not aligned); [uri] is the song's.
+     */
+    fun hearing(title: String, n: Int, m: Int, uri: String)
 
     /** [done] of [total] steps of the current song are finished. */
     fun progress(done: Int, total: Int)
@@ -119,6 +128,8 @@ class AlignmentLoop(
     private val manual: Boolean = false,
     private val decide: (List<TimedLine>, List<AlignedLine>) -> CheckVerdict = ::checkLyrics,
     private val titleOf: (Song) -> String? = { null },
+    private val genre: GenreHearing? = null,
+    private val alignWanted: () -> Boolean = { true },
 ) {
     /**
      * Runs until no song waits, the phone is unplugged (a manual loop: the charge is low), Cancel
@@ -126,30 +137,67 @@ class AlignmentLoop(
      */
     suspend fun run(): LoopEnd {
         val tried = mutableSetOf<String>()
+        val heard = mutableSetOf<String>()
+        var listeningStopped = false
         var n = 0
         try {
             while (true) {
                 if (cancel.isCancelled) return LoopEnd.CANCELLED
-                if (!pluggedIn()) {
+                // Read once: the genre is heard only while plugged in, also in a manual loop.
+                val plugged = pluggedIn()
+                if (!plugged) {
                     if (!manual) return LoopEnd.UNPLUGGED
                     if (isBatteryLow(batteryPercent())) {
                         notice.batteryLow(memory.toAlign(includeBacklog()))
                         return LoopEnd.BATTERY_LOW
                     }
                 }
+                val aligning = alignWanted()
                 val waiting =
-                    memory.waiting(includeBacklog()).filter { it.song.uri.toString() !in tried }
+                    if (aligning) {
+                        memory.waiting(includeBacklog()).filter { it.song.uri.toString() !in tried }
+                    } else {
+                        emptyList()
+                    }
                 val checks =
-                    memory.checks(includeBacklog()).filter { it.song.uri.toString() !in tried }
+                    if (aligning) {
+                        memory.checks(includeBacklog()).filter { it.song.uri.toString() !in tried }
+                    } else {
+                        emptyList()
+                    }
+                // The genre's songs come first (SPEC-genre-mood 9), one at a time, between the
+                // aligner's calls: never while its models are open.
+                val toHear =
+                    if (genre != null && plugged && !listeningStopped) {
+                        genre.pending(includeBacklog()).filter { it.song.uri.toString() !in heard }
+                    } else {
+                        emptyList()
+                    }
+                val next = toHear.firstOrNull()
+                if (next != null) {
+                    heard += next.song.uri.toString()
+                    n++
+                    notice.hearing(
+                        titleFor(next.song),
+                        n,
+                        n - 1 + toHear.size + waiting.size + checks.size,
+                        next.song.uri.toString(),
+                    )
+                    val end =
+                        counted(next.song, next.stamp) {
+                            hearOne(next, genre!!) { listeningStopped = true }
+                        }
+                    RunSignal.emit()
+                    if (end != null) return end
+                    continue
+                }
                 // Songs waiting for their first lyrics come before the checks.
                 val song = waiting.firstOrNull()?.song ?: checks.firstOrNull()?.song
                 if (song == null) return LoopEnd.EMPTY
                 tried += song.uri.toString()
                 n++
                 notice.aligning(
-                    // The song's title when it is known, as the list says it; else the file's name.
-                    titleOf(song)?.takeIf { it.isNotBlank() }
-                        ?: song.displayName.substringBeforeLast('.'),
+                    titleFor(song),
                     n,
                     n - 1 + waiting.size + checks.size,
                     song.uri.toString(),
@@ -168,6 +216,103 @@ class AlignmentLoop(
             }
         } finally {
             notice.clear()
+        }
+    }
+
+    /** The song's title when it is known, as the list says it; else the file's name. */
+    private fun titleFor(song: Song): String =
+        titleOf(song)?.takeIf { it.isNotBlank() } ?: song.displayName.substringBeforeLast('.')
+
+    /**
+     * Hears the genre of one song and writes it as a second write (SPEC-genre-mood 9); null to go
+     * on, else why the loop ends. Always called between two songs, never inside an [Aligner.align]
+     * call, so the genre model and the aligner's models are never open together (the loop is
+     * sequential). A [GenreException.Model] or [GenreException.BadAnswer] is the model's, not the
+     * song's: nothing is remembered, [stopListening] ends the listening of this loop and the
+     * alignment goes on (rule 13).
+     */
+    private suspend fun hearOne(
+        next: SongToHear,
+        genre: GenreHearing,
+        stopListening: () -> Unit,
+    ): LoopEnd? {
+        val song = next.song
+        val opened =
+            try {
+                library.openForReading(song)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.i(TAG, "cannot open ${song.displayName} to hear it: $e")
+                return null
+            }
+        val names = opened.use {
+            // The file changed since the job listed it: the job decides again.
+            if (it.stamp != next.stamp) return null
+            try {
+                genre.hear(it.descriptor.fd)
+            } catch (e: GenreException) {
+                Log.i(TAG, "${song.displayName}: genre: ${e.javaClass.simpleName} ${e.message}")
+                when (e) {
+                    is GenreException.Unsupported ->
+                        genre.memory.remember(song.uri, next.stamp, Field.cannotBeHeard())
+                    is GenreException.Damaged,
+                    is GenreException.TooShort ->
+                        genre.memory.remember(song.uri, next.stamp, Field.nothingHeard())
+                    is GenreException.Model,
+                    is GenreException.BadAnswer -> stopListening()
+                }
+                return null
+            }
+        }
+        if (names.isEmpty()) {
+            genre.memory.remember(song.uri, next.stamp, Field.nothingHeard())
+            return null
+        }
+        // Remembered at once: a write that does not go through leaves it to the job (rule 11).
+        genre.memory.remember(song.uri, next.stamp, Field.found(names, GenreSource.HEARD))
+        return withContext(NonCancellable) { writeHeard(next, names, genre) }
+    }
+
+    private suspend fun writeHeard(
+        next: SongToHear,
+        names: List<String>,
+        genre: GenreHearing,
+    ): LoopEnd? {
+        val song = next.song
+        val outcome =
+            library.write(
+                listOf(
+                    SongResult(
+                        song,
+                        next.stamp,
+                        songEdit(null, null, null, genres = names),
+                        genres = names,
+                    ),
+                ),
+            )
+        val written = outcome.results.getValue(song.uri)
+        val after = outcome.after[song.uri]
+        Log.i(TAG, "${song.displayName}: genre heard ($names), $written")
+        // What waits for this song (its text, its check) goes along with the new stamp, so that
+        // the app's own write does not take it away (rule 15); the library's wrapper moved the
+        // memories of the other steps already.
+        if (after != null) memory.follow(song.uri, next.stamp, after)
+        return when (written) {
+            WriteResult.WRITTEN -> {
+                if (after != null) genre.memory.markWritten(song.uri, after, genre = true)
+                null
+            }
+            // The file is no longer what was heard: the job decides again.
+            WriteResult.CHANGED,
+            WriteResult.GONE -> null
+            WriteResult.REFUSED,
+            WriteResult.NO_ROOM -> LoopEnd.NOT_READY
+            WriteResult.FAILED,
+            WriteResult.UNSUPPORTED -> {
+                memory.remember(song.uri, after ?: next.stamp, Memory.Failed)
+                null
+            }
         }
     }
 

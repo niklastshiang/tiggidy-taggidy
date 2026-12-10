@@ -40,6 +40,12 @@ class PublishingNotice(private val inner: AlignmentNotice) : AlignmentNotice by 
         inner.aligning(title, n, m, uri)
     }
 
+    override fun hearing(title: String, n: Int, m: Int, uri: String) {
+        // The card says "aligning"; a song that is heard for its genre is not shown as aligned.
+        AlignmentProgress.set(null)
+        inner.hearing(title, n, m, uri)
+    }
+
     override fun progress(done: Int, total: Int) {
         AlignmentProgress.set(AlignmentProgress.now.value?.copy(done = done, total = total))
         inner.progress(done, total)

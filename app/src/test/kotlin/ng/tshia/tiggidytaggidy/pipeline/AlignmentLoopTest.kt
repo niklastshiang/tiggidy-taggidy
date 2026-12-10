@@ -14,10 +14,15 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import ng.tshia.tiggidytaggidy.core.Aligned
 import ng.tshia.tiggidytaggidy.core.AlignedLine
+import ng.tshia.tiggidytaggidy.core.GenreException
 import ng.tshia.tiggidytaggidy.core.LyricsException
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.core.formatLrc
+import ng.tshia.tiggidytaggidy.genremood.Field
+import ng.tshia.tiggidytaggidy.genremood.FieldState
+import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
+import ng.tshia.tiggidytaggidy.genremood.GenreSource
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.OpenedSong
@@ -31,6 +36,7 @@ import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Rule
@@ -66,6 +72,11 @@ private class Files(private val folder: File) : Library {
         meanwhile()
         val uri = batch.single().song.uri
         val restored = stampAfterRestore
+        val written = stampAfterWrite
+        if (outcome == WriteResult.WRITTEN && written != null) {
+            stamp = written
+            return WriteOutcome(mapOf(uri to outcome), after = mapOf(uri to written))
+        }
         if (outcome != WriteResult.WRITTEN && restored != null) {
             return WriteOutcome(mapOf(uri to outcome), after = mapOf(uri to restored))
         }
@@ -74,6 +85,9 @@ private class Files(private val folder: File) : Library {
 
     /** What happens while the file is written. */
     var meanwhile: suspend () -> Unit = {}
+
+    /** The stamp the file has after a write that went through; null: it does not move. */
+    var stampAfterWrite: FileStamp? = null
 
     /** The stamp the file has after the copy went back over it; null: it does not move. */
     var stampAfterRestore: FileStamp? = null
@@ -85,6 +99,11 @@ private class Notices : AlignmentNotice {
 
     override fun aligning(title: String, n: Int, m: Int, uri: String) {
         calls += "aligning $title $n/$m"
+        uris += uri
+    }
+
+    override fun hearing(title: String, n: Int, m: Int, uri: String) {
+        calls += "hearing $title $n/$m"
         uris += uri
     }
 
@@ -119,6 +138,7 @@ class AlignmentLoopTest {
     private var plugged = mutableListOf(true, true, true, true)
     private val aligned = mutableListOf<String>()
     private var failure: Exception? = null
+    private var library: Library? = null
 
     private var result =
         Aligned(listOf(AlignedLine("one", 1_000u, 0.9), AlignedLine("two", null, 0.1)), 0.5f)
@@ -184,9 +204,12 @@ class AlignmentLoopTest {
             loop(manual, onAlign).run()
         }
 
+    private var genre: GenreHearing? = null
+    private var alignWanted = true
+
     private fun loop(manual: Boolean = false, onAlign: (String) -> Unit = {}) =
         AlignmentLoop(
-            files,
+            library ?: files,
             memory,
             { fd, hint, text, progress, _ ->
                 check(fd >= 0 && hint == "audio/mpeg")
@@ -206,6 +229,8 @@ class AlignmentLoopTest {
             },
             manual = manual,
             titleOf = { titles[it.uri.toString()] },
+            genre = genre,
+            alignWanted = { alignWanted },
         )
 
     private fun recall(id: Int) = memory.recall(song(id).uri, STAMP)
@@ -785,5 +810,268 @@ class AlignmentLoopTest {
         level = mutableListOf(20)
         assertEquals(LoopEnd.BATTERY_LOW, run(manual = true))
         assertEquals(listOf("batteryLow 3", "clear"), notices.calls.takeLast(2))
+    }
+
+    // The genre heard in the service (SPEC-genre-mood 3, 4, 8, 9, 13, 15).
+
+    private val after = FileStamp(11, 21, 31)
+    private val names = listOf("Hardstyle", "Frenchcore")
+    private val order = mutableListOf<String>()
+    private var maestReady = true
+    private var toHear = emptyList<SongToHear>()
+    private var listening: () -> List<String> = { names }
+    private var hearCalls = 0
+
+    private fun genreMemory() = GenreMoodMemory(db)
+
+    private fun hearing(vararg ids: Int) {
+        toHear = ids.map { SongToHear(song(it), STAMP) }
+        genre =
+            GenreHearing(
+                // As the job's list leaves a failed song alone.
+                { toHear.filter { memory.recall(it.song.uri, it.stamp) != Memory.Failed } },
+                genreMemory(),
+                { if (maestReady) "maest.onnx" else null },
+                { fd, model ->
+                    check(fd >= 0 && model == "maest.onnx")
+                    hearCalls++
+                    order += "hear"
+                    listening()
+                },
+            )
+        library = FollowingLibrary(files, extrasFollow(db))
+    }
+
+    private fun runGenre(manual: Boolean = false) = run(manual) { order += "align $it" }
+
+    private fun heardState(id: Int, stamp: FileStamp = STAMP) =
+        genreMemory().recall(song(id).uri, stamp).genre
+
+    @Test
+    fun songsToHearComeFirstOneAtATimeThenTheWaitingOnesAreAligned() {
+        waiting(1)
+        hearing(2, 3)
+        assertEquals(LoopEnd.EMPTY, runGenre())
+        assertEquals(listOf("hear", "hear", "align text 1"), order)
+        assertEquals(
+            listOf("hearing song2 1/3", "hearing song3 2/3", "aligning song1 3/3"),
+            notices.calls.filter { it.startsWith("hearing") || it.startsWith("aligning") },
+        )
+        assertEquals(
+            listOf(song(2).uri, song(3).uri, song(1).uri).map { it.toString() },
+            notices.uris,
+        )
+        assertEquals(listOf(song(2), song(3), song(1)), files.batches.map { it.song })
+        val written = files.batches.first()
+        assertEquals(names, written.genres)
+        assertNull(written.lrc)
+        assertNull(written.lyrics)
+        assertEquals(STAMP, written.stamp)
+    }
+
+    @Test
+    fun aHeardGenreIsRememberedBeforeItIsWrittenAndIsWrittenAfterwards() {
+        hearing(1)
+        files.stampAfterWrite = after
+        var during: Field? = null
+        files.meanwhile = { during = heardState(1) }
+        assertEquals(LoopEnd.EMPTY, runGenre())
+        assertEquals(Field.found(names, GenreSource.HEARD), during)
+        assertEquals(Field(FieldState.Written, names, GenreSource.HEARD), heardState(1, after))
+    }
+
+    @Test
+    fun aWaitingSongHeardInTheSameLoopKeepsItsTextAndIsAlignedUnderTheNewStamp() {
+        // SPEC-genre-mood 15: the app's own write does not take the song's lyrics from it.
+        waiting(1)
+        hearing(1)
+        files.stampAfterWrite = after
+        assertEquals(LoopEnd.EMPTY, runGenre())
+        assertEquals(listOf("hear", "align text 1"), order)
+        assertEquals(listOf(STAMP, after), files.batches.map { it.stamp })
+        assertEquals(names, files.batches.first().genres)
+        assertEquals(formatLrc(lines), files.batches.last().lrc)
+        assertEquals(emptyList<WaitingSong>(), memory.waiting())
+        assertEquals(Memory.New, memory.recall(song(1).uri, after))
+        assertEquals(FieldState.Written, heardState(1, after).state)
+    }
+
+    @Test
+    fun noSongIsHeardWhileUnpluggedEvenInAManualLoopAndTheAlignmentGoesOn() {
+        waiting(1)
+        hearing(2)
+        plugged = mutableListOf(false, false)
+        level = mutableListOf(80, 80)
+        assertEquals(LoopEnd.EMPTY, runGenre(manual = true))
+        assertEquals(listOf("align text 1"), order)
+        assertEquals(0, hearCalls)
+        assertEquals(emptyList<String>(), notices.calls.filter { it.startsWith("hearing") })
+        assertEquals(FieldState.NotYet, heardState(2).state)
+    }
+
+    @Test
+    fun aManualLoopThatIsPluggedInHearsToo() {
+        hearing(1)
+        assertEquals(LoopEnd.EMPTY, runGenre(manual = true))
+        assertEquals(1, hearCalls)
+    }
+
+    @Test
+    fun withoutTheMaestFileNoSongIsHeardAndTheAlignmentGoesOn() {
+        waiting(1)
+        hearing(2)
+        maestReady = false
+        assertEquals(LoopEnd.EMPTY, runGenre())
+        assertEquals(listOf("align text 1"), order)
+        assertEquals(emptyList<String>(), notices.calls.filter { it.startsWith("hearing") })
+        assertEquals(FieldState.NotYet, heardState(2).state)
+    }
+
+    @Test
+    fun whatTheEarCannotHearIsRememberedForTheSongAndWritesNothing() {
+        waiting(5)
+        hearing(1, 2, 3, 4)
+        val answers =
+            ArrayDeque<() -> List<String>>(
+                listOf(
+                    { throw GenreException.Unsupported("opus") },
+                    { throw GenreException.Damaged("no frames") },
+                    { throw GenreException.TooShort() },
+                    { emptyList() },
+                ),
+            )
+        listening = { answers.removeFirst()() }
+        assertEquals(LoopEnd.EMPTY, runGenre())
+        assertEquals(FieldState.CannotBeHeard, heardState(1).state)
+        assertEquals(FieldState.NothingHeard, heardState(2).state)
+        assertEquals(FieldState.NothingHeard, heardState(3).state)
+        assertEquals(FieldState.NothingHeard, heardState(4).state)
+        assertEquals(listOf(song(5)), files.batches.map { it.song })
+    }
+
+    @Test
+    fun aFailingModelEndsTheListeningButNotTheAlignment() {
+        // SPEC-genre-mood 13: nothing is remembered; the other songs of the loop are not heard.
+        for ((i, error) in
+            listOf(GenreException.Model("maest.onnx"), GenreException.BadAnswer("shape"))
+                .withIndex()) {
+            val base = 10 * (i + 1)
+            waiting(base + 3)
+            hearing(base + 1, base + 2)
+            listening = { throw error }
+            order.clear()
+            assertEquals(LoopEnd.EMPTY, runGenre())
+            assertEquals(
+                "${error.javaClass.simpleName}",
+                listOf("hear", "align text ${base + 3}"),
+                order,
+            )
+            assertEquals(FieldState.NotYet, heardState(base + 1).state)
+            assertEquals(FieldState.NotYet, heardState(base + 2).state)
+        }
+    }
+
+    @Test
+    fun aSongThatChangedSinceTheJobListedItIsLeftToTheJob() {
+        hearing(1)
+        files.stamp = after
+        assertEquals(LoopEnd.EMPTY, runGenre())
+        assertEquals(0, hearCalls)
+        assertEquals(emptyList<SongResult>(), files.batches)
+        assertEquals(FieldState.NotYet, heardState(1).state)
+    }
+
+    @Test
+    fun aSongThatCannotBeOpenedIsTriedOncePerLoop() {
+        hearing(1)
+        files.openFails = true
+        assertEquals(LoopEnd.EMPTY, runGenre())
+        assertEquals(0, hearCalls)
+    }
+
+    @Test
+    fun everyWriteResultOfAHeardGenreMapsToWhatTheLoopNeeds() {
+        // (result, end of the loop, the genre's state under the stamp after, the song's memory)
+        val table =
+            listOf(
+                listOf(WriteResult.WRITTEN, LoopEnd.EMPTY, FieldState.Written, Memory.New),
+                listOf(WriteResult.CHANGED, LoopEnd.EMPTY, FieldState.NotYet, Memory.New),
+                listOf(WriteResult.GONE, LoopEnd.EMPTY, FieldState.NotYet, Memory.New),
+                listOf(WriteResult.FAILED, LoopEnd.EMPTY, FieldState.Found, Memory.Failed),
+                listOf(WriteResult.UNSUPPORTED, LoopEnd.EMPTY, FieldState.Found, Memory.Failed),
+                listOf(WriteResult.REFUSED, LoopEnd.NOT_READY, FieldState.Found, Memory.New),
+                listOf(WriteResult.NO_ROOM, LoopEnd.NOT_READY, FieldState.Found, Memory.New),
+            )
+        for ((written, end, state, remembered) in table) {
+            genreMemory().forget(song(1).uri)
+            memory.forget(song(1).uri)
+            files.stamp = STAMP
+            hearing(1)
+            files.outcome = written as WriteResult
+            files.stampAfterWrite = after
+            // A write that did not touch the file reports no stamp.
+            files.stampAfterRestore = after.takeUnless {
+                written == WriteResult.CHANGED || written == WriteResult.GONE
+            }
+            assertEquals("$written", end, runGenre())
+            assertEquals("$written", state, heardState(1, after).state)
+            assertEquals("$written", remembered, memory.recall(song(1).uri, after))
+        }
+    }
+
+    @Test
+    fun aSongWhoseGenreCouldNotBeWrittenForWantOfAccessKeepsItsTextUnderTheNewStamp() {
+        waiting(1)
+        hearing(1)
+        files.outcome = WriteResult.REFUSED
+        files.stampAfterRestore = after
+        assertEquals(LoopEnd.NOT_READY, runGenre())
+        assertEquals(Memory.Waiting("text 1"), memory.recall(song(1).uri, after))
+        assertEquals(emptyList<String>(), aligned)
+        assertEquals(Field.found(names, GenreSource.HEARD), heardState(1, after))
+    }
+
+    @Test
+    fun aSongWhoseHearingThrowsIsSkippedAndThreeLoopsParkIt() {
+        hearing(1, 2)
+        var first = true
+        listening = {
+            if (first) {
+                first = false
+                error("panic in the core")
+            }
+            names
+        }
+        assertEquals(LoopEnd.EMPTY, runGenre())
+        assertEquals(2, hearCalls)
+        assertEquals(FieldState.Found, heardState(2).state)
+        hearing(1)
+        listening = { error("panic in the core") }
+        repeat(2) { runGenre() }
+        assertEquals(Memory.Failed, recall(1))
+        hearCalls = 0
+        runGenre()
+        assertEquals(0, hearCalls)
+    }
+
+    @Test
+    fun withoutLyricsOrTheirModelsSongsAreHeardButNotAligned() {
+        waiting(1)
+        hearing(2)
+        alignWanted = false
+        assertEquals(LoopEnd.EMPTY, runGenre())
+        assertEquals(listOf("hear"), order)
+        assertEquals(Memory.Waiting("text 1"), recall(1))
+    }
+
+    @Test
+    fun cancelStopsBeforeTheNextSongToHear() {
+        hearing(1, 2)
+        listening = {
+            cancel.cancel()
+            names
+        }
+        assertEquals(LoopEnd.CANCELLED, runGenre())
+        assertEquals(1, hearCalls)
     }
 }

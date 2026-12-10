@@ -37,6 +37,10 @@ private class Recorded : AlignmentNotice {
         events += "aligning($title,$n,$m)"
     }
 
+    override fun hearing(title: String, n: Int, m: Int, uri: String) {
+        events += "hearing($title,$n,$m)"
+    }
+
     override fun progress(done: Int, total: Int) {
         events += "progress($done,$total)"
     }
@@ -133,7 +137,7 @@ class ForAppShellTest {
         var starts = 0
         val notice =
             object : BatteryNotice {
-                override fun show(waiting: Int) = Unit
+                override fun show(waiting: Int, forGenre: Int) = Unit
 
                 override fun clear() = Unit
             }
@@ -181,5 +185,16 @@ class ForAppShellTest {
             ),
             inner.events,
         )
+    }
+
+    @Test
+    fun aSongBeingHeardIsNotPublishedAsAligned() {
+        val inner = Recorded()
+        val notice = PublishingNotice(inner)
+        notice.aligning("Song", 1, 3, "content://song/1")
+        notice.hearing("Other", 2, 3, "content://song/2")
+        assertNull(AlignmentProgress.now.value)
+        assertEquals(listOf("aligning(Song,1,3)", "hearing(Other,2,3)"), inner.events)
+        notice.clear()
     }
 }

@@ -187,6 +187,15 @@ genre-mood-7).
    a genre that was heard is a second one. In the service such songs come before those that wait for their
    alignment, new before existing. The service also starts for them alone, without the lyrics' models. Its models
    are never open at the same time as the aligner's. Without the battery setting they wait, and the notice counts them.
+   As built (pipeline-24, 2026-12-10): the songs are `GenreMoodDue.toHear`: the genre is on the bar and missing, the song
+   is not left alone, and its genre is `asked`, or "not yet" while `identify` remembers it as not found or unsure (a
+   song with no identity at all is the job's first). The loop hears them while plugged in (a manual loop too) and
+   while the MAEST file is ready, one at a time, each at most once per loop and with an attempt counted, between the
+   aligner's calls and never inside one. The heard genre is remembered at once, then written; the lyrics' memory
+   goes along with the new stamp, so a song that waits for its alignment is aligned with its text right after. The
+   service starts for these songs alone (plugged in, battery setting, MAEST ready), without lyrics or their models;
+   the loop then aligns nothing. The battery notice counts a song once; with songs that wait for their genre it says
+   "Battery setting needed to work on <n> songs" (only alignment: "to align").
 10. **The models** are a group of their own beside the lyrics' models: their own consent with the size and the
     licence, their own progress, their own "Delete". The consent given for the lyrics' models does not cover them. After
     the update the list shows a notice that genre and mood need a download, as long as one of the two is on the bar

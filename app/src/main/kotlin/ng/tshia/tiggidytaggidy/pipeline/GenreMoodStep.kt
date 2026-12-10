@@ -78,6 +78,36 @@ class GenreMoodDue(
             .map { it.uri }
     }
 
+    /**
+     * The songs the foreground service hears for their genre (SPEC-genre-mood 1, 3, 9): while
+     * "Subgenre" is on the bar, a song whose genre the bar misses, that is not [leftAlone], and
+     * whose genre MusicBrainz was asked for without an answer ("asked") or was not asked for
+     * because `identify` could not recognise the song or was unsure of it. A song with no identity
+     * remembered yet is the job's first: it is searched there. A genre found, written or unhearable
+     * is not heard. New songs come before existing ones, which only come with [includeBacklog];
+     * each group by the day it was added.
+     */
+    fun toHear(includeBacklog: Boolean = true): List<IndexedSong> {
+        if (!genreWanted()) return emptyList()
+        return allIndexed()
+            .filter { includeBacklog || it.origin != Origin.BACKLOG }
+            .filter { row -> missesGenre(row.toDetails()) && heardFor(row) }
+            .filterNot { leftAlone(it.uri, it.stamp) }
+            .sortedWith(
+                compareBy({ it.origin != Origin.NEW }, { it.dateAdded }, { it.uri.toString() }),
+            )
+    }
+
+    private fun heardFor(row: IndexedSong): Boolean =
+        when (memory.recall(row.uri, row.stamp).genre.state) {
+            FieldState.Asked -> true
+            FieldState.NotYet ->
+                identities(row.uri, row.stamp).let {
+                    it is Recalled.NotFound || it is Recalled.Unsure
+                }
+            else -> false
+        }
+
     /** A genre the bar misses, found and not written, or not asked yet for a recognised song. */
     private fun genreDue(row: IndexedSong, field: Field): Boolean =
         missesGenre(row.toDetails()) &&

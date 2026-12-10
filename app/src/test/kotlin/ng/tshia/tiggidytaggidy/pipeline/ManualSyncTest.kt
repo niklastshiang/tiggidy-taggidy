@@ -47,7 +47,7 @@ class ManualSyncTest {
 
     private val quiet =
         object : BatteryNotice {
-            override fun show(waiting: Int) = Unit
+            override fun show(waiting: Int, forGenre: Int) = Unit
 
             override fun clear() = Unit
         }
