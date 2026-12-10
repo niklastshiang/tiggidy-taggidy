@@ -32,8 +32,16 @@ enum class FieldState(val column: String) {
     /** What was found is in the file; the values stay for the song view. */
     Written("written"),
 
-    /** Opus, a damaged file: not tried again until the file changes or Retry (rule 12). */
+    /**
+     * A format without a decoder (Opus): not tried again until the file changes or Retry (rule 12).
+     */
     CannotBeHeard("cannot_be_heard"),
+
+    /**
+     * A damaged file or a song under 3 s, heard to no end: not tried again until the file changes
+     * or Retry (rule 12).
+     */
+    NothingHeard("nothing_heard"),
 }
 
 /**
@@ -49,7 +57,8 @@ data class Field(
         get() =
             state == FieldState.Found ||
                 state == FieldState.Written ||
-                state == FieldState.CannotBeHeard
+                state == FieldState.CannotBeHeard ||
+                state == FieldState.NothingHeard
 
     companion object {
         /** [values] were found, from [source] for a genre. */
@@ -59,8 +68,11 @@ data class Field(
         /** MusicBrainz was asked and had no genre. */
         fun asked() = Field(FieldState.Asked)
 
-        /** The song cannot be heard. */
+        /** The song's format has no decoder. */
         fun cannotBeHeard() = Field(FieldState.CannotBeHeard)
+
+        /** The song is damaged or too short: nothing was heard. */
+        fun nothingHeard() = Field(FieldState.NothingHeard)
     }
 }
 

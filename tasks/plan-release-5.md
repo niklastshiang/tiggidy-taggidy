@@ -377,10 +377,13 @@ built in.
       Open, before the box is ticked:
       - the job's own write does not move it along yet: that is pipeline-23's, with `remember`, `markWritten`
         and the attempts;
-      - a song too short to hear is `cannot_be_heard` like Opus; whether the song view tells them apart
-        (rule 12) is not decided;
-      - the tests of the memory alone were written with the class and not seen red;
       - an independent review, as tags-25 had.
+      Closed on 2026-12-10, by a subagent, the diff read by Claude: two reasons by SPEC-tempo 11 (rule 12 as
+      decided, Claude's choice): `cannot_be_heard` for a format without a decoder, `nothing_heard` for a damaged
+      or too short song. Every test of the memory seen red by a break of the class, but two: the defaults of a
+      song not asked about (no break of the class reaches them) and the attempts' test (it checks
+      `PipelineMemory`). A value with "; " in it comes back as two: not mended, because the file joins several
+      values with the same "; " (rule 7) and such a value cannot be one there either.
 - [ ] pipeline-23: the job: MusicBrainz's genre and the mood in the run's one write, only while plugged in for the
       mood; new before existing; undo and the app's own write; `fillable_items` adds `Subgenre` and `Mood` in the
       same task, not before (1–3, 6, 8, 14, 15). Size: L

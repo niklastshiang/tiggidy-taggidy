@@ -52,7 +52,7 @@ class GenreMoodMemoryTest {
     private val stamp = FileStamp(1_000, 1_700_000_000, 42)
     private val written = FileStamp(1_200, 1_700_000_100, 43)
     private val nothing = GenreMoodRecalled()
-    private val hardstyle = listOf("Hardstyle", "Rawstyle")
+    private val hardstyle = listOf("Rawstyle", "Hardstyle")
     private val moods = listOf("Energetic", "Dark")
 
     @Test
@@ -78,6 +78,35 @@ class GenreMoodMemoryTest {
         assertEquals(nothing, memory.recall(uri(1), stamp.copy(dateModified = 1)))
         assertEquals(nothing, memory.recall(uri(1), stamp.copy(generationModified = 1)))
         assertEquals(nothing, memory.recall(uri(2), stamp))
+    }
+
+    @Test
+    fun rememberingOneFieldKeepsTheOtherWhicheverComesFirst() {
+        memory.remember(uri(1), stamp, mood = Field.found(moods))
+        memory.remember(uri(1), stamp, genre = Field.found(hardstyle, GenreSource.HEARD))
+        val recalled = memory.recall(uri(1), stamp)
+        assertEquals(moods, recalled.mood.values)
+        assertEquals(hardstyle, recalled.genre.values)
+    }
+
+    @Test
+    fun aFoundGenreAloneOrAFoundMoodAloneIsStillToWriteAndSettled() {
+        memory.remember(uri(1), stamp, genre = Field.found(hardstyle, GenreSource.HEARD))
+        memory.remember(uri(2), stamp, mood = Field.found(moods))
+        for (id in 1..2) {
+            val recalled = memory.recall(uri(id), stamp)
+            assertTrue(recalled.stillToWrite)
+            assertTrue((if (id == 1) recalled.genre else recalled.mood).settled)
+        }
+    }
+
+    @Test
+    fun followLeavesARowOfAnotherSongAlone() {
+        memory.remember(uri(1), stamp, mood = Field.found(moods))
+        memory.remember(uri(2), stamp, mood = Field.found(moods))
+        memory.follow(uri(1), stamp, written)
+        assertEquals(FieldState.Found, memory.recall(uri(2), stamp).mood.state)
+        assertEquals(nothing, memory.recall(uri(2), written))
     }
 
     @Test
@@ -144,6 +173,29 @@ class GenreMoodMemoryTest {
         assertTrue(opus.mood.settled)
         assertFalse(opus.stillToWrite)
         assertTrue(opus != failed)
+    }
+
+    @Test
+    fun aDamagedOrTooShortSongIsNothingHeardAndToldApartFromOneWithoutADecoder() {
+        memory.remember(uri(1), stamp, genre = Field.nothingHeard(), mood = Field.nothingHeard())
+        memory.remember(uri(2), stamp, genre = Field.cannotBeHeard(), mood = Field.cannotBeHeard())
+        val damaged = memory.recall(uri(1), stamp)
+        assertEquals(FieldState.NothingHeard, damaged.genre.state)
+        assertEquals(FieldState.NothingHeard, damaged.mood.state)
+        assertTrue(damaged.genre.settled)
+        assertTrue(damaged.mood.settled)
+        assertFalse(damaged.stillToWrite)
+        assertTrue(damaged != memory.recall(uri(2), stamp))
+    }
+
+    @Test
+    fun nothingHeardHoldsOnlyUntilTheFileChangesAndGoesAlongWithTheAppsOwnWrite() {
+        memory.remember(uri(1), stamp, genre = Field.nothingHeard())
+        memory.markWritten(uri(1), stamp)
+        assertEquals(FieldState.NothingHeard, memory.recall(uri(1), stamp).genre.state)
+        memory.follow(uri(1), stamp, written)
+        assertTrue(memory.recall(uri(1), written).genre.settled)
+        assertEquals(nothing, memory.recall(uri(1), stamp))
     }
 
     @Test

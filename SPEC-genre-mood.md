@@ -190,6 +190,10 @@ genre-mood-7).
     could not be written in its run is written from the memory. Retry clears it.
 12. **Songs that cannot be heard** (Opus, damaged files) keep the gap unless MusicBrainz fills it. The song view says
     why, as for the tempo. Not tried again until the file changes or Retry.
+    As decided (genre-mood-8, 2026-12-10, Claude's choice by SPEC-tempo 11, open for the owner): two reasons, as
+    the tempo has them. A format without a decoder (`Unsupported`: Opus) is "cannot be heard"; a damaged file
+    (`Damaged`) and a song under 3 s (`TooShort`) are "nothing heard", as a damaged file is "No tempo found".
+    Both are kept per field and stamp and are not tried again until the file changes or Retry.
 13. **One song never stops the others:** attempts are counted as in SPEC-pipeline. `Model` ends the listening of that
     run, not the lookups.
 14. **Undo:** every write leaves a step. A song the owner took back is left alone (SPEC-undo 9).
