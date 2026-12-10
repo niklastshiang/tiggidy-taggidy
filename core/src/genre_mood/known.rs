@@ -182,6 +182,14 @@ fn precise(list: &[Votes]) -> (Vec<String>, Vec<String>) {
     (table, other)
 }
 
+/// Whether `list` has a genre of the table that was voted for (rule 3: the group is asked only when
+/// the recording has none).
+#[uniffi::export]
+#[must_use]
+pub fn has_table_genre(list: &[Votes]) -> bool {
+    !precise(list).0.is_empty()
+}
+
 /// The 0 to 3 names of a song by what `MusicBrainz` knows (rules 3 and 5), the most voted first.
 /// The first of these lists that is not empty is used: the recording's genres of the table (its
 /// styles and the owner's, in the table's spelling); else the group's genres of the table; else

@@ -225,6 +225,23 @@ class PipelineExtrasTest {
     }
 
     @Test
+    fun theGenresAndTheMoodsTheExtrasFoundAreInTheSongsOneWrite() {
+        extras.found =
+            ExtrasFound.Write(
+                null,
+                null,
+                null,
+                emptyList(),
+                genres = listOf("Hardstyle"),
+                moods = listOf("Dark", "Epic"),
+            )
+        assertEquals(SinkResult.SKIPPED, process())
+        val write = files.batches.single()
+        assertEquals(listOf("Hardstyle"), write.genres)
+        assertEquals(listOf("Dark", "Epic"), write.moods)
+    }
+
+    @Test
     fun lyricsAreAskedForBeforeTheExtras() {
         answer = LookupResult.TryLater("HTTP 503")
         assertEquals(SinkResult.NOT_READY, process())

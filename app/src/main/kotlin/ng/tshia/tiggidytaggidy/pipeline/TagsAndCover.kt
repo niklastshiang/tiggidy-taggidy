@@ -239,11 +239,6 @@ class TagsAndCover(
         fun missing(details: SongDetails, items: List<BarItem>): Set<BarItem> =
             items.filterNot { filled(details, it) }.toSet()
 
-        /** Whether the file has no genre more precise than a top category, as the bar reads it. */
-        fun missesGenre(details: SongDetails): Boolean =
-            checkBar(details, false, listOf(BarItem.SUBGENRE), 0u).items.single().state ==
-                ItemState.MISSING
-
         fun filled(details: SongDetails, item: BarItem): Boolean =
             when (item) {
                 BarItem.TITLE -> !details.tags.title.isNullOrBlank()
@@ -268,6 +263,13 @@ class TagsAndCover(
         }
     }
 }
+
+/**
+ * Whether the file has no genre more precise than a top category, as the bar reads it
+ * (SPEC-genre-mood 2).
+ */
+internal fun missesGenre(details: SongDetails): Boolean =
+    checkBar(details, false, listOf(BarItem.SUBGENRE), 0u).items.single().state == ItemState.MISSING
 
 /** The fingerprint of the song open as [fd]; null when its audio does not decode (rule 9). */
 private fun fingerprintOrNull(fd: Int): String? =

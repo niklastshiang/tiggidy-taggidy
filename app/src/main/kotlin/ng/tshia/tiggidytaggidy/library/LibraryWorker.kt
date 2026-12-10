@@ -15,6 +15,7 @@ import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.alignmentStep
+import ng.tshia.tiggidytaggidy.pipeline.genreMoodDue
 import ng.tshia.tiggidytaggidy.pipeline.nameCleaning
 import ng.tshia.tiggidytaggidy.pipeline.namesDue
 import ng.tshia.tiggidytaggidy.pipeline.songExtras
@@ -147,14 +148,20 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     /**
      * Whether work is left that only a charger lets go on: queued songs the run could not hand
      * over, songs waiting for alignment or to check while lyrics are wanted, or songs whose tempo
-     * is to be measured, which are queued only with a charger ([workLeft]).
+     * is to be measured or whose genre or mood is to be found, which are queued only with a charger
+     * ([workLeft]).
      */
     internal fun workLeft(db: QueueDatabase = database): Boolean {
         val backlog = existingSongsStore(context).workOnExisting
         return workLeft(SongQueue(db), backlog) {
             val lyrics =
                 if (settingsStore(context).lyricsWanted) PipelineMemory(db).toAlign(backlog) else 0
-            if (lyrics > 0) lyrics else tempoDue(context, db).songs(backlog).size
+            if (lyrics > 0) {
+                lyrics
+            } else {
+                tempoDue(context, db).songs(backlog).size +
+                    genreMoodDue(context, db).songs(backlog).size
+            }
         }
     }
 
@@ -181,7 +188,10 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
                 IndexRowListener(indexer),
                 { readBatteryPercent(context) },
                 { memory.takeBackAttempt(it.uri) },
-                { UndoSteps(database).nextRun() },
+                {
+                    UndoSteps(database).nextRun()
+                    extras.newRun()
+                },
                 { (extras.due() + namesDue.songs()).distinct() },
             )
         }

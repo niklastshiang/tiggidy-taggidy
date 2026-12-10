@@ -384,9 +384,23 @@ built in.
       song not asked about (no break of the class reaches them) and the attempts' test (it checks
       `PipelineMemory`). A value with "; " in it comes back as two: not mended, because the file joins several
       values with the same "; " (rule 7) and such a value cannot be one there either.
+      Independent review (a subagent, 2026-12-10), each finding checked by Claude: `markWritten` reads outside its
+      transaction and can overwrite a field remembered meanwhile (to mend); a new name does not forget an `asked`
+      genre (rule 11 as decided; to build); the paths test seeds the cover but does not tell a settled undo from a
+      settled write by it (to strengthen). Not taken: "no test of the upgrade to 15" (`QueueDatabaseUpgradeTest`
+      has it); rows of songs that left the queue stay, as those of every other memory (not new, not this task's).
 - [ ] pipeline-23: the job: MusicBrainz's genre and the mood in the run's one write, only while plugged in for the
       mood; new before existing; undo and the app's own write; `fillable_items` adds `Subgenre` and `Mood` in the
       same task, not before (1–3, 6, 8, 14, 15). Size: L
+      Built on 2026-12-10 by a subagent, the diff read by Claude; an independent review is still to come.
+      `GenreMoodStep` around `TempoStep` around `TagsAndCover`: the mood is heard in `read` (the file is open
+      only there), the genre looked up in `find` after the others have recognised the song (`GenreClient`, the
+      recording and, when it has no genre of the table, the group; `has_table_genre` in the core). A song not
+      recognised is `asked` at once (3). Only the fields a write carried become `written`: `markWritten` would
+      have marked a found mood the write did not carry. A model that fails stops the listening until the next
+      run (`newRun`, from `LibraryWorker`). `fillable_items` names Subgenre and Mood; the song view's tests
+      follow ("9 of 11" without "mood cannot be filled"). Not seen red: nine cases a pass-through also passes
+      (each says what stays as it is), the job's path in the memory's paths test, `aSongTheJobLeavesAloneIsNotDue`.
 - [ ] pipeline-24: the service: the heard genre as a second write, its place before the songs that wait for their
       alignment, started for them alone, never with the aligner's models open, the notice counts the songs that
       wait without the battery setting (9). Size: L

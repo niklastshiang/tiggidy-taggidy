@@ -116,13 +116,12 @@ class SongScreenTest {
         show(songState(teardrop()))
         compose.onAllNodesWithText("Missing").assertCountEquals(3)
         compose.onAllNodesWithContentDescription("Met").assertCountEquals(8)
+        // The app fills every item of the bar now, the genre and the mood too (SPEC-genre-mood).
         compose
             .onAllNodesWithContentDescription("Missing, cannot be filled in this version")
-            .assertCountEquals(1)
-        compose.onAllNodesWithContentDescription("Missing").assertCountEquals(1)
-        compose
-            .onNodeWithContentDescription("9 of 11 · mood cannot be filled in this version yet")
-            .assertExists()
+            .assertCountEquals(0)
+        compose.onAllNodesWithContentDescription("Missing").assertCountEquals(2)
+        compose.onNodeWithContentDescription("9 of 11").assertExists()
     }
 
     @Test
@@ -213,8 +212,8 @@ class SongScreenTest {
         show(songState(missingLyrics(), Memory.Waiting("text")))
         compose.onNodeWithText("Waiting for alignment").assertExists()
         compose.onAllNodesWithText("Retry").assertCountEquals(0)
-        // The lyrics and the BPM, which the app both fills.
-        compose.onAllNodesWithContentDescription("Missing").assertCountEquals(2)
+        // The lyrics, the BPM and the mood, which the app all fills.
+        compose.onAllNodesWithContentDescription("Missing").assertCountEquals(3)
     }
 
     @Test
@@ -360,7 +359,7 @@ class SongScreenTest {
         compose.onNodeWithText("Abtastrate").assertExists()
         compose.onNodeWithText("44,1 kHz").assertExists()
         compose.onNodeWithText("2 (Stereo)").assertExists()
-        compose.onNodeWithText("Stimmung lässt sich", substring = true).assertExists()
+        compose.onNodeWithContentDescription("8 von 11").assertExists()
     }
 
     @Test

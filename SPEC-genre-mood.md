@@ -188,6 +188,9 @@ genre-mood-7).
 11. **The memory:** per song and stamp, `QueueDatabase` version 15, a table `genre_mood`: the genres with their source
     (MusicBrainz, heard), the moods, or why there are none. A song that was asked about or heard is not again; what
     could not be written in its run is written from the memory. Retry clears it.
+    As decided (genre-mood-8's review, 2026-12-10, Claude's choice by SPEC-names 10, open for the owner): a new name
+    forgets an `asked` genre as it forgets "not recognised", so that MusicBrainz is asked again under the new name;
+    a genre found or written, and the two reasons of rule 12, go along.
 12. **Songs that cannot be heard** (Opus, damaged files) keep the gap unless MusicBrainz fills it. The song view says
     why, as for the tempo. Not tried again until the file changes or Retry.
     As decided (genre-mood-8, 2026-12-10, Claude's choice by SPEC-tempo 11, open for the owner): two reasons, as

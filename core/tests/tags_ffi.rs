@@ -184,6 +184,8 @@ fn the_bar_wrappers_answer_like_the_module() {
             BarItem::TrackNumber,
             BarItem::Cover,
             BarItem::Bpm,
+            BarItem::Subgenre,
+            BarItem::Mood,
             BarItem::SyncedLyrics,
         ]
     );

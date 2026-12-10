@@ -13,7 +13,7 @@
 //! are written in the tests.
 
 use tiggidy_core::genre_mood::hear::GenreError;
-use tiggidy_core::genre_mood::known::{Votes, known_genres, read_genres};
+use tiggidy_core::genre_mood::known::{Votes, has_table_genre, known_genres, read_genres};
 use tiggidy_core::genre_mood::names::{Kind, added, never, spelling_of, styles};
 use tiggidy_core::tags::top_categories;
 
@@ -362,4 +362,22 @@ fn every_genre_of_the_table_is_taken_and_none_is_a_top_category() {
         let lower = name.to_lowercase();
         assert_eq!(known(&[(&lower, 1)], &[]), [name], "{name}");
     }
+}
+
+// ---- whether a list has a genre of the table ----
+
+#[test]
+fn a_list_has_a_table_genre_when_a_voted_name_is_in_the_table() {
+    assert!(has_table_genre(&genres(&[("rock", 3), ("hardstyle", 2)])));
+    assert!(has_table_genre(&genres(&[("hardstyle", 1)])));
+}
+
+#[test]
+fn a_list_without_a_table_genre_has_none() {
+    assert!(!has_table_genre(&[]));
+    // A top category is no genre of the table, nor a name that is never taken, nor one nobody
+    // voted for, nor one the table does not know.
+    assert!(!has_table_genre(&genres(&[("electronic", 4)])));
+    assert!(!has_table_genre(&genres(&[("hardstyle", 0)])));
+    assert!(!has_table_genre(&genres(&[("zzz not a genre", 5)])));
 }

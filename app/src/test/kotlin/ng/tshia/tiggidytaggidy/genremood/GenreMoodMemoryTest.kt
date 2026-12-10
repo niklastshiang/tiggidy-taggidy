@@ -4,15 +4,22 @@ import android.content.Context
 import android.net.Uri
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
+import ng.tshia.tiggidytaggidy.identify.GenreLookup
+import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.Difference
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SafetyRow
 import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.UndoSteps
+import ng.tshia.tiggidytaggidy.pipeline.ExtrasFound
+import ng.tshia.tiggidytaggidy.pipeline.GenreMoodDue
+import ng.tshia.tiggidytaggidy.pipeline.GenreMoodStep
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.pipeline.SongExtras
 import ng.tshia.tiggidytaggidy.pipeline.extrasFollow
 import ng.tshia.tiggidytaggidy.pipeline.settledFollow
 import ng.tshia.tiggidytaggidy.pipeline.undoFollow
@@ -251,6 +258,10 @@ class GenreMoodMemoryTest {
         val paths =
             mapOf(
                 "service" to extrasFollow(db),
+                "job" to
+                    { uri: Uri, before: FileStamp, after: FileStamp ->
+                        jobWrote(song, before, after)
+                    },
                 "owner, clean-up" to memoriesFollow(db),
                 "undo" to undoFollow(db),
                 "settling" to
@@ -278,6 +289,42 @@ class GenreMoodMemoryTest {
             CoverMemory(db).forget(uri(1))
             UndoSteps(db).all().forEach { UndoSteps(db).delete(it.id) }
         }
+    }
+
+    /**
+     * The job's step is told that its write went from [before] to [after] (nothing of it carried).
+     */
+    private fun jobWrote(song: Song, before: FileStamp, after: FileStamp) {
+        val nothingElse =
+            object : SongExtras {
+                override fun read(song: Song, stamp: FileStamp, fd: Int, names: NewNames?) = null
+
+                override fun written(
+                    song: Song,
+                    before: FileStamp,
+                    after: FileStamp?,
+                    found: ExtrasFound.Write?,
+                ) = Unit
+            }
+        val due =
+            GenreMoodDue(
+                memory,
+                { _, _ -> Recalled.New },
+                { emptyList() },
+                { _, _ -> false },
+                { emptySet() },
+                { true },
+                { null },
+            )
+        GenreMoodStep(
+                nothingElse,
+                { emptyList() },
+                due,
+                memory,
+                { _, _ -> Recalled.New },
+                { _, _ -> GenreLookup.Answer(emptyList()) },
+            )
+            .written(song, before, after, null)
     }
 
     @Test

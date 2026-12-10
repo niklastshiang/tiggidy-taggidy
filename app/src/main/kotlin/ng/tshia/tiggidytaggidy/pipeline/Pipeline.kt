@@ -355,6 +355,8 @@ class Pipeline(
                             found?.cover,
                             bpm = found?.bpm,
                             names = names,
+                            genres = found?.genres,
+                            moods = found?.moods,
                         ),
                         lrc = lyrics.lrc,
                         lyrics = lines,
@@ -362,6 +364,8 @@ class Pipeline(
                         cover = found?.cover,
                         bpm = found?.bpm,
                         names = names,
+                        genres = found?.genres,
+                        moods = found?.moods,
                     ),
                 ),
             )

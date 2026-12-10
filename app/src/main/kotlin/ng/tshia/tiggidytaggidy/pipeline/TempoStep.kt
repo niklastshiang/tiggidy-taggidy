@@ -74,15 +74,7 @@ class TempoStep(
         return PendingExtras {
             when (val found = pending?.find() ?: ExtrasFound.Nothing) {
                 ExtrasFound.Nothing -> ExtrasFound.Write(null, null, null, emptyList(), bpm)
-                is ExtrasFound.Write ->
-                    ExtrasFound.Write(
-                        found.basic,
-                        found.cover,
-                        found.replaced,
-                        found.album,
-                        bpm,
-                        found.standIn,
-                    )
+                is ExtrasFound.Write -> found.withBpm(bpm)
                 is ExtrasFound.TryLater -> found
             }
         }

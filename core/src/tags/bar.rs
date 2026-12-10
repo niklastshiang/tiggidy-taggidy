@@ -143,7 +143,7 @@ pub fn check_bar(
 }
 
 /// The items this version of the app can fill in by itself: the basic tags (`identify`), the
-/// cover (`cover`), the tempo (`tempo`) and synced lyrics.
+/// cover (`cover`), the tempo (`tempo`), the genre and the mood (`genre-mood`) and synced lyrics.
 #[must_use]
 pub fn fillable_items() -> Vec<BarItem> {
     vec![
@@ -154,6 +154,8 @@ pub fn fillable_items() -> Vec<BarItem> {
         BarItem::TrackNumber,
         BarItem::Cover,
         BarItem::Bpm,
+        BarItem::Subgenre,
+        BarItem::Mood,
         BarItem::SyncedLyrics,
     ]
 }
@@ -357,10 +359,11 @@ mod tests {
     }
 
     #[test]
-    fn release_4_fills_the_basic_tags_the_cover_the_tempo_and_lyrics() {
+    fn release_5_fills_the_basic_tags_the_cover_the_tempo_genre_mood_and_lyrics() {
         let items = fillable_items();
         assert!(items.contains(&BarItem::Cover) && items.contains(&BarItem::Title));
         assert!(items.contains(&BarItem::Bpm));
-        assert!(!items.contains(&BarItem::Mood) && !items.contains(&BarItem::Quality));
+        assert!(items.contains(&BarItem::Subgenre) && items.contains(&BarItem::Mood));
+        assert!(!items.contains(&BarItem::Quality));
     }
 }

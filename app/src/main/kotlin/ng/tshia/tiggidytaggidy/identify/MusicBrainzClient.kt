@@ -42,12 +42,14 @@ sealed interface SuggestResult {
  * song's title, artist, album and length are sent.
  */
 class MusicBrainzClient(
-    private val http: ServiceHttp,
-    private val pacer: Pacer = Pacer.musicBrainz,
-    private val sleep: (Long) -> Unit = Thread::sleep,
+    http: ServiceHttp,
+    pacer: Pacer = Pacer.musicBrainz,
+    sleep: (Long) -> Unit = Thread::sleep,
     private val userAgent: String = lrclibUserAgent(),
     private val baseUrl: String = "https://musicbrainz.org",
 ) {
+    private val sender = MusicBrainzSender(http, pacer, sleep)
+
     /**
      * One search for [clues], and the choice from its answer and, when there is one, AcoustID's
      * answer to the song's fingerprint ([heard], rules 4 and 5). With [heard] and nothing to search
@@ -60,7 +62,7 @@ class MusicBrainzClient(
                     ?: SearchResult.NoQuery
         val reply =
             try {
-                sendUntilTaken(request(query))
+                sender.sendUntilTaken(request(query))
             } catch (e: IOException) {
                 return SearchResult.TryLater("network: ${e.message ?: e.javaClass.simpleName}")
             }
@@ -89,7 +91,7 @@ class MusicBrainzClient(
         val query = suggestionQuery(clues) ?: return SuggestResult.Answer(null)
         val reply =
             try {
-                sendUntilTaken(request(query))
+                sender.sendUntilTaken(request(query))
             } catch (e: IOException) {
                 return SuggestResult.TryLater("network: ${e.message ?: e.javaClass.simpleName}")
             }
@@ -119,8 +121,25 @@ class MusicBrainzClient(
             SearchResult.TryLater("unusable answer: ${e.message}")
         }
 
+    private companion object {
+        const val OK = 200
+
+        /** The request itself is at fault: not understood, or too long. */
+        val NEVER_TAKEN = setOf(400, 413, 414, 431)
+    }
+}
+
+/**
+ * Sends MusicBrainz's requests, paced by [pacer] (shared by every client in the process); a 503 is
+ * asked again after each of [REFUSED_WAITS_MS].
+ */
+class MusicBrainzSender(
+    private val http: ServiceHttp,
+    private val pacer: Pacer = Pacer.musicBrainz,
+    private val sleep: (Long) -> Unit = Thread::sleep,
+) {
     /** The first answer that is no refusal, or the last refusal once every wait is used up. */
-    private fun sendUntilTaken(request: ServiceRequest): HttpReply {
+    fun sendUntilTaken(request: ServiceRequest): HttpReply {
         var reply = send(request)
         for (wait in REFUSED_WAITS_MS) {
             if (reply.status != REFUSED) break
@@ -133,11 +152,7 @@ class MusicBrainzClient(
     private fun send(request: ServiceRequest): HttpReply = pacer.paced { http.send(request) }
 
     private companion object {
-        const val OK = 200
         const val REFUSED = 503
-
-        /** The request itself is at fault: not understood, or too long. */
-        val NEVER_TAKEN = setOf(400, 413, 414, 431)
 
         /** 135 s together: a song begun at `WorkBudget`'s cutoff still ends within the job. */
         val REFUSED_WAITS_MS = longArrayOf(5_000L, 10_000L, 20_000L, 40_000L, 60_000L)

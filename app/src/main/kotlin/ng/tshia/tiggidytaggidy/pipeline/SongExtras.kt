@@ -46,9 +46,9 @@ sealed interface ExtrasFound {
     data object Nothing : ExtrasFound
 
     /**
-     * Write [basic], [cover] and the tempo [bpm] (each may be null); [replaced] names the release
-     * of a wrong cover, [standIn] the release of a cover that is not the song's album's; [album]
-     * are the album's other songs (SPEC-cover rule 4).
+     * Write [basic], [cover], the tempo [bpm], the [genres] and the [moods] (each may be null);
+     * [replaced] names the release of a wrong cover, [standIn] the release of a cover that is not
+     * the song's album's; [album] are the album's other songs (SPEC-cover rule 4).
      */
     class Write(
         val basic: BasicTags?,
@@ -57,7 +57,16 @@ sealed interface ExtrasFound {
         val album: List<Uri>,
         val bpm: UInt? = null,
         val standIn: String? = null,
-    ) : ExtrasFound
+        val genres: List<String>? = null,
+        val moods: List<String>? = null,
+    ) : ExtrasFound {
+        /** This write with the tempo [bpm]. */
+        fun withBpm(bpm: UInt?) = Write(basic, cover, replaced, album, bpm, standIn, genres, moods)
+
+        /** This write with the [genres] and the [moods] (SPEC-genre-mood 7). */
+        fun withGenreMood(genres: List<String>?, moods: List<String>?) =
+            Write(basic, cover, replaced, album, bpm, standIn, genres, moods)
+    }
 
     /** No answer now; the run stops handing over songs. */
     data class TryLater(val reason: String) : ExtrasFound

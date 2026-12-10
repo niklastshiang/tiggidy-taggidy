@@ -158,6 +158,24 @@ class TempoStepTest {
     }
 
     @Test
+    fun theGenreAndTheMoodOfTheOthersGoThroughTheTempoStep() {
+        others.pending = PendingExtras {
+            ExtrasFound.Write(
+                null,
+                null,
+                null,
+                emptyList(),
+                genres = listOf("Hardstyle"),
+                moods = listOf("Dark"),
+            )
+        }
+        val found = find() as ExtrasFound.Write
+        assertEquals(98u, found.bpm)
+        assertEquals(listOf("Hardstyle"), found.genres)
+        assertEquals(listOf("Dark"), found.moods)
+    }
+
+    @Test
     fun whenAServiceHasNoAnswerNowTheSongWaitsAndItsMeasurementIsKept() {
         others.pending = PendingExtras { ExtrasFound.TryLater("HTTP 503") }
         assertEquals(ExtrasFound.TryLater("HTTP 503"), find())

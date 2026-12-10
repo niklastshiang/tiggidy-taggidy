@@ -7,6 +7,7 @@ import java.io.File
 import java.time.LocalDate
 import kotlin.coroutines.cancellation.CancellationException
 import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.core.MoodModels
 import ng.tshia.tiggidytaggidy.core.readCoverToReplace
 import ng.tshia.tiggidytaggidy.cover.AlbumSongs
 import ng.tshia.tiggidytaggidy.cover.BeforeCovers
@@ -15,10 +16,12 @@ import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.Coverer
 import ng.tshia.tiggidytaggidy.cover.HttpPictureHttp
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
+import ng.tshia.tiggidytaggidy.identify.GenreClient
 import ng.tshia.tiggidytaggidy.identify.HttpServiceHttp
 import ng.tshia.tiggidytaggidy.identify.Identifier
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.MusicBrainzClient
+import ng.tshia.tiggidytaggidy.identify.MusicBrainzSender
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.identify.acoustIdLookUp
 import ng.tshia.tiggidytaggidy.library.FileStamp
@@ -28,21 +31,67 @@ import ng.tshia.tiggidytaggidy.library.SafetyRow
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
+import ng.tshia.tiggidytaggidy.models.genreMoodStore
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.tempo.TempoMemory
 
-/** The job's real [TempoStep] around [tagsAndCover], the plug state read for every song. */
-fun songExtras(context: Context, database: QueueDatabase, queue: SongQueue): TempoStep {
+/**
+ * The job's real [GenreMoodStep] around the [TempoStep] around [tagsAndCover], the plug state read
+ * for every song.
+ */
+fun songExtras(context: Context, database: QueueDatabase, queue: SongQueue): GenreMoodStep {
     val others = tagsAndCover(context, database, queue)
-    return TempoStep(
-        others,
-        others::due,
-        tempoDue(context, database),
-        TempoMemory(database),
-        pluggedIn = { readPluggedIn(context) },
+    val tempo =
+        TempoStep(
+            others,
+            others::due,
+            tempoDue(context, database),
+            TempoMemory(database),
+            pluggedIn = { readPluggedIn(context) },
+        )
+    val identities = IdentityMemory(database)
+    val genres = GenreClient(MusicBrainzSender(HttpServiceHttp()))
+    return GenreMoodStep(
+        tempo,
+        tempo::due,
+        genreMoodDue(context, database),
+        GenreMoodMemory(database),
+        identities::recall,
+        genres::lookUp,
     )
 }
+
+/** The songs whose genre or mood is still to be worked on, by the index and the memories. */
+fun genreMoodDue(context: Context, database: QueueDatabase): GenreMoodDue {
+    val memory = PipelineMemory(database)
+    val identities = IdentityMemory(database)
+    return GenreMoodDue(
+        GenreMoodMemory(database),
+        identities::recall,
+        SongIndex(database)::all,
+        leftAlone = { uri, stamp ->
+            memory.recall(uri, stamp) == Memory.Failed || memory.isTakenBack(uri, stamp)
+        },
+        bar = { settingsStore(context).barItems.toSet() },
+        pluggedIn = { readPluggedIn(context) },
+        models = { moodModels(context) },
+    )
+}
+
+/**
+ * The files of the mood models (EffNet and the Jamendo head) when both are ready; null while either
+ * is missing (SPEC-genre-mood 10).
+ */
+fun moodModels(context: Context): MoodModels? {
+    val store = genreMoodStore(context)
+    val effnet = store.readyPath(EFFNET) ?: return null
+    val head = store.readyPath(MOOD_HEAD) ?: return null
+    return MoodModels(effnet.path, head.path)
+}
+
+private const val EFFNET = "discogs-effnet-bsdynamic-1.onnx"
+private const val MOOD_HEAD = "mtg_jamendo_moodtheme-discogs-effnet-1.onnx"
 
 /** The songs whose tempo is still to be measured, by the index and the memories of [database]. */
 fun tempoDue(context: Context, database: QueueDatabase): TempoDue {
