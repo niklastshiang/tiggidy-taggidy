@@ -1,5 +1,5 @@
-//! Listening (SPEC-genre-mood 4 and 6): MAEST over three windows for the styles, `EffNet` and its
-//! five heads over the whole song for the moods, and what is chosen from their numbers. The song
+//! Listening (SPEC-genre-mood 4 and 6): MAEST over three windows for the styles, `EffNet` and
+//! the Jamendo head over the whole song for the moods, and what is chosen from their numbers. The song
 //! is heard while it is decoded, so a long one needs no more memory than a short one.
 
 use std::fmt;
@@ -11,7 +11,9 @@ use super::names::name_styles;
 use crate::audio::flow::{Flow, frames_at};
 use crate::audio::{AudioError, decode_to};
 use crate::models::ffi::ANDROID_LIBRARY;
-use crate::models::networks::{EffNet, MAEST_ROWS, MEL_BANDS, Maest, MoodHead, PATCH_ROWS};
+use crate::models::networks::{
+    EffNet, HEAD_ANSWERS as ANSWERS, MAEST_ROWS, MEL_BANDS, Maest, MoodHead, PATCH_ROWS,
+};
 use crate::models::{ModelError, Settings, init_runtime};
 use crate::tags::fd::duplicate;
 
@@ -80,45 +82,136 @@ impl From<ModelError> for GenreError {
     }
 }
 
-/// A mood the models know.
+/// A mood of the Jamendo head: 30 of its 56 classes (rule 6), in the order of the head's own list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, uniffi::Enum)]
 pub enum Mood {
-    Aggressive,
+    Calm,
+    Cool,
+    Dark,
+    Deep,
+    Dramatic,
+    Dream,
+    Emotional,
+    Energetic,
+    Epic,
+    Fun,
+    Funny,
+    Groovy,
     Happy,
+    Heavy,
+    Hopeful,
+    Inspiring,
+    Love,
+    Meditative,
+    Melancholic,
+    Motivational,
     Party,
-    Relaxed,
+    Positive,
+    Powerful,
+    Relaxing,
+    Romantic,
     Sad,
+    Sexy,
+    Soft,
+    Upbeat,
+    Uplifting,
 }
 
+/// Each mood's place in the head's answer, its threshold and its name in the file, in the order
+/// of [`Mood::ALL`].
+const MOODS: [(usize, f32, &str); 30] = [
+    (5, 0.008_093, "Calm"),
+    (9, 0.020_588, "Cool"),
+    (11, 0.081_357, "Dark"),
+    (12, 0.058_078, "Deep"),
+    (15, 0.011_751, "Dramatic"),
+    (16, 0.024_791, "Dream"),
+    (17, 0.023_329, "Emotional"),
+    (18, 0.236_345, "Energetic"),
+    (19, 0.080_409, "Epic"),
+    (22, 0.032_373, "Fun"),
+    (23, 0.047_599, "Funny"),
+    (25, 0.014_663, "Groovy"),
+    (26, 0.082_359, "Happy"),
+    (27, 0.135_543, "Heavy"),
+    (29, 0.007_486, "Hopeful"),
+    (30, 0.022_352, "Inspiring"),
+    (31, 0.106_431, "Love"),
+    (32, 0.017_025, "Meditative"),
+    (33, 0.013_607, "Melancholic"),
+    (35, 0.028_335, "Motivational"),
+    (38, 0.055_942, "Party"),
+    (39, 0.017_516, "Positive"),
+    (40, 0.048_461, "Powerful"),
+    (41, 0.025_421, "Relaxing"),
+    (43, 0.022_801, "Romantic"),
+    (44, 0.023_246, "Sad"),
+    (45, 0.012_295, "Sexy"),
+    (47, 0.007_963, "Soft"),
+    (54, 0.038_707, "Upbeat"),
+    (55, 0.019_868, "Uplifting"),
+];
+
 impl Mood {
-    /// The five, in the order of every array of five in this module.
-    pub const ALL: [Self; 5] = [
-        Self::Aggressive,
+    /// The 30 moods, in the order of the head's list of classes.
+    pub const ALL: [Self; 30] = [
+        Self::Calm,
+        Self::Cool,
+        Self::Dark,
+        Self::Deep,
+        Self::Dramatic,
+        Self::Dream,
+        Self::Emotional,
+        Self::Energetic,
+        Self::Epic,
+        Self::Fun,
+        Self::Funny,
+        Self::Groovy,
         Self::Happy,
+        Self::Heavy,
+        Self::Hopeful,
+        Self::Inspiring,
+        Self::Love,
+        Self::Meditative,
+        Self::Melancholic,
+        Self::Motivational,
         Self::Party,
-        Self::Relaxed,
+        Self::Positive,
+        Self::Powerful,
+        Self::Relaxing,
+        Self::Romantic,
         Self::Sad,
+        Self::Sexy,
+        Self::Soft,
+        Self::Upbeat,
+        Self::Uplifting,
     ];
 
-    /// What the mood's number has to reach to say something about a song (rule 6).
+    /// The mood's place among the head's 56 answers.
     #[must_use]
-    pub fn threshold(self) -> f32 {
-        match self {
-            Self::Aggressive => 0.65,
-            Self::Happy => 0.45,
-            Self::Party => 0.95,
-            Self::Relaxed => 0.40,
-            Self::Sad => 0.18,
-        }
+    pub fn place(self) -> usize {
+        MOODS[self as usize].0
     }
 
-    /// Which of its head's two numbers says yes: the heads' files order them differently.
-    fn yes(self) -> usize {
-        match self {
-            Self::Aggressive | Self::Happy => 0,
-            Self::Party | Self::Relaxed | Self::Sad => 1,
-        }
+    /// What the mood's number has to reach to say something about a song (rule 6): its 90th
+    /// percentile over the spike's 800 songs.
+    #[must_use]
+    pub fn threshold(self) -> f32 {
+        MOODS[self as usize].1
     }
+
+    /// The mood as the file says it: the head's word in English with a capital.
+    #[must_use]
+    pub fn name(self) -> &'static str {
+        MOODS[self as usize].2
+    }
+}
+
+/// The mood as the file says it (rule 6): "Energetic", "Love", "Dream".
+#[uniffi::export]
+#[must_use]
+pub fn mood_name(mood: Mood) -> String {
+    mood.name().to_owned()
 }
 
 /// Where the files of the mood models are.
@@ -126,57 +219,38 @@ impl Mood {
 pub struct MoodModels {
     /// `discogs-effnet-bsdynamic-1.onnx`.
     pub effnet: String,
-    /// `mood_aggressive-discogs-effnet-1.onnx`.
-    pub aggressive: String,
-    /// `mood_happy-discogs-effnet-1.onnx`.
-    pub happy: String,
-    /// `mood_party-discogs-effnet-1.onnx`.
-    pub party: String,
-    /// `mood_relaxed-discogs-effnet-1.onnx`.
-    pub relaxed: String,
-    /// `mood_sad-discogs-effnet-1.onnx`.
-    pub sad: String,
+    /// `mtg_jamendo_moodtheme-discogs-effnet-1.onnx`.
+    pub head: String,
 }
 
-/// `EffNet` and the five heads, open.
+/// `EffNet` and the Jamendo head, open.
 #[derive(Debug)]
 pub struct MoodNets {
     effnet: EffNet,
-    heads: [MoodHead; 5],
+    head: MoodHead,
 }
 
 impl MoodNets {
-    /// Opens the six models; the runtime must be initialised.
+    /// Opens the two models; the runtime must be initialised.
     ///
     /// # Errors
     ///
     /// What `Session::open` returns for the first file that fails.
     pub fn open(models: &MoodModels, settings: Settings) -> Result<Self, ModelError> {
-        let head = |path: &String| MoodHead::open(Path::new(path), settings);
         Ok(Self {
             effnet: EffNet::open(Path::new(&models.effnet), settings)?,
-            heads: [
-                head(&models.aggressive)?,
-                head(&models.happy)?,
-                head(&models.party)?,
-                head(&models.relaxed)?,
-                head(&models.sad)?,
-            ],
+            head: MoodHead::open(Path::new(&models.head), settings)?,
         })
     }
 
-    /// Each mood's number, added up over `patches`.
-    fn sums(&mut self, patches: &[f32]) -> Result<[f32; 5], ModelError> {
+    /// Each of the head's answers, added up over `patches`.
+    fn sums(&mut self, patches: &[f32]) -> Result<[f32; ANSWERS], ModelError> {
         let embeddings = self.effnet.run(patches)?;
-        let mut sums = [0.0; 5];
-        for ((sum, head), mood) in sums.iter_mut().zip(&mut self.heads).zip(Mood::ALL) {
-            let pairs = head.run(&embeddings)?;
-            *sum = pairs
-                .as_chunks::<2>()
-                .0
-                .iter()
-                .map(|pair| pair[mood.yes()])
-                .sum();
+        let mut sums = [0.0; ANSWERS];
+        for patch in self.head.run(&embeddings)?.as_chunks::<ANSWERS>().0 {
+            for (sum, answer) in sums.iter_mut().zip(patch) {
+                *sum += answer;
+            }
         }
         Ok(sums)
     }
@@ -199,14 +273,14 @@ pub fn choose_genres<T>(mut candidates: Vec<(T, f32)>) -> Vec<T> {
         .collect()
 }
 
-/// The moods of a song with these numbers (rule 6): each is measured by its threshold; the one
-/// that is highest that way always, and up to two more that reach theirs.
+/// The moods of a song with these numbers, the head's 56 means (rule 6): each mood is measured by
+/// its threshold; the one that is highest that way always, and up to two more that reach theirs.
+/// The head's other 26 answers are never given.
 #[must_use]
-pub fn choose_moods(levels: [f32; 5]) -> Vec<Mood> {
+pub fn choose_moods(levels: &[f32; ANSWERS]) -> Vec<Mood> {
     let mut ratios: Vec<(Mood, f32)> = Mood::ALL
         .into_iter()
-        .zip(levels)
-        .map(|(mood, level)| (mood, level / mood.threshold()))
+        .map(|mood| (mood, levels[mood.place()] / mood.threshold()))
         .collect();
     ratios.sort_by(|a, b| b.1.total_cmp(&a.1));
     ratios
@@ -378,7 +452,7 @@ struct Patches<'a> {
     patch: Vec<f32>,
     /// The patches that wait for a full batch.
     batch: Vec<f32>,
-    sums: [f32; 5],
+    sums: [f32; ANSWERS],
     count: f32,
     failed: Option<ModelError>,
 }
@@ -421,7 +495,7 @@ impl<'a> MoodEar<'a> {
                 nets,
                 patch: Vec::new(),
                 batch: Vec::new(),
-                sums: [0.0; 5],
+                sums: [0.0; ANSWERS],
                 count: 0.0,
                 failed: None,
             },
@@ -440,12 +514,12 @@ impl<'a> MoodEar<'a> {
         self.mel.held() + self.patches.patch.len() + self.patches.batch.len()
     }
 
-    /// Each mood's number for the song, in the order of [`Mood::ALL`]: the mean over its patches.
+    /// Each of the head's answers for the song, in its order: the mean over the patches.
     ///
     /// # Errors
     ///
     /// `Model` when a network failed, `TooShort` for audio that fills no patch.
-    pub fn finish(mut self) -> Result<[f32; 5], GenreError> {
+    pub fn finish(mut self) -> Result<[f32; ANSWERS], GenreError> {
         let Self { mel, patches } = &mut self;
         mel.finish(|row| patches.row(row));
         patches.run();
@@ -459,7 +533,8 @@ impl<'a> MoodEar<'a> {
     }
 }
 
-/// Each mood's number for the song in `reader`, in the order of [`Mood::ALL`].
+/// Each of the head's answers for the song in `reader`, in its order (the moods are at
+/// [`Mood::place`]).
 ///
 /// # Errors
 ///
@@ -468,7 +543,7 @@ impl<'a> MoodEar<'a> {
 pub fn mood_levels_of<R: Read + Seek + Send + Sync + 'static>(
     reader: R,
     nets: &mut MoodNets,
-) -> Result<[f32; 5], GenreError> {
+) -> Result<[f32; ANSWERS], GenreError> {
     let mut ear = MoodEar::new(nets);
     let (frames, rate) = listen(reader, |samples| ear.hear(samples))?;
     if frames < SHORTEST_S * u64::from(rate) {
@@ -491,7 +566,7 @@ pub fn hear_moods_with_library(
     let file = duplicate(fd).map_err(|error| GenreError::Damaged(error.to_string()))?;
     init_runtime(library)?;
     let mut nets = MoodNets::open(models, Settings::default())?;
-    mood_levels_of(file, &mut nets).map(choose_moods)
+    mood_levels_of(file, &mut nets).map(|levels| choose_moods(&levels))
 }
 
 /// The one to three moods of the song open as `fd`, the surest first (rule 6).

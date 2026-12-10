@@ -5,8 +5,10 @@
 //!
 //! `hear_songs <list.tsv> <models_dir> <out.tsv> [threads]`, with `ORT_DYLIB_PATH` naming the
 //! host's `libonnxruntime.so` (`scripts/onnxruntime.sh`). `list.tsv` holds `id<TAB>path` rows;
-//! `models_dir` is the spike's `models/`, with its file names. Output rows:
-//! `id<TAB>M<TAB>seconds<TAB>five numbers` (the moods, in the order of `Mood::ALL`),
+//! `models_dir` is the spike's `models/`, with its file names (`effnet.onnx`,
+//! `mtg_jamendo_moodtheme-discogs-effnet-1.onnx`, `maest_model_quantized.onnx`). Output rows:
+//! `id<TAB>M<TAB>seconds<TAB>56 numbers` (the Jamendo head's means over the song, all 56 answers in
+//! the head's own order, as `work/jamendo.npz` holds them; the 30 moods are at `Mood::place`),
 //! `id<TAB>S<TAB>seconds<TAB>the styles' scores` (in the model's order), or
 //! `id<TAB>E<TAB>M|S<TAB>why` when a song could not be heard. No path or name is written.
 
@@ -32,14 +34,9 @@ const ONE_THREAD: Settings = Settings {
 
 fn mood_models(dir: &Path) -> MoodModels {
     let file = |name: &str| dir.join(name).to_string_lossy().into_owned();
-    let head = |mood: &str| file(&format!("mood_{mood}-discogs-effnet-1.onnx"));
     MoodModels {
         effnet: file("effnet.onnx"),
-        aggressive: head("aggressive"),
-        happy: head("happy"),
-        party: head("party"),
-        relaxed: head("relaxed"),
-        sad: head("sad"),
+        head: file("mtg_jamendo_moodtheme-discogs-effnet-1.onnx"),
     }
 }
 

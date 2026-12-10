@@ -35,6 +35,7 @@ owner finds them in Symfonium. Genre and mood are the last items of the bar the 
 | Party, `mood_party-discogs-effnet-1.onnx` | 514,097 B | `c50ac210…3745f04` | the same |
 | Relaxed, `mood_relaxed-discogs-effnet-1.onnx` | 514,101 B | `8ba6515a…1efdfff` | the same |
 | Sad, `mood_sad-discogs-effnet-1.onnx` | 514,093 B | `1a50d11c…4cb08805` | the same |
+| From 2026-12-10 in place of the five moods (rule 6): the Jamendo head, `mtg_jamendo_moodtheme-discogs-effnet-1.onnx` | 2,739,322 B | `7d6270ac…99ef10ff` | the same (the MTG's models; its page and the LICENSE file are read again on the day the release is made) |
 | MAEST, checkpoint `discogs-maest-30s-pw-73e-ts`, quantised, 400 styles: `discogs-maest-30s-pw-73e-ts-quantized.onnx` | 92,155,617 B | `c8a403ce…e8fac` | CC BY-NC-SA 4.0 (the authors' page on Hugging Face, 2026-12-08 and 2026-12-09) |
 
 Together about 113 MB. The full hashes are in `genre-mood/README.md` of the model repository. Where the app loads them
@@ -121,6 +122,33 @@ genre-mood-7).
    the song, each by its threshold (aggressive 0.65, happy 0.45, party 0.95, relaxed 0.40, sad 0.18). The highest of
    these ratios is always written, two more when they reach their threshold (owner: "bester Tipp oder beste drei").
    In the file in English: "Aggressive", "Happy", "Party", "Relaxed", "Sad". A mood in the file stays.
+   **From 2026-12-10 the moods are the Jamendo head's** (owner, after the spike's verdict: "Ja, wir nehmen das
+   Jamendo-Modell"; "Open: more moods" below). What changes in this rule, the rest stands (when the field is empty,
+   the best always and two more that reach their threshold, a mood in the file stays, `TooShort`):
+   - **The network:** on EffNet's embedding of each patch (1280 numbers, the second output) one head,
+     `mtg_jamendo_moodtheme-discogs-effnet-1.onnx`, with 56 answers from 0 to 1 that are already probabilities (no
+     second column, no sigmoid to add); the mean over the song's patches. The five heads are not used any more.
+   - **The moods** are 30 of its 56 classes, by their place in its answer (its own list of classes, `.json` beside
+     the model): calm 5, cool 9, dark 11, deep 12, dramatic 15, dream 16, emotional 17, energetic 18, epic 19, fun
+     22, funny 23, groovy 25, happy 26, heavy 27, hopeful 29, inspiring 30, love 31, meditative 32, melancholic 33,
+     motivational 35, party 38, positive 39, powerful 40, relaxing 41, romantic 43, sad 44, sexy 45, soft 47,
+     upbeat 54, uplifting 55. The 26 others are themes, uses, tempo and form (advertising, christmas, film, fast,
+     ballad, …) and are never written.
+   - **The thresholds**, each class's 90th percentile over the spike's 800 songs, on which the owner's verdict
+     stands: calm 0.008093, cool 0.020588, dark 0.081357, deep 0.058078, dramatic 0.011751, dream 0.024791,
+     emotional 0.023329, energetic 0.236345, epic 0.080409, fun 0.032373, funny 0.047599, groovy 0.014663, happy
+     0.082359, heavy 0.135543, hopeful 0.007486, inspiring 0.022352, love 0.106431, meditative 0.017025,
+     melancholic 0.013607, motivational 0.028335, party 0.055942, positive 0.017516, powerful 0.048461, relaxing
+     0.025421, romantic 0.022801, sad 0.023246, sexy 0.012295, soft 0.007963, upbeat 0.038707, uplifting 0.019868.
+     A mood counts by its number over its threshold; the highest of these ratios first.
+   - **In the file** in English with a capital: "Energetic", "Love", "Dark", "Dream" (the head's own words; Claude's
+     choice to leave "Dream" and "Love" as they are). The song view may show them in the phone's language
+     (app-shell-60; German words proposed in `spikes/genre-mood/jamendo.py`).
+   - **To build:** the core's listening with the one head and the 30 moods (genre-mood-10), measured against the
+     spike's answers over its songs as genre-mood-5 did for the five; the models' group with the head in place of
+     the five (models-7), from a new release `genre-mood-2` of the model repository, since a file of a release is
+     never changed or removed. Publishing that release is the owner's yes.
+     Published on 2026-12-10 (owner: "ja"): `genre-mood-2` holds EffNet, the head and MAEST, 112,922,657 B.
    As built (genre-mood-4, 2026-12-09, `hear_moods`): patches of 128 rows every 64 (about 2 s, one a second), as the
    spike cut them, 32 at a time; rows at the end that fill no patch are left out. Only the sums are kept: an hour
    keeps no more than a minute (at most 31 patches, 1.6 MB). A song under 3 s is `TooShort` here too (Claude's
@@ -211,6 +239,9 @@ genre-mood-7).
    files the app and the spike are level. The 99 % are not reached and are not asked for any more: the rest is the
    decoder and the resampler (Symphonia and rubato here, ffmpeg there), where two styles lie within 0.02.
 3. **Symfonium:** one file of each format with three genres and two moods, read there by the owner.
+   As read by the owner (2026-12-10): Symfonium shows the genres one by one; only the MP3 with ID3v2.3 and
+   several separate values is shown as one genre. The joined form of rule 7 is read in every format, so rule 7
+   stands.
 
 ## Testing Strategy
 
@@ -241,7 +272,7 @@ genre-mood-7).
 
 ## Out of Scope (Deferred)
 
-Editing genre or mood by hand; more moods than five, unless the Jamendo spike says otherwise (below); the artist's
+Editing genre or mood by hand; the artist's
 genre where the model is unsure (it looked better there, on 28 songs); genres for Opus by listening; genre as a filter
 in the app.
 
@@ -265,6 +296,8 @@ right for 28 and the head's for 37; of the words, 40 of 55 against 65 of 71. The
 The head is unsure of everything (thresholds of 0.007 to 0.24), and the verdict counts wrong words, not missing ones,
 so wide words (love, cool, deep) pass easily. **The owner's decision on it is open**: the five as they are, the
 head's 30 classes instead, or a shorter list of its classes; rule 6 and the mood's wiring wait for it.
+**Decided (owner, 2026-12-10): the head's 30 classes instead of the five** ("Ja, wir nehmen das Jamendo-Modell").
+Rule 6 says what follows. "More moods than five" leaves Out of Scope.
 
 ## Decision 1: where the models come from
 

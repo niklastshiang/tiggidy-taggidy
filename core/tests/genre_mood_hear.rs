@@ -15,7 +15,7 @@ use tiggidy_core::audio::{Pcm, resample, to_mono};
 use tiggidy_core::genre_mood::hear::{
     GenreError, Mood, MoodEar, MoodModels, MoodNets, Windows, choose_genres, choose_moods,
     hear_genres, hear_genres_with_library, hear_moods, hear_moods_with_library, hear_styles,
-    hear_styles_of, hear_styles_with_library, mood_levels_of,
+    hear_styles_of, hear_styles_with_library, mood_levels_of, mood_name,
 };
 use tiggidy_core::genre_mood::mel::{BANDS, MelBands, rows_of};
 use tiggidy_core::genre_mood::names::name_styles;
@@ -30,10 +30,42 @@ const PATCH_HOP: usize = 64;
 /// What MAEST's makers take from every band and divide it by.
 const MEAN: f64 = 2.067_556_860_985_54;
 const SPREAD: f64 = 2.536_585_641_334_582;
-/// Where each stand-in head reads its two numbers, in the order of `Mood::ALL`.
-const HEAD_AT: [usize; 5] = [0, 10, 20, 30, 40];
-/// Which of the two is the mood's.
-const YES: [usize; 5] = [0, 0, 1, 1, 1];
+/// The answers of the Jamendo head.
+const ANSWERS: usize = 56;
+/// The 30 moods as the spec lists them (rule 6): the mood, its place in the head's answer, its
+/// threshold and its name in the file.
+const TABLE: [(Mood, usize, f32, &str); 30] = [
+    (Mood::Calm, 5, 0.008_093, "Calm"),
+    (Mood::Cool, 9, 0.020_588, "Cool"),
+    (Mood::Dark, 11, 0.081_357, "Dark"),
+    (Mood::Deep, 12, 0.058_078, "Deep"),
+    (Mood::Dramatic, 15, 0.011_751, "Dramatic"),
+    (Mood::Dream, 16, 0.024_791, "Dream"),
+    (Mood::Emotional, 17, 0.023_329, "Emotional"),
+    (Mood::Energetic, 18, 0.236_345, "Energetic"),
+    (Mood::Epic, 19, 0.080_409, "Epic"),
+    (Mood::Fun, 22, 0.032_373, "Fun"),
+    (Mood::Funny, 23, 0.047_599, "Funny"),
+    (Mood::Groovy, 25, 0.014_663, "Groovy"),
+    (Mood::Happy, 26, 0.082_359, "Happy"),
+    (Mood::Heavy, 27, 0.135_543, "Heavy"),
+    (Mood::Hopeful, 29, 0.007_486, "Hopeful"),
+    (Mood::Inspiring, 30, 0.022_352, "Inspiring"),
+    (Mood::Love, 31, 0.106_431, "Love"),
+    (Mood::Meditative, 32, 0.017_025, "Meditative"),
+    (Mood::Melancholic, 33, 0.013_607, "Melancholic"),
+    (Mood::Motivational, 35, 0.028_335, "Motivational"),
+    (Mood::Party, 38, 0.055_942, "Party"),
+    (Mood::Positive, 39, 0.017_516, "Positive"),
+    (Mood::Powerful, 40, 0.048_461, "Powerful"),
+    (Mood::Relaxing, 41, 0.025_421, "Relaxing"),
+    (Mood::Romantic, 43, 0.022_801, "Romantic"),
+    (Mood::Sad, 44, 0.023_246, "Sad"),
+    (Mood::Sexy, 45, 0.012_295, "Sexy"),
+    (Mood::Soft, 47, 0.007_963, "Soft"),
+    (Mood::Upbeat, 54, 0.038_707, "Upbeat"),
+    (Mood::Uplifting, 55, 0.019_868, "Uplifting"),
+];
 
 fn library() -> PathBuf {
     PathBuf::from(
@@ -67,21 +99,17 @@ fn maest() -> Maest {
     Maest::open(&path, Settings::default()).expect("opens")
 }
 
-/// Where the stand-ins for `EffNet` and the five heads are.
+/// A head with `count` answers, each the embedding's number of the same place, that takes
+/// embeddings `size` wide.
+fn head_file(name: &str, count: u64, size: onnx::Dim) -> String {
+    text(&put(name, &onnx::columns_of_embeddings(0, count, size)))
+}
+
+/// Where the stand-ins for `EffNet` and the Jamendo head are.
 fn mood_models() -> MoodModels {
-    let head = |mood: usize| {
-        text(&put(
-            &format!("head{mood}.onnx"),
-            &onnx::two_columns(HEAD_AT[mood] as u64),
-        ))
-    };
     MoodModels {
         effnet: text(&put("effnet.onnx", &onnx::means_of_patches(128, 96))),
-        aggressive: head(0),
-        happy: head(1),
-        party: head(2),
-        relaxed: head(3),
-        sad: head(4),
+        head: head_file("head.onnx", 56, onnx::Dim::Dynamic("size")),
     }
 }
 
@@ -155,19 +183,33 @@ fn styles_of(rows: &[[f32; BANDS]], starts: &[usize]) -> Vec<f64> {
         .collect()
 }
 
-/// What the stand-ins for `EffNet` and the heads must answer: for each mood the mean, over the
-/// patches, of the mean of the bands of the row its head reads.
-fn levels_of(rows: &[[f32; BANDS]]) -> [f64; 5] {
+/// What the stand-ins for `EffNet` and the head must answer: for each of the 56 answers the mean,
+/// over the patches, of the mean of the bands of the patch's row of the same place.
+fn levels_of(rows: &[[f32; BANDS]]) -> [f64; ANSWERS] {
     let patches = (rows.len() - PATCH) / PATCH_HOP + 1;
-    std::array::from_fn(|mood| {
+    std::array::from_fn(|answer| {
         let sum: f64 = (0..patches)
             .map(|patch| {
-                let row = rows[patch * PATCH_HOP + HEAD_AT[mood] + YES[mood]];
+                let row = rows[patch * PATCH_HOP + answer];
                 row.iter().map(|band| f64::from(*band)).sum::<f64>() / 96.0
             })
             .sum();
         sum / f64::from(u32::try_from(patches).unwrap())
     })
+}
+
+/// The 56 answers, all zero but those given by place.
+fn answers(given: &[(usize, f32)]) -> [f32; ANSWERS] {
+    let mut all = [0.0; ANSWERS];
+    for (place, value) in given {
+        all[*place] = *value;
+    }
+    all
+}
+
+/// An answer that is `ratio` times the mood's threshold, for `answers`.
+fn at(mood: Mood, ratio: f32) -> (usize, f32) {
+    (mood.place(), mood.threshold() * ratio)
 }
 
 fn assert_close(ours: &[f32], theirs: &[f64]) {
@@ -217,27 +259,83 @@ fn never_more_than_three_genres_and_none_of_none() {
 }
 
 #[test]
-fn the_mood_nearest_its_threshold_is_always_taken() {
-    // Party is the highest number, as for most songs; measured by its threshold, sad is.
-    assert_eq!(choose_moods([0.1, 0.1, 0.8, 0.1, 0.1]), [Mood::Party]);
-    assert_eq!(choose_moods([0.1, 0.1, 0.5, 0.1, 0.17]), [Mood::Sad]);
+fn the_30_moods_have_their_places_thresholds_and_names() {
+    assert_eq!(Mood::ALL.len(), TABLE.len());
+    for (mood, place, threshold, name) in TABLE {
+        assert_eq!(mood.place(), place, "{name}");
+        assert_eq!(mood.threshold(), threshold, "{name}");
+        assert_eq!(mood.name(), name);
+        assert_eq!(mood_name(mood), name);
+    }
+    assert_eq!(Mood::ALL, TABLE.map(|row| row.0));
 }
 
 #[test]
-fn two_more_moods_are_taken_when_they_reach_their_threshold() {
-    assert_eq!(
-        choose_moods([0.66, 0.45, 0.94, 0.39, 0.9]),
-        [Mood::Sad, Mood::Aggressive, Mood::Happy]
-    );
-    assert_eq!(choose_moods([0.64, 0.44, 0.94, 0.8, 0.17]), [Mood::Relaxed]);
+fn a_mood_is_found_at_its_place_in_the_answer() {
+    for (mood, place, _, name) in TABLE {
+        assert_eq!(choose_moods(&answers(&[(place, 0.5)])), [mood], "{name}");
+    }
+}
+
+#[test]
+fn the_mood_nearest_its_threshold_is_always_taken() {
+    // Energetic is the highest number, as for most songs; measured by its threshold, calm is.
+    let levels = answers(&[(Mood::Energetic.place(), 0.3), (Mood::Calm.place(), 0.02)]);
+    assert_eq!(choose_moods(&levels), [Mood::Calm, Mood::Energetic]);
+    // However unsure: nothing reaches its threshold, the best is given alone.
+    let unsure = answers(&[at(Mood::Sad, 0.1), at(Mood::Love, 0.05)]);
+    assert_eq!(choose_moods(&unsure), [Mood::Sad]);
+}
+
+#[test]
+fn a_second_and_third_mood_need_their_threshold() {
+    let just_under = answers(&[
+        at(Mood::Sad, 3.0),
+        at(Mood::Soft, 0.999),
+        at(Mood::Dark, 0.999),
+    ]);
+    assert_eq!(choose_moods(&just_under), [Mood::Sad]);
+    let just_at = answers(&[at(Mood::Sad, 3.0), at(Mood::Soft, 1.0), at(Mood::Dark, 1.0)]);
+    assert_eq!(choose_moods(&just_at).len(), 3);
+    let one_of_two = answers(&[
+        at(Mood::Sad, 3.0),
+        at(Mood::Soft, 1.0),
+        at(Mood::Dark, 0.999),
+    ]);
+    assert_eq!(choose_moods(&one_of_two), [Mood::Sad, Mood::Soft]);
+}
+
+#[test]
+fn the_moods_come_in_the_order_of_their_ratios() {
+    let levels = answers(&[
+        at(Mood::Dark, 2.0),
+        at(Mood::Epic, 5.0),
+        at(Mood::Funny, 3.0),
+    ]);
+    assert_eq!(choose_moods(&levels), [Mood::Epic, Mood::Funny, Mood::Dark]);
 }
 
 #[test]
 fn never_more_than_three_moods() {
-    assert_eq!(
-        choose_moods([0.99, 0.99, 0.99, 0.99, 0.99]),
-        [Mood::Sad, Mood::Relaxed, Mood::Happy]
-    );
+    let all = TABLE.map(|(mood, ..)| at(mood, 2.0));
+    assert_eq!(choose_moods(&answers(&all)).len(), 3);
+}
+
+#[test]
+fn the_26_answers_that_are_no_moods_are_never_given() {
+    let others: Vec<usize> = (0..ANSWERS)
+        .filter(|place| !TABLE.iter().any(|row| row.1 == *place))
+        .collect();
+    assert_eq!(others.len(), 26);
+    // The highest number of all is a theme, and every mood is under its threshold.
+    let mut levels = answers(&[at(Mood::Calm, 0.5)]);
+    levels[0] = 0.99;
+    assert_eq!(choose_moods(&levels), [Mood::Calm]);
+    // All 26 at the highest number: only moods come out.
+    for place in &others {
+        levels[*place] = 1.0;
+    }
+    assert_eq!(choose_moods(&levels), [Mood::Calm]);
 }
 
 // ---- the styles ----
@@ -348,7 +446,7 @@ fn the_windows_of_an_hour_are_no_larger_than_those_of_a_minute() {
 // ---- the moods ----
 
 #[test]
-fn each_mood_is_the_mean_of_its_heads_number_over_the_whole_song() {
+fn each_answer_is_the_mean_of_the_heads_number_over_the_whole_song() {
     let song = sweep(45 * 16_000);
     // 42 patches: one full batch of 32 and a rest.
     let rows = rows(&decoded(&song));
@@ -388,15 +486,37 @@ fn opus_has_no_mood_and_a_broken_file_neither() {
 #[test]
 fn a_head_that_fails_is_a_model_error() {
     runtime();
-    // A head that reads past the embeddings' end gives no two numbers.
+    // A head that wants embeddings of 1280 numbers gets those of the stand-in, which are 128.
     let models = MoodModels {
-        sad: text(&put("head-outside.onnx", &onnx::two_columns(127))),
+        head: head_file("head-wide.onnx", 56, onnx::Dim::Fixed(1280)),
         ..mood_models()
     };
     let mut nets = MoodNets::open(&models, Settings::default()).expect("opens");
     let flac = Cursor::new(support::flac_of(&sweep(4 * 16_000), 16_000, 1));
     let heard = mood_levels_of(flac, &mut nets);
     assert!(matches!(heard, Err(GenreError::Model(_))), "{heard:?}");
+}
+
+#[test]
+fn a_head_with_another_number_of_answers_than_56_is_a_model_error() {
+    runtime();
+    for (name, count) in [
+        ("head-55.onnx", 55),
+        ("head-57.onnx", 57),
+        ("head-2.onnx", 2),
+    ] {
+        let models = MoodModels {
+            head: head_file(name, count, onnx::Dim::Dynamic("size")),
+            ..mood_models()
+        };
+        let mut nets = MoodNets::open(&models, Settings::default()).expect("opens");
+        let flac = Cursor::new(support::flac_of(&sweep(4 * 16_000), 16_000, 1));
+        let heard = mood_levels_of(flac, &mut nets);
+        assert!(
+            matches!(heard, Err(GenreError::Model(_))),
+            "{count}: {heard:?}"
+        );
+    }
 }
 
 #[test]
@@ -437,12 +557,17 @@ fn the_moods_of_an_open_file_are_chosen_from_its_numbers() {
         hear_moods_with_library(&library(), file.as_raw_fd(), &mood_models()).expect("heard");
     let flac = Cursor::new(support::flac_of(&song, 16_000, 1));
     let levels = mood_levels_of(flac, &mut mood_nets()).expect("heard");
-    assert_eq!(moods, choose_moods(levels));
-    assert_eq!(
-        moods[0],
-        Mood::Sad,
-        "the stand-ins give every mood about the same number"
-    );
+    assert_eq!(moods, choose_moods(&levels));
+    // The main mood by the table and the stand-ins' numbers, worked out apart from the core.
+    let heard = levels_of(&rows(&decoded(&song)));
+    let best = TABLE
+        .iter()
+        .max_by(|a, b| {
+            let ratio = |row: &(Mood, usize, f32, &str)| heard[row.1] / f64::from(row.2);
+            ratio(a).total_cmp(&ratio(b))
+        })
+        .expect("a table");
+    assert_eq!(moods[0], best.0);
 }
 
 #[test]
@@ -553,7 +678,7 @@ fn a_missing_model_or_a_closed_descriptor_is_said() {
     );
     let file = File::open(&path).expect("opens");
     let missing = MoodModels {
-        happy: "/nowhere/happy.onnx".into(),
+        head: "/nowhere/head.onnx".into(),
         ..mood_models()
     };
     let heard = hear_moods_with_library(&library(), file.as_raw_fd(), &missing);

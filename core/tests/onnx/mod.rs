@@ -323,26 +323,27 @@ pub fn means_of_patches(rows: i64, bands: i64) -> Vec<u8> {
     )
 }
 
-/// A stand-in for a mood head: of `embeddings` (`[n, size]`) the two columns from `from` on, as
-/// `[n, 2]` (operator set 9, where `Slice` takes its bounds as attributes).
+/// A stand-in for the Jamendo head: of `embeddings` (`[n, size]`, `size` as given) the `count`
+/// columns from `from` on, as `[n, count]` (operator set 9, where `Slice` takes its bounds as
+/// attributes). Answer `k` is the embedding's number `from + k`, so a test can tell which of the
+/// embedding's numbers each answer holds.
 #[must_use]
-pub fn two_columns(from: u64) -> Vec<u8> {
+pub fn columns_of_embeddings(from: u64, count: u64, size: Dim) -> Vec<u8> {
     let attributes = [
         ints_attribute("axes", 1),
         ints_attribute("starts", from),
-        ints_attribute("ends", from + 2),
+        ints_attribute("ends", from + count),
     ];
     model_with(
         &[node_with("Slice", "embeddings", "activations", &attributes)],
-        &[value_info(
-            "embeddings",
-            FLOAT,
-            &[Dim::Dynamic("n"), Dim::Dynamic("size")],
-        )],
+        &[value_info("embeddings", FLOAT, &[Dim::Dynamic("n"), size])],
         &[value_info(
             "activations",
             FLOAT,
-            &[Dim::Dynamic("n"), Dim::Fixed(2)],
+            &[
+                Dim::Dynamic("n"),
+                Dim::Fixed(i64::try_from(count).expect("a small count")),
+            ],
         )],
         9,
     )
@@ -363,7 +364,7 @@ fn every_graph_is_built() {
         mean_of_rows(4, 2),
         four_hundred_of_rows(4, 96),
         means_of_patches(4, 2),
-        two_columns(1),
+        columns_of_embeddings(1, 2, Dim::Dynamic("size")),
     ];
     assert!(graphs.iter().all(|graph| !graph.is_empty()));
 }

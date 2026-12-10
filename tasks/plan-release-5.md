@@ -57,7 +57,7 @@ built in.
       that join two styles, Ambient as a genre from MusicBrainz too.
       Approved as proposed, Claude's proposals included: the count of 9 and 10, the 25 German and Russian
       names, the renames, "Not a genre" as `choose.py` has it, Ambient as a genre. genre-mood-7 and tags-24 are free.
-- [ ] genre-mood-2: files for Symfonium: one per format with three genres and two moods joined by "; ", and one
+- [x] genre-mood-2 (2026-12-10): files for Symfonium: one per format with three genres and two moods joined by "; ", and one
       with an untimed line in its lyrics (SPEC-untimed-lines, testing); the owner reads them in Symfonium. If it
       lists "Electronic; Hardstyle" as one genre, rule 7 goes back to the owner before tags-25. **Needs the
       owner.** Size: S
@@ -67,7 +67,15 @@ built in.
       and M4A, and `tiggidy-untimed-mp3.mp3` and `-flac.flac` with six lines of lyrics, two of them untimed,
       written by the app's own `write_synced_lyrics_to`. The owner copies them to the phone and reads in
       Symfonium: how many genres each song has, and what the untimed lines look like.
-- [ ] genre-mood-9: the Jamendo spike (SPEC-genre-mood, "Open: more moods"; owner, 2026-12-09): the 56-class head
+      2026-12-10: the files are on the Pixel in `/sdcard/TiggidySymfonium` (outside `Music/` and `Download/`, so
+      the installed release leaves them alone). The owner: "Genres werden als einzelne erkannt". Still to hear:
+      whether that holds for the `joined` files of every format (rule 7 stands only then), and the untimed lines.
+      The owner, asked again: not for `tiggidy-separate-mp3-id3v23`, which Symfonium shows as one genre ("Ich
+      glaube…"); read as: every `joined` file shows three genres, so rule 7 ("; " in one value) stands and is the
+      form that works in every format. Still to hear: the untimed lines.
+      The untimed lines (owner, 2026-12-10): "ja, die zeilen werden angezeigt und sie laufen sonst synchron
+      mit". Nothing goes back to the owner; tags-25 is free.
+- [x] genre-mood-9 (2026-12-10): the Jamendo spike (SPEC-genre-mood, "Open: more moods"; owner, 2026-12-09): the 56-class head
       over the first spike's songs, the classes that are moods, a threshold each, its answer beside the five moods'
       on a page for the owner; `spikes/genre-mood/RESULTS.md`. **Needs the owner's PC** (the music and the first
       spike's `work/`). The moods are wired (pipeline-23, app-shell-60) only after the owner's decision. Size: M
@@ -76,6 +84,32 @@ built in.
       for 28 with the five and for 37 with the head; words right 40 of 55 and 65 of 71. Numbers and what they do not
       say: `spikes/genre-mood/RESULTS.md`. **The owner's decision is open** (the five, the head's 30, or a shorter
       list); the box stays open until it is in the spec.
+      **Decided by the owner on 2026-12-10: the head's 30 classes instead of the five** ("Ja, wir nehmen das
+      Jamendo-Modell"). SPEC-genre-mood 6 says what changes. New tasks from it, in Phase 5:
+      - [x] genre-mood-10: the core hears the moods with the Jamendo head: `MoodModels` is EffNet and the one head,
+            `Mood` the 30, the thresholds of rule 6; then the core's answers against the spike's `work/jamendo*.npz`
+            over its songs, as genre-mood-5 (`hear_songs.rs`, `app.py`). Size: M
+            Built and measured on 2026-12-10 (the PC, `hear_songs` and `app.py compare`), the core against the
+            spike's answers over the 997 songs that can be heard (3 are Opus):
+
+            | | The 197 | The 800 | All 997 |
+            |---|---|---|---|
+            | Main mood the same | 191 (97.0 %) | 769 (96.1 %) | 960 (96.3 %) |
+            | The same set of moods | 185 (93.9 %) | 740 (92.5 %) | 925 (92.8 %) |
+            | Numbers apart, median / largest | 0.00011 / 0.015 | 0.00012 / 0.018 | |
+
+            The numbers are nearly the same; with 30 classes and thresholds of 0.007 to 0.24 a small difference
+            (the decoder and the resampler, as in genre-mood-5) changes which mood is first more often than with
+            five (98.7 % there). The spread of the main moods is the same on both sides. No bar was set for this
+            measurement; **whether 96.3 % is enough is the owner's**. The same run, MAEST again: main genre the
+            same 959 of 997 (96.2 %), as genre-mood-5 found.
+      - [x] (2026-12-10; the owner's yes: "ja"; the head fetched from the MTG's server that day is byte for byte
+            the spike's file; licence read that day, unchanged: the LICENSE file names BY-NC-ND, models.html
+            BY-NC-SA, passed on under the stricter) The model repository: a release `genre-mood-2` with EffNet, the head and MAEST, its README; the head's
+            licence read on the web that day. **Needs the owner's yes** (it is public). Size: S
+      - [x] models-7: `Manifest.GENRE_MOOD` is the three files of `genre-mood-2` (after the release). Size: S
+            2026-12-10: three files, 112,922,657 B. Nothing to migrate: no release of the app has loaded this group.
+      app-shell-60 shows the 30 moods' words, not five; their German words are proposed in `jamendo.py`.
 
 ### Phase 1: the dots (SPEC-cover 12)
 - [x] app-shell-57 (2026-12-09; seen on the emulator at the checkpoint): the magnifier, the moving loading

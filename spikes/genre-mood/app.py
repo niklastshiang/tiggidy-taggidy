@@ -3,7 +3,9 @@
 through Essentia's mel bands and ffmpeg's decoder. Prints counts and shares, no song.
 
     app.py list [new]      writes work/app-list[-new].tsv for core/examples/hear_songs.rs
-    app.py compare [new]   reads work/app[-new].tsv, which that program wrote, and compares
+    app.py compare [new] [file.tsv]   reads work/app[-new].tsv (or the file given), which that program wrote,
+                           and compares: the moods with the Jamendo head's (work/jamendo[-new].npz), the genres
+                           with MAEST's
 
 Between the two, from the repository's root, with ORT_DYLIB_PATH set (scripts/onnxruntime.sh):
 
@@ -19,8 +21,7 @@ import sys
 import numpy as np
 
 import choose
-
-MOODS = list(choose.MOOD)
+import jamendo
 
 
 def read(path):
@@ -37,7 +38,8 @@ def read(path):
 
 
 def main():
-    suffix = "-new" if sys.argv[2:] == ["new"] else ""
+    suffix = "-new" if "new" in sys.argv[2:] else ""
+    given = [a for a in sys.argv[2:] if a.endswith(".tsv")]
     songs = json.load(open("work/songs.json"))
     small, large = np.load(f"work/effnet{suffix}.npz"), np.load(f"work/maest{suffix}.npz")
     if sys.argv[1] == "list":
@@ -46,24 +48,32 @@ def main():
                 out.write(f"{i}\t{songs[i]['path']}\n")
         print("songs", len(small["song"]))
         return
-    moods, styles, errors, seconds = read(f"work/app{suffix}.tsv")
+    moods, styles, errors, seconds = read(given[0] if given else f"work/app{suffix}.tsv")
     print("songs", len(small["song"]), "| the app heard: moods", len(moods), "styles", len(styles), "| not heard:", dict(errors))
     print("seconds a song on this PC, one thread, median: moods", round(float(np.median(seconds["M"])), 1),
           "styles", round(float(np.median(seconds["S"])), 1))
 
-    # The moods, against Essentia's bands on the same network.
-    theirs = dict(zip(small["song"], small["mood"]))
+    # The moods: the head's 56 means against the spike's (jamendo.py), and what each chooses from them.
+    names, _, limit, _ = jamendo.load()  # the thresholds of the 800 songs, as rule 6 has them
+    kept = [names.index(m) for m in jamendo.MOODS]
+    spike = np.load(f"work/jamendo{suffix}.npz")
+    theirs = dict(zip(spike["song"], spike["tags"]))
     both = [i for i in theirs if i in moods]
-    same = sum(choose.moods(moods[i])[0] == choose.moods(theirs[i])[0] for i in both)
-    same_all = sum(choose.moods(moods[i]) == choose.moods(theirs[i]) for i in both)
-    apart = np.array([np.abs(moods[i] - theirs[i]).max() for i in both])
-    print(f"main mood the same: {same} of {len(both)} ({same / len(both):.1%}); all moods the same: {same_all}; "
-          f"numbers apart: median {np.median(apart):.4f}, largest {apart.max():.4f}")
-    main_mood = collections.Counter(choose.moods(moods[i])[0] for i in both)
-    size = collections.Counter(len(choose.moods(moods[i])) for i in both)
-    print("  main mood:", {m: f"{main_mood[m] / len(both):.0%}" for m in MOODS}, "moods a song:", dict(sorted(size.items())))
-    spike_mood = collections.Counter(choose.moods(theirs[i])[0] for i in both)
-    print("  the spike's:", {m: f"{spike_mood[m] / len(both):.0%}" for m in MOODS})
+    ours = {i: jamendo.choose(moods[i], names, limit) for i in both}
+    spikes = {i: jamendo.choose(theirs[i], names, limit) for i in both}
+    same = sum(ours[i][0] == spikes[i][0] for i in both)
+    same_set = sum(set(ours[i]) == set(spikes[i]) for i in both)
+    same_order = sum(ours[i] == spikes[i] for i in both)
+    apart = np.array([np.abs(moods[i][kept] - theirs[i][kept]) for i in both])
+    print(f"moods, {len(both)} songs: main mood the same: {same} ({same / len(both):.1%}); same set of moods: "
+          f"{same_set} ({same_set / len(both):.1%}), in the same order: {same_order}; numbers apart over the "
+          f"{len(kept)} classes: median {np.median(apart):.5f}, largest {apart.max():.5f}")
+    main_mood = collections.Counter(ours[i][0] for i in both)
+    size = collections.Counter(len(ours[i]) for i in both)
+    print("  main mood:", {m: f"{main_mood[m] / len(both):.0%}" for m in jamendo.MOODS if main_mood[m]},
+          "moods a song:", dict(sorted(size.items())))
+    spike_mood = collections.Counter(spikes[i][0] for i in both)
+    print("  the spike's:", {m: f"{spike_mood[m] / len(both):.0%}" for m in jamendo.MOODS if spike_mood[m]})
 
     # The styles: the model's order to the order of discogs400.json, as maest.py does.
     labels = json.load(open("models/maest_config.json"))["id2label"]

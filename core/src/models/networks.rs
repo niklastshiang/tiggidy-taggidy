@@ -265,7 +265,10 @@ impl EffNet {
     }
 }
 
-/// One mood's head on `EffNet`'s embeddings: two numbers per patch, one of them the mood's.
+/// Answers of the Jamendo head for each patch: 30 of them are moods.
+pub const HEAD_ANSWERS: usize = 56;
+
+/// The Jamendo mood and theme head on `EffNet`'s embeddings: 56 probabilities per patch.
 #[derive(Debug)]
 pub struct MoodHead {
     session: Session,
@@ -283,11 +286,11 @@ impl MoodHead {
         })
     }
 
-    /// Runs the embeddings of some patches and returns the two numbers of each, patch after patch.
+    /// Runs the embeddings of some patches and returns the 56 answers of each, patch after patch.
     ///
     /// # Errors
     ///
-    /// `Run` when the runtime fails or the output is not `[n, 2]`.
+    /// `Run` when the runtime fails or the output is not `[n, 56]`.
     pub fn run(&mut self, embeddings: &Output) -> Result<Vec<f32>, ModelError> {
         let output = first(self.session.run(&[Input {
             name: "embeddings",
@@ -295,9 +298,9 @@ impl MoodHead {
             data: &embeddings.data,
         }])?)?;
         match output.shape[..] {
-            [_, 2] => Ok(output.data),
+            [_, HEAD_ANSWERS] => Ok(output.data),
             _ => Err(ModelError::Run(format!(
-                "expected two numbers a patch, got {:?}",
+                "expected {HEAD_ANSWERS} answers a patch, got {:?}",
                 output.shape
             ))),
         }
