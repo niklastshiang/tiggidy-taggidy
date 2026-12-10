@@ -2625,6 +2625,11 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 
 ## For later (owner)
 
+- [ ] **Release 6: the app icon** (owner, 2026-12-10: "todo für nächsten Release: App Icon"). The launcher
+      icon is still the placeholder of the first day (README, "Known in release 4"; its seed colour `#5B4AB8`
+      is the theme's). Drawn for the owner first, as every screen; adaptive and monochrome (themed) icon,
+      light and dark; the README's icon and the badges follow.
+
 - [ ] The dots under the cover (owner, 2026-12-08: "Unter dem Cover steht rechts unten ein langer Balken und
       zwei Punkte"). Two things to look into: whether the last dot, the end with "Picture from file" and
       "Search on COV", can be a small "+"; and whether the search for covers can be shown better than
