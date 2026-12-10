@@ -1,0 +1,252 @@
+package ng.tshia.tiggidytaggidy.genremood
+
+import android.content.Context
+import android.net.Uri
+import ng.tshia.tiggidytaggidy.cover.CoverMemory
+import ng.tshia.tiggidytaggidy.cover.CoverRecalled
+import ng.tshia.tiggidytaggidy.library.Difference
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.SafetyRow
+import ng.tshia.tiggidytaggidy.library.SafetyRows
+import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.UndoSteps
+import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.pipeline.extrasFollow
+import ng.tshia.tiggidytaggidy.pipeline.settledFollow
+import ng.tshia.tiggidytaggidy.pipeline.undoFollow
+import ng.tshia.tiggidytaggidy.shell.owner.memoriesFollow
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+/** What `genre-mood` remembers per song and file (SPEC-genre-mood rules 11 to 15). */
+@RunWith(RobolectricTestRunner::class)
+class GenreMoodMemoryTest {
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val name = "genre-mood-test-${System.nanoTime()}.db"
+    private lateinit var db: QueueDatabase
+    private lateinit var memory: GenreMoodMemory
+
+    @Before
+    fun open() {
+        db = QueueDatabase(context, name)
+        memory = GenreMoodMemory(db)
+    }
+
+    @After
+    fun cleanUp() {
+        db.close()
+        context.deleteDatabase(name)
+    }
+
+    private fun uri(id: Int) = Uri.parse("content://media/external/audio/media/$id")
+
+    private val stamp = FileStamp(1_000, 1_700_000_000, 42)
+    private val written = FileStamp(1_200, 1_700_000_100, 43)
+    private val nothing = GenreMoodRecalled()
+    private val hardstyle = listOf("Hardstyle", "Rawstyle")
+    private val moods = listOf("Energetic", "Dark")
+
+    @Test
+    fun aSongNotAskedAboutHasNothingToWriteAndNothingSettled() {
+        assertEquals(FieldState.NotYet, nothing.genre.state)
+        assertEquals(FieldState.NotYet, nothing.mood.state)
+        assertFalse(nothing.stillToWrite)
+        assertEquals(nothing, memory.recall(uri(1), stamp))
+    }
+
+    @Test
+    fun foundGenresAndMoodsAreRecalledWithTheSourceForTheFileAsItWas() {
+        memory.remember(uri(1), stamp, genre = Field.found(hardstyle, GenreSource.MUSICBRAINZ))
+        memory.remember(uri(1), stamp, mood = Field.found(moods))
+        val recalled = memory.recall(uri(1), stamp)
+        assertEquals(FieldState.Found, recalled.genre.state)
+        assertEquals(hardstyle, recalled.genre.values)
+        assertEquals(GenreSource.MUSICBRAINZ, recalled.genre.source)
+        assertEquals(moods, recalled.mood.values)
+        assertEquals(null, recalled.mood.source)
+        assertTrue(recalled.stillToWrite)
+        assertEquals(nothing, memory.recall(uri(1), stamp.copy(size = 1)))
+        assertEquals(nothing, memory.recall(uri(1), stamp.copy(dateModified = 1)))
+        assertEquals(nothing, memory.recall(uri(1), stamp.copy(generationModified = 1)))
+        assertEquals(nothing, memory.recall(uri(2), stamp))
+    }
+
+    @Test
+    fun theHeardGenreKeepsItsOwnSource() {
+        memory.remember(uri(1), stamp, genre = Field.found(listOf("Techno"), GenreSource.HEARD))
+        assertEquals(GenreSource.HEARD, memory.recall(uri(1), stamp).genre.source)
+    }
+
+    @Test
+    fun whatCouldNotBeWrittenInItsRunIsWrittenFromTheMemoryAndThenIsNoLongerOpen() {
+        memory.remember(uri(1), stamp, genre = Field.found(hardstyle, GenreSource.MUSICBRAINZ))
+        memory.remember(uri(1), stamp, mood = Field.found(moods))
+        memory.markWritten(uri(1), stamp)
+        val recalled = memory.recall(uri(1), stamp)
+        assertEquals(FieldState.Written, recalled.genre.state)
+        assertEquals(FieldState.Written, recalled.mood.state)
+        // What was written stays readable: the song view names the source.
+        assertEquals(hardstyle, recalled.genre.values)
+        assertEquals(GenreSource.MUSICBRAINZ, recalled.genre.source)
+        assertFalse(recalled.stillToWrite)
+    }
+
+    @Test
+    fun onlyTheFoundFieldIsMarkedWrittenAndTheOtherStaysAsItWas() {
+        memory.remember(uri(1), stamp, genre = Field.found(hardstyle, GenreSource.MUSICBRAINZ))
+        memory.remember(uri(1), stamp, mood = Field.cannotBeHeard())
+        memory.markWritten(uri(1), stamp)
+        assertEquals(FieldState.Written, memory.recall(uri(1), stamp).genre.state)
+        assertEquals(FieldState.CannotBeHeard, memory.recall(uri(1), stamp).mood.state)
+    }
+
+    @Test
+    fun markingWrittenWithoutARowOrForAnotherStampChangesNothing() {
+        memory.markWritten(uri(1), stamp)
+        assertEquals(nothing, memory.recall(uri(1), stamp))
+        memory.remember(uri(1), stamp, mood = Field.found(moods))
+        memory.markWritten(uri(1), written)
+        assertEquals(FieldState.Found, memory.recall(uri(1), stamp).mood.state)
+    }
+
+    @Test
+    fun musicBrainzAskedWithoutAnswerIsNotYetSettledForTheHearing() {
+        memory.remember(uri(1), stamp, genre = Field.asked())
+        val genre = memory.recall(uri(1), stamp).genre
+        assertEquals(FieldState.Asked, genre.state)
+        assertEquals(emptyList<String>(), genre.values)
+        assertFalse(genre.settled)
+        assertFalse(memory.recall(uri(1), stamp).stillToWrite)
+    }
+
+    @Test
+    fun aSongThatCannotBeHeardIsToldApartFromOneNotTriedAndFromAFailedModel() {
+        // A failed model (rule 13) is not remembered: the song stays as it is, open for a later
+        // run.
+        val failed = memory.recall(uri(1), stamp)
+        assertFalse(failed.genre.settled)
+        assertFalse(failed.mood.settled)
+
+        memory.remember(uri(1), stamp, genre = Field.cannotBeHeard(), mood = Field.cannotBeHeard())
+        val opus = memory.recall(uri(1), stamp)
+        assertEquals(FieldState.CannotBeHeard, opus.genre.state)
+        assertEquals(FieldState.CannotBeHeard, opus.mood.state)
+        assertTrue(opus.genre.settled)
+        assertTrue(opus.mood.settled)
+        assertFalse(opus.stillToWrite)
+        assertTrue(opus != failed)
+    }
+
+    @Test
+    fun cannotBeHeardHoldsOnlyUntilTheFileChanges() {
+        memory.remember(uri(1), stamp, genre = Field.cannotBeHeard(), mood = Field.cannotBeHeard())
+        assertEquals(nothing, memory.recall(uri(1), written))
+    }
+
+    @Test
+    fun aChangeFromOutsideStartsOver() {
+        memory.remember(uri(1), stamp, genre = Field.found(hardstyle, GenreSource.MUSICBRAINZ))
+        memory.remember(uri(1), written, mood = Field.found(moods))
+        val recalled = memory.recall(uri(1), written)
+        assertEquals(FieldState.NotYet, recalled.genre.state)
+        assertEquals(moods, recalled.mood.values)
+    }
+
+    @Test
+    fun theMemoryGoesAlongFromTheStampItHoldsAndFromNoOther() {
+        memory.remember(uri(1), stamp, genre = Field.found(hardstyle, GenreSource.MUSICBRAINZ))
+        memory.remember(uri(1), stamp, mood = Field.cannotBeHeard())
+        val before = memory.recall(uri(1), stamp)
+        memory.follow(uri(1), stamp, written)
+        assertEquals(before, memory.recall(uri(1), written))
+        memory.follow(uri(1), stamp, FileStamp(5, 5, 5))
+        assertEquals(before, memory.recall(uri(1), written))
+        assertEquals(nothing, memory.recall(uri(1), stamp))
+    }
+
+    @Test
+    fun retryForgetsTheSongOnly() {
+        memory.remember(uri(1), stamp, mood = Field.found(moods))
+        memory.remember(uri(2), stamp, mood = Field.found(moods))
+        memory.forget(uri(1))
+        assertEquals(nothing, memory.recall(uri(1), stamp))
+        assertEquals(FieldState.Found, memory.recall(uri(2), stamp).mood.state)
+    }
+
+    private fun settle(uri: Uri, before: FileStamp, after: FileStamp) =
+        settledFollow(db)(SafetyRow(1, uri, "c", before, SafetyRows.WRITING, "b", "a"), after)
+
+    /**
+     * CLAUDE.md, "Memories": the memory goes along in every path that writes the file. The paths
+     * here are the alignment service's, the owner's change with the clean-up, the undo, and the
+     * settling of a write that did not end, an undo's among them. The job's own is pipeline-23's;
+     * its memory call is not built yet.
+     */
+    @Test
+    fun everyPathThatWritesTheFileTakesTheMemoryAlong() {
+        val song = Song(uri(1), "Music/", "a.mp3", "audio/mpeg", 1, 1)
+        SongQueue(db).enqueue("external_primary", listOf(song), 1)
+        val undoStep = Difference(0, 0, 1, 1, "b", "a")
+        val paths =
+            mapOf(
+                "service" to extrasFollow(db),
+                "owner, clean-up" to memoriesFollow(db),
+                "undo" to undoFollow(db),
+                "settling" to
+                    { uri: Uri, before: FileStamp, after: FileStamp ->
+                        settle(uri, before, after)
+                    },
+                "settling an undo" to
+                    { uri: Uri, before: FileStamp, after: FileStamp ->
+                        val _ = UndoSteps(db).add(uri, "part", undoStep)
+                        settledFollow(db)(
+                            SafetyRow(1, uri, "c", before, SafetyRows.WRITING, "a", "b"),
+                            after,
+                        )
+                    },
+            )
+        for ((path, follow) in paths) {
+            memory.remember(uri(1), stamp, genre = Field.found(hardstyle, GenreSource.HEARD))
+            memory.remember(uri(1), stamp, mood = Field.cannotBeHeard())
+            CoverMemory(db).remember(uri(1), stamp, CoverRecalled.KeptByOwner)
+            val before = memory.recall(uri(1), stamp)
+            follow(uri(1), stamp, written)
+            assertEquals(path, before, memory.recall(uri(1), written))
+            assertEquals(path, nothing, memory.recall(uri(1), stamp))
+            memory.forget(uri(1))
+            CoverMemory(db).forget(uri(1))
+            UndoSteps(db).all().forEach { UndoSteps(db).delete(it.id) }
+        }
+    }
+
+    @Test
+    fun theAppsOwnWriteDoesNotCostTheSongItsSettledState() {
+        // Triggers: after the app's own write the song is neither asked about nor heard again.
+        memory.remember(uri(1), stamp, genre = Field.found(hardstyle, GenreSource.MUSICBRAINZ))
+        memory.remember(uri(1), stamp, mood = Field.cannotBeHeard())
+        memory.markWritten(uri(1), stamp)
+        extrasFollow(db)(uri(1), stamp, written)
+        val recalled = memory.recall(uri(1), written)
+        assertTrue(recalled.genre.settled)
+        assertTrue(recalled.mood.settled)
+        assertFalse(recalled.stillToWrite)
+    }
+
+    @Test
+    fun attemptsAreCountedInPipelineAndGoAlongWithTheFile() {
+        // Rule 13: the attempts are `pipeline`'s count, not a column here.
+        repeat(3) { assertTrue(PipelineMemory(db).beginAttempt(uri(1), stamp)) }
+        extrasFollow(db)(uri(1), stamp, written)
+        PipelineMemory(db).follow(uri(1), stamp, written)
+        assertFalse(PipelineMemory(db).beginAttempt(uri(1), written))
+    }
+}

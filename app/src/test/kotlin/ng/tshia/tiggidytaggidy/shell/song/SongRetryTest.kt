@@ -9,6 +9,9 @@ import androidx.work.testing.WorkManagerTestInitHelper
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
+import ng.tshia.tiggidytaggidy.genremood.Field
+import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
+import ng.tshia.tiggidytaggidy.genremood.GenreMoodRecalled
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.NamesKept
 import ng.tshia.tiggidytaggidy.identify.Recalled
@@ -47,6 +50,7 @@ class SongRetryTest {
     private lateinit var identities: IdentityMemory
     private lateinit var covers: CoverMemory
     private lateinit var tempos: TempoMemory
+    private lateinit var genreMoods: GenreMoodMemory
 
     private val row = TestRows.bare(1, origin = Origin.BACKLOG)
     private val song = Song(row.uri, "Download/", row.displayName, "audio/mpeg", 180_000L, 1L)
@@ -62,7 +66,17 @@ class SongRetryTest {
         identities = IdentityMemory(db)
         covers = CoverMemory(db)
         tempos = TempoMemory(db)
-        retry = SongRetry(memory, identities, covers, tempos, queue, LibraryScheduler(manager))
+        genreMoods = GenreMoodMemory(db)
+        retry =
+            SongRetry(
+                memory,
+                identities,
+                covers,
+                tempos,
+                genreMoods,
+                queue,
+                LibraryScheduler(manager),
+            )
         queue.enqueue("external_primary", listOf(song), 1)
         queue.markDone(song)
     }
@@ -104,6 +118,18 @@ class SongRetryTest {
         assertEquals(TempoRecalled(), tempos.recall(song.uri, row.stamp))
         assertEquals(Recalled.New, identities.recall(song.uri, row.stamp))
         assertEquals(CoverRecalled.New, covers.recall(song.uri, row.stamp))
+    }
+
+    @Test
+    fun retryClearsWhatGenreMoodRemembersTooAlsoACannotBeHeard() {
+        genreMoods.remember(
+            song.uri,
+            row.stamp,
+            genre = Field.cannotBeHeard(),
+            mood = Field.found(listOf("Dark")),
+        )
+        retry.retry(song)
+        assertEquals(GenreMoodRecalled(), genreMoods.recall(song.uri, row.stamp))
     }
 
     @Test

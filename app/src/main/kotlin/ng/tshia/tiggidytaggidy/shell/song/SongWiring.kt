@@ -22,6 +22,7 @@ import ng.tshia.tiggidytaggidy.cover.CoverArchiveClient
 import ng.tshia.tiggidytaggidy.cover.CoverCandidates
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.HttpPictureHttp
+import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.NamesKept
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
@@ -72,6 +73,7 @@ fun songController(
             IdentityMemory(database),
             CoverMemory(database),
             TempoMemory(database),
+            GenreMoodMemory(database),
             queue,
             LibraryScheduler(WorkManager.getInstance(app)),
         )

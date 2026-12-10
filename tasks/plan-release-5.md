@@ -368,6 +368,19 @@ built in.
 ### Phase 6: the wiring
 - [ ] genre-mood-8: the memory in `genre_mood`: per stamp, the source, why there is none; Retry and a changed
       file clear it; attempts counted, `Model` ends the listening of a run only (11–13). Size: M
+      Built on 2026-12-10, **not reviewed by a second agent yet** (the owner ended the session): `GenreMoodMemory`
+      on library-24's table, no change to the database. Each field's outcome is `not_yet`, `asked` (MusicBrainz
+      had no genre, the listening is still to come), `found` (not in the file yet: written from the memory),
+      `written`, or `cannot_be_heard` (until the file changes or Retry); a failed model is not remembered. It
+      moves along with the alignment service's write, the owner's change, the undo and a settled write (one test
+      over all four, seen red), and Retry forgets it (seen red). The attempts stay `pipeline`'s.
+      Open, before the box is ticked:
+      - the job's own write does not move it along yet: that is pipeline-23's, with `remember`, `markWritten`
+        and the attempts;
+      - a song too short to hear is `cannot_be_heard` like Opus; whether the song view tells them apart
+        (rule 12) is not decided;
+      - the tests of the memory alone were written with the class and not seen red;
+      - an independent review, as tags-25 had.
 - [ ] pipeline-23: the job: MusicBrainz's genre and the mood in the run's one write, only while plugged in for the
       mood; new before existing; undo and the app's own write; `fillable_items` adds `Subgenre` and `Mood` in the
       same task, not before (1–3, 6, 8, 14, 15). Size: L

@@ -14,6 +14,7 @@ import ng.tshia.tiggidytaggidy.cover.CoverArchiveClient
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.Coverer
 import ng.tshia.tiggidytaggidy.cover.HttpPictureHttp
+import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.HttpServiceHttp
 import ng.tshia.tiggidytaggidy.identify.Identifier
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
@@ -73,25 +74,27 @@ fun namesDue(context: Context, database: QueueDatabase): NamesDue {
 
 /**
  * A write of the app that is not the job's changed a file from one stamp to another: what
- * `identify`, `cover` and `tempo` remember of the song goes along (SPEC-identify 8, SPEC-cover 11,
- * SPEC-tempo 14).
+ * `identify`, `cover`, `tempo` and `genre-mood` remember of the song goes along (SPEC-identify 8,
+ * SPEC-cover 11, SPEC-tempo 14, SPEC-genre-mood 11 and 15).
  */
 fun extrasFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
     { song, before, after ->
         IdentityMemory(database).follow(song, before, after)
         CoverMemory(database).follow(song, before, after)
         TempoMemory(database).follow(song, before, after)
+        GenreMoodMemory(database).follow(song, before, after)
     }
 
 /**
- * An undo changed a file from one stamp to another: what `identify` and `tempo` remember goes
- * along. The cover's memory is of the cover that was taken back and stays behind on purpose
- * (SPEC-cover 11).
+ * An undo changed a file from one stamp to another: what `identify`, `tempo` and `genre-mood`
+ * remember goes along. The cover's memory is of the cover that was taken back and stays behind on
+ * purpose (SPEC-cover 11).
  */
 fun undoFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
     { song, before, after ->
         IdentityMemory(database).follow(song, before, after)
         TempoMemory(database).follow(song, before, after)
+        GenreMoodMemory(database).follow(song, before, after)
     }
 
 /**
