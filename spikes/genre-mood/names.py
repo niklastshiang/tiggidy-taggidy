@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """names.py: the proposal for the genres' name table (SPEC-genre-mood 5, task genre-mood-1), and the count of the
 songs the new top categories turn from met to missing (SPEC-genre-mood, delta of `tags`). Writes NAMES.md for the
-owner; prints counts, no song.
+owner and, for the core, the same table as data: core/src/genre_mood/names.tsv (genre-mood-7, read by the core with
+`include_str!`); prints counts, no song.
 
 It starts from choose.py (DROP, NAME) and known.py (WIDE), takes the spelling from MusicBrainz's list of genres
 (musicbrainz-genres.txt: https://musicbrainz.org/ws/2/genre/all?fmt=txt, fetched on 2026-12-09) and looks into
@@ -9,9 +10,13 @@ work/songs.json for the genres the owner's files have.
 """
 import collections
 import json
+import os
 import re
 
 import choose
+
+# The table as the core reads it, beside the code that reads it.
+TSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "core", "src", "genre_mood", "names.tsv")
 
 # The 22 top categories of core/src/tags/bar.rs, and the ones SPEC-genre-mood adds.
 TOP_NOW = ["blues", "brass & military", "children's", "classical", "electronic", "folk, world, & country", "funk / soul",
@@ -97,6 +102,30 @@ def table():
         else:
             rows.append((style, "genre", target or name, "not in MusicBrainz"))
     return rows, musicbrainz, top
+
+
+def write_tsv(rows, added):
+    """The table as data for the core. The top categories are not copied: a `top` row only carries the name that was
+    found to be one, and the core holds that against its own list (core/src/tags/bar.rs). Sorted where a set is
+    written, so that a run gives the same bytes."""
+    lines = ["# The genres' names, written by spikes/genre-mood/names.py: do not edit, change names.py and run it again.",
+             "# style<TAB>the model's style<TAB>genre, top or none<TAB>the name the app writes (a top category: the name that",
+             "# was found to be one; none: empty), in the model's order.",
+             "# added<TAB>a genre of the owner's music that MusicBrainz has and the model has not.",
+             "# never<TAB>a name that is never taken from any source: the name of every style that is none, except the names",
+             "# that are in added (Poetry and Musical are styles of the model that are none and also among the added genres; by",
+             "# the owner's decision of 2026-12-10 MusicBrainz's \"poetry\" and \"musical\" are taken, the model's own styles of",
+             "# those names stay none)."]
+    lines += [f"style\t{style}\t{kind}\t{name}" for style, kind, name, _ in rows]
+    lines += [f"added\t{name}" for name in sorted(added)]
+    # NAMES.md section 3: "the names of 'Not a genre'", every style that is none, whether by its name (NONE) or by its
+    # group (NO_PARENT). One exception, on purpose: Poetry and Musical are styles of the model that are none and also
+    # among the 69 genres added from the owner's music. By the owner's decision of 2026-12-10 MusicBrainz's "poetry"
+    # and "musical" are taken, and the model's own styles of those names stay none.
+    none = {style.split("---")[1] for style, kind, _, _ in rows if kind == "none"}
+    lines += [f"never\t{name}" for name in sorted(none - set(added))]
+    with open(TSV, "w", encoding="utf-8", newline="\n") as sink:
+        sink.write("\n".join(lines) + "\n")
 
 
 def main():
@@ -187,6 +216,7 @@ def main():
             "   guesses.",
             "3. \"Not a genre\": the list is choose.py's, which the spike's numbers were measured with.", ""]
     open("NAMES.md", "w", encoding="utf-8").write("\n".join(out))
+    write_tsv(rows, added)
     print("styles", dict(kinds), "genres", len(genres), "| met", len(met), "lost", len(lost), "with de/ru", len(lost_all),
           "| added", len(added), "unknown", len(unknown), "top values in the files", len(tops))
     print("rename targets MusicBrainz lacks:", sorted({t for t in RENAME.values() if key(t) not in musicbrainz and key(t) not in top}))

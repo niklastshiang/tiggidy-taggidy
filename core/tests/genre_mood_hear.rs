@@ -14,12 +14,14 @@ use std::sync::Once;
 use tiggidy_core::audio::{Pcm, resample, to_mono};
 use tiggidy_core::genre_mood::hear::{
     GenreError, Mood, MoodEar, MoodModels, MoodNets, Windows, choose_genres, choose_moods,
-    hear_moods, hear_moods_with_library, hear_styles, hear_styles_of, hear_styles_with_library,
-    mood_levels_of,
+    hear_genres, hear_genres_with_library, hear_moods, hear_moods_with_library, hear_styles,
+    hear_styles_of, hear_styles_with_library, mood_levels_of,
 };
 use tiggidy_core::genre_mood::mel::{BANDS, MelBands, rows_of};
+use tiggidy_core::genre_mood::names::name_styles;
 use tiggidy_core::models::networks::Maest;
 use tiggidy_core::models::{Settings, init_runtime};
+use tiggidy_core::tags::is_top_category;
 
 /// Rows of a MAEST window, and of a patch and between two patches.
 const WINDOW: usize = 1876;
@@ -487,6 +489,63 @@ fn the_styles_of_a_descriptor_that_is_not_at_its_start_are_those_of_its_audio() 
 }
 
 #[test]
+fn the_genres_of_an_open_file_are_the_names_of_its_400_styles() {
+    let song = sweep(100 * 16_000);
+    let path = put("genres.flac", &support::flac_of(&song, 16_000, 1));
+    let model = put("maest400.onnx", &onnx::four_hundred_of_rows(1876, 96));
+    let open = || File::open(&path).expect("opens");
+    let (file, again) = (open(), open());
+    let heard =
+        hear_genres_with_library(&library(), file.as_raw_fd(), &text(&model)).expect("heard");
+    // The stand-in gives style `k` the score of band `k % 96`: what comes out is what went in.
+    let scores =
+        hear_styles_with_library(&library(), again.as_raw_fd(), &text(&model)).expect("heard");
+    let rows = rows(&decoded(&song));
+    let left = rows.len() - WINDOW;
+    assert_eq!(scores.len(), 400);
+    assert_close(
+        &scores[..96],
+        &styles_of(&rows, &[left / 4, left / 2, left * 3 / 4]),
+    );
+    assert_eq!(scores[96..192], scores[..96]);
+    assert_eq!(heard, name_styles(&scores).expect("named"));
+    assert!((1..=3).contains(&heard.len()), "{heard:?}");
+    assert!(heard.iter().all(|name| !is_top_category(name)));
+}
+
+#[test]
+fn a_model_with_another_number_of_styles_is_a_model_error() {
+    let path = put(
+        "genres-96.flac",
+        &support::flac_of(&sweep(20 * 16_000), 16_000, 1),
+    );
+    let file = File::open(&path).expect("opens");
+    let model = put("maest96.onnx", &onnx::mean_of_rows(1876, 96));
+    let heard = hear_genres_with_library(&library(), file.as_raw_fd(), &text(&model));
+    assert!(matches!(heard, Err(GenreError::Model(_))), "{heard:?}");
+}
+
+#[test]
+fn the_genres_say_a_missing_model_a_closed_descriptor_and_a_short_song() {
+    let path = put(
+        "genres-short.flac",
+        &support::flac_of(&sweep(2 * 16_000), 16_000, 1),
+    );
+    let file = File::open(&path).expect("opens");
+    let model = put("maest400-short.onnx", &onnx::four_hundred_of_rows(1876, 96));
+    let short = hear_genres_with_library(&library(), file.as_raw_fd(), &text(&model));
+    assert_eq!(short, Err(GenreError::TooShort));
+    let missing = hear_genres_with_library(&library(), file.as_raw_fd(), "/nowhere/maest.onnx");
+    assert!(matches!(missing, Err(GenreError::Model(_))), "{missing:?}");
+    assert!(matches!(
+        hear_genres(file.as_raw_fd(), "/nowhere/maest.onnx"),
+        Err(GenreError::Model(_))
+    ));
+    let closed = hear_genres_with_library(&library(), -1, &text(&model));
+    assert!(matches!(closed, Err(GenreError::Damaged(_))), "{closed:?}");
+}
+
+#[test]
 fn a_missing_model_or_a_closed_descriptor_is_said() {
     let path = put(
         "short.flac",
@@ -514,6 +573,7 @@ fn every_error_says_what_it_is() {
         GenreError::Damaged("cut".into()),
         GenreError::TooShort,
         GenreError::Model("gone".into()),
+        GenreError::BadAnswer("no list".into()),
     ];
     let said: Vec<String> = errors.iter().map(ToString::to_string).collect();
     assert_eq!(
@@ -522,7 +582,8 @@ fn every_error_says_what_it_is() {
             "cannot be heard: opus",
             "cannot be read: cut",
             "shorter than 3 seconds",
-            "the model failed: gone"
+            "the model failed: gone",
+            "not a list of genres: no list"
         ]
     );
 }

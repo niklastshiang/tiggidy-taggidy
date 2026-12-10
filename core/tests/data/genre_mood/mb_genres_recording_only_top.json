@@ -1,0 +1,16 @@
+{
+  "genres": [
+    {
+      "count": 2,
+      "name": "electronic"
+    },
+    {
+      "count": 1,
+      "name": "pop"
+    },
+    {
+      "count": 1,
+      "name": "r&b"
+    }
+  ]
+}

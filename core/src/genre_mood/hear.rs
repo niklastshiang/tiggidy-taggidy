@@ -7,6 +7,7 @@ use std::io::{Read, Seek};
 use std::path::Path;
 
 use super::mel::{BANDS, Rows, rows_of};
+use super::names::name_styles;
 use crate::audio::flow::{Flow, frames_at};
 use crate::audio::{AudioError, decode_to};
 use crate::models::ffi::ANDROID_LIBRARY;
@@ -46,6 +47,8 @@ pub enum GenreError {
     TooShort,
     /// A model that is missing, does not load or does not run.
     Model(String),
+    /// A `MusicBrainz` answer that is no list of genres.
+    BadAnswer(String),
 }
 
 impl fmt::Display for GenreError {
@@ -55,6 +58,7 @@ impl fmt::Display for GenreError {
             Self::Damaged(why) => write!(f, "cannot be read: {why}"),
             Self::TooShort => write!(f, "shorter than {SHORTEST_S} seconds"),
             Self::Model(why) => write!(f, "the model failed: {why}"),
+            Self::BadAnswer(why) => write!(f, "not a list of genres: {why}"),
         }
     }
 }
@@ -520,6 +524,20 @@ pub fn hear_styles_with_library(
     hear_styles_of(open, &mut maest)
 }
 
+/// The one to three genres of the song open as `fd`, with ONNX Runtime loaded from `library`.
+///
+/// # Errors
+///
+/// As [`hear_styles_with_library`]; `Model` also when the network does not answer with a score for
+/// each of the table's 400 styles.
+pub fn hear_genres_with_library(
+    library: &Path,
+    fd: i32,
+    model: &str,
+) -> Result<Vec<String>, GenreError> {
+    name_styles(&hear_styles_with_library(library, fd, model)?)
+}
+
 /// What MAEST says of the song open as `fd` (rule 4), before anything is chosen or named: the
 /// phone's measurement calls it (genre-mood-6), and `hear_genres` names what it gives. The model
 /// is opened on every call.
@@ -530,4 +548,15 @@ pub fn hear_styles_with_library(
 #[uniffi::export]
 pub fn hear_styles(fd: i32, model: &str) -> Result<Vec<f32>, GenreError> {
     hear_styles_with_library(Path::new(ANDROID_LIBRARY), fd, model)
+}
+
+/// The one to three genres of the song open as `fd`: what MAEST hears, named by the table
+/// (rule 4), the best first. The model is opened on every call.
+///
+/// # Errors
+///
+/// As [`hear_genres_with_library`].
+#[uniffi::export]
+pub fn hear_genres(fd: i32, model: &str) -> Result<Vec<String>, GenreError> {
+    hear_genres_with_library(Path::new(ANDROID_LIBRARY), fd, model)
 }

@@ -1,0 +1,515 @@
+# The genres' names, written by spikes/genre-mood/names.py: do not edit, change names.py and run it again.
+# style<TAB>the model's style<TAB>genre, top or none<TAB>the name the app writes (a top category: the name that
+# was found to be one; none: empty), in the model's order.
+# added<TAB>a genre of the owner's music that MusicBrainz has and the model has not.
+# never<TAB>a name that is never taken from any source: the name of every style that is none, except the names
+# that are in added (Poetry and Musical are styles of the model that are none and also among the added genres; by
+# the owner's decision of 2026-12-10 MusicBrainz's "poetry" and "musical" are taken, the model's own styles of
+# those names stay none).
+style	Blues---Boogie Woogie	genre	Boogie-Woogie
+style	Blues---Chicago Blues	genre	Chicago Blues
+style	Blues---Country Blues	genre	Country Blues
+style	Blues---Delta Blues	genre	Delta Blues
+style	Blues---Electric Blues	genre	Electric Blues
+style	Blues---Harmonica Blues	genre	Harmonica Blues
+style	Blues---Jump Blues	genre	Jump Blues
+style	Blues---Louisiana Blues	genre	Louisiana Blues
+style	Blues---Modern Electric Blues	genre	Modern Electric Blues
+style	Blues---Piano Blues	genre	Piano Blues
+style	Blues---Rhythm & Blues	top	R&B
+style	Blues---Texas Blues	genre	Texas Blues
+style	Brass & Military---Brass Band	genre	Brass Band
+style	Brass & Military---Marches	genre	Marches
+style	Brass & Military---Military	genre	Military
+style	Children's---Educational	none	
+style	Children's---Nursery Rhymes	none	
+style	Children's---Story	none	
+style	Classical---Baroque	genre	Baroque
+style	Classical---Choral	genre	Choral
+style	Classical---Classical	top	Classical
+style	Classical---Contemporary	none	
+style	Classical---Impressionist	genre	Impressionist
+style	Classical---Medieval	genre	Medieval
+style	Classical---Modern	none	
+style	Classical---Neo-Classical	none	
+style	Classical---Neo-Romantic	genre	Neo-Romantic
+style	Classical---Opera	genre	Opera
+style	Classical---Post-Modern	genre	Post-Modern
+style	Classical---Renaissance	genre	Renaissance
+style	Classical---Romantic	genre	Romantic
+style	Electronic---Abstract	none	
+style	Electronic---Acid	genre	Acid House
+style	Electronic---Acid House	genre	Acid House
+style	Electronic---Acid Jazz	genre	Acid Jazz
+style	Electronic---Ambient	genre	Ambient
+style	Electronic---Bassline	none	
+style	Electronic---Beatdown	genre	Beatdown
+style	Electronic---Berlin-School	genre	Berlin School
+style	Electronic---Big Beat	genre	Big Beat
+style	Electronic---Bleep	genre	Bleep
+style	Electronic---Breakbeat	genre	Breakbeat
+style	Electronic---Breakcore	genre	Breakcore
+style	Electronic---Breaks	genre	Breaks
+style	Electronic---Broken Beat	genre	Broken Beat
+style	Electronic---Chillwave	genre	Chillwave
+style	Electronic---Chiptune	genre	Chiptune
+style	Electronic---Dance-pop	genre	Dance-Pop
+style	Electronic---Dark Ambient	genre	Dark Ambient
+style	Electronic---Darkwave	genre	Dark Wave
+style	Electronic---Deep House	genre	Deep House
+style	Electronic---Deep Techno	genre	Deep Techno
+style	Electronic---Disco	genre	Disco
+style	Electronic---Disco Polo	genre	Disco Polo
+style	Electronic---Donk	genre	Donk
+style	Electronic---Downtempo	genre	Downtempo
+style	Electronic---Drone	genre	Drone
+style	Electronic---Drum n Bass	genre	Drum and Bass
+style	Electronic---Dub	genre	Dub
+style	Electronic---Dub Techno	genre	Dub Techno
+style	Electronic---Dubstep	genre	Dubstep
+style	Electronic---Dungeon Synth	genre	Dungeon Synth
+style	Electronic---EBM	genre	EBM
+style	Electronic---Electro	none	
+style	Electronic---Electro House	genre	Electro House
+style	Electronic---Electroclash	genre	Electroclash
+style	Electronic---Euro House	genre	Euro House
+style	Electronic---Euro-Disco	genre	Euro-Disco
+style	Electronic---Eurobeat	genre	Eurobeat
+style	Electronic---Eurodance	genre	Eurodance
+style	Electronic---Experimental	none	
+style	Electronic---Freestyle	genre	Freestyle
+style	Electronic---Future Jazz	genre	Nu Jazz
+style	Electronic---Gabber	genre	Gabber
+style	Electronic---Garage House	genre	Garage House
+style	Electronic---Ghetto	genre	Ghetto House
+style	Electronic---Ghetto House	genre	Ghetto House
+style	Electronic---Glitch	genre	Glitch
+style	Electronic---Goa Trance	genre	Goa Trance
+style	Electronic---Grime	genre	Grime
+style	Electronic---Halftime	none	
+style	Electronic---Hands Up	genre	Hands Up
+style	Electronic---Happy Hardcore	genre	Happy Hardcore
+style	Electronic---Hard House	genre	Hard House
+style	Electronic---Hard Techno	genre	Hard Techno
+style	Electronic---Hard Trance	genre	Hard Trance
+style	Electronic---Hardcore	genre	Hardcore Techno
+style	Electronic---Hardstyle	genre	Hardstyle
+style	Electronic---Hi NRG	genre	Hi-NRG
+style	Electronic---Hip Hop	none	
+style	Electronic---Hip-House	genre	Hip House
+style	Electronic---House	genre	House
+style	Electronic---IDM	genre	IDM
+style	Electronic---Illbient	genre	Illbient
+style	Electronic---Industrial	genre	Industrial
+style	Electronic---Italo House	genre	Italo House
+style	Electronic---Italo-Disco	genre	Italo-Disco
+style	Electronic---Italodance	genre	Italo Dance
+style	Electronic---Jazzdance	genre	Jazzdance
+style	Electronic---Juke	genre	Juke
+style	Electronic---Jumpstyle	genre	Jumpstyle
+style	Electronic---Jungle	genre	Jungle
+style	Electronic---Latin	top	Latin
+style	Electronic---Leftfield	none	
+style	Electronic---Makina	genre	Makina
+style	Electronic---Minimal	genre	Minimal Techno
+style	Electronic---Minimal Techno	genre	Minimal Techno
+style	Electronic---Modern Classical	genre	Modern Classical
+style	Electronic---Musique Concrète	genre	Musique Concrète
+style	Electronic---Neofolk	genre	Neofolk
+style	Electronic---New Age	genre	New Age
+style	Electronic---New Beat	genre	New Beat
+style	Electronic---New Wave	genre	New Wave
+style	Electronic---Noise	genre	Noise
+style	Electronic---Nu-Disco	genre	Nu Disco
+style	Electronic---Power Electronics	genre	Power Electronics
+style	Electronic---Progressive Breaks	genre	Progressive Breaks
+style	Electronic---Progressive House	genre	Progressive House
+style	Electronic---Progressive Trance	genre	Progressive Trance
+style	Electronic---Psy-Trance	genre	Psytrance
+style	Electronic---Rhythmic Noise	genre	Power Noise
+style	Electronic---Schranz	genre	Schranz
+style	Electronic---Sound Collage	genre	Sound Collage
+style	Electronic---Speed Garage	genre	Speed Garage
+style	Electronic---Speedcore	genre	Speedcore
+style	Electronic---Synth-pop	genre	Synth-Pop
+style	Electronic---Synthwave	genre	Synthwave
+style	Electronic---Tech House	genre	Tech House
+style	Electronic---Tech Trance	genre	Tech Trance
+style	Electronic---Techno	genre	Techno
+style	Electronic---Trance	genre	Trance
+style	Electronic---Tribal	genre	Tribal House
+style	Electronic---Tribal House	genre	Tribal House
+style	Electronic---Trip Hop	genre	Trip Hop
+style	Electronic---Tropical House	genre	Tropical House
+style	Electronic---UK Garage	genre	UK Garage
+style	Electronic---Vaporwave	genre	Vaporwave
+style	Folk, World, & Country---African	genre	African
+style	Folk, World, & Country---Bluegrass	genre	Bluegrass
+style	Folk, World, & Country---Cajun	genre	Cajun
+style	Folk, World, & Country---Canzone Napoletana	genre	Canzone Napoletana
+style	Folk, World, & Country---Catalan Music	genre	Catalan Music
+style	Folk, World, & Country---Celtic	genre	Celtic
+style	Folk, World, & Country---Country	top	Country
+style	Folk, World, & Country---Fado	genre	Fado
+style	Folk, World, & Country---Flamenco	genre	Flamenco
+style	Folk, World, & Country---Folk	top	Folk
+style	Folk, World, & Country---Gospel	genre	Gospel
+style	Folk, World, & Country---Highlife	genre	Highlife
+style	Folk, World, & Country---Hillbilly	genre	Hillbilly
+style	Folk, World, & Country---Hindustani	genre	Hindustani Classical
+style	Folk, World, & Country---Honky Tonk	genre	Honky Tonk
+style	Folk, World, & Country---Indian Classical	genre	Indian Classical
+style	Folk, World, & Country---Laïkó	genre	Laïkó
+style	Folk, World, & Country---Nordic	genre	Nordic
+style	Folk, World, & Country---Pacific	genre	Pacific
+style	Folk, World, & Country---Polka	genre	Polka
+style	Folk, World, & Country---Raï	genre	Raï
+style	Folk, World, & Country---Romani	genre	Romani Music
+style	Folk, World, & Country---Soukous	genre	Soukous
+style	Folk, World, & Country---Séga	genre	Séga
+style	Folk, World, & Country---Volksmusik	genre	Volksmusik
+style	Folk, World, & Country---Zouk	genre	Zouk
+style	Folk, World, & Country---Éntekhno	genre	Éntekhno
+style	Funk / Soul---Afrobeat	genre	Afrobeat
+style	Funk / Soul---Boogie	genre	Boogie
+style	Funk / Soul---Contemporary R&B	genre	Contemporary R&B
+style	Funk / Soul---Disco	genre	Disco
+style	Funk / Soul---Free Funk	genre	Free Funk
+style	Funk / Soul---Funk	top	Funk
+style	Funk / Soul---Gospel	genre	Gospel
+style	Funk / Soul---Neo Soul	genre	Neo Soul
+style	Funk / Soul---New Jack Swing	genre	New Jack Swing
+style	Funk / Soul---P.Funk	genre	P-Funk
+style	Funk / Soul---Psychedelic	genre	Psychedelic
+style	Funk / Soul---Rhythm & Blues	top	R&B
+style	Funk / Soul---Soul	top	Soul
+style	Funk / Soul---Swingbeat	genre	New Jack Swing
+style	Funk / Soul---UK Street Soul	genre	UK Street Soul
+style	Hip Hop---Bass Music	genre	Bass Music
+style	Hip Hop---Boom Bap	genre	Boom Bap
+style	Hip Hop---Bounce	genre	Bounce
+style	Hip Hop---Britcore	genre	Britcore
+style	Hip Hop---Cloud Rap	genre	Cloud Rap
+style	Hip Hop---Conscious	none	
+style	Hip Hop---Crunk	genre	Crunk
+style	Hip Hop---Cut-up/DJ	genre	Turntablism
+style	Hip Hop---DJ Battle Tool	none	
+style	Hip Hop---Electro	none	
+style	Hip Hop---G-Funk	genre	G-Funk
+style	Hip Hop---Gangsta	genre	Gangsta Rap
+style	Hip Hop---Grime	genre	Grime
+style	Hip Hop---Hardcore Hip-Hop	genre	Hardcore Hip Hop
+style	Hip Hop---Horrorcore	genre	Horrorcore
+style	Hip Hop---Instrumental	none	
+style	Hip Hop---Jazzy Hip-Hop	genre	Jazz Rap
+style	Hip Hop---Miami Bass	genre	Miami Bass
+style	Hip Hop---Pop Rap	genre	Pop Rap
+style	Hip Hop---Ragga HipHop	genre	Ragga Hip-Hop
+style	Hip Hop---RnB/Swing	genre	New Jack Swing
+style	Hip Hop---Screw	none	
+style	Hip Hop---Thug Rap	genre	Gangsta Rap
+style	Hip Hop---Trap	genre	Trap
+style	Hip Hop---Trip Hop	genre	Trip Hop
+style	Hip Hop---Turntablism	genre	Turntablism
+style	Jazz---Afro-Cuban Jazz	genre	Afro-Cuban Jazz
+style	Jazz---Afrobeat	genre	Afrobeat
+style	Jazz---Avant-garde Jazz	genre	Avant-Garde Jazz
+style	Jazz---Big Band	genre	Big Band
+style	Jazz---Bop	genre	Bebop
+style	Jazz---Bossa Nova	genre	Bossa Nova
+style	Jazz---Contemporary Jazz	genre	Contemporary Jazz
+style	Jazz---Cool Jazz	genre	Cool Jazz
+style	Jazz---Dixieland	genre	Dixieland
+style	Jazz---Easy Listening	genre	Easy Listening
+style	Jazz---Free Improvisation	genre	Free Improvisation
+style	Jazz---Free Jazz	genre	Free Jazz
+style	Jazz---Fusion	genre	Jazz Fusion
+style	Jazz---Gypsy Jazz	genre	Gypsy Jazz
+style	Jazz---Hard Bop	genre	Hard Bop
+style	Jazz---Jazz-Funk	genre	Jazz-Funk
+style	Jazz---Jazz-Rock	genre	Jazz Rock
+style	Jazz---Latin Jazz	genre	Latin Jazz
+style	Jazz---Modal	genre	Modal
+style	Jazz---Post Bop	genre	Post-Bop
+style	Jazz---Ragtime	genre	Ragtime
+style	Jazz---Smooth Jazz	genre	Smooth Jazz
+style	Jazz---Soul-Jazz	genre	Soul Jazz
+style	Jazz---Space-Age	genre	Space Age Pop
+style	Jazz---Swing	genre	Swing
+style	Latin---Afro-Cuban	genre	Afro-Cuban
+style	Latin---Baião	genre	Baião
+style	Latin---Batucada	genre	Batucada
+style	Latin---Beguine	genre	Beguine
+style	Latin---Bolero	genre	Bolero
+style	Latin---Boogaloo	genre	Boogaloo
+style	Latin---Bossanova	genre	Bossa Nova
+style	Latin---Cha-Cha	genre	Cha-Cha-Chá
+style	Latin---Charanga	genre	Charanga
+style	Latin---Compas	genre	Compas
+style	Latin---Cubano	genre	Cubano
+style	Latin---Cumbia	genre	Cumbia
+style	Latin---Descarga	genre	Descarga
+style	Latin---Forró	genre	Forró
+style	Latin---Guaguancó	genre	Guaguancó
+style	Latin---Guajira	genre	Guajira
+style	Latin---Guaracha	genre	Guaracha
+style	Latin---MPB	genre	MPB
+style	Latin---Mambo	genre	Mambo
+style	Latin---Mariachi	genre	Mariachi
+style	Latin---Merengue	genre	Merengue
+style	Latin---Norteño	genre	Norteño
+style	Latin---Nueva Cancion	genre	Nueva Canción
+style	Latin---Pachanga	genre	Pachanga
+style	Latin---Porro	genre	Porro
+style	Latin---Ranchera	genre	Ranchera
+style	Latin---Reggaeton	genre	Reggaeton
+style	Latin---Rumba	genre	Rumba
+style	Latin---Salsa	genre	Salsa
+style	Latin---Samba	genre	Samba
+style	Latin---Son	genre	Son
+style	Latin---Son Montuno	genre	Son Montuno
+style	Latin---Tango	genre	Tango
+style	Latin---Tejano	genre	Tejano
+style	Latin---Vallenato	genre	Vallenato
+style	Non-Music---Audiobook	none	
+style	Non-Music---Comedy	none	
+style	Non-Music---Dialogue	none	
+style	Non-Music---Education	none	
+style	Non-Music---Field Recording	none	
+style	Non-Music---Interview	none	
+style	Non-Music---Monolog	none	
+style	Non-Music---Poetry	none	
+style	Non-Music---Political	none	
+style	Non-Music---Promotional	none	
+style	Non-Music---Radioplay	none	
+style	Non-Music---Religious	none	
+style	Non-Music---Spoken Word	none	
+style	Pop---Ballad	none	
+style	Pop---Bollywood	genre	Bollywood
+style	Pop---Bubblegum	genre	Bubblegum Pop
+style	Pop---Chanson	genre	Chanson
+style	Pop---City Pop	genre	City Pop
+style	Pop---Europop	genre	Europop
+style	Pop---Indie Pop	genre	Indie Pop
+style	Pop---J-pop	none	
+style	Pop---K-pop	none	
+style	Pop---Kayōkyoku	genre	Kayōkyoku
+style	Pop---Light Music	genre	Light Music
+style	Pop---Music Hall	genre	Music Hall
+style	Pop---Novelty	none	
+style	Pop---Parody	none	
+style	Pop---Schlager	genre	Schlager
+style	Pop---Vocal	none	
+style	Reggae---Calypso	genre	Calypso
+style	Reggae---Dancehall	genre	Dancehall
+style	Reggae---Dub	genre	Dub
+style	Reggae---Lovers Rock	genre	Lovers Rock
+style	Reggae---Ragga	genre	Ragga
+style	Reggae---Reggae	top	Reggae
+style	Reggae---Reggae-Pop	genre	Reggae-Pop
+style	Reggae---Rocksteady	genre	Rocksteady
+style	Reggae---Roots Reggae	genre	Roots Reggae
+style	Reggae---Ska	genre	Ska
+style	Reggae---Soca	genre	Soca
+style	Rock---AOR	genre	AOR
+style	Rock---Acid Rock	genre	Acid Rock
+style	Rock---Acoustic	genre	Acoustic
+style	Rock---Alternative Rock	genre	Alternative Rock
+style	Rock---Arena Rock	genre	Arena Rock
+style	Rock---Art Rock	genre	Art Rock
+style	Rock---Atmospheric Black Metal	genre	Atmospheric Black Metal
+style	Rock---Avantgarde	genre	Avant-Garde
+style	Rock---Beat	genre	Beat
+style	Rock---Black Metal	genre	Black Metal
+style	Rock---Blues Rock	genre	Blues Rock
+style	Rock---Brit Pop	genre	Britpop
+style	Rock---Classic Rock	genre	Classic Rock
+style	Rock---Coldwave	genre	Coldwave
+style	Rock---Country Rock	genre	Country Rock
+style	Rock---Crust	genre	Crust Punk
+style	Rock---Death Metal	genre	Death Metal
+style	Rock---Deathcore	genre	Deathcore
+style	Rock---Deathrock	genre	Deathrock
+style	Rock---Depressive Black Metal	genre	Depressive Black Metal
+style	Rock---Doo Wop	genre	Doo-Wop
+style	Rock---Doom Metal	genre	Doom Metal
+style	Rock---Dream Pop	genre	Dream Pop
+style	Rock---Emo	genre	Emo
+style	Rock---Ethereal	genre	Ethereal
+style	Rock---Experimental	none	
+style	Rock---Folk Metal	genre	Folk Metal
+style	Rock---Folk Rock	genre	Folk Rock
+style	Rock---Funeral Doom Metal	genre	Funeral Doom Metal
+style	Rock---Funk Metal	genre	Funk Metal
+style	Rock---Garage Rock	genre	Garage Rock
+style	Rock---Glam	genre	Glam
+style	Rock---Goregrind	genre	Goregrind
+style	Rock---Goth Rock	genre	Gothic Rock
+style	Rock---Gothic Metal	genre	Gothic Metal
+style	Rock---Grindcore	genre	Grindcore
+style	Rock---Grunge	genre	Grunge
+style	Rock---Hard Rock	genre	Hard Rock
+style	Rock---Hardcore	genre	Hardcore Punk
+style	Rock---Heavy Metal	genre	Heavy Metal
+style	Rock---Indie Rock	genre	Indie Rock
+style	Rock---Industrial	genre	Industrial
+style	Rock---Krautrock	genre	Krautrock
+style	Rock---Lo-Fi	genre	Lo-Fi
+style	Rock---Lounge	genre	Lounge
+style	Rock---Math Rock	genre	Math Rock
+style	Rock---Melodic Death Metal	genre	Melodic Death Metal
+style	Rock---Melodic Hardcore	genre	Melodic Hardcore
+style	Rock---Metalcore	genre	Metalcore
+style	Rock---Mod	genre	Mod
+style	Rock---Neofolk	genre	Neofolk
+style	Rock---New Wave	genre	New Wave
+style	Rock---No Wave	genre	No Wave
+style	Rock---Noise	genre	Noise
+style	Rock---Noisecore	genre	Noisecore
+style	Rock---Nu Metal	genre	Nu Metal
+style	Rock---Oi	genre	Oi
+style	Rock---Parody	none	
+style	Rock---Pop Punk	genre	Pop Punk
+style	Rock---Pop Rock	genre	Pop Rock
+style	Rock---Pornogrind	genre	Pornogrind
+style	Rock---Post Rock	genre	Post-Rock
+style	Rock---Post-Hardcore	genre	Post-Hardcore
+style	Rock---Post-Metal	genre	Post-Metal
+style	Rock---Post-Punk	genre	Post-Punk
+style	Rock---Power Metal	genre	Power Metal
+style	Rock---Power Pop	genre	Power Pop
+style	Rock---Power Violence	genre	Powerviolence
+style	Rock---Prog Rock	genre	Progressive Rock
+style	Rock---Progressive Metal	genre	Progressive Metal
+style	Rock---Psychedelic Rock	genre	Psychedelic Rock
+style	Rock---Psychobilly	genre	Psychobilly
+style	Rock---Pub Rock	genre	Pub Rock
+style	Rock---Punk	genre	Punk
+style	Rock---Rock & Roll	genre	Rock and Roll
+style	Rock---Rockabilly	genre	Rockabilly
+style	Rock---Shoegaze	genre	Shoegaze
+style	Rock---Ska	genre	Ska
+style	Rock---Sludge Metal	genre	Sludge Metal
+style	Rock---Soft Rock	genre	Soft Rock
+style	Rock---Southern Rock	genre	Southern Rock
+style	Rock---Space Rock	genre	Space Rock
+style	Rock---Speed Metal	genre	Speed Metal
+style	Rock---Stoner Rock	genre	Stoner Rock
+style	Rock---Surf	genre	Surf
+style	Rock---Symphonic Rock	genre	Symphonic Rock
+style	Rock---Technical Death Metal	genre	Technical Death Metal
+style	Rock---Thrash	genre	Thrash Metal
+style	Rock---Twist	genre	Twist
+style	Rock---Viking Metal	genre	Viking Metal
+style	Rock---Yé-Yé	genre	Yé-Yé
+style	Stage & Screen---Musical	none	
+style	Stage & Screen---Score	none	
+style	Stage & Screen---Soundtrack	none	
+style	Stage & Screen---Theme	none	
+added	Afrobeats
+added	Alternative Hip Hop
+added	Alternative Metal
+added	Alternative Pop
+added	Alternative R&B
+added	Ambient Dub
+added	Baltimore Club
+added	Bass House
+added	Battle Rap
+added	Big Room House
+added	Brostep
+added	Chicago Soul
+added	Christian Hip Hop
+added	Christian Rock
+added	Christmas Music
+added	Cinematic Classical
+added	Classic Country
+added	Classical Crossover
+added	Club
+added	Complextro
+added	Conscious Hip Hop
+added	Contemporary Classical
+added	Digital Hardcore
+added	Dirty South
+added	Drumstep
+added	Dutch House
+added	East Coast Hip Hop
+added	Electronicore
+added	Electropop
+added	Emo Rap
+added	Euphoric Hardstyle
+added	Experimental Hip Hop
+added	Footwork
+added	Free Tekno
+added	French House
+added	Frenchcore
+added	Future Bass
+added	Glam Rock
+added	Glitch Hop
+added	Groove Metal
+added	Hybrid Trap
+added	Industrial Hip Hop
+added	Industrial Metal
+added	Jersey Club
+added	Kawaii Metal
+added	Latin Pop
+added	Medieval Metal
+added	Melbourne Bounce
+added	Moombahcore
+added	Moombahton
+added	Motown
+added	Musical
+added	Neurofunk
+added	Orchestral
+added	Poetry
+added	Political Hip Hop
+added	Production Music
+added	Progressive Pop
+added	Punk Rock
+added	Rap Rock
+added	Rapcore
+added	Rave
+added	Screamo
+added	Southern Hip Hop
+added	Speed House
+added	Symphonic Metal
+added	Trap EDM
+added	Twerk
+added	West Coast Hip Hop
+never	Abstract
+never	Audiobook
+never	Ballad
+never	Bassline
+never	Comedy
+never	Conscious
+never	Contemporary
+never	DJ Battle Tool
+never	Dialogue
+never	Education
+never	Educational
+never	Electro
+never	Experimental
+never	Field Recording
+never	Halftime
+never	Hip Hop
+never	Instrumental
+never	Interview
+never	J-pop
+never	K-pop
+never	Leftfield
+never	Modern
+never	Monolog
+never	Neo-Classical
+never	Novelty
+never	Nursery Rhymes
+never	Parody
+never	Political
+never	Promotional
+never	Radioplay
+never	Religious
+never	Score
+never	Screw
+never	Soundtrack
+never	Spoken Word
+never	Story
+never	Theme
+never	Vocal

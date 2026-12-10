@@ -1,0 +1,60 @@
+{
+  "genres": [
+    {
+      "count": 4,
+      "name": "alternative metal"
+    },
+    {
+      "count": 3,
+      "name": "alternative rock"
+    },
+    {
+      "count": 1,
+      "name": "blues"
+    },
+    {
+      "count": 1,
+      "name": "conscious hip hop"
+    },
+    {
+      "count": 1,
+      "name": "electronic rock"
+    },
+    {
+      "count": 1,
+      "name": "electropop"
+    },
+    {
+      "count": 2,
+      "name": "heavy metal"
+    },
+    {
+      "count": 3,
+      "name": "nu metal"
+    },
+    {
+      "count": 1,
+      "name": "pop rock"
+    },
+    {
+      "count": 1,
+      "name": "post-grunge"
+    },
+    {
+      "count": 1,
+      "name": "punk"
+    },
+    {
+      "count": 1,
+      "name": "rap metal"
+    },
+    {
+      "count": 2,
+      "name": "rap rock"
+    },
+    {
+      "count": 5,
+      "name": "rock"
+    }
+  ]
+}

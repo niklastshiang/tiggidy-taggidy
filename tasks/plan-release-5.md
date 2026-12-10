@@ -251,9 +251,26 @@ built in.
       owner's look in Symfonium.
 
 ### Phase 5: the genre's names, the lookups, the writes, the models
-- [ ] genre-mood-7: the name table as the owner approved it in genre-mood-1, with its properties (every style of
+- [x] genre-mood-7 (2026-12-10): the name table as the owner approved it in genre-mood-1, with its properties (every style of
       the model in it, one spelling per genre, no top category ever written); `read_genres` and `known_genres`
       over saved answers (3, 5). Size: M
+      Done: `names.py` writes the table as data too (`core/src/genre_mood/names.tsv`: 400 styles in the model's
+      order, checked against the model's own list; 348 a genre with 328 names, 9 a top category, 43 none; 69
+      added; 38 never taken), `names.rs` reads it and names what was heard (`name_styles`, `hear_genres`),
+      `known.rs` reads and chooses MusicBrainz's (`read_genres`, `known_genres`); the top categories stay the
+      bar's one list (`tags::is_top_category`). What the spec left open is in SPEC-genre-mood 5, "As built".
+      **Decided by the owner on 2026-12-10:** MusicBrainz's "Poetry" and "Musical" are taken though the model's
+      styles of those names are none ("nehmen"); a genre of the table on the album goes before a genre outside
+      the table on the recording ("prima"). The saved answers are five small files built in the API's shape from
+      the spike's condensed lists (`work/musicbrainz.jsonl` holds no raw answers); nothing was fetched.
+      `names.py` does not write `NAMES.md` byte for byte: the genres with one song come out in another order on
+      every run (a Python set); the approved file was left as it is.
+      Written by subagents (one built it, one reviewed, one closed the findings); the diff and the table read
+      by Claude. The review's findings, all closed with a test seen red: the never-taken names lacked those
+      that are none by their group ("Interview", "Soundtrack", "Story" were taken from MusicBrainz); "à" was
+      capitalised ("Chanson À Texte"); a negative number of votes refused the whole answer; an empty name in the
+      data file was read. Not done: no run over real songs or real MusicBrainz answers (pipeline-23, the last
+      checkpoint); no Kotlin caller yet.
 - [x] tags-24 (2026-12-10): the new top categories (SPEC-genre-mood, delta), the count told in genre-mood-1. Size: S
       Done: `TOP_CATEGORIES` has 54 names (22 before; the seven English ones and 25 in German and Russian, as
       `names.py` has them and SPEC-tags-bar now says). Case was already folded for every script

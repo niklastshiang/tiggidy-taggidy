@@ -1,0 +1,64 @@
+{
+  "genres": [
+    {
+      "count": 1,
+      "name": "alternative hip hop"
+    },
+    {
+      "count": 7,
+      "name": "alternative metal"
+    },
+    {
+      "count": 1,
+      "name": "alternative punk"
+    },
+    {
+      "count": 3,
+      "name": "east coast hip hop"
+    },
+    {
+      "count": 1,
+      "name": "electronic"
+    },
+    {
+      "count": 1,
+      "name": "hardcore hip hop"
+    },
+    {
+      "count": 3,
+      "name": "heavy metal"
+    },
+    {
+      "count": 9,
+      "name": "hip hop"
+    },
+    {
+      "count": 5,
+      "name": "nu metal"
+    },
+    {
+      "count": 1,
+      "name": "pop"
+    },
+    {
+      "count": 2,
+      "name": "pop rap"
+    },
+    {
+      "count": 3,
+      "name": "rap metal"
+    },
+    {
+      "count": 2,
+      "name": "rap rock"
+    },
+    {
+      "count": 1,
+      "name": "rapcore"
+    },
+    {
+      "count": 2,
+      "name": "rock"
+    }
+  ]
+}

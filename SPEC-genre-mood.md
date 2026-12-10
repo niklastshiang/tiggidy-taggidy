@@ -91,6 +91,32 @@ genre-mood-7).
    only when the recording and the album have no other precise one. The table starts from `choose.py` and
    `known.py`, has the genres of the owner's music in it (Frenchcore, Symphonic Metal, Pop Rap), and is shown to the
    owner before it is built in.
+   As built (genre-mood-7, 2026-12-10; the table approved by the owner the same day, `spikes/genre-mood/NAMES.md`):
+   `core/src/genre_mood/names.tsv`, written by `names.py`, the script that wrote the proposal, and read by
+   `names.rs`: the model's 400 styles in its order, each a genre with its one name (348 styles, 328 names), a top
+   category (9) or none (43); the 69 genres added from the owner's music; the names that are never taken. The top
+   categories are not in the file: their one list is the bar's (`tags::is_top_category`, 54 names), and tests hold the
+   file against it.
+   - **What was heard** (`name_styles`, `hear_genres(fd, model)`): styles that are none or a top category are
+     passed over, so the next one is written; this is other than in the spike, where `choose.py` wrote top
+     categories such as Soul. Styles that stand for one name (Gangsta and Thug Rap; Disco under two groups) count by
+     the best of them, as in `choose.py`. A model that does not answer with 400 scores is `Model`.
+   - **What MusicBrainz knows** (`read_genres`, `known_genres`): a genre nobody voted for is not taken, and votes
+     below 0 count as none. In this order, the first that gives a name, at most three by votes (equal votes by
+     name): the recording's genres of the table; the group's genres of the table; the recording's other genres;
+     the group's other ones. So a genre outside the table never stands beside one of the table, and an album's
+     genre of the table goes before a recording's genre outside it: rule 5's "only when the recording and the
+     album have no other precise one", read with "precise" as "of the table". The spike's `known.py` stopped at
+     any genre of the recording that was not too wide; over the spike's 200 songs that gave a genre for 114, this
+     for 113. **Claude's reading, approved by the owner on 2026-12-10 ("prima").** A genre outside the table is
+     written in title case by `names.py`'s rules ("Post-Dubstep", "Chanson à Texte"); two names of MusicBrainz
+     for one of the table's give it once.
+   - **Never taken** from any source: the top categories and the name of every style that is none ("Interview",
+     "Soundtrack", "Story"). The one exception (owner, 2026-12-10: "nehmen"): "Poetry" and "Musical" are
+     none as styles of the model and are among the 69 added genres, so MusicBrainz's "poetry" and "musical" are
+     taken, and the model's own guess of them is not written; one test names the two.
+   - `read_genres` reads `genres` of a lookup answer of a recording or a release group; text that is no such
+     answer, an error body included, is `BadAnswer`: the caller looks at the HTTP status first.
 6. **The mood:** when the field is empty. EffNet over the whole song, its five mood models on the result, the mean over
    the song, each by its threshold (aggressive 0.65, happy 0.45, party 0.95, relaxed 0.40, sad 0.18). The highest of
    these ratios is always written, two more when they reach their threshold (owner: "bester Tipp oder beste drei").

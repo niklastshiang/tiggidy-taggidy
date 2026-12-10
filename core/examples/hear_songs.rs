@@ -50,6 +50,7 @@ fn kind(error: &GenreError) -> &'static str {
         GenreError::Damaged(_) => "damaged",
         GenreError::TooShort => "too short",
         GenreError::Model(_) => "model",
+        GenreError::BadAnswer(_) => "bad answer",
     }
 }
 

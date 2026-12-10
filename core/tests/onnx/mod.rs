@@ -260,6 +260,45 @@ pub fn mean_of_rows(rows: i64, bands: i64) -> Vec<u8> {
     )
 }
 
+/// A stand-in for MAEST with its 400 styles: `[1, rows, bands]` in, `[1, 400]` out, the mean over
+/// the rows of each band, the bands repeated up to 400 (operator set 9: `Concat` and `Slice` with
+/// attributes). Style `k` gets the mean of band `k % bands`.
+///
+/// # Panics
+///
+/// When `bands` is not positive.
+#[must_use]
+pub fn four_hundred_of_rows(rows: i64, bands: i64) -> Vec<u8> {
+    let dims_in = [Dim::Fixed(1), Dim::Fixed(rows), Dim::Fixed(bands)];
+    let copies = usize::try_from((400 + bands - 1) / bands).expect("bands are positive");
+    let side_by_side = node(
+        "Concat",
+        &vec!["means"; copies],
+        "repeated",
+        Some(("axis", 1)),
+    );
+    let reduce = [ints_attribute("axes", 1), int_attribute("keepdims", 0)];
+    let cut = [
+        ints_attribute("axes", 1),
+        ints_attribute("starts", 0),
+        ints_attribute("ends", 400),
+    ];
+    model_with(
+        &[
+            node_with("ReduceMean", "input_values", "means", &reduce),
+            side_by_side,
+            node_with("Slice", "repeated", "logits", &cut),
+        ],
+        &[value_info("input_values", FLOAT, &dims_in)],
+        &[value_info(
+            "logits",
+            FLOAT,
+            &[Dim::Fixed(1), Dim::Fixed(400)],
+        )],
+        9,
+    )
+}
+
 /// A stand-in for `EffNet`: `[n, rows, bands]` in; the first output is the mean over each patch's
 /// rows (`[n, bands]`), the second, `embeddings`, the mean over the bands of each of its rows
 /// (`[n, rows]`).
@@ -322,6 +361,7 @@ fn every_graph_is_built() {
         unsqueeze_last("in", "out"),
         two_identities("a", "b", "c", "d", &dims, &dims),
         mean_of_rows(4, 2),
+        four_hundred_of_rows(4, 96),
         means_of_patches(4, 2),
         two_columns(1),
     ];

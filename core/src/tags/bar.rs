@@ -104,6 +104,19 @@ const TOP_CATEGORIES: [&str; 54] = [
     "инди",
 ];
 
+/// The names that are only a top category, in lower case: the one list, which `genre_mood`'s name
+/// table is held against (SPEC-genre-mood 5).
+#[must_use]
+pub fn top_categories() -> &'static [&'static str] {
+    &TOP_CATEGORIES
+}
+
+/// Whether `name`, in any case and spacing, is a top category and so never written as a genre.
+#[must_use]
+pub fn is_top_category(name: &str) -> bool {
+    TOP_CATEGORIES.contains(&normalise(name).as_str())
+}
+
 /// Checks the chosen `items` against a song's details; `quality_met` is `quality`'s answer
 /// (green or yellow), passed in so that `tags` does not depend on `quality`. `cover_min_px` is
 /// the shorter side a cover needs, in pixels (the owner's setting, SPEC-tags-bar).
