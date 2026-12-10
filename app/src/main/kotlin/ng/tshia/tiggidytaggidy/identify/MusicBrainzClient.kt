@@ -149,6 +149,9 @@ class MusicBrainzSender(
         return reply
     }
 
+    /** One paced request, a refusal not waited through. */
+    fun sendOnce(request: ServiceRequest): HttpReply = send(request)
+
     private fun send(request: ServiceRequest): HttpReply = pacer.paced { http.send(request) }
 
     private companion object {

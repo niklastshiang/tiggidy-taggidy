@@ -177,16 +177,28 @@ class GenreMoodStepTest {
     }
 
     @Test
-    fun aSongThatIsNotRecognisedIsAskedAboutAtOnceWithoutARequest() {
+    fun aSongThatIsNotRecognisedKeepsItsGenreNotYetAndCostsNoRequest() {
         bar = setOf(BarItem.SUBGENRE)
         for (answer in
             listOf(Recalled.New, Recalled.NotFound(1u, 20_000), Recalled.Unsure("two songs"))) {
             memory.forget(song.uri)
             recalled = answer
             assertEquals(ExtrasFound.Nothing, find())
-            assertEquals(Field.asked(), remembered().genre)
+            assertEquals(FieldState.NotYet, remembered().genre.state)
         }
         assertTrue(calls.isEmpty())
+    }
+
+    @Test
+    fun aSongRecognisedInALaterRunIsAskedAboutThen() {
+        bar = setOf(BarItem.SUBGENRE)
+        recalled = Recalled.NotFound(1u, 20_000)
+        assertEquals(ExtrasFound.Nothing, find())
+        assertTrue(calls.isEmpty())
+        recalled = Recalled.Found(identity)
+        val found = find() as ExtrasFound.Write
+        assertEquals(listOf("Hardstyle", "Frenchcore"), found.genres)
+        assertEquals(listOf("look rec-1 grp-1"), calls)
     }
 
     @Test
@@ -508,7 +520,7 @@ class GenreMoodStepTest {
         // The mood still makes it due, with a charger.
         assertEquals(listOf(TestRows.uri(1)), due.songs())
         plugged = false
-        assertEquals(emptyList<Uri>(), due.songs())
+        assertEquals(emptyList<Uri>(), step.due())
         plugged = true
         bar = setOf(BarItem.SUBGENRE)
         assertEquals(emptyList<Uri>(), due.songs())
@@ -520,12 +532,27 @@ class GenreMoodStepTest {
     fun theGenreDoesNotNeedAChargerButTheMoodDoes() {
         row(1)
         plugged = false
-        assertEquals(listOf(TestRows.uri(1)), due.songs())
+        assertEquals(listOf(TestRows.uri(1)), step.due())
         bar = setOf(BarItem.MOOD)
-        assertEquals(emptyList<Uri>(), due.songs())
+        assertEquals(emptyList<Uri>(), step.due())
         // What is found and not written yet is written without a charger.
         memory.remember(TestRows.uri(1), TestRows.stamp, mood = Field.found(listOf("Dark")))
+        assertEquals(listOf(TestRows.uri(1)), step.due())
+    }
+
+    @Test
+    fun theMoodStillToBeHeardCountsAsWorkLeftWithoutTheCharger() {
+        row(1)
+        plugged = false
+        bar = setOf(BarItem.MOOD)
+        // `workLeft` reads the songs after an unplugged run: a charging run is queued for them.
         assertEquals(listOf(TestRows.uri(1)), due.songs())
+        plugged = true
+        assertEquals(listOf(TestRows.uri(1)), step.due())
+        // A mood nothing can be heard of is no work left.
+        memory.remember(TestRows.uri(1), TestRows.stamp, mood = Field.cannotBeHeard())
+        plugged = false
+        assertEquals(emptyList<Uri>(), due.songs())
     }
 
     @Test

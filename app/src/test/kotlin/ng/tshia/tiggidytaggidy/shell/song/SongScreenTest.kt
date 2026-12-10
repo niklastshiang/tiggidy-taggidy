@@ -341,6 +341,33 @@ class SongScreenTest {
         compose.onNodeWithText("96 kHz").assertExists()
     }
 
+    /** A file the quality check fails: the one item of the bar the app cannot fill. */
+    private fun lowQuality() =
+        teardrop().copy(file = FileFacts(Codec.MP3, 64u, 44_100u, null, 2u.toUByte()))
+
+    @Test
+    fun aQualityTheAppCannotFillIsSaidInTheStrip() {
+        show(songState(lowQuality()))
+        compose
+            .onNodeWithContentDescription(
+                "quality cannot be filled in this version yet",
+                substring = true,
+            )
+            .assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
+    fun aQualityTheAppCannotFillIsSaidInGerman() {
+        show(songState(lowQuality()))
+        compose
+            .onNodeWithContentDescription(
+                "lässt sich in dieser Version noch nicht ergänzen",
+                substring = true,
+            )
+            .assertExists()
+    }
+
     @Test
     @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
     fun theGermanSongScreenSpeaksGerman() {

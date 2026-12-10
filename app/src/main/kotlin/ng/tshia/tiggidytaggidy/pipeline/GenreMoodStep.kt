@@ -54,12 +54,19 @@ class GenreMoodDue(
     /** Whether any of the two is to be worked on now. */
     fun wanted(): Boolean = genreWanted() || listeningWith() != null
 
-    /** The songs; those that were there before the app only with [includeBacklog]. */
-    fun songs(includeBacklog: Boolean = true): List<Uri> {
+    /** Whether the phone is plugged in now. */
+    fun charging(): Boolean = pluggedIn()
+
+    /**
+     * The songs; those that were there before the app only with [includeBacklog]. A mood still to
+     * be heard counts whether or not the phone is plugged in (it is work left for a charging run,
+     * SPEC-genre-mood 3); with [withoutCharger] only the work that needs none is counted.
+     */
+    fun songs(includeBacklog: Boolean = true, withoutCharger: Boolean = false): List<Uri> {
         val genre = genreWanted()
         val mood = moodWanted()
         if (!genre && !mood) return emptyList()
-        val listening = listeningWith() != null
+        val listening = !withoutCharger && models() != null
         return allIndexed()
             .filter { includeBacklog || it.origin != Origin.BACKLOG }
             .filter { row ->
@@ -115,8 +122,11 @@ class GenreMoodStep(
 
     override fun wanted(): Boolean = others.wanted() || due.wanted()
 
-    /** The songs with work that is due, the others' first. */
-    fun due(): List<Uri> = (othersDue() + due.songs()).distinct()
+    /**
+     * The songs with work that is due, the others' first; while unplugged only the work that needs
+     * no charger: the genre's lookups and what is found and not written yet.
+     */
+    fun due(): List<Uri> = (othersDue() + due.songs(withoutCharger = !due.charging())).distinct()
 
     override fun read(song: Song, stamp: FileStamp, fd: Int, names: NewNames?): PendingExtras? {
         val pending = others.read(song, stamp, fd, names)
@@ -214,15 +224,15 @@ class GenreMoodStep(
     }
 
     /**
-     * The genres MusicBrainz knows for [song], remembered at once; a song that is not recognised is
-     * asked about without a request, and goes on to listening (SPEC-genre-mood 3).
+     * The genres MusicBrainz knows for [song], remembered at once. A song that is not recognised is
+     * not asked about and nothing is remembered: the listening goes on, and should `identify`
+     * recognise it later the next run asks (SPEC-genre-mood 3). "Asked" is only an answer without a
+     * genre.
      */
     private fun lookedUp(song: Song, stamp: FileStamp): Looked {
-        val identity = (identities(song.uri, stamp) as? Recalled.Found)?.identity
-        val answer =
-            identity?.let { lookUp(it.recordingId, it.release?.groupId) }
-                ?: GenreLookup.Answer(emptyList())
-        return when (answer) {
+        val identity =
+            (identities(song.uri, stamp) as? Recalled.Found)?.identity ?: return Looked.None
+        return when (val answer = lookUp(identity.recordingId, identity.release?.groupId)) {
             is GenreLookup.TryLater -> Looked.Later(ExtrasFound.TryLater(answer.reason))
             is GenreLookup.Answer -> {
                 if (answer.names.isEmpty()) {
@@ -251,12 +261,11 @@ class GenreMoodStep(
         memory.follow(song.uri, before, after)
         // Only what this write carried is in the file now; a found field it did not carry is
         // written by a later run.
-        val now = memory.recall(song.uri, after)
-        val genre = now.genre.takeIf { found?.genres != null }?.writtenOrNull()
-        val mood = now.mood.takeIf { found?.moods != null }?.writtenOrNull()
-        if (genre != null || mood != null) memory.remember(song.uri, after, genre, mood)
+        memory.markWritten(
+            song.uri,
+            after,
+            genre = found?.genres != null,
+            mood = found?.moods != null,
+        )
     }
-
-    private fun Field.writtenOrNull() =
-        if (state == FieldState.Found) copy(state = FieldState.Written) else null
 }

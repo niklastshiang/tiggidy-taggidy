@@ -99,15 +99,27 @@ class GenreMoodMemory(private val db: QueueDatabase) {
     fun remember(uri: Uri, stamp: FileStamp, genre: Field? = null, mood: Field? = null) =
         change(uri, stamp) { GenreMoodRecalled(genre ?: it.genre, mood ?: it.mood) }
 
-    /** What was found for [uri] is now in the file ([stamp]): every found field is written. */
-    fun markWritten(uri: Uri, stamp: FileStamp) {
-        val row =
-            db.readableDatabase.recall(uri, stamp).takeIf {
-                it.genre != Field() || it.mood != Field()
-            } ?: return
+    /**
+     * The [genre] and/or [mood] that was found for [uri] is now in the file ([stamp]): a found
+     * field asked for becomes written; every other field and state stays as it is.
+     */
+    fun markWritten(uri: Uri, stamp: FileStamp, genre: Boolean = false, mood: Boolean = false) =
         change(uri, stamp) {
-            GenreMoodRecalled(row.genre.written(), row.mood.written())
+            GenreMoodRecalled(
+                if (genre) it.genre.written() else it.genre,
+                if (mood) it.mood.written() else it.mood,
+            )
         }
+
+    /**
+     * A new name was taken over for [uri] ([stamp]): a genre that MusicBrainz was asked for and had
+     * none is forgotten, so it is asked with the new name (rule 11). Every other state stays. Says
+     * whether something was forgotten.
+     */
+    fun forgetAskedGenre(uri: Uri, stamp: FileStamp): Boolean {
+        if (recall(uri, stamp).genre.state != FieldState.Asked) return false
+        change(uri, stamp) { GenreMoodRecalled(Field(), it.mood) }
+        return true
     }
 
     /** The app's own write changed the file from [before] to [after]: the memory goes along. */
@@ -130,7 +142,9 @@ class GenreMoodMemory(private val db: QueueDatabase) {
 
     private fun change(uri: Uri, stamp: FileStamp, to: (GenreMoodRecalled) -> GenreMoodRecalled) {
         db.writableDatabase.transaction {
-            val now = to(recall(uri, stamp))
+            val before = recall(uri, stamp)
+            val now = to(before)
+            if (now == before) return@transaction
             val row = ContentValues()
             row.put("uri", uri.toString())
             row.put(stamp)

@@ -28,6 +28,9 @@ import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.Coverer
 import ng.tshia.tiggidytaggidy.cover.FrontResult
+import ng.tshia.tiggidytaggidy.genremood.Field
+import ng.tshia.tiggidytaggidy.genremood.FieldState
+import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.AcoustIdResult
 import ng.tshia.tiggidytaggidy.identify.Identifier
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
@@ -61,6 +64,7 @@ class TagsAndCoverTest {
     private lateinit var db: QueueDatabase
     private lateinit var identities: IdentityMemory
     private lateinit var covers: CoverMemory
+    private lateinit var genres: GenreMoodMemory
     private lateinit var folder: File
     private val searches = mutableListOf<SearchResult>()
     private var searched = 0
@@ -89,6 +93,7 @@ class TagsAndCoverTest {
         db = QueueDatabase(context, name)
         identities = IdentityMemory(db)
         covers = CoverMemory(db)
+        genres = GenreMoodMemory(db)
         folder = File(context.filesDir, "extras-${System.nanoTime()}")
     }
 
@@ -154,6 +159,7 @@ class TagsAndCoverTest {
                     today = { 20_000 },
                 ),
             covers = covers,
+            genres = genres,
             albumSongs = AlbumSongs({ index.values.toList() }) { _, _ -> null },
             indexed = { index[it] },
             allIndexed = { index.values.toList() },
@@ -477,6 +483,17 @@ class TagsAndCoverTest {
             identities.forget(song.uri)
             covers.forget(song.uri)
         }
+    }
+
+    @Test
+    fun anAskedGenreIsForgottenForANewNameAndOnlyThen() {
+        details = downloaded()
+        genres.remember(song.uri, stamp, genre = Field.asked(), mood = Field.found(listOf("Dark")))
+        extras.read(song, stamp, -1, null)
+        assertEquals(FieldState.Asked, genres.recall(song.uri, stamp).genre.state)
+        extras.read(song, stamp, -1, NewNames("Song", "Band"))
+        assertEquals(FieldState.NotYet, genres.recall(song.uri, stamp).genre.state)
+        assertEquals(Field.found(listOf("Dark")), genres.recall(song.uri, stamp).mood)
     }
 
     @Test

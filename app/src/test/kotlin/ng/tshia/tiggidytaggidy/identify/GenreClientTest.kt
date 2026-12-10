@@ -9,9 +9,15 @@ import org.junit.Test
 class GenreClientTest {
     private val clock = TestClock()
 
+    private val logged = mutableListOf<String>()
+
     private fun client(fake: FakeService): GenreClient {
         fake.clock = { clock.now }
-        return GenreClient(MusicBrainzSender(fake, clock.pacer(1000), clock.sleep), "UA/1")
+        return GenreClient(
+            MusicBrainzSender(fake, clock.pacer(1000), clock.sleep),
+            "UA/1",
+            log = { logged += it },
+        )
     }
 
     private fun genres(vararg of: Pair<String, Int>) =
@@ -78,6 +84,27 @@ class GenreClientTest {
         val fake = FakeService(*Array<Any>(6) { HttpReply(503, "") })
         assertEquals(GenreLookup.TryLater("HTTP 503"), client(fake).lookUp("rec-1", "grp-1"))
         assertEquals(listOf(5_000L, 10_000L, 20_000L, 40_000L, 60_000L), clock.sleeps)
+    }
+
+    @Test
+    fun aBadRequestMeansNoGenresLikeAnUnknownIdAndIsLogged() {
+        val one = FakeService(HttpReply(400, """{"error":"Invalid mbid."}"""))
+        assertEquals(GenreLookup.Answer(emptyList()), client(one).lookUp("rec-1", null))
+        assertEquals(1, logged.size)
+        // The group's lookup too: a recording without a genre, a group that is a bad request.
+        val two = FakeService(genres(), HttpReply(400, ""))
+        assertEquals(GenreLookup.Answer(emptyList()), client(two).lookUp("rec-1", "grp-1"))
+        assertEquals(2, two.requests.size)
+        assertEquals(2, logged.size)
+    }
+
+    @Test
+    fun aGroupsLookupIsTriedOnceAndNotWaitedFor() {
+        val fake = FakeService(genres("electronic" to 1), HttpReply(503, ""))
+        assertEquals(GenreLookup.TryLater("HTTP 503"), client(fake).lookUp("rec-1", "grp-1"))
+        assertEquals(2, fake.requests.size)
+        // Only the pacer's gap between the two requests, none of a refusal's waits.
+        assertEquals(listOf(1_000L), clock.sleeps)
     }
 
     @Test

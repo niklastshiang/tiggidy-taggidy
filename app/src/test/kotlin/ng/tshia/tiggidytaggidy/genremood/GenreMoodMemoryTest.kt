@@ -126,7 +126,7 @@ class GenreMoodMemoryTest {
     fun whatCouldNotBeWrittenInItsRunIsWrittenFromTheMemoryAndThenIsNoLongerOpen() {
         memory.remember(uri(1), stamp, genre = Field.found(hardstyle, GenreSource.MUSICBRAINZ))
         memory.remember(uri(1), stamp, mood = Field.found(moods))
-        memory.markWritten(uri(1), stamp)
+        memory.markWritten(uri(1), stamp, genre = true, mood = true)
         val recalled = memory.recall(uri(1), stamp)
         assertEquals(FieldState.Written, recalled.genre.state)
         assertEquals(FieldState.Written, recalled.mood.state)
@@ -140,17 +140,46 @@ class GenreMoodMemoryTest {
     fun onlyTheFoundFieldIsMarkedWrittenAndTheOtherStaysAsItWas() {
         memory.remember(uri(1), stamp, genre = Field.found(hardstyle, GenreSource.MUSICBRAINZ))
         memory.remember(uri(1), stamp, mood = Field.cannotBeHeard())
-        memory.markWritten(uri(1), stamp)
+        memory.markWritten(uri(1), stamp, genre = true, mood = true)
         assertEquals(FieldState.Written, memory.recall(uri(1), stamp).genre.state)
         assertEquals(FieldState.CannotBeHeard, memory.recall(uri(1), stamp).mood.state)
     }
 
     @Test
+    fun aGenreOnlyMarkLeavesAFoundMoodFound() {
+        memory.remember(uri(1), stamp, genre = Field.found(hardstyle, GenreSource.MUSICBRAINZ))
+        memory.remember(uri(1), stamp, mood = Field.found(moods))
+        memory.markWritten(uri(1), stamp, genre = true)
+        assertEquals(FieldState.Written, memory.recall(uri(1), stamp).genre.state)
+        assertEquals(FieldState.Found, memory.recall(uri(1), stamp).mood.state)
+        memory.markWritten(uri(1), stamp, mood = true)
+        assertEquals(FieldState.Written, memory.recall(uri(1), stamp).mood.state)
+        assertFalse(memory.recall(uri(1), stamp).stillToWrite)
+    }
+
+    @Test
+    fun aNewNameForgetsAnAskedGenreAndNothingElse() {
+        memory.remember(uri(1), stamp, genre = Field.asked(), mood = Field.found(moods))
+        memory.remember(uri(2), stamp, genre = Field.found(hardstyle, GenreSource.HEARD))
+        memory.remember(uri(3), stamp, genre = Field.cannotBeHeard())
+        assertTrue(memory.forgetAskedGenre(uri(1), stamp))
+        assertFalse(memory.forgetAskedGenre(uri(2), stamp))
+        assertFalse(memory.forgetAskedGenre(uri(3), stamp))
+        assertFalse(memory.forgetAskedGenre(uri(4), stamp))
+        assertFalse(memory.forgetAskedGenre(uri(1), written))
+        assertEquals(FieldState.NotYet, memory.recall(uri(1), stamp).genre.state)
+        assertEquals(moods, memory.recall(uri(1), stamp).mood.values)
+        assertEquals(FieldState.Found, memory.recall(uri(2), stamp).genre.state)
+        assertEquals(FieldState.CannotBeHeard, memory.recall(uri(3), stamp).genre.state)
+        assertEquals(nothing, memory.recall(uri(4), stamp))
+    }
+
+    @Test
     fun markingWrittenWithoutARowOrForAnotherStampChangesNothing() {
-        memory.markWritten(uri(1), stamp)
+        memory.markWritten(uri(1), stamp, genre = true, mood = true)
         assertEquals(nothing, memory.recall(uri(1), stamp))
         memory.remember(uri(1), stamp, mood = Field.found(moods))
-        memory.markWritten(uri(1), written)
+        memory.markWritten(uri(1), written, genre = true, mood = true)
         assertEquals(FieldState.Found, memory.recall(uri(1), stamp).mood.state)
     }
 
@@ -198,7 +227,7 @@ class GenreMoodMemoryTest {
     @Test
     fun nothingHeardHoldsOnlyUntilTheFileChangesAndGoesAlongWithTheAppsOwnWrite() {
         memory.remember(uri(1), stamp, genre = Field.nothingHeard())
-        memory.markWritten(uri(1), stamp)
+        memory.markWritten(uri(1), stamp, genre = true, mood = true)
         assertEquals(FieldState.NothingHeard, memory.recall(uri(1), stamp).genre.state)
         memory.follow(uri(1), stamp, written)
         assertTrue(memory.recall(uri(1), written).genre.settled)
@@ -285,6 +314,11 @@ class GenreMoodMemoryTest {
             follow(uri(1), stamp, written)
             assertEquals(path, before, memory.recall(uri(1), written))
             assertEquals(path, nothing, memory.recall(uri(1), stamp))
+            // SPEC-cover 11: the cover's memory follows a write and stays behind for an undo.
+            val coverAfter = CoverMemory(db).recall(uri(1), written)
+            val coverFollowed = coverAfter == CoverRecalled.KeptByOwner
+            val undoes = path == "undo" || path == "settling an undo"
+            assertEquals(path, !undoes && path != "job", coverFollowed)
             memory.forget(uri(1))
             CoverMemory(db).forget(uri(1))
             UndoSteps(db).all().forEach { UndoSteps(db).delete(it.id) }
@@ -332,7 +366,7 @@ class GenreMoodMemoryTest {
         // Triggers: after the app's own write the song is neither asked about nor heard again.
         memory.remember(uri(1), stamp, genre = Field.found(hardstyle, GenreSource.MUSICBRAINZ))
         memory.remember(uri(1), stamp, mood = Field.cannotBeHeard())
-        memory.markWritten(uri(1), stamp)
+        memory.markWritten(uri(1), stamp, genre = true, mood = true)
         extrasFollow(db)(uri(1), stamp, written)
         val recalled = memory.recall(uri(1), written)
         assertTrue(recalled.genre.settled)

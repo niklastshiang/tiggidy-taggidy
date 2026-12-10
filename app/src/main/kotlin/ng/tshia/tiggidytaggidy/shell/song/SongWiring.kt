@@ -178,6 +178,7 @@ private suspend fun writeOwnersChoice(
                     PipelineMemory(database),
                     IdentityMemory(database),
                     CoverMemory(database),
+                    GenreMoodMemory(database),
                     queue::requeue,
                 ) {
                     LibraryScheduler(WorkManager.getInstance(app))

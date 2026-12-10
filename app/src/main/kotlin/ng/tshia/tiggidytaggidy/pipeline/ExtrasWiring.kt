@@ -199,6 +199,7 @@ fun tagsAndCover(context: Context, database: QueueDatabase, queue: SongQueue): T
                 today = today,
             ),
         covers = covers,
+        genres = GenreMoodMemory(database),
         albumSongs =
             AlbumSongs(index::all) { uri, stamp ->
                 (identities.recall(uri, stamp) as? Recalled.Found)?.identity

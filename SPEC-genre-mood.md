@@ -69,6 +69,13 @@ genre-mood-7).
    tried on 2026-12-08), through `identify`'s pacer and by its rules for a 503. By votes, the most first, at most three.
    A song that misses only its genre is recognised for it. One that is not recognised, or is "unsure", goes on to 4
    at once and does not wait for its 7 or 30 days.
+   As built (pipeline-23, 2026-12-10, and its review): `asked` means only "MusicBrainz was asked and had no genre". A
+   song that is not recognised keeps its genre "not yet"; the service hears it (pipeline-24), and should `identify`
+   recognise it later, the job asks MusicBrainz then. A lookup answered with 404 or 400 has no genres; any other
+   failure is "try later". Only the recording's lookup waits through a 503; the group's is tried once, so that a
+   song's waits stay within the job's limit. A `Model` error is not counted against the song, as the aligner's is not
+   (SPEC-pipeline): it is the model's, not the file's. The mood counts as work left without the charger, as the
+   tempo does (SPEC-tempo 7), so that a run waits for the charger.
 4. **Else the app listens:** MAEST over three windows of 30 s, starting at 1/4, 1/2 and 3/4 of what is left after the
    window's length; a song under 30 s is filled up with silence, one under 3 s is `TooShort`. The mean of the
    windows. The best style is always written, the best guess if need be (owner); a second and third only from 0.35

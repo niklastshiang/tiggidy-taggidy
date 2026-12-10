@@ -1,5 +1,6 @@
 package ng.tshia.tiggidytaggidy.identify
 
+import android.util.Log
 import java.io.IOException
 import ng.tshia.tiggidytaggidy.core.GenreException
 import ng.tshia.tiggidytaggidy.core.hasTableGenre
@@ -25,11 +26,12 @@ class GenreClient(
     private val sender: MusicBrainzSender,
     private val userAgent: String = lrclibUserAgent(),
     private val baseUrl: String = "https://musicbrainz.org",
+    private val log: (String) -> Unit = { Log.i("TiggidyGenre", it) },
 ) {
     /** The genres of the recording [recordingId] and, if need be, of its group [groupId]. */
     fun lookUp(recordingId: String, groupId: String?): GenreLookup {
         val recording =
-            when (val read = votes("recording/$recordingId")) {
+            when (val read = votes("recording/$recordingId", waitThroughRefusals = true)) {
                 is Read.Votes -> read.list
                 is Read.Failed -> return GenreLookup.TryLater(read.reason)
             }
@@ -37,7 +39,7 @@ class GenreClient(
             if (groupId == null || hasTableGenre(recording)) {
                 emptyList()
             } else {
-                when (val read = votes("release-group/$groupId")) {
+                when (val read = votes("release-group/$groupId", waitThroughRefusals = false)) {
                     is Read.Votes -> read.list
                     is Read.Failed -> return GenreLookup.TryLater(read.reason)
                 }
@@ -51,8 +53,12 @@ class GenreClient(
         data class Failed(val reason: String) : Read
     }
 
-    /** The votes of one lookup; an id MusicBrainz does not know has none. */
-    private fun votes(path: String): Read {
+    /**
+     * The votes of one lookup; an id MusicBrainz does not know (404) or takes for none (400) has
+     * none. Only the recording's lookup waits through a 503, so that a song's waits stay within the
+     * job's limit; the group's is tried once.
+     */
+    private fun votes(path: String, waitThroughRefusals: Boolean): Read {
         val request =
             ServiceRequest(
                 "$baseUrl/ws/2/$path?inc=genres&fmt=json",
@@ -60,11 +66,15 @@ class GenreClient(
             )
         val reply =
             try {
-                sender.sendUntilTaken(request)
+                if (waitThroughRefusals) sender.sendUntilTaken(request)
+                else sender.sendOnce(request)
             } catch (e: IOException) {
                 return Read.Failed("network: ${e.message ?: e.javaClass.simpleName}")
             }
-        if (reply.status == NOT_FOUND) return Read.Votes(emptyList())
+        if (reply.status == NOT_FOUND || reply.status == BAD_REQUEST) {
+            if (reply.status == BAD_REQUEST) log("$path: HTTP $BAD_REQUEST, taken as no genres")
+            return Read.Votes(emptyList())
+        }
         if (reply.status != OK) return Read.Failed("HTTP ${reply.status}")
         return try {
             Read.Votes(readGenres(reply.body))
@@ -75,6 +85,7 @@ class GenreClient(
 
     private companion object {
         const val OK = 200
+        const val BAD_REQUEST = 400
         const val NOT_FOUND = 404
     }
 }

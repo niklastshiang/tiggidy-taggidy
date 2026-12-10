@@ -24,6 +24,7 @@ import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.CoverResult
 import ng.tshia.tiggidytaggidy.cover.Coverer
 import ng.tshia.tiggidytaggidy.cover.Pictures
+import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.Identified
 import ng.tshia.tiggidytaggidy.identify.Identifier
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
@@ -49,6 +50,7 @@ class TagsAndCover(
     private val identities: IdentityMemory,
     private val coverer: Coverer,
     private val covers: CoverMemory,
+    private val genres: GenreMoodMemory,
     private val albumSongs: AlbumSongs,
     private val indexed: (Uri) -> IndexedSong?,
     private val allIndexed: () -> List<IndexedSong>,
@@ -102,7 +104,7 @@ class TagsAndCover(
         val coverWanted = BarItem.COVER in items
         val genreWanted = genreWanted(items)
         if (basicItems.isEmpty() && !coverWanted && !genreWanted) return null
-        if (names != null) forgetNameMisses(identities, covers, song.uri, stamp)
+        if (names != null) forgetNameMisses(identities, covers, genres, song.uri, stamp)
         val details = readDetails(fd).named(names)
         val missing = missing(details, basicItems)
         val coverWork = coverWanted && coverer.wantsWork(song.uri, stamp)

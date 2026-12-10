@@ -148,8 +148,9 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     /**
      * Whether work is left that only a charger lets go on: queued songs the run could not hand
      * over, songs waiting for alignment or to check while lyrics are wanted, or songs whose tempo
-     * is to be measured or whose genre or mood is to be found, which are queued only with a charger
-     * ([workLeft]).
+     * is to be measured or whose genre or mood is to be found ([workLeft]). The genre's lookups
+     * need no charger; the songs counted here are those with any such work left, so that a run
+     * waits for the charger for the mood.
      */
     internal fun workLeft(db: QueueDatabase = database): Boolean {
         val backlog = existingSongsStore(context).workOnExisting
