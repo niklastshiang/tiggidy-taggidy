@@ -198,7 +198,7 @@ genre-mood-7).
     that writes; one test runs over all of them. Who makes a done song due: the update, an item put on the bar, the
     models becoming ready, a file changed from outside.
 16. **The song view:** Genre and Mood show what the file says; below a genre the app wrote, "From MusicBrainz" or
-    "Heard on this phone". The five moods are translated ("Fröhlich"); any other word is shown as it is. All texts in English
+    "Heard on this phone". The 30 moods (rule 6, from 2026-12-10; five before) are translated ("Fröhlich"; the German words proposed in `spikes/genre-mood/jamendo.py`, the owner's to change); any other word is shown as it is. All texts in English
     and German.
 
 ### Changes to shipped modules (delta)

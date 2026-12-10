@@ -286,9 +286,12 @@ built in.
       the peak is this run's only in a fresh process) are closed, each test seen red.
 
 ### Checkpoint: before the wiring
-- [ ] genre-mood-2, -5 and -6 passed, or their numbers are with the owner and the spec says what follows
+- [x] (2026-12-10) genre-mood-2, -5 and -6 passed, or their numbers are with the owner and the spec says what follows
       2026-12-10: -6 passed; -5 taken as passed by the owner (96.2 % and 98.7 %, 99 % asked); -2 waits for the
       owner's look in Symfonium, and with it tags-25.
+      Later that day: -2 read by the owner (the joined form is split in every format, the untimed lines are
+      shown), so rule 7 stands. Since the plan was written the moods became the Jamendo head's 30 (-9, -10,
+      models-7); Phase 6 is built on that.
 
 ### Phase 5: the genre's names, the lookups, the writes, the models
 - [x] genre-mood-7 (2026-12-10): the name table as the owner approved it in genre-mood-1, with its properties (every style of
