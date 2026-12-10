@@ -38,6 +38,8 @@ class SettingsControllerTest {
     private val intervals = mutableListOf<CheckInterval>()
     private var downloads = 0
     private var deletes = 0
+    private var genreMoodDownloads = 0
+    private var genreMoodDeletes = 0
     private var undoDeletes = 0
     private val refusals = mutableListOf<SetupStep>()
 
@@ -71,6 +73,8 @@ class SettingsControllerTest {
                     },
                     download = { downloads++ },
                     deleteModels = { deletes++ },
+                    downloadGenreMood = { genreMoodDownloads++ },
+                    deleteGenreMood = { genreMoodDeletes++ },
                     deleteUndo = { undoDeletes++ },
                 ),
             fixes = FixTracker({ steps }, { refusals += it }),
@@ -179,6 +183,19 @@ class SettingsControllerTest {
         controller.deleteModels()
         assertEquals(1, downloads)
         assertEquals(1, deletes)
+        assertEquals(before + 2, reads)
+    }
+
+    @Test
+    fun theGenreMoodSectionHasItsOwnDownloadAndDelete() {
+        controller.reload()
+        val before = reads
+        controller.downloadGenreMood()
+        controller.deleteGenreMood()
+        assertEquals(1, genreMoodDownloads)
+        assertEquals(1, genreMoodDeletes)
+        assertEquals(0, downloads)
+        assertEquals(0, deletes)
         assertEquals(before + 2, reads)
     }
 

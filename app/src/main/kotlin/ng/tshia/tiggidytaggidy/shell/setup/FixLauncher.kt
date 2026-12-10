@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.shell.setup
 import android.content.Intent
 import ng.tshia.tiggidytaggidy.library.appSettingsIntent
 import ng.tshia.tiggidytaggidy.library.manageMediaIntent
+import ng.tshia.tiggidytaggidy.models.ModelGroup
 
 /**
  * Carries out a step's [Fix]: the thin Android layer under the setup. The runtime dialog, the
@@ -13,7 +14,7 @@ class FixLauncher(
     private val packageName: String,
     private val requestPermission: (String) -> Unit,
     private val startPage: (Intent) -> Unit,
-    private val consent: () -> Unit,
+    private val consent: (ModelGroup) -> Unit,
 ) {
     /** Asks for the permission, opens the page or records the consent that [fix] stands for. */
     fun launch(fix: Fix) {
@@ -21,7 +22,7 @@ class FixLauncher(
             is Fix.RequestPermission -> requestPermission(fix.permission)
             Fix.ManageMediaSettings -> startPage(manageMediaIntent(packageName))
             Fix.AppSettings -> startPage(appSettingsIntent(packageName))
-            is Fix.DownloadModels -> consent()
+            is Fix.DownloadModels -> consent(fix.group)
         }
     }
 }

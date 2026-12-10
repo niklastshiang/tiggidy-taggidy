@@ -12,13 +12,19 @@ import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 /** One switch of the bar: whether [item] belongs to it. */
 data class BarSwitch(val item: BarItem, val on: Boolean)
 
-/** The two models the screen lists; each is one or more files of the manifest. */
+/** The models the screen lists; each is one or more files of a manifest. */
 enum class ModelGroup {
     /** `mms.onnx` and its vocabulary. */
     ALIGNER,
 
     /** `htdemucs.onnx`. */
     SEPARATION,
+
+    /** EffNet and the mood head: they hear the mood. */
+    MOOD,
+
+    /** MAEST: it hears the genre. */
+    GENRE,
 }
 
 /** How a model stands on the disk and in the download. */
@@ -67,6 +73,18 @@ data class AcoustIdView(
     val unreachable: Boolean = false,
 )
 
+/**
+ * The section "Genre and mood models" (SPEC-genre-mood 10): its own [rows], its own consent, the
+ * [bytes] of all its files for the consent, and whether any file is on the disk ([onDisk]), so that
+ * "Delete models" has work.
+ */
+data class ModelSection(
+    val rows: List<ModelRow> = emptyList(),
+    val consented: Boolean = false,
+    val bytes: Long = 0L,
+    val onDisk: Boolean = false,
+)
+
 /** Everything the settings screen draws (SPEC-app-shell, *Settings*). */
 data class SettingsState(
     val bar: List<BarSwitch>,
@@ -94,6 +112,8 @@ data class SettingsState(
     val undoBytes: Long = 0,
     /** The section "AcoustID"; null in a build without the app's key. */
     val acoustId: AcoustIdView? = null,
+    /** The section "Genre and mood models", beside the lyrics' models. */
+    val genreMood: ModelSection = ModelSection(),
 )
 
 /** The values one [SettingsState] is built from; none of them needs Android. */
@@ -108,42 +128,72 @@ data class SettingsInput(
     val undoBytes: Long = 0,
     /** Where the owner's AcoustID key stands; null in a build without the app's key. */
     val acoustId: KeyStanding? = null,
+    /** The state of the genre-and-mood model files. */
+    val genreMoodFiles: Map<String, FileState> = emptyMap(),
+    /** The user agreed to the genre-and-mood download (its own consent). */
+    val genreMoodConsented: Boolean = false,
+    val genreMoodManifest: Manifest = Manifest.GENRE_MOOD,
 )
 
 private fun groupOf(file: String) =
-    if (file == "htdemucs.onnx") ModelGroup.SEPARATION else ModelGroup.ALIGNER
+    when {
+        file == "htdemucs.onnx" -> ModelGroup.SEPARATION
+        file.startsWith("discogs-maest") -> ModelGroup.GENRE
+        file.startsWith("discogs-effnet") || file.startsWith("mtg_jamendo") -> ModelGroup.MOOD
+        else -> ModelGroup.ALIGNER
+    }
+
+/**
+ * The models of one group of files as the screen lists them (a failure beats everything, then "all
+ * ready", then bytes already on the disk, then the consent); a model without a file in [manifest]
+ * is left out.
+ */
+private fun modelRows(
+    manifest: Manifest,
+    fileStates: Map<String, FileState>,
+    consented: Boolean,
+): List<ModelRow> =
+    ModelGroup.entries.mapNotNull { group ->
+        val files = manifest.files.filter { groupOf(it.name) == group }
+        if (files.isEmpty()) return@mapNotNull null
+        val states = files.map { fileStates[it.name] ?: FileState.Missing }
+        val total = files.sumOf { it.size }
+        val onDisk =
+            files.zip(states).sumOf { (file, state) ->
+                when (state) {
+                    FileState.Ready -> file.size
+                    is FileState.Partial -> state.bytes
+                    else -> 0L
+                }
+            }
+        val failed = states.filterIsInstance<FileState.Failed>().firstOrNull()
+        val condition =
+            when {
+                failed != null -> ModelCondition.Failed(failed.reason)
+                states.all { it == FileState.Ready } -> ModelCondition.Ready
+                onDisk > 0 -> ModelCondition.Partial(onDisk, total)
+                consented -> ModelCondition.Waiting
+                else -> ModelCondition.Missing
+            }
+        ModelRow(group, total, condition)
+    }
+
+/** Whether a file of [manifest] (or part of one) is on the disk. */
+private fun anyOnDisk(manifest: Manifest, fileStates: Map<String, FileState>): Boolean =
+    manifest.files.any {
+        when (fileStates[it.name]) {
+            FileState.Ready,
+            is FileState.Partial -> true
+            else -> false
+        }
+    }
 
 /**
  * The state of the settings screen from [input]: a switch for every item of the bar in its order,
- * the models grouped as the screen lists them (a failure beats everything, then "all ready", then
- * bytes already on the disk, then the consent), and the setup's requirements without the models.
+ * the models of both groups as the screen lists them, and the setup's requirements without the
+ * models.
  */
 fun buildSettingsState(input: SettingsInput): SettingsState {
-    val models =
-        ModelGroup.entries.mapNotNull { group ->
-            val files = input.manifest.files.filter { groupOf(it.name) == group }
-            if (files.isEmpty()) return@mapNotNull null
-            val states = files.map { input.files[it.name] ?: FileState.Missing }
-            val total = files.sumOf { it.size }
-            val onDisk =
-                files.zip(states).sumOf { (file, state) ->
-                    when (state) {
-                        FileState.Ready -> file.size
-                        is FileState.Partial -> state.bytes
-                        else -> 0L
-                    }
-                }
-            val failed = states.filterIsInstance<FileState.Failed>().firstOrNull()
-            val condition =
-                when {
-                    failed != null -> ModelCondition.Failed(failed.reason)
-                    states.all { it == FileState.Ready } -> ModelCondition.Ready
-                    onDisk > 0 -> ModelCondition.Partial(onDisk, total)
-                    input.consented -> ModelCondition.Waiting
-                    else -> ModelCondition.Missing
-                }
-            ModelRow(group, total, condition)
-        }
     return SettingsState(
         bar = BarItem.entries.map { BarSwitch(it, it in input.settings.barItems) },
         grouping = input.settings.grouping,
@@ -153,20 +203,28 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
         workOnExisting = input.settings.workOnExisting,
         checkLyrics = input.settings.checkLyrics,
         interval = input.interval,
-        models = models,
+        models = modelRows(input.manifest, input.files, input.consented),
         modelsConsented = input.consented,
         modelBytes = input.manifest.totalSize,
-        modelsOnDisk =
-            input.manifest.files.any {
-                when (input.files[it.name]) {
-                    FileState.Ready,
-                    is FileState.Partial -> true
-                    else -> false
-                }
+        modelsOnDisk = anyOnDisk(input.manifest, input.files),
+        requirements =
+            input.steps.filter {
+                it.step != SetupStep.MODELS && it.step != SetupStep.GENRE_MOOD_MODELS
             },
-        requirements = input.steps.filter { it.step != SetupStep.MODELS },
         undoSteps = input.undoSteps,
         undoBytes = input.undoBytes,
         acoustId = input.acoustId?.let { AcoustIdView(it) },
+        genreMood =
+            ModelSection(
+                rows =
+                    modelRows(
+                        input.genreMoodManifest,
+                        input.genreMoodFiles,
+                        input.genreMoodConsented,
+                    ),
+                consented = input.genreMoodConsented,
+                bytes = input.genreMoodManifest.totalSize,
+                onDisk = anyOnDisk(input.genreMoodManifest, input.genreMoodFiles),
+            ),
     )
 }

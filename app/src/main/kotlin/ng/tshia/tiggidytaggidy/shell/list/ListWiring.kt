@@ -15,6 +15,8 @@ import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.storageShort
 import ng.tshia.tiggidytaggidy.library.undoTaker
+import ng.tshia.tiggidytaggidy.models.ModelGroup
+import ng.tshia.tiggidytaggidy.models.genreMoodStore
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentService
 import ng.tshia.tiggidytaggidy.pipeline.ManualSync
@@ -27,6 +29,7 @@ import ng.tshia.tiggidytaggidy.shell.index.thumbnailFolder
 import ng.tshia.tiggidytaggidy.shell.settings.foldStore
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.shell.settings.snapshot
+import ng.tshia.tiggidytaggidy.shell.setup.consentToModels
 import ng.tshia.tiggidytaggidy.shell.setup.firstScan
 import ng.tshia.tiggidytaggidy.shell.setup.readSetupFacts
 import ng.tshia.tiggidytaggidy.shell.setup.setupStore
@@ -54,6 +57,7 @@ fun listController(
         undoTaker(app, memory::rememberTakingBack, undoFollow(database)) {
             AlignmentProgress.now.value != null
         }
+    val genreMood = genreMoodStore(app)
     val indexer = songIndexer(app)
     val lastRun = LastRunUndo(taker::takeBackLastRun, queue::all, memory) { indexer.update(it) }
     return ListController(
@@ -71,6 +75,7 @@ fun listController(
                 wrongNames =
                     WrongNames(IdentityMemory(database)::suggesting, NamesKept(database)::isKept)::
                         of,
+                genreMoodOpen = genreMood::offerOpen,
             ),
         builder =
             ListStateBuilder(memory::recall, takenBack = memory::isTakenBack, folds = processFolds),
@@ -81,6 +86,8 @@ fun listController(
         synchroniseNow = ManualSync.of(app, memory)::start,
         recordRefusal = setup::recordRefusal,
         takeBackLastRun = lastRun::takeBack,
+        acceptGenreMood = { consentToModels(app, ModelGroup.GENRE_MOOD) },
+        declineGenreMood = genreMood::decide,
     )
 }
 

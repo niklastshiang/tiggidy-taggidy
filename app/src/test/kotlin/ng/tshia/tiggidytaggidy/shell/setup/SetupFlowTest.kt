@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.library.PermissionState
 import ng.tshia.tiggidytaggidy.library.Requirement
+import ng.tshia.tiggidytaggidy.models.ModelGroup
 import ng.tshia.tiggidytaggidy.shell.index.ScanProgress
 import ng.tshia.tiggidytaggidy.shell.index.ScanResult
 import org.junit.Assert.assertEquals
@@ -37,6 +38,10 @@ class SetupFlowTest {
     private var modelsReady = false
     private var consented = false
     private var consents = 0
+    private var genreMoodReady = false
+    private var genreMoodConsented = false
+    private var skips = 0
+    private val consentedGroups = mutableListOf<ModelGroup>()
     private val scan = FakeScan()
 
     private fun facts() =
@@ -46,12 +51,16 @@ class SetupFlowTest {
             modelsReady,
             consented,
             441_314_679L,
+            genreMoodReady = genreMoodReady,
+            genreMoodConsented = genreMoodConsented,
+            genreMoodBytes = 112_922_657L,
         )
 
     private fun flow(store: SetupStore = setupStore(context)) =
-        SetupFlow(::facts, store, scan) {
+        SetupFlow(::facts, store, scan, skipGenreMood = { skips++ }) { group ->
             consents++
-            consented = true
+            consentedGroups += group
+            if (group == ModelGroup.GENRE_MOOD) genreMoodConsented = true else consented = true
         }
 
     private fun SetupFlow.step(): SetupState.AtStep = current.value as SetupState.AtStep
@@ -74,10 +83,10 @@ class SetupFlowTest {
     @Test
     fun theNetworkStepIsOnlyThereOnGrapheneOsOrWhileItIsOff() {
         missing.remove(Requirement.INTERNET)
-        assertEquals(6, flow().step().statuses.size)
+        assertEquals(7, flow().step().statuses.size)
         grapheneOs = true
         val onGraphene = flow().step()
-        assertEquals(7, onGraphene.statuses.size)
+        assertEquals(8, onGraphene.statuses.size)
         assertTrue(onGraphene.grapheneOs)
     }
 
@@ -153,16 +162,65 @@ class SetupFlowTest {
         val flow = flow()
         flow.advanceTo(SetupStep.MODELS)
         assertEquals(Fix.DownloadModels(441_314_679L, true, false), flow.step().current.fix)
-        flow.consent()
+        flow.consent(ModelGroup.LYRICS)
         assertEquals(1, consents)
         assertEquals(Fix.DownloadModels(441_314_679L, true, true), flow.step().current.fix)
         assertFalse(flow.step().current.met)
     }
 
     @Test
-    fun afterTheLastStepTheFirstScanRunsThenTheSetupIsDoneAndKept() {
+    fun theGenreMoodModelsAreTheLastStepWithAConsentOfTheirOwn() {
+        val flow = flow()
+        flow.advanceTo(SetupStep.GENRE_MOOD_MODELS)
+        assertEquals(SetupStep.entries.last(), flow.step().current.step)
+        assertEquals(
+            Fix.DownloadModels(112_922_657L, true, false, group = ModelGroup.GENRE_MOOD),
+            flow.step().current.fix,
+        )
+        flow.consent(ModelGroup.GENRE_MOOD)
+        assertEquals(listOf(ModelGroup.GENRE_MOOD), consentedGroups)
+        assertFalse(consented)
+        assertEquals(
+            Fix.DownloadModels(112_922_657L, true, true, group = ModelGroup.GENRE_MOOD),
+            flow.step().current.fix,
+        )
+        assertFalse(flow.step().current.met)
+    }
+
+    @Test
+    fun theLyricsConsentDoesNotCoverTheGenreMoodStep() {
         val flow = flow()
         flow.advanceTo(SetupStep.MODELS)
+        flow.consent(ModelGroup.LYRICS)
+        flow.advanceTo(SetupStep.GENRE_MOOD_MODELS)
+        assertFalse((flow.step().current.fix as Fix.DownloadModels).consented)
+        assertEquals(listOf(ModelGroup.LYRICS), consentedGroups)
+    }
+
+    @Test
+    fun skippingTheGenreMoodStepIsADecisionAndSkippingAnyOtherStepIsNot() {
+        val flow = flow()
+        flow.advanceTo(SetupStep.GENRE_MOOD_MODELS)
+        assertEquals(0, skips)
+        runBlocking { flow.advance() }
+        assertEquals(1, skips)
+        assertEquals(SetupState.Done, flow.current.value)
+    }
+
+    @Test
+    fun aFinishedGenreMoodStepIsNoSkip() {
+        genreMoodReady = true
+        val flow = flow()
+        flow.advanceTo(SetupStep.GENRE_MOOD_MODELS)
+        assertTrue(flow.step().current.met)
+        runBlocking { flow.advance() }
+        assertEquals(0, skips)
+    }
+
+    @Test
+    fun afterTheLastStepTheFirstScanRunsThenTheSetupIsDoneAndKept() {
+        val flow = flow()
+        flow.advanceTo(SetupStep.GENRE_MOOD_MODELS)
         scan.onRun = { assertEquals(SetupState.Scanning, flow.current.value) }
         assertEquals(ScanResult.DONE, runBlocking { flow.advance() })
         assertEquals(1, scan.runs)
@@ -189,7 +247,7 @@ class SetupFlowTest {
     fun aMissingMediaPermissionStillEndsTheSetupAndIsReportedAndShowsAsANotice() {
         scan.result = ScanResult.PERMISSION_MISSING
         val flow = flow()
-        flow.advanceTo(SetupStep.MODELS)
+        flow.advanceTo(SetupStep.GENRE_MOOD_MODELS)
         assertEquals(ScanResult.PERMISSION_MISSING, runBlocking { flow.advance() })
         assertEquals(SetupState.Done, flow.current.value)
         val notice = missingSteps(flow.statuses()).first()
@@ -201,6 +259,7 @@ class SetupFlowTest {
         missing.clear()
         battery = true
         modelsReady = true
+        genreMoodReady = true
         val flow = flow()
         assertEquals(emptyList<StepStatus>(), missingSteps(flow.statuses()))
         battery = false

@@ -170,14 +170,26 @@ class SettingsScreenTest {
         // What the app fills since release 3 says so (drawing `release3/Settings.dc.html`).
         compose.onAllNodesWithText("The app fills it when it is empty").assertCountEquals(4)
         compose.onNodeWithText("The app fills it when it is empty: the album’s year").assertExists()
-        compose.onNodeWithText("Measured while charging, filled in when it is empty").assertExists()
-        compose.onNodeWithText("Shown only; the app cannot fill it yet").assertExists()
+        // Since release 5 the app fills the subgenre and the mood too (drawing `Settings.dc.html`).
+        compose.onNodeWithText("Measured while charging, when it is empty").assertExists()
+        compose.onNodeWithText("Heard while charging, when it is empty").assertExists()
+        compose.onAllNodesWithText("Shown only", substring = true).assertCountEquals(0)
         compose
             .onNodeWithText("Square, 600 px or more · the app finds, replaces and shrinks it")
             .assertExists()
-        compose.onNodeWithText("More exact than “Electronic” · shown only").assertExists()
+        compose.onNodeWithText("From MusicBrainz, else heard while charging").assertExists()
         compose.onNodeWithText("Looked up, or timed on the phone").assertExists()
         compose.onNodeWithText("Low quality does not meet the bar").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
+    fun theSubLinesOfSubgenreMoodAndBpmSayWhatTheAppFillsInGerman() {
+        show(state())
+        compose.onNodeWithText("Von MusicBrainz, sonst beim Laden gehört").assertExists()
+        compose.onNodeWithText("Beim Laden gehört, wenn sie fehlt").assertExists()
+        compose.onNodeWithText("Beim Laden gemessen, wenn sie fehlt").assertExists()
+        compose.onNodeWithText("Die App, ihre Bibliotheken und die Modelle").assertExists()
     }
 
     @Test
@@ -194,7 +206,7 @@ class SettingsScreenTest {
         show(state())
         compose.onNodeWithText("About").assertExists()
         compose
-            .onNodeWithText("The app, its libraries and the lyrics models")
+            .onNodeWithText("The app, its libraries and the models")
             .assertHeightIsAtLeast(48.dp)
             .performClick()
         assertEquals(1, licences)

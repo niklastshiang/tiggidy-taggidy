@@ -57,6 +57,9 @@ class ListRouteTest {
     private var cancels = 0
     private var syncs = 0
     private var consents = 0
+    private var genreMoodOpen = false
+    private var genreMoodAccepts = 0
+    private var genreMoodDeclines = 0
     private val refusals = mutableListOf<SetupStep>()
     private val asked = mutableListOf<String>()
     private val opened = mutableListOf<Uri>()
@@ -96,6 +99,7 @@ class ListRouteTest {
                     queued = { emptySet() },
                     settings = { SettingsSnapshot() },
                     steps = { steps },
+                    genreMoodOpen = { genreMoodOpen },
                 ),
             builder = ListStateBuilder({ _, _ -> Memory.New }),
             fold = FoldStore(prefs),
@@ -107,6 +111,14 @@ class ListRouteTest {
             cancelAlignment = { cancels++ },
             synchroniseNow = { syncs++ },
             recordRefusal = { refusals += it },
+            acceptGenreMood = {
+                genreMoodAccepts++
+                genreMoodOpen = false
+            },
+            declineGenreMood = {
+                genreMoodDeclines++
+                genreMoodOpen = false
+            },
         )
     }
 
@@ -143,6 +155,25 @@ class ListRouteTest {
         compose.onNodeWithText("Your songs").assertExists()
         compose.onNodeWithText("Title 1").assertExists()
         assertEquals(1, scans)
+    }
+
+    @Test
+    fun theGenreMoodNoticeReachesTheControllerAndGoesOnceAnswered() {
+        genreMoodOpen = true
+        show()
+        compose.waitForIdle()
+        compose.onNodeWithText("Genre and mood").assertExists()
+        compose.onNodeWithText("Not now").performClick()
+        assertEquals(1, genreMoodDeclines)
+        assertEquals(0, genreMoodAccepts)
+        compose.onAllNodesWithText("Genre and mood").assertCountEquals(0)
+        genreMoodOpen = true
+        controller.reload()
+        compose.waitForIdle()
+        compose.onAllNodesWithText("Download")[0].performClick()
+        assertEquals(1, genreMoodAccepts)
+        assertEquals(0, consents)
+        compose.onAllNodesWithText("Genre and mood").assertCountEquals(0)
     }
 
     @Test

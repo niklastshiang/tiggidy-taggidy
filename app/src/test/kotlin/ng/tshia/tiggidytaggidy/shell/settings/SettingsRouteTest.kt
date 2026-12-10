@@ -53,8 +53,13 @@ class SettingsRouteTest {
     private var reads = 0
     private var files: Map<String, FileState> =
         mapOf("mms.onnx" to FileState.Ready, "mms_vocab.json" to FileState.Ready)
+    private var genreMoodFiles: Map<String, FileState> =
+        Manifest.GENRE_MOOD.files.associate { it.name to FileState.Ready }
+    private var genreMoodConsented = true
     private var downloads = 0
     private var deletes = 0
+    private var genreMoodDownloads = 0
+    private var genreMoodDeletes = 0
     private var backs = 0
     private val refusals = mutableListOf<SetupStep>()
     private val asked = mutableListOf<String>()
@@ -93,9 +98,23 @@ class SettingsRouteTest {
                     true,
                     Manifest.PINNED,
                     steps,
+                    genreMoodFiles = genreMoodFiles,
+                    genreMoodConsented = genreMoodConsented,
                 )
             },
-            actions = SettingsActions({ store.interval = it }, { downloads++ }, { deletes++ }),
+            actions =
+                SettingsActions(
+                    { store.interval = it },
+                    { downloads++ },
+                    { deletes++ },
+                    downloadGenreMood = { genreMoodDownloads++ },
+                    deleteGenreMood = {
+                        genreMoodDeletes++
+                        genreMoodFiles =
+                            Manifest.GENRE_MOOD.files.associate { it.name to FileState.Missing }
+                        genreMoodConsented = false
+                    },
+                ),
             fixes = FixTracker({ steps }, { refusals += it }),
         )
     }
@@ -170,6 +189,51 @@ class SettingsRouteTest {
     }
 
     @Test
+    fun theGenreMoodRowsFollowTheirDownloadAndTheButtonsReachTheirOwnActions() {
+        files = Manifest.PINNED.files.associate { it.name to FileState.Ready }
+        genreMoodConsented = true
+        genreMoodFiles = Manifest.GENRE_MOOD.files.associate { it.name to FileState.Missing }
+        show()
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(100)
+        val size = { bytes: Long -> Formatter.formatShortFileSize(app, bytes) }
+        val maest = Manifest.GENRE_MOOD.files.first { it.name.startsWith("discogs-maest") }
+        compose
+            .onNodeWithText("${size(maest.size)} · Waiting for a network without a data limit")
+            .assertExists()
+
+        genreMoodFiles =
+            Manifest.GENRE_MOOD.files.associate {
+                it.name to if (it === maest) FileState.Partial(40_000_000L) else FileState.Ready
+            }
+        compose.mainClock.advanceTimeBy(1_000)
+        compose
+            .onNodeWithText(
+                "${size(maest.size)} · ${size(40_000_000L)} of ${size(maest.size)} downloaded",
+            )
+            .assertExists()
+
+        genreMoodFiles = Manifest.GENRE_MOOD.files.associate { it.name to FileState.Ready }
+        compose.mainClock.advanceTimeBy(1_000)
+        val readsAtTheEnd = reads
+        compose.mainClock.advanceTimeBy(5_000)
+        assertEquals(readsAtTheEnd, reads)
+
+        compose.onAllNodesWithText("Delete models")[1].performClick()
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithText("Delete").performClick()
+        compose.mainClock.advanceTimeBy(100)
+        assertEquals(1, genreMoodDeletes)
+        assertEquals(0, deletes)
+        compose.onAllNodesWithText("Download")[0].performClick()
+        compose.mainClock.advanceTimeBy(100)
+        compose.onAllNodesWithText("Download")[2].performClick()
+        compose.mainClock.advanceTimeBy(100)
+        assertEquals(1, genreMoodDownloads)
+        assertEquals(0, downloads)
+    }
+
+    @Test
     fun aSwitchChangesTheStoreAtOnceAndBackGoesBack() {
         show()
         compose.onNodeWithText("Mood").performClick()
@@ -207,7 +271,7 @@ class SettingsRouteTest {
     @Test
     fun theModelsRowsReachDownloadAndDelete() {
         show()
-        compose.onNodeWithText("Delete models").performClick()
+        compose.onAllNodesWithText("Delete models")[0].performClick()
         compose.onNodeWithText("Delete").performClick()
         compose.onNodeWithText("Download").performClick()
         assertEquals(1, deletes)

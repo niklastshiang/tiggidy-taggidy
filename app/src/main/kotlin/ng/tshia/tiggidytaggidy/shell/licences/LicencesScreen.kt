@@ -40,7 +40,8 @@ private val ScreenPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 3
 
 /**
  * The licences as drawn in `docs/drawings/release3/licences/`: the app's own, the lyrics models',
- * and every library in [libraries]. [onApp] opens the app's licence, [onLibrary] a library's.
+ * the genre and mood models' (release 5), and every library in [libraries]. [onApp] opens the app's
+ * licence, [onLibrary] a library's.
  */
 @Composable
 fun LicencesScreen(
@@ -67,6 +68,14 @@ fun LicencesScreen(
             Models()
         }
         item {
+            Section(
+                R.string.settings_genre_mood_title,
+                Modifier.padding(top = 24.dp, bottom = 8.dp),
+            )
+            SectionHint(R.string.licences_gm_hint)
+            GenreMoodModels()
+        }
+        item {
             Section(R.string.licences_libraries, Modifier.padding(top = 24.dp, bottom = 8.dp))
             SectionHint(R.string.licences_libraries_hint)
         }
@@ -82,7 +91,7 @@ fun LicencesScreen(
     }
 }
 
-/** The two models and their licences (ADR 0004). */
+/** The lyrics' two models and their licences (ADR 0004). */
 @Composable
 private fun Models() {
     Column(
@@ -93,6 +102,25 @@ private fun Models() {
     ) {
         NameAndLine("MMS", stringResource(R.string.licences_model_mms))
         NameAndLine("htdemucs", stringResource(R.string.licences_model_htdemucs))
+    }
+}
+
+/**
+ * The three genre-and-mood model files, their authors, licences and sources (SPEC-genre-mood,
+ * decision 1): EffNet and the mood head under CC BY-NC-ND 4.0, MAEST under CC BY-NC-SA 4.0 and
+ * converted by another hand, which the line names.
+ */
+@Composable
+private fun GenreMoodModels() {
+    Column(
+        Modifier.fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(28.dp))
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        NameAndLine("EffNet", stringResource(R.string.licences_model_effnet))
+        NameAndLine("MTG-Jamendo mood head", stringResource(R.string.licences_model_mood))
+        NameAndLine("MAEST", stringResource(R.string.licences_model_maest))
     }
 }
 

@@ -5,6 +5,7 @@ import android.app.Application
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Looper
+import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
 import java.nio.file.Files
@@ -17,11 +18,17 @@ import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.models.ModelDownloadScheduler
+import ng.tshia.tiggidytaggidy.models.ModelGroup
+import ng.tshia.tiggidytaggidy.models.genreMoodStore
+import ng.tshia.tiggidytaggidy.models.modelStore
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentService
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.shell.index.thumbnailFolder
+import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -78,6 +85,85 @@ class ListWiringTest {
             listController(app, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
         controller.reload()
         assertEquals(1, controller.state.value!!.waitingForAlignment)
+    }
+
+    private fun controller() =
+        listController(app, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
+
+    private fun ListController.offer(): Long? {
+        reload()
+        return state.value!!.genreMoodOffer
+    }
+
+    @Test
+    fun theGenreMoodOfferIsMadeOnTheRealSystemUntilItIsAnswered() {
+        assertNotNull(controller().offer())
+        assertFalse(genreMoodStore(app).decided)
+    }
+
+    @Test
+    fun notNowEndsTheOfferForGoodAndTheSettingsKeepIt() {
+        val first = controller()
+        assertNotNull(first.offer())
+        first.notNowGenreMood()
+        assertNull(first.state.value!!.genreMoodOffer)
+        assertTrue(genreMoodStore(app).decided)
+        assertFalse(genreMoodStore(app).hasConsent)
+        // a restart builds a new controller over the same preferences
+        assertNull(controller().offer())
+        assertEquals(
+            0,
+            WorkManager.getInstance(app)
+                .getWorkInfosForUniqueWork(ModelGroup.GENRE_MOOD.workName)
+                .get()
+                .size,
+        )
+    }
+
+    @Test
+    fun acceptingGivesTheConsentAndStartsTheGenreMoodDownloadOnly() {
+        val controller = controller()
+        assertNotNull(controller.offer())
+        controller.acceptGenreMood()
+        assertTrue(genreMoodStore(app).hasConsent)
+        assertFalse(modelStore(app).hasConsent)
+        assertNull(controller.state.value!!.genreMoodOffer)
+        val manager = WorkManager.getInstance(app)
+        assertEquals(
+            1,
+            manager.getWorkInfosForUniqueWork(ModelGroup.GENRE_MOOD.workName).get().size,
+        )
+        assertEquals(0, manager.getWorkInfosForUniqueWork(ModelDownloadScheduler.WORK).get().size)
+        assertNull(controller().offer())
+    }
+
+    @Test
+    fun aSetupThatAlreadyAskedLeavesNoOffer() {
+        genreMoodStore(app).decide()
+        assertNull(controller().offer())
+    }
+
+    @Test
+    fun theLyricsConsentIsNoAnswerAboutTheGenreMoodModels() {
+        modelStore(app).consent()
+        assertNotNull(controller().offer())
+    }
+
+    @Test
+    fun modelsThatAreOnThePhoneAreNotOffered() {
+        val dir = File(app.filesDir, "models").also { it.mkdirs() }
+        ModelGroup.GENRE_MOOD.manifest.files.forEach { File(dir, it.name).writeText("x") }
+        assertNull(controller().offer())
+    }
+
+    @Test
+    fun withoutSubgenreAndMoodOnTheBarThereIsNoOffer() {
+        val settings = settingsStore(app)
+        settings.setOnBar(ng.tshia.tiggidytaggidy.core.BarItem.SUBGENRE, false)
+        settings.setOnBar(ng.tshia.tiggidytaggidy.core.BarItem.MOOD, false)
+        assertNull(controller().offer())
+        settings.setOnBar(ng.tshia.tiggidytaggidy.core.BarItem.MOOD, true)
+        assertNotNull(controller().offer())
     }
 
     @Test

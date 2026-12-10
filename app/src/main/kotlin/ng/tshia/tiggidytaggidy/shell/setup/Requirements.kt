@@ -3,8 +3,9 @@ package ng.tshia.tiggidytaggidy.shell.setup
 import ng.tshia.tiggidytaggidy.library.GrantPath
 import ng.tshia.tiggidytaggidy.library.PermissionState
 import ng.tshia.tiggidytaggidy.library.Requirement
+import ng.tshia.tiggidytaggidy.models.ModelGroup
 
-/** The seven steps of the first setup, in order (SPEC-app-shell, *First start*). */
+/** The eight steps of the first setup, in order (SPEC-app-shell, *First start*). */
 enum class SetupStep(val requirement: Requirement?) {
     READ_MEDIA_AUDIO(Requirement.READ_MEDIA_AUDIO),
     ACCESS_MEDIA_LOCATION(Requirement.ACCESS_MEDIA_LOCATION),
@@ -17,8 +18,13 @@ enum class SetupStep(val requirement: Requirement?) {
     /** The battery setting "Unrestricted". */
     BATTERY(null),
 
-    /** The consent to the model download. */
+    /** The consent to the lyrics' model download. */
     MODELS(null),
+
+    /**
+     * The consent to the genre-and-mood model download, with its own licence (SPEC-genre-mood 10).
+     */
+    GENRE_MOOD_MODELS(null),
 }
 
 /** What the setup reads from the system; the one input of [stepStatuses]. */
@@ -37,6 +43,16 @@ data class SetupFacts(
     val modelBytesOnDisk: Long = 0L,
     /** Why the last download attempt failed; null when it did not. */
     val modelFailure: String? = null,
+    /** Every file of the genre-and-mood models is ready. */
+    val genreMoodReady: Boolean = false,
+    /** The user agreed to the genre-and-mood download (its own consent). */
+    val genreMoodConsented: Boolean = false,
+    /** The size of the genre-and-mood model files in bytes. */
+    val genreMoodBytes: Long = 0L,
+    /** The bytes of the genre-and-mood files already on the disk. */
+    val genreMoodOnDisk: Long = 0L,
+    /** Why the last genre-and-mood download attempt failed; null when it did not. */
+    val genreMoodFailure: String? = null,
 )
 
 /** What the button of a step does. The screen starts the dialog or opens the page. */
@@ -64,6 +80,8 @@ sealed interface Fix {
         val consented: Boolean,
         val onDisk: Long = 0L,
         val failure: String? = null,
+        /** The group of files this consent and download are for. */
+        val group: ModelGroup = ModelGroup.LYRICS,
     ) : Fix {
         /** Bytes have arrived and more are to come: what the download bar shows. */
         val underWay: Boolean
@@ -93,6 +111,7 @@ fun stepStatuses(facts: SetupFacts, refusals: (SetupStep) -> Int = { 0 }): List<
             when (step) {
                 SetupStep.BATTERY -> facts.batteryExempt
                 SetupStep.MODELS -> facts.modelsReady
+                SetupStep.GENRE_MOOD_MODELS -> facts.genreMoodReady
                 else -> facts.permissions.granted[requirement] == true
             }
         if (step == SetupStep.NETWORK && !facts.permissions.grapheneOs && met) {
@@ -108,6 +127,15 @@ fun stepStatuses(facts: SetupFacts, refusals: (SetupStep) -> Int = { 0 }): List<
                         facts.modelsConsented,
                         facts.modelBytesOnDisk,
                         facts.modelFailure,
+                    )
+                step == SetupStep.GENRE_MOOD_MODELS ->
+                    Fix.DownloadModels(
+                        facts.genreMoodBytes,
+                        wifiOnly = true,
+                        facts.genreMoodConsented,
+                        facts.genreMoodOnDisk,
+                        facts.genreMoodFailure,
+                        ModelGroup.GENRE_MOOD,
                     )
                 requirement == null -> Fix.AppSettings
                 requirement.grant == GrantPath.MANAGE_MEDIA_SETTINGS -> Fix.ManageMediaSettings

@@ -118,4 +118,9 @@ internal fun SetupStep.noticeText(waiting: Int, size: String): NoticeText =
                 stringResource(R.string.notice_models_title),
                 stringResource(R.string.notice_models_text, size),
             )
+        SetupStep.GENRE_MOOD_MODELS ->
+            NoticeText(
+                stringResource(R.string.list_genre_mood_title),
+                stringResource(R.string.list_genre_mood_text, size),
+            )
     }

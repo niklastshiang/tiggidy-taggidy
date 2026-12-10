@@ -93,6 +93,8 @@ fun SettingsScreen(
     onFix: (StepStatus) -> Unit,
     modifier: Modifier = Modifier,
     onDeleteUndo: () -> Unit = {},
+    onDownloadGenreMood: () -> Unit = {},
+    onDeleteGenreMood: () -> Unit = {},
     acoustId: AcoustIdActions = AcoustIdActions(),
     onLicences: () -> Unit = {},
     onCleanUp: () -> Unit = {},
@@ -190,6 +192,7 @@ fun SettingsScreen(
                 }
             }
         }
+        GenreMoodModels(state.genreMood, onDownloadGenreMood, onDeleteGenreMood)
         Section(R.string.settings_undo_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
         Card {
             Text(
@@ -525,10 +528,20 @@ private fun IntervalSlider(interval: CheckInterval, onChange: (CheckInterval) ->
     }
 }
 
+/**
+ * One model: its name, the size and where it stands, the bar while bytes arrive, and Download when
+ * [offersDownload]. With a [shape] it is a segmented row with its own surface, else a row inside a
+ * card.
+ */
 @Composable
-private fun ModelRowView(row: ModelRow, onDownload: () -> Unit) {
+internal fun ModelRowView(
+    row: ModelRow,
+    onDownload: () -> Unit,
+    offersDownload: Boolean = row.condition != ModelCondition.Ready,
+    shape: Shape? = null,
+) {
     val colors = MaterialTheme.colorScheme
-    Column {
+    Column(if (shape == null) Modifier else Modifier.background(colors.surfaceContainer, shape)) {
         Row(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -543,7 +556,7 @@ private fun ModelRowView(row: ModelRow, onDownload: () -> Unit) {
                     lineHeight = 16.sp,
                 )
             }
-            if (row.condition != ModelCondition.Ready) {
+            if (offersDownload) {
                 Button(
                     onClick = onDownload,
                     Modifier.heightIn(min = 48.dp),

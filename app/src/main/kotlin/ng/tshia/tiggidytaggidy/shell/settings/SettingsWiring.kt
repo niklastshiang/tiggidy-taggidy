@@ -18,6 +18,8 @@ import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.undoStore
 import ng.tshia.tiggidytaggidy.models.Manifest
 import ng.tshia.tiggidytaggidy.models.ModelDownloadScheduler
+import ng.tshia.tiggidytaggidy.models.ModelGroup
+import ng.tshia.tiggidytaggidy.models.genreMoodStore
 import ng.tshia.tiggidytaggidy.models.modelStore
 import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
 import ng.tshia.tiggidytaggidy.shell.setup.consentToModels
@@ -35,6 +37,7 @@ fun settingsController(
     val store = settingsStore(app)
     val intervals = checkIntervalStore(app)
     val models = modelStore(app)
+    val genreMood = genreMoodStore(app)
     val setup = setupStore(app)
     val steps = { stepStatuses(readSetupFacts(app), setup::refusals) }
     val undo = undoStore(app)
@@ -53,6 +56,8 @@ fun settingsController(
                 consented = models.hasConsent,
                 manifest = Manifest.PINNED,
                 steps = steps(),
+                genreMoodFiles = genreMood.state(),
+                genreMoodConsented = genreMood.hasConsent,
                 undoSteps = undoSteps.all().size,
                 undoBytes = undo.bytes(),
                 acoustId = linker?.let { keys.standing },
@@ -68,6 +73,16 @@ fun settingsController(
                     // The job first, so it cannot write a part file after the delete.
                     ModelDownloadScheduler(WorkManager.getInstance(app), models).cancel()
                     models.delete()
+                },
+                downloadGenreMood = { consentToModels(app, ModelGroup.GENRE_MOOD) },
+                deleteGenreMood = {
+                    ModelDownloadScheduler(
+                            WorkManager.getInstance(app),
+                            genreMood,
+                            ModelGroup.GENRE_MOOD,
+                        )
+                        .cancel()
+                    genreMood.delete()
                 },
                 deleteUndo = undo::clear,
                 linker = linker,

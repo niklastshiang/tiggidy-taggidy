@@ -196,6 +196,13 @@ genre-mood-7).
    service starts for these songs alone (plugged in, battery setting, MAEST ready), without lyrics or their models;
    the loop then aligns nothing. The battery notice counts a song once; with songs that wait for their genre it says
    "Battery setting needed to work on <n> songs" (only alignment: "to align").
+   As decided after its review (2026-12-10, Claude's choices, open for the owner): new songs before existing ones over
+   both kinds of work, so that a fresh download is not kept from its lyrics by a backlog of genres: the new songs to
+   hear, the new songs to align, the existing songs to hear, the existing songs to align, then the checks. The list
+   of songs to hear is read once per loop and its head checked again before it is heard. A song whose hearing
+   throws three times is failed as a whole, as with the tempo in the job (SPEC-pipeline: one count per song and
+   file). The core's hearing cannot be cancelled: Cancel and the time limit take effect after the song (about 20 s).
+   A MAEST file that keeps failing ends each loop's listening at its first song and is tried again by the next.
 10. **The models** are a group of their own beside the lyrics' models: their own consent with the size and the
     licence, their own progress, their own "Delete". The consent given for the lyrics' models does not cover them. After
     the update the list shows a notice that genre and mood need a download, as long as one of the two is on the bar
@@ -223,6 +230,12 @@ genre-mood-7).
 16. **The song view:** Genre and Mood show what the file says; below a genre the app wrote, "From MusicBrainz" or
     "Heard on this phone". The 30 moods (rule 6, from 2026-12-10; five before) are translated ("Fröhlich"; the German words proposed in `spikes/genre-mood/jamendo.py`, the owner's to change); any other word is shown as it is. All texts in English
     and German.
+    As decided after app-shell-60's review (2026-12-10, Claude's choices, open for the owner): the source line only
+    while the file holds what the app wrote (after an undo it goes); the reason for an empty genre also when the file
+    holds only a top category, with the file's value kept in the row; "Aggressive" and "Relaxed", the five moods' two
+    that are not among the 30, translated as the approved drawing shows ("Aggressiv", "Entspannt"); moods read with
+    or without spaces around ";" and in any case; "Needs the genre and mood models" keeps the filled pill, because
+    the app fills the mood once they are there.
 
 ### Changes to shipped modules (delta)
 

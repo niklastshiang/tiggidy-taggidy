@@ -21,10 +21,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import ng.tshia.tiggidytaggidy.library.PermissionState
 import ng.tshia.tiggidytaggidy.library.Requirement
+import ng.tshia.tiggidytaggidy.models.ModelGroup
 import ng.tshia.tiggidytaggidy.shell.index.ScanProgress
 import ng.tshia.tiggidytaggidy.shell.index.ScanResult
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -57,6 +59,7 @@ class SetupRouteTest {
     private val granted = mutableSetOf<Requirement>()
     private var batteryExempt = false
     private var consents = 0
+    private val groups = mutableListOf<ModelGroup>()
     private var consented = false
     private var modelsReady = false
     private var onDisk = 0L
@@ -94,9 +97,10 @@ class SetupRouteTest {
             },
             store = SetupStore(prefs),
             scan = scan,
-            giveConsent = {
+            giveConsent = { group ->
                 consents++
-                consented = true
+                groups += group
+                if (group == ModelGroup.LYRICS) consented = true
             },
         )
     }
@@ -164,6 +168,17 @@ class SetupRouteTest {
         compose.onNodeWithText("Get the lyrics models").assertExists()
         compose.onNodeWithText("Download").performClick()
         assertEquals(1, consents)
+    }
+
+    @Test
+    fun theGenreMoodStepIsTheLastAndRecordsItsOwnConsent() {
+        show()
+        repeat(7) { compose.onNodeWithText("Skip").performClick() }
+        compose.onNodeWithText("Get the genre and mood models").assertExists()
+        compose.onNodeWithText("Step 8 of 8").assertExists()
+        compose.onNodeWithText("Download").performClick()
+        assertEquals(listOf(ModelGroup.GENRE_MOOD), groups)
+        assertFalse(consented)
     }
 
     @Test
@@ -257,7 +272,7 @@ class SetupRouteTest {
     @Test
     fun afterTheLastStepTheScanShowsItsProgressAndThenTheSetupIsDone() {
         show()
-        repeat(7) { compose.onNodeWithText(if (it == 0) "Skip" else "Skip").performClick() }
+        repeat(SetupStep.entries.size) { compose.onNodeWithText("Skip").performClick() }
         assertTrue(scan.started)
         compose.onNodeWithText("312").assertExists()
         compose.onNodeWithText("of 724").assertExists()

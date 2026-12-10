@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import ng.tshia.tiggidytaggidy.library.PermissionState
 import ng.tshia.tiggidytaggidy.library.Requirement
+import ng.tshia.tiggidytaggidy.models.ModelGroup
 import ng.tshia.tiggidytaggidy.shell.parts.DOWNLOAD_BAR
 import ng.tshia.tiggidytaggidy.shell.parts.DownloadShare
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
@@ -37,6 +38,7 @@ internal fun stepState(
             modelsReady = false,
             modelsConsented = consented,
             modelBytes = 441_000_000L,
+            genreMoodBytes = 112_922_657L,
         )
     val statuses =
         stepStatuses(facts)
@@ -65,8 +67,8 @@ class SetupStepScreenTest {
     @Test
     fun aStepWithoutHintShowsItsTextsTheStateAndTheTwoButtons() {
         show(stepState(SetupStep.READ_MEDIA_AUDIO))
-        compose.onNodeWithText("Step 1 of 7").assertExists()
-        compose.onNodeWithContentDescription("Step 1 of 7").assertExists()
+        compose.onNodeWithText("Step 1 of 8").assertExists()
+        compose.onNodeWithContentDescription("Step 1 of 8").assertExists()
         compose.onNodeWithText("Find your songs").assertExists()
         compose.onNodeWithText("Tiggidy Taggidy reads the songs", substring = true).assertExists()
         compose.onNodeWithText("Not allowed yet").assertExists()
@@ -78,7 +80,7 @@ class SetupStepScreenTest {
     @Test
     fun theMediaLocationStepAlwaysShowsItsHintCard() {
         show(stepState(SetupStep.ACCESS_MEDIA_LOCATION))
-        compose.onNodeWithText("Step 2 of 7").assertExists()
+        compose.onNodeWithText("Step 2 of 8").assertExists()
         compose.onNodeWithText("WHAT ANDROID SHOWS").assertExists()
         compose.onNodeWithText("Photos and videos", substring = true).assertExists()
         compose.onNodeWithText("Choose “Allow all” there.", substring = true).assertExists()
@@ -121,7 +123,7 @@ class SetupStepScreenTest {
         show(stepState(SetupStep.BATTERY))
         compose.onNodeWithText("Battery: Optimised").assertExists()
         compose.onNodeWithText("Set to Unrestricted").assertExists()
-        compose.onNodeWithText("Step 6 of 7").assertExists()
+        compose.onNodeWithText("Step 6 of 8").assertExists()
     }
 
     @Test
@@ -150,6 +152,61 @@ class SetupStepScreenTest {
         show(stepState(SetupStep.MODELS))
         compose.onNodeWithText(LICENCES).assertExists()
         compose.onNodeWithText("MMS: CC BY-NC 4.0", substring = true).assertExists()
+    }
+
+    @Test
+    fun theGenreMoodStepSaysWhatItDownloadsItsSizeAndItsLicences() {
+        show(stepState(SetupStep.GENRE_MOOD_MODELS))
+        val size = Formatter.formatShortFileSize(RuntimeEnvironment.getApplication(), 112_922_657L)
+        compose.onNodeWithText("Step 8 of 8").assertExists()
+        compose.onNodeWithText("Get the genre and mood models").assertExists()
+        compose
+            .onNodeWithText(
+                "To hear genre and mood on the phone itself, the app downloads three models once: " +
+                    "$size, only on a network without a data limit (usually Wi-Fi).",
+            )
+            .assertExists()
+        compose
+            .onNodeWithText(
+                "By the Music Technology Group, Barcelona; free for non-commercial use " +
+                    "(CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).",
+            )
+            .assertExists()
+        compose.onNodeWithText("Not downloaded").assertExists()
+        compose.onNodeWithText("Skip").assertExists()
+        compose.onNodeWithText("Download").assertExists()
+        compose.onAllNodesWithText("MMS", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun theGenreMoodStepIsGerman() {
+        show(stepState(SetupStep.GENRE_MOOD_MODELS))
+        compose.onNodeWithText("Schritt 8 von 8").assertExists()
+        compose.onNodeWithText("Modelle für Genre und Stimmung").assertExists()
+        compose
+            .onNodeWithText("lädt die App einmal drei Modelle: ", substring = true)
+            .assertExists()
+        compose
+            .onNodeWithText(
+                "Von der Music Technology Group, Barcelona; frei für nicht-kommerzielle Nutzung " +
+                    "(CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).",
+            )
+            .assertExists()
+        compose.onNodeWithText("Nicht geladen").assertExists()
+        compose.onNodeWithText("Überspringen").assertExists()
+        compose.onNodeWithText("Laden").assertExists()
+    }
+
+    @Test
+    fun theGenreMoodStepHandsOverItsOwnFix() {
+        val state = stepState(SetupStep.GENRE_MOOD_MODELS)
+        show(state)
+        compose.onNodeWithText("Download").performClick()
+        assertEquals(
+            listOf(Fix.DownloadModels(112_922_657L, true, false, group = ModelGroup.GENRE_MOOD)),
+            fixes,
+        )
     }
 
     @Test
@@ -272,7 +329,7 @@ class SetupStepScreenTest {
     fun theCountFollowsTheStepsThatApply() {
         val steps = SetupStep.entries - SetupStep.NETWORK
         show(stepState(SetupStep.BATTERY, steps = steps))
-        compose.onNodeWithText("Step 5 of 6").assertExists()
+        compose.onNodeWithText("Step 5 of 7").assertExists()
     }
 
     @Test
@@ -303,7 +360,7 @@ class SetupStepScreenTest {
     @Config(qualifiers = "de")
     fun theTextsAreGermanWithTheGermanLocale() {
         show(stepState(SetupStep.READ_MEDIA_AUDIO))
-        compose.onNodeWithText("Schritt 1 von 7").assertExists()
+        compose.onNodeWithText("Schritt 1 von 8").assertExists()
         compose.onNodeWithText("Finde deine Songs").assertExists()
         compose.onNodeWithText("Noch nicht erlaubt").assertExists()
         compose.onNodeWithText("Überspringen").assertExists()

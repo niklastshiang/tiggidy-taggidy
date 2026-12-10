@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.setup
 
 import android.content.Intent
 import android.provider.Settings
+import ng.tshia.tiggidytaggidy.models.ModelGroup
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -11,9 +12,9 @@ import org.robolectric.RobolectricTestRunner
 class FixLauncherTest {
     private val permissions = mutableListOf<String>()
     private val pages = mutableListOf<Intent>()
-    private var consents = 0
+    private val consents = mutableListOf<ModelGroup>()
     private val launcher =
-        FixLauncher("ng.example.app", permissions::add, pages::add, { consents++ })
+        FixLauncher("ng.example.app", permissions::add, pages::add, consents::add)
 
     @Test
     fun aRuntimePermissionIsAskedForInTheSystemDialog() {
@@ -39,7 +40,20 @@ class FixLauncherTest {
     @Test
     fun theDownloadFixRecordsTheConsent() {
         launcher.launch(Fix.DownloadModels(441_000_000L, wifiOnly = true, consented = false))
-        assertEquals(1, consents)
+        assertEquals(listOf(ModelGroup.LYRICS), consents)
         assertEquals(0, permissions.size + pages.size)
+    }
+
+    @Test
+    fun theGenreMoodFixRecordsTheConsentOfItsOwnGroup() {
+        launcher.launch(
+            Fix.DownloadModels(
+                113_000_000L,
+                wifiOnly = true,
+                consented = false,
+                group = ModelGroup.GENRE_MOOD,
+            ),
+        )
+        assertEquals(listOf(ModelGroup.GENRE_MOOD), consents)
     }
 }

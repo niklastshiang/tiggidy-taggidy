@@ -26,6 +26,10 @@ class SettingsActions(
     val download: () -> Unit,
     /** Cancels the download job, deletes every model file and takes the consent back. */
     val deleteModels: () -> Unit,
+    /** Records the genre-and-mood consent and schedules their download (its own job). */
+    val downloadGenreMood: () -> Unit = {},
+    /** Cancels the genre-and-mood job, deletes their files and takes their consent back. */
+    val deleteGenreMood: () -> Unit = {},
     /** Deletes every undo step and its part: nothing can be taken back afterwards. */
     val deleteUndo: () -> Unit = {},
     /** Connects the owner's AcoustID key; null in a build without the app's key. */
@@ -153,6 +157,22 @@ class SettingsController(
     fun deleteModels() {
         scope.launch {
             withContext(io) { actions.deleteModels() }
+            reload()
+        }
+    }
+
+    /** Download was pressed in the section "Genre and mood models" (and the consent given). */
+    fun downloadGenreMood() {
+        scope.launch {
+            withContext(io) { actions.downloadGenreMood() }
+            reload()
+        }
+    }
+
+    /** Delete was pressed in the section "Genre and mood models": the lyrics' models stay. */
+    fun deleteGenreMood() {
+        scope.launch {
+            withContext(io) { actions.deleteGenreMood() }
             reload()
         }
     }

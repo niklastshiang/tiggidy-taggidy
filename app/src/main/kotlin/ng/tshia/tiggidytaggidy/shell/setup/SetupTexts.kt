@@ -104,6 +104,18 @@ internal val SetupStep.texts: StepTexts
                     R.drawable.ic_setup_models,
                     R.string.models_licences,
                 )
+            SetupStep.GENRE_MOOD_MODELS ->
+                StepTexts(
+                    R.string.setup_genre_mood_title,
+                    R.string.setup_genre_mood_text,
+                    R.string.setup_models_action,
+                    R.string.setup_models_state_off,
+                    R.string.setup_models_state_on,
+                    null,
+                    null,
+                    R.drawable.ic_setup_genre_mood,
+                    R.string.setup_genre_mood_licence,
+                )
         }
 
 /**

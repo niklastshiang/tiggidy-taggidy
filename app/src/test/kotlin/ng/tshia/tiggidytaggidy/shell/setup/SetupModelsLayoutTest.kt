@@ -27,10 +27,14 @@ import org.robolectric.annotation.GraphicsMode
 class SetupModelsLayoutTest {
     @get:Rule val compose = createComposeRule()
 
-    private fun assertLicencesFit(licences: String, stateLine: String) {
+    private fun assertLicencesFit(
+        licences: String,
+        stateLine: String,
+        step: SetupStep = SetupStep.MODELS,
+    ) {
         compose.setContent {
             TiggidyTheme(darkTheme = false) {
-                SetupStepScreen(stepState(SetupStep.MODELS), onFix = {}, onAdvance = {})
+                SetupStepScreen(stepState(step), onFix = {}, onAdvance = {})
             }
         }
         val node = compose.onNodeWithText(licences, useUnmergedTree = true)
@@ -66,6 +70,27 @@ class SetupModelsLayoutTest {
             "MMS: CC BY-NC 4.0, nicht kommerziell. htdemucs: Code MIT, Gewichte ungeklärt, " +
                 "möglicherweise nicht kommerziell.",
             "Nicht geladen",
+        )
+    }
+
+    @Test
+    fun theEnglishGenreMoodLicencesShowWholeAboveTheStateLine() {
+        assertLicencesFit(
+            "By the Music Technology Group, Barcelona; free for non-commercial use " +
+                "(CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).",
+            "Not downloaded",
+            SetupStep.GENRE_MOOD_MODELS,
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h915dp-xhdpi")
+    fun theGermanGenreMoodLicencesShowWholeAboveTheStateLine() {
+        assertLicencesFit(
+            "Von der Music Technology Group, Barcelona; frei für nicht-kommerzielle Nutzung " +
+                "(CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).",
+            "Nicht geladen",
+            SetupStep.GENRE_MOOD_MODELS,
         )
     }
 }

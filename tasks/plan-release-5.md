@@ -422,7 +422,14 @@ built in.
       The outlined pill for "Needs the models" is open for the owner. Not yet seen on the phone or the emulator.
 - [ ] app-shell-61: the genre-mood models in the setup and the settings, the notice after the update and its "Not
       now" (10). Size: M
+      Built on 2026-12-10 by a subagent, the diff read by Claude, with the in-app half of app-shell-62 (the licences
+      screen). "Decided" is kept once per group in the models' preferences: consent, "Not now" or Skip; Delete
+      leaves it. Not as drawn: the consent is a dialog, not a sheet (the sheet is experimental); "five moods" is now
+      "EffNet and the mood model"; Download buttons on the rows. Not yet seen on the phone or the emulator.
 - [ ] app-shell-62: README and the app's licences: the models, their authors and their licences. Size: S
+      2026-12-10: the README by Claude (what the app writes, the setup, the downloads, the models with authors and
+      licences, what leaves the phone); the licences screen with app-shell-61. The mood head's own paper is not named:
+      the MTG's page is read again on the day of the release (decision 1).
 
 ### Checkpoint: Complete
 - [ ] Real files (CLAUDE.md, "Files from elsewhere"): names, genre, mood and the untimed lines written and taken back

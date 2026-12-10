@@ -570,6 +570,51 @@ class ModelStoreTest {
     }
 
     @Test
+    fun aGroupIsDecidedByItsConsentOrByNotNowAndNeitherIsTakenBackByDelete() {
+        val prefsOfApp = context.getSharedPreferences("models", Context.MODE_PRIVATE)
+        prefsOfApp.edit().clear().commit()
+        try {
+            val genreMood = genreMoodStore(context)
+            val lyrics = modelStore(context)
+            assertFalse(genreMood.decided)
+            genreMood.decide()
+            assertTrue(genreMood.decided)
+            assertFalse(genreMood.hasConsent)
+            assertFalse(lyrics.decided)
+
+            prefsOfApp.edit().clear().commit()
+            genreMood.consent()
+            assertTrue(genreMood.decided)
+            assertFalse(lyrics.decided)
+
+            genreMood.delete()
+            assertFalse(genreMood.hasConsent)
+            assertTrue(genreMood.decided)
+            assertEquals("decided.genre-mood", ModelGroup.GENRE_MOOD.decidedKey)
+        } finally {
+            prefsOfApp.edit().clear().commit()
+        }
+    }
+
+    @Test
+    fun theOfferIsOpenUntilTheGroupIsDecidedOrAllItsFilesAreThere() {
+        val s = store()
+        assertTrue(s.offerOpen())
+        File(dir, "big.onnx.part").also { dir.mkdirs() }.writeBytes(ByteArray(3))
+        assertTrue(s.offerOpen())
+        s.decide()
+        assertFalse(s.offerOpen())
+
+        File(dir, "big.onnx.part").delete()
+        prefs.edit().clear().commit()
+        s.consent()
+        s.download(FakeSource(data))
+        assertTrue(s.state().values.all { it == FileState.Ready })
+        prefs.edit().clear().commit()
+        assertFalse(s.offerOpen())
+    }
+
+    @Test
     fun groupsAreFoundByTheirId() {
         assertEquals(ModelGroup.LYRICS, ModelGroup.byId("lyrics"))
         assertEquals(ModelGroup.GENRE_MOOD, ModelGroup.byId("genre-mood"))

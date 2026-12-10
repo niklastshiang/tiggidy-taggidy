@@ -18,6 +18,7 @@ import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.undoStore
 import ng.tshia.tiggidytaggidy.models.Manifest
 import ng.tshia.tiggidytaggidy.models.ModelDownloadScheduler
+import ng.tshia.tiggidytaggidy.models.genreMoodStore
 import ng.tshia.tiggidytaggidy.models.modelStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -131,6 +132,67 @@ class SettingsWiringTest {
         assertFalse(File(dir, "htdemucs.onnx").exists())
         val after = controller.state.value!!.models.single { it.group == ModelGroup.SEPARATION }
         assertEquals(ModelCondition.Missing, after.condition)
+    }
+
+    @Test
+    fun theGenreMoodSectionIsListedWithItsOwnConsentAndJob() {
+        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        val controller = controller()
+        controller.reload()
+        assertEquals(
+            listOf(ModelGroup.MOOD, ModelGroup.GENRE),
+            controller.state.value!!.genreMood.rows.map { it.group },
+        )
+        assertFalse(controller.state.value!!.genreMood.consented)
+
+        controller.downloadGenreMood()
+        assertTrue(genreMoodStore(app).hasConsent)
+        assertFalse(modelStore(app).hasConsent)
+        assertTrue(controller.state.value!!.genreMood.consented)
+        assertFalse(controller.state.value!!.modelsConsented)
+        val manager = WorkManager.getInstance(app)
+        assertTrue(
+            manager
+                .getWorkInfosForUniqueWork(
+                    ng.tshia.tiggidytaggidy.models.ModelGroup.GENRE_MOOD.workName,
+                )
+                .get()
+                .any { !it.state.isFinished },
+        )
+        assertEquals(0, manager.getWorkInfosForUniqueWork(ModelDownloadScheduler.WORK).get().size)
+    }
+
+    @Test
+    fun deletingTheGenreMoodModelsLeavesTheLyricsModelsAndTheDecisionStays() {
+        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        val dir = File(app.filesDir, "models").also { it.mkdirs() }
+        File(dir, "htdemucs.onnx").writeText("x")
+        File(dir, "discogs-maest-30s-pw-73e-ts-quantized.onnx").writeText("y")
+        modelStore(app).consent()
+        val controller = controller()
+        controller.downloadGenreMood()
+        controller.reload()
+        assertTrue(controller.state.value!!.genreMood.onDisk)
+
+        controller.deleteGenreMood()
+
+        assertFalse(File(dir, "discogs-maest-30s-pw-73e-ts-quantized.onnx").exists())
+        assertTrue(File(dir, "htdemucs.onnx").exists())
+        assertTrue(modelStore(app).hasConsent)
+        assertFalse(genreMoodStore(app).hasConsent)
+        assertTrue(genreMoodStore(app).decided)
+        val after = controller.state.value!!
+        assertFalse(after.genreMood.consented)
+        assertFalse(after.genreMood.onDisk)
+        assertTrue(after.modelsConsented)
+        assertTrue(after.modelsOnDisk)
+        val work =
+            WorkManager.getInstance(app)
+                .getWorkInfosForUniqueWork(
+                    ng.tshia.tiggidytaggidy.models.ModelGroup.GENRE_MOOD.workName,
+                )
+                .get()
+        assertTrue(work.all { it.state == androidx.work.WorkInfo.State.CANCELLED })
     }
 
     @Test

@@ -52,7 +52,10 @@ fun SettingsRoute(
     val state by controller.state.collectAsState()
     val downloading =
         state?.let {
-            it.modelsConsented && it.models.any { row -> row.condition != ModelCondition.Ready }
+            (it.modelsConsented &&
+                it.models.any { row -> row.condition != ModelCondition.Ready }) ||
+                (it.genreMood.consented &&
+                    it.genreMood.rows.any { row -> row.condition != ModelCondition.Ready })
         } == true
     FollowWhile(onTop && downloading) { controller.reload() }
     val waiting = state?.acoustId?.standing is KeyStanding.Waiting
@@ -76,6 +79,8 @@ fun SettingsRoute(
             onDownload = controller::download,
             onDeleteModels = controller::deleteModels,
             onDeleteUndo = controller::deleteUndo,
+            onDownloadGenreMood = controller::downloadGenreMood,
+            onDeleteGenreMood = controller::deleteGenreMood,
             onFix = { status -> controller.fix(status, launcher::launch) },
             modifier = modifier,
             acoustId =

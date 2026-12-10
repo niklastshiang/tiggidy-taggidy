@@ -114,6 +114,11 @@ data class ListState(
     val wrongNames: Int = 0,
     /** Those songs, newest first, while the line's filter is on; null: the list as usual. */
     val wrongNamed: List<SongRow>? = null,
+    /**
+     * The size of the genre-and-mood models in bytes while the list offers them (after the update,
+     * rule 10 of SPEC-genre-mood); null: nothing is offered.
+     */
+    val genreMoodOffer: Long? = null,
 ) {
     /** The order the list is in. */
     val order: ListOrder

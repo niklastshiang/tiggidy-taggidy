@@ -157,6 +157,113 @@ class SettingsStateTest {
         assertEquals(10L, models.single().bytes)
     }
 
+    private val genreMood = Manifest.GENRE_MOOD
+    private val effnet = genreMood.files.first { it.name.startsWith("discogs-effnet") }
+    private val head = genreMood.files.first { it.name.startsWith("mtg_jamendo") }
+    private val maest = genreMood.files.first { it.name.startsWith("discogs-maest") }
+    private val mood = effnet.size + head.size
+
+    private fun genreMoodInput(
+        states: Map<String, FileState> = emptyMap(),
+        consented: Boolean = false,
+    ) =
+        SettingsInput(
+            SettingsSnapshot(),
+            CheckInterval.HOUR_1,
+            emptyMap(),
+            false,
+            manifest,
+            emptyList(),
+            genreMoodFiles = states,
+            genreMoodConsented = consented,
+        )
+
+    @Test
+    fun theGenreMoodSectionListsTheMoodModelsAndMaestWithTheirSizes() {
+        val section = buildSettingsState(genreMoodInput()).genreMood
+        assertEquals(listOf(ModelGroup.MOOD, ModelGroup.GENRE), section.rows.map { it.group })
+        assertEquals(listOf(mood, maest.size), section.rows.map { it.bytes })
+        assertEquals(genreMood.totalSize, section.bytes)
+        assertEquals(false, section.consented)
+        assertEquals(false, section.onDisk)
+        assertEquals(
+            listOf(ModelCondition.Missing, ModelCondition.Missing),
+            section.rows.map { it.condition },
+        )
+    }
+
+    @Test
+    fun theGenreMoodSectionHasItsOwnConsentAndConditions() {
+        val agreed = buildSettingsState(genreMoodInput(consented = true)).genreMood
+        assertEquals(true, agreed.consented)
+        assertEquals(
+            listOf(ModelCondition.Waiting, ModelCondition.Waiting),
+            agreed.rows.map { it.condition },
+        )
+        // the lyrics' consent is not the genre-and-mood consent, and the other way round
+        val lyricsOnly = buildSettingsState(input(consented = true))
+        assertEquals(false, lyricsOnly.genreMood.consented)
+        assertEquals(true, lyricsOnly.modelsConsented)
+        val genreMoodOnly = buildSettingsState(genreMoodInput(consented = true))
+        assertEquals(false, genreMoodOnly.modelsConsented)
+        assertEquals(
+            listOf(ModelCondition.Missing, ModelCondition.Missing),
+            genreMoodOnly.models.map { it.condition },
+        )
+    }
+
+    @Test
+    fun theGenreMoodRowsAreReadyPartialOrFailedByTheirFiles() {
+        val state =
+            buildSettingsState(
+                genreMoodInput(
+                    mapOf(
+                        effnet.name to FileState.Ready,
+                        head.name to FileState.Ready,
+                        maest.name to FileState.Partial(40_000_000),
+                    ),
+                    consented = true,
+                ),
+            )
+        assertEquals(
+            listOf(ModelCondition.Ready, ModelCondition.Partial(40_000_000, maest.size)),
+            state.genreMood.rows.map { it.condition },
+        )
+        assertEquals(true, state.genreMood.onDisk)
+
+        val failed =
+            buildSettingsState(
+                genreMoodInput(
+                    mapOf(
+                        effnet.name to FileState.Partial(10),
+                        maest.name to FileState.Failed("HTTP 503"),
+                    ),
+                ),
+            )
+        assertEquals(
+            listOf(ModelCondition.Partial(10, mood), ModelCondition.Failed("HTTP 503")),
+            failed.genreMood.rows.map { it.condition },
+        )
+    }
+
+    @Test
+    fun theGenreMoodFilesDoNotTouchTheLyricsRowsOrTheirDeleteButton() {
+        val state =
+            buildSettingsState(
+                genreMoodInput(genreMood.files.associate { it.name to FileState.Ready }),
+            )
+        assertEquals(false, state.modelsOnDisk)
+        assertEquals(
+            listOf(ModelGroup.ALIGNER, ModelGroup.SEPARATION),
+            state.models.map { it.group },
+        )
+        assertEquals(
+            listOf(ModelCondition.Ready, ModelCondition.Ready),
+            state.genreMood.rows.map { it.condition },
+        )
+        assertEquals(true, state.genreMood.onDisk)
+    }
+
     @Test
     fun theRequirementsLeaveOutTheModelsStep() {
         val steps =
@@ -164,6 +271,16 @@ class SettingsStateTest {
                 StepStatus(SetupStep.READ_MEDIA_AUDIO, true, Fix.AppSettings),
                 StepStatus(SetupStep.BATTERY, false, Fix.AppSettings),
                 StepStatus(SetupStep.MODELS, false, Fix.DownloadModels(1, true, false)),
+                StepStatus(
+                    SetupStep.GENRE_MOOD_MODELS,
+                    false,
+                    Fix.DownloadModels(
+                        1,
+                        true,
+                        false,
+                        group = ng.tshia.tiggidytaggidy.models.ModelGroup.GENRE_MOOD,
+                    ),
+                ),
             )
         val state = buildSettingsState(input(steps = steps))
         assertEquals(

@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.shell.setup
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import ng.tshia.tiggidytaggidy.models.ModelGroup
 import ng.tshia.tiggidytaggidy.shell.index.IndexScan
 import ng.tshia.tiggidytaggidy.shell.index.ScanProgress
 import ng.tshia.tiggidytaggidy.shell.index.ScanResult
@@ -57,7 +58,8 @@ class SetupFlow(
     private val facts: () -> SetupFacts,
     private val store: SetupStore,
     private val scan: FirstScan,
-    private val giveConsent: () -> Unit,
+    private val skipGenreMood: () -> Unit = {},
+    private val giveConsent: (ModelGroup) -> Unit,
 ) {
     private var step = SetupStep.entries.first()
     private val state =
@@ -85,6 +87,8 @@ class SetupFlow(
     suspend fun advance(): ScanResult? {
         if (state.value !is SetupState.AtStep) return null
         val here = atStep()
+        // Skipping the genre-and-mood step is an answer: the list does not ask again (rule 10).
+        if (here.current.step == SetupStep.GENRE_MOOD_MODELS && !here.current.met) skipGenreMood()
         val next = here.statuses.getOrNull(here.index + 1)
         if (next != null) {
             step = next.step
@@ -111,9 +115,9 @@ class SetupFlow(
         reread()
     }
 
-    /** The user agreed to the model download. */
-    fun consent() {
-        giveConsent()
+    /** The user agreed to the download of [group]'s models; the other group has its own consent. */
+    fun consent(group: ModelGroup) {
+        giveConsent(group)
         reread()
     }
 

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
@@ -77,6 +78,73 @@ class LicencesScreenTest {
         assertEquals(listOf(APP_LICENCE), opened)
         compose.onNodeWithContentDescription("Back").performClick()
         assertEquals(1, backs)
+    }
+
+    private fun assertWhole(text: String) {
+        scrollTo(text)
+        val node = compose.onNodeWithText(text, useUnmergedTree = true)
+        val results = mutableListOf<TextLayoutResult>()
+        val _ =
+            node.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!(results)
+        val layout = results.single()
+        assertEquals(text.length, layout.layoutInput.text.length)
+        assertTrue("\"$text\" is ellipsised", !layout.isLineEllipsized(layout.lineCount - 1))
+        assertTrue(node.getBoundsInRoot().right <= 412.dp)
+    }
+
+    @Test
+    fun theGenreMoodModelsAreNamedWithTheirAuthorsLicencesAndSources() {
+        list()
+        scrollTo("Genre and mood models")
+        compose.onNodeWithText("Genre and mood models").assertExists()
+        compose
+            .onNodeWithText(
+                "Not part of the app; downloaded when you agree, unchanged, from " +
+                    "github.com/niklastshiang/models and checked against their SHA-256.",
+            )
+            .assertExists()
+        for (name in listOf("EffNet", "MTG-Jamendo mood head", "MAEST")) {
+            scrollTo(name)
+            compose.onNodeWithText(name).assertHasNoClickAction()
+        }
+        assertWhole(
+            "CC BY-NC-ND 4.0, non-commercial · Music Technology Group, Universitat Pompeu Fabra · " +
+                "Alonso-Jiménez, Serra, Bogdanov: “Music Representation Learning Based on " +
+                "Editorial Metadata from Discogs”, ISMIR 2022",
+        )
+        assertWhole(
+            "CC BY-NC-ND 4.0, non-commercial · Music Technology Group, Universitat Pompeu Fabra · " +
+                "the MTG-Jamendo mood and theme head on EffNet",
+        )
+        assertWhole(
+            "CC BY-NC-SA 4.0, non-commercial · Music Technology Group, Universitat Pompeu Fabra · " +
+                "quantised and converted to ONNX by Xenova, not by the authors · " +
+                "Alonso-Jiménez, Serra, Bogdanov: “Efficient Supervised Training of Audio " +
+                "Transformers for Music Representation Learning”, ISMIR 2023",
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h915dp-xhdpi")
+    fun theGenreMoodModelsAreNamedInGerman() {
+        list()
+        scrollTo("Modelle für Genre und Stimmung")
+        compose.onNodeWithText("Modelle für Genre und Stimmung").assertExists()
+        assertWhole(
+            "CC BY-NC-ND 4.0, nicht kommerziell · Music Technology Group, Universitat Pompeu " +
+                "Fabra · Alonso-Jiménez, Serra, Bogdanov: „Music Representation Learning Based " +
+                "on Editorial Metadata from Discogs“, ISMIR 2022",
+        )
+        assertWhole(
+            "CC BY-NC-ND 4.0, nicht kommerziell · Music Technology Group, Universitat Pompeu " +
+                "Fabra · der MTG-Jamendo-Kopf für Stimmung und Thema auf EffNet",
+        )
+        assertWhole(
+            "CC BY-NC-SA 4.0, nicht kommerziell · Music Technology Group, Universitat Pompeu " +
+                "Fabra · quantisiert und nach ONNX umgewandelt von Xenova, nicht von den Autoren " +
+                "· Alonso-Jiménez, Serra, Bogdanov: „Efficient Supervised Training of Audio " +
+                "Transformers for Music Representation Learning“, ISMIR 2023",
+        )
     }
 
     @Test

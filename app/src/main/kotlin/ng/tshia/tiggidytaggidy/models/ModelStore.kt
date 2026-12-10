@@ -73,6 +73,10 @@ enum class ModelGroup(
         "models-download-genre-mood",
     );
 
+    /** Where the store keeps that the user decided about this group (see [ModelStore.decided]). */
+    val decidedKey: String
+        get() = "decided.$id"
+
     companion object {
         /** The group with [id], or null. */
         fun byId(id: String): ModelGroup? = entries.firstOrNull { it.id == id }
@@ -89,16 +93,37 @@ class ModelStore(
     private val prefs: SharedPreferences,
     private val manifest: Manifest = Manifest.PINNED,
     private val consentKey: String = ModelGroup.LYRICS.consentKey,
+    private val decidedKey: String = ModelGroup.LYRICS.decidedKey,
 ) {
     /** Whether the user agreed to the download. */
     val hasConsent: Boolean
         get() = prefs.getBoolean(consentKey, false)
 
-    /** Records the user's consent. */
-    fun consent() = prefs.edit { putBoolean(consentKey, true) }
+    /**
+     * Whether the user answered the offer of this group: by consent, or by "Not now" or Skip
+     * ([decide]). Unlike the consent it stays when the files are deleted, so a deleted group is not
+     * offered again unasked (SPEC-genre-mood 10).
+     */
+    val decided: Boolean
+        get() = prefs.getBoolean(decidedKey, false)
+
+    /** Records the user's consent, which is an answer too. */
+    fun consent() = prefs.edit {
+        putBoolean(consentKey, true)
+        putBoolean(decidedKey, true)
+    }
+
+    /** Records that the user answered the offer without consent: "Not now", or Skip. */
+    fun decide() = prefs.edit { putBoolean(decidedKey, true) }
 
     /** The state of each manifest file, from the disk and the last recorded failure. */
     fun state(): Map<String, FileState> = manifest.files.associate { it.name to stateOf(it) }
+
+    /**
+     * Whether the list still offers this group: its files are not all on the phone and the user has
+     * not answered ([decided]). The one place the notice after the update reads.
+     */
+    fun offerOpen(): Boolean = !decided && state().values.any { it != FileState.Ready }
 
     /** The path of [name] when it is [FileState.Ready], else null. */
     fun readyPath(name: String): File? {
@@ -254,6 +279,7 @@ fun modelStore(context: Context, group: ModelGroup) =
         context.getSharedPreferences("models", Context.MODE_PRIVATE),
         group.manifest,
         group.consentKey,
+        group.decidedKey,
     )
 
 /** The store of the lyrics' models. */

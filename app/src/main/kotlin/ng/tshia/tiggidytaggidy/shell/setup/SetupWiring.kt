@@ -14,6 +14,8 @@ import ng.tshia.tiggidytaggidy.library.WorkBudget
 import ng.tshia.tiggidytaggidy.library.readPermissionState
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.models.ModelDownloadScheduler
+import ng.tshia.tiggidytaggidy.models.ModelGroup
+import ng.tshia.tiggidytaggidy.models.genreMoodStore
 import ng.tshia.tiggidytaggidy.models.modelStore
 import ng.tshia.tiggidytaggidy.shell.index.IndexScan
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
@@ -51,17 +53,18 @@ fun setupFlow(context: Context): SetupFlow {
         facts = { readSetupFacts(app) },
         store = setupStore(app),
         scan = firstScan(app),
-        giveConsent = { consentToModels(app) },
+        giveConsent = { consentToModels(app, it) },
+        skipGenreMood = { genreMoodStore(app).decide() },
     )
 }
 
 /**
- * The user's consent to the model download: keeps it and schedules the download (on an unmetered
- * network).
+ * The user's consent to the download of [group]'s models: keeps it and schedules the download (on
+ * an unmetered network). The consent of the other group is not touched and does not cover this one.
  */
-fun consentToModels(context: Context) {
+fun consentToModels(context: Context, group: ModelGroup = ModelGroup.LYRICS) {
     val app = context.applicationContext
-    val models = modelStore(app)
+    val models = modelStore(app, group)
     models.consent()
-    ModelDownloadScheduler(WorkManager.getInstance(app), models).enqueue()
+    ModelDownloadScheduler(WorkManager.getInstance(app), models, group).enqueue()
 }

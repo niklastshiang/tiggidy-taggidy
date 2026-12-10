@@ -61,6 +61,7 @@ class ListStateBuilderTest {
         folded: Boolean = false,
         toCheck: Int = 0,
         storageShort: Boolean = false,
+        genreMoodOpen: Boolean = false,
     ) =
         ListInput(
             songs,
@@ -72,6 +73,7 @@ class ListStateBuilderTest {
             folded,
             toCheck,
             storageShort,
+            genreMoodOpen = genreMoodOpen,
         )
 
     private fun build(songs: List<IndexedSong>, onlyMissing: Boolean = false) =
@@ -396,6 +398,42 @@ class ListStateBuilderTest {
         val row = state.newSongs.single().rows.single()
         assertNull(row.lyrics)
         assertTrue(row.meetsBar)
+    }
+
+    private val mood = BarItem.entries - BarItem.SUBGENRE
+    private val subgenre = BarItem.entries - BarItem.MOOD
+    private val neither = BarItem.entries - BarItem.SUBGENRE - BarItem.MOOD
+
+    @Test
+    fun theGenreMoodOfferIsMadeWhileSubgenreOrMoodIsOnTheBarAndNothingWasDecided() {
+        val size = ng.tshia.tiggidytaggidy.models.Manifest.GENRE_MOOD.totalSize
+        fun offer(items: List<BarItem>, open: Boolean) =
+            builder
+                .build(input(emptyList(), SettingsSnapshot(barItems = items), genreMoodOpen = open))
+                .genreMoodOffer
+        assertEquals(size, offer(BarItem.entries, open = true))
+        assertEquals(size, offer(mood, open = true))
+        assertEquals(size, offer(subgenre, open = true))
+        assertNull(offer(neither, open = true))
+        assertNull(offer(BarItem.entries, open = false))
+    }
+
+    @Test
+    fun theGenreMoodStepIsNoNoticeOfItsOwn() {
+        val genreMood =
+            StepStatus(
+                SetupStep.GENRE_MOOD_MODELS,
+                false,
+                Fix.DownloadModels(
+                    1L,
+                    true,
+                    false,
+                    group = ng.tshia.tiggidytaggidy.models.ModelGroup.GENRE_MOOD,
+                ),
+            )
+        val battery = StepStatus(SetupStep.BATTERY, false, Fix.AppSettings)
+        val state = builder.build(input(emptyList(), steps = listOf(battery, genreMood)))
+        assertEquals(listOf(battery), state.notices)
     }
 
     @Test

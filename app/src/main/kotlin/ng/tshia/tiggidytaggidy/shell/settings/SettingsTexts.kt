@@ -24,10 +24,10 @@ internal val BarItem.subLine: Int
             BarItem.YEAR -> R.string.settings_sub_year
             BarItem.COVER -> R.string.settings_sub_cover
             BarItem.SUBGENRE -> R.string.settings_sub_subgenre
+            BarItem.MOOD -> R.string.settings_sub_mood
             BarItem.BPM -> R.string.settings_sub_bpm
             BarItem.SYNCED_LYRICS -> R.string.settings_sub_lyrics
             BarItem.QUALITY -> R.string.settings_sub_quality
-            else -> R.string.settings_sub_later
         }
 
 /**
@@ -131,6 +131,7 @@ internal val SetupStep.requirementName: Int
             SetupStep.NETWORK -> R.string.requirement_internet
             SetupStep.BATTERY -> R.string.settings_requirement_battery
             SetupStep.MODELS -> R.string.settings_models_title
+            SetupStep.GENRE_MOOD_MODELS -> R.string.settings_genre_mood_title
         }
 
 /** A model's name. */
@@ -140,6 +141,8 @@ internal val ModelGroup.nameRes: Int
         when (this) {
             ModelGroup.ALIGNER -> R.string.settings_model_aligner
             ModelGroup.SEPARATION -> R.string.settings_model_separation
+            ModelGroup.MOOD -> R.string.settings_gm_mood
+            ModelGroup.GENRE -> R.string.settings_gm_genre
         }
 
 /** "356 MB · Ready", "85 MB · Not downloaded": the size, then where the model stands. */

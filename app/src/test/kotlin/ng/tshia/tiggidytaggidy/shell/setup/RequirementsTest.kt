@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.setup
 
 import ng.tshia.tiggidytaggidy.library.PermissionState
 import ng.tshia.tiggidytaggidy.library.Requirement
+import ng.tshia.tiggidytaggidy.models.ModelGroup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -14,6 +15,8 @@ class RequirementsTest {
         battery: Boolean = true,
         modelsReady: Boolean = true,
         consented: Boolean = false,
+        genreMoodReady: Boolean = true,
+        genreMoodConsented: Boolean = false,
     ) =
         SetupFacts(
             PermissionState(Requirement.entries.associateWith { it !in missing }, grapheneOs),
@@ -21,12 +24,17 @@ class RequirementsTest {
             modelsReady,
             consented,
             441_000_000L,
+            genreMoodReady = genreMoodReady,
+            genreMoodConsented = genreMoodConsented,
+            genreMoodBytes = 113_000_000L,
+            genreMoodOnDisk = 5_000_000L,
+            genreMoodFailure = "HTTP 503",
         )
 
     private fun byStep(statuses: List<StepStatus>) = statuses.associateBy { it.step }
 
     @Test
-    fun everythingMetOnStockAndroidHasSixStepsWithoutTheNetworkStep() {
+    fun everythingMetOnStockAndroidHasSevenStepsWithoutTheNetworkStep() {
         val statuses = stepStatuses(facts())
         assertEquals(SetupStep.entries - SetupStep.NETWORK, statuses.map { it.step })
         assertTrue(statuses.all { it.met })
@@ -46,7 +54,16 @@ class RequirementsTest {
     fun eachMissingStepHasItsFix() {
         val all = Requirement.entries.toSet()
         val statuses =
-            byStep(stepStatuses(facts(missing = all, battery = false, modelsReady = false)))
+            byStep(
+                stepStatuses(
+                    facts(
+                        missing = all,
+                        battery = false,
+                        modelsReady = false,
+                        genreMoodReady = false,
+                    ),
+                ),
+            )
         assertEquals(
             Fix.RequestPermission(Requirement.READ_MEDIA_AUDIO.permission),
             statuses.getValue(SetupStep.READ_MEDIA_AUDIO).fix,
@@ -65,7 +82,43 @@ class RequirementsTest {
             Fix.DownloadModels(441_000_000L, wifiOnly = true, consented = false),
             statuses.getValue(SetupStep.MODELS).fix,
         )
+        assertEquals(
+            Fix.DownloadModels(
+                113_000_000L,
+                wifiOnly = true,
+                consented = false,
+                onDisk = 5_000_000L,
+                failure = "HTTP 503",
+                group = ModelGroup.GENRE_MOOD,
+            ),
+            statuses.getValue(SetupStep.GENRE_MOOD_MODELS).fix,
+        )
         assertTrue(statuses.values.none { it.met })
+    }
+
+    @Test
+    fun theGenreMoodStepHasItsOwnConsentAndItsOwnReadiness() {
+        val own =
+            byStep(
+                stepStatuses(
+                    facts(modelsReady = true, genreMoodReady = false, genreMoodConsented = true),
+                ),
+            )
+        assertTrue(own.getValue(SetupStep.MODELS).met)
+        assertFalse(own.getValue(SetupStep.GENRE_MOOD_MODELS).met)
+        assertTrue((own.getValue(SetupStep.GENRE_MOOD_MODELS).fix as Fix.DownloadModels).consented)
+        assertFalse((own.getValue(SetupStep.MODELS).fix as Fix.DownloadModels).consented)
+
+        val lyricsOnly =
+            byStep(
+                stepStatuses(
+                    facts(modelsReady = false, consented = true, genreMoodReady = true),
+                ),
+            )
+        assertFalse(lyricsOnly.getValue(SetupStep.MODELS).met)
+        assertTrue(lyricsOnly.getValue(SetupStep.GENRE_MOOD_MODELS).met)
+        val lyricsFix = lyricsOnly.getValue(SetupStep.MODELS).fix as Fix.DownloadModels
+        assertEquals(ModelGroup.LYRICS, lyricsFix.group)
     }
 
     @Test
@@ -100,6 +153,7 @@ class RequirementsTest {
                 SetupStep.NETWORK,
                 SetupStep.BATTERY,
                 SetupStep.MODELS,
+                SetupStep.GENRE_MOOD_MODELS,
             ),
             SetupStep.entries,
         )

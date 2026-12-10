@@ -93,6 +93,8 @@ fun ListScreen(
     onToggleGroup: (GroupId) -> Unit = {},
     onOrder: (ListOrder) -> Unit = {},
     onToggleNames: () -> Unit = {},
+    onNotNowGenreMood: () -> Unit = {},
+    onDownloadGenreMood: () -> Unit = {},
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
     var syncing by remember { mutableStateOf(false) }
@@ -172,6 +174,7 @@ fun ListScreen(
         val above =
             state.notices.size +
                 listOf(
+                        state.genreMoodOffer != null,
                         state.storageShort,
                         state.lastRunResult != null,
                         state.ownersNote != null,
@@ -214,6 +217,9 @@ fun ListScreen(
             ) {
                 item(key = "head") {
                     Column(Modifier.animateItem(null, placement, null)) {
+                        state.genreMoodOffer?.let {
+                            GenreMoodNotice(it, onNotNowGenreMood, onDownloadGenreMood)
+                        }
                         for (notice in state.notices) {
                             key(notice.step) { Notice(notice, state.waitingForAlignment, onFix) }
                         }

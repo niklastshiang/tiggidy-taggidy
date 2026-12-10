@@ -105,6 +105,9 @@
     <string name="setup_models_state_waiting">Wartet auf ein Netz ohne Datenlimit</string>
     <string name="setup_models_state_downloading">Lädt: %1$s von %2$s</string>
     <string name="setup_models_state_on">Geladen</string>
+    <string name="setup_genre_mood_title">Modelle für Genre und Stimmung</string>
+    <string name="setup_genre_mood_text">Um Genre und Stimmung auf dem Telefon selbst zu hören, lädt die App einmal drei Modelle: %1$s, nur in einem Netz ohne Datenlimit (meist WLAN).</string>
+    <string name="setup_genre_mood_licence">Von der Music Technology Group, Barcelona; frei für nicht-kommerzielle Nutzung (CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).</string>
 
     <!-- The first scan -->
     <string name="scan_title">Songs werden gelesen</string>
@@ -159,6 +162,9 @@
     </plurals>
     <string name="notice_models_title">Songtext-Modelle nicht geladen</string>
     <string name="notice_models_text">%1$s, nur in einem Netz ohne Datenlimit (meist WLAN).</string>
+    <string name="list_genre_mood_title">Genre und Stimmung</string>
+    <string name="list_genre_mood_text">Um Genre und Stimmung auf dem Telefon zu hören, lädt die App einmal drei Modelle: %1$s, nur ohne Datenlimit.</string>
+    <string name="list_not_now">Nicht jetzt</string>
 
     <!-- Groups and rows of the list -->
     <string name="group_this_week">Diese Woche</string>
@@ -479,12 +485,12 @@
     <!-- Settings -->
     <string name="settings_bar_title">Deine Messlatte</string>
     <string name="settings_bar_hint">Was ein Song haben muss, um als fertig zu gelten. Was du ausschaltest, wird weder gezählt noch bearbeitet.</string>
-    <string name="settings_sub_later">Nur angezeigt; die App kann es noch nicht ergänzen</string>
     <string name="settings_sub_fills">Die App ergänzt es, wenn es fehlt</string>
     <string name="settings_sub_year">Die App ergänzt es, wenn es fehlt: das Jahr des Albums</string>
     <string name="settings_sub_cover">Quadratisch, %1$d px oder mehr · die App sucht, ersetzt und verkleinert es</string>
-    <string name="settings_sub_subgenre">Genauer als „Electronic“ · nur angezeigt</string>
-    <string name="settings_sub_bpm">Am Ladegerät gemessen und ergänzt, wenn der Wert fehlt</string>
+    <string name="settings_sub_subgenre">Von MusicBrainz, sonst beim Laden gehört</string>
+    <string name="settings_sub_bpm">Beim Laden gemessen, wenn sie fehlt</string>
+    <string name="settings_sub_mood">Beim Laden gehört, wenn sie fehlt</string>
     <string name="settings_sub_lyrics">Wird gesucht oder auf dem Handy synchronisiert</string>
     <string name="settings_sub_quality">Niedrige Qualität erfüllt die Messlatte nicht</string>
     <string name="settings_cover_title">Cover-Qualität</string>
@@ -540,6 +546,20 @@
     <string name="settings_delete_title">Songtext-Modelle löschen?</string>
     <string name="settings_delete_text">%1$s werden frei. Songtexte lassen sich erst wieder auf dem Handy synchronisieren, wenn die Modelle neu geladen sind.</string>
     <string name="settings_delete_confirm">Löschen</string>
+    <string name="settings_genre_mood_title">Modelle für Genre und Stimmung</string>
+    <string name="settings_gm_mood">Stimmung (EffNet und Stimmungsmodell)</string>
+    <string name="settings_gm_genre">Genre (MAEST)</string>
+    <string name="settings_gm_licence">Frei für nicht-kommerzielle Nutzung: CC BY-NC-ND 4.0 und CC BY-NC-SA 4.0, Music Technology Group, Barcelona.</string>
+    <string name="settings_gm_consent_title">Modelle für Genre und Stimmung laden?</string>
+    <string name="settings_gm_consent_text">Damit hört die App Genre und Stimmung auf dem Telefon selbst. Nichts von deiner Musik verlässt das Telefon.</string>
+    <string name="settings_gm_consent_size">Größe</string>
+    <string name="settings_gm_consent_from">Von</string>
+    <string name="settings_gm_consent_from_value">Music Technology Group, Universitat Pompeu Fabra</string>
+    <string name="settings_gm_consent_licence">Lizenz</string>
+    <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · nicht kommerziell</string>
+    <string name="settings_gm_consent_wifi">Nur in einem Netz ohne Datenlimit (meist WLAN). Du kannst die Modelle jederzeit löschen.</string>
+    <string name="settings_gm_delete_title">Modelle für Genre und Stimmung löschen?</string>
+    <string name="settings_gm_delete_text">%1$s werden frei. Genre und Stimmung werden erst wieder auf dem Telefon gehört, wenn die Modelle neu geladen sind.</string>
     <string name="settings_undo_title">Rückgängig</string>
     <string name="settings_undo_room">Die Daten zum Zurücknehmen belegen %1$s.</string>
     <string name="settings_undo_none">Keine Rückgängig-Daten. Es lässt sich nichts zurücknehmen.</string>
@@ -580,13 +600,17 @@
 
     <!-- About: the licences of the app, the models and the libraries -->
     <string name="settings_about_title">Über die App</string>
-    <string name="settings_licences_sub">Die App, ihre Bibliotheken und die Songtext-Modelle</string>
+    <string name="settings_licences_sub">Die App, ihre Bibliotheken und die Modelle</string>
     <string name="licences_title">Lizenzen</string>
     <string name="licences_app">Diese App</string>
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
     <string name="licences_models_hint">Nicht Teil der App; sie werden geladen, wenn du zustimmst.</string>
     <string name="licences_model_mms">CC BY-NC 4.0, nicht kommerziell</string>
     <string name="licences_model_htdemucs">Code MIT, Gewichte ungeklärt, möglicherweise nicht kommerziell</string>
+    <string name="licences_gm_hint">Nicht Teil der App; sie werden geladen, wenn du zustimmst, unverändert von github.com/niklastshiang/models, und gegen ihre SHA-256 geprüft.</string>
+    <string name="licences_model_effnet">CC BY-NC-ND 4.0, nicht kommerziell · Music Technology Group, Universitat Pompeu Fabra · Alonso-Jiménez, Serra, Bogdanov: „Music Representation Learning Based on Editorial Metadata from Discogs“, ISMIR 2022</string>
+    <string name="licences_model_mood">CC BY-NC-ND 4.0, nicht kommerziell · Music Technology Group, Universitat Pompeu Fabra · der MTG-Jamendo-Kopf für Stimmung und Thema auf EffNet</string>
+    <string name="licences_model_maest">CC BY-NC-SA 4.0, nicht kommerziell · Music Technology Group, Universitat Pompeu Fabra · quantisiert und nach ONNX umgewandelt von Xenova, nicht von den Autoren · Alonso-Jiménez, Serra, Bogdanov: „Efficient Supervised Training of Audio Transformers for Music Representation Learning“, ISMIR 2023</string>
     <string name="licences_libraries">Bibliotheken</string>
     <string name="licences_libraries_hint">In die App eingebaut, von A bis Z. Tippe auf eine, um ihre Lizenz zu lesen.</string>
     <string name="licences_library_sub">%1$s · %2$s</string>

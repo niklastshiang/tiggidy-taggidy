@@ -55,6 +55,9 @@ class ListControllerTest {
     private var cancels = 0
     private var syncs = 0
     private val refusals = mutableListOf<SetupStep>()
+    private var genreMoodOpen = true
+    private var accepted = 0
+    private var declined = 0
 
     private val controller by lazy {
         fold.existingFolded = true
@@ -73,6 +76,7 @@ class ListControllerTest {
                     storageShort = { short },
                     lastRunSongs = { lastRunSongs },
                     wrongNames = { all -> wrong intersect all.map { it.uri }.toSet() },
+                    genreMoodOpen = { genreMoodOpen },
                 ),
             builder = ListStateBuilder({ _, _ -> Memory.New }),
             fold = fold,
@@ -91,7 +95,35 @@ class ListControllerTest {
                 lastRunSongs = 0
                 LastRunResult(2, 1)
             },
+            acceptGenreMood = {
+                accepted++
+                genreMoodOpen = false
+            },
+            declineGenreMood = {
+                declined++
+                genreMoodOpen = false
+            },
         )
+    }
+
+    @Test
+    fun theGenreMoodOfferComesFromTheSourceAndGoesWhenItIsAnswered() {
+        assertEquals(
+            ng.tshia.tiggidytaggidy.models.Manifest.GENRE_MOOD.totalSize,
+            controller.state.value!!.genreMoodOffer,
+        )
+        controller.notNowGenreMood()
+        assertEquals(1, declined)
+        assertEquals(0, accepted)
+        assertNull(controller.state.value!!.genreMoodOffer)
+
+        genreMoodOpen = true
+        controller.reload()
+        assertTrue(controller.state.value!!.genreMoodOffer != null)
+        controller.acceptGenreMood()
+        assertEquals(1, accepted)
+        assertEquals(1, declined)
+        assertNull(controller.state.value!!.genreMoodOffer)
     }
 
     @Test

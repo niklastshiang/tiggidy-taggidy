@@ -46,6 +46,8 @@ class ListSources(
     val lastRunSongs: () -> Int = { 0 },
     /** Which of the songs may have a wrong name (SPEC-names 9); none by default. */
     val wrongNames: (List<IndexedSong>) -> Set<Uri> = { emptySet() },
+    /** Whether the genre-and-mood models are not on the phone and nothing was decided. */
+    val genreMoodOpen: () -> Boolean = { false },
 )
 
 /**
@@ -73,6 +75,10 @@ class ListController(
     private val takeBackLastRun: suspend () -> LastRunResult = { LastRunResult(0, 0) },
     /** The owner's last change in a song's view (SPEC-cover 13, SPEC-explicit 5). */
     private val ownersWrites: StateFlow<OwnersNote?> = OwnersWrites.last,
+    /** Records the consent to the genre-and-mood models and starts their download. */
+    private val acceptGenreMood: () -> Unit = {},
+    /** Records "Not now" for the genre-and-mood models: the list does not offer them again. */
+    private val declineGenreMood: () -> Unit = {},
 ) {
     private val lastRun = MutableStateFlow<LastRunResult?>(null)
 
@@ -172,6 +178,22 @@ class ListController(
         }
     }
 
+    /** "Download" in the notice about the genre-and-mood models. */
+    fun acceptGenreMood() {
+        scope.launch {
+            withContext(io) { acceptGenreMood.invoke() }
+            reload()
+        }
+    }
+
+    /** "Not now" in the notice about the genre-and-mood models. */
+    fun notNowGenreMood() {
+        scope.launch {
+            withContext(io) { declineGenreMood.invoke() }
+            reload()
+        }
+    }
+
     /** Cancel on the progress card: the same as the notification's. */
     fun cancel() = cancelAlignment()
 
@@ -224,6 +246,7 @@ class ListController(
                     order = fold.order,
                     wrongNames = sources.wrongNames(songs),
                     onlyWrongNames = onlyWrongNames.value,
+                    genreMoodOpen = sources.genreMoodOpen(),
                 ),
             )
         // The last such song was settled: the filter is closed, and stays closed.

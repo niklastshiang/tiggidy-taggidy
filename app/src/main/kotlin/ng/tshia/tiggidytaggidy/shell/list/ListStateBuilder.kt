@@ -8,6 +8,7 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.models.Manifest
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.BarView
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
@@ -16,6 +17,7 @@ import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.lyricsLine
 import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.setup.missingSteps
 
@@ -48,6 +50,8 @@ data class ListInput(
     val wrongNames: Set<Uri> = emptySet(),
     /** The line's filter is on: only those songs are shown. */
     val onlyWrongNames: Boolean = false,
+    /** The genre-and-mood models are not on the phone and nothing was decided about them. */
+    val genreMoodOpen: Boolean = false,
 )
 
 /**
@@ -129,7 +133,9 @@ class ListStateBuilder(
                 mostCommonGap(existing.map { it.second }, items),
             )
         return ListState(
-            notices = missingSteps(input.steps),
+            // The genre-and-mood models are offered by `genreMoodOffer`, which knows more (rule
+            // 10).
+            notices = missingSteps(input.steps).filter { it.step != SetupStep.GENRE_MOOD_MODELS },
             progress = input.aligning?.toCard(),
             onlyMissing = input.onlyMissing,
             newSongs = if (byName == null) shown(existing = false) else emptyList(),
@@ -145,6 +151,10 @@ class ListStateBuilder(
             storageShort = input.storageShort,
             lastRunSongs = input.lastRunSongs,
             lastRunResult = input.lastRunResult,
+            genreMoodOffer =
+                Manifest.GENRE_MOOD.totalSize.takeIf {
+                    input.genreMoodOpen && (BarItem.SUBGENRE in items || BarItem.MOOD in items)
+                },
             wrongNames = wrong.size,
             // Without such a song there is nothing to filter: the list is the usual one.
             wrongNamed =

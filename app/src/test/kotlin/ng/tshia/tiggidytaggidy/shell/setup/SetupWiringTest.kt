@@ -6,6 +6,8 @@ import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.models.ModelDownloadScheduler
+import ng.tshia.tiggidytaggidy.models.ModelGroup
+import ng.tshia.tiggidytaggidy.models.genreMoodStore
 import ng.tshia.tiggidytaggidy.models.modelStore
 import ng.tshia.tiggidytaggidy.shell.index.ScanResult
 import org.junit.Assert.assertEquals
@@ -37,13 +39,40 @@ class SetupWiringTest {
     fun theConsentIsKeptAndSchedulesTheDownload() {
         WorkManagerTestInitHelper.initializeTestWorkManager(app)
         assertFalse(modelStore(app).hasConsent)
-        setupFlow(app).consent()
+        setupFlow(app).consent(ModelGroup.LYRICS)
         assertTrue(modelStore(app).hasConsent)
         val work =
             WorkManager.getInstance(app)
                 .getWorkInfosForUniqueWork(ModelDownloadScheduler.WORK)
                 .get()
         assertEquals(1, work.size)
+    }
+
+    @Test
+    fun theGenreMoodConsentIsItsOwnAndSchedulesItsOwnJob() {
+        WorkManagerTestInitHelper.initializeTestWorkManager(app)
+        setupFlow(app).consent(ModelGroup.GENRE_MOOD)
+        assertTrue(genreMoodStore(app).hasConsent)
+        assertFalse(modelStore(app).hasConsent)
+        val manager = WorkManager.getInstance(app)
+        assertEquals(
+            1,
+            manager.getWorkInfosForUniqueWork(ModelGroup.GENRE_MOOD.workName).get().size,
+        )
+        assertEquals(0, manager.getWorkInfosForUniqueWork(ModelDownloadScheduler.WORK).get().size)
+    }
+
+    @Test
+    fun skippingTheGenreMoodStepIsKeptAsADecisionWithoutConsent() {
+        val flow = setupFlow(app)
+        runBlocking {
+            repeat(SetupStep.entries.size - 1) { flow.advance() }
+        }
+        assertFalse(genreMoodStore(app).decided)
+        runBlocking { flow.advance() }
+        assertTrue(genreMoodStore(app).decided)
+        assertFalse(genreMoodStore(app).hasConsent)
+        assertFalse(modelStore(app).decided)
     }
 
     @Test

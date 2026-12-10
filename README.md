@@ -56,9 +56,10 @@ All of this happens while the phone charges, on a network without a data limit, 
 **Synchronise now** (the tempo only on the charger).
 
 The app also shows every song against a bar you set: synchronised lyrics, title, artist, album,
-year, track number, genre, mood, tempo, cover, file quality. **Genre and mood are only shown
-so far**; filling them in is the plan (see [`> ROADMAP`](#-roadmap)). The quality is judged, not
-changed. What the app wrote can be taken back.
+year, track number, genre, mood, tempo, cover, file quality. A song without a precise genre gets
+up to three, from MusicBrainz when it knows the recording or its album, else heard on the phone by
+a model while it charges; a song without a mood gets up to three moods heard the same way. The
+quality is judged, not changed. What the app wrote can be taken back.
 
 ---
 
@@ -76,10 +77,12 @@ changed. What the app wrote can be taken back.
 
 **How it goes**
 
-1. Start the app and walk through the setup: six steps (seven on GrapheneOS), each one permission or setting with the
+1. Start the app and walk through the setup: seven steps (eight on GrapheneOS), each one permission or setting with the
    reason for it. A step can be skipped and fixed later from the list.
-2. In the last step, agree to the download of the two models (441 MB, once), or skip it: then no
-   text is timed on the phone; LRCLIB's timed lyrics, tags and covers still come.
+2. In the last two steps, agree to the download of the lyrics' models (441 MB) and of the genre and
+   mood models (113 MB), each once, or skip either: without the first no text is timed on the phone,
+   without the second the genre comes only from MusicBrainz and no mood is heard. LRCLIB's timed
+   lyrics, tags and covers still come. The list offers the genre and mood models once after the update.
 3. Put the phone on the charger. The app reads your songs once and starts on them; new songs are
    picked up when they arrive and at the check interval you set.
 4. Open the app whenever you like: the list shows each song and what it still lacks. **Synchronise
@@ -99,7 +102,10 @@ Read this before you install it.
 - **The app writes into your music files.** The lyrics go into the file's lyrics field (and a
   `SYLT` frame in MP3), and an `.lrc` file is put next to the song. Title, artist, album, year and
   track number are filled in where they are empty, and so is the BPM (a range such as "120-130" counts
-  as empty); any other value is never changed unasked. What you change by hand (the explicit mark, the
+  as empty), the genre (a genre that is only a broad one such as "Electronic" counts as empty and is
+  replaced as a whole) and the mood. Two changes go further: a title loses a part such as "(Official
+  Video)" or "[HD]" and the artist's name at its front, and an artist loses a trailing " - Topic".
+  Any other value is never changed unasked. What you change by hand (the explicit mark, the
   BPM, the lyrics' clean-up, the cover) is written too. Every other tag stays as it is. Before each write the app keeps a copy of the file, reads the file again
   afterwards and puts the copy back unless it has the same audio format and length as before and
   holds what was meant to be written.
@@ -138,10 +144,12 @@ Read this before you install it.
 |---|---|---|
 | `lrclib.net` | title, artist, album, length | looking for lyrics |
 | `musicbrainz.org` | title, artist, album, length; parts of the file name when the title or artist is missing | recognising a song |
+| `musicbrainz.org` | the MusicBrainz number of the recording and of its album | looking for a recognised song's genre |
 | `coverartarchive.org`, `archive.org` | the MusicBrainz number of the release | looking for a cover, also when you swipe |
 | `api.acoustid.org` | a fingerprint of the first two minutes, the length, the app's key and yours; the phone's model when you tap "Connect AcoustID" | only if you connect a key |
 | `covers.musichoarders.xyz` | artist and album, in your browser | only when you tap "Search on COV" |
-| Hugging Face | the download of the models | once, after you agree |
+| Hugging Face | the download of the lyrics' models | once, after you agree |
+| GitHub (`niklastshiang/models`) | the download of the genre and mood models | once, after you agree to them |
 
 <details>
 <summary><b>Known in release 4</b>: smaller things that are not fixed yet</summary>
@@ -173,7 +181,7 @@ Every [release](https://github.com/niklastshiang/tiggidy-taggidy/releases) has o
 |---|---|
 | System | Android 16 or newer on a 64-bit ARM phone |
 | The app | 43 MB |
-| Download on first start | 441 MB for the two models, after you agree; only on a network without a data limit |
+| Download on first start | 441 MB for the lyrics' models and 113 MB for the genre and mood models, each after you agree; only on a network without a data limit |
 | Memory | about 2.8 GB while a song is timed on the phone |
 | Time | usually seconds for a song LRCLIB has with times, longer when MusicBrainz is busy; 7 to 14 minutes on a Pixel 6 for one timed on the phone |
 
@@ -262,8 +270,8 @@ its `SPEC-<module>.md`, the decisions in [`docs/adr/`](docs/adr/).
 
 ## `> MODELS`
 
-Tiggidy Taggidy ships no model. It downloads two files once, after you agree, from a fixed commit
-of a public conversion and checks each against a stored SHA-256.
+Tiggidy Taggidy ships no model. For the lyrics it downloads two files once, after you agree, from a
+fixed commit of a public conversion and checks each against a stored SHA-256.
 
 | Model | For | Size | Licence |
 |---|---|---|---|
@@ -272,6 +280,22 @@ of a public conversion and checks each against a stored SHA-256.
 
 Both as ONNX files from [`Mes51/potlyrics-align`](https://huggingface.co/Mes51/potlyrics-align) on
 Hugging Face. The app names the licences before the download. Read on 2026-12-03.
+
+For genre and mood it downloads three more files, with a consent of their own, from the release
+[`genre-mood-2`](https://github.com/niklastshiang/models/releases/tag/genre-mood-2) of
+[`niklastshiang/models`](https://github.com/niklastshiang/models), which holds them unchanged with
+their licences; each is checked against a stored SHA-256.
+
+| Model | For | Size | Licence |
+|---|---|---|---|
+| [EffNet-Discogs](https://essentia.upf.edu/models.html) (Music Technology Group, Universitat Pompeu Fabra) | listening for the mood | 18 MB | CC BY-NC-ND 4.0 |
+| MTG-Jamendo mood and theme head on EffNet (the same) | the 30 moods | 2.7 MB | CC BY-NC-ND 4.0 |
+| [MAEST](https://huggingface.co/mtg-upf/discogs-maest-30s-pw-73e-ts) (the same), quantised as ONNX by [Xenova](https://huggingface.co/Xenova/discogs-maest-30s-pw-73e-ts) | listening for the genre | 92 MB | CC BY-NC-SA 4.0 |
+
+EffNet: Alonso-Jiménez, Serra, Bogdanov, "Music Representation Learning Based on Editorial Metadata
+from Discogs", ISMIR 2022. MAEST: the same authors, "Efficient Supervised Training of Audio
+Transformers for Music Representation Learning", ISMIR 2023. The licences as the model files' own
+LICENSE file and MAEST's page name them, read on 2026-12-09.
 
 ---
 
