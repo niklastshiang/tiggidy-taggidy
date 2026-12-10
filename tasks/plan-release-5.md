@@ -254,7 +254,14 @@ built in.
 - [ ] genre-mood-7: the name table as the owner approved it in genre-mood-1, with its properties (every style of
       the model in it, one spelling per genre, no top category ever written); `read_genres` and `known_genres`
       over saved answers (3, 5). Size: M
-- [ ] tags-24: the new top categories (SPEC-genre-mood, delta), the count told in genre-mood-1. Size: S
+- [x] tags-24 (2026-12-10): the new top categories (SPEC-genre-mood, delta), the count told in genre-mood-1. Size: S
+      Done: `TOP_CATEGORIES` has 54 names (22 before; the seven English ones and 25 in German and Russian, as
+      `names.py` has them and SPEC-tags-bar now says). Case was already folded for every script
+      (`str::to_lowercase`), and "Rap/Hip Hop" is one name like "Funk / Soul"; nothing but the list changed. Six
+      tests: four seen red, two green at once (a precise genre beside a new name; "Rap/Hip Hop" in a longer
+      field, which no field can make red, since "rap" and "hip hop" are categories by themselves). The old test
+      that held "Hip-Hop" to be precise lost that entry: it is a top category now. The nine fields of the owner's
+      music from genre-mood-1 are a test. Written by a subagent, the diff read by Claude.
 - [ ] tags-25: `write_genre` and `write_mood` for every format: "; ", `TXXX:MOOD` in ID3v2.3, `gnre` beside `©gen`
       goes, the comment "Essentia Mood" untouched (7). Size: M
 - [ ] library-26: the write's check reads both fields back. Size: S

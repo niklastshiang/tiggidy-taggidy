@@ -44,9 +44,10 @@ pub struct BarResult {
 const COVER_MAX_SKEW_PERCENT: u64 = 2;
 
 /// Genres that are only a top category (decision 3a): the 15 of Essentia's Discogs400 taxonomy
-/// (read on 2026-12-02 from <https://essentia.upf.edu/models.html>) and a few broad names, in
-/// lower case.
-const TOP_CATEGORIES: [&str; 22] = [
+/// (read on 2026-12-02 from <https://essentia.upf.edu/models.html>), a few broad names, and from
+/// release 5 the names that the genre models and the tag databases also use and the categories'
+/// names in German and Russian (SPEC-tags-bar), in lower case.
+const TOP_CATEGORIES: [&str; 54] = [
     "blues",
     "brass & military",
     "children's",
@@ -69,6 +70,38 @@ const TOP_CATEGORIES: [&str; 22] = [
     "metal",
     "alternative",
     "indie",
+    "edm",
+    "hip-hop",
+    "rap/hip hop",
+    "folk",
+    "country",
+    "soul",
+    "funk",
+    "elektronisch",
+    "elektronische musik",
+    "klassik",
+    "klassische musik",
+    "volksmusik und country",
+    "электронная музыка",
+    "электроника",
+    "рок",
+    "поп",
+    "поп-музыка",
+    "хип-хоп",
+    "рэп",
+    "классика",
+    "классическая музыка",
+    "джаз",
+    "блюз",
+    "метал",
+    "регги",
+    "танцевальная музыка",
+    "фолк",
+    "кантри",
+    "соул",
+    "фанк",
+    "альтернатива",
+    "инди",
 ];
 
 /// Checks the chosen `items` against a song's details; `quality_met` is `quality`'s answer
@@ -215,10 +248,99 @@ mod tests {
             "Funk / Soul / Disco",
             "Folk, World, & Country, Bluegrass",
             "Electronic\0Hardstyle",
-            "Hip-Hop",
         ] {
             assert!(has_subgenre(genre), "{genre:?}");
         }
+    }
+
+    #[test]
+    fn the_seven_new_english_names_alone_are_no_subgenre() {
+        for name in [
+            "EDM",
+            "Hip-Hop",
+            "Rap/Hip Hop",
+            "Folk",
+            "Country",
+            "Soul",
+            "Funk",
+        ] {
+            for genre in [name.to_string(), name.to_lowercase(), name.to_uppercase()] {
+                assert!(!has_subgenre(&genre), "{genre:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn german_and_russian_category_names_are_no_subgenre_in_any_case() {
+        for genre in [
+            "Электронная музыка",
+            "ЭЛЕКТРОННАЯ МУЗЫКА",
+            "Электронная Музыка",
+            "Рок",
+            "Рок; Поп",
+            "Хип-хоп",
+            "Klassik",
+            "KLASSIK",
+            "Klassische Musik",
+            "Elektronisch",
+            "Volksmusik und Country",
+            "Поп-музыка; Рэп",
+        ] {
+            assert!(!has_subgenre(genre), "{genre:?}");
+        }
+    }
+
+    #[test]
+    fn a_precise_genre_beside_a_new_name_is_a_subgenre() {
+        for genre in [
+            "Soul; Motown",
+            "Рок; Hard Rock",
+            "Funk; Boogie",
+            "Hip-Hop/Trap",
+            "хардстайл",
+            "Рок; хардстайл",
+            "Klassik; Barock",
+        ] {
+            assert!(has_subgenre(genre), "{genre:?}");
+        }
+    }
+
+    #[test]
+    fn rap_hip_hop_is_one_name_inside_a_longer_field() {
+        assert!(has_subgenre("Rap/Hip Hop; Trap"));
+        assert!(has_subgenre("Rap/Hip Hop/Trap"));
+        assert!(!has_subgenre("Rap/Hip Hop; Dance"));
+        assert!(!has_subgenre("Rap/Hip Hop"));
+        assert!(!has_subgenre("rap/hip hop, Rap/Hip Hop"));
+    }
+
+    #[test]
+    fn the_owners_fields_that_are_only_categories_read_as_missing() {
+        for genre in [
+            "Folk",
+            "Soul",
+            "Funk; Pop; Soul",
+            "Hip Hop; R&B; Soul",
+            "Dance; Edm; Electronic",
+            "Рок",
+            "Dance; R&B; Soul",
+            "Dance; Edm; Hip Hop",
+            "Funk; Hip Hop; Pop",
+        ] {
+            assert!(!has_subgenre(genre), "{genre:?}");
+        }
+    }
+
+    #[test]
+    fn the_list_of_top_categories_has_54_lower_case_names_none_twice() {
+        assert_eq!(TOP_CATEGORIES.len(), 54);
+        for name in TOP_CATEGORIES {
+            assert_eq!(name, name.to_lowercase(), "{name:?}");
+        }
+        let mut sorted = TOP_CATEGORIES.to_vec();
+        sorted.sort_unstable();
+        sorted.dedup();
+        assert_eq!(sorted.len(), 54);
     }
 
     #[test]

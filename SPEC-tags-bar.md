@@ -74,8 +74,15 @@ round; `check_bar` gets the quality result as a plain `bool`).
     reading): Blues, Brass & Military, Children's, Classical, Electronic, Folk, World, & Country,
     Funk / Soul, Hip Hop, Jazz, Latin, Non-Music, Pop, Reggae, Rock, Stage & Screen; plus Dance,
     Electronica, Rap, R&B, Metal, Alternative, Indie.
-    Known gap (owner, 2026-12-02: left until `genre-mood`): the list is English only, so a top
-    category in another language ("Электронная музыка", "Elektronisch") counts as a subgenre.
+    From release 5 (SPEC-genre-mood; owner, 2026-12-10, with the name table of genre-mood-1) also: EDM,
+    Hip-Hop, Rap/Hip Hop, Folk, Country, Soul, Funk; and the categories' names in German and Russian,
+    which closes the gap the owner left on 2026-12-02 ("Электронная музыка" counted as a subgenre):
+    Elektronisch, Elektronische Musik, Klassik, Klassische Musik, Volksmusik und Country, Электронная
+    музыка, Электроника, Рок, Поп, Поп-музыка, Хип-хоп, Рэп, Классика, Классическая музыка, Джаз, Блюз,
+    Метал, Регги, Танцевальная музыка, Фолк, Кантри, Соул, Фанк, Альтернатива, Инди. 54 names in all.
+    "Without case" holds for every script, not only for Latin letters. Of the owner's 1,744 songs on the
+    PC, 1,441 met "Subgenre" before; 10 of them turn to missing (`spikes/genre-mood/NAMES.md`). The names
+    are only read, never written: a genre in another language that is precise stays a subgenre.
   - Mood: non-empty. BPM: > 0.
   - Synced lyrics: `lyrics_done` for the embedded lyrics (the `.lrc` is not read, as in
     SPEC-pipeline).
