@@ -99,7 +99,7 @@ A song of 4 minutes, four threads, the network only (no decoding, no mel bands),
 - The mel bands were Essentia's own; the app needs them in Rust, checked against these.
 - How Symfonium reads several genres and moods.
 
-## More moods: the Jamendo head (prepared on 2026-12-09, not run yet)
+## More moods: the Jamendo head (prepared on 2026-12-09, run on 2026-12-10)
 
 The owner asked for more moods than five and chose a spike first (SPEC-genre-mood, "Open: more moods"). `jamendo.py`
 puts the MTG-Jamendo mood/theme head on Discogs-EffNet beside the five: one multi-label head, 56 classes, 2,739,322 B,
@@ -115,6 +115,28 @@ SHA-256 `7d6270ac…99ef10ff`; its inputs are EffNet's 1280 embeddings of each p
 
 Tried on 2026-12-09 on made-up songs with the real head (60 songs, random embeddings): it loads, the 30 classes are
 all among its 56, the page and the count work. No song of the owner's has been heard by it yet.
+
+**Run on 2026-12-10** on the Linux PC (on the host, where ffmpeg and `.venv` are; the toolbox container has no
+ffmpeg), over the first spike's 200 and 800 songs, 6 minutes each with four processes.
+
+- **The head is unsure of everything.** The thresholds, each class's 90th percentile over the 800: 0.007 (hopeful) to
+  0.136 (heavy) and 0.236 (energetic); 24 of the 30 are under 0.06.
+- **The spread** over the 200: main mood love 25, energetic 22, party 18, heavy 16, cool 12, deep 12, fun 11, dream
+  10, funny 8, meditative 8, and 19 more classes with 6 to 1; "relaxing" is never the main mood. One mood for 106
+  songs, two for 28, three for 66.
+- **The owner's verdict** (40 songs, every word that does not fit tapped; `jamendo.py verdict`):
+
+  | | Main mood right | Words right | Words a song |
+  |---|---|---|---|
+  | The five moods | 28 of 40 | 40 of 55 (73 %) | 1.4 |
+  | The Jamendo head | 37 of 40 | 65 of 71 (92 %) | 1.8 |
+
+  Wrong words of the five: party 8 of 15, sad 3 of 5, happy 2 of 12, aggressive 1 of 16, relaxed 1 of 7. Wrong words
+  of the head: party 2 of 6, sad 2 of 3, love 1 of 7, meditative 1 of 3; its other 22 classes on the page were
+  never marked.
+- **What the verdict does not say:** a word that is missing, only one that is wrong; a wide word (love, cool, deep,
+  positive) is harder to call wrong than "party" or "sad". 40 songs, one judge; 26 of the 30 classes were said at
+  most 4 times, 4 not at all (soft, romantic, powerful, upbeat).
 
 **To run on the PC**, in `spikes/genre-mood` with the first spike's `work/`, `models/` and environment:
 

@@ -71,6 +71,11 @@ built in.
       over the first spike's songs, the classes that are moods, a threshold each, its answer beside the five moods'
       on a page for the owner; `spikes/genre-mood/RESULTS.md`. **Needs the owner's PC** (the music and the first
       spike's `work/`). The moods are wired (pipeline-23, app-shell-60) only after the owner's decision. Size: M
+      Run on 2026-12-10 on the Linux PC (which is "the owner's PC" of this task: the music and the first spike's
+      `work/` are here; on the host, the container has no ffmpeg). The owner's verdict over 40 songs: main mood right
+      for 28 with the five and for 37 with the head; words right 40 of 55 and 65 of 71. Numbers and what they do not
+      say: `spikes/genre-mood/RESULTS.md`. **The owner's decision is open** (the five, the head's 30, or a shorter
+      list); the box stays open until it is in the spec.
 
 ### Phase 1: the dots (SPEC-cover 12)
 - [x] app-shell-57 (2026-12-09; seen on the emulator at the checkpoint): the magnifier, the moving loading
@@ -193,7 +198,8 @@ built in.
       genre has no export for Kotlin. Found on the way: two descriptors made by `duplicate` share one
       position, so the second pass over a file has to rewind first (to be done where `hear_genres` opens
       the file). The real models have not heard a song through this code yet: genre-mood-5.
-- [ ] genre-mood-5: the app's code against Essentia over the spike's songs: the same main genre and main mood for
+- [x] genre-mood-5 (measured 2026-12-09; **taken as passed by the owner on 2026-12-10**, "Bestanden", with 96.2 % and
+      98.7 % where 99 % were asked): the app's code against Essentia over the spike's songs: the same main genre and main mood for
       at least 99 %, the spike's numbers within 2 points (success 2). **Needs the spike's songs.** Size: M
       Measured (2026-12-09), not passed, the numbers are the owner's: `core/examples/hear_songs.rs` ran the
       core's listening with the real models over the spike's 1,000 songs (997 heard, 3 Opus not, as
@@ -247,8 +253,8 @@ built in.
 
 ### Checkpoint: before the wiring
 - [ ] genre-mood-2, -5 and -6 passed, or their numbers are with the owner and the spec says what follows
-      2026-12-10: -6 passed. -5's numbers are with the owner (96.2 % and 98.7 %, 99 % asked); -2 waits for the
-      owner's look in Symfonium.
+      2026-12-10: -6 passed; -5 taken as passed by the owner (96.2 % and 98.7 %, 99 % asked); -2 waits for the
+      owner's look in Symfonium, and with it tags-25.
 
 ### Phase 5: the genre's names, the lookups, the writes, the models
 - [x] genre-mood-7 (2026-12-10): the name table as the owner approved it in genre-mood-1, with its properties (every style of
@@ -349,7 +355,7 @@ built in.
 ## Open Questions
 
 Open in the spec: more moods, after the Jamendo spike (genre-mood-9, owner, 2026-12-09). Waiting for the owner, in
-this order: the numbers of genre-mood-5 (96.2 % and 98.7 %), the Symfonium files (genre-mood-2), the Jamendo
+this order: the Symfonium files (genre-mood-2), the Jamendo
 spike's page (genre-mood-9, on the owner's other PC, owner, 2026-12-09); the drawings were approved on
 2026-12-09. The owner's music is needed for genre-mood-1,
 identify-14 and the last checkpoint; the spike's songs for genre-mood-5; the Pixel 6 for genre-mood-6 and the

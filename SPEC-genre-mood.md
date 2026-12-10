@@ -206,6 +206,10 @@ genre-mood-7).
    triangles on Slaney's mel scale from 0 to 8,000 Hz, each of the area 1, and `log10(1 + 10000 * energy)`; read off
    Essentia 2.1b6 by trying its parameters against its own answer. For four built signals the core's bands are within
    0.0003 of Essentia's (`scripts/build_mel_fixtures.py`). The songs themselves are genre-mood-5.
+   As measured (genre-mood-5, 2026-12-09) and decided (owner, 2026-12-10: "Bestanden"): over the spike's 997 songs
+   that can be heard the main genre is the same for 96.2 % and the main mood for 98.7 %; against the genres in the
+   files the app and the spike are level. The 99 % are not reached and are not asked for any more: the rest is the
+   decoder and the resampler (Symphonia and rubato here, ffmpeg there), where two styles lie within 0.02.
 3. **Symfonium:** one file of each format with three genres and two moods, read there by the owner.
 
 ## Testing Strategy
@@ -255,6 +259,12 @@ The spike (`spikes/genre-mood`, `jamendo.py`, task genre-mood-9) runs the head o
 classes that are moods, sets a threshold per class as rule 6 does, and puts its answer beside the five moods' for the
 owner to judge. Rule 6, the five moods in the app's texts and the Out of Scope above change only after the owner's
 decision on its numbers; nothing of the mood is wired before it (pipeline-23 waits).
+
+Run and judged on 2026-12-10 (`spikes/genre-mood/RESULTS.md`): of 40 songs the owner held the five moods' main mood
+right for 28 and the head's for 37; of the words, 40 of 55 against 65 of 71. The five lose on "party" (8 of 15 wrong).
+The head is unsure of everything (thresholds of 0.007 to 0.24), and the verdict counts wrong words, not missing ones,
+so wide words (love, cool, deep) pass easily. **The owner's decision on it is open**: the five as they are, the
+head's 30 classes instead, or a shorter list of its classes; rule 6 and the mood's wiring wait for it.
 
 ## Decision 1: where the models come from
 
