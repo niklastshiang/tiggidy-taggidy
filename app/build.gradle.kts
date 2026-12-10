@@ -20,6 +20,12 @@ val releaseNumber = providers.gradleProperty("tiggidy.version").get().toInt()
 val emulatorBuild =
     providers.gradleProperty("tiggidy.emulator").map { it.toBoolean() }.getOrElse(false)
 
+// A debug build that measures on the owner's phone installs beside the owner's app and leaves its
+// data alone: `-Ptiggidy.idSuffix=.bench` appends the suffix to the debug application id only.
+// Without the property the build is unchanged; releases never set it. It is meant for the command
+// line, not for `gradle.properties` (`scripts/run.sh` starts the app by its plain id).
+val debugIdSuffix = providers.gradleProperty("tiggidy.idSuffix").orNull
+
 android {
     namespace = "ng.tshia.tiggidytaggidy"
     // 37.1: the Compose BOM from ADR 0003 requires it.
@@ -60,7 +66,10 @@ android {
     }
 
     buildTypes {
-        debug { ownerSigning?.let { signingConfig = it } }
+        debug {
+            ownerSigning?.let { signingConfig = it }
+            debugIdSuffix?.let { applicationIdSuffix = it }
+        }
         release {
             // R8 with the optimising defaults (ADR 0009); what it must keep is in the rules file.
             // Resources nothing refers to go with it (Lint's NotShrinkingResources asks for it).

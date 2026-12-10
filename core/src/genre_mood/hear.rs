@@ -499,3 +499,35 @@ pub fn hear_moods_with_library(
 pub fn hear_moods(fd: i32, models: &MoodModels) -> Result<Vec<Mood>, GenreError> {
     hear_moods_with_library(Path::new(ANDROID_LIBRARY), fd, models)
 }
+
+/// What MAEST says of the song open as `fd`, with ONNX Runtime loaded from `library`: a score
+/// from 0 to 1 for each of its styles, in the model's order.
+///
+/// # Errors
+///
+/// As [`hear_styles_of`]; `Damaged` also when the descriptor cannot be used, `Model` also when
+/// the runtime or the model file does not load. The caller's descriptor stays open, and its
+/// position is moved (the duplicates share it).
+pub fn hear_styles_with_library(
+    library: &Path,
+    fd: i32,
+    model: &str,
+) -> Result<Vec<f32>, GenreError> {
+    let open = || duplicate(fd).map_err(|error| GenreError::Damaged(error.to_string()));
+    drop(open()?);
+    init_runtime(library)?;
+    let mut maest = Maest::open(Path::new(model), Settings::default())?;
+    hear_styles_of(open, &mut maest)
+}
+
+/// What MAEST says of the song open as `fd` (rule 4), before anything is chosen or named: the
+/// phone's measurement calls it (genre-mood-6), and `hear_genres` names what it gives. The model
+/// is opened on every call.
+///
+/// # Errors
+///
+/// As [`hear_styles_with_library`].
+#[uniffi::export]
+pub fn hear_styles(fd: i32, model: &str) -> Result<Vec<f32>, GenreError> {
+    hear_styles_with_library(Path::new(ANDROID_LIBRARY), fd, model)
+}

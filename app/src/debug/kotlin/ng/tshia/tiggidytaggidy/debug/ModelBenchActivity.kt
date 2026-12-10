@@ -7,12 +7,14 @@ import androidx.work.WorkManager
 import ng.tshia.tiggidytaggidy.R
 
 /**
- * Debug only: runs one model case from the intent extras `case` (mms or demucs), `lean`, `job` and
- * `mode`. Without `job` or `mode` it runs in front, on a background thread, and shows the result
- * line. With `job` (or `mode` = job) it hands the run to WorkManager and closes at once, so the
- * work runs with the app in the background; `mode` = fgs does the same, but the job then tries to
- * start [ModelBenchService] and the run happens there. `mode` wins over `job`. `delay` (seconds)
- * holds the job back, so the app is no longer "recently visible" when it starts.
+ * Debug only: runs one model case from the intent extras `case` (mms, demucs or maest-song),
+ * `lean`, `job` and `mode`. `maest-song` hears the first file, by name, of `filesDir/bench` with
+ * MAEST from `filesDir/models`, decoding included. Without `job` or `mode` it runs in front, on a
+ * background thread, and shows the result line. With `job` (or `mode` = job) it hands the run to
+ * WorkManager and closes at once, so the work runs with the app in the background; `mode` = fgs
+ * does the same, but the job then tries to start [ModelBenchService] and the run happens there.
+ * `mode` wins over `job`. `delay` (seconds) holds the job back, so the app is no longer "recently
+ * visible" when it starts.
  */
 class ModelBenchActivity : ComponentActivity() {
     private lateinit var view: TextView

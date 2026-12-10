@@ -13,6 +13,7 @@ import androidx.work.WorkManager
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
+import ng.tshia.tiggidytaggidy.core.GenreException
 import ng.tshia.tiggidytaggidy.core.ModelBench
 import ng.tshia.tiggidytaggidy.core.ModelException
 import org.junit.After
@@ -35,6 +36,8 @@ private val BENCH =
 class ModelBenchTest {
     private val app: Application = ApplicationProvider.getApplicationContext()
     private val defaultStart = BenchHooks.startService
+    private val defaultHear = BenchHooks.hear
+    private val defaultNanos = BenchHooks.nanos
     private val defaultCpuset: (String) -> String? = ::readTrimmed
     private val calls = mutableListOf<Triple<String, BenchCase, Boolean>>()
 
@@ -44,6 +47,8 @@ class ModelBenchTest {
         BenchHooks.status = { STATUS }
         BenchHooks.cpuset = { path -> if (path.endsWith("/cpuset")) "/cs${path.length}" else null }
         BenchHooks.startService = defaultStart
+        BenchHooks.hear = defaultHear
+        BenchHooks.nanos = defaultNanos
         BenchHooks.bench = { path, case, lean ->
             calls += Triple(path, case, lean)
             BENCH
@@ -54,7 +59,10 @@ class ModelBenchTest {
     @After
     fun cleanUp() {
         BenchHooks.startService = defaultStart
+        BenchHooks.hear = defaultHear
+        BenchHooks.nanos = defaultNanos
         File(app.filesDir, "models").deleteRecursively()
+        File(app.filesDir, "bench").deleteRecursively()
     }
 
     private fun putModel(case: BenchCase) = File(app.filesDir, "models/${case.file}").writeText("x")
@@ -128,7 +136,7 @@ class ModelBenchTest {
     @Test
     fun anUnknownOrMissingCaseIsAnErrorLine() {
         assertEquals(
-            "case=other lean=false mode=job error=unknown case (use mms or demucs)",
+            "case=other lean=false mode=job error=unknown case (use mms, demucs or maest-song)",
             runBenchLine(app.filesDir, "other", false, BenchMode.JOB),
         )
         assertTrue(runBenchLine(app.filesDir, null, false, BenchMode.JOB).startsWith("case=none "))
@@ -151,6 +159,60 @@ class ModelBenchTest {
         assertEquals(
             "case=mms lean=false mode=job error=no core",
             runBenchLine(app.filesDir, "mms", false, BenchMode.JOB),
+        )
+    }
+
+    private fun putSong(name: String) =
+        File(app.filesDir, "bench").apply { mkdirs() }.resolve(name).apply { writeText("song") }
+
+    private fun putMaest() = File(app.filesDir, "models/$MAEST_FILE").writeText("x")
+
+    @Test
+    fun aSongIsHeardWithMaestAndTheLineSaysItsTimeAndBestStyle() {
+        putMaest()
+        putSong("b.flac")
+        val song = putSong("a.mp3")
+        val heard = mutableListOf<Pair<String, String>>()
+        BenchHooks.hear = { fd, model ->
+            heard += File("/proc/self/fd/$fd").canonicalPath to model
+            listOf(0.1f, 0.84f, 0.3f)
+        }
+        val ticks = ArrayDeque(listOf(5_000_000L, 21_505_000_000L))
+        BenchHooks.nanos = { ticks.removeFirst() }
+        assertEquals(
+            "case=maest-song mode=fgs song=a.mp3 ms=21500 styles=3 best=1:0.840 peak=2048 rss=1024",
+            runBenchLine(app.filesDir, "maest-song", false, BenchMode.FGS),
+        )
+        assertEquals(
+            listOf(song.canonicalPath to File(app.filesDir, "models/$MAEST_FILE").path),
+            heard,
+        )
+        assertTrue(calls.isEmpty())
+    }
+
+    @Test
+    fun withoutTheModelOrASongNothingIsHeard() {
+        BenchHooks.hear = { _, _ -> error("not reached") }
+        val model = runBenchLine(app.filesDir, "maest-song", false, BenchMode.JOB)
+        assertTrue(
+            model,
+            model.startsWith("case=maest-song lean=false mode=job error=model file missing: "),
+        )
+        putMaest()
+        assertEquals(
+            "case=maest-song lean=false mode=job error=no song in ${File(app.filesDir, "bench").path}",
+            runBenchLine(app.filesDir, "maest-song", false, BenchMode.JOB),
+        )
+    }
+
+    @Test
+    fun aSongThatCannotBeHeardIsAnErrorLine() {
+        putMaest()
+        putSong("a.opus")
+        BenchHooks.hear = { _, _ -> throw GenreException.Unsupported("Opus") }
+        assertEquals(
+            "case=maest-song lean=false mode=fgs error=Opus",
+            runBenchLine(app.filesDir, "maest-song", false, BenchMode.FGS),
         )
     }
 

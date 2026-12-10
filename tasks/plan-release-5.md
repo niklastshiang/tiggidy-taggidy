@@ -208,12 +208,44 @@ built in.
       800 were not looked at one by one. For the owner: take 96 % and 98.7 % as passed, or name what to
       try (ffmpeg's resampler rebuilt in the core). On this PC, one thread, median: moods 3 s, styles 27 to
       31 s a song.
-- [ ] genre-mood-6: MAEST inside the app on the Pixel 6, in the service, the app in the background: time and
+- [x] genre-mood-6 (2026-12-10): MAEST inside the app on the Pixel 6, in the service, the app in the background: time and
       memory with the app's own decoding. If the system stops it, the numbers go to the owner; EffNet is the way
       out. **Needs the Pixel 6.** Size: M
+      Measured (2026-12-10, Pixel 6, GrapheneOS, Android 17, on USB power, battery 26 to 28 °C, 2.2 GB available
+      before): the system stopped nothing. The debug bench got a case `maest-song` that calls the core's new
+      `hear_styles(fd, model)` on a file in the app's own folder, and the debug build an application id of its own
+      (`-Ptiggidy.idSuffix=.bench`), so that it was installed beside the owner's release 4 and not over it. Each
+      run in a fresh process, the job held back 90 s, the service started from the job, battery optimisation off
+      for the measuring app, two songs of 240 s:
+
+      | Run | Song | Where | Time, cold | Peak of the process | Best style |
+      |---|---|---|---|---|---|
+      | 1 | MP3 | service (`/foreground`), screen on | 21.3 s | 947 MB | Hardstyle 0.914 |
+      | 3 | MP3 | service, screen off | 21.2 s | 950 MB | Hardstyle 0.914 |
+      | 4 | FLAC | service, screen off | 21.0 s | 948 MB | Hardstyle 0.802 |
+      | 7 | FLAC | service, screen off | 21.3 s | 946 MB | Hardstyle 0.802 |
+      | 5 | FLAC | plain job (`/background`) | 83.6 s | 948 MB | Hardstyle 0.802 |
+
+      The time holds everything: the runtime loaded, the model opened, the song decoded twice, the mel bands, the
+      three windows. The peak is the whole process (`VmHWM`), 160 MB over the spike's 788 MB for the network
+      alone; after the run 262 MB are left. The core on the PC says Hardstyle 0.916 and 0.799 of the same two
+      songs (`work/app-new.tsv`, `work/app.tsv`). The plain job is four times slower than the service, and three
+      times slower than the spike's 28.5 s on the small cores without decoding: rule 9 stands.
+      Not explained: in runs 2 and 6 nothing was logged within 6.5 minutes. Both were started with the screen
+      on and the screen switched off 8 s later; the five others were started with the screen off. After run 6
+      the job scheduler held no job of the bench: the launch of the debug activity did not get as far as its
+      job, so this is the measurement's own start and says nothing about MAEST or the service. Not measured:
+      many songs in a row (heat, the six hours of the service type), less free memory, the real
+      `AlignmentService`; those are the last checkpoint's. The measuring app, its battery exemption, the model
+      and the two songs are off the phone again.
+      Written by Claude until the owner asked for subagents (2026-12-10); the rest by a subagent, the whole
+      diff read by a second one: its two findings (the check of the descriptor before the model had no test;
+      the peak is this run's only in a fresh process) are closed, each test seen red.
 
 ### Checkpoint: before the wiring
 - [ ] genre-mood-2, -5 and -6 passed, or their numbers are with the owner and the spec says what follows
+      2026-12-10: -6 passed. -5's numbers are with the owner (96.2 % and 98.7 %, 99 % asked); -2 waits for the
+      owner's look in Symfonium.
 
 ### Phase 5: the genre's names, the lookups, the writes, the models
 - [ ] genre-mood-7: the name table as the owner approved it in genre-mood-1, with its properties (every style of
@@ -261,7 +293,7 @@ built in.
 
 | Risk | Impact | Mitigation |
 |------|--------|------------|
-| Android stops the service while MAEST holds 788 MB | High | genre-mood-6 before any wiring; the numbers to the owner; EffNet, loaded anyway, as the way out |
+| Android stops the service while MAEST holds 788 MB (950 MB for the whole process, genre-mood-6) | High | genre-mood-6 before any wiring: not stopped on 2026-12-10, one song at a time; many songs in a row at the last checkpoint; EffNet, loaded anyway, as the way out |
 | The mel bands differ from Essentia's and the genres with them | High | genre-mood-5 against Essentia over the spike's songs before the wiring, 99 % or back to work |
 | Symfonium shows "A; B" as one genre | Medium | genre-mood-2 before tags-25; rule 7 goes back to the owner |
 | The names' cleaning changes a good title | High | Every word must be junk and one a strong one; the 1,744 real titles before the wiring; undo |

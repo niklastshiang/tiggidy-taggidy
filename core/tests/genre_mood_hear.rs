@@ -6,7 +6,7 @@ mod onnx;
 mod support;
 
 use std::fs::File;
-use std::io::Cursor;
+use std::io::{Cursor, Seek, SeekFrom};
 use std::os::fd::AsRawFd;
 use std::path::{Path, PathBuf};
 use std::sync::Once;
@@ -14,7 +14,8 @@ use std::sync::Once;
 use tiggidy_core::audio::{Pcm, resample, to_mono};
 use tiggidy_core::genre_mood::hear::{
     GenreError, Mood, MoodEar, MoodModels, MoodNets, Windows, choose_genres, choose_moods,
-    hear_moods, hear_moods_with_library, hear_styles_of, mood_levels_of,
+    hear_moods, hear_moods_with_library, hear_styles, hear_styles_of, hear_styles_with_library,
+    mood_levels_of,
 };
 use tiggidy_core::genre_mood::mel::{BANDS, MelBands, rows_of};
 use tiggidy_core::models::networks::Maest;
@@ -440,6 +441,49 @@ fn the_moods_of_an_open_file_are_chosen_from_its_numbers() {
         Mood::Sad,
         "the stand-ins give every mood about the same number"
     );
+}
+
+#[test]
+fn the_styles_of_an_open_file_are_those_of_its_audio() {
+    let song = support::flac_of(&sweep(100 * 16_000), 16_000, 1);
+    let path = put("styles.flac", &song);
+    let file = File::open(&path).expect("opens");
+    let model = put("maest-fd.onnx", &onnx::mean_of_rows(1876, 96));
+    let heard = hear_styles_with_library(&library(), file.as_raw_fd(), &text(&model));
+    assert_eq!(heard, styles(&song));
+    assert_eq!(heard.expect("heard").len(), 96);
+}
+
+#[test]
+fn the_styles_say_a_missing_model_and_a_closed_descriptor() {
+    let path = put(
+        "styles-short.flac",
+        &support::flac_of(&sweep(4 * 16_000), 16_000, 1),
+    );
+    let file = File::open(&path).expect("opens");
+    let heard = hear_styles_with_library(&library(), file.as_raw_fd(), "/nowhere/maest.onnx");
+    assert!(matches!(heard, Err(GenreError::Model(_))), "{heard:?}");
+    assert!(matches!(
+        hear_styles(file.as_raw_fd(), "/nowhere/maest.onnx"),
+        Err(GenreError::Model(_))
+    ));
+    let model = put("maest-closed.onnx", &onnx::mean_of_rows(1876, 96));
+    let closed = hear_styles_with_library(&library(), -1, &text(&model));
+    assert!(matches!(closed, Err(GenreError::Damaged(_))), "{closed:?}");
+    // The descriptor is checked before the model is opened: both are wrong, the descriptor is said.
+    let both = hear_styles_with_library(&library(), -1, "/nowhere/maest.onnx");
+    assert!(matches!(both, Err(GenreError::Damaged(_))), "{both:?}");
+}
+
+#[test]
+fn the_styles_of_a_descriptor_that_is_not_at_its_start_are_those_of_its_audio() {
+    let song = support::flac_of(&sweep(100 * 16_000), 16_000, 1);
+    let path = put("styles-moved.flac", &song);
+    let mut file = File::open(&path).expect("opens");
+    file.seek(SeekFrom::End(0)).expect("seeks to the end");
+    let model = put("maest-moved.onnx", &onnx::mean_of_rows(1876, 96));
+    let heard = hear_styles_with_library(&library(), file.as_raw_fd(), &text(&model));
+    assert_eq!(heard, styles(&song));
 }
 
 #[test]

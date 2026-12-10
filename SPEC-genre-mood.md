@@ -163,6 +163,13 @@ genre-mood-7).
 1. **MAEST inside the app on the Pixel 6** (8 GB), in the service: time and memory, with the app's own decoding, and the app
    in the background. If the system stops it, the numbers go to the owner; EffNet, which is loaded anyway, is
    the way out.
+   As measured (genre-mood-6, 2026-12-10, `tasks/plan-release-5.md`): not stopped. A song of 4 minutes takes 21 s
+   in the service, everything included (the runtime, the model opened, two decodings, the mel bands, three
+   windows), and the process peaks at 950 MB; as a plain job the same song takes 84 s. The answers are the PC's
+   (Hardstyle 0.914 and 0.802 against 0.916 and 0.799). One song at a time, with 2.2 GB available: many songs in
+   a row are the last checkpoint's. The core's `hear_styles(fd, model)` gives the 400 scores of an open file and
+   opens the model on every call; `hear_genres` (genre-mood-7) names them. Whether the service keeps the model
+   open over its songs is pipeline-24's.
 2. **The mel bands in Rust** against Essentia's: over the same songs the same main genre and main mood for at least 99 %.
    As built (genre-mood-3, 2026-12-09, `core/src/genre_mood/mel.rs`): Essentia's `TensorflowInputMusiCNN` is frames
    of 512 samples every 256 (the last one filled up with silence), a symmetric Hann window, the power spectrum, 96
