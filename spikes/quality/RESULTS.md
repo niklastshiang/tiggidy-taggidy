@@ -159,3 +159,10 @@ Rust port is faster). The phone numbers come from SPEC-tempo's spike (`spikes/te
 - MP3 fakes were decoded back to FLAC bit-exactly, so the FLAC step adds nothing; the owner's "Telegram
   downloads" may carry other chains (AAC to MP3), not tested.
 - ffmpeg's error lines are not Symphonia's skipped packets.
+
+## The owner's judgement of the flagged files (2026-12-11)
+
+Of the 8 real files the proposal marks red (2 lossless, 6 lossy), the owner judged 4 by ear and source as
+fakes ("klingt scheiße"): 1 lossless and 3 lossy. The other 4 were not judged. Counted with that, the real
+files red are 1 of 299 lossless (0.3 %) and at most 3 of 297 lossy (1.0 %), the latter only if none of the
+three unjudged lossy files is a fake; they end at 15.8 to 16.1 kHz, as the judged ones do.
