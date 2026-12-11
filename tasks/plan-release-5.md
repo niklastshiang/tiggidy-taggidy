@@ -438,9 +438,19 @@ built in.
       the MTG's page is read again on the day of the release (decision 1).
 
 ### Checkpoint: Complete
-- [ ] Real files (CLAUDE.md, "Files from elsewhere"): names, genre, mood and the untimed lines written and taken back
+- [x] Real files (CLAUDE.md, "Files from elsewhere"): names, genre, mood and the untimed lines written and taken back
       over the owner's music outside the repository, every format; the spike's 1,000 songs once more with the app's
-      code, the numbers compared
+      code, the numbers compared. *2026-12-11, by a subagent on the PC, on copies (the owner's 4,162 files the
+      same before and after):* 1,802 files (1,281 MP3, 496 FLAC, 20 M4A, 3 Opus, 2 WAV) through genre and mood,
+      names and the untimed lines, each taken back step by step and at once (undo's byte rule emulated, not the
+      Kotlin `UndoTaker`): every one byte for byte the original; the audio's md5 the same on all 1,791 written;
+      no tag value lost (mutagen), only what SPEC-tags says `lofty` evens out (empty FLAC fields and `COMM`
+      texts, `image/jpg` → `image/jpeg`, a `\0\0\0` language → `XXX`). Refused as the specs say: 4 MP3 with
+      two `ID3v2` tags (genre, mood, names) and the 2 WAV. Found: 5 MP3 already carrying `USLT`/`SYLT` in the
+      language `XXX` keep those frames beside the new ones, and reading gives the old lines (only if lyrics are
+      written to a song that has some; `tasks/todo.md`). The spike's songs: 300 of the 1,000 (owner: "aus 300
+      reicht auch"; `random.Random(20261211)`), 299 heard: main genre the same as the spike's for 95.7 %, main
+      mood 97.7 % (the spike's 997: 96.2 % and 98.7 %), level with the spike against the files' own genres.
 - [ ] On the Pixel 6, plugged in: a new song without genre and mood gets both without a tap; after some nights no
       song in scope misses them but those of SPEC-genre-mood 12, counted; both found in Symfonium
       **Started on 2026-12-11** (the debug build of ea1551d, then 0d78d0b, installed over the owner's release 4;

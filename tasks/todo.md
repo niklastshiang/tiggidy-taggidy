@@ -2625,6 +2625,12 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 
 ## For later (owner)
 
+- [ ] **Lyrics beside lyrics in another language** (found 2026-12-11 by the real-files check of release 5): 5 of the
+      owner's MP3 carry `USLT`/`SYLT` in the language `XXX`; a write of lyrics replaces only its own frames (`und`,
+      empty description), so the old ones stay and reading returns their lines. Matters only where the app writes
+      lyrics to a song that has some (the release 4 clean-ups?); to be checked against SPEC-tags and
+      SPEC-lyrics-cleanup, with a built fixture, before deciding whether it is a bug.
+
 - [ ] **Release 6: quality control of the files** (owner, 2026-12-11: "Für das nächste Release will ich
       quality Control der Dateien angehen"). The later part of SPEC-quality: damage (decoding errors,
       truncated files) and upscaled transcodes (spectral cut-off), today `DeepCheck::NotChecked` and the song
