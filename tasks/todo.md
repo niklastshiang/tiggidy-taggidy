@@ -2625,6 +2625,9 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 
 ## For later (owner)
 
+- [ ] **Release 5 on the phone after some nights** (skipped for release 5, owner, 2026-12-11): no song in scope
+      without genre and mood but those of SPEC-genre-mood 12, counted; both seen in Symfonium.
+
 - [ ] **Lyrics beside lyrics in another language** (found 2026-12-11 by the real-files check of release 5): 5 of the
       owner's MP3 carry `USLT`/`SYLT` in the language `XXX`; a write of lyrics replaces only its own frames (`und`,
       empty description), so the old ones stay and reading returns their lines. Matters only where the app writes

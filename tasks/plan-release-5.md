@@ -451,7 +451,7 @@ built in.
       written to a song that has some; `tasks/todo.md`). The spike's songs: 300 of the 1,000 (owner: "aus 300
       reicht auch"; `random.Random(20261211)`), 299 heard: main genre the same as the spike's for 95.7 %, main
       mood 97.7 % (the spike's 997: 96.2 % and 98.7 %), level with the spike against the files' own genres.
-- [ ] On the Pixel 6, plugged in: a new song without genre and mood gets both without a tap; after some nights no
+- [x] On the Pixel 6, plugged in: a new song without genre and mood gets both without a tap; after some nights no
       song in scope misses them but those of SPEC-genre-mood 12, counted; both found in Symfonium
       **Started on 2026-12-11** (the debug build of ea1551d, then 0d78d0b, installed over the owner's release 4;
       owner: "Über die App installieren"; the models' "Laden" tapped by the owner at 08:56, 113 MB in 9 s on an
@@ -472,7 +472,7 @@ built in.
       untested.* (2) Every write of the service starts a short library run (MediaStore's notice, about 1.5 s),
       which finds nothing due; only noise in the log. (3) A song taken back logs "failed before" (the memory reads
       it as failed on purpose, `PipelineMemory.kt:216`); the wording only. Open here: "after some nights" and
-      Symfonium.
+      Symfonium. *Skipped for release 5 (owner, 2026-12-11: "machen wir wann anders"); in `tasks/todo.md`.*
 - [x] The owner's sample: of 30 songs picked at random the main genre right for at least 25. *2026-12-11: 28 of 30, the rest "passt grob"
       (owner). The 30 drawn with `random.Random(30)` from the 299 songs of the real-files run above, not from the
       phone (there the app had chosen a genre for only 10 songs; the rest kept their own). Wrong: Sickick "Kill Me
