@@ -28,7 +28,7 @@
 //!   the steps and every comparison are kept.
 
 /// The most pixels an image may have (the original's `MAX_SPECTRAL_BYTES`).
-const MAX_PIXELS: usize = 4 << 20;
+pub(super) const MAX_PIXELS: usize = 4 << 20;
 
 /// The image has more pixels than the estimator accepts, or its size overflows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -41,7 +41,7 @@ fn count_f64(n: usize) -> f64 {
 
 /// A float that holds a whole number (after `floor`, `ceil` or `round`) as an index, like
 /// `as usize`: negative and NaN give 0, the fraction is dropped, above `u32::MAX` gives `u32::MAX`.
-fn whole(x: f64) -> usize {
+pub(super) fn whole(x: f64) -> usize {
     let cap = f64::from(u32::MAX);
     if x.is_nan() || x < 1.0 {
         return 0;

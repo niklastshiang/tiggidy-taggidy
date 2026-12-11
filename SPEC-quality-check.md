@@ -68,7 +68,7 @@ nothing is deleted, replaced or re-encoded.
 6. **Triggers** (CLAUDE.md, "Triggers"). A song is due when it has no verdict for its stamp. Who can make it
    due: a new song, a file changed from outside, Retry. The app's own writes cannot (the memory moves along,
    5), with a test that the app's write of lyrics does not make a checked song due again.
-7. **Opus and ALAC** files are not checked: the core cannot decode them (as for the tempo and the heard
+7. **Opus, ALAC and WAV** files are not checked: the core cannot decode them (WAV: the core's Symphonia is built without it, quality-4) (as for the tempo and the heard
    genre); the song view says "Damage and fake quality: cannot be checked for this format". Vorbis files are
    checked for damage, not for the cutoff (the spike did not measure their encoder's edge).
 

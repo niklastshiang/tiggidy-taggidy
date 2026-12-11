@@ -6,6 +6,7 @@ import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.CoverInfo
+import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.FileFacts
 import ng.tshia.tiggidytaggidy.core.ItemState
 import ng.tshia.tiggidytaggidy.core.Light
@@ -223,7 +224,7 @@ class SongIndexTest {
     @Test
     fun theBarCanBeCheckedFromARowWithoutTheFile() {
         val details = full(1).toDetails()
-        val verdict = qualityVerdict(details.file)
+        val verdict = qualityVerdict(details.file, DeepCheck.NotChecked)
         assertEquals(Light.GREEN, verdict.light)
         val result = checkBar(details, qualityMet(verdict), BarItem.entries, 600u)
         assertTrue(result.meets)

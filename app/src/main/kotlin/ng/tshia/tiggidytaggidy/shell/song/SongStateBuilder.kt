@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.shell.song
 import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Codec
+import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.Via
@@ -106,7 +107,7 @@ class SongStateBuilder(
                 QualityView(
                     light = row.light,
                     line = qualityLine(row),
-                    reasons = qualityVerdict(file).reasons,
+                    reasons = qualityVerdict(file, DeepCheck.NotChecked).reasons,
                     details =
                         FileDetails(
                             format = song.mimeType,
@@ -119,7 +120,7 @@ class SongStateBuilder(
                             sizeBytes = row.stamp.size,
                             path = song.relativePath + song.displayName,
                         ),
-                    deepCheck = qualityVerdict(file).deepCheck,
+                    deepCheck = qualityVerdict(file, DeepCheck.NotChecked).deepCheck,
                 ),
             canRetry =
                 line is LyricsLine.NothingFound ||

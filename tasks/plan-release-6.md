@@ -50,7 +50,7 @@ the intent's bar.
 ### Phase 3: the quality check (SPEC-quality-check)
 - [x] quality-3 (2026-12-11): the port of Mornye's `estimate_spectral_cutoff` with its tests (Mornye's cases, built spectra
       with an edge at 16, 19 and 22 kHz). Size: M
-- [ ] quality-4: `check_audio`: three windows, the spectrogram with `rustfft`, the estimate, the damage count;
+- [x] quality-4 (2026-12-11): `check_audio`: three windows, the spectrogram with `rustfft`, the estimate, the damage count;
       `quality_verdict` with the check (rules 2, 3; the tables at every boundary). Size: M
 - [ ] quality-5: the measurement of success criterion 2 on the PC with the Rust port over the spike's corpus
       and fakes; the thresholds kept or moved (the owner asked only if the bar is missed). Size: S

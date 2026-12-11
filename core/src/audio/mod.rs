@@ -14,7 +14,7 @@ use std::io::{self, Read, Seek, SeekFrom};
 
 use symphonia::core::audio::Channels;
 use symphonia::core::codecs::CodecParameters;
-use symphonia::core::codecs::audio::well_known::{CODEC_ID_AAC, CODEC_ID_OPUS};
+use symphonia::core::codecs::audio::well_known::{CODEC_ID_AAC, CODEC_ID_OPUS, CODEC_ID_VORBIS};
 use symphonia::core::codecs::audio::{AudioDecoder, AudioDecoderOptions};
 use symphonia::core::errors::Error;
 use symphonia::core::formats::probe::Hint;
@@ -200,9 +200,14 @@ fn decode_up_to<R: Read + Seek + Send + Sync + 'static>(
     seconds: Option<u32>,
 ) -> Result<Source, AudioError> {
     let mut samples: Vec<f32> = Vec::new();
-    let stream = decode_each(reader, hint, seconds, |chunk, _, _| {
-        samples.extend_from_slice(chunk);
-    })?;
+    let stream = decode_each(
+        reader,
+        hint,
+        move |_| seconds,
+        |chunk, _, _| {
+            samples.extend_from_slice(chunk);
+        },
+    )?;
     if let Some(cap) = stream.cap {
         samples.truncate(cap);
     }
@@ -229,7 +234,49 @@ pub fn decode_to<R: Read + Seek + Send + Sync + 'static>(
     hint: Option<&str>,
     sink: impl FnMut(&[f32], u32, u16),
 ) -> Result<(), AudioError> {
-    decode_each(reader, hint, None, sink).map(drop)
+    decode_each(reader, hint, |_| None, sink).map(drop)
+}
+
+/// What a song says about itself before its first packet is decoded.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Info {
+    /// Frames per second.
+    pub rate: u32,
+    /// Samples per frame.
+    pub channels: u16,
+    /// The frames the file's header claims, when it claims any.
+    pub claimed_frames: Option<u64>,
+    /// Whether the track is Vorbis.
+    pub vorbis: bool,
+}
+
+/// What [`decode_planned`] says of the part it decoded.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Heard {
+    /// What the song said about itself.
+    pub info: Info,
+    /// Packets that failed to decode in the part decoded; their time went to the sink as silence.
+    pub skipped_packets: u32,
+}
+
+/// Like [`decode_to`], but `plan` sees the song's [`Info`] first and says how many seconds from
+/// the start to decode (`None`: all); the song is read once, and decoding stops once those seconds
+/// are read. The damage counted is that of the part decoded.
+///
+/// # Errors
+///
+/// As [`decode_source`].
+pub fn decode_planned<R: Read + Seek + Send + Sync + 'static>(
+    reader: R,
+    hint: Option<&str>,
+    plan: impl FnOnce(&Info) -> Option<u32>,
+    sink: impl FnMut(&[f32], u32, u16),
+) -> Result<Heard, AudioError> {
+    let stream = decode_each(reader, hint, plan, sink)?;
+    Ok(Heard {
+        info: stream.info(),
+        skipped_packets: stream.skipped_packets,
+    })
 }
 
 /// What [`decode_each`] says of the stream it decoded.
@@ -240,13 +287,26 @@ struct Stream {
     leading_offset_ms: u32,
     /// The samples of the seconds asked for; the last packet may have given more.
     cap: Option<usize>,
+    claimed_frames: Option<u64>,
+    vorbis: bool,
+}
+
+impl Stream {
+    const fn info(&self) -> Info {
+        Info {
+            rate: self.rate,
+            channels: self.channels,
+            claimed_frames: self.claimed_frames,
+            vorbis: self.vorbis,
+        }
+    }
 }
 
 /// Decodes the song packet by packet into `sink`, up to the first `seconds` when given.
 fn decode_each<R: Read + Seek + Send + Sync + 'static>(
     reader: R,
     hint: Option<&str>,
-    seconds: Option<u32>,
+    plan: impl FnOnce(&Info) -> Option<u32>,
     mut sink: impl FnMut(&[f32], u32, u16),
 ) -> Result<Stream, AudioError> {
     let Opened {
@@ -257,10 +317,17 @@ fn decode_each<R: Read + Seek + Send + Sync + 'static>(
         rate,
         channels,
         leading_offset_ms,
-        ..
+        claimed_frames,
+        vorbis,
     } = open(reader, hint)?;
 
     let width = u16::try_from(channels).unwrap_or(u16::MAX);
+    let seconds = plan(&Info {
+        rate,
+        channels: width,
+        claimed_frames,
+        vorbis,
+    });
     let mut given = 0_usize;
     let mut chunk: Vec<f32> = Vec::new();
     let mut decoded_any = false;
@@ -341,6 +408,8 @@ fn decode_each<R: Read + Seek + Send + Sync + 'static>(
         skipped_packets,
         leading_offset_ms,
         cap,
+        claimed_frames,
+        vorbis,
     })
 }
 
@@ -434,6 +503,8 @@ struct Opened {
     leading_offset_ms: u32,
     /// The frames the file's header claims, when it claims any (see [`completeness`]).
     claimed_frames: Option<u64>,
+    /// Whether the track is Vorbis.
+    vorbis: bool,
 }
 
 /// Probes the song and makes a decoder for its first audio track.
@@ -472,6 +543,7 @@ fn open<R: Read + Seek + Send + Sync + 'static>(
     if params.codec == CODEC_ID_OPUS {
         return Err(AudioError::Unsupported("Opus".to_owned()));
     }
+    let vorbis = params.codec == CODEC_ID_VORBIS;
     let leading_offset_ms = match (params.codec == CODEC_ID_AAC, params.sample_rate) {
         (true, Some(rate)) => samples_to_ms(track.delay.unwrap_or(AAC_LC_DELAY), rate),
         _ => 0,
@@ -497,6 +569,7 @@ fn open<R: Read + Seek + Send + Sync + 'static>(
         channels,
         leading_offset_ms,
         claimed_frames,
+        vorbis,
     })
 }
 

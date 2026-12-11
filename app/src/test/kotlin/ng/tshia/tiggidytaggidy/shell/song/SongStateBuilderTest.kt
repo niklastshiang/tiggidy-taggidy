@@ -160,7 +160,7 @@ class SongStateBuilderTest {
         assertEquals(Light.GREEN, quality.light)
         assertEquals(QualityLine(Codec.FLAC, 16, 44_100, null), quality.line)
         assertEquals(emptyList<Reason>(), quality.reasons)
-        assertEquals(DeepCheck.NOT_CHECKED, quality.deepCheck)
+        assertEquals(DeepCheck.NotChecked, quality.deepCheck)
     }
 
     @Test

@@ -168,7 +168,7 @@ pub const FLAC_BLOCK: usize = 4096;
 const SINE_AMPLITUDE: f64 = 20_000.0;
 
 /// A float rounded to a whole number of type `T`. Parsing the text avoids a lossy `as` cast.
-fn rounded<T: std::str::FromStr>(x: f64) -> T {
+pub fn rounded<T: std::str::FromStr>(x: f64) -> T {
     format!("{x:.0}")
         .parse()
         .unwrap_or_else(|_| panic!("{x} does not fit"))

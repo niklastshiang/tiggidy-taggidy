@@ -5,6 +5,7 @@ import java.io.File
 import java.nio.file.Files
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Codec
+import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.FileFacts
 import ng.tshia.tiggidytaggidy.core.ItemState
 import ng.tshia.tiggidytaggidy.core.Light
@@ -114,10 +115,12 @@ class BarCoreTest {
 
     @Test
     fun qualityVerdictAndQualityMetAgree() {
-        val good = qualityVerdict(FileFacts(Codec.FLAC, null, 44_100u, 16u, 2u))
+        val good =
+            qualityVerdict(FileFacts(Codec.FLAC, null, 44_100u, 16u, 2u), DeepCheck.NotChecked)
         assertEquals(Light.GREEN, good.light)
         assertTrue(qualityMet(good))
-        val low = qualityVerdict(FileFacts(Codec.MP3, 128u, 44_100u, null, 2u))
+        val low =
+            qualityVerdict(FileFacts(Codec.MP3, 128u, 44_100u, null, 2u), DeepCheck.NotChecked)
         assertTrue(Reason.LowBitrate(128u) in low.reasons)
         assertFalse(qualityMet(low))
     }

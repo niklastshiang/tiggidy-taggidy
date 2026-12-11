@@ -72,7 +72,7 @@ data class QualityView(
     val line: QualityLine,
     val reasons: List<Reason>,
     val details: FileDetails,
-    /** Damage and upscaled transcodes: [DeepCheck.NOT_CHECKED] in this version. */
+    /** Damage and upscaled transcodes: [DeepCheck.NotChecked] in this version. */
     val deepCheck: DeepCheck,
 )
 

@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell
 
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.ItemState
 import ng.tshia.tiggidytaggidy.core.checkBar
 import ng.tshia.tiggidytaggidy.core.fillableItems
@@ -52,7 +53,7 @@ fun barView(
     val result =
         checkBar(
             song.toDetails(),
-            qualityMet(qualityVerdict(song.file)),
+            qualityMet(qualityVerdict(song.file, DeepCheck.NotChecked)),
             items,
             coverQuality.minPx.toUInt(),
         )
