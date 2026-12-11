@@ -443,6 +443,23 @@ built in.
       code, the numbers compared
 - [ ] On the Pixel 6, plugged in: a new song without genre and mood gets both without a tap; after some nights no
       song in scope misses them but those of SPEC-genre-mood 12, counted; both found in Symfonium
+      **Started on 2026-12-11** (the debug build of ea1551d, then 0d78d0b, installed over the owner's release 4;
+      owner: "Über die App installieren"; the models' "Laden" tapped by the owner at 08:56, 113 MB in 9 s on an
+      unmetered network). Seen, plugged in over USB, without a tap: a real download through the browser
+      (`Download/JoshWoodward-Breadcrumbs-01-Swansong.mp3`, CC BY 4.0) became 11 of 11 within two minutes (sound,
+      cover, 30 timed lines, three moods, BPM); its genre "Pop-Folk" (ID3v1 code 53) was kept. The service then
+      heard the genre of 9 songs in about 11 s each (e.g. SSIO "BWL" Gangsta Rap, Kollegah "Sigma" Trap), one at a
+      time, no kill, and ended with an empty loop; the song view showed "Auf diesem Telefon gehört" and the moods as
+      German chips. Undo of a heard genre (`Undo Test - Gravity.mp3`): only the genre went back ("Rock"), the
+      mood of the earlier step stayed, the source line went; the job leaves the song alone after it.
+      Found: (1) **a damaged AAC file reads as "too short"** (`Music/Telegram/apashe_&_cherry_lena_-_take_off.m4a`,
+      266 s, ffmpeg reports 8,397 errors): `decode_each` (`core/src/audio/mod.rs:313`) ends at the first
+      `Unsupported` from the AAC decoder and returns `Ok` with 0.07 s, so the mood says `TooShort` instead of
+      damaged (rule 12), and the tempo and the alignment get the same 0.07 s without an error. Not mended yet:
+      for the owner. (2) Every write of the service starts a short library run (MediaStore's notice, about 1.5 s),
+      which finds nothing due; only noise in the log. (3) A song taken back logs "failed before" (the memory reads
+      it as failed on purpose, `PipelineMemory.kt:216`); the wording only. Open here: "after some nights" and
+      Symfonium.
 - [ ] The owner's sample: of 30 songs picked at random the main genre right for at least 25
 - [ ] `scripts/check.sh full` green, CI green. A mutation run only if the owner asks (ADR 0010)
 - [ ] Review with the owner; then release 5 (`docs/release-checklist.md`)
