@@ -2625,6 +2625,14 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 
 ## For later (owner)
 
+- [ ] **Release 6: quality control of the files** (owner, 2026-12-11: "Für das nächste Release will ich
+      quality Control der Dateien angehen"). The later part of SPEC-quality: damage (decoding errors,
+      truncated files) and upscaled transcodes (spectral cut-off), today `DeepCheck::NotChecked` and the song
+      view's line "Beschädigung und hochgerechnete Transcodes: noch nicht geprüft". A large feature: the
+      interview first (`interview-me`), `docs/intent/<feature>.md`, confirmed by the owner before the spec.
+      Material from 2026-12-11: a real M4A of 266 s with corrupt AAC (`Music/Telegram/apashe_&_cherry_lena_-_take_off.m4a`
+      on the phone, ffmpeg 8,397 errors), the decoder's damage rule amended the same day (SPEC-audio).
+
 - [ ] **Release 6: the app icon** (owner, 2026-12-10: "todo für nächsten Release: App Icon"). The launcher
       icon is still the placeholder of the first day (README, "Known in release 4"; its seed colour `#5B4AB8`
       is the theme's). Drawn for the owner first, as every screen; adaptive and monochrome (themed) icon,
