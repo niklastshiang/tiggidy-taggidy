@@ -478,7 +478,8 @@ built in.
       phone (there the app had chosen a genre for only 10 songs; the rest kept their own). Wrong: Sickick "Kill Me
       Slowly" as Contemporary R&B, and Kollegah "Kuck auf die Goldkette 2007" as Grime (owner: rather German
       gangsta rap). Only the hearing, not MusicBrainz's way first, was sampled.*
-- [ ] `scripts/check.sh full` green, CI green. A mutation run only if the owner asks (ADR 0010)
+- [x] `scripts/check.sh full` green, CI green. A mutation run only if the owner asks (ADR 0010). *CI (the full tier)
+      green on d9c3fde, 2026-12-11, after the history's rewrite; the commits after it change only the plan.*
 - [ ] Review with the owner; then release 5 (`docs/release-checklist.md`)
 
 ## Risks and Mitigations
