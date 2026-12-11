@@ -2633,6 +2633,9 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       Material from 2026-12-11: a real M4A of 266 s with corrupt AAC (`Music/Telegram/apashe_&_cherry_lena_-_take_off.m4a`
       on the phone, ffmpeg 8,397 errors), the decoder's damage rule amended the same day (SPEC-audio).
 
+- [ ] **Release 6: the covers found stay** (owner, 2026-12-11), app-shell-63: leaving a song keeps what the
+      swipe found; opened again, the covers are there at once, on the cover in the file (SPEC-cover 13, "From
+      release 6 on"). Open for the owner: kept only while the app runs (Claude's choice), or also across a restart.
 - [ ] **Release 6: the app icon** (owner, 2026-12-10: "todo für nächsten Release: App Icon"). The launcher
       icon is still the placeholder of the first day (README, "Known in release 4"; its seed colour `#5B4AB8`
       is the theme's). Drawn for the owner first, as every screen; adaptive and monochrome (themed) icon,

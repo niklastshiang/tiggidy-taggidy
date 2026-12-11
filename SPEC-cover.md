@@ -260,6 +260,19 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     The list shows the chosen cover from the moment the owner leaves (owner, 2026-12-08: it had come
     only once the file was written and read again, some seconds later, which looked as if nothing had
     happened). It gives way to the file's own when that is read, and to the old one when the write fails.
+    **From release 6 on: the covers found stay** (owner, 2026-12-11: "die gesuchten Cover sollen als Auswahl
+    bleiben und das, auf dem ich zuletzt stand, wird ja zu meinem neuen gespeicherten Cover"). Leaving the song
+    view no longer forgets what the swipe found: the archive's covers and a picture picked from a file are kept
+    for the song, and a song opened again shows them at once, without the page that loads (the magnifier gives
+    way to their dots). The view opens on the cover in the file, which after a write by leaving is the one the
+    owner stood on last; the cover the file had before that write stays among the covers (by hash once, as
+    always). "In the file" and "Before the app" are read again at every opening, so a write, an undo or a
+    change from outside shows at once. What is kept goes when the song's file changes from outside (its stamp,
+    as rule 13's "until its file changes from outside") or the owner taps Retry, and with the app's process
+    (Claude's choice, open for the owner: kept in memory, not across a restart). Who changes what is kept: the
+    owner's swipe (the first loads it) and pick, and the file's change from outside; opening the song writes
+    nothing, and leaving it writes only as rule 13 says (a test: opened again and left on the file's cover,
+    nothing is written). Task app-shell-63.
 14. When the archive cannot be reached (no network, or its server does not answer) its candidates
     are missing and a line says so, without naming the network: with Wi-Fi on that was wrong (seen on
     the Pixel, 2026-12-08). The two buttons work. A song `identify` did not recognise has no archive candidates; the line says that.
