@@ -172,10 +172,10 @@ is written here as it is done.
 ## Release 4: preparation (2026-12-08, `docs/release-checklist.md`)
 
 - [x] Versions checked on the web (ADR 0003): Compose BOM 2026.12.00 and cargo-llvm-cov 0.9.4.
-- [x] Two reviews by subagents with a fresh context: the first over the code since release 3 (564180e,
-      856cb63, d0e3655), the second over those fixes and the screens (8dbb7a1). One finding stays as a
+- [x] Two reviews by subagents with a fresh context: the first over the code since release 3 (a4f19f3,
+      dc1b342, cb0d53f), the second over those fixes and the screens (b93231c). One finding stays as a
       known limit (SPEC-lyrics-cleanup 13). Not read in depth: the bar of letters, the folds, the tempo.
-- [x] On the Pixel 6, with release builds of number 4 (the last one 437732c): installed over the build
+- [x] On the Pixel 6, with release builds of number 4 (the last one cd2e08d): installed over the build
       before, settings and list kept. New songs worked on without a tap: an MP3 with three tags (album, year,
       track, cover, BPM, lyrics filled, its own kept), an Opus file (the audio the same), one with credits.
       The clean-up of one song and of all, the same bytes; BPM halved and "Explicit" in one write; a
@@ -184,12 +184,12 @@ is written here as it is done.
       time of an earlier run. Search, A–Z; an item off and on; the three colours; English and dark.
       The connections of a run: LRCLIB, MusicBrainz, the Cover Art Archive with archive.org, AcoustID.
       Afterwards the owner's 66 files in `Music/` had the checksums from before.
-- [x] Found there and mended: the number of lines in red after a take-back (a6f5907); "No network" when
-      only the archive did not answer (0fd70b5); by the owner: the list showed a chosen cover only
-      seconds after the song was left (437732c).
+- [x] Found there and mended: the number of lines in red after a take-back (4baf97d); "No network" when
+      only the archive did not answer (bd4c1d5); by the owner: the list showed a chosen cover only
+      seconds after the song was left (cd2e08d).
 - [x] Owner, 2026-12-08: yes to `decode_to` (SPEC-audio), to the two places in `CLAUDE.md`, and to merge,
       tag and publication.
-- [x] Published on 2026-12-08: `main` and the tag `4` at 386a59b, CI green on it; the APK of the GitHub
+- [x] Published on 2026-12-08: `main` and the tag `4` at 0109c60, CI green on it; the APK of the GitHub
       release is the one installed on the Pixel 6 (the same SHA-256).
 - [ ] Not done on the phone: a fresh install (emulator only), "Synchronise now" without power and the stop
       at 20 %, a song without any tags, "Picture from file" and "Search on COV", a folded week, the
@@ -204,7 +204,7 @@ is written here as it is done.
       none open; GitHub does not offer secret scanning for this private repository (gitleaks is there).
 - [x] Libraries added since release 2: `rusty-chromaprint` only, a Rust crate without a manifest. No
       Android library was added or updated.
-- [x] Lessons read through to ad99ae3: three entries. Two rules added to `CLAUDE.md` (owner,
+- [x] Lessons read through to c7ac7d0: three entries. Two rules added to `CLAUDE.md` (owner,
       2026-12-08): "Memories" and "Background work in tests".
 - [x] Opus on the phone (2026-12-08, three files, the audio packets the same in all): a 500 px cover
       replaced, a missing cover and album filled, a 4000 px cover made smaller with the back cover
@@ -213,11 +213,11 @@ is written here as it is done.
       instrumental (every record of "We Made It" within 2 s of the file's length), and the app writes
       the marker. Proposed: an instrumental record of the search counts only when no record of the
       answer has lyrics, whatever its length.
-- [x] A fresh install on the emulator (debug build of ad99ae3, Android 17): the six steps of the
+- [x] A fresh install on the emulator (debug build of c7ac7d0, Android 17): the six steps of the
       setup, every skipped one shown as a notice, German and dark looked at, no crash in the log. Not
       on the phone: uninstalling there would delete the owner's AcoustID key and the undo data.
-- [x] CI was red on `main` at ad99ae3 (run 48004270758): `ListWiringTest` left the list's first build
-      running. Fixed in 4e33f77; the failure could not be produced on demand.
+- [x] CI was red on `main` at c7ac7d0 (run 48004270758): `ListWiringTest` left the list's first build
+      running. Fixed in 95b3ea6; the failure could not be produced on demand.
 - [x] Code review of everything since release 2 by a subagent, the findings reproduced before they
       were fixed. Fixed, each with a test seen red:
       1. A cover the core refuses (WebP, GIF) after lyrics and tags were written left the file
@@ -242,8 +242,8 @@ is written here as it is done.
       `lofty` evens out").
 - [x] The release number is 3 on the branch `release-3-prep`; the release APK is built with the owner's
       key, its certificate as in ADR 0006.
-- [x] With the release APK on the Pixel 6 (2026-12-08, build of 9f56867 with the release number raised):
-      installed over the debug build of ad99ae3, list and settings kept; a song with the track number
+- [x] With the release APK on the Pixel 6 (2026-12-08, build of 501f994 with the release number raised):
+      installed over the debug build of c7ac7d0, list and settings kept; a song with the track number
       "A1" got album, year, cover and lyrics and kept the "A1"; a song without tags got tags, cover and
       lyrics in one write; a sound of 2 s did not stop the run; "Take back the last run" gave both files
       back byte for byte; Retry wrote again; a swiped cover was written on leaving. Connections seen:
@@ -294,7 +294,7 @@ order there; what each task found is written here as it is done.
       have been the job's again. Now `UndoTaker` tells `identify`'s memory the stamps, and
       `FollowingLibrary` moves both for the service. One test was not seen red
       (`withoutAStampAfterTheWriteTheMemoryStaysWhereItIs`: no stamp, nothing to move to).
-- [x] Phone check of release 3 (2026-12-07, Pixel 6, the debug build of f40493b). A backup of the phone's
+- [x] Phone check of release 3 (2026-12-07, Pixel 6, the debug build of 2d42305). A backup of the phone's
       music from before and a copy from after were compared: tags, covers and the decoded audio.
   - **The owner's 35 songs:** songs without a cover of 600 px went from 31 to 8; 24 files written, the
     audio the same in all. Two copies of one song also got album, year and track number; no other
@@ -332,7 +332,7 @@ order there; what each task found is written here as it is done.
       reported recording (SPEC-identify 4). Over 200 songs of the owner's archive, asked without
       their tags, the old rule took 7 of 193 recognised songs for another one, the new rule none.
       The new tests were red before; the saved AcoustID answers were fetched again with the counts.
-- [x] AcoustID on the phone (2026-12-08, Pixel 6, the debug build of f40493b, ten copies made for it,
+- [x] AcoustID on the phone (2026-12-08, Pixel 6, the debug build of 2d42305, ten copies made for it,
       the audio the same in all ten): wrong tags and no tags recognised by the sound (FLAC, MP3, AAC in
       M4A), right tags "by both" (FLAC, MP3, Ogg Vorbis), another song's tags `Unsure` with no tag or
       cover written. One of the nine it could hear was wrong: identify-11. Opus is searched by text
@@ -464,7 +464,7 @@ order there; what each task found is written here as it is done.
         "file", which the boards' titles name.
       - Every text a first wording in English; German comes with the screens.
 - [x] Checkpoint: Emulator (2026-12-06), passed. The Linux PC's x86_64 emulator (Android 17,
-      Google APIs image, 2 GB), the emulator build of `175bafc`, permissions through the setup
+      Google APIs image, 2 GB), the emulator build of `30f1529`, permissions through the setup
       screens and `pm grant`, `dumpsys battery set ac 1`, the models not downloaded. Seven copies
       of the owner's songs (outside the repository; names and titles not written here), changed
       with mutagen and pushed to `Download/` (on this image `adb push` alone does not index a
@@ -555,7 +555,7 @@ as proposed).
    (`tiggidy-fd`) borrows the descriptor Kotlin keeps open and duplicates it, the one `unsafe`
    call (CONSTRAINTS.md exception E1, approved in the commit by `Exception-approved: E1 - …`; the
    floor guard learned that line, owner's choice over an `#[allow]` in `tiggidy-core`). Kotlin is
-   unchanged. Commit 5ed4766, CI green.
+   unchanged. Commit 1ae64b0, CI green.
 2. **Emulator checks behind this laptop's TLS inspection → (b)** (SPEC-pipeline decision 7):
    `res/xml/network_security_config.xml` trusts user CAs in `debug-overrides` only
    (`NetworkSecurityConfigTest`); the Fortinet CA (`FGT40FTK2109BQQ9`, exported from the Windows
@@ -849,7 +849,7 @@ Python alignment; no code changed):
 
 ### Phone, 19:28 on 2026-12-02: the evening's fixes on the owner's four tagged FLACs
 
-- With 1f6b59b installed the four files in `Music/Telegram/` were pushed once more so that
+- With 2ebe517 installed the four files in `Music/Telegram/` were pushed once more so that
   their generation moved. All four were queued again by themselves (the new rule for changed
   songs). Three got LRCLIB's synced lyrics within 20 s; read back and compared with the PC's
   originals: no field lost, none changed, only `LYRICS` added (42 → 43 fields for "BWL").
@@ -942,7 +942,7 @@ Python alignment; no code changed):
     barcodes, no MusicBrainz or Essentia fields), so what the old write cost them cannot be
     told. The owner asked to replace them with the PC versions.
   - **Second run with the fix, 2026-12-02** (a fresh copy of the same FLAC as "… Club 2.flac",
-    app at 4acf9da): the service started at 18:00:00 and wrote at 18:14:21, every line timed.
+    app at 86efa49): the service started at 18:00:00 and wrote at 18:14:21, every line timed.
     The file read back from the phone has the same 39 fields as the original, only `LYRICS`
     changed, `UNSYNCEDLYRICS` identical; the index row reads SYNCED; the loop ended EMPTY and
     the service did not start again. **Both bugs are gone on the phone.** 14 min 21 s this
@@ -950,7 +950,7 @@ Python alignment; no code changed):
     the start, 37.9 °C at most), so throttling is the likely reason; not looked into. Peak
     memory 2734 MB.
   - **The four FLACs in `Music/Telegram/` replaced** with the owner's tagged versions from the
-    PC (18:15). With eea8f39 installed the database went to version 4 on the phone and every
+    PC (18:15). With 6f416e6 installed the database went to version 4 on the phone and every
     row was read again (read version 2); the four rows now show the PC files' tags ("Electronic;
     Gabber"). **Found:** their queue state stays `DONE` and they are not looked at again,
     although the new files carry no embedded lyrics: `SongQueue.enqueue` leaves known URIs
@@ -1522,7 +1522,7 @@ shows a real cover, the strip and the tags as drawn. Asked for, in the owner's w
   settings cancel the download job first. Tests seen red except three that pass without the
   change (they guard the opposite case) and the German assertion of 17. Kotlin coverage
   98.35 %. Of my own making in the specs: the delete takes the consent back; two sentences for
-  the empty list. The spec commit 7fc9c73 was made with `--no-verify` (documents only), against
+  the empty list. The spec commit 47edd12 was made with `--no-verify` (documents only), against
   the rule.
 - **On the phone, 2026-12-03:** 15: with the list open and the LRCLIB check off, a pushed song
   was on top of "Diese Woche" (5 Songs) without the app being left. 18: the question shows;
@@ -1977,7 +1977,7 @@ Plan: `tasks/plan-audio.md`. Phone: Pixel 6, Android 17, GrapheneOS. Test songs 
 
   Peak memory of the app (VmHWM) over the three: 539 MB. **Noticed, not changed:** more than the
   ~130 MB the spec expects for Separation, because `to_stereo` and a same-rate `resample` copy the
-  samples even when nothing changes, so the song was held up to three times. **Fixed in e98965c**
+  samples even when nothing changes, so the song was held up to three times. **Fixed in 4c815f4**
   (by value, no copy when nothing changes, stereo to mono in place). Measured again: peak 412 MB,
   of which 255 MB is the app before any decoding, so about 157 MB for a 6.4-minute song, one copy
   at 44.1 kHz stereo as the spec says; the conversions also got 20–30 % faster (MP3 635/412 ms,
@@ -2084,7 +2084,7 @@ Pixel 9 Pro XL used for `library` was cleared that day).
   new files and wrote SYLT and `.lrc` into test MP3s in `Download/` and `Music/TiggidyTest/` (ID3v2.4
   and v2.3 kept, UTF-8/UTF-16, `und`, ms, lyrics type; audio bytes identical; the owner's next song
   untouched). The owner's player Booming showed the two lines from the `.lrc`. Found on the way:
-  (1) since Day 1 no APK carried `libtiggidy_core.so` (fixed in f3e9164); (2) a test copy's tag is
+  (1) since Day 1 no APK carried `libtiggidy_core.so` (fixed in 43eedbd); (2) a test copy's tag is
   rewritten by lofty (values kept, order, terminators and padding change; owner accepted, SPEC-tags
   decision 5); (3) Booming reads no SYLT, which led to tags-8. A silent MP3 built from zeroed
   frames does not decode in a real player; player checks need a real MP3.
@@ -2137,7 +2137,7 @@ how fast, for a song pushed with adb and for one downloaded with the browser int
 - Dependencies: none. Needs WorkManager approved. Size: M
 
 **Checkpoint passed 2026-11-29.** library-1 is done (`spikes/background-write/RESULTS.md`,
-commit ebde766). The owner's answers: (1) the job runs on the content trigger and periodically with
+commit 24141e3). The owner's answers: (1) the job runs on the content trigger and periodically with
 only the "unmetered" constraint, reads the plug state itself and does heavy work only while plugged
 in; the periodic interval is a setting (15 min default, 30 min, 1 h, 2 h, 4 h). (2) Clean-up on the
 phone later, when the owner hands over the phone (see backlog). SPEC-library, ADR 0007 and
@@ -2179,7 +2179,7 @@ phone later, when the owner hands over the phone (see backlog). SPEC-library, AD
   (`MediaIndex` logic, `MediaStoreSource` adapter, every line run under Robolectric with a fake
   media provider), the debug queue screen (`QueueDebugActivity`, own launcher entry in the debug
   build), `READ_MEDIA_AUDIO` in the manifest. `SongQueue.enqueue` takes every unknown URI on later
-  fills (spec afdbfc2). A missing cursor now fails the run instead of storing the generation.
+  fills (spec 9717815). A missing cursor now fails the run instead of storing the generation.
   16 new tests, 1 changed; 45 Kotlin tests in all, Kotlin line coverage 99.02 %;
   `scripts/check.sh task` green. Not proven on the JVM: that `MATCH_INCLUDE` returns pending rows
   on the real provider.
@@ -2264,7 +2264,7 @@ phone later, when the owner hands over the phone (see backlog). SPEC-library, AD
   (`FileStamp`, `OpenedSong`, `SongResult`, `WriteOutcome`, `MediaLibrary` with one write request
   per batch and up to 10 tries a second apart, `MediaStoreFiles` adapter, `rewriteFirstByte`);
   `SinkResult` (DONE, SKIPPED, NOT_READY), skipped songs back in the queue at the next run (spec
-  72f2db1); "Test write (first song)" on the debug queue screen. 30 new tests; Kotlin line
+  952d54c); "Test write (first song)" on the debug queue screen. 30 new tests; Kotlin line
   coverage 99.03 %; `scripts/check.sh task` green. Uncovered: the branch for Android below 16 in
   `sendOptions()` (Robolectric here has only SDK 37). Open for the owner: below Android 16 the
   write request goes out without the background-start option (see backlog).
@@ -2335,7 +2335,7 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       permission; any network constraint then never lets a job start. Fix (owner, 2026-11-29):
       declare `INTERNET`, keep "unmetered", and check the Network permission as a fifth setup
       requirement.**
-      **Checked on the phone 2026-11-29 (a383fa9):** after the update the Network permission was
+      **Checked on the phone 2026-11-29 (913c9b0):** after the update the Network permission was
       off (`granted=false`); switched on in Settings → the app → Permissions → Network, the
       overdue periodic job **ran by itself two seconds later** and handed the NEW song over.
       Found: (1) on GrapheneOS `checkSelfPermission(INTERNET)` answers "granted" while the Network
@@ -2347,8 +2347,8 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       or mark gone songs.
       **Both fixed and checked on the phone 2026-11-29:** (1) `spikes/network-permission`: an
       `AF_INET` socket fails with EPERM exactly when the Network permission is off; with
-      e609d68 a run with it off paused and posted "Missing: INTERNET", and with it on again the
-      notice went away. (2) ef2a7de: the deleted `tiggidy-spike-5.mp3` left the queue at its turn
+      63d76cb a run with it off paused and posted "Missing: INTERNET", and with it on again the
+      notice went away. (2) 3819915: the deleted `tiggidy-spike-5.mp3` left the queue at its turn
       without reaching the sink, and the next song was handed over. Not seen: the setup row
       itself showing "INTERNET: missing" (the phone was locked; the row reads the same state).
       With every constraint satisfied (Wi-Fi validated and unmetered, standby bucket ACTIVE, not
@@ -2363,7 +2363,7 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       (SINK_NOT_READY), so pieces and follow-ups are checked once `pipeline` exists, or with a
       debug sink that returns true; unplug during a run: work stops after the current song.
       Owner: review the progress notification texts ("Tagging songs", "n done, m left").
-- [x] library-8 (2026-11-29): with the debug sink (7eb9690) on and the app in the background, the
+- [x] library-8 (2026-11-29): with the debug sink (d4b65aa) on and the app in the background, the
       trigger job started by itself on a new file and wrote four `tiggidy-test*` files, in
       `Download/` and in `Music/TiggidyTest/`: WRITTEN each, MediaProvider approved every
       request with no dialog (`MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS` holds), content
@@ -2449,29 +2449,29 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
         "Synchronise now" the follow-up runs go on without power.
   - [x] **6. A renamed or moved song keeps its old name and folder in the queue**: its `.lrc`
         goes to the old place; a song moved out of scope is still written.
-  - **Fixed 2026-12-03** (3, 5, 6; Sonnet subagent, diff read here, one commit each: addee90,
-    925b16f, ee9ed6c; every claim of the review held in the code): pipeline-10 (`QueueDatabase`
+  - **Fixed 2026-12-03** (3, 5, 6; Sonnet subagent, diff read here, one commit each: f8678e9,
+    ce9cb50, 2245db9; every claim of the review held in the code): pipeline-10 (`QueueDatabase`
     version 6, an attempt count in the memory; `PipelineMemory.beginAttempt/endAttempt`; a throw
     is caught per song in `Pipeline`, `LibraryRun`, `AlignmentLoop` and `AlignmentService`; a
     file gone at open-for-write is `GONE`; LRCLIB statuses other than 429/5xx are nothing
     found), library-13 (a continuation tag on the worker's own follow-up; the 20 % rule for
     every manual run, one function), library-14 (a known URI takes the row's folder, name and
     type; out of scope → removed and reported gone). Kotlin coverage 98.37 %. Tests seen red
-    except named guards; three old tests replaced (named in addee90). The subagent's own
+    except named guards; three old tests replaced (named in f8678e9). The subagent's own
     choices: a third thrown attempt parks at once; the 20 % rule holds for the first manual run
     too. Not on the phone yet. Noticed: with a descriptor the core cannot use, every song would
     be parked after three runs → pipeline-11.
   - **Owner, 2026-12-03, on 1, 2 and 4:** such tags are written as v2.4 (tags-11); a copy before
     every write and a check after it (library-15); no alignment above 20 minutes (lyrics-10).
     "Die nächste Version braucht dringend ein Undo" → backlog, first item of release 2.
-  - **Built 2026-12-03** (1, 2, 4, one commit each: 30a4438, d4885ee, 49200f7; with them
-    pipeline-11, 2b94d4e, and app-shell-20, f9412d8). Corrected the same day in library-15: the
+  - **Built 2026-12-03** (1, 2, 4, one commit each: 4f5748c, 862ebdf, 295a413; with them
+    pipeline-11, c21aea4, and app-shell-20, 6409cdd). Corrected the same day in library-15: the
     first build wrote the copy back over the file for every row found at a start, also when the
     write had gone through or another app had changed the file since. Now the file is read
     first and only one that does not open, or whose audio facts differ from the copy's, gets
     the copy (SPEC-library). The four tests of the rule seen red with the rule switched off.
     Not on the phone yet.
-  - **Second review, 2026-12-03** (fresh-context reviewer over `e91380b..HEAD`, the fixes above;
+  - **Second review, 2026-12-03** (fresh-context reviewer over `83af04d..HEAD`, the fixes above;
     by reading, nothing run). Eight findings, each read in the code here before it was taken.
     - [x] **A. The restore deleted the only good copy when the songs could not be seen**
           (`READ_MEDIA_AUDIO` taken away during a write: the process is killed, the index then
@@ -2578,10 +2578,10 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       models loaded in the setup (441 MB). The owner's settings were set again afterwards (BPM
       off, the LRCLIB check on, 4 h); the app's memory of earlier lookups is new.
     - Connections: not measured again. The measurement of this morning (only `lrclib.net`)
-      holds for the code before 642d47c; no commit since touches a network call
-      (`git diff 7febbb2..HEAD --stat` shows none in `lyrics/Lrclib*` or the downloader).
+      holds for the code before 9f7e8cb; no commit since touches a network call
+      (`git diff 50a3102..HEAD --stat` shows none in `lyrics/Lrclib*` or the downloader).
     - Not possible yet: Obtainium (the repository is private).
-  - **Published 2026-12-03** (owner: "Ja, Tag und Release"): release commit ffe1b0f, CI green
+  - **Published 2026-12-03** (owner: "Ja, Tag und Release"): release commit 0eb6cd8, CI green
     on it, tag `1`, GitHub release with `tiggidy-taggidy-1.apk` (66,218,842 bytes, SHA-256
     `87d76619…f306857a`, signer digest as in ADR 0006), built from that commit and installed on
     the Pixel 6. Open for the owner: the README's four texts and its title, finding D, the
@@ -2822,7 +2822,7 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
           no cover, its old tag is that small); "Delete undo data" emptied it, and the song
           view then offered nothing. Screenshots read. Not seen there: a last run with a song
           that could not be taken back; FLAC, M4A (the checkpoint's part).
-- [ ] **A test that failed once in CI** (2026-12-03, run 47144164192 on d922675: "1130 tests
+- [ ] **A test that failed once in CI** (2026-12-03, run 47144164192 on 5bee515: "1130 tests
       completed, 1 failed" in `:app:testDebugUnitTest`; the two runs after it, with the same
       Kotlin code, were green, and so was the task tier before each commit). Which test is not
       known: the log did not name it and CI keeps no report. From now on a failed test is
@@ -2913,7 +2913,7 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
         a file that is not there is exit 2 with one line, not a traceback
         (`test_a_file_that_is_not_there_is_exit_2_not_a_missing_function`, red first;
         `test_anything_but_two_arguments_is_exit_2` was green at once).
-      - The run before it (47348597617, on 19d7d14) failed with "1274 tests completed, 1
+      - The run before it (47348597617, on 72dc0c4) failed with "1274 tests completed, 1
         failed" and no name, and the same tests passed in the next run: the second time a
         test failed once in CI unnamed. The naming added on 2026-12-03 set Gradle's default
         log level, and `scripts/check.sh` runs with `--quiet`; the `quiet` level is set now
@@ -3068,7 +3068,7 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
         gesture starts and commits in one frame there, before the list's layer has moved.
   - [x] Seen at the checkpoint (2026-12-04): a compact row, "remove animations" on, the dark
         theme. The owner's word on the way back at 200 ms (choice 6) is open there.
-- [ ] Checkpoint louder look (2026-12-04, Pixel 6, the build of 6fb9599), as far as it goes
+- [ ] Checkpoint louder look (2026-12-04, Pixel 6, the build of f33fd39), as far as it goes
       without the owner:
   - [x] 2: `scripts/check.sh task` green at every commit of the day.
   - [x] 4: with the three animation scales at 0 (what "remove animations" sets), opening and
@@ -3123,7 +3123,7 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       back button, section titles 20 sp, the bar's switches and the requirements as segmented
       rows, the cards 28 dp, "Fix" and "Download" 48 dp. Three tests red first. Seen on the
       Pixel 6 (German, light).
-- [x] Checkpoint undo (2026-12-03, Pixel 6, the build of 3ffd2e9). Criterion 2 on an MP3
+- [x] Checkpoint undo (2026-12-03, Pixel 6, the build of f172dd2). Criterion 2 on an MP3
       (app-shell-25's record). Criterion 3: one run wrote four songs from three sources and
       three containers (two FLAC and an M4A of the owner's, a CC MP3 that was aligned on the
       phone); "Take back the last run" said "4 Songs zurückgenommen", and the SHA-256 of
@@ -3141,20 +3141,20 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
 
 ## Release 2: preparation (2026-12-05, `docs/release-checklist.md`)
 
-- [x] Findings E to H of release 1's second review (80b693d, 68f3ffd, 5b0bff9, cd319df).
-- [x] Versions checked on the web (ADR 0003, 1b430d8). **Owner, 2026-12-05: Kotlin 2.5.0,
+- [x] Findings E to H of release 1's second review (46a2ef0, 5587f0e, 81ac414, 817ab10).
+- [x] Versions checked on the web (ADR 0003, f4783b2). **Owner, 2026-12-05: Kotlin 2.5.0,
       cargo-llvm-cov 0.9.3 and cargo-deny 0.22.3 now**, as their own commit with a green full run.
 - [x] Security alerts: Dependabot, code scanning and secret scanning are switched off for the
       repository (the API answers 403/404), so there is nothing to read; `cargo deny` covers the
       Rust side. The one library named since release 1, `graphics-shapes` 1.0.1, declares no
       component and no permission.
-- [x] Lessons read through to cd319df (c45473e): four entries, one rule ("Checks").
-- [x] Documents against the code (fresh-context subagent): twelve fixes (ef27d3d). Open:
+- [x] Lessons read through to 817ab10 (6070a7c): four entries, one rule ("Checks").
+- [x] Documents against the code (fresh-context subagent): twelve fixes (1cb77a6). Open:
       SPEC-expressive-look rule 6, the loading indicator, is not built. **Owner, 2026-12-05:
       build it in release 2.** Built: scan screen and song view, five tests red first (the
       sixth, no indicator while another song is aligned, a guard). Phone step: the scan screen
       after "Delete app data" and the song view of a song being aligned, screenshots read.
-- [ ] Code review since release 1 (fresh-context subagent, `1..cd319df`; verdict: changes
+- [ ] Code review since release 1 (fresh-context subagent, `1..817ab10`; verdict: changes
       needed). Each finding below was read in the code here before it was listed.
   - [x] **1. An interrupted write can leave a truncated song that the start takes for whole.**
         `lofty` writes a FLAC whose new metadata does not fit its padding with `splice` (the rest
@@ -3167,32 +3167,32 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
         decoding**: a file that equals the state before or after the write byte for byte is
         whole; otherwise it is decoded to its end, and only complete audio is whole; anything
         else gets the copy. An undo is not made while a safety row of its song is open.
-        Done (29ce190, fresh-context subagent; diff read before it was taken over): the row keeps
+        Done (2e46f28, fresh-context subagent; diff read before it was taken over): the row keeps
         both checksums, `audio_completeness` in the core decodes, `takeBack` settles first or
         answers BUSY. Over the owner's 1,797 files (CLAUDE.md, "Files from elsewhere"): no file
         cut to 60 % counts as whole; 27 files with broken frames (ffmpeg agrees) count as not
         whole, recorded in SPEC-library.
   - [x] **2. The undo sweep can delete a part that is being stored** (`sweep` at every start of
         the app, the job and the service, `record` stores the part before its row, no shared
-        lock); "Delete undo data" races the same way. Done (2f5d74e): one lock for record,
+        lock); "Delete undo data" races the same way. Done (f1caa5a): one lock for record,
         sweep and clear; the undo's file before gets its row in the step that builds it.
   - [x] 3. A process that dies right after an undo wrote, before its stamp is kept, leaves the
-        song to be written again by the next run. Done (dea4d7c): the memory learns of the undo
+        song to be written again by the next run. Done (b9ecf67): the memory learns of the undo
         before the file changes (a placeholder stamp the job's next read settles). Known risk,
         in SPEC-undo 9: a change from outside between the death and the next run is taken for
         the undo's, and the song is left alone until Retry.
   - [x] 4. "Not during work" is checked once, at the start of an undo; a run that starts during
-        it is not kept off the song (suspected by reading; the test showed it). Done (57ac651):
+        it is not kept off the song (suspected by reading; the test showed it). Done (05b9893):
         the song is claimed for the whole undo; a run skips it as when room is short.
   - [x] Smaller: `scripts/check.sh` full takes `app-release*.apk` as two arguments when a signed
-        and an old unsigned APK both exist. Done (c619e5f), made to fail once as CI runs it.
+        and an old unsigned APK both exist. Done (e542ec3), made to fail once as CI runs it.
   - [ ] Smaller, open: after a failed step (NO_ROOM) a copy that cannot be written back leaves a
         written file without its step.
-- [x] CI on `main` red at cd319df: `CoverFlightTest.aPictureIsCutToTheSquareInItsMiddle` with
+- [x] CI on `main` red at 817ab10: `CoverFlightTest.aPictureIsCutToTheSquareInItsMiddle` with
       `UncaughtExceptionsBeforeTest`, an exception left behind by an earlier test; the second
-      time a single test failed this way (see 39b1e5a). Found in a local report on 2026-12-05:
-      AlignmentServiceTest left loops running past their test (3eaa273).
-- [x] Owner, 2026-12-05, on the phone: the green quality word is "Top" (de398f0).
+      time a single test failed this way (see 7b89079). Found in a local report on 2026-12-05:
+      AlignmentServiceTest left loops running past their test (6552538).
+- [x] Owner, 2026-12-05, on the phone: the green quality word is "Top" (5211cad).
 - [ ] Release 3 (owner, 2026-12-05): the module `cover`, intent in `docs/intent/cover.md`
       (confirmed). Sources evaluated (`docs/cover-sources.md`) and decided by the owner: the
       Cover Art Archive only, COV by hand, a picture from a file.
@@ -3200,14 +3200,14 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       `SPEC-identify.md` and `SPEC-cover.md` written the same day (AcoustID, MusicBrainz and the
       Cover Art Archive read on the web that day), approved the same day; plan `tasks/plan.md`,
       tasks in the section "Release 3" at the top.
-- [x] Lessons read through to 2a8e577: three entries (a test waits for the work it starts; a
+- [x] Lessons read through to dea5732: three entries (a test waits for the work it starts; a
       cherry-pick or rebase passes the task tier again; a subagent's worktree shares the git
       settings).
 - [x] Mutation run over the files changed since the second run (owner, 2026-12-05: "1", before
       every release over the changed files): 347 of 371 caught; new tests for twelve, 359 of 371
       (96.8 %); the other twelve named in ADR 0010.
 - [x] **Published 2026-12-05** (owner: "Wenn mit allem fertig, tag and release"): release commit
-      dfe8e72, CI green on it, tag `2`, GitHub release with `tiggidy-taggidy-2.apk` (41,691,180
+      7f02ad3, CI green on it, tag `2`, GitHub release with `tiggidy-taggidy-2.apk` (41,691,180
       bytes, SHA-256 `59e34570…3614bd6`, signer digest as in ADR 0006), built from that commit;
       the downloaded asset has the same checksum. Open: installing that asset on the Pixel 6
       (the phone was not connected); the NO_ROOM case above; the MediaProvider log line;

@@ -301,7 +301,7 @@ fn no_timed_line_is_nothing_to_write_and_changes_nothing() {
 fn a_format_lofty_cannot_write_here_is_unsupported_and_unchanged() {
     // Replaces `other_formats_are_unsupported_and_unchanged`, which asserted that FLAC, Ogg
     // Vorbis, Opus, MP4 and AAC were refused. They are written now (SPEC-tags decision 4, commit
-    // b0587bf); a WAVE file is one that still is refused.
+    // b69a1a1); a WAVE file is one that still is refused.
     let mut wave = b"RIFF\x24\0\0\0WAVEfmt ".to_vec();
     wave.resize(64, 0);
     let (result, bytes) = write(wave.clone(), &two_lines());

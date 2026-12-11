@@ -128,7 +128,7 @@ built in.
       a song with a line missing, timed or not, or with one too many gets its copy back. Size: S
 
 ### Checkpoint: the dots and the lines
-- [x] Passed on 2026-12-09 on the Linux PC's emulator (Android 17, 4 GB, the emulator build of 057135f).
+- [x] Passed on 2026-12-09 on the Linux PC's emulator (Android 17, 4 GB, the emulator build of 4eed3df).
       `scripts/check.sh task` green. **The dots,** screenshots read, light in English and dark in German: before
       the search the pill, the magnifier and the "+"; during it a dot, the moving shape and "Looking for covers";
       after it one dot per cover (six pages) and the "+", the cover in the file still the chosen one. A song that
@@ -185,7 +185,7 @@ built in.
       identity on each build to find those heard by their sound; not timed on the phone yet. Size: S
 
 ### Checkpoint: the names
-- [x] Passed on 2026-12-09 on the Linux PC's emulator (Android 17, the emulator build of 4846c35).
+- [x] Passed on 2026-12-09 on the Linux PC's emulator (Android 17, the emulator build of 5403668).
       `scripts/check.sh task` green. Five built songs (a tone of 354 s, MP3 with ID3v2.3 and v2.4, FLAC) under
       the names of a recording MusicBrainz has, pushed to `Download/`; MusicBrainz and LRCLIB were asked for real.
       **Cleaning:** "Queen - Bohemian Rhapsody (Official Video)" by "Queen" became "Bohemian Rhapsody" without a
@@ -453,7 +453,7 @@ built in.
       mood 97.7 % (the spike's 997: 96.2 % and 98.7 %), level with the spike against the files' own genres.
 - [x] On the Pixel 6, plugged in: a new song without genre and mood gets both without a tap; after some nights no
       song in scope misses them but those of SPEC-genre-mood 12, counted; both found in Symfonium
-      **Started on 2026-12-11** (the debug build of ea1551d, then 0d78d0b, installed over the owner's release 4;
+      **Started on 2026-12-11** (the debug build of 4960c08, then 5edbf38, installed over the owner's release 4;
       owner: "Über die App installieren"; the models' "Laden" tapped by the owner at 08:56, 113 MB in 9 s on an
       unmetered network). Seen, plugged in over USB, without a tap: a real download through the browser
       (`Download/JoshWoodward-Breadcrumbs-01-Swansong.mp3`, CC BY 4.0) became 11 of 11 within two minutes (sound,

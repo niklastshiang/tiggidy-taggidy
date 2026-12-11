@@ -12,7 +12,7 @@ out needless tests, and for mutation testing and property-based testing. The pro
 went first (its ADR 0012): 85 % line coverage, with a mutation run that blocks.
 
 The first mutation run of the core (cargo-mutants 27.1.0, `core/` and `core/fd`, commit
-`39b1e5a`) on 2026-12-04, at 95 % line coverage:
+`7b89079`) on 2026-12-04, at 95 % line coverage:
 
 | | |
 |---|---|

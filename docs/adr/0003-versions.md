@@ -119,7 +119,7 @@ CI, for the scaffold:
   of the work after release 3, with those checks. What speaks for it: it ends an endless loop on
   damaged raw AAC files; until then such a song is left alone after three attempts
   (SPEC-pipeline, "One song never stops the others"). `serde_json` went to 1.0.157 on 2026-12-07 for
-  two advisories (060bd14). `cargo deny check` is clean (advisories, licences, bans, sources).
+  two advisories (f397b7c). `cargo deny check` is clean (advisories, licences, bans, sources).
   **Decided by the owner on 2026-12-08:** as proposed.
 - **2026-12-08, `lofty` 0.26.0 for release 4.** Every write of the app was made in memory with both
   versions over 2,161 files (1,800 of the owner's, the rest test files of Rust crates). Where the

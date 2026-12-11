@@ -117,8 +117,8 @@ before phase 5, and nothing else waits for it.
 - [x] app-shell-55: a cover that loads by itself is chosen by a tap only (SPEC-cover 13). Size: S
 - [x] tempo-4: a range in the BPM field ("120-130") is replaced by the measured whole number
       (SPEC-tempo 2). Size: S
-- [x] `a65f0fe` took in release 3 but is no merge commit: its second parent, `4e95937` (`main`), was
-      lost. Recorded by 865d62b before the merge to `main`. Size: S
+- [x] `e48ad3a` took in release 3 but is no merge commit: its second parent, `d1d7da8` (`main`), was
+      lost. Recorded by a0d8a95 before the merge to `main`. Size: S
 
 ### Checkpoint: Complete
 - [x] Real files (CLAUDE.md, "Files from elsewhere"): the three new writes and their undo over the
