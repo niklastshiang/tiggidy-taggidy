@@ -18,13 +18,18 @@ source scripts/onnxruntime.sh
 # that is removed when the script ends: /tmp is a small RAM disk on the owner's machine and shared
 # with other programs (2026-12-11, 3,241 files of 1.8 GB left behind). One directory per run, so
 # runs at the same time (the hook beside another run) do not delete each other's files. TMPDIR
-# reaches the Rust tests and the tools; JAVA_TOOL_OPTIONS reaches every JVM that Gradle starts, the
-# test workers included.
-mkdir -p "$PWD/target/tmp"
+# reaches the Rust tests and the tools.
+# The JVMs get a directory that stays, target/tmp/jvm: Gradle starts a new daemon for every value
+# of java.io.tmpdir, and a per-run value left 13 daemons pointing at deleted folders (2026-12-11).
+# What the JVMs leave there is deleted when it is a day old, as are run.* folders of killed runs.
+mkdir -p "$PWD/target/tmp/jvm"
+find "$PWD/target/tmp/jvm" -mindepth 1 -type f -mmin +1440 -delete 2>/dev/null || true
+find "$PWD/target/tmp/jvm" -mindepth 1 -type d -empty -mmin +1440 -delete 2>/dev/null || true
+find "$PWD/target/tmp" -mindepth 1 -maxdepth 1 -type d -name 'run.*' -mmin +1440 -exec rm -rf {} + 2>/dev/null || true
 tests_tmp="$(mktemp -d "$PWD/target/tmp/run.XXXXXX")"
 trap 'rm -rf "$tests_tmp"' EXIT
 export TMPDIR="$tests_tmp"
-export JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=$tests_tmp${JAVA_TOOL_OPTIONS:+ $JAVA_TOOL_OPTIONS}"
+export JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=$PWD/target/tmp/jvm${JAVA_TOOL_OPTIONS:+ $JAVA_TOOL_OPTIONS}"
 
 stage="${1:-task}"
 case "$stage" in

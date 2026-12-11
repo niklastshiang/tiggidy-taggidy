@@ -84,7 +84,7 @@ the intent's bar.
       the licences screen lists Mornye with what was taken and LGPL-3.0.
 
 ### Phase 3b: from the release review (2026-12-11)
-- [ ] checks: `check.sh` gives the JVMs a temp directory that stays (`target/tmp/jvm`, files older than a day
+- [x] checks (2026-12-11): `check.sh` gives the JVMs a temp directory that stays (`target/tmp/jvm`, files older than a day
       removed at the start); the per-run one made every run start a new Gradle daemon (13 were running).
       Run once as CI runs it, and a failure made to fail. Size: S
 - [ ] quality-6: the cutoff judged only below 95 % of half the sample rate (a 32 kHz FLAC was red); at most
