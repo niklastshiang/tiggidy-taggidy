@@ -166,3 +166,68 @@ Of the 8 real files the proposal marks red (2 lossless, 6 lossy), the owner judg
 fakes ("klingt scheiße"): 1 lossless and 3 lossy. The other 4 were not judged. Counted with that, the real
 files red are 1 of 299 lossless (0.3 %) and at most 3 of 297 lossy (1.0 %), the latter only if none of the
 three unjudged lossy files is a fake; they end at 15.8 to 16.1 kHz, as the judged ones do.
+
+## The Rust check (quality-5, 2026-12-11)
+
+`check_audio_of` (the function behind `check_audio(fd)`) and `quality_verdict`, with the file's facts from
+`read_song_details_from`, at the code of commit 2abea28 (release build, x86_64 PC), over the same 600 real
+files and over the fakes. The fakes were rebuilt with `fakes.py` (same seed; the work files of the first run
+were gone): each of the 3 windows of 20 s is a file of its own, so a fake song counts 3 times (1860 files; the
+spike joined the windows into one picture). Python numbers are in the sections above.
+
+**Real files** (the owner's 4 judged fakes counted as fakes: 1 lossless, 3 lossy MP3 320 at 48 kHz; the owner judged
+two of one artist and one of another, so one of the three counted here may be another file of the same group; the counts stay the same):
+
+| Group | n | Red | Yellow |
+|---|---|---|---|
+| Real lossless, all | 300 | 3 (1.0 %) | 11 (3.7 %) |
+| Real lossless, without the judged fake | 299 | 2 (0.7 %) | 11 (3.7 %) |
+| Real lossy, all | 300 | 6 (2.0 %) | 11 (3.7 %) |
+| Real lossy, without the 3 judged fakes | 297 | 3 (1.0 %; 1.01 % exactly) | 11 (3.7 %) |
+
+The 2 red lossless are one cutoff (16.7 kHz) and one WAV file (see below), not a cutoff. The 3 red lossy
+files end at 15.8 to 16.3 kHz. All 4 judged fakes come out red. Real files together: 5 of 596 red (0.8 %).
+
+**Fakes** (files of 20 s):
+
+| Fake | n files | Red | Yellow | Red or yellow |
+|---|---|---|---|---|
+| FLAC from MP3 128 | 450 | 100 % | 0 % | 100 % |
+| MP3 320 from MP3 128 | 300 | 100 % | 0 % | 100 % |
+| AAC 256 from MP3 128 | 300 | 98.3 % | 0 % | 98.3 % |
+| FLAC from MP3 192 | 450 | 5.3 % | 94.0 % | 99.3 % |
+| MP3 320 from MP3 192 | 180 | 2.2 % | 96.7 % | 98.9 % |
+| AAC 256 from MP3 192 | 180 | 1.7 % | 90.6 % | 92.2 % |
+| From 128, together | 1050 | 99.5 % | 0 % | 99.5 % |
+| From 192, together | 810 | 4.2 % | 93.5 % | 97.7 % |
+
+24 of the 1860 fake files are green (1.3 %): 8 without an estimate (None) and the rest at 19.0 to 19.4 kHz
+(just above the yellow line).
+
+**The bar** (real at most 1 % red, fakes at least 90 % red or yellow): met for lossless (0.7 %) and for the
+fakes (every row at least 92 %). Real lossy is 3 of 297 = 1.01 %, 0.01 points above the bar (one file). The
+three red lossy files not judged end at 15.8, 16.1 and 16.3 kHz; with a red line at 16.25 kHz two of them stay
+red (2 of 297, 0.7 %), at 16.0 kHz one (0.3 %). Lowering the red line only moves fakes from red to yellow
+(red or yellow does not change, as yellow stays at 19.0 kHz), but the fakes from 128 would then be 29 % red
+(16.25 kHz) or 0.2 % (16.0 kHz), whose red is the point of the line; so no change is proposed, and the bar's
+miss is one file that may itself be a fake. No threshold was changed.
+
+**Agreement with the Python cutoffs** (Mornye, real files): of 583 files where both give a cutoff, the median
+absolute difference is 0.09 Hz (p95 21.6 Hz); 2 files differ by more than 500 Hz (both lossless: 22.05 vs 21.4
+kHz, both green in Rust). Both give no estimate for the same 17 files.
+
+**Damage:** Rust calls 1 real file damaged (it cannot open it, see below; no file with skipped packets), ffmpeg
+reported errors for 30 real corpus files (8 lossless, 22 lossy, 2 or 4 lines each, none of 10 or more); the
+overlap is 0. Symphonia skipped no packet in any of the 600 real files or 1860 fakes. The ffmpeg lines are
+therefore not Symphonia's skipped packets (as the "unsure" list above said), and this corpus has no case for
+the red line of 10 damaged places.
+
+**Unsupported:** 0 of 2460 files (the corpus holds no Opus, Vorbis or other format outside FLAC, MP3, AAC).
+
+**Surprise:** one real lossless file is a PCM WAV (705 kbit/s). The core's decoders do not include WAV, so
+`check_audio` reports `unreadable` for it and the verdict is red ("Unreadable", plus "Unknown codec" from
+`tags`), where it should be `Unsupported` (or decoded). That is the lossless red that is not a cutoff.
+
+**Time per file** (the check only, whole songs of about 2 to 5 minutes, release build on the PC, serial, 200
+real files): median 0.18 s, p95 0.39 s, max 4.1 s (one MP3). With 8 files in parallel: median 0.4 s, p95 0.8 s.
+These are PC times; the phone's stay a phone step.
