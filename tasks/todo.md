@@ -171,6 +171,9 @@ is written here as it is done.
 
 ## Release 5: preparation (2026-12-11, `docs/release-checklist.md`)
 
+- [x] **Release 5 is out** (2026-12-11): tag `5` on e9ec267 (CI green), the GitHub release with
+      `tiggidy-taggidy-5.apk` (SHA-256 `adbc386e…cb74ac3`, signer as in ADR 0006), the first release of the public
+      repository. Before the tag, CI on `main` was red once at c5cd379 for a race in a test (e9ec267, lessons).
 - [x] `main` green; no open Dependabot alert (code scanning not readable with the token's scopes).
 - [x] Versions read on the web (ADR 0003): all held (owner), the newer ones listed under "For later".
 - [x] No packaged library added since release 4 (`app/build.gradle.kts`: only the debug id suffix).
