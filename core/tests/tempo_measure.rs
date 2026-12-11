@@ -149,14 +149,23 @@ fn opus_cannot_be_measured_and_damaged_files_say_so() {
     ));
 }
 
+/// A temp file, removed on drop (also when the test panics).
+struct Removed(std::path::PathBuf);
+
+impl Drop for Removed {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
 #[test]
 fn a_song_is_measured_through_its_descriptor() {
-    let path = std::env::temp_dir().join(format!("tiggidy-tempo-{}.flac", std::process::id()));
-    let mut file = File::create(&path).expect("creates");
+    let path =
+        Removed(std::env::temp_dir().join(format!("tiggidy-tempo-{}.flac", std::process::id())));
+    let mut file = File::create(&path.0).expect("creates");
     file.write_all(&track(PLAIN)).expect("writes");
-    let file = File::open(&path).expect("opens");
+    let file = File::open(&path.0).expect("opens");
     let measured = measure_tempo(file.as_raw_fd());
-    std::fs::remove_file(&path).expect("removes");
     let bpm = measured.expect("decodes").expect("a beat");
     assert!((bpm - 120.0).abs() < 1.0, "{bpm}");
     assert!(matches!(measure_tempo(-1), Err(TempoError::Damaged(_))));

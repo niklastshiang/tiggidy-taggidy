@@ -14,6 +14,18 @@ fi
 source scripts/env.sh
 source scripts/onnxruntime.sh
 
+# What the tests write into the temp folder goes under target/tmp/run.*, a directory of this run
+# that is removed when the script ends: /tmp is a small RAM disk on the owner's machine and shared
+# with other programs (2026-12-11, 3,241 files of 1.8 GB left behind). One directory per run, so
+# runs at the same time (the hook beside another run) do not delete each other's files. TMPDIR
+# reaches the Rust tests and the tools; JAVA_TOOL_OPTIONS reaches every JVM that Gradle starts, the
+# test workers included.
+mkdir -p "$PWD/target/tmp"
+tests_tmp="$(mktemp -d "$PWD/target/tmp/run.XXXXXX")"
+trap 'rm -rf "$tests_tmp"' EXIT
+export TMPDIR="$tests_tmp"
+export JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=$tests_tmp${JAVA_TOOL_OPTIONS:+ $JAVA_TOOL_OPTIONS}"
+
 stage="${1:-task}"
 case "$stage" in
   fast | task | full) ;;

@@ -5,7 +5,7 @@ Source specs: `SPEC-quality-check.md` (approved by the owner on 2026-12-11, "ja,
 `docs/intent/quality-control.md`. Spike: `spikes/quality/RESULTS.md` (quality-2). Tasks are named by their module;
 their state is kept in `tasks/todo.md`, section "Release 6".
 
-Status: written on 2026-12-11, **proposed** to the owner.
+Status: written on 2026-12-11, approved by the owner the same day ("ja").
 
 ## Overview
 
@@ -28,7 +28,7 @@ the intent's bar.
 ## Task List
 
 ### Phase 1: housekeeping
-- [ ] The tests' temporary files: every test of `core/tests/` removes the files it writes under the temp directory (today
+- [x] The tests' temporary files (2026-12-11): every test of `core/tests/` removes the files it writes under the temp directory (today
       3,241 were left in `/tmp`, 1.8 GB), and `check.sh` points `TMPDIR` and `java.io.tmpdir` at a directory
       of the checkout's `target/`. Size: S
 - [ ] app-shell-64: the undo's wording (found on the phone, 2026-12-11): after one "Take back change" the song

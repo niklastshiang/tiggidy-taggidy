@@ -3,6 +3,43 @@
 //! `AttributeProto`, `ValueInfoProto`, `TypeProto` and the tensor shape. Shared by integration
 //! tests with `mod onnx;`.
 
+use std::cell::RefCell;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+/// A directory removed when dropped.
+struct Scratch(PathBuf);
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+thread_local! {
+    /// The directory of the test running on this thread; the test's thread ends with the test (also
+    /// when it panics), which drops the directory.
+    static SCRATCH: RefCell<Option<Scratch>> = const { RefCell::new(None) };
+}
+
+/// A directory for the files of the test running on this thread, created on the first call and
+/// removed when the test ends. One per test, so tests that write the same names cannot truncate
+/// each other's files, and nothing is left in the temp folder.
+pub fn test_dir(prefix: &str) -> PathBuf {
+    static COUNT: AtomicUsize = AtomicUsize::new(0);
+    SCRATCH.with(|scratch| {
+        let mut scratch = scratch.borrow_mut();
+        let dir = scratch.get_or_insert_with(|| {
+            let n = COUNT.fetch_add(1, Ordering::Relaxed);
+            let dir =
+                std::env::temp_dir().join(format!("tiggidy-{prefix}-{}-{n}", std::process::id()));
+            std::fs::create_dir_all(&dir).expect("temp dir");
+            Scratch(dir)
+        });
+        dir.0.clone()
+    })
+}
+
 /// One dimension of a declared tensor shape.
 #[derive(Debug, Clone, Copy)]
 pub enum Dim {

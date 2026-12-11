@@ -1,9 +1,18 @@
 //! The runtime that cannot be loaded, in a binary of its own: the library is process-global, so a
 //! test here must not share a process with tests that need a working one (SPEC-models).
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use tiggidy_core::models::{ModelError, Session, Settings, init_runtime};
+
+/// A temp directory, removed on drop (also when the test panics).
+struct Scratch(PathBuf);
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
 
 #[test]
 fn a_missing_runtime_fails_cleanly_and_does_not_poison_the_process() {
@@ -19,8 +28,9 @@ fn a_missing_runtime_fails_cleanly_and_does_not_poison_the_process() {
     assert!(matches!(error, ModelError::Runtime(_)), "{error:?}");
 
     // A file that is not a library.
-    let not_a_library =
-        std::env::temp_dir().join(format!("tiggidy-not-ort-{}.so", std::process::id()));
+    let dir = Scratch(std::env::temp_dir().join(format!("tiggidy-not-ort-{}", std::process::id())));
+    std::fs::create_dir_all(&dir.0).expect("temp dir");
+    let not_a_library = dir.0.join("not-ort.so");
     std::fs::write(&not_a_library, b"not an ELF file").expect("written");
     let error = init_runtime(&not_a_library).expect_err("fails");
     assert!(matches!(error, ModelError::Runtime(_)), "{error:?}");

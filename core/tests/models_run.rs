@@ -23,9 +23,9 @@ fn runtime() {
     });
 }
 
-/// A model file in a fresh directory of its own.
+/// A model file in a directory of the running test, removed when the test ends.
 fn model_file(name: &str, bytes: &[u8]) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("tiggidy-models-{}-{name}", std::process::id()));
+    let dir = onnx::test_dir("models").join(name);
     std::fs::create_dir_all(&dir).expect("temp dir");
     let path = dir.join("model.onnx");
     std::fs::write(&path, bytes).expect("model written");
@@ -176,7 +176,7 @@ fn the_default_settings_are_the_spikes() {
 #[test]
 fn a_missing_file_is_a_load_error() {
     runtime();
-    let path = std::env::temp_dir().join("tiggidy-models-no-such-file.onnx");
+    let path = onnx::test_dir("models").join("no-such-file.onnx");
     let error = Session::open(&path, Settings::default()).expect_err("fails");
     assert!(matches!(error, ModelError::Load(_)), "{error:?}");
 }

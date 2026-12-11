@@ -113,14 +113,23 @@ fn opus_has_no_fingerprint() {
     );
 }
 
+/// A temp file, removed on drop (also when the test panics).
+struct Removed(PathBuf);
+
+impl Drop for Removed {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
 #[test]
 fn a_song_is_fingerprinted_through_its_descriptor() {
-    let path: PathBuf =
-        std::env::temp_dir().join(format!("tiggidy-fingerprint-{}.flac", std::process::id()));
-    std::fs::write(&path, probe_flac()).expect("writes");
-    let file = File::open(&path).expect("opens");
+    let path = Removed(
+        std::env::temp_dir().join(format!("tiggidy-fingerprint-{}.flac", std::process::id())),
+    );
+    std::fs::write(&path.0, probe_flac()).expect("writes");
+    let file = File::open(&path.0).expect("opens");
     let through_fd = fingerprint(file.as_raw_fd());
-    let _ = std::fs::remove_file(&path);
     let raw = raw_fingerprint(Cursor::new(probe_flac()), Some("flac")).expect("fingerprints");
     assert_eq!(through_fd, Ok(compress(&raw)));
 }

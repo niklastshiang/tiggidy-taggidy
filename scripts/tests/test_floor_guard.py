@@ -4,6 +4,7 @@ Standard library only: `python3 -m unittest discover -s scripts/tests`.
 """
 
 import importlib.util
+import os
 import subprocess
 import sys
 import tempfile
@@ -379,9 +380,12 @@ class CommandLine(unittest.TestCase):
 
     def test_exit_code_two_outside_git(self):
         with tempfile.TemporaryDirectory() as tmp:
+            # scripts/check.sh puts the temp folder under the checkout's target/, which is inside
+            # a repository: git must not look above the folder.
+            env = {**os.environ, "GIT_CEILING_DIRECTORIES": str(Path(tmp).parent)}
             proc = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / "floor_guard.py")],
-                cwd=tmp, capture_output=True, text=True, encoding="utf-8",
+                cwd=tmp, capture_output=True, text=True, encoding="utf-8", env=env,
             )
         self.assertEqual(proc.returncode, 2)
 

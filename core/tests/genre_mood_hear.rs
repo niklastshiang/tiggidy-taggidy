@@ -80,7 +80,7 @@ fn runtime() {
     ONCE.call_once(|| init_runtime(&library()).expect("the runtime loads"));
 }
 
-/// A file in a directory of this test run.
+/// A file in a directory of the running test, removed when the test ends.
 ///
 /// The bytes go to a temporary file next to the final path, which is then renamed onto it. The
 /// tests of this binary run as parallel threads of one process and several of them write the same
@@ -88,8 +88,7 @@ fn runtime() {
 /// replaces the file in one step, and a reader sees the old file or the whole new one.
 fn put(name: &str, bytes: &[u8]) -> PathBuf {
     static STAGED: AtomicUsize = AtomicUsize::new(0);
-    let dir = std::env::temp_dir().join(format!("tiggidy-genre-mood-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).expect("temp dir");
+    let dir = onnx::test_dir("genre-mood");
     let path = dir.join(name);
     let staging = dir.join(format!(
         "{name}.{}.tmp",
