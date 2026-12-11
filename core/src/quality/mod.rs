@@ -110,6 +110,16 @@ const AAC_CLAIM_KBPS: u32 = 192;
 /// From this many damaged places the light is red, from one it is yellow (decision 3).
 const RED_DAMAGE: u32 = 10;
 
+/// A cutoff is an edge only when it lies below this share (percent) of the file's own upper limit,
+/// half its sample rate: the estimate of a full-band file is about that limit (quality-6).
+const EDGE_BELOW_PERCENT: u64 = 95;
+
+/// Whether `hz` is an edge below the limit of a file sampled at `rate` (unknown: always).
+fn is_an_edge(hz: u32, rate: Option<u32>) -> bool {
+    // hz < 95 % of rate / 2, in whole numbers.
+    rate.is_none_or(|rate| u64::from(hz) * 200 < u64::from(rate) * EDGE_BELOW_PERCENT)
+}
+
 /// Whether the file claims a quality its cutoff can disprove: lossless, or a high lossy bitrate.
 fn claims_a_full_spectrum(facts: &FileFacts) -> bool {
     match (facts.codec, facts.audio_bitrate_kbps) {
@@ -131,7 +141,9 @@ fn deep_judgements(facts: &FileFacts, deep: DeepCheck) -> Vec<(Light, Reason)> {
         return Vec::new();
     };
     let mut judged = Vec::new();
-    if let Some(hz) = cutoff_hz.filter(|_| claims_a_full_spectrum(facts)) {
+    if let Some(hz) = cutoff_hz
+        .filter(|hz| claims_a_full_spectrum(facts) && is_an_edge(*hz, facts.sample_rate_hz))
+    {
         if hz <= RED_CUTOFF_HZ {
             let like_kbps = RED_LIKE_KBPS;
             judged.push((Light::Red, Reason::LowCutoff { hz, like_kbps }));

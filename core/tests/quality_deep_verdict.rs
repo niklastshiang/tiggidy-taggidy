@@ -178,3 +178,55 @@ fn not_checked_is_what_it_was() {
     assert_eq!(verdict.reasons, Vec::<Reason>::new());
     assert_eq!(verdict.deep_check, DeepCheck::NotChecked);
 }
+
+fn flac_at(rate: u32) -> FileFacts {
+    FileFacts {
+        sample_rate_hz: Some(rate),
+        ..flac()
+    }
+}
+
+fn low_cutoff(verdict: &tiggidy_core::quality::Verdict) -> bool {
+    verdict
+        .reasons
+        .iter()
+        .any(|reason| matches!(reason, Reason::LowCutoff { .. }))
+}
+
+#[test]
+fn a_full_band_file_of_a_low_sample_rate_is_not_read_as_an_mp3_edge() {
+    // The estimate of a full-band file is about its Nyquist frequency: 16 kHz at 32 kHz.
+    for (rate, edge) in [(32_000, 16_000), (22_050, 11_025), (32_000, 15_200)] {
+        let verdict = quality_verdict(&flac_at(rate), cutoff(edge));
+        assert!(!low_cutoff(&verdict), "{rate} Hz, edge {edge}: {verdict:?}");
+    }
+}
+
+#[test]
+fn the_cutoff_is_judged_below_95_percent_of_the_nyquist_frequency() {
+    // 95 % of 16,000 Hz is 15,200 Hz: below it is an edge, from it is the file's full band.
+    assert_eq!(
+        quality_verdict(&flac_at(32_000), cutoff(15_199)).light,
+        Light::Red
+    );
+    assert!(!low_cutoff(&quality_verdict(
+        &flac_at(32_000),
+        cutoff(15_200)
+    )));
+}
+
+#[test]
+fn an_edge_at_16_khz_of_a_44_1_khz_file_is_still_red() {
+    let verdict = quality_verdict(&flac_at(44_100), cutoff(16_000));
+    assert_eq!(verdict.light, Light::Red);
+    assert!(low_cutoff(&verdict));
+}
+
+#[test]
+fn without_a_sample_rate_the_cutoff_is_judged_as_before() {
+    let facts = FileFacts {
+        sample_rate_hz: None,
+        ..flac()
+    };
+    assert_eq!(quality_verdict(&facts, cutoff(16_000)).light, Light::Red);
+}

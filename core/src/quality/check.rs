@@ -23,6 +23,9 @@ use crate::tags::fd::duplicate;
 
 /// Seconds in a window.
 const WINDOW_SECONDS: u64 = 20;
+/// The most that is decoded of a song that does not say how long it is (an MP3 without a frame
+/// count): a mix of two hours would be 1.3 GB of mono samples (quality-6).
+const UNKNOWN_LENGTH_CAP_SECONDS: u32 = 15 * 60;
 /// The points of the song the windows are centred on, in quarters.
 const QUARTERS: [u64; 3] = [1, 2, 3];
 /// Samples in one Fourier transform.
@@ -85,8 +88,13 @@ struct Collector {
 
 impl Collector {
     /// A collector for the song `info` describes, and the seconds to decode: up to the end of the
-    /// last window when the length is known, all of it when not.
+    /// last window when the length is known, the first 15 minutes at most when not.
     fn plan(info: &Info) -> (Self, Option<u32>) {
+        Self::plan_capped(info, UNKNOWN_LENGTH_CAP_SECONDS)
+    }
+
+    /// As [`Self::plan`], decoding at most `cap_seconds` of a song whose length is not known.
+    fn plan_capped(info: &Info, cap_seconds: u32) -> (Self, Option<u32>) {
         match info.claimed_frames.filter(|frames| *frames > 0) {
             Some(total) => {
                 let windows = windows_of(total, info.rate);
@@ -112,7 +120,7 @@ impl Collector {
                     all: Some(Vec::new()),
                     at: 0,
                 },
-                None,
+                Some(cap_seconds),
             ),
         }
     }
@@ -367,7 +375,7 @@ mod tests {
             vorbis: false,
         };
         let (mut collector, seconds) = Collector::plan(&info);
-        assert_eq!(seconds, None);
+        assert_eq!(seconds, Some(900));
         // 30 s at 100 Hz, as mono, in two chunks.
         let all: Vec<f32> = (0..3000_u16).map(f32::from).collect();
         collector.push(&all[..1234], 1);
@@ -376,6 +384,36 @@ mod tests {
         assert_eq!(windows.len(), 3);
         assert_eq!(windows[0], all[0..2000]);
         assert_eq!(windows[2], all[1000..3000]);
+    }
+
+    #[test]
+    fn a_collector_without_a_length_decodes_at_most_the_cap_and_keeps_windows_inside_it() {
+        let info = Info {
+            rate: 100,
+            channels: 1,
+            claimed_frames: None,
+            vorbis: false,
+        };
+        let (mut collector, seconds) = Collector::plan_capped(&info, 30);
+        assert_eq!(seconds, Some(30));
+        // The decoder stops near the cap; the last packet may overshoot a little.
+        let all: Vec<f32> = (0..3100_u16).map(f32::from).collect();
+        collector.push(&all, 1);
+        let windows = collector.finish(100);
+        assert!(windows.iter().all(|w| w.len() <= 2000));
+        assert_eq!(windows[0], all[0..2000]);
+        assert_eq!(windows[2], all[1100..3100]);
+    }
+
+    #[test]
+    fn the_cap_without_a_length_is_fifteen_minutes() {
+        let info = Info {
+            rate: 44_100,
+            channels: 2,
+            claimed_frames: None,
+            vorbis: false,
+        };
+        assert_eq!(Collector::plan(&info).1, Some(900));
     }
 
     #[test]

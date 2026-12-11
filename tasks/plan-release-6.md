@@ -87,7 +87,7 @@ the intent's bar.
 - [x] checks (2026-12-11): `check.sh` gives the JVMs a temp directory that stays (`target/tmp/jvm`, files older than a day
       removed at the start); the per-run one made every run start a new Gradle daemon (13 were running).
       Run once as CI runs it, and a failure made to fail. Size: S
-- [ ] quality-6: the cutoff judged only below 95 % of half the sample rate (a 32 kHz FLAC was red); at most
+- [x] quality-6 (2026-12-11): the cutoff judged only below 95 % of half the sample rate (a 32 kHz FLAC was red); at most
       15 minutes decoded when the length is unknown (SPEC-quality-check 2). Size: S
 - [ ] app-shell-67: the covers kept are not lost by a race (SPEC-cover 13): the swipe waits for the restore;
       kept against the stamp at that moment; the archive's kept covers stay when it was not asked to the
