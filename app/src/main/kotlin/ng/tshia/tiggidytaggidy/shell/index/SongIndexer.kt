@@ -67,6 +67,8 @@ class SongIndexer(
     private val readDetails: (Int) -> SongDetails = ::coreReadSongDetails,
     private val readCover: (Int) -> ByteArray? = ::coreReadCover,
     private val verdictOf: (FileFacts) -> Verdict = ::qualityVerdict,
+    /** A song is gone: what the app keeps for it elsewhere goes too (SPEC-cover 13). */
+    private val onGone: (Uri) -> Unit = {},
 ) {
     private val lock = Mutex()
 
@@ -191,6 +193,7 @@ class SongIndexer(
     private fun removeLocked(uri: Uri) {
         index.get(uri)?.thumbnail?.let(thumbnails::delete)
         index.delete(uri)
+        onGone(uri)
     }
 
     private companion object {

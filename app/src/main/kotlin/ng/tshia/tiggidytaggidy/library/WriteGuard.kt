@@ -25,6 +25,7 @@ import ng.tshia.tiggidytaggidy.core.parseLrc
 import ng.tshia.tiggidytaggidy.core.readCover
 import ng.tshia.tiggidytaggidy.core.readSongDetails
 import ng.tshia.tiggidytaggidy.cover.BeforeCovers
+import ng.tshia.tiggidytaggidy.cover.CoversFound
 import ng.tshia.tiggidytaggidy.pipeline.settledFollow
 
 /**
@@ -615,13 +616,20 @@ fun writeGuard(context: Context): WriteGuard {
     )
 }
 
-/** The real undo store: parts in `filesDir/undo/`, steps in the queue database. */
+/**
+ * The real undo store: parts in `filesDir/undo/`, steps in the queue database; the covers the swipe
+ * found (`filesDir/covers/found/`) are counted in its room (SPEC-cover 13), not deleted with it.
+ */
 fun undoStore(context: Context): UndoStore {
     val folder = File(context.filesDir, "undo")
+    val database = QueueDatabase.shared(context)
     return UndoStore(
         UndoParts(folder) { allocatableBytes(context, folder) },
-        UndoSteps(QueueDatabase.shared(context)),
-        BeforeCovers(File(context.filesDir, "covers/before")),
+        UndoSteps(database),
+        CountsToo(
+            BeforeCovers(File(context.filesDir, "covers/before")),
+            CoversFound(database, File(context.filesDir, "covers/found"))::bytes,
+        ),
     )
 }
 

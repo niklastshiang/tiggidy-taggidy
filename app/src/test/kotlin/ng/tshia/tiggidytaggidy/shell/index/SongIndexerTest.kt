@@ -83,6 +83,7 @@ class SongIndexerTest {
     private val origins = mutableMapOf<Uri, Origin>()
     private var detailsOf: (Int) -> SongDetails = { details() }
     private var coverBytes: (Int) -> ByteArray? = { byteArrayOf(9) }
+    private val gone = mutableListOf<Uri>()
     private lateinit var indexer: SongIndexer
     private val folder = java.nio.file.Files.createTempDirectory("indexer").toFile()
 
@@ -102,6 +103,7 @@ class SongIndexerTest {
                 Dispatchers.Unconfined,
                 { detailsOf(it) },
                 { coverBytes(it) },
+                onGone = { gone += it },
             )
     }
 
@@ -241,6 +243,8 @@ class SongIndexerTest {
         assertEquals(IndexResult.GONE, update(song))
         assertNull(index.get(song.uri))
         assertTrue(thumbnails.files.isEmpty())
+        // SPEC-cover 13, from release 6 on: what the swipe found goes with the song.
+        assertEquals(listOf(song.uri), gone)
     }
 
     @Test
@@ -314,6 +318,7 @@ class SongIndexerTest {
         runBlocking { indexer.remove(song(1).uri) }
         assertNull(index.get(song(1).uri))
         assertTrue(thumbnails.files.isEmpty())
+        assertEquals(listOf(song(1).uri), gone)
         runBlocking { indexer.remove(song(9).uri) }
     }
 

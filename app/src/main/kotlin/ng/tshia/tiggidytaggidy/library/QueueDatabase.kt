@@ -140,9 +140,9 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
      * The covers the swipe found for a song, kept across a restart (SPEC-cover rule 13, "From
      * release 6 on"): one row per candidate in the order of the swipe, each with the stamp of the
      * file it was found for. `kind` is `archive` (with `title`, `year`, `compilation`, and `path`,
-     * the release or release group) or `own` (a picture the owner picked from a file); `hash` is
-     * the picture's difference hash, `width` and `height` its size, `thumbnail` the name of the
-     * thumbnail's file in the app's own storage.
+     * the release or release group), `earlier` (a cover the file had before a write) or `own` (a
+     * picture the owner picked from a file); `hash` is the picture's difference hash, `width` and
+     * `height` its size, `thumbnail` the name of the thumbnail's file in the app's own storage.
      */
     private fun createCoversFound(db: SQLiteDatabase) {
         db.execSQL(

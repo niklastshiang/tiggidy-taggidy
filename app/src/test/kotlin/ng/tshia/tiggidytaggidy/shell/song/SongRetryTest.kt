@@ -1,14 +1,19 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
 import android.content.Context
+import android.net.Uri
 import androidx.work.Configuration
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
+import java.io.File
 import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
+import ng.tshia.tiggidytaggidy.cover.CoversFound
+import ng.tshia.tiggidytaggidy.cover.Kept
 import ng.tshia.tiggidytaggidy.genremood.Field
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodRecalled
@@ -51,6 +56,8 @@ class SongRetryTest {
     private lateinit var covers: CoverMemory
     private lateinit var tempos: TempoMemory
     private lateinit var genreMoods: GenreMoodMemory
+    private lateinit var found: CoversFound
+    private lateinit var folder: File
 
     private val row = TestRows.bare(1, origin = Origin.BACKLOG)
     private val song = Song(row.uri, "Download/", row.displayName, "audio/mpeg", 180_000L, 1L)
@@ -67,6 +74,8 @@ class SongRetryTest {
         covers = CoverMemory(db)
         tempos = TempoMemory(db)
         genreMoods = GenreMoodMemory(db)
+        folder = File(context.filesDir, "retry-found-${System.nanoTime()}")
+        found = CoversFound(db, folder)
         retry =
             SongRetry(
                 memory,
@@ -74,6 +83,7 @@ class SongRetryTest {
                 covers,
                 tempos,
                 genreMoods,
+                found,
                 queue,
                 LibraryScheduler(manager),
             )
@@ -85,6 +95,7 @@ class SongRetryTest {
     fun cleanUp() {
         db.close()
         context.deleteDatabase(name)
+        folder.deleteRecursively()
     }
 
     private fun state() =
@@ -118,6 +129,19 @@ class SongRetryTest {
         assertEquals(TempoRecalled(), tempos.recall(song.uri, row.stamp))
         assertEquals(Recalled.New, identities.recall(song.uri, row.stamp))
         assertEquals(CoverRecalled.New, covers.recall(song.uri, row.stamp))
+    }
+
+    @Test
+    fun retryDropsTheCoversTheSwipeFoundForThatSongOnly() {
+        // SPEC-cover 13, from release 6 on: what is kept goes when the owner taps Retry.
+        val other = Uri.parse("content://media/external/audio/media/2")
+        val front = Kept(Candidate.FromArchive(byteArrayOf(1), "release/r", "LP", 1990, false))
+        found.remember(song.uri, row.stamp, listOf(front))
+        found.remember(other, row.stamp, listOf(front))
+        retry.retry(song)
+        assertEquals(0, found.recall(song.uri, row.stamp).size)
+        assertEquals(1, found.recall(other, row.stamp).size)
+        assertEquals(1, folder.listFiles()!!.size)
     }
 
     @Test

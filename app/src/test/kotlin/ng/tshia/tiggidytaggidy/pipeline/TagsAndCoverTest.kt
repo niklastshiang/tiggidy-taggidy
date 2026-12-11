@@ -23,11 +23,14 @@ import ng.tshia.tiggidytaggidy.core.SongTags
 import ng.tshia.tiggidytaggidy.core.Via
 import ng.tshia.tiggidytaggidy.cover.AlbumSongs
 import ng.tshia.tiggidytaggidy.cover.BeforeCovers
+import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.cover.CoverArchive
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.Coverer
+import ng.tshia.tiggidytaggidy.cover.CoversFound
 import ng.tshia.tiggidytaggidy.cover.FrontResult
+import ng.tshia.tiggidytaggidy.cover.Kept
 import ng.tshia.tiggidytaggidy.genremood.Field
 import ng.tshia.tiggidytaggidy.genremood.FieldState
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
@@ -65,6 +68,7 @@ class TagsAndCoverTest {
     private lateinit var identities: IdentityMemory
     private lateinit var covers: CoverMemory
     private lateinit var genres: GenreMoodMemory
+    private lateinit var coversFound: CoversFound
     private lateinit var folder: File
     private val searches = mutableListOf<SearchResult>()
     private var searched = 0
@@ -95,6 +99,7 @@ class TagsAndCoverTest {
         covers = CoverMemory(db)
         genres = GenreMoodMemory(db)
         folder = File(context.filesDir, "extras-${System.nanoTime()}")
+        coversFound = CoversFound(db, File(folder, "found"))
     }
 
     @After
@@ -159,6 +164,7 @@ class TagsAndCoverTest {
                     today = { 20_000 },
                 ),
             covers = covers,
+            coversFound = coversFound,
             genres = genres,
             albumSongs = AlbumSongs({ index.values.toList() }) { _, _ -> null },
             indexed = { index[it] },
@@ -292,6 +298,20 @@ class TagsAndCoverTest {
         details = complete()
         assertNull(find(after))
         assertEquals(1, searched)
+    }
+
+    @Test
+    fun theJobsWriteTakesTheCoversTheSwipeFoundAlongAndLeavesThemKept() {
+        // SPEC-cover 13, from release 6 on, and "Triggers": the app's own write is no change from
+        // outside, with or without something carried by it.
+        for (carried in listOf(null, ExtrasFound.Write(null, front, null, emptyList()))) {
+            val kept = Kept(Candidate.FromArchive(byteArrayOf(1), "release/r", "LP", 1990, false))
+            coversFound.remember(song.uri, stamp, listOf(kept))
+            extras.written(song, stamp, after, carried)
+            assertEquals(1, coversFound.open(song.uri, after).size)
+            assertEquals(0, coversFound.recall(song.uri, stamp).size)
+            coversFound.drop(song.uri)
+        }
     }
 
     @Test

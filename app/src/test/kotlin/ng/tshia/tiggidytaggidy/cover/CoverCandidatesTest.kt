@@ -74,6 +74,7 @@ class CoverCandidatesTest {
             is Candidate.BeforeApp -> "before"
             is Candidate.FromArchive -> "archive:${it.path}"
             is Candidate.OwnPicture -> "own"
+            is Candidate.Earlier -> "earlier"
         }
     }
 

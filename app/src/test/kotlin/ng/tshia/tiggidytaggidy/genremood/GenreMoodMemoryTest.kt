@@ -2,8 +2,12 @@ package ng.tshia.tiggidytaggidy.genremood
 
 import android.content.Context
 import android.net.Uri
+import java.io.File
+import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
+import ng.tshia.tiggidytaggidy.cover.CoversFound
+import ng.tshia.tiggidytaggidy.cover.Kept
 import ng.tshia.tiggidytaggidy.identify.GenreLookup
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.Difference
@@ -41,17 +45,22 @@ class GenreMoodMemoryTest {
     private val name = "genre-mood-test-${System.nanoTime()}.db"
     private lateinit var db: QueueDatabase
     private lateinit var memory: GenreMoodMemory
+    private lateinit var found: CoversFound
+    private lateinit var folder: File
 
     @Before
     fun open() {
         db = QueueDatabase(context, name)
         memory = GenreMoodMemory(db)
+        folder = File(context.filesDir, "genre-mood-found-${System.nanoTime()}")
+        found = CoversFound(db, folder)
     }
 
     @After
     fun cleanUp() {
         db.close()
         context.deleteDatabase(name)
+        folder.deleteRecursively()
     }
 
     private fun uri(id: Int) = Uri.parse("content://media/external/audio/media/$id")
@@ -61,6 +70,8 @@ class GenreMoodMemoryTest {
     private val nothing = GenreMoodRecalled()
     private val hardstyle = listOf("Rawstyle", "Hardstyle")
     private val moods = listOf("Energetic", "Dark")
+    private val archiveFront =
+        Kept(Candidate.FromArchive(byteArrayOf(1), "release/r", "Album", 2007, false))
 
     @Test
     fun aSongNotAskedAboutHasNothingToWriteAndNothingSettled() {
@@ -310,8 +321,16 @@ class GenreMoodMemoryTest {
             memory.remember(uri(1), stamp, genre = Field.found(hardstyle, GenreSource.HEARD))
             memory.remember(uri(1), stamp, mood = Field.cannotBeHeard())
             CoverMemory(db).remember(uri(1), stamp, CoverRecalled.KeptByOwner)
+            found.remember(uri(1), stamp, listOf(archiveFront))
             val before = memory.recall(uri(1), stamp)
             follow(uri(1), stamp, written)
+            // SPEC-cover 13, from release 6 on: the covers found go along with every write,
+            // an undo's included; the job's own is `TagsAndCoverTest`'s (the stand-in below
+            // leaves its extras out).
+            if (path != "job") {
+                assertEquals(path, 1, found.recall(uri(1), written).size)
+                assertEquals(path, 0, found.recall(uri(1), stamp).size)
+            }
             assertEquals(path, before, memory.recall(uri(1), written))
             assertEquals(path, nothing, memory.recall(uri(1), stamp))
             // SPEC-cover 11: the cover's memory follows a write and stays behind for an undo.
@@ -321,6 +340,7 @@ class GenreMoodMemoryTest {
             assertEquals(path, !undoes && path != "job", coverFollowed)
             memory.forget(uri(1))
             CoverMemory(db).forget(uri(1))
+            found.drop(uri(1))
             UndoSteps(db).all().forEach { UndoSteps(db).delete(it.id) }
         }
     }

@@ -38,7 +38,7 @@ the intent's bar.
 ### Phase 2: the covers that stay (SPEC-cover 13)
 - [x] library-28 (2026-12-11): the database's version 16 (the covers found, the quality verdict), migration tested with
       songs in it. Size: S
-- [ ] app-shell-63: the covers found are kept per song across a restart (thumbnails in the app's storage, their
+- [x] app-shell-63 (2026-12-11): the covers found are kept per song across a restart (thumbnails in the app's storage, their
       names and order in the database), shown at once when the song is opened again; dropped as the spec says;
       the room counted with the undo data. Tests: opened again and left on the file's cover writes nothing; a
       change from outside drops them. Size: M

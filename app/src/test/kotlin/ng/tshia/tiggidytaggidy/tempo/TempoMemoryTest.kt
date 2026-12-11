@@ -2,9 +2,13 @@ package ng.tshia.tiggidytaggidy.tempo
 
 import android.content.Context
 import android.net.Uri
+import java.io.File
 import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
+import ng.tshia.tiggidytaggidy.cover.CoversFound
+import ng.tshia.tiggidytaggidy.cover.Kept
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.Difference
@@ -37,17 +41,22 @@ class TempoMemoryTest {
     private val name = "tempo-test-${System.nanoTime()}.db"
     private lateinit var db: QueueDatabase
     private lateinit var memory: TempoMemory
+    private lateinit var found: CoversFound
+    private lateinit var folder: File
 
     @Before
     fun open() {
         db = QueueDatabase(context, name)
         memory = TempoMemory(db)
+        folder = File(context.filesDir, "tempo-found-${System.nanoTime()}")
+        found = CoversFound(db, folder)
     }
 
     @After
     fun cleanUp() {
         db.close()
         context.deleteDatabase(name)
+        folder.deleteRecursively()
     }
 
     private fun uri(id: Int) = Uri.parse("content://media/external/audio/media/$id")
@@ -148,7 +157,15 @@ class TempoMemoryTest {
             IdentityMemory(db).remember(uri(1), stamp, Recalled.Unsure("two"))
             CoverMemory(db).remember(uri(1), stamp, CoverRecalled.KeptByOwner)
             memory.remember(uri(1), stamp, Heard.Measured(98.0))
+            found.remember(
+                uri(1),
+                stamp,
+                listOf(Kept(Candidate.FromArchive(byteArrayOf(1), "release/r", "A", null, false))),
+            )
             follow(uri(1), stamp, written)
+            // SPEC-cover 13, from release 6 on: the covers found go along, an undo's included.
+            assertEquals(path, 1, found.recall(uri(1), written).size)
+            assertEquals(path, 0, found.recall(uri(1), stamp).size)
             assertEquals(path, Heard.Measured(98.0), memory.recall(uri(1), written).heard)
             assertEquals(
                 path,
@@ -162,6 +179,7 @@ class TempoMemoryTest {
                 CoverMemory(db).recall(uri(1), written),
             )
             CoverMemory(db).forget(uri(1))
+            found.drop(uri(1))
         }
     }
 

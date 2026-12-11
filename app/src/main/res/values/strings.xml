@@ -457,6 +457,7 @@
     <string name="song_swipe_in_file">In the file</string>
     <string name="song_swipe_no_cover">No cover</string>
     <string name="song_swipe_before">Before the app</string>
+    <string name="song_swipe_earlier">Earlier in the file</string>
     <string name="song_swipe_archive">Cover Art Archive</string>
     <string name="song_swipe_compilation">%1$s · compilation</string>
     <string name="song_swipe_own">Your own picture</string>

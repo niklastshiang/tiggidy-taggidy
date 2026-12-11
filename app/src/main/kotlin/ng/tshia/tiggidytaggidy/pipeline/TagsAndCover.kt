@@ -23,6 +23,7 @@ import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.cover.CoverResult
 import ng.tshia.tiggidytaggidy.cover.Coverer
+import ng.tshia.tiggidytaggidy.cover.CoversFound
 import ng.tshia.tiggidytaggidy.cover.Pictures
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.Identified
@@ -50,6 +51,8 @@ class TagsAndCover(
     private val identities: IdentityMemory,
     private val coverer: Coverer,
     private val covers: CoverMemory,
+    /** The covers the swipe found: they go along with the job's write (SPEC-cover 13). */
+    private val coversFound: CoversFound,
     private val genres: GenreMoodMemory,
     private val albumSongs: AlbumSongs,
     private val indexed: (Uri) -> IndexedSong?,
@@ -199,6 +202,7 @@ class TagsAndCover(
         if (after != null) {
             identities.follow(song.uri, before, after)
             covers.follow(song.uri, before, after)
+            coversFound.follow(song.uri, before, after)
         }
         if (found?.cover == null) return
         if (after != null) {

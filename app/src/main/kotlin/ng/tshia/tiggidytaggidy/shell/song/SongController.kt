@@ -16,9 +16,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.core.Suggestion
+import ng.tshia.tiggidytaggidy.core.samePicture
 import ng.tshia.tiggidytaggidy.cover.ArchiveNote
 import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.cover.Candidates
+import ng.tshia.tiggidytaggidy.cover.Kept
+import ng.tshia.tiggidytaggidy.cover.KeptCovers
+import ng.tshia.tiggidytaggidy.cover.NoKeptCovers
 import ng.tshia.tiggidytaggidy.cover.Pictures
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.NewNames
@@ -80,6 +84,12 @@ class SongController(
     private val cleanUp: suspend (SongToClean) -> WriteResult? = { null },
     /** Remembers that the owner keeps this title and artist for the song (SPEC-names 8). */
     private val keepName: (Uri, String, String) -> Unit = { _, _, _ -> },
+    /** The covers the swipe found, kept for the song across the view and the app (rule 13). */
+    private val kept: KeptCovers = NoKeptCovers,
+    /** The cover the song had before the app, read again at every opening (SPEC-cover 9). */
+    private val beforeApp: (Uri) -> ByteArray? = { null },
+    /** A picture's hash, to leave a cover out that is among the others already. */
+    private val hashOf: (ByteArray) -> ULong? = Pictures::hash,
 ) {
     /** True while this song is the one being aligned (SPEC-expressive-look, 6). */
     val beingAligned: StateFlow<Boolean> =
@@ -153,6 +163,13 @@ class SongController(
                     large.value = decoded
                     if (swiping.value != null) showPages()
                 }
+                if (state != null && stamp != null) {
+                    builtStamp = stamp
+                    if (!restoreTried) {
+                        restoreTried = true
+                        restore(request.widthPx, stamp)
+                    }
+                }
             }
         }
         // A finished run (or song) may have changed this one: build again once it was shown.
@@ -185,7 +202,12 @@ class SongController(
     /** The picture of [shown]; null with it. */
     private var shownPicture: ImageBitmap? = null
     private var others: List<SwipePage> = emptyList()
+
+    /** The covers the file had earlier, kept with the covers found (rule 13). */
+    private var earlier: List<Held> = emptyList()
     private var own: SwipePage? = null
+    private var builtStamp: FileStamp? = null
+    private var restoreTried = false
     private var note: ArchiveNote? = null
     private var picks = 0
     private var left = false
@@ -198,23 +220,133 @@ class SongController(
         if (swipeAsked) return
         swipeAsked = true
         scope.launch {
-            val (pages, why) =
+            val loaded =
                 withContext(io) {
                     val row = sources.row(uri) ?: return@withContext null
                     val inFile = sources.entry(uri)?.let { covers.cover(it) }
                     val found = candidates(row, inFile)
-                    found.list.mapNotNull { page(it, widthPx) } to found.note
+                    val pages = found.list.mapNotNull { page(it, widthPx) }
+                    Loaded(pages, found.note, keepFound(row.stamp, found, inFile))
                 } ?: return@launch
-            others = pages
-            note = why
+            others = loaded.pages
+            earlier = loaded.earlier
+            note = loaded.note
             showPages()
         }
+    }
+
+    /**
+     * Keeps what [found] holds of the archive, when it was asked to the end, and the covers the
+     * file had earlier: those kept before, as far as they are no candidate, and the file's own
+     * cover [inFile], which a write by leaving would replace. Returns the earlier ones that stay.
+     */
+    private fun keepFound(stamp: FileStamp, found: Candidates, inFile: ByteArray?): List<Held> {
+        val seen = found.list.mapNotNull { bytesOf(it)?.let(hashOf) }
+        val remaining = earlier.filter { held -> held.kept.hash.isNone(seen) }
+        val archive =
+            if (found.note != null) emptyList()
+            else
+                found.list.filterIsInstance<Candidate.FromArchive>().map {
+                    Kept(it, hashOf(it.preview))
+                }
+        val keptNow = archive + remaining.map { it.kept }
+        val self = inFile?.let { earlierKept(it) }
+        val all =
+            keptNow +
+                listOfNotNull(self.takeIf { it?.hash.isNone(keptNow.mapNotNull { k -> k.hash }) })
+        kept.remember(uri, stamp, all)
+        return remaining
+    }
+
+    /**
+     * The cover [bytes] as one the file had earlier, with its facts; null when it is no picture.
+     */
+    private fun earlierKept(bytes: ByteArray): Kept? {
+        val hash = hashOf(bytes) ?: return null
+        val size = pictureSize(bytes)
+        return Kept(Candidate.Earlier(bytes), hash, size?.width, size?.height)
+    }
+
+    private fun bytesOf(candidate: Candidate): ByteArray? =
+        when (candidate) {
+            is Candidate.InFile -> candidate.bytes
+            is Candidate.BeforeApp -> candidate.bytes
+            is Candidate.FromArchive -> candidate.preview
+            is Candidate.OwnPicture -> candidate.bytes
+            is Candidate.Earlier -> candidate.bytes
+        }
+
+    /** True when this hash is none (or none known) of those in [others]: the cover is new. */
+    private fun ULong?.isNone(others: List<ULong>): Boolean =
+        this == null || others.none { samePicture(it, this) }
+
+    /** The pages [found], loaded by [loadSwipe]; [earlier] are the kept covers that stay. */
+    private class Loaded(
+        val pages: List<SwipePage>,
+        val note: ArchiveNote?,
+        val earlier: List<Held>,
+    )
+
+    /** A page of a cover kept earlier, with what it is kept as. */
+    private class Held(val page: SwipePage, val kept: Kept)
+
+    /**
+     * The song's view is built for the first time: shows the covers kept for the file as it is
+     * (rule 13, from release 6 on), without the page that loads. The cover in the file and the one
+     * before the app are read now; a kept cover the same as one of them is left out. A kept cover
+     * only the file's or the one before the app would be no swipe: the page that loads stays.
+     */
+    private suspend fun restore(widthPx: Int, stamp: FileStamp) {
+        class Restored(val before: SwipePage?, val held: List<Held>, val archive: Boolean)
+        val restored =
+            withContext(io) {
+                val found = kept.open(uri, stamp)
+                if (found.isEmpty()) return@withContext null
+                val inFile = sources.entry(uri)?.let { covers.cover(it) }
+                val seen = listOfNotNull(inFile?.let(hashOf)).toMutableList()
+                fun isNew(hash: ULong?): Boolean {
+                    val fresh = hash.isNone(seen)
+                    if (hash != null) seen += hash
+                    return fresh
+                }
+                val before = beforeApp(uri)
+                val beforePage =
+                    before
+                        ?.takeIf { isNew(hashOf(it)) }
+                        ?.let { page(Candidate.BeforeApp(it), widthPx) }
+                val held = found.mapNotNull { k ->
+                    if (!isNew(k.hash)) null else page(k.candidate, widthPx, k)?.let { Held(it, k) }
+                }
+                // The file's own cover is one of those that stay when it is none of them yet.
+                val known = found.mapNotNull { it.hash } + listOfNotNull(before?.let(hashOf))
+                if (inFile != null && inFile.let(hashOf).isNone(known)) {
+                    earlierKept(inFile)?.let { kept.add(uri, stamp, it) }
+                }
+                if (held.isEmpty()) null
+                else
+                    Restored(
+                        beforePage,
+                        held,
+                        held.any { it.kept.candidate is Candidate.FromArchive },
+                    )
+            } ?: return
+        // A swipe or a pick that came first has the page already.
+        if (swiping.value != null || swipeAsked) return
+        others =
+            listOfNotNull(restored.before) +
+                restored.held.filter { it.kept.candidate is Candidate.FromArchive }.map { it.page }
+        earlier = restored.held.filter { it.kept.candidate is Candidate.Earlier }
+        own = restored.held.firstOrNull { it.kept.candidate is Candidate.OwnPicture }?.page
+        note = null
+        swipeAsked = restored.archive
+        showPages()
     }
 
     /** The file's cover, the candidates found so far, and last the picture the owner picked. */
     private fun showPages() {
         val file = SwipePage(null, large.value, built.value?.coverSize)
-        swiping.value = SwipeView(listOf(file) + others + listOfNotNull(own), note, picks)
+        val pages = listOf(file) + others + earlier.map { it.page } + listOfNotNull(own)
+        swiping.value = SwipeView(pages, note, picks)
     }
 
     /**
@@ -303,7 +435,21 @@ class SongController(
         scope.launch {
             val page =
                 withContext(io) {
-                    readPicture(picture)?.let { page(Candidate.OwnPicture(it), widthPx) }
+                    readPicture(picture)?.let { bytes ->
+                        page(Candidate.OwnPicture(bytes), widthPx)?.also { page ->
+                            val size = page.size
+                            builtStamp?.let {
+                                val own =
+                                    Kept(
+                                        Candidate.OwnPicture(bytes),
+                                        hashOf(bytes),
+                                        size?.width,
+                                        size?.height,
+                                    )
+                                kept.add(uri, it, own)
+                            }
+                        }
+                    }
                 } ?: return@launch
             own = page
             picks++
@@ -315,16 +461,19 @@ class SongController(
 
     /**
      * The page of [candidate]; null for the file's cover (the first page) and an unreadable one.
+     * [known] is what was kept of it: its size is the picture's as it was found.
      */
-    private fun page(candidate: Candidate, widthPx: Int): SwipePage? {
+    private fun page(candidate: Candidate, widthPx: Int, known: Kept? = null): SwipePage? {
         val (bytes, size) =
             when (candidate) {
                 is Candidate.InFile -> return null
                 is Candidate.BeforeApp -> candidate.bytes to pictureSize(candidate.bytes)
                 is Candidate.OwnPicture -> candidate.bytes to pictureSize(candidate.bytes)
+                is Candidate.Earlier -> candidate.bytes to pictureSize(candidate.bytes)
                 is Candidate.FromArchive -> candidate.preview to null
             }
-        return decode(bytes, widthPx)?.let { SwipePage(candidate, it, size) }
+        val shown = known?.width?.let { CoverSize(it, known.height ?: it) } ?: size
+        return decode(bytes, widthPx)?.let { SwipePage(candidate, it, shown) }
     }
 
     /** Retry was pressed: clears the song's memory, queues it again, then builds again. */

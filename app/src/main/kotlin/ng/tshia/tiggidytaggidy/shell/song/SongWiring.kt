@@ -21,6 +21,7 @@ import ng.tshia.tiggidytaggidy.cover.BeforeCovers
 import ng.tshia.tiggidytaggidy.cover.CoverArchiveClient
 import ng.tshia.tiggidytaggidy.cover.CoverCandidates
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
+import ng.tshia.tiggidytaggidy.cover.CoversFound
 import ng.tshia.tiggidytaggidy.cover.HttpPictureHttp
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
@@ -68,6 +69,7 @@ fun songController(
     val queue = SongQueue(database)
     val memory = PipelineMemory(database)
     val settings = settingsStore(app)
+    val coversFound = CoversFound(database, File(app.filesDir, "covers/found"))
     val retry =
         SongRetry(
             memory,
@@ -75,6 +77,7 @@ fun songController(
             CoverMemory(database),
             TempoMemory(database),
             GenreMoodMemory(database),
+            coversFound,
             queue,
             LibraryScheduler(WorkManager.getInstance(app)),
         )
@@ -121,6 +124,8 @@ fun songController(
         keep = { choice, picture -> keepOwnersChoice(app, uri, choice, picture) },
         cleanUp = { song -> OwnersWrites.inTurn { cleanUpRun(app).cleanOne(song) } },
         keepName = NamesKept(database)::keep,
+        kept = coversFound,
+        beforeApp = BeforeCovers(File(app.filesDir, "covers/before"))::get,
     )
 }
 

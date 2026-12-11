@@ -142,6 +142,7 @@ class OwnersWrite(
             is Candidate.InFile -> null
             is Candidate.BeforeApp -> candidate.bytes
             is Candidate.OwnPicture -> candidate.bytes
+            is Candidate.Earlier -> candidate.bytes
             is Candidate.FromArchive -> (archive.full(candidate.path) as? FrontResult.Found)?.bytes
         }
 

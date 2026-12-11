@@ -504,6 +504,7 @@ private fun labelOf(state: SongState, swipe: SwipeView?, current: Int): Pair<Str
                         line
                     }
                 }
+        is Candidate.Earlier -> stringResource(R.string.song_swipe_earlier) to page.size.sizeLine()
         is Candidate.FromArchive -> {
             val name =
                 listOfNotNull(candidate.title, candidate.year?.toString()).joinToString(" · ")

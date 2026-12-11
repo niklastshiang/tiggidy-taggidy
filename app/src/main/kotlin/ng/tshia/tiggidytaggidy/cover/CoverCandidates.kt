@@ -28,6 +28,12 @@ sealed interface Candidate {
 
     /** A picture the owner picked from a file. */
     class OwnPicture(val bytes: ByteArray) : Candidate
+
+    /**
+     * A cover the file had earlier, kept with the covers found (rule 13, from release 6 on): the
+     * one a write by leaving replaced, as the 1200 px version a write would use.
+     */
+    class Earlier(val bytes: ByteArray) : Candidate
 }
 
 /** Why the archive's candidates are missing (rule 14). */

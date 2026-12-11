@@ -356,6 +356,15 @@ object NoUndoExtras : SongUndoExtras {
     override fun retainOnly(uris: Set<Uri>) = Unit
 }
 
+/**
+ * [extras] with what is [also] counted in its room: kept with the undo data in the settings' line
+ * but not undo data itself, so it is not deleted with it (SPEC-cover 13, from release 6 on).
+ */
+class CountsToo(private val extras: SongUndoExtras, private val also: () -> Long) :
+    SongUndoExtras by extras {
+    override fun bytes(): Long = extras.bytes() + also()
+}
+
 class UndoStore(
     private val parts: UndoParts,
     private val steps: UndoSteps,

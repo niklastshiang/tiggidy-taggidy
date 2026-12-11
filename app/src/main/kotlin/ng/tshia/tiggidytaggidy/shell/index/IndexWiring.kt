@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.MediaStore
 import java.io.File
+import ng.tshia.tiggidytaggidy.cover.CoversFound
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
@@ -35,5 +36,6 @@ fun songIndexer(context: Context): SongIndexer {
         files::stamp,
         { mediaStoreDateAdded(context, it) },
         queue::origin,
+        onGone = CoversFound(database, File(context.filesDir, "covers/found"))::drop,
     )
 }
