@@ -8,12 +8,14 @@ import androidx.compose.ui.graphics.asImageBitmap
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asCoroutineDispatcher
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.cover.ArchiveNote
 import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.cover.Candidates
 import ng.tshia.tiggidytaggidy.cover.CoversFound
 import ng.tshia.tiggidytaggidy.cover.Kept
+import ng.tshia.tiggidytaggidy.cover.KeptCovers
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
@@ -83,10 +85,13 @@ class SongKeptCoversTest {
         Bitmap.createBitmap(1 + bytes[0], 1, Bitmap.Config.ARGB_8888).asImageBitmap()
 
     /** A new visit: a controller of its own over the same database and folder. */
-    private fun visit() =
+    private fun visit(
+        io: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Unconfined,
+        keptIn: KeptCovers = store,
+    ) =
         SongController(
             scope = CoroutineScope(Dispatchers.Unconfined),
-            io = Dispatchers.Unconfined,
+            io = io,
             uri = row.uri,
             sources = SongSources({ row }, { song }, { false }, { SettingsSnapshot() }),
             builder = SongStateBuilder { _: Uri, _: FileStamp -> Memory.New },
@@ -109,7 +114,7 @@ class SongKeptCoversTest {
             readPicture = { picked[it] },
             pictureSize = { CoverSize(it[0] * 100, it[0] * 100) },
             keep = { choice, _ -> kept += choice.cover!! },
-            kept = store,
+            kept = keptIn,
             beforeApp = { before },
             hashOf = hash,
         )
@@ -351,5 +356,83 @@ class SongKeptCoversTest {
             listOf("file", "archive4", "earlier1", "earlier8"),
             third.swipe.value!!.pages.names(),
         )
+    }
+
+    /** A store whose [open] waits at [gate]: a restore that is slow. */
+    private class Gated(
+        private val inner: KeptCovers,
+        val gate: java.util.concurrent.CountDownLatch,
+    ) : KeptCovers by inner {
+        /** Counted down when the restore is inside [open]. */
+        val entered = java.util.concurrent.CountDownLatch(1)
+
+        override fun open(uri: Uri, stamp: FileStamp): List<Kept> {
+            entered.countDown()
+            gate.await(10, java.util.concurrent.TimeUnit.SECONDS)
+            return inner.open(uri, stamp)
+        }
+    }
+
+    private fun waitFor(what: String, done: () -> Boolean) {
+        val until = System.nanoTime() + 10_000_000_000L
+        while (!done()) {
+            check(System.nanoTime() < until) { "waited for $what" }
+            Thread.sleep(5)
+        }
+    }
+
+    @Test
+    fun aSwipeDuringASlowRestoreLosesNoKeptCover() {
+        // Two writes leave the archive's fronts and an earlier cover kept.
+        val first = visit().swiped()
+        first.settle(1)
+        first.leave()
+        appWrites(byteArrayOf(3)) { u, b, a -> extrasFollow(db)(u, b, a) }
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(3)
+        try {
+            val gate = java.util.concurrent.CountDownLatch(1)
+            val gated = Gated(store, gate)
+            val slow = visit(pool.asCoroutineDispatcher(), gated)
+            slow.show(1080)
+            // The swipe comes while the restore is provably inside the store's open.
+            assertTrue(gated.entered.await(10, java.util.concurrent.TimeUnit.SECONDS))
+            slow.loadSwipe(1080)
+            gate.countDown()
+            // Whoever shows the pages last has done its keeping before.
+            waitFor("the pages") { slow.swipe.value != null }
+            val kept = store.recall(row.uri, row.stamp)
+            assertEquals(
+                listOf("archive3", "archive4", "earlier1"),
+                kept.map {
+                    when (val c = it.candidate) {
+                        is Candidate.FromArchive -> "archive${c.preview[0]}"
+                        is Candidate.Earlier -> "earlier${c.bytes[0]}"
+                        else -> "other"
+                    }
+                },
+            )
+            assertEquals(listOf("file", "archive4", "earlier1"), slow.swipe.value!!.pages.names())
+        } finally {
+            pool.shutdown()
+            assertTrue(pool.awaitTermination(10, java.util.concurrent.TimeUnit.SECONDS))
+        }
+    }
+
+    @Test
+    fun anArchiveThatWasNotAskedToTheEndKeepsWhatWasKeptOfItBefore() {
+        // Its only front is in the file now, so the restore has no page to show and the first
+        // swipe asks the archive again: offline, with an empty answer and a note.
+        archive = listOf(archived(3))
+        visit().swiped()
+        appWrites(byteArrayOf(3)) { u, b, a -> extrasFollow(db)(u, b, a) }
+        note = ArchiveNote.UNREACHABLE
+        archive = emptyList()
+        val again = visit()
+        again.show(1080)
+        again.loadSwipe(1080)
+        assertEquals(2, loads)
+        val names =
+            store.recall(row.uri, row.stamp).map { (it.candidate as? Candidate.FromArchive)?.path }
+        assertEquals(listOf("release/r3"), names.filterNotNull())
     }
 }

@@ -89,7 +89,7 @@ the intent's bar.
       Run once as CI runs it, and a failure made to fail. Size: S
 - [x] quality-6 (2026-12-11): the cutoff judged only below 95 % of half the sample rate (a 32 kHz FLAC was red); at most
       15 minutes decoded when the length is unknown (SPEC-quality-check 2). Size: S
-- [ ] app-shell-67: the covers kept are not lost by a race (SPEC-cover 13): the swipe waits for the restore;
+- [x] app-shell-67 (2026-12-11): the covers kept are not lost by a race (SPEC-cover 13): the swipe waits for the restore;
       kept against the stamp at that moment; the archive's kept covers stay when it was not asked to the
       end; `remember` in one transaction. Size: S
 - Left as known, with reasons: a Rust panic in the check counts as an attempt of the song (the test pins it;

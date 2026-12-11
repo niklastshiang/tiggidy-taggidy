@@ -9,6 +9,7 @@ import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -228,7 +229,7 @@ class CoversFoundTest {
 
     @Test
     fun aPictureThatCannotBePreparedIsNotKept() {
-        val refusing = CoversFound(db, folder, { it[0].toULong() }, { null })
+        val refusing = CoversFound(db, folder, { it[0].toULong() }, prepare = { null })
         refusing.add(uri(1), stamp, own(6))
         refusing.add(uri(1), stamp, earlier(5))
         assertEquals(emptyList<Kept>(), refusing.recall(uri(1), stamp))
@@ -249,5 +250,58 @@ class CoversFoundTest {
         found.remember(uri(1), stamp, listOf(archive(3), archive(4)))
         folder.listFiles()!!.first().delete()
         assertEquals(1, found.recall(uri(1), stamp).size)
+    }
+
+    @Test
+    fun aCallerHoldingTheOldStampLosesNothingKeptForTheStampTheRowsMovedTo() {
+        found.remember(uri(1), stamp, listOf(archive(3), earlier(5)))
+        found.add(uri(1), stamp, own(6))
+        // The job wrote the file meanwhile and the rows followed.
+        found.follow(uri(1), stamp, written)
+        // A caller that still holds the old stamp keeps something.
+        found.add(uri(1), stamp, own(7))
+        found.remember(uri(1), stamp, listOf(archive(4)))
+        assertEquals(
+            listOf("archive3", "earlier5", "own6"),
+            found.recall(uri(1), written).names(),
+        )
+    }
+
+    @Test
+    fun aRememberThatFailsHalfwayLeavesWhatWasKeptBefore() {
+        found.remember(uri(1), stamp, listOf(archive(3)))
+        val failing =
+            CoversFound(
+                db,
+                folder,
+                { if (it[0] == 9.toByte()) error("no hash") else it[0].toULong() },
+            ) {
+                it
+            }
+        assertThrows(IllegalStateException::class.java) {
+            failing.remember(uri(1), stamp, listOf(archive(4), archive(9)))
+        }
+        assertEquals(listOf("archive3"), found.recall(uri(1), stamp).names())
+        assertEquals(1, files())
+    }
+
+    @Test
+    fun aPictureWhoseFileCouldNotBeMovedIntoPlaceGetsNoRow() {
+        val stuck =
+            CoversFound(
+                db,
+                folder,
+                { it[0].toULong() },
+                rename = { _, _ -> false },
+                prepare = { it },
+            )
+        stuck.remember(uri(1), stamp, listOf(archive(3)))
+        val rows =
+            db.readableDatabase.rawQuery("SELECT COUNT(*) FROM covers_found", null).use {
+                it.moveToFirst()
+                it.getInt(0)
+            }
+        assertEquals(0, rows)
+        assertEquals(0, files())
     }
 }

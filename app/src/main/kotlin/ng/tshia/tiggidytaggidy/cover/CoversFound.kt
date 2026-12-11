@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.cover
 import android.content.ContentValues
 import android.database.Cursor
 import android.net.Uri
+import androidx.core.database.sqlite.transaction
 import java.io.File
 import java.util.UUID
 import ng.tshia.tiggidytaggidy.library.FileStamp
@@ -54,6 +55,7 @@ class CoversFound(
     private val db: QueueDatabase,
     private val folder: File,
     private val hashOf: (ByteArray) -> ULong? = Pictures::hash,
+    private val rename: (File, File) -> Boolean = { from, to -> from.renameTo(to) },
     private val prepare: (ByteArray) -> ByteArray? = Pictures::prepared,
 ) : KeptCovers {
     /** The covers kept for [uri] as the file is now ([stamp]), in the swipe's order. */
@@ -82,34 +84,48 @@ class CoversFound(
     }
 
     /**
-     * Replaces the archive's and the earlier covers of [uri] by [covers]; the owner's pick stays.
+     * Replaces the archive's and the earlier covers of [uri] kept for [stamp] by [covers]; the
+     * owner's pick stays. One transaction: a failure leaves what was kept before. Rows of another
+     * stamp are not touched: the caller's stamp may be an old one, the rows may have followed a
+     * write meanwhile (only [open] drops them).
      */
     override fun remember(uri: Uri, stamp: FileStamp, covers: List<Kept>) =
         synchronized(LOCK) {
-            dropOtherFiles(uri, stamp)
-            db.writableDatabase.delete(
-                TABLE,
-                "uri = ? AND kind IN ('$ARCHIVE', '$EARLIER')",
-                arrayOf(uri.toString()),
-            )
-            covers.forEach { insert(uri, stamp, it) }
-            removeUnnamedFiles()
+            inTransaction {
+                db.writableDatabase.delete(
+                    TABLE,
+                    "uri = ? AND kind IN ('$ARCHIVE', '$EARLIER') AND $SAME_FILE",
+                    arrayOf(uri.toString()) + stamp.args(),
+                )
+                covers.forEach { insert(uri, stamp, it) }
+            }
         }
 
     /** Adds [cover] to [uri]'s; a picture the owner picked takes the place of the one before. */
     override fun add(uri: Uri, stamp: FileStamp, cover: Kept) =
         synchronized(LOCK) {
-            dropOtherFiles(uri, stamp)
-            if (cover.candidate is Candidate.OwnPicture) {
-                db.writableDatabase.delete(
-                    TABLE,
-                    "uri = ? AND kind = '$OWN'",
-                    arrayOf(uri.toString()),
-                )
+            inTransaction {
+                if (cover.candidate is Candidate.OwnPicture) {
+                    db.writableDatabase.delete(
+                        TABLE,
+                        "uri = ? AND kind = '$OWN' AND $SAME_FILE",
+                        arrayOf(uri.toString()) + stamp.args(),
+                    )
+                }
+                insert(uri, stamp, cover)
             }
-            insert(uri, stamp, cover)
+        }
+
+    /**
+     * Runs [change] as one transaction, then removes the files no row names (also after a failure).
+     */
+    private fun inTransaction(change: () -> Unit) {
+        try {
+            db.writableDatabase.transaction { change() }
+        } finally {
             removeUnnamedFiles()
         }
+    }
 
     /** The app's own write changed the file from [before] to [after]: the covers go along. */
     fun follow(uri: Uri, before: FileStamp, after: FileStamp) = follow(db, uri, before, after)
@@ -156,7 +172,10 @@ class CoversFound(
         val name = UUID.randomUUID().toString()
         val part = File(folder, "$name.part")
         part.writeBytes(bytes)
-        part.renameTo(File(folder, name))
+        if (!rename(part, File(folder, name))) {
+            part.delete()
+            return
+        }
         val row = ContentValues()
         row.put("uri", uri.toString())
         row.put("position", nextPosition(uri))

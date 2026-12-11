@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.song
 
 import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -175,7 +176,11 @@ class SongController(
                     builtStamp = stamp
                     if (!restoreTried) {
                         restoreTried = true
-                        restore(request.widthPx, stamp)
+                        try {
+                            restore(request.widthPx, stamp)
+                        } finally {
+                            restoreEnded.complete(Unit)
+                        }
                     }
                 }
             }
@@ -216,6 +221,12 @@ class SongController(
     private var own: SwipePage? = null
     private var builtStamp: FileStamp? = null
     private var restoreTried = false
+
+    /** Completes when the restore of the kept covers, after the first build, has ended. */
+    private val restoreEnded = CompletableDeferred<Unit>()
+
+    /** The restore showed the archive's covers: the swipe need not ask the archive again. */
+    private var archiveRestored = false
     private var note: ArchiveNote? = null
     private var picks = 0
     private var left = false
@@ -228,6 +239,10 @@ class SongController(
         if (swipeAsked) return
         swipeAsked = true
         scope.launch {
+            // A restore that reads the kept covers comes first: the swipe keeps what it finds
+            // beside them, and must know them (rule 13, "never lost by a race").
+            if (shownAt != null) restoreEnded.await()
+            if (archiveRestored) return@launch
             val loaded =
                 withContext(io) {
                     val row = sources.row(uri) ?: return@withContext null
@@ -252,7 +267,9 @@ class SongController(
         val seen = found.list.mapNotNull { bytesOf(it)?.let(hashOf) }
         val remaining = earlier.filter { held -> held.kept.hash.isNone(seen) }
         val archive =
-            if (found.note != null) emptyList()
+            // Not asked to the end (offline): what was kept of the archive before stays.
+            if (found.note != null)
+                kept.open(uri, stamp).filter { it.candidate is Candidate.FromArchive }
             else
                 found.list.filterIsInstance<Candidate.FromArchive>().map {
                     Kept(it, hashOf(it.preview))
@@ -338,15 +355,15 @@ class SongController(
                         held.any { it.kept.candidate is Candidate.FromArchive },
                     )
             } ?: return
-        // A swipe or a pick that came first has the page already.
-        if (swiping.value != null || swipeAsked) return
+        // A pick that came first has the page already.
+        if (swiping.value != null) return
         others =
             listOfNotNull(restored.before) +
                 restored.held.filter { it.kept.candidate is Candidate.FromArchive }.map { it.page }
         earlier = restored.held.filter { it.kept.candidate is Candidate.Earlier }
         own = restored.held.firstOrNull { it.kept.candidate is Candidate.OwnPicture }?.page
         note = null
-        swipeAsked = restored.archive
+        archiveRestored = restored.archive
         showPages()
     }
 
