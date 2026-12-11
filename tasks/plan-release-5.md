@@ -128,7 +128,7 @@ built in.
       a song with a line missing, timed or not, or with one too many gets its copy back. Size: S
 
 ### Checkpoint: the dots and the lines
-- [x] Passed on 2026-12-09 on the Linux PC's emulator (Android 17, 4 GB, the emulator build of 057135f).
+- [x] Passed on 2026-12-09 on the Linux PC's emulator (Android 17, 4 GB, the emulator build of 4eed3df).
       `scripts/check.sh task` green. **The dots,** screenshots read, light in English and dark in German: before
       the search the pill, the magnifier and the "+"; during it a dot, the moving shape and "Looking for covers";
       after it one dot per cover (six pages) and the "+", the cover in the file still the chosen one. A song that
@@ -185,7 +185,7 @@ built in.
       identity on each build to find those heard by their sound; not timed on the phone yet. Size: S
 
 ### Checkpoint: the names
-- [x] Passed on 2026-12-09 on the Linux PC's emulator (Android 17, the emulator build of 4846c35).
+- [x] Passed on 2026-12-09 on the Linux PC's emulator (Android 17, the emulator build of 5403668).
       `scripts/check.sh task` green. Five built songs (a tone of 354 s, MP3 with ID3v2.3 and v2.4, FLAC) under
       the names of a recording MusicBrainz has, pushed to `Download/`; MusicBrainz and LRCLIB were asked for real.
       **Cleaning:** "Queen - Bohemian Rhapsody (Official Video)" by "Queen" became "Bohemian Rhapsody" without a
@@ -438,12 +438,22 @@ built in.
       the MTG's page is read again on the day of the release (decision 1).
 
 ### Checkpoint: Complete
-- [ ] Real files (CLAUDE.md, "Files from elsewhere"): names, genre, mood and the untimed lines written and taken back
+- [x] Real files (CLAUDE.md, "Files from elsewhere"): names, genre, mood and the untimed lines written and taken back
       over the owner's music outside the repository, every format; the spike's 1,000 songs once more with the app's
-      code, the numbers compared
-- [ ] On the Pixel 6, plugged in: a new song without genre and mood gets both without a tap; after some nights no
+      code, the numbers compared. *2026-12-11, by a subagent on the PC, on copies (the owner's 4,162 files the
+      same before and after):* 1,802 files (1,281 MP3, 496 FLAC, 20 M4A, 3 Opus, 2 WAV) through genre and mood,
+      names and the untimed lines, each taken back step by step and at once (undo's byte rule emulated, not the
+      Kotlin `UndoTaker`): every one byte for byte the original; the audio's md5 the same on all 1,791 written;
+      no tag value lost (mutagen), only what SPEC-tags says `lofty` evens out (empty FLAC fields and `COMM`
+      texts, `image/jpg` → `image/jpeg`, a `\0\0\0` language → `XXX`). Refused as the specs say: 4 MP3 with
+      two `ID3v2` tags (genre, mood, names) and the 2 WAV. Found: 5 MP3 already carrying `USLT`/`SYLT` in the
+      language `XXX` keep those frames beside the new ones, and reading gives the old lines (only if lyrics are
+      written to a song that has some; `tasks/todo.md`). The spike's songs: 300 of the 1,000 (owner: "aus 300
+      reicht auch"; `random.Random(20261211)`), 299 heard: main genre the same as the spike's for 95.7 %, main
+      mood 97.7 % (the spike's 997: 96.2 % and 98.7 %), level with the spike against the files' own genres.
+- [x] On the Pixel 6, plugged in: a new song without genre and mood gets both without a tap; after some nights no
       song in scope misses them but those of SPEC-genre-mood 12, counted; both found in Symfonium
-      **Started on 2026-12-11** (the debug build of ea1551d, then 0d78d0b, installed over the owner's release 4;
+      **Started on 2026-12-11** (the debug build of 4960c08, then 5edbf38, installed over the owner's release 4;
       owner: "Über die App installieren"; the models' "Laden" tapped by the owner at 08:56, 113 MB in 9 s on an
       unmetered network). Seen, plugged in over USB, without a tap: a real download through the browser
       (`Download/JoshWoodward-Breadcrumbs-01-Swansong.mp3`, CC BY 4.0) became 11 of 11 within two minutes (sound,
@@ -462,10 +472,16 @@ built in.
       untested.* (2) Every write of the service starts a short library run (MediaStore's notice, about 1.5 s),
       which finds nothing due; only noise in the log. (3) A song taken back logs "failed before" (the memory reads
       it as failed on purpose, `PipelineMemory.kt:216`); the wording only. Open here: "after some nights" and
-      Symfonium.
-- [ ] The owner's sample: of 30 songs picked at random the main genre right for at least 25
-- [ ] `scripts/check.sh full` green, CI green. A mutation run only if the owner asks (ADR 0010)
-- [ ] Review with the owner; then release 5 (`docs/release-checklist.md`)
+      Symfonium. *Skipped for release 5 (owner, 2026-12-11: "machen wir wann anders"); in `tasks/todo.md`.*
+- [x] The owner's sample: of 30 songs picked at random the main genre right for at least 25. *2026-12-11: 28 of 30, the rest "passt grob"
+      (owner). The 30 drawn with `random.Random(30)` from the 299 songs of the real-files run above, not from the
+      phone (there the app had chosen a genre for only 10 songs; the rest kept their own). Wrong: Sickick "Kill Me
+      Slowly" as Contemporary R&B, and Kollegah "Kuck auf die Goldkette 2007" as Grime (owner: rather German
+      gangsta rap). Only the hearing, not MusicBrainz's way first, was sampled.*
+- [x] `scripts/check.sh full` green, CI green. A mutation run only if the owner asks (ADR 0010). *CI (the full tier)
+      green on d9c3fde, 2026-12-11, after the history's rewrite; the commits after it change only the plan.*
+- [x] Review with the owner (2026-12-11: "ja", without the hand tries the preparation lists as not done); then
+      release 5 (`docs/release-checklist.md`)
 
 ## Risks and Mitigations
 

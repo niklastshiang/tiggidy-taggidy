@@ -172,14 +172,14 @@ with each other (`tasks/todo.md`, lyrics-9). An option in the settings, **off by
 ### For app-shell (owner, 2026-12-02; SPEC-app-shell)
 
 - **Lyrics dropped from the bar:** when the setting drops "synced lyrics", `Pipeline.process`
-  answers `SKIPPED` without a lookup unless a basic tag, the cover or, at the charger, the BPM is on the bar (then only those
-  are worked on), and `AfterRun` does not start the service; the memory stays
+  answers `SKIPPED` without a lookup unless a basic tag, the cover, a name to clean, genre or mood (SPEC-genre-mood)
+  or, at the charger, the BPM is on the bar (then only those are worked on), and `AfterRun` does not start the service; the memory stays
   as it is, so waiting songs continue when the item is switched on again.
 - **New before existing:** the service aligns waiting songs of origin `NEW` before those of origin
   `BACKLOG` (`library`'s queue), and none of origin `BACKLOG` while "Also work on existing songs"
   is off (SPEC-library-existing-songs).
 - **Retry:** `PipelineMemory.forget(uri)` drops the song's outcome (`no_lyrics`, `failed`), so the
-  next run treats it as new; `identify`'s, `cover`'s and `tempo`'s memories and "taken back" go with it.
+  next run treats it as new; `identify`'s, `cover`'s, `tempo`'s and, since release 5, `genre_mood`'s memories and "taken back" go with it.
 - **Progress for the app:** the service publishes its current song and `n` of `m` in the process
   (a state the app's list reads while it is open); the notification stays as it is.
 

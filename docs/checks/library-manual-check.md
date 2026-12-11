@@ -25,7 +25,7 @@ Before you start:
 
 | # | Criterion (SPEC-library) | Steps | Pass when |
 |---|---|---|---|
-| 1 | **Passed after the fix (a383fa9):** with GrapheneOS's Network permission on, the periodic job ran by itself, and the trigger job started by itself seconds after new files appeared, also with the screen locked; before, without `INTERNET`, no job started (`spikes/job-start`). |
+| 1 | **Passed after the fix (913c9b0):** with GrapheneOS's Network permission on, the periodic job ran by itself, and the trigger job started by itself seconds after new files appeared, also with the screen locked; before, without `INTERNET`, no job started (`spikes/job-start`). |
 | 2 | Tags written and a `.lrc` next to each song, no dialog beyond the setup | Queue screen, "Test write (first song)", with the app in the foreground and again from a background job run. `.lrc`: see "Open" below. | "Test write: WRITTEN" both times, no dialog visible. |
 | 3 | A song another app is still writing (`IS_PENDING`) is not touched until it is finished | Start a large download in the browser and refresh the queue screen while it is still running; refresh again when it is finished. | Not listed while downloading; listed (NEW) after it finished. |
 | 4 | Songs outside `Music/` and `Download/`, and other file types, are never opened | Put an MP3 into `Podcasts/` and a `.wav` and a `.txt` into `Download/`. Refresh. | None of them is listed. |
@@ -42,13 +42,13 @@ notifications for the owner to approve (first versions).
 
 ## Run on 2026-11-29
 
-GrapheneOS build 2026111801, Android 17, debug build at 5edd57d/65ba342, phone on USB at the PC
+GrapheneOS build 2026111801, Android 17, debug build at a99e8cc/e905833, phone on USB at the PC
 (counts as plugged in for the app), Wi-Fi validated and unmetered.
 
 | # | Result |
 |---|---|
-| 1 | **Passed after the fix (a383fa9):** with GrapheneOS's Network permission on, the periodic job ran by itself; before, without `INTERNET`, no job started (`spikes/job-start`). The trigger path ran by itself in the spike (W2); in the app it is still to be seen after a real download. |
-| 2 | **Passed** (7eb9690, debug sink): tags written and a `.lrc` created next to test files in `Download/` and `Music/…`, from a job that started by itself in the background, with no dialog; a foreign `.lrc` was left alone. |
+| 1 | **Passed after the fix (913c9b0):** with GrapheneOS's Network permission on, the periodic job ran by itself; before, without `INTERNET`, no job started (`spikes/job-start`). The trigger path ran by itself in the spike (W2); in the app it is still to be seen after a real download. |
+| 2 | **Passed** (d4b65aa, debug sink): tags written and a `.lrc` created next to test files in `Download/` and `Music/…`, from a job that started by itself in the background, with no dialog; a foreign `.lrc` was left alone. |
 | 3 | Passed: the `adb push`ed pending file was left out; the download was queued after it finished. |
 | 4 | Passed for folders (`Podcasts/`, `Android/` …); other file types only by the JVM tests. |
 | 5 | JVM tests only (`MediaLibraryTest` CHANGED, `LibraryRunTest` skipped songs back at the next run); a change between reading and writing could not be produced on the phone. |

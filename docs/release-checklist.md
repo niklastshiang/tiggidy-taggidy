@@ -23,7 +23,7 @@ that matters adds a line under "Tried by hand".
 ## Tried by hand, on the phone, with the release APK
 
 - [ ] Install over the previous release: the app starts, settings, queue and index are kept.
-- [ ] Fresh install: the setup's steps (seven on GrapheneOS, six elsewhere), GrapheneOS's own dialogs included; a skipped step
+- [ ] Fresh install: the setup's steps (eight on GrapheneOS, seven elsewhere), GrapheneOS's own dialogs included; a skipped step
       shows as a notice and can be fixed from the list.
 - [ ] A song without lyrics copied into `Music/`: it appears in the list, gets LRCLIB's synced
       lyrics without a tap; filled tags are unchanged, empty basic tags are filled, the cover is kept,
@@ -46,11 +46,18 @@ that matters adds a line under "Tried by hand".
       progress card and the notification show; Cancel stops it.
 - [ ] "Synchronise now" without power; the stop at 20 %.
 - [ ] Settings: an item of the bar switched off changes the list at once; the colours (original,
-      Material You, own colour); the cover quality; "Delete models" asks, and "Download" brings
-      them back.
+      Material You, own colour); the cover quality; "Delete models" of each group (lyrics, genre and mood)
+      asks, leaves the other group alone, and "Download" brings them back.
 - [ ] The app's connections during one run: only lrclib.net, musicbrainz.org,
-      coverartarchive.org, archive.org, the models' host (Hugging Face) and, with a key connected,
-      api.acoustid.org.
+      coverartarchive.org, archive.org, the models' hosts (Hugging Face for the lyrics' models, GitHub's
+      release downloads for the genre and mood models) and, with a key connected, api.acoustid.org.
+- [ ] Genre and mood (release 5): a song without them gets both at the charger, from MusicBrainz or heard;
+      the song view says which; a genre of the file's own is kept; both are seen in another player
+      (Symfonium); undo takes back only that step.
+- [ ] Names (release 5): a title with junk ("(Official Video)") is cleaned before the lookup; a song whose
+      name seems swapped or misspelt shows "Is this … by …?" with Use and Keep.
+- [ ] Untimed lines (release 5): a song whose lyrics have lines without a time keeps them in the file.
+- [ ] A damaged file (release 5): it says damaged, not too short; nothing is written into it.
 - [ ] Light and dark, German and English, each main screen once.
 - [ ] The tag writer run over real files from several sources (other programs' tags), not only
       the built fixtures; each compared before and after.

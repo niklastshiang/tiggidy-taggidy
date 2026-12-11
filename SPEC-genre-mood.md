@@ -30,7 +30,7 @@ owner finds them in Symfonium. Genre and mood are the last items of the bar the 
 | File | Size | SHA-256 | Licence |
 |---|---|---|---|
 | EffNet, `discogs-effnet-bsdynamic-1.onnx` | 18,027,718 B | `a280825b…45e43c` | CC BY-NC-ND 4.0 (the LICENSE file beside the models, read on 2026-12-09) |
-| Aggressive, `mood_aggressive-discogs-effnet-1.onnx` | 514,107 B | `de36550b…dbfb400` | the same |
+| Until 2026-12-10 (`genre-mood-1`, no longer loaded): Aggressive, `mood_aggressive-discogs-effnet-1.onnx` | 514,107 B | `de36550b…dbfb400` | the same |
 | Happy, `mood_happy-discogs-effnet-1.onnx` | 514,097 B | `0ca32281…6f81e06` | the same |
 | Party, `mood_party-discogs-effnet-1.onnx` | 514,097 B | `c50ac210…3745f04` | the same |
 | Relaxed, `mood_relaxed-discogs-effnet-1.onnx` | 514,101 B | `8ba6515a…1efdfff` | the same |
@@ -38,17 +38,22 @@ owner finds them in Symfonium. Genre and mood are the last items of the bar the 
 | From 2026-12-10 in place of the five moods (rule 6): the Jamendo head, `mtg_jamendo_moodtheme-discogs-effnet-1.onnx` | 2,739,322 B | `7d6270ac…99ef10ff` | the same (the MTG's models; its page and the LICENSE file are read again on the day the release is made) |
 | MAEST, checkpoint `discogs-maest-30s-pw-73e-ts`, quantised, 400 styles: `discogs-maest-30s-pw-73e-ts-quantized.onnx` | 92,155,617 B | `c8a403ce…e8fac` | CC BY-NC-SA 4.0 (the authors' page on Hugging Face, 2026-12-08 and 2026-12-09) |
 
-Together about 113 MB. The full hashes are in `genre-mood/README.md` of the model repository. Where the app loads them
-from: decision 1, `https://github.com/niklastshiang/models/releases/download/genre-mood-1/<file>`.
+What the app loads since 2026-12-10 (models-7): three files, EffNet, the Jamendo head and MAEST, together about
+113 MB. The full hashes are in `genre-mood/README.md` of the model repository. Where the app loads them from
+(decision 1; `Manifest.kt`): `https://github.com/niklastshiang/models/releases/download/genre-mood-2/<file>`; the
+release `genre-mood-1` held the seven files above, five mood heads included.
 
 ### What it provides
+
+As built (genre-mood-7 and 10, 2026-12-10; `core/src/genre_mood/`):
 
 ```rust
 pub fn read_genres(answer: &str) -> Result<Vec<Votes>, GenreError>;       // a MusicBrainz lookup with inc=genres
 pub fn known_genres(recording: &[Votes], group: &[Votes]) -> Vec<String>; // 0 to 3 names
 pub fn hear_genres(fd: i32, model: &str) -> Result<Vec<String>, GenreError>;   // 1 to 3 (MAEST)
-pub fn hear_moods(fd: i32, models: &MoodModels) -> Result<Vec<Mood>, GenreError>; // 1 to 3 (EffNet)
-pub enum Mood { Aggressive, Happy, Party, Relaxed, Sad }
+pub fn hear_moods(fd: i32, models: &MoodModels) -> Result<Vec<Mood>, GenreError>; // 1 to 3 (EffNet, Jamendo head)
+pub struct MoodModels { pub effnet: String, pub head: String }               // the two files' paths
+pub enum Mood { Calm, Cool, Dark, /* … */ }                                   // 30 of the head's 56 classes (rule 6)
 // tags
 pub fn write_genre(fd: i32, genres: &[String]) -> Result<(), TagsError>;
 pub fn write_mood(fd: i32, moods: &[String]) -> Result<(), TagsError>;
@@ -203,6 +208,18 @@ genre-mood-7).
    throws three times is failed as a whole, as with the tempo in the job (SPEC-pipeline: one count per song and
    file). The core's hearing cannot be cancelled: Cancel and the time limit take effect after the song (about 20 s).
    A MAEST file that keeps failing ends each loop's listening at its first song and is tried again by the next.
+   **Work left for the charger** (found by the review of release 5, 2026-12-11; owner: "ja", mended before the
+   release): the songs of `toHear` count as work left for a run that ends unplugged (SPEC-library, "Work that waits
+   for the charger"), while the MAEST file is ready, so that the service starts when the phone is plugged in.
+   Before, a new song that `identify` did not recognise waited, unplugged, for some other run. Who can make such a
+   song due: the job (it asks MusicBrainz and remembers `asked`, or `identify` remembers not found or unsure), the
+   owner or another app (a genre emptied); the app's own write of a heard genre ends it. Without the models
+   nothing counts, so no run waits for a charger that could do nothing.
+   **Known limit of release 5** (the same review; owner, 2026-12-11): a heard genre the core refuses to write (an
+   MP3 with two `ID3v2` tags, `TagsError.Unsupported`) or whose write fails makes the song `failed` as a whole, as
+   every failed write does (SPEC-pipeline), so what would come after it (a lyrics lookup asked again later, an
+   alignment) waits until the file changes. Lyrics, tags, cover and mood of the job's run are written before.
+   Later: a refused genre gives up only the genre (`tasks/todo.md`).
 10. **The models** are a group of their own beside the lyrics' models: their own consent with the size and the
     licence, their own progress, their own "Delete". The consent given for the lyrics' models does not cover them. After
     the update the list shows a notice that genre and mood need a download, as long as one of the two is on the bar
@@ -255,8 +272,8 @@ genre-mood-7).
 - **`models`:** several groups of files, each with its source, consent and state. "Never download without consent" stays.
   As built (models-6, 2026-12-10, `ModelGroup`): two groups, `lyrics` and `genre-mood`, each with its manifest, its
   consent and its download job; the lyrics' group keeps the keys and the job name of release 4, so nothing is
-  migrated. "Delete" of one leaves the other's files, failures and consent. The seven files are pinned by size and
-  SHA-256 at `releases/download/genre-mood-1`.
+  migrated. "Delete" of one leaves the other's files, failures and consent. The group's three files are pinned by
+  size and SHA-256 at `releases/download/genre-mood-2` (models-7; until 2026-12-10 seven files at `genre-mood-1`).
 - **`pipeline`:** the steps of 3, 6 and 9; the memory.
 - **`app-shell`:** 10, 12 and 16, and the two items marked "the app fills it". Drawn for the owner first.
 - **README and licences:** the models, their authors and their licence.

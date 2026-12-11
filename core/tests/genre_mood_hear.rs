@@ -10,6 +10,7 @@ use std::io::{Cursor, Seek, SeekFrom};
 use std::os::fd::AsRawFd;
 use std::path::{Path, PathBuf};
 use std::sync::Once;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use tiggidy_core::audio::{Pcm, resample, to_mono};
 use tiggidy_core::genre_mood::hear::{
@@ -80,11 +81,22 @@ fn runtime() {
 }
 
 /// A file in a directory of this test run.
+///
+/// The bytes go to a temporary file next to the final path, which is then renamed onto it. The
+/// tests of this binary run as parallel threads of one process and several of them write the same
+/// stand-in names, so a plain write would truncate a file that another test is loading; a rename
+/// replaces the file in one step, and a reader sees the old file or the whole new one.
 fn put(name: &str, bytes: &[u8]) -> PathBuf {
+    static STAGED: AtomicUsize = AtomicUsize::new(0);
     let dir = std::env::temp_dir().join(format!("tiggidy-genre-mood-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp dir");
     let path = dir.join(name);
-    std::fs::write(&path, bytes).expect("written");
+    let staging = dir.join(format!(
+        "{name}.{}.tmp",
+        STAGED.fetch_add(1, Ordering::Relaxed)
+    ));
+    std::fs::write(&staging, bytes).expect("staged");
+    std::fs::rename(&staging, &path).expect("renamed onto the final path");
     path
 }
 

@@ -119,7 +119,7 @@ CI, for the scaffold:
   of the work after release 3, with those checks. What speaks for it: it ends an endless loop on
   damaged raw AAC files; until then such a song is left alone after three attempts
   (SPEC-pipeline, "One song never stops the others"). `serde_json` went to 1.0.157 on 2026-12-07 for
-  two advisories (060bd14). `cargo deny check` is clean (advisories, licences, bans, sources).
+  two advisories (f397b7c). `cargo deny check` is clean (advisories, licences, bans, sources).
   **Decided by the owner on 2026-12-08:** as proposed.
 - **2026-12-08, `lofty` 0.26.0 for release 4.** Every write of the app was made in memory with both
   versions over 2,161 files (1,800 of the owner's, the rest test files of Rust crates). Where the
@@ -137,6 +137,13 @@ CI, for the scaffold:
   (outside Kotlin 2.5.0's range), `onnxruntime-android` 1.32.0 (no `ort` after rc.15),
   `graphics-shapes` 1.1.0. Everything else is the newest stable release. No open security alert in the
   repository, `cargo deny` green.
+- **2026-12-11, before release 5** (crates.io, Google Maven, Maven Central, services.gradle.org, the Rust release
+  channel, Adoptium and the actions' GitHub releases read that day, by a Sonnet subagent). Nothing taken (owner:
+  hold for the release, then perhaps move up). Held: Gradle 9.9.4 and AGP 9.5.3 (outside Kotlin 2.5.0's range;
+  9.8.2 would be inside), `onnxruntime-android` and the host's ONNX Runtime 1.32.0 (no `ort` after rc.15),
+  `graphics-shapes` 1.1.0, and `rubato` 5.1.1 (2026-12-10, a patch; its changelog not reachable that day, and a
+  change of the resampler moves what the models hear). Everything else is the newest stable release. No open
+  Dependabot alert; the code-scanning alerts were not readable with the token's scopes.
 
 ## Consequences
 

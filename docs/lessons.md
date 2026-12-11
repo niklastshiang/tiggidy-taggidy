@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: 437732c (2026-12-08; before that 84da708 and ad99ae3, the same day, and 2a8e577, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
+Read through: 6fc1627 (2026-12-11; before that cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -11,16 +11,16 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 
 ## A rule that reacts to "the file changed" must know the app's own changes
 
-- **Seen:** 2026-12-02, 4acf9da, eea8f39, f05f345; and again 2026-12-03, d2dee2b; and a third
-  time 2026-12-03, 862aa3b (the copy written back after a failed write changed the stamp, and
+- **Seen:** 2026-12-02, 86efa49, 6f416e6, a8f4032; and again 2026-12-03, 50a530e; and a third
+  time 2026-12-03, a3660b9 (the copy written back after a failed write changed the stamp, and
   the song read as new in every run; found by a reviewer, the test doubles' stamps did not move);
-  and a fourth time 2026-12-08, 9d6c793 (the run that waits for the charger planned its own
+  and a fourth time 2026-12-08, b6b765f (the run that waits for the charger planned its own
   successor with the same condition, already met: 225 starts in 20 seconds on the emulator)
-- **What happened:** the fix for the lost tags (4acf9da) left index rows that the old reader had
-  written, which needed a read version (eea8f39). Songs replaced by retagged files stayed "done",
-  which needed "a changed song is looked at again" (f05f345). That rule then also fired on the
+- **What happened:** the fix for the lost tags (86efa49) left index rows that the old reader had
+  written, which needed a read version (6f416e6). Songs replaced by retagged files stayed "done",
+  which needed "a changed song is looked at again" (a8f4032). That rule then also fired on the
   app's own write: one extra pass per song, and without power the song read "queued" although it
-  was finished; the spec had accepted the extra pass without seeing the second effect (d2dee2b).
+  was finished; the spec had accepted the extra pass without seeing the second effect (50a530e).
   Four commits, each found on the phone, none by a test.
 - **Next time:** when a rule is triggered by a change of state (a file's stamp, a row, a
   setting), write down in the spec who can cause that change, the app itself included, and add
@@ -29,7 +29,7 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 
 ## A new module is tried on a phone that comes from the release before
 
-- **Seen:** 2026-12-07, 17deb9f (pipeline-19)
+- **Seen:** 2026-12-07, d3813c4 (pipeline-19)
 - **What happened:** `identify` and `cover` passed their tests and the emulator, both with songs new
   to the app. On the owner's phone, updated from release 2, 30 of 35 songs were already "done"
   with their lyrics and were never handed to the new modules: the release would have done next to
@@ -41,8 +41,8 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 
 ## A state that goes along with a file goes along in every write path
 
-- **Seen:** 2026-12-06, 7f67352 (the lyrics memory was left behind by the write of the tags), and
-  again 2026-12-07, f40493b (pipeline-20: `identify`'s and `cover`'s were left behind by the undo
+- **Seen:** 2026-12-06, 18c1be7 (the lyrics memory was left behind by the write of the tags), and
+  again 2026-12-07, 2d42305 (pipeline-20: `identify`'s and `cover`'s were left behind by the undo
   and by the alignment service)
 - **What happened:** every memory is kept per file stamp, and the app's own write changes the stamp.
   Each new memory was moved in the write path it was built with; the other paths (the service, the
@@ -54,7 +54,7 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 
 ## A choice from a service's answers is measured over many real answers with a known truth
 
-- **Seen:** 2026-12-08, d89691d (identify-11)
+- **Seen:** 2026-12-08, c1d5317 (identify-11)
 - **What happened:** the choice from AcoustID's answers was tested over five saved answers, fetched by
   track id, and each was clean. Real answers also hold what single files were wrongly reported as.
   On the phone one of nine songs got another song's title and cover; over 200 songs with known
@@ -67,21 +67,21 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 
 ## A new part of a screen is looked at on the phone before the owner is told
 
-- **Seen:** 2026-12-02, 8acb173 and cb90ead (the back gesture jerked), 6a3b644 and bee1115 (the
-  hue picker's track had no height, only the thumb showed); and again 2026-12-02, fc35704 (the
-  setup's last step said "waiting for Wi-Fi" through a finished download) and bf8b7fe (every
+- **Seen:** 2026-12-02, 13d8323 and f689b42 (the back gesture jerked), 2b07404 and 44c5d64 (the
+  hue picker's track had no height, only the thumb showed); and again 2026-12-02, 1407d43 (the
+  setup's last step said "waiting for Wi-Fi" through a finished download) and aa8858b (every
   text carried Material's letter spacing, which the drawings do not have)
 - **What happened:** all four passed their Compose tests under Robolectric, which measures no
   real text and draws nothing a person sees. Three were found by the owner on the phone, one in
   the phone check; each cost a second commit and the owner's time.
 - **Next time:** after `scripts/run.sh`, open the changed screen on the phone, take a screenshot
   and read it, in light or dark as the phone is, before reporting. A layout that depends on real
-  text widths gets a test in native graphics mode, as the cover buttons did (ed02f56).
+  text widths gets a test in native graphics mode, as the cover buttons did (e1b6ef7).
 - **Became a rule:** 2026-12-03, `CLAUDE.md` ("Run the real program").
 
 ## A packaged library can bring behaviour of its own
 
-- **Seen:** 2026-12-02, aa17595
+- **Seen:** 2026-12-02, 7736f50
 - **What happened:** `onnxruntime-android` merges a content provider into the app that starts a
   telemetry client at every start. The ADR, the spike and the model module had only looked at the
   native library. It was found by chance, in a log line of the fresh install.
@@ -115,7 +115,7 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 
 ## A rule that undoes something reads the state it finds first
 
-- **Seen:** 2026-12-03, d4885ee and 642d47c
+- **Seen:** 2026-12-03, 862ebdf and 9f7e8cb
 - **What happened:** the copy before every write came with the rule "a row found at the start
   means the write did not end: write the copy back". The row is also there when the write went
   through and the process died before the row was deleted, and when another app changed the
@@ -153,10 +153,10 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 
 ## A change to the checks is run the way CI runs them, and made to fail once
 
-- **Seen:** 2026-12-03, 1d749c5 (a failed unit test was to be named in the log; it was not,
+- **Seen:** 2026-12-03, e00befe (a failed unit test was to be named in the log; it was not,
   because `check.sh` runs Gradle with `--quiet` and the change had set the default level); and
-  again 2026-12-04, e0ce355 (the new check of the release APK ended in a traceback in CI, run
-  47352698364: without the owner's key the APK has another file name). Both fixed in 39b1e5a.
+  again 2026-12-04, 32f620c (the new check of the release APK ended in a traceback in CI, run
+  47352698364: without the owner's key the APK has another file name). Both fixed in 7b89079.
 - **What happened:** each change was tried where it was written, with the owner's key at hand
   and without making a test fail, and only CI showed that it did not work there. Two red runs
   on `main`, and the first fault was seen only when a test failed in CI by chance.
@@ -167,8 +167,8 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 
 ## Motion is read frame by frame on the phone
 
-- **Seen:** 2026-12-04, 2433272 (on the way back the cover flew a fifth of the width beside its
-  row and jumped at the end) and 6fb9599 (in a cover's colours the shell's ground showed behind
+- **Seen:** 2026-12-04, 038b375 (on the way back the cover flew a fifth of the width beside its
+  row and jumped at the end) and f33fd39 (in a cover's colours the shell's ground showed behind
   the navigation bar)
 - **What happened:** the cover's flight passed thirteen unit tests; under Robolectric a back
   without a gesture starts and commits in one frame, before the list's layer has moved, so the
@@ -182,7 +182,7 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 
 ## A test of a binary format is built from the format, not from the code's reading of it
 
-- **Seen:** 2026-12-05, 80b693d (finding F of the second review)
+- **Seen:** 2026-12-05, 46a2ef0 (finding F of the second review)
 - **What happened:** the guard read a `SYLT`'s description one field too early. Its unit test
   gave the `SYLT` a `USLT`'s body, the same misreading as the code, so the test passed and held
   the fault in place. A test whose bytes followed the frame's definition was red at once.
@@ -193,7 +193,7 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 
 ## A review finding is reproduced before it is listed as a fault
 
-- **Seen:** 2026-12-05, 68f3ffd (finding E of the second review)
+- **Seen:** 2026-12-05, 5587f0e (finding E of the second review)
 - **What happened:** a reviewer that only read the code said that a raw AAC whose tag gets
   smaller reads shorter after the write and fails the check. The finding was listed as open for
   two days. A test showed that `lofty` takes the tag's size off before it estimates the
@@ -204,14 +204,17 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 
 ## A test that starts work in the background waits for that work to end
 
-- **Seen:** 2026-12-04, 39b1e5a (one unnamed test of 1274 failed in CI and passed in the next
-  run); and again 2026-12-05, CI red at cd319df (`CoverFlightTest` with
+- **Seen:** 2026-12-04, 7b89079 (one unnamed test of 1274 failed in CI and passed in the next
+  run); and again 2026-12-05, CI red at 817ab10 (`CoverFlightTest` with
   `UncaughtExceptionsBeforeTest`, an exception left behind by an earlier test); and again
-  2026-12-08, CI red at ad99ae3 (`ListWiringTest` left the list's first build running, 4e33f77)
+  2026-12-08, CI red at c7ac7d0 (`ListWiringTest` left the list's first build running, 95b3ea6);
+  and again 2026-12-10, after the rule, CI red at 0c33773 (`ModelDownloadWorkerTest` read what
+  two WorkManager jobs had been given before the second was built, 5171d45: WorkManager runs a
+  worker on its own executor, whatever the test sets; 22 of 100 runs failed)
 - **What happened:** the second time the cause was found in a test report kept locally:
   `AlignmentServiceTest` started alignment loops and ended without joining them, so a loop
-  threw into whatever test ran next (3eaa273). The first failure left no report, so its cause
-  is not known; since 8edea92 CI keeps the reports of a failed run.
+  threw into whatever test ran next (6552538). The first failure left no report, so its cause
+  is not known; since 108d415 CI keeps the reports of a failed run.
 - **Next time:** a test that starts a loop, a thread or a service keeps a handle to it and waits
   for it in `@After`. A failure that goes away on the next run is read in its report before the
   run is started again.
@@ -219,11 +222,11 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 
 ## Work that arrives by cherry-pick or rebase passes the task tier again
 
-- **Seen:** 2026-12-05, 12dc283 (Kotlin 2.5.0) and the review fixes 29ce190 to 57ac651
+- **Seen:** 2026-12-05, af05fb3 (Kotlin 2.5.0) and the review fixes 2e46f28 to 05b9893
 - **What happened:** the review fixes were written by subagents on branches made before the
   Kotlin update. Kotlin 2.5 warns about unused return values and the build treats warnings as
   errors, so after the cherry-picks the build broke three times (21 places, then 2, then 1, the
-  last folded into dea4d7c). The pre-commit hook does not run on a cherry-pick or a rebase.
+  last folded into b9ecf67). The pre-commit hook does not run on a cherry-pick or a rebase.
 - **Next time:** after a cherry-pick or a rebase, `scripts/check.sh task` runs before anything is
   pushed. A toolchain update lands before subagents branch off, or after their work is in.
 - **Became a rule:** not yet.
@@ -240,7 +243,7 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 
 ## A merge is checked for its second parent
 
-- **Seen:** 2026-12-08, a65f0fe, mended by 865d62b
+- **Seen:** 2026-12-08, e48ad3a, mended by a0d8a95
 - **What happened:** the commit that took release 3 into `release-4` had the right files but only one
   parent, so git did not know that `main` was in it; the next merge would have met every change
   again. It was found while planning, not by a check.
@@ -249,7 +252,7 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 
 ## "Every song" is built from the list of ways a song is left out
 
-- **Seen:** 2026-12-08, 4d5d17b (cover-5) and a170a14 (cover-6)
+- **Seen:** 2026-12-08, f75b38d (cover-5) and a5c6ba7 (cover-6)
 - **What happened:** the owner wanted a cover for every song. cover-5 mended the way that had been
   seen, songs without a release. A song whose own release has no picture went on without one (6 of
   80 albums asked) until the owner asked whether anything was left.
@@ -259,7 +262,7 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 
 ## A new arrangement is shown to the owner before it is finished
 
-- **Seen:** 2026-12-08, 0fe0dba, ff8bda2, 7c27b94, f199c7f (the cover's two buttons, four commits)
+- **Seen:** 2026-12-08, 0d8136a, 3d8669b, 7e206ca, 4812132 (the cover's two buttons, four commits)
 - **What happened:** the place of the buttons was the owner's idea; size, shape and corners were
   guessed, built, tested and committed one guess at a time, each with the whole task tier.
 - **Next time:** for a question of looks, two or three variants as pictures first, then the one chosen
@@ -276,7 +279,7 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 
 ## A review of the fixes finds as much as the review before it
 
-- **Seen:** 2026-12-08, 564180e, 856cb63, d0e3655 (first review of release 4) and 8dbb7a1 (the second,
+- **Seen:** 2026-12-08, a4f19f3, dc1b342, cb0d53f (first review of release 4) and b93231c (the second,
   over those fixes)
 - **What happened:** the first review found that the memories did not follow a copy that went back. It
   was mended in the paths it named; the index, a run that is stopped and a process that dies were left,
@@ -292,4 +295,41 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Seen:** 2026-12-08 (no commit: checksums to compare the songs were taken over all of `Download/`, so
   the names of the owner's private files were listed in the session)
 - **Next time:** name the folder the test wrote to; for "nothing else changed", only the music files.
+- **Became a rule:** not yet.
+
+## A decoder's errors are listed from the decoder, not from the files the tests build
+
+- **Seen:** 2026-12-11, e750e28 (found on the phone during release 5's last checkpoint)
+- **What happened:** SPEC-audio's "Damage" named the errors the tests' damaged files gave, and the
+  decode loop ended at any other error as if the file had ended. A real damaged AAC file from a
+  messenger gave `Unsupported("aac: program config")` after 0.07 s, so the song read as too short
+  to hear, and tempo and alignment got the same 0.07 s without an error. The release 4 check over
+  real files did not see it: it compared tags and the audio's bytes, not what the decoder made of them.
+- **Next time:** a loop over a library's results lists every error the library can return (from its
+  source or docs) and says for each whether it ends the loop or counts as damage; the check over
+  real files also decodes each file once and reports the share that did not decode.
+- **Became a rule:** not yet.
+
+## A rewrite of the history rewrites the hashes the files name
+
+- **Seen:** 2026-12-11, 6fc1627 (the address rewrite before the repository went public)
+- **What happened:** the rewrite was checked for equal trees on every branch and tag, and for the old
+  address gone, but not for what the files say about the history: 99 hashes named in the plans, the
+  task list, the lessons, two ADRs and two test comments pointed nowhere afterwards. It was found
+  only when the lessons' "read through" commit did not resolve. They were mapped back by tree, dates
+  and subject; the commit messages still name the old hashes.
+- **Next time:** before a history rewrite, keep the old-to-new map (fast-import's marks), and after
+  it replace the hashes the files name in the same session; say to the owner that commit messages
+  keep the old ones.
+- **Became a rule:** not yet.
+
+## Tests that run side by side write nothing another test reads
+
+- **Seen:** 2026-12-11, CI red on `main` at c5cd379 (`genre_mood_hear`: "No graph was found in the protobuf"),
+  the release commit of release 5; the same code was green on its branch before
+- **What happened:** the tests of one binary run as threads of one process, and its helper wrote every stand-in
+  model under a fixed name into one directory per process. One test truncated `effnet.onnx` while another
+  loaded it. 30 runs on the PC did not show it; the CI report did.
+- **Next time:** a test's files are its own (named by the test) or written in one step (a staged file renamed
+  onto the path). A red run is read in its report before it is run again (CLAUDE.md, "Background work in tests").
 - **Became a rule:** not yet.

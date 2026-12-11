@@ -119,15 +119,19 @@ Read this before you install it.
   file its write changed and the cover the song had before; the settings show how much room that takes and can delete it. Keep a
   backup of music you cannot replace all the same.
 - **It works on your existing songs too**, not only on new ones, unless you switch "Also work on
-  existing songs" off in the settings. After the update to release 4 every song without a BPM gets
-  one at the charger, and songs that were not recognised or got no cover are looked for once more.
+  existing songs" off in the settings. After the update to release 5 every song without a genre or a
+  mood gets them, the genre from MusicBrainz or heard at the charger. With a large collection that takes
+  many nights of charging.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
-- **Release 4 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17, with a handful of test
-  songs: new songs, a cover chosen by hand, the BPM, the clean-up and undo, byte for byte. Its new
-  writes were compared over 1,800 real files on a PC, and 27 went through a whole run on an emulator.
-  The setup from a fresh install was only gone through on an emulator.
+- **Release 5 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17: new songs got genre,
+  mood and a cleaned title without a tap, and undo gave the file back byte for byte. Its new writes were
+  compared over 1,800 real files on a PC, each taken back byte for byte. The genres heard were compared
+  with the owner's judgement on 30 songs: 28 right. The setup from a fresh install was only gone through
+  on an emulator.
+- **A heard genre is a model's guess.** It names one to three of 400 styles and can miss: in the owner's
+  sample a German gangsta rap song was heard as Grime. A genre the file already has is kept.
 - **The BPM can be half or double** of what you would count, and three times too high for songs in 6/8
   or 12/8. The song has buttons for half and double.
 - **LRCLIB marks some sung songs as instrumental.** The app then writes the line "♪ Instrumental ♪"
@@ -135,7 +139,7 @@ Read this before you install it.
 - **Not supported:** songs longer than 20 minutes (not timed on the phone), phones that are not
   64-bit ARM, Android 15 and older. Opus files and ALAC
   (`.m4a`) get LRCLIB's timed lyrics, tags and covers, but are not timed on the phone, not recognised by
-  their sound and get no BPM.
+  their sound, and get no BPM and no heard genre or mood (MusicBrainz's genre still comes).
 - **The models are for non-commercial use**, see [`> MODELS`](#-models).
 - **What leaves the phone** is in the table below. No audio is ever sent. Without an AcoustID key
   nothing names you; with one, each lookup by sound carries your key.
@@ -152,7 +156,7 @@ Read this before you install it.
 | GitHub (`niklastshiang/models`) | the download of the genre and mood models | once, after you agree to them |
 
 <details>
-<summary><b>Known in release 4</b>: smaller things that are not fixed yet</summary>
+<summary><b>Known in release 5</b>: smaller things that are not fixed yet</summary>
 
 - When LRCLIB, MusicBrainz, the Cover Art Archive or AcoustID cannot be reached, the song is tried again
   at the next run; three such songs in a row, or the first one of a run, end the run.
@@ -166,7 +170,11 @@ Read this before you install it.
   app is opened the next time.
 - When a write fails and the phone has no room left to put the file back as it was, the song can
   keep the app's write without an undo step for it.
-- The app's icon is still the placeholder of the first day.
+- The app's icon is still the placeholder of the first day; release 6 brings a new one.
+- A heard genre the app cannot write (an MP3 with two ID3v2 tags) leaves the whole song alone until the
+  file changes, also a lyrics lookup that would have come later.
+- After one "Take back change", the song says the file is as before even when an earlier change of the
+  app is still in it; a second tap takes that one back too.
 
 </details>
 
@@ -303,13 +311,15 @@ LICENSE file and MAEST's page name them, read on 2026-12-09.
 
 **Next**
 
-- [ ] Subgenre and mood from models on the phone
 - [ ] Warnings for damaged files and upscaled transcodes
 - [ ] Opus: timing on the phone, recognition by sound and the BPM
 - [ ] F-Droid
 
 **Done**
 
+- [x] **Release 5:** subgenre and mood, from MusicBrainz or heard on the phone at the charger; cleaner titles
+  and artists, and a question when a name seems wrong; lyrics lines without a time kept; damaged files named
+  as such
 - [x] **Release 4:** the tempo; a search, A to Z and weeks that fold for long lists; lyrics without
   credits and adverts; the explicit mark; a cover for more songs; the progress of the model download
 - [x] **Release 3:** covers and the basic tags, recognition by sound with an AcoustID key of your own, a
@@ -376,7 +386,7 @@ the phone.
 </details>
 
 <details>
-<summary><b>What the AI cost</b>: about 715 USD at API prices for releases 1 to 4 (about 115 since release 3)</summary>
+<summary><b>What the AI cost</b>: about 900 USD at API prices for releases 1 to 5 (about 185 since release 4)</summary>
 
 Claude Code logs the tokens of every response;
 [`scripts/ai_usage.py`](scripts/ai_usage.py) sums them and prices them with Anthropic's
@@ -386,9 +396,9 @@ subscription the real cost differs; this is what the same work would cost on the
 
 | Device | Days | Active time | Responses | Tokens | Cost (API, USD) |
 |---|---|---:|---:|---:|---:|
-| linux | 2026-11-28 to 2026-12-08 | 47.1 h | 6,305 | 1,375 M | 583.37 |
-| windows | 2026-11-30 to 2026-12-08 | 22.1 h | 1,272 | 300 M | 130.42 |
-| **Total** | | 69.2 h | 7,577 | 1,675 M | 713.79 |
+| linux | 2026-11-28 to 2026-12-11 | 64.1 h | 10,380 | 1,761 M | 752.59 |
+| windows | 2026-11-30 to 2026-12-09 | 23.8 h | 1,510 | 346 M | 147.26 |
+| **Total** | | 87.9 h | 11,890 | 2,107 M | 899.85 |
 
 </details>
 

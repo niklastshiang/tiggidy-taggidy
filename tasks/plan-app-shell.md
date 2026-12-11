@@ -144,7 +144,7 @@ Numbers in brackets are the spec's items. Each task ends with its screens read o
 - [x] Every success criterion of SPEC-app-shell, SPEC-quality and the delta specs checked
       (2026-12-03; criterion 3, the first scan of 724 songs, is open: the Pixel 6 holds ten
       songs. `tasks/todo.md`, app-shell-13)
-- [x] `scripts/check.sh task` green, CI green (2026-12-03, run on 2b0c95c)
+- [x] `scripts/check.sh task` green, CI green (2026-12-03, run on 866b258)
 - [x] Review with the owner (2026-12-03: "Aktuell passt es optisch für mich sehr gut"; the
       German texts stay open for changes)
 

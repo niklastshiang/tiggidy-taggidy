@@ -137,7 +137,7 @@ fn every_format_is_read_and_written_through_a_descriptor() {
                 tags.duration_ms
             );
         }
-        // Changed: every format is written now (SPEC-tags decision 4, commit b0587bf); it used to
+        // Changed: every format is written now (SPEC-tags decision 4, commit b69a1a1); it used to
         // assert `Unsupported` and unchanged bytes for all but the MP3.
         assert_eq!(
             write_synced_lyrics(rw.as_raw_fd(), &[line(0, "x")]),
