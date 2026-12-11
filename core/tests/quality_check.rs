@@ -147,6 +147,73 @@ fn opus_cannot_be_checked() {
     ));
 }
 
+/// A PCM WAV of 16-bit mono samples with a valid RIFF header, written here.
+fn wav_of(samples: &[i16], rate: u32) -> Vec<u8> {
+    let data_len = u32::try_from(samples.len() * 2).expect("fits");
+    let mut wav = Vec::new();
+    wav.extend_from_slice(b"RIFF");
+    wav.extend_from_slice(&(36 + data_len).to_le_bytes());
+    wav.extend_from_slice(b"WAVEfmt ");
+    wav.extend_from_slice(&16_u32.to_le_bytes());
+    wav.extend_from_slice(&1_u16.to_le_bytes());
+    wav.extend_from_slice(&1_u16.to_le_bytes());
+    wav.extend_from_slice(&rate.to_le_bytes());
+    wav.extend_from_slice(&(rate * 2).to_le_bytes());
+    wav.extend_from_slice(&2_u16.to_le_bytes());
+    wav.extend_from_slice(&16_u16.to_le_bytes());
+    wav.extend_from_slice(b"data");
+    wav.extend_from_slice(&data_len.to_le_bytes());
+    for sample in samples {
+        wav.extend_from_slice(&sample.to_le_bytes());
+    }
+    wav
+}
+
+#[test]
+fn a_wav_cannot_be_checked() {
+    let wav = wav_of(&noise_below(16_000.0, 16), RATE);
+    assert!(matches!(
+        check(wav.clone(), "wav"),
+        Err(QualityError::Unsupported(_))
+    ));
+    // The file's own bytes tell, not the extension.
+    assert!(matches!(
+        check(wav, "flac"),
+        Err(QualityError::Unsupported(_))
+    ));
+}
+
+#[test]
+fn random_bytes_are_unreadable_not_unsupported() {
+    let mut state: u32 = 0x9E37_79B9;
+    let bytes: Vec<u8> = (0..4096)
+        .map(|_| {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            state.to_le_bytes()[0]
+        })
+        .collect();
+    assert_eq!(
+        parts(&check(bytes, "mp3").expect("checks")),
+        (None, 0, true)
+    );
+}
+
+#[test]
+fn the_verdict_of_a_wav_that_was_not_checked_is_unchanged() {
+    let facts = FileFacts {
+        codec: Codec::Other,
+        audio_bitrate_kbps: Some(705),
+        sample_rate_hz: Some(RATE),
+        bit_depth: Some(16),
+        channels: Some(1),
+    };
+    let verdict = quality_verdict(&facts, DeepCheck::NotChecked);
+    assert!(!verdict.reasons.contains(&Reason::Unreadable));
+    assert_ne!(verdict.light, Light::Red);
+}
+
 #[test]
 fn a_descriptor_that_is_not_open_is_an_error() {
     assert!(matches!(check_audio(-1), Err(QualityError::Io(_))));

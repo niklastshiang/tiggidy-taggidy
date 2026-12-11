@@ -218,15 +218,35 @@ fn cutoff_of(windows: &[Vec<f32>], rate: u32) -> Option<u32> {
     u32::try_from(whole(hz.round())).ok()
 }
 
+/// Whether the file starts as a RIFF/WAVE one; the reader is put back at the start.
+fn is_wav<R: Read + Seek>(reader: &mut R) -> std::io::Result<bool> {
+    let mut head = [0_u8; 12];
+    let mut got = 0;
+    while got < head.len() {
+        match reader.read(&mut head[got..])? {
+            0 => break,
+            n => got += n,
+        }
+    }
+    reader.rewind()?;
+    Ok(got == head.len() && &head[..4] == b"RIFF" && &head[8..] == b"WAVE")
+}
+
 /// Checks the song in `reader` as [`check_audio`] does.
 ///
 /// # Errors
 ///
-/// `Unsupported` for a format without a decoder.
+/// `Unsupported` for a format without a decoder (a WAV is recognised by its header).
 pub fn check_audio_of<R: Read + Seek + Send + Sync + 'static>(
     reader: R,
     hint: Option<&str>,
 ) -> Result<DeepCheck, QualityError> {
+    let mut reader = reader;
+    // The core's Symphonia has no WAV reader, so its probe fails on one as it does on garbage and
+    // the decoder calls both `Unreadable`. The file's own first bytes tell them apart here.
+    if is_wav(&mut reader).map_err(|error| QualityError::Io(error.to_string()))? {
+        return Err(QualityError::Unsupported("WAV".to_owned()));
+    }
     let collector = RefCell::new(None::<Collector>);
     let heard = decode_planned(
         reader,
