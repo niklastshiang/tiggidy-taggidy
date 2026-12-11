@@ -165,6 +165,8 @@ finding 1).
     row learns the SHA-256 of the file after it; when the check then fails and the copy is to go
     back, the row forgets it again (2026-12-05, review of release 2, finding 1; `QueueDatabase`
     version 10, rows of older versions have no checksums).
+    `QueueDatabase` version 16 (release 6, library-28) adds the tables `quality_check` (SPEC-quality-check 1, 5)
+    and `covers_found` (SPEC-cover 13); version 15 added `genre_mood` and `names_kept`.
     Without room for the copy (the file's size plus 50 MB free; twice the file's size plus
     50 MB since undo, whose part of a step needs room too, SPEC-undo 2) the song is not
     written: it is skipped and tried again in a later run, and a notice says that storage is

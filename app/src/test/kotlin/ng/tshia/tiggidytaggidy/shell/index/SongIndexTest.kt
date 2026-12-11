@@ -323,6 +323,8 @@ class SongIndexTest {
         db.writableDatabase.execSQL("DROP TABLE tempo")
         db.writableDatabase.execSQL("DROP TABLE genre_mood")
         db.writableDatabase.execSQL("DROP TABLE names_kept")
+        db.writableDatabase.execSQL("DROP TABLE quality_check")
+        db.writableDatabase.execSQL("DROP TABLE covers_found")
         db.writableDatabase.version = 11
         db.close()
         db = QueueDatabase(context, name)

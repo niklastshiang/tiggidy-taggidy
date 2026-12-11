@@ -20,7 +20,9 @@ import android.database.sqlite.SQLiteOpenHelper
  * -6) no column: it forgets the songs not found, recognised without a release or left without a
  * cover, which are now searched and given a cover in another way, version 15 (library-24) the
  * `genre_mood` table: the genres and moods found per song and file, and the `names_kept` table: the
- * title and artist the owner kept against a suggestion.
+ * title and artist the owner kept against a suggestion, version 16 (library-28) the `quality_check`
+ * table: what the deep check found per song and file, and the `covers_found` table: the covers the
+ * swipe found for a song.
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -58,6 +60,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         createTempo(db)
         createGenreMood(db)
         createNamesKept(db)
+        createQualityCheck(db)
+        createCoversFound(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -104,6 +108,65 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
             createGenreMood(db)
             createNamesKept(db)
         }
+        if (oldVersion < 16) {
+            createQualityCheck(db)
+            createCoversFound(db)
+        }
+    }
+
+    /**
+     * What the deep quality check found per song, for the file as it was (SPEC-quality-check rules
+     * 1 and 5): where the spectrum ends (`cutoff_hz`, none when it could not be estimated), the
+     * number of damaged places, and whether the file could not be read at all.
+     */
+    private fun createQualityCheck(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE quality_check (
+                uri TEXT PRIMARY KEY,
+                size INTEGER NOT NULL,
+                date_modified INTEGER NOT NULL,
+                generation_modified INTEGER NOT NULL,
+                cutoff_hz INTEGER,
+                damaged INTEGER NOT NULL,
+                unreadable INTEGER NOT NULL
+            )
+            """
+                .trimIndent(),
+        )
+    }
+
+    /**
+     * The covers the swipe found for a song, kept across a restart (SPEC-cover rule 13, "From
+     * release 6 on"): one row per candidate in the order of the swipe, each with the stamp of the
+     * file it was found for. `kind` is `archive` (with `title`, `year`, `compilation`, and `path`,
+     * the release or release group) or `own` (a picture the owner picked from a file); `hash` is
+     * the picture's difference hash, `width` and `height` its size, `thumbnail` the name of the
+     * thumbnail's file in the app's own storage.
+     */
+    private fun createCoversFound(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE covers_found (
+                uri TEXT NOT NULL,
+                position INTEGER NOT NULL,
+                size INTEGER NOT NULL,
+                date_modified INTEGER NOT NULL,
+                generation_modified INTEGER NOT NULL,
+                kind TEXT NOT NULL,
+                title TEXT,
+                year INTEGER,
+                compilation INTEGER NOT NULL,
+                path TEXT,
+                hash INTEGER,
+                width INTEGER,
+                height INTEGER,
+                thumbnail TEXT NOT NULL,
+                PRIMARY KEY (uri, position)
+            )
+            """
+                .trimIndent(),
+        )
     }
 
     /**
@@ -355,7 +418,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 15
+        private const val VERSION = 16
 
         @Volatile private var shared: QueueDatabase? = null
 
