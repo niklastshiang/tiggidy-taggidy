@@ -169,6 +169,36 @@ is written here as it is done.
 - [x] cover-5 on the emulator (2026-12-08): "<title> - Single" and an album that does not exist both got a cover;
       the song view says "Cover from <album> (<year>)". Still to be seen on the Pixel 6.
 
+## Release 5: preparation (2026-12-11, `docs/release-checklist.md`)
+
+- [x] `main` green; no open Dependabot alert (code scanning not readable with the token's scopes).
+- [x] Versions read on the web (ADR 0003): all held (owner), the newer ones listed under "For later".
+- [x] No packaged library added since release 4 (`app/build.gradle.kts`: only the debug id suffix).
+- [x] `docs/lessons.md` read through to 6fc1627. Found on the way: the address rewrite had left 99 hashes in the
+      docs pointing nowhere; mapped and replaced (6fc1627).
+- [x] Two reviews by subagents with a fresh context: the docs against the code (13 findings, the contradictions
+      mended in 8de6276), the code since release 4 (seven findings, each of the first four reproduced by a test
+      first: one real and mended, library-27 in f200f61; two pinned by the spec; one the spec accepts; the
+      rest listed as known in "For later").
+- [x] The number 5; the release APK built with the owner's key, `versionName` 5, `versionCode` 6, signer
+      `CN=Tiggidy-Taggidy`, SHA-256 `af2d151e…dccdfd4` as in ADR 0006.
+- [x] On the Pixel 6, with that APK (2026-12-11): installed over the debug build of the morning (release 5's code
+      with release 6's icon, the owner's data): the list, the settings and the setup's state kept. A copy of
+      `JoshWoodward-Breadcrumbs-01-Swansong.mp3` (CC BY 4.0) without genre, mood, lyrics and BPM and with the
+      title "Swansong (Official Video)", pushed into `Music/TiggidyTest/` and a run started by hand, plugged in
+      over USB: within 20 seconds the title "Swansong", 30 timed lines and the `.lrc`, BPM 170, the moods
+      Uplifting, Hopeful, Positive, and the genre heard by the service, Country Rock ("Auf diesem Telefon gehört");
+      the other tags unchanged (mutagen). Undo, twice: first the heard genre, then the job's write; the file byte
+      for byte the copy pushed, the `.lrc` gone. Dark and English: the list and the song view. The two model
+      groups in the settings. Night mode and the app's language put back as they were (read first: night "no",
+      no app language); the test copy removed.
+      Seen: after the first undo the song view says "Zurückgenommen. Die Datei ist wieder wie vorher." while a
+      second change of the same day is still there, and the dialog promises the file "wie vor dem 11. Dez."
+      (only the newest step goes, SPEC-undo 3); the wording only, for later.
+- [ ] Not tried on the phone for release 5 (the modules unchanged since release 4's tries): a fresh install, the
+      AcoustID key, the cover swipe, ×2/÷2, "Explicit", "Clean up lyrics", the search, the 20 % stop, Opus, the
+      app's connections.
+
 ## Release 4: preparation (2026-12-08, `docs/release-checklist.md`)
 
 - [x] Versions checked on the web (ADR 0003): Compose BOM 2026.12.00 and cargo-llvm-cov 0.9.4.
