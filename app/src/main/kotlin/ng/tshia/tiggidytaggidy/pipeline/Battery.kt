@@ -75,7 +75,7 @@ class BatteryNotifier(private val context: Context) : BatteryNotice {
         val text = context.getString(R.string.notification_battery_text)
         val notification =
             NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))

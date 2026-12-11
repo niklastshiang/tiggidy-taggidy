@@ -40,7 +40,7 @@ class ProgressNotifier(private val context: Context) : Progress {
         )
         val notification: Notification =
             NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(context.getString(R.string.notification_progress_title))
                 .setContentText(
                     context.resources.getQuantityString(
@@ -99,7 +99,7 @@ class PermissionNotifier(private val context: Context) : PermissionNotice {
         )
         val builder =
             NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(context.getString(R.string.notification_paused_title))
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))

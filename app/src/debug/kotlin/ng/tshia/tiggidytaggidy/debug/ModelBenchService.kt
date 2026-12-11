@@ -28,7 +28,7 @@ open class ModelBenchService : Service() {
         )
         val notification =
             Notification.Builder(this, CHANNEL)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle("Model bench running")
                 .build()
         try {

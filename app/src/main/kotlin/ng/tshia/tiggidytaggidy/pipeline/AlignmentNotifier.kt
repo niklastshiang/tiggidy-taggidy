@@ -63,7 +63,7 @@ class AlignmentNotifier(private val context: Context, private val cancel: Pendin
         manager.notify(
             MODEL_ID,
             NotificationCompat.Builder(context, NOTICES)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(context.getString(R.string.notification_models_title))
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -97,7 +97,7 @@ class AlignmentNotifier(private val context: Context, private val cancel: Pendin
         )
         val builder =
             NotificationCompat.Builder(context, NOTICES)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -127,7 +127,7 @@ class AlignmentNotifier(private val context: Context, private val cancel: Pendin
             ),
         )
         return NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
