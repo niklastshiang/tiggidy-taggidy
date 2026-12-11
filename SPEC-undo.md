@@ -133,7 +133,9 @@ write and the check after it (SPEC-library); the scope rules; the bar.
     taken back reads "taken back".
 12. **Settings:** a section "Undo" with the room the undo data takes and a button "Delete undo
     data" (a dialog, the button in the error colour). The cover before the app (SPEC-cover 9) is
-    undo data too. Afterwards nothing can be taken back.
+    undo data too. Afterwards nothing can be taken back. Since release 6 the covers the swipe found are
+    counted in the room and deleted with it, and the button shows whenever there is room to free, also
+    with no step left (SPEC-cover 13, app-shell-66).
 13. All texts in English and German.
 
 ## Claude's choices, for the owner

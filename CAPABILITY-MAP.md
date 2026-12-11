@@ -17,7 +17,7 @@ index of what exists.
 | `cover` | A good, right cover: from the album's other songs or the Cover Art Archive (1200 px), very large ones made smaller, chosen by hand by a swipe (`SPEC-cover.md`) | `identify` | release 3 |
 | `genre-mood` | One to three precise genres, from MusicBrainz or heard by a model, and one to three moods (`SPEC-genre-mood.md`) | `audio`, `tags`, `models`, `identify` | release 5 |
 | `tempo` | The song's BPM, measured with `taktus`, beat tracking in Rust (`SPEC-tempo.md`) | `audio`, `tags` | release 4 |
-| `quality` | Warnings: the file's facts (format, bitrate, sample rate, bit depth) against thresholds as one traffic light; later damage and suspected upscaled transcode | `audio`, `tags` | V1 (thresholds), later (damage, transcode) |
+| `quality` | Warnings: the file's facts (format, bitrate, sample rate, bit depth) against thresholds as one traffic light; since release 6 damage and suspected upscaled transcode | `audio`, `tags` | V1 (thresholds), release 6 (damage, transcode: `SPEC-quality-check.md`) |
 
 Build order: `audio`, `tags`, `models`, `library` (independent of each other) → `lyrics`,
 `quality` (thresholds) → `pipeline`, `app-shell` → V1. Then `identify` → `cover`, then
@@ -39,6 +39,10 @@ Release 5 (owner, 2026-12-08, `docs/intent/release-5.md`): `genre-mood`; it also
 `identify`, because MusicBrainz is asked before a model listens. Two delta specs, approved with the rest
 by the owner on 2026-12-09: `SPEC-names.md` (`identify`, `tags`, `library`, `pipeline`, `app-shell`) and `SPEC-untimed-lines.md`
 (`tags`, `library`); the dots under the cover are in SPEC-cover 12.
+
+Release 6 (owner, 2026-12-11): `quality`'s later part, damage and suspected upscaled transcodes, in the delta
+spec `SPEC-quality-check.md` (`quality`, `audio`, `pipeline`, `app-shell`); the covers the swipe found stay with
+the song, in SPEC-cover 13 (`cover`, `library`, `app-shell`).
 
 ## V1
 

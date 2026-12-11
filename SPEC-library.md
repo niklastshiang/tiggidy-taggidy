@@ -83,8 +83,8 @@ finding 1).
   among the rows above the stored generation whose state is done is queued again, with its
   origin kept (a new song stays new, an existing one existing); `pipeline` then decides as for
   any song, so a song that still has everything is read once and is done again without a write.
-  A song that is gone takes its entry in `pipeline`'s memory with it (as built, `identify`'s,
-  `cover`'s and `tempo`'s rows stay behind).
+  A song that is gone takes its entry in `pipeline`'s memory with it, and since release 6 its quality
+  verdict and the covers the swipe found (as built, `identify`'s, `cover`'s and `tempo`'s rows stay behind).
 - **The app's own write does not queue the song again** (owner, 2026-12-03; before, the one
   extra read was accepted, and on the phone a song whose lyrics had just been written without
   power read "queued" until the charger came). After a write through `library`, the song's
@@ -133,7 +133,7 @@ finding 1).
 - **Work that waits for the charger starts when it comes** (owner, 2026-12-02; found in
   pipeline-7: after plugging in, the work went on only at the next periodic run, which with the
   check interval up to a week could be a week away). A run that ends unplugged with work left
-  (queued songs, or songs waiting for alignment, a check, their tempo or their mood, or, while the MAEST file is
+  (queued songs, or songs waiting for alignment, a check (since release 6 also the quality check), their tempo or their mood, or, while the MAEST file is
   ready, a genre only the service can hear: SPEC-genre-mood 9) queues one one-time run that requires charging
   (WorkManager's charging constraint, with the job's network rule as for every run; one at a
   time, kept if one already waits). It does what a plugged-in run does. The periodic run stays.

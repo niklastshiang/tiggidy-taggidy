@@ -280,6 +280,10 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     the settings deletes the covers found too (owner, 2026-12-11), so the room the settings count is the room
     the button frees; a picture the owner picked from a file and an earlier cover go with them, and a song
     opened afterwards loads its covers again on the first swipe. Task app-shell-66.
+    What is kept is never lost by a race (release review, 2026-12-11; app-shell-67): a swipe while the kept
+    covers are still being read waits for them; a cover is kept against the file's stamp as it is at that
+    moment, not one read before a write of the job or the service; with the archive not asked to the end
+    (offline), the archive's covers kept before stay; and a change of what is kept is one transaction.
 14. When the archive cannot be reached (no network, or its server does not answer) its candidates
     are missing and a line says so, without naming the network: with Wi-Fi on that was wrong (seen on
     the Pixel, 2026-12-08). The two buttons work. A song `identify` did not recognise has no archive candidates; the line says that.

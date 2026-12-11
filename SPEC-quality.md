@@ -1,7 +1,9 @@
 # Spec: quality — V1 (thresholds)
 
 Status: approved by the owner on 2026-12-02, with SPEC-app-shell (decisions 1a, 2a). Built
-since release 1.
+since release 1. The check for damage and upscaled transcodes is built in release 6 by the delta
+`SPEC-quality-check.md` (`DeepCheck::Checked`, the reasons `LowCutoff`, `Damaged`, `Unreadable`,
+`quality_verdict(facts, deep)`); where this file says it comes later, that file holds.
 
 Module `quality` from `CAPABILITY-MAP.md`, split on 2026-12-02 (owner): the thresholds part is V1,
 the check for damage and upscaled transcodes comes later. Rust, in `core/`, exported through

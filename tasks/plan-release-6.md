@@ -83,6 +83,19 @@ the intent's bar.
       take back on the test file said "Zurückgenommen: die Änderung vom 11. Dez. 2026." and kept the verdict;
       the licences screen lists Mornye with what was taken and LGPL-3.0.
 
+### Phase 3b: from the release review (2026-12-11)
+- [ ] checks: `check.sh` gives the JVMs a temp directory that stays (`target/tmp/jvm`, files older than a day
+      removed at the start); the per-run one made every run start a new Gradle daemon (13 were running).
+      Run once as CI runs it, and a failure made to fail. Size: S
+- [ ] quality-6: the cutoff judged only below 95 % of half the sample rate (a 32 kHz FLAC was red); at most
+      15 minutes decoded when the length is unknown (SPEC-quality-check 2). Size: S
+- [ ] app-shell-67: the covers kept are not lost by a race (SPEC-cover 13): the swipe waits for the restore;
+      kept against the stamp at that moment; the archive's kept covers stay when it was not asked to the
+      end; `remember` in one transaction. Size: S
+- Left as known, with reasons: a Rust panic in the check counts as an attempt of the song (the test pins it;
+  no reachable panic found); one memory query per song when the list is built (a primary-key lookup; to be
+  measured on the phone with the owner's library before the tag).
+
 ### Phase 4: the release
 - [ ] F-Droid's rules read on the day (`tasks/todo.md`); what they ask of release 6, to the owner.
 - [ ] `docs/release-checklist.md`; the release's name `Release v6: <catcher>` and its first paragraph, and the

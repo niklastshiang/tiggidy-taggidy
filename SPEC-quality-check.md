@@ -31,7 +31,7 @@ nothing is deleted, replaced or re-encoded.
    |---|---|---|
    | ≤ 17.25 kHz | red | "The spectrum ends at <f> kHz, typical of an MP3 at 128 kbit/s." |
    | ≤ 19.0 kHz | yellow | "The spectrum ends at <f> kHz; it may come from an MP3 at 192 kbit/s." |
-   | above, or no estimate | as before | (no line; "no estimate" says "Could not be measured") |
+   | above, or no estimate | as before | (no line of its own; with no estimate the line of rule 3 adds "the spectrum could not be measured") |
 
    Measured: of the real files 0.3 % lossless and at most 1.0 % lossy red once the owner's judgement is
    counted (4 of the 8 flagged are fakes by ear), 3.7 % yellow each; of the fakes 99.7 % (lossless) and
@@ -58,7 +58,14 @@ nothing is deleted, replaced or re-encoded.
 2. **How.** Three windows of 20 s at 1/4, 1/2 and 3/4 of the song (fewer for a short song), decoded by the
    core (`audio`), mixed to mono, a Hann FFT of 2048 with a hop of about 1,024, the magnitudes in dB over a
    range of 120 dB as an 8-bit image as Mornye reads it, then its estimate. The damage count is that of the
-   whole decode of those windows plus, when the song is decoded whole for the tempo, that decode's count.
+   check's own decode, which runs from the start of the song to the end of the last window (about three
+   quarters of it); the tempo's whole decode is not added (planned so, not built; found in the release
+   review, 2026-12-11, and left: damage in the last quarter alone is not counted).
+   The cutoff is judged only when it lies below 95 % of the file's own upper limit (half its sample rate): a
+   file sampled at 32 kHz or less cannot reach 19 kHz, so its full band would read as an MP3's edge; its
+   metadata light already says what it is (release review, 2026-12-11; quality-6). When the file does not
+   say how long it is (an MP3 without a frame count), the check decodes at most its first 15 minutes and
+   takes the windows in them, so a long mix cannot fill the phone's memory (quality-6).
    About 60 s of audio and 2,600 FFTs a song; under 1 s on the small cores is the target (SPEC-tempo's
    limit of 15 s holds either way).
 3. **The light** is the worst of the metadata's light (SPEC-quality) and the check's; every rule that

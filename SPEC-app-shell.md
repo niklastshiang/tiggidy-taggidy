@@ -168,10 +168,14 @@ The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPE
   group leaves the other's files and consent (SPEC-genre-mood 10, models-6).
 - **Setup:** the list of requirements with their state, to fix one later.
 - **About: Licences** (owner, 2026-12-07, drawn in `docs/drawings/release3/licences/`): the last
-  section has one row, "Licences" ("The app, its libraries and the lyrics models"), which opens a
+  section has one row, "Licences" ("The app, its libraries and the models"), which opens a
   screen of its own:
   - **This app:** "GPL-3.0-or-later" with the copyright; a tap shows the text of `LICENSE`.
-  - **Lyrics models:** the two models and their licences, as the consent names them (ADR 0004).
+  - **Lyrics models:** the two models and their licences, as the consent names them (ADR 0004); since
+    release 5 a section for the genre and mood models (SPEC-genre-mood).
+  - **Ported code** (release 6): code taken from another project and ported is listed among the libraries
+    with what was taken in place of a version ("Mornye: the spectral cutoff estimator, ported to Rust ·
+    LGPL-3.0"), with its licence texts (SPEC-quality-check decision 1; `scripts/licences.py`, `PORTED`).
   - **Libraries:** everything built into the app, from A to Z, with version and licence; a tap
     shows the project's page as a link and the full licence text. A library under several
     licences to choose from is listed under the one the app takes (MIT first). The Rust crates
@@ -205,7 +209,8 @@ The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPE
   is one line above the songs, and a song taken back reads "Lyrics: taken back" in its row. The
   settings have a section "Undo": the room the undo data takes, or that there is none, and
   "Delete undo data" behind a dialog.
-- **Retry** clears the song's memory in `pipeline` (nothing found, failed), `identify`, `cover` and `tempo`, and queues it again in
+- **Retry** clears the song's memory in `pipeline` (nothing found, failed), `identify`, `cover`, `tempo`, `genre_mood` (release 5) and
+  `quality`'s deep check, and drops the covers the swipe found (release 6, SPEC-quality-check 5, SPEC-cover 13), and queues it again in
   `library`'s queue (`requeue`, its place by origin as before: new songs before existing ones); it
   takes effect at the next run, which the button starts at once
   as a one-time job (the job's own rules still apply: plugged in for work, unmetered network for

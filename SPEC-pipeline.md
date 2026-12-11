@@ -179,7 +179,9 @@ with each other (`tasks/todo.md`, lyrics-9). An option in the settings, **off by
   `BACKLOG` (`library`'s queue), and none of origin `BACKLOG` while "Also work on existing songs"
   is off (SPEC-library-existing-songs).
 - **Retry:** `PipelineMemory.forget(uri)` drops the song's outcome (`no_lyrics`, `failed`), so the
-  next run treats it as new; `identify`'s, `cover`'s, `tempo`'s and, since release 5, `genre_mood`'s memories and "taken back" go with it.
+  next run treats it as new; `identify`'s, `cover`'s, `tempo`'s and, since release 5, `genre_mood`'s memories and "taken back" go with it,
+  and since release 6 the quality verdict and the covers found (SPEC-quality-check, SPEC-cover 13). The deep
+  quality check is a step of the job at the charger (`QualityStep`, SPEC-quality-check 1).
 - **Progress for the app:** the service publishes its current song and `n` of `m` in the process
   (a state the app's list reads while it is open); the notification stays as it is.
 
