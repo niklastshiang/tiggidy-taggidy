@@ -7,7 +7,7 @@
 </h1>
 
 <p align="center">
-  <strong>Synchronised lyrics, tags and a good cover for every new song. On the phone, without being asked.</strong>
+  <strong>Every new song, finished by itself: synced lyrics, genre and mood, clean tags and a good cover. On your phone, without a tap.</strong>
 </p>
 
 <p align="center">
@@ -32,10 +32,7 @@
 
 ## `> WHAT IS THIS`
 
-**Tiggidy Taggidy** is an Android app that notices the songs you download and gives each one
-synchronised lyrics, the basic tags it lacks and a good cover, by itself. You copy or download a song into `Music/` or `Download/`; a little
-later the song carries its lyrics with a time for every line the app can place, in the file and as an `.lrc` file
-next to it, and your player shows them as the song plays.
+**Tiggidy Taggidy** is an Android app that finishes the songs you download, by itself. Copy or download a song into `Music/` or `Download/`; a little later it carries synchronised lyrics with a time for every line, the basic tags it lacked, its genre and mood, and a good cover, and your player shows them. Lyrics come from LRCLIB and are timed on the phone when no times exist; genre and mood come from MusicBrainz or are heard on the phone at the charger. Every change can be taken back, and no audio ever leaves the phone.
 
 For the lyrics it asks [LRCLIB](https://lrclib.net). When LRCLIB has the lyrics with times, they are
 written within seconds, without the credits and adverts some of them carry. When it has only the plain text, or the song already carries
