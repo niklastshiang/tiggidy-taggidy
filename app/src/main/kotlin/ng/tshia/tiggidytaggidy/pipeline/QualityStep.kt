@@ -62,7 +62,10 @@ class QualityStep(
 
     private fun examine(song: Song, stamp: FileStamp, fd: Int) {
         try {
+            val started = System.nanoTime()
             val found = check(fd)
+            val ms = (System.nanoTime() - started) / 1_000_000
+            Log.i("TiggidyPipeline", "${song.displayName} checked in $ms ms: ${summary(found)}")
             if (found is DeepCheck.Checked) memory.remember(song.uri, stamp, found)
         } catch (e: QualityException.Unsupported) {
             Log.i("TiggidyPipeline", "${song.displayName} cannot be checked: $e")
@@ -79,3 +82,12 @@ class QualityStep(
         found: ExtrasFound.Write?,
     ) = others.written(song, before, after, found)
 }
+
+/** A short line for the log: what the deep check found. */
+internal fun summary(found: DeepCheck): String =
+    when (found) {
+        DeepCheck.NotChecked -> "not checked"
+        is DeepCheck.Checked ->
+            "cutoff ${found.cutoffHz?.let { "$it Hz" } ?: "none"}, ${found.damaged} damaged, " +
+                if (found.unreadable) "unreadable" else "readable"
+    }
