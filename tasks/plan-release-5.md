@@ -480,7 +480,8 @@ built in.
       gangsta rap). Only the hearing, not MusicBrainz's way first, was sampled.*
 - [x] `scripts/check.sh full` green, CI green. A mutation run only if the owner asks (ADR 0010). *CI (the full tier)
       green on d9c3fde, 2026-12-11, after the history's rewrite; the commits after it change only the plan.*
-- [ ] Review with the owner; then release 5 (`docs/release-checklist.md`)
+- [x] Review with the owner (2026-12-11: "ja", without the hand tries the preparation lists as not done); then
+      release 5 (`docs/release-checklist.md`)
 
 ## Risks and Mitigations
 
