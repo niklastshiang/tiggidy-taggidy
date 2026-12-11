@@ -2989,7 +2989,16 @@ Not specified, not in the capability map yet; each needs an interview or a spec 
       entries to `~/.gradle/gradle.properties`.
 - [ ] When Google's developer verification is announced for Germany: decide on registering
       (ADR 0001).
-- [ ] When the app works: make the repository public, after the history check in ADR 0005.
+- [x] When the app works: make the repository public, after the history check in ADR 0005. Done
+      2026-12-11 (owner: "Bitte das Repo umgehend veröffentlichen", because the private Actions minutes were
+      at 90 %). The check: gitleaks over all 430 commits clean; no music, weights, APKs or keys ever committed;
+      the commits of 2026-11-28/29 carried a personal e-mail address of the owner's, replaced on the owner's
+      word ("Ersetzen durch github no reply") by the GitHub noreply address in every branch and tag
+      (fast-export through a filter that touches only author, committer and tagger lines; every branch's
+      and tag's tree unchanged), force-pushed with CI paused, then made public. A backup bundle of the old
+      history lies outside the repository. Every other clone (the Windows one) must be reset to the new
+      history before its next push. Two spike scripts still name local paths (`spikes/alignment-quality/`),
+      left as they are.
 
 ## Release 2: a louder look (SPEC-expressive-look)
 
