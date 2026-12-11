@@ -74,6 +74,7 @@ fun SongScreen(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     undoResult: TakeBackResult? = null,
+    undoneStepAt: Long? = null,
     onTakeBack: () -> Unit = {},
     topInset: Dp = 0.dp,
     bottomInset: Dp = 0.dp,
@@ -233,7 +234,7 @@ fun SongScreen(
             if (state.facts.isNotEmpty()) FactsCard(state.facts)
             LyricsCard(state, onRetry, beingAligned, cleanedUp, onCleanUp)
             TagsCard(state, explicitChoice, onExplicit, tempoChoice, onTempo)
-            UndoCard(state.undoWrittenAt, undoResult, onTakeBack)
+            UndoCard(state.undoWrittenAt, undoResult, undoneStepAt, onTakeBack)
             QualityCard(state.quality)
             Spacer(Modifier.height(16.dp))
         }

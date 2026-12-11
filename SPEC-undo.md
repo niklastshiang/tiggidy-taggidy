@@ -122,7 +122,10 @@ write and the check after it (SPEC-library); the scope rules; the bar.
     below it. A tap asks once ("The file becomes what it was before <date>."), then takes the
     step back and shows the result: taken back; "The file was changed outside the app, it
     cannot be taken back"; "Not enough storage"; "Could not be taken back". Afterwards the
-    view reads the song again; a song that still has a step still shows the action. A song
+    view reads the song again; a song that still has a step still shows the action. A step taken
+    back is told with its own date, "Taken back: the change of Dec 3, 2026." (not "the file is
+    what it was before", which is false while an earlier change is still in the file;
+    2026-12-11, app-shell-64). A song
     that was taken back shows "Taken back. The app leaves this song alone." next to Retry.
 11. **List:** when the last run has steps, the list's menu has "Take back the last run"; the
     dialog names the number of songs, its confirming button is in the error colour. The result

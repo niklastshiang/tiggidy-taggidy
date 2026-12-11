@@ -164,16 +164,18 @@ internal fun undoDate(epochMs: Long): String =
         .toLocalDate()
         .format(formatter("dMMMy", currentLocale()))
 
-/** What the undo card says about the last "Take back change". */
+/**
+ * What the undo card says about the last "Take back change"; a take back is told with the date of
+ * the step it took back ([stepAt]), so null when it has none to name.
+ */
 @Composable
-internal fun TakeBackResult.text(): String =
-    stringResource(
-        when (this) {
-            TakeBackResult.TAKEN_BACK -> R.string.song_undo_done
-            TakeBackResult.CHANGED_OUTSIDE -> R.string.song_undo_changed
-            TakeBackResult.NO_ROOM -> R.string.song_undo_no_room
-            TakeBackResult.BUSY -> R.string.song_undo_busy
-            TakeBackResult.FAILED,
-            TakeBackResult.NOTHING -> R.string.song_undo_failed
-        },
-    )
+internal fun TakeBackResult.text(stepAt: Long?): String? =
+    when (this) {
+        TakeBackResult.TAKEN_BACK ->
+            stepAt?.let { stringResource(R.string.song_undo_done, undoDate(it)) }
+        TakeBackResult.CHANGED_OUTSIDE -> stringResource(R.string.song_undo_changed)
+        TakeBackResult.NO_ROOM -> stringResource(R.string.song_undo_no_room)
+        TakeBackResult.BUSY -> stringResource(R.string.song_undo_busy)
+        TakeBackResult.FAILED,
+        TakeBackResult.NOTHING -> stringResource(R.string.song_undo_failed)
+    }

@@ -371,7 +371,7 @@
     <string name="song_undo_text">The file becomes what it was before %1$s.</string>
     <string name="song_undo_confirm">Take back</string>
     <string name="song_undo_cancel">Cancel</string>
-    <string name="song_undo_done">Taken back. The file is what it was before.</string>
+    <string name="song_undo_done">Taken back: the change of %1$s.</string>
     <string name="song_undo_changed">The file was changed outside the app, it cannot be taken back.</string>
     <string name="song_undo_no_room">Not enough storage to take the change back.</string>
     <string name="song_undo_failed">Could not be taken back.</string>

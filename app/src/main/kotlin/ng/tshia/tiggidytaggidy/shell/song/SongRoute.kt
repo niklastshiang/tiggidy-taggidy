@@ -43,6 +43,7 @@ fun SongRoute(
     val cover by controller.cover.collectAsState()
     val hue by controller.coverHue.collectAsState()
     val undoResult by controller.undoResult.collectAsState()
+    val undoneStepAt by controller.undoneStepAt.collectAsState()
     val beingAligned by controller.beingAligned.collectAsState()
     val swipe by controller.swipe.collectAsState()
     val explicitChoice by controller.explicitChoice.collectAsState()
@@ -85,6 +86,7 @@ fun SongRoute(
                 onRetry = { controller.retry(widthPx) },
                 modifier = modifier,
                 undoResult = undoResult,
+                undoneStepAt = undoneStepAt,
                 onTakeBack = { controller.takeBack(widthPx) },
                 topInset = insets.calculateTopPadding(),
                 bottomInset = insets.calculateBottomPadding(),

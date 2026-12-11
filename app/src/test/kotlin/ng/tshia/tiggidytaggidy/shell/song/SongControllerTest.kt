@@ -14,6 +14,7 @@ import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
+import ng.tshia.tiggidytaggidy.library.TakenBack
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
@@ -38,7 +39,7 @@ class SongControllerTest {
     private val decoded = mutableListOf<Int>()
     private val retried = mutableListOf<Song>()
     private val takenBack = mutableListOf<Song>()
-    private var takeBackAnswer = TakeBackResult.TAKEN_BACK
+    private var takeBackAnswer = TakenBack(TakeBackResult.TAKEN_BACK, writtenAt = 5L)
     private val bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888).asImageBitmap()
     private var decodes: ImageBitmap? = bitmap
 
@@ -99,11 +100,20 @@ class SongControllerTest {
         controller.show(1080)
         assertNull(controller.undoResult.value)
         row = TestRows.bare(1).copy(title = "Before")
-        takeBackAnswer = TakeBackResult.CHANGED_OUTSIDE
+        takeBackAnswer = TakenBack(TakeBackResult.CHANGED_OUTSIDE)
         controller.takeBack(1080)
         assertEquals(listOf(entry), takenBack)
         assertEquals(TakeBackResult.CHANGED_OUTSIDE, controller.undoResult.value)
+        assertNull(controller.undoneStepAt.value)
         assertEquals("Before", controller.state.value!!.heading)
+    }
+
+    @Test
+    fun aTakeBackKeepsTheTimeOfTheStepItTookBack() {
+        controller.show(1080)
+        controller.takeBack(1080)
+        assertEquals(TakeBackResult.TAKEN_BACK, controller.undoResult.value)
+        assertEquals(5L, controller.undoneStepAt.value)
     }
 
     @Test

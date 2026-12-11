@@ -39,7 +39,7 @@ class SongUndoTest {
     @Test
     fun aSongTakenBackIsRememberedSoReadAgainAndTheScreensAreTold() = runBlocking {
         memory.remember(song.uri, FileStamp(1_000, 1, 1), Memory.Waiting("la"))
-        assertEquals(TakeBackResult.TAKEN_BACK, undo.takeBack(song))
+        assertEquals(TakeBackResult.TAKEN_BACK, undo.takeBack(song).result)
         assertEquals(true, memory.isTakenBack(song.uri, after))
         assertEquals(emptyList<Any>(), memory.waiting())
         assertEquals(listOf(song), reindexed)
@@ -48,9 +48,15 @@ class SongUndoTest {
     }
 
     @Test
+    fun theTimeOfTheStepTakenBackIsPassedOn() = runBlocking {
+        answer = TakenBack(TakeBackResult.TAKEN_BACK, after, writtenAt = 1_796_299_200_000)
+        assertEquals(1_796_299_200_000, undo.takeBack(song).writtenAt)
+    }
+
+    @Test
     fun aFileChangedOutsideIsReadAgainButNotRememberedAsTakenBack() = runBlocking {
         answer = TakenBack(TakeBackResult.CHANGED_OUTSIDE)
-        assertEquals(TakeBackResult.CHANGED_OUTSIDE, undo.takeBack(song))
+        assertEquals(TakeBackResult.CHANGED_OUTSIDE, undo.takeBack(song).result)
         assertEquals(Memory.New, memory.recall(song.uri, after))
         assertEquals(emptyList<Uri>(), dropped)
         assertEquals(listOf(song), reindexed)
@@ -67,7 +73,7 @@ class SongUndoTest {
                 TakeBackResult.NOTHING,
             )) {
             answer = TakenBack(result)
-            assertEquals(result, undo.takeBack(song))
+            assertEquals(result, undo.takeBack(song).result)
         }
         assertEquals(emptyList<Song>(), reindexed)
         assertEquals(emptyList<Uri>(), dropped)

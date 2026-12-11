@@ -685,7 +685,12 @@ internal fun QualityCard(quality: QualityView) {
  * time ([result]). Nothing is drawn when there is neither.
  */
 @Composable
-internal fun UndoCard(writtenAt: Long?, result: TakeBackResult?, onTakeBack: () -> Unit) {
+internal fun UndoCard(
+    writtenAt: Long?,
+    result: TakeBackResult?,
+    undoneStepAt: Long?,
+    onTakeBack: () -> Unit,
+) {
     if (writtenAt == null && result == null) return
     val colors = MaterialTheme.colorScheme
     val date = writtenAt?.let { undoDate(it) }
@@ -726,9 +731,10 @@ internal fun UndoCard(writtenAt: Long?, result: TakeBackResult?, onTakeBack: () 
             lineHeight = 16.sp,
             fontWeight = FontWeight(550),
         )
-        if (result != null) {
+        val resultText = result?.text(undoneStepAt)
+        if (result != null && resultText != null) {
             Text(
-                result.text(),
+                resultText,
                 color = if (result == TakeBackResult.TAKEN_BACK) colors.onSurface else colors.error,
                 fontSize = 16.sp,
                 lineHeight = 22.sp,

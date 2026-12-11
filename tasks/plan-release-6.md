@@ -31,7 +31,7 @@ the intent's bar.
 - [x] The tests' temporary files (2026-12-11): every test of `core/tests/` removes the files it writes under the temp directory (today
       3,241 were left in `/tmp`, 1.8 GB), and `check.sh` points `TMPDIR` and `java.io.tmpdir` at a directory
       of the checkout's `target/`. Size: S
-- [ ] app-shell-64: the undo's wording (found on the phone, 2026-12-11): after one "Take back change" the song
+- [x] app-shell-64 (2026-12-11): the undo's wording (found on the phone, 2026-12-11): after one "Take back change" the song
       says the file is as before while an earlier change is still in it; the dialog promises "as before
       <date>". Wording only, drawn for the owner first. Size: S
 

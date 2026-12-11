@@ -70,6 +70,7 @@ class SongScreenTest {
         dark: Boolean = false,
         withCover: Boolean = false,
         undoResult: TakeBackResult? = null,
+        undoneStepAt: Long? = null,
         beingAligned: Boolean = false,
     ) {
         val cover =
@@ -83,6 +84,7 @@ class SongScreenTest {
                     onBack = { backs++ },
                     onRetry = { retries++ },
                     undoResult = undoResult,
+                    undoneStepAt = undoneStepAt,
                     onTakeBack = { takeBacks++ },
                     beingAligned = beingAligned,
                 )
@@ -418,7 +420,7 @@ class SongScreenTest {
     fun everyResultOfTakingBackIsSaid() {
         val texts =
             mapOf(
-                TakeBackResult.TAKEN_BACK to "Taken back. The file is what it was before.",
+                TakeBackResult.TAKEN_BACK to "Taken back: the change of Dec 3, 2026.",
                 TakeBackResult.CHANGED_OUTSIDE to
                     "The file was changed outside the app, it cannot be taken back.",
                 TakeBackResult.NO_ROOM to "Not enough storage to take the change back.",
@@ -436,6 +438,8 @@ class SongScreenTest {
                     onBack = {},
                     onRetry = {},
                     undoResult = result,
+                    // 3 December 2026, noon UTC.
+                    undoneStepAt = 1_796_299_200_000,
                 )
             }
         }
@@ -501,6 +505,17 @@ class SongScreenTest {
                 "Die Datei wurde außerhalb der App geändert und lässt sich nicht zurücknehmen.",
             )
             .assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
+    fun theTakenBackStepIsNamedInGerman() {
+        show(
+            songState(teardrop(), undoWrittenAt = 1_796_385_600_000),
+            undoResult = TakeBackResult.TAKEN_BACK,
+            undoneStepAt = 1_796_299_200_000,
+        )
+        compose.onNodeWithText("Zurückgenommen: die Änderung vom 3. Dez. 2026.").assertExists()
     }
 
     private fun sizesOf(text: String): List<TextUnit> =

@@ -37,8 +37,15 @@ enum class TakeBackResult {
  */
 data class LastRunTakenBack(val takenBack: Int, val not: Int, val after: Map<Uri, FileStamp?>)
 
-/** The result of [UndoTaker.takeBack], and the stamp the song has after it when it was changed. */
-data class TakenBack(val result: TakeBackResult, val after: FileStamp? = null)
+/**
+ * The result of [UndoTaker.takeBack], the stamp the song has after it when it was changed, and when
+ * the step that was taken back was written ([writtenAt], null when none was).
+ */
+data class TakenBack(
+    val result: TakeBackResult,
+    val after: FileStamp? = null,
+    val writtenAt: Long? = null,
+)
 
 /**
  * Takes back the newest write of a song (SPEC-undo, 3 and 4). The song's checksum decides: only a
@@ -111,7 +118,7 @@ class UndoTaker(
             takingBack(song.uri)
             finish(song, step)
             // The song itself was not touched: its stamp is the one it has.
-            return TakenBack(TakeBackResult.TAKEN_BACK, files.stamp(song.uri))
+            return TakenBack(TakeBackResult.TAKEN_BACK, files.stamp(song.uri), step.createdAt)
         }
         val before = files.stamp(song.uri)
         val descriptor =
@@ -134,7 +141,7 @@ class UndoTaker(
                 finish(song, step)
                 val after = keepStamp(song.uri, before)
                 if (before != null && after != null) moved(song.uri, before, after)
-                TakenBack(result, after)
+                TakenBack(result, after, step.createdAt)
             }
             TakeBackResult.CHANGED_OUTSIDE -> {
                 forget(song.uri)

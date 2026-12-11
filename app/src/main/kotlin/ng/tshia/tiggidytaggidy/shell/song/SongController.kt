@@ -29,6 +29,7 @@ import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
+import ng.tshia.tiggidytaggidy.library.TakenBack
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
@@ -64,7 +65,7 @@ class SongController(
     private val decode: (ByteArray, Int) -> ImageBitmap?,
     private val retry: (Song) -> Unit,
     private val runs: Flow<Unit> = RunSignal.ended,
-    private val takeBack: suspend (Song) -> TakeBackResult = { TakeBackResult.NOTHING },
+    private val takeBack: suspend (Song) -> TakenBack = { TakenBack(TakeBackResult.NOTHING) },
     private val hueOf: (ImageBitmap) -> Int? = { null },
     private val aligning: StateFlow<AligningNow?> = MutableStateFlow(null),
     /** The swipe's candidates for the song as indexed, with the file's cover (SPEC-cover 12). */
@@ -102,12 +103,19 @@ class SongController(
     /** What became of the last "Take back change" on this screen; null before the first. */
     val undoResult: StateFlow<TakeBackResult?> = undone
 
+    private val undoneAt = MutableStateFlow<Long?>(null)
+
+    /** When the step that the last "Take back change" took back was written; null if none was. */
+    val undoneStepAt: StateFlow<Long?> = undoneAt
+
     /** "Take back change" was confirmed: takes the newest write back, then builds again. */
     fun takeBack(widthPx: Int) {
         scope.launch {
-            undone.value =
+            val taken =
                 withContext(io + NonCancellable) { sources.entry(uri)?.let { takeBack(it) } }
-                    ?: TakeBackResult.NOTHING
+                    ?: TakenBack(TakeBackResult.NOTHING)
+            undoneAt.value = taken.writtenAt
+            undone.value = taken.result
             show(widthPx)
         }
     }

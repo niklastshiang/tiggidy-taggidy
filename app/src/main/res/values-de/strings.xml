@@ -365,7 +365,7 @@
     <string name="song_undo_text">Die Datei wird wieder so, wie sie vor dem %1$s war.</string>
     <string name="song_undo_confirm">Zurücknehmen</string>
     <string name="song_undo_cancel">Abbrechen</string>
-    <string name="song_undo_done">Zurückgenommen. Die Datei ist wieder wie vorher.</string>
+    <string name="song_undo_done">Zurückgenommen: die Änderung vom %1$s.</string>
     <string name="song_undo_changed">Die Datei wurde außerhalb der App geändert und lässt sich nicht zurücknehmen.</string>
     <string name="song_undo_no_room">Nicht genug Speicher, um die Änderung zurückzunehmen.</string>
     <string name="song_undo_failed">Ließ sich nicht zurücknehmen.</string>

@@ -32,7 +32,8 @@ class UndoTakeBackTest {
     private var copyRoom = Long.MAX_VALUE
     private val parts = UndoParts(File(dir, "undo")) { Long.MAX_VALUE }
     private val copies = SafetyCopies(File(dir, "safety")) { copyRoom }
-    private val steps = UndoSteps(db)
+    private var clock = 1_000L
+    private val steps = UndoSteps(db) { clock }
     private val rows = SafetyRows(db)
 
     /** The song as a real file whose stamp moves with every change, and an `.lrc` in memory. */
@@ -153,6 +154,18 @@ class UndoTakeBackTest {
         assertEquals(original.toList(), file.readBytes().toList())
         assertNull(disk.lrc)
         assertEquals(TakeBackResult.NOTHING, takeBack().result)
+    }
+
+    @Test
+    fun aTakeBackNamesTheTimeOfTheStepItTookBack() {
+        file.writeBytes(silentMp3Bytes())
+        clock = 1_000
+        write(one, "[00:01.00]one")
+        clock = 2_000
+        write(two, "[00:01.00]one\n[00:02.00]two")
+        assertEquals(2_000L, takeBack().writtenAt)
+        assertEquals(1_000L, takeBack().writtenAt)
+        assertNull(takeBack().writtenAt)
     }
 
     @Test
@@ -525,7 +538,7 @@ class UndoTakeBackTest {
         val untouched = file.readBytes()
         disk.lrc = "[00:01.00]one"
         UndoStore(parts, steps).recordLrc(uri, null, LrcChange.CREATED, null)
-        assertEquals(TakenBack(TakeBackResult.TAKEN_BACK, disk.stamp(uri)), takeBack())
+        assertEquals(TakenBack(TakeBackResult.TAKEN_BACK, disk.stamp(uri), 1_000L), takeBack())
         assertNull(disk.lrc)
         assertEquals(untouched.toList(), file.readBytes().toList())
         assertNull(steps.newest(uri))

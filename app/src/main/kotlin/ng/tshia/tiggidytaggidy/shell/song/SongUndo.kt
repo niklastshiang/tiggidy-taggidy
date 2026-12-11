@@ -22,12 +22,12 @@ class SongUndo(
     private val dropNote: (Uri) -> Unit = OwnersWrites::takenBack,
 ) {
     /** Takes the newest write of [song] back and says what became of it. */
-    suspend fun takeBack(song: Song): TakeBackResult {
+    suspend fun takeBack(song: Song): TakenBack {
         val taken = take(song)
         val changed =
             taken.result == TakeBackResult.TAKEN_BACK ||
                 taken.result == TakeBackResult.CHANGED_OUTSIDE
-        if (!changed) return taken.result
+        if (!changed) return taken
         if (taken.result == TakeBackResult.TAKEN_BACK) {
             taken.after?.let { memory.rememberTakenBack(song.uri, it) }
             dropNote(song.uri)
@@ -35,6 +35,6 @@ class SongUndo(
         // The step is gone either way, and a file taken back reads differently.
         reindex(song)
         signal()
-        return taken.result
+        return taken
     }
 }
