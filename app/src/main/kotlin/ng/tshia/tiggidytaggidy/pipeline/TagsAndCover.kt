@@ -32,6 +32,7 @@ import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 
 /**
@@ -53,6 +54,10 @@ class TagsAndCover(
     private val covers: CoverMemory,
     /** The covers the swipe found: they go along with the job's write (SPEC-cover 13). */
     private val coversFound: CoversFound,
+    /**
+     * What the deep quality check found: it goes along with the job's write (SPEC-quality-check 5).
+     */
+    private val quality: QualityMemory,
     private val genres: GenreMoodMemory,
     private val albumSongs: AlbumSongs,
     private val indexed: (Uri) -> IndexedSong?,
@@ -203,6 +208,7 @@ class TagsAndCover(
             identities.follow(song.uri, before, after)
             covers.follow(song.uri, before, after)
             coversFound.follow(song.uri, before, after)
+            quality.follow(song.uri, before, after)
         }
         if (found?.cover == null) return
         if (after != null) {

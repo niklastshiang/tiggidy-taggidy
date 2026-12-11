@@ -15,6 +15,7 @@ import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.pipeline.missesGenre
+import ng.tshia.tiggidytaggidy.quality.Examined
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.barView
@@ -41,6 +42,8 @@ class SongStateBuilder(
     private val cover: (Uri, FileStamp) -> CoverRecalled = { _, _ -> CoverRecalled.New },
     /** What `tempo` remembers of the song as the file is. */
     private val tempo: (Uri, FileStamp) -> TempoRecalled = { _, _ -> TempoRecalled() },
+    /** What the deep quality check found for the song as the file is (SPEC-quality-check 3). */
+    private val examined: (Uri, FileStamp) -> Examined = { _, _ -> Examined.NotYet },
     /** Whether the owner kept this title and artist for the song (SPEC-names 8). */
     private val kept: (Uri, String, String) -> Boolean = { _, _, _ -> false },
     /** What `genre-mood` remembers of the song as the file is. */
@@ -62,7 +65,10 @@ class SongStateBuilder(
         queued: Boolean,
         settings: SettingsSnapshot,
     ): SongState {
-        val view = barView(row, settings.barItems, settings.coverQuality)
+        val found = examined(row.uri, row.stamp)
+        val deep = (found as? Examined.Done)?.deep ?: DeepCheck.NotChecked
+        val verdict = qualityVerdict(row.file, deep)
+        val view = barView(row, settings.barItems, settings.coverQuality, deep = deep)
         val lyricsOpen =
             settings.lyricsWanted && view.stateOf(BarItem.SYNCED_LYRICS) != MarkState.MET
         val line =
@@ -105,9 +111,10 @@ class SongStateBuilder(
             meetsBar = view.meets,
             quality =
                 QualityView(
-                    light = row.light,
+                    // The row keeps the metadata's light; the check can only lower it.
+                    light = maxOf(row.light, verdict.light),
                     line = qualityLine(row),
-                    reasons = qualityVerdict(file, DeepCheck.NotChecked).reasons,
+                    reasons = verdict.reasons,
                     details =
                         FileDetails(
                             format = song.mimeType,
@@ -120,7 +127,8 @@ class SongStateBuilder(
                             sizeBytes = row.stamp.size,
                             path = song.relativePath + song.displayName,
                         ),
-                    deepCheck = qualityVerdict(file, DeepCheck.NotChecked).deepCheck,
+                    deepCheck = verdict.deepCheck,
+                    cannotBeChecked = found == Examined.Unsupported,
                 ),
             canRetry =
                 line is LyricsLine.NothingFound ||

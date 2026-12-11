@@ -33,6 +33,7 @@ import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.models.genreMoodStore
+import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.tempo.TempoMemory
@@ -51,11 +52,19 @@ fun songExtras(context: Context, database: QueueDatabase, queue: SongQueue): Gen
             TempoMemory(database),
             pluggedIn = { readPluggedIn(context) },
         )
+    val quality =
+        QualityStep(
+            tempo,
+            tempo::due,
+            qualityDue(database),
+            QualityMemory(database),
+            pluggedIn = { readPluggedIn(context) },
+        )
     val identities = IdentityMemory(database)
     val genres = GenreClient(MusicBrainzSender(HttpServiceHttp()))
     return GenreMoodStep(
-        tempo,
-        tempo::due,
+        quality,
+        quality::due,
         genreMoodDue(context, database),
         GenreMoodMemory(database),
         identities::recall,
@@ -139,6 +148,18 @@ fun tempoDue(context: Context, database: QueueDatabase): TempoDue {
     )
 }
 
+/** The songs whose file is still to be checked for damage and fake quality (rule 6). */
+fun qualityDue(database: QueueDatabase): QualityDue {
+    val memory = PipelineMemory(database)
+    return QualityDue(
+        QualityMemory(database),
+        SongIndex(database)::all,
+        leftAlone = { uri, stamp ->
+            memory.recall(uri, stamp) == Memory.Failed || memory.isTakenBack(uri, stamp)
+        },
+    )
+}
+
 /** The job's cleaning of names, the bar read from the settings for every song. */
 fun nameCleaning(context: Context) = NameCleaning({ settingsStore(context).barItems.toSet() })
 
@@ -156,28 +177,31 @@ fun namesDue(context: Context, database: QueueDatabase): NamesDue {
 
 /**
  * A write of the app that is not the job's changed a file from one stamp to another: what
- * `identify`, `cover`, `tempo` and `genre-mood` remember of the song goes along, and the covers the
- * swipe found (SPEC-identify 8, SPEC-cover 11 and 13, SPEC-tempo 14, SPEC-genre-mood 11 and 15).
+ * `identify`, `cover`, `tempo`, `quality` and `genre-mood` remember of the song goes along, and the
+ * covers the swipe found (SPEC-identify 8, SPEC-cover 11 and 13, SPEC-tempo 14, SPEC-genre-mood 11
+ * and 15, SPEC-quality-check 5).
  */
 fun extrasFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
     { song, before, after ->
         IdentityMemory(database).follow(song, before, after)
         CoverMemory(database).follow(song, before, after)
         TempoMemory(database).follow(song, before, after)
+        QualityMemory(database).follow(song, before, after)
         GenreMoodMemory(database).follow(song, before, after)
         CoversFound.follow(database, song, before, after)
     }
 
 /**
- * An undo changed a file from one stamp to another: what `identify`, `tempo` and `genre-mood`
- * remember goes along, and the covers the swipe found (the file's cover is then one of them, or the
- * one before the app). The cover's memory is of the cover that was taken back and stays behind on
- * purpose (SPEC-cover 11).
+ * An undo changed a file from one stamp to another: what `identify`, `tempo`, `quality` and
+ * `genre-mood` remember goes along, and the covers the swipe found (the file's cover is then one of
+ * them, or the one before the app). The cover's memory is of the cover that was taken back and
+ * stays behind on purpose (SPEC-cover 11).
  */
 fun undoFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
     { song, before, after ->
         IdentityMemory(database).follow(song, before, after)
         TempoMemory(database).follow(song, before, after)
+        QualityMemory(database).follow(song, before, after)
         GenreMoodMemory(database).follow(song, before, after)
         CoversFound.follow(database, song, before, after)
     }
@@ -236,6 +260,7 @@ fun tagsAndCover(context: Context, database: QueueDatabase, queue: SongQueue): T
             ),
         covers = covers,
         coversFound = CoversFound(database, File(context.filesDir, "covers/found")),
+        quality = QualityMemory(database),
         genres = GenreMoodMemory(database),
         albumSongs =
             AlbumSongs(index::all) { uri, stamp ->

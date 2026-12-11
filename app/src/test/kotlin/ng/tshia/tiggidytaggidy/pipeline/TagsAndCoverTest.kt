@@ -12,6 +12,7 @@ import ng.tshia.tiggidytaggidy.core.Choice
 import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.CoverInfo
 import ng.tshia.tiggidytaggidy.core.CoverRelease
+import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.FileFacts
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.LyricsState
@@ -43,6 +44,8 @@ import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.quality.Examined
+import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import org.junit.After
@@ -69,6 +72,7 @@ class TagsAndCoverTest {
     private lateinit var covers: CoverMemory
     private lateinit var genres: GenreMoodMemory
     private lateinit var coversFound: CoversFound
+    private lateinit var quality: QualityMemory
     private lateinit var folder: File
     private val searches = mutableListOf<SearchResult>()
     private var searched = 0
@@ -100,6 +104,7 @@ class TagsAndCoverTest {
         genres = GenreMoodMemory(db)
         folder = File(context.filesDir, "extras-${System.nanoTime()}")
         coversFound = CoversFound(db, File(folder, "found"))
+        quality = QualityMemory(db)
     }
 
     @After
@@ -165,6 +170,7 @@ class TagsAndCoverTest {
                 ),
             covers = covers,
             coversFound = coversFound,
+            quality = quality,
             genres = genres,
             albumSongs = AlbumSongs({ index.values.toList() }) { _, _ -> null },
             indexed = { index[it] },
@@ -298,6 +304,20 @@ class TagsAndCoverTest {
         details = complete()
         assertNull(find(after))
         assertEquals(1, searched)
+    }
+
+    @Test
+    fun theJobsWriteTakesTheDeepChecksVerdictAlongWithOrWithoutWhatItCarried() {
+        // SPEC-quality-check 5 and 6, "Triggers": the app's own write, of lyrics or of anything
+        // else, is no change from outside, so the checked song is not due again.
+        val found = DeepCheck.Checked(16_100u, 0u, false)
+        for (carried in listOf(null, ExtrasFound.Write(null, front, null, emptyList()))) {
+            quality.remember(song.uri, stamp, found)
+            extras.written(song, stamp, after, carried)
+            assertEquals(Examined.Done(found), quality.recall(song.uri, after))
+            assertEquals(Examined.NotYet, quality.recall(song.uri, stamp))
+            quality.forget(song.uri)
+        }
     }
 
     @Test

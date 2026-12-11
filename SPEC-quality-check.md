@@ -49,7 +49,9 @@ nothing is deleted, replaced or re-encoded.
 1. **What is checked, and when.** The check runs in the background job, at the charger only (owner: "nur am
    Ladekabel"), as the tempo does (SPEC-tempo 7): for new songs in the normal run, then once over the
    existing ones while "Also work on existing songs" is on. No network. A song is checked once per file;
-   the verdict is remembered with the file's stamp.
+   the verdict is remembered with the file's stamp. It runs whether or not "quality" is on the bar (the light is shown
+   either way); a file that cannot be read (an I/O error) stays due and is tried again in the next run, a
+   format that cannot be checked is remembered as such (pipeline-25).
 2. **How.** Three windows of 20 s at 1/4, 1/2 and 3/4 of the song (fewer for a short song), decoded by the
    core (`audio`), mixed to mono, a Hann FFT of 2048 with a hop of about 1,024, the magnitudes in dB over a
    range of 120 dB as an 8-bit image as Mornye reads it, then its estimate. The damage count is that of the

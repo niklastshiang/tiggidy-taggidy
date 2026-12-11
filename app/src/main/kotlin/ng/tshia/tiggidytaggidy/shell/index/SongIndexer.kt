@@ -70,7 +70,7 @@ class SongIndexer(
     private val verdictOf: (FileFacts) -> Verdict = { facts ->
         qualityVerdict(facts, DeepCheck.NotChecked)
     },
-    /** A song is gone: what the app keeps for it elsewhere goes too (SPEC-cover 13). */
+    /** A song is gone: what the app keeps for it elsewhere goes too (SPEC-cover 13, quality 5). */
     private val onGone: (Uri) -> Unit = {},
 ) {
     private val lock = Mutex()

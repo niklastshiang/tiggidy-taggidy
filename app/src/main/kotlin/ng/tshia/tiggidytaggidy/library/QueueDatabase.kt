@@ -117,7 +117,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     /**
      * What the deep quality check found per song, for the file as it was (SPEC-quality-check rules
      * 1 and 5): where the spectrum ends (`cutoff_hz`, none when it could not be estimated), the
-     * number of damaged places, and whether the file could not be read at all.
+     * number of damaged places, and whether the file could not be read at all; `unsupported` is a
+     * format the core cannot check (rule 7), remembered so that it is not tried again.
      */
     private fun createQualityCheck(db: SQLiteDatabase) {
         db.execSQL(
@@ -129,7 +130,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 generation_modified INTEGER NOT NULL,
                 cutoff_hz INTEGER,
                 damaged INTEGER NOT NULL,
-                unreadable INTEGER NOT NULL
+                unreadable INTEGER NOT NULL,
+                unsupported INTEGER NOT NULL
             )
             """
                 .trimIndent(),

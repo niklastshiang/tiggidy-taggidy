@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.tempo
 import android.content.Context
 import android.net.Uri
 import java.io.File
+import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
@@ -23,6 +24,8 @@ import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.extrasFollow
 import ng.tshia.tiggidytaggidy.pipeline.settledFollow
 import ng.tshia.tiggidytaggidy.pipeline.undoFollow
+import ng.tshia.tiggidytaggidy.quality.Examined
+import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.owner.memoriesFollow
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -157,6 +160,7 @@ class TempoMemoryTest {
             IdentityMemory(db).remember(uri(1), stamp, Recalled.Unsure("two"))
             CoverMemory(db).remember(uri(1), stamp, CoverRecalled.KeptByOwner)
             memory.remember(uri(1), stamp, Heard.Measured(98.0))
+            QualityMemory(db).remember(uri(1), stamp, DeepCheck.Checked(16_100u, 2u, false))
             found.remember(
                 uri(1),
                 stamp,
@@ -167,6 +171,12 @@ class TempoMemoryTest {
             assertEquals(path, 1, found.recall(uri(1), written).size)
             assertEquals(path, 0, found.recall(uri(1), stamp).size)
             assertEquals(path, Heard.Measured(98.0), memory.recall(uri(1), written).heard)
+            // SPEC-quality-check 5: the deep check's verdict goes along as well.
+            assertEquals(
+                path,
+                Examined.Done(DeepCheck.Checked(16_100u, 2u, false)),
+                QualityMemory(db).recall(uri(1), written),
+            )
             assertEquals(
                 path,
                 Recalled.Unsure("two"),
@@ -180,6 +190,7 @@ class TempoMemoryTest {
             )
             CoverMemory(db).forget(uri(1))
             found.drop(uri(1))
+            QualityMemory(db).forget(uri(1))
         }
     }
 

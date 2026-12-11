@@ -1,7 +1,9 @@
 package ng.tshia.tiggidytaggidy.shell.list
 
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.barView
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
@@ -58,6 +60,20 @@ class BarViewsTest {
             listOf("First", "Second"),
             checkedFor(first, second, items = fewer, quality = other),
         )
+    }
+
+    @Test
+    fun aVerdictThatArrivesChecksTheSongAgainAndARedOneMissesTheQuality() {
+        // SPEC-quality-check 4: the row does not change when the job's check lands.
+        var deep: DeepCheck = DeepCheck.NotChecked
+        val real = BarViews(deep = { _, _ -> deep })
+        val bar = listOf(BarItem.QUALITY)
+        fun quality() = real.of(listOf(first), bar, SettingsSnapshot().coverQuality).single().second
+        assertEquals(MarkState.MET, quality().stateOf(BarItem.QUALITY))
+        deep = DeepCheck.Checked(16_100u, 0u, false)
+        assertEquals(MarkState.MISSING_NOT_FILLABLE, quality().stateOf(BarItem.QUALITY))
+        deep = DeepCheck.Checked(18_500u, 0u, false)
+        assertEquals(MarkState.MET, quality().stateOf(BarItem.QUALITY))
     }
 
     @Test

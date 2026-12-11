@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.genremood
 import android.content.Context
 import android.net.Uri
 import java.io.File
+import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
@@ -27,6 +28,8 @@ import ng.tshia.tiggidytaggidy.pipeline.SongExtras
 import ng.tshia.tiggidytaggidy.pipeline.extrasFollow
 import ng.tshia.tiggidytaggidy.pipeline.settledFollow
 import ng.tshia.tiggidytaggidy.pipeline.undoFollow
+import ng.tshia.tiggidytaggidy.quality.Examined
+import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.owner.memoriesFollow
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -322,6 +325,7 @@ class GenreMoodMemoryTest {
             memory.remember(uri(1), stamp, mood = Field.cannotBeHeard())
             CoverMemory(db).remember(uri(1), stamp, CoverRecalled.KeptByOwner)
             found.remember(uri(1), stamp, listOf(archiveFront))
+            QualityMemory(db).remember(uri(1), stamp, DeepCheck.Checked(null, 3u, false))
             val before = memory.recall(uri(1), stamp)
             follow(uri(1), stamp, written)
             // SPEC-cover 13, from release 6 on: the covers found go along with every write,
@@ -330,6 +334,13 @@ class GenreMoodMemoryTest {
             if (path != "job") {
                 assertEquals(path, 1, found.recall(uri(1), written).size)
                 assertEquals(path, 0, found.recall(uri(1), stamp).size)
+                // SPEC-quality-check 5: so does the deep check's verdict (the job's is
+                // `TagsAndCoverTest`'s).
+                assertEquals(
+                    path,
+                    Examined.Done(DeepCheck.Checked(null, 3u, false)),
+                    QualityMemory(db).recall(uri(1), written),
+                )
             }
             assertEquals(path, before, memory.recall(uri(1), written))
             assertEquals(path, nothing, memory.recall(uri(1), stamp))
@@ -341,6 +352,7 @@ class GenreMoodMemoryTest {
             memory.forget(uri(1))
             CoverMemory(db).forget(uri(1))
             found.drop(uri(1))
+            QualityMemory(db).forget(uri(1))
             UndoSteps(db).all().forEach { UndoSteps(db).delete(it.id) }
         }
     }

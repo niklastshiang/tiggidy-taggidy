@@ -72,8 +72,10 @@ data class QualityView(
     val line: QualityLine,
     val reasons: List<Reason>,
     val details: FileDetails,
-    /** Damage and upscaled transcodes: [DeepCheck.NotChecked] in this version. */
+    /** Damage and fake quality: [DeepCheck.NotChecked] until the job has checked the file. */
     val deepCheck: DeepCheck,
+    /** The core cannot check the file's format (SPEC-quality-check 7). */
+    val cannotBeChecked: Boolean = false,
 )
 
 /** Why `identify` was unsure of a song (the core's reasons, SPEC-identify rules 2 and 4). */

@@ -8,6 +8,7 @@ import androidx.work.WorkManager
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
+import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
@@ -27,6 +28,8 @@ import ng.tshia.tiggidytaggidy.library.QueueState
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.quality.Examined
+import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
@@ -55,6 +58,7 @@ class SongRetryTest {
     private lateinit var identities: IdentityMemory
     private lateinit var covers: CoverMemory
     private lateinit var tempos: TempoMemory
+    private lateinit var qualities: QualityMemory
     private lateinit var genreMoods: GenreMoodMemory
     private lateinit var found: CoversFound
     private lateinit var folder: File
@@ -73,6 +77,7 @@ class SongRetryTest {
         identities = IdentityMemory(db)
         covers = CoverMemory(db)
         tempos = TempoMemory(db)
+        qualities = QualityMemory(db)
         genreMoods = GenreMoodMemory(db)
         folder = File(context.filesDir, "retry-found-${System.nanoTime()}")
         found = CoversFound(db, folder)
@@ -82,6 +87,7 @@ class SongRetryTest {
                 identities,
                 covers,
                 tempos,
+                qualities,
                 genreMoods,
                 found,
                 queue,
@@ -129,6 +135,18 @@ class SongRetryTest {
         assertEquals(TempoRecalled(), tempos.recall(song.uri, row.stamp))
         assertEquals(Recalled.New, identities.recall(song.uri, row.stamp))
         assertEquals(CoverRecalled.New, covers.recall(song.uri, row.stamp))
+    }
+
+    @Test
+    fun retryMakesTheSongDueForTheDeepCheckAgainAndOnlyThatSong() {
+        // SPEC-quality-check 5 and 6: Retry is one of the things that make a song due.
+        val other = Uri.parse("content://media/external/audio/media/2")
+        val found = DeepCheck.Checked(16_100u, 0u, false)
+        qualities.remember(song.uri, row.stamp, found)
+        qualities.rememberUnsupported(other, row.stamp)
+        retry.retry(song)
+        assertEquals(Examined.NotYet, qualities.recall(song.uri, row.stamp))
+        assertEquals(Examined.Unsupported, qualities.recall(other, row.stamp))
     }
 
     @Test

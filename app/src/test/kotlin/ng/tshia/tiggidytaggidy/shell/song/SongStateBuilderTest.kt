@@ -14,6 +14,7 @@ import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.quality.Examined
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.TestRows
@@ -244,5 +245,45 @@ class SongStateBuilderTest {
         assertTrue(canRetry(Recalled.Unsure("why")))
         assertTrue(canRetry(Recalled.New, takenBack = true))
         assertFalse(canRetry(Recalled.New))
+    }
+
+    @Test
+    fun theRememberedDeepCheckIsInTheSongsLightAndReasons() {
+        // SPEC-quality-check 3: the worst of the metadata's light and the check's.
+        fun quality(examined: Examined): QualityView {
+            val builder = SongStateBuilder(examined = { _, _ -> examined }) { _, _ -> Memory.New }
+            val row = TestRows.complete(1)
+            return builder.build(row, queueEntry(row), false, SettingsSnapshot()).quality
+        }
+        val unchecked = quality(Examined.NotYet)
+        assertEquals(Light.GREEN, unchecked.light)
+        assertEquals(DeepCheck.NotChecked, unchecked.deepCheck)
+        assertFalse(unchecked.cannotBeChecked)
+
+        val fake = DeepCheck.Checked(16_100u, 0u, false)
+        val red = quality(Examined.Done(fake))
+        assertEquals(Light.RED, red.light)
+        assertEquals(fake, red.deepCheck)
+        assertTrue(red.reasons.any { it is Reason.LowCutoff })
+
+        val damaged = quality(Examined.Done(DeepCheck.Checked(null, 3u, false)))
+        assertEquals(Light.YELLOW, damaged.light)
+
+        val unsupported = quality(Examined.Unsupported)
+        assertEquals(Light.GREEN, unsupported.light)
+        assertTrue(unsupported.cannotBeChecked)
+    }
+
+    @Test
+    fun aRedCheckMissesTheQualityItemOfTheSongsBar() {
+        val builder =
+            SongStateBuilder(
+                examined = { _, _ -> Examined.Done(DeepCheck.Checked(16_100u, 0u, false)) },
+            ) { _, _ ->
+                Memory.New
+            }
+        val row = TestRows.complete(1)
+        val state = builder.build(row, queueEntry(row), false, SettingsSnapshot())
+        assertFalse(state.marks.single { it.item == BarItem.QUALITY }.state == MarkState.MET)
     }
 }

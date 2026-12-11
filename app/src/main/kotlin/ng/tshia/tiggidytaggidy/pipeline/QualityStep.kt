@@ -1,0 +1,81 @@
+package ng.tshia.tiggidytaggidy.pipeline
+
+import android.net.Uri
+import android.util.Log
+import ng.tshia.tiggidytaggidy.core.DeepCheck
+import ng.tshia.tiggidytaggidy.core.QualityException
+import ng.tshia.tiggidytaggidy.core.checkAudio
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.NewNames
+import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.quality.Examined
+import ng.tshia.tiggidytaggidy.quality.QualityMemory
+import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+
+/**
+ * The songs whose file is still to be checked for damage and fake quality (SPEC-quality-check 1,
+ * 6): every row of the index ([allIndexed]) with no verdict for its stamp. A song the job leaves
+ * alone ([leftAlone]: failed, or taken back by the owner) is none of them: it would be queued for
+ * ever. A format that cannot be checked is settled ([Examined.Unsupported]), not due.
+ */
+class QualityDue(
+    private val memory: QualityMemory,
+    private val allIndexed: () -> List<IndexedSong>,
+    private val leftAlone: (Uri, FileStamp) -> Boolean,
+) {
+    /** The songs; those that were there before the app only with [includeBacklog]. */
+    fun songs(includeBacklog: Boolean = true): List<Uri> =
+        allIndexed()
+            .filter { includeBacklog || it.origin != Origin.BACKLOG }
+            .filter { memory.recall(it.uri, it.stamp) == Examined.NotYet }
+            .filterNot { leftAlone(it.uri, it.stamp) }
+            .map { it.uri }
+}
+
+/**
+ * `quality`'s deep check in the job (SPEC-quality-check 1, 6, 7), around the [others] of a song's
+ * one write: while the phone is plugged in a song is checked once per file, while it is open, and
+ * the verdict is remembered at once. It writes nothing. A format the core cannot check is
+ * remembered as such; a file that could not be read stays due for a later run. The memory goes
+ * along with the file after the app's own write in `TagsAndCover.written`.
+ */
+class QualityStep(
+    private val others: SongExtras,
+    private val othersDue: () -> List<Uri>,
+    private val due: QualityDue,
+    private val memory: QualityMemory,
+    private val pluggedIn: () -> Boolean,
+    private val check: (Int) -> DeepCheck = ::checkAudio,
+) : SongExtras {
+
+    override fun wanted(): Boolean = others.wanted() || pluggedIn()
+
+    /** The songs with work that is due, the others' first; none for its check while unplugged. */
+    fun due(): List<Uri> = (othersDue() + if (pluggedIn()) due.songs() else emptyList()).distinct()
+
+    override fun read(song: Song, stamp: FileStamp, fd: Int, names: NewNames?): PendingExtras? {
+        if (pluggedIn() && memory.recall(song.uri, stamp) == Examined.NotYet)
+            examine(song, stamp, fd)
+        return others.read(song, stamp, fd, names)
+    }
+
+    private fun examine(song: Song, stamp: FileStamp, fd: Int) {
+        try {
+            val found = check(fd)
+            if (found is DeepCheck.Checked) memory.remember(song.uri, stamp, found)
+        } catch (e: QualityException.Unsupported) {
+            Log.i("TiggidyPipeline", "${song.displayName} cannot be checked: $e")
+            memory.rememberUnsupported(song.uri, stamp)
+        } catch (e: QualityException.Io) {
+            Log.i("TiggidyPipeline", "${song.displayName} could not be read to check: $e")
+        }
+    }
+
+    override fun written(
+        song: Song,
+        before: FileStamp,
+        after: FileStamp?,
+        found: ExtrasFound.Write?,
+    ) = others.written(song, before, after, found)
+}

@@ -10,6 +10,7 @@ import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.writeGuard
+import ng.tshia.tiggidytaggidy.quality.QualityMemory
 
 /** The side of a list thumbnail in dp (SPEC-app-shell, decision 9). */
 const val THUMBNAIL_DP = 64
@@ -36,6 +37,9 @@ fun songIndexer(context: Context): SongIndexer {
         files::stamp,
         { mediaStoreDateAdded(context, it) },
         queue::origin,
-        onGone = CoversFound(database, File(context.filesDir, "covers/found"))::drop,
+        onGone = { uri ->
+            CoversFound(database, File(context.filesDir, "covers/found")).drop(uri)
+            QualityMemory(database).forget(uri)
+        },
     )
 }

@@ -22,6 +22,7 @@ import ng.tshia.tiggidytaggidy.pipeline.AlignmentService
 import ng.tshia.tiggidytaggidy.pipeline.ManualSync
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.undoFollow
+import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.WrongNames
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
@@ -78,7 +79,12 @@ fun listController(
                 genreMoodOpen = genreMood::offerOpen,
             ),
         builder =
-            ListStateBuilder(memory::recall, takenBack = memory::isTakenBack, folds = processFolds),
+            ListStateBuilder(
+                memory::recall,
+                takenBack = memory::isTakenBack,
+                folds = processFolds,
+                views = BarViews(QualityMemory(database)::deep),
+            ),
         fold = foldStore(app),
         aligning = AlignmentProgress.now,
         scan = scan::run,

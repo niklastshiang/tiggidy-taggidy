@@ -74,6 +74,7 @@ class QueueDatabaseUpgradeTest {
                 "cutoff_hz INTEGER notnull=0 pk=0",
                 "damaged INTEGER notnull=1 pk=0",
                 "unreadable INTEGER notnull=1 pk=0",
+                "unsupported INTEGER notnull=1 pk=0",
             ),
             columns(db, "quality_check"),
         )

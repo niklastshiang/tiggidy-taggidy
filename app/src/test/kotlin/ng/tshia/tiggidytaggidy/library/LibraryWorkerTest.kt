@@ -19,6 +19,7 @@ import ng.tshia.tiggidytaggidy.genremood.Field
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
@@ -535,9 +536,35 @@ class LibraryWorkerTest {
     }
 
     @Test
+    fun aSongToCheckForDamageAndFakeQualityIsWorkLeftForTheCharger() {
+        // SPEC-quality-check 1 and 6: due is "no verdict for the stamp", whatever the bar says.
+        val row = TestRows.complete(1).copy(origin = Origin.BACKLOG)
+        SongIndex(db).put(row)
+        TempoMemory(db).remember(row.uri, row.stamp, Heard.NoTempo)
+        val factory = LibraryWorkerFactory(context)
+        assertTrue(factory.workLeft(db))
+        // Existing songs only while the setting says so, as for the tempo.
+        existingSongsStore(context).workOnExisting = false
+        assertFalse(factory.workLeft(db))
+        existingSongsStore(context).workOnExisting = true
+        // Taken back: the job leaves the song alone, so nothing waits for a charger.
+        PipelineMemory(db).rememberTakingBack(row.uri)
+        assertFalse(factory.workLeft(db))
+        PipelineMemory(db).forget(row.uri)
+        assertTrue(factory.workLeft(db))
+        QualityMemory(db).rememberUnsupported(row.uri, row.stamp)
+        assertFalse(factory.workLeft(db))
+        // An outside change (another stamp) makes it due again.
+        SongIndex(db).put(row.copy(stamp = row.stamp.copy(generationModified = 99)))
+        TempoMemory(db).remember(row.uri, row.stamp.copy(generationModified = 99), Heard.NoTempo)
+        assertTrue(factory.workLeft(db))
+    }
+
+    @Test
     fun aSongToMeasureIsWorkLeftForTheChargerWhileBpmIsWanted() {
         val row = TestRows.complete(1).copy(origin = Origin.BACKLOG)
         SongIndex(db).put(row)
+        QualityMemory(db).rememberUnsupported(row.uri, row.stamp)
         val factory = LibraryWorkerFactory(context)
         assertTrue(factory.workLeft(db))
         existingSongsStore(context).workOnExisting = false
@@ -569,6 +596,7 @@ class LibraryWorkerTest {
         val row = TestRows.complete(1).copy(genre = null)
         SongIndex(db).put(row)
         TempoMemory(db).remember(row.uri, row.stamp, Heard.NoTempo)
+        QualityMemory(db).rememberUnsupported(row.uri, row.stamp)
         GenreMoodMemory(db).remember(row.uri, row.stamp, genre = Field.asked())
         return row
     }

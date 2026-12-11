@@ -52,9 +52,9 @@ the intent's bar.
       with an edge at 16, 19 and 22 kHz). Size: M
 - [x] quality-4 (2026-12-11): `check_audio`: three windows, the spectrogram with `rustfft`, the estimate, the damage count;
       `quality_verdict` with the check (rules 2, 3; the tables at every boundary). Size: M
-- [ ] quality-5: the measurement of success criterion 2 on the PC with the Rust port over the spike's corpus
+- [x] quality-5 (2026-12-11; real lossy 1.01 % red, to the owner): the measurement of success criterion 2 on the PC with the Rust port over the spike's corpus
       and fakes; the thresholds kept or moved (the owner asked only if the bar is missed). Size: S
-- [ ] pipeline-25: the check in the job at the charger, new songs first, then the existing ones; the memory
+- [x] pipeline-25 (2026-12-11): the check in the job at the charger, new songs first, then the existing ones; the memory
       moved along every write path, the trigger test (rules 1, 5, 6). Size: M
 - [ ] app-shell-65: the light and its line in the list and the song view; "not checked yet" and "cannot be
       checked for this format"; the licences screen names Mornye. Drawn for the owner first. Size: M
