@@ -322,3 +322,14 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   it replace the hashes the files name in the same session; say to the owner that commit messages
   keep the old ones.
 - **Became a rule:** not yet.
+
+## Tests that run side by side write nothing another test reads
+
+- **Seen:** 2026-12-11, CI red on `main` at c5cd379 (`genre_mood_hear`: "No graph was found in the protobuf"),
+  the release commit of release 5; the same code was green on its branch before
+- **What happened:** the tests of one binary run as threads of one process, and its helper wrote every stand-in
+  model under a fixed name into one directory per process. One test truncated `effnet.onnx` while another
+  loaded it. 30 runs on the PC did not show it; the CI report did.
+- **Next time:** a test's files are its own (named by the test) or written in one step (a staged file renamed
+  onto the path). A red run is read in its report before it is run again (CLAUDE.md, "Background work in tests").
+- **Became a rule:** not yet.
