@@ -473,7 +473,7 @@ built in.
       which finds nothing due; only noise in the log. (3) A song taken back logs "failed before" (the memory reads
       it as failed on purpose, `PipelineMemory.kt:216`); the wording only. Open here: "after some nights" and
       Symfonium.
-- [x] The owner's sample: of 30 songs picked at random the main genre right for at least 25. *2026-12-11: 28 of 30
+- [x] The owner's sample: of 30 songs picked at random the main genre right for at least 25. *2026-12-11: 28 of 30, the rest "passt grob"
       (owner). The 30 drawn with `random.Random(30)` from the 299 songs of the real-files run above, not from the
       phone (there the app had chosen a genre for only 10 songs; the rest kept their own). Wrong: Sickick "Kill Me
       Slowly" as Contemporary R&B, and Kollegah "Kuck auf die Goldkette 2007" as Grime (owner: rather German
