@@ -14,8 +14,8 @@ import org.robolectric.RuntimeEnvironment
 
 /**
  * The covers the swipe found are counted in the room the settings show for the undo data
- * (SPEC-cover 13, from release 6 on). The spec says nothing of "Delete undo data" clearing them, so
- * it does not.
+ * (SPEC-cover 13, from release 6 on), and "Delete undo data" deletes them too (owner, 2026-12-11),
+ * so the room counted is the room freed. Forgetting one song leaves them.
  */
 @RunWith(RobolectricTestRunner::class)
 class UndoCoversFoundTest {
@@ -42,11 +42,37 @@ class UndoCoversFoundTest {
     }
 
     @Test
-    fun deleteUndoDataAndForgettingASongLeaveTheCoversFound() {
+    fun forgettingASongLeavesTheCoversFound() {
         val store = undoStore(context)
         found.remember(uri, stamp, listOf(front(5)))
         store.forget(uri)
-        store.clear()
         assertEquals(1, found.recall(uri, stamp).size)
+    }
+
+    @Test
+    fun deleteUndoDataDeletesTheCoversFoundWithTheirFilesAndRowsAndTheRoomDrops() {
+        val store = undoStore(context)
+        val folder = File(context.filesDir, "covers/found")
+        val other = Uri.parse("content://media/external/audio/media/2")
+        found.remember(uri, stamp, listOf(front(5), front(7)))
+        found.remember(other, stamp, listOf(front(3)))
+        val bytes = store.bytes()
+        assertEquals(true, bytes >= 15)
+        store.clear()
+        assertEquals(bytes - 15, store.bytes())
+        assertEquals(0, folder.listFiles()?.size ?: 0)
+        assertEquals(emptyList<Kept>(), found.open(uri, stamp))
+        assertEquals(emptyList<Kept>(), found.open(other, stamp))
+    }
+
+    @Test
+    fun deletingTheUndoDataWritesNothingToTheSongFile() {
+        val song = File(context.filesDir, "song.mp3").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+        song.setLastModified(1_000_000)
+        found.remember(uri, stamp, listOf(front(5)))
+        undoStore(context).clear()
+        assertEquals(listOf<Byte>(1, 2, 3), song.readBytes().toList())
+        assertEquals(1_000_000L, song.lastModified())
+        song.delete()
     }
 }

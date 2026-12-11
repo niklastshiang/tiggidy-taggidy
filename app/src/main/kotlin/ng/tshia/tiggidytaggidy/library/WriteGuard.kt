@@ -618,17 +618,20 @@ fun writeGuard(context: Context): WriteGuard {
 
 /**
  * The real undo store: parts in `filesDir/undo/`, steps in the queue database; the covers the swipe
- * found (`filesDir/covers/found/`) are counted in its room (SPEC-cover 13), not deleted with it.
+ * found (`filesDir/covers/found/`) are counted in its room and deleted with "Delete undo data"
+ * (SPEC-cover 13).
  */
 fun undoStore(context: Context): UndoStore {
     val folder = File(context.filesDir, "undo")
     val database = QueueDatabase.shared(context)
+    val found = CoversFound(database, File(context.filesDir, "covers/found"))
     return UndoStore(
         UndoParts(folder) { allocatableBytes(context, folder) },
         UndoSteps(database),
         CountsToo(
             BeforeCovers(File(context.filesDir, "covers/before")),
-            CoversFound(database, File(context.filesDir, "covers/found"))::bytes,
+            found::bytes,
+            found::deleteAll,
         ),
     )
 }

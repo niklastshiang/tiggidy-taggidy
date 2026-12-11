@@ -121,6 +121,13 @@ class CoversFound(
             removeUnnamedFiles()
         }
 
+    /** Forgets every cover of every song: all rows and all pictures ("Delete undo data"). */
+    fun deleteAll() =
+        synchronized(LOCK) {
+            db.writableDatabase.delete(TABLE, null, null)
+            removeUnnamedFiles()
+        }
+
     /** The room the pictures take, in bytes. */
     fun bytes(): Long = folder.listFiles()?.sumOf { it.length() } ?: 0L
 

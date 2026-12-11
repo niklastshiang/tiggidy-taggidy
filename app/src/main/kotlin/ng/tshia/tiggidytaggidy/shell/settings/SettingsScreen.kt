@@ -196,7 +196,7 @@ fun SettingsScreen(
         Section(R.string.settings_undo_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
         Card {
             Text(
-                if (state.undoSteps == 0) {
+                if (state.undoSteps == 0 && state.undoBytes == 0L) {
                     stringResource(R.string.settings_undo_none)
                 } else {
                     stringResource(
@@ -209,7 +209,7 @@ fun SettingsScreen(
                 fontSize = 16.sp,
                 lineHeight = 22.sp,
             )
-            if (state.undoSteps > 0) {
+            if (state.undoSteps > 0 || state.undoBytes > 0) {
                 TextButton(
                     onClick = { deletingUndo = true },
                     Modifier.align(Alignment.End).padding(end = 8.dp).heightIn(min = 48.dp),

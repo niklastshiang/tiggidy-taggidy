@@ -573,7 +573,7 @@
     <string name="settings_undo_none">No undo data. Nothing can be taken back.</string>
     <string name="settings_undo_delete">Delete undo data</string>
     <string name="settings_undo_delete_title">Delete the undo data?</string>
-    <string name="settings_undo_delete_text">%1$s are freed. What the app changed so far can no longer be taken back.</string>
+    <string name="settings_undo_delete_text">%1$s are freed. What the app changed so far can no longer be taken back, and the covers found for songs are forgotten.</string>
     <string name="settings_setup_title">Setup</string>
     <string name="settings_requirement_done">Done</string>
     <string name="settings_requirement_battery">Battery</string>

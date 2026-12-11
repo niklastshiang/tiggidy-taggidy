@@ -797,7 +797,7 @@ class SettingsScreenTest {
         compose
             .onNodeWithText(
                 "${size(bytes)} are freed. What the app changed so far can no longer be " +
-                    "taken back.",
+                    "taken back, and the covers found for songs are forgotten.",
             )
             .assertExists()
         compose.onNodeWithText("Cancel").performClick()
@@ -807,6 +807,33 @@ class SettingsScreenTest {
         assertEquals(1, undoDeletes)
         assertEquals(0, deletes)
         compose.onAllNodesWithText("Delete the undo data?").assertCountEquals(0)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
+    fun theGermanUndoDialogSaysTheCoversFoundAreForgottenToo() {
+        show(state().copy(undoSteps = 40, undoBytes = 1_000_000))
+        compose.onNodeWithText("Rückgängig-Daten löschen").performScrollTo().performClick()
+        compose
+            .onNodeWithText(
+                "${size(1_000_000)} werden frei. Was die App bisher geändert hat, lässt sich " +
+                    "dann nicht mehr zurücknehmen, und die für Songs gefundenen Cover werden " +
+                    "vergessen.",
+            )
+            .assertExists()
+    }
+
+    @Test
+    fun coversFoundAloneAreUndoRoomToo() {
+        val bytes = 5_000_000L
+        show(state().copy(undoSteps = 0, undoBytes = bytes))
+        compose
+            .onNodeWithText("The data for taking changes back takes ${size(bytes)}.")
+            .assertExists()
+        compose.onAllNodesWithText("No undo data. Nothing can be taken back.").assertCountEquals(0)
+        compose.onNodeWithText("Delete undo data").performScrollTo().performClick()
+        compose.onNodeWithText("Delete").performClick()
+        assertEquals(1, undoDeletes)
     }
 
     @Test

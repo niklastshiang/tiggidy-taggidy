@@ -566,7 +566,7 @@
     <string name="settings_undo_none">Keine Rückgängig-Daten. Es lässt sich nichts zurücknehmen.</string>
     <string name="settings_undo_delete">Rückgängig-Daten löschen</string>
     <string name="settings_undo_delete_title">Rückgängig-Daten löschen?</string>
-    <string name="settings_undo_delete_text">%1$s werden frei. Was die App bisher geändert hat, lässt sich dann nicht mehr zurücknehmen.</string>
+    <string name="settings_undo_delete_text">%1$s werden frei. Was die App bisher geändert hat, lässt sich dann nicht mehr zurücknehmen, und die für Songs gefundenen Cover werden vergessen.</string>
     <string name="settings_setup_title">Einrichtung</string>
     <string name="settings_requirement_done">Erledigt</string>
     <string name="settings_requirement_battery">Akku</string>

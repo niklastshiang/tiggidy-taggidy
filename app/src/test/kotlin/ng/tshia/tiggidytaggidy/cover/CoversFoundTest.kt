@@ -87,6 +87,22 @@ class CoversFoundTest {
     private fun files() = folder.listFiles()?.size ?: 0
 
     @Test
+    fun deletingAllForgetsEveryCoverOfEverySongWithItsFilesAndRows() {
+        found.remember(uri(1), stamp, listOf(archive(1), earlier(2)))
+        found.add(uri(1), stamp, Kept(Candidate.OwnPicture(byteArrayOf(3))))
+        found.remember(uri(2), stamp, listOf(archive(4)))
+        assertTrue(files() > 0)
+        found.deleteAll()
+        assertEquals(0, files())
+        assertEquals(0L, found.bytes())
+        assertEquals(emptyList<Kept>(), found.open(uri(1), stamp))
+        assertEquals(emptyList<Kept>(), found.open(uri(2), stamp))
+        // The table is empty, not only the songs read: a row would name a file again.
+        found.remember(uri(3), stamp, listOf(archive(5)))
+        assertEquals(1, files())
+    }
+
+    @Test
     fun theCoversComeBackInTheSwipesOrderWithTheirFacts() {
         found.remember(
             uri(1),

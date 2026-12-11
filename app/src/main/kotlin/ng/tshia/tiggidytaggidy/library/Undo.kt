@@ -357,12 +357,22 @@ object NoUndoExtras : SongUndoExtras {
 }
 
 /**
- * [extras] with what is [also] counted in its room: kept with the undo data in the settings' line
- * but not undo data itself, so it is not deleted with it (SPEC-cover 13, from release 6 on).
+ * [extras] with what is [also] counted in its room: kept with the undo data in the settings' line.
+ * Forgetting one song leaves it ([also]'s covers are kept per file, not per step); "Delete undo
+ * data" ([deleteAll]) runs [alsoDeleteAll] too, so the room counted is the room freed (SPEC-cover
+ * 13, from release 6 on; owner, 2026-12-11).
  */
-class CountsToo(private val extras: SongUndoExtras, private val also: () -> Long) :
-    SongUndoExtras by extras {
+class CountsToo(
+    private val extras: SongUndoExtras,
+    private val also: () -> Long,
+    private val alsoDeleteAll: () -> Unit,
+) : SongUndoExtras by extras {
     override fun bytes(): Long = extras.bytes() + also()
+
+    override fun deleteAll() {
+        extras.deleteAll()
+        alsoDeleteAll()
+    }
 }
 
 class UndoStore(
