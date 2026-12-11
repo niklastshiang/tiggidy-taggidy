@@ -2636,7 +2636,13 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 - [ ] **Release 6: the app icon** (owner, 2026-12-10: "todo für nächsten Release: App Icon"). The launcher
       icon is still the placeholder of the first day (README, "Known in release 4"; its seed colour `#5B4AB8`
       is the theme's). Drawn for the owner first, as every screen; adaptive and monochrome (themed) icon,
-      light and dark; the README's icon and the badges follow.
+      light and dark; the README's icon and the badges follow. First four drafts (label, synced lines, TT
+      monogram, note with spark) not liked (owner, 2026-12-11): new ones after Material 3 Expressive and
+      Android's adaptive-icon rules.
+
+- [ ] **Release 6 is the first public release** (owner, 2026-12-11: "dann machen wir ab Release 6
+      öffentlich"; Claude's recommendation: every part of the intent's bar is there after release 6). The
+      F-Droid question below is asked now, beside release 6, without waiting for its answer.
 
 - [ ] The dots under the cover (owner, 2026-12-08: "Unter dem Cover steht rechts unten ein langer Balken und
       zwei Punkte"). Two things to look into: whether the last dot, the end with "Picture from file" and
@@ -2701,7 +2707,7 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 - [ ] `lofty`'s `SYLT` support and the fingerprint library (Chromaprint or `rusty-chromaprint`)
       are checked when those features are specified (ADR 0002).
 - [ ] F-Droid: ask early (forum or draft merge request) whether the prebuilt ONNX Runtime passes
-      (ADR 0001, ADR 0002).
+      (ADR 0001, ADR 0002). Now, beside release 6 (owner, 2026-12-11); F-Droid's rules read on the day.
 - [x] Done 2026-11-29 with the phone at the PC: spike app uninstalled; `Download/tiggidy-spike-{1,3,4,5}.mp3`,
       the two `.lrc` and `Music/TiggidySpike/` removed, the media index rescanned. Clean-up of the spike library-1 on the phone, when the owner hands it over (owner,
       2026-11-29: "Aufräumen nachher"): `adb uninstall ng.tshia.tiggidytaggidy.spike.backgroundwrite`
