@@ -428,7 +428,10 @@ built in.
       Built on 2026-12-10 by a subagent, the diff read by Claude, with the in-app half of app-shell-62 (the licences
       screen). "Decided" is kept once per group in the models' preferences: consent, "Not now" or Skip; Delete
       leaves it. Not as drawn: the consent is a dialog, not a sheet (the sheet is experimental); "five moods" is now
-      "EffNet and the mood model"; Download buttons on the rows. Not yet seen on the phone or the emulator.
+      "EffNet and the mood model"; Download buttons on the rows. Seen on the Pixel 6 on 2026-12-11 (the notice,
+      the group, the licence line). Changed the same day (owner, "bitte die Auffälligkeit mit dem Laden ändern"):
+      the German bar lines said "beim Laden" (while charging) beside the download button "Laden"; Subgenre, Mood
+      and BPM now say "am Ladekabel", as the LRCLIB check's line does. The drawing follows; English unchanged.
 - [x] app-shell-62: README and the app's licences: the models, their authors and their licences. Size: S
       2026-12-10: the README by Claude (what the app writes, the setup, the downloads, the models with authors and
       licences, what leaves the phone); the licences screen with app-shell-61. The mood head's own paper is not named:

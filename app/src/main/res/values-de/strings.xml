@@ -488,9 +488,9 @@
     <string name="settings_sub_fills">Die App ergänzt es, wenn es fehlt</string>
     <string name="settings_sub_year">Die App ergänzt es, wenn es fehlt: das Jahr des Albums</string>
     <string name="settings_sub_cover">Quadratisch, %1$d px oder mehr · die App sucht, ersetzt und verkleinert es</string>
-    <string name="settings_sub_subgenre">Von MusicBrainz, sonst beim Laden gehört</string>
-    <string name="settings_sub_bpm">Beim Laden gemessen, wenn sie fehlt</string>
-    <string name="settings_sub_mood">Beim Laden gehört, wenn sie fehlt</string>
+    <string name="settings_sub_subgenre">Von MusicBrainz, sonst am Ladekabel gehört</string>
+    <string name="settings_sub_bpm">Am Ladekabel gemessen, wenn sie fehlt</string>
+    <string name="settings_sub_mood">Am Ladekabel gehört, wenn sie fehlt</string>
     <string name="settings_sub_lyrics">Wird gesucht oder auf dem Handy synchronisiert</string>
     <string name="settings_sub_quality">Niedrige Qualität erfüllt die Messlatte nicht</string>
     <string name="settings_cover_title">Cover-Qualität</string>

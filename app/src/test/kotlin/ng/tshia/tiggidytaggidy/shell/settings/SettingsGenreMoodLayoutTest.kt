@@ -107,8 +107,8 @@ class SettingsGenreMoodLayoutTest {
             "Frei für nicht-kommerzielle Nutzung: CC BY-NC-ND 4.0 und CC BY-NC-SA 4.0, " +
                 "Music Technology Group, Barcelona.",
         )
-        compose.onNodeWithText("Von MusicBrainz, sonst beim Laden gehört").performScrollTo()
-        assertWhole("Von MusicBrainz, sonst beim Laden gehört")
+        compose.onNodeWithText("Von MusicBrainz, sonst am Ladekabel gehört").performScrollTo()
+        assertWhole("Von MusicBrainz, sonst am Ladekabel gehört")
         val licence =
             compose.onNodeWithText("Frei für nicht-kommerzielle Nutzung", substring = true)
         val delete = compose.onNodeWithText("Modelle löschen")

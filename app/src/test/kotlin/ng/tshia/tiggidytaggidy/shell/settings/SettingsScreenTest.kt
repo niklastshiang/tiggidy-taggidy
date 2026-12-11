@@ -186,9 +186,9 @@ class SettingsScreenTest {
     @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
     fun theSubLinesOfSubgenreMoodAndBpmSayWhatTheAppFillsInGerman() {
         show(state())
-        compose.onNodeWithText("Von MusicBrainz, sonst beim Laden gehört").assertExists()
-        compose.onNodeWithText("Beim Laden gehört, wenn sie fehlt").assertExists()
-        compose.onNodeWithText("Beim Laden gemessen, wenn sie fehlt").assertExists()
+        compose.onNodeWithText("Von MusicBrainz, sonst am Ladekabel gehört").assertExists()
+        compose.onNodeWithText("Am Ladekabel gehört, wenn sie fehlt").assertExists()
+        compose.onNodeWithText("Am Ladekabel gemessen, wenn sie fehlt").assertExists()
         compose.onNodeWithText("Die App, ihre Bibliotheken und die Modelle").assertExists()
     }
 
