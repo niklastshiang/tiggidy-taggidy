@@ -48,7 +48,7 @@ the intent's bar.
       the covers are there, nothing was written.
 
 ### Phase 3: the quality check (SPEC-quality-check)
-- [ ] quality-3: the port of Mornye's `estimate_spectral_cutoff` with its tests (Mornye's cases, built spectra
+- [x] quality-3 (2026-12-11): the port of Mornye's `estimate_spectral_cutoff` with its tests (Mornye's cases, built spectra
       with an edge at 16, 19 and 22 kHz). Size: M
 - [ ] quality-4: `check_audio`: three windows, the spectrogram with `rustfft`, the estimate, the damage count;
       `quality_verdict` with the check (rules 2, 3; the tables at every boundary). Size: M

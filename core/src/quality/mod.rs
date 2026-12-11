@@ -1,6 +1,8 @@
 //! The V1 part of `quality` (SPEC-quality): one traffic light per song from the file's facts
 //! against fixed thresholds. Damage and upscaled transcodes are the later part.
 
+pub mod cutoff;
+
 use crate::tags::{Codec, FileFacts};
 
 /// How the song's file looks.
