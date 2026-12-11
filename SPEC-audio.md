@@ -62,6 +62,17 @@ cut short would agree with.
   in its timestamps included: how long a packet is says only the file, and a few damaged bytes could
   ask for gigabytes (2026-12-08, review of release 4). A file with no decodable
   packet → `Empty`.
+  *Amended 2026-12-11 (owner, "ja", after the phone check of release 5):* every error the decoder
+  gives for one packet counts as a damaged packet, `Unsupported` included: Symphonia's AAC decoder
+  reports a corrupt frame as "program config" or "coupling channel element" not supported, and the
+  loop used to end there and return the 0.07 s read so far as the whole song (a real M4A of 266 s;
+  the mood said "too short", tempo and alignment got 0.07 s without an error). A file in which more
+  than half of the packets fail is damaged as a whole → `Unreadable`, so that no part of the app
+  takes a song of mostly silence for the song. An `Unsupported` codec found when the file is opened
+  (Opus) stays `Unsupported`. Only packets that reach the decoder count: holes in the timestamps stay
+  under the 60 s limit above and are not part of the share (Claude's choice, 2026-12-11). Where only
+  the head is read (the fingerprint's first seconds) the share is that of the head, so a song whose
+  head is mostly damaged is not fingerprinted.
 - **Timing:** gapless trimming (encoder delay and padding) is applied where Symphonia supports it
   (MP3, FLAC, Vorbis). For AAC it does not, so the output starts with the encoder's priming
   (about 2112 samples, ~48 ms at 44.1 kHz); `leading_offset_ms` reports it so `lyrics` can
@@ -116,8 +127,9 @@ core/tests/audio_*.rs        decoding generated files
 1. MP3, FLAC, Ogg Vorbis and AAC (M4A, ADTS) decode to 16 kHz mono and to 44.1 kHz stereo with the
    right length (within one sample period of the source duration).
 2. A known sine keeps its frequency and its start after resampling; mono/stereo conversion is exact.
-3. A damaged packet is skipped and counted, its time filled with silence; an undecodable file
-   gives `Empty`, a broken one `Unreadable`, an unsupported one `Unsupported` — never a panic.
+3. A damaged packet is skipped and counted, its time filled with silence, whatever error the
+   decoder gives for it; an undecodable file gives `Empty`, one with more than half of its packets
+   damaged or a broken one `Unreadable`, an unsupported one `Unsupported` — never a panic.
 4. AAC reports its leading offset.
 5. On the owner's Pixel 6, real songs (MP3, FLAC, M4A) decode; time and peak memory for a
    6-minute song are recorded.

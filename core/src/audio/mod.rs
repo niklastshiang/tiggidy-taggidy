@@ -265,6 +265,9 @@ fn decode_each<R: Read + Seek + Send + Sync + 'static>(
     let mut chunk: Vec<f32> = Vec::new();
     let mut decoded_any = false;
     let mut skipped_packets = 0_u32;
+    // The packets of the track that reached the decoder, and those it could not decode.
+    let mut packets = 0_u64;
+    let mut failed = 0_u64;
     let mut expected_pts: Option<i64> = None;
     let mut gap_left = u64::from(rate) * MAX_GAP_SECONDS;
     // The samples of the first `seconds`; the loop stops once they are read.
@@ -296,12 +299,21 @@ fn decode_each<R: Read + Seek + Send + Sync + 'static>(
             }
         }
         expected_pts = Some(packet.pts.get().saturating_add(block));
+        packets += 1;
         match decoder.decode(&packet) {
             Ok(buffer) if buffer.spec().channels().count() == channels => {
                 buffer.copy_to_vec_interleaved(&mut chunk);
                 decoded_any = true;
             }
-            Ok(_) | Err(Error::DecodeError(_) | Error::IoError(_)) => {
+            // Every error the decoder gives for one packet is a damaged packet: the AAC decoder
+            // answers a corrupt frame with `Unsupported` (SPEC-audio, "Damage").
+            result => {
+                if matches!(result, Err(Error::ResetRequired)) {
+                    // The decoder says it cannot go on as it is: it starts anew and the packet
+                    // counts as damaged, so that the packets after it are still heard.
+                    decoder.reset();
+                }
+                failed += 1;
                 skipped_packets = skipped_packets.saturating_add(1);
                 chunk.clear();
                 // The length is what the file says: it counts as a hole does.
@@ -310,13 +322,18 @@ fn decode_each<R: Read + Seek + Send + Sync + 'static>(
                     push_silence(&mut chunk, packet_frames, channels);
                 }
             }
-            Err(_) => break,
         }
         given += chunk.len();
         sink(&chunk, rate, width);
     }
     if !decoded_any {
         return Err(AudioError::Empty);
+    }
+    // More than half of the packets damaged: what is left is mostly silence, not the song.
+    if failed * 2 > packets {
+        return Err(AudioError::Unreadable(format!(
+            "damaged: {failed} of {packets} packets do not decode"
+        )));
     }
     Ok(Stream {
         rate,

@@ -120,6 +120,13 @@ fn what_does_not_decode_is_not_complete() {
     assert_eq!(of(Vec::new()), Completeness::Incomplete);
 }
 
+#[test]
+fn a_packet_the_decoder_does_not_support_makes_a_file_incomplete() {
+    use support::Packet::{Unsupported, Whole};
+    let kinds = [(1024, Whole), (1024, Unsupported), (1024, Whole)];
+    assert_eq!(of(support::m4a_of_kinds(&kinds)), Completeness::Incomplete);
+}
+
 /// A unique temp file, removed on drop.
 struct Temp(PathBuf);
 

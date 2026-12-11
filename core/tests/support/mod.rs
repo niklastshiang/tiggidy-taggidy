@@ -711,13 +711,48 @@ fn track(table: &[u8]) -> Vec<u8> {
     mp4_box(*b"trak", &cat(&[&track_header(), &media]))
 }
 
+/// What an M4A packet of `m4a_of_packets` is made of.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Packet {
+    /// A silent AAC frame of 1024 samples.
+    Whole,
+    /// Three zero bytes: the decoder answers `IoError` ("unexpected end of bitstream").
+    Damaged,
+    /// A raw data block that starts with the element id 5, a program config element: Symphonia's AAC
+    /// decoder answers `Unsupported("aac: program config")`, as it did for a real corrupt file.
+    Unsupported,
+}
+
 /// An M4A of one packet per entry of `packets`, each given by the frames it claims to last and
 /// whether it can be decoded: a silent one of 1024 frames, or a damaged one of three zero bytes.
 #[must_use]
 pub fn m4a_of_packets(packets: &[(u32, bool)]) -> Vec<u8> {
+    let kinds: Vec<(u32, Packet)> = packets
+        .iter()
+        .map(|&(frames, whole)| {
+            (
+                frames,
+                if whole {
+                    Packet::Whole
+                } else {
+                    Packet::Damaged
+                },
+            )
+        })
+        .collect();
+    m4a_of_kinds(&kinds)
+}
+
+/// Like [`m4a_of_packets`], with a kind of packet for each entry.
+#[must_use]
+pub fn m4a_of_kinds(packets: &[(u32, Packet)]) -> Vec<u8> {
     let adts = aac();
     let silent = &adts[7..adts.len() / 44];
-    let bytes = |whole: bool| if whole { silent } else { &[0; 3][..] };
+    let bytes = |kind: Packet| match kind {
+        Packet::Whole => silent,
+        Packet::Damaged => &[0; 3][..],
+        Packet::Unsupported => &[0xA0, 0, 0, 0][..],
+    };
     let table = |kind, entries: u32, values: &[u32]| {
         let values: Vec<u8> = values.iter().flat_map(|v| v.to_be_bytes()).collect();
         full_box(kind, 0, &cat(&[&entries.to_be_bytes(), &values]))
@@ -731,7 +766,7 @@ pub fn m4a_of_packets(packets: &[(u32, bool)]) -> Vec<u8> {
         .chain(
             packets
                 .iter()
-                .map(|&(_, whole)| u32::try_from(bytes(whole).len()).expect("small packets")),
+                .map(|&(_, kind)| u32::try_from(bytes(kind).len()).expect("small packets")),
         )
         .collect();
     let ftyp = mp4_box(
@@ -740,7 +775,7 @@ pub fn m4a_of_packets(packets: &[(u32, bool)]) -> Vec<u8> {
     );
     let audio: Vec<u8> = packets
         .iter()
-        .flat_map(|&(_, whole)| bytes(whole))
+        .flat_map(|&(_, kind)| bytes(kind))
         .copied()
         .collect();
     let start = u32::try_from(ftyp.len() + 8).expect("at the front");
@@ -848,6 +883,7 @@ fn every_builder_builds_a_file() {
         speex(),
         mp4(),
         m4a_of_packets(&[(1024, true), (1024, false)]),
+        m4a_of_kinds(&[(1024, Packet::Unsupported)]),
         mp4_with_ilst(Some(&[ilst_item(
             *b"----",
             &[

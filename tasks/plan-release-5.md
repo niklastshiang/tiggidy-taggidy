@@ -455,8 +455,11 @@ built in.
       Found: (1) **a damaged AAC file reads as "too short"** (`Music/Telegram/apashe_&_cherry_lena_-_take_off.m4a`,
       266 s, ffmpeg reports 8,397 errors): `decode_each` (`core/src/audio/mod.rs:313`) ends at the first
       `Unsupported` from the AAC decoder and returns `Ok` with 0.07 s, so the mood says `TooShort` instead of
-      damaged (rule 12), and the tempo and the alignment get the same 0.07 s without an error. Not mended yet:
-      for the owner. (2) Every write of the service starts a short library run (MediaStore's notice, about 1.5 s),
+      damaged (rule 12), and the tempo and the alignment get the same 0.07 s without an error. *Mended the same
+      day (owner, "ja"): SPEC-audio "Damage" amended, every packet error counts as damage and more than half
+      damaged makes the file `Unreadable`; the file now gives "damaged: 9566 of 11458 packets do not decode".
+      Reviewed by a second subagent; the reset after `ResetRequired` is reached by no decoder in use, so
+      untested.* (2) Every write of the service starts a short library run (MediaStore's notice, about 1.5 s),
       which finds nothing due; only noise in the log. (3) A song taken back logs "failed before" (the memory reads
       it as failed on purpose, `PipelineMemory.kt:216`); the wording only. Open here: "after some nights" and
       Symfonium.
