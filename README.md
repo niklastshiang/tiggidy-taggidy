@@ -303,13 +303,15 @@ LICENSE file and MAEST's page name them, read on 2026-12-09.
 
 **Next**
 
-- [ ] Subgenre and mood from models on the phone
 - [ ] Warnings for damaged files and upscaled transcodes
 - [ ] Opus: timing on the phone, recognition by sound and the BPM
 - [ ] F-Droid
 
 **Done**
 
+- [x] **Release 5:** subgenre and mood, from MusicBrainz or heard on the phone at the charger; cleaner titles
+  and artists, and a question when a name seems wrong; lyrics lines without a time kept; damaged files named
+  as such
 - [x] **Release 4:** the tempo; a search, A to Z and weeks that fold for long lists; lyrics without
   credits and adverts; the explicit mark; a cover for more songs; the progress of the model download
 - [x] **Release 3:** covers and the basic tags, recognition by sound with an AcoustID key of your own, a

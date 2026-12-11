@@ -33,7 +33,8 @@ on 2026-11-28.
 
 All from Hugging Face `Mes51/potlyrics-align` at commit `c30e0817def29f3689809105a268ead3450a17d9`
 (read 2026-11-29), URLs `https://huggingface.co/Mes51/potlyrics-align/resolve/<commit>/<file>`,
-public, no token. Total about 441 MB.
+public, no token. Total about 441 MB. Since release 5 the files of SPEC-genre-mood are a second group with its own
+source, consent and "Delete" (models-6, `ModelGroup`); this spec describes the lyrics' group.
 
 ### What it provides
 

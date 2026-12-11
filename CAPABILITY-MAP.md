@@ -8,7 +8,7 @@ index of what exists.
 |---|---|---|---|
 | `audio` | Decode a song (Symphonia; Opus through MediaCodec or libopus after a spike) and resample to 16 kHz mono, or 44.1 kHz stereo for the separation | — | V1 |
 | `tags` | Read and write tags (lofty), `SYLT` in MP3 and the `.lrc` text; decide whether a song meets the bar | — | V1 |
-| `models` | Load ONNX Runtime; download the model files after the user's consent from a pinned source (a conversion on Hugging Face at a fixed commit, SPEC-models decision 1: the original authors publish no ONNX files), check them against pinned SHA-256 sums, store them | — | V1 |
+| `models` | Load ONNX Runtime; download the model files after the user's consent from a pinned source (the lyrics' models: a conversion on Hugging Face at a fixed commit, SPEC-models decision 1: the original authors publish no ONNX files; since release 5 the genre and mood models: a release of the owner's model repository on GitHub, SPEC-genre-mood decision 1), check them against pinned SHA-256 sums, store them | — | V1 |
 | `library` *(Kotlin)* | Notice new songs in the media index (`Music/`, `Download/`); the permissions from ADR 0007; the background job; open songs for reading; write tags and `.lrc` files back | — | V1 |
 | `lyrics` | Fetch lyrics from LRCLIB; align plain lyrics with MMS on the mix and on the vocals Demucs separates, on every song (assumption 2 as amended); a confidence per line | `audio`, `models` | V1 |
 | `pipeline` | Per song, decide what is missing, run the modules in order, write the result, remember what was done | `tags`, `lyrics`, `library`, `identify`, `cover`, `tempo` | V1 |

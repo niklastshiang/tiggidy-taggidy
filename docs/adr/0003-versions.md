@@ -137,6 +137,13 @@ CI, for the scaffold:
   (outside Kotlin 2.5.0's range), `onnxruntime-android` 1.32.0 (no `ort` after rc.15),
   `graphics-shapes` 1.1.0. Everything else is the newest stable release. No open security alert in the
   repository, `cargo deny` green.
+- **2026-12-11, before release 5** (crates.io, Google Maven, Maven Central, services.gradle.org, the Rust release
+  channel, Adoptium and the actions' GitHub releases read that day, by a Sonnet subagent). Nothing taken (owner:
+  hold for the release, then perhaps move up). Held: Gradle 9.9.4 and AGP 9.5.3 (outside Kotlin 2.5.0's range;
+  9.8.2 would be inside), `onnxruntime-android` and the host's ONNX Runtime 1.32.0 (no `ort` after rc.15),
+  `graphics-shapes` 1.1.0, and `rubato` 5.1.1 (2026-12-10, a patch; its changelog not reachable that day, and a
+  change of the resampler moves what the models hear). Everything else is the newest stable release. No open
+  Dependabot alert; the code-scanning alerts were not readable with the token's scopes.
 
 ## Consequences
 

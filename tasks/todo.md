@@ -2625,6 +2625,10 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 
 ## For later (owner)
 
+- [ ] **After release 5: versions perhaps moved up** (owner, 2026-12-11: "danach ggf umsteigen"): Gradle 9.8.2 (inside
+      Kotlin 2.5.0's range), `rubato` 5.1.1, ONNX Runtime 1.32.0 once `ort` has a release for it; each its own
+      commit with the checks over real files where it touches the audio (ADR 0003, 2026-12-11).
+
 - [ ] **Release 5 on the phone after some nights** (skipped for release 5, owner, 2026-12-11): no song in scope
       without genre and mood but those of SPEC-genre-mood 12, counted; both seen in Symfonium.
 

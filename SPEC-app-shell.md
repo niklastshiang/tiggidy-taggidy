@@ -42,7 +42,8 @@ decision 1); 7. the consent to the model download, with its size (441 MB) and "o
 limit (usually Wi-Fi)" (SPEC-models; owner, 2026-12-03: the job asks for an unmetered network,
 which leaves out a metered Wi-Fi and would take unmetered mobile data, so the texts say that and
 no longer "Wi-Fi only"; the button reads "Download", the waiting state "Waiting for a network
-without a data limit").
+without a data limit"); 8. since release 5, the consent to the genre and mood models, with their size and
+their own licences (SPEC-genre-mood 10, `SetupStep.GENRE_MOOD_MODELS`).
 
 - A step can be skipped. A skipped or later revoked requirement shows as a notice at the top of
   the list, with the button that fixes it; nothing blocks the list.
@@ -92,7 +93,7 @@ The search, "By time / A–Z", the bar of letters and the weeks that fold are in
   from the bar), so the user knows what "Start" will and will not do (owner, 2026-12-02).
 - **A row:** title (else the file name), artist, a small cover (decision 9), and one mark per item
   of the bar: met, missing, or missing and greyed when no module of this version can fill it yet
-  (since release 4: subgenre, mood and quality). The row's lyrics state also shows "waiting for alignment", "nothing
+  (since release 4: subgenre, mood and quality; since release 5 only quality, `fillable_items`). The row's lyrics state also shows "waiting for alignment", "nothing
   found (asked again on <date>)" and "failed".
 - **What the marks mean** (owner, 2026-12-02: the strip is not self-explaining): a tap on a
   row's strip and its line opens a sheet with every chosen item of the bar and its state for
@@ -161,7 +162,9 @@ The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPE
   Cancel; "Delete" in the error colour, as the button that opens the dialog: owner, 2026-12-03) and then deletes all of them and takes the consent back, so the rows read "Not
   downloaded" with "Download" and nothing is followed or fetched until the user asks again
   (owner, 2026-12-03)
-  (owner, 2026-12-02: one button, since the alignment needs both).
+  (owner, 2026-12-02: one button, since the alignment needs both). Since release 5 a second section, "Genre and
+  mood models", with the same rows, its own consent (size, source, licences) and its own "Delete"; deleting one
+  group leaves the other's files and consent (SPEC-genre-mood 10, models-6).
 - **Setup:** the list of requirements with their state, to fix one later.
 - **About: Licences** (owner, 2026-12-07, drawn in `docs/drawings/release3/licences/`): the last
   section has one row, "Licences" ("The app, its libraries and the lyrics models"), which opens a

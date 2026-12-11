@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: cd2e08d (2026-12-08; before that 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
+Read through: 6fc1627 (2026-12-11; before that cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -207,7 +207,10 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Seen:** 2026-12-04, 7b89079 (one unnamed test of 1274 failed in CI and passed in the next
   run); and again 2026-12-05, CI red at 817ab10 (`CoverFlightTest` with
   `UncaughtExceptionsBeforeTest`, an exception left behind by an earlier test); and again
-  2026-12-08, CI red at c7ac7d0 (`ListWiringTest` left the list's first build running, 95b3ea6)
+  2026-12-08, CI red at c7ac7d0 (`ListWiringTest` left the list's first build running, 95b3ea6);
+  and again 2026-12-10, after the rule, CI red at 0c33773 (`ModelDownloadWorkerTest` read what
+  two WorkManager jobs had been given before the second was built, 5171d45: WorkManager runs a
+  worker on its own executor, whatever the test sets; 22 of 100 runs failed)
 - **What happened:** the second time the cause was found in a test report kept locally:
   `AlignmentServiceTest` started alignment loops and ended without joining them, so a loop
   threw into whatever test ran next (6552538). The first failure left no report, so its cause
@@ -292,4 +295,30 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Seen:** 2026-12-08 (no commit: checksums to compare the songs were taken over all of `Download/`, so
   the names of the owner's private files were listed in the session)
 - **Next time:** name the folder the test wrote to; for "nothing else changed", only the music files.
+- **Became a rule:** not yet.
+
+## A decoder's errors are listed from the decoder, not from the files the tests build
+
+- **Seen:** 2026-12-11, e750e28 (found on the phone during release 5's last checkpoint)
+- **What happened:** SPEC-audio's "Damage" named the errors the tests' damaged files gave, and the
+  decode loop ended at any other error as if the file had ended. A real damaged AAC file from a
+  messenger gave `Unsupported("aac: program config")` after 0.07 s, so the song read as too short
+  to hear, and tempo and alignment got the same 0.07 s without an error. The release 4 check over
+  real files did not see it: it compared tags and the audio's bytes, not what the decoder made of them.
+- **Next time:** a loop over a library's results lists every error the library can return (from its
+  source or docs) and says for each whether it ends the loop or counts as damage; the check over
+  real files also decodes each file once and reports the share that did not decode.
+- **Became a rule:** not yet.
+
+## A rewrite of the history rewrites the hashes the files name
+
+- **Seen:** 2026-12-11, 6fc1627 (the address rewrite before the repository went public)
+- **What happened:** the rewrite was checked for equal trees on every branch and tag, and for the old
+  address gone, but not for what the files say about the history: 99 hashes named in the plans, the
+  task list, the lessons, two ADRs and two test comments pointed nowhere afterwards. It was found
+  only when the lessons' "read through" commit did not resolve. They were mapped back by tree, dates
+  and subject; the commit messages still name the old hashes.
+- **Next time:** before a history rewrite, keep the old-to-new map (fast-import's marks), and after
+  it replace the hashes the files name in the same session; say to the owner that commit messages
+  keep the old ones.
 - **Became a rule:** not yet.
