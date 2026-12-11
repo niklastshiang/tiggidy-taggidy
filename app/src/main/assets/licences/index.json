@@ -778,7 +778,7 @@
   },
   {
    "name": "serde",
-   "version": "1.0.229",
+   "version": "1.0.230",
    "licence": "MIT",
    "url": "https://github.com/serde-rs/serde",
    "texts": [
@@ -787,7 +787,7 @@
   },
   {
    "name": "serde_core",
-   "version": "1.0.229",
+   "version": "1.0.230",
    "licence": "MIT",
    "url": "https://github.com/serde-rs/serde",
    "texts": [
