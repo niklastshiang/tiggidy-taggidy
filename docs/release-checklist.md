@@ -64,8 +64,9 @@ that matters adds a line under "Tried by hand".
 
 ## The tag
 
-- [ ] The release commit; the tag is the release number and equals `versionName`.
-- [ ] The APK attached to the GitHub release; the release notes say what is new and what is known
+- [ ] The release commit; the tag is `v` and the release number (`v6`), the number equals `versionName`.
+- [ ] The APK attached to the GitHub release, titled `Release <n>: <catcher>`; the release notes say what is new and what is known
       not to work.
+- [ ] The release is announced in the Telegram channel by `announce.yml`; check that its run is green.
 - [ ] Obtainium finds the release and installs it (first public release: after the repository is
       public, ADR 0005).
