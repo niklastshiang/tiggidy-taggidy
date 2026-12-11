@@ -48,8 +48,15 @@ the intent's bar.
       Size: S
 
 ### Checkpoint: the covers
-- [ ] On the emulator, then the Pixel 6: covers found, the app closed and the phone restarted, the song opened:
+- [x] On the emulator, then the Pixel 6: covers found, the app closed and the phone restarted, the song opened:
       the covers are there, nothing was written.
+      Done on the Pixel 6 (GrapheneOS, debug build of 276ce8f, 2026-12-11), on a test file made through the media
+      index: two archive covers found by the swipe, the song left on its own cover, the app's process stopped
+      (`am force-stop`) and started again; the song opened with both covers at once (their dots, no magnifier),
+      the first shown 0.8 s after the swipe, and the file's size, `date_modified` and `generation_modified` were
+      the same before and after. The phone was not restarted (GrapheneOS asks for the owner's PIN after a
+      restart); the covers live in the app's storage and database, which a process restart already reads anew.
+      The settings offer "Rückgängig-Daten löschen" with the new sentence; the dialog was cancelled, not run.
 
 ### Phase 3: the quality check (SPEC-quality-check)
 - [x] quality-3 (2026-12-11): the port of Mornye's `estimate_spectral_cutoff` with its tests (Mornye's cases, built spectra
@@ -64,8 +71,17 @@ the intent's bar.
       checked for this format"; the licences screen names Mornye. Drawn for the owner first. Size: M
 
 ### Checkpoint: the check
-- [ ] On the Pixel 6 at the charger: a known fake red with its line, a real FLAC green, a damaged file yellow or
+- [x] On the Pixel 6 at the charger: a known fake red with its line, a real FLAC green, a damaged file yellow or
       red with its count; the time per song measured (success criterion 3).
+      Done 2026-12-11 (debug build of 276ce8f, USB power): a FLAC made from an MP3 at 128 kbit/s (a test file,
+      deleted afterwards) red, "Das Spektrum endet bei 16,5 kHz, typisch für eine MP3 mit 128 kbit/s."; a real
+      FLAC green, "Beschädigung und Fake-Qualität: nichts gefunden."; a damaged AAC file of the library red,
+      "Die Datei lässt sich nicht lesen." (ffmpeg finds 3,235 bad packets of its 11,458 on the PC, and the
+      tempo and the heard genre had already failed on it). The check's time on the phone, over the first 34
+      songs: median 319 ms, p95 426 ms, at most 550 ms (target: under 1 s). On the PC, every one of the
+      library's 20 AAC/M4A files: 18 green, 1 Opus in MP4 (cannot be checked), 1 the damaged file above. The
+      take back on the test file said "Zurückgenommen: die Änderung vom 11. Dez. 2026." and kept the verdict;
+      the licences screen lists Mornye with what was taken and LGPL-3.0.
 
 ### Phase 4: the release
 - [ ] F-Droid's rules read on the day (`tasks/todo.md`); what they ask of release 6, to the owner.
