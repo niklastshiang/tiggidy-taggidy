@@ -275,6 +275,11 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     owner's swipe (the first loads it) and pick, and the file's change from outside; opening the song writes
     nothing, and leaving it writes only as rule 13 says (a test: opened again and left on the file's cover,
     nothing is written). Task app-shell-63.
+    The cover the file had before a write by leaving is a page of its own among the covers, "Earlier in the
+    file" ("Früher in der Datei") (built in app-shell-63; owner, 2026-12-11: it stays). "Delete undo data" in
+    the settings deletes the covers found too (owner, 2026-12-11), so the room the settings count is the room
+    the button frees; a picture the owner picked from a file and an earlier cover go with them, and a song
+    opened afterwards loads its covers again on the first swipe. Task app-shell-66.
 14. When the archive cannot be reached (no network, or its server does not answer) its candidates
     are missing and a line says so, without naming the network: with Wi-Fi on that was wrong (seen on
     the Pixel, 2026-12-08). The two buttons work. A song `identify` did not recognise has no archive candidates; the line says that.
@@ -292,7 +297,7 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
   of that song written (lyrics found by LRCLIB included: they are asked for again in the next
   run, so the song still gets one write, rule 8) (pipeline-15, 2026-12-06).
 - **`library`'s undo (SPEC-undo):** the cover before the app (rule 9) is undo data: counted in the room the settings
-  show and deleted with it.
+  show and deleted with it; from release 6 on so are the covers found (13).
 - **`app-shell`:** the swipe and the write on leaving (12–14), the lines "Cover replaced: …" and
   "Cover from …" in the song view (5), the result line in the list (13), the item "Cover"
   marked "the app fills it". The two lines (app-shell-39) are lines of the song view's card

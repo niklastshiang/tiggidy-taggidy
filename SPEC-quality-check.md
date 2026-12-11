@@ -38,6 +38,9 @@ nothing is deleted, replaced or re-encoded.
    97 to 99 % (lossy) red or yellow. Files with a lower bitrate are not checked for this: their metadata
    light already says what they are. The thresholds are measured again on the Rust port before the release
    (success criterion 2), and may move by its measurement.
+   Measured on the Rust port (quality-5, `spikes/quality/RESULTS.md`): real lossy 1.01 % red (3 of 297 not
+   judged by the owner), one file over the bar; lowering the red line to 16.25 kHz would leave the fakes from
+   128 kbit/s only 29 % red. The owner kept 17.25 and 19.0 kHz (2026-12-11).
 3. **Damage** (recommended): the core's decoder counts damaged packets since 2026-12-11 (SPEC-audio,
    "Damage"). 1 to 9 damaged packets: yellow, "damaged: <n> places could not be read"; 10 or more, or a
    file the decoder calls `Unreadable`: red. In the spike 100 of the owner's 1,799 files had an error by

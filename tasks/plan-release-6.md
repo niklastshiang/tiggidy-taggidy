@@ -43,6 +43,10 @@ the intent's bar.
       the room counted with the undo data. Tests: opened again and left on the file's cover writes nothing; a
       change from outside drops them. Size: M
 
+- [ ] app-shell-66: "Delete undo data" deletes the covers found too (SPEC-cover 13, owner 2026-12-11): their
+      files and rows go, the room shown drops to what is left; a song opened afterwards loads its covers again.
+      Size: S
+
 ### Checkpoint: the covers
 - [ ] On the emulator, then the Pixel 6: covers found, the app closed and the phone restarted, the song opened:
       the covers are there, nothing was written.
