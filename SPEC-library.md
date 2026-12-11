@@ -133,7 +133,8 @@ finding 1).
 - **Work that waits for the charger starts when it comes** (owner, 2026-12-02; found in
   pipeline-7: after plugging in, the work went on only at the next periodic run, which with the
   check interval up to a week could be a week away). A run that ends unplugged with work left
-  (queued songs, or songs waiting for alignment, a check or their tempo) queues one one-time run that requires charging
+  (queued songs, or songs waiting for alignment, a check, their tempo or their mood, or, while the MAEST file is
+  ready, a genre only the service can hear: SPEC-genre-mood 9) queues one one-time run that requires charging
   (WorkManager's charging constraint, with the job's network rule as for every run; one at a
   time, kept if one already waits). It does what a plugged-in run does. The periodic run stays.
   When that run itself ends unplugged with work left, the next one starts 15 minutes later at the

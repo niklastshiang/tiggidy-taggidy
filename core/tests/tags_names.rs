@@ -251,3 +251,15 @@ fn an_mp3_with_a_second_tag_behind_the_first_is_refused_and_unchanged() {
     );
     assert_eq!(after, before);
 }
+
+/// SPEC-names 12: a field with several values gets the one. The read hands the cleaning the
+/// first value only, so the clean-up of "Foo - Topic" leaves "Foo" alone in the file.
+#[test]
+fn a_clean_up_of_the_first_of_two_artists_leaves_the_one_cleaned_name() {
+    let entries: [&[u8]; 2] = [b"ARTIST=Foo - Topic", b"ARTIST=Bar"];
+    let before = support::flac_with_blocks(&[(4, &support::vorbis_comments(b"vendor", &entries))]);
+    assert_eq!(names(&before).1.as_deref(), Some("Foo - Topic"));
+    let after = write(&before, None, Some("Foo"));
+    assert_eq!(names(&after).1.as_deref(), Some("Foo"));
+    assert_eq!(count(&after, b"Bar"), 0);
+}

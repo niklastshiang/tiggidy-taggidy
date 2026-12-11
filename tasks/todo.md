@@ -2625,6 +2625,14 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 
 ## For later (owner)
 
+- [ ] **A refused genre gives up only the genre** (review of release 5, 2026-12-11; owner: a known limit for release 5,
+      SPEC-genre-mood 9): today a heard genre the core refuses (two `ID3v2` tags) makes the whole song `failed`.
+- [ ] **Smaller findings of release 5's review, kept as known** (2026-12-11, reproduced by reading only):
+      `TagsAndCover.read` forgets the misses of `identify`, `cover` and the genre before the names' write is known to
+      succeed (a refused write costs a second MusicBrainz request, nothing else); a `SYLT` whose frames are not in time
+      order beside a matching `USLT` may be left as it is while the text is replaced (an unusual file; the write's
+      check reads it back). A test with an unsorted `SYLT` would show the second.
+
 - [ ] **After release 5: versions perhaps moved up** (owner, 2026-12-11: "danach ggf umsteigen"): Gradle 9.8.2 (inside
       Kotlin 2.5.0's range), `rubato` 5.1.1, ONNX Runtime 1.32.0 once `ort` has a release for it; each its own
       commit with the checks over real files where it touches the audio (ADR 0003, 2026-12-11).

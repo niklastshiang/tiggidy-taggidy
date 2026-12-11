@@ -16,6 +16,7 @@ import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.alignmentStep
 import ng.tshia.tiggidytaggidy.pipeline.genreMoodDue
+import ng.tshia.tiggidytaggidy.pipeline.maestPath
 import ng.tshia.tiggidytaggidy.pipeline.nameCleaning
 import ng.tshia.tiggidytaggidy.pipeline.namesDue
 import ng.tshia.tiggidytaggidy.pipeline.songExtras
@@ -150,7 +151,9 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
      * over, songs waiting for alignment or to check while lyrics are wanted, or songs whose tempo
      * is to be measured or whose genre or mood is to be found ([workLeft]). The genre's lookups
      * need no charger; the songs counted here are those with any such work left, so that a run
-     * waits for the charger for the mood.
+     * waits for the charger for the mood. The songs only the service can hear for their genre
+     * ([GenreMoodDue.toHear], which `songs` does not name) count too, while the MAEST file is
+     * ready; without it nothing can hear them (SPEC-genre-mood 9).
      */
     internal fun workLeft(db: QueueDatabase = database): Boolean {
         val backlog = existingSongsStore(context).workOnExisting
@@ -160,8 +163,10 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             if (lyrics > 0) {
                 lyrics
             } else {
+                val due = genreMoodDue(context, db)
                 tempoDue(context, db).songs(backlog).size +
-                    genreMoodDue(context, db).songs(backlog).size
+                    due.songs(backlog).size +
+                    (if (maestPath(context) != null) due.toHear(backlog).size else 0)
             }
         }
     }

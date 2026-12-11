@@ -208,6 +208,18 @@ genre-mood-7).
    throws three times is failed as a whole, as with the tempo in the job (SPEC-pipeline: one count per song and
    file). The core's hearing cannot be cancelled: Cancel and the time limit take effect after the song (about 20 s).
    A MAEST file that keeps failing ends each loop's listening at its first song and is tried again by the next.
+   **Work left for the charger** (found by the review of release 5, 2026-12-11; owner: "ja", mended before the
+   release): the songs of `toHear` count as work left for a run that ends unplugged (SPEC-library, "Work that waits
+   for the charger"), while the MAEST file is ready, so that the service starts when the phone is plugged in.
+   Before, a new song that `identify` did not recognise waited, unplugged, for some other run. Who can make such a
+   song due: the job (it asks MusicBrainz and remembers `asked`, or `identify` remembers not found or unsure), the
+   owner or another app (a genre emptied); the app's own write of a heard genre ends it. Without the models
+   nothing counts, so no run waits for a charger that could do nothing.
+   **Known limit of release 5** (the same review; owner, 2026-12-11): a heard genre the core refuses to write (an
+   MP3 with two `ID3v2` tags, `TagsError.Unsupported`) or whose write fails makes the song `failed` as a whole, as
+   every failed write does (SPEC-pipeline), so what would come after it (a lyrics lookup asked again later, an
+   alignment) waits until the file changes. Lyrics, tags, cover and mood of the job's run are written before.
+   Later: a refused genre gives up only the genre (`tasks/todo.md`).
 10. **The models** are a group of their own beside the lyrics' models: their own consent with the size and the
     licence, their own progress, their own "Delete". The consent given for the lyrics' models does not cover them. After
     the update the list shows a notice that genre and mood need a download, as long as one of the two is on the bar

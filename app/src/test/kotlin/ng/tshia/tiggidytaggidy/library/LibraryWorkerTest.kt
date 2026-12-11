@@ -9,14 +9,18 @@ import androidx.work.WorkerParameters
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
+import java.io.File
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.genremood.Field
+import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.tempo.Heard
@@ -549,6 +553,59 @@ class LibraryWorkerTest {
         assertTrue(factory.workLeft(db))
         TempoMemory(db).remember(row.uri, row.stamp, Heard.NoTempo)
         assertFalse(factory.workLeft(db))
+    }
+
+    private fun maest(present: Boolean) {
+        val file =
+            File(
+                File(context.filesDir, "models").apply { mkdirs() },
+                "discogs-maest-30s-pw-73e-ts-quantized.onnx",
+            )
+        if (present) file.writeBytes(byteArrayOf(1)) else file.delete()
+    }
+
+    private fun aSongOnlyTheServiceCanHear(): IndexedSong {
+        // Bar items and tags are met but the genre; MusicBrainz had none (asked).
+        val row = TestRows.complete(1).copy(genre = null)
+        SongIndex(db).put(row)
+        TempoMemory(db).remember(row.uri, row.stamp, Heard.NoTempo)
+        GenreMoodMemory(db).remember(row.uri, row.stamp, genre = Field.asked())
+        return row
+    }
+
+    @Test
+    fun aSongOnlyTheServiceCanHearForItsGenreIsWorkLeftForTheCharger() {
+        maest(true)
+        aSongOnlyTheServiceCanHear()
+        assertTrue(
+            "a song toHear() returns is work left for the charger",
+            LibraryWorkerFactory(context).workLeft(db),
+        )
+    }
+
+    @Test
+    fun aSongTheServiceCannotHearYetBecauseTheGenreModelIsMissingIsNoWorkLeft() {
+        maest(false)
+        aSongOnlyTheServiceCanHear()
+        assertFalse(
+            "without the MAEST file the service cannot hear: nothing is left for the charger",
+            LibraryWorkerFactory(context).workLeft(db),
+        )
+    }
+
+    @Test
+    fun theAppsOwnWriteOfAHeardGenreEndsTheWorkLeft() {
+        maest(true)
+        val row = aSongOnlyTheServiceCanHear()
+        assertTrue(LibraryWorkerFactory(context).workLeft(db))
+        // The service heard "Rock" and wrote it: the row has it, the memory says written.
+        SongIndex(db).put(row.copy(genre = "Rock"))
+        GenreMoodMemory(db).remember(row.uri, row.stamp, genre = Field.found(listOf("Rock")))
+        GenreMoodMemory(db).markWritten(row.uri, row.stamp, genre = true)
+        assertFalse(
+            "the genre is written: the song is no work left",
+            LibraryWorkerFactory(context).workLeft(db),
+        )
     }
 
     private fun followUps() =
