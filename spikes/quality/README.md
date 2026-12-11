@@ -1,4 +1,4 @@
-# quality-1: can the audio alone tell fake quality from real quality
+# quality-2: can the audio alone tell fake quality from real quality
 
 Findings: `RESULTS.md`. The owner's music is only read. Work files, fakes and per-song values live under
 `~/.cache/tiggidy-spike-quality/` (not in git, not in `/tmp`); the scripts never print a title or a path.

@@ -1,8 +1,8 @@
 # Spec: quality-check — damage and fake quality (release 6)
 
-Status: **proposed** on 2026-12-11, for the owner. A delta spec of the shipped module `quality` (`SPEC-quality.md`,
+Status: approved by the owner on 2026-12-11 ("ja, abgenommen": decisions 1, 2 and 3 as recommended). A delta spec of the shipped module `quality` (`SPEC-quality.md`,
 its "later part"): it replaces `DeepCheck::NotChecked` with a check of the audio. Intent:
-`docs/intent/quality-control.md` (confirmed 2026-12-11). Spike: `spikes/quality/RESULTS.md` (quality-1).
+`docs/intent/quality-control.md` (confirmed 2026-12-11). Spike: `spikes/quality/RESULTS.md` (quality-2).
 
 ## Objective
 
@@ -13,7 +13,7 @@ typical of an MP3 at 128 kbit/s", or "damaged: 12 places could not be read". Red
 clear; when unsure, yellow (owner: "Fehlalarm ist schlimmer, lieber gelb bei Unsicherheit"). It only shows;
 nothing is deleted, replaced or re-encoded.
 
-## Decisions for the owner
+## Decisions (owner, 2026-12-11: as recommended)
 
 1. **Mornye's estimator** (recommended). The cutoff, the frequency where the spectrum ends, is estimated
    with a Rust port of `estimate_spectral_cutoff` from Mornye (`mornyeapp/Mornye`,

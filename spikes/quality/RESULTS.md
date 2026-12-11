@@ -1,4 +1,4 @@
-# quality-1: can the audio alone tell fake quality from real quality
+# quality-2: can the audio alone tell fake quality from real quality
 
 Run on 2026-12-11 on the PC (12 cores, Python 3.15, numpy; ffmpeg with libmp3lame and its native AAC
 encoder). Songs, paths and single values stay in `~/.cache/tiggidy-spike-quality/`, outside git. Scripts:

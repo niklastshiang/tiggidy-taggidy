@@ -1,0 +1,82 @@
+# Implementation Plan: release 6, quality control, covers that stay, the icon
+
+Source specs: `SPEC-quality-check.md` (approved by the owner on 2026-12-11, "ja, abgenommen") and SPEC-cover 13
+("From release 6 on: the covers found stay", the owner's words of 2026-12-11). Intent:
+`docs/intent/quality-control.md`. Spike: `spikes/quality/RESULTS.md` (quality-2). Tasks are named by their module;
+their state is kept in `tasks/todo.md`, section "Release 6".
+
+Status: written on 2026-12-11, **proposed** to the owner.
+
+## Overview
+
+Four parts, the small ones first: the tests' temporary files (they filled the shared `/tmp` today), the covers
+that stay, the quality check, then the release. The icon is built already (6a97f1c, 34b5d88). The quality check
+begins with the port and its measurement on the PC; the thresholds go to the owner again only if the port misses
+the intent's bar.
+
+## Architecture Decisions
+
+- **The branch `release-6`**, merged with `origin/main` before the tag; the tag is `v6`, `versionName` stays 6
+  (owner, 2026-12-11; Taaada's `announce.yml` is read from the tagged commit).
+- **The check in Rust** (`core/src/quality/`), the scheduling and the memory in Kotlin beside the tempo's; the
+  port of Mornye's estimator in a file of its own with its LGPL-3.0 notice.
+- **`QueueDatabase` 15 → 16 once**, for both parts that need it: the verdict per file (SPEC-quality-check 5) and
+  the covers found per song (SPEC-cover 13).
+- **The memories go along in the one place** that moves them to a new stamp; the new one is added there, and
+  the test over every path that writes covers it (CLAUDE.md, "Memories").
+
+## Task List
+
+### Phase 1: housekeeping
+- [ ] The tests' temporary files: every test of `core/tests/` removes the files it writes under the temp directory (today
+      3,241 were left in `/tmp`, 1.8 GB), and `check.sh` points `TMPDIR` and `java.io.tmpdir` at a directory
+      of the checkout's `target/`. Size: S
+- [ ] app-shell-64: the undo's wording (found on the phone, 2026-12-11): after one "Take back change" the song
+      says the file is as before while an earlier change is still in it; the dialog promises "as before
+      <date>". Wording only, drawn for the owner first. Size: S
+
+### Phase 2: the covers that stay (SPEC-cover 13)
+- [ ] library-28: the database's version 16 (the covers found, the quality verdict), migration tested with
+      songs in it. Size: S
+- [ ] app-shell-63: the covers found are kept per song across a restart (thumbnails in the app's storage, their
+      names and order in the database), shown at once when the song is opened again; dropped as the spec says;
+      the room counted with the undo data. Tests: opened again and left on the file's cover writes nothing; a
+      change from outside drops them. Size: M
+
+### Checkpoint: the covers
+- [ ] On the emulator, then the Pixel 6: covers found, the app closed and the phone restarted, the song opened:
+      the covers are there, nothing was written.
+
+### Phase 3: the quality check (SPEC-quality-check)
+- [ ] quality-3: the port of Mornye's `estimate_spectral_cutoff` with its tests (Mornye's cases, built spectra
+      with an edge at 16, 19 and 22 kHz). Size: M
+- [ ] quality-4: `check_audio`: three windows, the spectrogram with `rustfft`, the estimate, the damage count;
+      `quality_verdict` with the check (rules 2, 3; the tables at every boundary). Size: M
+- [ ] quality-5: the measurement of success criterion 2 on the PC with the Rust port over the spike's corpus
+      and fakes; the thresholds kept or moved (the owner asked only if the bar is missed). Size: S
+- [ ] pipeline-25: the check in the job at the charger, new songs first, then the existing ones; the memory
+      moved along every write path, the trigger test (rules 1, 5, 6). Size: M
+- [ ] app-shell-65: the light and its line in the list and the song view; "not checked yet" and "cannot be
+      checked for this format"; the licences screen names Mornye. Drawn for the owner first. Size: M
+
+### Checkpoint: the check
+- [ ] On the Pixel 6 at the charger: a known fake red with its line, a real FLAC green, a damaged file yellow or
+      red with its count; the time per song measured (success criterion 3).
+
+### Phase 4: the release
+- [ ] F-Droid's rules read on the day (`tasks/todo.md`); what they ask of release 6, to the owner.
+- [ ] `docs/release-checklist.md`; the release's name `Release v6: <catcher>` and its first paragraph, and the
+      README's changes, approved by the owner before the tag.
+
+## Risks and Mitigations
+
+| Risk | Mitigation |
+|---|---|
+| The Rust port measures other cutoffs than the Python one | quality-5 measures again before the check is wired |
+| A real file marked red (a false alarm) | yellow when unsure; the owner's judged fakes counted; the line says why |
+| Encoders other than lame cut elsewhere | the line names the measured frequency, not a verdict on the source |
+| The check takes longer than the target on the small cores | measured on the Pixel 6 (checkpoint); fewer windows if needed |
+
+## Open Questions
+
+- None for the owner now; the thresholds come back only if quality-5 misses the bar.

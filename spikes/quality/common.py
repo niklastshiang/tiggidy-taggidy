@@ -1,4 +1,4 @@
-"""Shared helpers of the quality-1 spike. Work files live under CACHE, never in the repository."""
+"""Shared helpers of the quality-2 spike. Work files live under CACHE, never in the repository."""
 import json, os, subprocess, numpy as np
 
 CACHE = os.path.expanduser("~/.cache/tiggidy-spike-quality")
