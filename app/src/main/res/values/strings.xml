@@ -488,7 +488,17 @@
     <string name="song_fact_cover_from">Cover from %1$s</string>
     <string name="song_fact_cover_from_text">The archive has no cover for this song’s release, so this one stays.</string>
     <string name="song_fact_cover_stand_in_text">There was no cover for this song’s own album, so the app took this one.</string>
-    <string name="song_deep_check">Damage and upscaled transcodes: not checked yet</string>
+    <string name="song_check_cutoff_red">The spectrum ends at %1$s kHz, typical of an MP3 at %2$d kbps.</string>
+    <string name="song_check_cutoff_yellow">The spectrum ends at %1$s kHz; it may come from an MP3 at %2$d kbps.</string>
+    <plurals name="song_check_damaged">
+        <item quantity="one">Damaged: %1$d place could not be read.</item>
+        <item quantity="other">Damaged: %1$d places could not be read.</item>
+    </plurals>
+    <string name="song_check_unreadable">The file cannot be read.</string>
+    <string name="song_check_none">Damage and fake quality: none found.</string>
+    <string name="song_check_none_unmeasured">Damage and fake quality: none found; the spectrum could not be measured.</string>
+    <string name="song_check_not_yet">Damage and fake quality: not checked yet (happens at the charger).</string>
+    <string name="song_check_cannot">Damage and fake quality: cannot be checked for this format.</string>
 
     <!-- Settings -->
     <string name="settings_bar_title">Your bar</string>

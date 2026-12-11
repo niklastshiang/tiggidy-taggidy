@@ -63,7 +63,13 @@ nothing is deleted, replaced or re-encoded.
    limit of 15 s holds either way).
 3. **The light** is the worst of the metadata's light (SPEC-quality) and the check's; every rule that
    lowered it adds its reason. Not checked yet: the song view says "Damage and fake quality: not checked
-   yet", as today, and the light is the metadata's.
+   yet (happens at the charger).", and the light is the metadata's. The song view says each finding on
+   its own line under the card (app-shell-65; owner, 2026-12-11): the cutoff as in the table of
+   decision 2, damage ("Damaged: 3 places could not be read."), "The file cannot be read.", and for a
+   checked file with none "Damage and fake quality: none found." (with "; the spectrum could not be
+   measured" when there is no estimate, not for a Vorbis file, whose cutoff is not measured). The English text writes the bitrate as "kbps", the German as
+   "kbit/s", as everywhere in the app; which cutoff line reads "typical of" and which "may come from"
+   follows the reason's `like_kbps` (128 or less: typical).
 4. **The bar item** "quality" is met when the light is green or yellow, as before (SPEC-quality decision 2a):
    a red from the check makes the song miss it.
 5. **Memory** (CLAUDE.md, "Memories"). The verdict is kept per file by its stamp and moves along in every

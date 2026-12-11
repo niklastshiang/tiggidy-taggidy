@@ -59,6 +59,20 @@ ANDROID = {
 }
 
 
+# Code taken from another project and ported into this one: not a dependency, so neither `cargo`
+# nor Gradle lists it, but its licence asks for the credit. `texts`: stored files, and "own" for the
+# app's own licence (GPL-3.0, which LGPL-3.0 refers to).
+PORTED = [
+    {
+        "name": "Mornye",
+        "licence": "LGPL-3.0",
+        "url": "https://github.com/mornyeapp/Mornye",
+        "taken": "the spectral cutoff estimator, ported to Rust",
+        "texts": ["lgpl-3.0.txt", "own"],
+    },
+]
+
+
 class Unknown(Exception):
     """Something this script has no licence or no text for."""
 
@@ -166,6 +180,21 @@ def rust(packages: list[dict], linked: set[tuple[str, str]]) -> list[dict]:
     return libraries
 
 
+def ported(own_licence: str) -> list[dict]:
+    """The sources credited in PORTED (core/src/quality/cutoff.rs), with their texts."""
+    return [
+        {
+            "name": each["name"],
+            "version": "",
+            "licence": each["licence"],
+            "url": each["url"],
+            "taken": each["taken"],
+            "texts": [_clean(own_licence) if text == "own" else _stored(text) for text in each["texts"]],
+        }
+        for each in PORTED
+    ]
+
+
 def files(libraries: list[dict], own_licence: str) -> dict[str, str]:
     """What the assets folder holds: the index, and each text once under its hash."""
     out: dict[str, str] = {}
@@ -221,7 +250,8 @@ def _collect() -> dict[str, str]:
     }
     libraries = rust(metadata["packages"], linked) + [standard]
     libraries += android(ANDROID_LIST.read_text(encoding="utf-8"))
-    return files(libraries, (ROOT / "LICENSE").read_text(encoding="utf-8"))
+    own = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    return files(libraries + ported(own), own)
 
 
 def main(arguments: list[str]) -> int:

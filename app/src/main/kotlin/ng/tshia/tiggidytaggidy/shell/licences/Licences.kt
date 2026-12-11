@@ -14,10 +14,12 @@ data class Library(
     val licence: String,
     val url: String,
     val texts: List<String>,
+    /** For a source whose code was ported into the app: what was taken from it; else null. */
+    val taken: String? = null,
 ) {
     /** Names the library; two versions of one library are two. */
     val id: String
-        get() = "$name $version"
+        get() = "$name $version".trim()
 }
 
 /** What the app shows under "Licences": the file of its own licence, and its libraries. */
@@ -45,6 +47,7 @@ class LicenceSource(private val read: (String) -> String) {
             licence = json.getString("licence"),
             url = json.getString("url"),
             texts = List(texts.length()) { texts.getString(it) },
+            taken = json.optString("taken").ifEmpty { null },
         )
     }
 

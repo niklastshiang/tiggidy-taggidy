@@ -177,7 +177,7 @@ fun LicenceScreen(
 internal fun Library.line(): String =
     stringResource(
         if (texts.isEmpty()) R.string.licences_library_declared else R.string.licences_library_sub,
-        version,
+        taken ?: version,
         licence,
     )
 

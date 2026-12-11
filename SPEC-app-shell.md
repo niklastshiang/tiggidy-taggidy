@@ -116,7 +116,8 @@ word in that colour and one line ("Top · FLAC 16 bit / 44.1 kHz", "Low · MP3 1
 the green word is "Top" in both languages since 2026-12-05, owner: "Gut" sounded as if there
 were room above it, and green is the highest light),
 unfolding to the details (format, codec, bitrate, sample rate, bit depth,
-channels, duration, file size, path) and "Damage and upscaled transcodes: not checked yet". A
+channels, duration, file size, path) and, below the card's lines, what the deep check found, one line per finding (SPEC-quality-check
+rules 2, 3 and 7; "Damage and fake quality: not checked yet (happens at the charger)." until it ran; app-shell-65). A
 missing item of the bar is marked as in the list. "Retry" shows for a song whose lyrics state is
 "nothing found" or "failed", and, its lyrics in place or not, for one that was not recognised or
 that was taken back (2026-12-08: SPEC-identify and SPEC-undo promise it, and a song with lyrics

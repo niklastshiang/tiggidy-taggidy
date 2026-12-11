@@ -11,5 +11,6 @@ cannot find there, read on 2026-12-07:
 | `apache-2.0.txt` | the Android libraries under Apache-2.0 | `AL2.0` of <https://github.com/java-native-access/jna>, tag `5.19.1`: the licence's own text |
 | `onnxruntime.txt` | ONNX Runtime | `onnxruntime/LICENSE` in the Python package `onnxruntime` 1.31.1 (PyPI, manylinux aarch64); the Android package has none and the repository is gone from GitHub |
 | `onnxruntime-notices.txt` | what ONNX Runtime contains | `ThirdPartyNotices.txt` in `com.microsoft.onnxruntime:onnxruntime:1.31.1` (Maven Central) |
+| `lgpl-3.0.txt` | Mornye (`PORTED` in `licences.py`: code ported into `core/src/quality/cutoff.rs`) | <https://www.gnu.org/licenses/lgpl-3.0.txt>, the FSF's text, read on 2026-12-11; the GPL-3.0 it refers to is the repository's `LICENSE` |
 
 When one of these libraries is updated, its text is read again at the new version.

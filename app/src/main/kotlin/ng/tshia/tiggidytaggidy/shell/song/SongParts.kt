@@ -670,12 +670,14 @@ internal fun QualityCard(quality: QualityView) {
                 }
             }
         }
-        Text(
-            stringResource(R.string.song_deep_check),
-            color = colors.onSurfaceVariant,
-            fontSize = 13.sp,
-            lineHeight = 18.sp,
-        )
+        for (finding in quality.checkFindings()) {
+            Text(
+                finding.text(),
+                color = colors.onSurfaceVariant,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+            )
+        }
     }
 }
 

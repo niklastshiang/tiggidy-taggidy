@@ -66,6 +66,15 @@ class LicencesScreenTest {
     }
 
     @Test
+    fun mornyeIsListedWithWhatWasTakenFromIt() {
+        list()
+        scrollTo("Mornye")
+        compose
+            .onNodeWithText("the spectral cutoff estimator, ported to Rust · LGPL-3.0")
+            .assertHasClickAction()
+    }
+
+    @Test
     fun theAppAndTheModelsComeFirstAndOnlyTheAppOpens() {
         list()
         compose.onNodeWithText("Licences").assertExists()

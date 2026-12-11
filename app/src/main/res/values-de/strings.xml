@@ -481,7 +481,17 @@
     <string name="song_fact_cover_from">Cover von %1$s</string>
     <string name="song_fact_cover_from_text">Das Archiv hat kein Cover für das Release dieses Songs, darum bleibt dieses.</string>
     <string name="song_fact_cover_stand_in_text">Zum eigenen Album dieses Songs gab es kein Cover, darum hat die App dieses genommen.</string>
-    <string name="song_deep_check">Beschädigung und hochgerechnete Transcodes: noch nicht geprüft</string>
+    <string name="song_check_cutoff_red">Das Spektrum endet bei %1$s kHz, typisch für eine MP3 mit %2$d kbit/s.</string>
+    <string name="song_check_cutoff_yellow">Das Spektrum endet bei %1$s kHz; vielleicht stammt es von einer MP3 mit %2$d kbit/s.</string>
+    <plurals name="song_check_damaged">
+        <item quantity="one">Beschädigt: %1$d Stelle ließ sich nicht lesen.</item>
+        <item quantity="other">Beschädigt: %1$d Stellen ließen sich nicht lesen.</item>
+    </plurals>
+    <string name="song_check_unreadable">Die Datei lässt sich nicht lesen.</string>
+    <string name="song_check_none">Beschädigung und Fake-Qualität: nichts gefunden.</string>
+    <string name="song_check_none_unmeasured">Beschädigung und Fake-Qualität: nichts gefunden; das Spektrum ließ sich nicht messen.</string>
+    <string name="song_check_not_yet">Beschädigung und Fake-Qualität: noch nicht geprüft (passiert am Ladekabel).</string>
+    <string name="song_check_cannot">Beschädigung und Fake-Qualität: für dieses Format nicht prüfbar.</string>
 
     <!-- Settings -->
     <string name="settings_bar_title">Deine Messlatte</string>

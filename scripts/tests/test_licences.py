@@ -133,6 +133,35 @@ class FilesTest(unittest.TestCase):
         self.assertEqual("GPL\n", out[index["app"]])
 
 
+class PortedTest(unittest.TestCase):
+    """Code taken from another project and ported: credited with its name, page, part and licence."""
+
+    def test_mornye_is_credited_for_the_cutoff_estimator_with_lgpl_and_gpl(self):
+        found = licences.ported("GNU GENERAL PUBLIC LICENSE\nVersion 3\n")
+        self.assertEqual(["Mornye"], [it["name"] for it in found])
+        mornye = found[0]
+        self.assertEqual("https://github.com/mornyeapp/Mornye", mornye["url"])
+        self.assertEqual("LGPL-3.0", mornye["licence"])
+        self.assertEqual("the spectral cutoff estimator, ported to Rust", mornye["taken"])
+        self.assertTrue(mornye["texts"][0].lstrip().startswith("GNU LESSER GENERAL PUBLIC LICENSE"))
+        self.assertIn("GNU GENERAL PUBLIC LICENSE", mornye["texts"][1])
+        self.assertTrue(licences._clean(mornye["texts"][0]) == mornye["texts"][0])
+
+    def test_the_credit_reaches_the_index_with_both_texts(self):
+        out = licences.files(licences.ported("GPL text\n"), "GPL text\n")
+        index = json.loads(out[licences.INDEX])
+        mornye = index["libraries"][0]
+        self.assertEqual("the spectral cutoff estimator, ported to Rust", mornye["taken"])
+        self.assertEqual(2, len(mornye["texts"]))
+        self.assertEqual("GPL text\n", out[mornye["texts"][1]])
+        # The app's own GPL text is the very file, stored once.
+        self.assertEqual(index["app"], mornye["texts"][1])
+
+    def test_a_library_without_a_part_taken_has_no_such_field(self):
+        index = json.loads(licences.files([library("a")], "G")[licences.INDEX])
+        self.assertNotIn("taken", index["libraries"][0])
+
+
 class DifferencesTest(unittest.TestCase):
     def test_the_same_files_do_not_differ(self):
         self.assertEqual([], licences.differences(licences.files([library("a")], "G"), licences.files([library("a")], "G")))

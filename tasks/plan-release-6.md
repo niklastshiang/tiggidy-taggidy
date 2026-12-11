@@ -60,7 +60,7 @@ the intent's bar.
       and fakes; the thresholds kept or moved (the owner asked only if the bar is missed). Size: S
 - [x] pipeline-25 (2026-12-11): the check in the job at the charger, new songs first, then the existing ones; the memory
       moved along every write path, the trigger test (rules 1, 5, 6). Size: M
-- [ ] app-shell-65: the light and its line in the list and the song view; "not checked yet" and "cannot be
+- [x] app-shell-65 (2026-12-11; texts approved instead of drawings): the light and its line in the list and the song view; "not checked yet" and "cannot be
       checked for this format"; the licences screen names Mornye. Drawn for the owner first. Size: M
 
 ### Checkpoint: the check

@@ -30,6 +30,31 @@ class LicencesTest {
     }
 
     @Test
+    fun aSourceCreditNamesWhatWasTakenAndHasNoVersion() {
+        val index =
+            """{"app": "a.txt", "libraries": [
+                {"name": "Mornye", "version": "", "licence": "LGPL-3.0",
+                 "url": "https://github.com/mornyeapp/Mornye",
+                 "taken": "the spectral cutoff estimator, ported to Rust",
+                 "texts": ["l.txt", "g.txt"]}]}"""
+        val source = LicenceSource { if (it == "index.json") index else "text" }
+        val mornye = source.library("Mornye")!!
+        assertEquals("the spectral cutoff estimator, ported to Rust", mornye.taken)
+        assertEquals(listOf("l.txt", "g.txt"), mornye.texts)
+    }
+
+    @Test
+    fun mornyeIsCreditedInTheShippedLicencesWithBothTexts() {
+        val mornye = shipped.library("Mornye")!!
+        assertEquals("LGPL-3.0", mornye.licence)
+        assertEquals("https://github.com/mornyeapp/Mornye", mornye.url)
+        assertEquals("the spectral cutoff estimator, ported to Rust", mornye.taken)
+        val texts = mornye.texts.map { shipped.paragraphs(listOf(it)).first() }
+        assertTrue(texts[0].contains("GNU LESSER GENERAL PUBLIC LICENSE"))
+        assertTrue(texts[1].contains("GNU GENERAL PUBLIC LICENSE"))
+    }
+
+    @Test
     fun everyShippedLibraryHasAnIdOfItsOwnAndItsTextsAreThere() {
         val libraries = shipped.licences.libraries
         assertEquals(libraries.size, libraries.map { it.id }.toSet().size)
