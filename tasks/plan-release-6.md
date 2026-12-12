@@ -112,4 +112,12 @@ the intent's bar.
 
 ## Open Questions
 
-- None for the owner now; the thresholds come back only if quality-5 misses the bar.
+- Asked of the owner on 2026-12-11, not yet answered:
+  - the catcher and first paragraph proposed: "Release v6: Your FLAC was an MP3"; "At the charger,
+    Tiggidy Taggidy now looks past the label: it reads each song's spectrum and decodes it, and a
+    "lossless" file that was once an MP3, or a file with damaged places, turns the quality light
+    yellow or red with one line that says why. Covers found by the swipe now stay with the song,
+    across restarts."
+  - "Release v6" (as release 5 was named) or "Release 6" (as CLAUDE.md writes it); proposed: "v",
+    and CLAUDE.md and the checklist aligned.
+- Still to measure on the phone before the tag: the memory query per song when the list is built.
