@@ -26,6 +26,21 @@ const WINDOW_SECONDS: u64 = 20;
 /// The most that is decoded of a song that does not say how long it is (an MP3 without a frame
 /// count): a mix of two hours would be 1.3 GB of mono samples (quality-6).
 const UNKNOWN_LENGTH_CAP_SECONDS: u32 = 15 * 60;
+/// The most mono samples kept of a song that does not say how long it is: 160 MB, fifteen minutes
+/// at 44.1 kHz, 3.5 minutes at 192 kHz; a FLAC of 16 minutes at 192 kHz without a length took
+/// 727 MB while the buffer doubled under the limit in seconds (quality-7).
+const UNKNOWN_LENGTH_CAP_SAMPLES: usize = 40_000_000;
+
+/// Seconds decoded of a file that does not say how long it is, at `rate`: `cap_seconds` at most,
+/// and no more than fit in [`UNKNOWN_LENGTH_CAP_SAMPLES`]; one at least, whatever the rate says.
+fn unknown_length_seconds(rate: u32, cap_seconds: u32, limit: usize) -> u32 {
+    let fit = limit as u64 / u64::from(rate.max(1));
+    u32::try_from(fit)
+        .unwrap_or(u32::MAX)
+        .min(cap_seconds)
+        .max(1)
+}
+
 /// The points of the song the windows are centred on, in quarters.
 const QUARTERS: [u64; 3] = [1, 2, 3];
 /// Samples in one Fourier transform.
@@ -84,6 +99,8 @@ struct Collector {
     all: Option<Vec<f32>>,
     /// The frame the next chunk starts at.
     at: u64,
+    /// The most samples `all` keeps.
+    limit: usize,
 }
 
 impl Collector {
@@ -95,33 +112,44 @@ impl Collector {
 
     /// As [`Self::plan`], decoding at most `cap_seconds` of a song whose length is not known.
     fn plan_capped(info: &Info, cap_seconds: u32) -> (Self, Option<u32>) {
-        match info.claimed_frames.filter(|frames| *frames > 0) {
-            Some(total) => {
-                let windows = windows_of(total, info.rate);
-                let end = windows.iter().map(|(_, end)| *end).max().unwrap_or(0);
-                // A second more than the end, for the priming a decoder may leave in.
-                let seconds = end.div_ceil(u64::from(info.rate)) + 1;
-                let windows = windows
-                    .into_iter()
-                    .map(|(first, end)| (first, end, Vec::new()))
-                    .collect();
-                (
-                    Self {
-                        windows,
-                        all: None,
-                        at: 0,
-                    },
-                    u32::try_from(seconds).ok(),
-                )
-            }
-            None => (
+        Self::plan_limited(info, cap_seconds, UNKNOWN_LENGTH_CAP_SAMPLES)
+    }
+
+    /// As [`Self::plan_capped`], with the limit in samples given too.
+    fn plan_limited(info: &Info, cap_seconds: u32, limit: usize) -> (Self, Option<u32>) {
+        if let Some(total) = info.claimed_frames.filter(|frames| *frames > 0) {
+            let windows = windows_of(total, info.rate);
+            let end = windows.iter().map(|(_, end)| *end).max().unwrap_or(0);
+            // A second more than the end, for the priming a decoder may leave in.
+            let seconds = end.div_ceil(u64::from(info.rate)) + 1;
+            let windows = windows
+                .into_iter()
+                .map(|(first, end)| (first, end, Vec::new()))
+                .collect();
+            (
+                Self {
+                    windows,
+                    all: None,
+                    at: 0,
+                    limit,
+                },
+                u32::try_from(seconds).ok(),
+            )
+        } else {
+            let seconds = unknown_length_seconds(info.rate, cap_seconds, limit);
+            // Reserved once, a second more than decoded for the last packet's overshoot, and
+            // never above the limit, so the buffer does not double (quality-7).
+            let reach = (u64::from(seconds) + 1).saturating_mul(u64::from(info.rate));
+            let reserve = usize::try_from(reach).unwrap_or(usize::MAX).min(limit);
+            (
                 Self {
                     windows: Vec::new(),
-                    all: Some(Vec::new()),
+                    all: Some(Vec::with_capacity(reserve)),
                     at: 0,
+                    limit,
                 },
-                Some(cap_seconds),
-            ),
+                Some(seconds),
+            )
         }
     }
 
@@ -132,6 +160,9 @@ impl Collector {
         for frame in chunk.chunks_exact(width) {
             let mono = frame.iter().sum::<f32>() / divisor;
             if let Some(all) = &mut self.all {
+                if all.len() >= self.limit {
+                    return;
+                }
                 all.push(mono);
             }
             for (first, end, samples) in &mut self.windows {
@@ -414,6 +445,91 @@ mod tests {
             vorbis: false,
         };
         assert_eq!(Collector::plan(&info).1, Some(900));
+    }
+
+    #[test]
+    fn the_seconds_decoded_without_a_length_shrink_with_the_sample_rate() {
+        let cap = UNKNOWN_LENGTH_CAP_SECONDS;
+        assert_eq!(
+            unknown_length_seconds(44_100, cap, UNKNOWN_LENGTH_CAP_SAMPLES),
+            900
+        );
+        assert_eq!(
+            unknown_length_seconds(48_000, cap, UNKNOWN_LENGTH_CAP_SAMPLES),
+            833
+        );
+        assert_eq!(
+            unknown_length_seconds(192_000, cap, UNKNOWN_LENGTH_CAP_SAMPLES),
+            208
+        );
+        assert_eq!(
+            unknown_length_seconds(352_800, cap, UNKNOWN_LENGTH_CAP_SAMPLES),
+            113
+        );
+        // Never none, never a division by zero, whatever the rate says.
+        assert_eq!(
+            unknown_length_seconds(0, cap, UNKNOWN_LENGTH_CAP_SAMPLES),
+            900
+        );
+        assert_eq!(
+            unknown_length_seconds(u32::MAX, cap, UNKNOWN_LENGTH_CAP_SAMPLES),
+            1
+        );
+        // A smaller cap in seconds still wins at a low rate.
+        assert_eq!(
+            unknown_length_seconds(100, 30, UNKNOWN_LENGTH_CAP_SAMPLES),
+            30
+        );
+    }
+
+    #[test]
+    fn a_collector_without_a_length_never_holds_more_than_the_limit_of_samples() {
+        let info = Info {
+            rate: 100,
+            channels: 2,
+            claimed_frames: None,
+            vorbis: false,
+        };
+        let (mut collector, seconds) = Collector::plan_limited(&info, 900, 1000);
+        // Stereo, 2,500 frames pushed in chunks: the right side is the frame number, the left 0.
+        let all: Vec<f32> = (0..2500_u16)
+            .flat_map(|n| [0.0, 2.0 * f32::from(n)])
+            .collect();
+        for chunk in all.chunks(700) {
+            collector.push(chunk, 2);
+        }
+        let kept = collector.all.as_ref().expect("keeps all");
+        assert_eq!(kept.len(), 1000);
+        assert!(kept.capacity() <= 1000, "{}", kept.capacity());
+        assert_eq!(kept[999], 999.0);
+        // The frames past the limit are not counted, so the windows lie inside what was kept.
+        assert_eq!(collector.at, 1000);
+        let windows = collector.finish(100);
+        // 1,000 frames at 100 Hz are 10 s: one window of all of them.
+        assert_eq!(windows.len(), 1);
+        assert_eq!(windows[0].len(), 1000);
+        assert_eq!(seconds, Some(10));
+    }
+
+    #[test]
+    fn the_buffer_without_a_length_is_reserved_once_and_never_above_the_limit() {
+        let info = Info {
+            rate: 1000,
+            channels: 1,
+            claimed_frames: None,
+            vorbis: false,
+        };
+        // 10 s at 1 kHz is 10,000 samples; the limit of 4,000 is lower.
+        let (collector, seconds) = Collector::plan_limited(&info, 900, 4000);
+        let capacity = collector.all.as_ref().expect("keeps all").capacity();
+        assert_eq!(capacity, 4000);
+        assert_eq!(seconds, Some(4));
+        // A rate of zero or beyond reason asks for no more than the limit.
+        for rate in [0, u32::MAX] {
+            let info = Info { rate, ..info };
+            let (collector, _) = Collector::plan_limited(&info, 900, 4000);
+            assert!(collector.all.as_ref().expect("keeps all").capacity() <= 4000);
+        }
     }
 
     #[test]
