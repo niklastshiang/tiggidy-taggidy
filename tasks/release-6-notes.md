@@ -1,8 +1,7 @@
 <!-- Draft of the GitHub release notes, for the owner to read before the tag.
 Title (settled by the owner, 2026-12-15): Release v6: Your FLAC was an MP3 in disguise
-The first paragraph is the proposal of 2026-12-11 and waits for the owner; Taaada announces the title and
-this paragraph, nothing else. The figures under "Tried" are those of the debug builds; the release APK's
-install is added before the tag. -->
+The first paragraph was approved by the owner on 2026-12-15; Taaada announces the title and this paragraph,
+nothing else. The figures under "Tried" are those of the debug builds. -->
 
 At the charger, Tiggidy Taggidy now looks past the label: it reads each song's spectrum and decodes it, and a "lossless" file that was once an MP3, or a file with damaged places, turns the quality light yellow or red with one line that says why. Covers found by the swipe now stay with the song, across restarts.
 
@@ -17,11 +16,11 @@ At the charger, Tiggidy Taggidy now looks past the label: it reads each song's s
   again, the song shows them at once, and a cover the file had before comes last as "Earlier in the file".
   "Delete undo data" removes them too.
 - **A new icon.**
-- After "Take back change" the song says which change was taken back.
 
 ### Mended
 
-- The tests no longer leave their files in the shared temp folder, and the checks keep one Gradle daemon.
+- After one "Take back change" the song said the file was as before even when an earlier change of the app
+  was still in it.
 
 ### Tried
 
@@ -30,8 +29,8 @@ an MP3 at 128 kbit/s turned red with its line, a real FLAC stayed green, a damag
 turned red; a FLAC at 32 kHz was not called a fake; a FLAC at 192 kHz that does not say its length and an
 MP3 of one hour without a length were checked in 0.4 and 1.1 seconds. The check took a median of 319 ms a
 song over 34 songs. Covers found were there again after the app was stopped, and nothing was written into
-the file. Unplugged at 9 % battery, "Synchronise now" started no song. On a PC, over 600 real files of the owner's
-library and 500 fakes made from it: 97 to 99.7 % of the fakes turned yellow or red (the spike's measurement),
+the file. Unplugged at 9 % battery, "Synchronise now" started no song. The release build was installed over
+the debug build and starts. On a PC, over 600 real files of the owner's library and 500 fakes made from it: 97 to 99.7 % of the fakes turned yellow or red (the spike's measurement),
 and 1.01 % of the real lossy files turned red (the app's own check).
 
 ### Known

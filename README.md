@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/icon.svg" width="96" alt="Tiggidy Taggidy's icon: a white tag on a violet square" />
+  <img src="docs/images/icon.svg" width="96" alt="Tiggidy Taggidy's icon: two interlocked T that form a slanted hash sign, violet to coral, on a pale square" />
 </p>
 
 <h1 align="center">
@@ -8,6 +8,10 @@
 
 <p align="center">
   <strong>Every new song, finished by itself: synced lyrics, genre and mood, clean tags and a good cover. On your phone, without a tap.</strong>
+</p>
+
+<p align="center">
+  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v6"><strong>Your FLAC was an MP3 in disguise</strong></a>
 </p>
 
 <p align="center">
@@ -32,7 +36,7 @@
 
 ## `> WHAT IS THIS`
 
-**Tiggidy Taggidy** is an Android app that finishes the songs you download, by itself. Copy or download a song into `Music/` or `Download/`; a little later it carries synchronised lyrics with a time for every line, the basic tags it lacked, its genre and mood, and a good cover, and your player shows them. Lyrics come from LRCLIB and are timed on the phone when no times exist; genre and mood come from MusicBrainz or are heard on the phone at the charger. Every change can be taken back, and no audio ever leaves the phone.
+**Tiggidy Taggidy** is an Android app that finishes the songs you download, by itself. Copy or download a song into `Music/` or `Download/`; a little later it carries synchronised lyrics with a time for every line, the basic tags it lacked, its genre and mood, and a good cover, and your player shows them. Lyrics come from LRCLIB and are timed on the phone when no times exist; genre and mood come from MusicBrainz or are heard on the phone at the charger, and at the charger the app also checks whether a file is what it claims to be. Every change can be taken back, and no audio ever leaves the phone.
 
 For the lyrics it asks [LRCLIB](https://lrclib.net). When LRCLIB has the lyrics with times, they are
 written within seconds, without the credits and adverts some of them carry. When it has only the plain text, or the song already carries
@@ -49,14 +53,19 @@ from there.
 
 It measures the tempo on the phone and writes the BPM where the file has none.
 
+It also checks each song's audio: it reads the spectrum, and a file that claims to be lossless or a high
+bitrate but whose spectrum ends where an MP3's would gets a yellow or red quality light with one line that
+says why ("The spectrum ends at 16.5 kHz, typical of an MP3 at 128 kbps."); it counts the damaged places
+while it decodes and says how many. It only shows this; no file is changed, deleted or re-encoded.
+
 All of this happens while the phone charges, on a network without a data limit, or when you tap
-**Synchronise now** (the tempo only on the charger).
+**Synchronise now** (the tempo and the quality check only on the charger).
 
 The app also shows every song against a bar you set: synchronised lyrics, title, artist, album,
 year, track number, genre, mood, tempo, cover, file quality. A song without a precise genre gets
 up to three, from MusicBrainz when it knows the recording or its album, else heard on the phone by
 a model while it charges; a song without a mood gets up to three moods heard the same way. The
-quality is judged, not changed. What the app wrote can be taken back.
+quality is judged from the tags and from the audio, and not changed. What the app wrote can be taken back.
 
 ---
 
@@ -86,7 +95,9 @@ quality is judged, not changed. What the app wrote can be taken back.
    now** starts a run without the charger, down to 20 % battery.
 5. If you want another cover: open the song and swipe its cover. The one you went to is written into
    the song when you go back to the list (one that was still loading when you got there, only if you tap it). At the end of the swipe you can take a picture from a file
-   or search on COV; leaving from there changes nothing.
+   or search on COV; leaving from there changes nothing. The covers the swipe found stay with the song,
+   also after a restart: opened again, the song shows them at once, and the covers the file had before
+   an earlier change come last, as "Earlier in the file".
 6. In a song you can also mark it as explicit, halve or double its BPM, and take credits and adverts
    out of its lyrics; the settings do the last for all songs. You see the lines before they go.
 
@@ -113,15 +124,24 @@ Read this before you install it.
   Switch "Cover" off in the settings' bar if you do not want that.
 - **What the app wrote can be taken back**, per song or the last run as a whole, as long as
   the song has not been changed by another program since. The app keeps the part of the
-  file its write changed and the cover the song had before; the settings show how much room that takes and can delete it. Keep a
+  file its write changed and the cover the song had before, and the covers the swipe found; the settings show how much room that takes, and "Delete undo data" removes it, the covers found too. Keep a
   backup of music you cannot replace all the same.
 - **It works on your existing songs too**, not only on new ones, unless you switch "Also work on
-  existing songs" off in the settings. After the update to release 5 every song without a genre or a
-  mood gets them, the genre from MusicBrainz or heard at the charger. With a large collection that takes
+  existing songs" off in the settings. Since release 5 every song without a genre or a
+  mood gets them, the genre from MusicBrainz or heard at the charger. After the update to release 6 every
+  song is checked once for damage and fake quality at the charger, too. With a large collection that takes
   many nights of charging.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
+- **Release 6 was tried on one phone**, a Pixel 6 with GrapheneOS, with debug builds at the charger: a FLAC
+  made from an MP3 at 128 kbit/s turned red with its line ("Das Spektrum endet bei 16,5 kHz, typisch für eine
+  MP3 mit 128 kbit/s."), a real FLAC stayed green, and a damaged file of the library turned red; the check took a
+  median of 319 ms a song over the first 34 songs. The covers the swipe found were there again after the app's
+  process was stopped and started, and nothing was written into the file. A FLAC at 32 kHz was not called a
+  fake, a song of one hour was checked in 1.1 seconds, and unplugged at 9 % battery "Synchronise now" started
+  no song. The release build was installed over the debug build and starts. The
+  limits of the check were measured on a PC (see "Known in release 6" below).
 - **Release 5 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17: new songs got genre,
   mood and a cleaned title without a tap, and undo gave the file back byte for byte. Its new writes were
   compared over 1,800 real files on a PC, each taken back byte for byte. The genres heard were compared
@@ -136,7 +156,9 @@ Read this before you install it.
 - **Not supported:** songs longer than 20 minutes (not timed on the phone), phones that are not
   64-bit ARM, Android 15 and older. Opus files and ALAC
   (`.m4a`) get LRCLIB's timed lyrics, tags and covers, but are not timed on the phone, not recognised by
-  their sound, and get no BPM and no heard genre or mood (MusicBrainz's genre still comes).
+  their sound, and get no BPM and no heard genre or mood (MusicBrainz's genre still comes). Opus, ALAC and
+  WAV files are not checked for damage or fake quality, and a Vorbis file is checked for damage only,
+  not for where its spectrum ends.
 - **The models are for non-commercial use**, see [`> MODELS`](#-models).
 - **What leaves the phone** is in the table below. No audio is ever sent. Without an AcoustID key
   nothing names you; with one, each lookup by sound carries your key.
@@ -153,7 +175,7 @@ Read this before you install it.
 | GitHub (`niklastshiang/models`) | the download of the genre and mood models | once, after you agree to them |
 
 <details>
-<summary><b>Known in release 5</b>: smaller things that are not fixed yet</summary>
+<summary><b>Known in release 6</b>: smaller things that are not fixed yet</summary>
 
 - When LRCLIB, MusicBrainz, the Cover Art Archive or AcoustID cannot be reached, the song is tried again
   at the next run; three such songs in a row, or the first one of a run, end the run.
@@ -167,11 +189,17 @@ Read this before you install it.
   app is opened the next time.
 - When a write fails and the phone has no room left to put the file back as it was, the song can
   keep the app's write without an undo step for it.
-- The app's icon is still the placeholder of the first day; release 6 brings a new one.
 - A heard genre the app cannot write (an MP3 with two ID3v2 tags) leaves the whole song alone until the
   file changes, also a lyrics lookup that would have come later.
-- After one "Take back change", the song says the file is as before even when an earlier change of the
-  app is still in it; a second tap takes that one back too.
+- About 1 % of real lossy files read red for fake quality (1.01 % measured on a PC), though they are not
+  fake; the line names the frequency where the spectrum ends, not the source.
+- Damage in the last quarter of a song is not counted: the check decodes up to the end of its last window.
+- A song for which the app failed, or whose change you took back, is not checked and says "not checked
+  yet" for good.
+- A very long song that says how long it is takes its time to check at the charger; one that does not say
+  is checked on at most its first 15 minutes.
+- The covers kept for a file that was changed by another program stay in the undo data's room (and are not
+  shown) until you tap Retry or "Delete undo data".
 
 </details>
 
@@ -185,13 +213,15 @@ Every [release](https://github.com/niklastshiang/tiggidy-taggidy/releases) has o
 | What | How much |
 |---|---|
 | System | Android 16 or newer on a 64-bit ARM phone |
-| The app | 43 MB |
+| The app | 44 MB |
 | Download on first start | 441 MB for the lyrics' models and 113 MB for the genre and mood models, each after you agree; only on a network without a data limit |
 | Memory | about 2.8 GB while a song is timed on the phone |
 | Time | usually seconds for a song LRCLIB has with times, longer when MusicBrainz is busy; 7 to 14 minutes on a Pixel 6 for one timed on the phone |
 
-**With [Obtainium](https://obtainium.imranr.dev)** (recommended, it also brings the updates): add
-the app with the address `https://github.com/niklastshiang/tiggidy-taggidy`.
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22ng.tshia.tiggidytaggidy%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fniklastshiang%2Ftiggidy-taggidy%22%2C%22author%22%3A%22niklastshiang%22%2C%22name%22%3A%22Tiggidy%20Taggidy%22%7D"><img src="docs/images/badge_obtainium.png" width="161" alt="Get it on Obtainium" /></a>
+
+**With [Obtainium](https://obtainium.imranr.dev)** (recommended, it also brings the updates): tap the button on
+your phone, or add the app with the address `https://github.com/niklastshiang/tiggidy-taggidy`.
 
 **By hand:** download the APK from the newest release and open it; Android asks once whether your
 browser or file manager may install apps.
@@ -262,6 +292,9 @@ without their tags: 193 were recognised, none of them as another song (2026-12-0
 - **Cover.** From the album's other songs on the phone, or from the Cover Art Archive.
 - **Tempo.** [`taktus`](https://crates.io/crates/taktus) listens to the whole song on the phone, while it
   charges. LRCLIB's lyrics, the tags, the cover and the BPM of one run are one write with one undo step.
+- **Quality.** While it charges, the core decodes three windows of 20 seconds of the song (at a quarter,
+  a half and three quarters), builds their spectrum and estimates where it ends; a packet that cannot be decoded
+  counts as a damaged place. The verdict is kept with the file's stamp; this step writes nothing into the song.
 - **Writing.** A copy first, then the write, then the file is read again and compared. A write
   that was cut off is repaired from the copy at the next start.
 - **The parts.** The interface is Kotlin with Jetpack Compose (`app/`). Tags, decoding, the
@@ -308,12 +341,14 @@ LICENSE file and MAEST's page name them, read on 2026-12-09.
 
 **Next**
 
-- [ ] Warnings for damaged files and upscaled transcodes
 - [ ] Opus: timing on the phone, recognition by sound and the BPM
 - [ ] F-Droid
 
 **Done**
 
+- [x] **Release 6:** the quality of the audio itself: damaged places counted and fake quality named, a
+  "lossless" file that was an MP3 shown yellow or red with one line that says why; the covers the swipe
+  found stay with the song; a new icon
 - [x] **Release 5:** subgenre and mood, from MusicBrainz or heard on the phone at the charger; cleaner titles
   and artists, and a question when a name seems wrong; lyrics lines without a time kept; damaged files named
   as such
@@ -383,7 +418,7 @@ the phone.
 </details>
 
 <details>
-<summary><b>What the AI cost</b>: about 900 USD at API prices for releases 1 to 5 (about 185 since release 4)</summary>
+<summary><b>What the AI cost</b>: about 985 USD at API prices for releases 1 to 6 (about 85 since release 5)</summary>
 
 Claude Code logs the tokens of every response;
 [`scripts/ai_usage.py`](scripts/ai_usage.py) sums them and prices them with Anthropic's
@@ -393,9 +428,9 @@ subscription the real cost differs; this is what the same work would cost on the
 
 | Device | Days | Active time | Responses | Tokens | Cost (API, USD) |
 |---|---|---:|---:|---:|---:|
-| linux | 2026-11-28 to 2026-12-11 | 64.1 h | 10,380 | 1,761 M | 752.59 |
+| linux | 2026-11-28 to 2026-12-15 | 72.0 h | 13,189 | 1,962 M | 837.40 |
 | windows | 2026-11-30 to 2026-12-09 | 23.8 h | 1,510 | 346 M | 147.26 |
-| **Total** | | 87.9 h | 11,890 | 2,107 M | 899.85 |
+| **Total** | | 95.8 h | 14,699 | 2,308 M | 984.66 |
 
 </details>
 
@@ -408,8 +443,8 @@ subscription the real cost differs; this is what the same work would cost on the
 
 ```
 tiggidy-taggidy/
-├── app/                 # the Android app (Kotlin, Compose): library, pipeline, lyrics, identify, cover, tempo, shell, models
-├── core/                # the Rust core: audio, tags, lyrics, identify, cover, tempo, models, quality, pipeline
+├── app/                 # the Android app (Kotlin, Compose): library, pipeline, lyrics, identify, cover, tempo, genremood, quality, shell, models
+├── core/                # the Rust core: audio, tags, lyrics, identify, cover, tempo, genre_mood, models, quality, pipeline
 ├── CAPABILITY-MAP.md    # the modules; SPEC-<module>.md next to it, one per module
 ├── CONSTRAINTS.md       # the quality bar and its floor
 ├── docs/                # intent, evaluation, adr/, drawings/, lessons, usage/, release checklist
@@ -438,7 +473,9 @@ bound by those terms.
 whose licence does not fit the GPL. The app lists them all with their licence texts under
 *Settings > About > Licences*, without a network. [`rusty-chromaprint`](https://github.com/darksv/rusty-chromaprint),
 which makes the fingerprints for AcoustID, publishes no licence text: it is under MIT, as declared
-in its `Cargo.toml`.
+in its `Cargo.toml`. The estimate of where a spectrum ends (`core/src/quality/cutoff.rs`) is ported from
+[Mornye](https://github.com/mornyeapp/Mornye) and that file stays under LGPL-3.0, as a part of this
+GPL-3.0-or-later app.
 
 **The lyrics** come from [LRCLIB](https://lrclib.net) and belong to their authors. **The covers** come from
 the [Cover Art Archive](https://coverartarchive.org) and belong to their owners. **The tags** come from

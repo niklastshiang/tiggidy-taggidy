@@ -6,8 +6,17 @@ from the kickoff follows below.
 ## Release 6: preparation (2026-12-15, `docs/release-checklist.md`; the plan: `tasks/plan-release-6.md`)
 
 - [x] The title, settled by the owner on 2026-12-15: "Release v6: Your FLAC was an MP3 in disguise".
-- [ ] The first paragraph of the notes (proposed on 2026-12-11, in the plan's open questions) and the README's
-      changes (a draft in the working tree since 2026-12-15, not committed): the owner's approval.
+- [x] The first paragraph of the notes, the README's changes, and the showcase and screenshots made anew before
+      the release: approved by the owner on 2026-12-15 ("ja").
+- [x] The README has Obtainium's button (owner, 2026-12-15): the badge from Obtainium's repository, kept in
+      `docs/images/`, linked as its wiki says (read that day). Not tapped on a phone yet.
+- [ ] **Stores, asked by the owner and read on 2026-12-15.** Google Play: possible in principle; a new
+      personal account needs a closed test with 12 testers for 14 days without a break first (Play Console
+      help); the models' non-commercial licences and the app's permissions against Play's rules were not
+      checked. IzzyOnDroid: still refuses code written by AI. Accrescent: registration by allow-list only, as
+      far as found. F-Droid: after release 6; its rule of 6 months in public does not hold for an app "proven
+      to have some users". Google's developer verification goes worldwide in 2027, no date for Germany found;
+      the owner decides when it gets there (ADR 0001).
 - [x] `main` green (run 48794613615); no open Dependabot alert (code scanning and secret scanning are not set
       up for the repository). The checkout was current; `main` has nothing the branch lacks.
 - [x] Versions read on the web on 2026-12-15 (ADR 0003): all held, nothing must move (no advisory, no yank).
@@ -32,7 +41,8 @@ from the kickoff follows below.
       The APK for the release is built again from the tagged commit.
 - [ ] Not tried on the phone for release 6 (the modules unchanged since release 5's tries, or no test song for
       it): a fresh install, the AcoustID key, a cover swipe that finds a second cover, ×2/÷2, "Explicit",
-      "Clean up lyrics", Opus, the app's connections, the themed icon, English.
+      "Clean up lyrics", Opus, the app's connections, the themed icon. English was seen on 2026-12-15 with the
+      release APK (list, song, settings; the screenshots).
 - [ ] **For the owner, from the phone** (2026-12-15): new songs arriving while the list stands at its top
       appear above the first row shown; the legend's last line is cut off; the dialog of "Synchronise now"
       does not say that the quality check runs only at the charger, nor that under 20 % without power
@@ -2753,6 +2763,24 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       Android's adaptive-icon rules.
       (done 2026-12-11, `tasks/plan-release-6.md`; commits 6a97f1c and 34b5d88; the README's icon still follows)
 
+- [ ] **How the project looks from outside** (proposed on 2026-12-15 by another Claude session, at the owner's
+      wish to have it listed; checked the same day). Strangers should find the app and understand it at once.
+      Listed only: the owner is asked before any of it is done or changed in public.
+      Proposed before release 6:
+  - [x] (2026-12-15) The showcase made anew (`docs/showcase/`, `scripts/showcase.py`; its pictures were of 2026-12-04): it
+        showed the placeholder icon and "Shown only; the app cannot fill it yet" for title, artist, album and
+        mood, untrue since releases 3 to 5. The most important one, for F-Droid too (its entry is below).
+  - [x] (2026-12-15) The README's screenshots (`docs/screenshots/`) taken anew: Pixel 6, release APK, English,
+        the list searched for "Woodward" so that it shows only the CC BY songs.
+  - [ ] GitHub topics, none is set. Proposed: android, lyrics, synced-lyrics, lrc, lrclib, music-tagger, id3,
+        musicbrainz, offline, kotlin, rust.
+  - [ ] The GitHub description: the quality check is missing, and the genre is named only as "subgenre".
+  - [ ] Issue templates (`.github/ISSUE_TEMPLATE` does not exist): one for a fault (phone, Android version,
+        file format), one for a question.
+      Afterwards:
+  - [ ] The repository's homepage field is empty; perhaps a page on tshia.ng (that belongs to the project
+        tshia.ng, the owner writes its text).
+  - [ ] Owner only: the social preview picture in the repository's settings, from the new showcase.
 - [ ] **Release 6 is the first public release** (owner, 2026-12-11: "dann machen wir ab Release 6
       öffentlich"; Claude's recommendation: every part of the intent's bar is there after release 6). The
       F-Droid question below is asked now, beside release 6, without waiting for its answer.
