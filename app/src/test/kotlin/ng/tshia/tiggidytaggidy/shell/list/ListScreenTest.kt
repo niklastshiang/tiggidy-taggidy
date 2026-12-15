@@ -13,12 +13,14 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -370,6 +372,74 @@ class ListScreenTest {
         compose.onNodeWithText("Cancel").assertDoesNotExist()
         change(mainState().copy(progress = ProgressCard("Teardrop", 1, 3, 0, 0)))
         compose.onNodeWithText("Cancel").assertIsDisplayed()
+    }
+
+    private fun withGroup(base: ListState, group: SongGroup) =
+        base.copy(newSongs = listOf(group) + base.newSongs)
+
+    private fun today(vararg rows: SongRow) =
+        SongGroup(GroupLabel.Today, rows.toList(), large = true)
+
+    /**
+     * Forty songs of last week in small rows: the first thing in the list is a zero-height head.
+     */
+    private fun longList() =
+        mainState()
+            .copy(
+                progress = null,
+                newSongs =
+                    listOf(
+                        SongGroup(
+                            GroupLabel.LastWeek,
+                            (1..40).map { row(it, "Song number $it") },
+                            large = false,
+                        ),
+                    ),
+            )
+
+    @Test
+    fun songsThatArriveWhileTheListStandsAtItsTopAreSeen() {
+        // Found on the phone, 2026-12-15: a group that came in above the first group stayed out of
+        // sight, because the lazy list keeps the item it showed first (the group's header) in
+        // place.
+        val first = longList()
+        val change = showChanging(first)
+        compose.waitForIdle()
+        change(withGroup(first, today(row(90, "Fresh One"))))
+        compose.waitForIdle()
+        compose.onNodeWithText("Fresh One").assertIsDisplayed()
+    }
+
+    @Test
+    fun severalArrivalsInARowAreAllSeenAtTheTop() {
+        val first = longList()
+        val change = showChanging(first)
+        compose.waitForIdle()
+        val second = withGroup(first, today(row(90, "Fresh One")))
+        change(second)
+        compose.waitForIdle()
+        change(
+            second.copy(
+                newSongs =
+                    listOf(today(row(91, "Fresh Two"), row(90, "Fresh One"))) + first.newSongs,
+            ),
+        )
+        compose.waitForIdle()
+        compose.onNodeWithText("Fresh Two").assertIsDisplayed()
+        compose.onNodeWithText("Fresh One").assertIsDisplayed()
+    }
+
+    @Test
+    fun songsThatArriveWhileTheListIsScrolledAwayKeepThePlace() {
+        val first = longList()
+        val change = showChanging(first)
+        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(30)
+        compose.waitForIdle()
+        compose.onNodeWithText("Song number 31").assertIsDisplayed()
+        change(withGroup(first, today(row(90, "Fresh One"))))
+        compose.waitForIdle()
+        compose.onNodeWithText("Song number 31").assertIsDisplayed()
+        compose.onNodeWithText("Fresh One").assertDoesNotExist()
     }
 
     @Test

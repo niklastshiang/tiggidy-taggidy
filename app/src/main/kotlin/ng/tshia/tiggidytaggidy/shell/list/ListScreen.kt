@@ -36,6 +36,7 @@ import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -183,11 +184,24 @@ fun ListScreen(
                         state.progress != null,
                     )
                     .count { it }
-        LaunchedEffect(above, list) {
-            if (list.firstVisibleItemIndex <= 1 && list.firstVisibleItemScrollOffset == 0) {
-                list.scrollToItem(0)
+        // What the owner meets first among the songs: when it changes (a song or a group arrives
+        // above the rest), a list that stands at its top has to go to its start for the same
+        // reason.
+        val firstSong =
+            state.letters?.firstOrNull()?.let { it.letter to it.rows.firstOrNull()?.uri }
+                ?: state.newSongs.firstOrNull()?.let { it.label to it.rows.firstOrNull()?.uri }
+        // Whether the list stands at its top is read here, while the content is composed and
+        // before it is laid out anew: after that the list has kept its first item in place and
+        // stands at index 2 or 3 (the head of the list has no height when nothing is above the
+        // songs), and a list the owner left at its top could no more be told from one he scrolled.
+        val standsAtTop by
+            remember(list) {
+                derivedStateOf {
+                    list.firstVisibleItemIndex <= 1 && list.firstVisibleItemScrollOffset == 0
+                }
             }
-        }
+        val goToStart = standsAtTop
+        LaunchedEffect(above, firstSong, list) { if (goToStart) list.scrollToItem(0) }
         val typed = search.typed.orEmpty()
         val hits = remember(state.songs, typed) { state.songs.matching(typed) }
         if (hits != null) {
