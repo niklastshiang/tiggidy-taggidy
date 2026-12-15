@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: 6fc1627 (2026-12-11; before that cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
+Read through: 37e02d9 (2026-12-15; before that 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -77,6 +77,9 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Next time:** after `scripts/run.sh`, open the changed screen on the phone, take a screenshot
   and read it, in light or dark as the phone is, before reporting. A layout that depends on real
   text widths gets a test in native graphics mode, as the cover buttons did (e1b6ef7).
+- **Seen again:** 2026-12-11, 6a97f1c and 34b5d88: the launcher icon was drawn with two windings in one
+  path, and under VectorDrawable's nonZero rule the crossings were holes. The emulator's screenshot
+  looked right; the owner's phone showed the holes. The rule stands: a drawing is read on the phone.
 - **Became a rule:** 2026-12-03, `CLAUDE.md` ("Run the real program").
 
 ## A packaged library can bring behaviour of its own
@@ -288,7 +291,12 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Next time:** for a state kept per file, list the ways a write can end (written, put back, stopped,
   killed) beside the paths that write, and test the table. Fixes of a review that touch writing are
   reviewed once more before the release.
-- **Became a rule:** not yet.
+- **Seen again:** 2026-12-11, 5abebd4, mended by e3b1b3f (the covers kept: a swipe during the restore, a
+  stale stamp, an offline search, a change that was not one transaction, a row without its file), and
+  2026-12-15, the review of those fixes: the opening still dropped the rows of another stamp, and a pick
+  did not wait for the restore (app-shell-68, app-shell-69). The new memory had its test over every path
+  that writes; nobody had listed who else holds the stamp at the same time, or how old it may be.
+- **Became a rule:** 2026-12-15, `CLAUDE.md` ("Memories", its second half), because it was seen twice.
 
 ## A check on the phone reads only the folder it is about
 
@@ -308,7 +316,12 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Next time:** a loop over a library's results lists every error the library can return (from its
   source or docs) and says for each whether it ends the loop or counts as damage; the check over
   real files also decodes each file once and reports the share that did not decode.
-- **Became a rule:** not yet.
+- **Seen again:** 2026-12-11, a21b49e (a WAV, which the core cannot decode, read as unreadable and red;
+  found by the check over real files) and db18d91 (a FLAC at 32 kHz read as an MP3's edge; a file of
+  unknown length decoded whole; found by the review), and 2026-12-15, quality-7 (the limit of db18d91
+  counted seconds, so a file at 192 kHz without a length took 727 MB). The inputs were listed from the
+  files the tests built: 44.1 and 48 kHz, a known length, formats the core decodes.
+- **Became a rule:** 2026-12-15, `CLAUDE.md` ("Decoders"), because it was seen twice.
 
 ## A rewrite of the history rewrites the hashes the files name
 
@@ -332,4 +345,39 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   loaded it. 30 runs on the PC did not show it; the CI report did.
 - **Next time:** a test's files are its own (named by the test) or written in one step (a staged file renamed
   onto the path). A red run is read in its report before it is run again (CLAUDE.md, "Background work in tests").
+- **Became a rule:** not yet.
+
+## A file the checks fetch is cached in CI and fetched with patience
+
+- **Seen:** 2026-12-11, CI red at e3b1b3f (run 48860603969): Maven Central answered 429 four times to
+  the download of the ONNX Runtime for the host tests; the next run passed
+- **What happened:** `scripts/onnxruntime.sh` keeps the library in `~/.cache` on a PC, but the workflow
+  cached only Rust and Gradle, so every CI run fetched 90 MB from Maven Central. `curl --retry 3` gave
+  up after 7 seconds. gitleaks was fetched the same way, without a retry.
+- **Next time:** a file a check fetches from outside is cached in CI under a key of its version and
+  hash, and fetched with a retry that lasts a minute or more. A new download in `scripts/` or the
+  workflow gets both when it is added.
+- **Became a rule:** not yet.
+
+## A check is looked at for what it leaves behind: files and processes
+
+- **Seen:** 2026-12-11, 27fe947 (3,241 files, 1.8 GB, left in the shared `/tmp` by the core's tests,
+  found when it was full) and bc10694 (the temp directory per run of that fix made Gradle start a new
+  daemon for every run, 13 of them; found by the release review)
+- **What happened:** the tests had left their files for five releases, and the fix changed a property
+  of the JVM that a daemon is known by. Both ran green: no tier looks at the temp folder or at the
+  processes.
+- **Next time:** a change to `check.sh` or to where tests write is run twice in a row, and after it
+  the temp folder and the list of Gradle daemons are read: neither has grown. Tests remove what they
+  write.
+- **Became a rule:** not yet.
+
+## A step that waits for the charger is counted as work left
+
+- **Seen:** 2026-12-11, f200f61 (the heard genre of a song `identify` did not recognise queued no run)
+- **What happened:** the job's "work left" did not know the step, so a song that arrived unplugged had
+  no run waiting for the charger. Found by release 5's review and reproduced by a test; pipeline-25
+  counted the songs to check from its first test.
+- **Next time:** a step that runs only at the charger adds its due songs to `workLeft` in the same
+  task, with a test that a song arriving unplugged queues a run.
 - **Became a rule:** not yet.
