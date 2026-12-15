@@ -31,6 +31,17 @@ pub enum DeepCheck { NotChecked }      // damage, upscaled transcode: the later 
 fn quality_verdict(facts: FileFacts) -> Verdict;
 ```
 
+*As built since release 6* (`SPEC-quality-check.md`, `core/src/quality/mod.rs`; the block above is V1 as approved):
+
+```rust
+pub enum Reason { /* as above */ ..., LowCutoff { hz: u32, like_kbps: u32 }, Damaged { places: u32 }, Unreadable }
+pub enum DeepCheck { NotChecked, Checked { cutoff_hz: Option<u32>, damaged: u32, unreadable: bool } }
+
+pub fn quality_verdict(facts: &FileFacts, deep: DeepCheck) -> Verdict;
+pub fn quality_met(verdict: &Verdict) -> bool;          // green or yellow (decision 2a)
+pub fn check_audio(fd: i32) -> Result<DeepCheck, QualityError>;   // check.rs: decodes and estimates
+```
+
 ## Rules (tested)
 
 - **Bitrate** (lossy codecs, the audio bitrate `lofty` reports; for VBR the average):
@@ -57,12 +68,14 @@ fn quality_verdict(facts: FileFacts) -> Verdict;
 
 ## Tech Stack
 
-Rust 1.100.1, UniFFI 0.33.0. No new dependency: the facts come from `lofty` through `tags`.
+Rust 1.100.1, UniFFI 0.33.0. No new dependency in V1: the facts come from `lofty` through `tags`. Since release 6 the check of the audio uses `rustfft` (the spectrogram; already in the core for `lyrics`) and the core's own decoder (`audio::decode_planned`, SPEC-audio); the cutoff estimator is a port of Mornye's, not a dependency (`SPEC-quality-check.md`, decision 1).
 
 ## Project Structure
 
 ```
 core/src/quality/mod.rs     Verdict, quality_verdict, the UniFFI exports
+core/src/quality/check.rs   (release 6) check_audio: three windows, the spectrogram with rustfft, the damage count
+core/src/quality/cutoff.rs  (release 6) estimate_spectral_cutoff, the port of Mornye's estimator
 core/src/tags/details.rs    FileFacts
 ```
 

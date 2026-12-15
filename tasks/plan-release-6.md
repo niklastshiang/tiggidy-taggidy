@@ -96,6 +96,27 @@ the intent's bar.
   no reachable panic found); one memory query per song when the list is built (a primary-key lookup; to be
   measured on the phone with the owner's library before the tag).
 
+### Phase 3c: from the second review (2026-12-15, the fixes of 3b and the range read again)
+- [x] app-shell-68 (2026-12-15): opening a song removes no kept cover (SPEC-cover 13): `CoversFound.open` reads only;
+      a stamp from an index row that is behind (after a write of the job, the service or the owner, or a
+      settled write) deleted every kept cover. Size: S
+- [x] app-shell-69 (2026-12-15): a picture picked while the kept covers are still read waits for them (SPEC-cover 13).
+      Size: S
+- [x] quality-7 (2026-12-15): the limit for a file of unknown length in samples, the buffer reserved once
+      (SPEC-quality-check 2). Size: S
+- [ ] checks: the ONNX Runtime for the host tests is cached in CI and its download retried for longer
+      (run 48860603969 was red for four answers 429 of Maven Central within 7 s); gitleaks' download too.
+      Run once as CI runs it, and a failure made to fail. Size: S
+- [x] docs (2026-12-15): the stale wording the documents' review found (SPEC-app-shell, SPEC-audio, SPEC-quality,
+      SPEC-quality-check, SPEC-cover 12, CAPABILITY-MAP, ADR 0003 and 0004, the intent, the checklist's lines
+      for release 6); `tasks/todo.md`'s release 6 entries.
+- Left as known, with reasons: the check of a song that says its length decodes to three quarters of it
+  without a limit in time (memory is bounded by the windows; a mix of three hours takes its time at the
+  charger); a file that claims more frames than it holds reads "could not be measured"; the upgrade
+  test counts 7 of the 14 tables (the migration only adds tables).
+- For the owner: a song that failed or was taken back is never checked and says "not checked yet" for
+  good (`QualityDue` leaves it out; SPEC-quality-check 6 does not say so).
+
 ### Phase 4: the release
 - [ ] F-Droid's rules read on the day (`tasks/todo.md`); what they ask of release 6, to the owner.
 - [ ] `docs/release-checklist.md`; the release's name `Release v6: <catcher>` and its first paragraph, and the
@@ -112,12 +133,12 @@ the intent's bar.
 
 ## Open Questions
 
-- Asked of the owner on 2026-12-11, not yet answered:
-  - the catcher and first paragraph proposed: "Release v6: Your FLAC was an MP3"; "At the charger,
-    Tiggidy Taggidy now looks past the label: it reads each song's spectrum and decodes it, and a
-    "lossless" file that was once an MP3, or a file with damaged places, turns the quality light
-    yellow or red with one line that says why. Covers found by the swipe now stay with the song,
-    across restarts."
-  - "Release v6" (as release 5 was named) or "Release 6" (as CLAUDE.md writes it); proposed: "v",
-    and CLAUDE.md and the checklist aligned.
+- Settled by the owner on 2026-12-15:
+  - the title: "Release v6: Your FLAC was an MP3 in disguise" ("find ich gut. Häng noch 'in disguise' an");
+  - "Release v6", with the "v" ("Titel mit v"); CLAUDE.md and the checklist say so now.
+- Asked of the owner on 2026-12-11, not yet answered: the first paragraph proposed: "At the charger,
+  Tiggidy Taggidy now looks past the label: it reads each song's spectrum and decodes it, and a
+  "lossless" file that was once an MP3, or a file with damaged places, turns the quality light
+  yellow or red with one line that says why. Covers found by the swipe now stay with the song,
+  across restarts."
 - Still to measure on the phone before the tag: the memory query per song when the list is built.

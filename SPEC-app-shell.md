@@ -374,7 +374,7 @@ settings and return values, tested without Compose. Android calls stay in thin a
 
 - Editing tags or lyrics freely; rejecting an LRCLIB match (intent: later).
 - Choosing the scanned folders and excluding folders inside them (owner, 2026-12-02: later).
-- The real quality check (damage, upscaled transcodes): `quality`, later.
+- The real quality check (damage, upscaled transcodes): built in release 6 (`SPEC-quality-check.md`; the song view's lines under the card, rule 3 there).
 - Running lyrics as progress (an idea, `docs/intent/tiggidy-taggidy.md`).
 - Sorting by other fields, a player. Search and A–Z came with release 4 (`SPEC-long-list.md`).
 

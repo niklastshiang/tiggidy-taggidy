@@ -58,6 +58,11 @@ that matters adds a line under "Tried by hand".
       name seems swapped or misspelt shows "Is this … by …?" with Use and Keep.
 - [ ] Untimed lines (release 5): a song whose lyrics have lines without a time keeps them in the file.
 - [ ] A damaged file (release 5): it says damaged, not too short; nothing is written into it.
+- [ ] The quality check (release 6): a known fake FLAC made from an MP3 is red with its line ("The spectrum ends at … kHz"), a real FLAC is
+      green, a damaged file is yellow or red with its count; before the charger the song view says "not checked yet".
+- [ ] The covers that stay (release 6): found by the swipe, the app stopped, the song opened again: they are there at
+      once and nothing is written; "Delete undo data" forgets them.
+- [ ] The launcher icon (release 6): light, dark and themed.
 - [ ] Light and dark, German and English, each main screen once.
 - [ ] The tag writer run over real files from several sources (other programs' tags), not only
       the built fixtures; each compared before and after.
@@ -65,7 +70,7 @@ that matters adds a line under "Tried by hand".
 ## The tag
 
 - [ ] The release commit; the tag is `v` and the release number (`v6`), the number equals `versionName`.
-- [ ] The APK attached to the GitHub release, titled `Release <n>: <catcher>`; the release notes say what is new and what is known
+- [ ] The APK attached to the GitHub release, titled `Release v<n>: <catcher>`; the release notes say what is new and what is known
       not to work.
 - [ ] The release is announced in the Telegram channel by `announce.yml`; check that its run is green.
 - [ ] Obtainium finds the release and installs it (first public release: after the repository is

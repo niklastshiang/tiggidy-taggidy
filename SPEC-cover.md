@@ -187,6 +187,8 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
       releases' groups (rule 4: what the job would take next, so a sampler can be among them), then the
       fronts of the recording's other releases (regular albums, EPs, singles, compilations), the
       same picture only once (by hash), at most 8; shown from their 500 px thumbnails;
+    - from release 6 on, the covers the file had before a write by leaving (rule 13), "Earlier in the
+      file" ("Früher in der Datei"), after the archive's;
     - a picture the owner picked from a file ("Your own picture"; a second pick takes its place).
     **The end of the swipe** is the place of the two ways by hand (owner, 2026-12-08: the buttons
     under the cover were restless; they come when one swipes all the way, with a quarter of the last
@@ -270,11 +272,21 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     change from outside shows at once. What is kept goes when the song's file changes from outside (its stamp,
     as rule 13's "until its file changes from outside") or the owner taps Retry, or when the song leaves the
     library; it is kept across a restart of the app and of the phone (owner, 2026-12-11: "über den Neustart
-    hinaus"): the thumbnails as files in the app's own storage, their names and order with the song in the
+    hinaus"): the pictures as files in the app's own storage (the archive's covers as their 500 px previews, a picked picture and an earlier cover as the 1200 px version a write uses), their names and order with the song in the
     queue's database, and counted with the undo data's room in the settings. Who changes what is kept: the
-    owner's swipe (the first loads it) and pick, and the file's change from outside; opening the song writes
-    nothing, and leaving it writes only as rule 13 says (a test: opened again and left on the file's cover,
-    nothing is written). Task app-shell-63.
+    owner's swipe (the first loads it) and pick; opening the song, which adds the file's own cover as an
+    earlier one when it is none of the kept ones yet and removes nothing; Retry, the song leaving the
+    library and "Delete undo data", which remove. Opening the song writes nothing into the file, and leaving
+    it writes only as rule 13 says (a test: opened again and left on the file's cover, nothing is written).
+    Task app-shell-63.
+    A file changed from outside: its kept covers are no longer shown (they are read by the file's stamp), and
+    their rows and pictures go with Retry, with the song leaving the library or with "Delete undo data", not
+    at the opening (second release review, 2026-12-15; app-shell-68). The opening cannot tell a change from
+    outside from a write of the app whose index row is still behind: the stamp the view holds comes from the
+    index, and the job re-indexes before the covers follow, the owner's write and the service after, a
+    settled write not until the next scan; dropping "the rows of another stamp" there deleted every kept
+    cover of a song opened in that window, the earlier ones and the owner's pick for good. Until then the
+    pictures of a changed file count in the undo data's room.
     The cover the file had before a write by leaving is a page of its own among the covers, "Earlier in the
     file" ("Früher in der Datei") (built in app-shell-63; owner, 2026-12-11: it stays). "Delete undo data" in
     the settings deletes the covers found too (owner, 2026-12-11), so the room the settings count is the room
@@ -284,6 +296,9 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
     covers are still being read waits for them; a cover is kept against the file's stamp as it is at that
     moment, not one read before a write of the job or the service; with the archive not asked to the end
     (offline), the archive's covers kept before stay; and a change of what is kept is one transaction.
+    A picture picked from a file while the kept covers are still being read waits for them too, as the
+    swipe does (a pick that arrives with the view's first build, after the system's picker outlived the
+    app's process, replaced the earlier covers by nothing; second release review, 2026-12-15; app-shell-69).
 14. When the archive cannot be reached (no network, or its server does not answer) its candidates
     are missing and a line says so, without naming the network: with Wi-Fi on that was wrong (seen on
     the Pixel, 2026-12-08). The two buttons work. A song `identify` did not recognise has no archive candidates; the line says that.

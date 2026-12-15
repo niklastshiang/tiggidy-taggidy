@@ -47,7 +47,7 @@ Option A, and the rest as proposed ("Option A. Passt sonst").
 | lofty | 0.26.0 | 2026-12-05 | MSRV 1.89; from 0.25.5 on 2026-12-08 |
 | Symphonia | 0.6.1 | 2026-08-13 | Decoding for the `audio` module (ADR 0002); MPL-2.0, MSRV 1.85; features `aac`, `flac`, `id3v2`, `isomp4`, `mp3`, `ogg`, `vorbis` only; no released Opus decoder; read on 2026-11-29 |
 | rubato | 5.1.0 | 2026-11-12 | Resampling for the `audio` module, approved by the owner on 2026-11-29; MIT OR Apache-2.0, MSRV 1.87; default feature `fft_resampler` only; read on 2026-11-29 |
-| rustfft | 6.4.1 | 2025-09-18 | FFT for the Demucs STFT in `lyrics` (`lyrics-2`); newest on crates.io, MIT OR Apache-2.0, MSRV 1.61; already in `Cargo.lock` through rubato, so no new crate; plain complex FFT chosen over `realfft` (3.5.1, MIT, a wrapper around it) to keep one direct dependency, the cost is negligible next to the network; read on 2026-11-29 |
+| rustfft | 6.4.1 | 2025-09-18 | FFT for the Demucs STFT in `lyrics` (`lyrics-2`) and, since release 6, for the spectrogram of `quality`'s check of the audio (`core/src/quality/check.rs`); newest on crates.io, MIT OR Apache-2.0, MSRV 1.61; already in `Cargo.lock` through rubato, so no new crate; plain complex FFT chosen over `realfft` (3.5.1, MIT, a wrapper around it) to keep one direct dependency, the cost is negligible next to the network; read on 2026-11-29 |
 | Symphonia | 0.6.1 | 2026-08-13 | MSRV 1.85 |
 | `ort` (in `core`, for the `models` module) | =2.0.0-rc.15 | 2026-10-19 | Added to `core/Cargo.toml` for `models-1`; MIT OR Apache-2.0, MSRV 1.92; features `load-dynamic`, `std`, `api-24` only (no nnapi, no xnnpack, no download of binaries); `Cargo.lock` adds libloading, ndarray, tracing and their small dependencies; read on 2026-11-29 |
 | `serde_json` (in `core`, for `lyrics`' LRCLIB answers) | =1.0.157 | 2026-12-07 | Added to `core/Cargo.toml` for `lyrics-5`, approved by the owner in SPEC-lyrics decision 2; newest on crates.io and already the locked version through UniFFI, so no new crate; MIT OR Apache-2.0, MSRV 1.71; default features; answers are read as `serde_json::Value`, so `serde` with `derive` is not needed as a direct dependency; read on 2026-11-29; raised from 1.0.154 on 2026-12-07 for RUSTSEC-2026-0649 and RUSTSEC-2026-0650 (`cargo deny check advisories`) |
@@ -144,6 +144,13 @@ CI, for the scaffold:
   `graphics-shapes` 1.1.0, and `rubato` 5.1.1 (2026-12-10, a patch; its changelog not reachable that day, and a
   change of the resampler moves what the models hear). Everything else is the newest stable release. No open
   Dependabot alert; the code-scanning alerts were not readable with the token's scopes.
+- **2026-12-15, before release 6.** Every pinned version is the newest stable one except these, all held: Gradle
+  9.7.1 (9.8.2 and 9.9.4 exist; Kotlin 2.5.0's documented range ends at 9.8.1), AGP 9.3.3 (9.5.3 exists; Kotlin
+  2.5.0's documented maximum is 9.4.1), ONNX Runtime 1.31.1 (1.32.0 exists; `ort` 2.0.0-rc.15 is still the newest
+  `ort`), `rubato` 5.1.0 (5.1.1 of 2026-12-10, a patch), `graphics-shapes` 1.0.1 (follows material3 1.5.0) and
+  `gradle/actions` v6.4.1 (v6.5.0 of 2026-12-11). No RustSec advisory and no yanked crate (`cargo deny check
+  advisories` ok; serde 1.0.229 was yanked and replaced in 32d7347). Advisories for the items that are not
+  crates and for the Android SDK, NDK and build-tools were not checked that day.
 
 ## Consequences
 

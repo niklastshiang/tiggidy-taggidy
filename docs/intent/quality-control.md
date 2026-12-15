@@ -1,8 +1,8 @@
 # Intent: quality control of the files (release 6)
 
 Confirmed by the owner on 2026-12-11 (interview, "ja"; saved on the owner's "ja, speichern"). The spec
-is the later part of `SPEC-quality.md` (damage and upscaled transcodes, today `DeepCheck::NotChecked`),
-not written yet.
+is the later part of `SPEC-quality.md` (damage and upscaled transcodes, then `DeepCheck::NotChecked`);
+it was written on 2026-12-11 as `SPEC-quality-check.md` and approved by the owner.
 
 - **Outcome:** the app says honestly whether a file has the quality it claims. Fake quality comes first
   (owner: "Eher fake Qualität, weil man kaputte Dateien schnell bemerkt"): lossless files (FLAC, ALAC,
@@ -26,13 +26,13 @@ not written yet.
 - **Out of scope:** deleting, replacing or re-encoding a file; a notification of its own; a spectrogram
   picture (owner: "Urteil und eine Zeile reicht"); a search for a better source; loudness values
   (LUFS, peak).
-- **Open:** whether to take Mornye's cutoff estimator. Read on GitHub on 2026-12-11: Mornye
+- **Settled on 2026-12-11** (`SPEC-quality-check.md`, decision 1: the estimator was ported, `core/src/quality/cutoff.rs`): whether to take Mornye's cutoff estimator. Read on GitHub on 2026-12-11: Mornye
   (`mornyeapp/Mornye`, LGPL-3.0, last push 2026-12-05) now has an audio analysis in which ffmpeg draws
   a spectrogram and `estimate_spectral_cutoff` in `rust_backend/crates/core/src/native_audio_analysis.rs`
   (about 200 lines) estimates the frequency where the spectrum ends; it shows the frequency only, no
   verdict. LGPL-3.0 code may be taken into this GPL-3.0 app with its notices; the app has no ffmpeg, so
   the spectrum would come from `rustfft`, already in the core. Owner, 2026-12-11: "Kannst du vielleicht
-  Code von Mornye übernehmen?" (to be decided in the spec). The evaluation of 2026-11-28
-  (`docs/evaluation.md`, 5) found Mornye's label to show metadata only; that has changed since. Also open:
-  the thresholds per claimed format, what counts as "clear", and the damage measure (the decoder counts
+  Code von Mornye übernehmen?" (decided in the spec). The evaluation of 2026-11-28
+  (`docs/evaluation.md`, 5) found Mornye's label to show metadata only; that has changed since. Also settled
+  in the spec (decisions 2 and 3): the thresholds per claimed format, what counts as "clear", and the damage measure (the decoder counts
   damaged packets since SPEC-audio's amendment of 2026-12-11).

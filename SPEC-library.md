@@ -84,7 +84,7 @@ finding 1).
   origin kept (a new song stays new, an existing one existing); `pipeline` then decides as for
   any song, so a song that still has everything is read once and is done again without a write.
   A song that is gone takes its entry in `pipeline`'s memory with it, and since release 6 its quality
-  verdict and the covers the swipe found (as built, `identify`'s, `cover`'s and `tempo`'s rows stay behind).
+  verdict and the covers the swipe found (as built, the rows of `identify`, `cover`, `tempo` and `genre_mood` stay behind, and so do those of the kept names; release review, 2026-12-15).
 - **The app's own write does not queue the song again** (owner, 2026-12-03; before, the one
   extra read was accepted, and on the phone a song whose lyrics had just been written without
   power read "queued" until the charger came). After a write through `library`, the song's

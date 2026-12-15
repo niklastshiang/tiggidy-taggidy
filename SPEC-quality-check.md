@@ -24,7 +24,8 @@ nothing is deleted, replaced or re-encoded.
    built in the core with `rustfft` (no ffmpeg on the phone).
    Alternative: our own simple estimator (worse on lossy files, 6.3 % of the real ones red at the setting
    that still finds the fakes).
-2. **Thresholds** (recommended, from the spike): for a file that claims lossless (FLAC, ALAC, WAV) or a high
+2. **Thresholds** (recommended, from the spike): for a file that claims lossless (FLAC, ALAC, WAV; as built,
+   only FLAC reaches the check: ALAC and WAV cannot be checked, rule 7) or a high
    lossy bitrate (MP3 ≥ 256 kbit/s, AAC ≥ 192 kbit/s):
 
    | Cutoff | Light | Line |
@@ -43,7 +44,7 @@ nothing is deleted, replaced or re-encoded.
    128 kbit/s only 29 % red. The owner kept 17.25 and 19.0 kHz (2026-12-11).
 3. **Damage** (recommended): the core's decoder counts damaged packets since 2026-12-11 (SPEC-audio,
    "Damage"). 1 to 9 damaged packets: yellow, "damaged: <n> places could not be read"; 10 or more, or a
-   file the decoder calls `Unreadable`: red. In the spike 100 of the owner's 1,799 files had an error by
+   file the decoder calls `Unreadable`, or one in which not one packet decodes (`Empty`): red. In the spike 100 of the owner's 1,799 files had an error by
    ffmpeg's count, 99 of them one or two places, so about 5 % of the library turns yellow, most of it for a
    glitch one may not hear. Alternative: yellow only from 3 places, so a single glitch is not shown.
 
@@ -65,7 +66,10 @@ nothing is deleted, replaced or re-encoded.
    file sampled at 32 kHz or less cannot reach 19 kHz, so its full band would read as an MP3's edge; its
    metadata light already says what it is (release review, 2026-12-11; quality-6). When the file does not
    say how long it is (an MP3 without a frame count), the check decodes at most its first 15 minutes and
-   takes the windows in them, so a long mix cannot fill the phone's memory (quality-6).
+   takes the windows in them, so a long mix cannot fill the phone's memory (quality-6). The limit is in
+   samples as well: at most 40 million mono samples (160 MB; 15 minutes at 44.1 kHz), so 3.5 minutes of a
+   file at 192 kHz, and the buffer is reserved once at that size; a FLAC written to a pipe has no length,
+   and one at 192 kHz took 727 MB under the limit in seconds (second release review, 2026-12-15; quality-7).
    About 60 s of audio and 2,600 FFTs a song; under 1 s on the small cores is the target (SPEC-tempo's
    limit of 15 s holds either way).
 3. **The light** is the worst of the metadata's light (SPEC-quality) and the check's; every rule that
@@ -82,7 +86,7 @@ nothing is deleted, replaced or re-encoded.
 5. **Memory** (CLAUDE.md, "Memories"). The verdict is kept per file by its stamp and moves along in every
    path that writes the file without changing its audio: the job's write, the alignment service, the owner's
    write, the undo, the settling of an interrupted write. Dropped on purpose when the file changes from
-   outside (its audio may have changed) and on Retry. A test runs over all of these paths.
+   outside (its audio may have changed), on Retry and when the song leaves the library (`onGone` of the indexer, release review, 2026-12-15). A test runs over all of these paths.
 6. **Triggers** (CLAUDE.md, "Triggers"). A song is due when it has no verdict for its stamp. Who can make it
    due: a new song, a file changed from outside, Retry. The app's own writes cannot (the memory moves along,
    5), with a test that the app's write of lyrics does not make a checked song due again.
@@ -113,7 +117,7 @@ fn quality_verdict(facts: FileFacts, deep: DeepCheck) -> Verdict;    // now with
 
 1. The tests above, red first where they can be.
 2. **On the PC, with the Rust port** over the spike's corpus and fakes (`spikes/quality/`): of the real files
-   at most 1 % red (the owner's judged fakes counted as fakes), of the fakes at least 90 % red or yellow (the
+   at most 1 % red (the owner's judged fakes counted as fakes; the Rust port measured 1.01 % and the owner kept the thresholds, decision 2), of the fakes at least 90 % red or yellow (the
    intent's bar). If the port misses it, the thresholds move first, then the owner is asked.
 3. On the Pixel 6, at the charger: one known fake red with its line, a real FLAC green, a damaged file yellow
    or red with its count; the check's time per song measured.

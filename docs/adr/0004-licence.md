@@ -20,6 +20,7 @@ Licences of what the app builds on, read on 2026-11-28:
 | JNA | Apache-2.0 OR LGPL-2.1-or-later | Compatible |
 | `rusty-chromaprint` (since release 3) | MIT, as declared in its `Cargo.toml` | Compatible |
 | `taktus` (since release 4) | Apache-2.0, with a NOTICE | Compatible with GPLv3 |
+| Mornye's spectral cutoff estimator (`estimate_spectral_cutoff` and its helpers, ported to Rust in `core/src/quality/cutoff.rs`; since release 6; source read on 2026-12-11) | LGPL-3.0 | The file stays under LGPL-3.0 as a part of this GPL-3.0-or-later app (its header; SPEC-quality-check, decision 1); listed with its licence texts on the app's licences screen |
 | Model weights: MMS (CC BY-NC 4.0), Demucs (unclear), Essentia models (CC BY-NC-SA 4.0) | Not code | Separate works with their own licences; accepted by the owner on 2026-11-28 (`docs/intent/tiggidy-taggidy.md`) |
 
 ## Options

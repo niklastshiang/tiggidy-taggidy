@@ -4,7 +4,7 @@ Status: approved by the owner on 2026-11-29 (Opus: option A, not in V1); built, 
 owner's Pixel 6 and accepted by the owner on 2026-11-29.
 
 Module `audio` from `CAPABILITY-MAP.md`. Rust, in `core/`. Depends on no other module; `lyrics`,
-`identify` (the fingerprint, `decode_head`) and `tempo` (`decode_to`) use it (in Rust, so the samples never cross UniFFI).
+`identify` (the fingerprint, `decode_head`), `tempo` and `genre_mood` (`decode_to`) and `quality` (the check of the audio, `decode_planned`) use it (in Rust, so the samples never cross UniFFI).
 
 ## Objective
 
@@ -29,6 +29,22 @@ pub enum AudioError { Unsupported(String), Unreadable(String), Empty }
 
 A UniFFI export is not needed in V1; one debug function (`probe_audio(fd)`: format, rate,
 channels, duration, decode time) is exported for the phone check.
+
+`decode_to` (release 4, `tempo`; since release 5 also `genre_mood`'s hearing) gives the samples of a whole song to a sink piece by piece at the song's own rate and channel count and keeps none:
+`decode_to(reader, hint, sink: impl FnMut(&[f32], rate, channels)) -> Result<(), AudioError>`.
+
+`decode_planned` (release 6, `quality`'s check of the audio, SPEC-quality-check rule 2) is `decode_to` with a plan:
+
+```rust
+pub struct Info { pub rate: u32, pub channels: u16, pub claimed_frames: Option<u64>, pub vorbis: bool }
+pub struct Heard { pub info: Info, pub skipped_packets: u32 }
+
+/// `plan` sees the song's `Info` before its first packet is decoded and says how many seconds from the start to decode (`None`: all).
+pub fn decode_planned<R: Read + Seek + Send + Sync + 'static>(reader: R, hint: Option<&str>,
+    plan: impl FnOnce(&Info) -> Option<u32>, sink: impl FnMut(&[f32], u32, u16)) -> Result<Heard, AudioError>;
+```
+
+The song is read once and decoding stops once the planned seconds are read. `claimed_frames` is what the file's header claims, when it claims any (as for `Complete` below); `vorbis` says that the track is Vorbis. `Heard` counts the damaged packets of the part decoded only (`skipped_packets`; their time reaches the sink as silence).
 
 `audio_completeness(fd) -> Completeness` (2026-12-05, review of release 2, finding 1; used by
 `library` to settle a write that did not end, SPEC-library) decodes a song to its end without
@@ -119,7 +135,7 @@ core/tests/audio_*.rs        decoding generated files
 ## Boundaries
 
 - **Always:** read only; keep timing exact (no shift from resampling); count what was skipped.
-- **Ask first:** a new dependency; streaming or chunked decoding beyond `decode_to`; Opus.
+- **Ask first:** a new dependency; streaming or chunked decoding beyond `decode_to` and `decode_planned`; Opus.
 - **Never:** write to the file; decode in Kotlin (V1).
 
 ## Success Criteria

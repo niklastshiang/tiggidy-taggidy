@@ -2679,23 +2679,26 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       lyrics to a song that has some (the release 4 clean-ups?); to be checked against SPEC-tags and
       SPEC-lyrics-cleanup, with a built fixture, before deciding whether it is a bug.
 
-- [ ] **Release 6: quality control of the files** (owner, 2026-12-11: "Für das nächste Release will ich
+- [x] **Release 6: quality control of the files** (owner, 2026-12-11: "Für das nächste Release will ich
       quality Control der Dateien angehen"). The later part of SPEC-quality: damage (decoding errors,
       truncated files) and upscaled transcodes (spectral cut-off), today `DeepCheck::NotChecked` and the song
       view's line "Beschädigung und hochgerechnete Transcodes: noch nicht geprüft". A large feature: the
       interview first (`interview-me`), `docs/intent/<feature>.md`, confirmed by the owner before the spec.
       Material from 2026-12-11: a real M4A of 266 s with corrupt AAC (`Music/Telegram/apashe_&_cherry_lena_-_take_off.m4a`
       on the phone, ffmpeg 8,397 errors), the decoder's damage rule amended the same day (SPEC-audio).
+      (done 2026-12-11, `tasks/plan-release-6.md`)
 
-- [ ] **Release 6: the covers found stay** (owner, 2026-12-11), app-shell-63: leaving a song keeps what the
+- [x] **Release 6: the covers found stay** (owner, 2026-12-11), app-shell-63: leaving a song keeps what the
       swipe found; opened again, the covers are there at once, on the cover in the file (SPEC-cover 13, "From
       release 6 on"). Kept across a restart of the app and of the phone (owner, 2026-12-11).
-- [ ] **Release 6: the app icon** (owner, 2026-12-10: "todo für nächsten Release: App Icon"). The launcher
+      (done 2026-12-11, `tasks/plan-release-6.md`)
+- [x] **Release 6: the app icon** (owner, 2026-12-10: "todo für nächsten Release: App Icon"). The launcher
       icon is still the placeholder of the first day (README, "Known in release 4"; its seed colour `#5B4AB8`
       is the theme's). Drawn for the owner first, as every screen; adaptive and monochrome (themed) icon,
       light and dark; the README's icon and the badges follow. First four drafts (label, synced lines, TT
       monogram, note with spark) not liked (owner, 2026-12-11): new ones after Material 3 Expressive and
       Android's adaptive-icon rules.
+      (done 2026-12-11, `tasks/plan-release-6.md`; commits 6a97f1c and 34b5d88; the README's icon still follows)
 
 - [ ] **Release 6 is the first public release** (owner, 2026-12-11: "dann machen wir ab Release 6
       öffentlich"; Claude's recommendation: every part of the intent's bar is there after release 6). The
