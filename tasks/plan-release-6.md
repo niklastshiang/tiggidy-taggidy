@@ -104,7 +104,7 @@ the intent's bar.
       Size: S
 - [x] quality-7 (2026-12-15): the limit for a file of unknown length in samples, the buffer reserved once
       (SPEC-quality-check 2). Size: S
-- [ ] checks: the ONNX Runtime for the host tests is cached in CI and its download retried for longer
+- [x] checks (2026-12-15): the ONNX Runtime for the host tests is cached in CI and its download retried for longer
       (run 48860603969 was red for four answers 429 of Maven Central within 7 s); gitleaks' download too.
       Run once as CI runs it, and a failure made to fail. Size: S
 - [x] docs (2026-12-15): the stale wording the documents' review found (SPEC-app-shell, SPEC-audio, SPEC-quality,
@@ -117,8 +117,39 @@ the intent's bar.
 - For the owner: a song that failed or was taken back is never checked and says "not checked yet" for
   good (`QualityDue` leaves it out; SPEC-quality-check 6 does not say so).
 
+### Checkpoint: the second review's fixes, on the Pixel 6 (2026-12-15)
+- [x] A debug build of 6ad128e (signed with the owner's key) installed over the owner's data (the debug build
+      of release 5's code): the list, the weeks and the settings kept; the 34 verdicts of 2026-12-11 were
+      still there and no song was checked again. Cold start 1.2 s (four starts, 1,195 to 1,214 ms).
+      Five test files made on the PC and pushed into `Music/TiggidyTest/` (removed afterwards), a run by
+      "Synchronise now" at USB power:
+      a FLAC made from an MP3 at 128 kbit/s: 190 ms, cutoff 16,764 Hz, red, "Das Spektrum endet bei 16,8 kHz,
+      typisch für eine MP3 mit 128 kbit/s." (the verdict had followed the job's write of genre and mood);
+      a FLAC of white noise at 44.1 kHz: 196 ms, "Top", "Beschädigung und Fake-Qualität: nichts gefunden.";
+      a FLAC at 32 kHz: 122 ms, cutoff 16,000 Hz, "OK" from its metadata and not red (quality-6);
+      a FLAC at 192 kHz without a length (16 minutes): 355 ms, "das Spektrum ließ sich nicht messen", no
+      kill, no crash (quality-7); an MP3 of one hour without a length: 1,074 ms (over the target of 1 s; the
+      15 minutes decoded). The process's memory peaked at 397 MB (PSS) over the whole run, the hearing of
+      genre and mood included.
+      The stop at 20 %: the battery at 9 %, "unplugged" set by `dumpsys battery unplug` (read before, reset
+      after; the phone turned its battery saver on and off by itself): "Synchronise now" ran and handed
+      over no song; plugged in again, all five ran.
+      The icon in the system's app info, light and dark: whole, no holes. The themed icon was not looked at
+      (the owner's launcher).
+      The covers that stay were not tried again: of four test songs (Swansong, Stickybee, Sigma, Bunker)
+      none has a second cover at the archive, so nothing was there to keep; the swipes wrote nothing (the
+      files' checksums the same). The checkpoint of 2026-12-11 stands; app-shell-68 and app-shell-69 are
+      held by their tests only.
+      The memory query per song when the list is built: 41 songs in the phone's index, nothing to measure.
+      Seen on the way, for the owner: new songs arriving while the list stands at its top appear above the
+      first row shown (the list keeps its place), so the list looks unchanged; the last line of the bar's
+      legend ("Fehlt, das kann diese Version noch nicht ergänzen") is cut off at the dialog's lower edge;
+      the dialog of "Synchronise now" says the BPM are measured only at the charger, not that the quality
+      check is, and says nothing when the battery is already under 20 % and unplugged.
+
 ### Phase 4: the release
-- [ ] F-Droid's rules read on the day (`tasks/todo.md`); what they ask of release 6, to the owner.
+- [x] F-Droid's rules read on the day (2026-12-15; `tasks/todo.md`, "Release 6: preparation"); what they ask of
+      release 6 is with the owner.
 - [ ] `docs/release-checklist.md`; the release's name `Release v6: <catcher>` and its first paragraph, and the
       README's changes, approved by the owner before the tag.
 
@@ -141,4 +172,5 @@ the intent's bar.
   "lossless" file that was once an MP3, or a file with damaged places, turns the quality light
   yellow or red with one line that says why. Covers found by the swipe now stay with the song,
   across restarts."
-- Still to measure on the phone before the tag: the memory query per song when the list is built.
+- The memory query per song when the list is built: 41 songs in the phone's index on 2026-12-15, nothing to
+  measure there; one query for all songs stays an idea for a large library.

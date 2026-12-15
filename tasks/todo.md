@@ -3,6 +3,55 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## Release 6: preparation (2026-12-15, `docs/release-checklist.md`; the plan: `tasks/plan-release-6.md`)
+
+- [x] The title, settled by the owner on 2026-12-15: "Release v6: Your FLAC was an MP3 in disguise".
+- [ ] The first paragraph of the notes (proposed on 2026-12-11, in the plan's open questions) and the README's
+      changes (a draft in the working tree since 2026-12-15, not committed): the owner's approval.
+- [x] `main` green (run 48794613615); no open Dependabot alert (code scanning and secret scanning are not set
+      up for the repository). The checkout was current; `main` has nothing the branch lacks.
+- [x] Versions read on the web on 2026-12-15 (ADR 0003): all held, nothing must move (no advisory, no yank).
+      Not read that day: the Android SDK, NDK and build-tools, and advisories for what is not a crate.
+- [x] No packaged library added since release 5 (`gradle/libs.versions.toml` and `core/Cargo.toml`'s
+      dependencies unchanged since the tag `5`; `rustfft` was in the core already).
+- [x] `docs/lessons.md` read through to 37e02d9: two lessons seen twice became rules ("Memories", its second
+      half, and "Decoders"), three new entries.
+- [x] Two reviews by subagents with a fresh context. The documents against the code: 6 contradictions, 11
+      stale places, mended in d1b5fb8 or drafted in the README. The code since release 5, the fixes of the
+      first review line by line: three faults, each reproduced by running, mended in 6e78692 (app-shell-68,
+      app-shell-69) and 6ad128e (quality-7); the rest listed as known in the plan (phase 3c).
+- [x] CI's download of the ONNX Runtime cached and retried for two minutes (the red run 48860603969); run
+      once as CI runs it, with and without the cache, and made to fail on a 404 and on a wrong hash.
+- [x] The number 6 (`gradle.properties`, both `Cargo.toml`, `Cargo.lock`); `versionCode` 7.
+- [x] On the Pixel 6, with a debug build of 6ad128e (2026-12-15): the plan's checkpoint "the second review's
+      fixes".
+- [ ] The release APK with the owner's key and its signature; installed over the debug build on the Pixel.
+- [ ] Not tried on the phone for release 6 (the modules unchanged since release 5's tries, or no test song for
+      it): a fresh install, the AcoustID key, a cover swipe that finds a second cover, ×2/÷2, "Explicit",
+      "Clean up lyrics", Opus, the app's connections, the themed icon, English.
+- [ ] **For the owner, from the phone** (2026-12-15): new songs arriving while the list stands at its top
+      appear above the first row shown; the legend's last line is cut off; the dialog of "Synchronise now"
+      does not say that the quality check runs only at the charger, nor that under 20 % without power
+      nothing will be handed over.
+- [ ] **For the owner, from the documents' review:** a song that failed or was taken back is never checked
+      and says "not checked yet" for good (`QualityDue`); the licences screen's line for Mornye is English
+      in the German interface (`taken` in `assets/licences/index.json`).
+- [ ] **F-Droid, read on 2026-12-15** (Inclusion Policy, Inclusion How-To, Build Metadata Reference,
+      Anti-Features, Reproducible Builds on f-droid.org; fdroiddata's merge requests): the prebuilt ONNX
+      Runtime is no blocker by the policy's words ("Applications can download prebuilt FLOSS binaries … from
+      trusted Maven repositories. Those include Maven Central"), and Paper Loop 2 (merge request 41836,
+      merged) ships the same AAR. What stands in the way: the signature (F-Droid signs with its own key unless
+      the build is reproducible, which is untested here with NDK, Rust and R8; an F-Droid install and an
+      Obtainium install could not update each other); the labels to expect, `NonFreeAssets` (the models'
+      CC BY-NC licences) and `NonFreeNet` (the models' download from Hugging Face and GitHub; Marmalade STT
+      got it for that, merge request 52088), and the unclear licence of the htdemucs weights; "actively
+      developed for at least 6 months in public" (the repository is public since release 5). Not verified:
+      which NDK, SDK and JDK the build server has (the recipes read use NDK r26d to r28c; the app builds with
+      r30, AGP 9.3.3, compileSdk 37.1). Cheap and possible in release 6, for the owner to decide: the tree
+      `fastlane/metadata/android/en-US/` (short and full description, icon, screenshots,
+      `changelogs/7.txt`), and `dependenciesInfo { includeInApk = false }`. A draft of the forum question is
+      with the owner; nothing was posted.
+
 ## Release 5: genre and mood, names, untimed lines, the dots (`docs/intent/release-5.md`)
 
 - [x] The intent (2026-12-08) and the spike `spikes/genre-mood` (the same day; the owner chose the method).
