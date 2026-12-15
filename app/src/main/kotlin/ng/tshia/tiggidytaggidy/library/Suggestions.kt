@@ -339,14 +339,40 @@ class Declined(private val db: QueueDatabase) {
 
     /**
      * Whether [value] for [item] of [uri] is declined while the file says [fileSays]: a no for this
-     * value, or for any value, that was given when the file said the same.
+     * value, or for any value, that was given when the file said the same; null [fileSays]: see
+     * [holds].
      */
-    fun isDeclined(uri: Uri, item: SuggestionItem, value: String, fileSays: String): Boolean =
+    fun isDeclined(uri: Uri, item: SuggestionItem, value: String, fileSays: String?): Boolean =
         db.readableDatabase
             .rawQuery(
-                "SELECT 1 FROM $TABLE WHERE uri = ? AND item = ? AND file_said = ? " +
+                "SELECT 1 FROM $TABLE WHERE uri = ? AND item = ? AND (CAST(? AS INTEGER) = 0 OR file_said = ?) " +
                     "AND (value IS NULL OR value = ?)",
-                arrayOf(uri.toString(), item.name, fileSays, value),
+                arrayOf(
+                    uri.toString(),
+                    item.name,
+                    if (fileSays == null) "0" else "1",
+                    fileSays ?: "",
+                    value,
+                ),
+            )
+            .use { it.moveToFirst() }
+
+    /**
+     * Whether [item] of [uri] counts as settled by a no: there is one, for any value, that holds
+     * while the file says [fileSays]. A null [fileSays] (the file's current value is not known, as
+     * no row of the index is for its stamp) lets every no hold: the owner's no is never lost on the
+     * word of a view that may be behind.
+     */
+    fun holds(uri: Uri, item: SuggestionItem, fileSays: String?): Boolean =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT 1 FROM $TABLE WHERE uri = ? AND item = ? AND (CAST(? AS INTEGER) = 0 OR file_said = ?)",
+                arrayOf(
+                    uri.toString(),
+                    item.name,
+                    if (fileSays == null) "0" else "1",
+                    fileSays ?: "",
+                ),
             )
             .use { it.moveToFirst() }
 

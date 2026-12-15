@@ -6,6 +6,7 @@ import ng.tshia.tiggidytaggidy.core.Names
 import ng.tshia.tiggidytaggidy.core.cleanNames
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.NewNames
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 
 /**
@@ -42,6 +43,8 @@ class NamesDue(
     private val cleaning: NameCleaning,
     private val allIndexed: () -> List<IndexedSong>,
     private val leftAlone: (Uri, FileStamp) -> Boolean,
+    /** Whether the name counts as there: it waits as a suggestion or was declined (pipeline-27). */
+    private val there: ItemsThere = NOTHING_THERE,
 ) {
     fun songs(): List<Uri> =
         if (!cleaning.wanted()) {
@@ -50,6 +53,7 @@ class NamesDue(
             allIndexed()
                 .filter { cleaning.of(it.title, it.artist) != null }
                 .filterNot { leftAlone(it.uri, it.stamp) }
+                .filterNot { there(it.uri, it.stamp, SuggestionItem.NAME) }
                 .map { it.uri }
         }
 }

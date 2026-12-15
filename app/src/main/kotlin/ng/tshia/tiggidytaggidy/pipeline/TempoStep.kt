@@ -12,6 +12,7 @@ import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.tempo.Heard
 import ng.tshia.tiggidytaggidy.tempo.TempoMemory
@@ -26,7 +27,12 @@ class TempoDue(
     private val allIndexed: () -> List<IndexedSong>,
     private val leftAlone: (Uri, FileStamp) -> Boolean,
     private val bar: () -> Set<BarItem>,
+    /** Whether an item counts as there: it waits as a suggestion or was declined (pipeline-27). */
+    private val there: ItemsThere = NOTHING_THERE,
 ) {
+    /** Whether the BPM of the file as it is ([stamp]) is settled by a suggestion or a no. */
+    fun isThere(uri: Uri, stamp: FileStamp): Boolean = there(uri, stamp, SuggestionItem.BPM)
+
     /** Whether the app is to fill the BPM; read for every song. */
     fun wanted(): Boolean = BarItem.BPM in bar()
 
@@ -39,6 +45,7 @@ class TempoDue(
                 .filter { includeBacklog || it.origin != Origin.BACKLOG }
                 .filter { memory.recall(it.uri, it.stamp).heard == Heard.NotYet }
                 .filterNot { leftAlone(it.uri, it.stamp) }
+                .filterNot { isThere(it.uri, it.stamp) }
                 .map { it.uri }
         }
 }
@@ -82,6 +89,8 @@ class TempoStep(
 
     /** The tempo for the song's open field, measured now or before; null: nothing to write. */
     private fun bpmToWrite(song: Song, stamp: FileStamp, fd: Int): UInt? {
+        // A waiting suggestion or a no: nothing is measured, and nothing is put in the write again.
+        if (due.isThere(song.uri, stamp)) return null
         val remembered = memory.recall(song.uri, stamp).heard
         val heard =
             if (remembered != Heard.NotYet) remembered

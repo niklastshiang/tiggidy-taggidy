@@ -68,6 +68,11 @@ class Pipeline(
     private val extras: SongExtras? = null,
     /** The cleaning of title and artist (SPEC-names 1 to 5); null: names stay as they are. */
     private val cleaning: NameCleaning? = null,
+    /**
+     * Whether an item counts as there: it waits as a suggestion or was declined (SPEC-suggestions
+     * 5). Such a name is not cleaned again and such lyrics are not looked up again.
+     */
+    private val there: ItemsThere = NOTHING_THERE,
 ) : SongSink {
 
     override suspend fun process(song: Song): SinkResult {
@@ -120,7 +125,10 @@ class Pipeline(
         if (early is ExtrasFound.TryLater) return SinkResult.NOT_READY
         val known = (early as? ExtrasFound.Write)?.basic?.let { tags.filledWith(it) } ?: tags
         val lyrics =
-            if (lyricsWanted()) {
+            if (lyricsWanted() && there(song.uri, stamp, SuggestionItem.LYRICS)) {
+                // Kept as a suggestion or declined: nothing is looked up, nothing is aligned.
+                LyricsPart(SinkResult.DONE)
+            } else if (lyricsWanted()) {
                 // Nothing was found only because LRCLIB could not be asked: that is over now.
                 val asksFirst = recogniseFirst && known.canAsk() && remembered is Memory.NoLyrics
                 lyricsPart(song, known, stamp, if (asksFirst) Memory.New else remembered)
@@ -276,7 +284,10 @@ class Pipeline(
             val own = readTags(it.descriptor.fd)
             // Cleaned before anything is looked up, so that it is asked with the clean name
             // (SPEC-names 5).
-            val names = cleaning?.of(own.title, own.artist)
+            val names =
+                cleaning
+                    ?.takeUnless { _ -> there(song.uri, it.stamp, SuggestionItem.NAME) }
+                    ?.of(own.title, own.artist)
             val tags =
                 own.copy(title = names?.title ?: own.title, artist = names?.artist ?: own.artist)
             val pending = extras?.read(song, it.stamp, it.descriptor.fd, names)

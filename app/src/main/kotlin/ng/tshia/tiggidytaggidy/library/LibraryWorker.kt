@@ -16,6 +16,7 @@ import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.alignmentStep
 import ng.tshia.tiggidytaggidy.pipeline.genreMoodDue
+import ng.tshia.tiggidytaggidy.pipeline.itemsThere
 import ng.tshia.tiggidytaggidy.pipeline.maestPath
 import ng.tshia.tiggidytaggidy.pipeline.nameCleaning
 import ng.tshia.tiggidytaggidy.pipeline.namesDue
@@ -148,6 +149,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             checkWanted = { settingsStore(context).checkLyrics },
             extras = extras,
             cleaning = nameCleaning(context),
+            there = itemsThere(context, database),
         )
     }
     private val namesDue by lazy { namesDue(context, database) }

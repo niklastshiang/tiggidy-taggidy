@@ -406,6 +406,18 @@ class PipelineMemory(private val db: QueueDatabase) {
                        s.generation_added, p.size, p.date_modified, p.generation_modified, p.text, s.origin
                 FROM pipeline p JOIN songs s ON s.uri = p.uri
                 WHERE p.outcome = ? AND (s.origin = ? OR ? = '1')
+                  AND NOT EXISTS (
+                    SELECT 1 FROM suggestions g
+                    WHERE g.uri = p.uri AND g.item = 'LYRICS' AND g.size = p.size
+                      AND g.date_modified = p.date_modified
+                      AND g.generation_modified = p.generation_modified)
+                  AND NOT EXISTS (
+                    SELECT 1 FROM declined d
+                    WHERE d.uri = p.uri AND d.item = 'LYRICS' AND NOT EXISTS (
+                      SELECT 1 FROM song_index i
+                      WHERE i.uri = p.uri AND i.size = p.size AND i.date_modified = p.date_modified
+                        AND i.generation_modified = p.generation_modified
+                        AND d.file_said <> lower(i.lyrics)))
                 ORDER BY CASE s.origin WHEN ? THEN 0 ELSE 1 END, p.since, p.uri
                 """
                     .trimIndent(),

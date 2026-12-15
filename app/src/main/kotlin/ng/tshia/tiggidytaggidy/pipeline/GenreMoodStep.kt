@@ -21,6 +21,7 @@ import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 
 /**
@@ -38,7 +39,12 @@ class GenreMoodDue(
     private val bar: () -> Set<BarItem>,
     private val pluggedIn: () -> Boolean,
     private val models: () -> MoodModels?,
+    /** Whether an item counts as there: it waits as a suggestion or was declined (pipeline-27). */
+    private val there: ItemsThere = NOTHING_THERE,
 ) {
+    /** Whether [item] of the file as it is ([stamp]) is settled by a suggestion or a no. */
+    fun isThere(uri: Uri, stamp: FileStamp, item: SuggestionItem): Boolean = there(uri, stamp, item)
+
     /** Whether the app is to fill the genre; read for every song. */
     fun genreWanted(): Boolean = BarItem.SUBGENRE in bar()
 
@@ -104,6 +110,7 @@ class GenreMoodDue(
     fun hearable(row: IndexedSong): Boolean =
         genreWanted() &&
             missesGenre(row.toDetails()) &&
+            !there(row.uri, row.stamp, SuggestionItem.GENRE) &&
             heardFor(row) &&
             !leftAlone(row.uri, row.stamp)
 
@@ -120,6 +127,7 @@ class GenreMoodDue(
     /** A genre the bar misses, found and not written, or not asked yet for a recognised song. */
     private fun genreDue(row: IndexedSong, field: Field): Boolean =
         missesGenre(row.toDetails()) &&
+            !there(row.uri, row.stamp, SuggestionItem.GENRE) &&
             (field.state == FieldState.Found ||
                 (field.state == FieldState.NotYet &&
                     identities(row.uri, row.stamp) is Recalled.Found))
@@ -127,6 +135,7 @@ class GenreMoodDue(
     /** An empty mood, found and not written, or still to be heard while that can be done. */
     private fun moodDue(row: IndexedSong, field: Field, listening: Boolean): Boolean =
         row.mood.isNullOrBlank() &&
+            !there(row.uri, row.stamp, SuggestionItem.MOOD) &&
             (field.state == FieldState.Found || (listening && !field.settled))
 }
 
@@ -174,8 +183,14 @@ class GenreMoodStep(
         val pending = others.read(song, stamp, fd, names)
         if (!due.genreWanted() && !due.moodWanted()) return pending
         val details = detailsOf(song, fd) ?: return pending
-        val genreOpen = due.genreWanted() && missesGenre(details)
-        val moodOpen = due.moodWanted() && details.mood.isNullOrBlank()
+        val genreOpen =
+            due.genreWanted() &&
+                missesGenre(details) &&
+                !due.isThere(song.uri, stamp, SuggestionItem.GENRE)
+        val moodOpen =
+            due.moodWanted() &&
+                details.mood.isNullOrBlank() &&
+                !due.isThere(song.uri, stamp, SuggestionItem.MOOD)
         if (!genreOpen && !moodOpen) return pending
         val recalled = memory.recall(song.uri, stamp)
         val moods = if (moodOpen) moodsToWrite(song, stamp, fd, recalled.mood) else null

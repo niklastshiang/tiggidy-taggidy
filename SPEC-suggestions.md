@@ -170,3 +170,26 @@ was taken: never write without consent, never lose the owner's no.
   with audio, which the Kotlin fixtures can build, with an `.lrc` the app owns; M4A, Ogg and Opus fixtures exist only in the
   Rust tests (`core/tests/support`), and the gate does not look at the format, so they were not added on the Kotlin side.
   Phone step: the same with the owner's real files.
+
+### pipeline-27 (2026-12-15)
+
+- **One question, `ItemsThere`.** `SettledItems.isThere(uri, stamp, item)` is true when a suggestion waits for that item for
+  *this* stamp, or a no holds. A suggestion of another stamp does not count. It is asked, per item, by: the cover's, identify's
+  and genre-search "due" in `TagsAndCover` (title/artist as NAME, album, year, track number, cover, genre), `TempoDue` and
+  `TempoStep` (BPM: nothing measured, nothing put in the write), `GenreMoodDue` (`genreDue`, `moodDue`, `hearable`,
+  `toHear`) and `GenreMoodStep`, `NamesDue`, `Pipeline` (no cleaning when NAME is there, no lookup and no waiting row when
+  LYRICS is there), and `PipelineMemory.waiting/checks/toAlign` (SQL: a row with a LYRICS suggestion for its stamp, or with a
+  holding no, is not offered to the service). Release 6 behaviour is the default (`NOTHING_THERE`); the wiring is
+  `itemsThere(context, database)`.
+- **A no holds** while the file still says what it said when the no was given (`SuggestionPlans.said`, the same text as a
+  suggestion's "before"; a file that says nothing is the empty string). **Safest reading, not in the first text:** when no row of
+  the index is for the stamp, the file's value is not known, and every no for the item holds (a view that may be behind never
+  loses the owner's no); `Declined.isDeclined` and `Declined.holds` take a null "what the file says" for that. A no for one
+  *value* also settles the item (`holds` does not look at the value), because the lookups give the same value again and
+  again; the value-wise check stays at the store, where a different value would still be kept.
+- **Later finds join.** Each item is a row of its own, so a find that comes later (the tempo at the charger, a genre heard by
+  the service) is put beside what waits; nothing that waits is asked for again.
+- **Main test.** `NothingTwiceTest` runs the job (every song handed over) and the service ten times over three songs in the
+  manual mode with counting fakes for LRCLIB, MusicBrainz (search and genre), the cover archive, the aligner, the tempo
+  measure and the genre hearing: the counts of the first run are those of the tenth, no write reached the library, and no due
+  list names a song. A second test lets the tempo come last and sees it join. `SettledItemsTest` holds the rules above.

@@ -51,8 +51,9 @@ class SuggestionPlans(
         val row = indexed(uri)?.takeIf { it.stamp == result.stamp }
         for (item in itemsOf(result, row)) {
             val after = item.value ?: item.after
-            if (item.before != null && declined.isDeclined(uri, item.item, after, item.before))
-                continue
+            // A file that says nothing there is "" for a no; no row for this stamp: not known.
+            val fileSays = if (row != null) item.before ?: "" else null
+            if (declined.isDeclined(uri, item.item, after, fileSays)) continue
             suggestions.put(
                 Suggestion(
                     uri,
@@ -98,23 +99,34 @@ class SuggestionPlans(
                 Item(
                     SuggestionItem.NAME,
                     if (r.names != null) SuggestionKind.MENDS else SuggestionKind.FILLS,
-                    row?.let { Declined.nameSaid(it.title, it.artist) },
+                    row?.let { said(it, SuggestionItem.NAME) },
                     after,
                 )
         }
         basic?.album?.let {
-            items += Item(SuggestionItem.ALBUM, kind(row?.album.isNullOrBlank()), row?.album, it)
+            items +=
+                Item(
+                    SuggestionItem.ALBUM,
+                    kind(row?.album.isNullOrBlank()),
+                    row?.let { x -> said(x, SuggestionItem.ALBUM) },
+                    it,
+                )
         }
         basic?.year?.let {
             items +=
-                Item(SuggestionItem.YEAR, kind(row?.year == null), row?.year?.toString(), "$it")
+                Item(
+                    SuggestionItem.YEAR,
+                    kind(row?.year == null),
+                    row?.let { x -> said(x, SuggestionItem.YEAR) },
+                    "$it",
+                )
         }
         basic?.trackNumber?.let {
             items +=
                 Item(
                     SuggestionItem.TRACK,
                     kind(row?.trackNumber == null),
-                    row?.trackNumber?.toString(),
+                    row?.let { x -> said(x, SuggestionItem.TRACK) },
                     "$it",
                 )
         }
@@ -123,7 +135,7 @@ class SuggestionPlans(
                 Item(
                     SuggestionItem.COVER,
                     kind(row?.cover == null),
-                    row?.cover?.let { c -> "${c.width}x${c.height}" },
+                    row?.let { x -> said(x, SuggestionItem.COVER) },
                     "",
                     cover = it,
                     value = sha256(it),
@@ -142,7 +154,7 @@ class SuggestionPlans(
                 Item(
                     SuggestionItem.LYRICS,
                     kind(row == null || row.lyrics == LyricsStatus.NONE),
-                    row?.lyrics?.name?.lowercase(),
+                    row?.let { x -> said(x, SuggestionItem.LYRICS) },
                     after,
                 )
         }
@@ -151,7 +163,7 @@ class SuggestionPlans(
                 Item(
                     SuggestionItem.GENRE,
                     kind(row?.genre.isNullOrBlank()),
-                    row?.genre,
+                    row?.let { x -> said(x, SuggestionItem.GENRE) },
                     JSONArray(it).toString(),
                 )
         }
@@ -160,17 +172,41 @@ class SuggestionPlans(
                 Item(
                     SuggestionItem.MOOD,
                     kind(row?.mood.isNullOrBlank()),
-                    row?.mood,
+                    row?.let { x -> said(x, SuggestionItem.MOOD) },
                     JSONArray(it).toString(),
                 )
         }
         r.bpm?.let {
-            items += Item(SuggestionItem.BPM, kind(row?.bpm == null), row?.bpm?.toString(), "$it")
+            items +=
+                Item(
+                    SuggestionItem.BPM,
+                    kind(row?.bpm == null),
+                    row?.let { x -> said(x, SuggestionItem.BPM) },
+                    "$it",
+                )
         }
         return items
     }
 
     companion object {
+        /**
+         * What the file says now for [item], as a suggestion keeps it for its "before" and a no
+         * keeps it for "what the file said then"; null when it says nothing. Only for a row of the
+         * file's own stamp.
+         */
+        fun said(row: IndexedSong, item: SuggestionItem): String? =
+            when (item) {
+                SuggestionItem.NAME -> Declined.nameSaid(row.title, row.artist)
+                SuggestionItem.ALBUM -> row.album
+                SuggestionItem.YEAR -> row.year?.toString()
+                SuggestionItem.TRACK -> row.trackNumber?.toString()
+                SuggestionItem.COVER -> row.cover?.let { "${it.width}x${it.height}" }
+                SuggestionItem.LYRICS -> row.lyrics.name.lowercase()
+                SuggestionItem.GENRE -> row.genre
+                SuggestionItem.MOOD -> row.mood
+                SuggestionItem.BPM -> row.bpm?.toString()
+            }
+
         /** The explicit mark and the clean-up of lyrics are the owner's taps: never kept. */
         fun requireAutomatic(result: SongResult) =
             require(result.explicit == null && result.replaced == null) {

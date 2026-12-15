@@ -89,6 +89,7 @@ fun genreMoodDue(context: Context, database: QueueDatabase): GenreMoodDue {
         bar = { settingsStore(context).barItems.toSet() },
         pluggedIn = { readPluggedIn(context) },
         models = { moodModels(context) },
+        there = itemsThere(context, database),
     )
 }
 
@@ -148,6 +149,7 @@ fun tempoDue(context: Context, database: QueueDatabase): TempoDue {
             memory.recall(uri, stamp) == Memory.Failed || memory.isTakenBack(uri, stamp)
         },
         bar = { settingsStore(context).barItems.toSet() },
+        there = itemsThere(context, database),
     )
 }
 
@@ -159,6 +161,21 @@ fun qualityDue(database: QueueDatabase): QualityDue {
 /** The suggestions of the app, with the covers that wait in `filesDir/suggestions/`. */
 fun suggestionStore(context: Context, database: QueueDatabase): Suggestions =
     Suggestions(database, File(context.filesDir, "suggestions"))
+
+/**
+ * Whether an item of a song counts as there (a waiting suggestion, or a no that holds), read from
+ * the stores of [database] at the moment of each question; every list of due songs and the job ask
+ * it.
+ */
+fun itemsThere(context: Context, database: QueueDatabase): ItemsThere {
+    val settled =
+        SettledItems(
+            suggestionStore(context, database),
+            Declined(database),
+            SongIndex(database)::get,
+        )
+    return settled::isThere
+}
 
 /**
  * The gate in front of every write the app makes by itself (SPEC-suggestions 5): [inner] is written
@@ -189,6 +206,7 @@ fun namesDue(context: Context, database: QueueDatabase): NamesDue {
         leftAlone = { uri, stamp ->
             memory.recall(uri, stamp) == Memory.Failed || memory.isTakenBack(uri, stamp)
         },
+        there = itemsThere(context, database),
     )
 }
 
@@ -288,6 +306,7 @@ fun tagsAndCover(context: Context, database: QueueDatabase, queue: SongQueue): T
         requeue = queue::requeue,
         bar = { settingsStore(context).barItems.toSet() },
         minSide = minSide,
+        there = itemsThere(context, database),
     )
 }
 

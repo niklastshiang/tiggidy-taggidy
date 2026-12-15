@@ -32,6 +32,7 @@ import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 
@@ -74,6 +75,8 @@ class TagsAndCover(
     private val fingerprintOf: (Int) -> String? = ::fingerprintOrNull,
     /** What the job can fill (`fillable_items`): a genre it cannot write is not searched for. */
     private val fillable: () -> List<BarItem> = ::fillableItems,
+    /** Whether an item counts as there: it waits as a suggestion or was declined (pipeline-27). */
+    private val there: ItemsThere = NOTHING_THERE,
 ) : SongExtras {
 
     override fun wanted(): Boolean =
@@ -98,9 +101,9 @@ class TagsAndCover(
         return allIndexed()
             .filter { row ->
                 val details = row.toDetails()
-                (coverWanted && coverer.wantsWork(row.uri, row.stamp)) ||
-                    ((missing(details, basicItems).isNotEmpty() ||
-                        (genreWanted && missesGenre(details))) &&
+                (coverWanted && coverWork(row.uri, row.stamp)) ||
+                    ((missing(details, basicItems, row.uri, row.stamp).isNotEmpty() ||
+                        (genreWanted && missesGenreHere(details, row.uri, row.stamp))) &&
                         identifier.wantsSearch(row.uri, row.stamp))
             }
             .map { it.uri }
@@ -114,11 +117,13 @@ class TagsAndCover(
         if (basicItems.isEmpty() && !coverWanted && !genreWanted) return null
         if (names != null) forgetNameMisses(identities, covers, genres, song.uri, stamp)
         val details = readDetails(fd).named(names)
-        val missing = missing(details, basicItems)
-        val coverWork = coverWanted && coverer.wantsWork(song.uri, stamp)
+        val missing = missing(details, basicItems, song.uri, stamp)
+        val coverWork = coverWanted && coverWork(song.uri, stamp)
         // For its genre alone a song is searched once, not in every run.
         val genreWork =
-            genreWanted && missesGenre(details) && identifier.wantsSearch(song.uri, stamp)
+            genreWanted &&
+                missesGenreHere(details, song.uri, stamp) &&
+                identifier.wantsSearch(song.uri, stamp)
         if (missing.isEmpty() && !coverWork && !genreWork) return null
         // A value that cannot be read (a record's "A1", "02.05.1999") is missing for the bar, but
         // the write leaves it alone: it is not asked for, or the check would miss it.
@@ -168,6 +173,26 @@ class TagsAndCover(
             standIn = cover?.standIn,
         )
     }
+
+    /** The cover is to be worked on: its memory asks for it and no suggestion or no settles it. */
+    private fun coverWork(uri: Uri, stamp: FileStamp): Boolean =
+        coverer.wantsWork(uri, stamp) && !there(uri, stamp, SuggestionItem.COVER)
+
+    /** What the bar misses of [items] and is not there as a suggestion or a no for this file. */
+    private fun missing(
+        details: SongDetails,
+        items: List<BarItem>,
+        uri: Uri,
+        stamp: FileStamp,
+    ): Set<BarItem> =
+        missing(details, items)
+            .filterNot { item ->
+                suggestionItemOf(item)?.let { there(uri, stamp, it) } ?: false
+            }
+            .toSet()
+
+    private fun missesGenreHere(details: SongDetails, uri: Uri, stamp: FileStamp) =
+        missesGenre(details) && !there(uri, stamp, SuggestionItem.GENRE)
 
     /** The details with the [names] the run's write gives the song (null: its own). */
     private fun SongDetails.named(names: NewNames?): SongDetails =
@@ -239,6 +264,17 @@ class TagsAndCover(
     }
 
     private companion object {
+        /** The suggestion item that stands for a basic item of the bar. */
+        fun suggestionItemOf(item: BarItem): SuggestionItem? =
+            when (item) {
+                BarItem.TITLE,
+                BarItem.ARTIST -> SuggestionItem.NAME
+                BarItem.ALBUM -> SuggestionItem.ALBUM
+                BarItem.YEAR -> SuggestionItem.YEAR
+                BarItem.TRACK_NUMBER -> SuggestionItem.TRACK
+                else -> null
+            }
+
         val BASIC =
             listOf(
                 BarItem.TITLE,
