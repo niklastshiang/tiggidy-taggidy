@@ -1,0 +1,79 @@
+# Implementation Plan: release 7, suggestions and the manual mode, what is new
+
+Source specs: `SPEC-suggestions.md`, `SPEC-whats-new.md` (both approved by the owner on 2026-12-15, with the drawings in
+`docs/drawings/release7/`). Intent: `docs/intent/release-7.md`. Their state is kept here and in `tasks/todo.md`, section
+"Release 7".
+
+Status: written on 2026-12-15.
+
+## Overview
+
+First the five small faults of release 6. Then the store and the one gate in front of every write the app makes by
+itself, with the test that no byte changes: the manual mode's promise stands or falls there, so it is proven before any
+screen exists. Then accepting, then the screens, then what *differs*, then the news window.
+
+## Architecture Decisions
+
+- **The branch `release-7`**, from main; the tag is `v7`.
+- **One gate.** The app writes by itself in four places (`Pipeline.writeToItsEnd`, three in `AlignmentLoop`), each with a
+  `SongResult`. They get a writer of their own type that asks the mode and either writes or stores; `MediaLibrary` itself
+  is handed only to the owner's taps (song view, clean-up, "Accept"). A fifth place cannot forget to ask, because
+  the type it is given asks.
+- **A suggestion is a part of a `SongResult`,** so "Accept" puts one together again and takes the same way as every write:
+  the copy, the check, the undo step, the memories.
+- **`QueueDatabase` 16 → 17 once:** `suggestions` (song, stamp, item, kind, before, after, source, tick), `declined` (song, item,
+  value, what the file said); `names_kept` moves into it. Covers as files in `filesDir/suggestions/`.
+- **The suggestions move along in the one place** that moves the memories to a new stamp, with the test over every path.
+
+## Task List
+
+### Phase 1: the small faults of release 6
+- [x] app-shell-70 (2026-12-15): new songs arriving at the top of the list are shown. Size: S
+- [x] app-shell-71 (2026-12-15; not seen on the phone yet): the legend's last line is not cut off. Size: S
+- [x] app-shell-72 (2026-12-15; not seen on the phone yet): the dialog of "Synchronise now" says what runs only at the charger. Size: S
+- [x] quality-8 (2026-12-15; not seen on the phone yet): songs that failed or were taken back are checked too. Size: S
+- [x] app-shell-73 (2026-12-15): Mornye's line in German. Size: S
+
+### Phase 2: the store and the gate (SPEC-suggestions 1, 2, 4 to 7, 13)
+- [ ] library-29: version 17, the two tables and the covers' files, the migration of `names_kept` with songs in it. Size: M
+- [ ] pipeline-26: the gate; the mode in the settings store; fills and mends stored in the manual mode. Size: M
+- [ ] pipeline-27: an item that waits or was declined counts as there in every "due" list and in the job; later finds join;
+      no loop, no second request. Size: M
+- [ ] pipeline-28: the suggestions and noes along every path that moves a stamp (the table of CLAUDE.md, "Memories"). Size: M
+
+### Checkpoint: nothing is written
+- [ ] The main test of the spec over every format is green, and was seen red with the gate left open. On the Pixel 6, manual
+      mode, songs copied for the test: checksums before and after a run at the charger are the same. Automatic mode: the
+      files of the same songs come out as with release 6.
+
+### Phase 3: accepting (8 to 12)
+- [ ] library-30: "Accept" for one song: one write, one undo step, partly ticked, refused, changed meanwhile. Size: M
+- [ ] library-31: noes: kept, settled for the bar, ended by a change of that item and by Retry. Size: S
+- [ ] library-32: "Accept all" as a run with progress and Cancel, beside a running job or service. Size: M
+
+### Phase 4: the screens (8, 10, 14 to 18)
+- [ ] app-shell-74: the card in the song view, in place of the names card. Size: L
+- [ ] app-shell-75: the list: rows, card, filter, "Accept all" with its question. Size: M
+- [ ] app-shell-76: the setup step and the choice in the settings, with the question when switching back. Size: M
+- [ ] app-shell-77: the notification. Size: S
+
+### Phase 5: what differs (3, 14, 17)
+- [ ] identify-17: album, year and track number that differ; the real answers saved as fixtures, the owner's library
+      counted on the PC: how many songs would get one, and a sample read by hand before it goes in. Size: M
+- [ ] genre-mood-11: MusicBrainz's genre beside another one in the file. Size: S
+- [ ] app-shell-78: the quiet sign, and "Look for suggestions". Size: M
+
+### Phase 6: what is new (SPEC-whats-new)
+- [ ] app-shell-79: the window, the tick, the settings, the check for a missing entry. Size: M
+
+### Checkpoint: release 7
+- [ ] The success criteria of both specs on the Pixel 6; a review of the whole range by a fresh subagent; the checklist.
+
+## Risks
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| A write that goes past the gate | High | The type of the gate; the test over every caller; checksums on the phone |
+| A song worked on again and again, because its file never gets better | High | pipeline-27 before the screens; a test that counts requests over ten runs |
+| So many differences that nobody reads them | Medium | Counted on the real library in Phase 5 before it goes in |
+| A night's suggestions lost by a stamp that is behind | Medium | pipeline-28; nothing deleted on the word of such a stamp (CLAUDE.md) |

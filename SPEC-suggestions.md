@@ -1,0 +1,124 @@
+# Delta spec: suggestions — a manual mode, and what the app would change
+
+Status: approved by the owner on 2026-12-15 ("prima", with the drawings), with Claude's choices below. Intent: `docs/intent/release-7.md`
+(confirmed by the owner on 2026-12-15). Release 7.
+
+Changes the shipped modules `pipeline` (what it does with what it found), `library` (the table, the write of what was
+accepted), `identify` and `genre-mood` (a difference is kept, not dropped) and `app-shell` (setup, settings, song view,
+list, notification). What does not change: what is looked up, heard, aligned and checked; the copy before every write, the
+check after it, the undo step; the scope; the charger and battery rules.
+
+## What changes
+
+### What a suggestion is
+
+1. **One per song and item:** what the file says now, what it would say, where that comes from, whether it **fills** (the
+   item is missing), **mends** (what the automatic mode changes by itself today) or **differs** (something is there and the
+   app knows another), and the stamp of the file it was found for. The items: name (title and artist together, because a swap
+   is one change), album, year, track number, cover, lyrics, genre, mood, BPM. The `.lrc` belongs to the lyrics.
+2. **Mends** are today's unasked changes of something that is there: junk in a name (SPEC-names 1 to 3), a cover that is too
+   small, too large or wrong (SPEC-cover), a genre that is only a top category (SPEC-genre-mood), LRCLIB's lyrics
+   contradicted by the phone (SPEC-pipeline), lyrics without times that get them.
+3. **Differs** comes only from an answer that was needed anyway: another album, year or track number in the recognised
+   release, another genre at MusicBrainz, and the names of SPEC-names 6. Only when the recognition is sure. Mere spelling is
+   none, as `identify` compares. Year and track number only when the album is the same, else a compilation's year would be
+   offered for the original's. A genre or mood a model heard never differs from one that is there: it is a guess.
+
+### The two modes
+
+4. | | fills | mends | differs |
+   |---|---|---|---|
+   | Automatic (default) | written | written | suggested, not ticked |
+   | Manual | suggested, ticked | suggested, ticked | suggested, not ticked |
+5. **Where the mode is asked:** at the one place where a song's write begins, in the job and in the alignment service, read
+   at that moment and not at the start of the run. In the manual mode the plan of the write is stored as suggestions instead,
+   beside those it has already. **Per item, not per song:** an item with a waiting suggestion or a no counts as there for every
+   question "what is still to do" (the job, the service, the lists of songs that are due), so it is worked on once, while the
+   BPM, the mood or an alignment that comes at the charger later joins the same card. An alignment is stored the same way,
+   so its minutes are not spent twice. It ends when the file changes or with Retry.
+6. **The owner's own taps write in both modes:** the cover swipe, half and double BPM, the explicit mark, the lyrics clean-up,
+   undo. They are consent.
+7. **Switching to manual** holds from the next write on; a write that has begun ends. **Switching to automatic** asks first
+   when suggestions that fill or mend are waiting ("The app then writes into <n> songs."), and then writes them as 10 does.
+   The number counts the
+   songs with a suggestion that fills or mends. Cancel leaves the mode manual.
+
+### Accepting and declining
+
+8. **Song view:** a card "Suggestions" with a line per item, "before → after", the source, and a tick as in 4; covers are
+   shown as two pictures, lyrics as their number of lines with a button to read them. A *differs* carries the mark "changes
+   what is there". "Accept" writes the ticked ones at once, with
+   everything else changed in that visit, as one write and one undo step. What is not ticked is declined, except that
+   a *differs* nobody touched stays as it is. "Decline all" declines every line. It takes the place of the card of SPEC-names 8.
+9. **A no** is kept per song, item and suggested value, with what the file said then. The same value is not suggested again and
+   the item counts as settled for the bar, as long as the file says the same there. It survives the app's own writes, an undo
+   and a change of other parts of the file; Retry forgets it. The names kept since release 5 become such noes.
+10. **The list, "Accept all":** writes the ticked-by-default suggestions (fills, mends) of every song in scope; *differs* never.
+    The question names the number of songs that will be written, and apart from them the songs with only *differs*. It needs no charger and no network, runs as a job with its progress in the
+    list's card, and "Cancel" stops it between two songs. All of it is one run for SPEC-undo 5, so "Take back the last
+    run" takes it back. A song that cannot be written is told and keeps its suggestions. While a run or the service is at
+    work, it waits for the song in hand, never writes the same song beside it.
+11. **After an accepted write** the memories go along as after the job's own write, the remaining suggestions and noes too, and
+    the song is not queued again by it; only an accepted name starts the new lookups of SPEC-names 10.
+12. **Undo** of an accepted write: the file comes back, the song is left alone (SPEC-undo 9) and its suggestions are gone.
+    Retry brings them anew.
+13. **When the file changed** (another app, the user) before the tap: the stamp differs, nothing is written, the suggestions
+    of that song go, the song is new to the app as always, and the view says so. Who can change the stamp: the app's write,
+    its putting back of a copy, its undo, another app, the user; the first three move the suggestions or drop them
+    on purpose (12), the last two drop them. When the index does not name the new stamp yet, nothing is deleted on its word.
+
+### What is seen
+
+14. **Automatic mode, quiet:** a song with only *differs* counts as done. A small sign on its row, the filter "With
+    suggestions", no card, no notification.
+15. **Manual mode:** the row says "<n> suggestions"; above the list a card with the number of all songs that have some, "Look
+    through" (the filter) and "Accept all". An item whose suggestion fills or mends counts as missing on the bar until it
+    is accepted or declined ("8 of 12 · 4 wait for your answer"). In the automatic mode the filter is a chip that is
+    there only while a song has suggestions. The filter takes the place of the line of SPEC-names 9, in both modes.
+16. **Notification, manual mode only:** at most one in 24 hours, only when a song got suggestions since the last one and
+    the app is not open; own channel "Suggestions"; a tap opens the filter. It goes when nothing waits any more.
+17. **"Look for suggestions"** in the song view's menu, both modes: one lookup for this song (MusicBrainz, LRCLIB if lyrics
+    are missing, the cover), no model; it shows what was found or "Nothing to suggest".
+18. **Setup:** one step, before any file can be written: "Shall I just do it, or ask first?", "Just do it" preselected, and
+    in plain words that the app changes the music files. An update skips it and stays automatic. **Settings,** "Work":
+    the same choice.
+19. All texts in English and German. Setup step, card, list and notification are drawn for the owner first.
+
+## Claude's choices, for the owner
+
+- Title and artist are one item (1). Models never contradict what is there (3). Year and track only with the same album (3).
+- What is left unticked in "Accept" is a no, but a *differs* that was never touched is not (8).
+- A no ends when somebody changes that very item in the file (9).
+- "Accept all" works without the charger (10): it only writes.
+- The app does not limit the room for covers that wait; they go when they are accepted or declined.
+
+## Testing Strategy
+
+- **The main test:** every path that can write (job, service, names, lyrics check, start-up repair) in manual mode over
+  built files of each format: SHA-256 of every song and `.lrc` unchanged, nothing new beside them. A test lists all callers
+  of `library.write`, so that a new one has to say which side of 6 it is on.
+- **Table:** item × fills/mends/differs × mode → written, ticked, not ticked.
+- **The life of a suggestion:** accepted, declined, partly accepted, put back after a failed check, stopped, killed between
+  write and bookkeeping, undone, changed outside, Retry, mode switched meanwhile; over all who hold a stamp (song
+  view, "Accept all", job, service, undo).
+- **Triggers:** accepting, declining and "Accept all" queue no song, but for the name (11).
+- **Automatic mode:** the files come out as in release 6, byte for byte, and no more requests are sent.
+- Robolectric for the screens, native graphics for long names, both languages, font scale 2.0.
+- **Pixel 6:** a night on the charger in manual mode, checksums before and after; "Accept", undo, checksums again.
+
+## Boundaries
+
+- **Always:** in manual mode no byte of a music file or `.lrc` without a tap.
+- **Ask first:** another kind of *differs*; a second notification; an extra lookup for finished songs.
+- **Never:** tick a *differs* for the owner; let "Accept all" take one.
+
+## Success Criteria
+
+1. The tests pass; `scripts/check.sh task` is green.
+2. Pixel 6, manual mode: after a night suggestions are there and every checksum is the one before. After "Accept" the file
+   holds what was ticked and nothing else; undo gives the checksum before.
+3. Pixel 6, automatic mode: new songs are finished without a tap, as in release 6.
+
+## Out of Scope (Deferred)
+
+Typing a value; the mode per song or item; searching finished songs for differences; a switch to overwrite existing tags.

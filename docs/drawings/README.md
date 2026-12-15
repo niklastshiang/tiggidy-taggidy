@@ -95,3 +95,9 @@ and the German ones beside them. The covers are plain tiles, the songs placehold
 | `cover-dots.png` | The dots under the cover (SPEC-cover rule 12, variant B, chosen on 2026-12-08) |
 
 `canvas.json`, the canvas's layout, stays out of the repository as in earlier releases.
+
+## Release 7: suggestions, the manual mode, what is new (`release7/`)
+
+Drawn on 2026-12-15 as plain HTML pages that open in any browser; approved by the owner the same day ("prima").
+`overview.png` shows all of them. Songs and artists are invented, the covers plain tiles; the window's catcher is a
+placeholder until the release.
