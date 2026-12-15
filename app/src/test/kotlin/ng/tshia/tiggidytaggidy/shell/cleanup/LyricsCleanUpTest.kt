@@ -46,6 +46,7 @@ import ng.tshia.tiggidytaggidy.lyrics.LookupResult
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.gated
+import ng.tshia.tiggidytaggidy.pipeline.ownersItemsEnd
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
 import ng.tshia.tiggidytaggidy.shell.owner.memoriesFollow
@@ -137,6 +138,7 @@ class LyricsCleanUpTest {
             memoriesFollow(db),
             memory,
             { reindexed += it },
+            ownersItemsEnd(db),
         )
 
     @After
@@ -185,6 +187,38 @@ class LyricsCleanUpTest {
         assertNull(songToClean(TestRows.bare(1)))
         val other = row.file.copy(codec = Codec.OTHER)
         assertNull(songToClean(row.copy(syncedLines = null, plainText = plain, file = other)))
+    }
+
+    @Test
+    fun theCleanUpEndsAWaitingLyricsSuggestionAndMovesTheOtherRowsAlong() {
+        file.writeBytes(flacWithComments("UNSYNCEDLYRICS" to synced))
+        val folder = java.nio.file.Files.createTempDirectory("sug").toFile()
+        val suggestions = ng.tshia.tiggidytaggidy.library.Suggestions(db, folder)
+        val before = stamp
+        for (item in
+            listOf(
+                ng.tshia.tiggidytaggidy.library.SuggestionItem.LYRICS,
+                ng.tshia.tiggidytaggidy.library.SuggestionItem.GENRE,
+            )) {
+            suggestions.put(
+                ng.tshia.tiggidytaggidy.library.Suggestion(
+                    uri,
+                    before,
+                    item,
+                    ng.tshia.tiggidytaggidy.library.SuggestionKind.FILLS,
+                    null,
+                    "x",
+                    null,
+                    true,
+                ),
+            )
+        }
+        assertEquals(WriteResult.WRITTEN, clean())
+        assertEquals(
+            setOf(ng.tshia.tiggidytaggidy.library.SuggestionItem.GENRE),
+            suggestions.of(uri, stamp).map { it.item }.toSet(),
+        )
+        folder.deleteRecursively()
     }
 
     @Test

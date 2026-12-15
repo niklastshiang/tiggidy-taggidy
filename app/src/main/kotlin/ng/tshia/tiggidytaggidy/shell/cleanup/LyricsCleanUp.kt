@@ -15,6 +15,7 @@ import ng.tshia.tiggidytaggidy.library.MediaFiles
 import ng.tshia.tiggidytaggidy.library.ReplacedLyrics
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.library.lrcPlacement
 import ng.tshia.tiggidytaggidy.library.replacedLyricsEdit
@@ -77,6 +78,8 @@ class LyricsCleanUp(
     private val memory: PipelineMemory,
     /** Reads the song into the index again. */
     private val reindex: suspend (Song) -> Unit,
+    /** The owner changed these items himself: a suggestion for one of them ends. */
+    private val ended: (Uri, FileStamp, Set<SuggestionItem>) -> Unit = { _, _, _ -> },
 ) {
     /** Cleans [wanted] and says what became of it. */
     suspend fun clean(wanted: SongToClean): WriteResult {
@@ -105,6 +108,7 @@ class LyricsCleanUp(
         result.after[uri]?.let { after ->
             follow(uri, wanted.stamp, after)
             if (result.results[uri] == WriteResult.WRITTEN) {
+                ended(uri, after, setOf(SuggestionItem.LYRICS))
                 memory.cleanUp(
                     uri,
                     after,

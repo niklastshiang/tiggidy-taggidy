@@ -254,3 +254,10 @@ As built, and the readings chosen:
   `requestWriteAccess`, `createLrc`, `updateLrc`, `SafetyCopies`, `resolver.insert`) may appear only in the files of `library/`
   that make a write; the holders of `WriteGuard` and `UndoTaker` are pinned; no wiring file of the job, the service or the gate calls
   `.write(`; and the files that call a write are pinned. A stray `openWrite` in `pipeline/` was seen to fail it.
+- **The owner's change ends a waiting suggestion for that item (finding 2).** `OwnersWrite` and `LyricsCleanUp` tell
+  `ownersItemsEnd` after a write that was written: the cover swipe ends COVER, half or double BPM ends BPM, a name taken
+  with "Use" ends NAME, the lyrics clean-up ends LYRICS; the other rows of the song had moved along already
+  (`memoriesFollow`). The explicit mark is no item and ends nothing; a failed write ends nothing (the owner's choice is not in the
+  file). One test per tap (`OwnersChangeEndsSuggestionTest`, `LyricsCleanUpTest`), seen red with the call switched off.
+  "Text chosen" of the review is not a path of its own in the code: the lyrics are chosen only through the clean-up. Not done:
+  an owner's change that happens while the song view shows a card (library-30 must also redraw it).

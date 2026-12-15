@@ -32,6 +32,7 @@ import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SafetyRow
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
@@ -225,6 +226,15 @@ fun extrasFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
         GenreMoodMemory(database).follow(song, before, after)
         CoversFound.follow(database, song, before, after)
         Suggestions.moveRows(database, song, before, after)
+    }
+
+/**
+ * The owner changed [items] of a song himself (a swipe, half or double BPM, a name, the lyrics
+ * clean-up): what waits for those items in the file as it is now ends; other rows stay.
+ */
+fun ownersItemsEnd(database: QueueDatabase): (Uri, FileStamp, Set<SuggestionItem>) -> Unit =
+    { song, stamp, items ->
+        Suggestions.endItems(database, song, stamp, items)
     }
 
 /**

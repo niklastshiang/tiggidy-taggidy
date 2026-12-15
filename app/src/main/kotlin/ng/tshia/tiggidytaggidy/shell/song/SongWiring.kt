@@ -41,6 +41,7 @@ import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.NewName
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.moodModels
+import ng.tshia.tiggidytaggidy.pipeline.ownersItemsEnd
 import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
 import ng.tshia.tiggidytaggidy.pipeline.undoFollow
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
@@ -188,6 +189,7 @@ private suspend fun writeOwnersChoice(
                 (outcome.results[uri] ?: WriteResult.FAILED) to outcome.after[uri]
             },
             follow = memoriesFollow(database),
+            ended = ownersItemsEnd(database),
             newName =
                 NewName(
                     PipelineMemory(database),

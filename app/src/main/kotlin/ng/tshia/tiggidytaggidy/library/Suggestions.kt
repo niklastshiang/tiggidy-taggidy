@@ -318,6 +318,24 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
             }
         }
 
+        /**
+         * The owner changed [items] of [uri] himself, in the file as it is now ([stamp]): a
+         * suggestion waiting for one of them is ended, so that "Accept all" cannot overwrite his
+         * choice later. The rows of other items stay (they were moved along already).
+         */
+        fun endItems(db: QueueDatabase, uri: Uri, stamp: FileStamp, items: Set<SuggestionItem>) {
+            if (items.isEmpty()) return
+            synchronized(LOCK) {
+                for (item in items) {
+                    db.writableDatabase.delete(
+                        TABLE,
+                        "uri = ? AND item = ? AND $SAME_FILE",
+                        arrayOf(uri.toString(), item.name) + stamp.args(),
+                    )
+                }
+            }
+        }
+
         private fun FileStamp.args() =
             arrayOf(size.toString(), dateModified.toString(), generationModified.toString())
     }

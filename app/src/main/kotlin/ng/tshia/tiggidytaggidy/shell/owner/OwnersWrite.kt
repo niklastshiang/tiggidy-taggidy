@@ -13,6 +13,7 @@ import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.library.songEdit
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
@@ -78,6 +79,11 @@ class OwnersWrite(
     private val prepare: (ByteArray) -> ByteArray? = Pictures::prepared,
     /** The song has a new name in the file with this stamp (SPEC-names 10). */
     private val newName: (Song, FileStamp) -> Unit = { _, _ -> },
+    /**
+     * The owner changed these items himself, in the file with this stamp: a suggestion waiting for
+     * one of them ends (SPEC-suggestions 5, 6).
+     */
+    private val ended: (Uri, FileStamp, Set<SuggestionItem>) -> Unit = { _, _, _ -> },
 ) {
     /** Writes [choice] into [song]; null when there is nothing to write. */
     suspend fun keep(song: Song, stamp: FileStamp, choice: OwnersChoice): OwnersResult? {
@@ -133,6 +139,15 @@ class OwnersWrite(
             if (cover != null) remember(song.uri, it, CoverRecalled.KeptByOwner)
             if (choice.bpm != null) rememberTempo(song.uri, it, choice.bpm)
             if (choice.names != null) newName(song, it)
+            ended(
+                song.uri,
+                it,
+                buildSet {
+                    if (cover != null) add(SuggestionItem.COVER)
+                    if (choice.bpm != null) add(SuggestionItem.BPM)
+                    if (choice.names != null) add(SuggestionItem.NAME)
+                },
+            )
         }
         return OwnersResult(parts, missing)
     }

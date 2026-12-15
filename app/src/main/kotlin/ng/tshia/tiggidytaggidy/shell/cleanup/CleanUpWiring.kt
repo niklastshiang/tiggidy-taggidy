@@ -16,6 +16,7 @@ import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.writeGuard
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.pipeline.ownersItemsEnd
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrites
@@ -46,6 +47,7 @@ internal fun newCleanUpRun(app: Context): CleanUpRun {
             memoriesFollow(database),
             PipelineMemory(database),
             { indexer.update(it) },
+            ownersItemsEnd(database),
         )
     return CleanUpRun(
         OwnersWrites.scope,
