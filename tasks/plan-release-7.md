@@ -69,6 +69,19 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
 ### Checkpoint: release 7
 - [ ] The success criteria of both specs on the Pixel 6; a review of the whole range by a fresh subagent; the checklist.
 
+## Open in phase 2 (2026-12-15, review gaps, day ended)
+
+- A (a cover's bookkeeping kept with its suggestion): done, commit 813ffa4.
+- D (races): started, not committed. Its work is a patch with new files, `/var/home/niklas/.local/share/tiggidy-taggidy-wip/phase2-rest.patch`
+  (applies to the commit before this note; the follow inside the write guard's lock, `WriteFollowTest`,
+  `SuggestionStoreRaceTest`, spec text). Two `SelfWritesTest` cases failed under the hook and are not fixed. Still to do in D:
+  (1) the follow inside the lock with the lock order named in the spec, (2) the safety row removed only after the follow
+  so the start can settle a death between, (3) `store()` one transaction that never replaces a newer stamp's row,
+  with deterministic interleaving tests, each seen red.
+- C (repair at start after a switch to manual, a really interrupted write in each state, spec text): not started (brief in the session scratchpad only).
+- B (`ManualModeWritesNothingTest` over M4A, Ogg Vorbis and Opus as well, seen red with the gate open): not started.
+- Three proofs that tests can fail (quality check beginnings, noes kept in `onGone`, `Declined.nameSaid`): not done.
+
 ## Risks
 
 | Risk | Impact | Mitigation |
