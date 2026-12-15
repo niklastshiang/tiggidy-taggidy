@@ -102,10 +102,13 @@ nothing is deleted, replaced or re-encoded.
    without an exception for them. **Once per file stamp, whatever comes of it:** a verdict is remembered as for
    any song; a file that cannot be read (an I/O error) or a check that throws is remembered as "cannot be checked"
    for this stamp (the song view's line of rule 7, whose "for this format" is not true then; left as it is), so
-   the song is not due again and no run waits for it. **The song is remembered so before the check begins,** and the
-   verdict replaces that when the check comes to its end: a song that failed may have failed because the process died
-   in its step three times (native code, out of memory), its check can kill the process again, and since no attempt
-   is counted for it, nothing else would stop that at every run (found in review of quality-8, 2026-12-15). (A song that is not left alone keeps rule 1: an I/O error
+   the song is not due again and no run waits for it. **Beginnings of the check are counted per stamp,** as the
+   job counts its attempts (a counter of its own name in `counters`, removed when the check ends, whatever its result, and with
+   Retry): a song that failed may have failed because the process died in its step three times (native code, out of memory),
+   so its check can kill the process again, and since no attempt is counted for it, nothing else would stop that at every
+   run. Only when **three beginnings of this stamp came to no end** the next start settles the song as "cannot be checked"
+   and does not check it; one ordinary kill by the system costs one beginning and the check is tried again (found in review
+   of quality-8, 2026-12-15; amended the same day: settling before the first check ended it for good after a single kill). (A song that is not left alone keeps rule 1: an I/O error
    leaves it due for the next run.) **Who can make such a song due:** a new stamp (a change from outside), Retry
    (it clears the memories, and the song is no longer left alone then), the song coming to the index. **Who
    cannot:** the app's own action. The check writes nothing; the failure's own stamp (the stamp after the copy

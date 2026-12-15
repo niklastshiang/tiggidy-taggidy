@@ -103,7 +103,7 @@ class SongIndexerTest {
                 Dispatchers.Unconfined,
                 { detailsOf(it) },
                 { coverBytes(it) },
-                onGone = { gone += it },
+                onGone = { uri, _ -> gone += uri },
             )
     }
 

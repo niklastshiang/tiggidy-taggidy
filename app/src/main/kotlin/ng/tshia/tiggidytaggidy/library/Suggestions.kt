@@ -436,11 +436,15 @@ class Declined(private val db: QueueDatabase) {
     companion object {
         private const val TABLE = "declined"
 
-        /** What the file says for the item `name`: its title and artist, as one string. */
+        /**
+         * What the file says for the item `name`: its title and artist, as one string. A missing
+         * and an empty value are the same thing here (a song without a title is one whose title is
+         * null in the index and "" in a tag), so a no and a card agree about it.
+         */
         fun nameSaid(title: String?, artist: String?): String =
             JSONArray()
-                .put(title ?: org.json.JSONObject.NULL)
-                .put(artist ?: org.json.JSONObject.NULL)
+                .put(title?.takeIf { it.isNotBlank() } ?: org.json.JSONObject.NULL)
+                .put(artist?.takeIf { it.isNotBlank() } ?: org.json.JSONObject.NULL)
                 .toString()
     }
 }

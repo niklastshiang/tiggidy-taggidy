@@ -225,3 +225,24 @@ As built, and the readings chosen:
 - Not seen red, tests written after the code: `aWriteThatCouldNotBeBegunLeavesTheRowsAlone`; the rest were seen red by switching
   off the move, the drop, `goneFollow` and the Retry lines, and the two that guard against deleting too much by making the drop
   delete the whole song.
+
+### Review of phase 2, findings 1, 4, 9, 10 (2026-12-15)
+
+- **Undo (finding 1).** Undo no longer drops rows: it moves every row of the undone stamp to the restored one, like every other
+  path. A step does not record which items it wrote, and does not need to: an item the taken-back step wrote has no row (a write
+  consumes its row), and every other row is still true of the file. This replaces the "dropped on purpose" of the table above
+  and of 12 for suggestions that are not about the undone write; the table's undo row now reads "move along". The test that
+  pinned the drop (`anUndoTakes...`) was replaced by `anUndoMovesEveryWaitingRowAlongAndLosesNone`, seen red against the old drop.
+  Difference from the review's wording ("drops only the items the undone step wrote"): that would need a new column in `undo`
+  for nothing, as such items have no rows.
+- **A name the owner kept (finding 4), a deliberate difference from release 6.** The owner's no holds in both modes: a name he
+  kept is not cleaned by the job in the automatic mode either (release 6 did not clean it either only for the names kept, so
+  this changes nothing for them, and keeps one rule for noes). It stops only the cleaning: a no holds only while the file says
+  exactly what it said then, so a song whose title or artist is empty now says something else, the no does not hold and the
+  item is filled as in release 6; the lookups for tags and cover are not touched by a name's no. `Declined.nameSaid` takes a
+  missing and an empty or blank part alike (a song without a title was "kept" for the card and "not kept" for the list).
+  `DeclinedTest` pinned the old distinction and changed with it.
+- **Quality check (finding 9).** See SPEC-quality-check 8: beginnings are counted per stamp in `counters` and the song is settled
+  after the third without an end; no schema change.
+- **Noes when a song leaves the index (finding 10).** `SongIndexer.onGone` tells whether the file is really gone from the media
+  index (no stamp); only then do the song's suggestions and noes go. A file that only left the scope keeps both.

@@ -225,18 +225,8 @@ class QualityLeftAloneTest {
     /** Stands for the process dying within the check: nothing after the check's call runs. */
     private class ProcessDied : Error("the process died")
 
-    @Test
-    fun aCheckThatKillsTheProcessIsNotRunAgainByTheNextStepOverTheSameDatabase() {
-        answer = { throw ProcessDied() }
-        pipelineMemory.remember(song.uri, stamp, Memory.Failed)
-        indexed()
-        // Nothing after the check runs: the error is not caught, as a death is not.
-        assertThrows(ProcessDied::class.java) { runBlocking { pipeline.process(song) } }
-        assertEquals(1, checks)
-        // The song was settled before the check began, so it is not due and nothing waits for it.
-        assertEquals(Examined.Unsupported, qualityMemory.recall(song.uri, stamp))
-        assertEquals(emptyList<android.net.Uri>(), due.songs())
-        // The next run: a new step and new memories over the same database.
+    /** A new run over the same database: new memories, step and job, as after a restart. */
+    private fun nextRun(check: (Int) -> DeepCheck): Pipeline {
         val againMemory = QualityMemory(db)
         val againStep =
             QualityStep(
@@ -245,22 +235,61 @@ class QualityLeftAloneTest {
                 QualityDue(againMemory, { index }),
                 againMemory,
                 { true },
-                check = {
-                    checks++
-                    fake
-                },
+                check = check,
             )
-        val again =
-            Pipeline(
-                gated(library),
-                { _, _, _, _ -> LookupResult.Answer(Found.NotFound) },
-                PipelineMemory(db),
-                extras = againStep,
-            )
-        runBlocking { assertEquals(SinkResult.SKIPPED, again.process(song)) }
-        assertEquals(1, checks)
+        return Pipeline(
+            gated(library),
+            { _, _, _, _ -> LookupResult.Answer(Found.NotFound) },
+            PipelineMemory(db),
+            extras = againStep,
+        )
+    }
+
+    @Test
+    fun aCheckThatKillsTheProcessIsSettledOnlyAfterTheThirdBeginningWithoutAnEnd() {
+        pipelineMemory.remember(song.uri, stamp, Memory.Failed)
+        indexed()
+        // Three runs, each killed within the check (nothing after the call runs, as in a death).
+        repeat(3) { n ->
+            val run = nextRun {
+                checks++
+                throw ProcessDied()
+            }
+            assertThrows(ProcessDied::class.java) { runBlocking { run.process(song) } }
+            assertEquals(n + 1, checks)
+            // One ordinary kill by the system does not end the check for good.
+            assertEquals(Examined.NotYet, QualityMemory(db).recall(song.uri, stamp))
+        }
+        // The fourth start finds three beginnings without an end: it settles and does not check.
+        val last = nextRun {
+            checks++
+            fake
+        }
+        runBlocking { assertEquals(SinkResult.SKIPPED, last.process(song)) }
+        assertEquals(3, checks)
+        assertEquals(Examined.Unsupported, QualityMemory(db).recall(song.uri, stamp))
         assertEquals(Memory.Failed, pipelineMemory.recall(song.uri, stamp))
         assertLeftAloneAsBefore()
+    }
+
+    @Test
+    fun aCheckThatEndedAfterAnEarlierKillIsCountedFromNothingAgain() {
+        pipelineMemory.remember(song.uri, stamp, Memory.Failed)
+        indexed()
+        val killed = nextRun {
+            checks++
+            throw ProcessDied()
+        }
+        assertThrows(ProcessDied::class.java) { runBlocking { killed.process(song) } }
+        runBlocking {
+            nextRun {
+                    checks++
+                    fake
+                }
+                .process(song)
+        }
+        assertEquals(2, checks)
+        assertEquals(Examined.Done(fake), QualityMemory(db).recall(song.uri, stamp))
     }
 
     @Test

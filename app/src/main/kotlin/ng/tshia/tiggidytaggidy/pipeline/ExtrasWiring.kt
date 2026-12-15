@@ -240,9 +240,11 @@ fun undoFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
         QualityMemory(database).follow(song, before, after)
         GenreMoodMemory(database).follow(song, before, after)
         CoversFound.follow(database, song, before, after)
-        // On purpose (SPEC-suggestions 12): what waited for the file as it was written is gone with
-        // the write that is taken back; the noes stay, as they are not tied to a stamp.
-        Suggestions.dropRows(database, song, before)
+        // What waits goes along, like everything else (SPEC-suggestions 12, as amended): an item
+        // the
+        // taken-back step wrote has no row (a write consumes its row), and the rows of other items
+        // are still true of the file, so none is dropped. The noes are not tied to a stamp.
+        Suggestions.moveRows(database, song, before, after)
     }
 
 /**

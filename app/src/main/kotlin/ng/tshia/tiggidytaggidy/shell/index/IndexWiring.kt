@@ -30,12 +30,16 @@ fun thumbnailFolder(context: Context) = File(context.cacheDir, "thumbnails")
  * What the app forgets of a song that is gone from the library: the covers the swipe found, its
  * quality memory, and its suggestions and noes (SPEC-suggestions 13).
  */
-fun goneFollow(context: Context, database: QueueDatabase): (Uri) -> Unit = { uri ->
-    CoversFound(database, File(context.filesDir, "covers/found")).drop(uri)
-    QualityMemory(database).forget(uri)
-    suggestionStore(context, database).forget(uri)
-    Declined(database).forget(uri)
-}
+fun goneFollow(context: Context, database: QueueDatabase): (Uri, Boolean) -> Unit =
+    { uri, reallyGone ->
+        CoversFound(database, File(context.filesDir, "covers/found")).drop(uri)
+        QualityMemory(database).forget(uri)
+        // A file that only left the scope still exists: its suggestions and the owner's noes stay.
+        if (reallyGone) {
+            suggestionStore(context, database).forget(uri)
+            Declined(database).forget(uri)
+        }
+    }
 
 /** The indexer on the real library, media index, queue and the app's cache. */
 fun songIndexer(context: Context): SongIndexer {

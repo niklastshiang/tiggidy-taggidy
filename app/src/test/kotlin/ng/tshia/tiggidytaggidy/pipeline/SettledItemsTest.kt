@@ -12,6 +12,7 @@ import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -85,5 +86,26 @@ class SettledItemsTest {
         row()
         declined.decline(uri, SuggestionItem.BPM, null, "")
         assertTrue(settled.isThere(uri, stamp, SuggestionItem.BPM))
+    }
+
+    @Test
+    fun aSongWithoutATitleSaysTheSameWhetherItsTitleIsMissingOrEmpty() {
+        assertEquals(Declined.nameSaid(null, "Band"), Declined.nameSaid("", "Band"))
+        assertEquals(Declined.nameSaid(null, null), Declined.nameSaid(" ", ""))
+        index.put(TestRows.bare(1).copy(title = null, artist = "Band"))
+        declined.decline(uri, SuggestionItem.NAME, null, Declined.nameSaid("", "Band"))
+        assertTrue(settled.isThere(uri, stamp, SuggestionItem.NAME))
+    }
+
+    @Test
+    fun aNameTheOwnerKeptStopsTheCleaningOnlyAndAnEmptyTitleIsStillFilled() {
+        // Kept with the title "Song" and the artist "Band" ...
+        declined.decline(uri, SuggestionItem.NAME, null, Declined.nameSaid("Song", "Band"))
+        index.put(TestRows.bare(1).copy(title = "Song", artist = "Band"))
+        assertTrue(settled.isThere(uri, stamp, SuggestionItem.NAME))
+        // ... but a file whose title is empty now says something else: the no does not hold, the
+        // item is open again and the job fills it as in release 6.
+        index.put(TestRows.bare(1).copy(title = null, artist = "Band"))
+        assertFalse(settled.isThere(uri, stamp, SuggestionItem.NAME))
     }
 }

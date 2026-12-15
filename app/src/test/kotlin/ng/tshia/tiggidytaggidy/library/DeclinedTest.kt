@@ -76,7 +76,10 @@ class DeclinedTest {
     }
 
     @Test
-    fun theNameOfAFileSaidTellsAMissingPartFromAnEmptyOne() {
-        assertFalse(Declined.nameSaid(null, "A") == Declined.nameSaid("", "A"))
+    fun theNameOfAFileSaidTakesAMissingPartAndAnEmptyOneAlike() {
+        // Changed on purpose (review of release 7, finding 4): the card and the list of what is due
+        // must agree about a song without a title.
+        assertEquals(Declined.nameSaid(null, "A"), Declined.nameSaid("", "A"))
+        assertFalse(Declined.nameSaid("T", "A") == Declined.nameSaid("", "A"))
     }
 }

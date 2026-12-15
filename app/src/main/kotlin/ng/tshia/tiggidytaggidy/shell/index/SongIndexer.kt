@@ -70,8 +70,13 @@ class SongIndexer(
     private val verdictOf: (FileFacts) -> Verdict = { facts ->
         qualityVerdict(facts, DeepCheck.NotChecked)
     },
-    /** A song is gone: what the app keeps for it elsewhere goes too (SPEC-cover 13, quality 5). */
-    private val onGone: (Uri) -> Unit = {},
+    /**
+     * A song left the index: what the app keeps for it elsewhere goes too (SPEC-cover 13, quality
+     * 5). The second argument says whether the file is really gone from the media index (no stamp
+     * any more); false when it only left the scope, where the owner's noes and the suggestions must
+     * stay (SPEC-suggestions 9, 13).
+     */
+    private val onGone: (Uri, Boolean) -> Unit = { _, _ -> },
 ) {
     private val lock = Mutex()
 
@@ -196,7 +201,7 @@ class SongIndexer(
     private fun removeLocked(uri: Uri) {
         index.get(uri)?.thumbnail?.let(thumbnails::delete)
         index.delete(uri)
-        onGone(uri)
+        onGone(uri, stampOf(uri) == null)
     }
 
     private companion object {

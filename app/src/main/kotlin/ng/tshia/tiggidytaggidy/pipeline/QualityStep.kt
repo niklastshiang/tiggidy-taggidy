@@ -63,16 +63,23 @@ class QualityStep(
     /**
      * A song the job leaves alone: while plugged in and with no verdict for its stamp it is
      * checked, and nothing else is done for it. Unlike a song that is not left alone, one that
-     * cannot be read, whose check throws or whose check never comes to an end is settled as "cannot
-     * be checked" for this stamp, before the check begins: the job never reads it for a write, so
-     * nothing else would bring it to rest (SPEC-quality-check 8).
+     * cannot be read or whose check throws is settled as "cannot be checked" for this stamp when
+     * the check has ended, and one whose check never comes to an end after the third beginning: the
+     * job never reads it for a write, so nothing else would bring it to rest (SPEC-quality-check
+     * 8).
      */
     override fun checkOnly(song: Song, stamp: FileStamp, fd: Int) {
         if (!pluggedIn() || memory.recall(song.uri, stamp) != Examined.NotYet) return
-        // Settled before the check begins: should the check kill the process (native code, out of
-        // memory), the next run finds the song settled and does not die again. The verdict replaces
-        // this when the check comes to its end.
-        memory.rememberUnsupported(song.uri, stamp)
+        // Beginnings are counted per stamp, as the job counts its attempts: the system's ordinary
+        // kill within a check costs one, and only the third beginning that came to no end settles
+        // the song as "cannot be checked", so that a check that kills the process every time does
+        // not do so for ever (SPEC-quality-check 8).
+        if (!memory.beginCheck(song.uri, stamp)) {
+            Log.w("TiggidyPipeline", "${song.displayName}: the check never came to an end, settled")
+            memory.rememberUnsupported(song.uri, stamp)
+            memory.endCheck(song.uri)
+            return
+        }
         try {
             examine(song, stamp, fd)
         } catch (e: CancellationException) {
@@ -80,6 +87,11 @@ class QualityStep(
         } catch (e: Exception) {
             Log.w("TiggidyPipeline", "${song.displayName} could not be checked: $e", e)
         }
+        // A check that ended without a verdict (unreadable, or it threw) is settled too, as before.
+        if (memory.recall(song.uri, stamp) == Examined.NotYet) {
+            memory.rememberUnsupported(song.uri, stamp)
+        }
+        memory.endCheck(song.uri)
     }
 
     private fun examine(song: Song, stamp: FileStamp, fd: Int) {

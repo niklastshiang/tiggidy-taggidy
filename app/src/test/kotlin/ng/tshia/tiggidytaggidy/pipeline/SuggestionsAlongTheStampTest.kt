@@ -196,13 +196,15 @@ class SuggestionsAlongTheStampTest {
     }
 
     @Test
-    fun anUndoTakesTheRowsOfTheWrittenFileAndLeavesTheNoesAndOtherStamps() {
+    fun anUndoMovesEveryWaitingRowAlongAndLosesNone() {
+        // A genre waits; the owner swipes a cover and takes it back: the genre is still there.
         suggest(SuggestionItem.GENRE, s2)
+        suggest(SuggestionItem.LYRICS, s2)
         suggest(SuggestionItem.BPM, s3)
         noes()
         undoFollow(db)(uri, s2, s1)
+        assertEquals(setOf(SuggestionItem.GENRE, SuggestionItem.LYRICS), at(s1))
         assertEquals(emptySet<SuggestionItem>(), at(s2))
-        assertEquals(emptySet<SuggestionItem>(), at(s1))
         assertEquals(setOf(SuggestionItem.BPM), at(s3))
         assertNoesStand()
     }
@@ -214,7 +216,11 @@ class SuggestionsAlongTheStampTest {
         suggest(SuggestionItem.GENRE, s1, other)
         noes()
         declined.decline(other, SuggestionItem.ALBUM, null, "")
-        goneFollow(context, db)(uri)
+        // Only out of the scope, the file still exists: the owner's noes and the rows stay.
+        goneFollow(context, db)(uri, false)
+        assertEquals(setOf(SuggestionItem.GENRE), at(s1))
+        assertNoesStand()
+        goneFollow(context, db)(uri, true)
         assertEquals(emptySet<SuggestionItem>(), at(s1))
         assertTrue(!declined.holds(uri, SuggestionItem.ALBUM, null))
         assertEquals(1, suggestions.all(other).size)

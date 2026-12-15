@@ -74,10 +74,41 @@ class QualityMemory(private val db: QueueDatabase) {
         )
     }
 
+    /**
+     * Counts a beginning of the check of [uri] as the file is ([stamp]) and tells whether it may go
+     * on: false when [MAX_BEGINNINGS] beginnings of this file ended in no end (the process was
+     * killed within the check each time), so that the caller settles it. A count belongs to the
+     * file as it was; another stamp starts over (it is kept as a counter of its own name).
+     */
+    fun beginCheck(uri: Uri, stamp: FileStamp): Boolean {
+        val name = beginnings(uri, stamp)
+        val counted =
+            db.readableDatabase
+                .rawQuery("SELECT value FROM counters WHERE name = ?", arrayOf(name))
+                .use { if (it.moveToFirst()) it.getLong(0) else 0L }
+        if (counted >= MAX_BEGINNINGS) return false
+        db.writableDatabase.execSQL(
+            "INSERT OR REPLACE INTO counters (name, value) VALUES (?, ?)",
+            arrayOf<Any>(name, counted + 1),
+        )
+        return true
+    }
+
+    /** The check of [uri] ended, whatever came of it: its beginnings are not counted any more. */
+    fun endCheck(uri: Uri) {
+        db.writableDatabase.delete("counters", "name LIKE ?", arrayOf(beginningsOf(uri)))
+    }
+
     /** Forgets [uri] (Retry, or the song left the library). */
     fun forget(uri: Uri) {
         db.writableDatabase.delete(TABLE, "uri = ?", arrayOf(uri.toString()))
+        endCheck(uri)
     }
+
+    private fun beginnings(uri: Uri, stamp: FileStamp) =
+        "quality_begin:$uri:${stamp.size}:${stamp.dateModified}:${stamp.generationModified}"
+
+    private fun beginningsOf(uri: Uri) = "quality_begin:$uri:%"
 
     private fun put(
         uri: Uri,
@@ -105,5 +136,8 @@ class QualityMemory(private val db: QueueDatabase) {
     private companion object {
         const val TABLE = "quality_check"
         const val SAME_FILE = "size = ? AND date_modified = ? AND generation_modified = ?"
+
+        /** Beginnings of one file's check without an end after which it is settled (rule 8). */
+        const val MAX_BEGINNINGS = 3
     }
 }
