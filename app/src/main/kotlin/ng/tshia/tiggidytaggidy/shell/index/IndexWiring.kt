@@ -5,11 +5,13 @@ import android.net.Uri
 import android.provider.MediaStore
 import java.io.File
 import ng.tshia.tiggidytaggidy.cover.CoversFound
+import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.writeGuard
+import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
 
 /** The side of a list thumbnail in dp (SPEC-app-shell, decision 9). */
@@ -24,6 +26,17 @@ fun mediaStoreDateAdded(context: Context, uri: Uri): Long? =
 /** The folder of the list's thumbnails in the app's cache. */
 fun thumbnailFolder(context: Context) = File(context.cacheDir, "thumbnails")
 
+/**
+ * What the app forgets of a song that is gone from the library: the covers the swipe found, its
+ * quality memory, and its suggestions and noes (SPEC-suggestions 13).
+ */
+fun goneFollow(context: Context, database: QueueDatabase): (Uri) -> Unit = { uri ->
+    CoversFound(database, File(context.filesDir, "covers/found")).drop(uri)
+    QualityMemory(database).forget(uri)
+    suggestionStore(context, database).forget(uri)
+    Declined(database).forget(uri)
+}
+
 /** The indexer on the real library, media index, queue and the app's cache. */
 fun songIndexer(context: Context): SongIndexer {
     val database = QueueDatabase.shared(context)
@@ -37,9 +50,6 @@ fun songIndexer(context: Context): SongIndexer {
         files::stamp,
         { mediaStoreDateAdded(context, it) },
         queue::origin,
-        onGone = { uri ->
-            CoversFound(database, File(context.filesDir, "covers/found")).drop(uri)
-            QualityMemory(database).forget(uri)
-        },
+        onGone = goneFollow(context, database),
     )
 }

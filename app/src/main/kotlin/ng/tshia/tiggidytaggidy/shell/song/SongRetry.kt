@@ -5,9 +5,11 @@ import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoversFound
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
+import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.tempo.TempoMemory
@@ -28,6 +30,8 @@ class SongRetry(
     private val qualities: QualityMemory,
     private val genreMoods: GenreMoodMemory,
     private val coversFound: CoversFound,
+    private val suggestions: Suggestions,
+    private val declined: Declined,
     private val queue: SongQueue,
     private val scheduler: LibraryScheduler,
 ) {
@@ -40,6 +44,10 @@ class SongRetry(
         qualities.forget(song.uri)
         genreMoods.forget(song.uri)
         coversFound.drop(song.uri)
+        // The suggestions and the owner's noes too (SPEC-suggestions 9 and 12): Retry brings the
+        // suggestions anew, and a no that outlived it would hide them.
+        suggestions.forget(song.uri)
+        declined.forget(song.uri)
         queue.requeue(song)
         scheduler.enqueueFollowUp(ExistingWorkPolicy.KEEP)
     }

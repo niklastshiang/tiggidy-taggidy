@@ -193,3 +193,35 @@ was taken: never write without consent, never lose the owner's no.
   manual mode with counting fakes for LRCLIB, MusicBrainz (search and genre), the cover archive, the aligner, the tempo
   measure and the genre hearing: the counts of the first run are those of the tenth, no write reached the library, and no due
   list names a song. A second test lets the tempo come last and sees it join. `SettledItemsTest` holds the rules above.
+
+### pipeline-28 (2026-12-15)
+
+The table of who holds a file's stamp and what each does to the rows (`SuggestionsAlongTheStampTest`, `SongRetryTest`):
+
+| Holder / path | Suggestions | Noes |
+|---|---|---|
+| Job or service, write **written** or **put back** (gate, automatic mode) | rows of the caller's stamp go along to the new stamp (`Suggestions.moveRows`, one statement) | stay (not tied to a stamp) |
+| Job or service, write told **CHANGED** (both modes) | rows of the **caller's stamp** go; no other stamp's | stay |
+| Job or service, file **gone** at the write | nothing (the open may fail for a moment); the indexer's `goneFollow` removes it for good | removed by `goneFollow` |
+| Owner's change, settling of an interrupted write that was not an undo, the service's `FollowingLibrary` | rows go along (`extrasFollow`) | stay |
+| **Undo** (and the settling of an interrupted undo) | rows of the stamp the undone write left **go**, on purpose (12) | stay |
+| Change from outside | rows of the old stamp are **inert**: every question asks for the stamp of the file as it is. They go with the caller's CHANGED, are replaced by the next put of the same item, or go with Retry or the song | stay while the file says what it said then |
+| Song gone from the library | all rows and noes of the song go | go |
+| **Retry** | all rows and noes of the song go | go (reverses release 5: Retry kept `names_kept`; `SongRetryTest` changed with it) |
+
+As built, and the readings chosen:
+- **One gate, one place per path.** The job's and the service's moving and dropping are in `GatedLibrary`, because both write only through it and
+  it sees both the result and the new stamp; the owner's change, the settling and the service's `FollowingLibrary` go through
+  `extrasFollow`; undo through `undoFollow`. Moving is idempotent, so a path that passes two of them moves once.
+- **No deletion on the word of a stamp that may be behind.** A caller only ever touches rows of the stamp it holds. The index is
+  never asked to drop rows: after a write it can name the new stamp before the memories followed, and dropping "rows of an old
+  stamp" then would lose what was about to move. For that reason a change from outside does not delete anything by itself.
+  A narrow window stays: a second holder that gets `CHANGED` for the stamp `s` in the milliseconds between another holder's
+  write and its follow drops rows still at `s`. The write guard serialises the writes (one mutex), but the follow runs after it is released, so the window is real if
+  rare; it loses suggestions and never a no, and Retry brings them anew. Closing it needs the follow inside the guard's lock,
+  which is a change to `library` left for the owner to decide.
+- A cover's picture file of a dropped row stays until the next `sweep`, which runs at the start of every run and of the service.
+- **Retry forgets the noes** (9, 12), which reverses the rule of release 5 for names kept; the old test now says the new rule.
+- Not seen red, tests written after the code: `aWriteThatCouldNotBeBegunLeavesTheRowsAlone`; the rest were seen red by switching
+  off the move, the drop, `goneFollow` and the Retry lines, and the two that guard against deleting too much by making the drop
+  delete the whole song.

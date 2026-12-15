@@ -5,6 +5,7 @@ import java.security.MessageDigest
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.library.Declined
+import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.SongResult
 import ng.tshia.tiggidytaggidy.library.Suggestion
@@ -68,6 +69,18 @@ class SuggestionPlans(
                 item.cover,
             )
         }
+    }
+
+    /** The file of [uri] went from [before] to [after] by the app's own write or putting back. */
+    fun follow(uri: Uri, before: FileStamp, after: FileStamp) =
+        suggestions.follow(uri, before, after)
+
+    /**
+     * A caller holding [stamp] found [uri]'s file changed: its own stamp's rows go, and no other
+     * stamp's (its stamp may be behind a write the rows followed).
+     */
+    fun dropStale(uri: Uri, stamp: FileStamp) {
+        suggestions.removeAll(uri, stamp)
     }
 
     private class Item(

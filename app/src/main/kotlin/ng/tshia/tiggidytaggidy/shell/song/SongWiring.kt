@@ -26,6 +26,7 @@ import ng.tshia.tiggidytaggidy.cover.HttpPictureHttp
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.NamesKept
+import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
@@ -40,6 +41,7 @@ import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.NewName
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.moodModels
+import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
 import ng.tshia.tiggidytaggidy.pipeline.undoFollow
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.cleanup.cleanUpRun
@@ -80,6 +82,8 @@ fun songController(
             QualityMemory(database),
             GenreMoodMemory(database),
             coversFound,
+            suggestionStore(app, database),
+            Declined(database),
             queue,
             LibraryScheduler(WorkManager.getInstance(app)),
         )

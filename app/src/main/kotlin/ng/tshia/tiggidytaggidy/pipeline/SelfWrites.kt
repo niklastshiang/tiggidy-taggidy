@@ -52,9 +52,32 @@ class GatedLibrary(
 
     override suspend fun write(batch: List<SongResult>): SelfOutcome =
         when (mode()) {
-            WriteMode.AUTOMATIC -> SelfOutcome(inner.write(batch))
+            WriteMode.AUTOMATIC -> automatic(batch)
             WriteMode.MANUAL -> store(batch)
         }
+
+    /**
+     * The release 6 write, then the bookkeeping of what waits as suggestions (SPEC-suggestions 11
+     * to 13): the rows of a song whose file got a new stamp (written, or put back after a failed
+     * check) go along to it, and the rows of the stamp of a song found changed go, the caller's
+     * stamp only. A database error here is logged and leaves the rows where they are: they are
+     * inert for any other stamp.
+     */
+    private suspend fun automatic(batch: List<SongResult>): SelfOutcome {
+        val outcome = inner.write(batch)
+        for (result in batch) {
+            val uri = result.song.uri
+            try {
+                outcome.after[uri]?.let { plans.follow(uri, result.stamp, it) }
+                if (outcome.results[uri] == WriteResult.CHANGED) plans.dropStale(uri, result.stamp)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "the suggestions of $uri did not follow its write: $e", e)
+            }
+        }
+        return SelfOutcome(outcome)
+    }
 
     private fun store(batch: List<SongResult>): SelfOutcome {
         // A bug, not an error of a song: the owner's taps do not come through this gate.
@@ -75,6 +98,15 @@ class GatedLibrary(
                 }
             if (now != result.stamp) {
                 results[uri] = WriteResult.CHANGED
+                // The caller's stamp is behind: what waits for it goes, what waits for another
+                // stays.
+                try {
+                    plans.dropStale(uri, result.stamp)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "the suggestions of $uri for a changed file stay: $e", e)
+                }
                 continue
             }
             try {

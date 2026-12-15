@@ -39,7 +39,7 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
 - [x] pipeline-26 (2026-12-15): the gate; the mode in the settings store; fills and mends stored in the manual mode. Size: M
 - [x] pipeline-27 (2026-12-15): an item that waits or was declined counts as there in every "due" list and in the job; later finds join;
       no loop, no second request. Size: M
-- [ ] pipeline-28: the suggestions and noes along every path that moves a stamp (the table of CLAUDE.md, "Memories"). Size: M
+- [x] pipeline-28 (2026-12-15): the suggestions and noes along every path that moves a stamp (the table of CLAUDE.md, "Memories"). Size: M
 
 ### Checkpoint: nothing is written
 - [ ] The main test of the spec over every format is green, and was seen red with the gate left open. On the Pixel 6, manual

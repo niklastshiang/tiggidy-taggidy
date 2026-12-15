@@ -224,6 +224,7 @@ fun extrasFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
         QualityMemory(database).follow(song, before, after)
         GenreMoodMemory(database).follow(song, before, after)
         CoversFound.follow(database, song, before, after)
+        Suggestions.moveRows(database, song, before, after)
     }
 
 /**
@@ -239,6 +240,9 @@ fun undoFollow(database: QueueDatabase): (Uri, FileStamp, FileStamp) -> Unit =
         QualityMemory(database).follow(song, before, after)
         GenreMoodMemory(database).follow(song, before, after)
         CoversFound.follow(database, song, before, after)
+        // On purpose (SPEC-suggestions 12): what waited for the file as it was written is gone with
+        // the write that is taken back; the noes stay, as they are not tied to a stamp.
+        Suggestions.dropRows(database, song, before)
     }
 
 /**

@@ -146,20 +146,7 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
      * The app's own write, its putting back of a copy or its undo changed the file from [before] to
      * [after]: the suggestions found for [before] go along. Those of another stamp stay.
      */
-    fun follow(uri: Uri, before: FileStamp, after: FileStamp) {
-        synchronized(LOCK) {
-            db.writableDatabase.update(
-                TABLE,
-                ContentValues().apply {
-                    put("size", after.size)
-                    put("date_modified", after.dateModified)
-                    put("generation_modified", after.generationModified)
-                },
-                "uri = ? AND $SAME_FILE",
-                arrayOf(uri.toString()) + before.args(),
-            )
-        }
-    }
+    fun follow(uri: Uri, before: FileStamp, after: FileStamp) = moveRows(db, uri, before, after)
 
     /** The songs with a suggestion, each with the stamps its suggestions were found for. */
     fun stamps(): Map<Uri, Set<FileStamp>> =
@@ -289,15 +276,50 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
             put("ticked", if (s.ticked) 1 else 0)
         }
 
-    private fun FileStamp.args() =
-        arrayOf(size.toString(), dateModified.toString(), generationModified.toString())
-
-    private companion object {
-        const val TABLE = "suggestions"
-        const val SAME_FILE = "size = ? AND date_modified = ? AND generation_modified = ?"
+    companion object {
+        private const val TABLE = "suggestions"
+        private const val SAME_FILE = "size = ? AND date_modified = ? AND generation_modified = ?"
 
         /** One lock for every instance: the rows and the files change together. */
-        val LOCK = Any()
+        private val LOCK = Any()
+
+        /**
+         * The suggestions of [uri] found for [before] go along to [after], in one statement; those
+         * of any other stamp stay (the one place that moves rows: the gate, the owner's write, the
+         * safety rows' settling, the putting back). Needs no folder, as no file moves.
+         */
+        fun moveRows(db: QueueDatabase, uri: Uri, before: FileStamp, after: FileStamp) {
+            synchronized(LOCK) {
+                db.writableDatabase.update(
+                    TABLE,
+                    ContentValues().apply {
+                        put("size", after.size)
+                        put("date_modified", after.dateModified)
+                        put("generation_modified", after.generationModified)
+                    },
+                    "uri = ? AND $SAME_FILE",
+                    arrayOf(uri.toString()) + before.args(),
+                )
+            }
+        }
+
+        /**
+         * The suggestions of [uri] found for [stamp] go, those of any other stamp stay (an undo, or
+         * a caller that found its file changed: it speaks for its own stamp only). The pictures of
+         * cover rows stay as files until the next [sweep], which names none of them.
+         */
+        fun dropRows(db: QueueDatabase, uri: Uri, stamp: FileStamp) {
+            synchronized(LOCK) {
+                db.writableDatabase.delete(
+                    TABLE,
+                    "uri = ? AND $SAME_FILE",
+                    arrayOf(uri.toString()) + stamp.args(),
+                )
+            }
+        }
+
+        private fun FileStamp.args() =
+            arrayOf(size.toString(), dateModified.toString(), generationModified.toString())
     }
 }
 

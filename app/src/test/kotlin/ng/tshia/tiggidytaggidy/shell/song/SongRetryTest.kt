@@ -21,12 +21,17 @@ import ng.tshia.tiggidytaggidy.genremood.GenreMoodRecalled
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.NamesKept
 import ng.tshia.tiggidytaggidy.identify.Recalled
+import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.QueueState
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.Suggestion
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.library.SuggestionKind
+import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.quality.Examined
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
@@ -62,6 +67,8 @@ class SongRetryTest {
     private lateinit var genreMoods: GenreMoodMemory
     private lateinit var found: CoversFound
     private lateinit var folder: File
+    private lateinit var suggestions: Suggestions
+    private lateinit var declined: Declined
 
     private val row = TestRows.bare(1, origin = Origin.BACKLOG)
     private val song = Song(row.uri, "Download/", row.displayName, "audio/mpeg", 180_000L, 1L)
@@ -81,6 +88,8 @@ class SongRetryTest {
         genreMoods = GenreMoodMemory(db)
         folder = File(context.filesDir, "retry-found-${System.nanoTime()}")
         found = CoversFound(db, folder)
+        suggestions = Suggestions(db, File(folder, "suggestions"))
+        declined = Declined(db)
         retry =
             SongRetry(
                 memory,
@@ -90,6 +99,8 @@ class SongRetryTest {
                 qualities,
                 genreMoods,
                 found,
+                suggestions,
+                declined,
                 queue,
                 LibraryScheduler(manager),
             )
@@ -194,10 +205,36 @@ class SongRetryTest {
     }
 
     @Test
-    fun aNameTheOwnerKeptStaysKeptAfterRetry() {
+    fun aNameTheOwnerKeptIsForgottenByRetryLikeEveryNo() {
+        // Release 5 kept it through Retry; SPEC-suggestions 9 says that Retry forgets the noes.
         val kept = NamesKept(db)
         kept.keep(song.uri, "Band", "Song")
         retry.retry(song)
-        assertTrue(kept.isKept(song.uri, "Band", "Song"))
+        assertFalse(kept.isKept(song.uri, "Band", "Song"))
+    }
+
+    @Test
+    fun theSuggestionsAndTheNoesOfTheSongGoWithRetry() {
+        val other = TestRows.uri(2)
+        for (uri in listOf(song.uri, other)) {
+            suggestions.put(
+                Suggestion(
+                    uri,
+                    row.stamp,
+                    SuggestionItem.BPM,
+                    SuggestionKind.FILLS,
+                    null,
+                    "99",
+                    null,
+                    true,
+                ),
+            )
+            declined.decline(uri, SuggestionItem.ALBUM, "X", "")
+        }
+        retry.retry(song)
+        assertTrue(suggestions.all(song.uri).isEmpty())
+        assertFalse(declined.holds(song.uri, SuggestionItem.ALBUM, null))
+        assertEquals(1, suggestions.all(other).size)
+        assertTrue(declined.holds(other, SuggestionItem.ALBUM, null))
     }
 }
