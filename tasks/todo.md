@@ -25,7 +25,11 @@ from the kickoff follows below.
 - [x] The number 6 (`gradle.properties`, both `Cargo.toml`, `Cargo.lock`); `versionCode` 7.
 - [x] On the Pixel 6, with a debug build of 6ad128e (2026-12-15): the plan's checkpoint "the second review's
       fixes".
-- [ ] The release APK with the owner's key and its signature; installed over the debug build on the Pixel.
+- [x] The release APK built with the owner's key at e1f6932 (2026-12-15): `versionName` 6, `versionCode` 7, signer
+      `CN=Tiggidy-Taggidy`, SHA-256 `af2d151e…dccdfd4` as in ADR 0006; 44.2 MB. Installed over the debug build
+      on the Pixel 6: started cold in 0.5 s, no crash. The phone's display was off and locked, so the list was
+      not looked at with this build (it was, with the debug build of the same code, in the plan's checkpoint).
+      The APK for the release is built again from the tagged commit.
 - [ ] Not tried on the phone for release 6 (the modules unchanged since release 5's tries, or no test song for
       it): a fresh install, the AcoustID key, a cover swipe that finds a second cover, ×2/÷2, "Explicit",
       "Clean up lyrics", Opus, the app's connections, the themed icon, English.
