@@ -17,13 +17,16 @@ toolbox container. Run it there, after the screenshots changed:
 from __future__ import annotations
 
 import math
+import re
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Callable, NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
 SHOTS = ROOT / "docs" / "showcase" / "shots"
 OUT = ROOT / "docs" / "showcase"
+ICON_SVG = ROOT / "docs" / "images" / "icon.svg"
 FONT = Path("/usr/share/fonts/google-noto-vf/NotoSans[wght].ttf")
 
 PANEL = (1080, 1920)
@@ -162,19 +165,174 @@ def _rings(draw, count: int) -> None:
         draw.ellipse(box, outline=VIOLET, width=stroke)
 
 
-def _icon(size: int):
-    """The launcher icon as docs/images/icon.svg draws it: the tag on violet."""
-    from PIL import Image, ImageDraw
+class Layer(NamedTuple):
+    """One filled shape of the icon: a linear gradient (its two ends and its colour stops) and the
+    subpaths it fills, as lists of points in the file's units."""
 
+    line: tuple[float, float, float, float]
+    stops: list[tuple[float, str]]
+    paths: list[list[tuple[float, float]]]
+
+
+class IconArt(NamedTuple):
+    """docs/images/icon.svg as read: its view box (x, y, width, height), the corner radius of its
+    mask and its layers from the bottom up."""
+
+    view: tuple[float, float, float, float]
+    radius: float
+    layers: list[Layer]
+
+
+_TOKEN = re.compile(r"[A-Za-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
+_ARITY = {"M": 2, "L": 2, "C": 6, "Z": 0}
+_CURVE_STEPS = 16
+_SVG = "{http://www.w3.org/2000/svg}"
+
+
+def parse_path(d: str) -> list[list[tuple[float, float]]]:
+    """The subpaths of an SVG path `d` as polylines. Only M, L, C and Z with absolute coordinates
+    are known (what docs/images/icon.svg uses); anything else raises ValueError, so that a new
+    icon file cannot be drawn wrongly without a word. A curve is cut into straight pieces."""
+    paths: list[list[tuple[float, float]]] = []
+    tokens = _TOKEN.findall(d)
+    if "".join(tokens) != re.sub(r"[\s,]", "", d):
+        raise ValueError(f"path has text that is no command or number: {d[:40]!r}")
+    index = 0
+    command = ""
+    while index < len(tokens):
+        if tokens[index].isalpha():
+            command = tokens[index]
+            index += 1
+            if command not in _ARITY:
+                raise ValueError(f"path command {command!r} is not supported (M, L, C, Z only)")
+        elif command in ("", "Z"):
+            raise ValueError("path has numbers where no command takes them")
+        count = _ARITY[command]
+        numbers = tokens[index : index + count]
+        if len(numbers) != count or any(n.isalpha() for n in numbers):
+            raise ValueError(f"path command {command} needs {count} numbers")
+        index += count
+        if command == "Z":
+            continue
+        values = [float(n) for n in numbers]
+        points = list(zip(values[0::2], values[1::2]))
+        if command == "M":
+            paths.append([points[0]])
+            command = "L"  # further pairs after an M are lines
+        elif not paths:
+            raise ValueError("path draws before it has moved to a start")
+        elif command == "L":
+            paths[-1].append(points[0])
+        else:
+            x0, y0 = paths[-1][-1]
+            (x1, y1), (x2, y2), (x3, y3) = points
+            for step in range(1, _CURVE_STEPS + 1):
+                t = step / _CURVE_STEPS
+                u = 1 - t
+                paths[-1].append(
+                    (
+                        u**3 * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t**3 * x3,
+                        u**3 * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t**3 * y3,
+                    )
+                )
+    return paths
+
+
+def read_icon(svg: str) -> IconArt:
+    """The icon in `svg`: a rounded clip rectangle over paths filled with userSpaceOnUse linear
+    gradients (the nonzero rule). Whatever else the file holds raises ValueError."""
+    try:
+        root = ET.fromstring(svg)
+        view = tuple(float(v) for v in root.attrib["viewBox"].replace(",", " ").split())
+        if len(view) != 4:
+            raise ValueError("viewBox does not have four numbers")
+        gradients = {}
+        for grad in root.iter(_SVG + "linearGradient"):
+            if grad.get("gradientUnits") != "userSpaceOnUse":
+                raise ValueError(f"gradient {grad.get('id')} is not in userSpaceOnUse")
+            line = tuple(float(grad.attrib[k]) for k in ("x1", "y1", "x2", "y2"))
+            stops = [
+                (float(s.attrib["offset"]), s.attrib["stop-color"])
+                for s in grad.iter(_SVG + "stop")
+            ]
+            if len(stops) < 2:
+                raise ValueError(f"gradient {grad.get('id')} has fewer than two stops")
+            gradients[grad.attrib["id"]] = (line, stops)
+        rect = root.find(f".//{_SVG}clipPath/{_SVG}rect")
+        group = root.find(f"{_SVG}g")
+        if rect is None or group is None:
+            raise ValueError("the icon has no clip rectangle or no group")
+        if (float(rect.attrib["x"]), float(rect.attrib["y"])) != view[:2] or (
+            float(rect.attrib["width"]),
+            float(rect.attrib["height"]),
+        ) != view[2:]:
+            raise ValueError("the clip rectangle is not the view box")
+        layers = []
+        for path in group.findall(_SVG + "path"):
+            fill = path.attrib["fill"]
+            if not (fill.startswith("url(#") and fill[5:-1] in gradients):
+                raise ValueError(f"fill {fill!r} is no known gradient")
+            if path.get("fill-rule", "nonzero") != "nonzero":
+                raise ValueError("only the nonzero fill rule is known")
+            layers.append(Layer(*gradients[fill[5:-1]], parse_path(path.attrib["d"])))
+    except (ET.ParseError, KeyError) as error:
+        raise ValueError(f"icon file not understood: {error!r}") from error
+    if not layers:
+        raise ValueError("the icon has no paths")
+    return IconArt(view, float(rect.attrib["rx"]), layers)
+
+
+def _gradient_colour(layer: Layer, x: float, y: float) -> tuple[int, int, int]:
+    """The layer's colour at the file's point (x, y): the gradient, held at its ends."""
+    x1, y1, x2, y2 = layer.line
+    length = (x2 - x1) ** 2 + (y2 - y1) ** 2
+    t = ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / length
+    stops = [(o, tuple(int(c[i : i + 2], 16) for i in (1, 3, 5))) for o, c in layer.stops]
+    if t <= stops[0][0]:
+        return stops[0][1]
+    for (o0, c0), (o1, c1) in zip(stops, stops[1:]):
+        if t <= o1:
+            f = (t - o0) / (o1 - o0)
+            return tuple(round(a + (b - a) * f) for a, b in zip(c0, c1))
+    return stops[-1][1]
+
+
+def _icon(size: int):
+    """The launcher icon, drawn from docs/images/icon.svg (two interlocked T, a slanted hash sign
+    in a violet-to-coral gradient on a pale ground, rounded like a launcher's mask). The shapes
+    are drawn four times too large and brought down to `size`; the gradients are laid on at
+    `size`."""
+    from PIL import Image, ImageChops, ImageDraw
+
+    art = read_icon(ICON_SVG.read_text(encoding="utf-8"))
+    left, top, width, _ = art.view
     scale = 4
-    unit = size * scale / 108
-    icon = Image.new("RGBA", (size * scale, size * scale), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(icon)
-    draw.rounded_rectangle((0, 0, size * scale - 1, size * scale - 1), 24 * unit, fill=VIOLET)
-    tag = [(36, 38), (58, 38), (76, 56), (58, 74), (36, 74)]
-    draw.polygon([(x * unit, y * unit) for x, y in tag], fill="#FFFFFF")
-    draw.ellipse((42 * unit, 50 * unit, 50 * unit, 58 * unit), fill=VIOLET)
-    return icon.resize((size, size), Image.LANCZOS)
+    big = size * scale
+    unit = big / width
+
+    def mask_of(polygons) -> "Image.Image":
+        mask = Image.new("L", (big, big), 0)
+        draw = ImageDraw.Draw(mask)
+        for polygon in polygons:
+            draw.polygon([((x - left) * unit, (y - top) * unit) for x, y in polygon], fill=255)
+        return mask.resize((size, size), Image.BOX)
+
+    clip = Image.new("L", (big, big), 0)
+    ImageDraw.Draw(clip).rounded_rectangle((0, 0, big - 1, big - 1), art.radius * unit, fill=255)
+    clip = clip.resize((size, size), Image.BOX)
+    icon = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    unit_px = width / size
+    for layer in art.layers:
+        colour = Image.new("RGBA", (size, size))
+        pixels = []
+        for py in range(size):
+            for px in range(size):
+                point = (left + (px + 0.5) * unit_px, top + (py + 0.5) * unit_px)
+                pixels.append((*_gradient_colour(layer, *point), 255))
+        colour.putdata(pixels)
+        colour.putalpha(ImageChops.multiply(mask_of(layer.paths), clip))
+        icon.alpha_composite(colour)
+    return icon
 
 
 def _phone(shot, width: int):

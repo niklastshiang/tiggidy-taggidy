@@ -32,6 +32,102 @@ class WrapTest(unittest.TestCase):
         self.assertEqual([], showcase.wrap("", 80, self.measure))
 
 
+SQUARE = "M0,0 L10,0 L10,10 L0,10 Z"
+
+
+class IconPathTest(unittest.TestCase):
+    def test_a_path_of_lines_is_its_corners(self) -> None:
+        self.assertEqual(
+            [[(0, 0), (10, 0), (10, 10), (0, 10)]], showcase.parse_path(SQUARE)
+        )
+
+    def test_every_subpath_of_a_path_stands_alone(self) -> None:
+        self.assertEqual(2, len(showcase.parse_path(SQUARE + " M20,20 L30,20 L30,30 Z")))
+
+    def test_a_curve_is_cut_into_pieces_that_end_where_it_ends(self) -> None:
+        (path,) = showcase.parse_path("M0,0 C0,10 10,10 10,0 Z")
+        self.assertGreater(len(path), 8)
+        self.assertEqual((10, 0), path[-1])
+        self.assertTrue(all(y >= 0 for _, y in path))
+
+    def test_a_command_the_script_does_not_know_is_an_error(self) -> None:
+        for d in ("M0,0 Q5,5 10,0 Z", "M0,0 l10,0 l0,10 Z", "M0,0 A5,5 0 0 1 10,0 Z"):
+            with self.assertRaises(ValueError, msg=d):
+                showcase.parse_path(d)
+
+    def test_numbers_that_do_not_fit_a_command_are_an_error(self) -> None:
+        with self.assertRaises(ValueError):
+            showcase.parse_path("M0,0 L10 Z")
+
+
+class IconFileTest(unittest.TestCase):
+    def test_the_icon_file_is_read_as_it_is_drawn(self) -> None:
+        art = showcase.read_icon(showcase.ICON_SVG.read_text(encoding="utf-8"))
+        self.assertEqual((18, 18, 72, 72), art.view)
+        self.assertEqual(16, art.radius)
+        self.assertEqual(2, len(art.layers))
+        ground, sign = art.layers
+        self.assertEqual(1, len(ground.paths))
+        self.assertEqual(6, len(sign.paths))
+        self.assertEqual("#5B4AB8", sign.stops[0][1].upper())
+        self.assertEqual("#FF7A66", sign.stops[-1][1].upper())
+
+    def test_a_file_with_another_fill_rule_is_an_error(self) -> None:
+        svg = showcase.ICON_SVG.read_text(encoding="utf-8").replace("nonzero", "evenodd")
+        with self.assertRaises(ValueError):
+            showcase.read_icon(svg)
+
+    def test_a_fill_that_is_no_known_gradient_is_an_error(self) -> None:
+        svg = showcase.ICON_SVG.read_text(encoding="utf-8").replace("url(#sign)", "red")
+        with self.assertRaises(ValueError):
+            showcase.read_icon(svg)
+
+    def test_a_file_without_the_mask_is_an_error(self) -> None:
+        with self.assertRaises(ValueError):
+            showcase.read_icon('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>')
+
+
+def inside(polygon, x: float, y: float) -> bool:
+    """Whether (x, y) lies in the polygon (ray to the right, crossing count)."""
+    crossings = 0
+    for (x0, y0), (x1, y1) in zip(polygon, polygon[1:] + polygon[:1]):
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            crossings += 1
+    return crossings % 2 == 1
+
+
+class IconColourTest(unittest.TestCase):
+    """What the drawing paints, asked without a drawing library (the icon's own file)."""
+
+    art = showcase.read_icon(showcase.ICON_SVG.read_text(encoding="utf-8"))
+
+    def colour(self, layer: int, x: float, y: float) -> tuple[int, int, int]:
+        return showcase._gradient_colour(self.art.layers[layer], x, y)
+
+    def test_the_ground_is_pale_at_both_ends_and_in_the_middle(self) -> None:
+        for point in ((18, 18), (54, 54), (90, 90)):
+            self.assertTrue(all(v >= 225 for v in self.colour(0, *point)), point)
+
+    def test_the_sign_is_violet_at_the_upper_left_and_coral_at_the_lower_right(self) -> None:
+        red, green, blue = self.colour(1, 37, 45)
+        self.assertTrue(red < 150 and blue > red, (red, green, blue))
+        red, green, blue = self.colour(1, 68, 62.5)
+        self.assertTrue(red > 190 and red > blue + 50, (red, green, blue))
+
+    def test_a_gradient_is_held_at_its_ends(self) -> None:
+        self.assertEqual((0x5B, 0x4A, 0xB8), self.colour(1, 0, 0))
+        self.assertEqual((0xFF, 0x7A, 0x66), self.colour(1, 108, 108))
+        self.assertEqual((0xFF, 0xF6, 0xEF), self.colour(0, 0, 0))
+        self.assertEqual((0xEC, 0xE6, 0xFF), self.colour(0, 108, 108))
+
+    def test_the_sign_covers_its_bars_and_not_the_gap_between_them(self) -> None:
+        paths = self.art.layers[1].paths
+        covered = lambda x, y: any(inside(p, x, y) for p in paths)
+        self.assertTrue(covered(37, 45))
+        self.assertTrue(covered(68, 62.5))
+        self.assertFalse(covered(58, 34))
+
+
 class LayoutTest(unittest.TestCase):
     def test_a_screenshot_keeps_its_proportions(self) -> None:
         self.assertEqual((540, 1200), showcase.fit((540, 10**6), (1080, 2400)))

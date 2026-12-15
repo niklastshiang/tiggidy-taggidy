@@ -1,5 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
-  <!-- The launcher icon as the app draws it (ic_launcher.xml): the placeholder of Day 1. -->
-  <rect width="108" height="108" rx="24" fill="#5B4AB8"/>
-  <path fill="#FFFFFF" fill-rule="evenodd" d="M36,38 L58,38 L76,56 L58,74 L36,74 Z M46,50 A4,4 0 1,0 46,58 A4,4 0 1,0 46,50 Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="108" height="108">
+  <!-- The launcher icon as the app draws it (ic_launcher_background.xml and ic_launcher_foreground.xml, release 6): two interlocked T that form a slanted hash sign. Shown is the middle 72 of the 108 units, the part a launcher's mask leaves; the rounded corners stand for that mask. -->
+  <defs>
+    <linearGradient id="back" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="90" y2="90">
+      <stop offset="0" stop-color="#FFF6EF"/>
+      <stop offset="1" stop-color="#ECE6FF"/>
+    </linearGradient>
+    <linearGradient id="sign" gradientUnits="userSpaceOnUse" x1="32" y1="32" x2="76" y2="76">
+      <stop offset="0" stop-color="#5B4AB8"/>
+      <stop offset="1" stop-color="#FF7A66"/>
+    </linearGradient>
+    <clipPath id="mask"><rect x="18" y="18" width="72" height="72" rx="16"/></clipPath>
+  </defs>
+  <g clip-path="url(#mask)">
+    <path fill="url(#back)" d="M0,0 L108,0 L108,108 L0,108 Z"/>
+    <path fill="url(#sign)" fill-rule="nonzero" d="M40.37,40.5 L58.87,40.5 L56.37,50.5 L37.87,50.5 C35.11,50.5 33.43,48.26 34.12,45.5 C34.81,42.74 37.6,40.5 40.37,40.5 Z M72.87,40.5 L74.37,40.5 C77.13,40.5 78.81,42.74 78.12,45.5 C77.43,48.26 74.63,50.5 71.87,50.5 L70.37,50.5 L72.87,40.5 Z M36.13,57.5 L37.63,57.5 L35.13,67.5 L33.63,67.5 C30.87,67.5 29.19,65.26 29.88,62.5 C30.57,59.74 33.37,57.5 36.13,57.5 Z M51.63,57.5 L70.13,57.5 C72.89,57.5 74.57,59.74 73.88,62.5 C73.19,65.26 70.4,67.5 67.63,67.5 L49.13,67.5 L51.63,57.5 Z M44.74,37 C45.43,34.24 48.22,32 50.99,32 C53.75,32 55.43,34.24 54.74,37 L46.26,71 C45.57,73.76 42.78,76 40.01,76 C37.25,76 35.57,73.76 36.26,71 L44.74,37 Z M61.74,37 C62.43,34.24 65.22,32 67.99,32 C70.75,32 72.43,34.24 71.74,37 L63.26,71 C62.57,73.76 59.78,76 57.01,76 C54.25,76 52.57,73.76 53.26,71 L61.74,37 Z"/>
+  </g>
 </svg>
