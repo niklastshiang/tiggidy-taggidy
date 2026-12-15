@@ -15,6 +15,11 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/latest"><img src="docs/images/badge_github.png" width="161" alt="Get it on GitHub: the newest release's APK" /></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22ng.tshia.tiggidytaggidy%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fniklastshiang%2Ftiggidy-taggidy%22%2C%22author%22%3A%22niklastshiang%22%2C%22name%22%3A%22Tiggidy%20Taggidy%22%7D"><img src="docs/images/badge_obtainium.png" width="161" alt="Get it on Obtainium" /></a>
+</p>
+
+<p align="center">
   <a href="LICENSE"><img src="docs/badges/facts-license.svg" alt="license: GPL-3.0-or-later" /></a>
   <img src="docs/badges/facts-android.svg" alt="Android 16 or newer" />
   <img src="docs/badges/facts-coverage.svg" alt="test coverage of the Rust core and the Kotlin app" />
@@ -22,7 +27,7 @@
   <img src="docs/badges/facts-local.svg" alt="the models run on the phone" />
 </p>
 
-<p align="center"><sub>Badges: <a href="scripts/badges.py">scripts/badges.py</a>, rendered with <a href="https://shieldcn.dev">shieldcn</a>.</sub></p>
+<p align="center"><sub>Badges: <a href="scripts/badges.py">scripts/badges.py</a>, rendered with <a href="https://shieldcn.dev">shieldcn</a>. The buttons come from <a href="https://github.com/NeoApplications/Neo-Backup">Neo Backup</a> (AGPL-3.0) and <a href="https://github.com/ImranR98/Obtainium">Obtainium</a> (GPL-3.0).</sub></p>
 
 <p align="center">
   <a href="#-install-the-app"><strong>Install</strong></a> ·
@@ -218,10 +223,8 @@ Every [release](https://github.com/niklastshiang/tiggidy-taggidy/releases) has o
 | Memory | about 2.8 GB while a song is timed on the phone |
 | Time | usually seconds for a song LRCLIB has with times, longer when MusicBrainz is busy; 7 to 14 minutes on a Pixel 6 for one timed on the phone |
 
-<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22ng.tshia.tiggidytaggidy%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fniklastshiang%2Ftiggidy-taggidy%22%2C%22author%22%3A%22niklastshiang%22%2C%22name%22%3A%22Tiggidy%20Taggidy%22%7D"><img src="docs/images/badge_obtainium.png" width="161" alt="Get it on Obtainium" /></a>
-
-**With [Obtainium](https://obtainium.imranr.dev)** (recommended, it also brings the updates): tap the button on
-your phone, or add the app with the address `https://github.com/niklastshiang/tiggidy-taggidy`.
+**With [Obtainium](https://obtainium.imranr.dev)** (recommended, it also brings the updates): tap the button at
+the top of this page on your phone, or add the app with the address `https://github.com/niklastshiang/tiggidy-taggidy`.
 
 **By hand:** download the APK from the newest release and open it; Android asks once whether your
 browser or file manager may install apps.

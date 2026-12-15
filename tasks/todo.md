@@ -3,13 +3,16 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
-## Release 6: preparation (2026-12-15, `docs/release-checklist.md`; the plan: `tasks/plan-release-6.md`)
+## Release 6: out since 2026-12-15 (preparation the same day, `docs/release-checklist.md`; the plan: `tasks/plan-release-6.md`)
 
 - [x] The title, settled by the owner on 2026-12-15: "Release v6: Your FLAC was an MP3 in disguise".
 - [x] The first paragraph of the notes, the README's changes, and the showcase and screenshots made anew before
       the release: approved by the owner on 2026-12-15 ("ja").
-- [x] The README has Obtainium's button (owner, 2026-12-15): the badge from Obtainium's repository, kept in
-      `docs/images/`, linked as its wiki says (read that day). Not tapped on a phone yet.
+- [x] Published on 2026-12-15: tag `v6` on 74b5fe5 (CI run 49588653771 green), the APK built from that commit
+      (SHA-256 `b4b0bf05…0a36c35`); Taaada's run 49591320271 is green, so it is announced in the channel.
+- [x] The README has two buttons near its top (owner, 2026-12-15): GitHub (the newest release) and Obtainium,
+      linked as Obtainium's wiki says (read that day); the pictures are kept in `docs/images/`.
+- [ ] Obtainium finds release 6 and installs it: the button not tapped on a phone yet.
 - [ ] **Stores, asked by the owner and read on 2026-12-15.** Google Play: possible in principle; a new
       personal account needs a closed test with 12 testers for 14 days without a break first (Play Console
       help); the models' non-commercial licences and the app's permissions against Play's rules were not
@@ -2763,6 +2766,11 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       Android's adaptive-icon rules.
       (done 2026-12-11, `tasks/plan-release-6.md`; commits 6a97f1c and 34b5d88; the README's icon still follows)
 
+- [ ] **What is new, after an update** (owner, 2026-12-15, "für später"): the first start of a new version
+      opens a window that tells the newest features. A tick, set by default, says that such news are wanted;
+      the owner of the phone can take it out, and then no news come any more. Open, for the spec: where the
+      texts come from (in the app, no network), both languages, nothing at a fresh install, what shows after
+      several skipped versions, and a switch in the settings to bring the news back.
 - [ ] **How the project looks from outside** (proposed on 2026-12-15 by another Claude session, at the owner's
       wish to have it listed; checked the same day). Strangers should find the app and understand it at once.
       Listed only: the owner is asked before any of it is done or changed in public.
@@ -2781,7 +2789,7 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
   - [ ] The repository's homepage field is empty; perhaps a page on tshia.ng (that belongs to the project
         tshia.ng, the owner writes its text).
   - [ ] Owner only: the social preview picture in the repository's settings, from the new showcase.
-- [ ] **Release 6 is the first public release** (owner, 2026-12-11: "dann machen wir ab Release 6
+- [x] (2026-12-15) **Release 6 is the first public release** (owner, 2026-12-11: "dann machen wir ab Release 6
       öffentlich"; Claude's recommendation: every part of the intent's bar is there after release 6). The
       F-Droid question below is asked now, beside release 6, without waiting for its answer.
 

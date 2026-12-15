@@ -150,7 +150,7 @@ the intent's bar.
 ### Phase 4: the release
 - [x] F-Droid's rules read on the day (2026-12-15; `tasks/todo.md`, "Release 6: preparation"); what they ask of
       release 6 is with the owner.
-- [ ] `docs/release-checklist.md`; the release's name `Release v6: <catcher>` and its first paragraph, and the
+- [x] (2026-12-15) `docs/release-checklist.md`; the release's name `Release v6: <catcher>` and its first paragraph, and the
       README's changes, approved by the owner before the tag.
 
 ## Risks and Mitigations
