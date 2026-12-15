@@ -22,6 +22,9 @@ import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SinkResult
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.library.Suggestions
+import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.library.WriteOutcome
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.lyrics.LookupResult
@@ -121,6 +124,8 @@ class PipelineExtrasTest {
     private val extras = Extras()
     private var answer: LookupResult = LookupResult.Answer(Found.NotFound)
     private var lyricsWanted = true
+    private var mode = WriteMode.AUTOMATIC
+    private val suggestions by lazy { Suggestions(db, File(folder.root, "suggestions")) }
     private var asked = 0
     private val queries = mutableListOf<List<String?>>()
 
@@ -144,7 +149,7 @@ class PipelineExtrasTest {
 
     private fun pipeline() =
         Pipeline(
-            files,
+            gated(files, { mode }, db, suggestions),
             { title, artist, album, _ ->
                 asked++
                 queries += listOf(title, artist, album)
@@ -171,6 +176,27 @@ class PipelineExtrasTest {
         assertEquals(before, from)
         assertEquals(after, to)
         assertArrayEquals(cover, found?.cover)
+    }
+
+    @Test
+    fun inTheManualModeTheWriteIsKeptAsSuggestionsAndTheSongCountsAsDone() {
+        mode = WriteMode.MANUAL
+        answer = LookupResult.Answer(Found.Synced(lines))
+        assertEquals(SinkResult.DONE, process())
+        // Nothing reached the library, and nothing it would have remembered of a write is true.
+        assertEquals(emptyList<SongResult>(), files.batches)
+        assertEquals(emptyList<Any>(), extras.written)
+        assertEquals(Memory.New, memory.recall(song.uri, before))
+        assertEquals(
+            listOf(
+                SuggestionItem.ALBUM,
+                SuggestionItem.YEAR,
+                SuggestionItem.TRACK,
+                SuggestionItem.COVER,
+                SuggestionItem.LYRICS,
+            ),
+            suggestions.of(song.uri, before).map { it.item },
+        )
     }
 
     @Test

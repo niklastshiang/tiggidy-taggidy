@@ -122,7 +122,7 @@ class PipelineNamesTest {
 
     private fun process() = runBlocking {
         Pipeline(
-                files,
+                gated(files),
                 { title, artist, _, _ ->
                     queries += title to artist
                     answer

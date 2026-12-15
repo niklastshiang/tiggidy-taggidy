@@ -139,3 +139,34 @@ was taken: never write without consent, never lose the owner's no.
   for every suggestion of the item while the file says the same title and artist (as before: the old table never knew the
   suggested value). A no with a value holds for that value only. `NamesKept` keeps its calls and works over `declined`.
   Its old rule "Retry does not clear it" (SPEC-names 8) is replaced by 9: Retry forgets it (pipeline-28).
+- **pipeline-26, the gate** (`pipeline/SelfWrites.kt`, `SuggestionPlans.kt`; `library/WriteMode.kt`). The mode lives in
+  `SettingsStore.writeMode` (preferences "settings", key `write_mode`): nothing stored (every update from release 6)
+  reads as automatic; **a value this build does not know reads as manual**, so that damage or a later release's mode can
+  never make the app write unasked. The job's `Pipeline` and the service's `AlignmentLoop` are given a `SelfLibrary`
+  (read, and write through the gate), not a `Library`: `GatedLibrary` is the only implementation, it is built in one place
+  (`selfLibrary()` of `ExtrasWiring.kt`) around the real stack (`IndexingLibrary`, `FollowingLibrary`, `MediaLibrary`),
+  and no `Library` is a `SelfLibrary`. The four writes are `Pipeline.writeToItsEnd` and `AlignmentLoop.writeHeard`,
+  `writeAligned`, `writeReplaced`. `LibraryCallersTest` lists every file that names `Library`, `MediaLibrary` or their
+  wrappers and says on which side of 6 it is; a new one fails it until classified. The names reading `Library` in
+  `Pipeline.kt` and `AlignmentLoop.kt` fail it too.
+- **In the manual mode** the gate reads the mode at the moment of each write, opens the file read-only for its stamp (no
+  request for write access, no copy, no undo step, no `.lrc`), and when the stamp is the one the plan was made for keeps the
+  plan item by item; a changed or vanished file is told `CHANGED`/`GONE` as the library would, a plan that cannot be kept
+  (database error) `NO_ROOM` (tried again in a later run, nothing remembered). The owner's taps (the explicit mark, the
+  lyrics clean-up) never come through the gate; a result that carries one is refused with an exception, as a bug.
+- **What a kept plan holds, and what the callers do.** `after` is machine-readable (JSON for the name, the lyrics with their
+  lines and `.lrc` text, the genres and moods; plain text for album, year, track and BPM; for the cover the file's name);
+  `SuggestionPlans.plannedOf` puts a song's suggestions together again, which is what "Accept" (library-30) will take, and a
+  test holds that nothing a write carries is lost on the way. The name is one item with the cleaning's `names` and the basic
+  tags' title and artist. `before` comes from the song's index row **when it is for the same stamp**, else it is empty and
+  the item reads as *fills*; fills and mends are both ticked, so this only matters to the later texts. `source` is one of
+  `lrclib`, `musicbrainz`, `cover_archive`, `measured`, `heard`, `aligned`, `cleaning`. What the owner declined for this
+  file (same value, the file says the same) is not kept again; for a cover the value is the picture's SHA-256. After a plan
+  is kept: `Pipeline` answers `DONE` when it carried lyrics, else what the lyrics step said, and tells the extras nothing
+  (`written` is for a write); the service's aligned text is done with (`Memory.New`) and the check is over; a heard genre
+  stays "found", not "written". That none of this makes the songs due again, and that a later run does not look up, align or
+  measure the same again, is pipeline-27.
+- **Formats of the main test.** The test (`ManualModeWritesNothingTest`) is over MP3, FLAC, a FLAC with comments and a FLAC
+  with audio, which the Kotlin fixtures can build, with an `.lrc` the app owns; M4A, Ogg and Opus fixtures exist only in the
+  Rust tests (`core/tests/support`), and the gate does not look at the format, so they were not added on the Kotlin side.
+  Phone step: the same with the owner's real files.

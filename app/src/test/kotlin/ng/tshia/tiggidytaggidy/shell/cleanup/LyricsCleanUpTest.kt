@@ -45,6 +45,7 @@ import ng.tshia.tiggidytaggidy.library.inspectWithCore
 import ng.tshia.tiggidytaggidy.lyrics.LookupResult
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.pipeline.gated
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
 import ng.tshia.tiggidytaggidy.shell.owner.memoriesFollow
@@ -285,7 +286,7 @@ class LyricsCleanUpTest {
                 asked += title
                 LookupResult.NoQuery
             }
-            Pipeline(library, lookup, memory).process(song)
+            Pipeline(gated(library), lookup, memory).process(song)
             assertEquals(emptyList<String?>(), asked)
             assertArrayEquals(cleaned, file.readBytes())
         }

@@ -71,6 +71,12 @@ class SongResult(
     val genres: List<String>? = null,
     /** The moods [edit] writes as one value in place of the song's own; null: unchecked. */
     val moods: List<String>? = null,
+    /**
+     * Where each item of the write comes from (`lrclib`, `musicbrainz`, `cover_archive`,
+     * `measured`, `heard`, `aligned`, `cleaning`), for the suggestion kept in its place in the
+     * manual mode.
+     */
+    val sources: Map<SuggestionItem, String> = emptyMap(),
 )
 
 /**

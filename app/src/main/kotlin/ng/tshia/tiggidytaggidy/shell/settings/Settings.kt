@@ -7,6 +7,7 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.library.CheckIntervalStore
 import ng.tshia.tiggidytaggidy.library.ExistingSongsStore
+import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
@@ -138,6 +139,15 @@ class SettingsStore(
         get() = prefs.getBoolean(CHECK_LYRICS_KEY, false)
         set(value) = prefs.edit { putBoolean(CHECK_LYRICS_KEY, value) }
 
+    /**
+     * Whether the app writes into the music by itself or keeps what it would write as suggestions
+     * (SPEC-suggestions 4, 5). [WriteMode.AUTOMATIC] until the owner chooses, also after an update;
+     * read for every write, so a change holds from the next write on.
+     */
+    var writeMode: WriteMode
+        get() = WriteMode.fromStored(prefs.getString(WRITE_MODE_KEY, null))
+        set(value) = prefs.edit { putString(WRITE_MODE_KEY, value.name) }
+
     /** How often the periodic run looks for new songs ([CheckIntervalStore]). */
     var interval: CheckInterval
         get() = checkInterval.interval
@@ -154,6 +164,7 @@ class SettingsStore(
         const val COLOUR_BLOCK_KEY = "colour_block"
         const val COVER_QUALITY_KEY = "cover_quality"
         const val CHECK_LYRICS_KEY = "check_lyrics"
+        const val WRITE_MODE_KEY = "write_mode"
     }
 }
 

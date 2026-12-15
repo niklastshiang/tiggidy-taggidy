@@ -151,7 +151,7 @@ class PipelineTest {
 
     private fun pipeline(decide: ((ng.tshia.tiggidytaggidy.core.SongFacts) -> Step)? = null) =
         Pipeline(
-            library,
+            gated(library),
             lrclib,
             memory,
             ::readTags,

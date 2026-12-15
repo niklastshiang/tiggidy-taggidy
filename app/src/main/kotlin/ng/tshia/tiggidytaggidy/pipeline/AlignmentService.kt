@@ -78,6 +78,8 @@ open class AlignmentService : Service() {
         running = scope.launch {
             try {
                 undoUnfinishedWrites()
+                suggestionStore(this@AlignmentService, QueueDatabase.shared(this@AlignmentService))
+                    .sweep()
                 val end = loop.run()
                 Log.i(TAG, "alignment loop ended: $end")
             } catch (e: CancellationException) {
@@ -123,16 +125,20 @@ open class AlignmentService : Service() {
         manual: Boolean,
     ): AlignmentLoop =
         AlignmentLoop(
-            IndexingLibrary(
-                FollowingLibrary(
-                    MediaLibrary(
-                        MediaStoreFiles(this),
-                        SongQueue(QueueDatabase.shared(this)),
-                        writeGuard(this),
+            selfLibrary(
+                this,
+                QueueDatabase.shared(this),
+                IndexingLibrary(
+                    FollowingLibrary(
+                        MediaLibrary(
+                            MediaStoreFiles(this),
+                            SongQueue(QueueDatabase.shared(this)),
+                            writeGuard(this),
+                        ),
+                        extrasFollow(QueueDatabase.shared(this)),
                     ),
-                    extrasFollow(QueueDatabase.shared(this)),
+                    songIndexer(this),
                 ),
-                songIndexer(this),
             ),
             PipelineMemory(QueueDatabase.shared(this)),
             coreAligner(File(filesDir, "models")),

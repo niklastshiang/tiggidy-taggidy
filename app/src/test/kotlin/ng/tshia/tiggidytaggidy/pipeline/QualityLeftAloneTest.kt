@@ -117,7 +117,7 @@ class QualityLeftAloneTest {
 
     private val pipeline =
         Pipeline(
-            library,
+            gated(library),
             { _, _, _, _ ->
                 lookups++
                 LookupResult.Answer(Found.NotFound)
@@ -252,7 +252,7 @@ class QualityLeftAloneTest {
             )
         val again =
             Pipeline(
-                library,
+                gated(library),
                 { _, _, _, _ -> LookupResult.Answer(Found.NotFound) },
                 PipelineMemory(db),
                 extras = againStep,

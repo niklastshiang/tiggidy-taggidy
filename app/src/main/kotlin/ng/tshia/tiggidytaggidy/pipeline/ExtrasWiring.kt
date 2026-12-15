@@ -25,11 +25,14 @@ import ng.tshia.tiggidytaggidy.identify.MusicBrainzClient
 import ng.tshia.tiggidytaggidy.identify.MusicBrainzSender
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.identify.acoustIdLookUp
+import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SafetyRow
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.models.genreMoodStore
@@ -152,6 +155,27 @@ fun tempoDue(context: Context, database: QueueDatabase): TempoDue {
 fun qualityDue(database: QueueDatabase): QualityDue {
     return QualityDue(QualityMemory(database), SongIndex(database)::all)
 }
+
+/** The suggestions of the app, with the covers that wait in `filesDir/suggestions/`. */
+fun suggestionStore(context: Context, database: QueueDatabase): Suggestions =
+    Suggestions(database, File(context.filesDir, "suggestions"))
+
+/**
+ * The gate in front of every write the app makes by itself (SPEC-suggestions 5): [inner] is written
+ * to as release 6 did in the automatic mode, and in the manual mode the plan is kept as
+ * suggestions. The mode is read from the settings at the moment of each write. The one place that
+ * turns a library into a [SelfLibrary]; `LibraryCallersTest` knows it.
+ */
+fun selfLibrary(context: Context, database: QueueDatabase, inner: Library): SelfLibrary =
+    GatedLibrary(
+        inner,
+        { settingsStore(context).writeMode },
+        SuggestionPlans(
+            suggestionStore(context, database),
+            Declined(database),
+            SongIndex(database)::get,
+        ),
+    )
 
 /** The job's cleaning of names, the bar read from the settings for every song. */
 fun nameCleaning(context: Context) = NameCleaning({ settingsStore(context).barItems.toSet() })

@@ -20,7 +20,9 @@ import ng.tshia.tiggidytaggidy.pipeline.maestPath
 import ng.tshia.tiggidytaggidy.pipeline.nameCleaning
 import ng.tshia.tiggidytaggidy.pipeline.namesDue
 import ng.tshia.tiggidytaggidy.pipeline.qualityDue
+import ng.tshia.tiggidytaggidy.pipeline.selfLibrary
 import ng.tshia.tiggidytaggidy.pipeline.songExtras
+import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
 import ng.tshia.tiggidytaggidy.pipeline.tempoDue
 import ng.tshia.tiggidytaggidy.shell.index.IndexRowListener
 import ng.tshia.tiggidytaggidy.shell.index.IndexingLibrary
@@ -132,9 +134,13 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     private val pipeline by lazy {
         val lrclib = LrclibClient(HttpLrclibHttp())
         Pipeline(
-            IndexingLibrary(
-                MediaLibrary(MediaStoreFiles(context), queue, writeGuard(context)),
-                indexer,
+            selfLibrary(
+                context,
+                database,
+                IndexingLibrary(
+                    MediaLibrary(MediaStoreFiles(context), queue, writeGuard(context)),
+                    indexer,
+                ),
             ),
             lrclib::lookup,
             memory,
@@ -199,6 +205,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
                 { memory.takeBackAttempt(it.uri) },
                 {
                     UndoSteps(database).nextRun()
+                    suggestionStore(context, database).sweep()
                     extras.newRun()
                 },
                 { (extras.due() + namesDue.songs()).distinct() },

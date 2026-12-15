@@ -18,11 +18,11 @@ import ng.tshia.tiggidytaggidy.core.formatLrc
 import ng.tshia.tiggidytaggidy.genremood.Field
 import ng.tshia.tiggidytaggidy.genremood.GenreSource
 import ng.tshia.tiggidytaggidy.library.FileStamp
-import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.WriteOutcome
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.library.songEdit
@@ -117,7 +117,7 @@ fun isBatteryLow(percent: Int): Boolean = percent <= LOW_BATTERY_PERCENT
  * [titleOf], the file's name when that knows no title (SPEC-app-shell, *The list*).
  */
 class AlignmentLoop(
-    private val library: Library,
+    private val library: SelfLibrary,
     private val memory: PipelineMemory,
     private val aligner: Aligner,
     private val pluggedIn: () -> Boolean,
@@ -304,7 +304,7 @@ class AlignmentLoop(
         genre: GenreHearing,
     ): LoopEnd? {
         val song = next.song
-        val outcome =
+        val self =
             library.write(
                 listOf(
                     SongResult(
@@ -312,9 +312,16 @@ class AlignmentLoop(
                         next.stamp,
                         songEdit(null, null, null, genres = names),
                         genres = names,
+                        sources = mapOf(SuggestionItem.GENRE to "heard"),
                     ),
                 ),
             )
+        if (song.uri in self.stored) {
+            // The manual mode: the heard genre waits as a suggestion; the file is as it was.
+            Log.i(TAG, "${song.displayName}: genre heard ($names), kept as a suggestion")
+            return null
+        }
+        val outcome = self.outcome
         val written = outcome.results.getValue(song.uri)
         val after = outcome.after[song.uri]
         Log.i(TAG, "${song.displayName}: genre heard ($names), $written")
@@ -405,7 +412,7 @@ class AlignmentLoop(
         agreement: Float,
     ): LoopEnd? {
         val song = waiting.song
-        val outcome =
+        val self =
             library.write(
                 listOf(
                     SongResult(
@@ -414,9 +421,18 @@ class AlignmentLoop(
                         syncedLyricsEdit(lines),
                         lrc = formatLrc(lines),
                         lyrics = lines,
+                        sources = mapOf(SuggestionItem.LYRICS to "aligned"),
                     ),
                 ),
             )
+        if (song.uri in self.stored) {
+            // The manual mode: the aligned lyrics wait as a suggestion, and the text that waited
+            // for the alignment is done with; the file is as it was.
+            Log.i(TAG, "${song.displayName}: aligned (agreement $agreement), kept as a suggestion")
+            memory.remember(song.uri, waiting.stamp, Memory.New)
+            return null
+        }
+        val outcome = self.outcome
         val written = outcome.results.getValue(song.uri)
         Log.i(TAG, "${song.displayName}: aligned (agreement $agreement), $written")
         return when (written) {
@@ -482,7 +498,7 @@ class AlignmentLoop(
 
     private suspend fun writeReplaced(check: CheckSong, lines: List<TimedLine>): LoopEnd? {
         val song = check.song
-        val outcome =
+        val self =
             library.write(
                 listOf(
                     SongResult(
@@ -491,9 +507,16 @@ class AlignmentLoop(
                         syncedLyricsEdit(lines),
                         lrc = formatLrc(lines),
                         lyrics = lines,
+                        sources = mapOf(SuggestionItem.LYRICS to "aligned"),
                     ),
                 ),
             )
+        if (song.uri in self.stored) {
+            // The manual mode: the replacement waits as a suggestion; LRCLIB's lyrics stay.
+            Log.i(TAG, "${song.displayName}: replacement kept as a suggestion")
+            return over(check)
+        }
+        val outcome = self.outcome
         val written = outcome.results.getValue(song.uri)
         Log.i(TAG, "${song.displayName}: replaced, $written")
         return if (written == WriteResult.REFUSED || written == WriteResult.NO_ROOM) {

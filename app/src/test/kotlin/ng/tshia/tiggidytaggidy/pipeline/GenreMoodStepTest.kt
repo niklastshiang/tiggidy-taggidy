@@ -655,7 +655,7 @@ class GenreMoodStepTest {
 
     private fun process(files: Files) = runBlocking {
         Pipeline(
-                files,
+                gated(files),
                 { _, _, _, _ -> LookupResult.NoQuery },
                 pipelineMemory,
                 readTags = {

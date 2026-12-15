@@ -32,6 +32,9 @@ import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.SongResult
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.library.Suggestions
+import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.library.WriteOutcome
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
@@ -207,10 +210,12 @@ class AlignmentLoopTest {
 
     private var genre: GenreHearing? = null
     private var alignWanted = true
+    private var mode = WriteMode.AUTOMATIC
+    private val suggestions by lazy { Suggestions(db, File(folder.root, "suggestions")) }
 
     private fun loop(manual: Boolean = false, onAlign: (String) -> Unit = {}) =
         AlignmentLoop(
-            library ?: files,
+            gated(library ?: files, { mode }, db, suggestions),
             memory,
             { fd, hint, text, progress, _ ->
                 check(fd >= 0 && hint == "audio/mpeg")
@@ -801,6 +806,55 @@ class AlignmentLoopTest {
             assertEquals("$written", stays, memory.checks().isNotEmpty())
             assertEquals("$written", Memory.New, recall(1))
         }
+    }
+
+    // The manual mode (SPEC-suggestions 5): the three writes of the service are kept as
+    // suggestions.
+
+    @Test
+    fun inTheManualModeAnAlignedSongIsKeptAsASuggestionAndItsTextIsDoneWith() {
+        mode = WriteMode.MANUAL
+        waiting(1)
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(emptyList<SongResult>(), files.batches)
+        assertEquals(Memory.New, recall(1))
+        assertEquals(emptyList<WaitingSong>(), memory.waiting())
+        val kept = suggestions.of(song(1).uri, STAMP).single()
+        assertEquals(SuggestionItem.LYRICS, kept.item)
+        assertEquals("aligned", kept.source)
+        assertEquals(
+            lines,
+            SuggestionPlans.plannedOf(listOf(kept)) { null }.lines,
+        )
+    }
+
+    @Test
+    fun inTheManualModeALyricsCheckThatWouldReplaceKeepsLrclibsLyricsAndTheReplacementAsASuggestion() {
+        mode = WriteMode.MANUAL
+        checking(1)
+        alignedEarlier(2_900u)
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(emptyList<SongResult>(), files.batches)
+        assertEquals(emptyList<CheckSong>(), memory.checks())
+        assertEquals(Memory.New, recall(1))
+        assertEquals(
+            listOf(SuggestionItem.LYRICS),
+            suggestions.of(song(1).uri, STAMP).map { it.item },
+        )
+    }
+
+    @Test
+    fun inTheManualModeAHeardGenreIsAskedOfNoFileAndWaitsAsASuggestion() {
+        mode = WriteMode.MANUAL
+        hearing(1)
+        assertEquals(LoopEnd.EMPTY, runGenre())
+        assertEquals(emptyList<SongResult>(), files.batches)
+        val kept = suggestions.of(song(1).uri, STAMP).single()
+        assertEquals(SuggestionItem.GENRE, kept.item)
+        assertEquals("heard", kept.source)
+        assertEquals(names, SuggestionPlans.plannedOf(listOf(kept)) { null }.genres)
+        // Not marked as written: the file does not hold it.
+        assertEquals(FieldState.Found, heardState(1).state)
     }
 
     @Test

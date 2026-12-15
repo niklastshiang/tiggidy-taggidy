@@ -22,13 +22,13 @@ import ng.tshia.tiggidytaggidy.core.nextStep
 import ng.tshia.tiggidytaggidy.core.parseLrc
 import ng.tshia.tiggidytaggidy.core.readTags
 import ng.tshia.tiggidytaggidy.library.FileStamp
-import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.OpenedSong
 import ng.tshia.tiggidytaggidy.library.SinkResult
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
 import ng.tshia.tiggidytaggidy.library.SongSink
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.library.songEdit
 import ng.tshia.tiggidytaggidy.lyrics.LookupResult
@@ -52,10 +52,11 @@ fun interface Lookup {
  * as what it was recognised as), [extras] (`identify`, `cover` and `tempo`) add the basic tags, the
  * cover and the BPM; what a run found for a song is one write (SPEC-cover rule 8). Before any of
  * that, [cleaning] takes the junk from the title and the artist (SPEC-names 5): the lookups are
- * asked with the clean name, which goes into the same write.
+ * asked with the clean name, which goes into the same write. The write is made through [library]'s
+ * gate: in the manual mode (SPEC-suggestions 5) what it would write is kept as suggestions.
  */
 class Pipeline(
-    private val library: Library,
+    private val library: SelfLibrary,
     private val lrclib: Lookup,
     private val memory: PipelineMemory,
     private val readTags: (fd: Int) -> SongTags = ::readTags,
@@ -346,7 +347,7 @@ class Pipeline(
         names: NewNames?,
     ): SinkResult {
         val lines = lyrics.lines
-        val outcome =
+        val self =
             library.write(
                 listOf(
                     SongResult(
@@ -369,9 +370,17 @@ class Pipeline(
                         names = names,
                         genres = found?.genres,
                         moods = found?.moods,
+                        sources = sourcesOf(lines != null, found, names),
                     ),
                 ),
             )
+        if (song.uri in self.stored) {
+            // The manual mode: nothing was written, the plan waits as suggestions. What a write
+            // would have remembered (the new stamp, the lyrics done) is not true of the file.
+            Log.i(TAG, "${song.displayName}: kept as suggestions")
+            return if (lines != null) SinkResult.DONE else lyrics.result
+        }
+        val outcome = self.outcome
         val written = outcome.results.getValue(song.uri)
         Log.i(TAG, "${song.displayName}: $written, lrc ${outcome.lrc[song.uri]}")
         if (written != WriteResult.WRITTEN) {
@@ -423,6 +432,27 @@ class Pipeline(
                 return
             }
         memory.rememberCheck(song.uri, after, lines)
+    }
+
+    /** Where each item of the write comes from, for the suggestion kept in its place. */
+    private fun sourcesOf(
+        lyrics: Boolean,
+        found: ExtrasFound.Write?,
+        names: NewNames?,
+    ): Map<SuggestionItem, String> = buildMap {
+        if (lyrics) put(SuggestionItem.LYRICS, "lrclib")
+        if (names != null) {
+            put(SuggestionItem.NAME, "cleaning")
+        } else if (found?.basic?.title != null || found?.basic?.artist != null) {
+            put(SuggestionItem.NAME, "musicbrainz")
+        }
+        for (item in listOf(SuggestionItem.ALBUM, SuggestionItem.YEAR, SuggestionItem.TRACK)) {
+            put(item, "musicbrainz")
+        }
+        if (found?.cover != null) put(SuggestionItem.COVER, "cover_archive")
+        if (found?.bpm != null) put(SuggestionItem.BPM, "measured")
+        if (found?.genres != null) put(SuggestionItem.GENRE, "musicbrainz")
+        if (found?.moods != null) put(SuggestionItem.MOOD, "heard")
     }
 
     private companion object {

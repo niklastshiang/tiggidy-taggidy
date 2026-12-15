@@ -1,0 +1,229 @@
+package ng.tshia.tiggidytaggidy.pipeline
+
+import android.net.Uri
+import java.security.MessageDigest
+import ng.tshia.tiggidytaggidy.core.BasicTags
+import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.library.Declined
+import ng.tshia.tiggidytaggidy.library.NewNames
+import ng.tshia.tiggidytaggidy.library.SongResult
+import ng.tshia.tiggidytaggidy.library.Suggestion
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.library.SuggestionKind
+import ng.tshia.tiggidytaggidy.library.Suggestions
+import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * What a write of the app's own is made of, as the items of a song (SPEC-suggestions 1): the parts
+ * of a [SongResult] that a suggestion keeps, and what puts them together again for "Accept".
+ */
+class PlannedWrite(
+    val lines: List<TimedLine>?,
+    val lrc: String?,
+    val basic: BasicTags?,
+    val cover: ByteArray?,
+    val bpm: UInt?,
+    val names: NewNames?,
+    val genres: List<String>?,
+    val moods: List<String>?,
+)
+
+/**
+ * The manual mode's side of the gate: a [SongResult] the app would have written is kept as
+ * suggestions instead (SPEC-suggestions 5), one per item, beside those the song has already. What
+ * the file says now ([indexed], valid for the result's stamp only) is the "before" and decides
+ * whether an item fills (nothing there) or mends; without a row for that stamp the item reads as
+ * filling, which changes nothing in how it is ticked or written. Both are ticked, a suggestion of a
+ * song the owner declined (same value, same file) is not kept again.
+ */
+class SuggestionPlans(
+    private val suggestions: Suggestions,
+    private val declined: Declined,
+    private val indexed: (Uri) -> IndexedSong?,
+) {
+    /** Keeps the items of [result]; what the owner declined for this file is left out. */
+    fun store(result: SongResult) {
+        requireAutomatic(result)
+        val uri = result.song.uri
+        val row = indexed(uri)?.takeIf { it.stamp == result.stamp }
+        for (item in itemsOf(result, row)) {
+            val after = item.value ?: item.after
+            if (item.before != null && declined.isDeclined(uri, item.item, after, item.before))
+                continue
+            suggestions.put(
+                Suggestion(
+                    uri,
+                    result.stamp,
+                    item.item,
+                    item.kind,
+                    item.before,
+                    item.after,
+                    result.sources[item.item],
+                    ticked = item.kind != SuggestionKind.DIFFERS,
+                ),
+                item.cover,
+            )
+        }
+    }
+
+    private class Item(
+        val item: SuggestionItem,
+        val kind: SuggestionKind,
+        val before: String?,
+        val after: String,
+        val cover: ByteArray? = null,
+        /** What a no is kept for, when it is not [after] (the picture's checksum). */
+        val value: String? = null,
+    )
+
+    private fun itemsOf(r: SongResult, row: IndexedSong?): List<Item> {
+        val items = mutableListOf<Item>()
+        fun kind(missing: Boolean) = if (missing) SuggestionKind.FILLS else SuggestionKind.MENDS
+        val basic = r.basic
+        val titleOrArtist = r.names != null || basic?.title != null || basic?.artist != null
+        if (titleOrArtist) {
+            val after =
+                JSONObject()
+                    .apply {
+                        r.names?.let { put("names", JSONArray(listOf(it.title, it.artist))) }
+                        if (basic?.title != null || basic?.artist != null) {
+                            put("basic", JSONArray(listOf(basic.title, basic.artist)))
+                        }
+                    }
+                    .toString()
+            items +=
+                Item(
+                    SuggestionItem.NAME,
+                    if (r.names != null) SuggestionKind.MENDS else SuggestionKind.FILLS,
+                    row?.let { Declined.nameSaid(it.title, it.artist) },
+                    after,
+                )
+        }
+        basic?.album?.let {
+            items += Item(SuggestionItem.ALBUM, kind(row?.album.isNullOrBlank()), row?.album, it)
+        }
+        basic?.year?.let {
+            items +=
+                Item(SuggestionItem.YEAR, kind(row?.year == null), row?.year?.toString(), "$it")
+        }
+        basic?.trackNumber?.let {
+            items +=
+                Item(
+                    SuggestionItem.TRACK,
+                    kind(row?.trackNumber == null),
+                    row?.trackNumber?.toString(),
+                    "$it",
+                )
+        }
+        r.cover?.let {
+            items +=
+                Item(
+                    SuggestionItem.COVER,
+                    kind(row?.cover == null),
+                    row?.cover?.let { c -> "${c.width}x${c.height}" },
+                    "",
+                    cover = it,
+                    value = sha256(it),
+                )
+        }
+        r.lyrics?.let { lines ->
+            val after =
+                JSONObject()
+                    .put(
+                        "lines",
+                        JSONArray(lines.map { JSONArray(listOf(it.startMs?.toLong(), it.text)) }),
+                    )
+                    .put("lrc", r.lrc ?: JSONObject.NULL)
+                    .toString()
+            items +=
+                Item(
+                    SuggestionItem.LYRICS,
+                    kind(row == null || row.lyrics == LyricsStatus.NONE),
+                    row?.lyrics?.name?.lowercase(),
+                    after,
+                )
+        }
+        r.genres?.let {
+            items +=
+                Item(
+                    SuggestionItem.GENRE,
+                    kind(row?.genre.isNullOrBlank()),
+                    row?.genre,
+                    JSONArray(it).toString(),
+                )
+        }
+        r.moods?.let {
+            items +=
+                Item(
+                    SuggestionItem.MOOD,
+                    kind(row?.mood.isNullOrBlank()),
+                    row?.mood,
+                    JSONArray(it).toString(),
+                )
+        }
+        r.bpm?.let {
+            items += Item(SuggestionItem.BPM, kind(row?.bpm == null), row?.bpm?.toString(), "$it")
+        }
+        return items
+    }
+
+    companion object {
+        /** The explicit mark and the clean-up of lyrics are the owner's taps: never kept. */
+        fun requireAutomatic(result: SongResult) =
+            require(result.explicit == null && result.replaced == null) {
+                "the explicit mark and the clean-up of lyrics are the owner's taps, never kept"
+            }
+
+        private fun sha256(bytes: ByteArray) =
+            MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") {
+                "%02x".format(it)
+            }
+
+        /**
+         * The write the suggestions of one song put together again (the cover's picture from
+         * [pictureOf]); the parts of items there are none of stay null.
+         */
+        fun plannedOf(list: List<Suggestion>, pictureOf: (Suggestion) -> ByteArray?): PlannedWrite {
+            fun of(item: SuggestionItem) = list.firstOrNull { it.item == item }
+            fun text(value: String?) = value?.let { JSONArray(it) }
+            fun JSONArray.strings() = List(length()) { if (isNull(it)) null else getString(it) }
+            val name = of(SuggestionItem.NAME)?.let { JSONObject(it.after) }
+            val names = name?.optJSONArray("names")?.strings()?.let { NewNames(it[0], it[1]) }
+            val basicName = name?.optJSONArray("basic")?.strings()
+            val album = of(SuggestionItem.ALBUM)?.after
+            val year = of(SuggestionItem.YEAR)?.after?.toUShort()
+            val track = of(SuggestionItem.TRACK)?.after?.toUInt()
+            val basic =
+                BasicTags(basicName?.get(0), basicName?.get(1), album, year, track).takeUnless {
+                    it.title == null &&
+                        it.artist == null &&
+                        album == null &&
+                        year == null &&
+                        track == null
+                }
+            val lyrics = of(SuggestionItem.LYRICS)?.let { JSONObject(it.after) }
+            return PlannedWrite(
+                lines =
+                    lyrics?.getJSONArray("lines")?.let { array ->
+                        List(array.length()) {
+                            val line = array.getJSONArray(it)
+                            TimedLine(
+                                if (line.isNull(0)) null else line.getLong(0).toUInt(),
+                                line.getString(1),
+                            )
+                        }
+                    },
+                lrc = lyrics?.let { if (it.isNull("lrc")) null else it.getString("lrc") },
+                basic = basic,
+                cover = of(SuggestionItem.COVER)?.let(pictureOf),
+                bpm = of(SuggestionItem.BPM)?.after?.toUInt(),
+                names = names,
+                genres = text(of(SuggestionItem.GENRE)?.after)?.strings()?.filterNotNull(),
+                moods = text(of(SuggestionItem.MOOD)?.after)?.strings()?.filterNotNull(),
+            )
+        }
+    }
+}

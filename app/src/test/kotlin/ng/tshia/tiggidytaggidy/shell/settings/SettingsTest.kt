@@ -9,6 +9,7 @@ import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.library.LibraryWorkerFactory
 import ng.tshia.tiggidytaggidy.library.SinkResult
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
@@ -40,6 +41,35 @@ class SettingsTest {
         assertTrue(settings.workOnExisting)
         assertFalse(settings.checkLyrics)
         assertEquals(CheckInterval.DEFAULT, settings.interval)
+    }
+
+    @Test
+    fun theWriteModeIsAutomaticByDefaultAlsoAfterAnUpdateFromRelease6() {
+        // Release 6's preferences have every other setting and no write mode.
+        val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+        prefs.edit().clear().putString("grouping", "DAY").putBoolean("check_lyrics", true).commit()
+        assertEquals(WriteMode.AUTOMATIC, store().writeMode)
+        assertEquals(WriteMode.AUTOMATIC, WriteMode.DEFAULT)
+    }
+
+    @Test
+    fun theWriteModeIsKeptAndReadAgainForEveryWriteWithoutARestart() {
+        val first = store()
+        first.writeMode = WriteMode.MANUAL
+        assertEquals(WriteMode.MANUAL, first.writeMode)
+        assertEquals(WriteMode.MANUAL, store().writeMode)
+        first.writeMode = WriteMode.AUTOMATIC
+        assertEquals(WriteMode.AUTOMATIC, store().writeMode)
+    }
+
+    @Test
+    fun aWriteModeThisBuildDoesNotKnowReadsAsManualSoNothingIsWrittenWithoutConsent() {
+        context
+            .getSharedPreferences("settings", Context.MODE_PRIVATE)
+            .edit()
+            .putString("write_mode", "SOMETHING_LATER")
+            .commit()
+        assertEquals(WriteMode.MANUAL, store().writeMode)
     }
 
     @Test

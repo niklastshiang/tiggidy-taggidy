@@ -55,7 +55,7 @@ open class GatedAlignmentService : AlignmentService() {
         this.manual = manual
         val memory = PipelineMemory(QueueDatabase(this, null))
         return AlignmentLoop(
-            NoFiles,
+            gated(NoFiles),
             memory,
             { _, _, _, _, _ -> error("not expected") },
             {
@@ -84,7 +84,7 @@ class FailingAlignmentService : GatedAlignmentService() {
         manual: Boolean,
     ): AlignmentLoop =
         AlignmentLoop(
-            NoFiles,
+            gated(NoFiles),
             PipelineMemory(QueueDatabase(this, null)),
             { _, _, _, _, _ -> error("not expected") },
             { error("the battery service is gone") },
