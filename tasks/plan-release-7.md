@@ -35,7 +35,7 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
 - [x] app-shell-73 (2026-12-15): Mornye's line in German. Size: S
 
 ### Phase 2: the store and the gate (SPEC-suggestions 1, 2, 4 to 7, 13)
-- [ ] library-29: version 17, the two tables and the covers' files, the migration of `names_kept` with songs in it. Size: M
+- [x] library-29 (2026-12-15): version 17, the two tables and the covers' files, the migration of `names_kept` with songs in it. Size: M
 - [ ] pipeline-26: the gate; the mode in the settings store; fills and mends stored in the manual mode. Size: M
 - [ ] pipeline-27: an item that waits or was declined counts as there in every "due" list and in the job; later finds join;
       no loop, no second request. Size: M

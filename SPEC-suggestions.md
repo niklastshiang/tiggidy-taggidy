@@ -122,3 +122,20 @@ check after it, the undo step; the scope; the charger and battery rules.
 ## Out of Scope (Deferred)
 
 Typing a value; the mode per song or item; searching finished songs for differences; a switch to overwrite existing tags.
+
+## As built
+
+Notes of the work (2026-12-15, Phase 2 of `tasks/plan-release-7.md`), where a reading had to be chosen. The safest reading
+was taken: never write without consent, never lose the owner's no.
+
+- **library-29, the store** (`library/Suggestions.kt`, `QueueDatabase` 17). `suggestions` has one row per song and item
+  (primary key song and item), each with its own stamp, kind, before, after, source and tick; `declined` has song, item,
+  value and what the file said. The cover's picture is a file `<uuid>.pic` in `filesDir/suggestions/`, its row's `after`
+  is the file's name. A picture's file is written (as `.tmp`, then renamed) before its row, a row goes before its file, so
+  a death between leaves only a file without a row, which `Suggestions.sweep()` removes (it holds the same lock as every
+  change, so it cannot take a picture whose row is about to come); a row whose file is missing is dropped when read.
+  Every read and change names a stamp: a row of another stamp is neither returned nor deleted.
+- **The names kept (9).** `names_kept` is gone; each row became a no of the item `NAME` with **no value**, which holds
+  for every suggestion of the item while the file says the same title and artist (as before: the old table never knew the
+  suggested value). A no with a value holds for that value only. `NamesKept` keeps its calls and works over `declined`.
+  Its old rule "Retry does not clear it" (SPEC-names 8) is replaced by 9: Retry forgets it (pipeline-28).

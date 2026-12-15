@@ -22,7 +22,9 @@ import android.database.sqlite.SQLiteOpenHelper
  * `genre_mood` table: the genres and moods found per song and file, and the `names_kept` table: the
  * title and artist the owner kept against a suggestion, version 16 (library-28) the `quality_check`
  * table: what the deep check found per song and file, and the `covers_found` table: the covers the
- * swipe found for a song.
+ * swipe found for a song, version 17 (library-29) the `suggestions` and `declined` tables
+ * (SPEC-suggestions 1 and 9); the title and artist the owner kept (`names_kept`, version 15) move
+ * into `declined`.
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -59,9 +61,10 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         createCover(db)
         createTempo(db)
         createGenreMood(db)
-        createNamesKept(db)
         createQualityCheck(db)
         createCoversFound(db)
+        createSuggestions(db)
+        createDeclined(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -104,14 +107,89 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
             )
             db.execSQL("DELETE FROM cover WHERE outcome = 'none_found'")
         }
-        if (oldVersion < 15) {
-            createGenreMood(db)
-            createNamesKept(db)
-        }
+        if (oldVersion < 15) createGenreMood(db)
         if (oldVersion < 16) {
             createQualityCheck(db)
             createCoversFound(db)
         }
+        if (oldVersion < 17) {
+            createSuggestions(db)
+            createDeclined(db)
+            if (oldVersion >= 15) moveNamesKept(db)
+        }
+    }
+
+    /**
+     * What the app would write into a song and has not (SPEC-suggestions 1): one row per song and
+     * item, for the file stamp it was found for. `kind` is `fills`, `mends` or `differs`; `before`
+     * is what the file said then and `after` what it would say (for the cover: the name of the
+     * picture's file in `filesDir/suggestions/`); `source` says where it comes from; `ticked` is
+     * whether "Accept" takes it.
+     */
+    private fun createSuggestions(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE suggestions (
+                uri TEXT NOT NULL,
+                item TEXT NOT NULL,
+                size INTEGER NOT NULL,
+                date_modified INTEGER NOT NULL,
+                generation_modified INTEGER NOT NULL,
+                kind TEXT NOT NULL,
+                before TEXT,
+                after TEXT NOT NULL,
+                source TEXT,
+                ticked INTEGER NOT NULL,
+                PRIMARY KEY (uri, item)
+            )
+            """
+                .trimIndent(),
+        )
+    }
+
+    /**
+     * The owner's noes (SPEC-suggestions 9), per song, item and suggested `value` (null: whatever
+     * is suggested for the item), with what the file said then (`file_said`): the no holds while it
+     * says the same.
+     */
+    private fun createDeclined(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE declined (
+                uri TEXT NOT NULL,
+                item TEXT NOT NULL,
+                value TEXT,
+                file_said TEXT NOT NULL,
+                PRIMARY KEY (uri, item, value)
+            )
+            """
+                .trimIndent(),
+        )
+    }
+
+    /**
+     * The names the owner kept since release 5 become noes of the item `name` with no value, which
+     * hold for every suggestion while the file says the same title and artist (SPEC-suggestions 9);
+     * the old table goes.
+     */
+    private fun moveNamesKept(db: SQLiteDatabase) {
+        val exists =
+            db.rawQuery(
+                    "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'names_kept'",
+                    null,
+                )
+                .use { it.moveToFirst() }
+        if (!exists) return
+        db.rawQuery("SELECT uri, title, artist FROM names_kept", null).use {
+            while (it.moveToNext()) {
+                db.execSQL(
+                    "INSERT OR REPLACE INTO declined (uri, item, value, file_said) " +
+                        "VALUES (?, 'NAME', NULL, ?)",
+                    arrayOf(it.getString(0), Declined.nameSaid(it.getString(1), it.getString(2))),
+                )
+            }
+        }
+        db.execSQL("DROP TABLE names_kept")
     }
 
     /**
@@ -190,23 +268,6 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 genre_source TEXT,
                 mood_outcome TEXT NOT NULL,
                 moods TEXT
-            )
-            """
-                .trimIndent(),
-        )
-    }
-
-    /**
-     * The title and artist the owner kept for a song against a suggestion (SPEC-names rule 8): the
-     * answer holds while the song has exactly these two.
-     */
-    private fun createNamesKept(db: SQLiteDatabase) {
-        db.execSQL(
-            """
-            CREATE TABLE names_kept (
-                uri TEXT PRIMARY KEY,
-                title TEXT NOT NULL,
-                artist TEXT NOT NULL
             )
             """
                 .trimIndent(),
@@ -420,7 +481,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 16
+        private const val VERSION = 17
 
         @Volatile private var shared: QueueDatabase? = null
 

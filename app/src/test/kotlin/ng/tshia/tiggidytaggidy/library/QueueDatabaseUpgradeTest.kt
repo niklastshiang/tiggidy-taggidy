@@ -2,19 +2,29 @@ package ng.tshia.tiggidytaggidy.library
 
 import android.content.Context
 import android.net.Uri
+import ng.tshia.tiggidytaggidy.core.DeepCheck
+import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.identify.NamesKept
+import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.quality.Examined
+import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.tempo.Heard
 import ng.tshia.tiggidytaggidy.tempo.TempoMemory
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
 /**
- * Versions 15 and 16 of the database: the table `genre_mood` (SPEC-genre-mood 11) and the names the
+ * Versions 15 to 17 of the database: the table `genre_mood` (SPEC-genre-mood 11) and the names the
  * owner kept (SPEC-names 8) in release 5, the tables `quality_check` (SPEC-quality-check 1, 5) and
- * `covers_found` (SPEC-cover 13) in release 6, added to a database that has songs in it.
+ * `covers_found` (SPEC-cover 13) in release 6, the tables `suggestions` and `declined`
+ * (SPEC-suggestions 1, 9) in release 7, to which the names kept moved; added to a database that has
+ * songs in it.
  */
 @RunWith(RobolectricTestRunner::class)
 class QueueDatabaseUpgradeTest {
@@ -41,8 +51,33 @@ class QueueDatabaseUpgradeTest {
         }
 
     @Test
-    fun aNewDatabaseHasTheTablesOfVersionSixteen() {
-        assertEquals(16, db.readableDatabase.version)
+    fun aNewDatabaseHasTheTablesOfVersionSeventeen() {
+        assertEquals(17, db.readableDatabase.version)
+        assertEquals(emptyList<String>(), columns(db, "names_kept"))
+        assertEquals(
+            listOf(
+                "uri TEXT notnull=1 pk=1",
+                "item TEXT notnull=1 pk=2",
+                "size INTEGER notnull=1 pk=0",
+                "date_modified INTEGER notnull=1 pk=0",
+                "generation_modified INTEGER notnull=1 pk=0",
+                "kind TEXT notnull=1 pk=0",
+                "before TEXT notnull=0 pk=0",
+                "after TEXT notnull=1 pk=0",
+                "source TEXT notnull=0 pk=0",
+                "ticked INTEGER notnull=1 pk=0",
+            ),
+            columns(db, "suggestions"),
+        )
+        assertEquals(
+            listOf(
+                "uri TEXT notnull=1 pk=1",
+                "item TEXT notnull=1 pk=2",
+                "value TEXT notnull=0 pk=3",
+                "file_said TEXT notnull=1 pk=0",
+            ),
+            columns(db, "declined"),
+        )
         assertEquals(
             listOf(
                 "uri TEXT notnull=0 pk=1",
@@ -56,14 +91,6 @@ class QueueDatabaseUpgradeTest {
                 "moods TEXT notnull=0 pk=0",
             ),
             columns(db, "genre_mood"),
-        )
-        assertEquals(
-            listOf(
-                "uri TEXT notnull=0 pk=1",
-                "title TEXT notnull=1 pk=0",
-                "artist TEXT notnull=1 pk=0",
-            ),
-            columns(db, "names_kept"),
         )
         assertEquals(
             listOf(
@@ -105,6 +132,76 @@ class QueueDatabaseUpgradeTest {
             it.getLong(0)
         }
 
+    /** The table of the names kept, as version 15 made it. */
+    private val namesKeptAsVersionFifteenMadeIt =
+        "CREATE TABLE names_kept (uri TEXT PRIMARY KEY, title TEXT NOT NULL, artist TEXT NOT NULL)"
+
+    private fun upgradeFromSixteen(prepare: () -> Unit) {
+        val w = db.writableDatabase
+        w.execSQL("DROP TABLE suggestions")
+        w.execSQL("DROP TABLE declined")
+        w.execSQL(namesKeptAsVersionFifteenMadeIt)
+        prepare()
+        w.version = 16
+        db.close()
+        db = QueueDatabase(context, name)
+    }
+
+    @Test
+    fun theUpgradeFromVersionSixteenMovesTheNamesKeptAndKeepsSongsMemoriesAndUndoSteps() {
+        val fresh = listOf("suggestions", "declined").associateWith { columns(db, it) }
+        val two = Uri.parse("content://media/external/audio/media/2")
+        SongQueue(db)
+            .enqueue("external", listOf(Song(uri, "Music/", "a.mp3", "audio/mpeg", 1, 1)), 7)
+        TempoMemory(db).remember(uri, stamp, Heard.Measured(98.0))
+        QualityMemory(db).remember(uri, stamp, DeepCheck.Checked(16_100u, 1u, false))
+        PipelineMemory(db).remember(uri, stamp, Memory.Failed)
+        db.writableDatabase.execSQL(
+            "INSERT INTO undo (uri, part, prefix, size_before, size_after, sha_before, sha_after, " +
+                "lrc, run, created_at) VALUES ('$uri', 'p', 1, 2, 3, 'aa', 'bb', 'none', 1, 5)",
+        )
+        db.writableDatabase.execSQL("INSERT INTO counters VALUES ('run', 4)")
+        val tables = listOf("songs", "tempo", "quality_check", "pipeline", "undo", "counters")
+        val before = tables.associateWith { count(it) }
+        upgradeFromSixteen {
+            db.writableDatabase.execSQL("INSERT INTO names_kept VALUES ('$uri', 'T', 'A')")
+            db.writableDatabase.execSQL("INSERT INTO names_kept VALUES ('$two', 'U', 'B')")
+        }
+
+        assertEquals(17, db.readableDatabase.version)
+        assertEquals(before, tables.associateWith { count(it) })
+        assertEquals(Heard.Measured(98.0), TempoMemory(db).recall(uri, stamp).heard)
+        assertEquals(
+            Examined.Done(DeepCheck.Checked(16_100u, 1u, false)),
+            QualityMemory(db).recall(uri, stamp),
+        )
+        assertEquals(Memory.Failed, PipelineMemory(db).recall(uri, stamp))
+        // The names the owner kept are noes of the item name, for the song and for those names
+        // only.
+        assertEquals(emptyList<String>(), columns(db, "names_kept"))
+        assertEquals(2L, count("declined"))
+        val kept = NamesKept(db)
+        assertTrue(kept.isKept(uri, "T", "A"))
+        assertTrue(kept.isKept(two, "U", "B"))
+        assertFalse(kept.isKept(uri, "U", "B"))
+        assertFalse(kept.isKept(uri, "T", "A!"))
+        assertTrue(
+            Declined(db)
+                .isDeclined(uri, SuggestionItem.NAME, "whatever", Declined.nameSaid("T", "A")),
+        )
+        assertEquals(0L, count("suggestions"))
+        for ((table, expected) in fresh) assertEquals(table, expected, columns(db, table))
+    }
+
+    @Test
+    fun theUpgradeFromVersionSixteenWithNothingKeptAddsBothTablesEmpty() {
+        upgradeFromSixteen {}
+        assertEquals(17, db.readableDatabase.version)
+        assertEquals(0L, count("declined"))
+        assertEquals(0L, count("suggestions"))
+        assertEquals(emptyList<String>(), columns(db, "names_kept"))
+    }
+
     @Test
     fun theUpgradeFromVersionFifteenKeepsEveryRowAndAddsBothTablesEmpty() {
         val fresh = listOf("quality_check", "covers_found").associateWith { columns(db, it) }
@@ -115,6 +212,7 @@ class QueueDatabaseUpgradeTest {
         w.execSQL(
             "INSERT INTO genre_mood VALUES ('$uri', 1, 2, 3, 'done', 'Rock', 'heard', 'none', NULL)",
         )
+        w.execSQL(namesKeptAsVersionFifteenMadeIt)
         w.execSQL("INSERT INTO names_kept VALUES ('$uri', 'T', 'A')")
         val before =
             listOf("songs", "tempo", "genre_mood", "names_kept", "song_index", "identity", "cover")
@@ -126,14 +224,21 @@ class QueueDatabaseUpgradeTest {
                 .associateWith { count(it) }
         w.execSQL("DROP TABLE quality_check")
         w.execSQL("DROP TABLE covers_found")
+        w.execSQL("DROP TABLE suggestions")
+        w.execSQL("DROP TABLE declined")
         w.version = 15
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(16, db.readableDatabase.version)
-        assertEquals(before, before.keys.associateWith { count(it) })
+        assertEquals(17, db.readableDatabase.version)
+        assertEquals(
+            before - "names_kept",
+            (before - "names_kept").keys.associateWith { count(it) },
+        )
         assertEquals(1L, count("genre_mood"))
-        assertEquals(1L, count("names_kept"))
+        // The name the owner kept is a no of the item name now, and the old table is gone.
+        assertEquals(emptyList<String>(), columns(db, "names_kept"))
+        assertTrue(NamesKept(db).isKept(uri, "T", "A"))
         assertEquals(Heard.Measured(98.0), TempoMemory(db).recall(uri, stamp).heard)
         assertEquals(0L, count("quality_check"))
         assertEquals(0L, count("covers_found"))
@@ -141,20 +246,22 @@ class QueueDatabaseUpgradeTest {
     }
 
     @Test
-    fun theUpgradeFromVersionFourteenKeepsTheSongsAndAddsBothTables() {
-        val fresh = listOf("genre_mood", "names_kept").associateWith { columns(db, it) }
+    fun theUpgradeFromVersionFourteenKeepsTheSongsAndAddsTheTables() {
+        val fresh =
+            listOf("genre_mood", "suggestions", "declined").associateWith { columns(db, it) }
         SongQueue(db)
             .enqueue("external", listOf(Song(uri, "Music/", "a.mp3", "audio/mpeg", 1, 1)), 7)
         TempoMemory(db).remember(uri, stamp, Heard.Measured(98.0))
         db.writableDatabase.execSQL("DROP TABLE IF EXISTS genre_mood")
-        db.writableDatabase.execSQL("DROP TABLE IF EXISTS names_kept")
         db.writableDatabase.execSQL("DROP TABLE IF EXISTS quality_check")
         db.writableDatabase.execSQL("DROP TABLE IF EXISTS covers_found")
+        db.writableDatabase.execSQL("DROP TABLE IF EXISTS suggestions")
+        db.writableDatabase.execSQL("DROP TABLE IF EXISTS declined")
         db.writableDatabase.version = 14
         db.close()
 
         db = QueueDatabase(context, name)
-        assertEquals(16, db.readableDatabase.version)
+        assertEquals(17, db.readableDatabase.version)
         assertEquals(listOf(uri), SongQueue(db).all().map { it.uri })
         assertEquals(Heard.Measured(98.0), TempoMemory(db).recall(uri, stamp).heard)
         for ((table, expected) in fresh) assertEquals(table, expected, columns(db, table))

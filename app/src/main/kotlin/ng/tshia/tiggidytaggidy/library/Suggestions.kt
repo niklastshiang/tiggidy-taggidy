@@ -1,0 +1,398 @@
+package ng.tshia.tiggidytaggidy.library
+
+import android.content.ContentValues
+import android.database.Cursor
+import android.net.Uri
+import androidx.core.database.sqlite.transaction
+import java.io.File
+import java.io.IOException
+import java.util.UUID
+import org.json.JSONArray
+
+/** What a suggestion is about (SPEC-suggestions 1); the title and artist are one item. */
+enum class SuggestionItem {
+    NAME,
+    ALBUM,
+    YEAR,
+    TRACK,
+    COVER,
+    LYRICS,
+    GENRE,
+    MOOD,
+    BPM,
+}
+
+/** How a suggestion relates to what the file says (SPEC-suggestions 1 to 3). */
+enum class SuggestionKind {
+    /** The item is missing in the file. */
+    FILLS,
+
+    /** What the automatic mode changes by itself today (junk, a small cover, a top category). */
+    MENDS,
+
+    /** Something is there and the app knows another. */
+    DIFFERS,
+}
+
+/**
+ * One suggestion: the plan of one item of a write, kept instead of being written. [stamp] is the
+ * file it was found for, [before] what the file said then (null: nothing), [after] what it would
+ * say, in the form of [SuggestionCodec]; for the cover it is the name of the picture's file.
+ * [source] says where it comes from; [ticked] whether "Accept" takes it.
+ */
+data class Suggestion(
+    val uri: Uri,
+    val stamp: FileStamp,
+    val item: SuggestionItem,
+    val kind: SuggestionKind,
+    val before: String?,
+    val after: String,
+    val source: String?,
+    val ticked: Boolean,
+)
+
+/**
+ * The suggestions of the queue's database (SPEC-suggestions 1, 5, 13), one row per song and item,
+ * and the covers that wait as files in [folder] (`filesDir/suggestions/`), named by the row. A file
+ * is written before its row and a row goes before its file, so a death between the two leaves a
+ * file without a row, which [sweep] removes; a row whose file is missing is dropped when it is
+ * read. Every read and change is for the stamp the caller holds: a row of another stamp is neither
+ * returned nor deleted (the caller's stamp may be behind a write the rows followed; CLAUDE.md,
+ * "Memories").
+ */
+class Suggestions(private val db: QueueDatabase, private val folder: File) {
+
+    /**
+     * Keeps [suggestion] in the place of the one of the same song and item; a cover item needs its
+     * picture [cover] (and is given the name of its file as [Suggestion.after]). Returns the row as
+     * kept.
+     */
+    fun put(suggestion: Suggestion, cover: ByteArray? = null): Suggestion =
+        synchronized(LOCK) {
+            require((suggestion.item == SuggestionItem.COVER) == (cover != null)) {
+                "a cover, and only a cover, comes with its picture"
+            }
+            val kept =
+                if (cover == null) {
+                    suggestion
+                } else {
+                    suggestion.copy(after = writeCover(cover))
+                }
+            val old: String?
+            try {
+                old = coverFileOf(kept.uri, kept.item)
+                db.writableDatabase.insertWithOnConflict(
+                    TABLE,
+                    null,
+                    row(kept),
+                    android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE,
+                )
+            } catch (e: RuntimeException) {
+                if (cover != null) File(folder, kept.after).delete()
+                throw e
+            }
+            if (old != null && old != kept.after) File(folder, old).delete()
+            kept
+        }
+
+    /** The suggestions kept for [uri] as the file is now ([stamp]), in the order of the items. */
+    fun of(uri: Uri, stamp: FileStamp): List<Suggestion> =
+        synchronized(LOCK) {
+            query("uri = ? AND $SAME_FILE", arrayOf(uri.toString()) + stamp.args()).filter {
+                it.hasItsPicture()
+            }
+        }
+
+    /** Every suggestion kept for [uri], whatever stamp it was found for. */
+    fun all(uri: Uri): List<Suggestion> =
+        synchronized(LOCK) {
+            query("uri = ?", arrayOf(uri.toString())).filter { it.hasItsPicture() }
+        }
+
+    /** Whether a suggestion of [item] is waiting for [uri] as the file is now ([stamp]). */
+    fun has(uri: Uri, stamp: FileStamp, item: SuggestionItem): Boolean =
+        synchronized(LOCK) {
+            db.readableDatabase
+                .rawQuery(
+                    "SELECT 1 FROM $TABLE WHERE uri = ? AND item = ? AND $SAME_FILE",
+                    arrayOf(uri.toString(), item.name) + stamp.args(),
+                )
+                .use { it.moveToFirst() }
+        }
+
+    /** The picture of the cover suggestion [suggestion], or null when its file is gone. */
+    fun cover(suggestion: Suggestion): ByteArray? =
+        try {
+            File(folder, suggestion.after).readBytes()
+        } catch (e: IOException) {
+            null
+        }
+
+    /** Takes the suggestion of [item] of [uri] for [stamp] away; true when there was one. */
+    fun remove(uri: Uri, stamp: FileStamp, item: SuggestionItem): Boolean =
+        remove(
+            "uri = ? AND item = ? AND $SAME_FILE",
+            arrayOf(uri.toString(), item.name) + stamp.args(),
+        ) > 0
+
+    /** Takes every suggestion of [uri] for [stamp] away; those of another stamp stay. */
+    fun removeAll(uri: Uri, stamp: FileStamp): Int =
+        remove("uri = ? AND $SAME_FILE", arrayOf(uri.toString()) + stamp.args())
+
+    /** Takes every suggestion of [uri] away, whatever its stamp (Retry, the song is gone). */
+    fun forget(uri: Uri): Int = remove("uri = ?", arrayOf(uri.toString()))
+
+    /**
+     * The app's own write, its putting back of a copy or its undo changed the file from [before] to
+     * [after]: the suggestions found for [before] go along. Those of another stamp stay.
+     */
+    fun follow(uri: Uri, before: FileStamp, after: FileStamp) {
+        synchronized(LOCK) {
+            db.writableDatabase.update(
+                TABLE,
+                ContentValues().apply {
+                    put("size", after.size)
+                    put("date_modified", after.dateModified)
+                    put("generation_modified", after.generationModified)
+                },
+                "uri = ? AND $SAME_FILE",
+                arrayOf(uri.toString()) + before.args(),
+            )
+        }
+    }
+
+    /** The songs with a suggestion, each with the stamps its suggestions were found for. */
+    fun stamps(): Map<Uri, Set<FileStamp>> =
+        synchronized(LOCK) {
+            db.readableDatabase
+                .rawQuery(
+                    "SELECT DISTINCT uri, size, date_modified, generation_modified FROM $TABLE",
+                    null,
+                )
+                .use {
+                    val found = mutableMapOf<Uri, MutableSet<FileStamp>>()
+                    while (it.moveToNext()) {
+                        found
+                            .getOrPut(Uri.parse(it.getString(0))) { mutableSetOf() }
+                            .add(FileStamp(it.getLong(1), it.getLong(2), it.getLong(3)))
+                    }
+                    found
+                }
+        }
+
+    /**
+     * Removes the files in the folder that no row names (a death between a picture's file and its
+     * row, or between a row's end and its file's), and the half-written ones. Run at the start of a
+     * run; safe at any time, as it holds the lock of every change.
+     */
+    fun sweep() {
+        synchronized(LOCK) {
+            val named =
+                db.readableDatabase
+                    .rawQuery(
+                        "SELECT after FROM $TABLE WHERE item = ?",
+                        arrayOf(SuggestionItem.COVER.name),
+                    )
+                    .use {
+                        val names = mutableSetOf<String>()
+                        while (it.moveToNext()) names += it.getString(0)
+                        names
+                    }
+            folder.listFiles()?.filter { it.isFile && it.name !in named }?.forEach { it.delete() }
+        }
+    }
+
+    private fun remove(where: String, args: Array<String>): Int =
+        synchronized(LOCK) {
+            val pictures =
+                query(where, args).filter { it.item == SuggestionItem.COVER }.map { it.after }
+            val removed = db.writableDatabase.delete(TABLE, where, args)
+            // The row goes first: a death before this leaves a file without a row.
+            pictures.forEach { File(folder, it).delete() }
+            removed
+        }
+
+    private fun Suggestion.hasItsPicture(): Boolean {
+        if (item != SuggestionItem.COVER || File(folder, after).isFile) return true
+        // A row without its file is no suggestion; it goes without harm.
+        db.writableDatabase.delete(
+            TABLE,
+            "uri = ? AND item = ? AND $SAME_FILE",
+            arrayOf(uri.toString(), item.name) + stamp.args(),
+        )
+        return false
+    }
+
+    private fun coverFileOf(uri: Uri, item: SuggestionItem): String? =
+        if (item != SuggestionItem.COVER) {
+            null
+        } else {
+            db.readableDatabase
+                .rawQuery(
+                    "SELECT after FROM $TABLE WHERE uri = ? AND item = ?",
+                    arrayOf(uri.toString(), item.name),
+                )
+                .use { if (it.moveToFirst()) it.getString(0) else null }
+        }
+
+    private fun writeCover(bytes: ByteArray): String {
+        folder.mkdirs()
+        val name = "${UUID.randomUUID()}.pic"
+        val temporary = File(folder, "$name.tmp")
+        try {
+            temporary.writeBytes(bytes)
+            if (!temporary.renameTo(File(folder, name)))
+                throw IOException("cannot rename $temporary")
+        } catch (e: IOException) {
+            temporary.delete()
+            throw e
+        }
+        return name
+    }
+
+    private fun query(where: String, args: Array<String>): List<Suggestion> =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT uri, item, size, date_modified, generation_modified, kind, before, after, " +
+                    "source, ticked FROM $TABLE WHERE $where ORDER BY item",
+                args,
+            )
+            .use { cursor ->
+                generateSequence { if (cursor.moveToNext()) cursor.read() else null }
+                    .toList()
+                    .sortedBy { it.item.ordinal }
+            }
+
+    private fun Cursor.read() =
+        Suggestion(
+            uri = Uri.parse(getString(0)),
+            stamp = FileStamp(getLong(2), getLong(3), getLong(4)),
+            item = SuggestionItem.valueOf(getString(1)),
+            kind = SuggestionKind.valueOf(getString(5)),
+            before = if (isNull(6)) null else getString(6),
+            after = getString(7),
+            source = if (isNull(8)) null else getString(8),
+            ticked = getInt(9) == 1,
+        )
+
+    private fun row(s: Suggestion) =
+        ContentValues().apply {
+            put("uri", s.uri.toString())
+            put("item", s.item.name)
+            put("size", s.stamp.size)
+            put("date_modified", s.stamp.dateModified)
+            put("generation_modified", s.stamp.generationModified)
+            put("kind", s.kind.name)
+            put("before", s.before)
+            put("after", s.after)
+            put("source", s.source)
+            put("ticked", if (s.ticked) 1 else 0)
+        }
+
+    private fun FileStamp.args() =
+        arrayOf(size.toString(), dateModified.toString(), generationModified.toString())
+
+    private companion object {
+        const val TABLE = "suggestions"
+        const val SAME_FILE = "size = ? AND date_modified = ? AND generation_modified = ?"
+
+        /** One lock for every instance: the rows and the files change together. */
+        val LOCK = Any()
+    }
+}
+
+/**
+ * The owner's noes (SPEC-suggestions 9): per song, item and suggested value, with what the file
+ * said then. A no holds while the file says the same for that item; it survives the app's own
+ * writes, an undo and a change of other parts of the file, because it is not tied to a stamp, and
+ * only Retry ([forget]) takes it away.
+ */
+class Declined(private val db: QueueDatabase) {
+
+    /**
+     * The owner declines [value] for [item] of [uri] while the file says [fileSaid]; a null [value]
+     * declines whatever is suggested for the item (the names kept since release 5).
+     */
+    fun decline(uri: Uri, item: SuggestionItem, value: String?, fileSaid: String) {
+        val w = db.writableDatabase
+        w.transaction {
+            if (value == null) {
+                delete(
+                    TABLE,
+                    "uri = ? AND item = ? AND value IS NULL",
+                    arrayOf(uri.toString(), item.name),
+                )
+            }
+            val row = ContentValues()
+            row.put("uri", uri.toString())
+            row.put("item", item.name)
+            row.put("value", value)
+            row.put("file_said", fileSaid)
+            insertWithOnConflict(
+                TABLE,
+                null,
+                row,
+                android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE,
+            )
+        }
+    }
+
+    /**
+     * Whether [value] for [item] of [uri] is declined while the file says [fileSays]: a no for this
+     * value, or for any value, that was given when the file said the same.
+     */
+    fun isDeclined(uri: Uri, item: SuggestionItem, value: String, fileSays: String): Boolean =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT 1 FROM $TABLE WHERE uri = ? AND item = ? AND file_said = ? " +
+                    "AND (value IS NULL OR value = ?)",
+                arrayOf(uri.toString(), item.name, fileSays, value),
+            )
+            .use { it.moveToFirst() }
+
+    /**
+     * Whether the owner declined whatever is suggested for [item] of [uri] while the file says
+     * [fileSays].
+     */
+    fun isDeclinedAnyway(uri: Uri, item: SuggestionItem, fileSays: String): Boolean =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT 1 FROM $TABLE WHERE uri = ? AND item = ? AND file_said = ? AND value IS NULL",
+                arrayOf(uri.toString(), item.name, fileSays),
+            )
+            .use { it.moveToFirst() }
+
+    /**
+     * The items of [uri] with a no that holds while the file says what [fileSays] gives for them.
+     */
+    fun items(uri: Uri, fileSays: (SuggestionItem) -> String?): Set<SuggestionItem> =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT item, file_said FROM $TABLE WHERE uri = ?",
+                arrayOf(uri.toString()),
+            )
+            .use {
+                val found = mutableSetOf<SuggestionItem>()
+                while (it.moveToNext()) {
+                    val item = SuggestionItem.valueOf(it.getString(0))
+                    if (fileSays(item) == it.getString(1)) found += item
+                }
+                found
+            }
+
+    /** Forgets every no of [uri] (Retry; the song is gone). */
+    fun forget(uri: Uri) {
+        db.writableDatabase.delete(TABLE, "uri = ?", arrayOf(uri.toString()))
+    }
+
+    companion object {
+        private const val TABLE = "declined"
+
+        /** What the file says for the item `name`: its title and artist, as one string. */
+        fun nameSaid(title: String?, artist: String?): String =
+            JSONArray()
+                .put(title ?: org.json.JSONObject.NULL)
+                .put(artist ?: org.json.JSONObject.NULL)
+                .toString()
+    }
+}
