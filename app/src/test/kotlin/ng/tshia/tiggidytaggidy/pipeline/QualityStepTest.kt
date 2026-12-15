@@ -62,12 +62,7 @@ class QualityStepTest {
             }
         }
 
-    private val due =
-        QualityDue(
-            memory,
-            { index },
-            { uri, stamp -> pipelineMemory.recall(uri, stamp) == Memory.Failed },
-        )
+    private val due = QualityDue(memory, { index })
 
     private val step =
         QualityStep(
@@ -153,11 +148,12 @@ class QualityStepTest {
         memory.remember(done.uri, done.stamp, fake)
         pipelineMemory.remember(failed.uri, failed.stamp, Memory.Failed)
         othersDue = listOf(TestRows.uri(9))
-        assertEquals(listOf(TestRows.uri(9), new.uri, old.uri), step.due())
+        // A song that failed is due like the others (SPEC-quality-check 8).
+        assertEquals(listOf(TestRows.uri(9), new.uri, old.uri, failed.uri), step.due())
         plugged = false
         assertEquals(othersDue, step.due())
         // Existing songs only when wanted.
-        assertEquals(listOf(new.uri), due.songs(includeBacklog = false))
+        assertEquals(listOf(new.uri, failed.uri), due.songs(includeBacklog = false))
     }
 
     @Test

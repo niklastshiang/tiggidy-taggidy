@@ -88,11 +88,26 @@ nothing is deleted, replaced or re-encoded.
    write, the undo, the settling of an interrupted write. Dropped on purpose when the file changes from
    outside (its audio may have changed), on Retry and when the song leaves the library (`onGone` of the indexer, release review, 2026-12-15). A test runs over all of these paths.
 6. **Triggers** (CLAUDE.md, "Triggers"). A song is due when it has no verdict for its stamp. Who can make it
-   due: a new song, a file changed from outside, Retry. The app's own writes cannot (the memory moves along,
+   due: a new song, a file changed from outside, Retry; a song left alone (failed, taken back) is due like the others (8). The app's own writes cannot (the memory moves along,
    5), with a test that the app's write of lyrics does not make a checked song due again.
 7. **Opus, ALAC and WAV** files are not checked: the core cannot decode them (WAV: the core's Symphonia is built without it, quality-4) (as for the tempo and the heard
    genre); the song view says "Damage and fake quality: cannot be checked for this format". Vorbis files are
    checked for damage, not for the cutoff (the spike did not measure their encoder's edge).
+8. **Songs the job leaves alone** (owner, 2026-12-15, release 7; until then they were never checked and read
+   "not checked yet" for good). A song that failed (`Memory::Failed`, SPEC-pipeline "Errors") or whose change the
+   owner took back (SPEC-undo 9; both are the same memory) is checked like every other, at the charger. The check
+   only reads: such a song gets no lookup, no write, no undo step and no attempt counted, and its failed or
+   taken-back state stays exactly as it is. The job's step for it (`Pipeline.read`) runs `SongExtras.checkOnly`,
+   which only `QualityStep` answers, before it leaves the song alone; the songs due are asked of `QualityDue`
+   without an exception for them. **Once per file stamp, whatever comes of it:** a verdict is remembered as for
+   any song; a file that cannot be read (an I/O error) or a check that throws is remembered as "cannot be checked"
+   for this stamp (the song view's line of rule 7, whose "for this format" is not true then; left as it is), so
+   the song is not due again and no run waits for it. (A song that is not left alone keeps rule 1: an I/O error
+   leaves it due for the next run.) **Who can make such a song due:** a new stamp (a change from outside), Retry
+   (it clears the memories, and the song is no longer left alone then), the song coming to the index. **Who
+   cannot:** the app's own action. The check writes nothing; the failure's own stamp (the stamp after the copy
+   went back) and the undo's stamp are the ones the memory follows (rule 5); a test runs a failed and a taken-back
+   song through the job twice and finds one check, no write, the state as it was.
 
 ## What it provides
 

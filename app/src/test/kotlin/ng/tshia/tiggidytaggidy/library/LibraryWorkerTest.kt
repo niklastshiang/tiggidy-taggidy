@@ -547,12 +547,13 @@ class LibraryWorkerTest {
         existingSongsStore(context).workOnExisting = false
         assertFalse(factory.workLeft(db))
         existingSongsStore(context).workOnExisting = true
-        // Taken back: the job leaves the song alone, so nothing waits for a charger.
+        // Taken back: the job leaves the song alone, but its file is still to be checked, which
+        // waits for the charger (SPEC-quality-check 8); once it is, nothing waits any more.
         PipelineMemory(db).rememberTakingBack(row.uri)
-        assertFalse(factory.workLeft(db))
-        PipelineMemory(db).forget(row.uri)
         assertTrue(factory.workLeft(db))
         QualityMemory(db).rememberUnsupported(row.uri, row.stamp)
+        assertFalse(factory.workLeft(db))
+        PipelineMemory(db).forget(row.uri)
         assertFalse(factory.workLeft(db))
         // An outside change (another stamp) makes it due again.
         SongIndex(db).put(row.copy(stamp = row.stamp.copy(generationModified = 99)))

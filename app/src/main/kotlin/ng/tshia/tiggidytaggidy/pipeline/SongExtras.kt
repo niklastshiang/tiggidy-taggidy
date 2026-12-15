@@ -25,6 +25,14 @@ interface SongExtras {
     fun read(song: Song, stamp: FileStamp, fd: Int, names: NewNames? = null): PendingExtras?
 
     /**
+     * A song the job leaves alone (it failed, or the owner took its change back) is not read for a
+     * write, but its file may still be checked: only what reads and writes nothing, its own state
+     * untouched (SPEC-quality-check 8). Nothing by default; `QualityStep` answers it, and every
+     * step that wraps another passes it on. Never throws: whatever goes wrong is the step's own.
+     */
+    fun checkOnly(song: Song, stamp: FileStamp, fd: Int) {}
+
+    /**
      * The app's own write of [song] went through: the file went from [before] to [after] (null: the
      * media index did not say); [found] is what the write carried of the extras (null: the lyrics
      * only). Also told when the write did not go through and the copy went back over the file,

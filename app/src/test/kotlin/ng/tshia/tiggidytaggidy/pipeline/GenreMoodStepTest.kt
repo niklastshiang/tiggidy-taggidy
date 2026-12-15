@@ -443,6 +443,30 @@ class GenreMoodStepTest {
         assertEquals(names, seen)
     }
 
+    @Test
+    fun aSongLeftAloneIsPassedOnToTheStepItWrapsAndNothingElseIsDone() {
+        var seen: Triple<Song, FileStamp, Int>? = null
+        val inner =
+            object : SongExtras by others {
+                override fun checkOnly(song: Song, stamp: FileStamp, fd: Int) {
+                    seen = Triple(song, stamp, fd)
+                }
+            }
+        val own =
+            GenreMoodStep(
+                inner,
+                { emptyList() },
+                due,
+                memory,
+                { _, _ -> recalled },
+                { _, _ -> lookup },
+                readDetails = { details() },
+            )
+        own.checkOnly(song, before, 7)
+        assertEquals(Triple(song, before, 7), seen)
+        assertEquals(emptyList<String>(), calls)
+    }
+
     // ---- after the write ----
 
     @Test

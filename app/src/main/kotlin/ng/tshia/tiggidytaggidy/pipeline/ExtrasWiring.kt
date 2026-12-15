@@ -150,14 +150,7 @@ fun tempoDue(context: Context, database: QueueDatabase): TempoDue {
 
 /** The songs whose file is still to be checked for damage and fake quality (rule 6). */
 fun qualityDue(database: QueueDatabase): QualityDue {
-    val memory = PipelineMemory(database)
-    return QualityDue(
-        QualityMemory(database),
-        SongIndex(database)::all,
-        leftAlone = { uri, stamp ->
-            memory.recall(uri, stamp) == Memory.Failed || memory.isTakenBack(uri, stamp)
-        },
-    )
+    return QualityDue(QualityMemory(database), SongIndex(database)::all)
 }
 
 /** The job's cleaning of names, the bar read from the settings for every song. */

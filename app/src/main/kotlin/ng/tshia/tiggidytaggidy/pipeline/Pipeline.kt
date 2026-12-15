@@ -262,6 +262,9 @@ class Pipeline(
         val remembered = memory.recall(song.uri, it.stamp)
         if (remembered == Memory.Failed) {
             Log.i(TAG, "failed before, left alone until it changes: ${song.displayName}")
+            // Failed or taken back (the same memory): left alone, but its file is still checked for
+            // damage and fake quality, which only reads (SPEC-quality-check 8).
+            extras?.checkOnly(song, it.stamp, it.descriptor.fd)
             return ReadOutcome.Stop(SinkResult.SKIPPED)
         }
         if (!memory.beginAttempt(song.uri, it.stamp)) {

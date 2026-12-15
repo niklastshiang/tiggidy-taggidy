@@ -102,7 +102,8 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
 - **Errors:** `LyricsError::NoText`, `LowConfidence` (owner, 2026-12-02: option a) and
   `LowAgreement` (owner, 2026-12-02) → no lyrics
   (as nothing found: the text is not written, the 7/30-day rule and Retry apply); `Audio` (file unreadable) and `TooLong` →
-  `failed`, skipped for good until the file changes; `Model` → the run stops, a notice.
+  `failed`, skipped for good until the file changes (the quality check, which only reads, still runs for it:
+  SPEC-quality-check 8); `Model` → the run stops, a notice.
 - **One song never stops the others** (review before release 1, 2026-12-03; until then a song
   that threw, or that answered "not ready" every time, crashed the service at every start or
   stayed first in the job's queue for good):

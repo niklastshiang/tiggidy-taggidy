@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.pipeline
 
 import android.net.Uri
 import android.util.Log
+import kotlin.coroutines.cancellation.CancellationException
 import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.QualityException
 import ng.tshia.tiggidytaggidy.core.checkAudio
@@ -15,21 +16,20 @@ import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 
 /**
  * The songs whose file is still to be checked for damage and fake quality (SPEC-quality-check 1,
- * 6): every row of the index ([allIndexed]) with no verdict for its stamp. A song the job leaves
- * alone ([leftAlone]: failed, or taken back by the owner) is none of them: it would be queued for
- * ever. A format that cannot be checked is settled ([Examined.Unsupported]), not due.
+ * 6): every row of the index ([allIndexed]) with no verdict for its stamp, a song the job leaves
+ * alone (failed, taken back by the owner) included: [QualityStep.checkOnly] settles it, once per
+ * stamp (SPEC-quality-check 8). A format that cannot be checked is settled
+ * ([Examined.Unsupported]), not due.
  */
 class QualityDue(
     private val memory: QualityMemory,
     private val allIndexed: () -> List<IndexedSong>,
-    private val leftAlone: (Uri, FileStamp) -> Boolean,
 ) {
     /** The songs; those that were there before the app only with [includeBacklog]. */
     fun songs(includeBacklog: Boolean = true): List<Uri> =
         allIndexed()
             .filter { includeBacklog || it.origin != Origin.BACKLOG }
             .filter { memory.recall(it.uri, it.stamp) == Examined.NotYet }
-            .filterNot { leftAlone(it.uri, it.stamp) }
             .map { it.uri }
 }
 
@@ -58,6 +58,28 @@ class QualityStep(
         if (pluggedIn() && memory.recall(song.uri, stamp) == Examined.NotYet)
             examine(song, stamp, fd)
         return others.read(song, stamp, fd, names)
+    }
+
+    /**
+     * A song the job leaves alone: while plugged in and with no verdict for its stamp it is
+     * checked, and nothing else is done for it. Unlike a song that is not left alone, one that
+     * cannot be read or whose check throws is settled as "cannot be checked" for this stamp: the
+     * job never reads it for a write, so nothing else would bring it to rest (SPEC-quality-check
+     * 8).
+     */
+    override fun checkOnly(song: Song, stamp: FileStamp, fd: Int) {
+        if (!pluggedIn() || memory.recall(song.uri, stamp) != Examined.NotYet) return
+        try {
+            examine(song, stamp, fd)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("TiggidyPipeline", "${song.displayName} could not be checked: $e", e)
+        }
+        // An I/O error leaves a song that is not left alone due; this one is settled.
+        if (memory.recall(song.uri, stamp) == Examined.NotYet) {
+            memory.rememberUnsupported(song.uri, stamp)
+        }
     }
 
     private fun examine(song: Song, stamp: FileStamp, fd: Int) {

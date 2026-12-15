@@ -167,6 +167,9 @@ class GenreMoodStep(
      */
     fun due(): List<Uri> = (othersDue() + due.songs(withoutCharger = !due.charging())).distinct()
 
+    override fun checkOnly(song: Song, stamp: FileStamp, fd: Int) =
+        others.checkOnly(song, stamp, fd)
+
     override fun read(song: Song, stamp: FileStamp, fd: Int, names: NewNames?): PendingExtras? {
         val pending = others.read(song, stamp, fd, names)
         if (!due.genreWanted() && !due.moodWanted()) return pending

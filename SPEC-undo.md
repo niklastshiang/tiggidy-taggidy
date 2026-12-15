@@ -104,7 +104,7 @@ write and the check after it (SPEC-library); the scope rules; the bar.
 ### `pipeline`: a song taken back is left alone
 
 9. After a step is taken back, the song's memory is `taken back` under the stamp the file has
-   then: no lookup, no alignment, no write, no check, whatever the song lacks. The memory is
+   then: no lookup, no alignment, no write, no lyrics check, whatever the song lacks; only the quality check, which reads and writes nothing, still runs (SPEC-quality-check 8; owner, 2026-12-15). The memory is
    written before the undo changes the file, for a stamp not known yet; the undo then names the
    stamp it saw, and when it could not (the process died in between, or the stamp did not move
    in time), the job takes the first stamp it reads the song with, before any work, as the
