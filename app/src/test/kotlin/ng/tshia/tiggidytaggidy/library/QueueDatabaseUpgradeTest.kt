@@ -66,6 +66,7 @@ class QueueDatabaseUpgradeTest {
                 "after TEXT notnull=1 pk=0",
                 "source TEXT notnull=0 pk=0",
                 "ticked INTEGER notnull=1 pk=0",
+                "cover_notes TEXT notnull=0 pk=0",
             ),
             columns(db, "suggestions"),
         )

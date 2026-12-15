@@ -261,3 +261,27 @@ As built, and the readings chosen:
   file). One test per tap (`OwnersChangeEndsSuggestionTest`, `LyricsCleanUpTest`), seen red with the call switched off.
   "Text chosen" of the review is not a path of its own in the code: the lyrics are chosen only through the clean-up. Not done:
   an owner's change that happens while the song view shows a card (library-30 must also redraw it).
+
+### Review of phase 2, the bookkeeping of a cover (2026-12-15)
+
+The automatic write does more for a cover than put its picture into the file: `ExtrasFound.Write.replaced` (the release of a wrong
+cover that was replaced), `standIn` (the release of a cover that is not the song's album's) and `album` (the album's other songs) go
+to `extras.written`, which remembers `CoverRecalled.Done(replaced)` or `StandIn` for the new stamp and queues the other songs of the
+album again. A plan kept as suggestions had lost all three, so a later "Accept" could not have done what the automatic write does.
+
+- **Kept with the cover item, nowhere else.** `SongResult` has an optional `coverNotes` (`CoverNotes(replaced, standIn, album)`, null
+  when there is no cover or the write is not the job's), which `Pipeline.writeToItsEnd` fills from the found write. The cover's
+  suggestion row keeps it in a nullable column `cover_notes` (JSON: `replaced`, `standIn`, `album` as a list of URIs; null for every
+  other item). `Suggestion.coverNotes` is the same, read back.
+- **Back out again.** `PlannedWrite.coverNotes` is what `plannedOf` reads from the cover row, and `PlannedWrite.extrasFound()` builds the
+  `ExtrasFound.Write` the automatic write of the same plan would hand to `extras.written` (basic, cover, replaced, album, tempo,
+  stand-in, genres, moods), so "Accept" can call `extras.written` with it. A plan without a cover gives none of the three.
+- **The row's paths.** The notes belong to the row, so they live and die with it: `moveRows` changes only the stamp columns and the notes
+  stay; a later `put()` of the cover replaces the whole row, notes included (a new plan has its own, even none); `remove`, `removeAll`,
+  `forget`, `dropRows` and `endItems` delete the row. Nothing else holds a copy that could be behind. A no on the cover (9) is for the
+  picture's checksum and has no notes.
+- **Schema.** Version 17 is not released and on no phone, so the column is in version 17's `CREATE TABLE` and in the 16 to 17 step; there
+  is no version 18.
+- **Main test (`SelfWritesTest`).** A result with a cover, `replaced` and two album songs, and one with a stand-in, go through the gate
+  in the automatic mode (what the fake library gets carries the notes) and in the manual mode (read back with `plannedOf`); the notes
+  and the rebuilt `ExtrasFound.Write` agree. `PipelineExtrasTest` holds that the job's result carries them.

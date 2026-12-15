@@ -14,6 +14,7 @@ import ng.tshia.tiggidytaggidy.core.LyricsState
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.SongTags
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.library.CoverNotes
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.NewNames
@@ -197,6 +198,29 @@ class PipelineExtrasTest {
             ),
             suggestions.of(song.uri, before).map { it.item },
         )
+    }
+
+    @Test
+    fun theCoversBookkeepingIsInTheResultAndInTheSuggestionOfTheManualMode() {
+        val others = listOf(Uri.parse("content://media/external/audio/media/8"))
+        extras.found = ExtrasFound.Write(basic, cover, "release-1", others, standIn = "release-2")
+        answer = LookupResult.Answer(Found.Synced(lines))
+        process()
+        val notes = CoverNotes("release-1", "release-2", others)
+        assertEquals(notes, files.batches.single().coverNotes)
+        // The same found write, kept: what comes back is what the automatic write handed over.
+        mode = WriteMode.MANUAL
+        process()
+        val planned =
+            SuggestionPlans.plannedOf(suggestions.of(song.uri, after)) { suggestions.cover(it) }
+        assertEquals(notes, planned.coverNotes)
+    }
+
+    @Test
+    fun aResultWithoutACoverHasNoCoverNotes() {
+        extras.found = ExtrasFound.Write(basic, null, "release-1", emptyList())
+        process()
+        assertNull(files.batches.single().coverNotes)
     }
 
     @Test

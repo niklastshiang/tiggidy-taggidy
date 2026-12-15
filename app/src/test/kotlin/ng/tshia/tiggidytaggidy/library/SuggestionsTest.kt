@@ -145,6 +145,22 @@ class SuggestionsTest {
     }
 
     @Test
+    fun theNotesOfACoverComeBackMoveWithTheStampAndAreReplacedByTheNextPut() {
+        val notes = CoverNotes("release-1", "release-2", listOf(other, Uri.parse("content://x/3")))
+        val kept =
+            store.put(suggestion(SuggestionItem.COVER).copy(coverNotes = notes), byteArrayOf(1))
+        assertEquals(notes, store.of(uri, stamp).single().coverNotes)
+        assertEquals(notes, kept.coverNotes)
+        store.follow(uri, stamp, later)
+        assertEquals(notes, store.of(uri, later).single().coverNotes)
+        // A cover with none of the three is a row with no notes, not an empty note.
+        store.put(suggestion(SuggestionItem.COVER, stamp = later), byteArrayOf(2))
+        assertNull(store.of(uri, later).single().coverNotes)
+        store.put(suggestion(SuggestionItem.ALBUM, stamp = later))
+        assertNull(store.of(uri, later).single { it.item == SuggestionItem.ALBUM }.coverNotes)
+    }
+
+    @Test
     fun aNewCoverTakesTheOldFileAwayAndTheSongsGoingTakesItsFiles() {
         val first = store.put(suggestion(SuggestionItem.COVER), byteArrayOf(1))
         val second = store.put(suggestion(SuggestionItem.COVER), byteArrayOf(2))

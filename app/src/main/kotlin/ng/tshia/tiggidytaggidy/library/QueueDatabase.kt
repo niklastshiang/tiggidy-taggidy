@@ -124,7 +124,9 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
      * item, for the file stamp it was found for. `kind` is `fills`, `mends` or `differs`; `before`
      * is what the file said then and `after` what it would say (for the cover: the name of the
      * picture's file in `filesDir/suggestions/`); `source` says where it comes from; `ticked` is
-     * whether "Accept" takes it.
+     * whether "Accept" takes it; `cover_notes` (the cover's row only, else null) is the JSON of
+     * what the automatic write of a cover hands to the extras: `replaced`, `standIn` and `album`
+     * (the album's other songs as URIs).
      */
     private fun createSuggestions(db: SQLiteDatabase) {
         db.execSQL(
@@ -140,6 +142,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 after TEXT NOT NULL,
                 source TEXT,
                 ticked INTEGER NOT NULL,
+                cover_notes TEXT,
                 PRIMARY KEY (uri, item)
             )
             """

@@ -77,7 +77,20 @@ class SongResult(
      * manual mode.
      */
     val sources: Map<SuggestionItem, String> = emptyMap(),
+    /**
+     * What the automatic write of a cover hands to the extras besides the picture, for the cover's
+     * suggestion kept in the manual mode (SPEC-suggestions, "the bookkeeping of a cover"); null:
+     * none.
+     */
+    val coverNotes: CoverNotes? = null,
 )
+
+/**
+ * The bookkeeping of a cover write: [replaced] names the release of a wrong cover that was
+ * replaced, [standIn] the release of a cover that is not the song's album's, and [album] are the
+ * album's other songs.
+ */
+data class CoverNotes(val replaced: String?, val standIn: String?, val album: List<Uri>)
 
 /**
  * A title and an artist that come in the place of a song's own (SPEC-names 12); a null one is left

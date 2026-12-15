@@ -21,6 +21,7 @@ import ng.tshia.tiggidytaggidy.core.lyricsDone
 import ng.tshia.tiggidytaggidy.core.nextStep
 import ng.tshia.tiggidytaggidy.core.parseLrc
 import ng.tshia.tiggidytaggidy.core.readTags
+import ng.tshia.tiggidytaggidy.library.CoverNotes
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.OpenedSong
@@ -382,6 +383,12 @@ class Pipeline(
                         genres = found?.genres,
                         moods = found?.moods,
                         sources = sourcesOf(lines != null, found, names),
+                        coverNotes =
+                            found
+                                ?.takeIf { it.cover != null }
+                                ?.let {
+                                    CoverNotes(it.replaced, it.standIn, it.album)
+                                },
                     ),
                 ),
             )

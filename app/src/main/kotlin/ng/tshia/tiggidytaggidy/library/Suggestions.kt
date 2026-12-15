@@ -8,6 +8,7 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 import org.json.JSONArray
+import org.json.JSONObject
 
 /** What a suggestion is about (SPEC-suggestions 1); the title and artist are one item. */
 enum class SuggestionItem {
@@ -49,6 +50,8 @@ data class Suggestion(
     val after: String,
     val source: String?,
     val ticked: Boolean,
+    /** For the cover item only: the bookkeeping of the write it stands for; null: none. */
+    val coverNotes: CoverNotes? = null,
 )
 
 /**
@@ -241,7 +244,7 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
         db.readableDatabase
             .rawQuery(
                 "SELECT uri, item, size, date_modified, generation_modified, kind, before, after, " +
-                    "source, ticked FROM $TABLE WHERE $where ORDER BY item",
+                    "source, ticked, cover_notes FROM $TABLE WHERE $where ORDER BY item",
                 args,
             )
             .use { cursor ->
@@ -260,6 +263,7 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
             after = getString(7),
             source = if (isNull(8)) null else getString(8),
             ticked = getInt(9) == 1,
+            coverNotes = if (isNull(10)) null else notesOf(getString(10)),
         )
 
     private fun row(s: Suggestion) =
@@ -274,10 +278,29 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
             put("after", s.after)
             put("source", s.source)
             put("ticked", if (s.ticked) 1 else 0)
+            put("cover_notes", s.coverNotes?.let(::notesText))
         }
 
     companion object {
         private const val TABLE = "suggestions"
+
+        private fun notesText(notes: CoverNotes): String =
+            JSONObject()
+                .put("replaced", notes.replaced ?: JSONObject.NULL)
+                .put("standIn", notes.standIn ?: JSONObject.NULL)
+                .put("album", JSONArray(notes.album.map { it.toString() }))
+                .toString()
+
+        private fun notesOf(text: String): CoverNotes {
+            val json = JSONObject(text)
+            val album = json.getJSONArray("album")
+            return CoverNotes(
+                if (json.isNull("replaced")) null else json.getString("replaced"),
+                if (json.isNull("standIn")) null else json.getString("standIn"),
+                List(album.length()) { Uri.parse(album.getString(it)) },
+            )
+        }
+
         private const val SAME_FILE = "size = ? AND date_modified = ? AND generation_modified = ?"
 
         /** One lock for every instance: the rows and the files change together. */

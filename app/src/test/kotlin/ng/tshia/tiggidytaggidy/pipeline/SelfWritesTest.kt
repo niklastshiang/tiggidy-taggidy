@@ -7,6 +7,7 @@ import java.io.File
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.library.CoverNotes
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
@@ -160,6 +161,80 @@ class SelfWritesTest {
         assertEquals("lrclib", kept.single { it.item == SuggestionItem.LYRICS }.source)
         assertEquals("cleaning", kept.single { it.item == SuggestionItem.NAME }.source)
         assertNull(kept.single { it.item == SuggestionItem.BPM }.source)
+    }
+
+    private val album = listOf(TestRows.uri(2), TestRows.uri(3))
+
+    private fun withCover(notes: CoverNotes?) =
+        SongResult(
+            song,
+            stamp,
+            {},
+            basic = BasicTags(null, null, "Album", null, null),
+            cover = picture,
+            coverNotes = notes,
+        )
+
+    /** What the automatic write hands to the library, which then tells the extras. */
+    private fun handedOver(result: SongResult): CoverNotes? {
+        mode = WriteMode.AUTOMATIC
+        val seen = mutableListOf<CoverNotes?>()
+        val spy =
+            GatedLibrary(
+                object : Library by library {
+                    override suspend fun write(batch: List<SongResult>): WriteOutcome {
+                        batch.forEach { seen += it.coverNotes }
+                        return library.write(batch)
+                    }
+                },
+                { mode },
+                SuggestionPlans(suggestions, declined) { row },
+            )
+        runBlocking { spy.write(listOf(result)) }
+        mode = WriteMode.MANUAL
+        return seen.single()
+    }
+
+    private fun assertSameAsAutomatic(notes: CoverNotes) {
+        val result = withCover(notes)
+        val automatic = handedOver(result)
+        write(result)
+        val planned =
+            SuggestionPlans.plannedOf(suggestions.of(song.uri, stamp)) { suggestions.cover(it) }
+        assertEquals(automatic, planned.coverNotes)
+        val found = planned.extrasFound()
+        assertEquals(notes.replaced, found.replaced)
+        assertEquals(notes.standIn, found.standIn)
+        assertEquals(notes.album, found.album)
+        assertArrayEquals(picture, found.cover)
+    }
+
+    @Test
+    fun theBookkeepingOfAReplacedCoverIsKeptAsTheAutomaticWriteHasIt() =
+        assertSameAsAutomatic(CoverNotes("release-1", null, album))
+
+    @Test
+    fun theBookkeepingOfAStandInIsKeptAsTheAutomaticWriteHasIt() =
+        assertSameAsAutomatic(CoverNotes(null, "release-2", album))
+
+    @Test
+    fun aCoverWithoutNotesComesBackWithoutAndANewPlanTakesTheOldNotesAway() {
+        write(withCover(CoverNotes("release-1", null, album)))
+        write(withCover(null))
+        val planned =
+            SuggestionPlans.plannedOf(suggestions.of(song.uri, stamp)) { suggestions.cover(it) }
+        assertNull(planned.coverNotes)
+        assertEquals(emptyList<Uri>(), planned.extrasFound().album)
+    }
+
+    @Test
+    fun theNotesGoAlongWhenTheFileGetsANewStamp() {
+        write(withCover(CoverNotes("release-1", null, album)))
+        val later = FileStamp(11, 21, 31)
+        suggestions.follow(song.uri, stamp, later)
+        val planned =
+            SuggestionPlans.plannedOf(suggestions.of(song.uri, later)) { suggestions.cover(it) }
+        assertEquals(CoverNotes("release-1", null, album), planned.coverNotes)
     }
 
     @Test

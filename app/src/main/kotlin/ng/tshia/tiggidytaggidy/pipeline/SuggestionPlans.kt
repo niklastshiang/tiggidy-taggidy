@@ -4,6 +4,7 @@ import android.net.Uri
 import java.security.MessageDigest
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.library.CoverNotes
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.NewNames
@@ -30,7 +31,24 @@ class PlannedWrite(
     val names: NewNames?,
     val genres: List<String>?,
     val moods: List<String>?,
-)
+    val coverNotes: CoverNotes? = null,
+) {
+    /**
+     * The write the automatic mode would hand to `SongExtras.written` for this plan, so that
+     * "Accept" does the same bookkeeping.
+     */
+    fun extrasFound(): ExtrasFound.Write =
+        ExtrasFound.Write(
+            basic,
+            cover,
+            coverNotes?.replaced,
+            coverNotes?.album.orEmpty(),
+            bpm,
+            coverNotes?.standIn,
+            genres,
+            moods,
+        )
+}
 
 /**
  * The manual mode's side of the gate: a [SongResult] the app would have written is kept as
@@ -65,6 +83,7 @@ class SuggestionPlans(
                     item.after,
                     result.sources[item.item],
                     ticked = item.kind != SuggestionKind.DIFFERS,
+                    coverNotes = item.coverNotes,
                 ),
                 item.cover,
             )
@@ -89,6 +108,8 @@ class SuggestionPlans(
         val before: String?,
         val after: String,
         val cover: ByteArray? = null,
+        /** The cover's bookkeeping, kept with its row. */
+        val coverNotes: CoverNotes? = null,
         /** What a no is kept for, when it is not [after] (the picture's checksum). */
         val value: String? = null,
     )
@@ -151,6 +172,7 @@ class SuggestionPlans(
                     row?.let { x -> said(x, SuggestionItem.COVER) },
                     "",
                     cover = it,
+                    coverNotes = r.coverNotes,
                     value = sha256(it),
                 )
         }
@@ -268,6 +290,7 @@ class SuggestionPlans(
                 lrc = lyrics?.let { if (it.isNull("lrc")) null else it.getString("lrc") },
                 basic = basic,
                 cover = of(SuggestionItem.COVER)?.let(pictureOf),
+                coverNotes = of(SuggestionItem.COVER)?.coverNotes,
                 bpm = of(SuggestionItem.BPM)?.after?.toUInt(),
                 names = names,
                 genres = text(of(SuggestionItem.GENRE)?.after)?.strings()?.filterNotNull(),
