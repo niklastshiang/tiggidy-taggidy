@@ -256,7 +256,7 @@ class SongKeptCoversTest {
     }
 
     @Test
-    fun aChangeFromOutsideDropsTheCoversAndTheNextSwipeSearchesAgain() {
+    fun aChangeFromOutsideHidesTheCoversAndTheNextSwipeSearchesAgain() {
         visit().swiped()
         val old = row.stamp
         store.remember(row.uri, old, listOf(Kept(archived(5))))
@@ -264,8 +264,8 @@ class SongKeptCoversTest {
         val again = visit()
         again.show(1080)
         assertNull(again.swipe.value)
-        assertEquals(emptyList<Any>(), store.recall(row.uri, old).map { it.candidate })
-        assertEquals(0, folder.listFiles()?.size ?: 0)
+        // Not shown, and not deleted at the opening: they go with Retry and "Delete undo data".
+        assertEquals(1, store.recall(row.uri, old).size)
         assertEquals(emptyList<Any>(), store.recall(row.uri, row.stamp))
         again.loadSwipe(1080)
         assertEquals(2, loads)
@@ -412,6 +412,77 @@ class SongKeptCoversTest {
                 },
             )
             assertEquals(listOf("file", "archive4", "earlier1"), slow.swipe.value!!.pages.names())
+        } finally {
+            pool.shutdown()
+            assertTrue(pool.awaitTermination(10, java.util.concurrent.TimeUnit.SECONDS))
+        }
+    }
+
+    @Test
+    fun aViewBuiltWithTheOldStampLosesNoKeptCoverThatFollowedAWrite() {
+        // The covers follow a write before the song is indexed again: the view still holds the old
+        // stamp (app-shell-68).
+        picked[pick] = byteArrayOf(7)
+        val first = visit().swiped()
+        first.picked(pick, 1080)
+        val old = row.stamp
+        appWrites(byteArrayOf(3)) { u, b, a -> extrasFollow(db)(u, b, a) }
+        val written = row.stamp
+        row = row.copy(stamp = old)
+        visit().show(1080)
+        assertEquals(
+            listOf("archive3", "archive4", "earlier1", "own7"),
+            store.recall(row.uri, written).map {
+                when (val c = it.candidate) {
+                    is Candidate.FromArchive -> "archive${c.preview[0]}"
+                    is Candidate.Earlier -> "earlier${c.bytes[0]}"
+                    is Candidate.OwnPicture -> "own${c.bytes[0]}"
+                    else -> "other"
+                }
+            },
+        )
+    }
+
+    @Test
+    fun aPictureTheOwnerPicksDuringASlowRestoreLosesNoKeptCover() {
+        // The pick that arrives with the view's first build (app-shell-69): the earlier cover and
+        // the archive's fronts are kept first, then the restore is held at its gate.
+        val first = visit().swiped()
+        first.settle(1)
+        first.leave()
+        appWrites(byteArrayOf(3)) { u, b, a -> extrasFollow(db)(u, b, a) }
+        picked[pick] = byteArrayOf(7)
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(3)
+        try {
+            val gate = java.util.concurrent.CountDownLatch(1)
+            val gated = Gated(store, gate)
+            val slow = visit(pool.asCoroutineDispatcher(), gated)
+            slow.show(1080)
+            assertTrue(gated.entered.await(10, java.util.concurrent.TimeUnit.SECONDS))
+            slow.picked(pick, 1080)
+            // Unfixed, the pick shows its page at once; fixed, it waits for the restore.
+            val shown = System.nanoTime() + 500_000_000L
+            while (slow.swipe.value == null && System.nanoTime() < shown) Thread.sleep(5)
+            gate.countDown()
+            waitFor("the pages") {
+                val names = slow.swipe.value?.pages?.names().orEmpty()
+                "own7" in names && "archive4" in names
+            }
+            assertEquals(
+                listOf("archive3", "archive4", "earlier1", "own7"),
+                store.recall(row.uri, row.stamp).map {
+                    when (val c = it.candidate) {
+                        is Candidate.FromArchive -> "archive${c.preview[0]}"
+                        is Candidate.Earlier -> "earlier${c.bytes[0]}"
+                        is Candidate.OwnPicture -> "own${c.bytes[0]}"
+                        else -> "other"
+                    }
+                },
+            )
+            assertEquals(
+                listOf("file", "archive4", "earlier1", "own7"),
+                slow.swipe.value!!.pages.names(),
+            )
         } finally {
             pool.shutdown()
             assertTrue(pool.awaitTermination(10, java.util.concurrent.TimeUnit.SECONDS))

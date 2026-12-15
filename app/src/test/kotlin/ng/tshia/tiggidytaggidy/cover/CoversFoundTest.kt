@@ -180,13 +180,35 @@ class CoversFoundTest {
     }
 
     @Test
-    fun aChangeFromOutsideDropsTheCoversAndTheirFilesWhenTheSongIsOpened() {
+    fun openingWithAnOldStampShowsNothingAndDeletesNothing() {
+        // The index row can be behind the file: the rows followed a write, the stamp is the old
+        // one.
+        found.remember(uri(1), stamp, listOf(archive(3), earlier(4)))
+        found.add(uri(1), stamp, own(6))
+        found.remember(uri(2), stamp, listOf(archive(5)))
+        found.follow(uri(1), stamp, written)
+        val before = files()
+        assertEquals(emptyList<Kept>(), found.open(uri(1), stamp))
+        assertEquals(before, files())
+        assertEquals(listOf("archive3", "earlier4", "own6"), found.recall(uri(1), written).names())
+        assertEquals(listOf("archive5"), found.open(uri(2), stamp).names())
+    }
+
+    @Test
+    fun theRowsOfAChangedFileStayInTheRoomUntilDropOrDeleteAll() {
         found.remember(uri(1), stamp, listOf(archive(3), archive(4)))
         found.remember(uri(2), stamp, listOf(archive(5)))
         assertEquals(emptyList<Kept>(), found.open(uri(1), written))
+        assertEquals(3, files())
+        assertEquals(3L, found.bytes())
+        // Of every stamp: a change from outside, then a write of the app, leaves two.
+        found.remember(uri(1), written, listOf(archive(6)))
+        assertEquals(4, files())
+        found.drop(uri(1))
         assertEquals(1, files())
-        assertEquals(listOf("archive5"), found.open(uri(2), stamp).names())
-        assertEquals(emptyList<Kept>(), found.recall(uri(1), stamp))
+        assertEquals(1L, found.bytes())
+        found.deleteAll()
+        assertEquals(0, files())
     }
 
     @Test

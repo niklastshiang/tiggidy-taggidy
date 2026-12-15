@@ -458,6 +458,9 @@ class SongController(
      */
     fun picked(picture: Uri, widthPx: Int) {
         scope.launch {
+            // A restore that reads the kept covers comes first, as for the swipe: a page shown
+            // before it would end it early, and what is kept would be replaced by this pick alone.
+            if (shownAt != null) restoreEnded.await()
             val page =
                 withContext(io) {
                     readPicture(picture)?.let { bytes ->

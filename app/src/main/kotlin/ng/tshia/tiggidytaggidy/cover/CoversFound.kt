@@ -23,7 +23,8 @@ class Kept(
 /** Where the covers the swipe found are kept for a song (SPEC-cover 13, from release 6 on). */
 interface KeptCovers {
     /**
-     * The covers kept for [uri] as the file is now ([stamp]); those of another file are dropped.
+     * The covers kept for [uri] as the file is now ([stamp]). Reads only: rows of another stamp are
+     * not returned and not deleted (the caller's stamp may be behind a write the rows followed).
      */
     fun open(uri: Uri, stamp: FileStamp): List<Kept>
 
@@ -75,19 +76,17 @@ class CoversFound(
         }
 
     /**
-     * The covers kept for [uri] as the file is now; the rows of another stamp are dropped with
-     * their pictures: the file changed from outside, no write of the app moved them along.
+     * The covers kept for [uri] as the file is now. Reads only, as [recall] does: the rows of
+     * another stamp (a change from outside, or the caller's stamp behind a write the rows already
+     * followed) are not returned and not deleted; they go with [drop] and [deleteAll].
      */
-    override fun open(uri: Uri, stamp: FileStamp): List<Kept> {
-        synchronized(LOCK) { dropOtherFiles(uri, stamp) }
-        return recall(uri, stamp)
-    }
+    override fun open(uri: Uri, stamp: FileStamp): List<Kept> = recall(uri, stamp)
 
     /**
      * Replaces the archive's and the earlier covers of [uri] kept for [stamp] by [covers]; the
      * owner's pick stays. One transaction: a failure leaves what was kept before. Rows of another
      * stamp are not touched: the caller's stamp may be an old one, the rows may have followed a
-     * write meanwhile (only [open] drops them).
+     * write meanwhile (only [drop] and [deleteAll] remove them).
      */
     override fun remember(uri: Uri, stamp: FileStamp, covers: List<Kept>) =
         synchronized(LOCK) {
@@ -130,7 +129,7 @@ class CoversFound(
     /** The app's own write changed the file from [before] to [after]: the covers go along. */
     fun follow(uri: Uri, before: FileStamp, after: FileStamp) = follow(db, uri, before, after)
 
-    /** Drops what is kept for [uri] (Retry, the song gone from the library). */
+    /** Drops what is kept for [uri], of every stamp (Retry, the song gone from the library). */
     fun drop(uri: Uri) =
         synchronized(LOCK) {
             db.writableDatabase.delete(TABLE, "uri = ?", arrayOf(uri.toString()))
@@ -146,17 +145,6 @@ class CoversFound(
 
     /** The room the pictures take, in bytes. */
     fun bytes(): Long = folder.listFiles()?.sumOf { it.length() } ?: 0L
-
-    /** Drops the rows of [uri] that were found for a file other than [stamp]. */
-    private fun dropOtherFiles(uri: Uri, stamp: FileStamp) {
-        val rows =
-            db.writableDatabase.delete(
-                TABLE,
-                "uri = ? AND NOT ($SAME_FILE)",
-                arrayOf(uri.toString()) + stamp.args(),
-            )
-        if (rows > 0) removeUnnamedFiles()
-    }
 
     /** Writes [cover]'s picture and its row; a picture that cannot be kept is left out. */
     private fun insert(uri: Uri, stamp: FileStamp, cover: Kept) {
