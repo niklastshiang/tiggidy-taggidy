@@ -51,8 +51,10 @@ fun MarksDialog(songTitle: String, marks: List<Mark>, onDismiss: () -> Unit) {
         },
         title = { Text(stringResource(R.string.marks_title)) },
         text = {
+            // The space under the last line is part of what scrolls: at the end of the scroll the
+            // line would otherwise touch the dialog's edge and look cut off (Pixel 6, 2026-12-15).
             Column(
-                Modifier.verticalScroll(rememberScrollState()),
+                Modifier.verticalScroll(rememberScrollState()).padding(bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
