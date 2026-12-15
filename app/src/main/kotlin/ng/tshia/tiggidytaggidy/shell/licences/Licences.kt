@@ -14,13 +14,21 @@ data class Library(
     val licence: String,
     val url: String,
     val texts: List<String>,
-    /** For a source whose code was ported into the app: what was taken from it; else null. */
-    val taken: String? = null,
+    /**
+     * For a source whose code was ported into the app: what was taken from it, by language code;
+     * none for a library.
+     */
+    val taken: Map<String, String> = emptyMap(),
 ) {
+    /** What was taken, in [language] (a code such as "de"), else in English; null: nothing. */
+    fun takenIn(language: String): String? = taken[language] ?: taken[ENGLISH]
+
     /** Names the library; two versions of one library are two. */
     val id: String
         get() = "$name $version".trim()
 }
+
+private const val ENGLISH = "en"
 
 /** What the app shows under "Licences": the file of its own licence, and its libraries. */
 data class Licences(val app: String, val libraries: List<Library>)
@@ -47,7 +55,11 @@ class LicenceSource(private val read: (String) -> String) {
             licence = json.getString("licence"),
             url = json.getString("url"),
             texts = List(texts.length()) { texts.getString(it) },
-            taken = json.optString("taken").ifEmpty { null },
+            taken =
+                json
+                    .optJSONObject("taken")
+                    ?.let { words -> words.keys().asSequence().associateWith(words::getString) }
+                    .orEmpty(),
         )
     }
 

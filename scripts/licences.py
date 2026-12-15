@@ -67,7 +67,12 @@ PORTED = [
         "name": "Mornye",
         "licence": "LGPL-3.0",
         "url": "https://github.com/mornyeapp/Mornye",
-        "taken": "the spectral cutoff estimator, ported to Rust",
+        # By language, the app's own: the screen shows the one of its interface (English when a
+        # language has none).
+        "taken": {
+            "en": "the spectral cutoff estimator, ported to Rust",
+            "de": "der Schätzer für das Ende des Spektrums, nach Rust übertragen",
+        },
         "texts": ["lgpl-3.0.txt", "own"],
     },
 ]

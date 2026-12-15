@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -174,12 +175,14 @@ fun LicenceScreen(
 
 /** Version and licence in one line; a library without a text has only declared its licence. */
 @Composable
-internal fun Library.line(): String =
-    stringResource(
+internal fun Library.line(): String {
+    val language = LocalConfiguration.current.locales[0].language
+    return stringResource(
         if (texts.isEmpty()) R.string.licences_library_declared else R.string.licences_library_sub,
-        taken ?: version,
+        takenIn(language) ?: version,
         licence,
     )
+}
 
 /** [name] with a place to break after each of its parts: `androidx.compose.` / `foundation`. */
 private fun breakable(name: String): String = name.replace(PartEnd) { it.value + ZERO_WIDTH_SPACE }

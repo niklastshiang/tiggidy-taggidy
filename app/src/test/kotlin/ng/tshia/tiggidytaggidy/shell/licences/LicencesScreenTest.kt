@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -72,6 +73,19 @@ class LicencesScreenTest {
         compose
             .onNodeWithText("the spectral cutoff estimator, ported to Rust · LGPL-3.0")
             .assertHasClickAction()
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h915dp-xhdpi")
+    fun mornyeIsListedWithWhatWasTakenFromItInGermanInTheGermanInterface() {
+        list()
+        scrollTo("Mornye")
+        compose
+            .onNodeWithText(
+                "der Schätzer für das Ende des Spektrums, nach Rust übertragen · LGPL-3.0",
+            )
+            .assertHasClickAction()
+        compose.onAllNodesWithText("ported to Rust", substring = true).assertCountEquals(0)
     }
 
     @Test

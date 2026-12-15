@@ -142,7 +142,13 @@ class PortedTest(unittest.TestCase):
         mornye = found[0]
         self.assertEqual("https://github.com/mornyeapp/Mornye", mornye["url"])
         self.assertEqual("LGPL-3.0", mornye["licence"])
-        self.assertEqual("the spectral cutoff estimator, ported to Rust", mornye["taken"])
+        self.assertEqual(
+            {
+                "en": "the spectral cutoff estimator, ported to Rust",
+                "de": "der Schätzer für das Ende des Spektrums, nach Rust übertragen",
+            },
+            mornye["taken"],
+        )
         self.assertTrue(mornye["texts"][0].lstrip().startswith("GNU LESSER GENERAL PUBLIC LICENSE"))
         self.assertIn("GNU GENERAL PUBLIC LICENSE", mornye["texts"][1])
         self.assertTrue(licences._clean(mornye["texts"][0]) == mornye["texts"][0])
@@ -151,7 +157,10 @@ class PortedTest(unittest.TestCase):
         out = licences.files(licences.ported("GPL text\n"), "GPL text\n")
         index = json.loads(out[licences.INDEX])
         mornye = index["libraries"][0]
-        self.assertEqual("the spectral cutoff estimator, ported to Rust", mornye["taken"])
+        self.assertEqual(
+            "der Schätzer für das Ende des Spektrums, nach Rust übertragen", mornye["taken"]["de"]
+        )
+        self.assertEqual("the spectral cutoff estimator, ported to Rust", mornye["taken"]["en"])
         self.assertEqual(2, len(mornye["texts"]))
         self.assertEqual("GPL text\n", out[mornye["texts"][1]])
         # The app's own GPL text is the very file, stored once.

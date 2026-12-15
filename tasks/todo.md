@@ -46,13 +46,17 @@ from the kickoff follows below.
       it): a fresh install, the AcoustID key, a cover swipe that finds a second cover, ×2/÷2, "Explicit",
       "Clean up lyrics", Opus, the app's connections, the themed icon. English was seen on 2026-12-15 with the
       release APK (list, song, settings; the screenshots).
-- [ ] **For the owner, from the phone** (2026-12-15): new songs arriving while the list stands at its top
+- [x] **For the owner, from the phone** (2026-12-15): new songs arriving while the list stands at its top
       appear above the first row shown; the legend's last line is cut off; the dialog of "Synchronise now"
       does not say that the quality check runs only at the charger, nor that under 20 % without power
-      nothing will be handed over.
-- [ ] **For the owner, from the documents' review:** a song that failed or was taken back is never checked
+      nothing will be handed over. Mended in release 7 (8ad7221, d365782, 3eb21af), each with its tests; not
+      yet looked at on the phone: the list at its top with a new song coming in, the legend of the marks
+      scrolled to its end (German, large font), the dialog of "Synchronise now" at 20 % or less unplugged.
+- [x] **For the owner, from the documents' review:** a song that failed or was taken back is never checked
       and says "not checked yet" for good (`QualityDue`); the licences screen's line for Mornye is English
-      in the German interface (`taken` in `assets/licences/index.json`).
+      in the German interface (`taken` in `assets/licences/index.json`). Mended in release 7: the first in
+      6f262e2 (SPEC-quality-check 8), the second in the commit after it (`taken` is by language, from
+      `scripts/licences.py`).
 - [ ] **F-Droid, read on 2026-12-15** (Inclusion Policy, Inclusion How-To, Build Metadata Reference,
       Anti-Features, Reproducible Builds on f-droid.org; fdroiddata's merge requests): the prebuilt ONNX
       Runtime is no blocker by the policy's words ("Applications can download prebuilt FLOSS binaries … from

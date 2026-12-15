@@ -24,6 +24,7 @@ class LicencesTest {
         val lofty = Library("lofty", "1.0", "MIT", "https://x.test/l", listOf("b.txt", "c.txt"))
         val bare = Library("bare", "2", "ISC", "https://x.test/b", emptyList())
         assertEquals(Licences("a.txt", listOf(lofty, bare)), source.licences)
+        assertNull(lofty.takenIn("de"))
         assertEquals(lofty, source.library("lofty 1.0"))
         assertNull(source.library("lofty 2.0"))
         assertEquals(listOf("text of b.txt", "text of c.txt"), source.paragraphs(lofty.texts))
@@ -35,11 +36,18 @@ class LicencesTest {
             """{"app": "a.txt", "libraries": [
                 {"name": "Mornye", "version": "", "licence": "LGPL-3.0",
                  "url": "https://github.com/mornyeapp/Mornye",
-                 "taken": "the spectral cutoff estimator, ported to Rust",
+                 "taken": {"en": "the spectral cutoff estimator, ported to Rust",
+                           "de": "der Schätzer für das Ende des Spektrums, nach Rust übertragen"},
                  "texts": ["l.txt", "g.txt"]}]}"""
         val source = LicenceSource { if (it == "index.json") index else "text" }
         val mornye = source.library("Mornye")!!
-        assertEquals("the spectral cutoff estimator, ported to Rust", mornye.taken)
+        assertEquals("the spectral cutoff estimator, ported to Rust", mornye.takenIn("en"))
+        assertEquals(
+            "der Schätzer für das Ende des Spektrums, nach Rust übertragen",
+            mornye.takenIn("de"),
+        )
+        // A language the credit has no words for gets the English ones.
+        assertEquals("the spectral cutoff estimator, ported to Rust", mornye.takenIn("fr"))
         assertEquals(listOf("l.txt", "g.txt"), mornye.texts)
     }
 
@@ -48,7 +56,11 @@ class LicencesTest {
         val mornye = shipped.library("Mornye")!!
         assertEquals("LGPL-3.0", mornye.licence)
         assertEquals("https://github.com/mornyeapp/Mornye", mornye.url)
-        assertEquals("the spectral cutoff estimator, ported to Rust", mornye.taken)
+        assertEquals("the spectral cutoff estimator, ported to Rust", mornye.takenIn("en"))
+        assertEquals(
+            "der Schätzer für das Ende des Spektrums, nach Rust übertragen",
+            mornye.takenIn("de"),
+        )
         val texts = mornye.texts.map { shipped.paragraphs(listOf(it)).first() }
         assertTrue(texts[0].contains("GNU LESSER GENERAL PUBLIC LICENSE"))
         assertTrue(texts[1].contains("GNU GENERAL PUBLIC LICENSE"))
