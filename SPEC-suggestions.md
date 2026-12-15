@@ -246,3 +246,11 @@ As built, and the readings chosen:
   after the third without an end; no schema change.
 - **Noes when a song leaves the index (finding 10).** `SongIndexer.onGone` tells whether the file is really gone from the media
   index (no stamp); only then do the song's suggestions and noes go. A file that only left the scope keeps both.
+- **Speed of "is it there" (finding 5).** `SettledItems.isThere` asks the suggestions and then whether the item has a no at all, and
+  reads the song's index row (lyrics and all) only when it has one. Measured on the JVM with 5000 songs of 120 lyric lines and
+  7 items each (`SettledItemsSpeedTest`): 2260 ms before, 671 ms after (the test allows 1500 ms). Left open: one query per
+  list instead of two small ones per song and item.
+- **`LibraryCallersTest` (finding 7)** now reads the sources: the primitives of a write (`openWrite`, `createWriteRequest`,
+  `requestWriteAccess`, `createLrc`, `updateLrc`, `SafetyCopies`, `resolver.insert`) may appear only in the files of `library/`
+  that make a write; the holders of `WriteGuard` and `UndoTaker` are pinned; no wiring file of the job, the service or the gate calls
+  `.write(`; and the files that call a write are pinned. A stray `openWrite` in `pipeline/` was seen to fail it.

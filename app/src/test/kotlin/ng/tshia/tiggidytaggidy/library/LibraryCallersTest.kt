@@ -103,10 +103,88 @@ class LibraryCallersTest {
         }
     }
 
+    private fun filesWith(pattern: String): Set<String> {
+        val regex = Regex(pattern)
+        return source
+            .walkTopDown()
+            .filter { it.isFile && it.extension == "kt" && regex.containsMatchIn(code(it)) }
+            .map { it.relativeTo(source).path }
+            .toSortedSet()
+    }
+
     @Test
-    fun theOwnersTapsAreTheOnlyCallersOfTheWriteThatSayTheyAreNotTheGate() {
+    fun theWaysToChangeAFileAreOnlyInsideTheLibraryPackage() {
+        // The primitives of a write: nothing outside `library/` may open a file for writing, ask
+        // for write access, touch the `.lrc`, make a safety copy or insert into the media index.
+        val primitives =
+            "openWrite|createWriteRequest|requestWriteAccess|createLrc|updateLrc|SafetyCopies|" +
+                "(resolver|contentResolver)\\.insert"
+        val outside = filesWith(primitives).filterNot { it.startsWith("library/") }
+        assertEquals(emptyList<String>(), outside)
+        // And inside it, only the files that make a write what it is.
+        assertEquals(
+            setOf(
+                "library/Library.kt",
+                "library/SafetyCopies.kt",
+                "library/Undo.kt",
+                "library/UndoTaker.kt",
+                "library/WriteGuard.kt",
+            ),
+            filesWith(primitives),
+        )
+    }
+
+    @Test
+    fun theGuardAndTheUndoAreHeldOnlyByTheWiringOfTheOwnersTapsAndOfTheGate() {
+        assertEquals(
+            setOf(
+                "library/Library.kt",
+                "library/LibraryWorker.kt",
+                "library/UndoTaker.kt",
+                "library/WriteGuard.kt",
+                "pipeline/AlignmentService.kt",
+                "shell/cleanup/CleanUpWiring.kt",
+                "shell/index/IndexWiring.kt",
+                "shell/song/SongWiring.kt",
+            ),
+            filesWith("WriteGuard|writeGuard"),
+        )
+        assertEquals(
+            setOf("library/UndoTaker.kt", "shell/list/ListWiring.kt", "shell/song/SongWiring.kt"),
+            filesWith("UndoTaker|undoTaker"),
+        )
+    }
+
+    @Test
+    fun noWiringFileCallsAWriteItself() {
+        // The wiring that builds the job's and the service's library, and the gate's, only builds.
+        for (name in
+            listOf(
+                "library/LibraryWorker.kt",
+                "pipeline/AlignmentService.kt",
+                "pipeline/ExtrasWiring.kt",
+            )) {
+            val text = code(source.resolve(name))
+            assertTrue("$name calls a write", !Regex("\\.write\\(").containsMatchIn(text))
+        }
+    }
+
+    @Test
+    fun theCallsOfAWriteAreWhereTheyAreKnownToBe() {
+        // The job and the service call the gate's write; the owner's taps the library's.
+        assertEquals(
+            setOf(
+                "pipeline/AlignmentLoop.kt",
+                "pipeline/FollowingLibrary.kt",
+                "pipeline/Pipeline.kt",
+                "pipeline/SelfWrites.kt",
+                "shell/cleanup/LyricsCleanUp.kt",
+                "shell/index/SongIndexer.kt",
+                "shell/song/SongWiring.kt",
+            ),
+            filesWith("(library|inner|lib)\\.write\\("),
+        )
         val taps = classified.filterValues { it == Side.OWNERS_TAP }.keys
-        // No file of the job or the service is among them.
         assertTrue(taps.none { it.startsWith("pipeline/") || it == "library/LibraryWorker.kt" })
     }
 }
