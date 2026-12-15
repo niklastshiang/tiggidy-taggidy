@@ -7,7 +7,9 @@
 # asset `onnxruntime-linux-x64-1.31.1.tgz` named in the plan answered 404 on 2026-11-29, as did the
 # whole repository microsoft/onnxruntime, so Maven Central is the source.) Maven Central publishes
 # a SHA-1 next to the jar (no SHA-256); it matched the pinned jar on 2026-11-29.
-# No silent fallback: a failed download or hash stops the script.
+# No silent fallback: a failed download or hash stops the script. A download is tried again for
+# about two minutes, on any error, HTTP 429 and 5xx included: Maven Central answered 429 four times
+# within 7 seconds to `--retry 3` in CI (run 48860603969, 2026-12-11), and the next run passed.
 ORT_VERSION=1.31.1
 ORT_JAR_SHA256=854b4fae9b5202371eb8cd978d2e872eafb75664ef2db2f3c91f2b095b518b62
 ORT_URL=https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime/$ORT_VERSION/onnxruntime-$ORT_VERSION.jar
@@ -19,7 +21,7 @@ provide_onnxruntime() {
     local tmp
     tmp=$(mktemp -d)
     echo "check.sh: downloading ONNX Runtime $ORT_VERSION for the host tests" >&2
-    if ! curl -sSfL --retry 3 -o "$tmp/ort.jar" "$ORT_URL"; then
+    if ! curl -sSfL --retry 8 --retry-delay 15 --retry-all-errors --retry-max-time 150 -o "$tmp/ort.jar" "$ORT_URL"; then
       echo "check.sh: could not download $ORT_URL" >&2
       rm -rf "$tmp"
       return 1
