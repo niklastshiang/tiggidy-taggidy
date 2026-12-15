@@ -264,7 +264,9 @@
     <string name="sync_no_models">The lyrics models are not downloaded. Alignment needs them, so only the search for new songs and the lookups run.</string>
     <string name="sync_no_battery">Nothing will be aligned: the battery setting “Unrestricted” is missing.</string>
     <string name="sync_no_lyrics">Synced lyrics are switched off in the bar, so only the search for new songs, their tags and covers runs.</string>
-    <string name="sync_bpm">The BPM is measured only while the phone is charging. Without the charger it is left out.</string>
+    <string name="sync_bpm">BPM and quality are checked only while the phone is charging. Without the charger they are left out.</string>
+    <string name="sync_quality">The quality is checked only while the phone is charging. Without the charger it is left out.</string>
+    <string name="sync_low_battery">At %1$d %% battery or less the app without the charger only looks for new songs. It fetches no lyrics, tags or covers and aligns nothing.</string>
     <string name="sync_running">Songs are being aligned right now. Stop it with Cancel on the progress card or in the notification.</string>
     <string name="sync_start">Start</string>
     <string name="dialog_close">Close</string>

@@ -90,7 +90,11 @@ The search, "By time / A–Z", the bar of letters and the weeks that fold are in
   of existing songs waiting an unattended run would otherwise drain the phone). When it
   stops for the battery, a notice says so and how many songs still wait. The dialog also names
   what is missing for alignment (the battery setting "Unrestricted", the models, lyrics dropped
-  from the bar), so the user knows what "Start" will and will not do (owner, 2026-12-02).
+  from the bar), so the user knows what "Start" will and will not do (owner, 2026-12-02). Since release 7
+  (owner, 2026-12-15) it also says that the quality check, and the BPM when they are on the bar, run only while
+  the phone charges (one line for both, a line for the quality alone when the BPM is off the bar), and, when the
+  charge is at 20 % or under and the phone is not charging (read when the dialog opens), that the app then only
+  looks for new songs and fetches and aligns nothing, instead of the line about where the run stops.
 - **A row:** title (else the file name), artist, a small cover (decision 9), and one mark per item
   of the bar: met, missing, or missing and greyed when no module of this version can fill it yet
   (since release 4: subgenre, mood and quality; since release 5 only quality, `fillable_items`). The row's lyrics state also shows "waiting for alignment", "nothing

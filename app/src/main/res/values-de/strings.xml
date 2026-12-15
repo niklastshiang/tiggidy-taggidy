@@ -264,7 +264,9 @@
     <string name="sync_no_models">Die Songtext-Modelle sind nicht heruntergeladen. Ohne sie geht keine Synchronisierung, nur die Suche nach neuen Songs und nach Songtexten, Tags und Covern läuft.</string>
     <string name="sync_no_battery">Nichts wird synchronisiert: Die Akkueinstellung „Uneingeschränkt“ fehlt.</string>
     <string name="sync_no_lyrics">Synchronisierte Songtexte sind in der Messlatte ausgeschaltet, deshalb läuft nur die Suche nach neuen Songs, ihren Tags und Covern.</string>
-    <string name="sync_bpm">BPM misst die App nur, während das Handy lädt. Ohne Ladegerät bleiben sie aus.</string>
+    <string name="sync_bpm">BPM und Qualität prüft die App nur, während das Handy lädt. Ohne Ladegerät bleiben sie aus.</string>
+    <string name="sync_quality">Die Qualität prüft die App nur, während das Handy lädt. Ohne Ladegerät bleibt sie aus.</string>
+    <string name="sync_low_battery">Bei %1$d %% Akku oder weniger sucht die App ohne Ladegerät nur nach neuen Songs. Songtexte, Tags und Cover holt sie nicht, und synchronisiert wird auch nichts.</string>
     <string name="sync_running">Gerade werden Songs synchronisiert. Mit Abbrechen auf der Fortschrittskarte oder in der Benachrichtigung hörst du auf.</string>
     <string name="sync_start">Starten</string>
     <string name="dialog_close">Schließen</string>

@@ -5,6 +5,8 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.PowerManager
 import android.util.Log
@@ -13,6 +15,8 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.library.appSettingsIntent
+import ng.tshia.tiggidytaggidy.library.batteryPercent
+import ng.tshia.tiggidytaggidy.library.isPluggedIn
 
 /**
  * Whether battery optimisation is off for the app ("Unrestricted"): only then may the job start the
@@ -24,6 +28,20 @@ fun readBatteryExempt(context: Context): Boolean =
         .isIgnoringBatteryOptimizations(
             context.packageName,
         )
+
+/**
+ * Whether a run the owner starts now would stop before it begins: the phone is not charging and the
+ * charge is [isBatteryLow] (the job hands nothing over, the alignment does not start). Read from
+ * the sticky battery status [batteryStatus]; a missing status counts as 0 %, as in the runs.
+ */
+fun isLowWithoutCharger(batteryStatus: Intent?): Boolean =
+    !isPluggedIn(batteryStatus) && isBatteryLow(batteryPercent(batteryStatus))
+
+/** [isLowWithoutCharger] on the real battery status. */
+fun readLowWithoutCharger(context: Context): Boolean =
+    isLowWithoutCharger(
+        context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)),
+    )
 
 /** Tells the owner that songs wait because the battery setting is missing (decision 2a). */
 interface BatteryNotice {

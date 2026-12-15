@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import ng.tshia.tiggidytaggidy.pipeline.readLowWithoutCharger
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.FollowWhile
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
@@ -70,6 +71,7 @@ fun ListRoute(
             onTakeBackLastRun = controller::takeBackLastRun,
             onTop = onTop,
             search = controller.search,
+            lowWithoutCharger = { readLowWithoutCharger(context) },
         )
     }
 }

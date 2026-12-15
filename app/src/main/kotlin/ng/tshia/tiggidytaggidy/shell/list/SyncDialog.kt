@@ -23,12 +23,19 @@ import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
  * costs (how many songs wait, about 12 minutes each, also without the charger), that it stops at 20
  * % battery when the phone is not charging, and Start and Cancel. With no song waiting it says so
  * instead of a count; with the lyrics models missing it says that alignment needs them and only the
- * search and the lookups run; with BPM on the bar, that it is measured only with the charger
- * (SPEC-tempo 7). While an alignment already runs (the progress card is shown) there is nothing to
- * start: it says so and only closes.
+ * search and the lookups run; that the quality check, and with BPM on the bar the BPM, run only
+ * with the charger (SPEC-quality-check, SPEC-tempo 7); [lowWithoutCharger] (the charge is at the
+ * floor or under it and the phone is not charging) says that nothing starts instead of where it
+ * stops. While an alignment already runs (the progress card is shown) there is nothing to start: it
+ * says so and only closes.
  */
 @Composable
-internal fun SyncDialog(state: ListState, onStart: () -> Unit, onDismiss: () -> Unit) {
+internal fun SyncDialog(
+    state: ListState,
+    lowWithoutCharger: Boolean,
+    onStart: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     val running = state.progress != null
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -64,7 +71,16 @@ internal fun SyncDialog(state: ListState, onStart: () -> Unit, onDismiss: () -> 
                         },
                     )
                     Line(stringResource(R.string.sync_cost))
-                    Line(stringResource(R.string.sync_stop, LOW_BATTERY_PERCENT))
+                    // At or under the floor and not charging, nothing starts at all (LibraryRun,
+                    // the
+                    // alignment loop): the line about where the run stops would not be true.
+                    Line(
+                        stringResource(
+                            if (lowWithoutCharger) R.string.sync_low_battery
+                            else R.string.sync_stop,
+                            LOW_BATTERY_PERCENT,
+                        ),
+                    )
                     // The same facts as the notices and `AfterRun`: the unmet steps, the bar.
                     if (state.notices.any { it.step == SetupStep.BATTERY }) {
                         Line(stringResource(R.string.sync_no_battery))
@@ -73,7 +89,12 @@ internal fun SyncDialog(state: ListState, onStart: () -> Unit, onDismiss: () -> 
                         Line(stringResource(R.string.sync_no_models))
                     }
                     if (!state.lyricsWanted) Line(stringResource(R.string.sync_no_lyrics))
-                    if (state.bpmWanted) Line(stringResource(R.string.sync_bpm))
+                    // The quality check has no switch in the bar: it runs only while charging.
+                    Line(
+                        stringResource(
+                            if (state.bpmWanted) R.string.sync_bpm else R.string.sync_quality,
+                        ),
+                    )
                 }
             }
         },

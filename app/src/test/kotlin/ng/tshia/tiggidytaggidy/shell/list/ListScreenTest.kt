@@ -74,6 +74,7 @@ class ListScreenTest {
     }
 
     private var lastRuns = 0
+    private var lowWithoutCharger = false
 
     private fun show(state: ListState, dark: Boolean = false) {
         compose.setContent {
@@ -89,6 +90,7 @@ class ListScreenTest {
                     onCancel = { cancelled++ },
                     onStartSync = { syncs++ },
                     onTakeBackLastRun = { lastRuns++ },
+                    lowWithoutCharger = { lowWithoutCharger },
                 )
             }
         }
@@ -637,10 +639,16 @@ class ListScreenTest {
         compose.onNodeWithText("Schließen").performClick()
     }
 
-    private fun openSync(state: ListState = mainState().copy(progress = null)) {
+    private fun openSync(
+        state: ListState = mainState().copy(progress = null),
+        button: String = "Synchronise now",
+    ) {
         show(state)
-        compose.onNodeWithContentDescription("Synchronise now").performClick()
+        compose.onNodeWithContentDescription(button).performClick()
     }
+
+    private fun openGermanSync(state: ListState = mainState().copy(progress = null)) =
+        openSync(state, "Jetzt synchronisieren")
 
     @Test
     fun theSyncButtonSitsLeftOfSettingsAndOpensTheDialogWithoutStarting() {
@@ -717,19 +725,78 @@ class ListScreenTest {
     }
 
     @Test
-    fun theDialogSaysThatTheBpmNeedsTheCharger() {
+    fun theDialogSaysThatTheBpmAndTheQualityNeedTheCharger() {
         openSync(mainState().copy(progress = null))
         compose
             .onNodeWithText(
-                "The BPM is measured only while the phone is charging. Without the charger it is left out.",
+                "BPM and quality are checked only while the phone is charging. Without the charger they are left out.",
             )
             .assertExists()
     }
 
     @Test
-    fun withTheBpmOffTheBarTheDialogDoesNotNameIt() {
+    fun withTheBpmOffTheBarTheDialogNamesOnlyTheQuality() {
         openSync(mainState().copy(progress = null, bpmWanted = false))
-        compose.onAllNodesWithText("BPM is measured", substring = true).assertCountEquals(0)
+        compose.onAllNodesWithText("BPM and", substring = true).assertCountEquals(0)
+        compose
+            .onNodeWithText(
+                "The quality is checked only while the phone is charging. Without the charger it is left out.",
+            )
+            .assertExists()
+    }
+
+    @Test
+    fun atTheBatteryFloorWithoutPowerTheDialogSaysNothingStartsInsteadOfWhereItStops() {
+        lowWithoutCharger = true
+        openSync(mainState().copy(progress = null))
+        compose
+            .onNodeWithText(
+                "At 20 % battery or less the app without the charger only looks for new songs. It fetches no lyrics, tags or covers and aligns nothing.",
+            )
+            .assertExists()
+        compose
+            .onAllNodesWithText("It stops when the battery", substring = true)
+            .assertCountEquals(0)
+    }
+
+    @Test
+    fun aboveTheBatteryFloorTheDialogSaysWhereTheRunStops() {
+        openSync(mainState().copy(progress = null))
+        compose.onAllNodesWithText("At 20 % battery or less", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
+    fun theGermanDialogSaysWhatNeedsTheChargerAndWhatHappensAtTheFloor() {
+        openGermanSync(mainState().copy(progress = null))
+        compose
+            .onNodeWithText(
+                "BPM und Qualität prüft die App nur, während das Handy lädt. Ohne Ladegerät bleiben sie aus.",
+            )
+            .assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
+    fun theGermanDialogWithTheBpmOffNamesOnlyTheQuality() {
+        openGermanSync(mainState().copy(progress = null, bpmWanted = false))
+        compose
+            .onNodeWithText(
+                "Die Qualität prüft die App nur, während das Handy lädt. Ohne Ladegerät bleibt sie aus.",
+            )
+            .assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
+    fun theGermanDialogAtTheBatteryFloorSaysNothingStarts() {
+        lowWithoutCharger = true
+        openGermanSync(mainState().copy(progress = null))
+        compose
+            .onNodeWithText(
+                "Bei 20 % Akku oder weniger sucht die App ohne Ladegerät nur nach neuen Songs. Songtexte, Tags und Cover holt sie nicht, und synchronisiert wird auch nichts.",
+            )
+            .assertExists()
     }
 
     @Test

@@ -96,12 +96,14 @@ fun ListScreen(
     onToggleNames: () -> Unit = {},
     onNotNowGenreMood: () -> Unit = {},
     onDownloadGenreMood: () -> Unit = {},
+    lowWithoutCharger: () -> Boolean = { false },
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
     var syncing by remember { mutableStateOf(false) }
     if (syncing) {
         SyncDialog(
             state,
+            lowWithoutCharger = remember { lowWithoutCharger() },
             onStart = {
                 syncing = false
                 onStartSync()
