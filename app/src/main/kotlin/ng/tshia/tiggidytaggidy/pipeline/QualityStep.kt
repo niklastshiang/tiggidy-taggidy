@@ -63,22 +63,22 @@ class QualityStep(
     /**
      * A song the job leaves alone: while plugged in and with no verdict for its stamp it is
      * checked, and nothing else is done for it. Unlike a song that is not left alone, one that
-     * cannot be read or whose check throws is settled as "cannot be checked" for this stamp: the
-     * job never reads it for a write, so nothing else would bring it to rest (SPEC-quality-check
-     * 8).
+     * cannot be read, whose check throws or whose check never comes to an end is settled as "cannot
+     * be checked" for this stamp, before the check begins: the job never reads it for a write, so
+     * nothing else would bring it to rest (SPEC-quality-check 8).
      */
     override fun checkOnly(song: Song, stamp: FileStamp, fd: Int) {
         if (!pluggedIn() || memory.recall(song.uri, stamp) != Examined.NotYet) return
+        // Settled before the check begins: should the check kill the process (native code, out of
+        // memory), the next run finds the song settled and does not die again. The verdict replaces
+        // this when the check comes to its end.
+        memory.rememberUnsupported(song.uri, stamp)
         try {
             examine(song, stamp, fd)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.w("TiggidyPipeline", "${song.displayName} could not be checked: $e", e)
-        }
-        // An I/O error leaves a song that is not left alone due; this one is settled.
-        if (memory.recall(song.uri, stamp) == Examined.NotYet) {
-            memory.rememberUnsupported(song.uri, stamp)
         }
     }
 

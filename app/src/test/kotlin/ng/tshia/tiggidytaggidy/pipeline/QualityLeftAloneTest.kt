@@ -24,6 +24,7 @@ import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -218,6 +219,47 @@ class QualityLeftAloneTest {
         assertEquals(Examined.Unsupported, qualityMemory.recall(song.uri, stamp))
         assertEquals(emptyList<android.net.Uri>(), due.songs())
         assertTrue(pipelineMemory.isTakenBack(song.uri, stamp))
+        assertLeftAloneAsBefore()
+    }
+
+    /** Stands for the process dying within the check: nothing after the check's call runs. */
+    private class ProcessDied : Error("the process died")
+
+    @Test
+    fun aCheckThatKillsTheProcessIsNotRunAgainByTheNextStepOverTheSameDatabase() {
+        answer = { throw ProcessDied() }
+        pipelineMemory.remember(song.uri, stamp, Memory.Failed)
+        indexed()
+        // Nothing after the check runs: the error is not caught, as a death is not.
+        assertThrows(ProcessDied::class.java) { runBlocking { pipeline.process(song) } }
+        assertEquals(1, checks)
+        // The song was settled before the check began, so it is not due and nothing waits for it.
+        assertEquals(Examined.Unsupported, qualityMemory.recall(song.uri, stamp))
+        assertEquals(emptyList<android.net.Uri>(), due.songs())
+        // The next run: a new step and new memories over the same database.
+        val againMemory = QualityMemory(db)
+        val againStep =
+            QualityStep(
+                others,
+                { emptyList() },
+                QualityDue(againMemory, { index }),
+                againMemory,
+                { true },
+                check = {
+                    checks++
+                    fake
+                },
+            )
+        val again =
+            Pipeline(
+                library,
+                { _, _, _, _ -> LookupResult.Answer(Found.NotFound) },
+                PipelineMemory(db),
+                extras = againStep,
+            )
+        runBlocking { assertEquals(SinkResult.SKIPPED, again.process(song)) }
+        assertEquals(1, checks)
+        assertEquals(Memory.Failed, pipelineMemory.recall(song.uri, stamp))
         assertLeftAloneAsBefore()
     }
 
