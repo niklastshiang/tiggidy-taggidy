@@ -1,10 +1,6 @@
 <p align="center">
-  <img src="docs/images/icon.svg" width="96" alt="Tiggidy Taggidy's icon: two interlocked T that form a slanted hash sign, violet to coral, on a pale square" />
+  <img src="docs/showcase/banner.png" width="100%" alt="Tiggidy Taggidy. Lyrics synced. Tags done. You did nothing. Beside it six screens of the app: songs with their covers, synced lyrics, the list and the settings." />
 </p>
-
-<h1 align="center">
-  <code>TIGGIDY://TAGGIDY</code>
-</h1>
 
 <p align="center">
   <strong>Every new song, finished by itself: synced lyrics, genre and mood, clean tags and a good cover. On your phone, without a tap.</strong>
@@ -84,7 +80,7 @@ quality is judged from the tags and from the audio, and not changed. What the ap
 
 <p align="center"><sub><b>The list</b>: new songs on top, what each one still lacks &nbsp;·&nbsp; <b>A song</b>: the bar item by item, in the colours of its cover &nbsp;·&nbsp; <b>Settings</b>: your bar, the colours, the models, the undo data</sub></p>
 
-<p align="center"><sub>The songs are by Josh Woodward (<a href="https://www.joshwoodward.com">joshwoodward.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</sub></p>
+<p align="center"><sub>The songs here and in the banner are by Josh Woodward (<a href="https://www.joshwoodward.com">joshwoodward.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</sub></p>
 
 **How it goes**
 

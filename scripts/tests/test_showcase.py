@@ -195,5 +195,95 @@ class LayoutTest(unittest.TestCase):
             self.assertTrue((showcase.SHOTS / panel.shot).is_file(), panel.shot)
 
 
+def overlap(one, other) -> bool:
+    """Whether two boxes (left, top, right, bottom) share any area."""
+    return one[0] < other[2] and other[0] < one[2] and one[1] < other[3] and other[1] < one[3]
+
+
+def box_of(phone) -> tuple[int, int, int, int]:
+    return phone.x, phone.y, phone.x + phone.width, phone.y + phone.height
+
+
+def seen(phone) -> float:
+    """The share of the phone's area that lies inside the banner."""
+    width, height = showcase.BANNER
+    across = min(phone.x + phone.width, width) - max(phone.x, 0)
+    down = min(phone.y + phone.height, height) - max(phone.y, 0)
+    return max(across, 0) * max(down, 0) / (phone.width * phone.height)
+
+
+class BannerTest(unittest.TestCase):
+    phones = showcase.banner_layout()
+
+    def test_no_phone_overlaps_another(self) -> None:
+        for index, one in enumerate(self.phones):
+            for other in self.phones[index + 1 :]:
+                self.assertFalse(overlap(box_of(one), box_of(other)), (one.shot, other.shot))
+
+    def test_no_phone_overlaps_the_text(self) -> None:
+        for phone in self.phones:
+            self.assertFalse(overlap(box_of(phone), showcase.BANNER_TEXT_BOX), phone.shot)
+
+    def test_the_text_box_lies_inside_the_banner(self) -> None:
+        width, height = showcase.BANNER
+        left, top, right, bottom = showcase.BANNER_TEXT_BOX
+        self.assertTrue(0 <= left < right <= width and 0 <= top < bottom <= height)
+
+    def test_one_phone_is_almost_whole(self) -> None:
+        self.assertTrue(any(seen(p) >= 0.85 for p in self.phones))
+
+    def test_the_whole_one_is_a_cover_screen_in_the_middle_column(self) -> None:
+        whole = max(self.phones, key=seen)
+        columns = sorted({p.x for p in self.phones})
+        self.assertEqual(columns[1], whole.x)
+        self.assertIn(whole.shot, ("stickybee.png", "song.png"))
+
+    def test_the_columns_are_staggered(self) -> None:
+        columns = sorted({p.x for p in self.phones})
+        self.assertEqual(3, len(columns))
+        tops = [min(p.y for p in self.phones if p.x == x) for x in columns]
+        self.assertEqual(3, len(set(tops)))
+        for one, next_one in zip(tops, tops[1:]):
+            self.assertGreaterEqual(abs(one - next_one), 100)
+
+    def test_the_phones_of_a_column_are_evenly_spaced_and_upright(self) -> None:
+        for x in {p.x for p in self.phones}:
+            column = sorted((p for p in self.phones if p.x == x), key=lambda p: p.y)
+            gaps = {b.y - (a.y + a.height) for a, b in zip(column, column[1:])}
+            self.assertEqual({showcase.BANNER_GAP}, gaps)
+
+    def test_phones_are_cut_by_the_top_the_bottom_and_the_right_edge(self) -> None:
+        width, height = showcase.BANNER
+        self.assertTrue(any(p.y < 0 for p in self.phones))
+        self.assertTrue(any(p.y + p.height > height for p in self.phones))
+        self.assertTrue(any(p.x + p.width > width for p in self.phones))
+
+    def test_no_phone_is_cut_by_the_left_edge_or_lies_outside_the_picture(self) -> None:
+        for phone in self.phones:
+            self.assertGreaterEqual(phone.x, 0, phone.shot)
+            self.assertGreater(seen(phone), 0.1, phone.shot)
+
+    def test_every_phone_shows_a_screenshot_that_exists_and_none_twice(self) -> None:
+        shots = [p.shot for p in self.phones]
+        self.assertEqual(len(shots), len(set(shots)))
+        for shot in shots:
+            self.assertTrue((showcase.SHOTS / shot).is_file(), shot)
+
+    def test_the_two_screens_of_one_song_stand_in_different_columns(self) -> None:
+        column = {p.shot: p.x for p in self.phones}
+        self.assertNotEqual(column["lyrics.png"], column["everything.png"])
+
+    def test_the_line_is_the_owners_words_one_sentence_to_a_line(self) -> None:
+        for line in showcase.BANNER_LINES:
+            self.assertTrue(line.endswith("."), line)
+        self.assertEqual(
+            "Lyrics synced. Tags done. You did nothing.", " ".join(showcase.BANNER_LINES)
+        )
+
+    def test_the_banner_is_between_sixteen_to_nine_and_two_to_one(self) -> None:
+        width, height = showcase.BANNER
+        self.assertTrue(16 / 9 <= width / height <= 2)
+
+
 if __name__ == "__main__":
     unittest.main()

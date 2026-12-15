@@ -428,6 +428,94 @@ def overview(panels: list):
     return sheet.resize((width // 2, sheet.height // 2))
 
 
+BANNER = (2400, 1260)
+BANNER_CORNER = 64
+BANNER_PHONE = 440
+BANNER_GAP = 60
+BANNER_FIRST_COLUMN = 1020
+BANNER_TEXT_BOX = (120, 0, 840, BANNER[1])
+# The owner's line (2026-12-15), one sentence to a line: a break never falls inside a sentence.
+BANNER_LINES = ("Lyrics synced. Tags done.", "You did nothing.")
+TEXT_GREY = "#3B3752"
+SHOT_SHAPE = (1080, 2400)
+
+
+class Placed(NamedTuple):
+    """A phone of the banner: its screenshot and its box (it may reach beyond the picture)."""
+
+    shot: str
+    x: int
+    y: int
+    width: int
+    height: int
+
+
+def banner_layout() -> list[Placed]:
+    """The banner's phones: three upright columns right of the text, staggered in height. The
+    left one is cut by the top and the bottom, the middle one shows one phone whole with the next
+    peeking in from below, the right one is cut by the top, the bottom and the right edge. The
+    colours alternate, and the two screens of the same song (lyrics, everything) stand far apart."""
+    width = BANNER_PHONE
+    height = phone_size(width, SHOT_SHAPE)[1]
+    pitch = height + BANNER_GAP
+    columns = [
+        (-340, ["lyrics.png", "settings.png"]),
+        (70, ["stickybee.png", "song.png"]),
+        (-560, ["list.png", "everything.png"]),
+    ]
+    phones = []
+    for index, (top, shots) in enumerate(columns):
+        x = BANNER_FIRST_COLUMN + index * (width + BANNER_GAP)
+        for row, shot in enumerate(shots):
+            phones.append(Placed(shot, x, top + row * pitch, width, height))
+    return phones
+
+
+def render_banner():
+    """The banner: icon, name and line on the left, the phones of `banner_layout` on the right,
+    on a white ground with round corners (transparent outside them)."""
+    from PIL import Image, ImageDraw
+
+    width, height = BANNER
+    image = Image.new("RGB", BANNER, GROUND)
+    draw = ImageDraw.Draw(image)
+    box_left, _, box_right, _ = BANNER_TEXT_BOX
+    room = box_right - box_left
+    name = _font(108, 800)
+    name_lines = wrap("Tiggidy Taggidy", room, lambda t: draw.textlength(t, font=name))
+    line = _font(50, 500)
+    tag_lines = list(BANNER_LINES)
+    icon_size, gap_icon, gap_line = 170, 50, 36
+    name_step, line_step = round(name.size * 1.12), round(line.size * 1.35)
+    block = (
+        icon_size + gap_icon + name_step * len(name_lines) + gap_line + line_step * len(tag_lines)
+    )
+    y = (height - block) // 2
+    icon = _icon(icon_size)
+    image.paste(icon, (box_left, y), icon)
+    y += icon_size + gap_icon
+    for text in name_lines:
+        draw.text((box_left - 6, y), text, font=name, fill=VIOLET)
+        y += name_step
+    y += gap_line
+    for text in tag_lines:
+        draw.text((box_left, y), text, font=line, fill=TEXT_GREY)
+        y += line_step
+    widest = max(draw.textlength(t, font=font) for font, ts in ((name, name_lines), (line, tag_lines)) for t in ts)
+    if widest > room or y > height - 40:
+        raise ValueError("the banner's text does not fit its box")
+    for phone in banner_layout():
+        layer, pad = _shadowed(_phone(Image.open(SHOTS / phone.shot), phone.width), 40, 30)
+        image.paste(layer, (phone.x - pad, phone.y - pad), layer)
+    banner = image.convert("RGBA")
+    mask = Image.new("L", (width * 2, height * 2), 0)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        (0, 0, width * 2 - 1, height * 2 - 1), BANNER_CORNER * 2, fill=255
+    )
+    banner.putalpha(mask.resize(BANNER, Image.LANCZOS))
+    return banner
+
+
 def main() -> int:
     if not FONT.exists():
         print(f"showcase.py: {FONT} is missing; run it in the toolbox container", file=sys.stderr)
@@ -437,7 +525,10 @@ def main() -> int:
     for index, image in enumerate(panels, start=1):
         image.save(OUT / f"{index}.png", optimize=True)
     overview(panels).save(OUT / "showcase.png", optimize=True)
-    print(f"showcase.py: {len(panels)} panels and showcase.png in {OUT.relative_to(ROOT)}")
+    render_banner().save(OUT / "banner.png", optimize=True)
+    print(
+        f"showcase.py: {len(panels)} panels, showcase.png and banner.png in {OUT.relative_to(ROOT)}"
+    )
     return 0
 
 
