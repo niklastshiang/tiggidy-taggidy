@@ -421,6 +421,31 @@ class UndoStore(
     fun stampAfter(id: Long, stamp: FileStamp) = steps.setAfter(id, stamp)
 
     /**
+     * Whether the step of the write that took [uri]'s file from the checksum [before] to [after] is
+     * completely kept: its row is there and so is its part. An older step of the song has other
+     * checksums and does not count. The part is stored before the row, so a row that is there means
+     * the part was stored whole; a part without a row is not a kept step.
+     */
+    fun keeps(uri: Uri, before: String, after: String): Boolean =
+        synchronized(LOCK) {
+            steps.all().any {
+                it.uri == uri &&
+                    it.shaBefore == before &&
+                    it.shaAfter == after &&
+                    (it.part == null || parts.file(it.part).isFile)
+            }
+        }
+
+    /**
+     * Whether a settling row that leads [uri]'s file from [before] to [after] is an undo's: a step
+     * of the song leads from [after] to [before] (the same test as `settledFollow`). A write that
+     * undoes an older write by chance reads the same; it is then taken for an undo, which is left
+     * alone.
+     */
+    fun isUndo(uri: Uri, before: String, after: String): Boolean =
+        steps.all().any { it.uri == uri && it.shaAfter == before && it.shaBefore == after }
+
+    /**
      * What makes steps go without the owner (SPEC-undo, 7): the steps of songs the media index no
      * longer shows (only while the app can see its songs), a step whose part is missing, a part
      * without a step. A part that is being stored holds [LOCK] with its row, so none of those is

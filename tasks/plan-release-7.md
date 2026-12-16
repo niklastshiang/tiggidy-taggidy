@@ -76,7 +76,7 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
   copy goes after the check passed, and when the follow cannot be done at once a small `following` row stays until it has happened, never
   writing to the file; `store()` is one transaction that never replaces a newer stamp's row. `WriteFollowTest`, `SuggestionStoreRaceTest`,
   spec text in SPEC-suggestions ("Review of phase 2, races") and SPEC-library.
-- C (repair at start after a switch to manual, a really interrupted write in each state, spec text): not started (brief in the session scratchpad only).
+- C (repair at start after a switch to manual, a really interrupted write in each state, spec text): done 2026-12-16. The repair reads the file first and asks for write access only for a copy that goes back; a late media index keeps a small `following` row; owner's decision of 2026-12-16: an edit whose undo step was not kept whole is put back at the next start, in both modes. `RepairAtStartInManualModeTest`, spec text in SPEC-suggestions ("Release 7, the repair at start"), SPEC-library and SPEC-undo.
 - B (`ManualModeWritesNothingTest` over M4A, Ogg Vorbis and Opus as well, seen red with the gate open): not started.
 - Three proofs that tests can fail (quality check beginnings, noes kept in `onGone`, `Declined.nameSaid`): not done.
 

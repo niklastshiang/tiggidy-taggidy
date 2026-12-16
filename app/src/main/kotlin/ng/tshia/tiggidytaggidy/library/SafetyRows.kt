@@ -64,7 +64,7 @@ class SafetyRows(
      * Any other pending row of [uri] goes in the same transaction: at most one per song (the stamp
      * of a second one is the first one's, see [WriteGuard.settlePending]).
      */
-    fun pend(id: Long, uri: Uri, sha: String) {
+    fun pend(id: Long, uri: Uri, sha: String, keepBefore: Boolean = false) {
         db.writableDatabase.transaction {
             delete(
                 TABLE,
@@ -74,7 +74,8 @@ class SafetyRows(
             val row = ContentValues()
             row.put("state", FOLLOWING)
             row.put("copy", "")
-            row.putNull("sha_before")
+            // An undo's settling needs the row's "before" to know that the row is of an undo.
+            if (!keepBefore) row.putNull("sha_before")
             row.put("sha_after", sha)
             update(TABLE, row, "id = ?", arrayOf(id.toString()))
         }

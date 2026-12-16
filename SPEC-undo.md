@@ -17,7 +17,7 @@ write and the check after it (SPEC-library); the scope rules; the bar.
 ### `library`: a step per write
 
 1. **What is kept.** A write that passed its check (SPEC-library, "A copy before every write, a
-   check after it") leaves a *step* before its copy goes. The copy is the file before, the song
+   check after it") leaves a *step* before its copy goes. A write whose step was not kept whole is put back at the next start (owner, 2026-12-16; SPEC-library, "A row found when the app or the job starts"); an interrupted undo is not (its rule stays). The copy is the file before, the song
    is the file after. The step holds:
    - the bytes of the file before that lie between the common start and the common end of the
      two files (the *part*), as a file in `filesDir/undo/`;

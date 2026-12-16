@@ -363,8 +363,11 @@ behind; and `store` checked the stamp and put the rows in separate steps.
   row of the current stamp never loses to a plan of another. A row of an older stamp for the same song and item is replaced by the plan of
   the current one (it was inert). Pictures of replaced rows are removed after the commit. `GatedLibrary` answers `CHANGED` (and drops the
   caller's stamp's rows) or `GONE` for a plan that was not stored for that reason. **A read that fails** with anything but "gone"
-  (`IllegalStateException` from `openForReading`, or `FileNotFoundException`) is not taken for a missing file: the song gets `NO_ROOM` and
-  stays for a later run (it used to read as `GONE`, which the caller counts as done).
+  is not taken for a missing file: the song gets `NO_ROOM` and stays for a later run (it used to read as `GONE`, which the caller counts as
+  done). Gone is exactly: `MediaLibrary.openForReading`'s `IllegalStateException` (the index shows no row), or a `FileNotFoundException`.
+  `MediaStoreFiles.openRead` told a provider that gave no descriptor with the same `IllegalStateException`, so a file that could only not be
+  opened for now read as gone (2026-12-16); it is now an `IOException`. The only caller that tells the two apart is `GatedLibrary.storeOne`;
+  every other caller of `openForReading` or `openRead` catches `Exception` and treats both as "cannot open now".
 - **Tests (no sleeping; latches and fakes).** `WriteFollowTest` (library): the follow runs while the song is held and its safety row is
   still there; a second writer meanwhile gets `NO_ROOM`, an undo `BUSY`, the stale caller after it `CHANGED` and the moved rows stay; the
   state a death leaves is settled by a new start, and again idempotently; a follow that threw (an exception, an error), a descriptor that
@@ -402,3 +405,74 @@ album again. A plan kept as suggestions had lost all three, so a later "Accept" 
 - **Main test (`SelfWritesTest`).** A result with a cover, `replaced` and two album songs, and one with a stand-in, go through the gate
   in the automatic mode (what the fake library gets carries the notes) and in the manual mode (read back with `plannedOf`); the notes
   and the rebuilt `ExtrasFound.Write` agree. `PipelineExtrasTest` holds that the job's result carries them.
+
+### Release 7, the repair at start (2026-12-16)
+
+The repair is `WriteGuard.restoreInterrupted` (and `restoreOne`, `settleFollowing`), run at the start of the app, the job and the alignment
+service and before an undo. A write of the automatic mode, an owner's write or an undo can be interrupted (process killed, battery empty),
+and the owner can switch to manual before the next start. Nothing in the repair asks the mode, and nothing may: the promise of the manual
+mode is that the app by itself changes no byte of a song, and the repair is not the app's own find but the end of a write that had begun.
+
+**The rule (owner, 2026-12-16).**
+
+1. **Finishing is allowed in the manual mode, adding is not.** The repair puts the song back as it was (a copy over a damaged file) or leaves
+   a good write alone (the app's own with its undo step kept, or someone's later one). A write whose undo step was not kept whole is put back too (owner, 2026-12-16): without the step the owner could not take it back. It never adds a find of the app: it starts no write, never makes the
+   interrupted edit again, never turns it into a suggestion. The edit is found again by a later run, which in the manual mode stores it as
+   a suggestion (7 below).
+2. **Write access only for a copy that goes back.** The file is read through a descriptor for reading and judged (the checksums, then the
+   decoding, SPEC-library, "A row found when the app or the job starts"). Only a file judged damaged is asked for write access and opened
+   for writing, and it is judged again on that descriptor. A whole file (the app's own write with its step kept, or as before the write, or someone's later one) gets
+   no request, no open for writing and no wait for the media index; its row and copy go, also while no grant is there. The app's own edit without its whole step is judged damaged in this sense. A damaged file
+   without a grant stays damaged, with its row and copy, for the next start; nothing else is made of it.
+3. **The new stamp of a restored file is the app's own doing.** A file that went back, or a good write left alone, shows a stamp that is
+   not the row's: the settling tells `settled(row, stamp now)`; when the media index still shows the row's stamp, nothing is waited for: the copy goes and the small `following` row (checksum of the file now, an undo's row keeps its "before") stays until a later settling sees the new stamp. It tells `settled`, which keeps the stamp for the queue (not a change from outside, the song is
+   not queued again), moves the memories of the song and its suggestion rows to it (`extrasFollow`, or `undoFollow` when the row is of an
+   undo). A file that is not the app's (another program changed it and it is whole) is not told: the song is new to the app, and the rows
+   of the old stamp stay inert (rule 13 of this spec).
+4. **What stays as it was:** the noes (not tied to a stamp), the undo steps (a repaired write has none unless its check had passed; an
+   interrupted undo keeps its step, and the owner's next tap books it: `restore` finds the file as it was and only books), the `.lrc`
+   (the repair never creates, changes or deletes one), the suggestions (they move to the new stamp, none is made or dropped).
+5. **A small `following` row** is settled by reading only (SPEC-suggestions, "Review of phase 2, races"): never a write, in any mode.
+6. **A stray built file of an undo** (the file before, half built, no row yet) is a copy without a row and is deleted; the song is untouched.
+7. **After the repair in the manual mode** the gate still stores plans as suggestions and opens nothing for writing.
+
+**The states** (a process dies in each; the next start is a new set of objects over the same database and files, the mode is manual; the
+test builds each state with the real write path up to that point, over a real FLAC and a real MP3, `RepairAtStartInManualModeTest`):
+
+| State at the death | The file after the repair | Write access asked | Row, copy | Undo step | Stamp / memories / suggestions |
+|---|---|---|---|---|---|
+| Before the edit began (row and copy, file untouched) | as before | no | go | none | stamp unchanged: nothing to tell |
+| In the middle of the edit (file cut short, or new start and old end) | as before (copy over it) | yes, once | go | none | told: the queue keeps the new stamp, rows follow |
+| After the edit, before the check | **as before** (owner, 2026-12-16: no step, so the copy goes back) | yes, once | go | none | told, rows follow |
+| After the check, before the undo step is kept (a part without its row is swept) | as before, as above | yes, once | go | none | told, rows follow |
+| A later write died after its edit, an older step of the song is kept | as before that write (the older step does not count) | yes, once | go | the older one stays | told, rows follow |
+| The edit is in the file, another program changed it since and it is whole | theirs, left alone | no | go | none | not told |
+| The edit without its step, the copy is not whole | as edited, left alone | no | go | none | told, rows follow |
+| The edit without its step, no grant | as edited, untouched | asked for, refused | stay for the next start | none | nothing made |
+| The same states, the media index still shows the old stamp | as above | as above | the copy goes, one small `following` row stays | as above | told by the next start that sees the new stamp; an undo's row (also after its copy went back in this settling) keeps its "before" in the small row, so that the undo's follow runs |
+| After the check, before the stamp is known | as edited | no | go | one, kept | told, rows follow |
+| After the stamp, before the follow | as edited | no | go | one, with its stamp | told from the row's stamp, rows follow |
+| A small `following` row waits | as edited | no | the small row goes | one | told when the stamp differs and the checksum is the row's |
+| During the copy-back, the file emptied or half written | as before (the copy goes over it again) | yes, once | go | none | told, rows follow |
+| During the copy-back, all written, row still there | as before, left alone | no | go | none | told, rows follow |
+| An undo, its file before half built, no row yet | as the app wrote it | no | the stray file goes | stays | none |
+| An undo, row and copy made, file untouched | as the app wrote it (the undo is not finished by the start) | no | go | stays | none |
+| An undo, during the copy-back (emptied, half) | as before the write (the undo's file before goes over it) | yes, once | go | stays; the owner's next tap books it | told as an undo (`undoFollow`) |
+| An undo, all written, row still there | as before the write, left alone | no | go | stays; the next tap books it | told as an undo |
+| Another program changed the file after the death, and it is whole | theirs, left alone | no | go | none | not told; rows stay inert at the old stamp |
+| A damaged file, no grant | damaged, untouched | asked for, refused | stay for the next start | none | nothing made |
+
+**An undo's row is never an unkept edit.** The row of an undo leads from the edit to the file before (its "before" is the edit, its "after" is
+the original), and its copy is the original. `unkept` leaves it alone when a step of the song leads the other way, and also when the copy's
+checksum is not the row's "before" (an edit's copy is), so an undo whose step is gone is not reversed either.
+
+**A narrow case that remains.** "Delete undo data" (`UndoStore.clear`, from the settings) does not settle unfinished writes first. The app
+settles them at its start, before the owner can reach the settings, so the case needs a start that could not settle (no read permission, or
+no write grant for a damaged file) followed by "Delete undo data" before the next start. A write whose step was kept then reads as unkept at
+the next settling and is put back: the song is as before the write, reverted and not lost, and a later run finds the same edit again.
+
+**Tests** (`RepairAtStartInManualModeTest`; no sleeping, the states are built by the real calls and stopped): every row of the table above in
+both formats, asserting the bytes of the file, the number of requests for write access and of opens for writing, that no `.lrc` was
+touched, that no row, copy or pending row is left, the undo steps, that the suggestions are the same and at the stamp now, that the no
+stands, that the stamp is kept; a second start changes nothing; a whole file needs no grant and no wait; a damaged one without a grant is
+left and put back at a later start; and after the repair the manual gate stores the edit as a suggestion and opens nothing for writing.

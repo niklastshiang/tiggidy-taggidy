@@ -185,7 +185,58 @@ class MediaStoreFilesTest {
     @Test
     fun openReadFailsWhenTheProviderGivesNoDescriptor() {
         provider.openReturnsNull = true
-        assertThrows(IllegalStateException::class.java) { files.openRead(uri) }
+        // Not what a song that is gone looks like (`MediaLibrary.openForReading` throws an
+        // IllegalStateException for that, the provider a FileNotFoundException): the file may only
+        // be unavailable for now.
+        val failure = assertThrows(java.io.IOException::class.java) { files.openRead(uri) }
+        assertFalse(failure is java.io.FileNotFoundException)
+    }
+
+    @Test
+    fun aSongThatCannotBeOpenedForNowIsLeftForALaterRunAndOnlyAGoneOneIsGone() {
+        val db = QueueDatabase(context, null)
+        val dir = folder.newFolder("suggestions")
+        val song = Song(uri, "Music/", "a.mp3", "audio/mpeg", 1, 5)
+        val guard =
+            WriteGuard(
+                SafetyCopies(File(folder.root, "safety")) { Long.MAX_VALUE },
+                SafetyRows(db),
+                ::inspectWithCore,
+            )
+        val gate =
+            ng.tshia.tiggidytaggidy.pipeline.GatedLibrary(
+                MediaLibrary(files, { _, _ -> }, guard, settle = {}, pause = {}),
+                { WriteMode.MANUAL },
+                ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans(
+                    Suggestions(db, dir),
+                    Declined(db),
+                ) {
+                    null
+                },
+            )
+        val plan = {
+            SongResult(
+                song,
+                FileStamp(11, 22, 33),
+                { error("no edit runs in the manual mode") },
+                basic = ng.tshia.tiggidytaggidy.core.BasicTags(null, null, "Album", 1999u, null),
+            )
+        }
+        try {
+            // The index shows the song, the provider gives no descriptor for now.
+            provider.row = arrayOf(11L, 22L, 33L)
+            provider.openReturnsNull = true
+            val busy = kotlinx.coroutines.runBlocking { gate.write(listOf(plan())) }
+            assertEquals(WriteResult.NO_ROOM, busy.outcome.results.getValue(uri))
+            assertEquals(emptySet<Uri>(), busy.stored)
+
+            // The index does not show the song: it is gone.
+            provider.row = null
+            val gone = kotlinx.coroutines.runBlocking { gate.write(listOf(plan())) }
+            assertEquals(WriteResult.GONE, gone.outcome.results.getValue(uri))
+        } finally {
+            db.close()
+        }
     }
 
     private val placement = LrcPlacement("Music/Album/", "song.lrc", false)

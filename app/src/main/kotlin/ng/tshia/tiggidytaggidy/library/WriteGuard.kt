@@ -563,6 +563,29 @@ class WriteGuard(
             copies.delete(row.copy)
             return
         }
+        // Read first (SPEC-suggestions, "the repair at start"): only a file that a copy has to go
+        // over is asked for write access. A good file, the app's own write or someone's later
+        // one, needs none, so the repair writes nothing and asks for nothing when it has nothing
+        // to put back, whatever the mode is by now.
+        val seen =
+            try {
+                files.openRead(row.uri).use { verdictOf(row, it) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "${row.uri} cannot be read to judge the unfinished write: $e")
+                return
+            }
+        if (seen != Verdict.DAMAGED && seen != Verdict.UNKEPT) {
+            if (seen == Verdict.EDITED || seen == Verdict.AS_BEFORE) {
+                Log.w(TAG, "${row.uri}: the file is whole, the copy is not written back")
+                tellSettled(row, files, null, pause, wrote = false, edited = seen == Verdict.EDITED)
+            } else {
+                Log.w(TAG, "${row.uri}: the file was changed since and is whole, it stays")
+                end(row)
+            }
+            return
+        }
         val descriptor =
             try {
                 files.requestWriteAccess(listOf(row.uri))
@@ -582,62 +605,179 @@ class WriteGuard(
             return
         }
         val atOpen = files.stamp(row.uri)
-        var ours = true
+        // Judged again on the descriptor for writing: the file may have changed since it was read.
+        var left: Verdict? = null
         val back = descriptor.use {
-            if (isOurs(row, it)) {
-                Log.w(TAG, "${row.uri}: the file is whole, the copy is not written back")
-                true
-            } else if (isWhole(row, it)) {
-                Log.w(TAG, "${row.uri}: the file was changed since and is whole, it stays")
-                ours = false
-                true
-            } else {
+            val verdict = verdictOf(row, it)
+            if (verdict == Verdict.DAMAGED || verdict == Verdict.UNKEPT) {
                 copies.copyBack(row.copy, it).also { back ->
                     if (back) Log.w(TAG, "${row.uri}: an unfinished write was undone")
                 }
+            } else {
+                Log.w(TAG, "${row.uri}: the file is whole, the copy is not written back")
+                left = verdict
+                true
             }
         }
         if (back) {
-            if (ours) tellSettled(row, files, atOpen, pause)
-            rows.delete(row.id)
-            copies.delete(row.copy)
+            when (left) {
+                null -> tellSettled(row, files, atOpen, pause, wrote = true)
+                Verdict.WHOLE -> end(row)
+                else ->
+                    tellSettled(
+                        row,
+                        files,
+                        null,
+                        pause,
+                        wrote = false,
+                        edited = left == Verdict.EDITED,
+                    )
+            }
         } else {
             Log.w(TAG, "${row.uri}: the copy could not be written back, it stays")
         }
     }
 
+    private fun end(row: SafetyRow) {
+        rows.delete(row.id)
+        copies.delete(row.copy)
+    }
+
     /**
-     * The file has the stamp the dead write or this settling gave it: the app's own doing. Read
-     * after the descriptor is closed; the media index may need a moment, as after a write.
+     * The file is known good: it has the checksum the row records ([edited]: the one after the
+     * write; else the one before), or the copy went back in this settling ([wrote]). Its stamp is
+     * the app's own doing and is told, read after the descriptor is closed; with [wrote] the media
+     * index may need a moment, as after a write. When the index still shows the row's stamp for a
+     * file that is not as it was (the edit, or a copy that went back), the follow is not lost and
+     * not waited for: the copy goes and the small row of a pending follow stays, which a later
+     * settling follows ([settleFollowing]); an undo's row keeps its "before", which tells the
+     * settling that it is an undo's. A file that is as before the write has nothing to follow.
      */
     private suspend fun tellSettled(
         row: SafetyRow,
         files: MediaFiles,
         atOpen: FileStamp?,
         pause: suspend (Long) -> Unit,
+        wrote: Boolean,
+        edited: Boolean = false,
     ) {
         var now = files.stamp(row.uri)
         for (attempt in 1 until STAMP_TRIES) {
-            if (now != atOpen) break
+            if (!wrote || now != atOpen) break
             pause(STAMP_RETRY_MS)
             now = files.stamp(row.uri)
         }
-        if (now != null && now != row.stamp) settled(row, now)
+        if (now != null && now != row.stamp) {
+            settled(row, now)
+        } else if (now != null && (edited || wrote)) {
+            val back = if (edited) row.shaAfter?.let { it to true } else putBack(row, files)
+            if (back != null) {
+                rows.pend(row.id, row.uri, back.first, keepBefore = back.second)
+                copies.delete(row.copy)
+                return
+            }
+        }
+        end(row)
     }
 
-    /** Whether the file is byte for byte the one before or after the write of [row]. */
-    private fun isOurs(row: SafetyRow, descriptor: ParcelFileDescriptor): Boolean {
+    /**
+     * The checksum of the file after a copy went back, when it is the copy's (a write's copy is the
+     * row's "before", an undo's is its "after"), and whether the row is an undo's, which keeps its
+     * "before" in the small row. Null when it cannot be vouched for.
+     */
+    private fun putBack(row: SafetyRow, files: MediaFiles): Pair<String, Boolean>? =
+        try {
+            val copy = copyChecksum(row)
+            val file = files.openRead(row.uri).use { sha256(channelOf(it)) }
+            if (copy != null && file == copy && (copy == row.shaBefore || copy == row.shaAfter)) {
+                file to (copy == row.shaAfter && copy != row.shaBefore)
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "${row.uri}: the file cannot be read after the copy went back: $e")
+            null
+        }
+
+    /** The SHA-256 of the row's copy; null when it is missing or cannot be read. */
+    private fun copyChecksum(row: SafetyRow): String? =
+        try {
+            if (copies.exists(row.copy)) {
+                FileInputStream(copies.file(row.copy)).channel.use { sha256(it) }
+            } else {
+                null
+            }
+        } catch (e: IOException) {
+            null
+        }
+
+    /** What a settling finds in the file of an unfinished write. */
+    private enum class Verdict {
+        /**
+         * Byte for byte the one after the write of the row: the app's edit, or an undo's result.
+         */
+        EDITED,
+
+        /**
+         * The edit, but the undo step of the write was not kept whole and the copy is: the copy
+         * goes back (owner, 2026-12-16).
+         */
+        UNKEPT,
+
+        /** Byte for byte the one before the write: the edit never began, or was put back. */
+        AS_BEFORE,
+
+        /** Another file than the app's, but whole: someone changed it since. */
+        WHOLE,
+
+        /** None of these: the copy goes over it. */
+        DAMAGED,
+    }
+
+    /**
+     * Whether [row] is a write whose edit is in the file and whose undo step was not kept whole
+     * (owner, 2026-12-16): the write is then put back, because the owner could not take it back.
+     * Only with an undo store (without one no step is kept by design), never for an undo's row, and
+     * only when the copy is whole (its checksum is the row's "before").
+     */
+    private fun unkept(row: SafetyRow): Boolean {
+        val store = undo ?: return false
+        val before = row.shaBefore ?: return false
+        val after = row.shaAfter ?: return false
+        if (
+            before == after ||
+                store.isUndo(row.uri, before, after) ||
+                store.keeps(row.uri, before, after)
+        ) {
+            return false
+        }
+        // An undo's copy is the file it leads to, the row's "after": its row is never put back,
+        // also
+        // when its step is gone (an edit's copy is the row's "before").
+        val copy = copyChecksum(row)
+        val whole = copy == before
+        if (!whole) Log.w(TAG, "${row.uri}: the copy is not whole, the edit stays")
+        return whole
+    }
+
+    private fun verdictOf(row: SafetyRow, descriptor: ParcelFileDescriptor): Verdict {
         val now = runCatching { sha256(channelOf(descriptor)) }.getOrNull()
-        return now != null && (now == row.shaBefore || now == row.shaAfter)
+        return when {
+            now != null && now == row.shaAfter ->
+                if (unkept(row)) Verdict.UNKEPT else Verdict.EDITED
+            now != null && now == row.shaBefore -> Verdict.AS_BEFORE
+            isWhole(row, descriptor) -> Verdict.WHOLE
+            else -> Verdict.DAMAGED
+        }
     }
 
     /**
      * Whether the file behind [descriptor] is whole, so that it is left as it is (SPEC-library,
      * review of release 2, finding 1): a file that is byte for byte the one before or after the
-     * write of [row] is whole ([isOurs], asked first). Any other must open with the core and decode
-     * to its end ([judge]): complete, it is whole (someone changed it since); incomplete, it is not
-     * (a write that died while the file was written again leaves its start, which opens with the
-     * length of the whole song). When decoding cannot tell (Opus, or a header that claims no
+     * write of [row] is whole ([verdictOf] asks first). Any other must open with the core and
+     * decode to its end ([judge]): complete, it is whole (someone changed it since); incomplete, it
+     * is not (a write that died while the file was written again leaves its start, which opens with
+     * the length of the whole song). When decoding cannot tell (Opus, or a header that claims no
      * length), the audio facts of the copy decide ([sameAudio]): for those a file cut short reads
      * shorter. When the copy itself cannot be read then, a file that opens is whole all the same:
      * it is not overwritten by a copy that cannot be vouched for; a file that does not open gets

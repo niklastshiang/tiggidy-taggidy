@@ -186,7 +186,10 @@ interface MediaFiles {
      */
     fun canSee(): Boolean
 
-    /** Opens [uri] read-only. */
+    /**
+     * Opens [uri] read-only. Throws [IOException] when it cannot be opened for now (never an
+     * [IllegalStateException]: that is [MediaLibrary.openForReading]'s word for a gone song).
+     */
     fun openRead(uri: Uri): ParcelFileDescriptor
 
     /** Asks for write access to [uris] in one request. */
@@ -550,8 +553,15 @@ class MediaStoreFiles(private val context: Context) : MediaFiles {
         context.checkSelfPermission(Requirement.READ_MEDIA_AUDIO.permission) ==
             PackageManager.PERMISSION_GRANTED
 
+    /**
+     * Opens [uri] read-only. A provider that gives no descriptor is an [IOException]: the file may
+     * only be unavailable for now. It is not the [IllegalStateException] of
+     * [MediaLibrary.openForReading], which says that the song is gone, so that a caller telling a
+     * gone song from one that cannot be read now (`GatedLibrary`) does not take the one for the
+     * other.
+     */
     override fun openRead(uri: Uri): ParcelFileDescriptor =
-        checkNotNull(resolver.openFileDescriptor(uri, "r")) { "cannot open: $uri" }
+        resolver.openFileDescriptor(uri, "r") ?: throw IOException("cannot open: $uri")
 
     override fun requestWriteAccess(uris: List<Uri>) {
         val request = MediaStore.createWriteRequest(resolver, uris)

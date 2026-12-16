@@ -216,14 +216,26 @@ finding 1).
     back, another app, the user; only the last two make the song new again.
   - A row found when the app or the job starts means a write did not end. The file is read
     first, and only a whole file is left as it is (only row and copy go); any other gets the
-    copy written back over it. Whole is (owner, 2026-12-05, "checksum and decoding"; review of
+    copy written back over it. The file is first read through a descriptor for
+    reading. Write access is asked for, and the file opened for writing, only for a file that
+    gets the copy (judged again on that descriptor). A whole file needs none, so its row goes
+    even while no grant is there. A settling that put nothing back does not wait for the index
+    (SPEC-suggestions, "Release 7, the repair at start"). Whole is (owner, 2026-12-05, "checksum and decoding"; review of
     release 2, finding 1: `lofty` writes a FLAC whose new metadata does not fit its padding again
     from the start, and an undo empties the song and streams the file before into it; a process
     that died in between left the start of the file, which opens with the STREAMINFO of the whole
     song, so its audio facts equalled the copy's, the fragment was kept and the only whole copy
     deleted):
     - a file whose SHA-256 is the row's "before" or "after": the write never began or went
-      through;
+      through. Went through, but its undo step was not kept whole (no step of the song leads from
+      the row's "before" to its "after", with its part; an older step does not count): the copy
+      goes back, so the song is as before the write and a later run finds the same thing again
+      (owner, 2026-12-16; before, the edit stayed without a step and could not be taken back).
+      This holds for the app's and the owner's writes in both modes, and only for a file that is
+      exactly the edit, with a copy whole by the row's "before" checksum, and not for an
+      undo's row (a step leads from the row's "after" to its "before"), nor when no undo store
+      is given (no step is kept then by design). Without write access row and copy stay, as for a
+      damaged file;
     - otherwise a file that opens with `tags` and whose audio decodes to its end with as many
       frames as its header claims (the core's `audio_completeness`, SPEC-audio): someone
       changed the file since, while the app was not running;
