@@ -417,7 +417,7 @@ class Pipeline(
                         names = names,
                         genres = found?.genres,
                         moods = found?.moods,
-                        sources = sourcesOf(lines != null, found, names),
+                        sources = sourcesOf(lines != null, lyrics.checkable, found, names),
                         coverNotes =
                             found
                                 ?.takeIf { it.cover != null }
@@ -490,10 +490,13 @@ class Pipeline(
     /** Where each item of the write comes from, for the suggestion kept in its place. */
     private fun sourcesOf(
         lyrics: Boolean,
+        checkable: Boolean,
         found: ExtrasFound.Write?,
         names: NewNames?,
     ): Map<SuggestionItem, String> = buildMap {
-        if (lyrics) put(SuggestionItem.LYRICS, "lrclib")
+        // The instrumental marker is the app's own text, not LRCLIB's: "Accept" never queues it for
+        // the check of LRCLIB's lyrics (the same decision as [LyricsPart.checkable]).
+        if (lyrics) put(SuggestionItem.LYRICS, if (checkable) "lrclib" else "instrumental")
         if (names != null) {
             put(SuggestionItem.NAME, "cleaning")
         } else if (found?.basic?.title != null || found?.basic?.artist != null) {

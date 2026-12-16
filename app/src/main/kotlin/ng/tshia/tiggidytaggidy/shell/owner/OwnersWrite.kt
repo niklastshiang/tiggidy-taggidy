@@ -52,6 +52,9 @@ enum class NotWrittenWhy {
 /** The [parts] that were not written, and [why]. */
 data class NotWritten(val parts: List<ChangedPart>, val why: NotWrittenWhy)
 
+/** The owner's picture ready to write; [missing]: he chose one and it could not be had. */
+internal class OwnersCover(val bytes: ByteArray?, val missing: Boolean)
+
 /** What became of the owner's choice: the parts [written], and those that were not. */
 data class OwnersResult(val written: List<ChangedPart>, val not: List<NotWritten> = emptyList())
 
@@ -85,28 +88,57 @@ class OwnersWrite(
      */
     private val ended: (Uri, FileStamp, Set<SuggestionItem>) -> Unit = { _, _, _ -> },
 ) {
-    /** Writes [choice] into [song]; null when there is nothing to write. */
-    suspend fun keep(song: Song, stamp: FileStamp, choice: OwnersChoice): OwnersResult? {
+    /**
+     * The picture [choice] brings, ready to write (null: it has none, or it could not be had:
+     * [OwnersCover.missing]). "Accept" asks it before its write, which takes the owner's picture in
+     * the place of a suggested one.
+     */
+    internal suspend fun coverOf(choice: OwnersChoice): OwnersCover {
         val candidate = choice.cover.takeIf { it !is Candidate.InFile }
         val cover = candidate?.let { pictureOf(it) }?.let(prepare)
+        return OwnersCover(cover, missing = candidate != null && cover == null)
+    }
+
+    /** Keeps the cover [song] has now as the one before the app; throws when it cannot. */
+    @Throws(IOException::class)
+    internal suspend fun keepCoverBefore(song: Song) = keepBefore(song.uri, current(song))
+
+    /**
+     * What is remembered of an owner's write that is in the file with the stamp [after]: the cover
+     * kept by the owner, the tempo, the new name's lookups. Not the follow of the memories, and not
+     * the ending of suggestions.
+     */
+    internal fun remembered(song: Song, after: FileStamp, choice: OwnersChoice, cover: ByteArray?) {
+        if (cover != null) remember(song.uri, after, CoverRecalled.KeptByOwner)
+        if (choice.bpm != null) rememberTempo(song.uri, after, choice.bpm)
+        if (choice.names != null) newName(song, after)
+    }
+
+    /** The parts of [choice] a write with [cover] holds. */
+    internal fun partsOf(choice: OwnersChoice, cover: ByteArray?): List<ChangedPart> = buildList {
+        if (cover != null) add(ChangedPart.COVER)
+        choice.explicit?.let {
+            add(if (it) ChangedPart.MARKED_EXPLICIT else ChangedPart.UNMARKED_EXPLICIT)
+        }
+        if (choice.bpm != null) add(ChangedPart.BPM)
+        if (choice.names != null) add(ChangedPart.NAME)
+    }
+
+    /** Writes [choice] into [song]; null when there is nothing to write. */
+    suspend fun keep(song: Song, stamp: FileStamp, choice: OwnersChoice): OwnersResult? {
+        val owned = coverOf(choice)
+        val cover = owned.bytes
         // The other parts do not wait for a picture that cannot be had.
         val missing =
-            if (candidate != null && cover == null)
+            if (owned.missing)
                 listOf(NotWritten(listOf(ChangedPart.COVER), NotWrittenWhy.NO_PICTURE))
             else emptyList()
-        val parts = buildList {
-            if (cover != null) add(ChangedPart.COVER)
-            choice.explicit?.let {
-                add(if (it) ChangedPart.MARKED_EXPLICIT else ChangedPart.UNMARKED_EXPLICIT)
-            }
-            if (choice.bpm != null) add(ChangedPart.BPM)
-            if (choice.names != null) add(ChangedPart.NAME)
-        }
+        val parts = partsOf(choice, cover)
         if (parts.isEmpty()) {
             return if (missing.isEmpty()) null else OwnersResult(emptyList(), missing)
         }
         try {
-            if (cover != null) keepBefore(song.uri, current(song))
+            if (cover != null) keepCoverBefore(song)
         } catch (e: IOException) {
             Log.w(TAG, "the cover before cannot be kept, nothing is written: $e")
             return OwnersResult(emptyList(), missing + NotWritten(parts, NotWrittenWhy.NO_ROOM))
@@ -136,9 +168,7 @@ class OwnersWrite(
             return OwnersResult(emptyList(), missing + NotWritten(parts, refused))
         }
         after?.let {
-            if (cover != null) remember(song.uri, it, CoverRecalled.KeptByOwner)
-            if (choice.bpm != null) rememberTempo(song.uri, it, choice.bpm)
-            if (choice.names != null) newName(song, it)
+            remembered(song, it, choice, cover)
             ended(
                 song.uri,
                 it,

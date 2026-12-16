@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import androidx.core.database.sqlite.transaction
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -201,7 +202,14 @@ class UndoSteps(
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     /** Writes a step and returns its id; it carries the run as the counter stands. */
-    fun add(uri: Uri, part: String?, difference: Difference?): Long {
+    fun add(
+        uri: Uri,
+        part: String?,
+        difference: Difference?,
+        alongside: ((SQLiteDatabase) -> Unit)? = null,
+        /** The change to the `.lrc` and the text it had before, for a step of an `.lrc` alone. */
+        lrc: Pair<LrcChange, String?>? = null,
+    ): Long {
         val row = ContentValues()
         row.put("uri", uri.toString())
         row.put("part", part)
@@ -210,12 +218,17 @@ class UndoSteps(
         row.put("size_after", difference?.sizeAfter ?: 0)
         row.put("sha_before", difference?.shaBefore.orEmpty())
         row.put("sha_after", difference?.shaAfter.orEmpty())
-        row.put("lrc", LrcChange.NONE.name)
+        row.put("lrc", (lrc?.first ?: LrcChange.NONE).name)
+        row.put("lrc_text", lrc?.second)
         val run = counter(RUN)
         row.put("run", run)
         row.put("created_at", now())
-        return db.writableDatabase.insertOrThrow(TABLE, null, row).also {
-            setCounter(LAST_RUN, run)
+        // The step and what comes with it are one transaction: all of it or none.
+        return db.writableDatabase.transaction {
+            insertOrThrow(TABLE, null, row).also {
+                alongside?.invoke(this)
+                setCounter(LAST_RUN, run)
+            }
         }
     }
 
@@ -387,7 +400,12 @@ class UndoStore(
      * @throws IOException when the part cannot be stored; [NoRoomForUndo] when the room is short.
      *   Nothing is left behind.
      */
-    fun record(uri: Uri, before: File, after: ParcelFileDescriptor): Long =
+    fun record(
+        uri: Uri,
+        before: File,
+        after: ParcelFileDescriptor,
+        alongside: ((SQLiteDatabase) -> Unit)? = null,
+    ): Long =
         FileInputStream(before).channel.use { old ->
             // Not closed: closing the channel would close the descriptor under the caller.
             val new = FileInputStream(after.fileDescriptor).channel
@@ -400,7 +418,7 @@ class UndoStore(
                 val name = parts.newName()
                 parts.store(old, difference.prefix, length, name)
                 try {
-                    steps.add(uri, name, difference)
+                    steps.add(uri, name, difference, alongside)
                 } catch (e: RuntimeException) {
                     parts.delete(name)
                     throw e
@@ -412,9 +430,21 @@ class UndoStore(
      * Says what the write did to the `.lrc` of [uri]: on the step [id] of that write, or, when the
      * tags were not written ([id] null), on a step of its own without a part.
      */
-    fun recordLrc(uri: Uri, id: Long?, change: LrcChange, textBefore: String?) {
+    fun recordLrc(
+        uri: Uri,
+        id: Long?,
+        change: LrcChange,
+        textBefore: String?,
+        alongside: ((SQLiteDatabase) -> Unit)? = null,
+    ) {
         if (change == LrcChange.NONE) return
-        steps.setLrc(id ?: steps.add(uri, null, null), change, textBefore)
+        if (id != null) {
+            steps.setLrc(id, change, textBefore)
+        } else {
+            // The step of its own carries its change from the start: step, change and what comes
+            // with them are one transaction.
+            steps.add(uri, null, null, alongside, change to textBefore)
+        }
     }
 
     /** Says which stamp the song had after the write of step [id]. */

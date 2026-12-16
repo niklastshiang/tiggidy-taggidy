@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.library
 
 import android.content.ContentValues
 import android.database.Cursor
+import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import androidx.core.database.sqlite.transaction
 import java.io.File
@@ -406,15 +407,38 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
          */
         fun endItems(db: QueueDatabase, uri: Uri, stamp: FileStamp, items: Set<SuggestionItem>) {
             if (items.isEmpty()) return
-            synchronized(LOCK) {
-                for (item in items) {
-                    db.writableDatabase.delete(
-                        TABLE,
-                        "uri = ? AND item = ? AND $SAME_FILE",
-                        arrayOf(uri.toString(), item.name) + stamp.args(),
-                    )
-                }
+            synchronized(LOCK) { endItemsIn(db.writableDatabase, uri, stamp, items) }
+        }
+
+        /** [endItems], inside the caller's transaction on [w] (the one of an accepted write). */
+        fun endItemsIn(w: SQLiteDatabase, uri: Uri, stamp: FileStamp, items: Set<SuggestionItem>) {
+            for (item in items) {
+                w.delete(
+                    TABLE,
+                    "uri = ? AND item = ? AND $SAME_FILE",
+                    arrayOf(uri.toString(), item.name) + stamp.args(),
+                )
             }
+        }
+
+        /**
+         * Inside the caller's transaction: the suggestions [taken] (read for [stamp]) are consumed
+         * by a write that has been made. A row goes only when it is still the very row that was
+         * read (same item, same stamp, same value), so that a newer find for the item that came
+         * meanwhile is not lost; the pictures of cover rows stay as files until the next [sweep].
+         * Returns how many rows went.
+         */
+        fun consumeIn(w: SQLiteDatabase, uri: Uri, stamp: FileStamp, taken: List<Suggestion>): Int {
+            var gone = 0
+            for (s in taken) {
+                gone +=
+                    w.delete(
+                        TABLE,
+                        "uri = ? AND item = ? AND after = ? AND $SAME_FILE",
+                        arrayOf(uri.toString(), s.item.name, s.after) + stamp.args(),
+                    )
+            }
+            return gone
         }
 
         private fun FileStamp.args() =
@@ -435,27 +459,7 @@ class Declined(private val db: QueueDatabase) {
      * declines whatever is suggested for the item (the names kept since release 5).
      */
     fun decline(uri: Uri, item: SuggestionItem, value: String?, fileSaid: String) {
-        val w = db.writableDatabase
-        w.transaction {
-            if (value == null) {
-                delete(
-                    TABLE,
-                    "uri = ? AND item = ? AND value IS NULL",
-                    arrayOf(uri.toString(), item.name),
-                )
-            }
-            val row = ContentValues()
-            row.put("uri", uri.toString())
-            row.put("item", item.name)
-            row.put("value", value)
-            row.put("file_said", fileSaid)
-            insertWithOnConflict(
-                TABLE,
-                null,
-                row,
-                android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE,
-            )
-        }
+        db.writableDatabase.transaction { declineIn(this, uri, item, value, fileSaid) }
     }
 
     /**
@@ -534,6 +538,29 @@ class Declined(private val db: QueueDatabase) {
 
     companion object {
         private const val TABLE = "declined"
+
+        /** [decline], inside the caller's transaction on [w]. */
+        fun declineIn(
+            w: SQLiteDatabase,
+            uri: Uri,
+            item: SuggestionItem,
+            value: String?,
+            fileSaid: String,
+        ) {
+            if (value == null) {
+                w.delete(
+                    TABLE,
+                    "uri = ? AND item = ? AND value IS NULL",
+                    arrayOf(uri.toString(), item.name),
+                )
+            }
+            val row = ContentValues()
+            row.put("uri", uri.toString())
+            row.put("item", item.name)
+            row.put("value", value)
+            row.put("file_said", fileSaid)
+            w.insertWithOnConflict(TABLE, null, row, SQLiteDatabase.CONFLICT_REPLACE)
+        }
 
         /**
          * What the file says for the item `name`: its title and artist, as one string. A missing

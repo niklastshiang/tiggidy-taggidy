@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.library
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.os.storage.StorageManager
@@ -184,13 +185,26 @@ class WriteGuard(
          *
          * @throws IOException when the step cannot be stored; the caller writes the copy back.
          */
-        fun keepStep(uri: Uri, descriptor: ParcelFileDescriptor): Long? =
-            try {
-                undo?.record(uri, copies.file(copy), descriptor)
+        fun keepStep(
+            uri: Uri,
+            descriptor: ParcelFileDescriptor,
+            alongside: ((SQLiteDatabase) -> Unit)? = null,
+        ): Long? {
+            check(alongside == null || undo != null) {
+                "what comes with a step needs an undo store"
+            }
+            return try {
+                undo?.record(uri, copies.file(copy), descriptor, alongside)
             } catch (e: NoRoomForUndo) {
                 storageShort?.isShort = true
                 throw e
+            } catch (e: RuntimeException) {
+                // What comes with the step failed or the database did: nothing of it was kept
+                // (one transaction), and the write is put back like one without room for its step.
+                if (alongside == null) throw e
+                throw IOException("the step and what comes with it could not be kept: $e", e)
             }
+        }
 
         /**
          * The write is over, the file is as it should be, and nothing waits for its stamp: the row

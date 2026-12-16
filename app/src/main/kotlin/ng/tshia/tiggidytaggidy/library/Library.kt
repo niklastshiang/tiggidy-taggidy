@@ -6,6 +6,7 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
+import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
@@ -83,6 +84,19 @@ class SongResult(
      * none.
      */
     val coverNotes: CoverNotes? = null,
+    /**
+     * Run in the very transaction that stores this write's undo step, once the check has passed:
+     * what must be true if and only if the step is kept (the suggestions "Accept" consumes and the
+     * noes it gives, SPEC-suggestions, "library-30"). A write whose step is not kept, put back at
+     * the next start, runs nothing of it. Needs an undo store; null: nothing.
+     */
+    val alongsideStep: ((SQLiteDatabase) -> Unit)? = null,
+    /**
+     * The same for a write whose tags the core refused (a kind of file it does not write) and whose
+     * `.lrc` was placed: run in the transaction of the `.lrc`'s step of its own. Not run when no
+     * `.lrc` was placed. Needs an undo store; null: nothing.
+     */
+    val alongsideLrcOnly: ((SQLiteDatabase) -> Unit)? = null,
 )
 
 /**
@@ -161,6 +175,11 @@ data class WriteOutcome(
      * the media index did not report the change in time.
      */
     val after: Map<Uri, FileStamp> = emptyMap(),
+    /**
+     * The songs whose write was not begun because a write or an undo of the song was going on
+     * (their result is [WriteResult.NO_ROOM], as it always was, but for this reason only).
+     */
+    val claimRefused: Set<Uri> = emptySet(),
 )
 
 /** What the library offers `pipeline` for reading and writing files. */
@@ -244,7 +263,8 @@ class MediaLibrary(
         files.requestWriteAccess(batch.map { it.song.uri })
         val after = mutableMapOf<Uri, FileStamp>()
         val steps = mutableMapOf<Uri, Long>()
-        val results = batch.associate { it.song.uri to writeOne(it, after, steps) }
+        val held = mutableSetOf<Uri>()
+        val results = batch.associate { it.song.uri to writeOne(it, after, steps, held) }
         val lrc =
             batch
                 // The core's refusal leaves the file alone; the `.lrc` is still written
@@ -253,9 +273,9 @@ class MediaLibrary(
                     results.getValue(it.song.uri) in
                         setOf(WriteResult.WRITTEN, WriteResult.UNSUPPORTED)
                 }
-                .mapNotNull { r -> r.lrc?.let { r.song.uri to placeLrc(r.song, it, steps) } }
+                .mapNotNull { r -> r.lrc?.let { r.song.uri to placeLrc(r, it, steps) } }
                 .toMap()
-        return WriteOutcome(results, lrc, after)
+        return WriteOutcome(results, lrc, after, held)
     }
 
     /**
@@ -263,26 +283,44 @@ class MediaLibrary(
      * ([steps]), or on a step of its own when the tags were not written (SPEC-undo, 1); the text
      * the app's own file had is read before it is replaced.
      */
-    private fun placeLrc(song: Song, text: String, steps: Map<Uri, Long>): LrcResult =
-        try {
+    private fun placeLrc(result: SongResult, text: String, steps: Map<Uri, Long>): LrcResult {
+        val song = result.song
+        return try {
             val placement = lrcPlacement(song)
             val existing = files.findLrc(placement)
             val undo = guard.undo
             val step = steps[song.uri]
+            // The step of an `.lrc` alone (the tags were not written) is a transaction with what
+            // the caller wants true if and only if it is kept; one that goes with the tags' step
+            // has had that already.
+            val alongside = result.alongsideLrcOnly.takeIf { step == null }
             when {
-                existing == null ->
-                    if (files.createLrc(placement, text) != null) {
-                        undo?.recordLrc(song.uri, step, LrcChange.CREATED, null)
+                existing == null -> {
+                    val created = files.createLrc(placement, text)
+                    if (created != null) {
+                        try {
+                            undo?.recordLrc(song.uri, step, LrcChange.CREATED, null, alongside)
+                        } catch (e: RuntimeException) {
+                            // Without its step (and what comes with it) the `.lrc` is not kept.
+                            if (alongside != null) files.deleteLrc(created)
+                            throw e
+                        }
                         LrcResult.CREATED
                     } else {
                         LrcResult.KEPT_FOREIGN
                     }
+                }
                 existing.ownedByApp -> {
                     val before = if (undo != null) files.readLrc(existing.uri) else null
                     files.updateLrc(existing.uri, text)
                     // A text that could not be read cannot be given back: no change is kept.
                     if (before != null) {
-                        undo?.recordLrc(song.uri, step, LrcChange.CHANGED, before)
+                        try {
+                            undo?.recordLrc(song.uri, step, LrcChange.CHANGED, before, alongside)
+                        } catch (e: RuntimeException) {
+                            if (alongside != null) files.updateLrc(existing.uri, before)
+                            throw e
+                        }
                     }
                     LrcResult.UPDATED
                 }
@@ -294,17 +332,20 @@ class MediaLibrary(
             Log.w(TAG, ".lrc of ${song.uri} failed: $e")
             LrcResult.FAILED
         }
+    }
 
     private suspend fun writeOne(
         result: SongResult,
         after: MutableMap<Uri, FileStamp>,
         steps: MutableMap<Uri, Long>,
+        held: MutableSet<Uri>,
     ): WriteResult {
         val uri = result.song.uri
         // A song being taken back or written right now is left alone, and tried again in a later
         // run, as when the room is short (SPEC-undo, 6; review of release 2, finding 4).
         if (!guard.claim(uri)) {
             Log.w(TAG, "$uri is being written or taken back, it is tried again later")
+            held += uri
             return WriteResult.NO_ROOM
         }
         return try {
@@ -472,7 +513,7 @@ class MediaLibrary(
                     result.moods,
                 ) ->
                 try {
-                    ticket.keepStep(result.song.uri, descriptor)?.let {
+                    ticket.keepStep(result.song.uri, descriptor, result.alongsideStep)?.let {
                         steps[result.song.uri] = it
                     }
                     ticket.passed()

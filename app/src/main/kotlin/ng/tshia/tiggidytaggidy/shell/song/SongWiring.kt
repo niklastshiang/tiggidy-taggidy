@@ -26,12 +26,14 @@ import ng.tshia.tiggidytaggidy.cover.HttpPictureHttp
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.NamesKept
+import ng.tshia.tiggidytaggidy.library.ActiveWrites
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.RunSignal
+import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.WriteResult
@@ -42,6 +44,7 @@ import ng.tshia.tiggidytaggidy.pipeline.NewName
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.moodModels
 import ng.tshia.tiggidytaggidy.pipeline.ownersItemsEnd
+import ng.tshia.tiggidytaggidy.pipeline.songExtras
 import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
 import ng.tshia.tiggidytaggidy.pipeline.undoFollow
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
@@ -49,6 +52,7 @@ import ng.tshia.tiggidytaggidy.shell.cleanup.cleanUpRun
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
+import ng.tshia.tiggidytaggidy.shell.owner.AcceptSuggestions
 import ng.tshia.tiggidytaggidy.shell.owner.ChangedPart
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersChoice
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersNote
@@ -166,6 +170,39 @@ private fun keepOwnersChoice(
     }
 }
 
+/** The owner's own write over [library], with the memories of the song view's choices. */
+private fun ownersWrite(
+    app: Context,
+    database: QueueDatabase,
+    queue: SongQueue,
+    library: MediaLibrary,
+): OwnersWrite =
+    OwnersWrite(
+        CoverArchiveClient(HttpPictureHttp()),
+        LibraryCoverSource(library)::cover,
+        BeforeCovers(File(app.filesDir, "covers/before"))::keep,
+        CoverMemory(database)::remember,
+        TempoMemory(database)::rememberOwners,
+        write = { result ->
+            val outcome = library.write(listOf(result))
+            (outcome.results[result.song.uri] ?: WriteResult.FAILED) to
+                outcome.after[result.song.uri]
+        },
+        follow = memoriesFollow(database),
+        ended = ownersItemsEnd(database),
+        newName =
+            NewName(
+                PipelineMemory(database),
+                IdentityMemory(database),
+                CoverMemory(database),
+                GenreMoodMemory(database),
+                queue::requeue,
+            ) {
+                LibraryScheduler(WorkManager.getInstance(app))
+                    .enqueueFollowUp(ExistingWorkPolicy.KEEP)
+            }::written,
+    )
+
 /** Writes [choice] into the song of [row]; whether its cover is in the file now. */
 private suspend fun writeOwnersChoice(
     app: Context,
@@ -177,21 +214,35 @@ private suspend fun writeOwnersChoice(
     val queue = SongQueue(database)
     val song = queue.all().firstOrNull { it.uri == uri } ?: return false
     val library = MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))
-    val owners =
-        OwnersWrite(
-            CoverArchiveClient(HttpPictureHttp()),
-            LibraryCoverSource(library)::cover,
-            BeforeCovers(File(app.filesDir, "covers/before"))::keep,
-            CoverMemory(database)::remember,
-            TempoMemory(database)::rememberOwners,
-            write = { result ->
-                val outcome = library.write(listOf(result))
-                (outcome.results[uri] ?: WriteResult.FAILED) to outcome.after[uri]
-            },
-            follow = memoriesFollow(database),
-            ended = ownersItemsEnd(database),
-            newName =
-                NewName(
+    val owners = ownersWrite(app, database, queue, library)
+    val result = owners.keep(song, row.stamp, choice) ?: return false
+    songIndexer(app).update(song)
+    RunSignal.emit()
+    OwnersWrites.tell(
+        OwnersNote(uri, row.title?.takeIf { it.isNotBlank() } ?: row.displayName, result),
+    )
+    return ChangedPart.COVER in result.written
+}
+
+/**
+ * "Accept" for one song (library-30): the real library with its guard, the job's own extras and
+ * memories, the new-name lookups and the index. No screen uses it yet (app-shell-74).
+ */
+fun acceptSuggestions(app: Context): AcceptSuggestions {
+    val database = QueueDatabase.shared(app)
+    val queue = SongQueue(database)
+    val index = SongIndex(database)
+    val active = ActiveWrites.PROCESS
+    val library = MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))
+    return AcceptSuggestions(
+        library = library,
+        suggestions = suggestionStore(app, database),
+        indexed = index::get,
+        memory = PipelineMemory(database),
+        extras = songExtras(app, database, queue),
+        checkWanted = { settingsStore(app).checkLyrics },
+        newName = { song, after ->
+            NewName(
                     PipelineMemory(database),
                     IdentityMemory(database),
                     CoverMemory(database),
@@ -200,15 +251,19 @@ private suspend fun writeOwnersChoice(
                 ) {
                     LibraryScheduler(WorkManager.getInstance(app))
                         .enqueueFollowUp(ExistingWorkPolicy.KEEP)
-                }::written,
-        )
-    val result = owners.keep(song, row.stamp, choice) ?: return false
-    songIndexer(app).update(song)
-    RunSignal.emit()
-    OwnersWrites.tell(
-        OwnersNote(uri, row.title?.takeIf { it.isNotBlank() } ?: row.displayName, result),
+                }
+                .written(song, after)
+        },
+        reindex = { song ->
+            songIndexer(app).update(song)
+            RunSignal.emit()
+        },
+        busy = active::hasUri,
+        held = active::whileIdle,
+        followPending = { SafetyRows(database).following(it).isNotEmpty() },
+        follow = memoriesFollow(database),
+        owners = ownersWrite(app, database, queue, library),
     )
-    return ChangedPart.COVER in result.written
 }
 
 /** A picture the owner picked, at most as large as a download may be (SPEC-cover 10). */

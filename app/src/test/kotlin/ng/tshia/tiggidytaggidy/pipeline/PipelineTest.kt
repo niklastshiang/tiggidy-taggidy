@@ -24,6 +24,7 @@ import ng.tshia.tiggidytaggidy.library.SinkResult
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.SongResult
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.WriteOutcome
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.lyrics.LookupResult
@@ -148,8 +149,8 @@ class PipelineTest {
     ) = SongTags(title, artist, "Album", 183_400u, LyricsState(synced, plain, false))
 
     private var checkWanted = false
-
     private val lyricsLater = LyricsLater()
+
     private fun pipeline(decide: ((ng.tshia.tiggidytaggidy.core.SongFacts) -> Step)? = null) =
         Pipeline(
             gated(library),
@@ -159,8 +160,8 @@ class PipelineTest {
             { today },
             decide ?: ::nextStep,
             checkWanted = { checkWanted },
-        )
             lyricsLater = lyricsLater,
+        )
 
     private fun readTags(fd: Int): SongTags {
         assertTrue(fd >= 0)
@@ -283,6 +284,23 @@ class PipelineTest {
     }
 
     @Test
+    fun theInstrumentalMarkerIsKeptAsItsOwnSourceNotAsLrclibs() {
+        lrclib.answer = LookupResult.Answer(Found.Instrumental)
+        process()
+        assertEquals(
+            "instrumental",
+            library.batches.single().single().sources[SuggestionItem.LYRICS],
+        )
+    }
+
+    @Test
+    fun lrclibsTextIsKeptAsLrclibsSource() {
+        lrclib.answer = LookupResult.Answer(Found.Synced(lines))
+        process()
+        assertEquals("lrclib", library.batches.single().single().sources[SuggestionItem.LYRICS])
+    }
+
+    @Test
     fun aDoneSongIsNeitherLookedUpNorWrittenAndItsMemoryIsDropped() {
         memory.remember(song.uri, STAMP, Memory.NoLyrics(1u, DAY - 100))
         tags = tags(synced = lines)
@@ -382,24 +400,6 @@ class PipelineTest {
     }
 
     @Test
-    fun withoutTitleOrArtistLrclibIsNotAsked() {
-        tags = tags(artist = " ")
-        assertEquals(SinkResult.SKIPPED, process())
-        assertEquals(emptyList<Any>(), lrclib.asked)
-        assertEquals(Memory.NoLyrics(1u, DAY), remembered())
-    }
-
-    @Test
-    fun aNoQueryAnswerCountsAsNotAskable() {
-        lrclib.answer = LookupResult.NoQuery
-        tags = tags(plain = "own words")
-        assertEquals(SinkResult.SKIPPED, process())
-        assertEquals(Memory.Waiting("own words"), remembered())
-    }
-
-    @Test
-    fun aSongThatCannotBeOpenedIsSkipped() {
-    @Test
     fun aSongWhoseLyricsWaitForLrclibIsNotedForTheFollowUpAndForgottenWhenItIsAnswered() {
         lrclib.answer = LookupResult.TryLater("LRCLIB: HTTP 503")
         assertEquals(SinkResult.SKIPPED, process())
@@ -424,6 +424,24 @@ class PipelineTest {
         assertTrue(lyricsLater.isEmpty())
     }
 
+    @Test
+    fun withoutTitleOrArtistLrclibIsNotAsked() {
+        tags = tags(artist = " ")
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(emptyList<Any>(), lrclib.asked)
+        assertEquals(Memory.NoLyrics(1u, DAY), remembered())
+    }
+
+    @Test
+    fun aNoQueryAnswerCountsAsNotAskable() {
+        lrclib.answer = LookupResult.NoQuery
+        tags = tags(plain = "own words")
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.Waiting("own words"), remembered())
+    }
+
+    @Test
+    fun aSongThatCannotBeOpenedIsSkipped() {
         library.openFails = true
         assertEquals(SinkResult.SKIPPED, process())
         assertEquals(0, tagsRead)

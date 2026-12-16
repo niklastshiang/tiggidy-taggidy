@@ -49,6 +49,7 @@ class LibraryCallersTest {
             "shell/song/CoverSource.kt" to Side.OWNERS_TAP,
             "shell/cleanup/CleanUpWiring.kt" to Side.OWNERS_TAP,
             "shell/cleanup/LyricsCleanUp.kt" to Side.OWNERS_TAP,
+            "shell/owner/AcceptSuggestions.kt" to Side.OWNERS_TAP,
             "shell/licences/Licences.kt" to Side.OTHER_TYPE,
             "shell/licences/LicencesScreen.kt" to Side.OTHER_TYPE,
         )
@@ -180,6 +181,7 @@ class LibraryCallersTest {
                 "pipeline/SelfWrites.kt",
                 "shell/cleanup/LyricsCleanUp.kt",
                 "shell/index/SongIndexer.kt",
+                "shell/owner/AcceptSuggestions.kt",
                 "shell/song/SongWiring.kt",
             ),
             filesWith("(library|inner|lib)\\.write\\("),

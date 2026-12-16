@@ -63,8 +63,10 @@ check after it, the undo step; the scope; the charger and battery rules.
     work, it waits for the song in hand, never writes the same song beside it.
 11. **After an accepted write** the memories go along as after the job's own write, the remaining suggestions and noes too, and
     the song is not queued again by it; only an accepted name starts the new lookups of SPEC-names 10.
-12. **Undo** of an accepted write: the file comes back, the song is left alone (SPEC-undo 9) and its suggestions are gone.
-    Retry brings them anew.
+12. **Undo** of an accepted write: the file comes back and the song is left alone (SPEC-undo 9). What the write accepted stays gone
+    (the job suggests it again only when it is due again, as for any song), and so do the noes the write gave. What the write did not take
+    (a *differs* nobody touched, a suggestion that was not on the card) waits on, moved by the undo to the stamp the file has after it, as in
+    phase 2. Retry brings the rest anew.
 13. **When the file changed** (another app, the user) before the tap: the stamp differs, nothing is written, the suggestions
     of that song go, the song is new to the app as always, and the view says so. Who can change the stamp: the app's write,
     its putting back of a copy, its undo, another app, the user; the first three move the suggestions or drop them
@@ -296,6 +298,13 @@ behind; and `store` checked the stamp and put the rows in separate steps.
   query and an opened file, nothing of the guard) while holding (b) and (c); nothing that runs under (b) or (c) takes the monitor or a claim,
   so a thread holding (c) never waits for the monitor that another holds while waiting for (c). `restoreInterrupted` holds its own mutex (`lock`), takes (a) per song, and its
   `settled` callback takes (b) then (c) with (a) held; (a) is never waited for there either (`continue` on a taken song). Hence no cycle.
+- **"Accept" (library-30) does not take (b).** `Suggestions.consumeIn`, `Suggestions.endItemsIn` and `Declined.declineIn` run inside the
+  transaction that stores the undo step (`UndoSteps.add`), so under (c) and under the undo store's own monitor, never under (b) and never
+  with a claim to take: the claim is already held by the write that runs them (the library's, from before the file is opened). A
+  `putAll` or `put` of the job that comes between the card's rows being read and that transaction waits for (c) like any writer; the
+  transaction deletes a row only when it is still the very row that was read (same item, same stamp, same value), so a row replaced
+  meanwhile is simply not found, and the transaction ends with an error (see library-30), which rolls the step back. No cycle: nothing under (c) here
+  takes (a) or (b).
 - **Threads.** The owner's taps (the song view's choice, the lyrics clean-up, the undo of the list and the song view) run on
   `Dispatchers.IO`, never on the main thread; the job runs in WorkManager's worker, the service in its own loop. The follow is one
   UPDATE statement; the claim is not waited for. Nothing in this change blocks the main thread.
@@ -482,3 +491,109 @@ both formats, asserting the bytes of the file, the number of requests for write 
 touched, that no row, copy or pending row is left, the undo steps, that the suggestions are the same and at the stamp now, that the no
 stands, that the stamp is kept; a second start changes nothing; a whole file needs no grant and no wait; a damaged one without a grant is
 left and put back at a later start; and after the repair the manual gate stores the edit as a suggestion and opens nothing for writing.
+
+### library-30, Accept for one song (2026-12-16)
+
+The part below the screens (`shell/owner/AcceptSuggestions.kt`; the buttons are app-shell-74). `AcceptSuggestions.accept(song, stamp, saw)`
+puts the ticked suggestions of the song at `stamp` into one `SongResult`, together with what the owner changed in the same visit, and writes it
+through the real `MediaLibrary`: the guard's copy, the check, **one** undo step, the .lrc, the media index. It is the owner's tap, so it does not go
+through the gate and works in both modes; it queues nothing and starts no run (the one exception is the new name, SPEC-names 10, accepted or
+the owner's own, which starts the follow-up lookups; spec 11). The work runs on `Dispatchers.IO` by itself and ends whole once begun (`NonCancellable`).
+
+**What the tap is tied to: `Saw`.** The view hands over what the card showed: per shown item the key of its row (`keyOf`: the suggested value; for a
+cover the SHA-256 of the picture, never the name of its file), the items ticked, the items **touched** (the owner changed the default tick) and the
+owner's own `OwnersChoice`. A row that was not shown (found while the card was open) is left alone: not written, not declined. A shown row whose
+value is another, or that is gone, ends the tap as `CardChanged` with nothing written (nothing declined, nothing dropped; the card is read again).
+The rows are compared before the claim and again **inside** it, by the transaction that consumes them (see below).
+
+**What is written, declined, kept.** Ticked rows are written; unticked **and touched** rows are declined as noes (`value` = the key, so a cover's no is its
+SHA-256; "file said" = what the real index row says for the stamp, else the row's "before"); unticked rows nobody touched stay as suggestions,
+whatever their kind (spec 8). Nothing ticked is `NothingTicked` and does nothing; "Decline all" is library-31.
+
+**The owner's own changes of the visit (spec 8).** `Saw.own` carries a cover (not "in file"), half or double tempo, the explicit mark, a name taken with
+"Use" (what `OwnersChoice` holds today). They go into the same write and the same step; for the same item the owner's choice beats a suggestion: that
+suggestion is **ended** in the step's transaction, not declined (as 5964a71 ends it after an owner's write). His picture is kept as the cover before the app,
+the tempo and cover are remembered as his (`OwnersWrite.remembered`), a name starts the lookups. A picture he chose that cannot be had is
+`OwnersPictureMissing`, nothing written. With only his changes and nothing ticked the existing way stays responsible: app-shell-74 calls
+`OwnersWrite.keep` (`keepOwnersChoice`) then, and `accept` for any tap with something ticked, with `own` set.
+
+**Result type** `Accepted`: `Written(written, declined, waiting, lrc, own)`, `LrcOnly(lrc, declined, waiting, ownNotWritten)`, `NothingWaiting`, `NothingTicked`,
+`CardChanged`, `OwnersPictureMissing`, `Behind`, `Changed`, `Gone`, `Refused`, `Busy`, `NoRoom`, `Failed`, `Unclear`, `Unsupported`.
+
+**One write, one undo step, nothing twice.** (1) The song's claim (`ActiveWrites`) is taken by the library for the whole write; a second tap at once finds it
+taken and is `Busy`: told by the library itself (`WriteOutcome.claimRefused`), not guessed from a result that also means "no room". (2) The view's
+stamp and the file's own are compared inside the claim (`CHANGED` otherwise). (3) The undo step, the consumption of the accepted rows, the ending of the
+owner's items, the noes and the "last run" counter are **one SQLite transaction** (`SongResult.alongsideStep`, run by `UndoSteps.add`; for an .lrc
+alone `alongsideLrcOnly`, run by `UndoStore.recordLrc`). Each row goes only when it is still the very row that was read (`consumeIn`: same item, stamp and
+value); when fewer rows went than were taken the transaction **throws**, the step is rolled back, the file is put back, and the tap says `CardChanged`
+(told by a flag the transaction sets, not by the library's "no room"). No new database version. (4) A tap with a stale stamp finds no rows
+(consumed, or moved on with the file) and is `NothingWaiting` or `Behind`, never a second write; the library's `CHANGED` for a second tap that came
+second is read under the song's claim: no rows left at the view's stamp means the app's own write took them (`NothingWaiting`, or `Behind` when rows wait at
+the file's stamp), never "changed by someone else"; only rows still waiting at the view's stamp, with no follow pending and none at the new stamp, are an outside change (`Changed`, the view's rows go).
+(5) A follow that is pending for the song (the media index showed a write late) is answered `Behind` before anything is opened.
+(6) An error out of the library is not reported as "file as it was": the rows the tap took are looked up; all gone means the step was kept
+(told as written, bookkeeping done), else `Unclear` (the repair at the next start settles the file).
+
+**Kinds of file whose tags the core does not write (`TagsError::Unsupported`, e.g. WAV).** Verified in the code: in the automatic mode the library refuses the edit,
+leaves the file alone and still places the .lrc (`MediaLibrary.write`: `WRITTEN or UNSUPPORTED`); the job then remembers the song as failed and does not count the lyrics
+done. In the manual mode the gate keeps a plan for such a song like for any other (no check of the kind), so these songs do get all suggestions. Accept does what the
+automatic mode does: ticked lyrics count as accepted once the .lrc is placed: the lyrics row is consumed and the unticked touched rows are declined **in the
+.lrc's own undo step** (one transaction), the result is `LrcOnly`, the other ticked items and everything else untouched still wait, the lyrics are remembered as
+done, and `UNDO` follows the existing rule for a .lrc of its own (it takes the .lrc back; nothing else is in the step). A tap with these lyrics again finds the row
+gone (`CardChanged` for the old card, `Unsupported` for a fresh one). Without ticked lyrics (or a text to place) nothing is written: `Unsupported`. A foreign .lrc
+that is kept leaves everything waiting (`Unsupported`). The owner's own changes cannot be written either and are listed in `ownNotWritten`.
+
+**The instrumental placeholder** is the app's own text, not LRCLIB's: it is never queued for the phone's check of LRCLIB's lyrics. Verified: the manual mode kept
+it under the source `lrclib`, so an accepted one would have been queued. Now `Pipeline` keeps it under the source `instrumental` (the same decision as `checkable`),
+and Accept checks only a text from `lrclib` that is not `instrumentalLrc()`, which also covers rows kept before the distinction.
+
+**Failure table** (each is a test; nothing is written twice or lost in any):
+
+| Case | Result | File | Waits afterwards |
+|---|---|---|---|
+| Write access refused | `Refused` | untouched | all suggestions, no noes; the next tap asks again |
+| No room for the copy or the step | `NoRoom` | as before | all, no noes |
+| A job, the service or an undo holds the song (before or at the claim) | `Busy` | untouched | all, no noes |
+| The card is not what waits (a row replaced, added in its place, or gone) | `CardChanged` | untouched | all; nothing declined |
+| A row replaced between the look and the claim | `CardChanged` | put back, no step | all, the newer row among them |
+| The file changed meanwhile, the rows are not at its stamp and no follow waits | `Changed` | theirs | the view's rows go; the noes stay |
+| The view is behind the app's own write, or a follow is pending | `Behind` | untouched | everything; nothing dropped |
+| The second tap, the first has taken the rows | `NothingWaiting` (`Behind` if some wait at the new stamp) | the first's | what the first left |
+| The file is gone | `Gone` | none | all (the indexer judges) |
+| The check failed, the copy went back | `Failed` | as before | all, moved to the new stamp |
+| A kind of file the core does not write, lyrics ticked | `LrcOnly` | untouched, .lrc placed | the rest |
+| Same, no lyrics ticked, or a foreign .lrc | `Unsupported` | untouched | all |
+| The owner's picture cannot be had | `OwnersPictureMissing` | untouched | all |
+| An error out of the library, rows gone | `Written` (read from the database) | edited | what the step left |
+| An error out of the library, rows still there | `Unclear` | not known | all |
+| Nothing ticked | `NothingTicked` | untouched | all, no noes |
+
+**Deaths** (the next start is a new set of objects over the same database and files; `AcceptSuggestionsTest` builds each state from the real
+guard's calls and runs `restoreInterrupted` and `sweep`):
+
+| Died | In the file | Waits at the next start |
+|---|---|---|
+| before the write began | as before | all, no noes, no step |
+| in the middle of the edit | put back | all, no noes, no step |
+| after the edit, before the check | put back (repair: no step) | all, no noes, no step |
+| after the check, before the step | put back | all, no noes, no step |
+| in the step (the part stored, the transaction not) | put back | all, no noes, no step |
+| after the step (rows consumed, noes given), before the stamp is known | edit stays | only the untouched difference; the noes; one step |
+| after the stamp, before the follow | edit stays | as above |
+| after the follow, before the row went | edit stays | as above |
+| the follow threw, a small `following` row waits | edit stays | as above; the next start settles the row |
+| the media index was late, a small `following` row waits | edit stays | as above; the next settling moves what waits to the new stamp |
+| after the write ended, before Accept's bookkeeping | edit stays | as above; the memories, the cover's bookkeeping, the owner's remembered choices and the new-name lookups are lost, as after the job's own death at the same point, and found again by a later run; nothing is written twice |
+
+**The undo of an accepted write** gives the file back byte for byte (every format, `UndoTaker`), takes the .lrc back, and leaves the rest as spec 12 says.
+
+**Open questions for the owner.** (1) The first-class "touched" is the card's to report: what the owner changes of a default tick. (2) An item of the owner's own
+changes (a cover swipe, half or double tempo, a name) ends its suggestion even when the suggestion was not ticked or not shown. (3) For a file the core does not
+write, the other ticked items stay as suggestions although the owner ticked them (they cannot be written); the card should say so. (4) An open or closed write
+descriptor with nothing written may or may not change the media index's stamp on the phone; the library opens the file before it compares the stamps, so a tap
+that comes second can leave that stamp moved without a write (the app then sees an outside change at the next stamp compare, as for any such write); to be seen on the phone.
+
+**Tests** (`AcceptSuggestionsTest`, `AlongsideTheStepTest`, `PipelineTest`, `LibraryWorkerTest`; no sleeping, everything awaited): every item in MP3, FLAC, M4A, Ogg Vorbis and Opus through the
+real core with one write and one step, the undo giving the same bytes; each item alone; partly ticked and touched; the card compared (row added, replaced at the same stamp, replaced inside the claim, gone, a cover by its picture);
+both modes; every failure above; the .lrc alone for a real WAV file with and without an index row; the owner's changes merged; the noes by stored value and the real index row's "said"; ten deaths and a late media index in two formats; a second
+tap, two taps at once (also refused at the claim itself, not by the look at the song); the thread the work runs on; errors out of the library.
