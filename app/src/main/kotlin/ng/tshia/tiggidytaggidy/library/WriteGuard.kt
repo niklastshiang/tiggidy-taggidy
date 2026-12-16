@@ -189,12 +189,20 @@ class WriteGuard(
             uri: Uri,
             descriptor: ParcelFileDescriptor,
             alongside: ((SQLiteDatabase) -> Unit)? = null,
+        ): Long? = keepStep(uri, descriptor, null, alongside)
+
+        /** The same for a step of the run [run] (null: the one the counter stands at). */
+        fun keepStep(
+            uri: Uri,
+            descriptor: ParcelFileDescriptor,
+            run: Long?,
+            alongside: ((SQLiteDatabase) -> Unit)? = null,
         ): Long? {
             check(alongside == null || undo != null) {
                 "what comes with a step needs an undo store"
             }
             return try {
-                undo?.record(uri, copies.file(copy), descriptor, alongside)
+                undo?.record(uri, copies.file(copy), descriptor, run, alongside)
             } catch (e: NoRoomForUndo) {
                 storageShort?.isShort = true
                 throw e

@@ -23,6 +23,7 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
 import ng.tshia.tiggidytaggidy.library.Suggestion
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.library.songEdit
@@ -137,6 +138,8 @@ class Saw(
     val ticked: Set<SuggestionItem>,
     val touched: Set<SuggestionItem> = emptySet(),
     val own: OwnersChoice? = null,
+    /** A suggestion that differs from what the file says is never taken (SPEC-suggestions 10). */
+    val withoutDiffers: Boolean = false,
 )
 
 /** What an accept comes to before anything is written. */
@@ -245,10 +248,10 @@ class AcceptSuggestions(
      * Writes what the owner ticked on the card [saw] of [song] (the file's stamp as the view holds
      * it, which may be behind and is compared with the file's own inside the claim).
      */
-    suspend fun accept(song: Song, stamp: FileStamp, saw: Saw): Accepted =
+    suspend fun accept(song: Song, stamp: FileStamp, saw: Saw, run: Long? = null): Accepted =
         // Once begun, a tap is carried to its end: a write nobody remembers reads as a change
         // from outside (as in the job). File and database work runs on [io].
-        withContext(NonCancellable + io) { acceptToItsEnd(song, stamp, saw) }
+        withContext(NonCancellable + io) { acceptToItsEnd(song, stamp, saw, run) }
 
     /**
      * "Decline all" (SPEC-suggestions 8, library-31): every line [saw] shows, differences included,
@@ -267,10 +270,10 @@ class AcceptSuggestions(
     private suspend fun declineAllToItsEnd(song: Song, stamp: FileStamp, saw: Saw): Accepted {
         val uri = song.uri
         pendingFollow(uri)?.let {
-            return it
+            return readAgain(song, it)
         }
         val rows = suggestions.of(uri, stamp)
-        if (rows.isEmpty()) return nothingAt(song, stamp)
+        if (rows.isEmpty()) return readAgain(song, nothingAt(song, stamp))
         if (!cardIs(rows, saw)) return Accepted.CardChanged
         val shown = rows.filter { it.item in saw.keys }
         val unseen = rows.filter { it.item !in saw.keys }.map { it.item }.toSet()
@@ -281,6 +284,18 @@ class AcceptSuggestions(
         if (!ran) return Accepted.Busy
         // The file is not as the view held it: the index is read again, as after `accept`.
         if (answer.stampMoved()) stepSuspending("index") { reindex(song) }
+        return answer
+    }
+
+    /**
+     * The index is read again for the song when the answer says the view was behind the file or had
+     * nothing left to take: what the screen holds is old, and the answer inside the claim
+     * (`changed`, `declineAll`) reads it again as well.
+     */
+    private suspend fun readAgain(song: Song, answer: Accepted): Accepted {
+        if (answer == Accepted.Behind || answer == Accepted.NothingWaiting) {
+            stepSuspending("index") { reindex(song) }
+        }
         return answer
     }
 
@@ -363,11 +378,16 @@ class AcceptSuggestions(
         }
     }
 
-    private suspend fun acceptToItsEnd(song: Song, stamp: FileStamp, saw: Saw): Accepted {
+    private suspend fun acceptToItsEnd(
+        song: Song,
+        stamp: FileStamp,
+        saw: Saw,
+        run: Long?,
+    ): Accepted {
         val uri = song.uri
         val ready =
-            when (val prepared = prepare(song, stamp, saw)) {
-                is Preparation.Over -> return prepared.accepted
+            when (val prepared = prepare(song, stamp, saw, run)) {
+                is Preparation.Over -> return readAgain(song, prepared.accepted)
                 is Preparation.Ready -> prepared
             }
         if (busy(uri)) return Accepted.Busy
@@ -428,7 +448,12 @@ class AcceptSuggestions(
      * plan put together again from the ticked ones with the owner's own changes in the place of the
      * suggestions for the same items, and the noes of the unticked ones the owner touched.
      */
-    internal suspend fun prepare(song: Song, stamp: FileStamp, saw: Saw): Preparation {
+    internal suspend fun prepare(
+        song: Song,
+        stamp: FileStamp,
+        saw: Saw,
+        run: Long? = null,
+    ): Preparation {
         val uri = song.uri
         // A write of the app whose follow has not run: its rows are about to move, whatever the
         // stamp the view holds says.
@@ -455,6 +480,10 @@ class AcceptSuggestions(
         val shown = rows.filter { it.item in saw.keys }
         val unseen = rows.filter { it.item !in saw.keys }
         val taken = shown.filter { it.item in saw.ticked }
+        // A run that never takes a difference does not take one that came in the place of a fill.
+        if (saw.withoutDiffers && taken.any { it.kind == SuggestionKind.DIFFERS }) {
+            return Preparation.Over(Accepted.CardChanged)
+        }
         val written = taken.filter { it.item !in ownItems }
         val noed = shown.filter {
             it.item !in saw.ticked && it.item in saw.touched && it.item !in ownItems
@@ -516,6 +545,7 @@ class AcceptSuggestions(
                 coverNotes = planned.coverNotes,
                 alongsideStep = tagsStep,
                 alongsideLrcOnly = lrcStep,
+                run = run,
             )
         return Preparation.Ready(
             result,

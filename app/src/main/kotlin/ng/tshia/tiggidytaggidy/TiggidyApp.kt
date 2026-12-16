@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
+import ng.tshia.tiggidytaggidy.shell.owner.resumeAcceptAll
 
 /** The application: configures WorkManager and starts the library's background jobs. */
 class TiggidyApp : Application(), Configuration.Provider {
@@ -32,5 +33,7 @@ class TiggidyApp : Application(), Configuration.Provider {
             }
         }
         LibraryScheduler(WorkManager.getInstance(this)).start(checkIntervalStore(this).interval)
+        // A run of "Accept all" that was not finished (a killed process, a reboot) goes on.
+        resumeAcceptAll(this)
     }
 }

@@ -97,6 +97,11 @@ class SongResult(
      * `.lrc` was placed. Needs an undo store; null: nothing.
      */
     val alongsideLrcOnly: ((SQLiteDatabase) -> Unit)? = null,
+    /**
+     * The run this write's undo step belongs to (SPEC-undo, 5), for a run that reserved its own
+     * number ("Accept all", SPEC-suggestions 10); null: the one the counter stands at.
+     */
+    val run: Long? = null,
 )
 
 /**
@@ -299,7 +304,14 @@ class MediaLibrary(
                     val created = files.createLrc(placement, text)
                     if (created != null) {
                         try {
-                            undo?.recordLrc(song.uri, step, LrcChange.CREATED, null, alongside)
+                            undo?.recordLrc(
+                                song.uri,
+                                step,
+                                LrcChange.CREATED,
+                                null,
+                                result.run,
+                                alongside,
+                            )
                         } catch (e: RuntimeException) {
                             // Without its step (and what comes with it) the `.lrc` is not kept.
                             if (alongside != null) files.deleteLrc(created)
@@ -316,7 +328,14 @@ class MediaLibrary(
                     // A text that could not be read cannot be given back: no change is kept.
                     if (before != null) {
                         try {
-                            undo?.recordLrc(song.uri, step, LrcChange.CHANGED, before, alongside)
+                            undo?.recordLrc(
+                                song.uri,
+                                step,
+                                LrcChange.CHANGED,
+                                before,
+                                result.run,
+                                alongside,
+                            )
                         } catch (e: RuntimeException) {
                             if (alongside != null) files.updateLrc(existing.uri, before)
                             throw e
@@ -513,9 +532,11 @@ class MediaLibrary(
                     result.moods,
                 ) ->
                 try {
-                    ticket.keepStep(result.song.uri, descriptor, result.alongsideStep)?.let {
-                        steps[result.song.uri] = it
-                    }
+                    ticket
+                        .keepStep(result.song.uri, descriptor, result.run, result.alongsideStep)
+                        ?.let {
+                            steps[result.song.uri] = it
+                        }
                     ticket.passed()
                     Guarded(written, touched = true, pending = ticket)
                 } catch (e: IOException) {

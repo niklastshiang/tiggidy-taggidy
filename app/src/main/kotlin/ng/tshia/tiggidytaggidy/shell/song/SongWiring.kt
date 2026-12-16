@@ -58,6 +58,7 @@ import ng.tshia.tiggidytaggidy.shell.owner.OwnersChoice
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersNote
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrite
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrites
+import ng.tshia.tiggidytaggidy.shell.owner.acceptAllAtWork
 import ng.tshia.tiggidytaggidy.shell.owner.memoriesFollow
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.shell.settings.snapshot
@@ -228,7 +229,15 @@ private suspend fun writeOwnersChoice(
  * "Accept" for one song (library-30): the real library with its guard, the job's own extras and
  * memories, the new-name lookups and the index. No screen uses it yet (app-shell-74).
  */
-fun acceptSuggestions(app: Context): AcceptSuggestions {
+fun acceptSuggestions(
+    app: Context,
+    /** The new-name lookups are to run: by default one follow-up run of the job, at once. */
+    startFollowUp: () -> Unit = {
+        LibraryScheduler(WorkManager.getInstance(app)).enqueueFollowUp(ExistingWorkPolicy.KEEP)
+    },
+    /** Tells the screens that a song changed, after the index has read it again. */
+    signal: () -> Unit = RunSignal::emit,
+): AcceptSuggestions {
     val database = QueueDatabase.shared(app)
     val queue = SongQueue(database)
     val index = SongIndex(database)
@@ -248,15 +257,13 @@ fun acceptSuggestions(app: Context): AcceptSuggestions {
                     CoverMemory(database),
                     GenreMoodMemory(database),
                     queue::requeue,
-                ) {
-                    LibraryScheduler(WorkManager.getInstance(app))
-                        .enqueueFollowUp(ExistingWorkPolicy.KEEP)
-                }
+                    startFollowUp,
+                )
                 .written(song, after)
         },
         reindex = { song ->
             songIndexer(app).update(song)
-            RunSignal.emit()
+            signal()
         },
         busy = active::hasUri,
         held = active::whileIdle,
@@ -289,7 +296,7 @@ fun songUndo(context: Context): SongUndo {
     // The memory learns of the undo before the file changes (SPEC-undo, 9).
     val taker =
         undoTaker(app, memory::rememberTakingBack, undoFollow(database)) {
-            AlignmentProgress.now.value != null
+            AlignmentProgress.now.value != null || acceptAllAtWork(app)
         }
     val indexer = songIndexer(app)
     return SongUndo(taker::takeBack, memory, { indexer.update(it) })

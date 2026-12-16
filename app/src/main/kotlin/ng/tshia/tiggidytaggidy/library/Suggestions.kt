@@ -55,6 +55,16 @@ data class Suggestion(
     val coverNotes: CoverNotes? = null,
 )
 
+/** One suggestion that waits for a song of the index ([Suggestions.waitingInTheIndex]). */
+data class WaitingRow(
+    val uri: Uri,
+    val stamp: FileStamp,
+    val item: SuggestionItem,
+    val kind: SuggestionKind,
+    /** What the file would say, as [Suggestion.after]. */
+    val after: String,
+)
+
 /**
  * The suggestions of the queue's database (SPEC-suggestions 1, 5, 13), one row per song and item,
  * and the covers that wait as files in [folder] (`filesDir/suggestions/`), named by the row. A file
@@ -163,6 +173,56 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
             query("uri = ? AND $SAME_FILE", arrayOf(uri.toString()) + stamp.args()).filter {
                 it.hasItsPicture()
             }
+        }
+
+    /**
+     * Every suggestion that waits for a song of the index, at the stamp the index holds for it. The
+     * pictures of the cover rows are looked at after the lock is let go (a stat per cover would
+     * hold up every other reader of the store): a picture is a file of its own name that goes only
+     * with its row, so a row replaced meanwhile is at worst counted once more, as the answer of a
+     * moment ago, which the run reads again for every song.
+     */
+    fun waitingInTheIndex(): List<WaitingRow> =
+        rowsInTheIndex().filter { it.item != SuggestionItem.COVER || File(folder, it.after).isFile }
+
+    private fun rowsInTheIndex(): List<WaitingRow> =
+        synchronized(LOCK) {
+            db.readableDatabase
+                .rawQuery(
+                    """
+                    SELECT s.uri, s.item, s.size, s.date_modified, s.generation_modified, s.kind,
+                        s.after
+                    FROM $TABLE s
+                    JOIN song_index i ON i.uri = s.uri AND i.size = s.size AND
+                        i.date_modified = s.date_modified AND
+                        i.generation_modified = s.generation_modified
+                    JOIN songs q ON q.uri = s.uri
+                    ORDER BY s.uri, s.item
+                    """
+                        .trimIndent(),
+                    null,
+                )
+                .use { cursor ->
+                    buildList {
+                        while (cursor.moveToNext()) {
+                            val item = SuggestionItem.valueOf(cursor.getString(1))
+                            val after = cursor.getString(6)
+                            add(
+                                WaitingRow(
+                                    Uri.parse(cursor.getString(0)),
+                                    FileStamp(
+                                        cursor.getLong(2),
+                                        cursor.getLong(3),
+                                        cursor.getLong(4),
+                                    ),
+                                    item,
+                                    SuggestionKind.valueOf(cursor.getString(5)),
+                                    after,
+                                ),
+                            )
+                        }
+                    }
+                }
         }
 
     /** Every suggestion kept for [uri], whatever stamp it was found for. */
@@ -478,9 +538,10 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
         /**
          * Inside the caller's transaction: the suggestions [taken] (read for [stamp]) are consumed
          * by a write that has been made. A row goes only when it is still the very row that was
-         * read (same item, same stamp, same value), so that a newer find for the item that came
-         * meanwhile is not lost; the pictures of cover rows stay as files until the next [sweep].
-         * Returns how many rows went.
+         * read (same item, same stamp, same value, same kind), so that a newer find for the item
+         * that came meanwhile is not lost, and a difference that replaced a fill never goes for the
+         * fill's sake; the pictures of cover rows stay as files until the next [sweep]. Returns how
+         * many rows went.
          */
         fun consumeIn(w: SQLiteDatabase, uri: Uri, stamp: FileStamp, taken: List<Suggestion>): Int {
             var gone = 0
@@ -488,8 +549,8 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
                 gone +=
                     w.delete(
                         TABLE,
-                        "uri = ? AND item = ? AND after = ? AND $SAME_FILE",
-                        arrayOf(uri.toString(), s.item.name, s.after) + stamp.args(),
+                        "uri = ? AND item = ? AND after = ? AND kind = ? AND $SAME_FILE",
+                        arrayOf(uri.toString(), s.item.name, s.after, s.kind.name) + stamp.args(),
                     )
             }
             return gone

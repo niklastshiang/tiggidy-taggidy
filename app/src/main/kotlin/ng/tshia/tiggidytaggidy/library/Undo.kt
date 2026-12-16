@@ -209,6 +209,8 @@ class UndoSteps(
         alongside: ((SQLiteDatabase) -> Unit)? = null,
         /** The change to the `.lrc` and the text it had before, for a step of an `.lrc` alone. */
         lrc: Pair<LrcChange, String?>? = null,
+        /** The run the step belongs to; null: the one the counter stands at (SPEC-undo, 5). */
+        run: Long? = null,
     ): Long {
         val row = ContentValues()
         row.put("uri", uri.toString())
@@ -220,14 +222,17 @@ class UndoSteps(
         row.put("sha_after", difference?.shaAfter.orEmpty())
         row.put("lrc", (lrc?.first ?: LrcChange.NONE).name)
         row.put("lrc_text", lrc?.second)
-        val run = counter(RUN)
+        val run = run ?: counter(RUN)
         row.put("run", run)
         row.put("created_at", now())
         // The step and what comes with it are one transaction: all of it or none.
         return db.writableDatabase.transaction {
             insertOrThrow(TABLE, null, row).also {
                 alongside?.invoke(this)
-                setCounter(LAST_RUN, run)
+                // The highest run a step ever carried, not the latest step's: a run that keeps
+                // its own number is not made the older one by a write of the job that was at work
+                // before it began.
+                setCounter(LAST_RUN, maxOf(counter(LAST_RUN), run))
             }
         }
     }
@@ -261,8 +266,34 @@ class UndoSteps(
         db.writableDatabase.delete(TABLE, "id = ?", arrayOf(id.toString()))
     }
 
-    /** A new run begins: the counter goes up by one. */
-    fun nextRun() = setCounter(RUN, counter(RUN) + 1)
+    /**
+     * A new run begins: the counter goes up by one, past every number reserved for a run of its own
+     * ([reserveRun]).
+     */
+    fun nextRun() =
+        synchronized(RUNS) { setCounter(RUN, maxOf(counter(RUN), counter(RESERVED)) + 1) }
+
+    /**
+     * Reserves a number for a run that keeps it to the end ("Accept all", SPEC-suggestions 10): its
+     * steps carry it whatever the counter stands at, and no run of the job takes it. The counter
+     * itself is not moved, so the job and the service, which write with the number as it stands,
+     * stay in their own run.
+     */
+    fun reserveRun(): Long =
+        synchronized(RUNS) {
+            val number = maxOf(counter(RUN), counter(RESERVED)) + 1
+            setCounter(RESERVED, number)
+            number
+        }
+
+    /** Whether [uri] has a step of run [run]. */
+    fun hasStepOfRun(uri: Uri, run: Long): Boolean =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT 1 FROM $TABLE WHERE uri = ? AND run = ? LIMIT 1",
+                arrayOf(uri.toString(), run.toString()),
+            )
+            .use { it.moveToFirst() }
 
     /** The newest step of every song that has a step of the last run (SPEC-undo, 5). */
     fun ofLastRun(): List<UndoStep> {
@@ -329,7 +360,13 @@ class UndoSteps(
 
         /** The highest run a step ever carried: it stays when its steps are taken back. */
         const val LAST_RUN = "last_run"
+
+        /** The highest number reserved for a run of its own (see [reserveRun]). */
+        const val RESERVED = "reserved_run"
         private const val TABLE = "undo"
+
+        /** One lock for every instance: the numbers are read and then set. */
+        private val RUNS = Any()
     }
 }
 
@@ -404,6 +441,7 @@ class UndoStore(
         uri: Uri,
         before: File,
         after: ParcelFileDescriptor,
+        run: Long? = null,
         alongside: ((SQLiteDatabase) -> Unit)? = null,
     ): Long =
         FileInputStream(before).channel.use { old ->
@@ -418,7 +456,7 @@ class UndoStore(
                 val name = parts.newName()
                 parts.store(old, difference.prefix, length, name)
                 try {
-                    steps.add(uri, name, difference, alongside)
+                    steps.add(uri, name, difference, alongside, run = run)
                 } catch (e: RuntimeException) {
                     parts.delete(name)
                     throw e
@@ -435,6 +473,7 @@ class UndoStore(
         id: Long?,
         change: LrcChange,
         textBefore: String?,
+        run: Long? = null,
         alongside: ((SQLiteDatabase) -> Unit)? = null,
     ) {
         if (change == LrcChange.NONE) return
@@ -443,7 +482,7 @@ class UndoStore(
         } else {
             // The step of its own carries its change from the start: step, change and what comes
             // with them are one transaction.
-            steps.add(uri, null, null, alongside, change to textBefore)
+            steps.add(uri, null, null, alongside, change to textBefore, run)
         }
     }
 

@@ -651,3 +651,93 @@ before).
 (none, plain, synced). A cover of the same size, or other synced lyrics for synced ones, changed from outside does not end the no. A finer text needs the
 index to keep a checksum (a new database version): not done. (2) A `Saw.own` change is not kept by "Decline all". (3) A cover picture of a row that an own
 change of the visit ended stays as a file until the next `sweep`. (4) Nothing tells the screens after "Decline all"; app-shell-74 reads the card and the bar again.
+
+
+### library-32, "Accept all" (2026-12-16)
+
+Below the screens (button, question and card are app-shell-75, the question when switching back to automatic is app-shell-76). Code: `shell/owner/AcceptAll.kt`
+(plan, store, starter, run, scheduler, worker), `shell/owner/AcceptAllWiring.kt` (real files, the work's factory, resume at the app's start).
+
+**What is written (rule 10, 1).** The run takes the fills and mends of every song of the index that is in scope and at the stamp the index holds, through
+`AcceptSuggestions.accept` (one write, one undo step per song). A *differs* is never written: the run's `Saw` has `withoutDiffers`, and `prepare` refuses
+(`CardChanged`) a card that would take one; `Suggestions.consumeIn` also requires the same `kind`, so a difference that came in place of a fill is not
+consumed for the fill's sake. An untouched differs stays waiting; a song with only differences is not in the run.
+
+**The numbers (2).** `askAcceptAll(suggestions)` is one query (`Suggestions.waitingInTheIndex`: suggestions joined to `song_index` at an identical stamp and to
+the queue) and a stat for each cover's picture file; no music file is opened. `AcceptAllNumbers(toWrite, onlyDiffers)`: songs the run will write, and apart from
+them songs with nothing but differences. A song out of scope, gone, or whose file moved on (its rows are inert) is in neither. `toWrite` is also the number rule 7
+names for switching to automatic.
+
+**What was confirmed (3).** The plan is the set waiting at the moment of the question, per song and item the SHA-256 of the suggested value. What joins later, or
+is replaced by another value, is not written and waits for the owner (`CARD_CHANGED` when none of the song's rows is still what was confirmed). The plan is held in
+two files in `filesDir/accept-all/` (no new database version): `plan` (written whole, renamed into place) and `log` (one synced line per song and one for the end).
+
+**The job (4, 9, 10).** An expedited `OneTimeWorkRequest` (quota exhausted: runs as an ordinary one), no constraints (no charger, no network, no new permission),
+unique name `accept-all`, `KEEP` for a start (so a second tap and the app's start never make a second run), `APPEND_OR_REPLACE` for the continuation after a
+budget of five minutes. `AcceptAllProgress.SHARED` (a `StateFlow<AcceptAllState?>`: run, total, written, not written by reason, song in hand with its title, end)
+is for the screens, `AcceptAllStore.state()` for a process that began anew. No notification is shown (it would need texts: a question below).
+A run that is begun and has no end in the log is unfinished: the app's start enqueues it again, and the same run goes on with the songs that have no line. Started
+twice (also at the same moment) is one run (`AcceptAllStarter`, one lock, one answer `AlreadyRunning`). Switching the mode meanwhile does not stop it: the run
+reads neither mode nor scope. The run queues no song; only an accepted name asks for its lookups, and `FollowUpOnce` turns a thousand of them into one follow-up
+run at the end.
+
+**Cancel (5).** A marker file; the run looks at it between two songs and ends `CANCELLED`. A write in the middle is never cut. What was written stays. A cancel with
+no run at work does nothing; the next run forgets an old marker.
+
+**One run for SPEC-undo 5 (6).** `UndoSteps.reserveRun()` gives the run its number, higher than the counter and every earlier reservation, without moving the
+counter; every step of the run carries it (`SongResult.run`). The job's `nextRun()` goes past reserved numbers. `LAST_RUN` is the highest number a step ever
+carried. So "Take back the last run" takes back this run, and nothing else, whether it was killed and went on, cancelled, or the job wrote meanwhile (the job
+then has the lower number; a job run that begins after the reservation is a later run and is the last one, which is the rule's wording "the latest run"). A song
+the job or the owner wrote after the run keeps its newer step, as for any run.
+
+**Beside the job and the service (7, 11).** Nothing is waited for and no lock is held between songs; `Busy` (claim taken) and `Behind` songs are put back and tried in
+a later pass of the same run, four passes in all with a pause before each (2 s, 4 s, 6 s), then recorded `BUSY` or `BEHIND` with their suggestions kept. The other
+songs go on meanwhile. The job's own songs are never held up: the claim is a test-and-set. The run ends a pass when its budget is over, so the job is not held.
+
+**Killed in the middle (9).** The state of a song is its line in the log, written after the write has ended. A death before the write: the song has no line and is done
+again. A death between the write and its line: the song has a step of this run (`UndoSteps.hasStepOfRun`), so it counts as written, not written again (the
+confirmed rows are gone, so `accept` would find nothing). A line cut off by the death is ignored. The progress is read from the log.
+
+**How a run can end.**
+| End | When | Songs left |
+|---|---|---|
+| `DONE` | every song of the plan has a line | none |
+| `CANCELLED` | the owner tapped Cancel | wait, untouched |
+| `NO_WRITE_ACCESS` | no write access to the music files at the start (nothing tried, no request), or after a `Refused` song the general permission (`permitted()`) is gone | wait |
+| `NO_ROOM` | three songs in a row without room, and the volume could not take the smallest song left (twice its size) | wait |
+| `BATTERY_LOW` | not charging and the charge low, checked before each song | wait |
+| budget over | five minutes of this call | the work asks for its continuation (not an end) |
+| process killed | any time | the app's start takes the run up again (not an end) |
+| `UNREADABLE` | the plan or its header cannot be read (another version, a bad number, an unknown item, a cut line): the run ends at the next start of its work, or at the next tap on start; what it wrote stays and can be taken back; a new run may begin at once | wait |
+| `INTERRUPTED` | three starts in a row without a song more done (the record cannot be kept, or a song kills the process): the fourth ends it | wait |
+| record cannot say its end | the end line cannot be written: the files of the run are deleted; if that fails too, this process counts the run as over (its state says how it ended) | as the end says |
+
+| Song | Told as | Its suggestions |
+|---|---|---|
+| written (also an .lrc alone) | `WRITTEN`, `LRC_ONLY` | consumed |
+| none that was confirmed waits | `NOTHING_WAITING` | as they are |
+| what waits is not what was confirmed | `CARD_CHANGED` | stay |
+| the file changed from outside | `FILE_CHANGED` | go (rule 13) |
+| gone | `GONE` | go with the song |
+| write access refused | `REFUSED` | stay (the run goes on while the permission is there, without a limit) |
+| held at every pass / index behind at every pass | `BUSY` / `BEHIND` | stay |
+| no room | `NO_ROOM` | stay |
+| the edit failed, or any other error for this song (the database, a file) | `FAILED`, `UNCLEAR` | stay (`UNCLEAR` is for the repair) |
+| not a kind that is written | `UNSUPPORTED` | stay |
+
+**A run that cannot go on (review of library-32).** Nothing leaves a run `unfinished` for good. `AcceptAllStore.load` throws `UnreadableRun`; the run ends it `UNREADABLE`
+and `AcceptAllStarter.start` does the same when it finds such a run, then begins the new one. Everything done for one song is guarded (`CancellationException` passes); the store's own
+errors (`record`, `end`, `begin`) end that start as `Ran.Failed` / `Started.Failed`, never as an exception out of `start`. `AcceptAllStore.noteStart` counts starts without progress
+(memory of the process, and the file `tries`); the fourth ends the run `INTERRUPTED`. When the end line cannot be written, `endAnyway` deletes the files, and when that fails too the process
+counts the run as over (lost with the process: another start then finds the plan and ends it again by the count above). A tap on start while a run is unfinished and WorkManager has
+no work of it queued or running asks for the work again (`AcceptAllStarter.workQueued`), and so does the app's start (`KEEP`); `startAcceptAll` asks WorkManager, so call it off the main thread.
+A refused song is told for that song; only when `permitted()` is gone after it does the run end. `PlannedSong.stamp` is kept for its size (the volume check above); the run reads the
+song's stamp from the index again. A song that only got an .lrc but has no undo step (the .lrc was not changed) is, after a death between its write and its line, counted `NOTHING_WAITING`,
+not written: not told apart, since no step of the run says it. `waitingInTheIndex` looks at the cover files after it let go of the store's lock.
+
+**Small fixes of library-31.** The early `Behind` and `NothingWaiting` answers of `accept` and `declineAll`, given before the claim, now read the index again for the
+song, as the answer inside the claim does (`AcceptSuggestions.readAgain`). `BarStandingTest` holds that `meeting` equals `BarView.meets` when nothing waits and nothing is declined.
+
+**Questions for the owner.** (1) No progress notification (needs texts and a channel); the screens show the progress. (2) The confirmed set is what waited at the question, held as hashes in
+files. (3) A cover whose picture file is gone is not counted. (4) Four passes for `Busy`/`Behind`, three in a row (and no room for the smallest song left) to stop for `NoRoom`: change if too few or too many.
+(5) A job run that begins after the reservation is "the last run" for the undo. (6) Whether the expedited quota and the per-song write request behave on the phone is not tried (no phone here).

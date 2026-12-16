@@ -2247,4 +2247,93 @@ class AcceptSuggestionsTest {
         assertEquals(1, pictureFiles(kept).size)
         assertEquals(setOf(SuggestionItem.COVER), kept.waiting())
     }
+
+    // ----- library-32: what "Accept all" asks of the tap ---------------------------------------
+
+    @Test
+    fun theEarlyBehindAndNothingWaitingAnswersReadTheIndexAgain() {
+        // A view behind the app's own write: Behind, and the index is read again for the song.
+        val a = World(formats[0])
+        a.seed()
+        val seen = a.stamp0
+        val card = a.saw()
+        a.phone.generation++
+        Suggestions.moveRows(a.db, a.uri, seen, a.stamp0)
+        assertEquals(Accepted.Behind, a.accept(at = seen))
+        assertEquals("accept, behind", 1, a.reindexed)
+        assertEquals(Accepted.Behind, a.declineAll(at = seen, saw = card))
+        assertEquals("decline all, behind", 2, a.reindexed)
+        // A second tap after the first: nothing waits, and the index is read again.
+        val b = World(formats[0])
+        b.seed()
+        val first = b.stamp0
+        val bCard = b.saw()
+        assertTrue(b.accept(at = first) is Accepted.Written)
+        assertEquals(1, b.reindexed)
+        assertEquals(Accepted.NothingWaiting, b.accept(at = first))
+        assertEquals("accept, nothing waiting", 2, b.reindexed)
+        assertEquals(Accepted.NothingWaiting, b.declineAll(at = first, saw = bCard))
+        assertEquals("decline all, nothing waiting", 3, b.reindexed)
+    }
+
+    @Test
+    fun aPendingFollowThatStillWaitsReadsTheIndexAgainToo() {
+        val w = World(formats[0])
+        w.seed()
+        val seen = w.stamp0
+        val card = w.saw()
+        w.phone.generation++
+        val rows = SafetyRows(w.db)
+        val id = rows.begin(w.uri, "", seen)
+        rows.pend(id, w.uri, sha256(w.file.readBytes()))
+        w.settleFails = true
+        assertEquals(Accepted.Behind, w.accept(at = seen))
+        assertEquals(1, w.reindexed)
+        assertEquals(Accepted.Behind, w.declineAll(at = seen, saw = card))
+        assertEquals(2, w.reindexed)
+    }
+
+    @Test
+    fun aBusySongIsNotReadAgainByTheEarlyAnswers() {
+        val w = World(formats[0])
+        w.seed()
+        val card = w.saw()
+        assertTrue(w.active.claimWrite(w.uri))
+        assertEquals(Accepted.Busy, w.declineAll(saw = card))
+        assertEquals(0, w.reindexed)
+    }
+
+    @Test
+    fun aTapThatNeverTakesADifferenceRefusesACardThatTicksOne() {
+        val w = World(formats[0])
+        w.seed()
+        // The year differs from what the file says, and somebody ticked it.
+        val row = w.suggestions.of(w.uri, w.stamp0).first { it.item == SuggestionItem.YEAR }
+        w.suggestions.put(row.copy(kind = SuggestionKind.DIFFERS, ticked = true))
+        val ticked = setOf(SuggestionItem.YEAR, SuggestionItem.LYRICS)
+        val card = w.saw(ticked)
+        val never = Saw(card.keys, card.ticked, card.touched, card.own, withoutDiffers = true)
+        assertEquals(Accepted.CardChanged, w.accept(saw = never))
+        assertEquals(all, w.waiting())
+        assertEquals(0, w.phone.writeOpens.size)
+        assertEquals(emptySet<SuggestionItem>(), w.noes())
+        // Without the rule the same card is written, the difference included.
+        assertTrue(w.accept(saw = card) is Accepted.Written)
+    }
+
+    @Test
+    fun theStepOfAWriteCarriesTheRunItIsGiven() {
+        for (format in listOf(formats[0], formats[1], wav)) {
+            val w = World(format)
+            w.seed(codec = codecOf(format))
+            w.steps().nextRun()
+            val saw = w.saw(if (format === wav) setOf(SuggestionItem.LYRICS) else null)
+            val result = runBlocking { w.accepting().accept(w.song, w.stamp0, saw, 9L) }
+            assertTrue(
+                "${format.name}: $result",
+                result is Accepted.Written || result is Accepted.LrcOnly,
+            )
+            assertEquals(format.name, listOf(9L), w.steps().all().map { it.run })
+        }
+    }
 }

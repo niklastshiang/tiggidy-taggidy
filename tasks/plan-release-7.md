@@ -60,7 +60,7 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
 ### Phase 3: accepting (8 to 12)
 - [x] library-30 (2026-12-16): "Accept" for one song: one write, one undo step, partly ticked, refused, changed meanwhile. Size: M
 - [x] library-31 (2026-12-16): noes: kept, settled for the bar, ended by a change of that item and by Retry. Size: S
-- [ ] library-32: "Accept all" as a run with progress and Cancel, beside a running job or service. Size: M
+- [x] library-32 (2026-12-16): "Accept all" as a run with progress and Cancel, beside a running job or service. Size: M
 
 ### Phase 4: the screens (8, 10, 14 to 18)
 - [ ] app-shell-74: the card in the song view, in place of the names card. Size: L
@@ -80,6 +80,7 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
 ### Checkpoint: release 7
 - [ ] The success criteria of both specs on the Pixel 6; a review of the whole range by a fresh subagent; the checklist.
 - [ ] To be tried on the Pixel 6 (library-30): does closing a write descriptor that wrote nothing change the media index's stamp? The library opens the file before it compares the stamps (also at 0ccce83, for the job's writes).
+- [ ] To be tried on the Pixel 6 (library-32): "Accept all" over several songs with the app closed (expedited quota used up and not, no write dialog per song, the run ends and "Take back the last run" takes it back as one run).
 
 ## Open in phase 2 (2026-12-15, review gaps, day ended)
 

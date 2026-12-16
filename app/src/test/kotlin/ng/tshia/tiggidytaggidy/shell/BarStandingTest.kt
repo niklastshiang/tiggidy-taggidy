@@ -3,6 +3,9 @@ package ng.tshia.tiggidytaggidy.shell
 import android.content.Context
 import java.io.File
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.core.Codec
+import ng.tshia.tiggidytaggidy.core.CoverInfo
+import ng.tshia.tiggidytaggidy.core.FileFacts
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
@@ -12,7 +15,9 @@ import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.pipeline.SettledItems
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
+import ng.tshia.tiggidytaggidy.shell.settings.CoverQuality
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -237,5 +242,32 @@ class BarStandingTest {
         assertEquals(1, n.missing)
         assertEquals(n.songs, n.meeting + n.settledByNo + n.waiting + n.missing)
         assertEquals(BarNumbers(0, 0, 0, 0, 0), barNumbers(emptyList()))
+    }
+
+    @Test
+    fun theMeetingNumberIsTheBarViewsMeetsWhenNothingWaitsAndNothingIsDeclined() {
+        // Real views of real rows, every item of the bar, quality included: songs that meet it,
+        // songs that miss one item or many.
+        val rows =
+            listOf(
+                TestRows.complete(1),
+                TestRows.bare(2),
+                TestRows.complete(3).copy(album = null),
+                TestRows.complete(4).copy(cover = CoverInfo(300u, 300u, "image/jpeg")),
+                TestRows.complete(5).copy(lyrics = LyricsStatus.NONE, syncedLines = null),
+                TestRows.complete(6).copy(bpm = null, mood = null),
+                TestRows.complete(7)
+                    .copy(file = FileFacts(Codec.MP3, 96u, 44_100u, null, 2u.toUByte())),
+                TestRows.complete(8),
+            )
+        rows.forEach(index::put)
+        val views = rows.map { barView(it, BarItem.entries, CoverQuality.DEFAULT) }
+        val numbers = barNumbers(rows.zip(views).map { (row, view) -> standings.of(row, view) })
+        assertEquals(views.count { it.meets }, numbers.meeting)
+        assertEquals(views.count { !it.meets }, numbers.missing)
+        assertEquals(0, numbers.waiting)
+        assertEquals(0, numbers.settledByNo)
+        assertEquals(rows.size, numbers.songs)
+        assertTrue("some meet, some do not", numbers.meeting in 1 until rows.size)
     }
 }

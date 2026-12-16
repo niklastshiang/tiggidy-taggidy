@@ -27,6 +27,7 @@ import ng.tshia.tiggidytaggidy.shell.WrongNames
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
 import ng.tshia.tiggidytaggidy.shell.index.thumbnailFolder
+import ng.tshia.tiggidytaggidy.shell.owner.acceptAllAtWork
 import ng.tshia.tiggidytaggidy.shell.settings.foldStore
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.shell.settings.snapshot
@@ -56,7 +57,7 @@ fun listController(
     val short = storageShort(app)
     val taker =
         undoTaker(app, memory::rememberTakingBack, undoFollow(database)) {
-            AlignmentProgress.now.value != null
+            AlignmentProgress.now.value != null || acceptAllAtWork(app)
         }
     val genreMood = genreMoodStore(app)
     val indexer = songIndexer(app)
