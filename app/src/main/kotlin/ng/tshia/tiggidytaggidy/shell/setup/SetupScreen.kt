@@ -30,8 +30,10 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -39,7 +41,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.library.GrantPath
+import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.shell.parts.DownloadBar
+import ng.tshia.tiggidytaggidy.shell.parts.WriteModeChoice
+import ng.tshia.tiggidytaggidy.shell.parts.WriteModeStyle
 import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
 
 /**
@@ -55,8 +60,16 @@ fun SetupStepScreen(
     onFix: (Fix) -> Unit,
     onAdvance: () -> Unit,
     modifier: Modifier = Modifier,
+    selectedMode: WriteMode = WriteMode.DEFAULT,
+    onSelectMode: (WriteMode) -> Unit = {},
+    onConfirmMode: () -> Unit = {},
+    modeNotSaved: Boolean = false,
 ) {
     val status = state.current
+    if (status.step == SetupStep.WRITE_MODE) {
+        WriteModeStep(state, selectedMode, onSelectMode, onConfirmMode, modifier, modeNotSaved)
+        return
+    }
     val texts = status.step.texts
     val fix = status.fix
     val size =
@@ -147,6 +160,100 @@ fun SetupStepScreen(
     }
 }
 
+/**
+ * The step "Shall I just do it, or ask first?" (`release7/setup-mode.html`, SPEC-suggestions 18):
+ * the tilted shape, the question, the radio group with "Just do it" preselected, a note that says
+ * truthfully what the chosen mode does to the music files, and Continue. No Skip: the owner is
+ * asked once, and until Continue has stored the choice nothing is written.
+ */
+@Composable
+private fun WriteModeStep(
+    state: SetupState.AtStep,
+    selected: WriteMode,
+    onSelect: (WriteMode) -> Unit,
+    onContinue: () -> Unit,
+    modifier: Modifier,
+    notSaved: Boolean = false,
+) {
+    val texts = state.current.step.texts
+    Column(
+        modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 16.dp),
+    ) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            StepIndicator(index = state.index, count = state.statuses.size)
+            Spacer(Modifier.height(26.dp))
+            IconShape(texts.icon, size = 88.dp)
+            Text(
+                stringResource(texts.title),
+                Modifier.padding(top = 24.dp).semantics { heading() },
+                style =
+                    MaterialTheme.typography.headlineLarge.copy(
+                        fontSize = 32.sp,
+                        lineHeight = 38.sp,
+                        fontWeight = FontWeight(680),
+                        letterSpacing = (-0.4).sp,
+                    ),
+            )
+            WriteModeChoice(selected, onSelect, WriteModeStyle.SETUP, Modifier.padding(top = 20.dp))
+            ModeNote(selected)
+            if (notSaved) {
+                Text(
+                    stringResource(R.string.setup_mode_not_saved),
+                    Modifier.padding(top = 12.dp).semantics {
+                        liveRegion = LiveRegionMode.Assertive
+                    },
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Button(
+            onClick = onContinue,
+            Modifier.fillMaxWidth().height(64.dp),
+            shape = RoundedCornerShape(32.dp),
+        ) {
+            Text(
+                stringResource(R.string.setup_continue),
+                fontSize = 17.sp,
+                fontWeight = FontWeight(650),
+            )
+        }
+    }
+}
+
+/** What the chosen mode does to the music files, in plain words; read out again when it changes. */
+@Composable
+private fun ModeNote(mode: WriteMode) {
+    Row(
+        Modifier.padding(top = 18.dp)
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.tertiaryContainer, RoundedCornerShape(20.dp))
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_setup_info),
+            contentDescription = null,
+            Modifier.padding(top = 1.dp).size(22.dp),
+            tint = MaterialTheme.colorScheme.onTertiaryContainer,
+        )
+        Text(
+            stringResource(
+                when (mode) {
+                    WriteMode.AUTOMATIC -> R.string.setup_mode_note_auto
+                    WriteMode.MANUAL -> R.string.setup_mode_note_manual
+                },
+            ),
+            color = MaterialTheme.colorScheme.onTertiaryContainer,
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+        )
+    }
+}
+
 /** The steps whose button opens the app's settings once Android no longer shows the dialog. */
 private val SetupStep.askedByDialog: Boolean
     get() = requirement?.grant == GrantPath.RUNTIME_DIALOG
@@ -182,17 +289,20 @@ private fun StepIndicator(index: Int, count: Int) {
 }
 
 @Composable
-private fun IconShape(icon: Int) {
+private fun IconShape(icon: Int, size: Dp = 148.dp) {
     Box(
-        Modifier.size(148.dp)
+        Modifier.size(size)
             .rotate(-6f)
-            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(52.dp)),
+            .background(
+                MaterialTheme.colorScheme.primaryContainer,
+                RoundedCornerShape(size * 0.35f),
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             painterResource(icon),
             contentDescription = null,
-            Modifier.size(68.dp).rotate(6f),
+            Modifier.size(size * 0.46f).rotate(6f),
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
         )
     }

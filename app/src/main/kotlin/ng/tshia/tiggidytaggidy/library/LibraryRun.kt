@@ -52,6 +52,10 @@ class LibraryRun(
     private val newRun: () -> Unit = {},
     /** The songs `pipeline` has more to do on, done or not (SPEC-library, "A done song"). */
     private val moreToDo: () -> Collection<Uri> = { emptyList() },
+    /**
+     * Writes what waits, in the automatic mode, once the run may hand songs over (app-shell-76).
+     */
+    private val sweep: suspend (mayContinue: () -> Boolean) -> Unit = {},
 ) {
     /**
      * Runs once; runs of all instances in the process never overlap. A [manual] run, the owner's
@@ -92,6 +96,7 @@ class LibraryRun(
             if (!plugged()) return RunOutcome.QueuedOnly
             if (!continuation) newRun()
             val work = budget()
+            sweepWhatWaits { plugged() && work.mayStartAnotherSong() }
             var done = 0
             try {
                 val stop =
@@ -104,6 +109,21 @@ class LibraryRun(
                 progress.clear()
             }
         }
+
+    /**
+     * The automatic mode's write of what waits ([sweep]), under the run's own rules: only while the
+     * run may hand songs over (charger or "Synchronise now" with a charge left) and the work budget
+     * is not spent. Whatever goes wrong with it is logged and never stops the run.
+     */
+    private suspend fun sweepWhatWaits(mayContinue: () -> Boolean) {
+        try {
+            sweep(mayContinue)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("TiggidyLibrary", "the sweep of waiting suggestions failed: $e", e)
+        }
+    }
 
     private suspend fun handOver(
         work: WorkBudget,

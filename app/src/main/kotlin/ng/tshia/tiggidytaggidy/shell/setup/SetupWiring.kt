@@ -19,6 +19,7 @@ import ng.tshia.tiggidytaggidy.models.genreMoodStore
 import ng.tshia.tiggidytaggidy.models.modelStore
 import ng.tshia.tiggidytaggidy.shell.index.IndexScan
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
+import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 
 /**
  * The first scan on the real library. Its `refresh()` runs on a [LibraryRun] without the row
@@ -53,6 +54,11 @@ fun setupFlow(context: Context): SetupFlow {
         facts = { readSetupFacts(app) },
         store = setupStore(app),
         scan = firstScan(app),
+        storedMode = {
+            val settings = settingsStore(app)
+            if (settings.writeModeChosen) settings.writeMode else null
+        },
+        storeMode = { settingsStore(app).storeWriteMode(it) },
         giveConsent = { consentToModels(app, it) },
         skipGenreMood = { genreMoodStore(app).decide() },
     )

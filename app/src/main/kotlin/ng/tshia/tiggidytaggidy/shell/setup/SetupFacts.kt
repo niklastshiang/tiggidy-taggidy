@@ -9,6 +9,7 @@ import ng.tshia.tiggidytaggidy.models.ModelStore
 import ng.tshia.tiggidytaggidy.models.genreMoodStore
 import ng.tshia.tiggidytaggidy.models.modelStore
 import ng.tshia.tiggidytaggidy.pipeline.readBatteryExempt
+import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 
 /**
  * Reads the setup's facts from the system: `library`'s permission state, the battery exemption and
@@ -23,6 +24,7 @@ fun readSetupFacts(
     manifest: Manifest = Manifest.PINNED,
     genreMood: ModelStore = genreMoodStore(context),
     genreMoodManifest: Manifest = Manifest.GENRE_MOOD,
+    modeChosen: () -> Boolean = { settingsStore(context).writeModeChosen },
 ): SetupFacts {
     val files = models.state()
     val genreMoodFiles = genreMood.state()
@@ -40,6 +42,7 @@ fun readSetupFacts(
         genreMoodOnDisk = bytesOnDisk(genreMoodManifest, genreMoodFiles),
         genreMoodFailure =
             genreMoodFiles.values.filterIsInstance<FileState.Failed>().firstOrNull()?.reason,
+        modeChosen = modeChosen(),
     )
 }
 

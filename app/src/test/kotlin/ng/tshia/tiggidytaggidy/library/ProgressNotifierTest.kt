@@ -34,7 +34,7 @@ class ProgressNotifierTest {
         val notification = posted().single()
         assertEquals("progress", notification.channelId)
         assertEquals(
-            "Tagging songs",
+            "Working on songs",
             notification.extras.getCharSequence("android.title").toString(),
         )
         assertEquals(

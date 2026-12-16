@@ -45,7 +45,8 @@ no longer "Wi-Fi only"; the button reads "Download", the waiting state "Waiting 
 without a data limit"); 8. since release 5, the consent to the genre and mood models, with their size and
 their own licences (SPEC-genre-mood 10, `SetupStep.GENRE_MOOD_MODELS`).
 
-- A step can be skipped. A skipped or later revoked requirement shows as a notice at the top of
+- **Since release 7 (app-shell-76):** a step "Shall I just do it, or ask first?" (`SetupStep.WRITE_MODE`) sits between 2 (`ACCESS_MEDIA_LOCATION`) and 3 (`MANAGE_MEDIA`), so the setup has 9 steps (8 on a phone without GrapheneOS's Network step, as before). "Just do it" is preselected; nothing is stored until "Continue"; the step has no "Skip". Titles of the two permission steps read "Allow writing, part 1/2". An installation that updates from release 6 sees none of this and stays automatic (see SPEC-suggestions, app-shell-76).
+- A step can be skipped (except the mode step). A skipped or later revoked requirement shows as a notice at the top of
   the list, with the button that fixes it; nothing blocks the list.
 - After two refusals Android no longer shows a runtime dialog (library-5): the button then opens
   the app's settings page.
@@ -144,6 +145,7 @@ The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPE
 - **Check lyrics from LRCLIB on the phone** (owner, 2026-12-02; off by default): a switch with
   the line "about 10 minutes per song, while charging or with Synchronise now" (SPEC-pipeline, "Checking LRCLIB's
   synced lyrics on the phone").
+- **Work: the choice "Just do it" / "Ask first"** (release 7, app-shell-76): a real radio group at the top of the section "Work" showing the present mode; switching back to "Just do it" with suggestions waiting asks first (SPEC-suggestions, app-shell-76).
 - **Grouping of new songs:** week (default), day, month.
 - **Also work on existing songs:** on by default (the `library` delta below).
 - **Check interval:** 15 min, 1 h, 4 h, 12 h, 1 day or 1 week (SPEC-library; moves here from

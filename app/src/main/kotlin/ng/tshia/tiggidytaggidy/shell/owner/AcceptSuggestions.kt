@@ -246,12 +246,20 @@ class AcceptSuggestions(
 
     /**
      * Writes what the owner ticked on the card [saw] of [song] (the file's stamp as the view holds
-     * it, which may be behind and is compared with the file's own inside the claim).
+     * it, which may be behind and is compared with the file's own inside the claim). [allowed] is
+     * asked once more at the moment the write would begin; when it says no the answer is
+     * [Accepted.Busy] and nothing was touched (the automatic sweep asks the mode there).
      */
-    suspend fun accept(song: Song, stamp: FileStamp, saw: Saw, run: Long? = null): Accepted =
+    suspend fun accept(
+        song: Song,
+        stamp: FileStamp,
+        saw: Saw,
+        run: Long? = null,
+        allowed: () -> Boolean = { true },
+    ): Accepted =
         // Once begun, a tap is carried to its end: a write nobody remembers reads as a change
         // from outside (as in the job). File and database work runs on [io].
-        withContext(NonCancellable + io) { acceptToItsEnd(song, stamp, saw, run) }
+        withContext(NonCancellable + io) { acceptToItsEnd(song, stamp, saw, run, allowed) }
 
     /**
      * "Decline all" (SPEC-suggestions 8, library-31): every line [saw] shows, differences included,
@@ -383,6 +391,7 @@ class AcceptSuggestions(
         stamp: FileStamp,
         saw: Saw,
         run: Long?,
+        allowed: () -> Boolean,
     ): Accepted {
         val uri = song.uri
         val ready =
@@ -391,6 +400,9 @@ class AcceptSuggestions(
                 is Preparation.Ready -> prepared
             }
         if (busy(uri)) return Accepted.Busy
+        // The caller's own condition, asked at the moment the write would begin (the automatic
+        // sweep asks the mode here): nothing has been written yet, the rows are untouched.
+        if (!allowed()) return Accepted.Busy
         if (ready.keepCoverBefore) {
             try {
                 checkNotNull(owners).keepCoverBefore(song)

@@ -45,7 +45,13 @@ class SettingsAcoustIdTest {
     private val context: Context = RuntimeEnvironment.getApplication()
     private val keys = acoustIdKeys(context)
     private val prefs = context.getSharedPreferences("settings-acoustid", Context.MODE_PRIVATE)
-    private val store = SettingsStore(prefs, ExistingSongsStore(prefs), CheckIntervalStore(prefs))
+    private val store =
+        SettingsStore(
+            prefs,
+            ExistingSongsStore(prefs),
+            CheckIntervalStore(prefs),
+            setupFinished = { true },
+        )
     private val links = ArrayDeque<LinkResult>()
     private val states = ArrayDeque<LinkStatusResult>()
     private val opened = mutableListOf<String>()

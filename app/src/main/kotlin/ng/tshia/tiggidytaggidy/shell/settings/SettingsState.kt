@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.shell.settings
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.identify.KeyStanding
 import ng.tshia.tiggidytaggidy.library.CheckInterval
+import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.models.FileState
 import ng.tshia.tiggidytaggidy.models.Manifest
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
@@ -114,6 +115,8 @@ data class SettingsState(
     val acoustId: AcoustIdView? = null,
     /** The section "Genre and mood models", beside the lyrics' models. */
     val genreMood: ModelSection = ModelSection(),
+    /** Whether the app writes by itself or asks first. */
+    val writeMode: WriteMode = WriteMode.DEFAULT,
 )
 
 /** The values one [SettingsState] is built from; none of them needs Android. */
@@ -209,7 +212,9 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
         modelsOnDisk = anyOnDisk(input.manifest, input.files),
         requirements =
             input.steps.filter {
-                it.step != SetupStep.MODELS && it.step != SetupStep.GENRE_MOOD_MODELS
+                it.step != SetupStep.MODELS &&
+                    it.step != SetupStep.GENRE_MOOD_MODELS &&
+                    it.step != SetupStep.WRITE_MODE
             },
         undoSteps = input.undoSteps,
         undoBytes = input.undoBytes,
@@ -226,5 +231,6 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
                 bytes = input.genreMoodManifest.totalSize,
                 onDisk = anyOnDisk(input.genreMoodManifest, input.genreMoodFiles),
             ),
+        writeMode = input.settings.writeMode,
     )
 }

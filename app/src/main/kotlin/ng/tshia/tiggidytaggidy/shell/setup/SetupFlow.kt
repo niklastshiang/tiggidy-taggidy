@@ -1,8 +1,13 @@
 package ng.tshia.tiggidytaggidy.shell.setup
 
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
+import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.models.ModelGroup
 import ng.tshia.tiggidytaggidy.shell.index.IndexScan
 import ng.tshia.tiggidytaggidy.shell.index.ScanProgress
@@ -59,6 +64,9 @@ class SetupFlow(
     private val store: SetupStore,
     private val scan: FirstScan,
     private val skipGenreMood: () -> Unit = {},
+    private val storedMode: () -> WriteMode? = { null },
+    private val storeMode: (WriteMode) -> Boolean = { true },
+    private val io: CoroutineDispatcher = Dispatchers.IO,
     private val giveConsent: (ModelGroup) -> Unit,
 ) {
     private var step = SetupStep.entries.first()
@@ -67,6 +75,53 @@ class SetupFlow(
 
     /** Where the setup is. */
     val current: StateFlow<SetupState> = state.asStateFlow()
+
+    private val mode = MutableStateFlow(storedMode() ?: WriteMode.DEFAULT)
+
+    /**
+     * The mode the step shows as chosen: the stored one, else the default. A tap changes only this
+     * (the flow outlives a turn of the screen); it is stored when the owner presses Continue.
+     */
+    val chosenMode: StateFlow<WriteMode> = mode.asStateFlow()
+
+    private val notSaved = MutableStateFlow(false)
+    private val confirming = AtomicBoolean(false)
+
+    /** Whether the last "Continue" on the mode step could not store the choice. */
+    val modeNotSaved: StateFlow<Boolean> = notSaved.asStateFlow()
+
+    /** A radio of the mode step was tapped; nothing is stored. */
+    fun selectMode(selected: WriteMode) {
+        mode.value = selected
+        notSaved.value = false
+    }
+
+    /**
+     * Continue on the mode step: stores [chosenMode], then moves on. Does nothing on another step.
+     * Until this has stored the choice nothing is written (the store reads as manual while the
+     * setup is not finished, SPEC-suggestions 18). When the preferences do not take the choice the
+     * step stays and [modeNotSaved] says so; the setup cannot end without a stored choice.
+     */
+    suspend fun confirmMode(): ScanResult? {
+        if (state.value !is SetupState.AtStep) return null
+        val here = atStep()
+        if (here.current.step != SetupStep.WRITE_MODE) return null
+        // A second press while the first is storing does nothing.
+        if (!confirming.compareAndSet(false, true)) return null
+        try {
+            val chosen = mode.value
+            // The preferences are written off the main thread; the screen stays as it is until the
+            // choice is stored, and stays if it could not be (nothing is written without a choice).
+            if (!withContext(io) { storeMode(chosen) }) {
+                notSaved.value = true
+                return null
+            }
+            notSaved.value = false
+            return moveOn(here)
+        } finally {
+            confirming.set(false)
+        }
+    }
 
     /** The first scan's progress ("Reading songs: 312 of 724"). */
     val scanProgress: StateFlow<ScanProgress?> = scan.progress
@@ -87,6 +142,12 @@ class SetupFlow(
     suspend fun advance(): ScanResult? {
         if (state.value !is SetupState.AtStep) return null
         val here = atStep()
+        // The mode step is a question that has to be answered: it cannot be skipped.
+        if (here.current.step == SetupStep.WRITE_MODE && !here.current.met) return null
+        return moveOn(here)
+    }
+
+    private suspend fun moveOn(here: SetupState.AtStep): ScanResult? {
         // Skipping the genre-and-mood step is an answer: the list does not ask again (rule 10).
         if (here.current.step == SetupStep.GENRE_MOOD_MODELS && !here.current.met) skipGenreMood()
         val next = here.statuses.getOrNull(here.index + 1)

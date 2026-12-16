@@ -168,14 +168,16 @@ class SettingsScreenTest {
             compose.onNodeWithText(name).assertExists()
         }
         // What the app fills since release 3 says so (drawing `release3/Settings.dc.html`).
-        compose.onAllNodesWithText("The app fills it when it is empty").assertCountEquals(4)
-        compose.onNodeWithText("The app fills it when it is empty: the album’s year").assertExists()
+        compose.onAllNodesWithText("The app can fill it when it is empty").assertCountEquals(4)
+        compose
+            .onNodeWithText("The app can fill it when it is empty: the album’s year")
+            .assertExists()
         // Since release 5 the app fills the subgenre and the mood too (drawing `Settings.dc.html`).
         compose.onNodeWithText("Measured while charging, when it is empty").assertExists()
         compose.onNodeWithText("Heard while charging, when it is empty").assertExists()
         compose.onAllNodesWithText("Shown only", substring = true).assertCountEquals(0)
         compose
-            .onNodeWithText("Square, 600 px or more · the app finds, replaces and shrinks it")
+            .onNodeWithText("Square, 600 px or more · the app can find, replace and shrink it")
             .assertExists()
         compose.onNodeWithText("From MusicBrainz, else heard while charging").assertExists()
         compose.onNodeWithText("Looked up, or timed on the phone").assertExists()
@@ -255,7 +257,7 @@ class SettingsScreenTest {
     fun theCoverSwitchsSubLineFollowsTheChosenSize() {
         show(state(coverQuality = CoverQuality.HUGE))
         compose
-            .onNodeWithText("Square, 800 px or more · the app finds, replaces and shrinks it")
+            .onNodeWithText("Square, 800 px or more · the app can find, replace and shrink it")
             .assertExists()
     }
 

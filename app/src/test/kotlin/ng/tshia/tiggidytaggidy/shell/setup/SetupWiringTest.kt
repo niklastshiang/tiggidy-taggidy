@@ -66,7 +66,15 @@ class SetupWiringTest {
     fun skippingTheGenreMoodStepIsKeptAsADecisionWithoutConsent() {
         val flow = setupFlow(app)
         runBlocking {
-            repeat(SetupStep.entries.size - 1) { flow.advance() }
+            repeat(SetupStep.entries.size - 1) {
+                if (
+                    (flow.current.value as SetupState.AtStep).current.step == SetupStep.WRITE_MODE
+                ) {
+                    flow.confirmMode()
+                } else {
+                    flow.advance()
+                }
+            }
         }
         assertFalse(genreMoodStore(app).decided)
         runBlocking { flow.advance() }

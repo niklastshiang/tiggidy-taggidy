@@ -9,6 +9,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import java.io.File
+import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.RunSignal
@@ -17,9 +18,11 @@ import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.WorkBudget
 import ng.tshia.tiggidytaggidy.library.allocatableBytes
 import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
+import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.readLowWithoutCharger
 import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
+import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.shell.song.acceptSuggestions
 
 /**
@@ -126,6 +129,42 @@ internal fun acceptAllRunner(context: Context): AcceptAllRunner {
 }
 
 private const val SIGNAL_EVERY = 25
+
+/**
+ * The automatic mode's write of what waits, at the start of a run of the job (app-shell-76): the
+ * [AutomaticSweep] on the real stores. [mayContinue] is the run's own rule (charger, work budget).
+ * The one follow-up run that an accepted new name asks for is asked once at the end, as in "Accept
+ * all"; the screens are told that songs changed.
+ */
+suspend fun sweepWhatWaits(context: Context, mayContinue: () -> Boolean): SweepResult {
+    val app = context.applicationContext
+    val database = QueueDatabase.shared(app)
+    val followUp = FollowUpOnce {
+        LibraryScheduler(WorkManager.getInstance(app)).enqueueFollowUp(ExistingWorkPolicy.KEEP)
+    }
+    val index = SongIndex(database)
+    val memory = PipelineMemory(database)
+    val songs by lazy { SongQueue(database).all().associateBy { it.uri } }
+    val sweep =
+        AutomaticSweep(
+            mode = { settingsStore(app).writeMode },
+            suggestions = suggestionStore(app, database),
+            accepting = acceptSuggestions(app, followUp::wanted) {},
+            songOf = { songs[it] },
+            stampOf = { index.get(it)?.stamp },
+            leftAlone = { uri, stamp ->
+                memory.recall(uri, stamp) == Memory.Failed || memory.isTakenBack(uri, stamp)
+            },
+            acceptAllAtWork = { acceptAllAtWork(app) },
+            permitted = { MediaStore.canManageMedia(app) },
+        )
+    return try {
+        sweep.sweep(mayContinue)
+    } finally {
+        followUp.flush()
+        RunSignal.emit()
+    }
+}
 
 /** Builds [AcceptAllWorker] with the real dependencies; other classes are left to WorkManager. */
 class AcceptAllWorkerFactory(private val context: Context) : WorkerFactory() {

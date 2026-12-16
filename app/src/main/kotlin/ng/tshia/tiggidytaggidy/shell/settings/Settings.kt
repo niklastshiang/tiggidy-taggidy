@@ -10,6 +10,7 @@ import ng.tshia.tiggidytaggidy.library.ExistingSongsStore
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
+import ng.tshia.tiggidytaggidy.shell.setup.setupStore
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 
@@ -61,6 +62,7 @@ class SettingsStore(
     private val prefs: SharedPreferences,
     private val existing: ExistingSongsStore,
     private val checkInterval: CheckIntervalStore,
+    private val setupFinished: () -> Boolean,
 ) {
     init {
         migrateColours()
@@ -141,12 +143,47 @@ class SettingsStore(
 
     /**
      * Whether the app writes into the music by itself or keeps what it would write as suggestions
-     * (SPEC-suggestions 4, 5). [WriteMode.AUTOMATIC] until the owner chooses, also after an update;
-     * read for every write, so a change holds from the next write on.
+     * (SPEC-suggestions 4, 5). [WriteMode.AUTOMATIC] until the owner chooses, also after an update
+     * (but [WriteMode.MANUAL] in a setup that is not finished and has no choice yet); read for
+     * every write, so a change holds from the next write on.
      */
     var writeMode: WriteMode
-        get() = WriteMode.fromStored(prefs.getString(WRITE_MODE_KEY, null))
-        set(value) = prefs.edit { putString(WRITE_MODE_KEY, value.name) }
+        get() {
+            val stored = prefs.getString(WRITE_MODE_KEY, null)
+            // A setup that is not finished and has no choice yet: nothing may be written before
+            // the owner has chosen (SPEC-suggestions 18). An update from release 6 has a finished
+            // setup, so it stays automatic.
+            return if (stored == null && !setupFinished()) WriteMode.MANUAL
+            else WriteMode.fromStored(stored)
+        }
+        set(value) {
+            storeWriteMode(value)
+        }
+
+    /** Stores [mode] and says whether the preferences took it (the commit's answer). */
+    fun storeWriteMode(mode: WriteMode): Boolean {
+        // Committed at once: the mode is the owner's consent, and a switch to "Ask first" must not
+        // be lost to a process that dies before the preferences are written.
+        val before = prefs.getString(WRITE_MODE_KEY, null)
+        var editor: SharedPreferences.Editor? = null
+        prefs.edit(commit = true) {
+            editor = this
+            putString(WRITE_MODE_KEY, mode.name)
+        }
+        // The extension hides the commit's answer. Committing the same editor again answers
+        // whether the disk now holds what memory holds (it tries the write again if it did not).
+        if (editor?.commit() == true) return true
+        // Memory took the value although the disk did not: put the old one back, so that the gate
+        // and the screens say what is true until the preferences can be written.
+        prefs.edit(commit = true) {
+            if (before == null) remove(WRITE_MODE_KEY) else putString(WRITE_MODE_KEY, before)
+        }
+        return false
+    }
+
+    /** Whether the owner has chosen a mode (the setup step or the settings). */
+    val writeModeChosen: Boolean
+        get() = prefs.contains(WRITE_MODE_KEY)
 
     /** How often the periodic run looks for new songs ([CheckIntervalStore]). */
     var interval: CheckInterval
@@ -204,4 +241,5 @@ fun settingsStore(context: Context) =
         context.getSharedPreferences("settings", Context.MODE_PRIVATE),
         existingSongsStore(context),
         checkIntervalStore(context),
+        setupFinished = { setupStore(context).finished },
     )

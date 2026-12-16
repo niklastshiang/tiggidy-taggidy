@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkManager
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -21,6 +22,9 @@ import ng.tshia.tiggidytaggidy.models.ModelDownloadScheduler
 import ng.tshia.tiggidytaggidy.models.ModelGroup
 import ng.tshia.tiggidytaggidy.models.genreMoodStore
 import ng.tshia.tiggidytaggidy.models.modelStore
+import ng.tshia.tiggidytaggidy.shell.owner.acceptAllAtWork
+import ng.tshia.tiggidytaggidy.shell.owner.askAcceptAll
+import ng.tshia.tiggidytaggidy.shell.owner.startAcceptAll
 import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
 import ng.tshia.tiggidytaggidy.shell.setup.consentToModels
 import ng.tshia.tiggidytaggidy.shell.setup.readSetupFacts
@@ -87,6 +91,13 @@ fun settingsController(
                 deleteUndo = undo::clear,
                 linker = linker,
                 device = linkDevice,
+                askAcceptAll = { askAcceptAll(app) },
+                startAcceptAll = { startAcceptAll(app, it) },
+                acceptAllAtWork = { acceptAllAtWork(app) },
+                requestRun = {
+                    LibraryScheduler(WorkManager.getInstance(app))
+                        .enqueueFollowUp(ExistingWorkPolicy.KEEP)
+                },
             ),
         fixes = FixTracker(steps, setup::recordRefusal),
     )

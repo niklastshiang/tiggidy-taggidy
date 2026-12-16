@@ -577,7 +577,7 @@ class ListScreenTest {
         // Teardrop: mood and BPM cannot be filled yet, lyrics can be, the rest is met.
         compose.onNodeWithText("Track number").assertExists()
         compose.onAllNodesWithText("Met").assertCountEquals(8 + 1)
-        compose.onAllNodesWithText("Missing, the app fills it").assertCountEquals(1 + 1)
+        compose.onAllNodesWithText("Missing, the app can fill it").assertCountEquals(1 + 1)
         compose
             .onAllNodesWithText("Missing, this version cannot fill it yet")
             .assertCountEquals(2 + 1)
@@ -621,7 +621,7 @@ class ListScreenTest {
         )
         compose.onAllNodes(hasClickLabel("What the marks mean"))[0].performClick()
         compose.onAllNodesWithText("One More Time").assertCountEquals(2)
-        compose.onAllNodesWithText("Missing, the app fills it").assertCountEquals(2)
+        compose.onAllNodesWithText("Missing, the app can fill it").assertCountEquals(2)
     }
 
     @Test
@@ -632,7 +632,7 @@ class ListScreenTest {
         compose.onNodeWithText("Was die Markierungen bedeuten").assertExists()
         compose.onNodeWithText("Legende").assertExists()
         compose.onAllNodesWithText("Erfüllt").assertCountEquals(8 + 1)
-        compose.onAllNodesWithText("Fehlt, die App ergänzt es").assertCountEquals(2)
+        compose.onAllNodesWithText("Fehlt, die App kann es ergänzen").assertCountEquals(2)
         compose
             .onAllNodesWithText("Fehlt, das kann diese Version noch nicht ergänzen")
             .assertCountEquals(3)

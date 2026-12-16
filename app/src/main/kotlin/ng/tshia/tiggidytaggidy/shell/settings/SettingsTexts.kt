@@ -126,6 +126,7 @@ internal val SetupStep.requirementName: Int
         when (this) {
             SetupStep.READ_MEDIA_AUDIO -> R.string.requirement_read_media_audio
             SetupStep.ACCESS_MEDIA_LOCATION -> R.string.requirement_access_media_location
+            SetupStep.WRITE_MODE -> R.string.mode_group
             SetupStep.MANAGE_MEDIA -> R.string.requirement_manage_media
             SetupStep.POST_NOTIFICATIONS -> R.string.requirement_post_notifications
             SetupStep.NETWORK -> R.string.requirement_internet

@@ -31,6 +31,7 @@ import ng.tshia.tiggidytaggidy.pipeline.tempoDue
 import ng.tshia.tiggidytaggidy.shell.index.IndexRowListener
 import ng.tshia.tiggidytaggidy.shell.index.IndexingLibrary
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
+import ng.tshia.tiggidytaggidy.shell.owner.sweepWhatWaits
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 
 /**
@@ -241,6 +242,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
                 { memory.takeBackAttempt(it.uri) },
                 ::startOfRun,
                 { (extras.due() + namesDue.songs()).distinct() },
+                sweep = { mayContinue -> sweepWhatWaits(context, mayContinue) },
             )
         }
         return LibraryWorker(

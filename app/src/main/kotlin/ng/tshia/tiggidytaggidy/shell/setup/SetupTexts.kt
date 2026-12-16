@@ -48,6 +48,17 @@ internal val SetupStep.texts: StepTexts
                     R.string.setup_location_hint,
                     R.drawable.ic_setup_location,
                 )
+            SetupStep.WRITE_MODE ->
+                StepTexts(
+                    R.string.setup_mode_title,
+                    R.string.setup_mode_text,
+                    R.string.setup_continue,
+                    R.string.setup_mode_state_off,
+                    R.string.setup_mode_state_on,
+                    null,
+                    null,
+                    R.drawable.ic_setup_mode,
+                )
             SetupStep.MANAGE_MEDIA ->
                 StepTexts(
                     R.string.setup_manage_title,

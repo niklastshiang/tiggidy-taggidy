@@ -45,7 +45,9 @@ class SettingsTest {
 
     @Test
     fun theWriteModeIsAutomaticByDefaultAlsoAfterAnUpdateFromRelease6() {
-        // Release 6's preferences have every other setting and no write mode.
+        // Release 6's preferences have every other setting and no write mode, and its setup was
+        // finished (an installation whose setup is not finished is manual until it chooses).
+        ng.tshia.tiggidytaggidy.shell.setup.setupStore(context).finished = true
         val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
         prefs.edit().clear().putString("grouping", "DAY").putBoolean("check_lyrics", true).commit()
         assertEquals(WriteMode.AUTOMATIC, store().writeMode)

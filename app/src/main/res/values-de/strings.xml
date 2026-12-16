@@ -16,7 +16,7 @@
     <string name="channel_progress">Fortschritt</string>
     <string name="channel_notices">Hinweise</string>
     <string name="channel_alignment">Synchronisierung</string>
-    <string name="notification_progress_title">Songs werden getaggt</string>
+    <string name="notification_progress_title">Songs werden bearbeitet</string>
     <plurals name="notification_progress_text">
         <item quantity="one">%1$d fertig, %2$d übrig</item>
         <item quantity="other">%1$d fertig, %2$d übrig</item>
@@ -58,7 +58,7 @@
     <string name="setup_music_state_on">Erlaubt</string>
 
     <!-- Setup step 2: media location -->
-    <string name="setup_location_title">Ohne Nachfrage schreiben, Teil 1</string>
+    <string name="setup_location_title">Schreiben erlauben, Teil 1</string>
     <string name="setup_location_text">Zusammen mit dem nächsten Schritt kann die App Songtexte, Tags und Cover in deine Songs schreiben, ohne bei jeder Datei zu fragen.</string>
     <string name="setup_location_hint_label">Was Android zeigt</string>
     <string name="setup_location_hint">Der Dialog fragt nach „Fotos und Videos“. So nennt Android diese Berechtigung; die App fasst nur Songs an. Wähle dort „Vollen Zugriff erlauben“.</string>
@@ -67,8 +67,8 @@
     <string name="setup_location_state_on">Erlaubt</string>
 
     <!-- Setup step 3: media management -->
-    <string name="setup_manage_title">Ohne Nachfrage schreiben, Teil 2</string>
-    <string name="setup_manage_text">Schalte „Medienverwaltung“ für Tiggidy Taggidy ein, damit Songtexte, Tags und Cover im Hintergrund geschrieben werden.</string>
+    <string name="setup_manage_title">Schreiben erlauben, Teil 2</string>
+    <string name="setup_manage_text">Schalte „Medienverwaltung“ für Tiggidy Taggidy ein, damit Songtexte, Tags und Cover im Hintergrund geschrieben werden können.</string>
     <string name="setup_manage_hint_label">Auf GrapheneOS</string>
     <string name="setup_manage_hint">GrapheneOS zeigt zuerst einen eigenen Dialog. Bestätige ihn und schalte die App dann in der Liste ein.</string>
     <string name="setup_manage_action">Einstellung öffnen</string>
@@ -272,7 +272,7 @@
     <string name="dialog_close">Schließen</string>
     <string name="marks_title">Was die Markierungen bedeuten</string>
     <string name="marks_legend">Legende</string>
-    <string name="marks_fillable">Fehlt, die App ergänzt es</string>
+    <string name="marks_fillable">Fehlt, die App kann es ergänzen</string>
     <string name="marks_unfillable">Fehlt, das kann diese Version noch nicht ergänzen</string>
     <string name="song_mark_met">Erfüllt</string>
     <string name="song_mark_missing">Fehlt</string>
@@ -484,9 +484,9 @@
     <!-- Settings -->
     <string name="settings_bar_title">Deine Messlatte</string>
     <string name="settings_bar_hint">Was ein Song haben muss, um als fertig zu gelten. Was du ausschaltest, wird weder gezählt noch bearbeitet.</string>
-    <string name="settings_sub_fills">Die App ergänzt es, wenn es fehlt</string>
-    <string name="settings_sub_year">Die App ergänzt es, wenn es fehlt: das Jahr des Albums</string>
-    <string name="settings_sub_cover">Quadratisch, %1$d px oder mehr · die App sucht, ersetzt und verkleinert es</string>
+    <string name="settings_sub_fills">Die App kann es ergänzen, wenn es fehlt</string>
+    <string name="settings_sub_year">Die App kann es ergänzen, wenn es fehlt: das Jahr des Albums</string>
+    <string name="settings_sub_cover">Quadratisch, %1$d px oder mehr · die App kann es suchen, ersetzen und verkleinern</string>
     <string name="settings_sub_subgenre">Von MusicBrainz, sonst am Ladekabel gehört</string>
     <string name="settings_sub_bpm">Am Ladekabel gemessen, wenn sie fehlt</string>
     <string name="settings_sub_mood">Am Ladekabel gehört, wenn sie fehlt</string>
@@ -838,4 +838,38 @@
     <string name="list_accept_note_could_not_start">Der Lauf ließ sich nicht starten. Es wurde nichts geschrieben.</string>
     <string name="list_accept_note_run_not_last">Dieser Lauf ist nicht mehr der neueste, deshalb wurde nichts zurückgenommen.</string>
     <string name="list_accept_note_could_not_ask">Die App konnte nicht lesen, was wartet. Es wurde nichts gestartet.</string>
+
+    <!-- Setup step "Just do it or ask first" and the same choice in the settings (SPEC-suggestions 18, app-shell-76) -->
+    <string name="setup_mode_title">Soll ich einfach machen oder vorher fragen?</string>
+    <string name="setup_mode_text">Wähle, wie die App mit deinen Musikdateien arbeitet.</string>
+    <string name="setup_mode_state_off">Noch nicht gewählt</string>
+    <string name="setup_mode_state_on">Gewählt</string>
+    <string name="mode_group">Wie die App arbeitet</string>
+    <string name="mode_auto_title">Einfach machen</string>
+    <string name="mode_manual_title">Vorher fragen</string>
+    <string name="setup_mode_auto_text">Die App füllt Lücken und bessert Fehler gleich aus. Was sie anders sähe, schlägt sie nur vor.</string>
+    <string name="setup_mode_manual_text">Die App bereitet alles vor und schreibt erst, wenn du zustimmst.</string>
+    <string name="setup_mode_note_auto">Die App ändert deine Musikdateien selbst: Tags, Cover und Songtexte. „Rückgängig“ holt jede Änderung zurück. Du kannst das später in den Einstellungen umstellen.</string>
+    <string name="setup_mode_note_manual">Die App ändert deine Musikdateien erst, wenn du etwas übernimmst: Tags, Cover und Songtexte. „Rückgängig“ holt jede Änderung zurück. Du kannst das später in den Einstellungen umstellen.</string>
+    <string name="settings_mode_text">Soll die App einfach machen oder vorher fragen? Deine Musikdateien ändert sie nur so, wie du es hier einstellst.</string>
+    <string name="settings_mode_auto_sub">Lücken füllen und Fehler ausbessern ohne Frage; Abweichendes nur vorschlagen</string>
+    <string name="settings_mode_manual_sub">Alles vorbereiten, nichts schreiben, bis du zustimmst</string>
+    <string name="settings_mode_q_title">Wieder einfach machen?</string>
+    <string name="settings_mode_q_text">Die App schreibt dann in %1$s, was sie vorbereitet hat: Lücken füllen und Fehler ausbessern. Was etwas Vorhandenes ändern würde, bleibt ein Vorschlag, und deine Neins gelten weiter.</string>
+    <string name="settings_mode_q_confirm">Umstellen</string>
+    <string name="settings_mode_note_manual">Ab jetzt schreibt die App nichts mehr von selbst. Ein Song, den sie in diesem Augenblick schreibt, wird noch fertig.</string>
+    <string name="settings_mode_note_manual_run">Ab jetzt schreibt die App nichts mehr von selbst. Ein Song, den sie in diesem Augenblick schreibt, wird noch fertig, und der Lauf von „Alle übernehmen“ geht weiter, bis er zu Ende ist oder du ihn in der Liste abbrichst.</string>
+    <plurals name="settings_mode_note_started">
+        <item quantity="one">Die App schreibt jetzt in %1$d Song. Die Liste zeigt, wie weit sie ist.</item>
+        <item quantity="other">Die App schreibt jetzt in %1$d Songs. Die Liste zeigt, wie weit sie ist.</item>
+    </plurals>
+    <string name="settings_mode_note_running">Ein Lauf von „Alle übernehmen“ ist gerade am Werk. Die App bleibt bei „Vorher fragen“; stelle noch einmal um, wenn der Lauf zu Ende ist.</string>
+    <string name="settings_mode_note_could_not_ask">Die App konnte nicht zählen, was wartet, und bleibt deshalb bei „Vorher fragen“.</string>
+    <string name="settings_mode_note_could_not_start">Die App konnte das Schreiben nicht starten und bleibt deshalb bei „Vorher fragen“. Es wurde nichts geschrieben.</string>
+    <string name="settings_mode_note_could_not_save">Die Wahl ließ sich nicht speichern, die App arbeitet deshalb wie bisher.</string>
+    <plurals name="settings_mode_note_started_not_saved">
+        <item quantity="one">Die App schreibt wie vereinbart in %d Song, aber „Einfach machen“ ließ sich nicht speichern: Die App bleibt bei „Vorher fragen“.</item>
+        <item quantity="other">Die App schreibt wie vereinbart in %d Songs, aber „Einfach machen“ ließ sich nicht speichern: Die App bleibt bei „Vorher fragen“.</item>
+    </plurals>
+    <string name="setup_mode_not_saved">Die Wahl ließ sich nicht speichern. Bitte versuche es noch einmal.</string>
 </resources>

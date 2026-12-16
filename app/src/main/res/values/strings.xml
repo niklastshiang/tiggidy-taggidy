@@ -16,7 +16,7 @@
     <string name="channel_progress">Progress</string>
     <string name="channel_notices">Notices</string>
     <string name="channel_alignment">Alignment</string>
-    <string name="notification_progress_title">Tagging songs</string>
+    <string name="notification_progress_title">Working on songs</string>
     <plurals name="notification_progress_text">
         <item quantity="one">%1$d done, %2$d left</item>
         <item quantity="other">%1$d done, %2$d left</item>
@@ -58,7 +58,7 @@
     <string name="setup_music_state_on">Allowed</string>
 
     <!-- Setup step 2: media location -->
-    <string name="setup_location_title">Write without asking, part 1</string>
+    <string name="setup_location_title">Allow writing, part 1</string>
     <string name="setup_location_text">Together with the next step, this lets the app write lyrics, tags and covers into your songs without a question for every file.</string>
     <string name="setup_location_hint_label">What Android shows</string>
     <string name="setup_location_hint">The dialog asks about “Photos and videos”. That is how Android words this permission; the app only touches songs. Choose “Allow all” there.</string>
@@ -67,8 +67,8 @@
     <string name="setup_location_state_on">Allowed</string>
 
     <!-- Setup step 3: media management -->
-    <string name="setup_manage_title">Write without asking, part 2</string>
-    <string name="setup_manage_text">Switch on “Media management” for Tiggidy Taggidy, so lyrics, tags and covers are written in the background.</string>
+    <string name="setup_manage_title">Allow writing, part 2</string>
+    <string name="setup_manage_text">Switch on “Media management” for Tiggidy Taggidy, so lyrics, tags and covers can be written in the background.</string>
     <string name="setup_manage_hint_label">On GrapheneOS</string>
     <string name="setup_manage_hint">GrapheneOS shows its own dialog first. Confirm it, then switch the app on in the list.</string>
     <string name="setup_manage_action">Open the setting</string>
@@ -272,7 +272,7 @@
     <string name="dialog_close">Close</string>
     <string name="marks_title">What the marks mean</string>
     <string name="marks_legend">Legend</string>
-    <string name="marks_fillable">Missing, the app fills it</string>
+    <string name="marks_fillable">Missing, the app can fill it</string>
     <string name="marks_unfillable">Missing, this version cannot fill it yet</string>
     <string name="song_mark_met">Met</string>
     <string name="song_mark_missing">Missing</string>
@@ -491,9 +491,9 @@
     <!-- Settings -->
     <string name="settings_bar_title">Your bar</string>
     <string name="settings_bar_hint">What a song needs to count as done. What you switch off is neither counted nor worked on.</string>
-    <string name="settings_sub_fills">The app fills it when it is empty</string>
-    <string name="settings_sub_year">The app fills it when it is empty: the album’s year</string>
-    <string name="settings_sub_cover">Square, %1$d px or more · the app finds, replaces and shrinks it</string>
+    <string name="settings_sub_fills">The app can fill it when it is empty</string>
+    <string name="settings_sub_year">The app can fill it when it is empty: the album’s year</string>
+    <string name="settings_sub_cover">Square, %1$d px or more · the app can find, replace and shrink it</string>
     <string name="settings_sub_subgenre">From MusicBrainz, else heard while charging</string>
     <string name="settings_sub_bpm">Measured while charging, when it is empty</string>
     <string name="settings_sub_mood">Heard while charging, when it is empty</string>
@@ -846,4 +846,38 @@
     <string name="list_accept_note_could_not_start">The run could not be started. Nothing was written.</string>
     <string name="list_accept_note_run_not_last">This run is not the newest one any more, so nothing was taken back.</string>
     <string name="list_accept_note_could_not_ask">The app could not read what waits. Nothing was started.</string>
+
+    <!-- Setup step "Just do it or ask first" and the same choice in the settings (SPEC-suggestions 18, app-shell-76) -->
+    <string name="setup_mode_title">Shall I just do it, or ask first?</string>
+    <string name="setup_mode_text">Choose how the app works with your music files.</string>
+    <string name="setup_mode_state_off">Not chosen yet</string>
+    <string name="setup_mode_state_on">Chosen</string>
+    <string name="mode_group">How the app works</string>
+    <string name="mode_auto_title">Just do it</string>
+    <string name="mode_manual_title">Ask first</string>
+    <string name="setup_mode_auto_text">The app fills gaps and repairs mistakes right away. What it would see differently, it only suggests.</string>
+    <string name="setup_mode_manual_text">The app prepares everything and writes only when you agree.</string>
+    <string name="setup_mode_note_auto">The app changes your music files by itself: tags, covers and lyrics. “Undo” brings every change back. You can switch this later in the settings.</string>
+    <string name="setup_mode_note_manual">The app changes your music files only when you accept something: tags, covers and lyrics. “Undo” brings every change back. You can switch this later in the settings.</string>
+    <string name="settings_mode_text">Shall the app just do it, or ask first? It changes your music files only as you choose here.</string>
+    <string name="settings_mode_auto_sub">Fills gaps and repairs mistakes without a question; only suggests what would change something that is there</string>
+    <string name="settings_mode_manual_sub">Prepares everything and writes nothing until you agree</string>
+    <string name="settings_mode_q_title">Back to “Just do it”?</string>
+    <string name="settings_mode_q_text">The app then writes into %1$s what it has prepared: it fills gaps and repairs mistakes. What would change something that is already there stays a suggestion, and your noes still hold.</string>
+    <string name="settings_mode_q_confirm">Switch</string>
+    <string name="settings_mode_note_manual">From now on the app writes nothing by itself. A song it is writing at this very moment is still finished.</string>
+    <string name="settings_mode_note_manual_run">From now on the app writes nothing by itself. A song it is writing at this very moment is still finished, and the run of “Accept all” goes on until it ends or you cancel it in the list.</string>
+    <plurals name="settings_mode_note_started">
+        <item quantity="one">The app is writing into %1$d song now. The list shows how far it is.</item>
+        <item quantity="other">The app is writing into %1$d songs now. The list shows how far it is.</item>
+    </plurals>
+    <string name="settings_mode_note_running">A run of “Accept all” is at work. The app stays on “Ask first”; switch again when the run is over.</string>
+    <string name="settings_mode_note_could_not_ask">The app could not count what waits, so it stays on “Ask first”.</string>
+    <string name="settings_mode_note_could_not_start">The app could not start writing, so it stays on “Ask first”. Nothing was written.</string>
+    <string name="settings_mode_note_could_not_save">The choice could not be saved, so the app keeps working as before.</string>
+    <plurals name="settings_mode_note_started_not_saved">
+        <item quantity="one">The app is writing into %d song as you agreed, but “Just do it” could not be saved: the app stays on “Ask first”.</item>
+        <item quantity="other">The app is writing into %d songs as you agreed, but “Just do it” could not be saved: the app stays on “Ask first”.</item>
+    </plurals>
+    <string name="setup_mode_not_saved">The choice could not be saved. Please try again.</string>
 </resources>

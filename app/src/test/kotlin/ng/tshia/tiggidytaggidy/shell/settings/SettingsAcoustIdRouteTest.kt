@@ -36,7 +36,13 @@ class SettingsAcoustIdRouteTest {
 
     private val app = RuntimeEnvironment.getApplication()
     private val prefs = app.getSharedPreferences("route-acoustid", Context.MODE_PRIVATE)
-    private val store = SettingsStore(prefs, ExistingSongsStore(prefs), CheckIntervalStore(prefs))
+    private val store =
+        SettingsStore(
+            prefs,
+            ExistingSongsStore(prefs),
+            CheckIntervalStore(prefs),
+            setupFinished = { true },
+        )
     private val keys = acoustIdKeys(app)
     private var approved = false
     private var asked = 0

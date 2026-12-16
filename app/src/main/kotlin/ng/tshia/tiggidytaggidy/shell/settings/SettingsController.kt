@@ -1,7 +1,10 @@
 package ng.tshia.tiggidytaggidy.shell.settings
 
+import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -11,6 +14,9 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.identify.AcoustIdLinker
 import ng.tshia.tiggidytaggidy.identify.LinkStep
 import ng.tshia.tiggidytaggidy.library.CheckInterval
+import ng.tshia.tiggidytaggidy.library.WriteMode
+import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllPlan
+import ng.tshia.tiggidytaggidy.shell.owner.Started
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
@@ -36,6 +42,14 @@ class SettingsActions(
     val linker: AcoustIdLinker? = null,
     /** The name AcoustID shows for this phone. */
     val device: String = "",
+    /** What "Accept all" would write now: the question's numbers (off the main thread). */
+    val askAcceptAll: () -> AcceptAllPlan = { AcceptAllPlan(emptyList(), 0) },
+    /** Begins the run of the plan the owner was shown (blocks: WorkManager is asked). */
+    val startAcceptAll: (AcceptAllPlan) -> Started = { Started.NothingToWrite },
+    /** Whether a run of "Accept all" is at work. */
+    val acceptAllAtWork: () -> Boolean = { false },
+    /** Asks for an ordinary run of the job (it writes what waits, in the automatic mode). */
+    val requestRun: () -> Unit = {},
 )
 
 /**
@@ -88,6 +102,216 @@ class SettingsController(
                     unreachable = unreachable,
                 ),
         )
+
+    private val switching = MutableStateFlow(ModeSwitch())
+
+    /** The question of the switch to "Just do it" and the note of the last switch. */
+    val modeSwitch: StateFlow<ModeSwitch> = switching
+
+    // The state of a switch in the making, guarded by [lock]: every tap on a mode is a new
+    // generation, and only the latest one may switch to "Just do it" (a switch to "Ask first" is
+    // always safe, so it always holds).
+    private val lock = Any()
+    private var generation = 0
+    private var asking: WriteMode? = null
+    private var waiting: AcceptAllPlan? = null
+
+    /**
+     * A radio of the mode was tapped. "Ask first" is stored at once. "Just do it" asks first what
+     * waits (off the main thread); with nothing to write it switches at once, else the question is
+     * shown and nothing changes until it is answered (SPEC-suggestions 7).
+     */
+    fun setWriteMode(mode: WriteMode) {
+        val ticket =
+            synchronized(lock) {
+                // A second tap while the count is read or the question is open asks nothing again.
+                if (mode == WriteMode.AUTOMATIC && (asking == mode || waiting != null)) return
+                waiting = null
+                asking = mode
+                ++generation
+            }
+        switching.value = ModeSwitch()
+        scope.launch {
+            val current = withContext(io) { store.writeMode }
+            if (mode == current) {
+                synchronized(lock) { if (ticket == generation) asking = null }
+                return@launch
+            }
+            when (mode) {
+                WriteMode.MANUAL -> {
+                    // Both steps end together even when the screen is left meanwhile; a tap that a
+                    // newer one has overtaken stores nothing (the last tap wins).
+                    val (atWork, stored) =
+                        withContext(NonCancellable + io) {
+                            val atWork = guarded { actions.acceptAllAtWork() } ?: false
+                            atWork to commit(ticket, WriteMode.MANUAL)
+                        }
+                    when (stored) {
+                        Commit.STALE -> return@launch
+                        Commit.STORED ->
+                            tell(
+                                ticket,
+                                ModeSwitch(
+                                    note =
+                                        ModeNote(
+                                            if (atWork) ModeNoteKind.MANUAL_RUN_GOES_ON
+                                            else ModeNoteKind.MANUAL,
+                                        ),
+                                ),
+                            ) {
+                                asking = null
+                            }
+                        Commit.FAILED ->
+                            tell(ticket, ModeSwitch(note = ModeNote(ModeNoteKind.COULD_NOT_SAVE))) {
+                                asking = null
+                            }
+                    }
+                    reload()
+                }
+                WriteMode.AUTOMATIC -> askBeforeSwitching(ticket)
+            }
+        }
+    }
+
+    private suspend fun askBeforeSwitching(ticket: Int) {
+        val plan = withContext(io) { guarded { actions.askAcceptAll() } }
+        when {
+            plan == null ->
+                tell(ticket, ModeSwitch(note = ModeNote(ModeNoteKind.COULD_NOT_ASK))) {
+                    asking = null
+                }
+            plan.songs.isEmpty() -> {
+                // Nothing that fills or mends waits: no question, nothing to write.
+                synchronized(lock) { if (ticket == generation) asking = null }
+                val stored = withContext(NonCancellable + io) { commitAutomatic(ticket) }
+                if (stored == Commit.FAILED) {
+                    tell(ticket, ModeSwitch(note = ModeNote(ModeNoteKind.COULD_NOT_SAVE))) {}
+                }
+                reload()
+            }
+            else ->
+                tell(ticket, ModeSwitch(question = plan.numbers)) {
+                    asking = null
+                    waiting = plan
+                }
+        }
+    }
+
+    /** Says [what] and runs [also] under the lock, unless a later tap has come since [ticket]. */
+    private inline fun tell(ticket: Int, what: ModeSwitch, also: () -> Unit) {
+        synchronized(lock) {
+            if (ticket != generation) return
+            also()
+            switching.value = what
+        }
+    }
+
+    /** What storing a mode came to. */
+    private enum class Commit {
+        /** The preferences took it. */
+        STORED,
+
+        /** The preferences did not take it: the mode is what it was. */
+        FAILED,
+
+        /** A later tap has come since the ticket: nothing was stored. */
+        STALE,
+    }
+
+    /**
+     * [mode] is stored if no later tap has come since [ticket]; the answer says what came of it.
+     */
+    private fun commit(ticket: Int, mode: WriteMode): Commit =
+        synchronized(lock) {
+            when {
+                ticket != generation -> Commit.STALE
+                store.storeWriteMode(mode) -> Commit.STORED
+                else -> Commit.FAILED
+            }
+        }
+
+    /**
+     * "Just do it": stored as [commit] does, and when it is stored the ordinary run of the job is
+     * asked for (it writes what waits, SPEC-suggestions 7); a failure of that ask is logged only.
+     */
+    private fun commitAutomatic(ticket: Int): Commit =
+        commit(ticket, WriteMode.AUTOMATIC).also {
+            if (it == Commit.STORED) guarded { actions.requestRun() }
+        }
+
+    /**
+     * "Switch" in the question: the run for the plan that was shown begins (off the main thread,
+     * through the same starter as "Accept all"), and only when it has begun, or there is nothing
+     * left to write, the mode changes. A process that dies before that leaves "Ask first" and, at
+     * worst, a run that goes on at the next start.
+     */
+    fun confirmModeSwitch() {
+        val (plan, ticket) =
+            synchronized(lock) {
+                val shown = waiting ?: return
+                waiting = null
+                shown to generation
+            }
+        switching.value = ModeSwitch()
+        scope.launch {
+            // The run is begun and the mode stored as one piece: leaving the settings meanwhile
+            // must not lose the second step (the run is begun, the owner agreed to it).
+            val (started, stored) =
+                withContext(NonCancellable + io) {
+                    val started = guarded { actions.startAcceptAll(plan) } ?: Started.Failed
+                    val stored =
+                        when (started) {
+                            is Started.Run,
+                            Started.NothingToWrite -> commitAutomatic(ticket)
+                            Started.AlreadyRunning,
+                            Started.Failed -> null
+                        }
+                    started to stored
+                }
+            val note =
+                when (started) {
+                    is Started.Run ->
+                        when (stored) {
+                            Commit.STORED -> ModeNote(ModeNoteKind.STARTED, plan.songs.size)
+                            Commit.FAILED ->
+                                ModeNote(ModeNoteKind.STARTED_NOT_SAVED, plan.songs.size)
+                            else -> null
+                        }
+                    Started.NothingToWrite ->
+                        if (stored == Commit.FAILED) ModeNote(ModeNoteKind.COULD_NOT_SAVE) else null
+                    Started.AlreadyRunning -> ModeNote(ModeNoteKind.RUN_AT_WORK)
+                    Started.Failed -> ModeNote(ModeNoteKind.COULD_NOT_START)
+                }
+            // A newer tap has set its own note; this answer is only told while it is still current.
+            tell(ticket, ModeSwitch(note = note)) {}
+            reload()
+        }
+    }
+
+    /** "Cancel" in the question: the mode stays "Ask first", nothing is started. */
+    fun cancelModeSwitch() {
+        synchronized(lock) {
+            waiting = null
+            asking = null
+            generation++
+        }
+        switching.value = ModeSwitch()
+    }
+
+    /** The note was read. */
+    fun dismissModeNote() {
+        switching.value = switching.value.copy(note = null)
+    }
+
+    private inline fun <T> guarded(block: () -> T): T? =
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("TiggidySettings", "mode switch: $e", e)
+            null
+        }
 
     /** Builds the state again, soon. */
     fun reload() {

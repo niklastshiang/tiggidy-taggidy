@@ -50,6 +50,7 @@ fun SettingsRoute(
     }
 
     val state by controller.state.collectAsState()
+    val modeSwitch by controller.modeSwitch.collectAsState()
     val downloading =
         state?.let {
             (it.modelsConsented &&
@@ -94,6 +95,10 @@ fun SettingsRoute(
                 ),
             onLicences = onLicences,
             onCleanUp = onCleanUp,
+            modeSwitch = modeSwitch,
+            onWriteMode = controller::setWriteMode,
+            onConfirmModeSwitch = controller::confirmModeSwitch,
+            onCancelModeSwitch = controller::cancelModeSwitch,
         )
     }
 }

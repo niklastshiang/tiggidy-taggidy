@@ -149,6 +149,7 @@ class LibraryRunTest {
         takeBack: (Song) -> Unit = {},
         newRun: () -> Unit = {},
         moreToDo: () -> Collection<Uri> = { emptyList() },
+        sweep: suspend (() -> Boolean) -> Unit = {},
     ) =
         LibraryRun(
             MediaIndex(source, queue),
@@ -164,6 +165,7 @@ class LibraryRunTest {
             takeBack = takeBack,
             newRun = newRun,
             moreToDo = moreToDo,
+            sweep = sweep,
         )
 
     private fun songOf(id: Int) = queue.skippedSong("track$id.mp3")
@@ -789,4 +791,74 @@ class LibraryRunTest {
         db.readableDatabase.rawQuery("SELECT uri FROM pipeline ORDER BY uri", null).use {
             buildList { while (it.moveToNext()) add(it.getString(0)) }
         }
+
+    @Test
+    fun theSweepRunsOnceAfterTheChargerCheckAndBeforeAnySongIsHandedOver() = runBlocking {
+        val events = mutableListOf<String>()
+        val outcome =
+            run(
+                    CountingSource(2),
+                    object : SongSink {
+                        override suspend fun process(song: Song): SinkResult {
+                            events += song.displayName
+                            return SinkResult.DONE
+                        }
+                    },
+                    sweep = { events += "sweep" },
+                )
+                .run()
+        assertEquals(RunOutcome.HandedOver(2, StopReason.EMPTY), outcome)
+        assertEquals(listOf("sweep", "track1.mp3", "track2.mp3"), events)
+    }
+
+    @Test
+    fun theSweepGoesOnInAContinuationAsWellAndNeverWhereTheRunHandsNothingOver() = runBlocking {
+        var sweeps = 0
+        run(CountingSource(1), RecordingSink(), sweep = { sweeps++ }).run(continuation = true)
+        assertEquals(1, sweeps)
+        // Unplugged: the run only fills the queue; a missing permission touches nothing.
+        run(CountingSource(1), RecordingSink(), pluggedIn = { false }, sweep = { sweeps++ }).run()
+        run(
+                CountingSource(1),
+                RecordingSink(),
+                state(Requirement.MANAGE_MEDIA),
+                sweep = { sweeps++ },
+            )
+            .run()
+        assertEquals(1, sweeps)
+        // The owner's "Synchronise now" works unplugged while the charge allows it.
+        run(CountingSource(1), RecordingSink(), pluggedIn = { false }, sweep = { sweeps++ })
+            .run(manual = true)
+        assertEquals(2, sweeps)
+    }
+
+    @Test
+    fun theSweepIsToldWhenItMustStopTheChargerGoneOrTheBudgetSpent() = runBlocking {
+        var plugged = true
+        val answers = mutableListOf<Boolean>()
+        run(
+                CountingSource(1),
+                RecordingSink(),
+                pluggedIn = { plugged },
+                sweep = { mayContinue ->
+                    answers += mayContinue()
+                    plugged = false
+                    answers += mayContinue()
+                    plugged = true
+                    clock = 10_000L
+                    answers += mayContinue()
+                },
+            )
+            .run()
+        assertEquals(listOf(true, false, false), answers)
+    }
+
+    @Test
+    fun aSweepThatFailsIsLoggedAndTheSongsAreStillHandedOver() = runBlocking {
+        val sink = RecordingSink()
+        val outcome =
+            run(CountingSource(2), sink, sweep = { error("the database cannot be read") }).run()
+        assertEquals(RunOutcome.HandedOver(2, StopReason.EMPTY), outcome)
+        assertEquals(2, sink.seen.size)
+    }
 }

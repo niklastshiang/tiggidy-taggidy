@@ -5,10 +5,15 @@ import ng.tshia.tiggidytaggidy.library.PermissionState
 import ng.tshia.tiggidytaggidy.library.Requirement
 import ng.tshia.tiggidytaggidy.models.ModelGroup
 
-/** The eight steps of the first setup, in order (SPEC-app-shell, *First start*). */
+/** The nine steps of the first setup, in order (SPEC-app-shell, *First start*). */
 enum class SetupStep(val requirement: Requirement?) {
     READ_MEDIA_AUDIO(Requirement.READ_MEDIA_AUDIO),
     ACCESS_MEDIA_LOCATION(Requirement.ACCESS_MEDIA_LOCATION),
+
+    /**
+     * "Shall I just do it, or ask first?" (SPEC-suggestions 18): before any file can be written.
+     */
+    WRITE_MODE(null),
     MANAGE_MEDIA(Requirement.MANAGE_MEDIA),
     POST_NOTIFICATIONS(Requirement.POST_NOTIFICATIONS),
 
@@ -53,12 +58,17 @@ data class SetupFacts(
     val genreMoodOnDisk: Long = 0L,
     /** Why the last genre-and-mood download attempt failed; null when it did not. */
     val genreMoodFailure: String? = null,
+    /** The owner has chosen between "Just do it" and "Ask first" (stored). */
+    val modeChosen: Boolean = false,
 )
 
 /** What the button of a step does. The screen starts the dialog or opens the page. */
 sealed interface Fix {
     /** Ask for [permission] in the system's runtime dialog. */
     data class RequestPermission(val permission: String) : Fix
+
+    /** The choice between "Just do it" and "Ask first": the screen holds the choice. */
+    data object ChooseMode : Fix
 
     /** Open Settings, "Media management apps". */
     data object ManageMediaSettings : Fix
@@ -112,6 +122,7 @@ fun stepStatuses(facts: SetupFacts, refusals: (SetupStep) -> Int = { 0 }): List<
                 SetupStep.BATTERY -> facts.batteryExempt
                 SetupStep.MODELS -> facts.modelsReady
                 SetupStep.GENRE_MOOD_MODELS -> facts.genreMoodReady
+                SetupStep.WRITE_MODE -> facts.modeChosen
                 else -> facts.permissions.granted[requirement] == true
             }
         if (step == SetupStep.NETWORK && !facts.permissions.grapheneOs && met) {
@@ -120,6 +131,7 @@ fun stepStatuses(facts: SetupFacts, refusals: (SetupStep) -> Int = { 0 }): List<
         val fix: Fix =
             when {
                 step == SetupStep.BATTERY -> Fix.AppSettings
+                step == SetupStep.WRITE_MODE -> Fix.ChooseMode
                 step == SetupStep.MODELS ->
                     Fix.DownloadModels(
                         facts.modelBytes,
@@ -146,5 +158,11 @@ fun stepStatuses(facts: SetupFacts, refusals: (SetupStep) -> Int = { 0 }): List<
         StepStatus(step, met, fix)
     }
 
-/** The steps that are not met: the list's notices, each with what fixes it. */
-fun missingSteps(statuses: List<StepStatus>): List<StepStatus> = statuses.filter { !it.met }
+/**
+ * The steps that are not met: the list's notices, each with what fixes it. The mode step is not
+ * one: an update from release 6 never saw it and stays automatic, and the owner is asked once, in
+ * the setup (SPEC-suggestions 18).
+ */
+fun missingSteps(statuses: List<StepStatus>): List<StepStatus> = statuses.filter {
+    !it.met && it.step != SetupStep.WRITE_MODE
+}

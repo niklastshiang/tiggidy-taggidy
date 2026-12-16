@@ -55,6 +55,7 @@ import kotlin.math.roundToInt
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
+import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.nameRes
 import ng.tshia.tiggidytaggidy.shell.parts.DownloadBar
@@ -62,6 +63,8 @@ import ng.tshia.tiggidytaggidy.shell.parts.LinkRow
 import ng.tshia.tiggidytaggidy.shell.parts.ScreenTop
 import ng.tshia.tiggidytaggidy.shell.parts.Section
 import ng.tshia.tiggidytaggidy.shell.parts.SectionHint
+import ng.tshia.tiggidytaggidy.shell.parts.WriteModeChoice
+import ng.tshia.tiggidytaggidy.shell.parts.WriteModeStyle
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.setup.texts
@@ -98,6 +101,10 @@ fun SettingsScreen(
     acoustId: AcoustIdActions = AcoustIdActions(),
     onLicences: () -> Unit = {},
     onCleanUp: () -> Unit = {},
+    modeSwitch: ModeSwitch = ModeSwitch(),
+    onWriteMode: (WriteMode) -> Unit = {},
+    onConfirmModeSwitch: () -> Unit = {},
+    onCancelModeSwitch: () -> Unit = {},
 ) {
     var asking by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
@@ -143,8 +150,12 @@ fun SettingsScreen(
         )
         Section(R.string.settings_colours_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
         ColoursSection(state.colours, state.colourBlock, onColours, onColourBlock)
-        Section(R.string.settings_work_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
-        Card {
+        Section(R.string.settings_work_title, Modifier.padding(top = 24.dp, bottom = 2.dp))
+        SectionHint(R.string.settings_mode_text)
+        WriteModeChoice(state.writeMode, onWriteMode, WriteModeStyle.SETTINGS)
+        modeSwitch.note?.let { ModeNoteLine(it, Modifier.padding(top = 8.dp)) }
+        modeSwitch.question?.let { ModeQuestionDialog(it, onConfirmModeSwitch, onCancelModeSwitch) }
+        Card(Modifier.padding(top = 12.dp)) {
             SwitchRow(
                 stringResource(R.string.settings_work_existing),
                 stringResource(R.string.settings_work_existing_sub),
@@ -320,9 +331,10 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun Card(content: @Composable () -> Unit) {
+private fun Card(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxWidth()
+        modifier
+            .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(28.dp))
             .padding(vertical = 4.dp),
     ) {

@@ -56,6 +56,7 @@ class ListControllerTest {
     private var short = false
     private var lastRunSongs = 0
     private var answers = Answers.NONE
+    private var settings = SettingsSnapshot()
     private var answerReads = 0
     private var cancels = 0
     private var syncs = 0
@@ -76,7 +77,7 @@ class ListControllerTest {
                         songs
                     },
                     queued = { emptySet<Uri>() },
-                    settings = { SettingsSnapshot() },
+                    settings = { settings },
                     steps = { steps },
                     storageShort = { short },
                     lastRunSongs = { lastRunSongs },
@@ -456,5 +457,30 @@ class ListControllerTest {
         // A build with the same answers is the same state: nothing is drawn again for it.
         runs.tryEmit(Unit)
         assertEquals(second, controller.state.value)
+    }
+
+    @Test
+    fun theListFollowsTheModeTheSettingsSetWhenItComesToTheFrontWithoutARestart() {
+        answers =
+            Answers(listOf(waiting(2, SuggestionItem.ALBUM, SuggestionKind.FILLS)), emptyList())
+        controller.cameToFront()
+        assertEquals(
+            ng.tshia.tiggidytaggidy.library.WriteMode.AUTOMATIC,
+            controller.state.value!!.mode,
+        )
+        assertFalse(controller.state.value!!.offersSuggestions)
+        // The owner switches to "Ask first" in the settings and comes back.
+        settings = SettingsSnapshot(writeMode = ng.tshia.tiggidytaggidy.library.WriteMode.MANUAL)
+        controller.cameToFront()
+        assertEquals(
+            ng.tshia.tiggidytaggidy.library.WriteMode.MANUAL,
+            controller.state.value!!.mode,
+        )
+        assertTrue(controller.state.value!!.offersSuggestions)
+        // And back to "Just do it": the card goes, the quiet sign stays.
+        settings = SettingsSnapshot(writeMode = ng.tshia.tiggidytaggidy.library.WriteMode.AUTOMATIC)
+        controller.cameToFront()
+        assertFalse(controller.state.value!!.offersSuggestions)
+        assertTrue(controller.state.value!!.suggestionChip)
     }
 }

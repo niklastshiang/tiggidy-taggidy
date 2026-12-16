@@ -32,7 +32,12 @@ class SettingsControllerTest {
     private val libraryPrefs =
         context.getSharedPreferences("settings-library", Context.MODE_PRIVATE)
     private val store =
-        SettingsStore(prefs, ExistingSongsStore(libraryPrefs), CheckIntervalStore(libraryPrefs))
+        SettingsStore(
+            prefs,
+            ExistingSongsStore(libraryPrefs),
+            CheckIntervalStore(libraryPrefs),
+            setupFinished = { true },
+        )
     private var reads = 0
     private var steps = emptyList<StepStatus>()
     private val intervals = mutableListOf<CheckInterval>()

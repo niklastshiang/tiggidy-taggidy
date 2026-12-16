@@ -304,4 +304,23 @@ class SettingsStateTest {
         )
         assertEquals(true, buildSettingsState(input(states = allReady)).modelsOnDisk)
     }
+
+    @Test
+    fun theStateCarriesTheModeAndTheRequirementsLeaveTheModeStepOut() {
+        val input =
+            SettingsInput(
+                SettingsSnapshot(writeMode = ng.tshia.tiggidytaggidy.library.WriteMode.MANUAL),
+                CheckInterval.HOUR_1,
+                emptyMap(),
+                false,
+                Manifest.PINNED,
+                listOf(
+                    StepStatus(SetupStep.READ_MEDIA_AUDIO, true, Fix.AppSettings),
+                    StepStatus(SetupStep.WRITE_MODE, false, Fix.ChooseMode),
+                ),
+            )
+        val state = buildSettingsState(input)
+        assertEquals(ng.tshia.tiggidytaggidy.library.WriteMode.MANUAL, state.writeMode)
+        assertEquals(listOf(SetupStep.READ_MEDIA_AUDIO), state.requirements.map { it.step })
+    }
 }

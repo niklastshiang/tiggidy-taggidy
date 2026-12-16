@@ -20,6 +20,7 @@ class FoldStoreTest {
 
     @Test
     fun theStateIsKeptAcrossStartsAndIsNotAnAppSetting() {
+        ng.tshia.tiggidytaggidy.shell.setup.setupStore(context).finished = true
         foldStore(context).existingFolded = false
         assertFalse(foldStore(context).existingFolded)
         foldStore(context).existingFolded = true
@@ -30,6 +31,7 @@ class FoldStoreTest {
 
     @Test
     fun theOrderIsByTimeUntilTheOwnerChoosesAndIsKeptAcrossStarts() {
+        ng.tshia.tiggidytaggidy.shell.setup.setupStore(context).finished = true
         assertEquals(ListOrder.TIME, foldStore(context).order)
         foldStore(context).order = ListOrder.NAME
         assertEquals(ListOrder.NAME, foldStore(context).order)

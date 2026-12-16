@@ -34,8 +34,8 @@ class RequirementsTest {
     private fun byStep(statuses: List<StepStatus>) = statuses.associateBy { it.step }
 
     @Test
-    fun everythingMetOnStockAndroidHasSevenStepsWithoutTheNetworkStep() {
-        val statuses = stepStatuses(facts())
+    fun everythingMetOnStockAndroidHasEightStepsWithoutTheNetworkStep() {
+        val statuses = stepStatuses(facts().copy(modeChosen = true))
         assertEquals(SetupStep.entries - SetupStep.NETWORK, statuses.map { it.step })
         assertTrue(statuses.all { it.met })
         assertEquals(emptyList<StepStatus>(), missingSteps(statuses))
@@ -148,6 +148,7 @@ class RequirementsTest {
             listOf(
                 SetupStep.READ_MEDIA_AUDIO,
                 SetupStep.ACCESS_MEDIA_LOCATION,
+                SetupStep.WRITE_MODE,
                 SetupStep.MANAGE_MEDIA,
                 SetupStep.POST_NOTIFICATIONS,
                 SetupStep.NETWORK,
@@ -156,6 +157,29 @@ class RequirementsTest {
                 SetupStep.GENRE_MOOD_MODELS,
             ),
             SetupStep.entries,
+        )
+    }
+
+    @Test
+    fun theModeStepIsMetOnlyWhenAChoiceIsStoredHasItsOwnFixAndNeverMakesANotice() {
+        val open = stepStatuses(facts()).first { it.step == SetupStep.WRITE_MODE }
+        assertFalse(open.met)
+        assertEquals(Fix.ChooseMode, open.fix)
+        val chosen =
+            stepStatuses(facts().copy(modeChosen = true)).first { it.step == SetupStep.WRITE_MODE }
+        assertTrue(chosen.met)
+        assertTrue(missingSteps(stepStatuses(facts())).none { it.step == SetupStep.WRITE_MODE })
+    }
+
+    @Test
+    fun theModeStepIsThirdInTheOrder() {
+        assertEquals(
+            listOf(
+                SetupStep.READ_MEDIA_AUDIO,
+                SetupStep.ACCESS_MEDIA_LOCATION,
+                SetupStep.WRITE_MODE,
+            ),
+            SetupStep.entries.take(3),
         )
     }
 }

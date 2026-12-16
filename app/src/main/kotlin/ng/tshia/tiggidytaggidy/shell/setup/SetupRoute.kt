@@ -50,6 +50,8 @@ fun SetupRoute(
         } == true
     FollowWhile(onTop && downloading) { flow.reread() }
     val progress by flow.scanProgress.collectAsState()
+    val chosenMode by flow.chosenMode.collectAsState()
+    val modeNotSaved by flow.modeNotSaved.collectAsState()
     when (val shown = state) {
         is SetupState.AtStep ->
             SetupStepScreen(
@@ -57,6 +59,10 @@ fun SetupRoute(
                 onFix = launcher::launch,
                 onAdvance = { scope.launch { flow.advance() } },
                 modifier,
+                selectedMode = chosenMode,
+                onSelectMode = flow::selectMode,
+                onConfirmMode = { scope.launch { flow.confirmMode() } },
+                modeNotSaved = modeNotSaved,
             )
         SetupState.Scanning -> ScanScreen(progress ?: ScanProgress(0, 0), modifier)
         SetupState.Done -> LaunchedEffect(Unit) { onDone() }

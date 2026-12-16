@@ -89,6 +89,11 @@ internal fun SetupStep.noticeText(waiting: Int, size: String): NoticeText =
                 stringResource(R.string.notice_location_title),
                 stringResource(R.string.notice_location_text),
             )
+        SetupStep.WRITE_MODE ->
+            NoticeText(
+                stringResource(R.string.setup_mode_title),
+                stringResource(R.string.setup_mode_text),
+            )
         SetupStep.MANAGE_MEDIA ->
             NoticeText(
                 stringResource(R.string.notice_manage_title),

@@ -67,6 +67,7 @@ import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
+import ng.tshia.tiggidytaggidy.shell.settings.snapshot
 import ng.tshia.tiggidytaggidy.silentMp3Bytes
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -498,6 +499,36 @@ class AcceptAllTest {
                 moved = undoFollow(db),
             )
 
+        /** The mode the sweep reads at each write. */
+        var mode = WriteMode.AUTOMATIC
+        var sweepPermitted = true
+
+        fun sweeper() =
+            AutomaticSweep(
+                mode = { mode },
+                suggestions = suggestions,
+                accepting = accepting(),
+                songOf = { uri ->
+                    onSongOf(uri)
+                    songs.firstOrNull { it.uri == uri }?.takeIf { queue.state(it) != null }
+                },
+                stampOf = { index.get(it)?.stamp },
+                leftAlone = { uri, stamp ->
+                    memory.recall(uri, stamp) == ng.tshia.tiggidytaggidy.core.Memory.Failed ||
+                        memory.isTakenBack(uri, stamp)
+                },
+                acceptAllAtWork = { store().unfinished() },
+                permitted = { sweepPermitted },
+            )
+
+        /** The job's sweep at the start of a run of the job (its run number already counted). */
+        fun sweep(mayStartAnother: () -> Boolean = { true }): SweepResult = runBlocking {
+            sweeper().sweep(mayStartAnother)
+        }
+
+        /** The index row of song [i] as the file is now (after an undo it was behind). */
+        fun reindex(i: Int) = index.put(indexRow(i))
+
         fun takeBackLastRun() = runBlocking {
             taker().takeBackLastRun { u -> songs.firstOrNull { it.uri == u } }
         }
@@ -609,6 +640,102 @@ class AcceptAllTest {
         } finally {
             // Builds and reads still under way on the io pool end before the files and the
             // database are closed.
+            runBlocking { job.cancelAndJoin() }
+        }
+    }
+
+    // ----- the switch back to automatic in the settings, over the real run
+    // ------------------------
+
+    @Test
+    fun theSwitchBackToAutomaticAsksStartsTheRealRunOverBuiltFilesAndOnlyThenChangesTheMode() {
+        val f = Fleet(3)
+        val prefs = context.getSharedPreferences("mode-real", Context.MODE_PRIVATE)
+        val libraryPrefs = context.getSharedPreferences("mode-real-lib", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        val settings =
+            ng.tshia.tiggidytaggidy.shell.settings.SettingsStore(
+                prefs,
+                ng.tshia.tiggidytaggidy.library.ExistingSongsStore(libraryPrefs),
+                ng.tshia.tiggidytaggidy.library.CheckIntervalStore(libraryPrefs),
+                setupFinished = { true },
+            )
+        settings.writeMode = WriteMode.MANUAL
+        val job = kotlinx.coroutines.SupervisorJob()
+        val controller =
+            ng.tshia.tiggidytaggidy.shell.settings.SettingsController(
+                scope =
+                    kotlinx.coroutines.CoroutineScope(
+                        kotlinx.coroutines.Dispatchers.Unconfined + job,
+                    ),
+                io = kotlinx.coroutines.Dispatchers.IO,
+                store = settings,
+                read = {
+                    ng.tshia.tiggidytaggidy.shell.settings.SettingsInput(
+                        settings.snapshot(),
+                        settings.interval,
+                        emptyMap(),
+                        false,
+                        ng.tshia.tiggidytaggidy.models.Manifest.PINNED,
+                        emptyList(),
+                    )
+                },
+                actions =
+                    ng.tshia.tiggidytaggidy.shell.settings.SettingsActions(
+                        changeInterval = {},
+                        download = {},
+                        deleteModels = {},
+                        askAcceptAll = { f.plan() },
+                        startAcceptAll = { f.starter().start(it) },
+                        acceptAllAtWork = { f.store().unfinished() },
+                    ),
+                fixes = ng.tshia.tiggidytaggidy.shell.setup.FixTracker({ emptyList() }, {}),
+            )
+        fun next(
+            until: (ng.tshia.tiggidytaggidy.shell.settings.ModeSwitch) -> Boolean,
+        ) = runBlocking {
+            kotlinx.coroutines.withTimeout(60_000) { controller.modeSwitch.first(until) }
+        }
+        try {
+            controller.setWriteMode(WriteMode.AUTOMATIC)
+            val asked = next { it.question != null }
+            assertEquals(AcceptAllNumbers(3, 0), asked.question)
+            assertEquals(WriteMode.MANUAL, settings.writeMode)
+            for (i in 0 until f.count) assertArrayEquals(f.before.getValue(f.uri(i)), f.bytes(i))
+            assertFalse(f.store().unfinished())
+            controller.confirmModeSwitch()
+            val begun = next { it.note != null }
+            assertEquals(
+                ng.tshia.tiggidytaggidy.shell.settings.ModeNote(
+                    ng.tshia.tiggidytaggidy.shell.settings.ModeNoteKind.STARTED,
+                    3,
+                ),
+                begun.note,
+            )
+            assertEquals(WriteMode.AUTOMATIC, settings.writeMode)
+            assertTrue(f.store().unfinished())
+            assertEquals(3, f.store().state()?.total)
+            // A switch while the run is at work: to manual the run goes on, back to automatic is
+            // refused because that run is the one run.
+            controller.setWriteMode(WriteMode.MANUAL)
+            assertEquals(
+                ng.tshia.tiggidytaggidy.shell.settings.ModeNoteKind.MANUAL_RUN_GOES_ON,
+                next { it.note != null }.note?.kind,
+            )
+            controller.setWriteMode(WriteMode.AUTOMATIC)
+            next { it.question != null }
+            controller.confirmModeSwitch()
+            val refused = next {
+                it.question == null &&
+                    it.note?.kind == ng.tshia.tiggidytaggidy.shell.settings.ModeNoteKind.RUN_AT_WORK
+            }
+            assertNull(refused.question)
+            assertEquals(WriteMode.MANUAL, settings.writeMode)
+            // The one run ends as it would have, and wrote every song once.
+            assertEquals(Ran.Ended(AcceptAllEnd.DONE), f.run())
+            for (i in 0 until f.count) assertTrue(f.held(i).isNotEmpty())
+            assertEquals(3, f.store().state()?.written)
+        } finally {
             runBlocking { job.cancelAndJoin() }
         }
     }
@@ -1909,5 +2036,281 @@ class AcceptAllTest {
             ),
         )
         assertEquals(mapOf(SongEnd.NO_ROOM to 10), progress.now.value!!.notWritten)
+    }
+
+    // ----- the automatic mode writes what waits (app-shell-76)
+    // ------------------------------------
+
+    @Test
+    fun aSuggestionThatCameBetweenTheCountAndTheSwitchIsWrittenByTheNextJobRun() {
+        val f = Fleet(3)
+        f.suggestions.removeAll(f.uri(2), f.stampOf(2))
+        val plan = f.plan()
+        assertEquals(2, plan.songs.size)
+        f.begin(plan)
+        assertEquals(Ran.Ended(AcceptAllEnd.DONE), f.run())
+        // Song 2 found its suggestions after the owner was asked: the run does not take them.
+        f.seed(2)
+        assertEquals(all, f.waiting(2))
+        f.steps().nextRun()
+        assertEquals(SweepResult(1, 0), f.sweep())
+        assertEquals(all, f.held(2))
+        assertEquals(emptySet<SuggestionItem>(), f.waiting(2))
+        assertEquals(1, f.steps().all().count { it.uri == f.uri(2) })
+        f.nothingLeftBehind("sweep")
+    }
+
+    @Test
+    fun aCancelledRunFollowedByAJobRunWritesTheSongsTheRunDidNotReach() {
+        val f = Fleet(6)
+        f.begin()
+        val store = f.store()
+        f.phone.onOpenWrite = { if (it == f.uri(2)) store.requestCancel() }
+        assertEquals(Ran.Ended(AcceptAllEnd.CANCELLED), f.run(f.runner(store)))
+        f.phone.onOpenWrite = {}
+        for (i in 3..5) assertArrayEquals(f.before.getValue(f.uri(i)), f.bytes(i))
+        f.steps().nextRun()
+        assertEquals(SweepResult(3, 0), f.sweep())
+        for (i in 0..5) assertEquals("song $i", all, f.held(i))
+        assertEquals(6, f.steps().all().size)
+    }
+
+    @Test
+    fun aSongARunCouldNotWriteKeepsItsSuggestionsAndTheJobRunWritesThemLater() {
+        val f = Fleet(3)
+        f.phone.granted = { it != f.uri(1) }
+        f.begin()
+        assertEquals(Ran.Ended(AcceptAllEnd.DONE), f.run())
+        assertEquals(all, f.waiting(1))
+        f.phone.granted = { true }
+        f.steps().nextRun()
+        assertEquals(SweepResult(1, 0), f.sweep())
+        assertEquals(all, f.held(1))
+    }
+
+    @Test
+    fun aDifferenceStaysWaitingAndIsNeverWrittenWhateverItsTick() {
+        val f = Fleet(2)
+        f.differs(0, SuggestionItem.ALBUM, ticked = true)
+        f.steps().nextRun()
+        assertEquals(SweepResult(2, 0), f.sweep())
+        assertEquals(setOf(SuggestionItem.ALBUM), f.waiting(0))
+        assertFalse(SuggestionItem.ALBUM in f.held(0))
+        assertTrue(f.held(0).containsAll(all - SuggestionItem.ALBUM))
+        assertEquals(all, f.held(1))
+        // A song with nothing but a difference is not touched at all.
+        val g = Fleet(1)
+        for (item in all - SuggestionItem.ALBUM) {
+            g.suggestions.remove(g.uri(0), g.stampOf(0), item)
+        }
+        g.differs(0, SuggestionItem.ALBUM)
+        g.steps().nextRun()
+        assertEquals(SweepResult(0, 0), g.sweep())
+        assertArrayEquals(g.before.getValue(g.uri(0)), g.bytes(0))
+    }
+
+    @Test
+    fun aNoStaysAndItsItemIsNotWritten() {
+        val f = Fleet(2)
+        val row = f.suggestions.of(f.uri(0), f.stampOf(0)).first { it.item == SuggestionItem.BPM }
+        f.declined.decline(f.uri(0), SuggestionItem.BPM, row.after, "100")
+        f.suggestions.remove(f.uri(0), f.stampOf(0), SuggestionItem.BPM)
+        f.steps().nextRun()
+        assertEquals(SweepResult(2, 0), f.sweep())
+        assertFalse(SuggestionItem.BPM in f.held(0))
+        assertTrue(f.held(0).containsAll(all - SuggestionItem.BPM))
+        assertEquals(setOf(SuggestionItem.BPM), f.noes(0))
+    }
+
+    @Test
+    fun aSongTheOwnerTookBackIsLeftAloneAndKeepsItsSuggestions() {
+        val f = Fleet(2)
+        f.begin()
+        assertEquals(Ran.Ended(AcceptAllEnd.DONE), f.run())
+        assertEquals(2, f.takeBackLastRun().takenBack)
+        for (i in 0..1) {
+            f.reindex(i)
+            f.seed(i)
+        }
+        // The suggestions wait at the stamp the file has now, in the index: the plan counts them.
+        assertEquals(2, f.plan().songs.size)
+        val bytes = f.bytes(0)
+        f.steps().nextRun()
+        assertEquals(SweepResult(0, 0), f.sweep())
+        assertArrayEquals(bytes, f.bytes(0))
+        assertEquals(all, f.waiting(0))
+        assertEquals(all, f.waiting(1))
+    }
+
+    @Test
+    fun theManualModeWritesNothingAtAll() {
+        val f = Fleet(3)
+        f.mode = WriteMode.MANUAL
+        var asked = 0
+        f.onSongOf = { asked++ }
+        f.steps().nextRun()
+        assertEquals(SweepResult(0, 0), f.sweep())
+        assertEquals(0, asked)
+        assertEquals(0, f.phone.writeOpens.size)
+        for (i in 0..2) assertEquals(all, f.waiting(i))
+    }
+
+    @Test
+    fun aSwitchBackToManualBeforeTheWriteStopsTheSweepAtThatSong() {
+        val f = Fleet(3)
+        // The owner switches while the sweep is at song 1: the check at the write itself sees it.
+        f.onSongOf = { if (it == f.uri(1)) f.mode = WriteMode.MANUAL }
+        f.steps().nextRun()
+        assertEquals(1, f.sweep().written)
+        assertEquals(all, f.held(0))
+        for (i in 1..2) {
+            assertArrayEquals(f.before.getValue(f.uri(i)), f.bytes(i))
+            assertEquals(all, f.waiting(i))
+        }
+    }
+
+    @Test
+    fun theWriteItselfAsksTheModeAndWritesNothingWhenItSaysNo() {
+        val f = Fleet(1)
+        val rows = f.suggestions.of(f.uri(0), f.stampOf(0))
+        val saw = f.accepting().sawOf(rows)
+        val result = runBlocking {
+            f.accepting().accept(f.songs[0], f.stampOf(0), saw, allowed = { false })
+        }
+        assertEquals(Accepted.Busy, result)
+        assertEquals(0, f.phone.writeOpens.size)
+        assertEquals(all, f.waiting(0))
+        assertEquals(0, f.steps().all().size)
+    }
+
+    @Test
+    fun aSweepNeverRunsBesideAnUnfinishedRunOfAcceptAll() {
+        val f = Fleet(3)
+        f.begin()
+        assertTrue(f.store().unfinished())
+        f.steps().nextRun()
+        assertEquals(SweepResult(0, 0), f.sweep())
+        assertEquals(0, f.phone.writeOpens.size)
+        // And the other way: a run that begins while the sweep is at a song stops it there.
+        val g = Fleet(3)
+        g.onSongOf = { if (it == g.uri(1)) g.begin() }
+        g.steps().nextRun()
+        assertEquals(1, g.sweep().written)
+        assertArrayEquals(g.before.getValue(g.uri(1)), g.bytes(1))
+    }
+
+    @Test
+    fun withoutWriteAccessInPlaceTheSweepTriesNothing() {
+        val f = Fleet(2)
+        f.sweepPermitted = false
+        var asked = 0
+        f.onSongOf = { asked++ }
+        f.steps().nextRun()
+        assertEquals(SweepResult(0, 0), f.sweep())
+        assertEquals(0, asked)
+    }
+
+    @Test
+    fun aSongThatFailsKeepsItsSuggestionsDoesNotStopTheRunAndIsTriedOncePerRun() {
+        val f = Fleet(3)
+        f.libraryOf = { Throwing(it, f.uri(1)) }
+        val tried = mutableListOf<Uri>()
+        f.onSongOf = { tried += it }
+        f.steps().nextRun()
+        assertEquals(SweepResult(2, 1), f.sweep())
+        assertEquals(1, tried.count { it == f.uri(1) })
+        assertEquals(all, f.waiting(1))
+        assertEquals(all, f.held(0))
+        assertEquals(all, f.held(2))
+        // The next run writes it once the fault is gone.
+        f.libraryOf = { it }
+        f.steps().nextRun()
+        assertEquals(SweepResult(1, 0), f.sweep())
+        assertEquals(all, f.held(1))
+    }
+
+    @Test
+    fun aSongHeldByAnotherWriteIsKeptAndNotWaitedFor() {
+        val f = Fleet(3)
+        assertTrue(f.active.claimWrite(f.uri(1)))
+        f.steps().nextRun()
+        assertEquals(SweepResult(2, 1), f.sweep())
+        assertEquals(all, f.waiting(1))
+        f.active.releaseWrite(f.uri(1))
+        f.steps().nextRun()
+        assertEquals(SweepResult(1, 0), f.sweep())
+    }
+
+    @Test
+    fun theSweepBelongsToTheJobsRunAndTheTakeBackOfTheLastRunTakesItBack() {
+        val f = Fleet(3)
+        f.steps().nextRun()
+        val run = f.steps().counter("run")
+        assertEquals(SweepResult(3, 0), f.sweep())
+        assertEquals(setOf(run), f.steps().all().map { it.run }.toSet())
+        assertEquals(3, f.takeBackLastRun().takenBack)
+        for (i in 0..2) assertArrayEquals(f.before.getValue(f.uri(i)), f.bytes(i))
+    }
+
+    @Test
+    fun twoRunsOneAfterTheOtherWriteEverySongOnce() {
+        val f = Fleet(4)
+        f.steps().nextRun()
+        assertEquals(SweepResult(4, 0), f.sweep())
+        val opens = f.phone.writeOpens.size
+        f.steps().nextRun()
+        assertEquals(SweepResult(0, 0), f.sweep())
+        assertEquals(opens, f.phone.writeOpens.size)
+        assertEquals(4, f.steps().all().size)
+        for (i in 0..3) assertEquals(all, f.held(i))
+    }
+
+    @Test
+    fun theSweepsOwnWriteStartsNothingAndNeedsNoRunOfItsOwn() {
+        val f = Fleet(3)
+        f.steps().nextRun()
+        f.sweep()
+        // No run of "Accept all" was asked for, nothing waits that would call for another run, and
+        // the only follow-up is the one an accepted new name asks for (as for every accept).
+        assertEquals(0, f.enqueued.get())
+        assertEquals(0, f.plan().songs.size)
+        assertEquals(0, f.plan().onlyDiffers)
+    }
+
+    @Test
+    fun theBudgetEndsTheSweepBetweenTwoSongsAndTheNextRunGoesOn() {
+        val f = Fleet(5)
+        var left = 2
+        f.steps().nextRun()
+        assertEquals(SweepResult(2, 0), f.sweep { left-- > 0 })
+        f.steps().nextRun()
+        assertEquals(SweepResult(3, 0), f.sweep())
+        for (i in 0..4) assertEquals(all, f.held(i))
+    }
+
+    @Test
+    fun aProcessKilledDuringTheWriteLeavesTheSongAsItWasAndTheNextRunWritesIt() {
+        val f = Fleet(3)
+        var died = false
+        f.phone.onOpenWrite = {
+            if (it == f.uri(1) && !died) {
+                died = true
+                throw Death()
+            }
+        }
+        f.steps().nextRun()
+        try {
+            f.sweep()
+            error("the process should have died")
+        } catch (_: Death) {
+            // killed at the opening of song 1: song 0 is written, the rest wait
+        }
+        f.active = ActiveWrites()
+        f.phone.onOpenWrite = {}
+        assertArrayEquals(f.before.getValue(f.uri(1)), f.bytes(1))
+        f.steps().nextRun()
+        assertEquals(SweepResult(2, 0), f.sweep())
+        for (i in 0..2) assertEquals(all, f.held(i))
+        assertEquals(3, f.steps().all().size)
     }
 }

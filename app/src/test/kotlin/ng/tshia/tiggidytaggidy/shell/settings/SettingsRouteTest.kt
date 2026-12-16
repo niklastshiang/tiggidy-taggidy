@@ -49,7 +49,12 @@ class SettingsRouteTest {
     private val prefs = app.getSharedPreferences("route-settings", Context.MODE_PRIVATE)
     private val libraryPrefs = app.getSharedPreferences("route-library", Context.MODE_PRIVATE)
     private val store =
-        SettingsStore(prefs, ExistingSongsStore(libraryPrefs), CheckIntervalStore(libraryPrefs))
+        SettingsStore(
+            prefs,
+            ExistingSongsStore(libraryPrefs),
+            CheckIntervalStore(libraryPrefs),
+            setupFinished = { true },
+        )
     private var reads = 0
     private var files: Map<String, FileState> =
         mapOf("mms.onnx" to FileState.Ready, "mms_vocab.json" to FileState.Ready)

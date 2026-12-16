@@ -66,7 +66,13 @@ class SetupFlowTest {
     private fun SetupFlow.step(): SetupState.AtStep = current.value as SetupState.AtStep
 
     private fun SetupFlow.advanceTo(target: SetupStep) {
-        while (step().current.step != target) assertNull(runBlocking { advance() })
+        while (step().current.step != target) {
+            // The mode step cannot be skipped: Continue is what moves on there.
+            val moved = runBlocking {
+                if (step().current.step == SetupStep.WRITE_MODE) confirmMode() else advance()
+            }
+            assertNull(moved)
+        }
     }
 
     @Test
@@ -83,10 +89,10 @@ class SetupFlowTest {
     @Test
     fun theNetworkStepIsOnlyThereOnGrapheneOsOrWhileItIsOff() {
         missing.remove(Requirement.INTERNET)
-        assertEquals(7, flow().step().statuses.size)
+        assertEquals(8, flow().step().statuses.size)
         grapheneOs = true
         val onGraphene = flow().step()
-        assertEquals(8, onGraphene.statuses.size)
+        assertEquals(9, onGraphene.statuses.size)
         assertTrue(onGraphene.grapheneOs)
     }
 
@@ -95,7 +101,12 @@ class SetupFlowTest {
         val flow = flow()
         val seen = mutableListOf(flow.step().current.step)
         repeat(SetupStep.entries.size - 1) {
-            assertNull(runBlocking { flow.advance() })
+            assertNull(
+                runBlocking {
+                    if (flow.step().current.step == SetupStep.WRITE_MODE) flow.confirmMode()
+                    else flow.advance()
+                },
+            )
             seen += flow.step().current.step
         }
         assertEquals(SetupStep.entries, seen)
