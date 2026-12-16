@@ -174,6 +174,18 @@ fun qualityDue(database: QueueDatabase): QualityDue {
     return QualityDue(QualityMemory(database), SongIndex(database)::all)
 }
 
+/** The names to suggest, from what identify remembers (SPEC-names 6, 8). */
+fun nameDiffers(context: Context, database: QueueDatabase): NameDiffers {
+    val index = SongIndex(database)
+    return NameDiffers(
+        IdentityMemory(database),
+        suggestionStore(context, database),
+        Declined(database),
+        index::get,
+        index::all,
+    )
+}
+
 /** The suggestions of the app, with the covers that wait in `filesDir/suggestions/`. */
 fun suggestionStore(context: Context, database: QueueDatabase): Suggestions =
     Suggestions(database, File(context.filesDir, "suggestions"))
@@ -309,6 +321,7 @@ fun tagsAndCover(
     val covers = CoverMemory(database)
     val index = SongIndex(database)
     val files = MediaStoreFiles(context)
+    val differs = nameDiffers(context, database)
     val today = { LocalDate.now().toEpochDay() }
     val minSide = { settingsStore(context).coverQuality.minPx.toUInt() }
     val musicBrainz =
@@ -327,6 +340,7 @@ fun tagsAndCover(
                 lookUp = { breaker.guardingFingerprints(acoustIdLookUp(context)) },
                 suggest = breaker.guardingSuggestions(musicBrainz::suggest),
                 acoustIdDown = { breaker.reasonClosed(Service.ACOUSTID) },
+                answered = { song -> differs.sync(song.uri) },
             ),
         identities = identities,
         coverer =

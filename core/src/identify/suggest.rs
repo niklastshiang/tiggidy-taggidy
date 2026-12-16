@@ -106,7 +106,7 @@ pub fn suggest(clues: &SongClues, recordings: &[Recording]) -> Option<Suggestion
         }
         let is = normalise(&recording.title);
         let credited = credited(recording);
-        let kind = if is == artists[0] && credited.contains(&title) {
+        let kind = if is_swapped(&title, &artists, &is, &credited) {
             SuggestionKind::Swapped
         } else {
             let artist_off = artists
@@ -135,6 +135,41 @@ pub fn suggest(clues: &SongClues, recordings: &[Recording]) -> Option<Suggestion
         }
     }
     found.map(|(suggestion, _)| suggestion)
+}
+
+/// Why [`new_title`] by [`new_artist`] is suggested for a song tagged [`title`] by [`artist`]
+/// (SPEC-names 6): the names are swapped, or else misspelt. A name recognised by the song's sound
+/// alone ([`SuggestionKind::Heard`]) is told by where it came from, not from the names.
+#[uniffi::export]
+#[must_use]
+pub fn suggestion_kind(
+    title: &str,
+    artist: &str,
+    new_title: &str,
+    new_artist: &str,
+) -> SuggestionKind {
+    let artists = artist_names(artist);
+    let credit = normalise(new_artist);
+    let credited: Vec<String> = artist_names(new_artist)
+        .into_iter()
+        .chain(std::iter::once(credit))
+        .collect();
+    if is_swapped(
+        &normalise(title),
+        &artists,
+        &normalise(new_title),
+        &credited,
+    ) {
+        SuggestionKind::Swapped
+    } else {
+        SuggestionKind::Misspelt
+    }
+}
+
+/// Whether a recording called `is`, credited to `credited`, is the song's tags swapped: its title
+/// is the tags' artist and the tags' title is among its artists.
+fn is_swapped(title: &str, artists: &[String], is: &str, credited: &[String]) -> bool {
+    artists.first().is_some_and(|first| is == first) && credited.iter().any(|name| name == title)
 }
 
 /// The names a recording's artist is compared by: each credited artist and the whole credit.

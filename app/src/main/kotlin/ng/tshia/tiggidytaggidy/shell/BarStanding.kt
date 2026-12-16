@@ -99,22 +99,23 @@ class BarStandings(private val suggestions: Suggestions, private val settled: Se
             },
         )
     }
-
-    private fun suggestionItemOf(item: BarItem): SuggestionItem? =
-        when (item) {
-            BarItem.TITLE,
-            BarItem.ARTIST -> SuggestionItem.NAME
-            BarItem.ALBUM -> SuggestionItem.ALBUM
-            BarItem.YEAR -> SuggestionItem.YEAR
-            BarItem.TRACK_NUMBER -> SuggestionItem.TRACK
-            BarItem.COVER -> SuggestionItem.COVER
-            BarItem.SYNCED_LYRICS -> SuggestionItem.LYRICS
-            BarItem.SUBGENRE -> SuggestionItem.GENRE
-            BarItem.MOOD -> SuggestionItem.MOOD
-            BarItem.BPM -> SuggestionItem.BPM
-            else -> null
-        }
 }
+
+/** The item of a suggestion that stands for [item] of the bar; null: none does (quality, say). */
+internal fun suggestionItemOf(item: BarItem): SuggestionItem? =
+    when (item) {
+        BarItem.TITLE,
+        BarItem.ARTIST -> SuggestionItem.NAME
+        BarItem.ALBUM -> SuggestionItem.ALBUM
+        BarItem.YEAR -> SuggestionItem.YEAR
+        BarItem.TRACK_NUMBER -> SuggestionItem.TRACK
+        BarItem.COVER -> SuggestionItem.COVER
+        BarItem.SYNCED_LYRICS -> SuggestionItem.LYRICS
+        BarItem.SUBGENRE -> SuggestionItem.GENRE
+        BarItem.MOOD -> SuggestionItem.MOOD
+        BarItem.BPM -> SuggestionItem.BPM
+        else -> null
+    }
 
 /** The numbers over [standings] (see [BarNumbers]). */
 fun barNumbers(standings: List<SongStanding>): BarNumbers {

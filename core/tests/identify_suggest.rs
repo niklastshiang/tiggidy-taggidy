@@ -2,7 +2,9 @@
 //! another song by its sound; over built recordings and over saved answers.
 
 use tiggidy_core::identify::answer::{Artist, Recording};
-use tiggidy_core::identify::suggest::{suggest, suggest_by_text, suggest_heard, suggestion_query};
+use tiggidy_core::identify::suggest::{
+    suggest, suggest_by_text, suggest_heard, suggestion_kind, suggestion_query,
+};
 use tiggidy_core::identify::{
     Choice, Identity, SongClues, Suggestion, SuggestionKind, Via, identify_by_fingerprint,
 };
@@ -479,4 +481,53 @@ fn the_three_kinds_over_saved_answers() {
 #[test]
 fn an_answer_that_is_no_search_answer_is_an_error() {
     assert!(suggest_by_text(&clues("Song", "Band"), "<html>").is_err());
+}
+
+// ---- why a name is suggested, from the names alone ------------------------------------------
+
+#[test]
+fn the_reason_is_told_from_the_names_the_way_the_suggestion_decides_it() {
+    // Swapped: this artist as the title and this title as the artist, as the search compares.
+    assert_eq!(
+        suggestion_kind("Queen", "Bohemian Rhapsody", "Bohemian Rhapsody", "Queen"),
+        SuggestionKind::Swapped
+    );
+    // A credit with more artists: the first tag artist is the title, and the title is among them.
+    assert_eq!(
+        suggestion_kind(
+            "QUEEN",
+            "bohemian rhapsody",
+            "Bohemian Rhapsody",
+            "Queen & David Bowie"
+        ),
+        SuggestionKind::Swapped
+    );
+    // Misspelt: a letter or two off, in either name.
+    assert_eq!(
+        suggestion_kind("Bohemain Rhapsody", "Queen", "Bohemian Rhapsody", "Queen"),
+        SuggestionKind::Misspelt
+    );
+    assert_eq!(
+        suggestion_kind("Bohemian Rhapsody", "Quen", "Bohemian Rhapsody", "Queen"),
+        SuggestionKind::Misspelt
+    );
+}
+
+#[test]
+fn whatever_suggest_decides_the_reason_from_the_names_agrees_with_it() {
+    for (title, artist, found) in [
+        (
+            "Rhapsody",
+            "Queen",
+            vec![recording("r1", "Queen", "Rhapsody")],
+        ),
+        (
+            "Bohemain Rhapsody",
+            "Queen",
+            vec![recording("r2", "Bohemian Rhapsody", "Queen")],
+        ),
+    ] {
+        let s = suggest(&clues(title, artist), &found).expect("a suggestion");
+        assert_eq!(suggestion_kind(title, artist, &s.title, &s.artist), s.kind);
+    }
 }

@@ -66,24 +66,22 @@ and its first duty is to leave good titles alone.
      answer, nothing is remembered and the run stops for now, as for the first search.
    - **A limit:** a song is only searched when one of its basic tags is missing or its cover is to be worked on
      (SPEC-identify "pipeline"), so a song that has every tag and a good cover gets no suggestion, swapped or not.
-8. **The song view:** a card "Is this “<title>” by <artist>?" with "Use" and "Keep". "Use" shows at once and is written on
-   leaving, with everything else changed in that visit as one write and one undo step (SPEC-explicit 5). "Keep" is
-   remembered for the song as long as its title and artist stay the same; it is not asked again, also not after Retry.
-   As built (app-shell-58, 2026-12-09; drawing `release5/Main.dc.html`; `NameCard`, `NamesKept`, `NewName`):
-   - The card stands under the bar, before the card that says how the song was recognised. After "Use" the card
-     goes, the heading shows the new title and artist, and under them stands "Used when you leave", as for the
-     tempo; the tags' card below still lists what the file says. There is no way back within the visit; the write
-     can be taken back afterwards.
-   - "Keep" is written at once (the table `names_kept`: the song, its title and its artist as they are). Retry
-     does not clear it; another title or artist is a new question.
-   - The card's second line says why, per kind. The misspelt one's is the drawing's; **the other two are Claude's
-     wording, for the owner:** "MusicBrainz knows the song by this name; title and artist seem to be swapped." and
-     "The song sounds like this recording at MusicBrainz; its tags name another." The list's line after the write
-     says "name changed" (also Claude's).
-   - A file the app cannot write has no card. A name the core refuses to write (12) is told on the list like every
-     other change that was not written.
-   - After the write of "Use", "nothing found" of the lyrics, "not recognised" and "no cover found" are forgotten
-     (10), and only then is the song queued again and a run started; with nothing forgotten no work starts.
+8. **The song view:** the names are one line of the card "Suggestions" (SPEC-suggestions 8), "before → after" with its source, ticked by
+   default. There is no card of its own and no "Use" / "Keep" any more: "Accept" writes what is ticked, with everything else changed in
+   that visit, as one write and one undo step (SPEC-explicit 5); "Decline all" is the "Keep" (the song's names are remembered as declined
+   by the suggestions' own rule, SPEC-suggestions 11). Replaced in app-shell-74 (2026-12-16); the card of app-shell-58 (`NameCard`,
+   `NewName`, the use of `names_kept` from the view) is gone, its tests are in `SongSuggestionsTest`.
+   - **The producer (app-shell-74, 2026-12-16):** the name of 6 is kept as a suggestion of the item name, kind *differs*, not ticked, in
+     both modes (`NameDiffers`, `pipeline`; source "musicbrainz", or "heard" for one recognised by its sound). It is made from what
+     `identify` remembers for the file at the stamp the index holds, so it costs no request: after `Identifier` remembered an answer
+     (found, or not found with its look for a name), for what release 6 remembered (once at the start of the app, and for the song
+     whenever its view is opened), and never for another stamp. What the owner kept since release 5 (`NamesKept`, now a no of the item
+     name without a value) and every no of this value stays a no. A name the app only tidies up (a row of the kind mends or fills) is not
+     replaced, and only a row of this kind is ever taken away (when the memory no longer suggests it). "Accept all" never takes it
+     (SPEC-suggestions 10), and nothing writes it by itself in the automatic mode. A name that only differs does not count as "there"
+     for the job (`SettledItems`), so the tidying up of rule 1 to 5 still happens.
+   - A file the app cannot write has no card; a name the core refuses to write (12) is told by the result of "Accept".
+   - After a write that ended names, "nothing found" of the lyrics, "not recognised" and "no cover found" are forgotten (10), as before.
 9. **The list** has one line above it, "<n> songs may have a wrong name", which shows these songs; without it nobody would find
    the cards. No notification.
    As built (app-shell-59, 2026-12-09; drawing `release5/List.dc.html`; `NamesLine`, `WrongNames`):

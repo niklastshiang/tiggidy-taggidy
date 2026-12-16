@@ -43,8 +43,12 @@ class SettledItemsTest {
 
     @After fun tearDown() = db.close()
 
-    private fun suggest(item: SuggestionItem, at: FileStamp = stamp) {
-        suggestions.put(Suggestion(uri, at, item, SuggestionKind.FILLS, null, "120", null, true))
+    private fun suggest(
+        item: SuggestionItem,
+        kind: SuggestionKind = SuggestionKind.FILLS,
+        at: FileStamp = stamp,
+    ) {
+        suggestions.put(Suggestion(uri, at, item, kind, null, "120", null, true))
     }
 
     private fun row() {
@@ -63,6 +67,18 @@ class SettledItemsTest {
         assertTrue(settled.isThere(uri, stamp, SuggestionItem.BPM))
         assertFalse(settled.isThere(uri, stamp, SuggestionItem.GENRE))
         assertFalse(settled.isThere(uri, newer, SuggestionItem.BPM))
+    }
+
+    @Test
+    fun aNameThatOnlyDiffersIsNotThereSoThatTidyingUpStillHappens() {
+        suggest(SuggestionItem.NAME, SuggestionKind.DIFFERS)
+        assertFalse(settled.isThere(uri, stamp, SuggestionItem.NAME))
+        // Another item that differs is looked up already: it is there.
+        suggest(SuggestionItem.YEAR, SuggestionKind.DIFFERS)
+        assertTrue(settled.isThere(uri, stamp, SuggestionItem.YEAR))
+        // A name that fills or mends is there, as before.
+        suggest(SuggestionItem.NAME, SuggestionKind.MENDS)
+        assertTrue(settled.isThere(uri, stamp, SuggestionItem.NAME))
     }
 
     @Test

@@ -106,10 +106,14 @@ private fun LyricsLine.cardText(locale: Locale): String =
 
 /** "7 of 11 · mood and BPM cannot be filled in this version yet" (what [marks] say). */
 @Composable
-internal fun barSummary(marks: List<Mark>): String {
+internal fun barSummary(marks: List<Mark>, waiting: Int = 0): String {
     val locale = currentLocale()
     val met = marks.count { it.state == MarkState.MET }
     val count = stringResource(R.string.song_bar_count, met, marks.size)
+    // What waits for the owner's answer is not met yet (SPEC-suggestions 15).
+    if (waiting > 0) {
+        return "$count · " + pluralStringResource(R.plurals.song_bar_waiting, waiting, waiting)
+    }
     val stuck = marks.filter { it.state == MarkState.MISSING_NOT_FILLABLE }.map { it.item }
     val names = stuck.map { stringResource(it.nameRes) }
     return when {

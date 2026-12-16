@@ -23,7 +23,6 @@ import ng.tshia.tiggidytaggidy.shell.cleanup.songToClean
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.lyricsLine
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
-import ng.tshia.tiggidytaggidy.shell.suggestionFor
 import ng.tshia.tiggidytaggidy.tempo.TempoRecalled
 
 /**
@@ -44,8 +43,6 @@ class SongStateBuilder(
     private val tempo: (Uri, FileStamp) -> TempoRecalled = { _, _ -> TempoRecalled() },
     /** What the deep quality check found for the song as the file is (SPEC-quality-check 3). */
     private val examined: (Uri, FileStamp) -> Examined = { _, _ -> Examined.NotYet },
-    /** Whether the owner kept this title and artist for the song (SPEC-names 8). */
-    private val kept: (Uri, String, String) -> Boolean = { _, _, _ -> false },
     /** What `genre-mood` remembers of the song as the file is. */
     private val genreMood: (Uri, FileStamp) -> GenreMoodRecalled = { _, _ ->
         GenreMoodRecalled()
@@ -154,7 +151,6 @@ class SongStateBuilder(
                     moodOnBar = BarItem.MOOD in settings.barItems,
                     modelsReady = moodModelsReady(),
                 ),
-            suggestion = suggestionFor(row, recalled, kept),
         )
     }
 

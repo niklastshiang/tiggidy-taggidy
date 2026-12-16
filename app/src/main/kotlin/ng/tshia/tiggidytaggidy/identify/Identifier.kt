@@ -51,6 +51,8 @@ class Identifier(
      * AcoustID cannot be asked: a wrong name is worse than a late one (rule 5).
      */
     private val acoustIdDown: () -> String? = { null },
+    /** An answer was remembered for [Song] (found, or not found with its look for a name). */
+    private val answered: (Song) -> Unit = {},
 ) {
     /**
      * Whether [identify] would look a fingerprint up for the file at [uri] as it is ([stamp]): with
@@ -146,6 +148,7 @@ class Identifier(
         when (choice) {
             is Choice.Match -> {
                 memory.remember(song.uri, stamp, Recalled.Found(choice.identity))
+                answered(song)
                 Identified.Known(choice.identity)
             }
             is Choice.Unsure -> {
@@ -160,6 +163,7 @@ class Identifier(
                     is SuggestResult.Answer -> {
                         val missed = Recalled.NotFound(misses + 1u, today(), more.suggestion)
                         memory.remember(song.uri, stamp, missed)
+                        answered(song)
                         Identified.NotFound
                     }
                 }

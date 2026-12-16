@@ -9,8 +9,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
+import ng.tshia.tiggidytaggidy.pipeline.nameDiffers
 import ng.tshia.tiggidytaggidy.shell.owner.resumeAcceptAll
 
 /** The application: configures WorkManager and starts the library's background jobs. */
@@ -30,6 +33,18 @@ class TiggidyApp : Application(), Configuration.Provider {
                 throw e
             } catch (e: Exception) {
                 Log.w("TiggidyApp", "unfinished writes could not be undone: $e", e)
+            }
+        }
+        // What release 6 remembered of swapped or misspelt names becomes suggestions (no request).
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                nameDiffers(this@TiggidyApp, QueueDatabase.shared(this@TiggidyApp)).syncAll {
+                    RunSignal.emit()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("TiggidyApp", "the names to suggest could not be read: $e", e)
             }
         }
         LibraryScheduler(WorkManager.getInstance(this)).start(checkIntervalStore(this).interval)

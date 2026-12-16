@@ -369,6 +369,48 @@ class IdentifierTest {
 
     private val swapped = details(title = "Band", artist = "Song")
 
+    private val answeredFor = mutableListOf<Song>()
+
+    private val telling by lazy {
+        Identifier(
+            search = { clues, _ ->
+                asked += clues
+                answers.removeAt(0)
+            },
+            memory = memory,
+            today = { today },
+            suggest = { suggestions.removeAt(0) },
+            answered = { answeredFor += it },
+        )
+    }
+
+    @Test
+    fun theAnswerOfASearchIsToldAfterItWasRemembered() {
+        answers += SearchResult.Answer(Choice.NotFound)
+        suggestions += SuggestResult.Answer(suggestion)
+        telling.identify(song, stamp, swapped)
+        assertEquals(listOf(song), answeredFor)
+        memory.forget(song.uri)
+        answers += SearchResult.Answer(Choice.Match(identity))
+        telling.identify(song, stamp, details())
+        assertEquals(listOf(song, song), answeredFor)
+    }
+
+    @Test
+    fun noAnswerAndNothingLookedUpAreNotTold() {
+        answers += SearchResult.Answer(Choice.NotFound)
+        suggestions += SuggestResult.TryLater("HTTP 503")
+        telling.identify(song, stamp, swapped)
+        answers += SearchResult.NoQuery
+        telling.identify(song, stamp, details(title = null, artist = null))
+        // What was remembered already answers without a request: nothing new to tell.
+        answers += SearchResult.Answer(Choice.Match(identity))
+        telling.identify(song, stamp, details())
+        assertEquals(1, answeredFor.size)
+        telling.identify(song, stamp, details())
+        assertEquals(1, answeredFor.size)
+    }
+
     @Test
     fun aSongNotFoundIsSearchedOnceMoreAndTheSuggestionRemembered() {
         answers += SearchResult.Answer(Choice.NotFound)

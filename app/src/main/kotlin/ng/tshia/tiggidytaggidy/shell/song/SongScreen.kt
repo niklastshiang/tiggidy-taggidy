@@ -25,6 +25,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,7 +49,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
-import ng.tshia.tiggidytaggidy.core.Suggestion
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.MarksDialog
@@ -88,9 +89,11 @@ fun SongScreen(
     onTempo: (TempoChoice) -> Unit = {},
     cleanedUp: CleanedUp? = null,
     onCleanUp: (SongToClean) -> Unit = {},
-    nameUsed: Suggestion? = null,
-    onUseName: () -> Unit = {},
-    onKeepName: () -> Unit = {},
+    suggestions: SuggestionCard? = null,
+    onTick: (SuggestionItem, Boolean) -> Unit = { _, _ -> },
+    onAccept: () -> Unit = {},
+    onDeclineAll: () -> Unit = {},
+    onAllow: () -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     var explaining by remember { mutableStateOf(false) }
@@ -115,6 +118,11 @@ fun SongScreen(
             // A swipe goes through the cover's candidates (SPEC-cover 12); the first page is the
             // file's cover.
             val pager = rememberCoverPager(swipe)
+            // After the owner's cover was written with an accepted write, the swipe starts over and
+            // the file's cover, now the owner's, is the page shown.
+            LaunchedEffect(swipe == null) {
+                if (swipe == null && pager.currentPage != 0) pager.scrollToPage(0)
+            }
             val offered = rememberSaveable { mutableStateOf(true) }
             val searching = rememberSaveable { mutableStateOf(false) }
             SwipeEffects(pager, swipe, swipeActions, offered, searching)
@@ -160,33 +168,28 @@ fun SongScreen(
             SwipeLabel(state, swipe, pager.currentPage, searching.value)
             SwipeLines(swipe, pager.currentPage, offered.value, covOpened)
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp)) {
-                // A name taken with "Use" shows at once (SPEC-names 8).
                 HeroText(
-                    nameUsed?.title ?: state.heading,
+                    state.heading,
                     steps = SongTitleSteps,
                     weight = 820,
                     explicit = state.explicit,
                 )
                 Text(
-                    nameUsed?.artist
-                        ?: state.tags.artist?.takeIf { it.isNotBlank() }
+                    state.tags.artist?.takeIf { it.isNotBlank() }
                         ?: stringResource(R.string.row_unknown_artist),
                     Modifier.padding(top = 2.dp),
                     fontSize = 22.sp,
                     lineHeight = 30.sp,
                     fontWeight = FontWeight(550),
                 )
-                if (nameUsed != null) {
-                    Text(
-                        stringResource(R.string.song_used_on_leaving),
-                        color = colors.primary,
-                        fontSize = 13.sp,
-                        lineHeight = 18.sp,
-                        fontWeight = FontWeight(650),
-                    )
-                }
             }
-            val summary = barSummary(state.marks)
+            // What waits for the owner's answer is not met yet (SPEC-suggestions 15).
+            val waiting = suggestions.waitingMarks(state.marks).map { it.item }.toSet()
+            val barMarks =
+                state.marks.map {
+                    if (it.item in waiting) it.copy(state = MarkState.MISSING_FILLABLE) else it
+                }
+            val summary = barSummary(barMarks, waiting.size)
             // Opening the view is the owner's event: the segments met at that moment fill one after
             // the other (SPEC-expressive-look, 17). Remembered, so that a later rebuild of the
             // state
@@ -195,9 +198,7 @@ fun SongScreen(
             val opening =
                 remember(state.uri) {
                     if (motionAllowed(context)) {
-                        state.marks.indices
-                            .filter { state.marks[it].state == MarkState.MET }
-                            .toSet()
+                        barMarks.indices.filter { barMarks[it].state == MarkState.MET }.toSet()
                     } else {
                         emptySet()
                     }
@@ -216,7 +217,7 @@ fun SongScreen(
                 verticalArrangement = Arrangement.Center,
             ) {
                 Strip(
-                    state.marks,
+                    barMarks,
                     height = 14.dp,
                     gap = 5.dp,
                     description = summary,
@@ -230,7 +231,17 @@ fun SongScreen(
                     lineHeight = 20.sp,
                 )
             }
-            if (nameUsed == null) state.suggestion?.let { NameCard(it, onKeepName, onUseName) }
+            suggestions?.let {
+                SuggestionsCard(
+                    it,
+                    cover,
+                    undoOffered = state.undoWrittenAt != null,
+                    onTick,
+                    onAccept,
+                    onDeclineAll,
+                    onAllow,
+                )
+            }
             if (state.facts.isNotEmpty()) FactsCard(state.facts)
             LyricsCard(state, onRetry, beingAligned, cleanedUp, onCleanUp)
             TagsCard(state, explicitChoice, onExplicit, tempoChoice, onTempo)

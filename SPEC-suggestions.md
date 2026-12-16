@@ -735,6 +735,34 @@ A refused song is told for that song; only when `permitted()` is gone after it d
 song's stamp from the index again. A song that only got an .lrc but has no undo step (the .lrc was not changed) is, after a death between its write and its line, counted `NOTHING_WAITING`,
 not written: not told apart, since no step of the run says it. `waitingInTheIndex` looks at the cover files after it let go of the store's lock.
 
+**As built (app-shell-74, 2026-12-16; drawing `release7/song-manual.html`; `SongSuggestions.kt`, `SongSuggestionsCard.kt`, `SongController`).**
+- *The card* ("Suggestions") stands where the names card stood (before the facts). One line per row of the song's current stamp: kind word ("fills", "repairs") or the
+  amber "changes what is there" for a *differs*; "before → after" (before struck through, after bold; a missing before is "empty", "none", or "no cover"); the source in
+  words (also "same album" for year and track, and the app's own for tidied names, heard, measured); covers as two pictures with their sizes; lyrics as "none →
+  synchronised" with a button "Read n lines" (a dialog lists them). Fills and mends are ticked, differs are not. A line is a toggle (checkbox role, 48 dp or more);
+  its TalkBack text reads label, before, after and source. The count above it ("4 of 5 are ticked") and the buttons follow the ticks. At a font scale over 1.3 the two buttons
+  stand one above the other.
+- *Where the ticks live.* In `SongController` (`SuggestionCard`), so they survive a rotation like the tempo or the chosen cover; a process death drops them (as it drops the
+  other unsaved choices; Claude's choice of 2026-12-16, for the owner to overrule). The card is joined, not replaced, when the index or the rows change: a shown line keeps its place and tick when item
+  and key are the same; a line whose row was replaced stays in its place with the default tick; a line whose row is gone goes; new items are appended, unticked only if they are
+  differs. `Saw` holds only what was shown.
+- *How it fits the saving.* The song view keeps its own changes (the cover chosen on the pager, "explicit", the tempo) in the controller and wrote them on `leave()` through
+  `keep` (one write, one undo step). That stays for own changes alone. With "Accept" they are put into `Saw.own` and written together with the ticked lines; the `Saw` is built on the calling thread before the write starts; when the result is `Written` the controller forgets only the parts that `Saw` held and only while each is still the same value (a tempo, mark or cover changed during the write stays and is written the usual way on `leave()`). The flag that says a tap runs is cleared in a `finally`, so the card never stays "working". `leave()` during a running tap does not write at once and does not cancel the tap
+  (`NonCancellable`); afterwards the own changes are written if the tap did not take them. A tap while another runs is ignored (`AtomicBoolean`). An own choice for an item
+  that is also suggested (cover, tempo) is shown on its line ("Your own choice on this page replaces this suggestion"), its tick is locked and it is not in `ticked` or `touched`.
+- *"Decline all"* calls `declineAll`; the owner's unsaved changes stay in the controller and are written on leaving.
+- *Results*, each a short sentence in both languages, told in the card's note (a live region) with the card, the bar and the list read again: `Written` (plus: own changes
+  included, unticked ones declined, others still waiting, the undo where the view offers it), `LrcOnly` (only the lyrics were saved; the rest stays), `AllDeclined`,
+  `CardChanged` (read again, ticks kept where the line is the same), `Behind`, `Changed`, `Gone`, `Refused` (with "Allow", the existing way to the permission), `Busy`,
+  `NoRoom`, `Failed`, `Unclear`, `NothingWaiting`, `NothingTicked`, `OwnersPictureMissing`, `Unsupported`. An error out of the desk is told as `Unclear`.
+- *The bar* says "n of m · k points wait for your answer" in the song view while rows wait (a waiting point counts as fillable, not met); the list's rule 15 is app-shell-75.
+- *The name that differs:* the producer is in SPEC-names 8 (`NameDiffers`); the list's line (`WrongNames`) counts the rows of the item name of the kind differs at the stamp the index holds, so line and card never disagree. The card's line for it is "before → after" with the amber "changes what is there" and the source; the source line tells the reason as in release 5 (title and artist swapped, spelled differently, recognised by its sound), derived from the file's names and the suggested names by the same function that decides it in SPEC-names 6 (`suggestionKind` in the core; a row from `heard` is "recognised by its sound"); no new column. A tidied name (cleaning) has none.
+- *Texts speak as the app* ("die App"/"the app"), never as "I"/"ich", in the footnote and the results; the button says "One moment…" while any tap runs. Sizes ("500 × 500 px") use no-break spaces; at font scale over 1.3 the two covers stand one under the other and their captions are centred. The list reads again after the start's `syncAll` (it signals when a row changed).
+- *Deviations from the drawing* (cautious way): German "abwählen" for "abhaken" in the footnote, which says "Was du abwählst, schlägt die App nicht noch einmal vor; ein Unterschied, den du nicht anhakst, bleibt stehen" (a no is given to what was ticked by default and unticked; a difference that is not ticked is untouched and stays); the source icons are the app's own (a note for what the app did or heard itself, the globe of the genre card for web services); card colours from the theme
+  (`surfaceContainer`, `surface`) rather than the drawing's exact tints.
+- *Tests:* `SongSuggestionsTest` / `SongSuggestionsGermanTest` (cases in `SongSuggestionsCases`, over a fake desk); the pictures are drawn by `SongSuggestions*PicturesTest`
+  into `app/build/pictures/app-shell-74/`. `SongSuggestionsWriteTest` runs the controller over the real `AcceptSuggestions`, a FLAC file and the real guard and undo (own tempo and "explicit" in the same write and one step, a card partly ticked or changed meanwhile, "Decline all", leaving during the write, a file changed from outside, a name that differs). An own cover is not driven there (the swipe is tested elsewhere).
+
 **Small fixes of library-31.** The early `Behind` and `NothingWaiting` answers of `accept` and `declineAll`, given before the claim, now read the index again for the
 song, as the answer inside the claim does (`AcceptSuggestions.readAgain`). `BarStandingTest` holds that `meeting` equals `BarView.meets` when nothing waits and nothing is declined.
 

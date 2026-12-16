@@ -25,7 +25,6 @@ import ng.tshia.tiggidytaggidy.cover.CoversFound
 import ng.tshia.tiggidytaggidy.cover.HttpPictureHttp
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
-import ng.tshia.tiggidytaggidy.identify.NamesKept
 import ng.tshia.tiggidytaggidy.library.ActiveWrites
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
@@ -43,6 +42,7 @@ import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.NewName
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.moodModels
+import ng.tshia.tiggidytaggidy.pipeline.nameDiffers
 import ng.tshia.tiggidytaggidy.pipeline.ownersItemsEnd
 import ng.tshia.tiggidytaggidy.pipeline.songExtras
 import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
@@ -114,7 +114,6 @@ fun songController(
                 examined = QualityMemory(database)::recall,
                 genreMood = GenreMoodMemory(database)::recall,
                 moodModelsReady = { moodModels(app) != null },
-                kept = NamesKept(database)::isKept,
                 recall = memory::recall,
             ),
         covers = LibraryCoverSource(MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))),
@@ -136,7 +135,12 @@ fun songController(
         readPicture = { readPicked(app, it) },
         keep = { choice, picture -> keepOwnersChoice(app, uri, choice, picture) },
         cleanUp = { song -> OwnersWrites.inTurn { cleanUpRun(app).cleanOne(song) } },
-        keepName = NamesKept(database)::keep,
+        desk =
+            suggestionDesk(
+                suggestionStore(app, database),
+                lazy { acceptSuggestions(app) },
+                nameDiffers(app, database)::sync,
+            ),
         kept = coversFound,
         beforeApp = BeforeCovers(File(app.filesDir, "covers/before"))::get,
     )

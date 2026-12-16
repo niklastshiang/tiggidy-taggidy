@@ -31,7 +31,9 @@ class SettledItems(
 ) {
     /** See the class. */
     fun isThere(uri: Uri, stamp: FileStamp, item: SuggestionItem): Boolean =
-        suggestions.has(uri, stamp, item) || noHolds(uri, stamp, item)
+        // A name that only differs (SPEC-names 6) is not there: the name is still tidied up.
+        suggestions.has(uri, stamp, item, exceptDiffers = item == SuggestionItem.NAME) ||
+            noHolds(uri, stamp, item)
 
     /**
      * Whether the owner's no for [item] holds for the file as it is: there is one, and the file

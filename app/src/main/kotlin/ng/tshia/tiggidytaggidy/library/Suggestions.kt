@@ -231,12 +231,21 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
             query("uri = ?", arrayOf(uri.toString())).filter { it.hasItsPicture() }
         }
 
-    /** Whether a suggestion of [item] is waiting for [uri] as the file is now ([stamp]). */
-    fun has(uri: Uri, stamp: FileStamp, item: SuggestionItem): Boolean =
+    /**
+     * Whether a suggestion of [item] is waiting for [uri] as the file is now ([stamp]); with
+     * [exceptDiffers] only one that fills or mends counts.
+     */
+    fun has(
+        uri: Uri,
+        stamp: FileStamp,
+        item: SuggestionItem,
+        exceptDiffers: Boolean = false,
+    ): Boolean =
         synchronized(LOCK) {
             db.readableDatabase
                 .rawQuery(
-                    "SELECT 1 FROM $TABLE WHERE uri = ? AND item = ? AND $SAME_FILE",
+                    "SELECT 1 FROM $TABLE WHERE uri = ? AND item = ? AND $SAME_FILE" +
+                        if (exceptDiffers) " AND kind <> '${SuggestionKind.DIFFERS.name}'" else "",
                     arrayOf(uri.toString(), item.name) + stamp.args(),
                 )
                 .use { it.moveToFirst() }
@@ -255,6 +264,16 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
         remove(
             "uri = ? AND item = ? AND $SAME_FILE",
             arrayOf(uri.toString(), item.name) + stamp.args(),
+        ) > 0
+
+    /**
+     * Takes the row of [item] of [kind] for [stamp] away, and only that kind: a row of another kind
+     * that arrived meanwhile stays.
+     */
+    fun remove(uri: Uri, stamp: FileStamp, item: SuggestionItem, kind: SuggestionKind): Boolean =
+        remove(
+            "uri = ? AND item = ? AND kind = ? AND $SAME_FILE",
+            arrayOf(uri.toString(), item.name, kind.name) + stamp.args(),
         ) > 0
 
     /** Takes every suggestion of [uri] for [stamp] away; those of another stamp stay. */

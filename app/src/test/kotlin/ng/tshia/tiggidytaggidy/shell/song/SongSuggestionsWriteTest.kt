@@ -1,0 +1,534 @@
+package ng.tshia.tiggidytaggidy.shell.song
+
+import android.content.Context
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import androidx.compose.ui.graphics.ImageBitmap
+import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import ng.tshia.tiggidytaggidy.core.Codec
+import ng.tshia.tiggidytaggidy.core.CoverInfo
+import ng.tshia.tiggidytaggidy.core.FileFacts
+import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.core.Suggestion as Heard
+import ng.tshia.tiggidytaggidy.core.SuggestionKind as HeardKind
+import ng.tshia.tiggidytaggidy.core.readSongDetails
+import ng.tshia.tiggidytaggidy.cover.CoverArchive
+import ng.tshia.tiggidytaggidy.cover.FrontResult
+import ng.tshia.tiggidytaggidy.identify.IdentityMemory
+import ng.tshia.tiggidytaggidy.identify.Recalled
+import ng.tshia.tiggidytaggidy.library.ActiveWrites
+import ng.tshia.tiggidytaggidy.library.CoverNotes
+import ng.tshia.tiggidytaggidy.library.Declined
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.LrcFile
+import ng.tshia.tiggidytaggidy.library.LrcPlacement
+import ng.tshia.tiggidytaggidy.library.MediaFiles
+import ng.tshia.tiggidytaggidy.library.MediaLibrary
+import ng.tshia.tiggidytaggidy.library.NewNames
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.SafetyCopies
+import ng.tshia.tiggidytaggidy.library.SafetyRows
+import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.SongResult
+import ng.tshia.tiggidytaggidy.library.Suggestion
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.library.SuggestionKind
+import ng.tshia.tiggidytaggidy.library.Suggestions
+import ng.tshia.tiggidytaggidy.library.UndoParts
+import ng.tshia.tiggidytaggidy.library.UndoSteps
+import ng.tshia.tiggidytaggidy.library.UndoStore
+import ng.tshia.tiggidytaggidy.library.WriteGuard
+import ng.tshia.tiggidytaggidy.library.inspectWithCore
+import ng.tshia.tiggidytaggidy.minimalFlacBytes
+import ng.tshia.tiggidytaggidy.pipeline.ExtrasFound
+import ng.tshia.tiggidytaggidy.pipeline.NameDiffers
+import ng.tshia.tiggidytaggidy.pipeline.PendingExtras
+import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.pipeline.SongExtras
+import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
+import ng.tshia.tiggidytaggidy.pipeline.ownersItemsEnd
+import ng.tshia.tiggidytaggidy.pipeline.settledFollow
+import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.shell.WrongNames
+import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
+import ng.tshia.tiggidytaggidy.shell.index.SongIndex
+import ng.tshia.tiggidytaggidy.shell.owner.AcceptSuggestions
+import ng.tshia.tiggidytaggidy.shell.owner.Accepted
+import ng.tshia.tiggidytaggidy.shell.owner.ChangedPart
+import ng.tshia.tiggidytaggidy.shell.owner.OwnersChoice
+import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrite
+import ng.tshia.tiggidytaggidy.shell.owner.memoriesFollow
+import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+/**
+ * The song view's controller over the real [AcceptSuggestions], a real FLAC file, the real guard,
+ * undo and index bookkeeping (app-shell-74): the owner's own changes in the same write, a card
+ * partly ticked, a card that changed meanwhile, "Decline all", leaving during a write, a file
+ * changed from outside, and a name that differs. The card's look is in the other tests.
+ */
+@RunWith(RobolectricTestRunner::class)
+class SongSuggestionsWriteTest {
+    @get:Rule val folder = TemporaryFolder()
+
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val dbName = "song-write-${System.nanoTime()}.db"
+    private val db = QueueDatabase(context, dbName)
+    private val root by lazy { folder.newFolder() }
+    private val file by lazy { File(root, "song.flac") }
+    private val uri = Uri.parse("content://media/external/audio/media/1")
+    private val song by lazy { Song(uri, "Music/", file.name, "audio/flac", 1, 1) }
+
+    @After
+    fun tearDown() {
+        runBlocking { withTimeout(60_000) { controller.tapJob?.join() } }
+        db.close()
+        context.deleteDatabase(dbName)
+    }
+
+    /** The phone: one file whose stamp moves with every write that closes its descriptor. */
+    private class Phone(val song: File) : MediaFiles {
+        var generation = 1L
+        private var opens = 0L
+        var onOpenWrite: () -> Unit = {}
+
+        override fun stamp(uri: Uri): FileStamp? =
+            song.takeIf { it.exists() }?.let { FileStamp(it.length(), 1, generation) }
+
+        override fun canSee() = true
+
+        override fun openRead(uri: Uri): ParcelFileDescriptor =
+            ParcelFileDescriptor.open(song, ParcelFileDescriptor.MODE_READ_ONLY)
+
+        override fun requestWriteAccess(uris: List<Uri>) = Unit
+
+        override fun openWrite(uri: Uri): ParcelFileDescriptor? {
+            onOpenWrite()
+            val path = song.toPath()
+            val marker = java.nio.file.attribute.FileTime.fromMillis(1_000_000_000_000L + ++opens)
+            java.nio.file.Files.setLastModifiedTime(path, marker)
+            val real = ParcelFileDescriptor.open(song, ParcelFileDescriptor.MODE_READ_WRITE)
+            return object : ParcelFileDescriptor(real) {
+                private var closed = false
+
+                override fun close() {
+                    super.close()
+                    if (closed) return
+                    closed = true
+                    if (java.nio.file.Files.getLastModifiedTime(path) != marker) generation++
+                }
+            }
+        }
+
+        override fun findLrc(placement: LrcPlacement): LrcFile? = null
+
+        override fun createLrc(placement: LrcPlacement, text: String): Uri? = null
+
+        override fun updateLrc(uri: Uri, text: String) = Unit
+
+        override fun readLrc(uri: Uri): String? = null
+
+        override fun deleteLrc(uri: Uri) = Unit
+    }
+
+    private class NoExtras : SongExtras {
+        override fun read(song: Song, stamp: FileStamp, fd: Int, names: NewNames?): PendingExtras? =
+            null
+
+        override fun written(
+            song: Song,
+            before: FileStamp,
+            after: FileStamp?,
+            found: ExtrasFound.Write?,
+        ) = Unit
+    }
+
+    private val phone by lazy { Phone(file) }
+    private val active = ActiveWrites()
+    private val suggestions by lazy { Suggestions(db, File(root, "suggestions")) }
+    private val declined = Declined(db)
+    private val memory = PipelineMemory(db)
+    private val index = SongIndex(db)
+    private val identities = IdentityMemory(db)
+    private val steps = UndoSteps(db)
+    private val newNames = mutableListOf<Pair<Song, FileStamp>>()
+    private val kept = mutableListOf<OwnersChoice>()
+    private var reindexed = 0
+
+    @Before
+    fun build() {
+        file.writeBytes(minimalFlacBytes())
+        SongQueue(db).enqueue("v", listOf(song), 1)
+        SongQueue(db).markDone(song)
+    }
+
+    private fun stamp() = checkNotNull(phone.stamp(uri))
+
+    private fun guard() =
+        WriteGuard(
+            SafetyCopies(File(root, "safety")) { Long.MAX_VALUE },
+            SafetyRows(db),
+            { inspectWithCore(it) },
+            null,
+            active,
+            undo = UndoStore(UndoParts(File(root, "undo")) { Long.MAX_VALUE }, steps),
+            settled = settledFollow(db),
+            moved = { u, b, a -> Suggestions.moveRows(db, u, b, a) },
+        )
+
+    private fun owners() =
+        OwnersWrite(
+            object : CoverArchive {
+                override fun front(groupId: String, releaseId: String) = FrontResult.NoneThere
+
+                override fun small(groupId: String) = FrontResult.NoneThere
+            },
+            current = { null },
+            keepBefore = { _, _ -> },
+            remember = { _, _, _ -> },
+            rememberTempo = { _, _, _ -> },
+            write = { error("Accept writes through the library") },
+            follow = memoriesFollow(db),
+            prepare = { it },
+            newName = { s, a -> newNames += s to a },
+            ended = ownersItemsEnd(db),
+        )
+
+    private val accepting by lazy {
+        AcceptSuggestions(
+            MediaLibrary(phone, SongQueue(db), guard(), settle = {}, pause = {}),
+            suggestions,
+            index::get,
+            memory,
+            NoExtras(),
+            { false },
+            { s, a -> newNames += s to a },
+            {
+                reindexed++
+                index.put(rowFromFile())
+            },
+            { active.hasUri(it) },
+            { u, block -> active.whileIdle(u, block) },
+            { SafetyRows(db).following(it).isNotEmpty() },
+            memoriesFollow(db),
+            owners(),
+            Dispatchers.IO,
+            settle = { u -> guard().settlePending(u, phone) },
+        )
+    }
+
+    /** What the index would say after the file was read again. */
+    private fun rowFromFile(): IndexedSong {
+        val d =
+            ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use {
+                readSongDetails(it.fd)
+            }
+        return TestRows.bare(1)
+            .copy(
+                uri = uri,
+                stamp = stamp(),
+                displayName = file.name,
+                title = d.tags.title,
+                artist = d.tags.artist,
+                album = d.tags.album,
+                year = d.year,
+                trackNumber = d.trackNumber,
+                genre = d.genre,
+                mood = d.mood,
+                bpm = d.bpm,
+                cover = CoverInfo(300u, 300u, "image/jpeg"),
+                lyrics = LyricsStatus.NONE,
+                file = FileFacts(Codec.FLAC, 128u, 44_100u, null, 2u.toUByte()),
+            )
+    }
+
+    private fun details() =
+        ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use {
+            readSongDetails(it.fd)
+        }
+
+    private var named = false
+
+    /** What the job would have kept in the manual mode, and a year that differs. */
+    private fun seed(onlyNameDiffers: Boolean = false) {
+        index.put(
+            rowFromFile()
+                .copy(title = "Old Title", artist = "Old Artist", genre = "Old Genre", bpm = 100u),
+        )
+        if (onlyNameDiffers) return
+        val result =
+            SongResult(
+                song,
+                stamp(),
+                {},
+                lrc = null,
+                lyrics = null,
+                basic = null,
+                cover = null,
+                bpm = 128u,
+                names = NewNames("Clean Title", "Clean Artist"),
+                genres = listOf("Hardstyle"),
+                moods = listOf("energetic"),
+                sources = emptyMap(),
+                coverNotes = null as CoverNotes?,
+            )
+        SuggestionPlans(suggestions, declined, index::get).store(result)
+        suggestions.put(
+            Suggestion(
+                uri,
+                stamp(),
+                SuggestionItem.YEAR,
+                SuggestionKind.DIFFERS,
+                "1990",
+                "2016",
+                "musicbrainz",
+                false,
+            ),
+        )
+    }
+
+    private val controller by lazy {
+        SongController(
+            scope = CoroutineScope(Dispatchers.Unconfined),
+            io = Dispatchers.IO,
+            uri = uri,
+            sources = SongSources(index::get, { song }, { false }, { SettingsSnapshot() }),
+            builder = SongStateBuilder { _: Uri, _: FileStamp -> Memory.New },
+            covers =
+                object : CoverSource {
+                    override suspend fun cover(song: Song) = null
+                },
+            decode = { _, _ -> ImageBitmap(1, 1) },
+            retry = {},
+            keep = { choice, _ -> kept += choice },
+            desk = suggestionDesk(suggestions, lazy { accepting }),
+        )
+    }
+
+    private fun <T> waitFor(what: () -> kotlinx.coroutines.flow.Flow<T>, until: (T) -> Boolean) =
+        runBlocking {
+            withTimeout(60_000) { what().first(until) }
+        }
+
+    /** The view is open and shows the card. */
+    private fun open(): SuggestionCard {
+        controller.show(1080)
+        return waitFor({ controller.suggestions }) { it != null && it.lines.isNotEmpty() }!!
+    }
+
+    /** A tap has ended: the card tells it. */
+    private fun ended(): Accepted {
+        val note =
+            waitFor({ controller.suggestions }) { it != null && !it.working && it.note != null }!!
+                .note!!
+        // The end of the tap itself, not only of its card: what runs after the note is done too.
+        runBlocking { withTimeout(60_000) { controller.tapJob?.join() } }
+        return note
+    }
+
+    private fun read(title: String) {
+        waitFor({ controller.state }) { it?.heading == title }
+    }
+
+    @Test
+    fun ownChangesGoWithTheTickedLinesAsOneWriteAndOneStepAndTheFileIsReadAgain() {
+        seed()
+        open()
+        controller.setTempo(TempoChoice(100).doubled()!!)
+        controller.setExplicit(true)
+        controller.accept(1080)
+        val result = ended()
+        assertTrue("§result", result is Accepted.Written)
+        assertEquals(
+            setOf(ChangedPart.MARKED_EXPLICIT, ChangedPart.BPM),
+            (result as Accepted.Written).own.toSet(),
+        )
+        val d = details()
+        assertEquals("Clean Title", d.tags.title)
+        assertEquals("Hardstyle", d.genre)
+        assertEquals("energetic", d.mood)
+        // His own tempo, not the suggested 128.
+        assertEquals(200u, d.bpm)
+        assertEquals(1, steps.all().size)
+        // The year only differed and was not touched: it waits, the file keeps its own.
+        assertEquals(
+            setOf(SuggestionItem.YEAR),
+            suggestions.of(uri, stamp()).map { it.item }.toSet(),
+        )
+        read("Clean Title")
+        assertEquals(
+            listOf(SuggestionItem.YEAR),
+            controller.suggestions.value!!.lines.map { it.item },
+        )
+        // Taken along: nothing is written again on leaving.
+        controller.leave()
+        assertEquals(emptyList<OwnersChoice>(), kept)
+        assertTrue(reindexed >= 1)
+    }
+
+    @Test
+    fun aLineThatIsUntickedIsDeclinedAndNotWritten() {
+        seed()
+        open()
+        controller.tick(SuggestionItem.GENRE, false)
+        controller.accept(1080)
+        assertTrue(ended() is Accepted.Written)
+        val d = details()
+        assertEquals("Clean Title", d.tags.title)
+        assertTrue(d.genre != "Hardstyle")
+        assertTrue(declined.holds(uri, SuggestionItem.GENRE, null))
+        assertEquals(1, steps.all().size)
+        assertEquals(
+            setOf(SuggestionItem.YEAR),
+            suggestions.of(uri, stamp()).map { it.item }.toSet(),
+        )
+    }
+
+    @Test
+    fun aCardThatChangedMeanwhileIsReadAgainAndNothingIsWritten() {
+        seed()
+        open()
+        controller.tick(SuggestionItem.GENRE, false)
+        // A shown line has another value now.
+        suggestions.put(
+            Suggestion(
+                uri,
+                stamp(),
+                SuggestionItem.BPM,
+                SuggestionKind.MENDS,
+                "100",
+                "130",
+                "measured",
+                true,
+            ),
+        )
+        val before = file.readBytes()
+        controller.accept(1080)
+        assertEquals(Accepted.CardChanged, ended())
+        assertTrue(before.contentEquals(file.readBytes()))
+        assertEquals(0, steps.all().size)
+        // The card is read again after the tap.
+        val card =
+            waitFor({ controller.suggestions }) {
+                it?.lines?.firstOrNull { l -> l.item == SuggestionItem.BPM }?.after ==
+                    Said.Words("130")
+            }!!
+        assertEquals(
+            "130",
+            card.lines
+                .first { it.item == SuggestionItem.BPM }
+                .after
+                .let { (it as Said.Words).text },
+        )
+        // The owner's tick stays where the line is the same.
+        assertTrue(!card.isTicked(card.lines.first { it.item == SuggestionItem.GENRE }))
+    }
+
+    @Test
+    fun aSuggestionFoundWhileTheViewIsOpenWaitsAndIsNotTaken() {
+        seed()
+        open()
+        suggestions.put(
+            Suggestion(
+                uri,
+                stamp(),
+                SuggestionItem.ALBUM,
+                SuggestionKind.FILLS,
+                null,
+                "Album",
+                "musicbrainz",
+                true,
+            ),
+        )
+        controller.accept(1080)
+        val result = ended() as Accepted.Written
+        assertTrue(SuggestionItem.ALBUM in result.waiting)
+        assertTrue(details().tags.album != "Album")
+        assertTrue(SuggestionItem.ALBUM in suggestions.of(uri, stamp()).map { it.item })
+    }
+
+    @Test
+    fun declineAllMakesNoesWritesNothingAndLeavesTheOwnersChanges() {
+        seed()
+        open()
+        controller.setTempo(TempoChoice(100).doubled()!!)
+        val before = file.readBytes()
+        controller.declineAll(1080)
+        assertTrue(ended() is Accepted.AllDeclined)
+        assertTrue(before.contentEquals(file.readBytes()))
+        assertEquals(0, steps.all().size)
+        assertEquals(emptyList<Suggestion>(), suggestions.of(uri, stamp()))
+        assertTrue(declined.holds(uri, SuggestionItem.NAME, null))
+        controller.leave()
+        assertEquals(listOf(OwnersChoice(bpm = 200u)), kept)
+    }
+
+    @Test
+    fun leavingDuringTheWriteDoesNotCancelItAndTheOwnersChangesAreNotWrittenTwice() {
+        seed()
+        open()
+        controller.setTempo(TempoChoice(100).doubled()!!)
+        phone.onOpenWrite = { controller.leave() }
+        controller.accept(1080)
+        assertTrue(ended() is Accepted.Written)
+        assertEquals(200u, details().bpm)
+        assertEquals("Clean Title", details().tags.title)
+        assertEquals(1, steps.all().size)
+        assertEquals(emptyList<OwnersChoice>(), kept)
+    }
+
+    @Test
+    fun aFileChangedFromOutsideIsNotWrittenOverAndItsRowsGo() {
+        seed()
+        open()
+        phone.generation++
+        controller.accept(1080)
+        val result = ended()
+        assertEquals(Accepted.Changed, result)
+        assertEquals(emptyList<Suggestion>(), suggestions.all(uri))
+        assertEquals(0, steps.all().size)
+        assertTrue(details().tags.title != "Clean Title")
+    }
+
+    @Test
+    fun aNameThatDiffersIsAcceptedByTickingItAndStartsTheLookupsOfTheNewName() {
+        index.put(rowFromFile().copy(title = "Band", artist = "Song"))
+        identities.remember(
+            uri,
+            stamp(),
+            Recalled.NotFound(1u, 20_000, Heard("Song", "Band", HeardKind.SWAPPED)),
+        )
+        val differs = NameDiffers(identities, suggestions, declined, index::get) { index.all() }
+        differs.sync(uri)
+        val wrong = WrongNames(suggestions::waitingInTheIndex)
+        assertEquals(setOf(uri), wrong.of(index.all()))
+        val card = open()
+        assertEquals(listOf(SuggestionItem.NAME), card.lines.map { it.item })
+        // Not ticked by itself: nothing to accept until the owner ticks it.
+        assertTrue(!card.canAccept)
+        controller.tick(SuggestionItem.NAME, true)
+        controller.accept(1080)
+        assertTrue(ended() is Accepted.Written)
+        assertEquals("Song", details().tags.title)
+        assertEquals("Band", details().tags.artist)
+        assertEquals(1, newNames.size)
+        assertEquals(emptySet<Uri>(), wrong.of(index.all()))
+        assertEquals(1, steps.all().size)
+    }
+}

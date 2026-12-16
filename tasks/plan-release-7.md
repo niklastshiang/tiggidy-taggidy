@@ -63,7 +63,7 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
 - [x] library-32 (2026-12-16): "Accept all" as a run with progress and Cancel, beside a running job or service. Size: M
 
 ### Phase 4: the screens (8, 10, 14 to 18)
-- [ ] app-shell-74: the card in the song view, in place of the names card. Size: L
+- [x] app-shell-74 (2026-12-16; not seen on the phone yet): the card in the song view, in place of the names card. Size: L
 - [ ] app-shell-75: the list: rows, card, filter, "Accept all" with its question. Size: M
 - [ ] app-shell-76: the setup step and the choice in the settings, with the question when switching back. Size: M
 - [ ] app-shell-77: the notification. Size: S

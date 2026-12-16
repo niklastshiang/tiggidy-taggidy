@@ -6,7 +6,9 @@ import ng.tshia.tiggidytaggidy.core.SongClues
 import ng.tshia.tiggidytaggidy.core.Suggestion
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.identify.suggestion
-import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.library.SuggestionKind
+import ng.tshia.tiggidytaggidy.library.WaitingRow
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 
 /**
@@ -27,23 +29,20 @@ fun suggestionFor(
 }
 
 /**
- * The songs that may have a wrong name, for the list's line (SPEC-names 9): of those `identify`
- * remembers something to suggest for ([remembered]), the ones whose file is still the same and
- * whose own name the owner did not keep ([kept]).
+ * The songs that may have a wrong name, for the list's line (SPEC-names 9): those with a waiting
+ * suggestion of the item name that *differs* ([waiting], the rows at the stamp the index holds), so
+ * that the line and the song view's card never say different things.
  */
-class WrongNames(
-    private val remembered: () -> Map<Uri, Pair<FileStamp, Recalled>>,
-    private val kept: (Uri, String, String) -> Boolean,
-) {
+class WrongNames(private val waiting: () -> List<WaitingRow>) {
     /** Those of [songs] with a name to suggest. */
     fun of(songs: List<IndexedSong>): Set<Uri> {
-        val known = remembered()
-        if (known.isEmpty()) return emptySet()
+        val rows =
+            waiting()
+                .filter { it.item == SuggestionItem.NAME && it.kind == SuggestionKind.DIFFERS }
+                .groupBy { it.uri }
+        if (rows.isEmpty()) return emptySet()
         return songs
-            .filter { song ->
-                val (stamp, recalled) = known[song.uri] ?: return@filter false
-                stamp == song.stamp && suggestionFor(song, recalled, kept) != null
-            }
+            .filter { song -> rows[song.uri]?.any { it.stamp == song.stamp } == true }
             .map { it.uri }
             .toSet()
     }

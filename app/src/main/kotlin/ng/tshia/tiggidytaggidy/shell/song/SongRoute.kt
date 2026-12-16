@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import ng.tshia.tiggidytaggidy.library.manageMediaIntent
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.parts.LocalCoverFlight
 import ng.tshia.tiggidytaggidy.shell.parts.openPage
@@ -49,7 +50,7 @@ fun SongRoute(
     val explicitChoice by controller.explicitChoice.collectAsState()
     val tempoChoice by controller.tempoChoice.collectAsState()
     val cleanedUp by controller.cleanUpResult.collectAsState()
-    val nameUsed by controller.nameUsed.collectAsState()
+    val suggestions by controller.suggestions.collectAsState()
     val context = LocalContext.current
     var covOpened by rememberSaveable { mutableStateOf(false) }
     val picker =
@@ -100,9 +101,11 @@ fun SongRoute(
                 onTempo = controller::setTempo,
                 cleanedUp = cleanedUp,
                 onCleanUp = { controller.cleanUp(it, widthPx) },
-                nameUsed = nameUsed,
-                onUseName = controller::useName,
-                onKeepName = { controller.keepName(widthPx) },
+                suggestions = suggestions,
+                onTick = controller::tick,
+                onAccept = { controller.accept(widthPx) },
+                onDeclineAll = { controller.declineAll(widthPx) },
+                onAllow = { context.startActivity(manageMediaIntent(context.packageName)) },
             )
         }
     }

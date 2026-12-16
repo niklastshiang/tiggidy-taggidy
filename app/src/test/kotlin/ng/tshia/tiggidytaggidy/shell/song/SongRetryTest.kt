@@ -237,4 +237,41 @@ class SongRetryTest {
         assertEquals(1, suggestions.all(other).size)
         assertTrue(declined.holds(other, SuggestionItem.ALBUM, null))
     }
+
+    @Test
+    fun retryTakesTheNameThatDiffersOffTheListsLineAndNothingBringsItBack() {
+        val index = ng.tshia.tiggidytaggidy.shell.index.SongIndex(db)
+        index.put(row.copy(title = "Band", artist = "Song"))
+        identities.remember(
+            song.uri,
+            row.stamp,
+            Recalled.NotFound(
+                1u,
+                20_000,
+                ng.tshia.tiggidytaggidy.core.Suggestion(
+                    "Song",
+                    "Band",
+                    ng.tshia.tiggidytaggidy.core.SuggestionKind.SWAPPED,
+                ),
+            ),
+        )
+        val differs =
+            ng.tshia.tiggidytaggidy.pipeline.NameDiffers(
+                identities,
+                suggestions,
+                declined,
+                index::get,
+            ) {
+                index.all()
+            }
+        differs.sync(song.uri)
+        val wrong = ng.tshia.tiggidytaggidy.shell.WrongNames(suggestions::waitingInTheIndex)
+        assertEquals(setOf(song.uri), wrong.of(index.all()))
+        retry.retry(song)
+        // The row went with Retry, the memory too: the line is gone at once, and a sync keeps it
+        // so.
+        assertEquals(emptySet<Uri>(), wrong.of(index.all()))
+        assertFalse(differs.sync(song.uri))
+        assertEquals(emptySet<Uri>(), wrong.of(index.all()))
+    }
 }

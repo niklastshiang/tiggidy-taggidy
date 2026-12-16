@@ -1,7 +1,9 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
 import android.net.Uri
+import android.util.Log
 import androidx.compose.ui.graphics.ImageBitmap
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -14,9 +16,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import ng.tshia.tiggidytaggidy.core.Suggestion
 import ng.tshia.tiggidytaggidy.core.samePicture
 import ng.tshia.tiggidytaggidy.cover.ArchiveNote
 import ng.tshia.tiggidytaggidy.cover.Candidate
@@ -26,16 +28,18 @@ import ng.tshia.tiggidytaggidy.cover.KeptCovers
 import ng.tshia.tiggidytaggidy.cover.NoKeptCovers
 import ng.tshia.tiggidytaggidy.cover.Pictures
 import ng.tshia.tiggidytaggidy.library.FileStamp
-import ng.tshia.tiggidytaggidy.library.NewNames
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.library.TakenBack
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+import ng.tshia.tiggidytaggidy.shell.owner.Accepted
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersChoice
+import ng.tshia.tiggidytaggidy.shell.owner.Saw
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 
 /** Where a song's values come from; each is read off the main thread. */
@@ -84,8 +88,8 @@ class SongController(
     private val keep: (OwnersChoice, ImageBitmap?) -> Unit = { _, _ -> },
     /** Cleans the song's lyrics up (SPEC-lyrics-cleanup 11); null while other work goes on. */
     private val cleanUp: suspend (SongToClean) -> WriteResult? = { null },
-    /** Remembers that the owner keeps this title and artist for the song (SPEC-names 8). */
-    private val keepName: (Uri, String, String) -> Unit = { _, _, _ -> },
+    /** The suggestions of the song and the taps on their card (SPEC-suggestions 8); null: none. */
+    private val desk: SuggestionDesk? = null,
     /** The covers the swipe found, kept for the song across the view and the app (rule 13). */
     private val kept: KeptCovers = NoKeptCovers,
     /** The cover the song had before the app, read again at every opening (SPEC-cover 9). */
@@ -164,6 +168,7 @@ class SongController(
                 request.standIn?.let { seekHue(it) }
                 val (state, stamp) = withContext(io) { build() } ?: (null to null)
                 built.value = state
+                readSuggestions(state, stamp)
                 if (state != null && stamp != coverOf) {
                     coverOf = stamp
                     val decoded =
@@ -384,6 +389,7 @@ class SongController(
 
     private fun settle(page: SwipePage) {
         shown = page.candidate
+        ownChanged()
         shownPicture = page.image.takeIf { page.candidate != null }
         settling?.cancel()
         settling = scope.launch {
@@ -401,27 +407,168 @@ class SongController(
     /** The switch "Explicit" was moved; written on leaving, when it differs from the file then. */
     fun setExplicit(on: Boolean) {
         marked.value = on
+        ownChanged()
     }
 
-    private val named = MutableStateFlow<Suggestion?>(null)
+    private val card = MutableStateFlow<SuggestionCard?>(null)
+    private val writing = AtomicBoolean(false)
 
-    /** The name the owner took with "Use" in this visit; null while the song has its own. */
-    val nameUsed: StateFlow<Suggestion?> = named
+    /** The tap that runs or ran last, for a test to join. */
+    internal var tapJob: kotlinx.coroutines.Job? = null
 
-    /** "Use" was tapped: the suggested name shows at once and is written on leaving. */
-    fun useName() {
-        named.value = built.value?.suggestion
-    }
+    /**
+     * The card "Suggestions" (SPEC-suggestions 8): the lines of the song's suggestions with the
+     * owner's ticks, and what became of the last tap; null when there is nothing to show. It is
+     * read again with every build: lines that were shown stay where they are, a suggestion that
+     * arrived meanwhile joins at the end, ticks stay where the line is the same.
+     */
+    val suggestions: StateFlow<SuggestionCard?> = card
 
-    /** "Keep" was tapped: remembered for the song's name as it is, then builds again. */
-    fun keepName(widthPx: Int) {
-        val tags = built.value?.tags ?: return
-        scope.launch {
-            withContext(io + NonCancellable) {
-                keepName(uri, tags.title.orEmpty(), tags.artist.orEmpty())
-            }
-            show(widthPx)
+    /** Reads the song's suggestions for the file [stamp] that [state] was built from. */
+    private suspend fun readSuggestions(state: SongState?, stamp: FileStamp?) {
+        val desk = desk ?: return
+        if (state == null || stamp == null) {
+            card.update { it?.takeIf { old -> old.note != null }?.copy(lines = emptyList()) }
+            return
         }
+        val fresh =
+            try {
+                withContext(io) {
+                    desk.sync(uri)
+                    desk.linesOf(
+                        desk.rows(uri, stamp),
+                        state,
+                        { decode(it, SUGGESTED_COVER_PX) },
+                        pictureSize,
+                    )
+                }
+            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The card keeps what it shows; the next build reads again.
+                Log.w(TAG, "the suggestions of $uri cannot be read: $e", e)
+                return
+            }
+        card.update { joined(it, stamp, fresh) }
+        ownChanged()
+    }
+
+    /** The owner's own changes of this visit changed: the lines they replace say so. */
+    private fun ownChanged() {
+        val choice = ownChoice()
+        val items = buildSet {
+            if (choice.cover != null) add(SuggestionItem.COVER)
+            if (choice.bpm != null) add(SuggestionItem.BPM)
+        }
+        card.update { it?.copy(overridden = items, ownChanges = choice != OwnersChoice()) }
+    }
+
+    /** The owner set the tick of the line of [item] to [on]; the last note goes. */
+    fun tick(item: SuggestionItem, on: Boolean) {
+        card.update { old ->
+            val line = old?.lines?.firstOrNull { it.item == item } ?: return@update old
+            val changes =
+                if (on == line.ticked) old.changes - item
+                else old.changes + (item to TickChange(line.key, on))
+            old.copy(changes = changes, note = null)
+        }
+    }
+
+    /** What the card showed, as the tap is tied to it. */
+    private fun sawOf(shown: SuggestionCard, withOwn: Boolean): Saw {
+        val own = ownChoice().takeIf { withOwn && it != OwnersChoice() }
+        return Saw(
+            keys = shown.lines.associate { it.item to it.key },
+            ticked = shown.lines.filter(shown::isTicked).map { it.item }.toSet(),
+            touched = shown.changes.keys - shown.overridden,
+            own = own,
+        )
+    }
+
+    /**
+     * "Accept" was tapped: what is ticked is written with everything else the owner changed in this
+     * visit, as one write and one undo step. A tap while a write goes on is none; leaving the view
+     * does not stop a write that has begun.
+     */
+    fun accept(widthPx: Int) =
+        tapped(widthPx, withOwn = true) { d, song, shown, saw -> d.accept(song, shown.stamp, saw) }
+
+    /** "Decline all" was tapped: every line shown becomes a no; the owner's own changes stay. */
+    fun declineAll(widthPx: Int) =
+        tapped(widthPx, withOwn = false) { d, song, shown, saw ->
+            d.declineAll(song, shown.stamp, saw)
+        }
+
+    private fun tapped(
+        widthPx: Int,
+        withOwn: Boolean,
+        tap: suspend (SuggestionDesk, Song, SuggestionCard, Saw) -> Accepted,
+    ) {
+        val desk = desk ?: return
+        val shown = card.value?.takeIf { it.lines.isNotEmpty() && !it.working } ?: return
+        if (withOwn && !shown.canAccept) return
+        if (!writing.compareAndSet(false, true)) return
+        // What the write is told, fixed here on the calling thread: later changes are not in it.
+        val saw = sawOf(shown, withOwn)
+        card.update { it?.copy(working = true, note = null) }
+        // Not a child of the view's scope: once begun, the tap is carried to its end.
+        tapJob =
+            scope.launch(NonCancellable) {
+                try {
+                    val result =
+                        try {
+                            withContext(io) {
+                                sources.entry(uri)?.let { tap(desk, it, shown, saw) }
+                                    ?: Accepted.Gone
+                            }
+                        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Log.w(TAG, "the tap on the card of $uri ended with an error: $e", e)
+                            Accepted.Unclear
+                        }
+                    // What the write took of the visit's own changes is the file's now; what was
+                    // changed during the write stays and is written the way it always is.
+                    if (result is Accepted.Written) saw.own?.let(::ownTaken)
+                    card.update {
+                        it?.copy(working = false, note = result) ?: noteOnly(shown.stamp, result)
+                    }
+                } finally {
+                    card.update { it?.copy(working = false) }
+                    writing.set(false)
+                }
+                show(widthPx)
+                // The owner left meanwhile: what the tap did not take is written the usual way.
+                if (left) keepOwn()
+            }
+    }
+
+    private fun noteOnly(stamp: FileStamp, note: Accepted) =
+        SuggestionCard(stamp, emptyList(), note = note)
+
+    /**
+     * The parts of the owner's changes that [taken] holds were written with an accepted write, so
+     * they are the file's now: each is dropped only while it is still what the write took. What was
+     * changed again during the write stays, and is written the usual way.
+     */
+    private fun ownTaken(taken: OwnersChoice) {
+        taken.explicit?.let { if (marked.value == it) marked.value = null }
+        taken.bpm?.let { if (tempo.value?.bpm?.toUInt() == it) tempo.value = null }
+        if (taken.cover != null && shown == taken.cover) coverTaken()
+        ownChanged()
+    }
+
+    private fun coverTaken() {
+        shown = null
+        shownPicture = null
+        swiping.value = null
+        swipeAsked = false
+        others = emptyList()
+        earlier = emptyList()
+        own = null
+        note = null
+        picks = 0
+        archiveRestored = false
     }
 
     private val tempo = MutableStateFlow<TempoChoice?>(null)
@@ -432,23 +579,34 @@ class SongController(
     /** ×2, ÷2 or "Use" was tapped; written on leaving, when it differs from the file then. */
     fun setTempo(choice: TempoChoice) {
         tempo.value = choice
+        ownChanged()
     }
 
     /**
-     * The owner leaves the view (back to the list): the candidate shown, when it is not the file's
-     * cover, the mark and the tempo, when they are not the file's, and a name taken with "Use" are
-     * written, once and together. Not called when the app goes to the background.
+     * What the owner changed in this visit and has not written yet: the candidate shown, when it is
+     * not the file's cover, the mark and the tempo, when they are not the file's.
+     */
+    private fun ownChoice(): OwnersChoice =
+        OwnersChoice(
+            shown,
+            marked.value.takeIf { it != built.value?.explicit },
+            tempo.value?.bpm?.takeIf { it != built.value?.tags?.bpm }?.toUInt(),
+        )
+
+    /**
+     * The owner leaves the view (back to the list): what was changed in this visit is written, once
+     * and together ([ownChoice]). Not called when the app goes to the background. A write of
+     * "Accept" that is going on takes these changes along (or, if it does not write, hands them
+     * back here when it is over): they are never written twice.
      */
     fun leave() {
         if (left) return
         left = true
-        val choice =
-            OwnersChoice(
-                shown,
-                marked.value.takeIf { it != built.value?.explicit },
-                tempo.value?.bpm?.takeIf { it != built.value?.tags?.bpm }?.toUInt(),
-                named.value?.let { NewNames(it.title, it.artist) },
-            )
+        if (!writing.get()) keepOwn()
+    }
+
+    private fun keepOwn() {
+        val choice = ownChoice()
         if (choice != OwnersChoice()) keep(choice, shownPicture)
     }
 
@@ -525,6 +683,11 @@ class SongController(
         return decode(bytes, widthPx)
     }
 }
+
+private const val TAG = "TiggidySong"
+
+/** The width a suggested cover is decoded to for the card: two of them stand side by side. */
+private const val SUGGESTED_COVER_PX = 256
 
 /** What became of a song's clean-up; [result] is null when other work was going on. */
 data class CleanedUp(val result: WriteResult?)
