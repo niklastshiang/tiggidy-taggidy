@@ -105,3 +105,9 @@ open class SafetyCopies(private val folder: File, private val free: () -> Long) 
         const val RESERVE_BYTES = 50L * 1024 * 1024
     }
 }
+
+/**
+ * What the guard keeps free on the volume besides a song's copy; the library's rule, told to the
+ * shell.
+ */
+const val GUARD_RESERVE_BYTES: Long = SafetyCopies.RESERVE_BYTES

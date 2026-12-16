@@ -69,6 +69,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -1345,13 +1346,85 @@ class AcceptAllTest {
     }
 
     @Test
-    fun theStarterEndsAnUnreadableRunItselfAndBeginsTheNewOne() {
+    fun theStarterEndsAnUnreadableRunItselfWhenNoWorkOfItIsQueuedAndBeginsTheNewOne() {
         val f = Fleet(3)
         f.begin()
         f.corrupt { it.replaceFirst("v1", "v9") }
         assertFalse(f.store().readable())
-        assertTrue(f.starter().start(f.plan()) is Started.Run)
+        val starter =
+            AcceptAllStarter(
+                f.store(),
+                f.steps(),
+                { f.enqueued.incrementAndGet() },
+                workQueued = { false },
+            )
+        assertTrue(starter.start(f.plan()) is Started.Run)
         assertTrue(f.store().readable())
+    }
+
+    @Test
+    fun theStarterLeavesAnUnreadableRunToItsWorkWhenThatIsQueued() {
+        val f = Fleet(3)
+        f.begin()
+        f.corrupt { it.replaceFirst("v1", "v9") }
+        val starter =
+            AcceptAllStarter(
+                f.store(),
+                f.steps(),
+                { f.enqueued.incrementAndGet() },
+                workQueued = { true },
+            )
+        assertEquals(Started.AlreadyRunning, starter.start(f.plan()))
+        // Nothing was ended or begun by the tap: the queued work ends the run itself.
+        assertTrue(f.store().unfinished())
+        assertFalse(f.store().readable())
+        assertEquals(Ran.Ended(AcceptAllEnd.UNREADABLE), f.run())
+        assertFalse(f.store().unfinished())
+    }
+
+    /** A store whose log cannot be read (a failing disk), whatever the log holds. */
+    private class UnreadableLog(folder: File) : AcceptAllStore(folder) {
+        var failing = false
+
+        override fun readFile(file: File): String {
+            if (failing && file.name == "log") throw java.io.IOException("I/O error")
+            return super.readFile(file)
+        }
+    }
+
+    @Test
+    fun aLogThatCannotBeReadIsNoExceptionOutOfTheQuestionsAndTheRunEndsAsUnreadable() {
+        val f = Fleet(6)
+        f.begin()
+        var clock = 0L
+        f.onSongOf = { clock++ }
+        assertEquals(Ran.MoreToDo, f.run(f.runner(budget = { WorkBudget({ clock }, 2L) })))
+        val store = UnreadableLog(File(f.root, "accept-all"))
+        store.failing = true
+        // Whether the run is over is not known: it is not taken for over, and nothing throws.
+        assertTrue(store.unfinished())
+        assertNull(store.state())
+        assertFalse(store.readable())
+        try {
+            store.load()
+            error("a log that cannot be read is an unreadable run")
+        } catch (_: UnreadableRun) {
+            // told as the run's own kind of error
+        }
+        // The start of the app (resume) asks the same questions and must not crash.
+        assertEquals(Ran.Ended(AcceptAllEnd.UNREADABLE), f.run(f.runner(store = store)))
+        // The end could be written but not read back: the record goes, the run is over.
+        assertFalse(store.unfinished())
+        f.seed(0)
+        assertTrue(
+            AcceptAllStarter(
+                    store,
+                    f.steps(),
+                    { f.enqueued.incrementAndGet() },
+                    workQueued = { false },
+                )
+                .start(f.plan()) is Started.Run,
+        )
     }
 
     @Test
@@ -1585,7 +1658,12 @@ class AcceptAllTest {
         val size = f.stampOf(0).size
         assertEquals(
             Ran.Ended(AcceptAllEnd.DONE),
-            f.run(f.runner(progress = progress, spaceLeft = { 10 * size })),
+            f.run(
+                f.runner(
+                    progress = progress,
+                    spaceLeft = { SafetyCopies.RESERVE_BYTES + 10 * size },
+                ),
+            ),
         )
         assertEquals(5, progress.now.value!!.written)
         assertEquals(mapOf(SongEnd.NO_ROOM to 5), progress.now.value!!.notWritten)
@@ -1599,7 +1677,7 @@ class AcceptAllTest {
         a.copyRoom = 0
         assertEquals(
             Ran.Ended(AcceptAllEnd.NO_ROOM),
-            a.run(a.runner(spaceLeft = { 2 * size - 1 })),
+            a.run(a.runner(spaceLeft = { SafetyCopies.RESERVE_BYTES + 2 * size - 1 })),
         )
         val b = Fleet(10)
         b.begin()
@@ -1607,7 +1685,12 @@ class AcceptAllTest {
         val progress = AcceptAllProgress()
         assertEquals(
             Ran.Ended(AcceptAllEnd.DONE),
-            b.run(b.runner(progress = progress, spaceLeft = { 2 * size })),
+            b.run(
+                b.runner(
+                    progress = progress,
+                    spaceLeft = { SafetyCopies.RESERVE_BYTES + 2 * size },
+                ),
+            ),
         )
         assertEquals(mapOf(SongEnd.NO_ROOM to 10), progress.now.value!!.notWritten)
     }

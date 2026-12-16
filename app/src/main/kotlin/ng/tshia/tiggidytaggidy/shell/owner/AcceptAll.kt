@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.GUARD_RESERVE_BYTES
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.SuggestionKind
@@ -103,10 +104,16 @@ enum class AcceptAllEnd {
     /** The owner tapped "Cancel": stopped between two songs. */
     CANCELLED,
 
-    /** Write access is not there, or was refused for [AcceptAll.STOP_IN_A_ROW] songs in a row. */
+    /**
+     * There is no write access to the music files at the start, or after a song was refused the
+     * general permission is gone. A single song that is refused does not end the run.
+     */
     NO_WRITE_ACCESS,
 
-    /** There was no room for [AcceptAll.STOP_IN_A_ROW] songs in a row. */
+    /**
+     * There was no room for [AcceptAll.STOP_IN_A_ROW] songs in a row, and the volume could not take
+     * the smallest song left (twice its size and the guard's reserve).
+     */
     NO_ROOM,
 
     /** The phone is not charging and the charge is low (the rule of every run the owner starts). */
@@ -214,6 +221,9 @@ open class AcceptAllStore(private val folder: File) {
 
     private fun path() = plan.absolutePath
 
+    /** How the record's files are read; a seam, so that a test can fail a read. */
+    @Throws(IOException::class) protected open fun readFile(file: File): String = file.readText()
+
     private fun stampKey() = "${plan.lastModified()}:${plan.length()}"
 
     /** The end this process noted for the plan as it is, when the log could not take it. */
@@ -221,7 +231,17 @@ open class AcceptAllStore(private val folder: File) {
 
     /** Whether a run was begun and has no end yet. */
     fun unfinished(): Boolean =
-        synchronized(LOCK) { plan.isFile && readEnd() == null && overOf() == null }
+        synchronized(LOCK) {
+            if (!plan.isFile || overOf() != null) return false
+            // A log that cannot be read does not say the run is over: it is not taken for over.
+            // The run's work (or the start's) reads the same record, finds it unreadable and ends
+            // the run as UNREADABLE.
+            try {
+                readEnd() == null
+            } catch (_: UnreadableRun) {
+                true
+            }
+        }
 
     /**
      * Begins a run: false, and nothing changed, when one is unfinished. What is left of an earlier
@@ -274,7 +294,7 @@ open class AcceptAllStore(private val folder: File) {
             if (!plan.isFile) return null
             val lines =
                 try {
-                    plan.readText().split('\n')
+                    readFile(plan).split('\n')
                 } catch (e: IOException) {
                     throw UnreadableRun("the plan cannot be read", e)
                 }
@@ -372,7 +392,9 @@ open class AcceptAllStore(private val folder: File) {
         synchronized(LOCK) {
             try {
                 end(reason)
-                return
+                // An end that cannot be read back is no end: nothing could tell the run is over.
+                if (endOfAnyRun() != null) return
+                Log.w(TAG, "the end of the run is written but cannot be read back")
             } catch (e: Exception) {
                 Log.w(TAG, "the end of the run cannot be written: $e")
             }
@@ -443,8 +465,15 @@ open class AcceptAllStore(private val folder: File) {
         }
     }
 
-    private fun endOfAnyRun(): AcceptAllEnd? = readEnd() ?: overOf()
+    /** How the run ended as far as a log that can be read says; null when it does not say. */
+    private fun endOfAnyRun(): AcceptAllEnd? =
+        (try {
+            readEnd()
+        } catch (_: UnreadableRun) {
+            null
+        }) ?: overOf()
 
+    /** The end the log names, or null; [UnreadableRun] when the log cannot be read. */
     private fun readEnd(): AcceptAllEnd? =
         logLines()
             .mapNotNull { line ->
@@ -453,11 +482,20 @@ open class AcceptAllStore(private val folder: File) {
             .lastOrNull()
             ?.let { name -> AcceptAllEnd.entries.firstOrNull { it.name == name } }
 
-    /** The complete lines of the log: one cut off by a death has no end of line and is ignored. */
+    /**
+     * The complete lines of the log: one cut off by a death has no end of line and is ignored.
+     *
+     * @throws UnreadableRun when the log is there and cannot be read (a failing disk): what it says
+     *   of the run is not known, which is told the way a plan that cannot be read is told.
+     */
     private fun logLines(): List<String> {
         if (!log.isFile) return emptyList()
         // Split at every end of line: what follows the last one is empty or the cut line.
-        return log.readText().split('\n').dropLast(1)
+        return try {
+            readFile(log).split('\n').dropLast(1)
+        } catch (e: IOException) {
+            throw UnreadableRun("the log cannot be read", e)
+        }
     }
 
     private fun append(line: String) {
@@ -563,13 +601,17 @@ class AcceptAllStarter(
         synchronized(LOCK) {
             try {
                 if (store.unfinished()) {
+                    val queued = workQueued()
                     if (store.readable()) {
                         // One is at work. When the work is not queued or running (it was lost),
                         // this tap asks for it again, so that no run waits for ever.
-                        if (!workQueued()) asked()
+                        if (!queued) asked()
                         return Started.AlreadyRunning
                     }
-                    // A run whose plan cannot be read is over; what it wrote stays.
+                    // A run whose record cannot be read is over, what it wrote stays; but not
+                    // while its work is queued or running: that work reads the record, ends the
+                    // run itself and may be writing this very moment.
+                    if (queued) return Started.AlreadyRunning
                     store.endAnyway(AcceptAllEnd.UNREADABLE)
                 }
                 if (plan.songs.isEmpty()) return Started.NothingToWrite
@@ -607,7 +649,11 @@ object AcceptAll {
     /** How often a song that is busy or behind is tried in one run. */
     const val TRIES = 4
 
-    /** How many songs in a row with the same reason (no write access, no room) end the run. */
+    /**
+     * How many songs in a row without room end the run, when the volume could not take the smallest
+     * song left either (a song refused for want of room only because of its own size stops
+     * nothing). Refused songs never end a run by their number.
+     */
     const val STOP_IN_A_ROW = 3
 
     /**
@@ -759,12 +805,13 @@ class AcceptAllRun(
 
     /**
      * Whether the volume could not take the smallest song left (its copy and the undo part, twice
-     * its size, as the guard asks for it before the edit). Songs refused for room only because of
-     * their own size do not stop the smaller ones.
+     * its size, and the guard's own reserve, [GUARD_RESERVE_BYTES], as the guard asks for it before
+     * the edit). Songs refused for room only because of their own size do not stop the smaller
+     * ones.
      */
     private fun volumeIsFull(stored: StoredRun, finished: Set<Uri>): Boolean {
         val smallest = stored.songs.filter { it.uri !in finished }.minOfOrNull { it.stamp.size }
-        return smallest != null && spaceLeft() < 2 * smallest
+        return smallest != null && spaceLeft() < 2 * smallest + GUARD_RESERVE_BYTES
     }
 
     private fun finish(end: AcceptAllEnd): Ran {
