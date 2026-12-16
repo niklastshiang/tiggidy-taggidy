@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.settings
 
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourChoice
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
@@ -17,6 +18,8 @@ data class SettingsSnapshot(
     val colours: ColourSource = ColourSource.DEFAULT,
     val colourBlock: Int = ColourBlocks.DEFAULT,
     val checkLyrics: Boolean = false,
+    /** Whether the app writes by itself or asks first (SPEC-suggestions 4). */
+    val writeMode: WriteMode = WriteMode.DEFAULT,
 ) {
     /** Whether synced lyrics belong to the bar. */
     val lyricsWanted: Boolean
@@ -37,4 +40,5 @@ fun SettingsStore.snapshot() =
         colours,
         colourBlock,
         checkLyrics,
+        writeMode,
     )

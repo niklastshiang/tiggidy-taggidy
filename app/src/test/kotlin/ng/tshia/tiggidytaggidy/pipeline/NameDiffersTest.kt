@@ -19,10 +19,10 @@ import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.shell.TestRows
-import ng.tshia.tiggidytaggidy.shell.WrongNames
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.owner.askAcceptAll
+import ng.tshia.tiggidytaggidy.shell.songsWithSuggestions
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -197,8 +197,7 @@ class NameDiffersTest {
         val row = song()
         identities.remember(row.uri, row.stamp, notFound)
         differs.sync(row.uri)
-        val wrong = WrongNames(suggestions::waitingInTheIndex)
-        assertEquals(setOf(row.uri), wrong.of(index.all()))
+        assertEquals(setOf(row.uri), songsWithSuggestions(index.all(), suggestions))
         // A no (the card's "Decline all", or a kept name): the row goes, the song no longer counts,
         // and the next sync does not bring it back.
         val taken = nameRows(row).single()
@@ -210,7 +209,7 @@ class NameDiffersTest {
         )
         suggestions.remove(row.uri, row.stamp, SuggestionItem.NAME)
         differs.syncAll()
-        assertEquals(emptySet<android.net.Uri>(), wrong.of(index.all()))
+        assertEquals(emptySet<android.net.Uri>(), songsWithSuggestions(index.all(), suggestions))
     }
 
     @Test

@@ -45,6 +45,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -93,7 +94,16 @@ fun ListScreen(
     search: ListSearch = remember { ListSearch() },
     onToggleGroup: (GroupId) -> Unit = {},
     onOrder: (ListOrder) -> Unit = {},
-    onToggleNames: () -> Unit = {},
+    onToggleSuggestions: () -> Unit = {},
+    onLookThrough: () -> Unit = {},
+    onAcceptAll: () -> Unit = {},
+    onConfirmAcceptAll: () -> Unit = {},
+    onDismissQuestion: () -> Unit = {},
+    onCancelAcceptAll: () -> Unit = {},
+    onDismissAcceptAll: () -> Unit = {},
+    onAskTakeBackRun: () -> Unit = {},
+    onConfirmTakeBackRun: () -> Unit = {},
+    onDismissTakeBackRun: () -> Unit = {},
     onNotNowGenreMood: () -> Unit = {},
     onDownloadGenreMood: () -> Unit = {},
     lowWithoutCharger: () -> Boolean = { false },
@@ -122,14 +132,12 @@ fun ListScreen(
             onDismiss = { takingBack = false },
         )
     }
+    state.accept.takeBack?.let {
+        LastRunDialog(it.songs, onConfirm = onConfirmTakeBackRun, onDismiss = onDismissTakeBackRun)
+    }
+    state.accept.question?.let { AcceptAllDialog(it, onConfirmAcceptAll, onDismissQuestion) }
     explained?.let { MarksDialog(it.title, it.marks) { explained = null } }
     Column(modifier.fillMaxSize()) {
-        // The line's filter: only the songs that may have a wrong name (SPEC-names 9).
-        if (state.wrongNamed != null) {
-            BackHandler(enabled = onTop, onBack = onToggleNames)
-            WrongNamed(state.wrongNamed, thumbnails, onOpenSong, { explained = it }, onToggleNames)
-            return@Column
-        }
         var opening by remember { mutableStateOf(false) }
         val field = search.input
         if (field == null) {
@@ -166,7 +174,15 @@ fun ListScreen(
         val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
         val placement = if (moving != null && motionAllowed(context)) spatial else snap()
         val justDone = rememberJustDone(state, onTop)
-        OrderAndFilter(state.order, onOrder, state.onlyMissing, byOwner(onToggleFilter))
+        OrderAndFilter(
+            state.order,
+            onOrder,
+            state.onlyMissing,
+            byOwner(onToggleFilter),
+            state.suggestionChip,
+            state.onlySuggestions,
+            byOwner(onToggleSuggestions),
+        )
         // What is above the songs: when it grows while the list stands at its top (a notice, the
         // progress card), the list goes to its start, so that it is seen. A lazy list keeps the
         // row it showed first in place, and the new part came in above it, out of sight (found on
@@ -181,7 +197,7 @@ fun ListScreen(
                         state.storageShort,
                         state.lastRunResult != null,
                         state.ownersNote != null,
-                        state.wrongNames > 0,
+                        state.showsSuggestionsCard,
                         state.emptyReason != null,
                         state.progress != null,
                     )
@@ -213,6 +229,7 @@ fun ListScreen(
                 hits,
                 state.order,
                 state.onlyMissing,
+                state.onlySuggestions,
                 thumbnails,
                 onOpenSong = {
                     // The keyboard goes with the search, not into the song's view.
@@ -242,7 +259,17 @@ fun ListScreen(
                         if (state.storageShort) StorageShortNotice()
                         state.lastRunResult?.let { result -> LastRunLine(result) }
                         state.ownersNote?.let { note -> OwnersLine(note) }
-                        if (state.wrongNames > 0) NamesLine(state.wrongNames, onToggleNames)
+                        if (state.showsSuggestionsCard) {
+                            SuggestionsCard(
+                                state,
+                                canTakeBack = state.acceptRunTakeBack,
+                                onLookThrough = byOwner(onLookThrough),
+                                onAcceptAll = onAcceptAll,
+                                onCancel = onCancelAcceptAll,
+                                onDismiss = onDismissAcceptAll,
+                                onTakeBack = onAskTakeBackRun,
+                            )
+                        }
                         state.emptyReason?.let { reason -> EmptyText(reason) }
                         state.progress?.let { card -> ProgressCard(card, onCancel) }
                     }
@@ -330,15 +357,72 @@ private fun OrderAndFilter(
     onOrder: (ListOrder) -> Unit,
     onlyMissing: Boolean,
     onToggleFilter: () -> Unit,
+    suggestionChip: Boolean,
+    onlySuggestions: Boolean,
+    onToggleSuggestions: () -> Unit,
 ) {
     FlowRow(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp),
+        Modifier.fillMaxWidth()
+            .padding(horizontal = 12.dp)
+            .padding(top = 14.dp, bottom = if (suggestionChip) 8.dp else 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         OrderSwitch(order, onOrder)
         FilterToggle(onlyMissing, onToggleFilter)
     }
+    // The filter of SPEC-suggestions 15: its own line, as drawn, and only while a song has one.
+    if (suggestionChip) {
+        Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) {
+            SuggestionsToggle(onlySuggestions, onToggleSuggestions)
+        }
+    }
+}
+
+/** The chip "With suggestions" (drawing `release7/list-auto.html`): outlined until it is on. */
+@Composable
+private fun SuggestionsToggle(selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val description = stringResource(R.string.list_suggestions_filter)
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = {
+            Text(
+                stringResource(R.string.list_suggestions_short),
+                Modifier.clearAndSetSemantics { contentDescription = description },
+                fontSize = 15.sp,
+                lineHeight = 20.sp,
+                fontWeight = FontWeight(650),
+            )
+        },
+        modifier = Modifier.heightIn(min = 48.dp),
+        leadingIcon = {
+            Icon(
+                painterResource(if (selected) R.drawable.ic_check else R.drawable.ic_suggest),
+                contentDescription = null,
+                Modifier.size(20.dp),
+            )
+        },
+        shape = RoundedCornerShape(24.dp),
+        colors =
+            FilterChipDefaults.filterChipColors(
+                containerColor = Color.Transparent,
+                labelColor = colors.onSurface,
+                iconColor = colors.onSurface,
+                selectedContainerColor = colors.primary,
+                selectedLabelColor = colors.onPrimary,
+                selectedLeadingIconColor = colors.onPrimary,
+            ),
+        border =
+            FilterChipDefaults.filterChipBorder(
+                enabled = true,
+                selected = selected,
+                borderColor = colors.outline,
+                selectedBorderColor = Color.Transparent,
+                borderWidth = 1.5.dp,
+            ),
+    )
 }
 
 @Composable

@@ -55,6 +55,21 @@ data class Suggestion(
     val coverNotes: CoverNotes? = null,
 )
 
+/**
+ * One suggestion that waits for a song of the index, without its value
+ * ([Suggestions.waitingKinds]): what the list needs to count and to colour, read for every song at
+ * once.
+ */
+data class WaitingKind(
+    val uri: Uri,
+    val stamp: FileStamp,
+    val item: SuggestionItem,
+    val kind: SuggestionKind,
+)
+
+/** One no of the owner ([Declined.all]): [item] of [uri], given while the file said [fileSaid]. */
+data class DeclinedNo(val uri: Uri, val item: SuggestionItem, val fileSaid: String)
+
 /** One suggestion that waits for a song of the index ([Suggestions.waitingInTheIndex]). */
 data class WaitingRow(
     val uri: Uri,
@@ -184,6 +199,57 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
      */
     fun waitingInTheIndex(): List<WaitingRow> =
         rowsInTheIndex().filter { it.item != SuggestionItem.COVER || File(folder, it.after).isFile }
+
+    /**
+     * [waitingInTheIndex] without the values, for the whole list at once (one query, no value read
+     * but a cover's file name, whose picture must still be there). The same rows, the same order.
+     */
+    fun waitingKinds(): List<WaitingKind> {
+        val rows =
+            synchronized(LOCK) {
+                db.readableDatabase
+                    .rawQuery(
+                        """
+                    SELECT s.uri, s.item, s.size, s.date_modified, s.generation_modified, s.kind,
+                        CASE WHEN s.item = '${SuggestionItem.COVER.name}' THEN s.after END
+                    FROM $TABLE s
+                    JOIN song_index i ON i.uri = s.uri AND i.size = s.size AND
+                        i.date_modified = s.date_modified AND
+                        i.generation_modified = s.generation_modified
+                    JOIN songs q ON q.uri = s.uri
+                    ORDER BY s.uri, s.item
+                    """
+                            .trimIndent(),
+                        null,
+                    )
+                    .use { cursor ->
+                        buildList {
+                            while (cursor.moveToNext()) {
+                                add(
+                                    WaitingKind(
+                                        Uri.parse(cursor.getString(0)),
+                                        FileStamp(
+                                            cursor.getLong(2),
+                                            cursor.getLong(3),
+                                            cursor.getLong(4),
+                                        ),
+                                        SuggestionItem.valueOf(cursor.getString(1)),
+                                        SuggestionKind.valueOf(cursor.getString(5)),
+                                    ) to cursor.getString(6),
+                                )
+                            }
+                        }
+                    }
+            }
+        // The pictures of the covers are looked at after the lock is let go, as in
+        // waitingInTheIndex.
+        return rows
+            .filter { (kind, picture) ->
+                kind.item != SuggestionItem.COVER ||
+                    (picture != null && File(folder, picture).isFile)
+            }
+            .map { it.first }
+    }
 
     private fun rowsInTheIndex(): List<WaitingRow> =
         synchronized(LOCK) {
@@ -669,6 +735,27 @@ class Declined(private val db: QueueDatabase) {
                 }
                 found
             }
+
+    /** Every no there is, in one query: the list reads them for all its songs at once. */
+    fun all(): List<DeclinedNo> = noes("", emptyArray())
+
+    /** The noes of one song, for the single question. */
+    fun of(uri: Uri): List<DeclinedNo> = noes(" WHERE uri = ?", arrayOf(uri.toString()))
+
+    private fun noes(where: String, args: Array<String>): List<DeclinedNo> =
+        db.readableDatabase.rawQuery("SELECT uri, item, file_said FROM $TABLE$where", args).use {
+            buildList {
+                while (it.moveToNext()) {
+                    add(
+                        DeclinedNo(
+                            Uri.parse(it.getString(0)),
+                            SuggestionItem.valueOf(it.getString(1)),
+                            it.getString(2),
+                        ),
+                    )
+                }
+            }
+        }
 
     /** Forgets every no of [uri] (Retry; the song is gone). */
     fun forget(uri: Uri) {

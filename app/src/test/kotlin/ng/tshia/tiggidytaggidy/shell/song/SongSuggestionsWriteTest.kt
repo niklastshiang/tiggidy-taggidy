@@ -55,7 +55,6 @@ import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.pipeline.ownersItemsEnd
 import ng.tshia.tiggidytaggidy.pipeline.settledFollow
 import ng.tshia.tiggidytaggidy.shell.TestRows
-import ng.tshia.tiggidytaggidy.shell.WrongNames
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
@@ -66,6 +65,7 @@ import ng.tshia.tiggidytaggidy.shell.owner.OwnersChoice
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrite
 import ng.tshia.tiggidytaggidy.shell.owner.memoriesFollow
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import ng.tshia.tiggidytaggidy.shell.songsWithSuggestions
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -210,6 +210,8 @@ class SongSuggestionsWriteTest {
             ended = ownersItemsEnd(db),
         )
 
+    private var signals = 0
+
     private val accepting by lazy {
         AcceptSuggestions(
             MediaLibrary(phone, SongQueue(db), guard(), settle = {}, pause = {}),
@@ -317,7 +319,7 @@ class SongSuggestionsWriteTest {
             decode = { _, _ -> ImageBitmap(1, 1) },
             retry = {},
             keep = { choice, _ -> kept += choice },
-            desk = suggestionDesk(suggestions, lazy { accepting }),
+            desk = suggestionDesk(suggestions, lazy { accepting }, signal = { signals++ }),
         )
     }
 
@@ -475,6 +477,9 @@ class SongSuggestionsWriteTest {
         assertEquals(0, steps.all().size)
         assertEquals(emptyList<Suggestion>(), suggestions.of(uri, stamp()))
         assertTrue(declined.holds(uri, SuggestionItem.NAME, null))
+        // The list reads again: the answered suggestions no longer count there. (Nothing is
+        // queued.)
+        assertEquals(1, signals)
         controller.leave()
         assertEquals(listOf(OwnersChoice(bpm = 200u)), kept)
     }
@@ -516,8 +521,7 @@ class SongSuggestionsWriteTest {
         )
         val differs = NameDiffers(identities, suggestions, declined, index::get) { index.all() }
         differs.sync(uri)
-        val wrong = WrongNames(suggestions::waitingInTheIndex)
-        assertEquals(setOf(uri), wrong.of(index.all()))
+        assertEquals(setOf(uri), songsWithSuggestions(index.all(), suggestions))
         val card = open()
         assertEquals(listOf(SuggestionItem.NAME), card.lines.map { it.item })
         // Not ticked by itself: nothing to accept until the owner ticks it.
@@ -528,7 +532,7 @@ class SongSuggestionsWriteTest {
         assertEquals("Song", details().tags.title)
         assertEquals("Band", details().tags.artist)
         assertEquals(1, newNames.size)
-        assertEquals(emptySet<Uri>(), wrong.of(index.all()))
+        assertEquals(emptySet<Uri>(), songsWithSuggestions(index.all(), suggestions))
         assertEquals(1, steps.all().size)
     }
 }

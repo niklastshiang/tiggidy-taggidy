@@ -15,11 +15,26 @@ class LastRunUndo(
     private val songs: () -> List<Song>,
     private val memory: PipelineMemory,
     private val reindex: suspend (Song) -> Unit,
+    /** Takes back one given run if it is still the last; null when it is not. */
+    private val takeRun: suspend (Long, (Uri) -> Song?) -> LastRunTakenBack? = { _, _ -> null },
 ) {
     /** Takes the last run back and says how many songs went back and how many could not. */
     suspend fun takeBack(): LastRunResult {
         val known = songs().associateBy { it.uri }
-        val taken = take { known[it] }
+        return result(take { known[it] }, known)
+    }
+
+    /**
+     * Takes back run [run] only, and only if it is still the last run: null (nothing touched) when
+     * another run came in since the owner was asked.
+     */
+    suspend fun takeBackRun(run: Long): LastRunResult? {
+        val known = songs().associateBy { it.uri }
+        val taken = takeRun(run) { known[it] } ?: return null
+        return result(taken, known)
+    }
+
+    private suspend fun result(taken: LastRunTakenBack, known: Map<Uri, Song>): LastRunResult {
         for ((uri, after) in taken.after) {
             after?.let { memory.rememberTakenBack(uri, it) }
             known[uri]?.let { reindex(it) }

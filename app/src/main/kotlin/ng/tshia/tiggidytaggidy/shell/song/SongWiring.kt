@@ -140,6 +140,7 @@ fun songController(
                 suggestionStore(app, database),
                 lazy { acceptSuggestions(app) },
                 nameDiffers(app, database)::sync,
+                RunSignal::emit,
             ),
         kept = coversFound,
         beforeApp = BeforeCovers(File(app.filesDir, "covers/before"))::get,

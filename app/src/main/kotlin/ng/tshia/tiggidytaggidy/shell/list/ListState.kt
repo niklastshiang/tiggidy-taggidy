@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.list
 
 import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
@@ -26,6 +27,13 @@ data class SongRow(
     val lyrics: LyricsLine?,
     /** The file is marked as explicit: an "E" behind the title (SPEC-explicit 3). */
     val explicit: Boolean = false,
+    /**
+     * How many suggestions of any kind wait for the song (SPEC-suggestions 15): the number the card
+     * in the song view has lines for. 0: none, and nothing is drawn.
+     */
+    val suggestions: Int = 0,
+    /** The manual mode: the row says the number in words; else only the small sign is drawn. */
+    val countSuggestions: Boolean = false,
 )
 
 /**
@@ -97,6 +105,8 @@ data class ListState(
     val storageShort: Boolean = false,
     /** How many songs "Take back the last run" would take back; 0: it is not offered. */
     val lastRunSongs: Int = 0,
+    /** The number of the last run by the undo store (what "Take back the last run" would take). */
+    val lastRunId: Long = 0L,
     /** What became of the last "Take back the last run" on this screen; null before the first. */
     val lastRunResult: LastRunResult? = null,
     /** What became of the owner's last change in a song's view (SPEC-cover 13, SPEC-explicit 5). */
@@ -110,10 +120,16 @@ data class ListState(
      * while it is by time. In A–Z there are no groups by time.
      */
     val letters: List<LetterGroup>? = null,
-    /** How many songs may have a wrong name; 0: the line is not shown (SPEC-names 9). */
-    val wrongNames: Int = 0,
-    /** Those songs, newest first, while the line's filter is on; null: the list as usual. */
-    val wrongNamed: List<SongRow>? = null,
+    /** Whether the app asks first (manual) or writes by itself (automatic); SPEC-suggestions 4. */
+    val mode: WriteMode = WriteMode.DEFAULT,
+    /** How many songs have a suggestion of any kind (SPEC-suggestions 15). */
+    val suggestionSongs: Int = 0,
+    /** How many of them have one that fills or mends: the songs "Accept all" would write. */
+    val writableSongs: Int = 0,
+    /** The filter "With suggestions" is on; never while no song has one. */
+    val onlySuggestions: Boolean = false,
+    /** "Accept all": the run, its question and what the last tap came to (SPEC-suggestions 10). */
+    val accept: AcceptAllPart = AcceptAllPart(),
     /**
      * The size of the genre-and-mood models in bytes while the list offers them (after the update,
      * rule 10 of SPEC-genre-mood); null: nothing is offered.
@@ -123,6 +139,32 @@ data class ListState(
     /** The order the list is in. */
     val order: ListOrder
         get() = if (letters == null) ListOrder.TIME else ListOrder.NAME
+
+    /**
+     * Whether the card above the list offers "Look through" and "Accept all": the manual mode, as
+     * long as a song has a suggestion (the automatic mode is quiet, rule 14).
+     */
+    val offersSuggestions: Boolean
+        get() = mode == WriteMode.MANUAL && suggestionSongs > 0
+
+    /**
+     * Whether the filter "With suggestions" is a chip: in the automatic mode while a song has a
+     * suggestion; in the manual mode only while the filter is on (the card's "Look through" turns
+     * it on, the chip turns it off).
+     */
+    val suggestionChip: Boolean
+        get() = suggestionSongs > 0 && (mode == WriteMode.AUTOMATIC || onlySuggestions)
+
+    /**
+     * Whether the end card of a run may offer "Take back the last run": the run wrote something and
+     * the undo's last run is exactly this one (an older run, or a later one by the job or the
+     * service, would be taken back instead of what the card tells about).
+     */
+    val acceptRunTakeBack: Boolean
+        get() =
+            accept.run?.let {
+                it.end != null && it.written > 0 && it.run == lastRunId && lastRunSongs > 0
+            } == true
 }
 
 /** [takenBack] songs are what they were before the last run, [not] could not be taken back. */

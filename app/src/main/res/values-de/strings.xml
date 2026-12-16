@@ -407,13 +407,6 @@
     <string name="owners_change_bpm">BPM geändert</string>
     <string name="bpm_change_not">%1$s: Die BPM konnten nicht geschrieben werden: %2$s</string>
     <string name="owners_change_name">Name geändert</string>
-    <plurals name="list_wrong_names">
-        <item quantity="one">%1$d Song hat vielleicht einen falschen Namen</item>
-        <item quantity="other">%1$d Songs haben vielleicht einen falschen Namen</item>
-    </plurals>
-    <string name="list_wrong_names_title">Vielleicht falscher Name</string>
-    <string name="list_wrong_names_text">Öffne einen Song, um den Namen zu übernehmen oder zu behalten.</string>
-    <string name="list_wrong_names_close">Filter schließen</string>
     <string name="name_change_not">%1$s: Der Name konnte nicht geschrieben werden: %2$s</string>
     <string name="song_tempo_half">Halbieren: %1$d</string>
     <string name="song_tempo_double">Verdoppeln: %1$d</string>
@@ -733,4 +726,116 @@
         <item quantity="one">%1$d Punkt wartet auf deine Antwort</item>
         <item quantity="other">%1$d Punkte warten auf deine Antwort</item>
     </plurals>
+    <!-- Die Liste und „Alle übernehmen“ (SPEC-suggestions 10, 14, 15; app-shell-75) -->
+    <plurals name="row_suggestions">
+        <item quantity="one">%1$d Vorschlag</item>
+        <item quantity="other">%1$d Vorschläge</item>
+    </plurals>
+    <string name="list_suggestions_short">Mit Vorschlägen</string>
+    <string name="list_suggestions_filter">Nur Songs mit Vorschlägen</string>
+    <string name="search_none_suggestions">„%1$s“ ist an, deshalb werden Songs ohne Vorschläge nicht durchsucht.</string>
+    <plurals name="list_sugg_title">
+        <item quantity="one">%1$d Song hat Vorschläge</item>
+        <item quantity="other">%1$d Songs haben Vorschläge</item>
+    </plurals>
+    <string name="list_sugg_text">Die App hat alles vorbereitet und noch nichts in deine Dateien geschrieben.</string>
+    <string name="list_sugg_look">Durchsehen</string>
+    <string name="list_sugg_accept_all">Alle übernehmen</string>
+    <string name="list_accept_title">Alle Vorschläge übernehmen?</string>
+    <plurals name="list_accept_songs">
+        <item quantity="one">%1$d Song</item>
+        <item quantity="other">%1$d Songs</item>
+    </plurals>
+    <string name="list_accept_write">Die App schreibt in %1$s, was angehakt ist: Sie füllt Lücken und bessert Fehler aus.</string>
+    <plurals name="list_accept_differs">
+        <item quantity="one">Bei %1$d weiteren Song würde sie etwas ändern, das schon da ist; den schaust du dir selbst an.</item>
+        <item quantity="other">Bei %1$d weiteren Songs würde sie etwas ändern, das schon da ist; die schaust du dir selbst an.</item>
+    </plurals>
+    <string name="list_accept_undo">Mit „%1$s“ holst du alles auf einmal zurück.</string>
+    <string name="list_accept_confirm">Alle übernehmen</string>
+    <string name="list_accept_label">Vorschläge übernehmen</string>
+    <string name="list_accept_progress_title">Vorschläge übernehmen · Song %1$d von %2$d</string>
+    <string name="list_accept_idle">Gleich geht es los…</string>
+    <string name="list_accept_cancelling">Die App schreibt den Song in Arbeit noch fertig und hört dann auf. Das kann einen Moment dauern.</string>
+    <string name="list_accept_dismiss">OK</string>
+    <string name="list_accept_end_done">Vorschläge übernommen</string>
+    <string name="list_accept_end_done_none">Es wurde nichts geschrieben</string>
+    <string name="list_accept_end_cancelled">Angehalten</string>
+    <string name="list_accept_end_no_write_access">Die App darf deine Musik nicht ändern</string>
+    <string name="list_accept_end_no_room">Nicht genug Platz</string>
+    <string name="list_accept_end_battery_low">Angehalten: Der Akku ist schwach</string>
+    <string name="list_accept_end_unreadable">Der Lauf konnte nicht weitergehen</string>
+    <string name="list_accept_end_interrupted">Der Lauf wurde zu oft unterbrochen</string>
+    <string name="list_accept_why_done">Jeder Song des Laufs wurde erledigt.</string>
+    <string name="list_accept_why_cancelled">Du hast ihn angehalten. Was geschrieben wurde, bleibt; die übrigen Songs warten weiter.</string>
+    <string name="list_accept_why_no_write_access">Die App darf deine Musikdateien nicht (mehr) ändern und hat deshalb aufgehört. Was geschrieben wurde, bleibt; die übrigen Songs warten weiter.</string>
+    <string name="list_accept_why_no_room">Auf dem Telefon ist kein Platz mehr für die Sicherheitskopien, deshalb hat die App aufgehört. Was geschrieben wurde, bleibt; die übrigen Songs warten weiter.</string>
+    <string name="list_accept_why_battery_low">Das Telefon lädt nicht und der Akku ist schwach, deshalb hat die App aufgehört. Was geschrieben wurde, bleibt; die übrigen Songs warten weiter.</string>
+    <string name="list_accept_why_unreadable">Die App konnte ihren eigenen Plan für diesen Lauf nicht lesen und hat deshalb aufgehört. Was geschrieben wurde, bleibt und lässt sich zurücknehmen; die übrigen Songs warten weiter.</string>
+    <string name="list_accept_why_interrupted">Der Lauf wurde immer wieder abgebrochen, ohne weiterzukommen, deshalb hat die App aufgehört. Was geschrieben wurde, bleibt; die übrigen Songs warten weiter.</string>
+    <plurals name="list_accept_not_written">
+        <item quantity="one">%1$d Song wurde nicht geschrieben:</item>
+        <item quantity="other">%1$d Songs wurden nicht geschrieben:</item>
+    </plurals>
+    <plurals name="list_accept_not_reached">
+        <item quantity="one">%1$d Song wurde nicht erreicht; seine Vorschläge warten weiter.</item>
+        <item quantity="other">%1$d Songs wurden nicht erreicht; ihre Vorschläge warten weiter.</item>
+    </plurals>
+    <plurals name="list_accept_song_written">
+        <item quantity="one">%1$d Song wurde geschrieben.</item>
+        <item quantity="other">%1$d Songs wurden geschrieben.</item>
+    </plurals>
+    <plurals name="list_accept_song_lrc_only">
+        <item quantity="one">%1$d Song hat nur seinen Songtext bekommen, als .lrc-Datei daneben.</item>
+        <item quantity="other">%1$d Songs haben nur ihren Songtext bekommen, als .lrc-Dateien daneben.</item>
+    </plurals>
+    <plurals name="list_accept_song_nothing_waiting">
+        <item quantity="one">%1$d Song hatte nichts mehr zu schreiben: Er wurde inzwischen beantwortet.</item>
+        <item quantity="other">%1$d Songs hatten nichts mehr zu schreiben: Sie wurden inzwischen beantwortet.</item>
+    </plurals>
+    <plurals name="list_accept_song_card_changed">
+        <item quantity="one">%1$d Song hat nach der Frage andere Vorschläge bekommen; sie warten auf deine Antwort.</item>
+        <item quantity="other">%1$d Songs haben nach der Frage andere Vorschläge bekommen; sie warten auf deine Antwort.</item>
+    </plurals>
+    <plurals name="list_accept_song_file_changed">
+        <item quantity="one">%1$d Song wurde von einer anderen App oder von dir geändert; seine Vorschläge sind weg und die App behandelt ihn als neu.</item>
+        <item quantity="other">%1$d Songs wurden von einer anderen App oder von dir geändert; ihre Vorschläge sind weg und die App behandelt sie als neu.</item>
+    </plurals>
+    <plurals name="list_accept_song_gone">
+        <item quantity="one">%1$d Song ist weg oder lässt sich nicht öffnen.</item>
+        <item quantity="other">%1$d Songs sind weg oder lassen sich nicht öffnen.</item>
+    </plurals>
+    <plurals name="list_accept_song_refused">
+        <item quantity="one">%1$d Song: Android hat die Änderung nicht erlaubt; seine Vorschläge warten.</item>
+        <item quantity="other">%1$d Songs: Android hat die Änderung nicht erlaubt; ihre Vorschläge warten.</item>
+    </plurals>
+    <plurals name="list_accept_song_busy">
+        <item quantity="one">%1$d Song wurde die ganze Zeit von der App bearbeitet; seine Vorschläge warten.</item>
+        <item quantity="other">%1$d Songs wurden die ganze Zeit von der App bearbeitet; ihre Vorschläge warten.</item>
+    </plurals>
+    <plurals name="list_accept_song_behind">
+        <item quantity="one">%1$d Song: Das Telefon hatte die letzte Änderung der Datei noch nicht bemerkt, deshalb hat die App ihn nicht angefasst; seine Vorschläge warten.</item>
+        <item quantity="other">%1$d Songs: Das Telefon hatte die letzte Änderung der Dateien noch nicht bemerkt, deshalb hat die App sie nicht angefasst; ihre Vorschläge warten.</item>
+    </plurals>
+    <plurals name="list_accept_song_no_room">
+        <item quantity="one">%1$d Song: kein Platz für die Sicherheitskopie; seine Vorschläge warten.</item>
+        <item quantity="other">%1$d Songs: kein Platz für die Sicherheitskopie; ihre Vorschläge warten.</item>
+    </plurals>
+    <plurals name="list_accept_song_failed">
+        <item quantity="one">%1$d Song ließ sich nicht schreiben; die Datei ist wie vorher und seine Vorschläge warten.</item>
+        <item quantity="other">%1$d Songs ließen sich nicht schreiben; die Dateien sind wie vorher und ihre Vorschläge warten.</item>
+    </plurals>
+    <plurals name="list_accept_song_unclear">
+        <item quantity="one">%1$d Song endete mit einem Fehler und die App kann nicht sagen, was die Datei jetzt enthält; sie prüft das beim nächsten Start.</item>
+        <item quantity="other">%1$d Songs endeten mit einem Fehler und die App kann nicht sagen, was die Dateien jetzt enthalten; sie prüft das beim nächsten Start.</item>
+    </plurals>
+    <plurals name="list_accept_song_unsupported">
+        <item quantity="one">%1$d Song ist eine Dateiart, die die App nicht schreiben kann; seine Vorschläge warten.</item>
+        <item quantity="other">%1$d Songs sind eine Dateiart, die die App nicht schreiben kann; ihre Vorschläge warten.</item>
+    </plurals>
+    <string name="list_accept_note_already_running">Ein Lauf ist schon in Arbeit; die Karte zeigt, wie weit er ist.</string>
+    <string name="list_accept_note_nothing_to_write">Es wartet nichts mehr, was die App schreiben könnte. Es wurde nichts gestartet.</string>
+    <string name="list_accept_note_could_not_start">Der Lauf ließ sich nicht starten. Es wurde nichts geschrieben.</string>
+    <string name="list_accept_note_run_not_last">Dieser Lauf ist nicht mehr der neueste, deshalb wurde nichts zurückgenommen.</string>
+    <string name="list_accept_note_could_not_ask">Die App konnte nicht lesen, was wartet. Es wurde nichts gestartet.</string>
 </resources>

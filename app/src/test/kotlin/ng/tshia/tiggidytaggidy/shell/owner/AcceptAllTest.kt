@@ -8,6 +8,8 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.Codec
@@ -21,6 +23,7 @@ import ng.tshia.tiggidytaggidy.library.ActiveWrites
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
+import ng.tshia.tiggidytaggidy.library.LrcChange
 import ng.tshia.tiggidytaggidy.library.LrcFile
 import ng.tshia.tiggidytaggidy.library.LrcPlacement
 import ng.tshia.tiggidytaggidy.library.MediaFiles
@@ -506,6 +509,133 @@ class AcceptAllTest {
                 File(root, "safety").list().orEmpty().toList(),
             )
         }
+    }
+
+    // ----- the list over a real run -------------------------------------------------------------
+
+    @Test
+    fun theListAsksStartsAndShowsTheEndOfARealRunOverBuiltFiles() {
+        val f = Fleet(3)
+        val progress = AcceptAllProgress()
+        val store = f.store()
+        val changed = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 8)
+        val prefs = context.getSharedPreferences("accept-flow", Context.MODE_PRIVATE)
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)
+        val controller =
+            ng.tshia.tiggidytaggidy.shell.list.ListController(
+                scope = scope,
+                io = kotlinx.coroutines.Dispatchers.IO,
+                sources =
+                    ng.tshia.tiggidytaggidy.shell.list.ListSources(
+                        songs = { f.index.all() },
+                        queued = { emptySet() },
+                        settings = {
+                            ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot(
+                                writeMode = WriteMode.MANUAL,
+                            )
+                        },
+                        steps = { emptyList() },
+                        answers = {
+                            ng.tshia.tiggidytaggidy.shell.Answers(
+                                f.suggestions.waitingKinds(),
+                                f.declined.all(),
+                            )
+                        },
+                    ),
+                builder =
+                    ng.tshia.tiggidytaggidy.shell.list.ListStateBuilder({ _, _ ->
+                        ng.tshia.tiggidytaggidy.core.Memory.New
+                    }),
+                fold = ng.tshia.tiggidytaggidy.shell.settings.FoldStore(prefs),
+                aligning = kotlinx.coroutines.flow.MutableStateFlow(null),
+                scan = { ng.tshia.tiggidytaggidy.shell.index.ScanResult.DONE },
+                cancelAlignment = {},
+                synchroniseNow = {},
+                recordRefusal = {},
+                runs = changed,
+                ownersWrites = kotlinx.coroutines.flow.MutableStateFlow(null),
+                acceptAll =
+                    ng.tshia.tiggidytaggidy.shell.list.AcceptAllDesk(
+                        ask = { f.plan() },
+                        start = { f.starter().start(it) },
+                        cancel = {},
+                        dismiss = {
+                            store.forget()
+                            progress.set(null)
+                        },
+                        live = progress.now,
+                        stored = { store.state() },
+                    ),
+            )
+        fun waitFor(
+            what: String,
+            until: (ng.tshia.tiggidytaggidy.shell.list.ListState) -> Boolean,
+        ) = runBlocking {
+            kotlinx.coroutines.withTimeout(60_000) {
+                controller.state.filterNotNull().first(until)
+            }
+        }
+        // Three songs wait with fills and mends; the card offers them.
+        val offer = waitFor("the offer") { it.suggestionSongs == 3 && it.offersSuggestions }
+        assertEquals(3, offer.writableSongs)
+        controller.askAcceptAll()
+        val asked = waitFor("the question") { it.accept.question != null }
+        assertEquals(AcceptAllNumbers(3, 0), asked.accept.question)
+        controller.confirmAcceptAll()
+        val begun = waitFor("the run") { it.accept.run != null }
+        assertEquals(3, begun.accept.run?.total)
+        assertNull(begun.accept.run?.end)
+        // The run goes on below the interface; the list shows what the files say.
+        assertEquals(
+            Ran.Ended(AcceptAllEnd.DONE),
+            f.run(f.runner(store = store, progress = progress)),
+        )
+        changed.tryEmit(Unit)
+        val ended =
+            waitFor("the end") {
+                it.accept.run?.end == AcceptAllEnd.DONE && it.suggestionSongs == 0
+            }
+        assertEquals(3, ended.accept.run?.written)
+        assertFalse(ended.offersSuggestions)
+        for (i in 0 until f.count) assertTrue(f.held(i).isNotEmpty())
+        controller.dismissAcceptAll()
+        waitFor("the dismissal") { it.accept.run == null }
+        assertNull(store.state())
+    }
+
+    // ----- taking back the run the end card tells about
+    // -------------------------------------------
+
+    @Test
+    fun theRunOfTheCardIsTakenBackWhileItIsTheLastAndNeverAnotherOne() {
+        val f = Fleet(3)
+        val run = f.begin()
+        assertEquals(Ran.Ended(AcceptAllEnd.DONE), f.run())
+        val taker = f.taker()
+        val songOf = { u: Uri -> f.songs.firstOrNull { it.uri == u } }
+        assertEquals(run, taker.lastRunId())
+        assertEquals(3, taker.songsOfRun(run))
+        // A run of the job comes in later: this one is no longer what "the last run" takes back.
+        f.steps().add(f.uri(0), null, null, lrc = LrcChange.NONE to null, run = run + 1)
+        assertEquals(run + 1, taker.lastRunId())
+        assertNull(taker.songsOfRun(run))
+        assertNull(runBlocking { taker.takeBackRun(run, songOf) })
+        for (i in 0 until f.count) assertNotEquals(
+            f.before.getValue(f.uri(i)).toList(),
+            f.bytes(i).toList(),
+        )
+    }
+
+    @Test
+    fun theRunOfTheCardTakesBackEverySongOfItAndGivesTheFilesBack() {
+        val f = Fleet(3)
+        val run = f.begin()
+        assertEquals(Ran.Ended(AcceptAllEnd.DONE), f.run())
+        val taken = runBlocking {
+            f.taker().takeBackRun(run) { u -> f.songs.firstOrNull { it.uri == u } }
+        }
+        assertEquals(3, taken?.takenBack)
+        for (i in 0 until f.count) assertArrayEquals(f.before.getValue(f.uri(i)), f.bytes(i))
     }
 
     // ----- the numbers before the tap ---------------------------------------------------------

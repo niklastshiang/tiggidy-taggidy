@@ -8,11 +8,15 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.models.Manifest
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
+import ng.tshia.tiggidytaggidy.shell.Answers
 import ng.tshia.tiggidytaggidy.shell.BarView
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.MarkState
+import ng.tshia.tiggidytaggidy.shell.SongStanding
+import ng.tshia.tiggidytaggidy.shell.barStandings
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.lyricsLine
 import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
@@ -20,6 +24,7 @@ import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.setup.missingSteps
+import ng.tshia.tiggidytaggidy.shell.shownOn
 
 /** The values one [ListState] is built from. */
 data class ListInput(
@@ -41,15 +46,17 @@ data class ListInput(
     val storageShort: Boolean = false,
     /** How many songs the last run's undo would take back. */
     val lastRunSongs: Int = 0,
+    /** The number of the last run by the undo store. */
+    val lastRunId: Long = 0L,
     /** What became of the last "Take back the last run" on this screen. */
     val lastRunResult: LastRunResult? = null,
     /** The first build since the list came to the front: complete groups fold now. */
     val cameToFront: Boolean = false,
     val order: ListOrder = ListOrder.TIME,
-    /** The songs that may have a wrong name (SPEC-names 9). */
-    val wrongNames: Set<Uri> = emptySet(),
-    /** The line's filter is on: only those songs are shown. */
-    val onlyWrongNames: Boolean = false,
+    /** What waits and what was declined, read once for every song (SPEC-suggestions 15). */
+    val answers: Answers = Answers.NONE,
+    /** The filter "With suggestions" is on. */
+    val onlySuggestions: Boolean = false,
     /** The genre-and-mood models are not on the phone and nothing was decided about them. */
     val genreMoodOpen: Boolean = false,
 )
@@ -76,13 +83,30 @@ class ListStateBuilder(
             input.songs.sortedWith(
                 compareByDescending<IndexedSong> { it.dateAdded }.thenBy { it.uri.toString() },
             )
-        val checked = views.of(sorted, items, input.settings.coverQuality)
+        // One truth for "done" (SPEC-suggestions 15): the file's view of the bar with what waits
+        // and
+        // what was declined counted in, for all songs from answers read once.
+        val raw: List<Pair<IndexedSong, BarView>> =
+            views.of(sorted, items, input.settings.coverQuality)
+        val standings: List<SongStanding> = barStandings(raw, input.answers)
+        val checked: List<Pair<IndexedSong, BarView>> = raw.mapIndexed { index, (song, view) ->
+            song to standings[index].shownOn(view)
+        }
+        val counts: Map<Uri, Int> = standings.associate { it.uri to it.suggestions }
+        val withSuggestions = standings.count { it.suggestions > 0 }
+        val manual = input.settings.writeMode == WriteMode.MANUAL
+        // Without a suggestion there is nothing to filter: the list is the usual one.
+        val onlySuggestions = input.onlySuggestions && withSuggestions > 0
+
+        fun listedBy(pair: Pair<IndexedSong, BarView>) =
+            (!input.onlyMissing || !pair.second.meets) &&
+                (!onlySuggestions || counts.getValue(pair.first.uri) > 0)
         val (existing, new) = checked.partition { it.first.origin == Origin.BACKLOG }
 
         val lines = checked.associate { (song, view) -> song.uri to lyricsOf(song, view, input) }
 
         val rows = checked.associate { (song, view) ->
-            song.uri to row(song, view, lines.getValue(song.uri))
+            song.uri to row(song, view, lines.getValue(song.uri), counts.getValue(song.uri), manual)
         }
 
         fun grouped(existing: Boolean, songs: List<Pair<IndexedSong, BarView>>) =
@@ -107,7 +131,7 @@ class ListStateBuilder(
             groups
                 .filterKeys { it.existing == existing }
                 .mapNotNull { (id, members) ->
-                    val shown = members.filter { !input.onlyMissing || !it.second.meets }
+                    val shown = members.filter(::listedBy)
                     if (shown.isEmpty()) return@mapNotNull null
                     val label = labels.getValue(id)
                     SongGroup(
@@ -122,10 +146,9 @@ class ListStateBuilder(
                     )
                 }
 
-        val listed = checked.filter { !input.onlyMissing || !it.second.meets }
+        val listed = checked.filter(::listedBy)
         val byName = if (input.order == ListOrder.NAME) alphabetical(listed) { it.first } else null
 
-        val wrong = checked.filter { it.first.uri in input.wrongNames }
         val summary =
             ExistingSummary(
                 existing.size,
@@ -138,6 +161,10 @@ class ListStateBuilder(
             notices = missingSteps(input.steps).filter { it.step != SetupStep.GENRE_MOOD_MODELS },
             progress = input.aligning?.toCard(),
             onlyMissing = input.onlyMissing,
+            mode = input.settings.writeMode,
+            suggestionSongs = withSuggestions,
+            writableSongs = standings.count { it.writes > 0 },
+            onlySuggestions = onlySuggestions,
             newSongs = if (byName == null) shown(existing = false) else emptyList(),
             // The songs to check have their lyrics and read as done; the service aligns them too.
             waitingForAlignment =
@@ -150,17 +177,12 @@ class ListStateBuilder(
             emptyReason = emptyReason(input),
             storageShort = input.storageShort,
             lastRunSongs = input.lastRunSongs,
+            lastRunId = input.lastRunId,
             lastRunResult = input.lastRunResult,
             genreMoodOffer =
                 Manifest.GENRE_MOOD.totalSize.takeIf {
                     input.genreMoodOpen && (BarItem.SUBGENRE in items || BarItem.MOOD in items)
                 },
-            wrongNames = wrong.size,
-            // Without such a song there is nothing to filter: the list is the usual one.
-            wrongNamed =
-                wrong
-                    .takeIf { input.onlyWrongNames && it.isNotEmpty() }
-                    ?.map { rows.getValue(it.first.uri) },
             songs =
                 (byName?.map { it.second } ?: listed).map { (song, _) ->
                     ListedSong(rows.getValue(song.uri), searchedText(song))
@@ -202,7 +224,13 @@ class ListStateBuilder(
         return lyricsLine(recall(song.uri, song.stamp), queued, takenBack(song.uri, song.stamp))
     }
 
-    private fun row(song: IndexedSong, view: BarView, lyrics: LyricsLine?) =
+    private fun row(
+        song: IndexedSong,
+        view: BarView,
+        lyrics: LyricsLine?,
+        suggestions: Int,
+        countSuggestions: Boolean,
+    ) =
         SongRow(
             uri = song.uri,
             title = song.title?.takeIf { it.isNotBlank() } ?: song.displayName,
@@ -213,6 +241,8 @@ class ListStateBuilder(
             gaps = view.gaps,
             lyrics = lyrics,
             explicit = song.explicit,
+            suggestions = suggestions,
+            countSuggestions = countSuggestions,
         )
 
     private fun mostCommonGap(views: List<BarView>, items: List<BarItem>): BarItem? =

@@ -56,10 +56,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -178,10 +180,38 @@ internal fun StorageShortNotice() {
 /** The progress card while the alignment service runs, with Cancel. */
 @Composable
 internal fun ProgressCard(card: ProgressCard, onCancel: () -> Unit) {
+    ProgressFace(
+        count = stringResource(R.string.list_progress_count, card.n, card.m),
+        sentence = stringResource(R.string.list_progress_title, card.n, card.m),
+        label = stringResource(R.string.list_progress_label),
+        title = card.title,
+        done = card.done,
+        total = card.total,
+        cancelLabel = stringResource(R.string.list_cancel),
+        onCancel = onCancel,
+    )
+}
+
+/**
+ * The look of a progress card (SPEC-expressive-look): the count large, a label and the song in
+ * hand, the wavy bar and Cancel; [note] is a line under the button (what Cancel is doing). The
+ * alignment service and "Accept all" both show their work like this.
+ */
+@Composable
+internal fun ProgressFace(
+    count: String,
+    sentence: String,
+    label: String,
+    title: String,
+    done: Int,
+    total: Int,
+    cancelLabel: String,
+    onCancel: () -> Unit,
+    note: String? = null,
+) {
     val colors = MaterialTheme.colorScheme
-    val percent = if (card.total > 0) card.done * 100 / card.total else 0
+    val percent = if (total > 0) done * 100 / total else 0
     val description = stringResource(R.string.list_progress_description, percent)
-    val sentence = stringResource(R.string.list_progress_title, card.n, card.m)
     Column(
         Modifier.padding(horizontal = 12.dp, vertical = 3.dp)
             .fillMaxWidth()
@@ -194,7 +224,7 @@ internal fun ProgressCard(card: ProgressCard, onCancel: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                stringResource(R.string.list_progress_count, card.n, card.m),
+                count,
                 Modifier.semantics { contentDescription = sentence },
                 color = colors.onPrimary,
                 fontSize = 72.sp,
@@ -205,7 +235,7 @@ internal fun ProgressCard(card: ProgressCard, onCancel: () -> Unit) {
             )
             Column(Modifier.weight(1f)) {
                 Text(
-                    stringResource(R.string.list_progress_label),
+                    label,
                     color = colors.onPrimary,
                     fontSize = 13.sp,
                     lineHeight = 18.sp,
@@ -213,7 +243,7 @@ internal fun ProgressCard(card: ProgressCard, onCancel: () -> Unit) {
                     letterSpacing = 0.4.sp,
                 )
                 Text(
-                    card.title,
+                    title,
                     color = colors.onPrimary,
                     fontSize = 26.sp,
                     lineHeight = 32.sp,
@@ -226,9 +256,9 @@ internal fun ProgressCard(card: ProgressCard, onCancel: () -> Unit) {
         val bar = Modifier.fillMaxWidth().semantics { contentDescription = description }
         val stroke = with(LocalDensity.current) { Stroke(6.dp.toPx(), cap = StrokeCap.Round) }
         val track = colors.onPrimary.copy(alpha = TRACK_ALPHA)
-        if (card.total > 0) {
+        if (total > 0) {
             LinearWavyProgressIndicator(
-                progress = { card.done.toFloat() / card.total },
+                progress = { done.toFloat() / total },
                 modifier = bar,
                 color = colors.onPrimary,
                 trackColor = track,
@@ -254,10 +284,15 @@ internal fun ProgressCard(card: ProgressCard, onCancel: () -> Unit) {
                 ),
             contentPadding = PaddingValues(horizontal = 24.dp),
         ) {
+            Text(cancelLabel, fontSize = 15.sp, fontWeight = FontWeight(650))
+        }
+        note?.let {
             Text(
-                stringResource(R.string.list_cancel),
-                fontSize = 15.sp,
-                fontWeight = FontWeight(650),
+                it,
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                color = colors.onPrimary,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
             )
         }
     }
@@ -450,6 +485,7 @@ internal fun SongCardView(
                 RowNote(row, Modifier.padding(top = 6.dp), size = 13.sp)
             }
         }
+        if (row.suggestions > 0 && !row.countSuggestions) SuggestionSign(row.suggestions)
     }
 }
 
@@ -564,6 +600,7 @@ internal fun SongRowView(
                 RowNote(row, Modifier.padding(top = 4.dp))
             }
         }
+        if (row.suggestions > 0 && !row.countSuggestions) SuggestionSign(row.suggestions)
     }
 }
 
@@ -596,6 +633,11 @@ private fun DoneMark(morphIn: Boolean) {
 @Composable
 private fun RowNote(row: SongRow, modifier: Modifier, size: TextUnit = 12.sp) {
     val colors = MaterialTheme.colorScheme
+    // The manual mode says it in words: the number of the lines the song's card will have.
+    if (row.countSuggestions && row.suggestions > 0) {
+        SuggestionsNote(row.suggestions, modifier, size)
+        return
+    }
     val lyrics = row.lyrics
     val gaps = row.gaps.map { stringResource(it.nameRes) }
     val (text, color, weight) =
@@ -630,6 +672,51 @@ private fun RowNote(row: SongRow, modifier: Modifier, size: TextUnit = 12.sp) {
         fontWeight = FontWeight(weight),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
+    )
+}
+
+/** "<n> suggestions" with the small sign (drawing `release7/list-manual.html`). */
+@Composable
+private fun SuggestionsNote(suggestions: Int, modifier: Modifier, size: TextUnit) {
+    val colour = MaterialTheme.colorScheme.tertiary
+    Row(
+        modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_suggest),
+            contentDescription = null,
+            // The sign grows with the text it stands beside (a font at twice its size).
+            Modifier.size(with(LocalDensity.current) { (size * SIGN_TO_TEXT).toDp() }),
+            tint = colour,
+        )
+        Text(
+            pluralStringResource(R.plurals.row_suggestions, suggestions, suggestions),
+            color = colour,
+            fontSize = size,
+            lineHeight = size * NOTE_LINE,
+            fontWeight = FontWeight(650),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+private const val SIGN_TO_TEXT = 1.2f
+
+/**
+ * The small sign of the automatic mode (SPEC-suggestions 14): a song has a suggestion to look at,
+ * and nothing is asked of the owner. A screen reader says how many.
+ */
+@Composable
+private fun SuggestionSign(suggestions: Int) {
+    Icon(
+        painterResource(R.drawable.ic_suggest),
+        contentDescription =
+            pluralStringResource(R.plurals.row_suggestions, suggestions, suggestions),
+        Modifier.size(20.dp),
+        tint = MaterialTheme.colorScheme.tertiary,
     )
 }
 

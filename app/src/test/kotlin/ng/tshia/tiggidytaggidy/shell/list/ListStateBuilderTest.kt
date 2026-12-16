@@ -10,9 +10,15 @@ import java.time.ZoneId
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.CoverInfo
 import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.library.DeclinedNo
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.library.SuggestionKind
+import ng.tshia.tiggidytaggidy.library.WaitingKind
+import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
+import ng.tshia.tiggidytaggidy.shell.Answers
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.MarkState
@@ -767,37 +773,166 @@ class ListStateBuilderTest {
         )
     }
 
-    // ---- the songs that may have a wrong name (SPEC-names 9) ----
+    // ---- suggestions: rows, filter, card (SPEC-suggestions 14 and 15, app-shell-75) ----
+
+    private fun waiting(id: Int, item: SuggestionItem, kind: SuggestionKind) =
+        WaitingKind(TestRows.uri(id), TestRows.stamp, item, kind)
+
+    private val withSuggestions =
+        listOf(
+            TestRows.complete(1, at("2026-12-01")),
+            TestRows.bare(2, at("2026-12-02")),
+            TestRows.complete(3, at("2026-11-01"), Origin.BACKLOG),
+            TestRows.complete(4, at("2026-11-02"), Origin.BACKLOG),
+        )
+
+    private val someAnswers =
+        Answers(
+            listOf(
+                waiting(2, SuggestionItem.ALBUM, SuggestionKind.FILLS),
+                waiting(2, SuggestionItem.GENRE, SuggestionKind.FILLS),
+                waiting(3, SuggestionItem.YEAR, SuggestionKind.DIFFERS),
+                // A song the index does not have.
+                waiting(99, SuggestionItem.ALBUM, SuggestionKind.FILLS),
+            ),
+            emptyList(),
+        )
+
+    private fun flat(state: ListState) =
+        (state.newSongs + state.existing.groups).flatMap { g ->
+            g.rows.map { it.uri.lastPathSegment!!.toInt() }
+        }
 
     @Test
-    fun theLineCountsTheSongsThatMayHaveAWrongNameAndTheFilterShowsThem() {
-        val songs =
-            listOf(
-                TestRows.complete(1, at("2026-12-01")),
-                TestRows.bare(2, at("2026-12-02")),
-                TestRows.complete(3, at("2026-11-01"), Origin.BACKLOG),
-                TestRows.complete(4, at("2026-11-02"), Origin.BACKLOG),
-            )
-        val wrong = setOf(TestRows.uri(2), TestRows.uri(3), TestRows.uri(99))
-        val usual = builder.build(input(songs).copy(wrongNames = wrong))
-        assertEquals(2, usual.wrongNames)
-        assertNull(usual.wrongNamed)
-        val filtered = builder.build(input(songs).copy(wrongNames = wrong, onlyWrongNames = true))
-        assertEquals(2, filtered.wrongNames)
-        // New and existing songs together, the newest first; the other filter does not count.
-        assertEquals(listOf(2, 3), filtered.wrongNamed!!.map { it.uri.lastPathSegment!!.toInt() })
-        val both =
-            builder.build(
-                input(songs, onlyMissing = true).copy(wrongNames = wrong, onlyWrongNames = true),
-            )
-        assertEquals(2, both.wrongNamed!!.size)
+    fun theCardCountsTheSongsWithSuggestionsAndThoseThatFillOrMend() {
+        val state = builder.build(input(withSuggestions).copy(answers = someAnswers))
+        assertEquals(2, state.suggestionSongs)
+        assertEquals(1, state.writableSongs)
+        assertFalse(state.onlySuggestions)
+        assertEquals(
+            listOf(1, 2, 3, 4),
+            state.songs.map { it.row.uri.lastPathSegment!!.toInt() }.sorted(),
+        )
     }
 
     @Test
-    fun withoutSuchSongsThereIsNoLineAndNoFilter() {
-        val songs = listOf(TestRows.complete(1, at("2026-12-01")))
-        val state = builder.build(input(songs).copy(onlyWrongNames = true))
-        assertEquals(0, state.wrongNames)
-        assertNull(state.wrongNamed)
+    fun theFilterShowsOnlyTheSongsWithSuggestionsNewAndExistingTogether() {
+        val state =
+            builder.build(
+                input(withSuggestions, folded = false)
+                    .copy(answers = someAnswers, onlySuggestions = true),
+            )
+        assertTrue(state.onlySuggestions)
+        assertEquals(listOf(2, 3), flat(state))
+        assertEquals(setOf(2, 3), state.songs.map { it.row.uri.lastPathSegment!!.toInt() }.toSet())
+        // The counts are those of all songs, whatever the filter shows.
+        assertEquals(2, state.suggestionSongs)
+    }
+
+    @Test
+    fun theFilterGoesTogetherWithOnlyGapsAndInAToZ() {
+        // Song 3 has only a difference: it meets the bar (rule 14), so "Only gaps" drops it.
+        val both =
+            builder.build(
+                input(withSuggestions, onlyMissing = true)
+                    .copy(answers = someAnswers, onlySuggestions = true),
+            )
+        assertEquals(listOf(2), flat(both))
+        val az =
+            builder.build(
+                input(withSuggestions)
+                    .copy(answers = someAnswers, onlySuggestions = true, order = ListOrder.NAME),
+            )
+        assertEquals(
+            setOf(2, 3),
+            az.letters!!.flatMap { it.rows }.map { it.uri.lastPathSegment!!.toInt() }.toSet(),
+        )
+        assertEquals(setOf(2, 3), az.songs.map { it.row.uri.lastPathSegment!!.toInt() }.toSet())
+    }
+
+    @Test
+    fun withoutAnySuggestionThereIsNoFilterWhateverWasAsked() {
+        val state = builder.build(input(withSuggestions).copy(onlySuggestions = true))
+        assertEquals(0, state.suggestionSongs)
+        assertFalse(state.onlySuggestions)
+        assertEquals(4, state.songs.size)
+    }
+
+    @Test
+    fun theRowSaysHowManySuggestionsInTheManualModeAndOnlyHasTheSignInTheAutomaticOne() {
+        val rows = { mode: WriteMode ->
+            builder
+                .build(
+                    input(withSuggestions, SettingsSnapshot(writeMode = mode))
+                        .copy(answers = someAnswers),
+                )
+                .songs
+                .associate { it.row.uri.lastPathSegment!!.toInt() to it.row }
+        }
+        val manual = rows(WriteMode.MANUAL)
+        assertEquals(listOf(0, 2, 1, 0), listOf(1, 2, 3, 4).map { manual.getValue(it).suggestions })
+        assertTrue(manual.values.all { it.countSuggestions })
+        val automatic = rows(WriteMode.AUTOMATIC)
+        assertEquals(
+            listOf(0, 2, 1, 0),
+            listOf(1, 2, 3, 4).map { automatic.getValue(it).suggestions },
+        )
+        assertTrue(automatic.values.none { it.countSuggestions })
+    }
+
+    @Test
+    fun anItemThatWaitsIsMissingOnTheBarAndAnItemOfOnlyADifferenceIsNot() {
+        val answers =
+            Answers(
+                listOf(
+                    // The file has a title and an artist: a mend that waits still counts as
+                    // missing.
+                    waiting(1, SuggestionItem.NAME, SuggestionKind.MENDS),
+                    waiting(3, SuggestionItem.NAME, SuggestionKind.DIFFERS),
+                ),
+                emptyList(),
+            )
+        val rows =
+            builder.build(input(withSuggestions).copy(answers = answers)).songs.associate {
+                it.row.uri.lastPathSegment!!.toInt() to it.row
+            }
+        assertFalse(rows.getValue(1).meetsBar)
+        assertEquals(listOf(BarItem.TITLE, BarItem.ARTIST), rows.getValue(1).gaps)
+        assertEquals(
+            MarkState.MISSING_FILLABLE,
+            rows.getValue(1).marks.first { it.item == BarItem.TITLE }.state,
+        )
+        assertTrue(rows.getValue(3).meetsBar)
+        assertTrue(rows.getValue(4).meetsBar)
+    }
+
+    @Test
+    fun aSongDoneOnlyBecauseOfANoCountsAsDoneAndIsNoGap() {
+        val song = TestRows.complete(1, at("2026-12-01")).copy(bpm = null)
+        val answers = Answers(emptyList(), listOf(DeclinedNo(song.uri, SuggestionItem.BPM, "")))
+        val before = builder.build(input(listOf(song)))
+        assertFalse(before.songs.single().row.meetsBar)
+        val after = builder.build(input(listOf(song)).copy(answers = answers))
+        val row = after.songs.single().row
+        assertTrue(row.meetsBar)
+        assertEquals(emptyList<BarItem>(), row.gaps)
+        // "Only gaps" does not list it, and the line of the most common gap does not name it.
+        assertEquals(
+            0,
+            flat(builder.build(input(listOf(song), onlyMissing = true).copy(answers = answers)))
+                .size,
+        )
+    }
+
+    @Test
+    fun aGroupWithASongThatHasASuggestionWaitingIsNotCompleteAndStaysOpen() {
+        val songs =
+            listOf(TestRows.complete(1, at("2026-11-20")), TestRows.complete(2, at("2026-11-21")))
+        val answers =
+            Answers(listOf(waiting(2, SuggestionItem.NAME, SuggestionKind.MENDS)), emptyList())
+        val none = builder.build(input(songs))
+        assertTrue(none.newSongs.single().fold is GroupFold.Complete)
+        val waits = builder.build(input(songs).copy(answers = answers))
+        assertTrue(waits.newSongs.single().fold is GroupFold.Fixed)
     }
 }

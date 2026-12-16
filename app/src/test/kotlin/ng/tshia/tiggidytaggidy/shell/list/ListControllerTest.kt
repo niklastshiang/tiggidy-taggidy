@@ -9,7 +9,11 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.library.SuggestionKind
+import ng.tshia.tiggidytaggidy.library.WaitingKind
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
+import ng.tshia.tiggidytaggidy.shell.Answers
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.ScanResult
@@ -51,7 +55,8 @@ class ListControllerTest {
     private var scans = 0
     private var short = false
     private var lastRunSongs = 0
-    private var wrong = emptySet<Uri>()
+    private var answers = Answers.NONE
+    private var answerReads = 0
     private var cancels = 0
     private var syncs = 0
     private val refusals = mutableListOf<SetupStep>()
@@ -75,7 +80,10 @@ class ListControllerTest {
                     steps = { steps },
                     storageShort = { short },
                     lastRunSongs = { lastRunSongs },
-                    wrongNames = { all -> wrong intersect all.map { it.uri }.toSet() },
+                    answers = {
+                        answerReads++
+                        answers
+                    },
                     genreMoodOpen = { genreMoodOpen },
                 ),
             builder = ListStateBuilder({ _, _ -> Memory.New }),
@@ -358,32 +366,95 @@ class ListControllerTest {
         assertNull(controller.state.value!!.letters)
     }
 
-    // ---- the songs that may have a wrong name (SPEC-names 9) ----
+    // ---- suggestions: the filter, the numbers and the reads (app-shell-75) ----
+
+    private fun waiting(id: Int, item: SuggestionItem, kind: SuggestionKind) =
+        WaitingKind(TestRows.uri(id), TestRows.stamp, item, kind)
+
+    private fun shown() =
+        controller.state.value!!.songs.map { it.row.uri.lastPathSegment!!.toInt() }.toSet()
 
     @Test
-    fun theLinesFilterShowsTheSongsAndIsClosedAgain() {
-        wrong = setOf(TestRows.uri(2), TestRows.uri(3))
+    fun theChipsFilterShowsTheSongsWithSuggestionsAndIsClosedAgain() {
+        answers =
+            Answers(
+                listOf(
+                    waiting(2, SuggestionItem.ALBUM, SuggestionKind.FILLS),
+                    waiting(3, SuggestionItem.YEAR, SuggestionKind.DIFFERS),
+                ),
+                emptyList(),
+            )
         controller.reload()
-        assertEquals(2, controller.state.value!!.wrongNames)
-        assertNull(controller.state.value!!.wrongNamed)
-        controller.toggleNames()
-        assertEquals(2, controller.state.value!!.wrongNamed!!.size)
-        controller.toggleNames()
-        assertNull(controller.state.value!!.wrongNamed)
+        assertEquals(2, controller.state.value!!.suggestionSongs)
+        assertFalse(controller.state.value!!.onlySuggestions)
+        assertEquals(setOf(1, 2, 3), shown())
+        controller.toggleSuggestions()
+        assertTrue(controller.state.value!!.onlySuggestions)
+        assertEquals(setOf(2, 3), shown())
+        controller.toggleSuggestions()
+        assertFalse(controller.state.value!!.onlySuggestions)
+        assertEquals(setOf(1, 2, 3), shown())
     }
 
     @Test
-    fun whenTheLastSuchSongIsSettledTheFilterClosesAndStaysClosed() {
-        wrong = setOf(TestRows.uri(2))
-        controller.toggleNames()
-        assertEquals(1, controller.state.value!!.wrongNamed!!.size)
-        wrong = emptySet()
+    fun lookThroughTurnsTheFilterOnAndTapsItTwiceLeavesItOn() {
+        answers =
+            Answers(listOf(waiting(2, SuggestionItem.ALBUM, SuggestionKind.FILLS)), emptyList())
+        controller.reload()
+        controller.lookThrough()
+        controller.lookThrough()
+        assertTrue(controller.state.value!!.onlySuggestions)
+        assertEquals(setOf(2), shown())
+    }
+
+    @Test
+    fun whenTheLastSuggestionGoesTheFilterClosesAndStaysClosed() {
+        answers =
+            Answers(listOf(waiting(2, SuggestionItem.ALBUM, SuggestionKind.FILLS)), emptyList())
+        controller.reload()
+        controller.toggleSuggestions()
+        assertEquals(setOf(2), shown())
+        answers = Answers.NONE
         runs.tryEmit(Unit)
-        assertNull(controller.state.value!!.wrongNamed)
-        // A song found later does not bring the filter back by itself.
-        wrong = setOf(TestRows.uri(3))
+        assertFalse(controller.state.value!!.onlySuggestions)
+        assertEquals(setOf(1, 2, 3), shown())
+        // A suggestion that comes later does not bring the filter back by itself.
+        answers =
+            Answers(listOf(waiting(3, SuggestionItem.ALBUM, SuggestionKind.FILLS)), emptyList())
         runs.tryEmit(Unit)
-        assertEquals(1, controller.state.value!!.wrongNames)
-        assertNull(controller.state.value!!.wrongNamed)
+        assertEquals(1, controller.state.value!!.suggestionSongs)
+        assertFalse(controller.state.value!!.onlySuggestions)
+        assertEquals(setOf(1, 2, 3), shown())
+    }
+
+    @Test
+    fun theAnswersAreReadOncePerBuildWhateverTheNumberOfSongs() {
+        songs = (1..3_000).map { TestRows.complete(it) }
+        controller.reload()
+        val before = answerReads
+        controller.reload()
+        assertEquals(before + 1, answerReads)
+        assertEquals(3_000, controller.state.value!!.songs.size)
+    }
+
+    @Test
+    fun suggestionsThatComeAreReadAgainWithoutStartingAnythingAndWithoutADifferentList() {
+        controller.reload()
+        val scansBefore = scans
+        val syncsBefore = syncs
+        val first = controller.state.value!!
+        answers =
+            Answers(listOf(waiting(2, SuggestionItem.ALBUM, SuggestionKind.FILLS)), emptyList())
+        runs.tryEmit(Unit)
+        val second = controller.state.value!!
+        assertEquals(1, second.suggestionSongs)
+        assertEquals(1, second.writableSongs)
+        // Nothing else moved: the same songs in the same order, no scan, no run.
+        assertEquals(first.songs.map { it.row.uri }, second.songs.map { it.row.uri })
+        assertEquals(scansBefore, scans)
+        assertEquals(syncsBefore, syncs)
+        // A build with the same answers is the same state: nothing is drawn again for it.
+        runs.tryEmit(Unit)
+        assertEquals(second, controller.state.value)
     }
 }

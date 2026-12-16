@@ -184,13 +184,21 @@ fun suggestionDesk(
     store: Suggestions,
     accepting: Lazy<AcceptSuggestions>,
     sync: (Uri) -> Unit = {},
+    /**
+     * Tells the list that suggestions were answered without a write (the noes of "Decline all").
+     */
+    signal: () -> Unit = {},
 ): SuggestionDesk =
     SuggestionDesk(
         rows = store::of,
         keyOf = { accepting.value.keyOf(it) },
         picture = store::cover,
         accept = { song, stamp, saw -> accepting.value.accept(song, stamp, saw) },
-        declineAll = { song, stamp, saw -> accepting.value.declineAll(song, stamp, saw) },
+        declineAll = { song, stamp, saw ->
+            accepting.value.declineAll(song, stamp, saw).also {
+                if (it is Accepted.AllDeclined) signal()
+            }
+        },
         sync = sync,
     )
 

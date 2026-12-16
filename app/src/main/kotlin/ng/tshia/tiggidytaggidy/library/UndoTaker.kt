@@ -94,9 +94,33 @@ class UndoTaker(
     /** How many songs "Take back the last run" would take back. */
     fun songsOfLastRun(): Int = steps.ofLastRun().size
 
+    /** The number of the last run, 0 when there is none. */
+    fun lastRunId(): Long = steps.lastRun()
+
+    /** How many songs taking back run [run] would take back; null when it is no longer the last. */
+    fun songsOfRun(run: Long): Int? = steps.ofRun(run).size.takeIf { steps.lastRun() == run }
+
+    /**
+     * Takes back run [run] if it is still the last; null, and nothing touched, when a later run
+     * exists. Only the steps of [run] are taken, so a run that comes in after the check is never
+     * the one that goes back (a later step of the same song makes it [TakeBackResult.NOTHING]).
+     */
+    suspend fun takeBackRun(run: Long, songOf: (Uri) -> Song?): LastRunTakenBack? {
+        if (steps.lastRun() != run) return null
+        val after = mutableMapOf<Uri, FileStamp?>()
+        var not = 0
+        for (step in steps.ofRun(run)) {
+            val taken = songOf(step.uri)?.let { takeBack(it, onlyRun = run) }
+            if (taken?.result == TakeBackResult.TAKEN_BACK) after[step.uri] = taken.after else not++
+        }
+        return LastRunTakenBack(after.size, not, after)
+    }
+
     /** Takes back the newest step of [song]. */
-    suspend fun takeBack(song: Song): TakenBack {
+    suspend fun takeBack(song: Song, onlyRun: Long? = null): TakenBack {
         val step = steps.newest(song.uri) ?: return TakenBack(TakeBackResult.NOTHING)
+        // A newer step of another run came in after the run was chosen: it is not this run's.
+        if (onlyRun != null && step.run != onlyRun) return TakenBack(TakeBackResult.NOTHING)
         if (busy() || active.hasUri(song.uri)) return TakenBack(TakeBackResult.BUSY)
         // A write or undo of the song that did not end is settled before the song's checksum is
         // read: a fragment it left would read as changed outside and cost the steps. When it

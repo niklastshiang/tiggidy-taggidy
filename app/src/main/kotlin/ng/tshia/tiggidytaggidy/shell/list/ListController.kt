@@ -1,7 +1,9 @@
 package ng.tshia.tiggidytaggidy.shell.list
 
 import android.net.Uri
+import android.util.Log
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -20,10 +22,14 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
+import ng.tshia.tiggidytaggidy.shell.Answers
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.ScanResult
+import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllPlan
+import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllState
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersNote
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrites
+import ng.tshia.tiggidytaggidy.shell.owner.Started
 import ng.tshia.tiggidytaggidy.shell.settings.FoldStore
 import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
@@ -44,8 +50,10 @@ class ListSources(
     val storageShort: () -> Boolean = { false },
     /** How many songs the last run's undo would take back; 0 by default. */
     val lastRunSongs: () -> Int = { 0 },
-    /** Which of the songs may have a wrong name (SPEC-names 9); none by default. */
-    val wrongNames: (List<IndexedSong>) -> Set<Uri> = { emptySet() },
+    /** The number of the last run by the undo store; 0 when none. */
+    val lastRunId: () -> Long = { 0L },
+    /** What waits and what was declined, for every song at once; nothing by default. */
+    val answers: () -> Answers = { Answers.NONE },
     /** Whether the genre-and-mood models are not on the phone and nothing was decided. */
     val genreMoodOpen: () -> Boolean = { false },
 )
@@ -73,14 +81,42 @@ class ListController(
     recordRefusal: (SetupStep) -> Unit,
     private val runs: Flow<Unit> = RunSignal.ended,
     private val takeBackLastRun: suspend () -> LastRunResult = { LastRunResult(0, 0) },
+    /** How many songs taking back run n would take back; null: it is not the last run any more. */
+    private val songsOfRun: (Long) -> Int? = { null },
+    /** Takes back run n if it is still the last run; null, and nothing touched, if it is not. */
+    private val takeBackRun: suspend (Long) -> LastRunResult? = { null },
     /** The owner's last change in a song's view (SPEC-cover 13, SPEC-explicit 5). */
     private val ownersWrites: StateFlow<OwnersNote?> = OwnersWrites.last,
     /** Records the consent to the genre-and-mood models and starts their download. */
     private val acceptGenreMood: () -> Unit = {},
     /** Records "Not now" for the genre-and-mood models: the list does not offer them again. */
     private val declineGenreMood: () -> Unit = {},
+    /** "Accept all": the question, the start, Cancel, the run's state. */
+    private val acceptAll: AcceptAllDesk = AcceptAllDesk.NONE,
 ) {
     private val lastRun = MutableStateFlow<LastRunResult?>(null)
+
+    /** The plan the owner is asked about; the very one that is started when he confirms. */
+    @Volatile private var question: AcceptAllPlan? = null
+    private val acceptPart = MutableStateFlow(AcceptAllPart())
+
+    /** The run as the files say it, for the time before this process has seen one live. */
+    private val storedRun = MutableStateFlow<AcceptAllState?>(null)
+
+    /**
+     * Runs whose card the owner dismissed. A read of the files that began before the dismissal may
+     * still return that run; it is not shown again (a new run has a new number).
+     */
+    private val dismissedRuns = java.util.concurrent.ConcurrentHashMap.newKeySet<Long>()
+
+    /** Reads the stored run on [io] and keeps it unless its card was dismissed. */
+    private suspend fun readStored() {
+        val read = withContext(io) { guarded { acceptAll.stored() } }
+        storedRun.value = read?.takeIf { it.run !in dismissedRuns }
+    }
+
+    /** The run as the list shows it now: the live one, else what the files said. */
+    private fun currentRun(): AcceptAllState? = acceptAll.live.value ?: storedRun.value
 
     /** "Take back the last run" was confirmed: carries it out, then builds again. */
     fun takeBackLastRun() {
@@ -91,7 +127,7 @@ class ListController(
     }
 
     private val onlyMissing = MutableStateFlow(false)
-    private val onlyWrongNames = MutableStateFlow(false)
+    private val onlySuggestions = MutableStateFlow(false)
     /** The next build is the first since the list came to the front, as the very first one is. */
     private val front = AtomicBoolean(true)
     private val requests = Channel<Unit>(Channel.CONFLATED)
@@ -101,7 +137,18 @@ class ListController(
 
     /** The list to draw; null until the first build is done. */
     val state: StateFlow<ListState?> =
-        combine(built, aligning) { state, now -> state?.copy(progress = now?.toCard()) }
+        combine(built, aligning, acceptAll.live, storedRun, acceptPart) {
+                state,
+                now,
+                live,
+                stored,
+                part ->
+                val run = live ?: stored
+                state?.copy(
+                    progress = now?.toCard(),
+                    accept = part.copy(run = run, cancelling = part.cancelling && run?.end == null),
+                )
+            }
             .stateIn(scope, SharingStarted.Eagerly, null)
 
     init {
@@ -119,6 +166,9 @@ class ListController(
         // A finished run: a plain rebuild, no scan; the run's row listener refreshed the index.
         scope.launch { runs.collect { reload() } }
         scope.launch { ownersWrites.drop(1).collect { reload() } }
+        // A run of "Accept all" that the files know (a process that began anew, a run that ended
+        // while the app was closed) is seen from the first build on.
+        scope.launch { readStored() }
     }
 
     /** The list's search; it works on the [state] there is and reads nothing. */
@@ -135,9 +185,139 @@ class ListController(
         reload()
     }
 
-    /** The line of the songs that may have a wrong name was pressed, or its filter closed. */
-    fun toggleNames() {
-        onlyWrongNames.update { !it }
+    /**
+     * "Accept all" was pressed: the question is asked with the true numbers of this moment (one
+     * query on [io], not the list's). With nothing to write there is no question, only a note.
+     */
+    fun askAcceptAll() {
+        scope.launch {
+            val asked = withContext(io) { guarded { acceptAll.ask() } }
+            question = asked?.takeIf { it.songs.isNotEmpty() }
+            acceptPart.update {
+                when {
+                    asked == null -> it.copy(question = null, note = AcceptAllNote.COULD_NOT_ASK)
+                    asked.songs.isEmpty() ->
+                        it.copy(question = null, note = AcceptAllNote.NOTHING_TO_WRITE)
+                    else -> it.copy(question = asked.numbers, note = null)
+                }
+            }
+        }
+    }
+
+    /**
+     * "Accept all" was confirmed: the plan the owner was shown begins as a run, on [io] (the start
+     * asks WorkManager and blocks). Every answer of the start is shown; a run that began shows its
+     * card at once, from its own files.
+     */
+    fun confirmAcceptAll() {
+        val plan = question ?: return
+        question = null
+        acceptPart.update { it.copy(question = null) }
+        scope.launch {
+            val started = withContext(io) { guarded { acceptAll.start(plan) } ?: Started.Failed }
+            if (started is Started.Run) readStored()
+            acceptPart.update { it.copy(note = started.note(), cancelling = false) }
+            reload()
+        }
+    }
+
+    /** The question was answered "Cancel": nothing is started. */
+    fun dismissQuestion() {
+        question = null
+        acceptPart.update { it.copy(question = null) }
+    }
+
+    /**
+     * "Cancel" on the card of a run: it stops between two songs, so the card says so until the run
+     * has ended.
+     */
+    fun cancelAcceptAll() {
+        // Without a run at work there is nothing to stop, and nothing to say is under way.
+        if (currentRun()?.end != null || currentRun() == null) return
+        acceptPart.update { it.copy(cancelling = true) }
+        scope.launch { withContext(io) { guarded { acceptAll.cancel() } } }
+    }
+
+    /** "Take back the last run" on the end card of a run: asks about that run, if it can be. */
+    fun askTakeBackRun() {
+        val run = currentRun()?.takeIf { it.end != null && it.written > 0 } ?: return
+        scope.launch {
+            val songs = withContext(io) { guarded { songsOfRun(run.run) } }
+            acceptPart.update {
+                if (songs == null || songs == 0) {
+                    it.copy(takeBack = null, note = AcceptAllNote.RUN_NOT_LAST)
+                } else {
+                    it.copy(takeBack = TakeBackAsk(run.run, songs), note = null)
+                }
+            }
+        }
+    }
+
+    /**
+     * The question of [askTakeBackRun] was confirmed. The run is checked again now: if another run
+     * came in meanwhile, or the number of songs is not the one the dialog named, nothing is taken
+     * back and the owner is told.
+     */
+    fun confirmTakeBackRun() {
+        val asked = acceptPart.value.takeBack ?: return
+        acceptPart.update { it.copy(takeBack = null) }
+        scope.launch {
+            val result =
+                withContext(io) {
+                    try {
+                        if (songsOfRun(asked.run) != asked.songs) null else takeBackRun(asked.run)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w("TiggidyList", "take back a run: $e", e)
+                        null
+                    }
+                }
+            if (result == null) {
+                acceptPart.update { it.copy(note = AcceptAllNote.RUN_NOT_LAST) }
+            } else {
+                lastRun.value = result
+            }
+            reload()
+        }
+    }
+
+    /** The question of [askTakeBackRun] was answered "Cancel". */
+    fun dismissTakeBackRun() {
+        acceptPart.update { it.copy(takeBack = null) }
+    }
+
+    /** The owner has read how the run ended: its record goes and the card with it. */
+    fun dismissAcceptAll() {
+        currentRun()?.let { dismissedRuns += it.run }
+        scope.launch {
+            withContext(io) { guarded { acceptAll.dismiss() } }
+            storedRun.value = null
+            acceptPart.update { it.copy(note = null, cancelling = false) }
+            reload()
+        }
+    }
+
+    /** What [work] gives, or null when it threw (told in the log; a cancel passes). */
+    private fun <T> guarded(work: () -> T): T? =
+        try {
+            work()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("TiggidyList", "accept all: $e", e)
+            null
+        }
+
+    /** The chip "With suggestions" was pressed. */
+    fun toggleSuggestions() {
+        onlySuggestions.update { !it }
+        reload()
+    }
+
+    /** "Look through" on the card: the filter "With suggestions" is on. */
+    fun lookThrough() {
+        onlySuggestions.value = true
         reload()
     }
 
@@ -176,6 +356,7 @@ class ListController(
             }
             reload()
         }
+        scope.launch { readStored() }
     }
 
     /** "Download" in the notice about the genre-and-mood models. */
@@ -241,16 +422,17 @@ class ListController(
                     toCheck = sources.toCheck(),
                     storageShort = sources.storageShort(),
                     lastRunSongs = sources.lastRunSongs(),
+                    lastRunId = sources.lastRunId(),
                     lastRunResult = lastRun.value,
                     cameToFront = front.getAndSet(false),
                     order = fold.order,
-                    wrongNames = sources.wrongNames(songs),
-                    onlyWrongNames = onlyWrongNames.value,
+                    answers = sources.answers(),
+                    onlySuggestions = onlySuggestions.value,
                     genreMoodOpen = sources.genreMoodOpen(),
                 ),
             )
-        // The last such song was settled: the filter is closed, and stays closed.
-        if (state.wrongNamed == null) onlyWrongNames.value = false
+        // The last suggestion went: the filter is closed, and stays closed.
+        if (state.suggestionSongs == 0) onlySuggestions.value = false
         return state.copy(ownersNote = ownersWrites.value)
     }
 }

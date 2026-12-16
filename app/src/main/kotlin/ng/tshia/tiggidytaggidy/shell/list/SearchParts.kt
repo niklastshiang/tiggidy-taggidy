@@ -143,12 +143,13 @@ internal fun SearchHits(
     hits: List<SongRow>,
     order: ListOrder,
     onlyMissing: Boolean,
+    onlySuggestions: Boolean,
     thumbnails: ThumbnailLoader,
     onOpenSong: (Uri) -> Unit,
     onMarks: (SongRow) -> Unit,
 ) {
     if (hits.isEmpty()) {
-        NoHit(typed, onlyMissing)
+        NoHit(typed, onlyMissing, onlySuggestions)
         return
     }
     Column(Modifier.fillMaxSize()) {
@@ -184,7 +185,7 @@ internal fun SearchHits(
 }
 
 @Composable
-private fun NoHit(typed: String, onlyMissing: Boolean) {
+private fun NoHit(typed: String, onlyMissing: Boolean, onlySuggestions: Boolean) {
     val colors = MaterialTheme.colorScheme
     Column(
         Modifier.fillMaxSize()
@@ -222,6 +223,18 @@ private fun NoHit(typed: String, onlyMissing: Boolean) {
                 stringResource(
                     R.string.search_none_filter,
                     stringResource(R.string.list_filter_short),
+                ),
+                color = colors.onSurfaceVariant,
+                fontSize = 16.sp,
+                lineHeight = 23.sp,
+                textAlign = TextAlign.Center,
+            )
+        }
+        if (onlySuggestions) {
+            Text(
+                stringResource(
+                    R.string.search_none_suggestions,
+                    stringResource(R.string.list_suggestions_short),
                 ),
                 color = colors.onSurfaceVariant,
                 fontSize = 16.sp,

@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.storageShort
@@ -22,11 +23,17 @@ import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
 import ng.tshia.tiggidytaggidy.pipeline.undoFollow
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
-import ng.tshia.tiggidytaggidy.shell.WrongNames
+import ng.tshia.tiggidytaggidy.shell.Answers
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
 import ng.tshia.tiggidytaggidy.shell.index.thumbnailFolder
+import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllProgress
 import ng.tshia.tiggidytaggidy.shell.owner.acceptAllAtWork
+import ng.tshia.tiggidytaggidy.shell.owner.acceptAllState
+import ng.tshia.tiggidytaggidy.shell.owner.acceptAllStore
+import ng.tshia.tiggidytaggidy.shell.owner.askAcceptAll
+import ng.tshia.tiggidytaggidy.shell.owner.cancelAcceptAll
+import ng.tshia.tiggidytaggidy.shell.owner.startAcceptAll
 import ng.tshia.tiggidytaggidy.shell.settings.foldStore
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.shell.settings.snapshot
@@ -60,7 +67,14 @@ fun listController(
         }
     val genreMood = genreMoodStore(app)
     val indexer = songIndexer(app)
-    val lastRun = LastRunUndo(taker::takeBackLastRun, queue::all, memory) { indexer.update(it) }
+    val lastRun =
+        LastRunUndo(
+            taker::takeBackLastRun,
+            queue::all,
+            memory,
+            { indexer.update(it) },
+            taker::takeBackRun,
+        )
     return ListController(
         scope = scope,
         io = io,
@@ -73,7 +87,11 @@ fun listController(
                 toCheck = { memory.checks(settings.workOnExisting).size },
                 storageShort = short::isShort,
                 lastRunSongs = taker::songsOfLastRun,
-                wrongNames = WrongNames(suggestionStore(app, database)::waitingInTheIndex)::of,
+                lastRunId = taker::lastRunId,
+                answers = {
+                    val suggestions = suggestionStore(app, database)
+                    Answers(suggestions.waitingKinds(), Declined(database).all())
+                },
                 genreMoodOpen = genreMood::offerOpen,
             ),
         builder =
@@ -90,8 +108,31 @@ fun listController(
         synchroniseNow = ManualSync.of(app, memory)::start,
         recordRefusal = setup::recordRefusal,
         takeBackLastRun = lastRun::takeBack,
+        songsOfRun = taker::songsOfRun,
+        takeBackRun = lastRun::takeBackRun,
         acceptGenreMood = { consentToModels(app, ModelGroup.GENRE_MOOD) },
         declineGenreMood = genreMood::decide,
+        acceptAll = realAcceptAllDesk(app),
+    )
+}
+
+/** "Accept all" on the real suggestions, files and WorkManager (library-32). */
+fun realAcceptAllDesk(app: Context): AcceptAllDesk {
+    val progress = AcceptAllProgress.SHARED
+    return AcceptAllDesk(
+        ask = { askAcceptAll(app) },
+        start = { plan ->
+            // What a run that ended left in this process is not the new one's state.
+            if (progress.now.value?.end != null) progress.set(null)
+            startAcceptAll(app, plan)
+        },
+        cancel = { cancelAcceptAll(app) },
+        dismiss = {
+            acceptAllStore(app).forget()
+            if (progress.now.value?.end != null) progress.set(null)
+        },
+        live = progress.now,
+        stored = { acceptAllState(app) },
     )
 }
 

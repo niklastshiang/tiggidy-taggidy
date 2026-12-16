@@ -29,10 +29,15 @@ data class Mark(val item: BarItem, val state: MarkState)
  * A song against the chosen bar: one [Mark] per chosen item in the bar's order, and whether the
  * song [meets] the bar. Dropped items are not in it.
  */
-data class BarView(val marks: List<Mark>, val meets: Boolean) {
+data class BarView(
+    val marks: List<Mark>,
+    val meets: Boolean,
+    /** Items the file misses that the owner said no to: drawn, but no gap (SPEC-suggestions 9). */
+    val settled: Set<BarItem> = emptySet(),
+) {
     /** The items that are missing, in the bar's order. */
     val gaps: List<BarItem>
-        get() = marks.filter { it.state != MarkState.MET }.map { it.item }
+        get() = marks.filter { it.state != MarkState.MET && it.item !in settled }.map { it.item }
 
     /** The state of [item], or null when the item is not on the bar. */
     fun stateOf(item: BarItem): MarkState? = marks.firstOrNull { it.item == item }?.state

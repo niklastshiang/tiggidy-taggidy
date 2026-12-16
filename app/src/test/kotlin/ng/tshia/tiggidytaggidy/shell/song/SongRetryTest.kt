@@ -38,6 +38,7 @@ import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import ng.tshia.tiggidytaggidy.shell.songsWithSuggestions
 import ng.tshia.tiggidytaggidy.tempo.Heard
 import ng.tshia.tiggidytaggidy.tempo.TempoMemory
 import ng.tshia.tiggidytaggidy.tempo.TempoRecalled
@@ -265,13 +266,12 @@ class SongRetryTest {
                 index.all()
             }
         differs.sync(song.uri)
-        val wrong = ng.tshia.tiggidytaggidy.shell.WrongNames(suggestions::waitingInTheIndex)
-        assertEquals(setOf(song.uri), wrong.of(index.all()))
+        assertEquals(setOf(song.uri), songsWithSuggestions(index.all(), suggestions))
         retry.retry(song)
         // The row went with Retry, the memory too: the line is gone at once, and a sync keeps it
         // so.
-        assertEquals(emptySet<Uri>(), wrong.of(index.all()))
+        assertEquals(emptySet<Uri>(), songsWithSuggestions(index.all(), suggestions))
         assertFalse(differs.sync(song.uri))
-        assertEquals(emptySet<Uri>(), wrong.of(index.all()))
+        assertEquals(emptySet<Uri>(), songsWithSuggestions(index.all(), suggestions))
     }
 }

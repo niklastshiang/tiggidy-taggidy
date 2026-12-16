@@ -64,7 +64,7 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
 
 ### Phase 4: the screens (8, 10, 14 to 18)
 - [x] app-shell-74 (2026-12-16; not seen on the phone yet): the card in the song view, in place of the names card. Size: L
-- [ ] app-shell-75: the list: rows, card, filter, "Accept all" with its question. Size: M
+- [x] app-shell-75 (2026-12-16; not yet seen on the phone): the list: rows, card, filter, "Accept all" with its question. Size: M
 - [ ] app-shell-76: the setup step and the choice in the settings, with the question when switching back. Size: M
 - [ ] app-shell-77: the notification. Size: S
 

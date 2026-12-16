@@ -301,6 +301,15 @@ class UndoSteps(
         return all().groupBy { it.uri }.values.map { it.last() }.filter { it.run == last }
     }
 
+    /**
+     * The newest step of every song that has a step of run [run], and only those (SPEC-undo, 5).
+     */
+    fun ofRun(run: Long): List<UndoStep> =
+        all().groupBy { it.uri }.values.map { it.last() }.filter { it.run == run }
+
+    /** The number of the last run: the highest a step ever carried; 0 when there is none. */
+    fun lastRun(): Long = counter(LAST_RUN)
+
     /** The value of the counter [name], 0 when it was never set. */
     fun counter(name: String): Long =
         db.readableDatabase

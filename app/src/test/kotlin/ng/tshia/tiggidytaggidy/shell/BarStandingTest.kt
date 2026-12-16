@@ -46,7 +46,7 @@ class BarStandingTest {
     private val declined = Declined(db)
     private val index = SongIndex(db)
     private val settled by lazy { SettledItems(suggestions, declined, index::get) }
-    private val standings by lazy { BarStandings(suggestions, settled) }
+    private val standings by lazy { BarStandings(suggestions, declined) }
     private val stamp = TestRows.stamp
 
     @After fun tearDown() = db.close()
@@ -193,10 +193,17 @@ class BarStandingTest {
     }
 
     @Test
-    fun aNoWithNoRowOfTheIndexForTheStampStillHoldsAsTheViewMayBeBehind() {
+    fun aNoHoldsAgainstTheRowTheViewIsDrawnFromAndNotAgainstAnotherRowOfTheIndex() {
+        // One rule for the single song and the list: the row that is passed is the file as the
+        // list knows it, so a no given when the file said something else does not hold for it.
         declined.decline(TestRows.uri(1), SuggestionItem.ALBUM, "x", "whatever")
         val (row, view) = song(1, setOf(BarItem.ALBUM))
         val behind = row.copy(stamp = FileStamp(5, 5, 5))
+        assertEquals(
+            Standing.MISSING,
+            standings.of(behind, view).items.first { it.item == BarItem.ALBUM }.standing,
+        )
+        declined.decline(TestRows.uri(1), SuggestionItem.ALBUM, "x", "")
         assertEquals(
             Standing.DECLINED,
             standings.of(behind, view).items.first { it.item == BarItem.ALBUM }.standing,

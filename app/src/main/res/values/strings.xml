@@ -414,13 +414,6 @@
     <string name="owners_change_bpm">BPM changed</string>
     <string name="bpm_change_not">%1$s: the BPM could not be written: %2$s</string>
     <string name="owners_change_name">name changed</string>
-    <plurals name="list_wrong_names">
-        <item quantity="one">%1$d song may have a wrong name</item>
-        <item quantity="other">%1$d songs may have a wrong name</item>
-    </plurals>
-    <string name="list_wrong_names_title">May have a wrong name</string>
-    <string name="list_wrong_names_text">Open a song to use the other name or keep its own.</string>
-    <string name="list_wrong_names_close">Close the filter</string>
     <string name="name_change_not">%1$s: the name could not be written: %2$s</string>
     <string name="song_tempo_half">Half: %1$d</string>
     <string name="song_tempo_double">Double: %1$d</string>
@@ -741,4 +734,116 @@
         <item quantity="one">%1$d point waits for your answer</item>
         <item quantity="other">%1$d points wait for your answer</item>
     </plurals>
+    <!-- The list and "Accept all" (SPEC-suggestions 10, 14, 15; app-shell-75; drawings release7/list-*.html, accept-all.html) -->
+    <plurals name="row_suggestions">
+        <item quantity="one">%1$d suggestion</item>
+        <item quantity="other">%1$d suggestions</item>
+    </plurals>
+    <string name="list_suggestions_short">With suggestions</string>
+    <string name="list_suggestions_filter">Only songs with suggestions</string>
+    <string name="search_none_suggestions">“%1$s” is on, so songs without suggestions are not searched.</string>
+    <plurals name="list_sugg_title">
+        <item quantity="one">%1$d song has suggestions</item>
+        <item quantity="other">%1$d songs have suggestions</item>
+    </plurals>
+    <string name="list_sugg_text">The app has prepared everything and has not written anything into your files yet.</string>
+    <string name="list_sugg_look">Look through</string>
+    <string name="list_sugg_accept_all">Accept all</string>
+    <string name="list_accept_title">Accept all suggestions?</string>
+    <plurals name="list_accept_songs">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <string name="list_accept_write">The app writes into %1$s what is ticked: it fills gaps and repairs mistakes.</string>
+    <plurals name="list_accept_differs">
+        <item quantity="one">For %1$d more song it would change something that is already there; you look at that one yourself.</item>
+        <item quantity="other">For %1$d more songs it would change something that is already there; you look at those yourself.</item>
+    </plurals>
+    <string name="list_accept_undo">“%1$s” brings everything back at once.</string>
+    <string name="list_accept_confirm">Accept all</string>
+    <string name="list_accept_label">Accepting suggestions</string>
+    <string name="list_accept_progress_title">Accepting suggestions · song %1$d of %2$d</string>
+    <string name="list_accept_idle">Getting ready…</string>
+    <string name="list_accept_cancelling">The app finishes the song it is writing, then it stops. That can take a moment.</string>
+    <string name="list_accept_dismiss">OK</string>
+    <string name="list_accept_end_done">Suggestions accepted</string>
+    <string name="list_accept_end_done_none">Nothing was written</string>
+    <string name="list_accept_end_cancelled">Stopped</string>
+    <string name="list_accept_end_no_write_access">The app may not change your music</string>
+    <string name="list_accept_end_no_room">Not enough room</string>
+    <string name="list_accept_end_battery_low">Stopped: the battery is low</string>
+    <string name="list_accept_end_unreadable">The run could not go on</string>
+    <string name="list_accept_end_interrupted">The run was cut off too often</string>
+    <string name="list_accept_why_done">Every song of the run has been dealt with.</string>
+    <string name="list_accept_why_cancelled">You stopped it. What was written stays; the other songs still wait.</string>
+    <string name="list_accept_why_no_write_access">The app is not allowed to change your music files (any more), so it stopped. What was written stays; the other songs still wait.</string>
+    <string name="list_accept_why_no_room">There is no room left on the phone for the safety copies, so it stopped. What was written stays; the other songs still wait.</string>
+    <string name="list_accept_why_battery_low">The phone is not charging and the battery is low, so it stopped. What was written stays; the other songs still wait.</string>
+    <string name="list_accept_why_unreadable">The app could not read its own plan for this run, so it stopped. What was written stays and can be taken back; the other songs still wait.</string>
+    <string name="list_accept_why_interrupted">The run was cut off again and again without getting further, so it stopped. What was written stays; the other songs still wait.</string>
+    <plurals name="list_accept_not_written">
+        <item quantity="one">%1$d song was not written:</item>
+        <item quantity="other">%1$d songs were not written:</item>
+    </plurals>
+    <plurals name="list_accept_not_reached">
+        <item quantity="one">%1$d song was not reached; its suggestions still wait.</item>
+        <item quantity="other">%1$d songs were not reached; their suggestions still wait.</item>
+    </plurals>
+    <plurals name="list_accept_song_written">
+        <item quantity="one">%1$d song was written.</item>
+        <item quantity="other">%1$d songs were written.</item>
+    </plurals>
+    <plurals name="list_accept_song_lrc_only">
+        <item quantity="one">%1$d song got only its lyrics, as an .lrc file next to it.</item>
+        <item quantity="other">%1$d songs got only their lyrics, as .lrc files next to them.</item>
+    </plurals>
+    <plurals name="list_accept_song_nothing_waiting">
+        <item quantity="one">%1$d song had nothing left to write: it was answered meanwhile.</item>
+        <item quantity="other">%1$d songs had nothing left to write: they were answered meanwhile.</item>
+    </plurals>
+    <plurals name="list_accept_song_card_changed">
+        <item quantity="one">%1$d song got other suggestions after the question; they wait for your answer.</item>
+        <item quantity="other">%1$d songs got other suggestions after the question; they wait for your answer.</item>
+    </plurals>
+    <plurals name="list_accept_song_file_changed">
+        <item quantity="one">%1$d song was changed by another app or by you; its suggestions are gone and the app counts it as new.</item>
+        <item quantity="other">%1$d songs were changed by another app or by you; their suggestions are gone and the app counts them as new.</item>
+    </plurals>
+    <plurals name="list_accept_song_gone">
+        <item quantity="one">%1$d song is gone or cannot be opened.</item>
+        <item quantity="other">%1$d songs are gone or cannot be opened.</item>
+    </plurals>
+    <plurals name="list_accept_song_refused">
+        <item quantity="one">%1$d song: Android did not allow the change; its suggestions wait.</item>
+        <item quantity="other">%1$d songs: Android did not allow the change; their suggestions wait.</item>
+    </plurals>
+    <plurals name="list_accept_song_busy">
+        <item quantity="one">%1$d song was in use by the app all the time; its suggestions wait.</item>
+        <item quantity="other">%1$d songs were in use by the app all the time; their suggestions wait.</item>
+    </plurals>
+    <plurals name="list_accept_song_behind">
+        <item quantity="one">%1$d song: the phone had not yet noticed the last change of the file, so the app left it alone; its suggestions wait.</item>
+        <item quantity="other">%1$d songs: the phone had not yet noticed the last change of the files, so the app left them alone; their suggestions wait.</item>
+    </plurals>
+    <plurals name="list_accept_song_no_room">
+        <item quantity="one">%1$d song: no room for the safety copy; its suggestions wait.</item>
+        <item quantity="other">%1$d songs: no room for the safety copy; their suggestions wait.</item>
+    </plurals>
+    <plurals name="list_accept_song_failed">
+        <item quantity="one">%1$d song could not be written; the file is as it was and its suggestions wait.</item>
+        <item quantity="other">%1$d songs could not be written; the files are as they were and their suggestions wait.</item>
+    </plurals>
+    <plurals name="list_accept_song_unclear">
+        <item quantity="one">%1$d song ended with an error and the app cannot tell what the file holds; it checks at its next start.</item>
+        <item quantity="other">%1$d songs ended with an error and the app cannot tell what the files hold; it checks at its next start.</item>
+    </plurals>
+    <plurals name="list_accept_song_unsupported">
+        <item quantity="one">%1$d song is a kind of file the app cannot write; its suggestions wait.</item>
+        <item quantity="other">%1$d songs are a kind of file the app cannot write; their suggestions wait.</item>
+    </plurals>
+    <string name="list_accept_note_already_running">A run is already at work; the card shows how far it is.</string>
+    <string name="list_accept_note_nothing_to_write">Nothing that the app could write waits any more. Nothing was started.</string>
+    <string name="list_accept_note_could_not_start">The run could not be started. Nothing was written.</string>
+    <string name="list_accept_note_run_not_last">This run is not the newest one any more, so nothing was taken back.</string>
+    <string name="list_accept_note_could_not_ask">The app could not read what waits. Nothing was started.</string>
 </resources>
