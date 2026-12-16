@@ -29,6 +29,7 @@ import ng.tshia.tiggidytaggidy.library.SafetyCopies
 import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.library.WriteGuard
 import ng.tshia.tiggidytaggidy.library.WriteMode
@@ -36,11 +37,13 @@ import ng.tshia.tiggidytaggidy.library.inspectWithCore
 import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
 import ng.tshia.tiggidytaggidy.lyrics.LookupResult
 import ng.tshia.tiggidytaggidy.minimalFlacBytes
+import ng.tshia.tiggidytaggidy.minimalM4aBytes
+import ng.tshia.tiggidytaggidy.minimalOggVorbisBytes
+import ng.tshia.tiggidytaggidy.minimalOpusBytes
 import ng.tshia.tiggidytaggidy.silentMp3Bytes
 import ng.tshia.tiggidytaggidy.sineFlacBytes
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -51,13 +54,15 @@ import org.robolectric.RuntimeEnvironment
 
 /**
  * The main test of SPEC-suggestions ("Testing Strategy"): in the manual mode every path of the app
- * that writes by itself, over built files of the formats the test fixtures can make (MP3, FLAC,
- * FLAC with comments, a FLAC with audio) and an `.lrc` the app owns, leaves the SHA-256 of every
- * file as it was and puts no new file beside them. The paths: the job (lyrics, the cleaning of
- * names, the extras' tags, cover, tempo, genre and mood), the service (alignment, the genre heard,
- * the check of LRCLIB's lyrics) and the repair at start. The same run in the automatic mode must
- * change the files, which is what shows that the test sees a write; with the gate left open the
- * manual run changes them too and this test is red.
+ * that writes by itself, over built files of MP3, FLAC (bare, with comments, with audio), M4A, Ogg
+ * Vorbis and Opus and an `.lrc` the app owns, leaves the SHA-256, length and time of change of
+ * every file as it was, puts no new file beside them, asks for no write access and opens nothing
+ * for writing. Each format meets each path: the job (lyrics, the cleaning of names, the extras'
+ * tags, cover, tempo, genre and mood), the service (alignment, the genre heard, the check of
+ * LRCLIB's lyrics) and the repair at start. For every song the suggestions are asserted, so that
+ * "nothing changed" does not mean "nothing to do". The same run in the automatic mode must change
+ * the file of every song (the check's song: its `.lrc` or the file), which is what shows that the
+ * test sees a write: with the gate left open the manual run changes them too and this test is red.
  */
 @RunWith(RobolectricTestRunner::class)
 class ManualModeWritesNothingTest {
@@ -93,8 +98,31 @@ class ManualModeWritesNothingTest {
             Triple(4, "flac-waits-for-alignment.flac", sineFlacBytes(3)),
             Triple(5, "mp3-lyrics-to-check.mp3", silentMp3Bytes()),
             Triple(6, "flac-genre-to-hear.flac", sineFlacBytes(3)),
+            // M4A, Ogg Vorbis and Opus: one song for each place of the app that writes by itself.
+            Triple(7, "m4a-lyrics-and-tags.m4a", minimalM4aBytes()),
+            Triple(8, "ogg-lyrics-and-tags.ogg", minimalOggVorbisBytes()),
+            Triple(9, "opus-lyrics-and-tags.opus", minimalOpusBytes()),
+            Triple(10, "m4a-waits-for-alignment.m4a", minimalM4aBytes()),
+            Triple(11, "ogg-waits-for-alignment.ogg", minimalOggVorbisBytes()),
+            Triple(12, "opus-waits-for-alignment.opus", minimalOpusBytes()),
+            Triple(13, "m4a-lyrics-to-check.m4a", minimalM4aBytes()),
+            Triple(14, "ogg-lyrics-to-check.ogg", minimalOggVorbisBytes()),
+            Triple(15, "opus-lyrics-to-check.opus", minimalOpusBytes()),
+            Triple(16, "m4a-genre-to-hear.m4a", minimalM4aBytes()),
+            Triple(17, "ogg-genre-to-hear.ogg", minimalOggVorbisBytes()),
+            Triple(18, "opus-genre-to-hear.opus", minimalOpusBytes()),
         )
     private val lrcName = "mp3-lyrics-and-tags.lrc"
+
+    /** The songs of each place: the job, the alignment, the check of LRCLIB's text, the hearing. */
+    private val jobIds = listOf(1, 2, 3, 7, 8, 9)
+    private val alignIds = listOf(4, 10, 11, 12)
+    private val checkIds = listOf(5, 13, 14, 15)
+    private val hearIds = listOf(6, 16, 17, 18)
+
+    /** How often the app asked for write access or opened a file for writing. */
+    private var writeAccessAsked = 0
+    private var openedForWriting = 0
 
     private fun uri(id: Int): Uri = Uri.parse("content://media/external/audio/media/$id")
 
@@ -116,10 +144,14 @@ class ManualModeWritesNothingTest {
         override fun openRead(uri: Uri): ParcelFileDescriptor =
             ParcelFileDescriptor.open(file(uri), ParcelFileDescriptor.MODE_READ_ONLY)
 
-        override fun requestWriteAccess(uris: List<Uri>) = Unit
+        override fun requestWriteAccess(uris: List<Uri>) {
+            writeAccessAsked++
+        }
 
-        override fun openWrite(uri: Uri): ParcelFileDescriptor? =
-            ParcelFileDescriptor.open(file(uri), ParcelFileDescriptor.MODE_READ_WRITE)
+        override fun openWrite(uri: Uri): ParcelFileDescriptor? {
+            openedForWriting++
+            return ParcelFileDescriptor.open(file(uri), ParcelFileDescriptor.MODE_READ_WRITE)
+        }
 
         override fun findLrc(placement: LrcPlacement): LrcFile? =
             File(music, placement.displayName)
@@ -153,10 +185,11 @@ class ManualModeWritesNothingTest {
     }
     private val inner by lazy { MediaLibrary(files, { _, _ -> }, guard, settle = {}, pause = {}) }
 
+    /** The checksum of the bytes, and the stamp (length and time of the last change) with it. */
     private fun sha(file: File) =
         MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") {
             "%02x".format(it)
-        }
+        } + " ${file.length()} ${file.lastModified()}"
 
     /** Every file under the music folder with its checksum, and the folder's own files. */
     private fun snapshot(): Map<String, String> =
@@ -210,17 +243,16 @@ class ManualModeWritesNothingTest {
             )
         runBlocking {
             // The job: lyrics and tags and cover and tempo and genre, the cleaning of names.
-            for (id in 1..3) pipeline.process(song(id))
+            for (id in jobIds) pipeline.process(song(id))
         }
         // The service: song 4 waits for its alignment, song 5 for its check, song 6 to be heard.
-        val stamp4 = files.stamp(uri(4))!!
-        val stamp5 = files.stamp(uri(5))!!
-        val stamp6 = files.stamp(uri(6))!!
-        memory.remember(uri(4), stamp4, Memory.Waiting("one\ntwo"))
-        memory.rememberCheck(uri(5), stamp5, lines)
+        for (id in alignIds) {
+            memory.remember(uri(id), files.stamp(uri(id))!!, Memory.Waiting("one\ntwo"))
+        }
+        for (id in checkIds) memory.rememberCheck(uri(id), files.stamp(uri(id))!!, lines)
         val hearing =
             GenreHearing(
-                { listOf(SongToHear(song(6), stamp6, Origin.NEW)) },
+                { hearIds.map { SongToHear(song(it), files.stamp(uri(it))!!, Origin.NEW) } },
                 { true },
                 GenreMoodMemory(db),
                 { "model" },
@@ -262,6 +294,24 @@ class ManualModeWritesNothingTest {
         }
     }
 
+    /**
+     * What each place found for each song: the job everything it was given, the service one item.
+     */
+    private val expectedFound: Map<Int, Set<SuggestionItem>> = built.associate { (id, _, _) ->
+        id to
+            when (id) {
+                in jobIds -> SuggestionItem.entries.toSet()
+                in alignIds,
+                in checkIds -> setOf(SuggestionItem.LYRICS)
+                else -> setOf(SuggestionItem.GENRE)
+            }
+    }
+
+    private fun foundFor(suggestions: Suggestions): Map<Int, Set<SuggestionItem>> =
+        built.associate { (id, _, _) ->
+            id to suggestions.of(uri(id), files.stamp(uri(id))!!).map { it.item }.toSet()
+        }
+
     @Test
     fun inTheManualModeNoByteOfAnySongOrLrcChangesAndNoFileIsAdded() {
         setUp()
@@ -269,23 +319,27 @@ class ManualModeWritesNothingTest {
         val suggestions = Suggestions(db, File(folder.root, "suggestions"))
         runEverything(WriteMode.MANUAL, suggestions)
         assertEquals(before, snapshot())
-        // Work was done and kept: every song that had something to say has its suggestions.
-        for (id in listOf(1, 2, 3, 4, 5, 6)) {
-            val stamp = files.stamp(uri(id))!!
-            assertTrue("song $id has suggestions", suggestions.of(uri(id), stamp).isNotEmpty())
-        }
+        assertEquals("write access asked", 0, writeAccessAsked)
+        assertEquals("files opened for writing", 0, openedForWriting)
+        // Work was done and kept, so that "nothing changed" is not just "nothing to do".
+        assertEquals(expectedFound, foundFor(suggestions))
     }
 
     @Test
-    fun theSameRunInTheAutomaticModeDoesChangeTheFilesSoTheTestSeesAWrite() {
+    fun theSameRunInTheAutomaticModeDoesChangeEveryFileSoTheTestSeesAWrite() {
         setUp()
         val before = snapshot()
         runEverything(WriteMode.AUTOMATIC, Suggestions(db, File(folder.root, "suggestions")))
         val after = snapshot()
-        val changed = before.filter { (name, sha) -> after[name] != sha }.keys
-        assertNotEquals(emptySet<String>(), changed)
-        for ((id, name, _) in built.filter { it.first in 1..4 || it.first == 6 }) {
-            assertTrue("$name changed", "Music/$name" in changed)
+        val changed = after.filter { (name, sha) -> before[name] != sha }.keys
+        for ((id, name, _) in built) {
+            val stem = name.substringBeforeLast('.')
+            assertTrue(
+                "$name: neither the file nor an .lrc beside it changed",
+                "Music/$name" in changed || "Music/$stem.lrc" in changed,
+            )
+            if (id !in checkIds) assertTrue("$name changed", "Music/$name" in changed)
         }
+        assertTrue("some file was opened for writing", openedForWriting > 0)
     }
 }

@@ -166,9 +166,12 @@ was taken: never write without consent, never lose the owner's no.
   (`written` is for a write); the service's aligned text is done with (`Memory.New`) and the check is over; a heard genre
   stays "found", not "written". That none of this makes the songs due again, and that a later run does not look up, align or
   measure the same again, is pipeline-27.
-- **Formats of the main test.** The test (`ManualModeWritesNothingTest`) is over MP3, FLAC, a FLAC with comments and a FLAC
-  with audio, which the Kotlin fixtures can build, with an `.lrc` the app owns; M4A, Ogg and Opus fixtures exist only in the
-  Rust tests (`core/tests/support`), and the gate does not look at the format, so they were not added on the Kotlin side.
+- **Formats of the main test.** The test (`ManualModeWritesNothingTest`) is over MP3, FLAC, a FLAC with comments, a FLAC
+  with audio, M4A, Ogg Vorbis and Opus (`OggAndMp4Files.kt` builds the last three as `core/tests/support` does), with an
+  `.lrc` the app owns; every format meets the job, the alignment, the check of LRCLIB's lyrics and the genre hearing, and
+  each song's suggestions are asserted (the job: every item; the alignment and the check: lyrics; the hearing: genre). It
+  compares SHA-256, length and time of change, and counts requests for write access and files opened for writing (none). Its
+  counterpart in the automatic mode, the very same run, changes the file of every song (for the check's song its `.lrc`).
   Phone step: the same with the owner's real files.
 
 ### pipeline-27 (2026-12-15)

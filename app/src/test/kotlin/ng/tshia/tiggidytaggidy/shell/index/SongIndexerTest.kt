@@ -84,6 +84,7 @@ class SongIndexerTest {
     private var detailsOf: (Int) -> SongDetails = { details() }
     private var coverBytes: (Int) -> ByteArray? = { byteArrayOf(9) }
     private val gone = mutableListOf<Uri>()
+    private val reallyGone = mutableListOf<Boolean>()
     private lateinit var indexer: SongIndexer
     private val folder = java.nio.file.Files.createTempDirectory("indexer").toFile()
 
@@ -103,7 +104,10 @@ class SongIndexerTest {
                 Dispatchers.Unconfined,
                 { detailsOf(it) },
                 { coverBytes(it) },
-                onGone = { uri, _ -> gone += uri },
+                onGone = { uri, really ->
+                    gone += uri
+                    reallyGone += really
+                },
             )
     }
 
@@ -310,6 +314,20 @@ class SongIndexerTest {
         update(song)
         assertEquals(77L, index.get(song.uri)!!.dateAdded)
         assertEquals(Origin.BACKLOG, index.get(song.uri)!!.origin)
+    }
+
+    @Test
+    fun theIndexerSaysWhetherTheFileIsReallyGoneOrOnlyLeftTheScope() {
+        val song = song(1)
+        update(song)
+        // Left the scope: the media index still has a stamp for the file, so it still exists.
+        runBlocking { indexer.remove(song.uri) }
+        assertEquals(listOf(false), reallyGone)
+        // Deleted: no stamp any more.
+        update(song)
+        library.stamps.remove(song.uri)
+        assertEquals(IndexResult.GONE, update(song))
+        assertEquals(listOf(false, true), reallyGone)
     }
 
     @Test

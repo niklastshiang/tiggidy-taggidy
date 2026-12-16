@@ -77,8 +77,8 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
   writing to the file; `store()` is one transaction that never replaces a newer stamp's row. `WriteFollowTest`, `SuggestionStoreRaceTest`,
   spec text in SPEC-suggestions ("Review of phase 2, races") and SPEC-library.
 - C (repair at start after a switch to manual, a really interrupted write in each state, spec text): done 2026-12-16. The repair reads the file first and asks for write access only for a copy that goes back; a late media index keeps a small `following` row; owner's decision of 2026-12-16: an edit whose undo step was not kept whole is put back at the next start, in both modes. `RepairAtStartInManualModeTest`, spec text in SPEC-suggestions ("Release 7, the repair at start"), SPEC-library and SPEC-undo.
-- B (`ManualModeWritesNothingTest` over M4A, Ogg Vorbis and Opus as well, seen red with the gate open): not started.
-- Three proofs that tests can fail (quality check beginnings, noes kept in `onGone`, `Declined.nameSaid`): not done.
+- B (`ManualModeWritesNothingTest` over M4A, Ogg Vorbis and Opus as well, seen red with the gate open): done 2026-12-16. Seven formats of songs through the job, the alignment, the check and the hearing; checksum, length and time of change, no request for write access, no file opened for writing; suggestions asserted per song; the automatic counterpart changes every song's file (the check's song: the file or its `.lrc`). Seen red in a scratch worktree with the manual mode routed to the automatic write.
+- Three proofs that tests can fail (quality check beginnings, noes kept in `onGone`, `Declined.nameSaid`): done 2026-12-16. Run in a scratch worktree against the state before bb2807d (`QualityStep`, `QualityMemory`, `Declined.nameSaid` as they were, `goneFollow` forgetting the noes whatever the flag): `QualityLeftAloneTest` (2 tests), `DeclinedTest` and `SuggestionsAlongTheStampTest` all seen red at run time, not at compile time; `SongIndexerTest` gained a test that the indexer says whether the file is really gone.
 
 ## Risks
 
