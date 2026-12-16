@@ -15,6 +15,7 @@ import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.instrumentalLrc
 import ng.tshia.tiggidytaggidy.library.Declined
+import ng.tshia.tiggidytaggidy.library.DeclinedLine
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.LrcResult
@@ -60,6 +61,15 @@ sealed interface Accepted {
         val declined: Set<SuggestionItem>,
         val waiting: Set<SuggestionItem>,
         val ownNotWritten: List<ChangedPart> = emptyList(),
+    ) : Accepted
+
+    /**
+     * "Decline all" (library-31): every line the owner saw is now a no ([declined]); nothing was
+     * written, no undo step was made. [waiting] are the rows that were not on the card and stay.
+     */
+    data class AllDeclined(
+        val declined: Set<SuggestionItem>,
+        val waiting: Set<SuggestionItem>,
     ) : Accepted
 
     /** No suggestion of the song waits at the stamp given: nothing was done. */
@@ -137,6 +147,8 @@ internal sealed interface Preparation {
         val planned: PlannedWrite,
         /** The suggestions the write takes. */
         val taken: List<Suggestion>,
+        /** The unticked rows the owner touched, which become noes with the step. */
+        val noed: List<Suggestion>,
         val written: Set<SuggestionItem>,
         val declined: Set<SuggestionItem>,
         val waiting: Set<SuggestionItem>,
@@ -204,6 +216,11 @@ class AcceptSuggestions(
     private val owners: OwnersWrite? = null,
     /** Where the file and database work runs. */
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    /**
+     * Settles the pending follows of a song (the guard's settling, which never writes to the file);
+     * called while the song is held. The default does nothing.
+     */
+    private val settle: (Uri) -> Unit = {},
 ) {
     /**
      * The key of [row] as the card shows it: the suggested value, for a cover the SHA-256 of its
@@ -232,6 +249,119 @@ class AcceptSuggestions(
         // Once begun, a tap is carried to its end: a write nobody remembers reads as a change
         // from outside (as in the job). File and database work runs on [io].
         withContext(NonCancellable + io) { acceptToItsEnd(song, stamp, saw) }
+
+    /**
+     * "Decline all" (SPEC-suggestions 8, library-31): every line [saw] shows, differences included,
+     * becomes a no, in one transaction; nothing is written to the file, no write access is asked
+     * for, no undo step is made, no run is started. A row that was not shown stays. The tap is tied
+     * to the card exactly as [accept] is: a shown row whose value is another, or that is gone, is
+     * [Accepted.CardChanged] and nothing is declined. The stamp the view holds may be behind: the
+     * rows of that stamp only are touched, under the song's claim, and the stamp is compared with
+     * the file's own first (a changed file is [Accepted.Changed], a view behind the app's own write
+     * [Accepted.Behind], as for [accept]); a song that a job, the service or an undo holds is
+     * [Accepted.Busy]. The result is [Accepted.AllDeclined], or one of the above.
+     */
+    suspend fun declineAll(song: Song, stamp: FileStamp, saw: Saw): Accepted =
+        withContext(NonCancellable + io) { declineAllToItsEnd(song, stamp, saw) }
+
+    private suspend fun declineAllToItsEnd(song: Song, stamp: FileStamp, saw: Saw): Accepted {
+        val uri = song.uri
+        pendingFollow(uri)?.let {
+            return it
+        }
+        val rows = suggestions.of(uri, stamp)
+        if (rows.isEmpty()) return nothingAt(song, stamp)
+        if (!cardIs(rows, saw)) return Accepted.CardChanged
+        val shown = rows.filter { it.item in saw.keys }
+        val unseen = rows.filter { it.item !in saw.keys }.map { it.item }.toSet()
+        val index = indexed(uri)?.takeIf { it.stamp == stamp }
+        val noes = shown.map { DeclinedLine(it.item, keyOf(it) ?: it.after, said(index, it)) }
+        var answer: Accepted = Accepted.Busy
+        val ran = held(uri) { answer = declineUnderClaim(song, stamp, shown, noes, unseen) }
+        if (!ran) return Accepted.Busy
+        // The file is not as the view held it: the index is read again, as after `accept`.
+        if (answer.stampMoved()) stepSuspending("index") { reindex(song) }
+        return answer
+    }
+
+    private fun Accepted.stampMoved() =
+        this == Accepted.Changed ||
+            this == Accepted.Behind ||
+            this == Accepted.Gone ||
+            this == Accepted.NothingWaiting
+
+    /** Under the song's claim: compares the stamps, then declines the rows in one transaction. */
+    private fun declineUnderClaim(
+        song: Song,
+        stamp: FileStamp,
+        shown: List<Suggestion>,
+        noes: List<DeclinedLine>,
+        unseen: Set<SuggestionItem>,
+    ): Accepted {
+        val now =
+            try {
+                library.openForReading(song).use { it.stamp }
+            } catch (e: FileNotFoundException) {
+                return Accepted.Gone
+            } catch (e: IllegalStateException) {
+                return Accepted.Gone
+            } catch (e: IOException) {
+                return Accepted.Gone
+            }
+        if (now != stamp) return whenStampDiffers(song, stamp, now)
+        return try {
+            if (suggestions.declineRows(song.uri, stamp, shown, noes)) {
+                Accepted.AllDeclined(shown.map { it.item }.toSet(), unseen)
+            } else {
+                Accepted.CardChanged
+            }
+        } catch (e: android.database.SQLException) {
+            Log.w(TAG, "the noes of ${song.uri} could not be kept, nothing is declined: $e", e)
+            Accepted.NoRoom
+        }
+    }
+
+    /**
+     * A follow of the song's rows is pending (the media index showed a write of the app late): its
+     * settling is tried first, through the guard and under the song's claim, as a write of the song
+     * would try it. [Accepted.Busy] when the claim is taken (the write that holds it settles the
+     * row itself), [Accepted.Behind] when the row still waits (the index has not caught up, or the
+     * settling failed), null when nothing waits any more.
+     */
+    private fun pendingFollow(uri: Uri): Accepted? {
+        if (!followPending(uri)) return null
+        val ran =
+            held(uri) {
+                try {
+                    settle(uri)
+                } catch (e: Exception) {
+                    Log.w(TAG, "the pending follow of $uri could not be settled: $e", e)
+                }
+            }
+        if (!ran) return Accepted.Busy
+        return if (followPending(uri)) Accepted.Behind else null
+    }
+
+    /** Whether every row the card showed is still the row that waits, by its key. */
+    private fun cardIs(rows: List<Suggestion>, saw: Saw): Boolean {
+        val byItem = rows.associateBy { it.item }
+        return saw.keys.all { (item, key) -> byItem[item]?.let { keyOf(it) } == key }
+    }
+
+    /** The song's rows at the view's [stamp] and the file at [now], which differ. */
+    private fun whenStampDiffers(song: Song, stamp: FileStamp, now: FileStamp): Accepted {
+        val uri = song.uri
+        val here = suggestions.of(uri, now).isNotEmpty()
+        return when {
+            suggestions.of(uri, stamp).isEmpty() ->
+                if (here) Accepted.Behind else Accepted.NothingWaiting
+            followPending(uri) || here -> Accepted.Behind
+            else -> {
+                suggestions.removeAll(uri, stamp)
+                Accepted.Changed
+            }
+        }
+    }
 
     private suspend fun acceptToItsEnd(song: Song, stamp: FileStamp, saw: Saw): Accepted {
         val uri = song.uri
@@ -302,17 +432,15 @@ class AcceptSuggestions(
         val uri = song.uri
         // A write of the app whose follow has not run: its rows are about to move, whatever the
         // stamp the view holds says.
-        if (followPending(uri)) return Preparation.Over(Accepted.Behind)
+        pendingFollow(uri)?.let {
+            return Preparation.Over(it)
+        }
         val rows = suggestions.of(uri, stamp)
         if (rows.isEmpty()) return Preparation.Over(nothingAt(song, stamp))
         require(saw.ticked.all { it in saw.keys } && saw.touched.all { it in saw.keys }) {
             "only what the card showed can be ticked or touched"
         }
-        val byItem = rows.associateBy { it.item }
-        for ((item, key) in saw.keys) {
-            val row = byItem[item]
-            if (row == null || keyOf(row) != key) return Preparation.Over(Accepted.CardChanged)
-        }
+        if (!cardIs(rows, saw)) return Preparation.Over(Accepted.CardChanged)
         if (saw.ticked.isEmpty()) return Preparation.Over(Accepted.NothingTicked)
         val own = saw.own
         if (own != null) check(owners != null) { "the owner's changes need an OwnersWrite" }
@@ -393,6 +521,7 @@ class AcceptSuggestions(
             result,
             planned,
             taken,
+            noed,
             written.map { it.item }.toSet(),
             noes.map { it.item }.toSet(),
             waiting.toSet(),
@@ -467,6 +596,8 @@ class AcceptSuggestions(
     ): Accepted {
         val uri = song.uri
         val planned = ready.planned
+        // The step is kept: the rows taken and declined are gone, their pictures go too.
+        step("pictures") { suggestions.deletePictures(ready.taken + ready.noed) }
         step("memory") {
             val lines = planned.lines
             if (lines != null) {
@@ -510,6 +641,7 @@ class AcceptSuggestions(
         ready: Preparation.Ready,
         lrc: LrcResult,
     ): Accepted {
+        step("pictures") { suggestions.deletePictures(ready.noed) }
         step("memory") { memory.remember(song.uri, stamp, Memory.New) }
         stepSuspending("index") { reindex(song) }
         return Accepted.LrcOnly(lrc, ready.declined, ready.waitingLrcOnly, ready.ownParts)
@@ -555,17 +687,7 @@ class AcceptSuggestions(
                 answer =
                     try {
                         val now = library.openForReading(song).use { it.stamp }
-                        val here = suggestions.of(uri, now).isNotEmpty()
-                        when {
-                            now == stamp -> Accepted.Failed
-                            suggestions.of(uri, stamp).isEmpty() ->
-                                if (here) Accepted.Behind else Accepted.NothingWaiting
-                            followPending(uri) || here -> Accepted.Behind
-                            else -> {
-                                suggestions.removeAll(uri, stamp)
-                                Accepted.Changed
-                            }
-                        }
+                        if (now == stamp) Accepted.Failed else whenStampDiffers(song, stamp, now)
                     } catch (e: FileNotFoundException) {
                         Accepted.Gone
                     } catch (e: IllegalStateException) {

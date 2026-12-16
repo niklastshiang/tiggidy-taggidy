@@ -59,7 +59,7 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
 
 ### Phase 3: accepting (8 to 12)
 - [x] library-30 (2026-12-16): "Accept" for one song: one write, one undo step, partly ticked, refused, changed meanwhile. Size: M
-- [ ] library-31: noes: kept, settled for the bar, ended by a change of that item and by Retry. Size: S
+- [x] library-31 (2026-12-16): noes: kept, settled for the bar, ended by a change of that item and by Retry. Size: S
 - [ ] library-32: "Accept all" as a run with progress and Cancel, beside a running job or service. Size: M
 
 ### Phase 4: the screens (8, 10, 14 to 18)

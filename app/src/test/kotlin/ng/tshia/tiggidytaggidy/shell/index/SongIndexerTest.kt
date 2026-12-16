@@ -15,6 +15,7 @@ import ng.tshia.tiggidytaggidy.core.SongDetails
 import ng.tshia.tiggidytaggidy.core.SongTags
 import ng.tshia.tiggidytaggidy.core.TagsException
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.OpenedSong
@@ -22,8 +23,13 @@ import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
+import ng.tshia.tiggidytaggidy.library.Suggestion
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.library.WriteOutcome
 import ng.tshia.tiggidytaggidy.library.WriteResult
+import ng.tshia.tiggidytaggidy.pipeline.SettledItems
+import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -460,5 +466,77 @@ class SongIndexerTest {
         val scan = IndexScan({ null }, { error("no songs") }, indexer)
         assertEquals(ScanResult.PERMISSION_MISSING, runBlocking { scan.run() })
         assertEquals(0, library.opened)
+    }
+
+    @Test
+    fun theNoesOfASongSurviveARenameAndLeavingTheScopeAndGoWithTheSongWhenItIsReallyGone() {
+        val song = song(1)
+        val real =
+            SongIndexer(
+                library,
+                index,
+                thumbnails,
+                { library.stamps[it] },
+                { dates[it] },
+                { origins[it.uri] },
+                Dispatchers.Unconfined,
+                { detailsOf(it) },
+                { coverBytes(it) },
+                onGone = goneFollow(context, db),
+            )
+        assertEquals(IndexResult.INDEXED, runBlocking { real.update(song) })
+        val declined = Declined(db)
+        val suggestions = suggestionStore(context, db)
+        val settled = SettledItems(suggestions, declined, index::get)
+        // The file says "Al" for the album; the owner said no to a suggestion for it, and a
+        // suggestion for the genre waits.
+        declined.decline(song.uri, SuggestionItem.ALBUM, "Other", "Al")
+        val first = checkNotNull(library.stamps[song.uri])
+        suggestions.put(
+            Suggestion(
+                song.uri,
+                first,
+                SuggestionItem.GENRE,
+                SuggestionKind.MENDS,
+                "Rock",
+                "[\"Grunge\"]",
+                null,
+                true,
+            ),
+        )
+        assertTrue(settled.isThere(song.uri, first, SuggestionItem.ALBUM))
+
+        // Renamed or moved: the media index keeps the id, the file has another name and place
+        // and another stamp. The no still holds, and nothing is dropped on the word of the rename.
+        val renamed =
+            Song(
+                song.uri,
+                "Music/Moved/",
+                "renamed.mp3",
+                song.mimeType,
+                song.durationMs,
+                song.generationAdded,
+            )
+        val second = FileStamp(first.size, first.dateModified, first.generationModified + 1)
+        library.stamps[song.uri] = second
+        assertEquals(IndexResult.INDEXED, runBlocking { real.update(renamed) })
+        assertEquals("renamed.mp3", checkNotNull(index.get(song.uri)).displayName)
+        assertTrue(settled.isThere(song.uri, second, SuggestionItem.ALBUM))
+        assertEquals(1, suggestions.all(song.uri).size)
+
+        // It leaves the scope (the file is still there): the row of the index goes, the no and
+        // the suggestion stay; back in the scope the no holds again.
+        runBlocking { real.sync(emptyList()) }
+        assertNull(index.get(song.uri))
+        assertTrue(declined.holds(song.uri, SuggestionItem.ALBUM, null))
+        assertEquals(1, suggestions.all(song.uri).size)
+        assertEquals(IndexResult.INDEXED, runBlocking { real.update(renamed) })
+        assertTrue(settled.isThere(song.uri, second, SuggestionItem.ALBUM))
+
+        // Really gone from the media index: the song's noes and suggestions go with it.
+        library.stamps.remove(song.uri)
+        assertEquals(IndexResult.GONE, runBlocking { real.update(renamed) })
+        assertFalse(declined.holds(song.uri, SuggestionItem.ALBUM, null))
+        assertEquals(emptyList<Suggestion>(), suggestions.all(song.uri))
     }
 }

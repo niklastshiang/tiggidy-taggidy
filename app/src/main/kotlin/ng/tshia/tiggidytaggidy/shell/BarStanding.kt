@@ -1,0 +1,134 @@
+package ng.tshia.tiggidytaggidy.shell
+
+import android.net.Uri
+import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.library.SuggestionKind
+import ng.tshia.tiggidytaggidy.library.Suggestions
+import ng.tshia.tiggidytaggidy.pipeline.SettledItems
+import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+
+/**
+ * How one item of the bar stands for a song once what waits and what was declined is counted in
+ * (SPEC-suggestions 9 and 15).
+ */
+enum class Standing {
+    /** The file meets the item and no fill or mend waits for it. */
+    MET,
+
+    /**
+     * A suggestion that fills or mends the item waits: it counts as missing until it is accepted or
+     * declined, even where the file meets the item (a mend). A difference never makes this.
+     */
+    WAITING,
+
+    /** The file misses the item, the owner said no, and the file still says what it said then. */
+    DECLINED,
+
+    /** The file misses the item and nothing answers for it. */
+    MISSING,
+}
+
+/** One item of the bar and how it [standing]. */
+data class ItemStanding(val item: BarItem, val standing: Standing)
+
+/** A song against the bar with what waits and what was declined, one entry per item of the bar. */
+data class SongStanding(val uri: Uri, val items: List<ItemStanding>) {
+    /** The items that wait for the owner's answer, in the bar's order. */
+    val waiting: List<BarItem>
+        get() = items.filter { it.standing == Standing.WAITING }.map { it.item }
+
+    /** Nothing is missing and nothing waits: every item is met or settled by a no. */
+    val done: Boolean
+        get() = items.all { it.standing == Standing.MET || it.standing == Standing.DECLINED }
+
+    /** Done only because of at least one no (the file misses it, the owner said no). */
+    val settledByNo: Boolean
+        get() = done && items.any { it.standing == Standing.DECLINED }
+}
+
+/**
+ * The numbers the list and the notices read: every song counted once, in the first of these that
+ * fits: [meeting] (the file meets the whole bar, nothing waits), [settledByNo] (done, but only with
+ * at least one no), [waiting] (at least one fill or mend waits for an answer, "n wait for your
+ * answer"), [missing] (something is missing and nothing waits or was declined for it). The four add
+ * up to [songs]; the songs that count as done are [meeting] and [settledByNo].
+ */
+data class BarNumbers(
+    val songs: Int,
+    val meeting: Int,
+    val settledByNo: Int,
+    val waiting: Int,
+    val missing: Int,
+) {
+    /** The songs that are done: met, or settled by the owner's no. */
+    val done: Int
+        get() = meeting + settledByNo
+}
+
+/**
+ * Puts the suggestions and noes into the bar of a song (SPEC-suggestions 15), from the stores
+ * themselves: a waiting suggestion of the song's own stamp that fills or mends an item makes it
+ * [Standing.WAITING]; else a file that meets it is [Standing.MET]; else a no that holds (the same
+ * question as the job's, [SettledItems.noHolds]) makes it [Standing.DECLINED]; else it is
+ * [Standing.MISSING]. The item `name` stands for the bar's title and artist. Items that are not on
+ * the bar are not asked for.
+ */
+class BarStandings(private val suggestions: Suggestions, private val settled: SettledItems) {
+    /** [song] (its row of the index) with its [view] of the bar. */
+    fun of(song: IndexedSong, view: BarView): SongStanding {
+        val waiting =
+            suggestions
+                .of(song.uri, song.stamp)
+                .filter { it.kind != SuggestionKind.DIFFERS }
+                .map { it.item }
+                .toSet()
+        return SongStanding(
+            song.uri,
+            view.marks.map { mark ->
+                val item = suggestionItemOf(mark.item)
+                val standing =
+                    when {
+                        item != null && item in waiting -> Standing.WAITING
+                        mark.state == MarkState.MET -> Standing.MET
+                        item != null && settled.noHolds(song.uri, song.stamp, item) ->
+                            Standing.DECLINED
+                        else -> Standing.MISSING
+                    }
+                ItemStanding(mark.item, standing)
+            },
+        )
+    }
+
+    private fun suggestionItemOf(item: BarItem): SuggestionItem? =
+        when (item) {
+            BarItem.TITLE,
+            BarItem.ARTIST -> SuggestionItem.NAME
+            BarItem.ALBUM -> SuggestionItem.ALBUM
+            BarItem.YEAR -> SuggestionItem.YEAR
+            BarItem.TRACK_NUMBER -> SuggestionItem.TRACK
+            BarItem.COVER -> SuggestionItem.COVER
+            BarItem.SYNCED_LYRICS -> SuggestionItem.LYRICS
+            BarItem.SUBGENRE -> SuggestionItem.GENRE
+            BarItem.MOOD -> SuggestionItem.MOOD
+            BarItem.BPM -> SuggestionItem.BPM
+            else -> null
+        }
+}
+
+/** The numbers over [standings] (see [BarNumbers]). */
+fun barNumbers(standings: List<SongStanding>): BarNumbers {
+    var meeting = 0
+    var byNo = 0
+    var waiting = 0
+    var missing = 0
+    for (s in standings) {
+        when {
+            s.waiting.isNotEmpty() -> waiting++
+            s.settledByNo -> byNo++
+            s.done -> meeting++
+            else -> missing++
+        }
+    }
+    return BarNumbers(standings.size, meeting, byNo, waiting, missing)
+}

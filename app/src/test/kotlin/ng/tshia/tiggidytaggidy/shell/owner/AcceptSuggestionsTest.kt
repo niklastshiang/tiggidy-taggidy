@@ -334,6 +334,7 @@ class AcceptSuggestionsTest {
             busy: (Uri) -> Boolean = { active.hasUri(it) },
             indexed: (Uri) -> IndexedSong? = index::get,
             owners: OwnersWrite? = null,
+            held: ((Uri, () -> Unit) -> Boolean)? = null,
         ) =
             AcceptSuggestions(
                 library,
@@ -345,12 +346,18 @@ class AcceptSuggestionsTest {
                 { s, a -> newNames += s to a },
                 { reindexed++ },
                 busy,
-                { u, block -> active.whileIdle(u, block) },
+                held ?: { u, block -> active.whileIdle(u, block) },
                 { SafetyRows(db).following(it).isNotEmpty() },
                 memoriesFollow(db),
                 owners,
                 Dispatchers.IO,
+                settle = { u -> guard().settlePending(u, phone) },
             )
+
+        /** "Decline all" on the card [saw] (by default the card as it is at [at]). */
+        fun declineAll(at: FileStamp = stamp0, saw: Saw = saw(at = at)): Accepted = runBlocking {
+            accepting().declineAll(song, at, saw)
+        }
 
         /**
          * What the card showed: the rows at [at] with the keys they carry, the ticks they have (or
@@ -1827,5 +1834,417 @@ class AcceptSuggestionsTest {
                 }
             }
         }
+    }
+
+    // ----- "Decline all" (library-31) --------------------------------------------------------
+
+    private fun assertNothingWritten(w: World, label: String) {
+        assertArrayEquals("$label: the file", w.before, w.file.readBytes())
+        assertEquals("$label: no step", 0, w.steps().all().size)
+        assertEquals("$label: no part", emptyList<String>(), w.parts().names())
+        assertEquals("$label: no request for write access", 0, w.phone.requests.size)
+        assertEquals("$label: nothing opened for writing", 0, w.phone.writeOpens.size)
+        assertNull("$label: no .lrc", w.phone.lrcText)
+        assertEquals("$label: no .lrc made", 0, w.phone.lrcCreates)
+        w.nothingLeftBehind(label)
+    }
+
+    private fun differs(w: World, vararg items: SuggestionItem) {
+        for (item in items) {
+            val row = w.suggestions.of(w.uri, w.stamp0).first { it.item == item }
+            w.suggestions.put(row.copy(kind = SuggestionKind.DIFFERS, ticked = false))
+        }
+    }
+
+    private fun pictureFiles(w: World) = File(w.root, "suggestions").list().orEmpty().toList()
+
+    @Test
+    fun declineAllMakesEveryLineTheOwnerSawANoDifferencesIncludedAndWritesNothing() {
+        for (format in formats) {
+            val w = World(format)
+            val label = format.name
+            SongQueue(w.db).enqueue("v", listOf(w.song), 1)
+            SongQueue(w.db).markDone(w.song)
+            w.seed()
+            differs(w, SuggestionItem.ALBUM, SuggestionItem.YEAR)
+            assertEquals("$label: a picture waits as a file", 1, pictureFiles(w).size)
+            val rows = w.suggestions.of(w.uri, w.stamp0).associateBy { it.item }
+            assertEquals(label, Accepted.AllDeclined(all, emptySet()), w.declineAll())
+            assertEquals("$label: every item is a no", all, w.noes())
+            assertEquals("$label: nothing waits", emptyList<Suggestion>(), w.suggestions.all(w.uri))
+            for (item in all) {
+                // A cover is declined by its picture's checksum, whatever its file is called.
+                val value =
+                    if (item == SuggestionItem.COVER) sha256(picture) else rows.getValue(item).after
+                assertTrue(
+                    "$label $item",
+                    w.declined.isDeclined(w.uri, item, value, said.getValue(item)),
+                )
+                assertFalse(
+                    "$label $item: only while the file says the same",
+                    w.declined.isDeclined(w.uri, item, value, "not what it said"),
+                )
+            }
+            assertEquals(
+                "$label: the declined picture is no file",
+                emptyList<String>(),
+                pictureFiles(w),
+            )
+            assertNothingWritten(w, label)
+            // No run: the song is not queued, its stamp is not touched.
+            assertEquals(label, QueueState.DONE, SongQueue(w.db).state(w.song))
+            assertEquals(label, emptySet<Uri>(), SongQueue(w.db).queuedUris())
+            assertEquals(label, 0, w.extras.written.size)
+            assertEquals(label, 0, w.newNames.size)
+        }
+    }
+
+    @Test
+    fun declineAllWorksInBothModesAndForAFileTheCoreDoesNotWrite() {
+        for (mode in WriteMode.entries) {
+            settingsStore(context).writeMode = mode
+            val w = World(wav)
+            w.seed()
+            assertEquals("$mode", Accepted.AllDeclined(all, emptySet()), w.declineAll())
+            assertEquals("$mode", all, w.noes())
+            assertNothingWritten(w, "$mode")
+        }
+    }
+
+    @Test
+    fun declineAllLeavesARowThatWasNotOnTheCardAlone() {
+        val w = World(formats[0])
+        w.seed()
+        val mood = w.suggestions.of(w.uri, w.stamp0).first { it.item == SuggestionItem.MOOD }
+        w.suggestions.remove(w.uri, w.stamp0, SuggestionItem.MOOD)
+        val saw = w.saw()
+        // The job found the mood while the card was open.
+        w.suggestions.put(mood)
+        assertEquals(
+            Accepted.AllDeclined(all - SuggestionItem.MOOD, setOf(SuggestionItem.MOOD)),
+            w.declineAll(saw = saw),
+        )
+        assertEquals(setOf(SuggestionItem.MOOD), w.waiting())
+        assertEquals(all - SuggestionItem.MOOD, w.noes())
+        assertNothingWritten(w, "not shown")
+    }
+
+    @Test
+    fun declineAllTouchesOnlyTheRowsOfTheStampTheViewHolds() {
+        val w = World(formats[0])
+        w.seed()
+        val genre = w.suggestions.of(w.uri, w.stamp0).first { it.item == SuggestionItem.GENRE }
+        val elsewhere = FileStamp(777, 7, 7)
+        w.suggestions.remove(w.uri, w.stamp0, SuggestionItem.GENRE)
+        w.suggestions.put(genre.copy(stamp = elsewhere))
+        assertEquals(Accepted.AllDeclined(all - SuggestionItem.GENRE, emptySet()), w.declineAll())
+        assertEquals(listOf(SuggestionItem.GENRE), w.suggestions.all(w.uri).map { it.item })
+        assertEquals(all - SuggestionItem.GENRE, w.noes())
+    }
+
+    @Test
+    fun declineAllWhoseCardIsNotWhatWaitsDeclinesNothingAndTheCardMustBeReadAgain() {
+        // A row replaced by another value, a shown row that is gone, a cover replaced by another
+        // picture of the same file name's place: each ends the tap with nothing declined.
+        val replaced = World(formats[0])
+        replaced.seed()
+        val saw1 = replaced.saw()
+        val genre =
+            replaced.suggestions.of(replaced.uri, replaced.stamp0).first {
+                it.item == SuggestionItem.GENRE
+            }
+        replaced.suggestions.put(genre.copy(after = "[\"Other\"]"))
+        assertEquals(Accepted.CardChanged, replaced.declineAll(saw = saw1))
+        assertEquals(emptySet<SuggestionItem>(), replaced.noes())
+        assertEquals(all, replaced.waiting())
+        assertEquals(1, pictureFiles(replaced).size)
+
+        val gone = World(formats[0])
+        gone.seed()
+        val saw2 = gone.saw()
+        gone.suggestions.remove(gone.uri, gone.stamp0, SuggestionItem.GENRE)
+        assertEquals(Accepted.CardChanged, gone.declineAll(saw = saw2))
+        assertEquals(emptySet<SuggestionItem>(), gone.noes())
+        assertEquals(all - SuggestionItem.GENRE, gone.waiting())
+
+        val cover = World(formats[0])
+        cover.seed()
+        val saw3 = cover.saw()
+        val row =
+            cover.suggestions.of(cover.uri, cover.stamp0).first { it.item == SuggestionItem.COVER }
+        cover.suggestions.put(row, picture + byteArrayOf(9))
+        assertEquals(Accepted.CardChanged, cover.declineAll(saw = saw3))
+        assertEquals(emptySet<SuggestionItem>(), cover.noes())
+        assertEquals(all, cover.waiting())
+        assertEquals("the newer picture is kept", 1, pictureFiles(cover).size)
+    }
+
+    @Test
+    fun declineAllWhoseRowIsReplacedBetweenTheLookAndTheClaimDeclinesNothing() {
+        val w = World(formats[0])
+        w.seed()
+        val saw = w.saw()
+        val row = w.suggestions.of(w.uri, w.stamp0).first { it.item == SuggestionItem.BPM }
+        val result = runBlocking {
+            w.accepting(
+                    held = { u, block ->
+                        w.suggestions.put(row.copy(after = "130"))
+                        w.active.whileIdle(u, block)
+                    },
+                )
+                .declineAll(w.song, w.stamp0, saw)
+        }
+        assertEquals(Accepted.CardChanged, result)
+        assertEquals(emptySet<SuggestionItem>(), w.noes())
+        assertEquals(all, w.waiting())
+        assertEquals(
+            "the newer row",
+            "130",
+            w.suggestions.of(w.uri, w.stamp0).first { it.item == SuggestionItem.BPM }.after,
+        )
+        assertEquals(1, pictureFiles(w).size)
+    }
+
+    @Test
+    fun declineAllWhileAWriteOrAnUndoHoldsTheSongIsBusyAndDeclinesNothing() {
+        val a = World(formats[0])
+        a.seed()
+        assertTrue(a.active.claimWrite(a.uri))
+        assertEquals(Accepted.Busy, a.declineAll())
+        assertEquals(emptySet<SuggestionItem>(), a.noes())
+        assertEquals(all, a.waiting())
+        a.active.releaseWrite(a.uri)
+        assertTrue(a.declineAll() is Accepted.AllDeclined)
+        val b = World(formats[0])
+        b.seed()
+        assertTrue(b.active.claimUndo(b.uri))
+        assertEquals(Accepted.Busy, b.declineAll())
+        assertEquals(emptySet<SuggestionItem>(), b.noes())
+        assertEquals(all, b.waiting())
+    }
+
+    @Test
+    fun declineAllFromAViewBehindTheAppsOwnWriteDeclinesNothingAndDropsNothing() {
+        val w = World(formats[0])
+        w.seed()
+        val seen = w.stamp0
+        val card = w.saw()
+        w.phone.generation++
+        val now = w.stamp0
+        Suggestions.moveRows(w.db, w.uri, seen, now)
+        assertEquals(Accepted.Behind, w.declineAll(at = seen, saw = card))
+        assertEquals(all, w.waiting(now))
+        assertEquals(emptySet<SuggestionItem>(), w.noes())
+    }
+
+    @Test
+    fun declineAllOfAFileChangedFromOutsideDeclinesNothingAndTheViewsRowsGo() {
+        val w = World(formats[0])
+        w.seed()
+        w.declined.decline(w.uri, SuggestionItem.GENRE, "x", "said")
+        val seen = w.stamp0
+        val card = w.saw()
+        w.file.appendBytes(byteArrayOf(0))
+        w.phone.generation++
+        assertEquals(Accepted.Changed, w.declineAll(at = seen, saw = card))
+        assertEquals(emptyList<Suggestion>(), w.suggestions.all(w.uri))
+        // Only the owner's earlier no is there.
+        assertEquals(setOf(SuggestionItem.GENRE), w.noes())
+        assertTrue(w.declined.isDeclined(w.uri, SuggestionItem.GENRE, "x", "said"))
+    }
+
+    @Test
+    fun declineAllOfAFileThatIsGoneIsToldAndNothingIsDroppedOrDeclined() {
+        val w = World(formats[0])
+        w.seed()
+        val seen = w.stamp0
+        val card = w.saw()
+        w.file.delete()
+        assertEquals(Accepted.Gone, w.declineAll(at = seen, saw = card))
+        assertEquals(all, w.waiting(seen))
+        assertEquals(emptySet<SuggestionItem>(), w.noes())
+    }
+
+    @Test
+    fun aSecondDeclineAllFindsNothingWaiting() {
+        val w = World(formats[0])
+        w.seed()
+        val card = w.saw()
+        assertTrue(w.declineAll(saw = card) is Accepted.AllDeclined)
+        assertEquals(Accepted.NothingWaiting, w.declineAll(saw = card))
+        assertEquals(all, w.noes())
+    }
+
+    @Test
+    fun declineAllThatTheDatabaseCannotKeepDeclinesNothingAndLosesNothing() {
+        val w = World(formats[0])
+        w.seed()
+        w.db.writableDatabase.execSQL(
+            "CREATE TRIGGER no_room BEFORE INSERT ON declined BEGIN SELECT RAISE(ABORT, 'no room'); END",
+        )
+        assertEquals(Accepted.NoRoom, w.declineAll())
+        assertEquals(all, w.waiting())
+        assertEquals(1, pictureFiles(w).size)
+        w.db.writableDatabase.execSQL("DROP TRIGGER no_room")
+        assertEquals(emptySet<SuggestionItem>(), w.noes())
+        assertTrue(w.declineAll() is Accepted.AllDeclined)
+    }
+
+    @Test
+    fun aNoTakesWhatTheRowSaidWhenNoRowOfTheIndexIsForTheStamp() {
+        val w = World(formats[0])
+        w.seed()
+        // The index row is for another stamp: the file's own value is not known here.
+        w.index.put(w.indexRow().copy(stamp = FileStamp(1, 2, 3)))
+        assertTrue(w.declineAll() is Accepted.AllDeclined)
+        for (item in all) {
+            assertTrue("$item", w.declined.holds(w.uri, item, said.getValue(item)))
+            assertFalse("$item", w.declined.holds(w.uri, item, "other"))
+        }
+    }
+
+    @Test
+    fun afterDeclineAllEveryItemIsSettledAndOnlyAChangeOfThatItemEndsIt() {
+        val w = World(formats[0])
+        w.seed()
+        assertTrue(w.declineAll() is Accepted.AllDeclined)
+        val settled =
+            ng.tshia.tiggidytaggidy.pipeline.SettledItems(w.suggestions, w.declined, w.index::get)
+        for (item in all) assertTrue("$item", settled.isThere(w.uri, w.stamp0, item))
+        // Somebody changes the album in the file (and nothing else): only that no is over.
+        w.index.put(w.indexRow().copy(album = "Somebody's Album"))
+        for (item in all - SuggestionItem.ALBUM) assertTrue(
+            "$item",
+            settled.isThere(w.uri, w.stamp0, item),
+        )
+        assertFalse(settled.isThere(w.uri, w.stamp0, SuggestionItem.ALBUM))
+    }
+
+    // ----- a follow that waits is settled by the tap itself ----------------------------------
+
+    /**
+     * The app's own write moved the file on and the media index showed it late: a small row waits.
+     */
+    private fun lateFollow(w: World): FileStamp {
+        val seen = w.stamp0
+        w.phone.generation++
+        val rows = SafetyRows(w.db)
+        val id = rows.begin(w.uri, "", seen)
+        rows.pend(id, w.uri, sha256(w.file.readBytes()))
+        return seen
+    }
+
+    @Test
+    fun aPendingFollowThatCanBeSettledIsSettledByTheTapAndTheTapGoesOn() {
+        // The view holds the stamp the file has; its rows are still at the one before.
+        val a = World(formats[0])
+        a.seed()
+        val cardA = a.saw()
+        val seenA = lateFollow(a)
+        val resultA = a.accept(at = a.stamp0, saw = cardA)
+        assertTrue("$resultA", resultA is Accepted.Written)
+        assertEquals(emptyList<Any>(), SafetyRows(a.db).following())
+        assertEquals(1, a.steps().all().size)
+        assertEquals(emptySet<SuggestionItem>(), a.waiting(seenA))
+
+        val b = World(formats[0])
+        b.seed()
+        val cardB = b.saw()
+        lateFollow(b)
+        assertEquals(
+            Accepted.AllDeclined(all, emptySet()),
+            b.declineAll(at = b.stamp0, saw = cardB),
+        )
+        assertEquals(emptyList<Any>(), SafetyRows(b.db).following())
+        assertEquals(all, b.noes())
+        assertNothingWritten(b, "settled by the decline")
+    }
+
+    @Test
+    fun aPendingFollowSettledByTheTapLeavesAViewThatIsBehindBehindWithTheRowsAtTheStampNow() {
+        for (tap in listOf("accept", "decline")) {
+            val w = World(formats[0])
+            w.seed()
+            val card = w.saw()
+            val seen = lateFollow(w)
+            val result =
+                if (tap == "accept") w.accept(at = seen, saw = card)
+                else w.declineAll(at = seen, saw = card)
+            assertEquals(tap, Accepted.Behind, result)
+            assertEquals(tap, emptyList<Any>(), SafetyRows(w.db).following())
+            assertEquals(tap, all, w.waiting(w.stamp0))
+            assertEquals(tap, emptySet<SuggestionItem>(), w.noes())
+            assertEquals(tap, 0, w.steps().all().size)
+            assertEquals(tap, 0, w.phone.writeOpens.size)
+        }
+    }
+
+    @Test
+    fun aPendingFollowThatStillWaitsIsBehindForAcceptAndDeclineAll() {
+        for (tap in listOf("accept", "decline")) {
+            // The settling does not work now ...
+            val broken = World(formats[0])
+            broken.seed()
+            val cardBroken = broken.saw()
+            lateFollow(broken)
+            broken.settleFails = true
+            val a =
+                if (tap == "accept") broken.accept(at = broken.stamp0, saw = cardBroken)
+                else broken.declineAll(at = broken.stamp0, saw = cardBroken)
+            assertEquals("$tap: settling fails", Accepted.Behind, a)
+            assertEquals("$tap", 1, SafetyRows(broken.db).following().size)
+            assertEquals("$tap", emptySet<SuggestionItem>(), broken.noes())
+            assertEquals("$tap", 0, broken.phone.writeOpens.size)
+            // ... or the index still shows the stamp of the row: nothing to follow yet.
+            val late = World(formats[0])
+            late.seed()
+            val cardLate = late.saw()
+            val rows = SafetyRows(late.db)
+            val id = rows.begin(late.uri, "", late.stamp0)
+            rows.pend(id, late.uri, sha256(late.file.readBytes()))
+            val b =
+                if (tap == "accept") late.accept(saw = cardLate)
+                else late.declineAll(saw = cardLate)
+            assertEquals("$tap: not yet", Accepted.Behind, b)
+            assertEquals("$tap", 1, SafetyRows(late.db).following().size)
+            assertEquals("$tap", all, late.waiting())
+        }
+    }
+
+    @Test
+    fun aPendingFollowIsNotSettledWhileAWriteHoldsTheSongAndTheTapIsBusy() {
+        for (tap in listOf("accept", "decline")) {
+            val w = World(formats[0])
+            w.seed()
+            val card = w.saw()
+            lateFollow(w)
+            assertTrue(w.active.claimWrite(w.uri))
+            val result =
+                if (tap == "accept") w.accept(at = w.stamp0, saw = card)
+                else w.declineAll(at = w.stamp0, saw = card)
+            assertEquals(tap, Accepted.Busy, result)
+            assertEquals(tap, 1, SafetyRows(w.db).following().size)
+            assertEquals(tap, emptySet<SuggestionItem>(), w.noes())
+        }
+    }
+
+    @Test
+    fun aCoverThatWasAcceptedOrDeclinedByAcceptLeavesNoPictureFileBehind() {
+        for (ticked in listOf(all, setOf(SuggestionItem.LYRICS))) {
+            val w = World(formats[0])
+            w.seed()
+            assertEquals(1, pictureFiles(w).size)
+            assertTrue(w.accept(ticked) is Accepted.Written)
+            assertEquals("$ticked", emptyList<String>(), pictureFiles(w))
+        }
+        // The cover waits when it was not shown (not declined, not consumed): its file stays.
+        val kept = World(formats[0])
+        kept.seed()
+        val saw = kept.saw(setOf(SuggestionItem.LYRICS))
+        val noCover =
+            Saw(saw.keys - SuggestionItem.COVER, saw.ticked, saw.touched - SuggestionItem.COVER)
+        assertTrue(kept.accept(saw = noCover) is Accepted.Written)
+        assertEquals(1, pictureFiles(kept).size)
+        assertEquals(setOf(SuggestionItem.COVER), kept.waiting())
     }
 }

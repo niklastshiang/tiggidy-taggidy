@@ -201,6 +201,60 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
     fun removeAll(uri: Uri, stamp: FileStamp): Int =
         remove("uri = ? AND $SAME_FILE", arrayOf(uri.toString()) + stamp.args())
 
+    /**
+     * Declines [rows] (read for [stamp]) in one transaction (SPEC-suggestions 8, "Decline all"):
+     * each row goes only when it is still the very row that was read (same item, stamp and value),
+     * and the [noes] are given in the same transaction. When fewer rows went than were given,
+     * nothing is changed and false is returned (the card is not what waits). The pictures of the
+     * cover rows that went are deleted after the commit, so no declined picture stays behind as a
+     * file. Under the lock of every change; the caller holds the song's claim, so no write of the
+     * song moves these rows meanwhile.
+     */
+    fun declineRows(
+        uri: Uri,
+        stamp: FileStamp,
+        rows: List<Suggestion>,
+        noes: List<DeclinedLine>,
+    ): Boolean =
+        synchronized(LOCK) {
+            val kept =
+                try {
+                    db.writableDatabase.transaction {
+                        if (consumeIn(this, uri, stamp, rows) != rows.size) throw ShortOfRows()
+                        for (no in noes) Declined.declineIn(
+                            this,
+                            uri,
+                            no.item,
+                            no.value,
+                            no.fileSaid,
+                        )
+                    }
+                    true
+                } catch (e: ShortOfRows) {
+                    false
+                }
+            // The row went first: a death before this leaves a file without a row, which [sweep]
+            // removes.
+            if (kept) deletePictures(rows)
+            kept
+        }
+
+    /**
+     * The rows [consumed] are gone (a write or a no took them): the pictures of the cover rows
+     * among them are deleted, after the commit that took the rows (a death before this leaves a
+     * file without a row, which [sweep] removes).
+     */
+    fun deletePictures(consumed: List<Suggestion>) {
+        synchronized(LOCK) {
+            consumed
+                .filter { it.item == SuggestionItem.COVER }
+                .forEach { File(folder, it.after).delete() }
+        }
+    }
+
+    /** The transaction of [declineRows] found fewer rows than the card showed. */
+    private class ShortOfRows : RuntimeException()
+
     /** Takes every suggestion of [uri] away, whatever its stamp (Retry, the song is gone). */
     fun forget(uri: Uri): Int = remove("uri = ?", arrayOf(uri.toString()))
 
@@ -445,6 +499,11 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
             arrayOf(size.toString(), dateModified.toString(), generationModified.toString())
     }
 }
+
+/**
+ * A no to give with [Suggestions.declineRows]: [value] of [item] while the file says [fileSaid].
+ */
+class DeclinedLine(val item: SuggestionItem, val value: String, val fileSaid: String)
 
 /**
  * The owner's noes (SPEC-suggestions 9): per song, item and suggested value, with what the file

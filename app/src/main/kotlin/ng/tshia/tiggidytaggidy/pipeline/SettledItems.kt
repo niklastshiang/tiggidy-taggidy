@@ -30,8 +30,14 @@ class SettledItems(
     private val indexed: (Uri) -> IndexedSong?,
 ) {
     /** See the class. */
-    fun isThere(uri: Uri, stamp: FileStamp, item: SuggestionItem): Boolean {
-        if (suggestions.has(uri, stamp, item)) return true
+    fun isThere(uri: Uri, stamp: FileStamp, item: SuggestionItem): Boolean =
+        suggestions.has(uri, stamp, item) || noHolds(uri, stamp, item)
+
+    /**
+     * Whether the owner's no for [item] holds for the file as it is: there is one, and the file
+     * still says what it said then (the index's row when that is for [stamp], else every no holds).
+     */
+    fun noHolds(uri: Uri, stamp: FileStamp, item: SuggestionItem): Boolean {
         // The index row (lyrics and all) is read only for a song and item that has a no at all: the
         // lists ask this for every song and item (review of phase 2, finding 5).
         if (!declined.holds(uri, item, null)) return false

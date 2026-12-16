@@ -597,3 +597,57 @@ that comes second can leave that stamp moved without a write (the app then sees 
 real core with one write and one step, the undo giving the same bytes; each item alone; partly ticked and touched; the card compared (row added, replaced at the same stamp, replaced inside the claim, gone, a cover by its picture);
 both modes; every failure above; the .lrc alone for a real WAV file with and without an index row; the owner's changes merged; the noes by stored value and the real index row's "said"; ten deaths and a late media index in two formats; a second
 tap, two taps at once (also refused at the claim itself, not by the look at the song); the thread the work runs on; errors out of the library.
+
+### library-31, the noes (2026-12-16)
+
+Most of the noes existed already (the store, `SettledItems`, the noes `AcceptSuggestions` gives, Retry, the names kept); library-31 added "Decline all"
+below the screens, the number for the bar, the settling of a pending follow, and the tests that prove 9 for every kind of item. The buttons and the
+texts are app-shell-74 and 75.
+
+**"Decline all"** (`AcceptSuggestions.declineAll(song, stamp, saw)`, the same `Saw` and `keyOf` as `accept`; result `Accepted.AllDeclined(declined, waiting)`).
+Every row the card showed becomes a no (value = its key, a cover's SHA-256; "file said" from `said(...)`, the real index row of the stamp, else the row's
+"before", as for the unticked rows of `accept`), differences included; a row that was not shown stays and is named in `waiting`. It does not write to the
+file, asks for no write access, makes no undo step, queues nothing and does not read the index again on success; the picture files of the declined cover
+rows are deleted after the commit (`Suggestions.deletePictures`). One transaction (`Suggestions.declineRows`): each row goes only when it is still the very
+row that was read, the noes are given in the same transaction, and fewer rows than were shown roll it back (`CardChanged`, nothing declined, the card is read
+again). The rows are compared with the card before the claim and again inside the transaction.
+
+**Who holds the song.** The view's stamp may be behind, so the tap never declines on its word: it takes the song's claim (`ActiveWrites.whileIdle`, never
+waited for) and reads the file's own stamp read-only inside it (lock order of "Review of phase 2, races": claim, then the store's lock, then the database).
+| Case | Result | Changed |
+|---|---|---|
+| A job, the service or an undo holds the song | `Busy` | nothing |
+| The stamp is the view's | `AllDeclined` | the shown rows are noes, their pictures go |
+| The view is behind the app's own write (rows wait at the stamp the file has), or a follow still waits | `Behind` | nothing; the card is read again |
+| The file was changed from outside (no row at its stamp, none follows) | `Changed` | the view's rows go, as for `accept`; no no is given |
+| The file is gone or cannot be opened | `Gone` | nothing |
+| No row waits at the stamp | `NothingWaiting` (`Behind` when rows wait at the file's stamp) | nothing (a second tap) |
+| A shown row replaced, or gone | `CardChanged` | nothing |
+| The database cannot keep the noes | `NoRoom` | nothing (rolled back) |
+`changed` of `accept` and this share `whenStampDiffers`. An own change of the visit (`Saw.own`) is not taken: nothing is written, so nothing of it is kept.
+
+**The small fix of library-30.** A pending `following` row used to be answered `Behind` at every tap, since only a run or the next write settled it. Now
+`accept` and `declineAll` first settle it (`pendingFollow`: the guard's `settlePending`, under the song's claim, wired in `acceptSuggestions`, the
+settling never writes to the file): `Busy` when the claim is taken, `Behind` only when the row still waits (the media index has not caught up, or the
+settling failed), else the tap goes on with the rows at the stamp the file has. A view that is behind still gets `Behind` once, with the rows already moved.
+
+**The pictures of `accept`.** The pictures of the cover rows that `accept` consumed or declined are deleted after its step is kept too (`written`,
+`lrcOnly`); before, they stayed until the next `sweep`.
+
+**Bar numbers, in one place** (`shell/BarStanding.kt`; no screen uses them yet). `BarStandings.of(song, view)` gives per item of the bar a `Standing`: `WAITING`
+when a suggestion that fills or mends it waits for the song's stamp (also where the file meets the item, a mend); else `MET`; else `DECLINED` when a no
+holds (`SettledItems.noHolds`, the job's own question); else `MISSING`. A *differs* is never missing. The name item stands for the bar's title and artist.
+`barNumbers` counts every song once: `meeting`, `settledByNo` (done only because of a no), `waiting` ("n wait for your answer"), `missing`; they add up to
+`songs`, and `done` is `meeting + settledByNo`.
+
+**Rule 9 over every kind of item** (no new code but `noHolds`): `NoesTest` (all nine items: the same value, a cover by its checksum, is not kept again and another
+is; a no ends when that very item changes in the file and not when another does, or when the stamp has no row), `NothingTwiceTest` (every item of three songs
+declined: ten runs of the job and the service in both modes ask, measure, align, hear and write nothing, keep nothing, and no list names a song; a change of the
+genre makes only that song due, in the genre search of tags and cover), `SongIndexerTest` (rename or move with the same media id, leaving the scope and coming
+back keep the noes and the rows; only a file gone from the media index loses them, 10 of the review), `SuggestionsAlongTheStampTest` and `SongRetryTest` (both held
+before).
+
+**Limits, for the owner.** (1) What a no remembers of the file is the same text as a suggestion's "before": for the cover its size, for the lyrics their kind
+(none, plain, synced). A cover of the same size, or other synced lyrics for synced ones, changed from outside does not end the no. A finer text needs the
+index to keep a checksum (a new database version): not done. (2) A `Saw.own` change is not kept by "Decline all". (3) A cover picture of a row that an own
+change of the visit ended stays as a file until the next `sweep`. (4) Nothing tells the screens after "Decline all"; app-shell-74 reads the card and the bar again.

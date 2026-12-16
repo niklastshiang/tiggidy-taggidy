@@ -263,6 +263,7 @@ fun acceptSuggestions(app: Context): AcceptSuggestions {
         followPending = { SafetyRows(database).following(it).isNotEmpty() },
         follow = memoriesFollow(database),
         owners = ownersWrite(app, database, queue, library),
+        settle = { writeGuard(app).settlePending(it, MediaStoreFiles(app)) },
     )
 }
 

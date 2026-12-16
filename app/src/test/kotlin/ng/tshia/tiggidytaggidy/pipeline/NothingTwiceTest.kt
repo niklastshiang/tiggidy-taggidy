@@ -212,6 +212,9 @@ class NothingTwiceTest {
     }
     private var plugged = true
 
+    /** The mode the job and the service write in; the noes hold in both. */
+    private var mode = WriteMode.MANUAL
+
     private val tempoStep by lazy {
         TempoStep(
             tagsAndCover,
@@ -260,7 +263,7 @@ class NothingTwiceTest {
 
     private val pipeline by lazy {
         Pipeline(
-            gated(files, { WriteMode.MANUAL }, db, suggestions),
+            gated(files, { mode }, db, suggestions),
             { title, _, _, _ ->
                 count("lrclib")
                 when (title) {
@@ -280,7 +283,7 @@ class NothingTwiceTest {
 
     private val loop by lazy {
         AlignmentLoop(
-            gated(files, { WriteMode.MANUAL }, db, suggestions),
+            gated(files, { mode }, db, suggestions),
             memory,
             { _, _, _, _, _ ->
                 count("alignment")
@@ -380,6 +383,55 @@ class NothingTwiceTest {
         assertEquals(emptyList<Any>(), files.batches)
         // Nothing is due any more either: no list would hand a song over again.
         assertEquals(emptyMap<String, List<Uri>>(), due().filterValues { it.isNotEmpty() })
+    }
+
+    /** Every item of every song is a no, as the file says now. */
+    private fun declineEverything() {
+        for (n in 1..3) {
+            val row = checkNotNull(index.get(TestRows.uri(n)))
+            for (item in SuggestionItem.entries) {
+                Declined(db)
+                    .decline(row.uri, item, "a value", SuggestionPlans.said(row, item) ?: "")
+            }
+        }
+    }
+
+    private fun tenRunsWithEveryItemDeclined(mode: WriteMode) {
+        this.mode = mode
+        setUp()
+        declineEverything()
+        // No list hands a song over: a declined item does not make a song due.
+        assertEquals(emptyMap<String, List<Uri>>(), due().filterValues { it.isNotEmpty() })
+        repeat(10) { run() }
+        // Nothing was asked, measured, aligned or heard, nothing was written, nothing is kept as
+        // a suggestion, and still nothing is due.
+        assertEquals(emptyMap<String, Int>(), counts.toMap())
+        assertEquals(emptyList<Any>(), files.batches)
+        for (n in 1..3) assertEquals(emptyList<Any>(), suggestions.all(TestRows.uri(n)))
+        assertEquals(emptyMap<String, List<Uri>>(), due().filterValues { it.isNotEmpty() })
+    }
+
+    @Test
+    fun tenRunsWithEveryItemDeclinedInTheManualModeAskNothingAndMakeNoSongDue() {
+        tenRunsWithEveryItemDeclined(WriteMode.MANUAL)
+    }
+
+    @Test
+    fun tenRunsWithEveryItemDeclinedInTheAutomaticModeAskNothingWriteNothingAndMakeNoSongDue() {
+        tenRunsWithEveryItemDeclined(WriteMode.AUTOMATIC)
+    }
+
+    @Test
+    fun aChangeOfThatVeryItemInTheFileMakesOnlyThatSongDueAgain() {
+        setUp()
+        declineEverything()
+        assertEquals(emptyMap<String, List<Uri>>(), due().filterValues { it.isNotEmpty() })
+        // Somebody puts another genre into song 2 (a top category: the bar still misses it).
+        index.put(checkNotNull(index.get(TestRows.uri(2))).copy(genre = "Rock"))
+        val due = due().filterValues { it.isNotEmpty() }
+        // The genre search of tags and cover is where a genre is asked for.
+        assertEquals(setOf("tags and cover"), due.keys)
+        assertEquals(listOf(TestRows.uri(2)), due.getValue("tags and cover"))
     }
 
     @Test
