@@ -17,6 +17,7 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.genremood.Field
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
+import ng.tshia.tiggidytaggidy.pipeline.LyricsLater
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.Service
@@ -32,6 +33,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -513,6 +515,41 @@ class LibraryWorkerTest {
         // Half open after a new run: the next run asks first, no follow-up for the charger needed.
         breaker.reset()
         assertFalse(factory.failedAndDue(breaker) { due })
+    }
+
+    @Test
+    fun aSongWhoseLyricsWaitForAServiceThatDidNotAnswerIsWorkLeftWithoutAClosedDoor() {
+        // LRCLIB failed once (no door closed yet); the song ends skipped, so only this says there
+        // is work for the charger. Songs due for other reasons are not counted by it.
+        val breaker = ServiceBreaker { 0L }
+        val factory = LibraryWorkerFactory(context)
+        val later = LyricsLater()
+        assertFalse(factory.failedAndDue(breaker, later) { emptyList() })
+        later.add(android.net.Uri.parse("content://media/external/audio/media/1"))
+        assertTrue(factory.failedAndDue(breaker, later) { emptyList() })
+        // A new run asks again and notes anew what still has no answer: it never goes on alone.
+        later.clear()
+        assertFalse(factory.failedAndDue(breaker, later) { emptyList() })
+    }
+
+    @Test
+    fun theWorkersNoteAndThePipelinesNoteOfWaitingLyricsAreOneObject() {
+        val factory = LibraryWorkerFactory(context)
+        val pipeline = factory.currentSink() as ng.tshia.tiggidytaggidy.pipeline.Pipeline
+        assertSame(factory.lyricsLater, pipeline.lyricsLater)
+        assertFalse(factory.workLeft(db))
+        // What the pipeline notes is work left for the follow-up run, as the worker counts it.
+        pipeline.lyricsLater.add(android.net.Uri.parse("content://media/external/audio/media/1"))
+        assertTrue(factory.workLeft(db))
+    }
+
+    @Test
+    fun aNewRunStartsWithoutTheNoteOfTheLastOne() {
+        val factory = LibraryWorkerFactory(context)
+        factory.lyricsLater.add(android.net.Uri.parse("content://media/external/audio/media/1"))
+        assertTrue(factory.workLeft(db))
+        factory.startOfRun()
+        assertFalse(factory.workLeft(db))
     }
 
     @Test

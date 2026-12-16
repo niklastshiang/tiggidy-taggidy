@@ -12,6 +12,7 @@ import androidx.work.WorkerParameters
 import kotlinx.coroutines.CancellationException
 import ng.tshia.tiggidytaggidy.lyrics.HttpLrclibHttp
 import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
+import ng.tshia.tiggidytaggidy.pipeline.LyricsLater
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.ServiceBreaker
@@ -135,6 +136,8 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     private val indexer by lazy { songIndexer(context) }
     /** The services that did not answer in this run; a new run asks them again. */
     private val breaker by lazy { ServiceBreaker() }
+    /** The songs whose lyrics wait for a service that did not answer in this run. */
+    internal val lyricsLater = LyricsLater()
     private val extras by lazy { songExtras(context, database, queue, breaker) }
     private val pipeline by lazy {
         val lrclib = LrclibClient(HttpLrclibHttp())
@@ -154,6 +157,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             extras = extras,
             cleaning = nameCleaning(context),
             there = itemsThere(context, database),
+            lyricsLater = lyricsLater,
         )
     }
     private val namesDue by lazy { namesDue(context, database) }
@@ -163,12 +167,16 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
      * Whether a service that did not answer in this run ([breaker]) leaves songs with work due
      * ([due]: those whose names or cover are still to be asked for). Such songs are not queued (a
      * service that is down is no fault of the song), so they are work left for the charger on their
-     * own account; the job asks again at its next run, with one probe of the service first.
+     * own account; the job asks again at its next run, with one probe of the service first. So are
+     * the songs whose lyrics wait for LRCLIB ([lyricsLater], noted by `Pipeline`; a door need not
+     * be closed for that: one failed request is enough), the only item this counts by the song and
+     * not by the door.
      */
     internal fun failedAndDue(
         breaker: ServiceBreaker,
+        lyricsLater: LyricsLater = LyricsLater(),
         due: () -> Collection<android.net.Uri>,
-    ): Boolean = breaker.anyClosed() && due().isNotEmpty()
+    ): Boolean = !lyricsLater.isEmpty() || (breaker.anyClosed() && due().isNotEmpty())
 
     /**
      * Whether work is left that only a charger lets go on: queued songs the run could not hand
@@ -182,7 +190,8 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
      */
     internal fun workLeft(db: QueueDatabase = database): Boolean {
         val backlog = existingSongsStore(context).workOnExisting
-        return workLeft(SongQueue(db), backlog, { failedAndDue(breaker) { extras.due() } }) {
+        val failed = { failedAndDue(breaker, lyricsLater) { extras.due() } }
+        return workLeft(SongQueue(db), backlog, failed) {
             val lyrics =
                 if (settingsStore(context).lyricsWanted) PipelineMemory(db).toAlign(backlog) else 0
             if (lyrics > 0) {
@@ -195,6 +204,16 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
                     (if (maestPath(context) != null) due.toHear(backlog).size else 0)
             }
         }
+    }
+
+    /** What a new run does before it looks at a song. */
+    internal fun startOfRun() {
+        UndoSteps(database).nextRun()
+        // A song still without an answer is noted again by this run.
+        lyricsLater.clear()
+        suggestionStore(context, database).sweep()
+        // Also the doors of the outside services (GenreMoodStep.newRun).
+        extras.newRun()
     }
 
     /** The variant sink (debug switch on) or `pipeline`; read again for every new run. */
@@ -220,12 +239,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
                 IndexRowListener(indexer),
                 { readBatteryPercent(context) },
                 { memory.takeBackAttempt(it.uri) },
-                {
-                    UndoSteps(database).nextRun()
-                    suggestionStore(context, database).sweep()
-                    // Also the doors of the outside services (GenreMoodStep.newRun).
-                    extras.newRun()
-                },
+                ::startOfRun,
                 { (extras.due() + namesDue.songs()).distinct() },
             )
         }

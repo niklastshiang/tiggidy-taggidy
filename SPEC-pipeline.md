@@ -148,7 +148,12 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
     with songs queued asked for one run that waits for the charger (SPEC-library). Now such a song is not
     queued, so `workLeft` also counts "a door is closed and songs are due for names or a cover"
     (`LibraryWorkerFactory.failedAndDue`): the same one run for the charger, no sooner and no later than
-    before, only while a service failed, and it asks only for what is missing. It is no loop: the follow-up is
+    before, only while a service failed, and it asks only for what is missing. Songs whose lyrics are due
+    because LRCLIB (or the recognition a song without title or artist waits for) did not answer count too,
+    door closed or not (`Pipeline` notes them in `LyricsLater`, in memory, emptied at the start of each new
+    run and by the song's next pass; no network at all stays the queue's matter); songs due for other reasons
+    (lyrics not found, waiting for alignment) are not counted by it. A process that dies loses the note, and
+    WorkManager starts a new run anyway. It is no loop: the follow-up is
     enqueued only by a run that ends unplugged, and it waits for the charger. Otherwise the rest comes at the
     next run: a new song, the interval the owner set (up to a week), or "Synchronise now".
   - **One write, then a second:** how the second write (a later run, finding what the first lacked) can end:

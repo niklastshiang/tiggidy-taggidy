@@ -149,6 +149,7 @@ class PipelineTest {
 
     private var checkWanted = false
 
+    private val lyricsLater = LyricsLater()
     private fun pipeline(decide: ((ng.tshia.tiggidytaggidy.core.SongFacts) -> Step)? = null) =
         Pipeline(
             gated(library),
@@ -159,6 +160,7 @@ class PipelineTest {
             decide ?: ::nextStep,
             checkWanted = { checkWanted },
         )
+            lyricsLater = lyricsLater,
 
     private fun readTags(fd: Int): SongTags {
         assertTrue(fd >= 0)
@@ -397,6 +399,31 @@ class PipelineTest {
 
     @Test
     fun aSongThatCannotBeOpenedIsSkipped() {
+    @Test
+    fun aSongWhoseLyricsWaitForLrclibIsNotedForTheFollowUpAndForgottenWhenItIsAnswered() {
+        lrclib.answer = LookupResult.TryLater("LRCLIB: HTTP 503")
+        assertEquals(SinkResult.SKIPPED, process())
+        assertTrue(!lyricsLater.isEmpty())
+        // Asked again, answered: no longer waiting.
+        lrclib.answer = LookupResult.Answer(Found.NotFound)
+        process()
+        assertTrue(lyricsLater.isEmpty())
+    }
+
+    @Test
+    fun lyricsThatAreNotFoundOrNotWantedAreNotNotedAsWaitingForAService() {
+        lrclib.answer = LookupResult.Answer(Found.NotFound)
+        process()
+        assertTrue(lyricsLater.isEmpty())
+        lrclib.answer = LookupResult.TryLater("LRCLIB: " + ServiceBreaker.NO_CONNECTION)
+        today = DAY + 10_000
+        // No network at all stays a matter of the queue (the song is not ready), not of this.
+        process()
+        // Both passes reached the lookup: the song was asked twice, not skipped before it.
+        assertEquals(2, lrclib.asked.size)
+        assertTrue(lyricsLater.isEmpty())
+    }
+
         library.openFails = true
         assertEquals(SinkResult.SKIPPED, process())
         assertEquals(0, tagsRead)

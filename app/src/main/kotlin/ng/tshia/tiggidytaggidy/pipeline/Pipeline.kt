@@ -78,6 +78,8 @@ class Pipeline(
      * 5). Such a name is not cleaned again and such lyrics are not looked up again.
      */
     private val there: ItemsThere = NOTHING_THERE,
+    /** The songs whose lyrics wait for a service that did not answer, for the job's follow-up. */
+    internal val lyricsLater: LyricsLater = LyricsLater(),
 ) : SongSink {
 
     override suspend fun process(song: Song): SinkResult {
@@ -87,6 +89,8 @@ class Pipeline(
             return SinkResult.SKIPPED
         }
         val opened = open(song) ?: return SinkResult.SKIPPED
+        // Noted again below when this pass has no answer either.
+        lyricsLater.remove(song.uri)
         val stamp = opened.stamp
         val result =
             try {
@@ -152,6 +156,11 @@ class Pipeline(
         // What a service did not answer for stays due and costs the song nothing else: what the
         // others found is written now (SPEC-pipeline, "A service that does not answer").
         val later = lyrics.later ?: found.dueLater
+        // The song ends skipped and nothing is remembered, so the job's follow-up for the charger
+        // is told by this (no network at all is the queue's matter: the song is not ready).
+        lyrics.later
+            ?.takeUnless { it.endsWith(ServiceBreaker.NO_CONNECTION) }
+            ?.let { lyricsLater.add(song.uri) }
         if (lyrics.lines == null && write == null && names == null) {
             // No network at all is no failure of a service: the song is not ready, as before, and
             // the run ends as it did (LibraryRun).
