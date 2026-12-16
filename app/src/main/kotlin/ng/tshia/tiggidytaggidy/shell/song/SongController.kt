@@ -48,6 +48,8 @@ class SongSources(
     val entry: (Uri) -> Song?,
     val queued: (Uri) -> Boolean,
     val settings: () -> SettingsSnapshot,
+    /** Whether the song's lyrics are settled: a suggestion for them waits, or a no holds. */
+    val lyricsSettled: (Uri) -> Boolean = { false },
 )
 
 /**
@@ -674,7 +676,10 @@ class SongController(
     private fun build(): Pair<SongState, FileStamp>? {
         val row = sources.row(uri) ?: return null
         val entry = sources.entry(uri) ?: return null
-        return builder.build(row, entry, sources.queued(uri), sources.settings()) to row.stamp
+        // Queued for other things is not queued for the lyrics when they are settled (a suggestion
+        // waits or a no holds): nothing is looked up or aligned for them.
+        val queued = sources.queued(uri) && !sources.lyricsSettled(uri)
+        return builder.build(row, entry, queued, sources.settings()) to row.stamp
     }
 
     private suspend fun loadCover(widthPx: Int): ImageBitmap? {

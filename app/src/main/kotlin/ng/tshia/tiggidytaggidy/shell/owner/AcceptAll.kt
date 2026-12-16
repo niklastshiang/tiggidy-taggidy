@@ -194,6 +194,31 @@ data class AcceptAllState(
         get() = if (end == null) 0 else total - done
 }
 
+/**
+ * The run as the record says it, unless it is a run that ended having written and has no step left
+ * in the undo store: its songs were taken back (the take-back clears the record after it, and a
+ * death between the two leaves it here). Such a record is forgotten, and the card does not come
+ * back. A run that wrote nothing has no steps and is not told by this.
+ *
+ * The undo store is asked outside the store's lock (no lock is held while it is read); the record
+ * is then forgotten by [AcceptAllStore.forgetRun], which compares the run's number under the lock,
+ * so a run that began meanwhile keeps its record.
+ */
+fun AcceptAllStore.stateUnlessTakenBack(hasStepOfRun: (Long) -> Boolean): AcceptAllState? {
+    val state = state() ?: return null
+    if (state.end != null && state.written > 0 && !hasStepOfRun(state.run)) {
+        forgetRun(state.run)
+        return null
+    }
+    return state
+}
+
+/** The run this process shows live, when it ended, wrote and was taken back, is not shown. */
+fun AcceptAllProgress.dropIfTakenBack(hasStepOfRun: (Long) -> Boolean) {
+    val live = now.value ?: return
+    if (live.end != null && live.written > 0 && !hasStepOfRun(live.run)) clearIf(live)
+}
+
 /** The plan of a run cannot be read. */
 class UnreadableRun(message: String, cause: Throwable? = null) : Exception(message, cause)
 
@@ -465,6 +490,28 @@ open class AcceptAllStore(private val folder: File) {
         }
     }
 
+    /**
+     * The record of run [run] goes, when it is the record there is, it has ended and nothing of it
+     * is at work: one step under the store's lock, so that a run that began since the record was
+     * judged keeps its own. True when it went.
+     */
+    fun forgetRun(run: Long): Boolean =
+        synchronized(LOCK) {
+            if (unfinished()) return false
+            val there =
+                try {
+                    state()
+                } catch (_: UnreadableRun) {
+                    null
+                }
+            if (there == null || there.run != run || there.end == null) return false
+            plan.delete()
+            log.delete()
+            cancel.delete()
+            tries.delete()
+            true
+        }
+
     /** How the run ended as far as a log that can be read says; null when it does not say. */
     private fun endOfAnyRun(): AcceptAllEnd? =
         (try {
@@ -545,6 +592,11 @@ class AcceptAllProgress {
 
     internal fun set(value: AcceptAllState?) {
         state.value = value
+    }
+
+    /** Clears the state only while it is still [expected] (a newer run is left alone). */
+    internal fun clearIf(expected: AcceptAllState) {
+        state.compareAndSet(expected, null)
     }
 
     companion object {

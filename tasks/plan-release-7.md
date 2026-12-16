@@ -58,13 +58,13 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
         too.
 
 ### Phase 3: accepting (8 to 12)
-- [x] library-30 (2026-12-16): "Accept" for one song: one write, one undo step, partly ticked, refused, changed meanwhile. Size: M
-- [x] library-31 (2026-12-16): noes: kept, settled for the bar, ended by a change of that item and by Retry. Size: S
-- [x] library-32 (2026-12-16): "Accept all" as a run with progress and Cancel, beside a running job or service. Size: M
+- [x] library-30 (2026-12-16; seen on the Pixel 6 on 2026-12-16 (evening; manual mode set by hand, since its screen is app-shell-76; "Accept all" over four songs with the app swiped away went on by itself, no dialog)): "Accept" for one song: one write, one undo step, partly ticked, refused, changed meanwhile. Size: M
+- [x] library-31 (2026-12-16; seen on the Pixel 6 on 2026-12-16 (evening; manual mode set by hand, since its screen is app-shell-76; "Accept all" over four songs with the app swiped away went on by itself, no dialog)): noes: kept, settled for the bar, ended by a change of that item and by Retry. Size: S
+- [x] library-32 (2026-12-16; seen on the Pixel 6 on 2026-12-16 (evening; manual mode set by hand, since its screen is app-shell-76; "Accept all" over four songs with the app swiped away went on by itself, no dialog)): "Accept all" as a run with progress and Cancel, beside a running job or service. Size: M
 
 ### Phase 4: the screens (8, 10, 14 to 18)
-- [x] app-shell-74 (2026-12-16; not seen on the phone yet): the card in the song view, in place of the names card. Size: L
-- [x] app-shell-75 (2026-12-16; not yet seen on the phone): the list: rows, card, filter, "Accept all" with its question. Size: M
+- [x] app-shell-74 (2026-12-16; seen on the Pixel 6 on 2026-12-16 (evening; manual mode set by hand, since its screen is app-shell-76; "Accept all" over four songs with the app swiped away went on by itself, no dialog)): the card in the song view, in place of the names card. Size: L
+- [x] app-shell-75 (2026-12-16; seen on the Pixel 6 on 2026-12-16 (evening; manual mode set by hand, since its screen is app-shell-76; "Accept all" over four songs with the app swiped away went on by itself, no dialog)): the list: rows, card, filter, "Accept all" with its question. Size: M
 - [ ] app-shell-76: the setup step and the choice in the settings, with the question when switching back. Size: M
 - [ ] app-shell-77: the notification. Size: S
 
@@ -79,8 +79,8 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
 
 ### Checkpoint: release 7
 - [ ] The success criteria of both specs on the Pixel 6; a review of the whole range by a fresh subagent; the checklist.
-- [ ] To be tried on the Pixel 6 (library-30): does closing a write descriptor that wrote nothing change the media index's stamp? The library opens the file before it compares the stamps (also at 0ccce83, for the job's writes).
-- [ ] To be tried on the Pixel 6 (library-32): "Accept all" over several songs with the app closed (expedited quota used up and not, no write dialog per song, the run ends and "Take back the last run" takes it back as one run).
+- [ ] To be tried on the Pixel 6 (library-30): does closing a write descriptor that wrote nothing change the media index's stamp? The library opens the file before it compares the stamps (also at 0ccce83, for the job's writes). Partly answered on 2026-12-16 (evening): closing an unwritten descriptor left the stamp unchanged for the shell user; the app's own access was not tested.
+- [ ] To be tried on the Pixel 6 (library-32): "Accept all" over several songs with the app closed (expedited quota used up and not, no write dialog per song, the run ends and "Take back the last run" takes it back as one run). Partly answered on 2026-12-16 (evening): with the app closed it is answered for four songs (no dialog); the expedited quota was not read.
 
 ## Open in phase 2 (2026-12-15, review gaps, day ended)
 

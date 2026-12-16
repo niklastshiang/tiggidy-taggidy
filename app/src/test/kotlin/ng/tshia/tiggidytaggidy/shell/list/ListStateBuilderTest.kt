@@ -18,6 +18,7 @@ import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.library.WaitingKind
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
+import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.shell.Answers
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
@@ -364,6 +365,35 @@ class ListStateBuilderTest {
                 .lyrics
         assertEquals(LyricsLine.Queued, lyrics(true))
         assertNull(lyrics(false))
+    }
+
+    @Test
+    fun aSongWhoseLyricsWaitAsASuggestionOrWereDeclinedIsNotQueuedForLyrics() {
+        // The song waits in the queue (for something else, say a lookup that got no answer), but
+        // its lyrics are settled: the job asks for nothing and aligns nothing for them
+        // (SPEC-suggestions 5, 7), so the row must not say that the lyrics are queued.
+        val songs = (1..3).map { TestRows.bare(it) }
+        val noes =
+            listOf(
+                DeclinedNo(
+                    songs[1].uri,
+                    SuggestionItem.LYRICS,
+                    SuggestionPlans.said(songs[1], SuggestionItem.LYRICS) ?: "",
+                ),
+            )
+        val answers = Answers(listOf(waiting(1, SuggestionItem.LYRICS, SuggestionKind.FILLS)), noes)
+        val queued = songs.map { it.uri }.toSet()
+        val rows =
+            builder
+                .build(input(songs, queued = queued).copy(answers = answers))
+                .newSongs
+                .single()
+                .rows
+                .associateBy { it.uri }
+        assertNull("a lyrics suggestion waits", rows[songs[0].uri]!!.lyrics)
+        assertNull("the lyrics were declined", rows[songs[1].uri]!!.lyrics)
+        // A song whose lyrics nobody answered for is queued for them, as before.
+        assertEquals(LyricsLine.Queued, rows[songs[2].uri]!!.lyrics)
     }
 
     @Test

@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.storageShort
 import ng.tshia.tiggidytaggidy.library.undoTaker
 import ng.tshia.tiggidytaggidy.models.ModelGroup
@@ -29,11 +30,12 @@ import ng.tshia.tiggidytaggidy.shell.index.songIndexer
 import ng.tshia.tiggidytaggidy.shell.index.thumbnailFolder
 import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllProgress
 import ng.tshia.tiggidytaggidy.shell.owner.acceptAllAtWork
-import ng.tshia.tiggidytaggidy.shell.owner.acceptAllState
 import ng.tshia.tiggidytaggidy.shell.owner.acceptAllStore
 import ng.tshia.tiggidytaggidy.shell.owner.askAcceptAll
 import ng.tshia.tiggidytaggidy.shell.owner.cancelAcceptAll
+import ng.tshia.tiggidytaggidy.shell.owner.dropIfTakenBack
 import ng.tshia.tiggidytaggidy.shell.owner.startAcceptAll
+import ng.tshia.tiggidytaggidy.shell.owner.stateUnlessTakenBack
 import ng.tshia.tiggidytaggidy.shell.settings.foldStore
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.shell.settings.snapshot
@@ -132,7 +134,13 @@ fun realAcceptAllDesk(app: Context): AcceptAllDesk {
             if (progress.now.value?.end != null) progress.set(null)
         },
         live = progress.now,
-        stored = { acceptAllState(app) },
+        stored = {
+            val undo = UndoSteps(QueueDatabase.shared(app))
+            val steps = { run: Long -> undo.hasStepOfRun(run) }
+            // The card of this process goes too when its songs were taken back one by one.
+            progress.dropIfTakenBack(steps)
+            acceptAllStore(app).stateUnlessTakenBack(steps)
+        },
     )
 }
 

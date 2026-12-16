@@ -16,6 +16,7 @@ import ng.tshia.tiggidytaggidy.shell.BarView
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.SongStanding
+import ng.tshia.tiggidytaggidy.shell.Standing
 import ng.tshia.tiggidytaggidy.shell.barStandings
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.lyricsLine
@@ -103,7 +104,19 @@ class ListStateBuilder(
                 (!onlySuggestions || counts.getValue(pair.first.uri) > 0)
         val (existing, new) = checked.partition { it.first.origin == Origin.BACKLOG }
 
-        val lines = checked.associate { (song, view) -> song.uri to lyricsOf(song, view, input) }
+        val settledLyrics: Set<Uri> =
+            standings
+                .filter { standing ->
+                    standing.items.any {
+                        it.item == BarItem.SYNCED_LYRICS &&
+                            (it.standing == Standing.WAITING || it.standing == Standing.DECLINED)
+                    }
+                }
+                .map { it.uri }
+                .toSet()
+        val lines = checked.associate { (song, view) ->
+            song.uri to lyricsOf(song, view, input, song.uri in settledLyrics)
+        }
 
         val rows = checked.associate { (song, view) ->
             song.uri to row(song, view, lines.getValue(song.uri), counts.getValue(song.uri), manual)
@@ -214,13 +227,26 @@ class ListStateBuilder(
             else -> EmptyReason.NO_SONGS
         }
 
-    /** What `pipeline` is doing with [song]'s lyrics, null when nothing or lyrics are not open. */
-    private fun lyricsOf(song: IndexedSong, view: BarView, input: ListInput): LyricsLine? {
+    /**
+     * What `pipeline` is doing with [song]'s lyrics, null when nothing or lyrics are not open;
+     * [lyricsSettled]: a suggestion for them waits or a no holds.
+     */
+    private fun lyricsOf(
+        song: IndexedSong,
+        view: BarView,
+        input: ListInput,
+        lyricsSettled: Boolean,
+    ): LyricsLine? {
         val lyricsOpen =
             input.settings.lyricsWanted && view.stateOf(BarItem.SYNCED_LYRICS) != MarkState.MET
         if (!lyricsOpen) return null
+        // A song in the queue for other things (a lookup that got no answer) is not queued for its
+        // lyrics when a suggestion for them waits or the owner said no: nothing is looked up or
+        // aligned for them (SPEC-suggestions 5, 7).
         val queued =
-            song.uri in input.queued && (song.origin == Origin.NEW || input.settings.workOnExisting)
+            song.uri in input.queued &&
+                !lyricsSettled &&
+                (song.origin == Origin.NEW || input.settings.workOnExisting)
         return lyricsLine(recall(song.uri, song.stamp), queued, takenBack(song.uri, song.stamp))
     }
 

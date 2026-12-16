@@ -34,6 +34,7 @@ import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.library.undoTaker
@@ -41,6 +42,7 @@ import ng.tshia.tiggidytaggidy.library.writeGuard
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.NewName
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.pipeline.itemsThere
 import ng.tshia.tiggidytaggidy.pipeline.moodModels
 import ng.tshia.tiggidytaggidy.pipeline.nameDiffers
 import ng.tshia.tiggidytaggidy.pipeline.ownersItemsEnd
@@ -79,6 +81,7 @@ fun songController(
     val memory = PipelineMemory(database)
     val settings = settingsStore(app)
     val coversFound = CoversFound(database, File(app.filesDir, "covers/found"))
+    val lyricsThere = itemsThere(app, database)
     val retry =
         SongRetry(
             memory,
@@ -103,6 +106,11 @@ fun songController(
                 entry = { wanted -> queue.all().firstOrNull { it.uri == wanted } },
                 queued = { it in queue.queuedUris() },
                 settings = settings::snapshot,
+                lyricsSettled = { wanted ->
+                    index.get(wanted)?.let {
+                        lyricsThere(wanted, it.stamp, SuggestionItem.LYRICS)
+                    } == true
+                },
             ),
         builder =
             SongStateBuilder(

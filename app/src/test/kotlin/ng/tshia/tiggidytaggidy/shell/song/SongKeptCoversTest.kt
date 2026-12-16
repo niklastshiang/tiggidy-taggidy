@@ -8,7 +8,10 @@ import androidx.compose.ui.graphics.asImageBitmap
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.cover.ArchiveNote
 import ng.tshia.tiggidytaggidy.cover.Candidate
@@ -71,8 +74,12 @@ class SongKeptCoversTest {
         store = CoversFound(db, folder, hash) { it }
     }
 
+    private val job = SupervisorJob()
+
     @After
     fun cleanUp() {
+        // The controller's own coroutines end before the database goes.
+        runBlocking { job.cancelAndJoin() }
         db.close()
         context.deleteDatabase(name)
         folder.deleteRecursively()
@@ -90,7 +97,7 @@ class SongKeptCoversTest {
         keptIn: KeptCovers = store,
     ) =
         SongController(
-            scope = CoroutineScope(Dispatchers.Unconfined),
+            scope = CoroutineScope(Dispatchers.Unconfined + job),
             io = io,
             uri = row.uri,
             sources = SongSources({ row }, { song }, { false }, { SettingsSnapshot() }),

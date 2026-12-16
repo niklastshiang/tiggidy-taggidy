@@ -7,6 +7,7 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -70,8 +71,23 @@ class ListAcceptAllTest {
     @Volatile private var lastId = 0L
     @Volatile private var lastSongs = 0
 
+    /** What taking back run n gives; the default takes every song of the last run back. */
+    @Volatile
+    private var takingBack: (Long) -> LastRunResult? = { run ->
+        LastRunResult(lastSongs, 0).takeIf { run == lastId }
+    }
+
+    /** What "Take back the last run" of the top bar gives. */
+    @Volatile private var takingBackLast: () -> LastRunResult = { LastRunResult(lastSongs, 0) }
+
+    /** The controller's scope, ended and joined before the io pool is closed. */
+    private val job = kotlinx.coroutines.SupervisorJob()
+
     @After
     fun tearDown() {
+        // A build or a dismissal that is still under way finishes (or is cancelled) here, never
+        // against a closed pool.
+        runBlocking { job.cancelAndJoin() }
         io.close()
         executor.shutdown()
     }
@@ -136,7 +152,7 @@ class ListAcceptAllTest {
 
     private val controller by lazy {
         ListController(
-            scope = CoroutineScope(Dispatchers.Unconfined),
+            scope = CoroutineScope(Dispatchers.Unconfined + job),
             io = io,
             sources =
                 ListSources(
@@ -160,7 +176,11 @@ class ListAcceptAllTest {
             songsOfRun = { run -> lastSongs.takeIf { run == lastId } },
             takeBackRun = { run ->
                 calls += "takeBack$run"
-                LastRunResult(lastSongs, 0).takeIf { run == lastId }
+                takingBack(run)
+            },
+            takeBackLastRun = {
+                calls += "takeBackLast"
+                takingBackLast()
             },
         )
     }
@@ -263,7 +283,9 @@ class ListAcceptAllTest {
         controller.askAcceptAll()
         await { it.accept.question != null }
         controller.dismissQuestion()
-        assertNull(part().question)
+        // The state is rebuilt by the collector, which may still be running on the thread that
+        // set the question; the test waits for it instead of reading at once.
+        await { it.accept.question == null }
         controller.confirmAcceptAll()
         assertNull(started.get())
         assertEquals(listOf("ask"), calls)
@@ -398,7 +420,73 @@ class ListAcceptAllTest {
         val done = await { it.lastRunResult != null }
         assertEquals(LastRunResult(3, 0), done.lastRunResult)
         assertNull(done.accept.takeBack)
+        // The run is taken back: its card goes, and so does its record (SPEC-suggestions 10).
+        await { it.accept.run == null }
+        assertEquals(listOf("takeBack7", "dismiss"), calls)
+    }
+
+    @Test
+    fun aRunTakenBackFromTheEndCardLeavesNoCardInMemoryNorInTheRecord() {
+        stored = endedRun()
+        showEnd(last = 7, songs = 3)
+        controller.askTakeBackRun()
+        await { it.accept.takeBack != null }
+        controller.confirmTakeBackRun()
+        val gone = await { it.lastRunResult != null && it.accept.run == null }
+        assertEquals(LastRunResult(3, 0), gone.lastRunResult)
+        assertNull(stored)
+        assertEquals(listOf("takeBack7", "dismiss"), calls)
+        // A start of the app or a return to the list reads the record again: no card.
+        controller.cameToFront()
+        joinIo()
+        assertNull(part().run)
+    }
+
+    @Test
+    fun aRunTakenBackFromTheTopBarLeavesNoCard() {
+        stored = endedRun()
+        showEnd(last = 7, songs = 3)
+        controller.takeBackLastRun()
+        val gone = await { it.lastRunResult != null && it.accept.run == null }
+        assertEquals(LastRunResult(3, 0), gone.lastRunResult)
+        assertNull(stored)
+        assertEquals(listOf("takeBackLast", "dismiss"), calls)
+    }
+
+    @Test
+    fun aTopBarTakeBackOfAnotherRunLeavesThisRunsCard() {
+        showEnd(last = 9, songs = 2)
+        controller.takeBackLastRun()
+        await { it.lastRunResult != null }
+        joinIo()
+        assertEquals(listOf("takeBackLast"), calls)
+        assertEquals(3, part().run!!.written)
+    }
+
+    @Test
+    fun aPartTakeBackTellsTheTruthAndTheCardGoesBecauseItWouldBeUntrue() {
+        showEnd(last = 7, songs = 3)
+        takingBack = { LastRunResult(2, 1) }
+        controller.askTakeBackRun()
+        await { it.accept.takeBack != null }
+        controller.confirmTakeBackRun()
+        val done = await { it.lastRunResult != null && it.accept.run == null }
+        assertEquals(LastRunResult(2, 1), done.lastRunResult)
+        assertEquals(listOf("takeBack7", "dismiss"), calls)
+    }
+
+    @Test
+    fun aTakeBackThatTookNothingLeavesTheCardAsItWas() {
+        showEnd(last = 7, songs = 3)
+        takingBack = { LastRunResult(0, 3) }
+        controller.askTakeBackRun()
+        await { it.accept.takeBack != null }
+        controller.confirmTakeBackRun()
+        val done = await { it.lastRunResult != null }
+        assertEquals(LastRunResult(0, 3), done.lastRunResult)
+        joinIo()
         assertEquals(listOf("takeBack7"), calls)
+        assertEquals(3, part().run!!.written)
     }
 
     @Test

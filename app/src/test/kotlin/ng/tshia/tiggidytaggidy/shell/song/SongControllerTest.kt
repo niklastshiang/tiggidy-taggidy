@@ -33,6 +33,7 @@ class SongControllerTest {
     private var row: IndexedSong? = TestRows.bare(1)
     private var entry: Song? = Song(TestRows.uri(1), "Music/", "file1.flac", "audio/flac", 1L, 1L)
     private var queued = false
+    private var lyricsSettled = false
     private var coverBytes: ByteArray? = byteArrayOf(1)
     private var memory: Memory = Memory.Failed
     private val covers = mutableListOf<Song>()
@@ -60,6 +61,7 @@ class SongControllerTest {
                     entry = { entry },
                     queued = { queued },
                     settings = { SettingsSnapshot() },
+                    lyricsSettled = { lyricsSettled },
                 ),
             builder = SongStateBuilder { _: Uri, _: FileStamp -> memory },
             covers =
@@ -226,6 +228,22 @@ class SongControllerTest {
         controller.retry(1080)
         assertEquals(listOf(entry), retried)
         assertTrue(!controller.state.value!!.canRetry)
+    }
+
+    @Test
+    fun aQueuedSongWhoseLyricsWaitAsASuggestionOrWereDeclinedIsNotQueuedForLyrics() {
+        memory = Memory.New
+        queued = true
+        controller.show(1080)
+        assertEquals(
+            ng.tshia.tiggidytaggidy.shell.LyricsLine.Queued,
+            controller.state.value!!.lyrics.line,
+        )
+        // The lyrics are settled (a suggestion waits, or a no holds): the song waits for other
+        // things, and nothing is looked up or aligned for the lyrics.
+        lyricsSettled = true
+        controller.show(1080)
+        assertNull(controller.state.value!!.lyrics.line)
     }
 
     @Test

@@ -8,6 +8,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -72,6 +73,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -520,7 +522,9 @@ class AcceptAllTest {
         val store = f.store()
         val changed = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 8)
         val prefs = context.getSharedPreferences("accept-flow", Context.MODE_PRIVATE)
-        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)
+        val job = kotlinx.coroutines.SupervisorJob()
+        val scope =
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined + job)
         val controller =
             ng.tshia.tiggidytaggidy.shell.list.ListController(
                 scope = scope,
@@ -576,31 +580,37 @@ class AcceptAllTest {
             }
         }
         // Three songs wait with fills and mends; the card offers them.
-        val offer = waitFor("the offer") { it.suggestionSongs == 3 && it.offersSuggestions }
-        assertEquals(3, offer.writableSongs)
-        controller.askAcceptAll()
-        val asked = waitFor("the question") { it.accept.question != null }
-        assertEquals(AcceptAllNumbers(3, 0), asked.accept.question)
-        controller.confirmAcceptAll()
-        val begun = waitFor("the run") { it.accept.run != null }
-        assertEquals(3, begun.accept.run?.total)
-        assertNull(begun.accept.run?.end)
-        // The run goes on below the interface; the list shows what the files say.
-        assertEquals(
-            Ran.Ended(AcceptAllEnd.DONE),
-            f.run(f.runner(store = store, progress = progress)),
-        )
-        changed.tryEmit(Unit)
-        val ended =
-            waitFor("the end") {
-                it.accept.run?.end == AcceptAllEnd.DONE && it.suggestionSongs == 0
-            }
-        assertEquals(3, ended.accept.run?.written)
-        assertFalse(ended.offersSuggestions)
-        for (i in 0 until f.count) assertTrue(f.held(i).isNotEmpty())
-        controller.dismissAcceptAll()
-        waitFor("the dismissal") { it.accept.run == null }
-        assertNull(store.state())
+        try {
+            val offer = waitFor("the offer") { it.suggestionSongs == 3 && it.offersSuggestions }
+            assertEquals(3, offer.writableSongs)
+            controller.askAcceptAll()
+            val asked = waitFor("the question") { it.accept.question != null }
+            assertEquals(AcceptAllNumbers(3, 0), asked.accept.question)
+            controller.confirmAcceptAll()
+            val begun = waitFor("the run") { it.accept.run != null }
+            assertEquals(3, begun.accept.run?.total)
+            assertNull(begun.accept.run?.end)
+            // The run goes on below the interface; the list shows what the files say.
+            assertEquals(
+                Ran.Ended(AcceptAllEnd.DONE),
+                f.run(f.runner(store = store, progress = progress)),
+            )
+            changed.tryEmit(Unit)
+            val ended =
+                waitFor("the end") {
+                    it.accept.run?.end == AcceptAllEnd.DONE && it.suggestionSongs == 0
+                }
+            assertEquals(3, ended.accept.run?.written)
+            assertFalse(ended.offersSuggestions)
+            for (i in 0 until f.count) assertTrue(f.held(i).isNotEmpty())
+            controller.dismissAcceptAll()
+            waitFor("the dismissal") { it.accept.run == null }
+            assertNull(store.state())
+        } finally {
+            // Builds and reads still under way on the io pool end before the files and the
+            // database are closed.
+            runBlocking { job.cancelAndJoin() }
+        }
     }
 
     // ----- taking back the run the end card tells about
@@ -916,6 +926,82 @@ class AcceptAllTest {
             assertEquals(setOf(run), f.steps().all().map { it.run }.toSet())
             assertEquals(5, f.takeBackLastRun().takenBack)
         }
+    }
+
+    @Test
+    fun aRunWhoseStepsAreTakenBackIsNoCardAndItsRecordGoes() {
+        // The take-back ended; the process died before the record was cleared. The next start
+        // reads the record: it must not show a card for a run that was taken back.
+        val f = Fleet(3)
+        f.begin()
+        assertEquals(Ran.Ended(AcceptAllEnd.DONE), f.run())
+        val shown = checkNotNull(f.store().stateUnlessTakenBack(f.steps()::hasStepOfRun))
+        assertEquals(3, shown.written)
+        assertEquals(3, f.takeBackLastRun().takenBack)
+        assertNull(f.store().stateUnlessTakenBack(f.steps()::hasStepOfRun))
+        assertNull(f.store().state())
+    }
+
+    @Test
+    fun aRunThatBeginsWhileTheOldOneIsJudgedKeepsItsRecord() {
+        val f = Fleet(2)
+        val plan = f.plan()
+        val old = f.begin(plan)
+        assertEquals(Ran.Ended(AcceptAllEnd.DONE), f.run())
+        assertEquals(2, f.takeBackLastRun().takenBack)
+        var newer = 0L
+        // The undo store is asked after the record was read: a new run begins and ends here (held
+        // by the question itself, nothing sleeps).
+        val shown =
+            f.store().stateUnlessTakenBack { run ->
+                assertEquals(old, run)
+                newer = f.begin(plan)
+                f.store().requestCancel()
+                assertEquals(Ran.Ended(AcceptAllEnd.CANCELLED), f.run())
+                f.steps().hasStepOfRun(run)
+            }
+        assertNull(shown)
+        assertNotEquals(old, newer)
+        // Only the record that was judged goes: the new run keeps its own.
+        assertEquals(newer, checkNotNull(f.store().state()).run)
+    }
+
+    @Test
+    fun aPartlyTakenBackRunKeepsItsRecord() {
+        val f = Fleet(3)
+        f.begin()
+        assertEquals(Ran.Ended(AcceptAllEnd.DONE), f.run())
+        val taken = runBlocking { f.taker().takeBack(f.songs[0]) }
+        assertEquals(ng.tshia.tiggidytaggidy.library.TakeBackResult.TAKEN_BACK, taken.result)
+        val shown = checkNotNull(f.store().stateUnlessTakenBack(f.steps()::hasStepOfRun))
+        assertEquals(3, shown.written)
+        assertNotNull(f.store().state())
+    }
+
+    @Test
+    fun theLiveCardOfARunWhoseLastSongWasTakenBackOneByOneGoesAtTheNextReading() {
+        val f = Fleet(2)
+        val progress = AcceptAllProgress()
+        f.begin()
+        assertEquals(Ran.Ended(AcceptAllEnd.DONE), f.run(f.runner(progress = progress)))
+        progress.dropIfTakenBack(f.steps()::hasStepOfRun)
+        assertEquals(2, checkNotNull(progress.now.value).written)
+        for (song in f.songs.take(2)) runBlocking { f.taker().takeBack(song) }
+        progress.dropIfTakenBack(f.steps()::hasStepOfRun)
+        assertNull(progress.now.value)
+    }
+
+    @Test
+    fun aRunThatWroteNothingKeepsItsRecordWhileThereAreNoStepsOfIt() {
+        // No step is no sign of a take-back when the run wrote nothing.
+        val f = Fleet(2)
+        f.begin()
+        f.store().requestCancel()
+        assertEquals(Ran.Ended(AcceptAllEnd.CANCELLED), f.run())
+        assertEquals(
+            0,
+            checkNotNull(f.store().stateUnlessTakenBack(f.steps()::hasStepOfRun)).written,
+        )
     }
 
     @Test

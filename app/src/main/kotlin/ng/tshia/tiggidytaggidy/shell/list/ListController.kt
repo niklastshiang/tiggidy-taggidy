@@ -121,9 +121,26 @@ class ListController(
     /** "Take back the last run" was confirmed: carries it out, then builds again. */
     fun takeBackLastRun() {
         scope.launch {
-            lastRun.value = withContext(io) { takeBackLastRun.invoke() }
+            // The run the take-back takes is the last one as it stands before it starts.
+            val (result, run) =
+                withContext(io) {
+                    val last = sources.lastRunId()
+                    takeBackLastRun.invoke() to last
+                }
+            lastRun.value = result
+            dropCardOfRunTakenBack(run, result)
             reload()
         }
+    }
+
+    /**
+     * A take-back took songs of [run] back: the card of that run, "N songs were written", is no
+     * longer true, so it goes, with its record (what was taken back and what not is told by the
+     * result line). A take-back that took nothing changes nothing, and the card stays.
+     */
+    private fun dropCardOfRunTakenBack(run: Long, result: LastRunResult) {
+        val card = currentRun() ?: return
+        if (card.run == run && card.end != null && result.takenBack > 0) dismissAcceptAll()
     }
 
     private val onlyMissing = MutableStateFlow(false)
@@ -277,6 +294,7 @@ class ListController(
                 acceptPart.update { it.copy(note = AcceptAllNote.RUN_NOT_LAST) }
             } else {
                 lastRun.value = result
+                dropCardOfRunTakenBack(asked.run, result)
             }
             reload()
         }

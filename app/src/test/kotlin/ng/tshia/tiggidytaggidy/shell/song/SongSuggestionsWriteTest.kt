@@ -7,6 +7,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -95,9 +97,13 @@ class SongSuggestionsWriteTest {
     private val uri = Uri.parse("content://media/external/audio/media/1")
     private val song by lazy { Song(uri, "Music/", file.name, "audio/flac", 1, 1) }
 
+    private val job = SupervisorJob()
+
     @After
     fun tearDown() {
         runBlocking { withTimeout(60_000) { controller.tapJob?.join() } }
+        // The controller's own coroutines end before the database goes.
+        runBlocking { job.cancelAndJoin() }
         db.close()
         context.deleteDatabase(dbName)
     }
@@ -307,7 +313,7 @@ class SongSuggestionsWriteTest {
 
     private val controller by lazy {
         SongController(
-            scope = CoroutineScope(Dispatchers.Unconfined),
+            scope = CoroutineScope(Dispatchers.Unconfined + job),
             io = Dispatchers.IO,
             uri = uri,
             sources = SongSources(index::get, { song }, { false }, { SettingsSnapshot() }),

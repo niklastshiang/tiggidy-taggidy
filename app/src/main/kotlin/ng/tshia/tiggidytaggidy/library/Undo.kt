@@ -295,6 +295,12 @@ class UndoSteps(
             )
             .use { it.moveToFirst() }
 
+    /** Whether any step of run [run] is still kept. */
+    fun hasStepOfRun(run: Long): Boolean =
+        db.readableDatabase
+            .rawQuery("SELECT 1 FROM $TABLE WHERE run = ? LIMIT 1", arrayOf(run.toString()))
+            .use { it.moveToFirst() }
+
     /** The newest step of every song that has a step of the last run (SPEC-undo, 5). */
     fun ofLastRun(): List<UndoStep> {
         val last = counter(LAST_RUN)
