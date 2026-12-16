@@ -1,7 +1,7 @@
 //! A title and an artist to suggest for a song that seems to carry the wrong ones (SPEC-names 6, 7).
 
 use super::answer::{self, Recording};
-use super::text::{artist_names, normalise};
+use super::text::{artist_names, credit_names, normalise};
 use super::{IdentifyError, Identity, SongClues, TOLERANCE_MS, Via, phrase};
 
 /// Why a name is suggested.
@@ -106,19 +106,12 @@ pub fn suggest(clues: &SongClues, recordings: &[Recording]) -> Option<Suggestion
         }
         let is = normalise(&recording.title);
         let credited = credited(recording);
-        let kind = if is_swapped(&title, &artists, &is, &credited) {
-            SuggestionKind::Swapped
-        } else {
-            let artist_off = artists
-                .iter()
-                .flat_map(|name| credited.iter().filter_map(|c| letters_off(name, c)))
-                .min();
-            match (letters_off(&title, &is), artist_off) {
-                // The song's own name is known: nothing is wrong with it.
-                (Some(0), Some(0)) => return None,
-                (Some(_), Some(_)) => SuggestionKind::Misspelt,
-                _ => continue,
-            }
+        let kind = match reason(&title, &artists, &is, &credited) {
+            Reason::Swapped => SuggestionKind::Swapped,
+            Reason::Misspelt => SuggestionKind::Misspelt,
+            // The song's own name is known: nothing is wrong with it.
+            Reason::Same => return None,
+            Reason::Unrelated => continue,
         };
         let name = (is, normalise(&recording.credit));
         match &found {
@@ -137,9 +130,37 @@ pub fn suggest(clues: &SongClues, recordings: &[Recording]) -> Option<Suggestion
     found.map(|(suggestion, _)| suggestion)
 }
 
+/// How a recording's name stands to the song's tags.
+enum Reason {
+    Swapped,
+    Misspelt,
+    /// The same names as `identify` compares them.
+    Same,
+    Unrelated,
+}
+
+/// The one judgement of [`suggest`] and [`suggestion_kind`]; all names normalised.
+fn reason(title: &str, artists: &[String], is: &str, credited: &[String]) -> Reason {
+    if is_swapped(title, artists, is, credited) {
+        return Reason::Swapped;
+    }
+    let artist_off = artists
+        .iter()
+        .flat_map(|name| credited.iter().filter_map(|c| letters_off(name, c)))
+        .min();
+    match (letters_off(title, is), artist_off) {
+        (Some(0), Some(0)) => Reason::Same,
+        (Some(_), Some(_)) => Reason::Misspelt,
+        _ => Reason::Unrelated,
+    }
+}
+
 /// Why [`new_title`] by [`new_artist`] is suggested for a song tagged [`title`] by [`artist`]
-/// (SPEC-names 6): the names are swapped, or else misspelt. A name recognised by the song's sound
-/// alone ([`SuggestionKind::Heard`]) is told by where it came from, not from the names.
+/// (SPEC-names 6): the names are swapped, or else misspelt, judged as [`suggest`] does but from
+/// the credit's text alone (the whole credit and every part between its joiners). `None` when the
+/// names do not say: an artist whose own name holds a joiner next to another, say. A name
+/// recognised by the song's sound alone ([`SuggestionKind::Heard`]) is told by where it came
+/// from, not from the names.
 #[uniffi::export]
 #[must_use]
 pub fn suggestion_kind(
@@ -147,22 +168,16 @@ pub fn suggestion_kind(
     artist: &str,
     new_title: &str,
     new_artist: &str,
-) -> SuggestionKind {
-    let artists = artist_names(artist);
-    let credit = normalise(new_artist);
-    let credited: Vec<String> = artist_names(new_artist)
-        .into_iter()
-        .chain(std::iter::once(credit))
-        .collect();
-    if is_swapped(
+) -> Option<SuggestionKind> {
+    match reason(
         &normalise(title),
-        &artists,
+        &artist_names(artist),
         &normalise(new_title),
-        &credited,
+        &credit_names(new_artist),
     ) {
-        SuggestionKind::Swapped
-    } else {
-        SuggestionKind::Misspelt
+        Reason::Swapped => Some(SuggestionKind::Swapped),
+        Reason::Misspelt => Some(SuggestionKind::Misspelt),
+        Reason::Same | Reason::Unrelated => None,
     }
 }
 

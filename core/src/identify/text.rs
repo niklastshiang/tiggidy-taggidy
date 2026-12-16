@@ -94,6 +94,39 @@ pub fn artist_names(artist: &str) -> Vec<String> {
     names
 }
 
+/// The names a credit can be matched by: the whole credit and every part between the usual joiners
+/// (`,`, `&`, `;`, `/`, " x ", " and ", "feat.", "ft.", "featuring"), each normalised.
+#[must_use]
+pub fn credit_names(credit: &str) -> Vec<String> {
+    let mut parts = vec![credit.to_lowercase()];
+    for joiner in [
+        ",",
+        "&",
+        ";",
+        "/",
+        " x ",
+        " and ",
+        " feat. ",
+        " feat ",
+        " ft. ",
+        " ft ",
+        " featuring ",
+    ] {
+        parts = parts
+            .iter()
+            .flat_map(|part| part.split(joiner).map(str::to_owned).collect::<Vec<_>>())
+            .collect();
+    }
+    let mut names = vec![normalise(credit)];
+    for part in parts {
+        let part = normalise(&part);
+        if !part.is_empty() && !names.contains(&part) {
+            names.push(part);
+        }
+    }
+    names
+}
+
 /// Words that make an album's last part an addition: the same album, sold another way.
 const ADDITIONS: [&str; 9] = [
     "deluxe",

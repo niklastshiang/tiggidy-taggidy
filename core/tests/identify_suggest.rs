@@ -490,7 +490,7 @@ fn the_reason_is_told_from_the_names_the_way_the_suggestion_decides_it() {
     // Swapped: this artist as the title and this title as the artist, as the search compares.
     assert_eq!(
         suggestion_kind("Queen", "Bohemian Rhapsody", "Bohemian Rhapsody", "Queen"),
-        SuggestionKind::Swapped
+        Some(SuggestionKind::Swapped)
     );
     // A credit with more artists: the first tag artist is the title, and the title is among them.
     assert_eq!(
@@ -500,16 +500,16 @@ fn the_reason_is_told_from_the_names_the_way_the_suggestion_decides_it() {
             "Bohemian Rhapsody",
             "Queen & David Bowie"
         ),
-        SuggestionKind::Swapped
+        Some(SuggestionKind::Swapped)
     );
     // Misspelt: a letter or two off, in either name.
     assert_eq!(
         suggestion_kind("Bohemain Rhapsody", "Queen", "Bohemian Rhapsody", "Queen"),
-        SuggestionKind::Misspelt
+        Some(SuggestionKind::Misspelt)
     );
     assert_eq!(
-        suggestion_kind("Bohemian Rhapsody", "Quen", "Bohemian Rhapsody", "Queen"),
-        SuggestionKind::Misspelt
+        suggestion_kind("Bohemian Rhapsody", "Quuen", "Bohemian Rhapsody", "Queen"),
+        Some(SuggestionKind::Misspelt)
     );
 }
 
@@ -528,6 +528,116 @@ fn whatever_suggest_decides_the_reason_from_the_names_agrees_with_it() {
         ),
     ] {
         let s = suggest(&clues(title, artist), &found).expect("a suggestion");
-        assert_eq!(suggestion_kind(title, artist, &s.title, &s.artist), s.kind);
+        assert_eq!(
+            suggestion_kind(title, artist, &s.title, &s.artist),
+            Some(s.kind)
+        );
     }
+}
+
+// ---- the reason and the suggestion agree over the credit's own parts -------------------------
+
+fn credited_to(id: &str, title: &str, artists: &[&str], credit: &str) -> Recording {
+    Recording {
+        artists: artists
+            .iter()
+            .map(|name| Artist {
+                id: format!("artist of {name}"),
+                name: (*name).to_owned(),
+            })
+            .collect(),
+        credit: credit.to_owned(),
+        ..recording(id, title, credit)
+    }
+}
+
+#[test]
+fn the_reason_agrees_with_the_suggestion_for_every_part_of_a_credit() {
+    // (tag title, tag artist, recording title, its separate artists, its credit)
+    let cases = [
+        (
+            "David Bowie",
+            "Under Pressure",
+            "Under Pressure",
+            vec!["Queen", "David Bowie"],
+            "Queen & David Bowie",
+        ),
+        (
+            "Queen",
+            "Under Pressure",
+            "Under Pressure",
+            vec!["Queen", "David Bowie"],
+            "Queen & David Bowie",
+        ),
+        (
+            "David Bowie",
+            "Under Pressure",
+            "Under Pressure",
+            vec!["Queen", "David Bowie"],
+            "Queen, David Bowie",
+        ),
+        (
+            "David Bowie",
+            "Under Pressure",
+            "Under Pressure",
+            vec!["Queen", "David Bowie"],
+            "Queen x David Bowie",
+        ),
+        (
+            "David Bowie",
+            "Under Pressure",
+            "Under Pressure",
+            vec!["Queen", "David Bowie"],
+            "Queen feat. David Bowie",
+        ),
+        (
+            "David Bowie",
+            "Under Pressure",
+            "Under Pressure",
+            vec!["Queen", "David Bowie"],
+            "Queen and David Bowie",
+        ),
+        (
+            "Under Pressure",
+            "Quuen",
+            "Under Pressure",
+            vec!["Queen", "David Bowie"],
+            "Queen & David Bowie",
+        ),
+    ];
+    for (title, artist, new_title, artists, credit) in cases {
+        let found = [credited_to("r", new_title, &artists, credit)];
+        let s = suggest(&clues(title, artist), &found).expect("a suggestion");
+        assert_eq!(
+            suggestion_kind(title, artist, &s.title, &s.artist),
+            Some(s.kind),
+            "{title} / {artist} -> {credit}"
+        );
+    }
+}
+
+#[test]
+fn a_reason_the_credits_text_cannot_tell_is_none_not_a_wrong_one() {
+    // The recording knows two artists, one of them called "Tyler, The Creator"; its credit's text
+    // cuts at the comma, so the whole name is never one of its parts.
+    let found = [credited_to(
+        "r",
+        "Under Pressure",
+        &["Tyler, The Creator", "Kali Uchis"],
+        "Tyler, The Creator & Kali Uchis",
+    )];
+    let s = suggest(&clues("Tyler, The Creator", "Under Pressure"), &found).expect("a suggestion");
+    assert_eq!(s.kind, SuggestionKind::Swapped);
+    assert_eq!(
+        suggestion_kind("Tyler, The Creator", "Under Pressure", &s.title, &s.artist),
+        None
+    );
+    // The same names, and names that have nothing to do with each other, give no reason either.
+    assert_eq!(suggestion_kind("Song", "Band", "Song", "Band"), None);
+    // "Quen" is too short to be a misspelling of anything: `suggest` finds nothing for it either.
+    assert_eq!(
+        suggestion_kind("Bohemian Rhapsody", "Quen", "Bohemian Rhapsody", "Queen"),
+        None
+    );
+    assert_eq!(suggestion_kind("Song", "Band", "Other", "Someone"), None);
 }

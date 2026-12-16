@@ -315,13 +315,20 @@ private fun nameLine(line: SuggestionLine, row: Suggestion, state: SongState): S
         when {
             row.kind != SuggestionKind.DIFFERS -> null
             row.source == "heard" -> NameReason.HEARD
-            coreSuggestionKind(
-                tags.title.orEmpty(),
-                tags.artist.orEmpty(),
-                newTitle.orEmpty(),
-                newArtist.orEmpty(),
-            ) == CoreSuggestionKind.SWAPPED -> NameReason.SWAPPED
-            else -> NameReason.MISSPELT
+            else ->
+                // The core says "no reason" when the names alone do not tell: none is shown then.
+                when (
+                    coreSuggestionKind(
+                        tags.title.orEmpty(),
+                        tags.artist.orEmpty(),
+                        newTitle.orEmpty(),
+                        newArtist.orEmpty(),
+                    )
+                ) {
+                    CoreSuggestionKind.SWAPPED -> NameReason.SWAPPED
+                    CoreSuggestionKind.MISSPELT -> NameReason.MISSPELT
+                    else -> null
+                }
         }
     return line.copy(
         reason = reason,

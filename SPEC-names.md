@@ -80,6 +80,10 @@ and its first duty is to leave good titles alone.
      replaced, and only a row of this kind is ever taken away (when the memory no longer suggests it). "Accept all" never takes it
      (SPEC-suggestions 10), and nothing writes it by itself in the automatic mode. A name that only differs does not count as "there"
      for the job (`SettledItems`), so the tidying up of rule 1 to 5 still happens.
+   - The reason in the card's source line comes from the core's `suggestion_kind`, which now answers `None` (no reason shown) where the names alone
+     cannot tell, instead of a wrong one: it tries the credit as a whole and every part between the usual joiners (`, & ; /`, " x ", " and ",
+     " feat. ", " ft. ", " featuring "), as `suggest()` does with the recording's own artists, so the card and the suggestion cannot disagree
+     (`credit_names` in `identify/text.rs`; `identify_suggest.rs`).
    - A file the app cannot write has no card; a name the core refuses to write (12) is told by the result of "Accept".
    - After a write that ended names, "nothing found" of the lyrics, "not recognised" and "no cover found" are forgotten (10), as before.
 9. **The list** has one line above it, "<n> songs may have a wrong name", which shows these songs; without it nobody would find
