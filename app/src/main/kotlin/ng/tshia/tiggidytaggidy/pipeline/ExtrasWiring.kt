@@ -25,12 +25,14 @@ import ng.tshia.tiggidytaggidy.identify.MusicBrainzClient
 import ng.tshia.tiggidytaggidy.identify.MusicBrainzSender
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.identify.acoustIdLookUp
+import ng.tshia.tiggidytaggidy.library.ActiveWrites
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SafetyRow
+import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.Suggestions
@@ -193,6 +195,10 @@ fun selfLibrary(context: Context, database: QueueDatabase, inner: Library): Self
             Declined(database),
             SongIndex(database)::get,
         ),
+        // The manual mode's look at a song and its store or drop happen while no write or undo of
+        // the song can begin (the same claim every write of this process takes).
+        ActiveWrites.PROCESS::whileIdle,
+        { uri, stamp -> SafetyRows(database).following(uri).any { it.stamp == stamp } },
     )
 
 /** The job's cleaning of names, the bar read from the settings for every song. */

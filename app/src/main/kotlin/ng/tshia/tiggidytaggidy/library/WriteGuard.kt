@@ -10,6 +10,7 @@ import java.io.FileInputStream
 import java.io.IOException
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import ng.tshia.tiggidytaggidy.core.AudioException
@@ -77,6 +78,20 @@ class ActiveWrites {
             if (hasUri(uri)) false else undoing.add(uri)
         }
 
+    /**
+     * Runs [block] while no write or undo of [uri] can begin, and returns true; false, without
+     * running it, when one is going on. Never waits.
+     */
+    internal fun whileIdle(uri: Uri, block: () -> Unit): Boolean {
+        if (!claimWrite(uri)) return false
+        try {
+            block()
+        } finally {
+            releaseWrite(uri)
+        }
+        return true
+    }
+
     /** The undo of [uri] is over. */
     internal fun releaseUndo(uri: Uri) {
         undoing.remove(uri)
@@ -91,9 +106,12 @@ class ActiveWrites {
 /**
  * The copy before every write and the check after it (SPEC-library, "A copy before every write, a
  * check after it"). In order: the room is checked, the song is copied into the safety folder, a row
- * says which copy belongs to which song, the edit is made, the file is read again and compared;
- * only then do the row and the copy go. The row is written before the edit starts and deleted after
- * the check passed, so a process that dies in between leaves what [restoreInterrupted] needs.
+ * says which copy belongs to which song, the edit is made, the file is read again and compared. The
+ * row is written before the edit starts, so a process that dies in between leaves what
+ * [restoreInterrupted] needs. When the check passed the copy is not needed any more, but what is
+ * remembered of the song must still follow its new stamp: the row and the copy go after that
+ * ([Ticket.complete]); when it cannot be done now, the copy goes at once and a small row of state
+ * [SafetyRows.FOLLOWING] stays for the next settling ([Ticket.defer], [settlePending]).
  *
  * [inspect] reads a song through a descriptor (the core's `read_song_details` in the app).
  */
@@ -112,10 +130,20 @@ class WriteGuard(
     /** The chosen cover of the song behind a descriptor (the core's `read_cover`). */
     private val readCover: (ParcelFileDescriptor) -> ByteArray? = ::coverWithCore,
     /**
+     * The SHA-256 of the file behind a descriptor, hex; throws [IOException] when it cannot be
+     * read.
+     */
+    private val checksum: (ParcelFileDescriptor) -> String = { sha256(channelOf(it)) },
+    /**
      * Told of a write that did not end and is settled now: its row and the stamp the file has by
      * it, so that the memories go along. Not told when someone else changed the file since.
      */
     private val settled: (SafetyRow, FileStamp) -> Unit = { _, _ -> },
+    /**
+     * Told, while the song is still held, that a write or a putting back gave the file a new stamp:
+     * what waits for the old one moves along (SPEC-suggestions, "Review of phase 2, races").
+     */
+    internal val moved: (Uri, FileStamp, FileStamp) -> Unit = { _, _, _ -> },
 ) {
     /** A write between its row and its end. */
     inner class Ticket
@@ -123,7 +151,14 @@ class WriteGuard(
         private val row: Long,
         private val copy: String,
         private val shaBefore: String?,
+        private val uri: Uri,
     ) {
+        /**
+         * The checksum of the file as it is now, when it is known: after the edit, the edit's;
+         * after a copy that went back, the one before. What a pending row is checked against.
+         */
+        private var knownSha: String? = null
+
         /** The song as it was before the edit; null when the core could not read it then. */
         internal var before: SongDetails? = null
 
@@ -133,7 +168,9 @@ class WriteGuard(
          */
         fun edited(descriptor: ParcelFileDescriptor) {
             try {
-                rows.setAfter(row, sha256(channelOf(descriptor)))
+                val sha = checksum(descriptor)
+                rows.setAfter(row, sha)
+                knownSha = sha
             } catch (e: IOException) {
                 // Without it a settling decodes the file instead: slower, not less safe.
                 Log.w(TAG, "the checksum after the edit is not known: $e")
@@ -155,11 +192,60 @@ class WriteGuard(
                 throw e
             }
 
-        /** The write is over and the file is as it should be: the row and the copy go. */
+        /**
+         * The write is over, the file is as it should be, and nothing waits for its stamp: the row
+         * and the copy go.
+         */
         fun done() {
+            passed()
             finish()
+        }
+
+        /**
+         * The check passed, but the row and the copy stay until [complete] or [defer]: what is
+         * remembered of the song has not followed its new stamp yet, and a death before that is
+         * settled by the next start from the row (SPEC-suggestions, "Review of phase 2, races").
+         */
+        fun passed() {
             storageShort?.isShort = false
         }
+
+        /**
+         * What waited for the follow is done: the row, the copy and the registration go, and so
+         * does a pending row of the song (it waited for the same stamp: [settlePending]).
+         */
+        fun complete() {
+            finish()
+            rows.deleteFollowing(uri)
+        }
+
+        /**
+         * The write was good (the check passed, or the copy went back), but the follow did not
+         * happen or did not end: the copy is not needed, so it goes at once, and the row becomes
+         * the small row of a pending follow (song, old stamp, checksum of the file now) for the
+         * next settling, which never writes to the file. Without a known checksum nothing can say
+         * that a file seen later is this one, so row and copy go and the rows stay where they are
+         * (inert for any other stamp). The write no longer counts as going on.
+         */
+        fun defer() {
+            try {
+                val sha = knownSha
+                if (sha == null) rows.delete(row) else rows.pend(row, uri, sha)
+                copies.delete(copy)
+            } catch (e: RuntimeException) {
+                // Row and copy that stay are settled like those of a death: the file is whole.
+                Log.w(TAG, "the follow of $uri could not be kept for later: $e", e)
+            } finally {
+                active.remove(row)
+            }
+        }
+
+        /**
+         * The write ended in a way that says nothing about the file (an error that is not an
+         * exception): the write no longer counts as going on, and row and copy stay, so that the
+         * next settling (of this process too) judges the file.
+         */
+        fun abandon() = active.remove(row)
 
         /**
          * Whether the file behind [descriptor] is byte for byte what it was before the edit. An
@@ -182,13 +268,16 @@ class WriteGuard(
          * and the copy go. When that fails, both stay for [restoreInterrupted], and the write no
          * longer counts as going on, so that the next restore of this process settles it too. True
          * when the file is back as it was. The row forgets the checksum after the edit first: the
-         * edit's file is not wanted, and a settling must not find it whole by that checksum.
+         * edit's file is not wanted, and a settling must not find it whole by that checksum. With
+         * [keepRow] a copy that went back leaves row and copy for [complete] or [defer].
          */
-        fun restore(descriptor: ParcelFileDescriptor): Boolean {
+        fun restore(descriptor: ParcelFileDescriptor, keepRow: Boolean = false): Boolean {
             rows.setAfter(row, null)
+            knownSha = null
             val back = copies.copyBack(copy, descriptor)
             if (back) {
-                finish()
+                knownSha = shaBefore
+                if (!keepRow) finish()
             } else {
                 Log.w(TAG, "the copy $copy could not be written back")
                 active.remove(row)
@@ -253,17 +342,83 @@ class WriteGuard(
                     throw e
                 }
             }
-        val ticket = Ticket(row, name, shaBefore)
+        val ticket = Ticket(row, name, shaBefore, uri)
         // A song the core cannot read now is no reason to stop; the check then asks less.
         ticket.before = runCatching { inspect(descriptor) }.getOrNull()
         return ticket
     }
 
     /**
-     * Holds [uri] for one write, from before its stamp is compared until the stamp after the write
-     * is known; false when a write or an undo of it is going on in this process.
+     * Tells [moved] that [uri]'s file went from [before] to [after]; false when it threw, which is
+     * logged (the row of the write then stays for the next settling, SPEC-suggestions "races").
+     */
+    internal fun follow(uri: Uri, before: FileStamp, after: FileStamp): Boolean =
+        try {
+            moved(uri, before, after)
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "what is remembered of $uri did not follow its write: $e", e)
+            false
+        }
+
+    /**
+     * Holds [uri] for one write, from before its stamp is compared until what is remembered of the
+     * song has followed the stamp after the write; false when a write or an undo of it is going on
+     * in this process.
      */
     internal fun claim(uri: Uri): Boolean = active.claimWrite(uri)
+
+    /**
+     * Settles the pending follows of [uri] before a write of it begins (the song is held). It never
+     * stops the write: bookkeeping of suggestions does not decide whether a song is written. A row
+     * that cannot be settled (the file cannot be read, [settled] throws, the database fails) is
+     * logged and left; the write goes on, and the row is replaced or deleted only when that write
+     * ends ([Ticket.complete], [Ticket.defer]), so it stays when the write never begins. What it
+     * stood for may then stay behind at its old stamp (SPEC-suggestions, "Review of phase 2,
+     * races", 2).
+     */
+    internal fun settlePending(uri: Uri, files: MediaFiles) {
+        try {
+            for (row in rows.following(uri)) settleFollowing(row, files)
+        } catch (e: Exception) {
+            Log.w(TAG, "the pending follows of $uri could not be settled, the write goes on: $e", e)
+        }
+    }
+
+    /**
+     * Settles one pending follow (SPEC-suggestions, "Review of phase 2, races"); never writes to
+     * the file, and reads it only when its stamp is not the row's. The file is gone: the row goes.
+     * The stamp is the row's: nothing to follow yet, the row stays. Another stamp: the file's
+     * checksum is read; it is the row's, so [settled] is told the stamp and the row goes; it is
+     * another, so someone changed the file since and the row goes without a word; it cannot be
+     * read, or [settled] threw: the row stays for a later settling.
+     */
+    private fun settleFollowing(row: SafetyRow, files: MediaFiles) {
+        val now = files.stamp(row.uri)
+        if (now == null || row.shaAfter == null) {
+            rows.delete(row.id)
+            return
+        }
+        if (now == row.stamp) return
+        val sha =
+            try {
+                files.openRead(row.uri).use { sha256(channelOf(it)) }
+            } catch (e: Exception) {
+                Log.w(TAG, "${row.uri}: the file cannot be read to settle a follow: $e")
+                return
+            }
+        if (sha == row.shaAfter) {
+            try {
+                settled(row, now)
+            } catch (e: Exception) {
+                Log.w(TAG, "${row.uri}: a pending follow could not be settled: $e", e)
+                return
+            }
+        }
+        rows.delete(row.id)
+    }
 
     /** Lets go of what [claim] held. */
     internal fun release(uri: Uri) = active.releaseWrite(uri)
@@ -382,6 +537,14 @@ class WriteGuard(
                 if (!active.claimWrite(row.uri)) continue
                 try {
                     restoreOne(row, files, pause)
+                } finally {
+                    active.releaseWrite(row.uri)
+                }
+            }
+            for (row in rows.following()) {
+                if (!active.claimWrite(row.uri)) continue
+                try {
+                    settleFollowing(row, files)
                 } finally {
                     active.releaseWrite(row.uri)
                 }
@@ -613,6 +776,9 @@ fun writeGuard(context: Context): WriteGuard {
         storageShort(context),
         undo = undoStore(context),
         settled = settledFollow(QueueDatabase.shared(context)),
+        moved = { uri, before, after ->
+            Suggestions.moveRows(QueueDatabase.shared(context), uri, before, after)
+        },
     )
 }
 

@@ -185,7 +185,14 @@ finding 1).
     lock that registers a write, for a write as for an undo (2026-12-08, review of release 4: two
     writes of one song could both begin, and the second copied a half-written file). A song stays
     held until the media index shows the write, and its stamp is compared only once it is held: the
-    next one to write never goes by the file before (second review of release 4).
+    next one to write never goes by the file before (second review of release 4). The song stays
+    held until what is remembered of its rows has followed it too (2026-12-15, review of release 7, races): the guard is given a
+    `moved(uri, before, after)` callback, `MediaLibrary` calls it after the stamp is known and before it lets the song go, and the
+    safety row of a checked write goes only after it (a death between the two is settled at the next start, which tells the new stamp to `settled`).
+    When the write was good but the follow cannot be done now (a throw, a cancel, a media index that shows the old stamp too long), the
+    copy goes at once and a small row (state `following`: song, old stamp, checksum of the file now) waits for the next settling, which
+    never writes to the file (SPEC-suggestions, "Review of phase 2, races", 2). The claim is not a mutex: whoever finds the song held is refused (`NO_ROOM`, `BUSY`) and never waits; a callback that runs
+    under it must not take it again. Lock order and the reasoning: SPEC-suggestions, "Review of phase 2, races".
   - After the edit the file is read again with `tags`: it must open, its audio facts (codec,
     duration, sample rate, channels) must equal those from before (a raw AAC's duration may
     grow by up to a tenth: `lofty` estimates it from the file's size, and a first tag's header

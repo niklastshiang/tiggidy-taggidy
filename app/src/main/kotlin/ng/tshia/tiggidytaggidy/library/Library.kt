@@ -305,6 +305,9 @@ class MediaLibrary(
             return WriteResult.NO_ROOM
         }
         return try {
+            // What waits for an older write's stamp is settled first when it can be; when it
+            // cannot, the write goes on all the same (suggestions never stop a write).
+            guard.settlePending(uri, files)
             writeClaimed(result, after, steps)
         } finally {
             guard.release(uri)
@@ -326,21 +329,49 @@ class MediaLibrary(
                 if (files.stamp(uri) == null) return WriteResult.GONE
                 throw e
             } ?: return WriteResult.REFUSED
+        // Told apart from the result: a ticket kept for the follow must be ended even when closing
+        // the descriptor throws (the write was good then: only its follow is left).
+        var pending: WriteGuard.Ticket? = null
         val (written, touched) =
-            descriptor.use {
-                val now = files.stamp(uri)
-                when {
-                    now == null -> Guarded(WriteResult.GONE, touched = false)
-                    now != result.stamp -> Guarded(WriteResult.CHANGED, touched = false)
-                    else -> guarded(result, descriptor, now, steps)
+            try {
+                descriptor.use {
+                    val now = files.stamp(uri)
+                    when {
+                        now == null -> Guarded(WriteResult.GONE, touched = false)
+                        now != result.stamp -> Guarded(WriteResult.CHANGED, touched = false)
+                        else -> guarded(result, descriptor, now, steps)
+                    }.also { pending = it.pending }
+                }
+            } catch (e: Throwable) {
+                pending?.defer()
+                throw e
+            }
+        // A restored file has a new stamp too, and it is the app's own doing, not a change. What
+        // waits for the old stamp moves to the new one while the song is still held, and the
+        // safety row of the write goes only after that: a death in between is settled at the next
+        // start from the row (SPEC-suggestions, "Review of phase 2, races"). A copy that could not
+        // be written back is not followed here ([touched] is false): the settling puts it back
+        // and follows from the row's stamp to the final one.
+        var followed = !touched
+        try {
+            if (touched) {
+                val stamp = keepStampOfWrite(uri, result.stamp)
+                if (stamp == null) {
+                    // A file that is gone has nothing to follow. One that is still there but
+                    // shows its old stamp is a media index that is late: the copy goes, a small
+                    // row stays, and the next settling follows the stamp the file has by then.
+                    followed = files.stamp(uri) == null
+                } else {
+                    after[uri] = stamp
+                    steps[uri]?.let { guard.undo?.stampAfter(it, stamp) }
+                    followed = guard.follow(uri, result.stamp, stamp)
                 }
             }
-        // A restored file has a new stamp too, and it is the app's own doing, not a change.
-        if (touched) {
-            keepStampOfWrite(uri, result.stamp)?.let { stamp ->
-                after[uri] = stamp
-                steps[uri]?.let { guard.undo?.stampAfter(it, stamp) }
-            }
+        } finally {
+            // Exactly one end for a kept ticket: completed, or reduced to the small row of a
+            // pending
+            // follow (a cancel, an exception, a follow that threw, a late index).
+            if (followed) pending?.complete() else pending?.defer()
         }
         return written
     }
@@ -369,7 +400,12 @@ class MediaLibrary(
     }
 
     /** What became of a write, and whether the file was written to, if only to put it back. */
-    private data class Guarded(val result: WriteResult, val touched: Boolean)
+    private data class Guarded(
+        val result: WriteResult,
+        val touched: Boolean,
+        /** A ticket whose row waits until the new stamp has been followed. */
+        val pending: WriteGuard.Ticket? = null,
+    )
 
     /**
      * The edit between the copy and the check. The row of the copy is written before the edit
@@ -387,11 +423,28 @@ class MediaLibrary(
         val ticket =
             guard.begin(result.song.uri, descriptor, at)
                 ?: return Guarded(WriteResult.NO_ROOM, touched = false)
+        return try {
+            guardedBy(ticket, result, descriptor, steps)
+        } catch (e: Throwable) {
+            // Whatever ends the write here (an error that is not an exception, a failed restore):
+            // the write no longer counts as going on, and row and copy stay for the next settling.
+            ticket.abandon()
+            throw e
+        }
+    }
+
+    private fun guardedBy(
+        ticket: WriteGuard.Ticket,
+        result: SongResult,
+        descriptor: ParcelFileDescriptor,
+        steps: MutableMap<Uri, Long>,
+    ): Guarded {
         val written =
             try {
                 edit(result, descriptor)
             } catch (e: CancellationException) {
-                ticket.restore(descriptor)
+                // The file goes back; what waits for its stamp follows at the next settling.
+                if (ticket.restore(descriptor, keepRow = true)) ticket.defer()
                 throw e
             }
         // Before the check: a process that dies from here on leaves a row that knows this file.
@@ -419,18 +472,20 @@ class MediaLibrary(
                     ticket.keepStep(result.song.uri, descriptor)?.let {
                         steps[result.song.uri] = it
                     }
-                    ticket.done()
-                    Guarded(written, touched = true)
+                    ticket.passed()
+                    Guarded(written, touched = true, pending = ticket)
                 } catch (e: IOException) {
                     // Without the step, no write (SPEC-undo, 2): the song is as it was and is
                     // tried again in a later run.
                     Log.w(TAG, "no undo step for ${result.song.uri}, the write is undone: $e")
-                    ticket.restore(descriptor)
-                    Guarded(WriteResult.NO_ROOM, touched = true)
+                    // A copy that could not go back stays for the settling, which follows the
+                    // stamp it ends at: not touched here, so no follow to a middle stamp.
+                    val back = ticket.restore(descriptor, keepRow = true)
+                    Guarded(WriteResult.NO_ROOM, touched = back, pending = ticket.takeIf { back })
                 }
             else -> {
-                ticket.restore(descriptor)
-                Guarded(WriteResult.FAILED, touched = true)
+                val back = ticket.restore(descriptor, keepRow = true)
+                Guarded(WriteResult.FAILED, touched = back, pending = ticket.takeIf { back })
             }
         }
     }

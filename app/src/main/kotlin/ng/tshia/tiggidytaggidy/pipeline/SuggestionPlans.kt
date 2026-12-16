@@ -50,6 +50,18 @@ class PlannedWrite(
         )
 }
 
+/** What became of a plan handed to [SuggestionPlans.store]. */
+enum class Stored {
+    /** Every item that was not declined is kept. */
+    YES,
+
+    /** The file is not at the stamp of the plan any more: nothing was kept. */
+    CHANGED,
+
+    /** The file is gone: nothing was kept. */
+    GONE,
+}
+
 /**
  * The manual mode's side of the gate: a [SongResult] the app would have written is kept as
  * suggestions instead (SPEC-suggestions 5), one per item, beside those the song has already. What
@@ -63,17 +75,23 @@ class SuggestionPlans(
     private val declined: Declined,
     private val indexed: (Uri) -> IndexedSong?,
 ) {
-    /** Keeps the items of [result]; what the owner declined for this file is left out. */
-    fun store(result: SongResult) {
+    /**
+     * Keeps the items of [result] as one transaction; what the owner declined for this file is left
+     * out. [current] reads the file's stamp now (null: gone) and is asked inside the transaction: a
+     * plan whose stamp is not the one the file has then keeps nothing (SPEC-suggestions, "Review of
+     * phase 2, races", 3).
+     */
+    fun store(result: SongResult, current: () -> FileStamp? = { result.stamp }): Stored {
         requireAutomatic(result)
         val uri = result.song.uri
         val row = indexed(uri)?.takeIf { it.stamp == result.stamp }
+        val plans = mutableListOf<Pair<Suggestion, ByteArray?>>()
         for (item in itemsOf(result, row)) {
             val after = item.value ?: item.after
             // A file that says nothing there is "" for a no; no row for this stamp: not known.
             val fileSays = if (row != null) item.before ?: "" else null
             if (declined.isDeclined(uri, item.item, after, fileSays)) continue
-            suggestions.put(
+            plans +=
                 Suggestion(
                     uri,
                     result.stamp,
@@ -84,9 +102,18 @@ class SuggestionPlans(
                     result.sources[item.item],
                     ticked = item.kind != SuggestionKind.DIFFERS,
                     coverNotes = item.coverNotes,
-                ),
-                item.cover,
-            )
+                ) to item.cover
+        }
+        var seen: FileStamp? = result.stamp
+        val kept =
+            suggestions.putAll(plans) {
+                seen = current()
+                seen == result.stamp
+            }
+        return when {
+            kept -> Stored.YES
+            seen == null -> Stored.GONE
+            else -> Stored.CHANGED
         }
     }
 

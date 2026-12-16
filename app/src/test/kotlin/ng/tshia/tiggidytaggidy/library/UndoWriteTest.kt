@@ -61,7 +61,11 @@ class UndoWriteTest {
         short.isShort = false
     }
 
-    private fun library(files: MediaFiles, settle: suspend (Long) -> Unit = {}) =
+    private fun library(
+        files: MediaFiles,
+        moved: (Uri, FileStamp, FileStamp) -> Unit = { _, _, _ -> },
+        settle: suspend (Long) -> Unit = {},
+    ) =
         MediaLibrary(
             files,
             { _, _ -> },
@@ -76,26 +80,31 @@ class UndoWriteTest {
                 ::inspectWithCore,
                 short,
                 undo = UndoStore(parts, steps),
+                moved = moved,
             ),
             settle = settle,
             pause = {},
         )
 
-    private fun write(files: MediaFiles, name: String, lrc: String? = "[00:01.00]one") =
-        runBlocking {
-            library(files)
-                .write(
-                    listOf(
-                        SongResult(
-                            Song(uri, "Music/", name, "audio/mpeg", 1, 1),
-                            files.stamp(uri)!!,
-                            syncedLyricsEdit(lines),
-                            lrc = lrc,
-                            lyrics = lines,
-                        ),
+    private fun write(
+        files: MediaFiles,
+        name: String,
+        lrc: String? = "[00:01.00]one",
+        moved: (Uri, FileStamp, FileStamp) -> Unit = { _, _, _ -> },
+    ) = runBlocking {
+        library(files, moved = moved)
+            .write(
+                listOf(
+                    SongResult(
+                        Song(uri, "Music/", name, "audio/mpeg", 1, 1),
+                        files.stamp(uri)!!,
+                        syncedLyricsEdit(lines),
+                        lrc = lrc,
+                        lyrics = lines,
                     ),
-                )
-        }
+                ),
+            )
+    }
 
     private fun rebuilt(song: File, step: UndoStep): ByteArray {
         val after = song.readBytes()
@@ -203,6 +212,51 @@ class UndoWriteTest {
         assertNull(disk.lrc)
         assertTrue(short.isShort)
         assertEquals(emptyList<String>(), File(dir, "safety").list().orEmpty().toList())
+    }
+
+    @Test
+    fun theCopyThatWentBackForWantOfAStepIsFollowedInsideTheClaimAndLeavesNothing() {
+        val song = File(dir, "a.mp3").also { it.writeBytes(silentMp3Bytes()) }
+        val disk = Disk(song)
+        val files =
+            object : MediaFiles by disk {
+                override fun stamp(uri: Uri): FileStamp? =
+                    disk.stamp(uri)?.copy(generationModified = if (short.isShort) 2 else 1)
+            }
+        val seen = mutableListOf<Triple<FileStamp, FileStamp, Boolean>>()
+        val live = ActiveWrites.PROCESS
+        undoRoom = 0
+        val outcome =
+            write(files, "a.mp3") { u, before, after ->
+                seen += Triple(before, after, live.hasUri(u) && SafetyRows(db).writing().size == 1)
+            }
+        assertEquals(WriteResult.NO_ROOM, outcome.results.getValue(uri))
+        // Told once, while the song was held and the row of the copy was still there.
+        assertEquals(1, seen.size)
+        assertEquals(1L, seen.single().first.generationModified)
+        assertEquals(2L, seen.single().second.generationModified)
+        assertTrue(seen.single().third)
+        assertEquals(emptyList<String>(), File(dir, "safety").list().orEmpty().toList())
+        assertEquals(emptyList<SafetyRow>(), SafetyRows(db).writing())
+        assertEquals(emptyList<SafetyRow>(), SafetyRows(db).following())
+    }
+
+    @Test
+    fun aFollowThatThrowsAfterTheCopyWentBackKeepsOnlyTheSmallRowOfTheFileAsItWas() {
+        val bytes = silentMp3Bytes()
+        val song = File(dir, "a.mp3").also { it.writeBytes(bytes) }
+        val disk = Disk(song)
+        undoRoom = 0
+        val outcome = write(disk, "a.mp3") { _, _, _ -> throw IllegalStateException("db") }
+        assertEquals(WriteResult.NO_ROOM, outcome.results.getValue(uri))
+        assertEquals(emptyList<String>(), File(dir, "safety").list().orEmpty().toList())
+        assertEquals(emptyList<SafetyRow>(), SafetyRows(db).writing())
+        val pending = SafetyRows(db).following().single()
+        // The file is the one before again: that is what the row will be checked against.
+        assertEquals(
+            java.io.FileInputStream(song).channel.use { sha256(it) },
+            pending.shaAfter,
+        )
     }
 
     @Test

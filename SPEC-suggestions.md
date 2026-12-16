@@ -216,10 +216,8 @@ As built, and the readings chosen:
 - **No deletion on the word of a stamp that may be behind.** A caller only ever touches rows of the stamp it holds. The index is
   never asked to drop rows: after a write it can name the new stamp before the memories followed, and dropping "rows of an old
   stamp" then would lose what was about to move. For that reason a change from outside does not delete anything by itself.
-  A narrow window stays: a second holder that gets `CHANGED` for the stamp `s` in the milliseconds between another holder's
-  write and its follow drops rows still at `s`. The write guard serialises the writes (one mutex), but the follow runs after it is released, so the window is real if
-  rare; it loses suggestions and never a no, and Retry brings them anew. Closing it needs the follow inside the guard's lock,
-  which is a change to `library` left for the owner to decide.
+  The window that was left here (a second holder told `CHANGED` between another holder's write and its follow) is closed: the
+  rows move inside the song's claim, before a second holder can get its turn (see "Review of phase 2, races" below).
 - A cover's picture file of a dropped row stays until the next `sweep`, which runs at the start of every run and of the service.
 - **Retry forgets the noes** (9, 12), which reverses the rule of release 5 for names kept; the old test now says the new rule.
 - Not seen red, tests written after the code: `aWriteThatCouldNotBeBegunLeavesTheRowsAlone`; the rest were seen red by switching
@@ -261,6 +259,125 @@ As built, and the readings chosen:
   file). One test per tap (`OwnersChangeEndsSuggestionTest`, `LyricsCleanUpTest`), seen red with the call switched off.
   "Text chosen" of the review is not a path of its own in the code: the lyrics are chosen only through the clean-up. Not done:
   an owner's change that happens while the song view shows a card (library-30 must also redraw it).
+
+### Review of phase 2, races (2026-12-15)
+
+What was open in pipeline-28: the rows of a song follow its file from one stamp to the next *after* the write returned, so a second
+holder could be told `CHANGED` in between and drop rows that were about to move; a death between the write and the follow left them
+behind; and `store` checked the stamp and put the rows in separate steps.
+
+- **The guard's "lock" is the song's claim, not a mutex.** There is no mutex around writes: `ActiveWrites.claimWrite(uri)` (and
+  `claimUndo`) is a non-blocking test-and-set under the monitor of `ActiveWrites`. Whoever finds the song claimed is not made to wait:
+  a write gets `NO_ROOM` ("tried again in a later run"), an undo `BUSY`. `MediaLibrary.writeOne` holds the claim from before the file is
+  opened until after the media index shows the write; the undo holds its claim until `moved` has run. This is why a second holder can
+  not reach a stamp that is mid-move.
+- **1. The follow runs inside the claim.** `WriteGuard` takes a `moved(uri, before, after)` callback (real wiring:
+  `Suggestions.moveRows`), and `MediaLibrary` calls it right after `keepStampOfWrite` and before `guard.release(uri)`, for a write
+  that was written and for a copy that went back alike (a copy that could not go back is not followed, see 2). A second holder therefore either fails the claim (a write: `NO_ROOM`, an undo:
+  `BUSY`; nothing dropped), or comes after the move and then reads the new stamp: its `CHANGED` drops only rows of its own, old stamp,
+  and those have moved. `GatedLibrary`'s own `plans.follow` after the write and `FollowingLibrary`'s `extrasFollow` stay: they are
+  the same statement again, an idempotent no-op once the guard moved (they also serve libraries that have no guard, the tests' fakes).
+- **The manual mode takes the claim too.** Its gate does not write, but it reads the stamp and then stores or drops. Without the claim it
+  could read the new stamp of a write that is still moving its rows, be told `CHANGED` and drop them. `GatedLibrary.store` therefore
+  runs the stamp check, the store and the drop inside `ActiveWrites.whileIdle(uri)` (claim, block, release); a song that is claimed
+  gets `NO_ROOM` ("tried again in a later run", nothing stored, nothing dropped).
+- **Lock order, one direction only.** (a) song claim: a flag in `ActiveWrites`, set under that object's monitor; never waited for
+  (no reentrance question: a caller that finds it taken goes away). The monitor itself is held briefly by `claimWrite`/`claimUndo`, and
+  longer by `WriteGuard.begin` and the undo's building of the file before, which take the database's write lock (c) inside it: the order
+  monitor, then (c), exists and is the only one with the monitor. (b) `Suggestions.LOCK` (one monitor for every instance). (c) the SQLite write lock of the queue's database, taken inside (b) by
+  `moveRows` (one statement) and by `putAll` (one transaction). Nothing takes (a) or the monitor while holding (b) or (c), and no callback run under
+  (b) or (c) calls back into the guard: the follow takes (b) then (c) and returns; `putAll`'s stamp check reads the media index (a
+  query and an opened file, nothing of the guard) while holding (b) and (c); nothing that runs under (b) or (c) takes the monitor or a claim,
+  so a thread holding (c) never waits for the monitor that another holds while waiting for (c). `restoreInterrupted` holds its own mutex (`lock`), takes (a) per song, and its
+  `settled` callback takes (b) then (c) with (a) held; (a) is never waited for there either (`continue` on a taken song). Hence no cycle.
+- **Threads.** The owner's taps (the song view's choice, the lyrics clean-up, the undo of the list and the song view) run on
+  `Dispatchers.IO`, never on the main thread; the job runs in WorkManager's worker, the service in its own loop. The follow is one
+  UPDATE statement; the claim is not waited for. Nothing in this change blocks the main thread.
+- **2. Death between the write and the follow, and the small row.** The safety row of a write that passed its check used to go in
+  `Ticket.done()`, before the new stamp was even known. It now stays until the follow has run: `MediaLibrary` ends the ticket
+  (`complete()`: row, copy, registration, and any pending row of the song) after `moved` returned. A process that dies before that leaves
+  the row with its copy and the checksum of the file after the edit: the next settling (`restoreInterrupted`, at the start of the job,
+  the service and an undo) finds the file byte for byte the one after the write, leaves it alone and runs `settled` with the stamp it has
+  now (`settledFollow`: `extrasFollow` moves the suggestion rows and the memories from the row's stamp to the file's). Moving is idempotent.
+  The undo needs nothing new: its `moved` runs inside its claim and a death there is settled by the existing "interrupted undo" rule
+  (SPEC-undo 7).
+  **When the write was good but the follow cannot be done now, the copy is not kept.** That is a follow that threw, a cancel while the new
+  stamp is awaited, a descriptor that fails to close, an error that is not an exception, and a media index that still shows the old stamp
+  after `STAMP_TRIES` reads (the old reading of "never moved" was wrong: it can only be told from a file that is gone by asking again). The
+  same holds for a copy that went back (a failed check, no room for the undo step, a cancel during the edit): the file is as it was, so
+  nothing is lost. `Ticket.defer()` turns the row into a small row of state `following` (`SafetyRows.FOLLOWING`; same table, same
+  columns, **no new database version**: `uri`, the stamp the rows are still at, `sha_after` = the checksum the file has now, `copy` empty,
+  `sha_before` null) and deletes the copy at once. Such a row never leads to a copy-back: nothing reads it as a `writing` row
+  (`SafetyRows.writing()` filters by state, so `restoreOne`, the undo's `unsettled` and the orphan sweep do not see it), and there is no copy.
+  It does not count against storage: `hasRoomFor` asks the volume, not the table, and the folder holds no file for it. If the checksum is
+  not known (it could not be read after the edit, `shaAfter` null), no pending row is made (the `checksum` seam of `WriteGuard` lets a test fail the read): row and copy go and the rows stay where they
+  are, inert for any other stamp (a later find costs one more look; a good write is never put at risk, and a file seen later cannot be
+  vouched for as the one that was written).
+  **A copy that could not be written back is not followed.** `restore` then leaves row and copy as they are, the song is reported as not
+  touched (no `after` stamp is handed on), and the later settling (`restoreOne`) puts the copy back and follows from the row's old
+  stamp to the final one. No row ends at a middle stamp.
+  **Settling a pending row** (`WriteGuard.settleFollowing`, in `restoreInterrupted` per song under the claim, and for the song to be
+  written before every write, `settlePending`; it never writes to the file and never waits):
+
+  | the file | the row |
+  |---|---|
+  | gone, or the row has no checksum | deleted |
+  | has the row's stamp | kept: nothing to follow yet; the file is not read (no checksum at every start for a stamp that says nothing happened) |
+  | has another stamp, and the checksum is the row's | `settled(row, stamp now)`, then deleted |
+  | has another stamp, and another checksum (the owner, another program, an undo changed it) | deleted, nothing told |
+  | has another stamp and cannot be read now, or `settled` threw | kept for a later settling |
+
+  A second write of the song, or an undo, while a row waits works: the claim does not look at the row (a pending row is not a `writing`
+  one). The write first tries to settle the song's pending rows (`settlePending`): a row whose stamp is not the file's is followed or
+  deleted by the table; one at the file's stamp stays, and then its stamp is the one this write starts from (the write only starts when
+  the file's stamp is the caller's). The write's own end then covers it: `complete()` deletes the song's pending rows after moving the
+  rows from that same stamp; a `defer()` replaces them in one transaction (`SafetyRows.pend`). So two late writes in a row leave one row,
+  at the first stamp, with the last checksum, and the rows at the first stamp end at the last one.
+  **A row that cannot be settled never stops a write.** The file cannot be read, `settled` throws, the database fails: it is logged and
+  the write goes on with its own result. The row is replaced or deleted only when that write ends (`complete()` or `defer()`), and stays
+  if the write never began (a caller whose stamp is behind gets `CHANGED`, and the row waits for a later settling). If the write then
+  completes, what the old row stood for may stay behind at its old stamp: the suggestion rows, and the stamp-keyed memories of
+  `pipeline`, `identify`, `cover`, `tempo`, `quality` and `genre-mood`, the covers the swipe found, and the queue's kept stamp. All of
+  those read a row of another stamp as "nothing remembered" and are found again; the noes (`Declined`, keyed by song, item and value,
+  not by stamp) are not touched. An undo that comes while a row waits changes the file: the row is then deleted at its next settling
+  without a word (or stays if the undo gave back the very stamp); the rows of the old stamp stay inert, as after any change from outside.
+  A row at an unchanged stamp stays until the file's stamp changes or a write ends it; it is one small row per song at most.
+  **A caller whose stamp is behind does not drop rows that wait for a follow.** The manual gate, told `CHANGED` (at its first look or
+  inside the store's transaction), drops the rows of its own stamp (`dropStale`) unless a pending row waits for that song at that stamp
+  (`GatedLibrary.followWaits`, real wiring: `SafetyRows.following`): then the rows are about to move to the stamp the file has now and
+  are not stale. No collision with a plan stored meanwhile at the new stamp: the suggestions' key is (song, item), the stamp is a column,
+  so a plan stored at the new stamp replaces the old row of the same item, and the later move (`UPDATE ... WHERE stamp = old`) only
+  touches what is still at the old stamp, items that no plan replaced; a newer row is never replaced by a move. A pending row that can
+  never be settled leaves such rows at the old stamp, inert, until a plan for the item replaces them or a sweep removes them.
+  Every other way out of a ticket (an error that is not an exception between the row and its end) `abandon()`s it: row and copy stay for
+  `restoreOne` to judge, because nothing is known of the file. A settling in this process cannot run before the claim is let go, which is
+  after `defer()`/`abandon()`: `restoreInterrupted` takes the claim per song and leaves a claimed one (`continue`).
+- **3. `store` is one transaction with the stamp checked inside.** `Suggestions.putAll(items, current)`: the pictures of covers are
+  written to their files first, outside the lock and the transaction (a file write is slow, and the stamp is to be read as late as can be;
+  they are removed again when the plan keeps nothing). Then, under `LOCK` in one SQLite transaction, its first act is `current()`, which
+  reads the file's stamp now (through the gate's `openForReading`; the gate has looked once before, to answer `CHANGED` and drop the rows of
+  the caller's stamp, so a manual write reads the file twice). So the stamp is read, and the rows are written, under the lock and the
+  transaction; that is the one thing read there (a query and an opened file, nothing of the guard). If the file is not at the stamp of the
+  plan (or is gone), nothing is stored. The stamps are three numbers (size, date, generation) with no order we can rely on (a copy put back
+  can have any), so the rule is "the stamp the file has now", not "newer wins": a plan for a stamp that is not current stores nothing, and a
+  row of the current stamp never loses to a plan of another. A row of an older stamp for the same song and item is replaced by the plan of
+  the current one (it was inert). Pictures of replaced rows are removed after the commit. `GatedLibrary` answers `CHANGED` (and drops the
+  caller's stamp's rows) or `GONE` for a plan that was not stored for that reason. **A read that fails** with anything but "gone"
+  (`IllegalStateException` from `openForReading`, or `FileNotFoundException`) is not taken for a missing file: the song gets `NO_ROOM` and
+  stays for a later run (it used to read as `GONE`, which the caller counts as done).
+- **Tests (no sleeping; latches and fakes).** `WriteFollowTest` (library): the follow runs while the song is held and its safety row is
+  still there; a second writer meanwhile gets `NO_ROOM`, an undo `BUSY`, the stale caller after it `CHANGED` and the moved rows stay; the
+  state a death leaves is settled by a new start, and again idempotently; a follow that threw (an exception, an error), a descriptor that
+  fails to close, a late index and a cancel (while the stamp is awaited, and during the edit) leave one small row and no copy; three late
+  writes of three songs leave three rows, no copy, and the next write still gets its room; a late index at the next settling keeps the row
+  and does not read or write the file, a later one follows; a file changed by someone else, or gone, is never written to and takes the row
+  away; two late writes in a row, and a write after the index caught up, end the rows at the last stamp; a copy that could not go back is
+  not followed and a later settling ends the rows at the final stamp; a check that throws an error leaves no registration.
+  `UndoWriteTest`: the no-undo-step branch follows inside the claim and, when the follow throws, leaves the small row with the checksum of
+  the file as it was. `UndoTakeBackTest`: an undo while a row waits works. `SuggestionStoreRaceTest` (pipeline): the manual gate waits out
+  a claimed song, a file that changes between the gate's check and the store stores nothing and leaves the newer rows alone, a plan
+  rolls back its earlier rows when a later one fails (a trigger refuses the second insert), the picture is written before the stamp is
+  looked at and removed when the plan is not current, and a read that fails for now is `NO_ROOM`, not `GONE`, and rows that a pending follow is about to move are not dropped for a caller whose stamp is behind (a plan at the new stamp and the later move do not replace each other's rows). `WriteFollowTest` also: an unreadable checksum, a row that cannot be settled (settled throws, the file cannot be read) never stops the write.
 
 ### Review of phase 2, the bookkeeping of a cover (2026-12-15)
 

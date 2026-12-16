@@ -98,6 +98,64 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
             kept
         }
 
+    /**
+     * Keeps every plan of [items] (a suggestion, with its picture for a cover) in one transaction
+     * under the lock of every change, or none: [stillCurrent] is asked first, inside the
+     * transaction, and when it says no (the file is not at the plans' stamp any more) nothing is
+     * kept and false is returned, so that a plan for a stamp that is behind never replaces the row
+     * of a newer one (SPEC-suggestions, "Review of phase 2, races", 3). A plan that fails half way
+     * leaves no row and no picture file; the pictures of replaced rows go after the commit. The
+     * pictures are written to their files before the lock is taken and before the transaction
+     * begins; only the stamp check and the rows are under them.
+     */
+    fun putAll(items: List<Pair<Suggestion, ByteArray?>>, stillCurrent: () -> Boolean): Boolean {
+        val written = mutableListOf<String>()
+        try {
+            // The pictures go to their files first, outside the lock and the transaction (a file
+            // write is slow, and the stamp is to be read as late as can be). Whatever comes of the
+            // plan, they are removed again when it keeps no row for them.
+            val ready = items.map { (suggestion, cover) ->
+                require((suggestion.item == SuggestionItem.COVER) == (cover != null)) {
+                    "a cover, and only a cover, comes with its picture"
+                }
+                if (cover == null) {
+                    suggestion
+                } else {
+                    suggestion.copy(after = writeCover(cover)).also { written += it.after }
+                }
+            }
+            return synchronized(LOCK) {
+                val replaced = mutableListOf<String>()
+                val kept =
+                    db.writableDatabase.transaction {
+                        if (!stillCurrent()) return@transaction false
+                        for (suggestion in ready) {
+                            coverFileOf(suggestion.uri, suggestion.item)?.let {
+                                if (it != suggestion.after) replaced += it
+                            }
+                            insertWithOnConflict(
+                                TABLE,
+                                null,
+                                row(suggestion),
+                                android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE,
+                            )
+                        }
+                        true
+                    }
+                if (kept) replaced.forEach { File(folder, it).delete() } else cleanUp(written)
+                kept
+            }
+        } catch (e: RuntimeException) {
+            cleanUp(written)
+            throw e
+        } catch (e: IOException) {
+            cleanUp(written)
+            throw e
+        }
+    }
+
+    private fun cleanUp(names: List<String>) = names.forEach { File(folder, it).delete() }
+
     /** The suggestions kept for [uri] as the file is now ([stamp]), in the order of the items. */
     fun of(uri: Uri, stamp: FileStamp): List<Suggestion> =
         synchronized(LOCK) {

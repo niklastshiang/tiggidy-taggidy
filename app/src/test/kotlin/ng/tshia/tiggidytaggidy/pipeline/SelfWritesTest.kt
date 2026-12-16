@@ -125,8 +125,9 @@ class SelfWritesTest {
     @Test
     fun theManualModeNeverWritesAndKeepsEveryItemAsASuggestion() {
         val outcome = write(everything())
-        // Only read, for the stamp; no write, no request for write access.
-        assertEquals(listOf("open"), calls)
+        // Only read, for the stamp: once by the gate, once inside the store's transaction; no
+        // write, no request for write access (SPEC-suggestions, "Review of phase 2, races", 3).
+        assertEquals(listOf("open", "open"), calls)
         assertEquals(setOf(song.uri), outcome.stored)
         assertEquals(
             listOf(
@@ -302,7 +303,8 @@ class SelfWritesTest {
         write(everything())
         mode = WriteMode.AUTOMATIC
         write(everything())
-        assertEquals(listOf("write", "open", "write"), calls)
+        // The manual write reads twice: the gate's look and the one inside the store's transaction.
+        assertEquals(listOf("write", "open", "open", "write"), calls)
     }
 
     @Test

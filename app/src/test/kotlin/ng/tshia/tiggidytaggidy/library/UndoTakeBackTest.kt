@@ -117,6 +117,68 @@ class UndoTakeBackTest {
 
     private fun takeBack() = runBlocking { taker().takeBack(song) }
 
+    @Test
+    fun anUndoWhileAPendingFollowWaitsWorksAndTheRowThenEndsWithoutAWrite() {
+        file.writeBytes(silentMp3Bytes())
+        val original = file.readBytes()
+        val old = disk.stamp(uri)
+        var late = true
+        val index =
+            object : MediaFiles by disk {
+                override fun stamp(uri: Uri): FileStamp? = if (late) old else disk.stamp(uri)
+            }
+        val library =
+            MediaLibrary(
+                index,
+                queue,
+                WriteGuard(
+                    copies,
+                    rows,
+                    ::inspectWithCore,
+                    active = ActiveWrites(),
+                    undo = UndoStore(parts, steps),
+                ),
+                settle = {},
+                pause = {},
+            )
+        val result = SongResult(song, old!!, syncedLyricsEdit(one), "[00:01.00]one", one)
+        assertEquals(
+            WriteResult.WRITTEN,
+            runBlocking { library.write(listOf(result)) }.results.getValue(uri),
+        )
+        assertEquals(1, rows.following().size)
+        assertEquals(emptyList<SafetyRow>(), rows.writing())
+
+        // The small row does not stand in the undo's way.
+        assertEquals(TakeBackResult.TAKEN_BACK, takeBack().result)
+        assertArrayEquals(original, file.readBytes())
+
+        // The file is not the one the row knows any more: the row goes, nothing is written.
+        late = false
+        val told = mutableListOf<Any>()
+        val guard =
+            WriteGuard(
+                copies,
+                rows,
+                ::inspectWithCore,
+                active = ActiveWrites(),
+                settled = { row, _ -> told += row },
+            )
+        runBlocking { guard.restoreInterrupted(disk) }
+        // The undo gave the very bytes and so the very stamp back: nothing to follow, the row
+        // waits.
+        assertEquals(emptyList<Any>(), told)
+        assertArrayEquals(original, file.readBytes())
+        assertEquals(1, rows.following().size)
+        // Once the file has another stamp it is not the one the row knows: the row goes, no write.
+        file.appendBytes(ByteArray(5) { 1 })
+        val theirs = file.readBytes()
+        runBlocking { guard.restoreInterrupted(disk) }
+        assertEquals(emptyList<Any>(), told)
+        assertArrayEquals(theirs, file.readBytes())
+        assertEquals(emptyList<SafetyRow>(), rows.following())
+    }
+
     private val one = listOf(TimedLine(1_000u, "one"))
     private val two = listOf(TimedLine(1_000u, "one"), TimedLine(2_000u, "two, another line"))
 
