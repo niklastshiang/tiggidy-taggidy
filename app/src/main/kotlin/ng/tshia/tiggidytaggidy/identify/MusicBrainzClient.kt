@@ -47,8 +47,10 @@ class MusicBrainzClient(
     sleep: (Long) -> Unit = Thread::sleep,
     private val userAgent: String = lrclibUserAgent(),
     private val baseUrl: String = "https://musicbrainz.org",
+    /** Whether the request is a probe of a door that was closed: asked once, no waits. */
+    gentle: () -> Boolean = { false },
 ) {
-    private val sender = MusicBrainzSender(http, pacer, sleep)
+    private val sender = MusicBrainzSender(http, pacer, sleep, gentle)
 
     /**
      * One search for [clues], and the choice from its answer and, when there is one, AcoustID's
@@ -72,7 +74,7 @@ class MusicBrainzClient(
             return heard?.let { decide { identifyByFingerprint(clues, it, null) } }
                 ?: SearchResult.Answer(Choice.NotFound)
         }
-        if (reply.status != OK) return SearchResult.TryLater("HTTP ${reply.status}")
+        if (reply.status != OK) return SearchResult.TryLater(sender.refusal(reply))
         return decide {
             if (heard == null) {
                 identifyByText(clues, reply.body)
@@ -97,7 +99,7 @@ class MusicBrainzClient(
             }
         // A search that will never be taken finds nothing to suggest.
         if (reply.status in NEVER_TAKEN) return SuggestResult.Answer(null)
-        if (reply.status != OK) return SuggestResult.TryLater("HTTP ${reply.status}")
+        if (reply.status != OK) return SuggestResult.TryLater(sender.refusal(reply))
         return try {
             SuggestResult.Answer(suggestByText(clues, reply.body))
         } catch (e: IdentifyException) {
@@ -131,23 +133,49 @@ class MusicBrainzClient(
 
 /**
  * Sends MusicBrainz's requests, paced by [pacer] (shared by every client in the process); a 503 is
- * asked again after each of [REFUSED_WAITS_MS].
+ * asked again after each of [REFUSED_WAITS_MS], within [REFUSED_BUDGET_MS] and not before its
+ * `Retry-After`.
  */
 class MusicBrainzSender(
     private val http: ServiceHttp,
     private val pacer: Pacer = Pacer.musicBrainz,
     private val sleep: (Long) -> Unit = Thread::sleep,
+    /**
+     * Whether the request is the probe of a door that was closed: it is sent once, whatever the
+     * answer, without the waits of a 503 (SPEC-pipeline, "A service that does not answer").
+     */
+    private val gentle: () -> Boolean = { false },
 ) {
-    /** The first answer that is no refusal, or the last refusal once every wait is used up. */
+    /** Why [reply] is no answer: its status, and the `Retry-After` when the service named one. */
+    fun refusal(reply: HttpReply): String {
+        val seconds = reply.retryAfter?.trim()?.toLongOrNull()?.takeIf { it > 0 }
+        return "HTTP ${reply.status}" + (seconds?.let { " (Retry-After $it s)" } ?: "")
+    }
+
+    /**
+     * The first answer that is no refusal, or the last refusal once the waits are used up. A wait
+     * is the next of [REFUSED_WAITS_MS] or, when the refusal's `Retry-After` is longer, that (never
+     * asked earlier than the service says); the waits together never pass [REFUSED_BUDGET_MS], so a
+     * `Retry-After` that does not fit ends the asking at once (no pointless wait), and the one
+     * refused song costs the run at most that.
+     */
     fun sendUntilTaken(request: ServiceRequest): HttpReply {
         var reply = send(request)
-        for (wait in REFUSED_WAITS_MS) {
+        if (gentle()) return reply
+        var waited = 0L
+        for (scheduled in REFUSED_WAITS_MS) {
             if (reply.status != REFUSED) break
+            val wait = maxOf(scheduled, retryAfterMs(reply))
+            if (waited + wait > REFUSED_BUDGET_MS) break
             sleep(wait)
+            waited += wait
             reply = send(request)
         }
         return reply
     }
+
+    private fun retryAfterMs(reply: HttpReply): Long =
+        (reply.retryAfter?.trim()?.toLongOrNull() ?: 0L).coerceIn(0L, MAX_RETRY_AFTER_S) * 1_000L
 
     /** One paced request, a refusal not waited through. */
     fun sendOnce(request: ServiceRequest): HttpReply = send(request)
@@ -159,5 +187,11 @@ class MusicBrainzSender(
 
         /** 135 s together: a song begun at `WorkBudget`'s cutoff still ends within the job. */
         val REFUSED_WAITS_MS = longArrayOf(5_000L, 10_000L, 20_000L, 40_000L, 60_000L)
+
+        /** The waits together, `Retry-After` included: the sum of [REFUSED_WAITS_MS]. */
+        const val REFUSED_BUDGET_MS = 135_000L
+
+        /** A `Retry-After` is read up to this many seconds; a longer one cannot fit the budget. */
+        const val MAX_RETRY_AFTER_S = 3_600L
     }
 }

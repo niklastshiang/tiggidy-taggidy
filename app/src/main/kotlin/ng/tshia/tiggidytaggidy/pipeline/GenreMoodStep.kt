@@ -159,6 +159,11 @@ class GenreMoodStep(
     private val lookUp: (recordingId: String, groupId: String?) -> GenreLookup,
     private val readDetails: (Int) -> SongDetails = ::readSongDetails,
     private val hear: (Int, MoodModels) -> List<Mood> = ::hearMoods,
+    /**
+     * The doors of the outside services: [newRun] lets every closed door probe again (a
+     * continuation does not call it, so a door stays closed through a run's continuations).
+     */
+    private val breaker: ServiceBreaker? = null,
 ) : SongExtras {
     /** A model failed in this run: no more listening until [newRun]. */
     private var listeningStopped = false
@@ -166,6 +171,7 @@ class GenreMoodStep(
     /** A new run begins (not its continuation): the listening may be tried again. */
     fun newRun() {
         listeningStopped = false
+        breaker?.reset()
     }
 
     override fun wanted(): Boolean = others.wanted() || due.wanted()
@@ -199,24 +205,33 @@ class GenreMoodStep(
         if (moods == null && remembered == null && !lookup) return pending
         return PendingExtras {
             val inner = pending?.find() ?: ExtrasFound.Nothing
-            if (inner is ExtrasFound.TryLater) return@PendingExtras inner
+            // A service that did not answer costs the song its part of the write, not the moods
+            // and the genres it has: the lookups still go on for a song identify recognised.
+            var genreLater: String? = null
             val genres =
                 remembered
                     ?: if (lookup) {
                         when (val looked = lookedUp(song, stamp)) {
                             is Looked.Names -> looked.names
                             Looked.None -> null
-                            is Looked.Later -> return@PendingExtras looked.later
+                            is Looked.Later -> {
+                                genreLater = looked.later.reason
+                                null
+                            }
                         }
                     } else {
                         null
                     }
-            if (genres == null && moods == null) return@PendingExtras inner
-            when (inner) {
-                ExtrasFound.Nothing ->
-                    ExtrasFound.Write(null, null, null, emptyList(), genres = genres, moods = moods)
-                is ExtrasFound.Write -> inner.withGenreMood(genres, moods)
-                is ExtrasFound.TryLater -> inner
+            val found =
+                if (genres == null && moods == null) {
+                    inner
+                } else {
+                    inner.carrying { it.withGenreMood(genres, moods) }
+                }
+            when {
+                genreLater == null || found.dueLater != null -> found
+                found is ExtrasFound.Write -> found.withLater(genreLater)
+                else -> ExtrasFound.TryLater(genreLater)
             }
         }
     }

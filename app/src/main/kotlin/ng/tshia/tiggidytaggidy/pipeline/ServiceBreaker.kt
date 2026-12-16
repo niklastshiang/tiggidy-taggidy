@@ -1,0 +1,241 @@
+package ng.tshia.tiggidytaggidy.pipeline
+
+import android.util.Log
+import java.util.EnumMap
+
+/**
+ * The outside services the job asks, one door each (SPEC-pipeline, "A service that does not
+ * answer"). MusicBrainz's genre lookups have a door of their own: they try once, and a refusal of
+ * theirs says nothing about the recording search.
+ */
+enum class Service(val label: String) {
+    MUSICBRAINZ("MusicBrainz"),
+    MUSICBRAINZ_GENRE("MusicBrainz genres"),
+    ACOUSTID("AcoustID"),
+    COVER_ARCHIVE("Cover Art Archive"),
+    LRCLIB("LRCLIB"),
+}
+
+/**
+ * The doors of the services the job asks, so that the songs behind the first are not made to wait
+ * for a service that does not answer (SPEC-pipeline, "A service that does not answer").
+ *
+ * - **Closes at once** for a condition of the service itself: a 429, a 503 (which MusicBrainz's
+ *   waits did not outlast), a rate limit it names.
+ * - **Closes after three in a row** for a timeout, a dropped connection or another 5xx; any proper
+ *   answer, a "not found" too, sets the count to zero.
+ * - **Never counted:** an answer that cannot be used for one query, a 4xx for one query, an error
+ *   of one item (too many redirects), a cancelled job (also as an `IOException`), and no network at
+ *   all (the run treats that as before: it is no failure of the service).
+ * - **Half open:** [HOLD_MS] after it closed (or, when the service said so, as long as its
+ *   `Retry-After`), the next song that needs the service makes one probe request, without the long
+ *   sequence of waits ([isProbing]); success opens the door, failure closes it for another
+ *   [HOLD_MS]. A new run ([reset]) lets one probe through at once; a continuation of a run does not
+ *   touch the doors. So a bad moment costs a probe a run, not a night.
+ *
+ * The failure is the service's, not the song's: nothing is remembered in a song's memory for it.
+ * [now] is a monotonic clock in milliseconds.
+ */
+class ServiceBreaker(private val now: () -> Long = { System.nanoTime() / NANOS_PER_MS }) {
+    private class Door {
+        var failures = 0
+        var closedUntil: Long? = null
+        var probing = false
+        var reason = ""
+    }
+
+    private val doors = EnumMap<Service, Door>(Service::class.java)
+
+    private fun door(service: Service) = doors.getOrPut(service) { Door() }
+
+    /** A new run begins: a closed door lets one probe through at once. */
+    @Synchronized
+    fun reset() {
+        for (door in doors.values) {
+            if (door.closedUntil != null) door.closedUntil = now()
+            door.failures = 0
+            door.probing = false
+        }
+    }
+
+    /**
+     * Why [service] would not be asked now (it is closed, or a probe is on its way); null when it
+     * would. Asking changes nothing.
+     */
+    @Synchronized
+    fun reasonClosed(service: Service): String? {
+        val door = door(service)
+        val until = door.closedUntil ?: return null
+        return if (now() < until || door.probing) door.reason else null
+    }
+
+    /** Whether any service is closed now (a probe is not yet due, or is on its way). */
+    @Synchronized fun anyClosed(): Boolean = Service.entries.any { reasonClosed(it) != null }
+
+    /** Whether the request being made for [service] is the probe of a door that was closed. */
+    @Synchronized fun isProbing(service: Service): Boolean = door(service).probing
+
+    /**
+     * [ask] while [service] lets a request through; its answer is looked at by [failure] (the
+     * reason when it is no answer, null when it is one). A failure is named in its reason
+     * ("MusicBrainz: HTTP 503": the service and the status, and nothing a client wrote beyond that:
+     * [safeReason]), [makeFailure] builds the answer for it; a service that is closed is answered
+     * the same way without a request.
+     */
+    fun <T> guard(
+        service: Service,
+        failure: (T) -> String?,
+        makeFailure: (String) -> T,
+        ask: () -> T,
+    ): T {
+        enter(service)?.let {
+            return makeFailure("${service.label}: not asked again for now ($it)")
+        }
+        val answer =
+            try {
+                ask()
+            } catch (e: Throwable) {
+                left(service)
+                throw e
+            }
+        val raw = failure(answer)
+        if (raw == null) {
+            succeeded(service)
+            return answer
+        }
+        val safe = safeReason(raw)
+        failed(service, kindOf(raw), safe)
+        return makeFailure("${service.label}: $safe")
+    }
+
+    /** The reason the door refuses with; null lets the request through (a probe is marked). */
+    @Synchronized
+    private fun enter(service: Service): String? {
+        val door = door(service)
+        val until = door.closedUntil ?: return null
+        if (door.probing || now() < until) return door.reason
+        door.probing = true
+        return null
+    }
+
+    @Synchronized
+    private fun left(service: Service) {
+        door(service).probing = false
+    }
+
+    @Synchronized
+    private fun succeeded(service: Service) {
+        val door = door(service)
+        door.failures = 0
+        door.closedUntil = null
+        door.probing = false
+    }
+
+    @Synchronized
+    private fun failed(service: Service, kind: Kind, safe: String) {
+        val door = door(service)
+        val probe = door.probing
+        door.probing = false
+        when (kind) {
+            Kind.OPEN_NOW -> close(service, door, safe)
+            Kind.COUNTED -> {
+                door.failures++
+                if (probe || door.failures >= IN_A_ROW) close(service, door, safe)
+            }
+            // Not the service's: the door stays as it was (a probe's turn comes again).
+            Kind.IGNORED,
+            Kind.NO_NETWORK -> Unit
+        }
+    }
+
+    private fun close(service: Service, door: Door, safe: String) {
+        val saidMs = RETRY_AFTER.find(safe)?.groupValues?.get(1)?.toLongOrNull()?.times(MS_PER_S)
+        val limitMs = RATE_LIMITED.find(safe)?.groupValues?.get(1)?.toLongOrNull()
+        door.closedUntil = now() + maxOf(HOLD_MS, saidMs ?: 0L, limitMs ?: 0L)
+        door.failures = 0
+        door.reason = safe
+        Log.w(TAG, "${service.label}: $safe; not asked again for now")
+    }
+
+    private enum class Kind {
+        OPEN_NOW,
+        COUNTED,
+        IGNORED,
+        NO_NETWORK,
+    }
+
+    companion object {
+        /** How long a closed door stays closed before one probe is let through. */
+        const val HOLD_MS = 10 * 60_000L
+
+        /** What [safeReason] says of a failure for want of any network (no host to be found). */
+        const val NO_CONNECTION = "network: no connection"
+
+        private const val IN_A_ROW = 3
+        private const val NANOS_PER_MS = 1_000_000L
+        private const val MS_PER_S = 1_000L
+        private const val TAG = "TiggidyService"
+        private val HTTP = Regex("""HTTP (\d{3})""")
+        private val TOO_MANY = Regex("""^429\b""")
+        private val ACOUSTID_ERROR = Regex("""AcoustID error (\d+) \(HTTP (\d{3})\)""")
+        private val RETRY_AFTER = Regex("""Retry-After (\d+) s""")
+        private val RATE_LIMITED = Regex("""rate limited for (\d+) ms""")
+        private val NO_NETWORK =
+            Regex(
+                "unable to resolve host|network is unreachable|no address associated|" +
+                    "unknownhost|no route to host",
+                RegexOption.IGNORE_CASE,
+            )
+        private val CANCELLED = Regex("interrupt|cancel", RegexOption.IGNORE_CASE)
+
+        /**
+         * [reason] as the log and the answer carry it: built from what is known (a status, a
+         * `Retry-After`, a kind of network failure), never copied. A client's text can hold a URL,
+         * a host, a title or an artist (a query, a message of the system); none of it gets through.
+         */
+        fun safeReason(reason: String): String {
+            val retry =
+                RETRY_AFTER.find(reason)
+                    ?.groupValues
+                    ?.get(1)
+                    ?.let { " (Retry-After $it s)" }
+                    .orEmpty()
+            val limit = RATE_LIMITED.find(reason)?.groupValues?.get(1)
+            return when {
+                limit != null -> "rate limited for $limit ms"
+                ACOUSTID_ERROR.containsMatchIn(reason) ->
+                    ACOUSTID_ERROR.find(reason)!!.value + retry
+                HTTP.containsMatchIn(reason) -> "HTTP ${HTTP.find(reason)!!.groupValues[1]}$retry"
+                TOO_MANY.containsMatchIn(reason) -> "HTTP 429$retry"
+                reason.startsWith("unusable answer") -> "unusable answer"
+                reason.startsWith("too many redirects") -> "too many redirects"
+                reason.startsWith("network:") ->
+                    when {
+                        CANCELLED.containsMatchIn(reason) -> "network: cancelled"
+                        NO_NETWORK.containsMatchIn(reason) -> NO_CONNECTION
+                        reason.contains("time", ignoreCase = true) -> "network: timeout"
+                        else -> "network: error"
+                    }
+                else -> "no usable answer"
+            }
+        }
+
+        private fun kindOf(raw: String): Kind {
+            if (Thread.currentThread().isInterrupted || CANCELLED.containsMatchIn(raw)) {
+                return Kind.IGNORED
+            }
+            if (raw.startsWith("network:") && NO_NETWORK.containsMatchIn(raw))
+                return Kind.NO_NETWORK
+            val safe = safeReason(raw)
+            if (RATE_LIMITED.containsMatchIn(safe)) return Kind.OPEN_NOW
+            val status =
+                HTTP.find(safe)?.groupValues?.get(1)?.toInt()
+                    ?: return if (safe.startsWith("network:")) Kind.COUNTED else Kind.IGNORED
+            return when {
+                status == 429 || status == 503 -> Kind.OPEN_NOW
+                status == 408 || status >= 500 -> Kind.COUNTED
+                else -> Kind.IGNORED
+            }
+        }
+    }
+}

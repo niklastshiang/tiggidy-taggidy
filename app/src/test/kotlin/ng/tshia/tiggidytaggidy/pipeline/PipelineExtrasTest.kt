@@ -107,6 +107,7 @@ class PipelineExtrasTest {
             } else {
                 PendingExtras {
                     asked++
+                    calls += "extras"
                     found
                 }
             }
@@ -128,6 +129,9 @@ class PipelineExtrasTest {
     private var mode = WriteMode.AUTOMATIC
     private val suggestions by lazy { Suggestions(db, File(folder.root, "suggestions")) }
     private var asked = 0
+
+    /** The order of the outside asks of a song: "lrclib" and "extras" (the pending find). */
+    private val calls = mutableListOf<String>()
     private val queries = mutableListOf<List<String?>>()
 
     @Before
@@ -146,13 +150,23 @@ class PipelineExtrasTest {
     private var title: String? = "Song"
     private var artist: String? = "Band"
 
-    private fun tags() = SongTags(title, artist, null, 200_000u, LyricsState(null, null, false))
+    private var lyricsDone = false
+
+    private fun tags() =
+        SongTags(
+            title,
+            artist,
+            null,
+            200_000u,
+            LyricsState(if (lyricsDone) lines else null, null, false),
+        )
 
     private fun pipeline() =
         Pipeline(
             gated(files, { mode }, db, suggestions),
             { title, artist, album, _ ->
                 asked++
+                calls += "lrclib"
                 queries += listOf(title, artist, album)
                 answer
             },
@@ -250,10 +264,49 @@ class PipelineExtrasTest {
     }
 
     @Test
-    fun noAnswerFromIdentifyOrCoverEndsTheRunWithoutAWrite() {
+    fun noAnswerFromIdentifyOrCoverCostsTheSongOnlyWhatDependsOnIt() {
         answer = LookupResult.Answer(Found.Synced(lines))
-        extras.found = ExtrasFound.TryLater("HTTP 503")
-        assertEquals(SinkResult.NOT_READY, process())
+        extras.found = ExtrasFound.TryLater("MusicBrainz: HTTP 503")
+        assertEquals(SinkResult.DONE, process())
+        // The lyrics are written in this run; nothing of the extras is, and nothing of it is
+        // remembered as found or not found.
+        val write = files.batches.single()
+        assertEquals(lines, write.lyrics)
+        assertNull(write.basic)
+        assertNull(write.cover)
+        assertEquals(Triple(before, after, null), extras.written.single())
+        assertEquals(Memory.New, memory.recall(song.uri, after))
+    }
+
+    @Test
+    fun whatIsFoundWithSomethingStillDueIsWrittenAndTheSongIsDoneForTheRun() {
+        answer = LookupResult.Answer(Found.Synced(lines))
+        extras.found =
+            ExtrasFound.Write(basic, null, null, emptyList(), later = "Cover Art Archive: HTTP 503")
+        assertEquals(SinkResult.DONE, process())
+        val write = files.batches.single()
+        assertEquals(lines, write.lyrics)
+        assertEquals(basic, write.basic)
+        assertNull(write.cover)
+        assertEquals("Cover Art Archive: HTTP 503", extras.written.single().third?.later)
+    }
+
+    @Test
+    fun noAnswerAndNothingElseFoundWritesNothingAndSkipsTheSongWithoutStoppingTheRun() {
+        answer = LookupResult.Answer(Found.NotFound)
+        extras.found = ExtrasFound.TryLater("MusicBrainz: HTTP 503")
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(emptyList<SongResult>(), files.batches)
+        // LRCLIB did answer: that "not found" is true and stays remembered.
+        assertEquals(Memory.NoLyrics(1u, 20_000), memory.recall(song.uri, before))
+    }
+
+    @Test
+    fun aSongWhoseLyricsAreDoneButWhoseExtrasHaveNoAnswerIsSkippedAndAsksLrclibNothing() {
+        lyricsDone = true
+        extras.found = ExtrasFound.TryLater("MusicBrainz: HTTP 503")
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(0, asked)
         assertEquals(emptyList<SongResult>(), files.batches)
     }
 
@@ -292,10 +345,73 @@ class PipelineExtrasTest {
     }
 
     @Test
-    fun lyricsAreAskedForBeforeTheExtras() {
-        answer = LookupResult.TryLater("HTTP 503")
+    fun lyricsAreAskedForBeforeTheExtrasAndNoAnswerFromLrclibCostsTheSongOnlyItsLyrics() {
+        answer = LookupResult.TryLater("LRCLIB: HTTP 503")
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(1, asked)
+        assertEquals(1, extras.asked)
+        assertEquals(listOf("lrclib", "extras"), calls)
+        // The tags and the cover are written; nothing is remembered as "no lyrics".
+        val write = files.batches.single()
+        assertNull(write.lyrics)
+        assertEquals(basic, write.basic)
+        assertEquals(Memory.New, memory.recall(song.uri, after))
+    }
+
+    @Test
+    fun withoutAnyNetworkTheSongIsNotReadyAsBeforeAndNothingIsRemembered() {
+        // No network is no failure of a service: the run ends as it did (SPEC-pipeline).
+        extras.found = ExtrasFound.TryLater("MusicBrainz: " + ServiceBreaker.NO_CONNECTION)
+        answer = LookupResult.TryLater("LRCLIB: " + ServiceBreaker.NO_CONNECTION)
         assertEquals(SinkResult.NOT_READY, process())
-        assertEquals(0, extras.asked)
+        assertEquals(emptyList<SongResult>(), files.batches)
+        assertEquals(Memory.New, memory.recall(song.uri, before))
+    }
+
+    @Test
+    fun withoutAnyNetworkWhatIsWrittenStaysWrittenAndTheRestIsDueAgain() {
+        extras.found =
+            ExtrasFound.Write(
+                basic,
+                null,
+                null,
+                emptyList(),
+                later = "Cover Art Archive: " + ServiceBreaker.NO_CONNECTION,
+            )
+        answer = LookupResult.TryLater("LRCLIB: " + ServiceBreaker.NO_CONNECTION)
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(basic, files.batches.single().basic)
+    }
+
+    @Test
+    fun aSongWithoutTagsWhoseRecognitionHasNoAnswerAsksNoLyricsAndRemembersNoNothingFound() {
+        title = null
+        extras.found = ExtrasFound.TryLater("MusicBrainz: HTTP 503")
+        memory.remember(song.uri, before, Memory.NoLyrics(2u, 19_000))
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(0, asked)
+        assertEquals(emptyList<SongResult>(), files.batches)
+        assertEquals(Memory.NoLyrics(2u, 19_000), memory.recall(song.uri, before))
+    }
+
+    @Test
+    fun aSongWithoutTagsWhoseRecognitionHasNoAnswerStillGetsWhatDoesNotNeedIt() {
+        title = null
+        extras.found =
+            ExtrasFound.Write(
+                null,
+                null,
+                null,
+                emptyList(),
+                bpm = 120u,
+                later = "MusicBrainz: HTTP 503",
+            )
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(0, asked)
+        val write = files.batches.single()
+        assertEquals(120u, write.bpm)
+        assertNull(write.lyrics)
+        assertEquals(Memory.New, memory.recall(song.uri, after))
     }
 
     /** The song has no tags, and is recognised as "Found" by "Her" on "LP". */
@@ -366,12 +482,14 @@ class PipelineExtrasTest {
     }
 
     @Test
-    fun noLyricsAnswerAfterTheRecognitionEndsTheRunWithoutAWrite() {
+    fun noLyricsAnswerAfterTheRecognitionStillWritesWhatTheRecognitionFound() {
         untaggedButRecognised()
         answer = LookupResult.TryLater("HTTP 503")
-        assertEquals(SinkResult.NOT_READY, process())
-        assertEquals(emptyList<SongResult>(), files.batches)
-        assertEquals(Memory.New, memory.recall(song.uri, before))
+        assertEquals(SinkResult.SKIPPED, process())
+        val write = files.batches.single()
+        assertEquals("Found", write.basic?.title)
+        assertNull(write.lyrics)
+        assertEquals(Memory.New, memory.recall(song.uri, after))
     }
 
     @Test

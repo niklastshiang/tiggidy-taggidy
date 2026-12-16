@@ -146,31 +146,45 @@ class TagsAndCover(
         current: ByteArray?,
         fingerprint: String?,
     ): ExtrasFound {
+        // A service that did not answer costs the song only what depends on it (SPEC-pipeline,
+        // "A service that does not answer"): nothing is remembered for it, so it stays due.
+        var later: String? = null
         val identity =
             when (val identified = identifier.identify(song, stamp, details, fingerprint)) {
                 is Identified.Known -> identified.identity
-                is Identified.TryLater -> return ExtrasFound.TryLater(identified.reason)
+                is Identified.TryLater -> {
+                    later = identified.reason
+                    null
+                }
                 else -> null
             }
         val basic = identity?.let { only(fillEmpty(details, it), toFill) }
         val album = albumOf(song.uri, details, basic, identity)
+        // The cover is looked for by the release identify found: without its answer the cover is
+        // left as it is and not asked for, and no "no cover found" is remembered.
         val cover =
-            if (coverWork) {
+            if (coverWork && later == null) {
                 when (val result = coverer.work(song.uri, stamp, current, identity, album)) {
                     is CoverResult.Write -> result
                     is CoverResult.Nothing -> null
-                    is CoverResult.TryLater -> return ExtrasFound.TryLater(result.reason)
+                    is CoverResult.TryLater -> {
+                        later = result.reason
+                        null
+                    }
                 }
             } else {
                 null
             }
-        if (basic == null && cover == null) return ExtrasFound.Nothing
+        if (basic == null && cover == null) {
+            return later?.let { ExtrasFound.TryLater(it) } ?: ExtrasFound.Nothing
+        }
         return ExtrasFound.Write(
             basic,
             cover?.bytes,
             cover?.replaced,
             album,
             standIn = cover?.standIn,
+            later = later,
         )
     }
 

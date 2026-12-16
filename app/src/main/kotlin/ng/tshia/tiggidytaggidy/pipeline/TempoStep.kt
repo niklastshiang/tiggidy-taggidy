@@ -78,12 +78,9 @@ class TempoStep(
     override fun read(song: Song, stamp: FileStamp, fd: Int, names: NewNames?): PendingExtras? {
         val pending = others.read(song, stamp, fd, names)
         val bpm = (if (now()) bpmToWrite(song, stamp, fd) else null) ?: return pending
+        // A service that did not answer costs the song its part of the write, not the tempo.
         return PendingExtras {
-            when (val found = pending?.find() ?: ExtrasFound.Nothing) {
-                ExtrasFound.Nothing -> ExtrasFound.Write(null, null, null, emptyList(), bpm)
-                is ExtrasFound.Write -> found.withBpm(bpm)
-                is ExtrasFound.TryLater -> found
-            }
+            (pending?.find() ?: ExtrasFound.Nothing).carrying { it.withBpm(bpm) }
         }
     }
 

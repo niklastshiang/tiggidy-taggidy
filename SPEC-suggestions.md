@@ -36,6 +36,9 @@ check after it, the undo step; the scope; the charger and battery rules.
    question "what is still to do" (the job, the service, the lists of songs that are due), so it is worked on once, while the
    BPM, the mood or an alignment that comes at the charger later joins the same card. An alignment is stored the same way,
    so its minutes are not spent twice. It ends when the file changes or with Retry.
+   **A service that did not answer (2026-12-16, SPEC-pipeline, "A service that does not answer"):** what the others found is stored
+   as suggestions in that run; what is missing is asked for in a later run, whose finds join the same card. No item is stored
+   twice, because an item that waits counts as there. No loop and no request twice: the manual mode asks for what is missing only.
 6. **The owner's own taps write in both modes:** the cover swipe, half and double BPM, the explicit mark, the lyrics clean-up,
    undo. They are consent.
 7. **Switching to manual** holds from the next write on; a write that has begun ends. **Switching to automatic** asks first

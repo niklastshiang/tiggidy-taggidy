@@ -17,9 +17,13 @@ import org.junit.Test
 class MusicBrainzClientTest {
     private val clock = TestClock()
 
-    private fun client(fake: FakeService, pacer: Pacer = clock.pacer(1000)): MusicBrainzClient {
+    private fun client(
+        fake: FakeService,
+        pacer: Pacer = clock.pacer(1000),
+        gentle: () -> Boolean = { false },
+    ): MusicBrainzClient {
         fake.clock = { clock.now }
-        return MusicBrainzClient(fake, pacer, clock.sleep, userAgent = "UA/1")
+        return MusicBrainzClient(fake, pacer, clock.sleep, userAgent = "UA/1", gentle = gentle)
     }
 
     private val clues = SongClues("Song", "A & B", null, 200_000u, "song.mp3")
@@ -144,6 +148,60 @@ class MusicBrainzClientTest {
         assertEquals(SearchResult.TryLater("HTTP 503"), client(fake).search(clues))
         assertEquals(6, fake.requests.size)
         assertEquals(135_000L, clock.sleeps.sum())
+    }
+
+    @Test
+    fun aRetryAfterLongerThanTheNextWaitIsWaitedForAndTheWaitsStayWithin135Seconds() {
+        val fake = FakeService(HttpReply(503, "", "100"), *refusals(5))
+        assertEquals(SearchResult.TryLater("HTTP 503"), client(fake).search(clues))
+        // 100 s instead of 5 s, then 10 s and 20 s; the 40 s that follow would pass 135 s.
+        assertEquals(listOf(100_000L, 10_000L, 20_000L), clock.sleeps)
+        assertEquals(4, fake.requests.size)
+    }
+
+    @Test
+    fun aRetryAfterThatDoesNotFitIsNotWaitedForAndEndsTheAsking() {
+        val fake = FakeService(HttpReply(503, "", "600"), *refusals(5))
+        // The reason carries what the service said, so that the breaker keeps the door closed
+        // that long (SPEC-pipeline, "A service that does not answer").
+        assertEquals(
+            SearchResult.TryLater("HTTP 503 (Retry-After 600 s)"),
+            client(fake).search(clues),
+        )
+        assertEquals(emptyList<Long>(), clock.sleeps)
+        assertEquals(1, fake.requests.size)
+    }
+
+    @Test
+    fun aProbeIsOneRequestWithoutTheWaitsOfA503() {
+        val fake = FakeService(*refusals(6))
+        assertEquals(
+            SearchResult.TryLater("HTTP 503"),
+            client(fake, gentle = { true }).search(clues),
+        )
+        assertEquals(1, fake.requests.size)
+        assertEquals(emptyList<Long>(), clock.sleeps)
+    }
+
+    @Test
+    fun aProbeThatIsTakenIsAnAnswerLikeAnyOther() {
+        val fake = FakeService(HttpReply(200, answer))
+        assertTrue(client(fake, gentle = { true }).search(clues) is SearchResult.Answer)
+    }
+
+    @Test
+    fun theOneMoreSearchIsAProbeToo() {
+        val fake = FakeService(*refusals(6))
+        assertTrue(client(fake, gentle = { true }).suggest(clues) is SuggestResult.TryLater)
+        assertEquals(1, fake.requests.size)
+    }
+
+    @Test
+    fun aRetryAfterShorterThanTheWaitOrNoNumberChangesNothing() {
+        val fake =
+            FakeService(HttpReply(503, "", "1"), HttpReply(503, "", "soon"), HttpReply(200, answer))
+        assertTrue(client(fake).search(clues) is SearchResult.Answer)
+        assertEquals(listOf(5_000L, 10_000L), clock.sleeps)
     }
 
     @Test

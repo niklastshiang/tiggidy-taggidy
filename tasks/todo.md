@@ -2728,10 +2728,13 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 
 ## For later (owner)
 
-- [ ] **While identify/cover answers HTTP 503, a song gets nothing** (found 2026-12-16 on the Pixel 6, in release 6 and
+- [x] **While identify/cover answers HTTP 503, a song gets nothing** (found 2026-12-16 on the Pixel 6, in release 6 and
       7 alike): in that run the song gets nothing at all, no lyrics either, and the song at the front held up the run
-      for up to 15 minutes. To be looked at: whether lyrics and the rest can go on without it, and whether the wait
-      can be shorter. The cause in the code has not been looked at.
+      for up to 15 minutes. **Done 2026-12-16:** a service that does not answer (503 after its waits, 429, timeouts)
+      now costs a song only what hangs on it: the rest is written in the same run, the missing part stays due for a
+      later run (a possible second write and undo step), and a closed door per service (`ServiceBreaker`, half open
+      after 10 minutes with one probe) stops the songs behind from waiting again (SPEC-pipeline, "A service that does
+      not answer"). Reviewed twice; not yet seen on the phone.
 
 - [ ] **A refused genre gives up only the genre** (review of release 5, 2026-12-11; owner: a known limit for release 5,
       SPEC-genre-mood 9): today a heard genre the core refuses (two `ID3v2` tags) makes the whole song `failed`.

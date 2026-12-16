@@ -82,6 +82,28 @@ class IdentifierTest {
         )
     }
 
+    private var acoustIdDown: String? = null
+
+    /** The owner's key is there, and a door in front of AcoustID that [acoustIdDown] closes. */
+    private val behindADoor by lazy {
+        Identifier(
+            search = { clues, heard ->
+                asked += clues
+                passedOn += heard
+                answers.removeAt(0)
+            },
+            memory = memory,
+            today = { today },
+            lookUp = {
+                { fingerprint, seconds ->
+                    lookedUp += fingerprint to seconds
+                    acoustIdAnswers.removeAt(0)
+                }
+            },
+            acoustIdDown = { acoustIdDown },
+        )
+    }
+
     private val song =
         Song(
             Uri.parse("content://media/external/audio/media/1"),
@@ -114,6 +136,32 @@ class IdentifierTest {
             explicit = false,
             file = FileFacts(Codec.MP3, 128u, 44_100u, null, 2u),
         )
+
+    @Test
+    fun whileAcoustIdIsDownNoFingerprintIsWantedAndTheSongWaitsInsteadOfBeingSearchedByText() {
+        acoustIdDown = "AcoustID: HTTP 503"
+        assertEquals(false, behindADoor.wantsFingerprint(song.uri, stamp))
+        // The text search would still be wanted: only the fingerprint is not.
+        assertEquals(true, behindADoor.wantsSearch(song.uri, stamp))
+        assertEquals(
+            Identified.TryLater("AcoustID: HTTP 503"),
+            behindADoor.identify(song, stamp, details(), fingerprint = null),
+        )
+        assertEquals(emptyList<SongClues>(), asked)
+        assertEquals(emptyList<Pair<String, Long>>(), lookedUp)
+        // Nothing is remembered for it: when the door opens, the song is asked as a new one.
+        acoustIdDown = null
+        assertEquals(true, behindADoor.wantsFingerprint(song.uri, stamp))
+    }
+
+    @Test
+    fun aSongRememberedIsAnsweredEvenWhileAcoustIdIsDown() {
+        answers += SearchResult.Answer(Choice.Match(identity))
+        acoustIdAnswers += AcoustIdResult.UserKeyRequired
+        behindADoor.identify(song, stamp, details(), fingerprint = "fp")
+        acoustIdDown = "AcoustID: HTTP 503"
+        assertEquals(Identified.Known(identity), behindADoor.identify(song, stamp, details()))
+    }
 
     @Test
     fun aNewSongIsSearchedByItsTagsAndRemembered() {

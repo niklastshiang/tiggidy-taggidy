@@ -84,6 +84,16 @@ class AcoustIdClientTest {
     }
 
     @Test
+    fun theReasonOfARefusalCarriesTheRetryAfterThatDoesNotFit() {
+        val fake = FakeService(HttpReply(429, error(14), "900"), HttpReply(429, error(14), "900"))
+        val result = client(fake).lookup("AQAA", 180, null)
+        assertEquals(
+            AcoustIdResult.TryLater("AcoustID error 14 (HTTP 429) (Retry-After 900 s)"),
+            result,
+        )
+    }
+
+    @Test
     fun twoRequestsAreHalfASecondApart() {
         val fake = FakeService(HttpReply(200, ok), HttpReply(200, ok))
         val client = client(fake)

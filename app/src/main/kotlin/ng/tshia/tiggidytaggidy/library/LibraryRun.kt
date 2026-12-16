@@ -68,10 +68,13 @@ class LibraryRun(
      * its first finished song brings them back, and from then on an I/O error is the song's own
      * ("Those three are set aside").
      *
-     * A song the sink is not ready for ends the run and is set aside the same way, as long as no
-     * song of this run was finished: the service is taken to be away. Once one was, such a song is
-     * skipped, and only [NOT_READY_IN_A_ROW] in a row end the run. So a song a service never
-     * answers for does not keep the songs behind it waiting.
+     * A song the sink is not ready for (no write access, no network at all) ends the run and is set
+     * aside the same way, as long as no song of this run was finished: the system is taken to be
+     * away. Once one was, such a song is skipped, and only [NOT_READY_IN_A_ROW] in a row end the
+     * run. A service that does not answer is no reason for it (the sink skips or finishes the song
+     * and the services' doors close, SPEC-pipeline "A service that does not answer"), so the songs
+     * behind do not wait for it. [newRun] is called here at the start of a run that is no
+     * continuation, so the doors are half open again (a probe each); a continuation keeps them.
      */
     suspend fun run(manual: Boolean = false, continuation: Boolean = false): RunOutcome =
         lock.withLock {

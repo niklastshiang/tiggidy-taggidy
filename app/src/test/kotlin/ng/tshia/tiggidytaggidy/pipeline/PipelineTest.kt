@@ -373,9 +373,9 @@ class PipelineTest {
     }
 
     @Test
-    fun tryLaterEndsTheRunAndRemembersNothing() {
+    fun tryLaterSkipsTheSongAndRemembersNothing() {
         lrclib.answer = LookupResult.TryLater("429 Too Many Requests")
-        assertEquals(SinkResult.NOT_READY, process())
+        assertEquals(SinkResult.SKIPPED, process())
         assertEquals(Memory.New, remembered())
     }
 
@@ -549,7 +549,7 @@ class PipelineTest {
         library.outcome = WriteResult.REFUSED
         repeat(5) { assertEquals(SinkResult.NOT_READY, process()) }
         lrclib.answer = LookupResult.TryLater("429 Too Many Requests")
-        repeat(5) { assertEquals(SinkResult.NOT_READY, process()) }
+        repeat(5) { assertEquals(SinkResult.SKIPPED, process()) }
         library.openFails = true
         repeat(5) { assertEquals(SinkResult.SKIPPED, process()) }
         library.openFails = false

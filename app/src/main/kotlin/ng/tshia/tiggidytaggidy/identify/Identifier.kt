@@ -45,6 +45,12 @@ class Identifier(
     private val lookUp: () -> ((String, Long) -> AcoustIdResult)? = { null },
     /** The one more search for a song the first did not find (SPEC-names 7). */
     private val suggest: (SongClues) -> SuggestResult = { SuggestResult.Answer(null) },
+    /**
+     * Why AcoustID is not asked for now (its door is closed: SPEC-pipeline, "A service that does
+     * not answer"); null while it is. With the owner's key a song is not searched by text when
+     * AcoustID cannot be asked: a wrong name is worse than a late one (rule 5).
+     */
+    private val acoustIdDown: () -> String? = { null },
 ) {
     /**
      * Whether [identify] would look a fingerprint up for the file at [uri] as it is ([stamp]): with
@@ -52,7 +58,7 @@ class Identifier(
      * fingerprint is made while the file is open, before [identify].
      */
     fun wantsFingerprint(uri: Uri, stamp: FileStamp): Boolean =
-        lookUp() != null && wantsSearch(uri, stamp)
+        lookUp() != null && acoustIdDown() == null && wantsSearch(uri, stamp)
 
     /**
      * Whether [identify] would ask for the file at [uri] as it is ([stamp]): nothing is remembered
@@ -86,6 +92,12 @@ class Identifier(
                         return Identified.NotFound
                     }
                 Recalled.New -> 0u
+            }
+        // With the key, the text search waits for AcoustID's answer (rule 5): a door that is closed
+        // is a reason to come again, and the fingerprint is not even made.
+        if (lookUp() != null)
+            acoustIdDown()?.let {
+                return Identified.TryLater(it)
             }
         val tags = details.tags
         val clues =

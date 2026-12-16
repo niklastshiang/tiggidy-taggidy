@@ -19,6 +19,8 @@ import ng.tshia.tiggidytaggidy.genremood.Field
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.pipeline.Service
+import ng.tshia.tiggidytaggidy.pipeline.ServiceBreaker
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
@@ -486,6 +488,31 @@ class LibraryWorkerTest {
         queue.markDone(song(1))
         assertFalse(workLeft(queue, true) { 0 })
         assertTrue(workLeft(queue, true) { 1 })
+    }
+
+    @Test
+    fun songsStillDueBecauseAServiceDidNotAnswerAreWorkLeftForTheNextCharge() {
+        // Before the change such a song stayed queued, and the unplugged job queued a run for the
+        // charger; now it is not queued, so the failure itself says there is work (SPEC-pipeline).
+        assertFalse(workLeft(queue, true) { 0 })
+        assertTrue(workLeft(queue, true, failedAndDue = { true }) { 0 })
+        assertFalse(workLeft(queue, true, failedAndDue = { false }) { 0 })
+    }
+
+    @Test
+    fun aClosedDoorWithSongsDueIsWorkLeftAndAnOpenOneOrNoSongIsNot() {
+        val due = mutableListOf<android.net.Uri>()
+        val breaker = ServiceBreaker { 0L }
+        val factory = LibraryWorkerFactory(context)
+        assertFalse(factory.failedAndDue(breaker) { due })
+        breaker.guard<String?>(Service.COVER_ARCHIVE, { it }, { it }) { "HTTP 503" }
+        // A closed door but nothing due: nothing to come back for.
+        assertFalse(factory.failedAndDue(breaker) { due })
+        due += android.net.Uri.parse("content://media/external/audio/media/1")
+        assertTrue(factory.failedAndDue(breaker) { due })
+        // Half open after a new run: the next run asks first, no follow-up for the charger needed.
+        breaker.reset()
+        assertFalse(factory.failedAndDue(breaker) { due })
     }
 
     @Test

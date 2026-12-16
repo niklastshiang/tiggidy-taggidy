@@ -75,7 +75,10 @@ write and the check after it (SPEC-library); the scope rules; the bar.
    apart, so that taking the last run back does not make the run before it the last one.
    `UndoTaker.takeBackLastRun()` takes back the newest step of every song that has a step of the
    last run, one song after the other, and answers how many went back and how many could not
-   (changed outside, no room, failed).
+   (changed outside, no room, failed). A song written in two runs (the second finds what a service had not
+   answered for, SPEC-pipeline "One write, then a second") has two steps; "Take back the last run" takes
+   back the second only, the first stays and can be taken back with the song's own action, which is true
+   to the owner: the last run is what the last run did.
 6. **Not during work.** A song that is being written is not taken back at that moment, and
    nothing is taken back while a run of the job or the alignment service is at work: the
    actions say so and do nothing. From its start to its end an undo counts as a write of its

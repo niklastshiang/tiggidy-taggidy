@@ -14,8 +14,10 @@ import ng.tshia.tiggidytaggidy.lyrics.HttpLrclibHttp
 import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.pipeline.ServiceBreaker
 import ng.tshia.tiggidytaggidy.pipeline.alignmentStep
 import ng.tshia.tiggidytaggidy.pipeline.genreMoodDue
+import ng.tshia.tiggidytaggidy.pipeline.guardingLyrics
 import ng.tshia.tiggidytaggidy.pipeline.itemsThere
 import ng.tshia.tiggidytaggidy.pipeline.maestPath
 import ng.tshia.tiggidytaggidy.pipeline.nameCleaning
@@ -131,7 +133,9 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     private val mediaSource by lazy { MediaStoreSource(context) }
     private val memory by lazy { PipelineMemory(database) }
     private val indexer by lazy { songIndexer(context) }
-    private val extras by lazy { songExtras(context, database, queue) }
+    /** The services that did not answer in this run; a new run asks them again. */
+    private val breaker by lazy { ServiceBreaker() }
+    private val extras by lazy { songExtras(context, database, queue, breaker) }
     private val pipeline by lazy {
         val lrclib = LrclibClient(HttpLrclibHttp())
         Pipeline(
@@ -143,7 +147,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
                     indexer,
                 ),
             ),
-            lrclib::lookup,
+            breaker.guardingLyrics(lrclib::lookup),
             memory,
             lyricsWanted = { settingsStore(context).lyricsWanted },
             checkWanted = { settingsStore(context).checkLyrics },
@@ -154,6 +158,17 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     }
     private val namesDue by lazy { namesDue(context, database) }
     private val afterRun by lazy { alignmentStep(context, memory) }
+
+    /**
+     * Whether a service that did not answer in this run ([breaker]) leaves songs with work due
+     * ([due]: those whose names or cover are still to be asked for). Such songs are not queued (a
+     * service that is down is no fault of the song), so they are work left for the charger on their
+     * own account; the job asks again at its next run, with one probe of the service first.
+     */
+    internal fun failedAndDue(
+        breaker: ServiceBreaker,
+        due: () -> Collection<android.net.Uri>,
+    ): Boolean = breaker.anyClosed() && due().isNotEmpty()
 
     /**
      * Whether work is left that only a charger lets go on: queued songs the run could not hand
@@ -167,7 +182,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
      */
     internal fun workLeft(db: QueueDatabase = database): Boolean {
         val backlog = existingSongsStore(context).workOnExisting
-        return workLeft(SongQueue(db), backlog) {
+        return workLeft(SongQueue(db), backlog, { failedAndDue(breaker) { extras.due() } }) {
             val lyrics =
                 if (settingsStore(context).lyricsWanted) PipelineMemory(db).toAlign(backlog) else 0
             if (lyrics > 0) {
@@ -208,6 +223,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
                 {
                     UndoSteps(database).nextRun()
                     suggestionStore(context, database).sweep()
+                    // Also the doors of the outside services (GenreMoodStep.newRun).
                     extras.newRun()
                 },
                 { (extras.due() + namesDue.songs()).distinct() },
@@ -233,5 +249,9 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
  * [includeBacklog]), or [waiting] songs, which `pipeline` counts (the songs waiting for their
  * lyrics, those to check and those to measure).
  */
-fun workLeft(queue: SongQueue, includeBacklog: Boolean, waiting: () -> Int): Boolean =
-    queue.next(1, includeBacklog).isNotEmpty() || waiting() > 0
+fun workLeft(
+    queue: SongQueue,
+    includeBacklog: Boolean,
+    failedAndDue: () -> Boolean = { false },
+    waiting: () -> Int,
+): Boolean = queue.next(1, includeBacklog).isNotEmpty() || waiting() > 0 || failedAndDue()

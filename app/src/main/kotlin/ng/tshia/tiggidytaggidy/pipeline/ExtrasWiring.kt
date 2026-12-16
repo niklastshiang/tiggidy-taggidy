@@ -48,8 +48,13 @@ import ng.tshia.tiggidytaggidy.tempo.TempoMemory
  * The job's real [GenreMoodStep] around the [TempoStep] around [tagsAndCover], the plug state read
  * for every song.
  */
-fun songExtras(context: Context, database: QueueDatabase, queue: SongQueue): GenreMoodStep {
-    val others = tagsAndCover(context, database, queue)
+fun songExtras(
+    context: Context,
+    database: QueueDatabase,
+    queue: SongQueue,
+    breaker: ServiceBreaker = ServiceBreaker(),
+): GenreMoodStep {
+    val others = tagsAndCover(context, database, queue, breaker)
     val tempo =
         TempoStep(
             others,
@@ -67,14 +72,22 @@ fun songExtras(context: Context, database: QueueDatabase, queue: SongQueue): Gen
             pluggedIn = { readPluggedIn(context) },
         )
     val identities = IdentityMemory(database)
-    val genres = GenreClient(MusicBrainzSender(HttpServiceHttp()))
+    // The genre lookups are a door of their own, and a probe of it is one request.
+    val genres =
+        GenreClient(
+            MusicBrainzSender(
+                HttpServiceHttp(),
+                gentle = { breaker.isProbing(Service.MUSICBRAINZ_GENRE) },
+            ),
+        )
     return GenreMoodStep(
         quality,
         quality::due,
         genreMoodDue(context, database),
         GenreMoodMemory(database),
         identities::recall,
-        genres::lookUp,
+        breaker.guardingGenres(genres::lookUp),
+        breaker = breaker,
     )
 }
 
@@ -286,29 +299,39 @@ fun settledFollow(database: QueueDatabase): (SafetyRow, FileStamp) -> Unit = { r
  * the queue's database, the covers before the app in `filesDir/covers/before/`, the album's songs
  * from the index, the bar and the cover step from the settings, read again for every song.
  */
-fun tagsAndCover(context: Context, database: QueueDatabase, queue: SongQueue): TagsAndCover {
+fun tagsAndCover(
+    context: Context,
+    database: QueueDatabase,
+    queue: SongQueue,
+    breaker: ServiceBreaker = ServiceBreaker(),
+): TagsAndCover {
     val identities = IdentityMemory(database)
     val covers = CoverMemory(database)
     val index = SongIndex(database)
     val files = MediaStoreFiles(context)
     val today = { LocalDate.now().toEpochDay() }
     val minSide = { settingsStore(context).coverQuality.minPx.toUInt() }
-    val musicBrainz = MusicBrainzClient(HttpServiceHttp())
+    val musicBrainz =
+        MusicBrainzClient(
+            HttpServiceHttp(),
+            gentle = { breaker.isProbing(Service.MUSICBRAINZ) },
+        )
     return TagsAndCover(
         // AcoustID is asked only with the app's and the owner's key (decision 2), read for every
         // song; without them songs are searched by text.
         identifier =
             Identifier(
-                musicBrainz::search,
+                breaker.guardingSearch(musicBrainz::search),
                 identities,
                 today,
-                lookUp = { acoustIdLookUp(context) },
-                suggest = musicBrainz::suggest,
+                lookUp = { breaker.guardingFingerprints(acoustIdLookUp(context)) },
+                suggest = breaker.guardingSuggestions(musicBrainz::suggest),
+                acoustIdDown = { breaker.reasonClosed(Service.ACOUSTID) },
             ),
         identities = identities,
         coverer =
             Coverer(
-                CoverArchiveClient(HttpPictureHttp()),
+                GuardedCoverArchive(CoverArchiveClient(HttpPictureHttp()), breaker),
                 covers,
                 BeforeCovers(File(context.filesDir, "covers/before")),
                 readCover = { uri -> coverOf(files, uri) },

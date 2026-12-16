@@ -27,6 +27,20 @@ class GenreClientTest {
         )
 
     @Test
+    fun aProbeAsksOnceWithoutTheWaitsAndTheReasonCarriesTheRetryAfter() {
+        val fake = FakeService(HttpReply(503, "", "900"), HttpReply(503, ""))
+        fake.clock = { clock.now }
+        val probing =
+            GenreClient(MusicBrainzSender(fake, clock.pacer(1000), clock.sleep, { true }), "UA/1")
+        assertEquals(
+            GenreLookup.TryLater("HTTP 503 (Retry-After 900 s)"),
+            probing.lookUp("rec-1", "grp-1"),
+        )
+        assertEquals(1, fake.requests.size)
+        assertEquals(emptyList<Long>(), clock.sleeps)
+    }
+
+    @Test
     fun theRecordingsGenresOfTheTableAreTheAnswerAndTheGroupIsNotAsked() {
         val fake = FakeService(genres("hardstyle" to 4, "rock" to 9))
         assertEquals(GenreLookup.Answer(listOf("Hardstyle")), client(fake).lookUp("rec-1", "grp-1"))

@@ -203,8 +203,10 @@ class Identifier { fun identify(song, stamp, details, fingerprint): Identified }
    when there is one (SPEC-cover, "One write per song").
 7. **Pacing:** MusicBrainz at most one request per second for the whole process (only the job
    asks it; the pacer is the process's); a 503 is asked again up to five times, after 5,
-   10, 20, 40 and 60 s; only when the sixth answer is a 503 too does the run stop handing over
-   songs (`NOT_READY`, as LRCLIB's `TryLater`). The waits are 135 s together, so a song begun at
+   10, 20, 40 and 60 s, and not before its `Retry-After`; only when the sixth answer is a 503 too (or a
+   `Retry-After` does not fit into the 135 s) is MusicBrainz "not answering": the song's part that
+   needs it stays due and its door is closed (not asked again for 10 minutes, then one probe; a new run
+   probes at once: SPEC-pipeline, "A service that does not answer"; from 2026-12-16, until then the run stopped handing over songs, `NOT_READY`). The waits are 135 s together, so a song begun at
    the last moment (5 minutes, `WorkBudget`) still fits into JobScheduler's 10 minutes. (Owner,
    2026-12-08; before, one wait of 5 s: at the phone check 80 songs ended 37 runs.) AcoustID at most 2 requests per
    second; a 429 waits for `Retry-After` once, then the same. A request that will never be taken
@@ -228,8 +230,9 @@ class Identifier { fun identify(song, stamp, details, fingerprint): Identified }
    leaving, and an undo (pipeline-20, 2026-12-07, found on the phone: the undo and the service
    left it behind. A song whose wrong cover was just taken back read "not recognised" and had no
    archive covers to swipe to, and an aligned song would have been searched again).
-9. **Errors:** a network failure or an answer that does not parse ends the run for now
-   (`NOT_READY`), nothing is remembered; a song whose audio cannot be decoded for the
+9. **Errors:** a network failure or an answer that does not parse is "no answer now"
+   (SPEC-pipeline, "A service that does not answer"; before 2026-12-16 it ended the run, `NOT_READY`),
+   nothing is remembered; a song whose audio cannot be decoded for the
    fingerprint, or is too short for one (under about 3 s), is searched by text only.
 
 ### Changes to shipped modules (delta)

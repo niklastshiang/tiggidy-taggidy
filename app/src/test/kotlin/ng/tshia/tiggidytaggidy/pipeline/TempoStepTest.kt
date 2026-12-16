@@ -176,10 +176,29 @@ class TempoStepTest {
     }
 
     @Test
-    fun whenAServiceHasNoAnswerNowTheSongWaitsAndItsMeasurementIsKept() {
-        others.pending = PendingExtras { ExtrasFound.TryLater("HTTP 503") }
-        assertEquals(ExtrasFound.TryLater("HTTP 503"), find())
+    fun whenAServiceHasNoAnswerNowTheTempoIsWrittenAnywayAndTheRestStaysDue() {
+        others.pending = PendingExtras { ExtrasFound.TryLater("MusicBrainz: HTTP 503") }
+        val found = find() as ExtrasFound.Write
+        assertEquals(98u, found.bpm)
+        assertEquals("MusicBrainz: HTTP 503", found.later)
         assertEquals(Heard.Measured(97.6), remembered())
+    }
+
+    @Test
+    fun whatTheOthersFoundAndWhatIsStillDueGoThroughTheTempoStepAsTheyAre() {
+        others.pending = PendingExtras {
+            ExtrasFound.Write(
+                BasicTags(null, null, "LP", null, null),
+                null,
+                null,
+                emptyList(),
+                later = "Cover Art Archive: HTTP 503",
+            )
+        }
+        val found = find() as ExtrasFound.Write
+        assertEquals(98u, found.bpm)
+        assertEquals("LP", found.basic?.album)
+        assertEquals("Cover Art Archive: HTTP 503", found.later)
     }
 
     @Test

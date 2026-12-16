@@ -56,7 +56,10 @@ sealed interface ExtrasFound {
     /**
      * Write [basic], [cover], the tempo [bpm], the [genres] and the [moods] (each may be null);
      * [replaced] names the release of a wrong cover, [standIn] the release of a cover that is not
-     * the song's album's; [album] are the album's other songs (SPEC-cover rule 4).
+     * the song's album's; [album] are the album's other songs (SPEC-cover rule 4). [later] says why
+     * a part of the extras is still due because a service did not answer (null: none): what is here
+     * is written now, the rest is asked for in a later run (SPEC-pipeline, "A service that does not
+     * answer").
      */
     class Write(
         val basic: BasicTags?,
@@ -67,15 +70,48 @@ sealed interface ExtrasFound {
         val standIn: String? = null,
         val genres: List<String>? = null,
         val moods: List<String>? = null,
+        val later: String? = null,
     ) : ExtrasFound {
         /** This write with the tempo [bpm]. */
-        fun withBpm(bpm: UInt?) = Write(basic, cover, replaced, album, bpm, standIn, genres, moods)
+        fun withBpm(bpm: UInt?) =
+            Write(basic, cover, replaced, album, bpm, standIn, genres, moods, later)
 
         /** This write with the [genres] and the [moods] (SPEC-genre-mood 7). */
         fun withGenreMood(genres: List<String>?, moods: List<String>?) =
-            Write(basic, cover, replaced, album, bpm, standIn, genres, moods)
+            Write(basic, cover, replaced, album, bpm, standIn, genres, moods, later)
+
+        /** This write, with something still due for [reason]. */
+        fun withLater(reason: String?) =
+            Write(basic, cover, replaced, album, bpm, standIn, genres, moods, reason)
     }
 
-    /** No answer now; the run stops handing over songs. */
+    /**
+     * A service did not answer ([reason], naming it) and nothing else was found to write: the
+     * song's extras are asked for in a later run. The run goes on with the songs behind it.
+     */
     data class TryLater(val reason: String) : ExtrasFound
+
+    /**
+     * The reason something is still due, if it is: a [TryLater] or a [Write] with a [Write.later].
+     */
+    val dueLater: String?
+        get() =
+            when (this) {
+                is TryLater -> reason
+                is Write -> later
+                Nothing -> null
+            }
+
+    /**
+     * One write that carries what is found here and what the step that wraps these found itself
+     * (the tempo, the genre, the moods), by [add]; what is still due stays due.
+     */
+    fun carrying(add: (Write) -> Write): Write =
+        add(
+            when (this) {
+                is Write -> this
+                is TryLater -> Write(null, null, null, emptyList(), later = reason)
+                Nothing -> Write(null, null, null, emptyList())
+            },
+        )
 }

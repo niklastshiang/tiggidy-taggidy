@@ -83,13 +83,89 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
   songs" says which setting is missing.
 - **Nothing found** (`NotFound`, `NoQuery` without own plain text): the song is `SKIPPED` and asked
   again after 7 days, then after 30 days, then not any more (decision 4); it stays open, and
-  `app-shell` can offer a manual retry. `TryLater` (429, 5xx, network): the
-  run stops handing over songs (`NOT_READY`) and the next run tries again.
-  **A song that is never ready does not keep the others waiting** (review of release 3, finding 2,
-  2026-12-08; Claude's choice, told to the owner): as long as no song of the run was finished, a
-  `NOT_READY` ends the run and the song is set aside like the three below, so the next run starts
-  behind it; once one was finished, the service answers, the song is skipped until the next run,
-  and only three `NOT_READY` in a row end the run.
+  `app-shell` can offer a manual retry.
+- **A service that does not answer** (found on the phone 2026-12-16 in releases 6 and 7; owner: to be
+  fixed; replaces what release 3's review and pipeline-15 had: `TryLater` ended the run with nothing of
+  the song written, lyrics included, and the song at the front waited out 135 s of MusicBrainz's 503 per
+  request, up to 15 minutes for three songs in a row): a passing failure of one outside service (LRCLIB,
+  MusicBrainz, AcoustID, the Cover Art Archive: a 503 after its waits, a 429, a timeout, no network) costs a
+  song only what depends on that service.
+  - **What depends on what:** the cover on `identify` (it is looked for by the release identify found;
+    without its answer it is left as it is); the lyrics of a song without a title or an artist on
+    `identify` (nothing is asked and nothing is remembered as not found); the genre on MusicBrainz and the
+    identity. Lyrics, BPM, mood, the cleaned names, a genre found before and the basic tags are found and
+    written in the same run, and so is a cover when only the archive failed. LRCLIB's failure does not
+    stop the tags, the cover or the BPM either.
+  - **What is missing stays due, nothing is remembered for it:** no "not found" for lyrics, identity or
+    cover, so the song is due again in the next run, which asks only for what is missing (its lyrics are
+    done, its BPM is measured and written, nothing of that is asked or done twice). The song is
+    `SKIPPED` when nothing was written, else as after any write. A song with something still due is not
+    worked on again in the run it was in, and its own write does not start a run (SPEC-library, "A done
+    song with more to do" is the only way back).
+  - **One write, then a second:** what is found goes in the song's one write of this run (SPEC-cover 8)
+    with its one undo step; what was missing and is found by a later run is a second write and a second
+    undo step of the song. In the manual mode the first finds are kept as suggestions (SPEC-suggestions 5),
+    and later finds join them; an item that waits as a suggestion is not asked for again.
+  - **The doors (`ServiceBreaker`, 2026-12-16, review of the first fix):** one per service (LRCLIB, MusicBrainz's
+    recording search, AcoustID, the Cover Art Archive, and MusicBrainz's genre lookups, a door of their own so
+    that a lookup that is tried once does not close `identify`'s; all requests still share MusicBrainz's one per
+    second). The job's requests only; what the owner asks for in the song view goes its own way.
+    - **Closes at once** for a condition of the service itself: a 429, a 503 that outlasted MusicBrainz's waits,
+      a rate limit it names (LRCLIB's `Retry-After`).
+    - **Closes after three in a row** for a timeout, a dropped connection, a 408 or another 5xx of that service.
+      Any proper answer, "not found" too, sets the count to zero.
+    - **Never counted:** an answer that cannot be used for one query (parse error), a 4xx for one query, an
+      error of one item (one release at the archive, too many redirects), a cancelled job (also as an
+      `IOException`: the thread's flag, "interrupted", "canceled"), and no network at all (below).
+    - **Half open:** 10 minutes after it closed (longer when the service said so: `Retry-After` up to an hour,
+      read from the reason), the next song that needs the service makes ONE probe request, without the long waits
+      of a 503; success opens the door, failure closes it for another 10 minutes. A new run (not a
+      continuation) lets one probe through at once. Continuations keep the doors as they are. The clock is
+      injected (tests move it).
+    - **Where it is reset:** `GenreMoodStep.newRun()`, which `LibraryRun` calls at the start of every run
+      that is not a continuation (`ServiceBreaker.reset()`: a closed door becomes half open; the counts go);
+      `ServiceBreakerTest`, `GenreMoodStepTest` and `LibraryRunTest` run it.
+    - **The log names the service and the status** ("MusicBrainz: HTTP 503"), never a key, a URL, a title,
+      an artist: the reason is built by `ServiceBreaker.safeReason` from what is known (a status, a
+      `Retry-After`, a kind of network failure) and a client's text is never copied (a test feeds URLs, hosts
+      and names).
+    - **No network at all** (no host found, no route) is not a failure of a service: it opens no door and is
+      not counted. The run treats it as before: a song for which nothing could be written is `NOT_READY`
+      (it stays queued; the run ends when no song of the run was finished, three in a row after one:
+      SPEC-library); a song for which something was written is written as any other and is due again.
+    - **AcoustID down:** with the owner's key a song is not searched by text when AcoustID cannot be asked:
+      `identify` answers `TryLater` (a wrong name is worse than a late one), and while the door is closed the
+      song's fingerprint is not even decoded (`Identifier.wantsFingerprint`, `acoustIdDown`).
+  - **Waiting is bounded:** MusicBrainz's refusal (503) is asked again after 5, 10, 20, 40 and 60 s as before
+    (owner, 2026-12-08), now within 135 s together and not before its `Retry-After`: one that does not fit
+    ends the asking at once (the reason then carries it: "HTTP 503 (Retry-After 600 s)"). A 503 closes the door
+    at once, so that costs a night with the service down at most: 135 s for the first request ever (plus
+    the connections' timeouts), then one probe (a single request, no waits) per 10 minutes for as long as a run
+    goes on and one at the start of each run; per run, at most 135 s once and one probe. LRCLIB and AcoustID
+    wait as before (a `Retry-After` of a 429), once.
+  - **When the rest comes:** before this change a song with no answer stayed queued; the job always ends in
+    success, so WorkManager never retried it, and the only early retry was this: a run that ended unplugged
+    with songs queued asked for one run that waits for the charger (SPEC-library). Now such a song is not
+    queued, so `workLeft` also counts "a door is closed and songs are due for names or a cover"
+    (`LibraryWorkerFactory.failedAndDue`): the same one run for the charger, no sooner and no later than
+    before, only while a service failed, and it asks only for what is missing. It is no loop: the follow-up is
+    enqueued only by a run that ends unplugged, and it waits for the charger. Otherwise the rest comes at the
+    next run: a new song, the interval the owner set (up to a week), or "Synchronise now".
+  - **One write, then a second:** how the second write (a later run, finding what the first lacked) can end:
+
+    | Ends as | The song | The memories |
+    | --- | --- | --- |
+    | written | the second undo step of the song, of that run; "Take back the last run" takes back the newest step of the songs of that run only | move along with the stamp (identify, cover, tempo, quality, genre-mood, suggestions, covers found), as for any write |
+    | put back (the write was refused or went back) | as before the write, the first write untouched | stay under the old stamp, what was found waits for the next run |
+    | stopped (cancelled, budget) | not written; `SKIPPED` or left queued | nothing is remembered for it |
+    | killed (the process died in the write) | settled at the next start like any write (SPEC-library, "A row found when the app or the job starts") | follow the stamp the settlement finds (`settledFollow`) |
+
+    Who can hold the stamp meanwhile: the view, the restore, the swipe, the job; a second write only touches
+    rows of the stamp it read, so a changed file is a new song for it.
+  - `NOT_READY` remains for a write that is refused (no write access) and for no network at all: the next
+    songs would fare no better. Songs that are never ready as before (`NOT_READY` ends a run in which no song
+    was finished, three in a row after one; review of release 3, finding 2): the services no longer cause it,
+    except for want of any network.
 - **The service's loop:** the job starts the service when it is plugged in, songs need alignment,
   the models are ready and the start is allowed; the service takes the songs the memory marks as
   waiting, one at a time, re-reads the plug state between songs, and stops when the queue has none left, the phone is

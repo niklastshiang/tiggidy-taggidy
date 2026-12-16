@@ -77,7 +77,7 @@ genre-mood-7).
    As built (pipeline-23, 2026-12-10, and its review): `asked` means only "MusicBrainz was asked and had no genre". A
    song that is not recognised keeps its genre "not yet"; the service hears it (pipeline-24), and should `identify`
    recognise it later, the job asks MusicBrainz then. A lookup answered with 404 or 400 has no genres; any other
-   failure is "try later". Only the recording's lookup waits through a 503; the group's is tried once, so that a
+   failure is "try later" (the song's other finds are written, the genre stays due: SPEC-pipeline, "A service that does not answer"). Only the recording's lookup waits through a 503; the group's is tried once, so that a
    song's waits stay within the job's limit. A `Model` error is not counted against the song, as the aligner's is not
    (SPEC-pipeline): it is the model's, not the file's. The mood counts as work left without the charger, as the
    tempo does (SPEC-tempo 7), so that a run waits for the charger.

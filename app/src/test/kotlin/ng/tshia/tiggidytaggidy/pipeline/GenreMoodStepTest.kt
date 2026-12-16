@@ -213,9 +213,12 @@ class GenreMoodStepTest {
     }
 
     @Test
-    fun aLookupWithoutAnAnswerNowStopsTheSongAndKeepsTheHeardMood() {
+    fun aLookupWithoutAnAnswerNowCostsTheSongItsGenreOnlyAndTheMoodIsWritten() {
         lookup = GenreLookup.TryLater("HTTP 503")
-        assertEquals(ExtrasFound.TryLater("HTTP 503"), find())
+        val first = find() as ExtrasFound.Write
+        assertEquals(listOf("Energetic", "Dark"), first.moods)
+        assertNull(first.genres)
+        assertEquals("HTTP 503", first.later)
         assertEquals(FieldState.NotYet, remembered().genre.state)
         assertEquals(Field.found(listOf("Energetic", "Dark")), remembered().mood)
         // The next run writes the mood from the memory, and asks for the genre only.
@@ -239,10 +242,29 @@ class GenreMoodStepTest {
     }
 
     @Test
-    fun whenTheOthersHaveNoAnswerNothingIsLookedUp() {
-        others.pending = PendingExtras { ExtrasFound.TryLater("AcoustID") }
-        assertEquals(ExtrasFound.TryLater("AcoustID"), find())
+    fun whenTheOthersHaveNoAnswerTheGenreOfARecognisedSongIsStillLookedUpAndTheMoodHeard() {
+        others.pending = PendingExtras { ExtrasFound.TryLater("AcoustID: HTTP 503") }
+        val found = find() as ExtrasFound.Write
+        assertEquals(listOf("Hardstyle", "Frenchcore"), found.genres)
+        assertEquals(listOf("Energetic", "Dark"), found.moods)
+        assertEquals("AcoustID: HTTP 503", found.later)
+    }
+
+    @Test
+    fun whenTheOthersHaveNoAnswerAndTheSongIsNotRecognisedNothingIsLookedUpAndTheReasonStays() {
+        bar = setOf(BarItem.SUBGENRE)
+        recalled = Recalled.New
+        others.pending = PendingExtras { ExtrasFound.TryLater("AcoustID: HTTP 503") }
+        assertEquals(ExtrasFound.TryLater("AcoustID: HTTP 503"), find())
         assertTrue(calls.filter { it.startsWith("look") }.isEmpty())
+        assertEquals(FieldState.NotYet, remembered().genre.state)
+    }
+
+    @Test
+    fun aLookupWithoutAnAnswerNowIsTheReasonOfTheSongWhenNothingElseIsFound() {
+        bar = setOf(BarItem.SUBGENRE)
+        lookup = GenreLookup.TryLater("MusicBrainz: HTTP 503")
+        assertEquals(ExtrasFound.TryLater("MusicBrainz: HTTP 503"), find())
         assertEquals(FieldState.NotYet, remembered().genre.state)
     }
 
@@ -465,6 +487,55 @@ class GenreMoodStepTest {
         own.checkOnly(song, before, 7)
         assertEquals(Triple(song, before, 7), seen)
         assertEquals(emptyList<String>(), calls)
+    }
+
+    // ---- a service that does not answer ----
+
+    private fun stepBehind(breaker: ServiceBreaker, lookups: (String) -> GenreLookup) =
+        GenreMoodStep(
+            others,
+            { othersDue },
+            due,
+            memory,
+            { _, _ -> recalled },
+            breaker.guardingGenres { recording, group ->
+                calls += "look $recording $group"
+                lookups(recording)
+            },
+            readDetails = { details() },
+            hear = { _, _ -> ear() },
+            breaker = breaker,
+        )
+
+    @Test
+    fun withMusicBrainzDownTheSecondSongIsNotAskedAndOnlyTheGenreWaits() {
+        val breaker = ServiceBreaker { 0L }
+        val own = stepBehind(breaker) { GenreLookup.TryLater("HTTP 503") }
+        val first = own.read(song, before, 7)?.find()
+        val second = own.read(song, before, 7)?.find()
+        assertEquals(1, calls.count { it.startsWith("look") })
+        // The mood is heard and written whatever the lookup says; the genre stays due.
+        val write = first as ExtrasFound.Write
+        assertEquals(listOf("Energetic", "Dark"), write.moods)
+        assertEquals("MusicBrainz genres: HTTP 503", write.later)
+        val again = second as ExtrasFound.Write
+        assertTrue(again.later!!.startsWith("MusicBrainz genres: not asked again"))
+        assertNull(breaker.reasonClosed(Service.MUSICBRAINZ))
+    }
+
+    @Test
+    fun aNewRunLetsAClosedDoorProbeAndAContinuationLeavesItClosed() {
+        val breaker = ServiceBreaker { 0L }
+        val own = stepBehind(breaker) { GenreLookup.TryLater("HTTP 503") }
+        own.read(song, before, 7)?.find()
+        assertTrue(breaker.reasonClosed(Service.MUSICBRAINZ_GENRE) != null)
+        // A continuation does not call newRun (LibraryRun, SPEC-library): nothing changes.
+        own.read(song, before, 7)?.find()
+        assertEquals(1, calls.count { it.startsWith("look") })
+        own.newRun()
+        assertNull(breaker.reasonClosed(Service.MUSICBRAINZ_GENRE))
+        own.read(song, before, 7)?.find()
+        assertEquals(2, calls.count { it.startsWith("look") })
     }
 
     // ---- after the write ----

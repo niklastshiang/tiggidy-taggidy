@@ -165,9 +165,13 @@ class AcoustIdClient(
         when {
             reply.status == NETWORK -> "network: ${reply.body}"
             errorCode(answer) != null ->
-                "AcoustID error ${errorCode(answer)} (HTTP ${reply.status})"
-            else -> "HTTP ${reply.status}"
+                "AcoustID error ${errorCode(answer)} (HTTP ${reply.status})" + retryAfterNote(reply)
+            else -> "HTTP ${reply.status}" + retryAfterNote(reply)
         }
+
+    private fun retryAfterNote(reply: HttpReply): String =
+        reply.retryAfter?.trim()?.toLongOrNull()?.takeIf { it > 0 }?.let { " (Retry-After $it s)" }
+            ?: ""
 
     private fun enc(value: String) = URLEncoder.encode(value, Charsets.UTF_8)
 

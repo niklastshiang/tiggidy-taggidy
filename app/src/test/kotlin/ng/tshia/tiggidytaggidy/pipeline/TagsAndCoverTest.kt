@@ -293,6 +293,47 @@ class TagsAndCoverTest {
     }
 
     @Test
+    fun withoutIdentifysAnswerTheCoverIsNotAskedForAndNothingIsRemembered() {
+        searches += SearchResult.TryLater("MusicBrainz: HTTP 503")
+        fronts["g"] = FrontResult.Found(front)
+        assertEquals(ExtrasFound.TryLater("MusicBrainz: HTTP 503"), find())
+        // Neither "not recognised" nor "no cover found": the song stays due for both.
+        assertEquals(Recalled.New, identities.recall(song.uri, stamp))
+        assertEquals(CoverRecalled.New, covers.recall(song.uri, stamp))
+    }
+
+    @Test
+    fun anArchiveWithoutAnAnswerCostsTheSongItsCoverOnlyAndWhatIdentifyFoundIsWritten() {
+        searches += SearchResult.Answer(Choice.Match(identity))
+        fronts["g"] = FrontResult.TryLater("Cover Art Archive: HTTP 503")
+        val found = find() as ExtrasFound.Write
+        assertEquals(BasicTags(null, null, "LP", 1990u, 3u), found.basic)
+        assertNull(found.cover)
+        assertEquals("Cover Art Archive: HTTP 503", found.later)
+        assertEquals(Recalled.Found(identity), identities.recall(song.uri, stamp))
+        assertEquals(CoverRecalled.New, covers.recall(song.uri, stamp))
+    }
+
+    @Test
+    fun theCoverIsFetchedInALaterRunWithoutAskingIdentifyAgain() {
+        searches += SearchResult.Answer(Choice.Match(identity))
+        fronts["g"] = FrontResult.TryLater("Cover Art Archive: HTTP 503")
+        find()
+        fronts["g"] = FrontResult.Found(front)
+        val found = find() as ExtrasFound.Write
+        assertArrayEquals(front, found.cover)
+        assertNull(found.later)
+        assertEquals(1, searched)
+    }
+
+    @Test
+    fun aRealNotFoundOfIdentifyIsStillRemembered() {
+        searches += SearchResult.Answer(Choice.NotFound)
+        find()
+        assertTrue(identities.recall(song.uri, stamp) is Recalled.NotFound)
+    }
+
+    @Test
     fun theAppsOwnWriteDoesNotMakeTheSongBeWorkedOnAgain() {
         details = complete().copy(cover = null)
         searches += SearchResult.Answer(Choice.Match(identity))

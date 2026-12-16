@@ -153,7 +153,9 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
    chosen picture back and compares its SHA-256.
 8. **One write per song:** what the job found for a song in one run (synced lyrics from LRCLIB,
    the basic tags from `identify`, the cover, the BPM) is one `library.write`, so one undo step; an
-   alignment later is its own write, as today.
+   alignment later is its own write, as today. What a service did not answer for in this run (2026-12-16)
+   is a second write of the same song in a later run, with its own undo step (SPEC-pipeline, "One write,
+   then a second"): "one write" is the run's, not the song's for ever.
 9. **The cover before the app:** before the app's first change of a song's cover, the picture
    the song had (if any) is kept in `filesDir/covers/before/`, by URI. It is the "before the app"
    candidate of the swipe. It goes at the next start after the song has no undo step left, and with "Delete undo
@@ -162,8 +164,9 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
 10. **Network:** `coverartarchive.org`, which redirects to `archive.org`; the job
     runs only on a network without a data limit, as for the lyrics; the swipe and the write of a
     chosen cover also use mobile data; the User-Agent of SPEC-identify rule 7; at most 10 MB per download and per picture from a file (a larger one is not taken, without a word), one
-    download at a time in the job and one in the song view; a 408, a 429, a 5xx or a network failure ends the run for now (`NOT_READY`), nothing
-    is remembered.
+    download at a time in the job and one in the song view; a 408, a 429, a 5xx or a network failure is "no answer now": nothing is remembered, the archive is not
+    asked again in this run, and the song's other finds are written (SPEC-pipeline, "A service that does not
+    answer"; before 2026-12-16 it ended the run, `NOT_READY`).
 11. **Memory:** per song and stamp, next to `identify`'s (`QueueDatabase` version 11): done (the
     cover is good and right, or was written), a stand-in (4, with its release), no cover found (with its date), from another
     release (with the release, while the right one has no cover at the archive; and the
@@ -312,9 +315,11 @@ class CoverCandidates { fun load(uri, stamp, inFile) }                   // for 
   tags (rule 8).
 - **`pipeline`:** after `identify`, the job calls `Coverer`; one write per song (rule 8); the
   album's other songs (rule 4); Retry clears the cover memory too. The cover is worked on only
-  while "Cover" is on the bar. No answer from `identify` or the archive ends the run with nothing
-  of that song written (lyrics found by LRCLIB included: they are asked for again in the next
-  run, so the song still gets one write, rule 8) (pipeline-15, 2026-12-06).
+  while "Cover" is on the bar. No answer from `identify` or the archive no longer ends the run with nothing
+  of that song written (pipeline-15, 2026-12-06, changed 2026-12-16, owner: to be fixed): what was found
+  (the lyrics, the BPM, the tags identify gave, the cover when only the archive failed) is written in
+  the run's one write, the cover waits for identify's answer, and what is missing is a second write and a
+  second undo step of the song in a later run (SPEC-pipeline, "A service that does not answer").
 - **`library`'s undo (SPEC-undo):** the cover before the app (rule 9) is undo data: counted in the room the settings
   show and deleted with it; from release 6 on so are the covers found (13).
 - **`app-shell`:** the swipe and the write on leaving (12–14), the lines "Cover replaced: …" and

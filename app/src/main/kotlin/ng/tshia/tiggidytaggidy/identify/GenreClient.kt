@@ -75,7 +75,7 @@ class GenreClient(
             if (reply.status == BAD_REQUEST) log("$path: HTTP $BAD_REQUEST, taken as no genres")
             return Read.Votes(emptyList())
         }
-        if (reply.status != OK) return Read.Failed("HTTP ${reply.status}")
+        if (reply.status != OK) return Read.Failed(sender.refusal(reply))
         return try {
             Read.Votes(readGenres(reply.body))
         } catch (e: GenreException) {

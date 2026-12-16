@@ -54,7 +54,11 @@ fun interface Lookup {
  * cover and the BPM; what a run found for a song is one write (SPEC-cover rule 8). Before any of
  * that, [cleaning] takes the junk from the title and the artist (SPEC-names 5): the lookups are
  * asked with the clean name, which goes into the same write. The write is made through [library]'s
- * gate: in the manual mode (SPEC-suggestions 5) what it would write is kept as suggestions.
+ * gate: in the manual mode (SPEC-suggestions 5) what it would write is kept as suggestions. A
+ * service that does not answer (LRCLIB, MusicBrainz, AcoustID, the Cover Art Archive) costs the
+ * song only what depends on it: the rest is written, the missing part stays due and nothing is
+ * remembered as not found, and the song is skipped, not stopped on (SPEC-pipeline, "A service that
+ * does not answer").
  */
 class Pipeline(
     private val library: SelfLibrary,
@@ -123,32 +127,48 @@ class Pipeline(
         // an artist LRCLIB cannot be asked, so the song is recognised first (pipeline-21).
         val recogniseFirst = !tags.canAsk()
         val early = if (recogniseFirst) pending.findNow(song) else null
-        if (early is ExtrasFound.TryLater) return SinkResult.NOT_READY
         val known = (early as? ExtrasFound.Write)?.basic?.let { tags.filledWith(it) } ?: tags
+        val identifyLater = early?.dueLater
         val lyrics =
             if (lyricsWanted() && there(song.uri, stamp, SuggestionItem.LYRICS)) {
                 // Kept as a suggestion or declined: nothing is looked up, nothing is aligned.
                 LyricsPart(SinkResult.DONE)
+            } else if (
+                lyricsWanted() && recogniseFirst && !known.canAsk() && identifyLater != null
+            ) {
+                // Recognition has no answer yet, so LRCLIB cannot be asked for want of a title and
+                // an artist: nothing is looked up and nothing is remembered as not found; the
+                // lyrics are asked for in a later run, once the song is recognised.
+                LyricsPart(SinkResult.SKIPPED, later = identifyLater)
             } else if (lyricsWanted()) {
                 // Nothing was found only because LRCLIB could not be asked: that is over now.
                 val asksFirst = recogniseFirst && known.canAsk() && remembered is Memory.NoLyrics
                 lyricsPart(song, known, stamp, if (asksFirst) Memory.New else remembered)
-                    ?: return SinkResult.NOT_READY
             } else {
                 LyricsPart(SinkResult.SKIPPED)
             }
         val found = early ?: pending.findNow(song)
-        if (found is ExtrasFound.TryLater) return SinkResult.NOT_READY
         val write = found as? ExtrasFound.Write
-        if (lyrics.lines == null && write == null && names == null) return lyrics.result
+        // What a service did not answer for stays due and costs the song nothing else: what the
+        // others found is written now (SPEC-pipeline, "A service that does not answer").
+        val later = lyrics.later ?: found.dueLater
+        if (lyrics.lines == null && write == null && names == null) {
+            // No network at all is no failure of a service: the song is not ready, as before, and
+            // the run ends as it did (LibraryRun).
+            return when {
+                later == null -> lyrics.result
+                later.endsWith(ServiceBreaker.NO_CONNECTION) -> SinkResult.NOT_READY
+                else -> SinkResult.SKIPPED
+            }
+        }
         return write(song, stamp, lyrics, write, names)
     }
 
     /** What the extras find for [song]; nothing when none of their items is to be filled. */
     private fun PendingExtras?.findNow(song: Song): ExtrasFound {
         val found = this?.find() ?: ExtrasFound.Nothing
-        if (found is ExtrasFound.TryLater) {
-            Log.i(TAG, "identify or cover: try later (${found.reason}): ${song.displayName}")
+        found.dueLater?.let { reason ->
+            Log.i(TAG, "${song.displayName}: due in a later run, no answer from $reason")
         }
         return found
     }
@@ -166,14 +186,15 @@ class Pipeline(
 
     /**
      * What the lyrics step comes to for [song]: lines to write, or a result without a write (its
-     * memory already kept); null when LRCLIB gave no answer now.
+     * memory already kept). When LRCLIB gave no answer now, the part is [LyricsPart.later] and
+     * nothing is remembered: the lookup is made again in a later run.
      */
     private fun lyricsPart(
         song: Song,
         tags: SongTags,
         stamp: FileStamp,
         remembered: Memory,
-    ): LyricsPart? {
+    ): LyricsPart {
         var facts =
             SongFacts(
                 done = lyricsDone(tags.lyrics, null),
@@ -193,8 +214,11 @@ class Pipeline(
                     is LookupResult.Answer -> facts.copy(lookup = cleaned(answer.found, tags))
                     LookupResult.NoQuery -> facts.copy(canAsk = false)
                     is LookupResult.TryLater -> {
-                        Log.i(TAG, "LRCLIB: try later (${answer.reason}): ${song.displayName}")
-                        return null
+                        Log.i(
+                            TAG,
+                            "${song.displayName}: lyrics due in a later run, ${answer.reason}",
+                        )
+                        return LyricsPart(SinkResult.SKIPPED, later = answer.reason)
                     }
                 }
             step = decide(facts)
@@ -227,6 +251,8 @@ class Pipeline(
         val lines: List<TimedLine>? = null,
         val lrc: String? = null,
         val checkable: Boolean = false,
+        /** Why the lyrics are still due although they were not found: LRCLIB did not answer. */
+        val later: String? = null,
     )
 
     /** What reading a song before deciding came to. */

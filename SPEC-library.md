@@ -47,7 +47,11 @@ is not retried at once (not at the start of a follow-up run, which continues the
 before release 1, 2026-12-03; until then a library with more skipped songs than one run's budget
 handles would queue them all again in every follow-up, never reach the songs behind them and never
 stop); `NOT_READY` leaves it queued and ends the hand-over, or skips it once a song of the run was
-finished (SPEC-pipeline, "A song that is never ready").
+finished (SPEC-pipeline, "A service that does not answer", last bullet; review of release 3, finding 2);
+since 2026-12-16 a service that does not answer is not a reason for it, except for want of any network:
+such a song is `SKIPPED`, or `DONE` after a write, and asked for what is missing in a later run. The run
+that ends unplugged queues one run for the charger also while a service failed and songs are due
+(`workLeft`), as it did when such songs stayed queued.
 
 `OpenedSong` holds the descriptor and the file's stamp at reading time: size, `DATE_MODIFIED` and
 `GENERATION_MODIFIED` (the generation as well, because `DATE_MODIFIED` counts whole seconds).
