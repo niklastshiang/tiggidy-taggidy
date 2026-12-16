@@ -42,9 +42,20 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
 - [x] pipeline-28 (2026-12-15): the suggestions and noes along every path that moves a stamp (the table of CLAUDE.md, "Memories"). Size: M
 
 ### Checkpoint: nothing is written
-- [ ] The main test of the spec over every format is green, and was seen red with the gate left open. On the Pixel 6, manual
+- [x] (2026-12-16) The main test of the spec over every format is green, and was seen red with the gate left open. On the Pixel 6, manual
       mode, songs copied for the test: checksums before and after a run at the charger are the same. Automatic mode: the
       files of the same songs come out as with release 6.
+      Seen on the Pixel 6: debug build of 8f475e9 installed over release 6, list and settings kept; the mode set to
+      manual by run-as before the first start.
+      - Manual mode: six test songs (MP3 twice, FLAC, M4A, Ogg Vorbis, Opus) and the owner's 73 backed up files: the
+        same sha256, size and modification time before and after a run at the charger and a second run started by
+        hand; no .lrc, no request for write access. 21 suggestions for FLAC, M4A and Ogg Vorbis; the second run
+        doubled none and asked nothing again for them.
+      - Limit: for both MP3s and the Opus file the manual run found nothing on the phone, because identify/cover
+        answered HTTP 503; that suggestions arise for these formats rests on ManualModeWritesNothingTest.
+      - Automatic mode: five songs byte for byte as with release 6, .lrc included; the sixth (Swansong, MP3) was not
+        reached because of the 503, so it is not compared. The audio streams of all are unchanged, the owner's files
+        too.
 
 ### Phase 3: accepting (8 to 12)
 - [ ] library-30: "Accept" for one song: one write, one undo step, partly ticked, refused, changed meanwhile. Size: M

@@ -2728,6 +2728,11 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 
 ## For later (owner)
 
+- [ ] **While identify/cover answers HTTP 503, a song gets nothing** (found 2026-12-16 on the Pixel 6, in release 6 and
+      7 alike): in that run the song gets nothing at all, no lyrics either, and the song at the front held up the run
+      for up to 15 minutes. To be looked at: whether lyrics and the rest can go on without it, and whether the wait
+      can be shorter. The cause in the code has not been looked at.
+
 - [ ] **A refused genre gives up only the genre** (review of release 5, 2026-12-11; owner: a known limit for release 5,
       SPEC-genre-mood 9): today a heard genre the core refuses (two `ID3v2` tags) makes the whole song `failed`.
 - [ ] **Smaller findings of release 5's review, kept as known** (2026-12-11, reproduced by reading only):

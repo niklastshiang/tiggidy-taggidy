@@ -312,21 +312,21 @@
       }
     },
     "2026-12-15": {
-      "active_minutes": 310,
+      "active_minutes": 316,
       "models": {
         "<synthetic>": {
-          "responses": 3586,
+          "responses": 3590,
           "input": 0,
           "output": 0,
           "cache_read": 0,
           "cache_write": 0
         },
         "claude-fable-5-2": {
-          "responses": 241,
-          "input": 598,
-          "output": 204395,
-          "cache_read": 48740435,
-          "cache_write": 1869879
+          "responses": 243,
+          "input": 604,
+          "output": 205565,
+          "cache_read": 49000935,
+          "cache_write": 1873319
         },
         "claude-opus-5-5": {
           "responses": 101,
@@ -336,11 +336,37 @@
           "cache_write": 508803
         },
         "claude-sonnet-5-5": {
-          "responses": 783,
-          "input": 1572,
-          "output": 859136,
-          "cache_read": 108897633,
-          "cache_write": 3823083
+          "responses": 784,
+          "input": 1574,
+          "output": 859826,
+          "cache_read": 108999240,
+          "cache_write": 3824852
+        }
+      }
+    },
+    "2026-12-16": {
+      "active_minutes": 217,
+      "models": {
+        "<synthetic>": {
+          "responses": 878,
+          "input": 0,
+          "output": 0,
+          "cache_read": 0,
+          "cache_write": 0
+        },
+        "claude-fable-5-2": {
+          "responses": 47,
+          "input": 136,
+          "output": 46071,
+          "cache_read": 4857868,
+          "cache_write": 301431
+        },
+        "claude-sonnet-5-5": {
+          "responses": 350,
+          "input": 702,
+          "output": 384647,
+          "cache_read": 46647215,
+          "cache_write": 1990365
         }
       }
     }
