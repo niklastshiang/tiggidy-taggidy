@@ -2728,6 +2728,15 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 
 ## For later (owner)
 
+- [ ] **Release 8: the lyrics** (owner, 2026-12-17: "für Release 8 machen wir die Lyrics"). After release 7, the
+      interview first. Proposed by Claude for it: "The synced lyrics in Material 3 Expressive style" and "Noticing a
+      text that is incomplete" (both below). Opus decoding as an addition is proposed, not confirmed.
+- [ ] **Reproducible builds, a trial** (2026-12-17, after release 7): the release APK built in two separate
+      environments and compared, so that F-Droid could ship the APK with the owner's signature and updates work
+      across F-Droid and Obtainium. To look at: paths in the Rust library, the versions of NDK, Rust and JDK, and
+      the app's AcoustID key, which F-Droid's build would not have (whether it may be public: to be read at
+      AcoustID).
+
 - [x] **While identify/cover answers HTTP 503, a song gets nothing** (found 2026-12-16 on the Pixel 6, in release 6 and
       7 alike): in that run the song gets nothing at all, no lyrics either, and the song at the front held up the run
       for up to 15 minutes. **Done 2026-12-16:** a service that does not answer (503 after its waits, 429, timeouts)
@@ -2805,7 +2814,7 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       öffentlich"; Claude's recommendation: every part of the intent's bar is there after release 6). The
       F-Droid question below is asked now, beside release 6, without waiting for its answer.
 
-- [ ] The dots under the cover (owner, 2026-12-08: "Unter dem Cover steht rechts unten ein langer Balken und
+- [x] (release 5, app-shell-57, b53bfa0) The dots under the cover (owner, 2026-12-08: "Unter dem Cover steht rechts unten ein langer Balken und
       zwei Punkte"). Two things to look into: whether the last dot, the end with "Picture from file" and
       "Search on COV", can be a small "+"; and whether the search for covers can be shown better than
       by the second dot (the page that loads). Four variants drawn
@@ -2847,7 +2856,10 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 
 ### Open questions for the owner (from `docs/evaluation.md`)
 
-- [ ] AcoustID: from 2027-01-01 every user needs a personal key; text search as the fallback.
+- [x] AcoustID: from 2027-01-01 every user needs a personal key; text search as the fallback. Checked on
+      2026-12-17 against the code and acoustid.org (the announcement of 2026-11-19 and the web service page): the
+      app asks only with the user's own key, knows the errors 21 and 6, and goes on by text without a key. Not
+      tried with a real lookup that day.
 - [x] Covers (owner, 2026-11-30): also Deezer, "wenn legal und stabil". Before `cover` is
       specified: read Deezer's terms and API guidelines at the source that day; only if they allow
       using covers in an app like this and the API is stable does Deezer become the second source

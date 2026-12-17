@@ -381,3 +381,14 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Next time:** a step that runs only at the charger adds its due songs to `workLeft` in the same
   task, with a test that a song arriving unplugged queues a run.
 - **Became a rule:** not yet.
+
+## A test writes only below the repository's build folder
+
+- **Seen:** 2026-12-17, the run 50023176308 on bea4969: 18 of 3135 tests red in CI, all of one class
+  (`ModePictures`, since bdd7849)
+- **What happened:** the brief named a folder outside the repository for the pictures to be looked at, and
+  the test class wrote there by its absolute path. It exists only on the owner's computer, so every tier ran
+  green there, the commit hook too, and the review did not look at the path.
+- **Next time:** a test that draws writes to `app/build/pictures/`; whoever wants the pictures elsewhere copies
+  them. Briefs say so, and a review searches the diff for absolute paths.
+- **Became a rule:** not yet.

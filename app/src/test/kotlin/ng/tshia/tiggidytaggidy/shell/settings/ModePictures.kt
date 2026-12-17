@@ -40,7 +40,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * Draws the mode step of the setup, the settings' section "Work" and the question of the switch, in
  * native graphics inside a Surface (as the shell does), light and dark, at font scale 1.0 and 2.0,
- * into `/home/niklas/.local/share/tiggidy-taggidy-wip/app-shell-76/` for the eye (drawings:
+ * into `app/build/pictures/app-shell-76/` for the eye (drawings:
  * `docs/drawings/release7/setup-mode.html`, `settings-mode.html`). The asserts are only that
  * something was drawn.
  */
@@ -105,8 +105,7 @@ abstract class ModePictures(private val lang: String) {
         scrollTo?.let { compose.onNodeWithText(it, substring = true).performScrollTo() }
         compose.waitForIdle()
         val image = compose.onRoot().captureToImage().asAndroidBitmap()
-        val dir =
-            File("/home/niklas/.local/share/tiggidy-taggidy-wip/app-shell-76").apply { mkdirs() }
+        val dir = File("build/pictures/app-shell-76").apply { mkdirs() }
         val suffix = (if (dark) "dark" else "light") + (if (scale > 1f) "-scale2" else "")
         File(dir, "$lang-$name-$suffix.png").outputStream().use {
             image.compress(Bitmap.CompressFormat.PNG, 100, it)
