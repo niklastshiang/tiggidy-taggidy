@@ -77,7 +77,7 @@ class RefusedAlignmentService : GatedAlignmentService() {
 }
 
 /** A service whose loop fails outside any song: the plug check throws. */
-class FailingAlignmentService : GatedAlignmentService() {
+open class FailingAlignmentService : GatedAlignmentService() {
     override fun newLoop(
         handle: CancelHandle,
         notice: AlignmentNotice,

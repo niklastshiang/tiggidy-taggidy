@@ -16,6 +16,8 @@
     <string name="channel_progress">Fortschritt</string>
     <string name="channel_notices">Hinweise</string>
     <string name="channel_alignment">Synchronisierung</string>
+    <string name="channel_suggestions">Vorschläge</string>
+    <string name="notification_suggestions_text">Sieh sie durch und übernimm, was du willst. In deine Dateien wurde nichts geschrieben.</string>
     <string name="notification_progress_title">Songs werden bearbeitet</string>
     <plurals name="notification_progress_text">
         <item quantity="one">%1$d fertig, %2$d übrig</item>

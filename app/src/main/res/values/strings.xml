@@ -16,6 +16,9 @@
     <string name="channel_progress">Progress</string>
     <string name="channel_notices">Notices</string>
     <string name="channel_alignment">Alignment</string>
+    <!-- The notification "n songs have suggestions" (SPEC-suggestions 16; drawing release7/notification.html); its title is list_sugg_title -->
+    <string name="channel_suggestions">Suggestions</string>
+    <string name="notification_suggestions_text">Look through them and accept what you want. Nothing has been written into your files.</string>
     <string name="notification_progress_title">Working on songs</string>
     <plurals name="notification_progress_text">
         <item quantity="one">%1$d done, %2$d left</item>

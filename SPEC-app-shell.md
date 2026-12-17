@@ -239,6 +239,7 @@ The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPE
   missing, nothing is read (SPEC-library), so a list without songs shows under the notices
   "Songs are read as soon as everything above is allowed." With every requirement met and still
   no song: "No songs in Music or Download yet."
+- **Notifications and channels** (since release 7 the list is): `progress` ("Progress", the job's ongoing line, id 1), `notices` ("Notices", the pause notice id 2, the model notice id 5, the low-battery notice id 6), `alignment` ("Alignment", the foreground service, id 4) and, new, `suggestions` ("Suggestions" / "Vorschläge", low importance, id 7): "n songs have suggestions" in the manual mode, at most one in 24 hours, never while the app is open, without a song name; a tap opens the list with the filter "With suggestions" on from wherever the app is (app-shell-77; the rules, who triggers it and how its number is kept true are in SPEC-suggestions, "As built"). `POST_NOTIFICATIONS` stays the one permission for all of them; without it, or with a channel switched off, the app shows nothing and breaks nothing.
 - **Texts:** in string resources, English and German (decision 7); the notification texts of
   `library` and `pipeline` move into the same resources.
 

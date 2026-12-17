@@ -31,6 +31,7 @@ import ng.tshia.tiggidytaggidy.pipeline.tempoDue
 import ng.tshia.tiggidytaggidy.shell.index.IndexRowListener
 import ng.tshia.tiggidytaggidy.shell.index.IndexingLibrary
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
+import ng.tshia.tiggidytaggidy.shell.owner.noticeRunEnded
 import ng.tshia.tiggidytaggidy.shell.owner.sweepWhatWaits
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 
@@ -52,6 +53,8 @@ class LibraryWorker(
     private val pluggedIn: () -> Boolean,
     private val workLeft: () -> Boolean,
     private val restoreWrites: suspend () -> Unit = {},
+    /** The end of the run, for the notification about suggestions (app-shell-77). */
+    private val runEnded: () -> Unit = {},
     private val afterRun: (manual: Boolean) -> Unit = {},
 ) : CoroutineWorker(context, params) {
 
@@ -69,6 +72,15 @@ class LibraryWorker(
         } finally {
             // The index is refreshed by now (the run's row listener); open screens read again.
             RunSignal.emit()
+            // The run is over, whatever came of it: the one place the job may announce. Nothing it
+            // does may turn the run into a failed one.
+            try {
+                runEnded()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "the notice at the end of the run failed: $e", e)
+            }
         }
         when (outcome) {
             null -> Unit
@@ -254,6 +266,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             { readPluggedIn(context) },
             { workLeft() },
             { restoreInterruptedWrites(context) },
+            { noticeRunEnded(context) },
         ) { manual ->
             afterRun.run(manual)
         }

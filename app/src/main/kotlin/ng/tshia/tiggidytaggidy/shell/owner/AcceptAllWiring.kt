@@ -124,6 +124,8 @@ internal fun acceptAllRunner(context: Context): AcceptAllRunner {
         } finally {
             followUp.flush()
             RunSignal.emit()
+            // The notification's number is made true, or it goes; this run announces nothing.
+            noticeRefresh(app)
         }
     }
 }

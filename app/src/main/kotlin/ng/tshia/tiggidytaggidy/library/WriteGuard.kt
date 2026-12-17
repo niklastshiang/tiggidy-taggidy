@@ -49,6 +49,9 @@ class ActiveWrites {
 
     internal fun has(id: Long) = uris.containsKey(id)
 
+    /** Whether any write or undo of this process has begun and not ended, or a song is held. */
+    internal fun anyGoingOn() = uris.isNotEmpty() || undoing.isNotEmpty() || claimed.isNotEmpty()
+
     internal fun hasUri(uri: Uri) = uris.containsValue(uri) || uri in undoing || uri in claimed
 
     /** Whether a write of [uri] has its row, or the song is being taken back. */

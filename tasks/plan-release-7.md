@@ -66,7 +66,7 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
 - [x] app-shell-74 (2026-12-16; seen on the Pixel 6 on 2026-12-16 (evening; manual mode set by hand, since its screen is app-shell-76; "Accept all" over four songs with the app swiped away went on by itself, no dialog)): the card in the song view, in place of the names card. Size: L
 - [x] app-shell-75 (2026-12-16; seen on the Pixel 6 on 2026-12-16 (evening; manual mode set by hand, since its screen is app-shell-76; "Accept all" over four songs with the app swiped away went on by itself, no dialog)): the list: rows, card, filter, "Accept all" with its question. Size: M
 - [x] app-shell-76 (2026-12-16; not yet seen on the phone): the setup step and the choice in the settings, with the question when switching back. Size: M
-- [ ] app-shell-77: the notification. Size: S
+- [x] app-shell-77 (2026-12-16; not yet seen on the phone): the notification. Size: S
 
 ### Phase 5: what differs (3, 14, 17)
 - [ ] identify-17: album, year and track number that differ; the real answers saved as fixtures, the owner's library

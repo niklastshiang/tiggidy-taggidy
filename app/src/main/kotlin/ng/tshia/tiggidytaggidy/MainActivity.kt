@@ -1,12 +1,15 @@
 package ng.tshia.tiggidytaggidy
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.lifecycle.viewModelScope
 import ng.tshia.tiggidytaggidy.shell.Destination
 import ng.tshia.tiggidytaggidy.shell.TiggidyShell
@@ -18,6 +21,10 @@ import ng.tshia.tiggidytaggidy.shell.licences.licenceSource
 import ng.tshia.tiggidytaggidy.shell.list.ListRoute
 import ng.tshia.tiggidytaggidy.shell.list.ListViewModel
 import ng.tshia.tiggidytaggidy.shell.list.thumbnailLoader
+import ng.tshia.tiggidytaggidy.shell.owner.AppOpen
+import ng.tshia.tiggidytaggidy.shell.owner.NoticeWork
+import ng.tshia.tiggidytaggidy.shell.owner.PlatformSuggestionNotifier
+import ng.tshia.tiggidytaggidy.shell.owner.showSuggestionsList
 import ng.tshia.tiggidytaggidy.shell.rememberNavigator
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsRoute
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsViewModel
@@ -38,6 +45,36 @@ class MainActivity : ComponentActivity() {
     private val settings: SettingsViewModel by viewModels()
     private val cleanUp: CleanUpViewModel by viewModels()
 
+    /**
+     * Counts the taps on the notification about suggestions that were not handled yet
+     * (SPEC-app-shell, "The notification"): the first from the intent that started the activity,
+     * later ones from [onNewIntent]. The composition opens the list with the filter "With
+     * suggestions" for each.
+     */
+    private val taps = mutableIntStateOf(0)
+
+    /**
+     * A tap on the notification reaches the activity that is already there (it is single top).
+     * Public so that a test delivers the intent as the system does.
+     */
+    public override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (PlatformSuggestionNotifier.opens(intent)) taps.intValue++
+    }
+
+    override fun onStart() {
+        super.onStart()
+        AppOpen.started()
+        NoticeWork.seen(this)
+    }
+
+    override fun onStop() {
+        AppOpen.stopped()
+        NoticeWork.seen(this)
+        super.onStop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -45,10 +82,25 @@ class MainActivity : ComponentActivity() {
         val texts = licenceSource(this)
         val backs = onBackPressedDispatcher
         val start = startDestination(setupStore(this).finished)
+        // A recreated activity has been told already; its intent is the one that started it.
+        if (savedInstanceState == null && PlatformSuggestionNotifier.opens(intent)) {
+            taps.intValue = 1
+        }
         setContent {
             val colours by settings.controller.colours.collectAsState()
             TiggidyTheme(colours = colours) {
                 val navigator = rememberNavigator(start)
+                val tapped = taps.intValue
+                LaunchedEffect(tapped) {
+                    if (tapped > 0) {
+                        showSuggestionsList(
+                            setupFinished = setupStore(this@MainActivity).finished,
+                            navigator = navigator,
+                            leaveSong = songs::leave,
+                            lookThrough = list.controller::lookThrough,
+                        )
+                    }
+                }
                 TiggidyShell(
                     navigator,
                     setup = { onTop ->

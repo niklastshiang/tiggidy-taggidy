@@ -32,6 +32,7 @@ import ng.tshia.tiggidytaggidy.models.modelStore
 import ng.tshia.tiggidytaggidy.shell.index.IndexingLibrary
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
+import ng.tshia.tiggidytaggidy.shell.owner.noticeRunEnded
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 
 /** [Aligner] on the core's `align_lyrics` with the model files in [modelsDir]. */
@@ -77,21 +78,40 @@ open class AlignmentService : Service() {
         val loop = newLoop(handle, PublishingNotice(notifier), manual)
         running = scope.launch {
             try {
-                undoUnfinishedWrites()
-                suggestionStore(this@AlignmentService, QueueDatabase.shared(this@AlignmentService))
-                    .sweep()
-                val end = loop.run()
-                Log.i(TAG, "alignment loop ended: $end")
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                // A song's error is caught in the loop; what reaches here is the loop's own.
-                Log.w(TAG, "alignment loop failed: $e", e)
+                try {
+                    undoUnfinishedWrites()
+                    suggestionStore(
+                            this@AlignmentService,
+                            QueueDatabase.shared(this@AlignmentService),
+                        )
+                        .sweep()
+                    val end = loop.run()
+                    Log.i(TAG, "alignment loop ended: $end")
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // A song's error is caught in the loop; what reaches here is the loop's own.
+                    Log.w(TAG, "alignment loop failed: $e", e)
+                }
+            } finally {
+                // The loop is over, whatever came of it, also by the time limit or a cancelled
+                // scope (the hook does not suspend, so a cancelled coroutine runs it too): the one
+                // place the service may announce. Nothing it does may keep the service in the
+                // foreground.
+                try {
+                    runEnded()
+                } catch (e: Exception) {
+                    Log.w(TAG, "the notice at the end of the run failed: $e", e)
+                } finally {
+                    finish()
+                }
             }
-            finish()
         }
         return START_NOT_STICKY
     }
+
+    /** The loop is over: the notification about suggestions may be announced; a seam for tests. */
+    internal open fun runEnded() = noticeRunEnded(this)
 
     /** The one call the system may refuse; a seam for tests. */
     internal open fun enterForeground(notification: Notification) =
