@@ -42,9 +42,9 @@ import ng.tshia.tiggidytaggidy.library.writeGuard
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
 import ng.tshia.tiggidytaggidy.pipeline.NewName
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.pipeline.differs
 import ng.tshia.tiggidytaggidy.pipeline.itemsThere
 import ng.tshia.tiggidytaggidy.pipeline.moodModels
-import ng.tshia.tiggidytaggidy.pipeline.nameDiffers
 import ng.tshia.tiggidytaggidy.pipeline.ownersItemsEnd
 import ng.tshia.tiggidytaggidy.pipeline.songExtras
 import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
@@ -147,7 +147,7 @@ fun songController(
             suggestionDesk(
                 suggestionStore(app, database),
                 lazy { acceptSuggestions(app) },
-                nameDiffers(app, database)::sync,
+                differs(app, database)::sync,
                 RunSignal::emit,
             ),
         kept = coversFound,

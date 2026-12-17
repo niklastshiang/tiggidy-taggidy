@@ -69,10 +69,17 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
 - [x] app-shell-77 (2026-12-16; not yet seen on the phone): the notification. Size: S
 
 ### Phase 5: what differs (3, 14, 17)
-- [ ] identify-17: album, year and track number that differ; the real answers saved as fixtures, the owner's library
+- [ ] identify-17 (built 2026-12-17, the fixes after the first review not reviewed again yet): album, year and track number that differ; the real answers saved as fixtures, the owner's library
       counted on the PC: how many songs would get one, and a sample read by hand before it goes in. Size: M
 - [ ] genre-mood-11: MusicBrainz's genre beside another one in the file. Size: S
 - [ ] app-shell-78: the quiet sign, and "Look for suggestions". Size: M
+
+- [ ] Found on the Pixel 6 on 2026-12-17 (build bea4969; app-shell-76 and 77 seen there, but not the notification
+      itself: "Do not disturb" hid it): (1) "Take back the last run" while the alignment service worked said only "4
+      could not be taken back", without the reason; a second try after the service had ended worked. (2) The end card
+      of a cancelled "Accept all" still said that 4 songs wait after the automatic sweep had written them.
+- [ ] Open question to the owner (identify-17): an album tag set on purpose (bootleg, mixtape, own compilation) gets
+      an ALBUM suggestion too, for the rule cannot tell it from a mistake; keep album suggestions or drop them?
 
 ### Phase 6: what is new (SPEC-whats-new)
 - [ ] app-shell-79: the window, the tick, the settings, the check for a missing entry. Size: M

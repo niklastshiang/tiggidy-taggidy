@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.identify
 
 import android.content.Context
 import android.net.Uri
+import ng.tshia.tiggidytaggidy.core.Edition
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.Release
 import ng.tshia.tiggidytaggidy.core.Suggestion
@@ -209,6 +210,34 @@ class IdentityMemoryTest {
         assertEquals(
             mapOf(uri(1) to (stamp to suggested), uri(2) to (written to heard)),
             memory.suggesting(),
+        )
+    }
+
+    @Test
+    fun theEditionsAndTheAlbumASongWouldHaveAreRememberedWithTheIdentity() {
+        val full =
+            identity.copy(
+                release = null,
+                ownAlbum = Release("y", "h", "Other", 1991u, 4u),
+                editions = listOf(Edition(1990u, 3u, false), Edition(null, 5u, true)),
+            )
+        memory.remember(uri(1), stamp, Recalled.Found(full))
+        assertEquals(Recalled.Found(full), memory.recall(uri(1), stamp))
+    }
+
+    @Test
+    fun everySongRecognisedIsListedWithItsFile() {
+        val found = Recalled.Found(identity)
+        memory.remember(uri(1), stamp, found)
+        memory.remember(uri(2), written, Recalled.Found(identity.copy(via = Via.FINGERPRINT)))
+        memory.remember(uri(3), stamp, Recalled.NotFound(1u, 20_000))
+        memory.remember(uri(4), stamp, Recalled.Unsure("two fit"))
+        assertEquals(
+            mapOf(
+                uri(1) to (stamp to identity),
+                uri(2) to (written to identity.copy(via = Via.FINGERPRINT)),
+            ),
+            memory.found(),
         )
     }
 }

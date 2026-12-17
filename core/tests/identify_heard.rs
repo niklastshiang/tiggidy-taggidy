@@ -39,7 +39,7 @@ fn tagged(title: &str, artist: &str, duration_ms: u64) -> SongClues {
 
 fn matched(choice: Choice) -> Identity {
     match choice {
-        Choice::Match { identity } => identity,
+        Choice::Match { identity } => *identity,
         other => panic!("expected a match, got {other:?}"),
     }
 }

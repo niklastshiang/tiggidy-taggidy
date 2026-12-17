@@ -114,7 +114,7 @@ pub(super) fn has_second_tag<F: FileLike>(file: &mut F) -> Result<bool, TagsErro
 }
 
 /// Puts `name`, when given, in the place of every comment named `key`, in whatever case.
-fn set_comment(comments: &mut VorbisComments, key: &str, name: Option<&str>) {
+pub(super) fn set_comment(comments: &mut VorbisComments, key: &str, name: Option<&str>) {
     if let Some(name) = name {
         remove_comments(comments, key);
         comments.push(key.to_owned(), name.to_owned());

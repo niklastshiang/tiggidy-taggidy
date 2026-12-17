@@ -33,3 +33,12 @@ MusicBrainz's answers to the one more search of SPEC-names 7 (`suggestion_query`
 way round, a title and an artist swapped, and a name nobody has. `suggest_cases.json` names the
 tags and the query of each; `tests/identify_suggest.rs` compares that query with the core's. Of
 each answer the first five recordings are kept, stored like the searches above.
+
+## `mb_search_differs_*.json`
+
+MusicBrainz's answers for two free-licensed songs (Josh Woodward, CC BY), fetched on 2026-12-17 by
+`scripts/fetch_identify_fixtures.py --differs`, for the album, year and track number that differ
+(identify-17, SPEC-suggestions 3): "Gravity", whose album "Dirty Wings" has editions of 2007 and
+2011, and "Let It In", which is on its album "Ashes" and on a sampler. `differs_cases.json` names
+the clues and the query of each; `tests/identify_differs.rs` asks the rule with other tags over
+the same answers. Stored like the searches above.

@@ -186,6 +186,24 @@ fun nameDiffers(context: Context, database: QueueDatabase): NameDiffers {
     )
 }
 
+/**
+ * The album, year and track number to suggest, from what identify remembers (SPEC-suggestions 3).
+ */
+fun tagDiffers(context: Context, database: QueueDatabase): TagDiffers {
+    val index = SongIndex(database)
+    return TagDiffers(
+        IdentityMemory(database),
+        suggestionStore(context, database),
+        Declined(database),
+        index::get,
+        index::all,
+    )
+}
+
+/** Everything that differs from what the services know: names, album, year, track number. */
+fun differs(context: Context, database: QueueDatabase): Differs =
+    Differs(nameDiffers(context, database), tagDiffers(context, database))
+
 /** The suggestions of the app, with the covers that wait in `filesDir/suggestions/`. */
 fun suggestionStore(context: Context, database: QueueDatabase): Suggestions =
     Suggestions(database, File(context.filesDir, "suggestions"))
@@ -321,7 +339,7 @@ fun tagsAndCover(
     val covers = CoverMemory(database)
     val index = SongIndex(database)
     val files = MediaStoreFiles(context)
-    val differs = nameDiffers(context, database)
+    val differs = differs(context, database)
     val today = { LocalDate.now().toEpochDay() }
     val minSide = { settingsStore(context).coverQuality.minPx.toUInt() }
     val musicBrainz =

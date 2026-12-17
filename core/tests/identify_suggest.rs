@@ -343,6 +343,8 @@ fn identity(title: &str, artist: &str, via: Via) -> Identity {
         via,
         other_groups: Vec::new(),
         cover_releases: Vec::new(),
+        own_album: None,
+        editions: Vec::new(),
     }
 }
 

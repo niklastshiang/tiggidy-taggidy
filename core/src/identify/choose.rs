@@ -5,7 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use super::answer::{FoundRelease, Heard, Recording};
 use super::text::{artist_names, normalise, without_addition};
 use super::{
-    Choice, CoverRelease, Identity, OtherGroup, Release, SongClues, TOLERANCE_MS, Via, search_terms,
+    Choice, CoverRelease, Edition, Identity, OtherGroup, Release, SongClues, TOLERANCE_MS, Via,
+    search_terms,
 };
 
 /// The choice among the recordings a text search found.
@@ -202,22 +203,64 @@ fn matched(passing: &[&Recording], clues: &SongClues, via: Via) -> Choice {
         Some((recording, release)) => (recording, Some(release)),
         None => (passing[0], None),
     };
+    // Without a release the album tag names none: the album the song would have without it.
+    let editions = match release {
+        Some(release) => editions(&pool, release),
+        None => Vec::new(),
+    };
+    let own_album = match release {
+        Some(_) => None,
+        None => own_release(&pool).map(|(_, release)| release_of(release)),
+    };
     Choice::Match {
-        identity: Identity {
+        identity: Box::new(Identity {
             recording_id: recording.id.clone(),
             title: recording.title.clone(),
             artist: recording.credit.clone(),
-            release: release.map(|release| Release {
-                id: release.id.clone(),
-                group_id: release.group_id.clone(),
-                title: release.title.clone(),
-                year: release.year,
-                track_number: release.position,
-            }),
+            release: release.map(release_of),
             via,
             other_groups: other_groups(passing, release.map(|r| r.group_id.as_str())),
             cover_releases: cover_releases(&pool, release, clues.album.as_deref()),
-        },
+            own_album,
+            editions,
+        }),
+    }
+}
+
+/// How many editions of an album the identity keeps.
+const EDITIONS: usize = 20;
+
+/// Every edition of the album `chosen` is of, each once: the official releases of the pool with its
+/// title, by what they say of the song. None at all when there are more than [`EDITIONS`].
+fn editions(pool: &[Carried], chosen: &FoundRelease) -> Vec<Edition> {
+    let title = normalise(&chosen.title);
+    let mut found: Vec<Edition> = Vec::new();
+    for (_, release) in pool {
+        let edition = Edition {
+            year: release.year,
+            track_number: release.position,
+            later_disc: release.later_disc,
+        };
+        if normalise(&release.title) == title && !found.contains(&edition) {
+            found.push(edition);
+        }
+    }
+    // More than the bound: the file's own edition may be among those left out, so none is kept
+    // and nothing is offered about the year or the track number (an empty list says "unknown").
+    if found.len() > EDITIONS {
+        found.clear();
+    }
+    found
+}
+
+/// The release as the identity keeps it.
+fn release_of(release: &FoundRelease) -> Release {
+    Release {
+        id: release.id.clone(),
+        group_id: release.group_id.clone(),
+        title: release.title.clone(),
+        year: release.year,
+        track_number: release.position,
     }
 }
 

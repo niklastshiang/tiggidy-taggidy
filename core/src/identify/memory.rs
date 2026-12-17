@@ -3,7 +3,7 @@
 
 use serde_json::{Value, json};
 
-use super::{CoverRelease, Identity, OtherGroup, Release, Via};
+use super::{CoverRelease, Edition, Identity, OtherGroup, Release, Via};
 use crate::pipeline::wait_after;
 
 /// Whether a song not found `misses` times, the last time on `last_day`, is searched again
@@ -22,13 +22,13 @@ pub fn identity_to_json(identity: &Identity) -> String {
         "recording_id": identity.recording_id,
         "title": identity.title,
         "artist": identity.artist,
-        "release": identity.release.as_ref().map(|release| json!({
-            "id": release.id,
-            "group_id": release.group_id,
-            "title": release.title,
-            "year": release.year,
-            "track_number": release.track_number,
-        })),
+        "release": identity.release.as_ref().map(release_json),
+        "own_album": identity.own_album.as_ref().map(release_json),
+        "editions": identity.editions.iter().map(|edition| json!({
+            "year": edition.year,
+            "track_number": edition.track_number,
+            "later_disc": edition.later_disc,
+        })).collect::<Vec<_>>(),
         "via": match identity.via {
             Via::Text => "text",
             Via::Fingerprint => "fingerprint",
@@ -52,21 +52,52 @@ pub fn identity_to_json(identity: &Identity) -> String {
     .to_string()
 }
 
+fn release_json(release: &Release) -> Value {
+    json!({
+        "id": release.id,
+        "group_id": release.group_id,
+        "title": release.title,
+        "year": release.year,
+        "track_number": release.track_number,
+    })
+}
+
+/// The release under `key`; `None` when it is null or missing, `Err` when it is not a release.
+fn release_of(value: &Value, key: &str) -> Result<Option<Release>, ()> {
+    match value.get(key) {
+        None | Some(Value::Null) => Ok(None),
+        Some(release) => Ok(Some(Release {
+            id: string(release, "id").ok_or(())?,
+            group_id: string(release, "group_id").ok_or(())?,
+            title: string(release, "title").ok_or(())?,
+            year: number(release, "year").and_then(|year| u16::try_from(year).ok()),
+            track_number: number(release, "track_number").and_then(|n| u32::try_from(n).ok()),
+        })),
+    }
+}
+
 /// The identity a row holds; `None` for text that is not one.
 #[uniffi::export]
 #[must_use]
 pub fn identity_from_json(text: &str) -> Option<Identity> {
     let value: Value = serde_json::from_str(text).ok()?;
-    let release = match value.get("release")? {
-        Value::Null => None,
-        release => Some(Release {
-            id: string(release, "id")?,
-            group_id: string(release, "group_id")?,
-            title: string(release, "title")?,
-            year: number(release, "year").and_then(|year| u16::try_from(year).ok()),
-            track_number: number(release, "track_number").and_then(|n| u32::try_from(n).ok()),
-        }),
-    };
+    value.get("release")?;
+    let release = release_of(&value, "release").ok()?;
+    // Release 6 kept neither of these two.
+    let own_album = release_of(&value, "own_album").ok()?;
+    let editions = value
+        .get("editions")
+        .and_then(Value::as_array)
+        .map_or(&[][..], Vec::as_slice)
+        .iter()
+        .map(|edition| {
+            Some(Edition {
+                year: number(edition, "year").and_then(|year| u16::try_from(year).ok()),
+                track_number: number(edition, "track_number").and_then(|n| u32::try_from(n).ok()),
+                later_disc: edition.get("later_disc")?.as_bool()?,
+            })
+        })
+        .collect::<Option<Vec<_>>>()?;
     let via = match value.get("via")?.as_str()? {
         "text" => Via::Text,
         "fingerprint" => Via::Fingerprint,
@@ -111,6 +142,8 @@ pub fn identity_from_json(text: &str) -> Option<Identity> {
         via,
         other_groups,
         cover_releases,
+        own_album,
+        editions,
     })
 }
 

@@ -3,6 +3,7 @@
 
 pub mod answer;
 pub mod choose;
+pub mod differs;
 pub mod fingerprint;
 mod memory;
 mod names;
@@ -13,6 +14,7 @@ use std::fmt;
 
 pub use crate::tags::BasicTags;
 use crate::tags::SongDetails;
+pub use differs::{Differing, differing};
 pub use memory::{identity_from_json, identity_to_json, search_again};
 pub use names::{Names, clean_names};
 pub use suggest::{Suggestion, SuggestionKind, suggest_by_text, suggest_heard, suggestion_query};
@@ -155,6 +157,25 @@ pub struct Identity {
     /// release, or when the archive has no cover of it.
     #[uniffi(default = [])]
     pub cover_releases: Vec<CoverRelease>,
+    /// The release rule 3 chooses without the album tag (the artist's own earliest album), kept only
+    /// when the file's album tag names no release: what the album would be (SPEC-suggestions 3).
+    #[uniffi(default = None)]
+    pub own_album: Option<Release>,
+    /// The releases of the album the tag names, each once: what the year and the track number are
+    /// on every edition of it (SPEC-suggestions 3). Empty without a release.
+    #[uniffi(default = [])]
+    pub editions: Vec<Edition>,
+}
+
+/// One edition of an album: what its release says of the song.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct Edition {
+    /// The year of its date.
+    pub year: Option<u16>,
+    /// The song's position on its medium.
+    pub track_number: Option<u32>,
+    /// The song is on a medium after the first, so the file may count on from the ones before it.
+    pub later_disc: bool,
 }
 
 /// A release other than the song's that gives it its cover, and nothing else.
@@ -192,8 +213,8 @@ pub struct OtherGroup {
 pub enum Choice {
     /// Recognised.
     Match {
-        /// What it is.
-        identity: Identity,
+        /// What it is (boxed: it is large, and the other two are small).
+        identity: Box<Identity>,
     },
     /// Something came close, but not close enough to write anything.
     Unsure {

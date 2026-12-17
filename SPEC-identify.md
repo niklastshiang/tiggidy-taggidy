@@ -366,3 +366,5 @@ MusicBrainz (`genre-mood`); MusicBrainz ids in the files; submitting fingerprint
 4. **A recording with no length at MusicBrainz:** counts only when the album matches too
    (rule 2). Not chosen: never.
 5. **Year:** the chosen release's year. Not chosen: the release group's first release date.
+
+**As built (identify-17, 2026-12-17).** `Identity` has two more fields kept in the remembered JSON: `own_album` (the release the song is on when it is on none that carries the file's album name) and `editions` (year, track number and "later disc" of the other releases of the same album title in the answer, at most 20). `later_disc` is read from the medium's `position` in both the search and the AcoustID answer. `Choice::Match` holds the identity boxed. The rule is `differing` in `core/src/identify/differs.rs`; the fixtures are real answers for two free-licensed songs (`mb_search_differs_*.json`, fetched 2026-12-17). Old rows read without the new keys.

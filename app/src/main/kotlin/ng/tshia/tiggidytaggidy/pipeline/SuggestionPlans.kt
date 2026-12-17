@@ -32,14 +32,34 @@ class PlannedWrite(
     val genres: List<String>?,
     val moods: List<String>?,
     val coverNotes: CoverNotes? = null,
+    /**
+     * The album, year and track number that differ from the ones in the file and were ticked: they
+     * come in place of the file's own, where [basic] only fills (SPEC-suggestions 3).
+     */
+    val replacing: BasicTags? = null,
 ) {
+    /** What the file holds of the basic tags after the write: [basic] and [replacing] together. */
+    val allBasic: BasicTags?
+        get() =
+            if (replacing == null) {
+                basic
+            } else {
+                BasicTags(
+                    basic?.title,
+                    basic?.artist,
+                    replacing.album ?: basic?.album,
+                    replacing.year ?: basic?.year,
+                    replacing.trackNumber ?: basic?.trackNumber,
+                )
+            }
+
     /**
      * The write the automatic mode would hand to `SongExtras.written` for this plan, so that
      * "Accept" does the same bookkeeping.
      */
     fun extrasFound(): ExtrasFound.Write =
         ExtrasFound.Write(
-            basic,
+            allBasic,
             cover,
             coverNotes?.replaced,
             coverNotes?.album.orEmpty(),
@@ -286,14 +306,27 @@ class SuggestionPlans(
          */
         fun plannedOf(list: List<Suggestion>, pictureOf: (Suggestion) -> ByteArray?): PlannedWrite {
             fun of(item: SuggestionItem) = list.firstOrNull { it.item == item }
+            // A difference comes in place of what the file has; a fill goes only into an empty
+            // field.
+            fun fills(item: SuggestionItem) =
+                of(item)?.takeIf { it.kind != SuggestionKind.DIFFERS }?.after
+            fun differs(item: SuggestionItem) =
+                of(item)?.takeIf { it.kind == SuggestionKind.DIFFERS }?.after
             fun text(value: String?) = value?.let { JSONArray(it) }
             fun JSONArray.strings() = List(length()) { if (isNull(it)) null else getString(it) }
             val name = of(SuggestionItem.NAME)?.let { JSONObject(it.after) }
             val names = name?.optJSONArray("names")?.strings()?.let { NewNames(it[0], it[1]) }
             val basicName = name?.optJSONArray("basic")?.strings()
-            val album = of(SuggestionItem.ALBUM)?.after
-            val year = of(SuggestionItem.YEAR)?.after?.toUShort()
-            val track = of(SuggestionItem.TRACK)?.after?.toUInt()
+            val album = fills(SuggestionItem.ALBUM)
+            val year = fills(SuggestionItem.YEAR)?.toUShort()
+            val track = fills(SuggestionItem.TRACK)?.toUInt()
+            val replaceAlbum = differs(SuggestionItem.ALBUM)
+            val replaceYear = differs(SuggestionItem.YEAR)?.toUShort()
+            val replaceTrack = differs(SuggestionItem.TRACK)?.toUInt()
+            val replacing =
+                BasicTags(null, null, replaceAlbum, replaceYear, replaceTrack).takeUnless {
+                    replaceAlbum == null && replaceYear == null && replaceTrack == null
+                }
             val basic =
                 BasicTags(basicName?.get(0), basicName?.get(1), album, year, track).takeUnless {
                     it.title == null &&
@@ -322,6 +355,7 @@ class SuggestionPlans(
                 names = names,
                 genres = text(of(SuggestionItem.GENRE)?.after)?.strings()?.filterNotNull(),
                 moods = text(of(SuggestionItem.MOOD)?.after)?.strings()?.filterNotNull(),
+                replacing = replacing,
             )
         }
     }

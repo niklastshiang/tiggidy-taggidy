@@ -12,6 +12,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.CoverInfo
 import ng.tshia.tiggidytaggidy.core.FileFacts
@@ -19,6 +20,7 @@ import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.Suggestion as Heard
 import ng.tshia.tiggidytaggidy.core.SuggestionKind as HeardKind
 import ng.tshia.tiggidytaggidy.core.readSongDetails
+import ng.tshia.tiggidytaggidy.core.writeBasicTags
 import ng.tshia.tiggidytaggidy.cover.CoverArchive
 import ng.tshia.tiggidytaggidy.cover.FrontResult
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
@@ -311,6 +313,9 @@ class SongSuggestionsWriteTest {
         )
     }
 
+    /** Called every time the card's rows are read; a test makes the reading wait here. */
+    @Volatile private var rowsGate: () -> Unit = {}
+
     private val controller by lazy {
         SongController(
             scope = CoroutineScope(Dispatchers.Unconfined + job),
@@ -325,7 +330,21 @@ class SongSuggestionsWriteTest {
             decode = { _, _ -> ImageBitmap(1, 1) },
             retry = {},
             keep = { choice, _ -> kept += choice },
-            desk = suggestionDesk(suggestions, lazy { accepting }, signal = { signals++ }),
+            desk =
+                suggestionDesk(suggestions, lazy { accepting }, signal = { signals++ }).let { real
+                    ->
+                    SuggestionDesk(
+                        rows = { u, s ->
+                            rowsGate()
+                            real.rows(u, s)
+                        },
+                        keyOf = real.keyOf,
+                        picture = real.picture,
+                        accept = real.accept,
+                        declineAll = real.declineAll,
+                        sync = real.sync,
+                    )
+                },
         )
     }
 
@@ -540,5 +559,84 @@ class SongSuggestionsWriteTest {
         assertEquals(1, newNames.size)
         assertEquals(emptySet<Uri>(), songsWithSuggestions(index.all(), suggestions))
         assertEquals(1, steps.all().size)
+    }
+
+    /** The file has the album "LP", 1990 and track 5 before the owner ticks what differs. */
+    private fun fileWithBasicTags() {
+        ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_WRITE).use {
+            writeBasicTags(it.fd, BasicTags(null, null, "LP", 1990u, 5u))
+        }
+        index.put(rowFromFile())
+    }
+
+    private fun differing(item: SuggestionItem, after: String, before: String) =
+        Suggestion(
+            uri,
+            stamp(),
+            item,
+            SuggestionKind.DIFFERS,
+            before,
+            after,
+            "musicbrainz",
+            false,
+        )
+
+    @Test
+    fun aYearAndATrackThatDifferAreWrittenInPlaceOfTheOnesThereWhenTicked() {
+        fileWithBasicTags()
+        suggestions.put(differing(SuggestionItem.YEAR, "2016", "1990"))
+        suggestions.put(differing(SuggestionItem.TRACK, "3", "5"))
+        val card = open()
+        assertTrue(!card.canAccept)
+        controller.tick(SuggestionItem.YEAR, true)
+        controller.tick(SuggestionItem.TRACK, true)
+        controller.accept(1080)
+        assertTrue(ended() is Accepted.Written)
+        val d = details()
+        assertEquals(2016.toUShort(), d.year)
+        assertEquals(3u, d.trackNumber)
+        // What was not ticked stays as it was.
+        assertEquals("LP", d.tags.album)
+        assertEquals(1, steps.all().size)
+        assertEquals(emptyList<Suggestion>(), suggestions.all(uri))
+    }
+
+    @Test
+    fun anAlbumThatDiffersIsWrittenInPlaceOfTheOneThere() {
+        fileWithBasicTags()
+        suggestions.put(differing(SuggestionItem.ALBUM, "Other LP", "LP"))
+        open()
+        controller.tick(SuggestionItem.ALBUM, true)
+        controller.accept(1080)
+        assertTrue(ended() is Accepted.Written)
+        val d = details()
+        assertEquals("Other LP", d.tags.album)
+        assertEquals(1990.toUShort(), d.year)
+        assertEquals(5u, d.trackNumber)
+    }
+
+    @Test
+    fun theViewShowsTheNewStateOnlyWithTheCardThatGoesWithIt() {
+        seed()
+        open()
+        val reading = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        rowsGate = {
+            reading.countDown()
+            assertTrue("released", release.await(30, java.util.concurrent.TimeUnit.SECONDS))
+        }
+        controller.setTempo(TempoChoice(100).doubled()!!)
+        controller.accept(1080)
+        ended()
+        // The build after the write is at the point of reading the card's rows: the state it made
+        // is not shown yet, so the card of the old file never stands beside the new file's state.
+        assertTrue("reading", reading.await(30, java.util.concurrent.TimeUnit.SECONDS))
+        assertEquals("Old Title", controller.state.value?.heading)
+        release.countDown()
+        read("Clean Title")
+        assertEquals(
+            listOf(SuggestionItem.YEAR),
+            controller.suggestions.value!!.lines.map { it.item },
+        )
     }
 }

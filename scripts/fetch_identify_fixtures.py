@@ -30,6 +30,11 @@ the app never reads; `acoustid_full_get_lucky.json` keeps one answer whole.
 fetches only the answers to the one more search of SPEC-names 7 (identify-15), for the cases in
 SUGGEST, into `suggest_<name>.json` (the first five recordings of each answer) and
 `suggest_cases.json`. A test compares the query written here with the core's.
+
+    python3 scripts/fetch_identify_fixtures.py --differs
+
+fetches only the answers for the cases in DIFFERS (identify-17), free-licensed songs, into
+`mb_search_differs_<name>.json` and `differs_cases.json`.
 """
 
 import json
@@ -76,6 +81,16 @@ SUGGEST = {
 }
 
 SUGGEST_KEPT = 5
+
+# name: title, artist, album tag, duration in ms, what the case is for (SPEC-suggestions 3, identify-17):
+# free-licensed songs (Josh Woodward, CC BY), asked as the app asks, the album tag in the case's words
+DIFFERS = {
+    "gravity": ("Gravity", "Josh Woodward", "Dirty Wings", 235000, "an album with two editions"),
+    "let_it_in": (
+        "Let It In", "Josh Woodward", "Free! Music! Sampler: FreeMixter", 241000,
+        "an album tag that names a sampler the song is on",
+    ),
+}
 
 # name: the MusicBrainz recording whose AcoustID track is looked up, what the case is for
 ACOUSTID = {
@@ -152,6 +167,22 @@ def fetch_suggest() -> int:
         manifest[name] = {"title": title, "artist": artist, "duration_ms": duration, "query": q, "why": why}
         print(name, "done:", why, file=sys.stderr)
     (OUT / "suggest_cases.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
+    return 0
+
+
+def fetch_differs() -> int:
+    manifest = {}
+    for name, (title, artist, album, duration, why) in DIFFERS.items():
+        q = query(title, artist, album, duration)
+        body = mb("recording", {"query": q, "limit": "25", "fmt": "json"})
+        if body is None:
+            raise SystemExit(f"{name}: no answer")
+        write_json(f"mb_search_differs_{name}.json", strip(json.loads(body)))
+        manifest[name] = {
+            "title": title, "artist": artist, "album": album, "duration_ms": duration, "query": q, "why": why,
+        }
+        print(name, "done:", why, file=sys.stderr)
+    (OUT / "differs_cases.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
     return 0
 
 
@@ -252,6 +283,8 @@ def main() -> int:
         return fetch_acoustid()
     if "--suggest" in sys.argv[1:]:
         return fetch_suggest()
+    if "--differs" in sys.argv[1:]:
+        return fetch_differs()
     OUT.mkdir(parents=True, exist_ok=True)
     named = sys.argv[1:]
     manifest = {}

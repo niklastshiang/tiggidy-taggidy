@@ -128,6 +128,24 @@ class IdentityMemory(private val db: QueueDatabase) {
                 }
             }
 
+    /** Every song recognised, with the file it is remembered for (SPEC-suggestions 3). */
+    fun found(): Map<Uri, Pair<FileStamp, Identity>> =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT outcome, identity, misses, last_day, uri, size, date_modified, " +
+                    "generation_modified FROM $TABLE WHERE outcome = ?",
+                arrayOf(FOUND),
+            )
+            .use { rows ->
+                buildMap {
+                    while (rows.moveToNext()) {
+                        val identity = (rows.toRecalled() as? Recalled.Found)?.identity ?: continue
+                        val stamp = FileStamp(rows.getLong(5), rows.getLong(6), rows.getLong(7))
+                        put(Uri.parse(rows.getString(4)), stamp to identity)
+                    }
+                }
+            }
+
     /** Forgets [uri] (Retry): the next run identifies the song anew. */
     fun forget(uri: Uri) {
         db.writableDatabase.delete(TABLE, "uri = ?", arrayOf(uri.toString()))

@@ -543,10 +543,11 @@ class AcceptSuggestions(
                     names,
                     planned.genres,
                     planned.moods,
+                    planned.replacing,
                 ),
                 lrc = planned.lrc,
                 lyrics = planned.lines,
-                basic = planned.basic,
+                basic = planned.allBasic,
                 cover = cover,
                 explicit = explicit,
                 bpm = bpm,
@@ -655,7 +656,7 @@ class AcceptSuggestions(
         }
         // Only what the write carried of the extras; lyrics alone carry none.
         val carried =
-            planned.basic != null ||
+            planned.allBasic != null ||
                 planned.cover != null ||
                 planned.bpm != null ||
                 planned.genres != null ||

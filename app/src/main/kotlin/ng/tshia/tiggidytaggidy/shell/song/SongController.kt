@@ -169,8 +169,12 @@ class SongController(
                 // comes in already in its colours.
                 request.standIn?.let { seekHue(it) }
                 val (state, stamp) = withContext(io) { build() } ?: (null to null)
+                // The card's rows are read before the new state is shown: the card and the state
+                // a screen draws are of the same file, and never the old card beside the new state.
+                val fresh = freshSuggestions(state, stamp)
+                if (fresh != null && stamp != null) card.update { joined(it, stamp, fresh) }
                 built.value = state
-                readSuggestions(state, stamp)
+                ownChanged()
                 if (state != null && stamp != coverOf) {
                     coverOf = stamp
                     val decoded =
@@ -426,33 +430,36 @@ class SongController(
      */
     val suggestions: StateFlow<SuggestionCard?> = card
 
-    /** Reads the song's suggestions for the file [stamp] that [state] was built from. */
-    private suspend fun readSuggestions(state: SongState?, stamp: FileStamp?) {
-        val desk = desk ?: return
+    /**
+     * The lines of the song's suggestions for the file [stamp] that [state] was built from; null
+     * when there is no desk, nothing to read (the card then keeps only its note) or the reading
+     * failed (the card keeps what it shows; the next build reads again).
+     */
+    private suspend fun freshSuggestions(
+        state: SongState?,
+        stamp: FileStamp?,
+    ): List<SuggestionLine>? {
+        val desk = desk ?: return null
         if (state == null || stamp == null) {
             card.update { it?.takeIf { old -> old.note != null }?.copy(lines = emptyList()) }
-            return
+            return null
         }
-        val fresh =
-            try {
-                withContext(io) {
-                    desk.sync(uri)
-                    desk.linesOf(
-                        desk.rows(uri, stamp),
-                        state,
-                        { decode(it, SUGGESTED_COVER_PX) },
-                        pictureSize,
-                    )
-                }
-            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                // The card keeps what it shows; the next build reads again.
-                Log.w(TAG, "the suggestions of $uri cannot be read: $e", e)
-                return
+        return try {
+            withContext(io) {
+                desk.sync(uri)
+                desk.linesOf(
+                    desk.rows(uri, stamp),
+                    state,
+                    { decode(it, SUGGESTED_COVER_PX) },
+                    pictureSize,
+                )
             }
-        card.update { joined(it, stamp, fresh) }
-        ownChanged()
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "the suggestions of $uri cannot be read: $e", e)
+            null
+        }
     }
 
     /** The owner's own changes of this visit changed: the lines they replace say so. */

@@ -49,6 +49,8 @@ fn identity(release: bool) -> Identity {
         via: Via::Text,
         other_groups: Vec::new(),
         cover_releases: Vec::new(),
+        own_album: None,
+        editions: Vec::new(),
     }
 }
 

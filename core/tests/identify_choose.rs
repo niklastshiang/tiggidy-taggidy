@@ -25,7 +25,7 @@ fn case(name: &str) -> (SongClues, String) {
 fn identity(name: &str) -> Identity {
     let (clues, body) = case(name);
     match identify_by_text(&clues, &body).expect("the answer parses") {
-        Choice::Match { identity } => identity,
+        Choice::Match { identity } => *identity,
         other => panic!("{name}: expected a match, got {other:?}"),
     }
 }

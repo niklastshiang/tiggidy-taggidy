@@ -57,6 +57,8 @@ pub struct FoundRelease {
     pub format: Option<String>,
     /// The track's position on its medium, from 1.
     pub position: Option<u32>,
+    /// The song is on a medium after the first: the file may count on from the media before it.
+    pub later_disc: bool,
 }
 
 /// One of `AcoustID`'s results: a fingerprint it knows, how close, and the recordings linked to it.
@@ -191,7 +193,16 @@ fn heard_release(
             .and_then(|track| track.get("position"))
             .and_then(Value::as_u64)
             .and_then(|position| u32::try_from(position).ok()),
+        later_disc: medium.is_some_and(is_later),
     })
+}
+
+/// Whether a medium (disc) is not the first of its release.
+fn is_later(medium: &Value) -> bool {
+    medium
+        .get("position")
+        .and_then(Value::as_u64)
+        .is_some_and(|position| position > 1)
 }
 
 /// `{"year": 2013, "month": 5, "day": 17}` as `MusicBrainz` writes it: `2013-05-17`, `2013-05` or
@@ -289,6 +300,7 @@ fn release(value: &Value, recording_artists: &[String]) -> Option<FoundRelease> 
             .and_then(|m| m.get("track-offset"))
             .and_then(Value::as_u64)
             .and_then(|offset| u32::try_from(offset + 1).ok()),
+        later_disc: medium.is_some_and(is_later),
     })
 }
 

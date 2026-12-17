@@ -8,9 +8,9 @@ use std::path::PathBuf;
 
 use tiggidy_core::tags::ffi::{
     bpm_is_open, check_bar, fillable_items, format_lrc, instrumental_lrc, lyrics_done, parse_lrc,
-    read_cover, read_song_details, read_tags, replace_synced_lyrics, write_basic_tags, write_bpm,
-    write_cover, write_explicit, write_genre, write_mood, write_names, write_plain_lyrics,
-    write_synced_lyrics,
+    read_cover, read_song_details, read_tags, replace_basic_tags, replace_synced_lyrics,
+    write_basic_tags, write_bpm, write_cover, write_explicit, write_genre, write_mood, write_names,
+    write_plain_lyrics, write_synced_lyrics,
 };
 use tiggidy_core::tags::{BarItem, BasicTags, Codec, ItemState, LyricsState, TagsError, TimedLine};
 
@@ -210,6 +210,40 @@ fn write_basic_tags_then_read_song_details_round_trips() {
     assert_eq!(details.tags.album.as_deref(), Some("Album"));
     assert_eq!(details.year, Some(1999));
     assert!(matches!(write_basic_tags(-1, &tags), Err(TagsError::Io(_))));
+}
+
+#[test]
+fn replace_basic_tags_puts_the_values_in_place_of_the_ones_there() {
+    let temp = Temp::new("replace.flac", &support::flac());
+    let rw = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&temp.0)
+        .expect("opens");
+    let tags = BasicTags {
+        album: Some("Album".to_owned()),
+        year: Some(1999),
+        track_number: Some(3),
+        ..BasicTags::default()
+    };
+    write_basic_tags(rw.as_raw_fd(), &tags).expect("fills");
+    let other = BasicTags {
+        album: Some("Other".to_owned()),
+        year: Some(2005),
+        track_number: Some(4),
+        ..BasicTags::default()
+    };
+    // Filling leaves what is there; replacing does not.
+    write_basic_tags(rw.as_raw_fd(), &other).expect("leaves");
+    replace_basic_tags(rw.as_raw_fd(), &other).expect("replaces");
+    let ro = File::open(&temp.0).expect("opens");
+    let details = read_song_details(ro.as_raw_fd()).expect("reads");
+    assert_eq!(details.tags.album.as_deref(), Some("Other"));
+    assert_eq!((details.year, details.track_number), (Some(2005), Some(4)));
+    assert!(matches!(
+        replace_basic_tags(-1, &other),
+        Err(TagsError::Io(_))
+    ));
 }
 
 #[test]

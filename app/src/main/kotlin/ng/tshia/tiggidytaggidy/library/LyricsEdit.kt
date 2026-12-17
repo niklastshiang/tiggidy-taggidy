@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.library
 import android.os.ParcelFileDescriptor
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.core.replaceBasicTags
 import ng.tshia.tiggidytaggidy.core.replaceSyncedLyrics
 import ng.tshia.tiggidytaggidy.core.writeBasicTags
 import ng.tshia.tiggidytaggidy.core.writeBpm
@@ -52,7 +53,8 @@ fun replacedLyricsEdit(lyrics: ReplacedLyrics): (ParcelFileDescriptor) -> Unit =
  * set or removed, the tempo [bpm] in place of the one there and the [names] in place of the song's
  * own (first, so that [basic] finds them there), the [genres] and the [moods] each as one value in
  * place of the song's own (SPEC-genre-mood 7), each through the core; a null part is left as it is.
- * A `TagsException` propagates, as in [syncedLyricsEdit], and the copy goes back over the file.
+ * The [replacing] tags (album, year, track number only) come in place of the song's own. A
+ * `TagsException` propagates, as in [syncedLyricsEdit], and the copy goes back over the file.
  */
 fun songEdit(
     lines: List<TimedLine>?,
@@ -63,10 +65,13 @@ fun songEdit(
     names: NewNames? = null,
     genres: List<String>? = null,
     moods: List<String>? = null,
+    replacing: BasicTags? = null,
 ): (ParcelFileDescriptor) -> Unit = { descriptor ->
     names?.let { writeNames(descriptor.fd, it.title, it.artist) }
     lines?.let { writeSyncedLyrics(descriptor.fd, it) }
     basic?.let { writeBasicTags(descriptor.fd, it) }
+    // The album, year and track number the owner took over a difference (SPEC-suggestions 3).
+    replacing?.let { replaceBasicTags(descriptor.fd, it) }
     cover?.let { writeCover(descriptor.fd, it) }
     explicit?.let { writeExplicit(descriptor.fd, it) }
     bpm?.let { writeBpm(descriptor.fd, it) }

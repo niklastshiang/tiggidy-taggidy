@@ -17,6 +17,7 @@ use lofty::tag::items::Timestamp;
 
 use super::bar::BarItem;
 use super::guard::{self, Goes};
+use super::names::set_comment;
 use super::read::{TagsError, parse_options};
 use super::write::{edit_fields, edit_id3v2, read_id3v2, rewind};
 
@@ -157,11 +158,26 @@ fn has_date(raw: &[u8]) -> Result<bool, TagsError> {
 ///
 /// As `write_synced_lyrics_to`.
 pub fn write_basic_tags_to<F: FileLike>(file: &mut F, tags: &BasicTags) -> Result<(), TagsError> {
+    write_basic(file, tags, false)
+}
+
+/// The fields `replace_basic_tags_to` may replace.
+const REPLACEABLE: [BarItem; 3] = [BarItem::Album, BarItem::Year, BarItem::TrackNumber];
+
+fn write_basic<F: FileLike>(
+    file: &mut F,
+    tags: &BasicTags,
+    replacing: bool,
+) -> Result<(), TagsError> {
     if tags.is_empty() {
         return Ok(());
     }
     let file_type = kind_of(file)?;
-    let empty = file_type.map_or_else(|| Ok(Vec::new()), |kind| empty_fields(file, kind))?;
+    let empty = if replacing {
+        REPLACEABLE.to_vec()
+    } else {
+        file_type.map_or_else(|| Ok(Vec::new()), |kind| empty_fields(file, kind))?
+    };
     rewind(file)?;
     let tags = &tags.only(&empty);
     match file_type {
@@ -195,7 +211,11 @@ pub fn write_basic_tags_to<F: FileLike>(file: &mut F, tags: &BasicTags) -> Resul
             kind,
             Goes::Nothing,
             |comments| {
-                fill_vorbis(comments, tags);
+                if replacing {
+                    replace_vorbis(comments, tags);
+                } else {
+                    fill_vorbis(comments, tags);
+                }
                 Ok(())
             },
             |ilst| {
@@ -206,6 +226,23 @@ pub fn write_basic_tags_to<F: FileLike>(file: &mut F, tags: &BasicTags) -> Resul
         Some(other) => Err(TagsError::Unsupported(format!("{other:?} file"))),
         None => Err(TagsError::Unreadable("unknown file type".to_owned())),
     }
+}
+
+/// Writes the album, year and track number given in place of the file's own, each where it stands
+/// (SPEC-suggestions 8: what the owner accepted of a difference). A track total stays. The title
+/// and the artist are replaced by `write_names_to`, never here. The tags' guard refuses a file
+/// whose field has several values, which one value would replace.
+///
+/// # Errors
+///
+/// As `write_basic_tags_to`; `Unsupported` when a title or an artist is given.
+pub fn replace_basic_tags_to<F: FileLike>(file: &mut F, tags: &BasicTags) -> Result<(), TagsError> {
+    if tags.title.is_some() || tags.artist.is_some() {
+        return Err(TagsError::Unsupported(
+            "the title and the artist are replaced by write_names".to_owned(),
+        ));
+    }
+    write_basic(file, tags, true)
 }
 
 /// Whether a text value is missing or blank.
@@ -286,6 +323,11 @@ fn fill_id3v2(tag: &mut Id3v2Tag, encoding: TextEncoding, tags: &BasicTags) {
         }
     }
     if let Some(year) = tags.year {
+        // The year goes where the file keeps it: a v2.3 tag may hold it as `TYER` (with `TDAT` and
+        // `TIME`), which a new `TDRC` would not replace.
+        for old in ["TDRC", "TYER", "TDAT", "TIME"] {
+            tag.remove(&id(old)).for_each(drop);
+        }
         // A timestamp frame, which lofty writes as `TYER` into a v2.3 tag; a text frame it drops.
         tag.insert(Frame::Timestamp(TimestampFrame::new(
             id("TDRC"),
@@ -314,6 +356,41 @@ fn fill_vorbis(comments: &mut VorbisComments, tags: &BasicTags) {
         if let Some(value) = value {
             comments.insert(key.to_owned(), value);
         }
+    }
+}
+
+/// Puts the fields given in the place of the ones `comments` has, each under the key it has, in
+/// whatever case (the year under both `DATE` and `YEAR` when it has both, else `DATE`); a track total
+/// after a slash stays.
+fn replace_vorbis(comments: &mut VorbisComments, tags: &BasicTags) {
+    let has = |comments: &VorbisComments, key: &str| {
+        comments
+            .items()
+            .any(|(name, _)| name.eq_ignore_ascii_case(key))
+    };
+    if let Some(album) = &tags.album {
+        set_comment(comments, "ALBUM", Some(album));
+    }
+    if let Some(year) = tags.year {
+        let keys: Vec<&str> = ["DATE", "YEAR"]
+            .into_iter()
+            .filter(|key| has(comments, key))
+            .collect();
+        for key in if keys.is_empty() { vec!["DATE"] } else { keys } {
+            set_comment(comments, key, Some(&year.to_string()));
+        }
+    }
+    if let Some(track) = tags.track_number {
+        let total = comments
+            .items()
+            .find(|(name, _)| name.eq_ignore_ascii_case("TRACKNUMBER"))
+            .and_then(|(_, value)| {
+                value
+                    .split_once('/')
+                    .map(|(_, total)| total.trim().to_owned())
+            });
+        let value = total.map_or_else(|| track.to_string(), |total| format!("{track}/{total}"));
+        set_comment(comments, "TRACKNUMBER", Some(&value));
     }
 }
 

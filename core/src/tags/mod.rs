@@ -22,7 +22,7 @@ pub use bar::{
     BarItem, BarResult, ItemCheck, ItemState, check_bar, fillable_items, is_top_category,
     top_categories,
 };
-pub use basic::{BasicTags, empty_basic_fields_of, write_basic_tags_to};
+pub use basic::{BasicTags, empty_basic_fields_of, replace_basic_tags_to, write_basic_tags_to};
 pub use bpm::{bpm_is_open_in, write_bpm_to};
 pub use cover::write_cover_to;
 pub use details::{

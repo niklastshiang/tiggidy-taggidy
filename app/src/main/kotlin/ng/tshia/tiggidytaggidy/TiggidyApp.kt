@@ -13,7 +13,7 @@ import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
-import ng.tshia.tiggidytaggidy.pipeline.nameDiffers
+import ng.tshia.tiggidytaggidy.pipeline.differs
 import ng.tshia.tiggidytaggidy.shell.owner.resumeAcceptAll
 
 /** The application: configures WorkManager and starts the library's background jobs. */
@@ -35,10 +35,12 @@ class TiggidyApp : Application(), Configuration.Provider {
                 Log.w("TiggidyApp", "unfinished writes could not be undone: $e", e)
             }
         }
-        // What release 6 remembered of swapped or misspelt names becomes suggestions (no request).
+        // What release 6 remembered of swapped or misspelt names, and what is remembered of an
+        // album, a year or a track number that differs, becomes suggestions (no request). Only the
+        // end of a run of the job announces suggestions (app-shell-77), so this never does.
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                nameDiffers(this@TiggidyApp, QueueDatabase.shared(this@TiggidyApp)).syncAll {
+                differs(this@TiggidyApp, QueueDatabase.shared(this@TiggidyApp)).syncAll {
                     RunSignal.emit()
                 }
             } catch (e: CancellationException) {

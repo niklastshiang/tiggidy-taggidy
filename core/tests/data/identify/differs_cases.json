@@ -1,0 +1,18 @@
+{
+ "gravity": {
+  "title": "Gravity",
+  "artist": "Josh Woodward",
+  "album": "Dirty Wings",
+  "duration_ms": 235000,
+  "query": "+recording:\"Gravity\" +artist:\"Josh Woodward\" +dur:[232000 TO 238000] release:\"Dirty Wings\"",
+  "why": "an album with two editions"
+ },
+ "let_it_in": {
+  "title": "Let It In",
+  "artist": "Josh Woodward",
+  "album": "Free! Music! Sampler: FreeMixter",
+  "duration_ms": 241000,
+  "query": "+recording:\"Let It In\" +artist:\"Josh Woodward\" +dur:[238000 TO 244000] release:\"Free! Music! Sampler: FreeMixter\"",
+  "why": "an album tag that names a sampler the song is on"
+ }
+}
