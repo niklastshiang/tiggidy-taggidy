@@ -24,7 +24,7 @@ background on the owner's phone, so no notification tap is needed (ADR 0007).
 ```kotlin
 /** `pipeline` implements it; the background job hands it one queued song at a time. */
 fun interface SongSink {
-    suspend fun process(song: Song): SinkResult   // DONE, SKIPPED, NOT_READY or IO_ERROR
+    suspend fun process(song: Song): SinkResult   // DONE, SKIPPED, NOT_READY, IO_ERROR or WAITS
 }
 
 interface Library {
@@ -46,7 +46,9 @@ skipped songs go back into the queue at the start of the next run, so a file sti
 is not retried at once (not at the start of a follow-up run, which continues the same work: review
 before release 1, 2026-12-03; until then a library with more skipped songs than one run's budget
 handles would queue them all again in every follow-up, never reach the songs behind them and never
-stop); `NOT_READY` leaves it queued and ends the hand-over, or skips it once a song of the run was
+stop); `WAITS` (2026-12-18, SPEC-write-grants 3) sets a song aside as waiting for the app's write grant: it is
+not looked up, not counted as skipped, failed or not ready, and does not end the run; the app takes the
+grants while a window is visible and puts such songs back in the queue; `NOT_READY` leaves it queued and ends the hand-over, or skips it once a song of the run was
 finished (SPEC-pipeline, "A service that does not answer", last bullet; review of release 3, finding 2);
 since 2026-12-16 a service that does not answer is not a reason for it, except for want of any network:
 such a song is `SKIPPED`, or `DONE` after a write, and asked for what is missing in a later run. The run
@@ -155,14 +157,19 @@ finding 1).
 
 ### Writing
 
-- **Tags:** one `MediaStore.createWriteRequest` per batch, its `PendingIntent` sent with background
-  activity starts allowed (as in the spike), then each song is opened `"rw"` through its URI, tried
-  once a second for up to 10 seconds while the grant arrives, and edited in place. Before editing,
+- **Tags** (2026-12-18, SPEC-write-grants, ADR 0012, as built in the first slice): `GrantTaker.take`
+  sends `MediaStore.createWriteRequest` for the songs of the batch that have no write grant, in
+  batches of 250, and only while a window of the app is visible; the system lets the request's activity
+  start only then. Each song is then opened `"rw"` through its URI, once; a song without a grant at that
+  moment is `REFUSED` before any copy or row exists, and waits (`WAITING_FOR_GRANT`, sink result
+  `WAITS`; neither skipped nor failed, and it ends no run). The song is edited in place. *Before
+  2026-12-18:* one request per batch, its `PendingIntent` sent with background activity starts
+  allowed (as in the spike), each song tried once a second for up to 10 seconds while the grant arrives. Before editing,
   the song's stamp is compared with the one from reading; if it differs or the song is gone, the
   song is skipped. *2026-12-18:* the start with background activity starts allowed held on GrapheneOS build
   2026111801 as measured in the spike; it does not hold on GrapheneOS build 2026121001: there the system blocks
   the request's activity while the app is not visible and every write is refused. Stock Android was not measured
-  (ADR 0007, "Found on 2026-12-18").
+  (ADR 0007, "Found on 2026-12-18"). Correction of fact (2026-12-18): the Pixel 9 took an update that morning and restarted at 08:34 phone time (boot reason `reboot,ota`, read on the phone at 10:13). The block was first seen at 08:10 on GrapheneOS 2026121001; the visible write at 08:40 and every measurement of `spikes/write-grants` ran on 2026121601. So the block holds on both builds, and the way out is measured on the newer one.
 - **A copy before every write, a check after it** (owner, 2026-12-03; review before release 1:
   the edit changes the file in place, for Ogg and MP4 by emptying it and writing it back, so a
   full disk or a killed process in that moment left a fragment):

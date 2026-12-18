@@ -2,10 +2,13 @@
 
 **Short answer: a request from the background is blocked; a batch grant taken while a window is visible lets jobs write unattended (measured up to 19 minutes, screen off and locked).**
 
-Run on 2026-12-18 on the owner's Pixel 9 Pro XL, Android 17, GrapheneOS build 2026121601 (as the phone reported it that
-morning; ADR 0007 names 2026121001, not re-read), with the throwaway app in this folder (`ng.tshia.tiggidytaggidy.spike.grants`).
+Run on 2026-12-18 on the owner's Pixel 9 Pro XL, Android 17, GrapheneOS build 2026121601, with the throwaway app in this folder (`ng.tshia.tiggidytaggidy.spike.grants`).
 Permissions of the spike: `READ_MEDIA_AUDIO`, `ACCESS_MEDIA_LOCATION`, `POST_NOTIFICATIONS` (`pm grant`), `MANAGE_MEDIA`
-(`appops set ... MANAGE_MEDIA allow`). Test files: 300 silent WAV files `Music/TiggidySpikeGrants/g000.wav` to `g299.wav`
+(`appops set ... MANAGE_MEDIA allow`).
+
+Correction of fact (2026-12-18): the Pixel 9 took an update that morning and restarted at 08:34 phone time (boot reason `reboot,ota`, read on the phone at 10:13). The block was first seen at 08:10 on GrapheneOS 2026121001; the visible write at 08:40 and every measurement of `spikes/write-grants` ran on 2026121601. So the block holds on both builds, and the way out is measured on the newer one.
+
+Test files: 300 silent WAV files `Music/TiggidySpikeGrants/g000.wav` to `g299.wav`
 (8 KB each, made by a script), pushed with `adb push`, indexed with one `MEDIA_SCANNER_SCAN_FILE` broadcast per file. That
 leaves `IS_PENDING=1` on all but the first; the per-file scan clears it. `content query` showed
 `owner_package_name=com.android.shell`, `is_pending=0` for all 300: the files are foreign to the spike. No file of the

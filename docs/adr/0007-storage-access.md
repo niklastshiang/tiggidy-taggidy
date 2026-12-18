@@ -1,6 +1,6 @@
 # ADR 0007: Storage access through the media index
 
-- Status: accepted; questioned on 2026-12-18, the background write does not hold on GrapheneOS 2026121001 (see "Found on 2026-12-18" at the end), open again
+- Status: accepted; its claim that the write request can be sent from the background is superseded by ADR 0012 (2026-12-18, owner); see "Found on 2026-12-18" at the end
 - Date: 2026-11-28
 - Decided by: owner
 
@@ -101,6 +101,8 @@ All read on 2026-11-28.
 - GrapheneOS features and FAQ: <https://grapheneos.org/features>, <https://grapheneos.org/faq>
 
 ## Found on 2026-12-18 (Pixel 9 Pro XL, GrapheneOS build 2026121001, Android 17, release 6)
+
+Correction of fact (2026-12-18): the Pixel 9 took an update that morning and restarted at 08:34 phone time (boot reason `reboot,ota`, read on the phone at 10:13). The block was first seen at 08:10 on GrapheneOS 2026121001; the visible write at 08:40 and every measurement of `spikes/write-grants` ran on 2026121601. So the block holds on both builds, and the way out is measured on the newer one.
 
 The decision above stands as written; what it rests on does not hold on this phone. The first version of this
 section (commit b8993e2) wrongly said "stock Android": GrapheneOS keeps the stock fingerprint

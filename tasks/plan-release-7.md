@@ -14,6 +14,8 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
 
 ## Found on 2026-12-18: no background writes on GrapheneOS 2026121001 (blocks the release)
 
+Correction of fact (2026-12-18): the Pixel 9 took an update that morning and restarted at 08:34 phone time (boot reason `reboot,ota`, read on the phone at 10:13). The block was first seen at 08:10 on GrapheneOS 2026121001; the visible write at 08:40 and every measurement of `spikes/write-grants` ran on 2026121601. So the block holds on both builds, and the way out is measured on the newer one.
+
 Found on the owner's Pixel 9 Pro XL (GrapheneOS build 2026121001, Android 17; the fingerprint is the stock one, so it was first
 taken for stock Android) with release 6 installed; ADR 0007,
 "Found on 2026-12-18", has the evidence (*seen*, *code*, *web*, *inference* are marked there). Release 6, which is out, has
@@ -60,7 +62,7 @@ this fault on that build: the owner's library does not advance there. Whether st
     - A request without a visible window stays blocked, expedited work included.
     - Not measured: beyond 19 minutes, a reboot, another program changing the file, real songs.
     - The owner on 2026-12-18, to the proposal (grants taken silently whenever the app is visible; the app says so and notifies when songs wait for it; no alignment without a grant; a refused song does not end the run): "prima, machen wir so". Spec and ADR are being drafted (SPEC-write-grants.md, ADR 0012).
-- **Ways that need the owner's decision** (ADR 0007 is open again; nothing is built before he decides):
+- **Ways that were put to the owner** (decided the same day: the grants taken while the app is visible, ADR 0012, a variant of 1 that needs no tap; the three ways stay as the record of what was weighed):
   1. **One write request for many songs from the foreground, started by a tap on a notification "n songs ready"**
      (the fallback that ADR 0007 itself named and dropped after the spike). Up to 2000 URIs per request (*web*,
      `developer.android.com/reference/android/provider/MediaStore`, 2026-12-18); with `MANAGE_MEDIA` no dialog follows
@@ -76,9 +78,9 @@ this fault on that build: the owner's library does not advance there. Whether st
   - [ ] Read on the Pixel 6 which build it runs, which mode its media provider logs (`Background activity launch blocked`,
         `callerStartMode`), and whether a background write still works there.
   - [ ] Say plainly, in the list and in a notification, that the system blocks writing in the background while the
-        permission is there (not the text for a missing permission).
-  - [ ] Do not align a song whose write would be refused: a probe before the alignment.
-  - [ ] Do not keep the run's bookkeeping in a way that advances one song per run (set-aside, `NOT_READY_IN_A_ROW`).
+        permission is there (not the text for a missing permission): app-shell-91 and 92 of SPEC-write-grants.
+  - [ ] Do not align a song whose write would be refused: a probe before the alignment (pipeline-32, SPEC-write-grants; the job already asks before it looks a song up: pipeline-31).
+  - [ ] Do not keep the run's bookkeeping in a way that advances one song per run (set-aside, `NOT_READY_IN_A_ROW`): a song without a grant now waits and ends no run (pipeline-31, built 2026-12-18, not seen on the phone).
   - [ ] Try the emulator, to answer "does stock Android do the same": only an Android 37.0 image is installed (the Pixel 9
         reports 37.2); a 37.2 image if `sdkmanager` offers one. A 37.0 result says little about the newer builds.
   - [ ] README: say on which systems and builds background writing was checked (GrapheneOS 2026111801: yes; GrapheneOS 2026121001: no;
