@@ -51,7 +51,26 @@ class FakeFileProvider : ContentProvider() {
     var selection: String? = null
     var selectionArgs: List<String>? = null
 
+    /** The ids of the audio rows the store holds; an id query answers with the ones asked for. */
+    var idRows: List<Long>? = null
+    val queries = mutableListOf<Pair<String?, List<String>>>()
+    val queryBundles = mutableListOf<Bundle?>()
+    var queryThrows: RuntimeException? = null
+
+    /** The Nth query of the test throws (1 is the first). */
+    var queryThrowsAt: Int? = null
+
     override fun onCreate() = true
+
+    override fun query(
+        uri: Uri,
+        projection: Array<String>?,
+        queryArgs: Bundle?,
+        cancellationSignal: android.os.CancellationSignal?,
+    ): Cursor? {
+        queryBundles += queryArgs
+        return super.query(uri, projection, queryArgs, cancellationSignal)
+    }
 
     override fun query(
         uri: Uri,
@@ -64,9 +83,18 @@ class FakeFileProvider : ContentProvider() {
         queryUri = uri
         this.selection = selection
         this.selectionArgs = selectionArgs?.toList()
+        queries += selection to selectionArgs?.toList().orEmpty()
+        queryThrows?.let { throw it }
+        if (queryThrowsAt == queries.size) throw IllegalStateException("the provider died")
         if (noCursor) return null
         val cursor = MatrixCursor(projection!!)
-        row?.let { cursor.addRow(it) }
+        val held = idRows
+        if (held != null && projection.toList() == listOf(MediaStore.MediaColumns._ID)) {
+            val asked = selectionArgs?.toSet().orEmpty()
+            held.filter { it.toString() in asked }.forEach { cursor.addRow(arrayOf<Any?>(it)) }
+        } else {
+            row?.let { cursor.addRow(it) }
+        }
         return cursor
     }
 
@@ -159,6 +187,93 @@ class MediaStoreFilesTest {
     fun openWriteReturnsNullWhenAccessIsRefused() {
         provider.refuseOpen = true
         assertNull(files.openWrite(uri))
+    }
+
+    private fun media(id: Int, volume: String = "external_primary") =
+        Uri.parse("content://media/$volume/audio/media/$id")
+
+    @Test
+    fun presentAsksOneQueryPerChunkOfFiveHundredIdsAndAnswersWithTheRowsThatAreThere() {
+        provider.idRows = (1L..1200L step 2).toList()
+        val all = (1..1200).map { media(it) }
+        val answer = files.present(all)!!
+        assertEquals(all.filterIndexed { i, _ -> i % 2 == 0 }.toSet(), answer)
+        assertEquals(3, provider.queries.size)
+        assertTrue(
+            provider.queries.all { (selection, args) ->
+                args.size <= 500 && selection!!.contains("IN (")
+            },
+        )
+        // The grant request of a trashed song would be refused: it is not asked for.
+        assertTrue(
+            provider.queryBundles.all { !it!!.containsKey(MediaStore.QUERY_ARG_MATCH_TRASHED) },
+        )
+        // A song that was being written has a pending row: it is there.
+        assertTrue(
+            provider.queryBundles.all {
+                it!!.getInt(MediaStore.QUERY_ARG_MATCH_PENDING) == MediaStore.MATCH_INCLUDE
+            },
+        )
+    }
+
+    @Test
+    fun presentAsksTheCollectionOfEachVolumeForItsOwnIds() {
+        provider.idRows = listOf(1L)
+        files.present(listOf(media(1), media(2, "1234-abcd")))
+        assertEquals(2, provider.queries.size)
+    }
+
+    @Test
+    fun presentOfNothingAsksNothing() {
+        assertEquals(emptySet<Uri>(), files.present(emptyList()))
+        assertTrue(provider.queries.isEmpty())
+    }
+
+    @Test
+    fun presentCannotTellWithoutACursorOrWhenTheQueryThrows() {
+        provider.idRows = listOf(1L)
+        provider.noCursor = true
+        assertNull(files.present(listOf(media(1))))
+        provider.noCursor = false
+        provider.queryThrows = SecurityException("no")
+        assertNull(files.present(listOf(media(1))))
+        provider.queryThrows = IllegalArgumentException("Unknown URL")
+        assertNull(files.present(listOf(media(1))))
+    }
+
+    @Test
+    fun aChunkThatFailsMakesTheWholeAnswerUnknownNotAShortList() {
+        provider.idRows = (1L..600L).toList()
+        provider.queryThrowsAt = 2
+        assertNull(files.present((1..600).map { media(it) }))
+    }
+
+    @Test
+    fun aUriThatIsNoMediaRowIsNeverClaimedGone() {
+        provider.idRows = emptyList()
+        val odd = Uri.parse("content://media/external_primary/audio/media/abc")
+        assertEquals(setOf(odd), files.present(listOf(odd)))
+    }
+
+    @Test
+    fun hasWriteGrantCountsAFailingCheckForOneUriAsNoGrantForItAndAsksTheOthers() {
+        val second = Uri.parse("content://media/external/audio/media/6")
+        val third = Uri.parse("content://media/external/audio/media/7")
+        val asking =
+            object : android.content.ContextWrapper(context) {
+                override fun checkUriPermission(uri: Uri, pid: Int, uid: Int, flags: Int): Int =
+                    when (uri) {
+                        uri5 -> throw SecurityException("gone")
+                        second -> throw IllegalArgumentException("Invalid Uri")
+                        else -> android.content.pm.PackageManager.PERMISSION_GRANTED
+                    }
+
+                private val uri5 = Uri.parse("content://media/external/audio/media/5")
+            }
+        assertEquals(
+            setOf(third),
+            MediaStoreFiles(asking).hasWriteGrant(listOf(uri, second, third)),
+        )
     }
 
     @Test

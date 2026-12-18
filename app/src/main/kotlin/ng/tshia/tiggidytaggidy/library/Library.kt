@@ -237,6 +237,12 @@ interface MediaFiles {
     fun hasWriteGrant(uris: List<Uri>): Set<Uri>
 
     /**
+     * The URIs among [uris] whose row the media store still holds (a pending row counts), or null
+     * when it cannot tell (no cursor, an error): then nothing may be taken for gone.
+     */
+    fun present(uris: List<Uri>): Set<Uri>? = null
+
+    /**
      * Opens [uri] `"rw"`, or returns null while write access is refused. Throws
      * [FileNotFoundException] when the file is gone (or cannot be opened for another reason).
      */
@@ -641,13 +647,30 @@ class MediaStoreFiles(private val context: Context) : MediaFiles {
     override fun hasWriteGrant(uris: List<Uri>): Set<Uri> {
         val pid = Process.myPid()
         val uid = Process.myUid()
-        return uris
-            .filter {
-                context.checkUriPermission(it, pid, uid, Intent.FLAG_GRANT_WRITE_URI_PERMISSION) ==
-                    PackageManager.PERMISSION_GRANTED
-            }
-            .toSet()
+        var failed = 0
+        val granted =
+            uris
+                .filter {
+                    try {
+                        context.checkUriPermission(
+                            it,
+                            pid,
+                            uid,
+                            Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                        ) == PackageManager.PERMISSION_GRANTED
+                    } catch (e: RuntimeException) {
+                        // A question about a song that is gone is no reason to fail the others.
+                        failed++
+                        false
+                    }
+                }
+                .toSet()
+        if (failed > 0)
+            Log.w("TiggidyLibrary", "the check of the write grant failed for $failed songs")
+        return granted
     }
+
+    override fun present(uris: List<Uri>): Set<Uri>? = presentUris(resolver, uris)
 
     override fun requestWriteAccess(uris: List<Uri>) {
         val request = MediaStore.createWriteRequest(resolver, uris)

@@ -33,6 +33,9 @@ class WaitingForTheAppTest {
     private val lines = listOf(TimedLine(1_000u, "one"))
     private var mode = WriteMode.AUTOMATIC
     private var granted = emptySet<Uri>()
+
+    /** What the media store still holds; null: it cannot tell. */
+    private var held: Set<Uri>? = null
     private val count =
         SongsWaitingForTheApp(
             queue,
@@ -40,6 +43,7 @@ class WaitingForTheAppTest {
             rows,
             { uris -> uris.filter { it in granted }.toSet() },
             { mode },
+            present = { uris -> held?.let { h -> uris.filter { it in h }.toSet() } },
         )
 
     @After
@@ -59,6 +63,20 @@ class WaitingForTheAppTest {
         )
 
     private fun queued(vararg ids: Int) = queue.enqueue("external_primary", ids.map(::song), 1)
+
+    @Test
+    fun aSongTheMediaStoreNoLongerHoldsWaitsForNothingWhateverItsRowsSay() {
+        queued(1, 2, 3, 4)
+        queue.markWaiting(song(1))
+        queue.markWaiting(song(2))
+        memory.remember(song(3).uri, stamp, Memory.Waiting("text"))
+        rows.begin(song(4).uri, "copy", stamp)
+        held = setOf(song(2).uri)
+        assertEquals(1, count.count())
+        // When the media store cannot tell, nothing is taken away from the count.
+        held = null
+        assertEquals(4, count.count())
+    }
 
     @Test
     fun nothingWaitingCountsNothing() {

@@ -19,7 +19,8 @@ import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
  *    grant now, in every mode: the repair needs the grant even in the manual mode.
  *
  * The grant is asked of the system each time ([hasGrant], never a request), so a song that has its
- * grant by now is not counted (the pass will return it to the queue).
+ * grant by now is not counted (the pass will return it to the queue). A song the media store no
+ * longer holds ([present]) is not counted in any kind.
  */
 class SongsWaitingForTheApp(
     private val queue: SongQueue,
@@ -27,6 +28,8 @@ class SongsWaitingForTheApp(
     private val rows: SafetyRows,
     private val hasGrant: (List<Uri>) -> Set<Uri>,
     private val mode: () -> WriteMode,
+    /** The URIs the media store still holds; null: it cannot tell, nothing is left out. */
+    private val present: (List<Uri>) -> Set<Uri>? = { null },
 ) {
     /** How many songs wait for the app. */
     fun count(): Int {
@@ -42,6 +45,9 @@ class SongsWaitingForTheApp(
         if (maybe.isNotEmpty()) {
             waiting += maybe - hasGrant(maybe.toList())
         }
-        return waiting.size
+        if (waiting.isEmpty()) return 0
+        // A song the media store no longer holds waits for nothing, whatever its rows say.
+        val held = present(waiting.toList()) ?: return waiting.size
+        return waiting.count { it in held }
     }
 }

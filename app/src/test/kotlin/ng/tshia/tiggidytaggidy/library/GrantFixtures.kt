@@ -5,7 +5,10 @@ import android.os.ParcelFileDescriptor
 
 /**
  * A media store for the tests of write grants: a request gives its URIs the grant after
- * [grantAfterLooks] looks at them (null: never), or only the first [only] of them.
+ * [grantAfterLooks] looks at them (null: never), or only the first [only] of them. It behaves as
+ * the media provider of Android 17 did on the Pixel 6 (SPEC-write-grants, "Found on the phone on
+ * 2026-12-18"): a request whose list holds one URI of a file that is [gone] throws
+ * `IllegalArgumentException("Invalid Uri: ...")` for the **whole** list, and nothing is granted.
  */
 internal class GrantStore : MediaFiles {
     val granted = mutableSetOf<Uri>()
@@ -17,6 +20,16 @@ internal class GrantStore : MediaFiles {
     private var pending: Pair<List<Uri>, Int>? = null
     var failOn: ((List<Uri>) -> Throwable?) = { null }
     var onRequest: (List<Uri>) -> Unit = {}
+
+    /** Called at the start of every request, also of one that then throws. */
+    var onAttempt: (List<Uri>) -> Unit = {}
+
+    /** The URIs of files the media store no longer holds. */
+    val gone = mutableSetOf<Uri>()
+
+    /** The media store cannot say what it holds: [present] answers null. */
+    var cannotTell = false
+    val presentCalls = mutableListOf<List<Uri>>()
 
     /** Of a request, only the first [only] URIs are granted; null: all. */
     var only: Int? = null
@@ -32,8 +45,22 @@ internal class GrantStore : MediaFiles {
         return uris.filter { it in granted }.toSet()
     }
 
+    override fun present(uris: List<Uri>): Set<Uri>? {
+        presentCalls += uris
+        return if (cannotTell) null else uris.filterNot { it in gone }.toSet()
+    }
+
     override fun requestWriteAccess(uris: List<Uri>) {
         requests += uris
+        onAttempt(uris)
+        uris
+            .firstOrNull { it in gone }
+            ?.let {
+                throw IllegalArgumentException(
+                    "Invalid Uri: $it",
+                    java.io.FileNotFoundException("No item at $it"),
+                )
+            }
         failOn(uris)?.let { throw it }
         onRequest(uris)
         val after = grantAfterLooks ?: return

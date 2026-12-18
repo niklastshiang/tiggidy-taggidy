@@ -11,6 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.shadows.ShadowLog
 
 /**
  * The taker of write grants (SPEC-write-grants 1): what it sends, when, in which batches, how long
@@ -126,12 +127,114 @@ class GrantTakerTest {
         }
 
     @Test
-    fun aRequestThatThrowsEndsItsBatchOnlyAndTheNextOneIsSent() = runBlocking {
+    fun aRequestThatThrowsForOneSongNeverEndsTheOthersOfItsBatchOrTheNextBatch() = runBlocking {
         val all = uris(251)
-        store.failOn = { if (it.size == 250) IllegalArgumentException("gone") else null }
-        assertEquals(all.drop(250).toSet(), taker.take(all))
+        store.failOn = { if (all[7] in it) IllegalArgumentException("gone") else null }
+        assertEquals((all - all[7]).toSet(), taker.take(all))
+        assertEquals(all.take(250), store.requests.first())
+        assertEquals(all.drop(250), store.requests.last())
+    }
+
+    @Test
+    fun aGoneSongAmongManyIsLeftOutBeforeTheRequestAndTheOthersGetTheirGrant() = runBlocking {
+        // The Pixel 6: 133 rows, one of them for a file that is gone, one request, no grant at all.
+        val all = uris(133)
+        store.gone += all[40]
+        val expected = all - all[40]
+        assertEquals(expected.toSet(), taker.take(all))
+        assertEquals(listOf(expected), store.requests)
+    }
+
+    @Test
+    fun theMediaStoreIsAskedOnceForTheMissingSongsAndNotForTheOnesThatHaveTheirGrant() =
+        runBlocking {
+            val all = uris(10)
+            store.granted += all.take(4)
+            taker.take(all)
+            assertEquals(listOf(all.drop(4)), store.presentCalls)
+        }
+
+    @Test
+    fun whenTheMediaStoreCannotTellAThrowingRequestIsCutInHalvesDownToTheOneGoneSong() =
+        runBlocking {
+            val all = uris(250)
+            store.cannotTell = true
+            store.gone += all[100]
+            val expected = all - all[100]
+            assertEquals(expected.toSet(), taker.take(all))
+            // The whole batch, then halves: one bad song among 250 costs at most 16 more requests.
+            assertEquals(all, store.requests.first())
+            assertTrue(store.requests.size in 2..17)
+            assertEquals(1, store.requests.last { all[100] in it }.size)
+            // Every other song was requested once in a request that worked.
+            val worked = store.requests.filter { all[100] !in it }.flatten()
+            assertEquals(expected.toSet(), worked.toSet())
+            assertEquals(expected.size, worked.size)
+        }
+
+    @Test
+    fun manyGoneSongsStayWithinTheBudgetOfExtraRequestsAndNeverEndInAnError() = runBlocking {
+        val all = uris(250)
+        store.cannotTell = true
+        store.gone += all.filterIndexed { i, _ -> i % 6 == 0 }
+        val result = taker.take(all)
+        assertTrue("sent ${store.requests.size}", store.requests.size in 2..17)
+        assertTrue(result.none { it in store.gone })
+    }
+
+    @Test
+    fun aBatchOfOnlyGoneSongsSendsNothingWhenTheMediaStoreTellsAndStaysBoundedWhenItDoesNot() =
+        runBlocking {
+            val all = uris(250)
+            store.gone += all
+            assertEquals(emptySet<Uri>(), taker.take(all))
+            assertEquals(emptyList<List<Uri>>(), store.requests)
+            store.cannotTell = true
+            assertEquals(emptySet<Uri>(), taker.take(all))
+            assertTrue(store.requests.size in 1..17)
+        }
+
+    @Test
+    fun anExceptionOfAnyKindCutsTheBatchInHalvesNotOnlyTheOneForAGoneFile() = runBlocking {
+        val all = uris(8)
+        store.cannotTell = true
+        store.failOn = { if (all[5] in it) SecurityException("no") else null }
+        assertEquals((all - all[5]).toSet(), taker.take(all))
+    }
+
+    @Test
+    fun theWindowIsCheckedBeforeEveryHalf() = runBlocking {
+        val all = uris(250)
+        store.cannotTell = true
+        store.gone += all[100]
+        store.onAttempt = { if (store.requests.size == 1) visible = false }
+        assertEquals(emptySet<Uri>(), taker.take(all))
+        assertEquals(1, store.requests.size)
+    }
+
+    @Test
+    fun aCancelledTakerSendsNoMoreHalves() = runBlocking {
+        val all = uris(250)
+        store.cannotTell = true
+        store.gone += all[100]
+        lateinit var job: kotlinx.coroutines.Job
+        store.onAttempt = { if (store.requests.size == 2) job.cancel() }
+        job = launch { taker.take(all) }
+        job.join()
+        assertTrue(job.isCancelled)
         assertEquals(2, store.requests.size)
-        assertEquals(emptyList<Long>(), waits)
+    }
+
+    @Test
+    fun theLogHoldsCountsAndNoUri() = runBlocking {
+        ShadowLog.clear()
+        val all = uris(10)
+        store.cannotTell = true
+        store.gone += all[3]
+        taker.take(all)
+        val logged = ShadowLog.getLogsForTag("TiggidyLibrary").map { it.msg }
+        assertTrue(logged.isNotEmpty())
+        assertTrue(logged.joinToString("; "), logged.none { "content:" in it || "/media/" in it })
     }
 
     @Test
