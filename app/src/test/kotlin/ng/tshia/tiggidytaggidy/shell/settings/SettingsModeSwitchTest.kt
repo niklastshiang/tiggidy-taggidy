@@ -4,11 +4,12 @@ import android.content.Context
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.library.CheckIntervalStore
@@ -46,7 +47,22 @@ class SettingsModeSwitchTest {
     private val flaky = FlakyPrefs(prefs)
     private val job = SupervisorJob()
     private val executor = Executors.newSingleThreadExecutor()
-    private val pool = executor.asCoroutineDispatcher()
+    // Counts what was handed to the pool and has not finished: a task that a running task hands on
+    // (every withContext(io) after the first) is counted before the first one ends.
+    private val pending = AtomicInteger()
+    private val pool =
+        object : CoroutineDispatcher() {
+            override fun dispatch(context: CoroutineContext, block: Runnable) {
+                pending.incrementAndGet()
+                executor.execute {
+                    try {
+                        block.run()
+                    } finally {
+                        pending.decrementAndGet()
+                    }
+                }
+            }
+        }
 
     private var asks = 0
     private var plan = planOf(0, 0)
@@ -71,7 +87,6 @@ class SettingsModeSwitchTest {
     @After
     fun end() {
         runBlocking { job.cancelAndJoin() }
-        pool.close()
         executor.shutdown()
         assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS))
     }
@@ -141,9 +156,13 @@ class SettingsModeSwitchTest {
             fixes = FixTracker({ emptyList() }, {}),
         )
 
-    /** Everything that was handed to [pool] before this call has run. */
+    /** Everything that was handed to [pool], and everything that handed on, has run. */
     private fun drain() {
-        executor.submit {}.get(10, TimeUnit.SECONDS)
+        val end = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
+        while (pending.get() != 0) {
+            assertTrue("the pool did not go idle", System.nanoTime() < end)
+            Thread.sleep(1)
+        }
     }
 
     @Test
