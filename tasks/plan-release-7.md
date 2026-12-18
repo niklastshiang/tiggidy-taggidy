@@ -12,18 +12,24 @@ First the five small faults of release 6. Then the store and the one gate in fro
 itself, with the test that no byte changes: the manual mode's promise stands or falls there, so it is proven before any
 screen exists. Then accepting, then the screens, then what *differs*, then the news window.
 
-## Found on 2026-12-18: no background writes on stock Android 17 (blocks the release)
+## Found on 2026-12-18: no background writes on GrapheneOS 2026121001 (blocks the release)
 
-Found on the owner's Pixel 9 Pro XL (stock Android 17, build CP4A.261205.008.B2) with release 6 installed; ADR 0007,
+Found on the owner's Pixel 9 Pro XL (GrapheneOS build 2026121001, Android 17; the fingerprint is the stock one, so it was first
+taken for stock Android) with release 6 installed; ADR 0007,
 "Found on 2026-12-18", has the evidence (*seen*, *code*, *web*, *inference* are marked there). Release 6, which is out, has
-this fault on stock Android: the owner's library does not advance there.
+this fault on that build: the owner's library does not advance there. Whether stock Android does the same is not measured.
 
 - **Cause** (*seen*; the last point is *inference*): the media provider's write request needs a start of its activity;
   the system allows it only while the app is visible (9 of 9 starts visible: written; 6 of 6 in the background: blocked).
   The media provider no longer lends its own right to start (`callerStartMode ...ALLOW_IF_SENDER_CAN_START`), the
   app's own opt-in (`ALLOW_ALWAYS`) gives nothing the app does not have, and a foreground service is no exception.
-  `MANAGE_MEDIA` and the read permissions are fine (the dialog was skipped). The spike proved the background write on
-  GrapheneOS only (build 2026111801); why it held there is not known.
+  `MANAGE_MEDIA` and the read permissions are fine (*seen* at 08:10:25: the dialog was skipped; the other eight visible starts are inferred from the writes that followed). The spike proved the background write on
+  the same phone with GrapheneOS build 2026111801 only; why it held there and not on 2026121001 is not known. The spike and this finding are on the same phone (the Pixel 9 Pro XL), so a difference between models is ruled out
+  (*inference*). On the Pixel 6, "Accept all" over four songs with the app swiped away wrote with no dialog on
+  2026-12-16 (*seen*, library-30 to -32), by the same sending code (*code*: `AcceptAllWorker`, expedited work, through a
+  `MediaLibrary`); that speaks against the app's sending mode as the cause, as far as it is alike to a job run (the
+  process state at the request was not read, nor the Pixel 6's build). The Pixel 6 is in doubt today: its build was not
+  read, and its job ran twice on 2026-12-18 without a log line of the app.
 - **What the owner sees: nothing.** *Code:* a refused write ends as `REFUSED` (`library/Library.kt:394`), `NOT_READY`
   (`pipeline/Pipeline.kt:463`); `library/LibraryRun.kt:179-184` sets the song aside and ends the run, because no song of
   the run was finished first (`systemWorks`, line 136; a song with nothing found or without lyrics is `SKIPPED`), so a
@@ -47,14 +53,16 @@ this fault on stock Android: the owner's library does not advance there.
   3. **`MANAGE_EXTERNAL_STORAGE`**, option A of ADR 0007, which the owner turned down on Day 1: direct file access, no
      request, no start.
 - **Wanted whatever the decision** (no task numbers yet):
+  - [ ] Read on the Pixel 6 which build it runs, which mode its media provider logs (`Background activity launch blocked`,
+        `callerStartMode`), and whether a background write still works there.
   - [ ] Say plainly, in the list and in a notification, that the system blocks writing in the background while the
         permission is there (not the text for a missing permission).
   - [ ] Do not align a song whose write would be refused: a probe before the alignment.
   - [ ] Do not keep the run's bookkeeping in a way that advances one song per run (set-aside, `NOT_READY_IN_A_ROW`).
-  - [ ] Read on the Pixel 6 which mode its media provider logs (`Background activity launch blocked`, `callerStartMode`).
-  - [ ] Try the emulator: only an Android 37.0 image is installed (the phone is 37.2); a 37.2 image if `sdkmanager`
-        offers one. A 37.0 result says little about the phone's build.
-  - [ ] README: say on which systems background writing was checked (GrapheneOS build 2026111801: yes; stock 37.2: no).
+  - [ ] Try the emulator, to answer "does stock Android do the same": only an Android 37.0 image is installed (the Pixel 9
+        reports 37.2); a 37.2 image if `sdkmanager` offers one. A 37.0 result says little about the newer builds.
+  - [ ] README: say on which systems and builds background writing was checked (GrapheneOS 2026111801: yes; GrapheneOS 2026121001: no;
+        stock Android: not measured).
 
 ## Architecture Decisions
 
