@@ -178,7 +178,12 @@ writing.
     write's check reads back what the player will most likely show. (5) The `APEv2` tag is read after the
     other two and never written; one that disagrees stays as it is. (6) The genre byte and the comment of
     `ID3v1` are not touched: the genre (a number of the old list) cannot hold a subgenre, and the reader
-    reads the `ID3v2` genre first. Tests: `core/tests/tags_id3v1.rs`, `ReplaceTagsWriteTest` (the write,
+    reads the `ID3v2` genre first. (7) The tag is what the last 128 bytes say, as for the reader (`lofty`):
+    bytes at the end of a file that start with `TAG` are taken for the tag, and a file whose audio ends so by
+    chance would have 125 of its last bytes patched; the write's check (audio facts: codec, rate, channels,
+    duration) does not compare audio bytes and would not see it. Seen over 64 real MP3s: no such file; the
+    chance is about 1 in 16 million per file (reviewed 2026-12-18, as built; owner not asked). The index's
+    read version went to 4, because the year read for a file with both tags changed. Tests: `core/tests/tags_id3v1.rs`, `ReplaceTagsWriteTest` (the write,
     its check and the undo with an `ID3v1` tag). **Question for the owner:** an `ID3v1` field that cannot
     hold the new value stays old (a player that reads only `ID3v1` then shows the old value); would you
     rather have it emptied?

@@ -34,7 +34,8 @@ import ng.tshia.tiggidytaggidy.library.WriteResult
  * or in [SongIndexer] changes what reading the same file gives; the next scan or job run then reads
  * every song once more. Rows written before the version existed count as version 1.
  */
-const val INDEX_READ_VERSION = 3
+// 4 (2026-12-18): the year of an MP3 with an ID3v1 tag is the ID3v2 one (SPEC-tags).
+const val INDEX_READ_VERSION = 4
 
 /** What [SongIndexer.update] did for one song. */
 enum class IndexResult {
