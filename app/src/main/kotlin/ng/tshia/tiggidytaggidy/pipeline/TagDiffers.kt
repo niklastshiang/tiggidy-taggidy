@@ -4,6 +4,11 @@ import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.differing
+import ng.tshia.tiggidytaggidy.core.differingGenres
+import ng.tshia.tiggidytaggidy.genremood.Field
+import ng.tshia.tiggidytaggidy.genremood.FieldState
+import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
+import ng.tshia.tiggidytaggidy.genremood.GenreSource
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.Declined
@@ -12,6 +17,7 @@ import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+import org.json.JSONArray
 
 /**
  * The album, year and track number MusicBrainz knows otherwise than the file (SPEC-suggestions 3),
@@ -26,6 +32,8 @@ class TagDiffers(
     private val identities: IdentityMemory,
     private val suggestions: Suggestions,
     private val declined: Declined,
+    /** What `genre-mood` remembers (the genre MusicBrainz gave); null: the genre is not judged. */
+    private val genres: GenreMoodMemory?,
     private val indexed: (Uri) -> IndexedSong?,
     private val all: () -> List<IndexedSong>,
 ) {
@@ -46,21 +54,34 @@ class TagDiffers(
      */
     private fun sync(row: IndexedSong, recalled: Recalled): Boolean =
         when (recalled) {
-            is Recalled.Found -> sync(row, recalled.identity)
-            Recalled.New -> false
+            is Recalled.Found -> sync(row, recalled.identity, true)
+            // Not even the identity is known: only the genre, which rests on its own memory.
+            Recalled.New -> sync(row, null, false)
             is Recalled.NotFound,
-            is Recalled.Unsure -> sync(row, null as Identity?)
+            is Recalled.Unsure -> sync(row, null, true)
         }
 
-    /** [sync] for [row] with the identity remembered for it ([identity], null: none). */
-    private fun sync(row: IndexedSong, identity: Identity?): Boolean {
+    /**
+     * [sync] for [row] with the identity remembered for it ([identity], null: none). The album,
+     * year and track number are judged only with [judgeTags] (the identity is known, or known to be
+     * none); the genre only when the genre memory says something for this stamp.
+     */
+    private fun sync(row: IndexedSong, identity: Identity?, judgeTags: Boolean = true): Boolean {
         val uri = row.uri
         val stamp = row.stamp
-        val wanted = wanted(row, identity)
+        val genre = genres?.recall(uri, stamp)?.genre
+        val judged =
+            (if (judgeTags) TAG_ITEMS else emptyList()) +
+                listOfNotNull(
+                    SuggestionItem.GENRE.takeIf {
+                        genre != null && genre.state != FieldState.NotYet
+                    },
+                )
+        val wanted = wanted(row, identity, genre)
         val current = suggestions.of(uri, stamp).filter { it.item in ITEMS }.associateBy { it.item }
         var changed = false
         val put = mutableListOf<Pair<Suggestion, ByteArray?>>()
-        for (item in ITEMS) {
+        for (item in judged) {
             val now = current[item]
             val own = now?.takeIf { it.kind == SuggestionKind.DIFFERS }
             val after = wanted[item]
@@ -107,6 +128,7 @@ class TagDiffers(
     fun syncAll(changed: () -> Unit = {}): Int {
         val remembered = identities.found()
         val songs = all()
+        val withGenre = genres?.foundFromMusicBrainz().orEmpty()
         val withRows =
             suggestions
                 .waitingInTheIndex()
@@ -118,7 +140,8 @@ class TagDiffers(
             val identity = remembered[song.uri]?.takeIf { it.first == song.stamp }?.second
             when {
                 identity != null -> sync(song, identity)
-                song.uri in withRows -> sync(song, identities.recall(song.uri, song.stamp))
+                song.uri in withRows || withGenre[song.uri] == song.stamp ->
+                    sync(song, identities.recall(song.uri, song.stamp))
                 else -> false
             }
         }
@@ -133,18 +156,35 @@ class TagDiffers(
     private fun wanted(
         row: IndexedSong,
         identity: Identity?,
+        genre: Field?,
     ): Map<SuggestionItem, String> {
-        if (identity == null || row.file.codec == Codec.OTHER) return emptyMap()
-        val differing = differing(row.album, row.year, row.trackNumber, identity)
+        if (row.file.codec == Codec.OTHER) return emptyMap()
         return buildMap {
-            differing.album?.let { put(SuggestionItem.ALBUM, it) }
-            differing.year?.let { put(SuggestionItem.YEAR, it.toString()) }
-            differing.trackNumber?.let { put(SuggestionItem.TRACK, it.toString()) }
+            if (identity != null) {
+                val differing = differing(row.album, row.year, row.trackNumber, identity)
+                differing.album?.let { put(SuggestionItem.ALBUM, it) }
+                differing.year?.let { put(SuggestionItem.YEAR, it.toString()) }
+                differing.trackNumber?.let { put(SuggestionItem.TRACK, it.toString()) }
+            }
+            genreDiffers(row, genre)?.let { put(SuggestionItem.GENRE, it) }
         }
     }
 
+    /**
+     * The genres of MusicBrainz as the rows keep them (a JSON list, as a fill's), when they are
+     * found and kept for the file, are not a model's guess, and differ from the file's precise
+     * genre. What the app wrote itself (written) never differs.
+     */
+    private fun genreDiffers(row: IndexedSong, genre: Field?): String? {
+        if (genre == null || genre.state != FieldState.Found) return null
+        if (genre.source != GenreSource.MUSICBRAINZ) return null
+        val names = differingGenres(row.genre, genre.values)
+        return names.takeIf { it.isNotEmpty() }?.let { JSONArray(it).toString() }
+    }
+
     private companion object {
-        val ITEMS = listOf(SuggestionItem.ALBUM, SuggestionItem.YEAR, SuggestionItem.TRACK)
+        val TAG_ITEMS = listOf(SuggestionItem.ALBUM, SuggestionItem.YEAR, SuggestionItem.TRACK)
+        val ITEMS = TAG_ITEMS + SuggestionItem.GENRE
         const val SOURCE = "musicbrainz"
     }
 }

@@ -25,8 +25,12 @@ import ng.tshia.tiggidytaggidy.core.SuggestionKind as HeardKind
 import ng.tshia.tiggidytaggidy.core.Via
 import ng.tshia.tiggidytaggidy.core.readSongDetails
 import ng.tshia.tiggidytaggidy.core.writeBasicTags
+import ng.tshia.tiggidytaggidy.core.writeGenre
 import ng.tshia.tiggidytaggidy.cover.CoverArchive
 import ng.tshia.tiggidytaggidy.cover.FrontResult
+import ng.tshia.tiggidytaggidy.genremood.Field
+import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
+import ng.tshia.tiggidytaggidy.genremood.GenreSource
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.ActiveWrites
@@ -188,7 +192,9 @@ class SongSuggestionsWriteTest {
     private val differs by lazy {
         Differs(
             NameDiffers(identities, suggestions, declined, index::get) { index.all() },
-            TagDiffers(identities, suggestions, declined, index::get) { index.all() },
+            TagDiffers(identities, suggestions, declined, GenreMoodMemory(db), index::get) {
+                index.all()
+            },
         )
     }
     private val steps = UndoSteps(db)
@@ -682,6 +688,37 @@ class SongSuggestionsWriteTest {
         assertEquals("Other LP", d.tags.album)
         assertEquals(1990.toUShort(), d.year)
         assertEquals(5u, d.trackNumber)
+    }
+
+    /**
+     * The genre MusicBrainz gave (kept beside the file's own precise one) is written in place of
+     * the file's when ticked, and the judging after the write does not bring it back (CLAUDE.md,
+     * "Triggers"): the memory still holds it, and the file says it now.
+     */
+    @Test
+    fun aGenreThatDiffersIsWrittenInPlaceOfTheOneThereWhenTickedAndDoesNotComeBack() {
+        ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_WRITE).use {
+            writeGenre(it.fd, listOf("Shoegaze"))
+        }
+        index.put(rowFromFile())
+        GenreMoodMemory(db)
+            .remember(
+                uri,
+                stamp(),
+                genre = Field.found(listOf("Dream Pop"), GenreSource.MUSICBRAINZ),
+            )
+        assertTrue(differs.sync(uri))
+        assertEquals(listOf(SuggestionItem.GENRE), suggestions.all(uri).map { it.item })
+        val card = open()
+        assertTrue(!card.canAccept)
+        controller.tick(SuggestionItem.GENRE, true)
+        controller.accept(1080)
+        assertTrue(ended() is Accepted.Written)
+        assertEquals("Dream Pop", details().genre)
+        waitFor({ controller.suggestions }) { it != null && it.lines.isEmpty() }
+        assertEquals(false, differs.sync(uri))
+        assertEquals(emptyList<Suggestion>(), suggestions.all(uri))
+        assertEquals(1, steps.all().size)
     }
 
     @Test

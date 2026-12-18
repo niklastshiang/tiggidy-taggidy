@@ -40,7 +40,7 @@ class DiffersTest {
         val declined = Declined(db)
         Differs(
             NameDiffers(identities, suggestions, declined, index::get) { index.all() },
-            TagDiffers(identities, suggestions, declined, index::get) { index.all() },
+            TagDiffers(identities, suggestions, declined, null, index::get) { index.all() },
         )
     }
 

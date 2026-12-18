@@ -1,6 +1,7 @@
 //! Tags of a song: what it already has and the synchronised lyrics V1 writes.
 
 mod bar;
+pub(crate) use bar::genre_values;
 mod basic;
 mod bpm;
 mod cover;

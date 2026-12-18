@@ -188,7 +188,8 @@ fun nameDiffers(context: Context, database: QueueDatabase): NameDiffers {
 }
 
 /**
- * The album, year and track number to suggest, from what identify remembers (SPEC-suggestions 3).
+ * The album, year, track number and genre to suggest, from what identify and genre-mood remember
+ * (SPEC-suggestions 3).
  */
 fun tagDiffers(context: Context, database: QueueDatabase): TagDiffers {
     val index = SongIndex(database)
@@ -196,6 +197,7 @@ fun tagDiffers(context: Context, database: QueueDatabase): TagDiffers {
         IdentityMemory(database),
         suggestionStore(context, database),
         Declined(database),
+        GenreMoodMemory(database),
         index::get,
         index::all,
     )

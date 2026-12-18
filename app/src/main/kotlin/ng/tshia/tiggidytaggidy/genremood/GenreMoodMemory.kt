@@ -132,6 +132,28 @@ class GenreMoodMemory(private val db: QueueDatabase) {
         )
     }
 
+    /**
+     * Every song whose genre MusicBrainz gave and the file does not hold yet, with the file it is
+     * remembered for (SPEC-suggestions 3, genre-mood-11).
+     */
+    fun foundFromMusicBrainz(): Map<Uri, FileStamp> =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT uri, size, date_modified, generation_modified FROM $TABLE " +
+                    "WHERE genre_outcome = ? AND genre_source = ?",
+                arrayOf(FieldState.Found.column, GenreSource.MUSICBRAINZ.column),
+            )
+            .use { rows ->
+                buildMap {
+                    while (rows.moveToNext()) {
+                        put(
+                            Uri.parse(rows.getString(0)),
+                            FileStamp(rows.getLong(1), rows.getLong(2), rows.getLong(3)),
+                        )
+                    }
+                }
+            }
+
     /** Forgets [uri] (Retry). */
     fun forget(uri: Uri) {
         db.writableDatabase.delete(TABLE, "uri = ?", arrayOf(uri.toString()))

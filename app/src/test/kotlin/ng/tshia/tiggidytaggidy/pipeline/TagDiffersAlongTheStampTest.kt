@@ -62,7 +62,7 @@ class TagDiffersAlongTheStampTest {
     private val index = SongIndex(db)
 
     private val differs by lazy {
-        TagDiffers(identities, suggestions, declined, index::get) { index.all() }
+        TagDiffers(identities, suggestions, declined, null, index::get) { index.all() }
     }
 
     @After fun tearDown() = db.close()

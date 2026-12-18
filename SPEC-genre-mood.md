@@ -68,7 +68,9 @@ genre-mood-7).
    existing ones, and existing ones only while "Also work on existing songs" is on.
 2. **When the genre is written:** the field is empty, or every value in it is a top category (SPEC-tags-bar). The new
    genres then take the place of the whole value: "Electronic" does not stay beside "Hardstyle". One precise value
-   among them, and the field is left as it is, whatever the app would say.
+   among them, and the field is left as it is, whatever the app would say, except that a MusicBrainz genre that is kept for the
+   file and agrees with none of its values is offered as a suggestion that differs (SPEC-suggestions 3, genre-mood-11); it is
+   never written by itself.
 3. **MusicBrainz first**, for a song `identify` has recognised: the genres of the recording, and when none of them
    is precise, those of its chosen release's group. Two lookups at most (`inc=genres`; one answer does not hold both,
    tried on 2026-12-08), through `identify`'s pacer and by its rules for a 503. By votes, the most first, at most three.

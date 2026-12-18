@@ -23,6 +23,18 @@ check after it, the undo step; the scope; the charger and battery rules.
    release, another genre at MusicBrainz, and the names of SPEC-names 6. Only when the recognition is sure. Mere spelling is
    none, as `identify` compares. Year and track number only when the album is the same, else a compilation's year would be
    offered for the original's. A genre or mood a model heard never differs from one that is there: it is a guess.
+   **The genre (genre-mood-11, 2026-12-18):** the genres MusicBrainz gave for the song, as `genre-mood` remembers them for the
+   file's stamp (found, source MusicBrainz), differ from the file's when the file has a precise genre (a value that is no top
+   category) and none of its values is one of MusicBrainz's, as `genre_mood::names::key` compares them (case, spacing,
+   punctuation, "&", "n" and "and" are none). One agreeing value among several is no difference. The suggestion is the whole
+   list, which replaces the whole value when ticked (SPEC-genre-mood 2); its source is MusicBrainz, it is never ticked and
+   never written by itself. A file with no genre or only top categories gets a fill or a mend, not this. **No request of its
+   own:** the genre lookup is made only for a file that misses a precise genre, so this rule judges an answer that was kept
+   (today none is kept beside a precise genre, for an outside change drops the memory with the stamp; "Look for suggestions",
+   rule 17, is the first that will keep one). As built; owner not asked: (a) a genre the app wrote itself (state written) and a
+   genre a model heard (source heard) never differ; (b) a MusicBrainz genre that is narrower or wider than the file's (Techno
+   against Hard Techno) differs, for the app has no tree of genres; (c) the whole value is replaced, the file's other genres
+   included; (d) no extra lookup is made for a file that has a precise genre.
 
 ### The two modes
 

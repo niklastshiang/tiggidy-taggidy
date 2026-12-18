@@ -2110,6 +2110,27 @@ class AcceptAllTest {
     }
 
     @Test
+    fun aGenreThatDiffersStaysWaitingAndIsNeverWrittenWhateverItsTick() {
+        val f = Fleet(2)
+        f.differs(0, SuggestionItem.GENRE, ticked = true)
+        f.steps().nextRun()
+        assertEquals(SweepResult(2, 0), f.sweep())
+        assertEquals(setOf(SuggestionItem.GENRE), f.waiting(0))
+        assertFalse(SuggestionItem.GENRE in f.held(0))
+        assertTrue(f.held(0).containsAll(all - SuggestionItem.GENRE))
+        // A song with nothing but the genre that differs is not touched at all.
+        val g = Fleet(1)
+        for (item in all - SuggestionItem.GENRE) {
+            g.suggestions.remove(g.uri(0), g.stampOf(0), item)
+        }
+        g.differs(0, SuggestionItem.GENRE)
+        assertEquals(AcceptAllNumbers(toWrite = 0, onlyDiffers = 1), g.plan().numbers)
+        g.steps().nextRun()
+        assertEquals(SweepResult(0, 0), g.sweep())
+        assertArrayEquals(g.before.getValue(g.uri(0)), g.bytes(0))
+    }
+
+    @Test
     fun aNoStaysAndItsItemIsNotWritten() {
         val f = Fleet(2)
         val row = f.suggestions.of(f.uri(0), f.stampOf(0)).first { it.item == SuggestionItem.BPM }

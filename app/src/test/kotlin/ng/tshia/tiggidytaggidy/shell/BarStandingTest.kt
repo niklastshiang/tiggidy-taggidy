@@ -52,7 +52,14 @@ class BarStandingTest {
     @After fun tearDown() = db.close()
 
     private val bar =
-        listOf(BarItem.TITLE, BarItem.ARTIST, BarItem.ALBUM, BarItem.COVER, BarItem.BPM)
+        listOf(
+            BarItem.TITLE,
+            BarItem.ARTIST,
+            BarItem.ALBUM,
+            BarItem.COVER,
+            BarItem.SUBGENRE,
+            BarItem.BPM,
+        )
 
     /** A song of the index and its view: the items in [missing] are missing in the file. */
     private fun song(id: Int, missing: Set<BarItem> = emptySet()): Pair<IndexedSong, BarView> {
@@ -136,6 +143,16 @@ class BarStandingTest {
         assertEquals(Standing.MET, stateOf(1, item = BarItem.ALBUM))
         val (row, view) = song(1)
         assertTrue(standings.of(row, view).done)
+    }
+
+    @Test
+    fun aGenreThatDiffersIsNeverMissing() {
+        suggest(1, SuggestionItem.GENRE, SuggestionKind.DIFFERS, after = """["Dream Pop"]""")
+        assertEquals(Standing.MET, stateOf(1, item = BarItem.SUBGENRE))
+        val (row, view) = song(1)
+        val s = standings.of(row, view)
+        assertTrue(s.done)
+        assertEquals(emptyList<BarItem>(), s.waiting)
     }
 
     @Test

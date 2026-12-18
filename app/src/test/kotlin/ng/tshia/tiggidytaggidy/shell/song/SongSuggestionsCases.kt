@@ -446,6 +446,25 @@ abstract class SongSuggestionsCases : SongSuggestionsBase() {
     }
 
     @Test
+    fun aGenreThatDiffersShowsItsNamesAsWordsNotAsAList() {
+        waiting +=
+            suggestion(
+                SuggestionItem.GENRE,
+                SuggestionKind.DIFFERS,
+                """["Dream Pop","Noise Pop"]""",
+                "musicbrainz",
+            )
+        show()
+        compose.onNodeWithText(words.differs).assertExists()
+        inTheLines("Dream Pop; Noise Pop")
+        compose
+            .onAllNodesWithText("[", substring = true, useUnmergedTree = true)
+            .assertCountEquals(0)
+        line(words.genre).assertIsOff()
+        accept.assertIsNotEnabled()
+    }
+
+    @Test
     fun whatIsRememberedIsBroughtUpToDateBeforeTheRowsAreRead() {
         waiting += name("Nachtschicht")
         show()

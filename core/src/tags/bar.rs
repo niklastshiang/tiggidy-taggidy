@@ -192,6 +192,14 @@ pub(crate) fn cover_ok(width: Option<u32>, height: Option<u32>, min_px: u32) -> 
 /// Whether one of the genre's values is more than a top category. Values are split at `\0` and
 /// `;`, then at `/` and `,`, except inside the top categories that contain those characters.
 fn has_subgenre(genre: &str) -> bool {
+    genre_values(genre)
+        .iter()
+        .any(|part| !TOP_CATEGORIES.contains(&part.as_str()))
+}
+
+/// The values of a genre field, each in lower case with its spacing collapsed: split at `\0` and
+/// `;`, then at `/` and `,`, except inside the top categories that contain those characters.
+pub(crate) fn genre_values(genre: &str) -> Vec<String> {
     genre
         .split(['\0', ';'])
         .flat_map(|value| {
@@ -204,7 +212,7 @@ fn has_subgenre(genre: &str) -> bool {
                 .filter(|part| !part.is_empty())
                 .collect::<Vec<_>>()
         })
-        .any(|part| !TOP_CATEGORIES.contains(&part.as_str()))
+        .collect()
 }
 
 /// Lower case, inner whitespace collapsed to one space, trimmed.
