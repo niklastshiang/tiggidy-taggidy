@@ -733,6 +733,9 @@ class AlignmentLoopTest {
         assertEquals(LoopEnd.EMPTY, run())
         assertEquals(2, aligned.size)
         assertEquals(1, memory.aligned().size)
+        // Kept lines are work for the service (it writes them) only while the app may write.
+        assertEquals(0, memory.toAlign(canWrite = { false }))
+        assertEquals(1, memory.toAlign(canWrite = { true }))
         // With the grant it is only written: the lines go out as they were aligned.
         grantTo(1, 2)
         assertEquals(LoopEnd.EMPTY, run())
@@ -821,6 +824,36 @@ class AlignmentLoopTest {
         assertEquals(LoopEnd.EMPTY, run())
         assertEquals(1, aligned.size)
         assertEquals(kept.lines, files.batches.single().lyrics)
+        assertEquals(Memory.New, recall(1))
+        assertEquals(emptyList<AlignedSong>(), memory.aligned())
+    }
+
+    @Test
+    fun linesKeptForAnOlderFileLeaveTheRowOfTheNewerFileAlone() {
+        waiting(1)
+        val newer = FileStamp(11, 21, 31)
+        // The file changed and the job found new text for it: its row is the newer one now.
+        memory.remember(song(1).uri, newer, Memory.Waiting("new text"))
+        assertEquals(false, memory.keepAligned(song(1).uri, STAMP, lines))
+        assertEquals(Memory.Waiting("new text"), memory.recall(song(1).uri, newer))
+        assertEquals(emptyList<AlignedSong>(), memory.aligned())
+    }
+
+    @Test
+    fun aReplacementWhoseWriteIsRefusedForWantOfAGrantIsKeptAndWrittenLater() {
+        alignedEarlier(5_000u)
+        checking(1)
+        files.outcome = WriteResult.REFUSED
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(1, aligned.size)
+        assertEquals(emptyList<CheckSong>(), memory.checks())
+        val kept = memory.aligned().single()
+        assertEquals(song(1), kept.song)
+        files.outcome = WriteResult.WRITTEN
+        assertEquals(LoopEnd.EMPTY, run())
+        // Written without aligning again.
+        assertEquals(1, aligned.size)
+        assertEquals(kept.lines, files.batches.last().lyrics)
         assertEquals(Memory.New, recall(1))
         assertEquals(emptyList<AlignedSong>(), memory.aligned())
     }
