@@ -7,6 +7,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
 import ng.tshia.tiggidytaggidy.MainActivity
+import ng.tshia.tiggidytaggidy.SharedDatabaseRule
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.QueueState
 import ng.tshia.tiggidytaggidy.library.Song
@@ -36,6 +37,8 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w412dp-h2400dp-xhdpi")
 class NoRealGrantPassInUiTestsTest {
+    @get:Rule val sharedDatabase = SharedDatabaseRule()
+
     private val compose = createEmptyComposeRule()
 
     @get:Rule val rules: RuleChain = RuleChain.outerRule(NoticeWorkRule()).around(compose)

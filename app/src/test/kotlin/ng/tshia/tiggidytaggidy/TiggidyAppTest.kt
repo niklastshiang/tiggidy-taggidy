@@ -11,6 +11,7 @@ import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -20,6 +21,8 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(application = TiggidyApp::class)
 class TiggidyAppTest {
+    @get:Rule val sharedDatabase = SharedDatabaseRule()
+
     private val app = RuntimeEnvironment.getApplication() as TiggidyApp
 
     @Test

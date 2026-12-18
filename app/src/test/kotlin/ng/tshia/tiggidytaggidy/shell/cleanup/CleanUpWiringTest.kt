@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.SharedDatabaseRule
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
@@ -27,6 +28,8 @@ import org.robolectric.RuntimeEnvironment
 /** The clean-up on the real index and memory. */
 @RunWith(RobolectricTestRunner::class)
 class CleanUpWiringTest {
+    @get:Rule val sharedDatabase = SharedDatabaseRule()
+
     @get:Rule val compose = createComposeRule()
 
     private val app: Application = RuntimeEnvironment.getApplication()

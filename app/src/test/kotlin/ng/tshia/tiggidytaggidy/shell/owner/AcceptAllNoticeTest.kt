@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.content.Context
 import java.io.File
 import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.SharedDatabaseRule
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
@@ -21,6 +22,7 @@ import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -34,6 +36,8 @@ import org.robolectric.Shadows.shadowOf
  */
 @RunWith(RobolectricTestRunner::class)
 class AcceptAllNoticeTest {
+    @get:Rule val sharedDatabase = SharedDatabaseRule()
+
     private val context: Application = RuntimeEnvironment.getApplication()
     private val manager =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

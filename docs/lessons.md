@@ -408,3 +408,9 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   JVM.
 - **Became a rule:** not yet (the rule "Background work in tests" is the nearest; a sentence is proposed to
   the owner).
+- **A third leak of the same shape (2026-12-18):** `GenreServiceWiringTest` failed once in a full run: classes
+  that write rows through `QueueDatabase.shared` (a static that keeps the first application) left their song
+  rows (`SongWiringTest`, `AcceptAllNoticeTest`, `AppOpenTest`, `SuggestionTapTest`, `ListWiringTest`), and
+  the next class read them. Found by a temporary suite that ran each candidate before it in one JVM (five orders
+  failed every time); mended by `SharedDatabaseRule` (empties every table before and after) in every class that
+  names the shared database, with `SharedDatabaseUsersUseItsRuleTest` as the wall.

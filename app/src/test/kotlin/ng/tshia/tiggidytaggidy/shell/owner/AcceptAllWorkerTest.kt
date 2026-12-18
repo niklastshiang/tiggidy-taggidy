@@ -12,6 +12,7 @@ import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
 import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.SharedDatabaseRule
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.UndoSteps
@@ -34,6 +35,8 @@ import org.robolectric.RuntimeEnvironment
  */
 @RunWith(RobolectricTestRunner::class)
 class AcceptAllWorkerTest {
+    @get:Rule val sharedDatabase = SharedDatabaseRule()
+
     @get:Rule val folder = TemporaryFolder()
 
     private val context: Context = RuntimeEnvironment.getApplication()

@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.index
 
 import android.content.Context
 import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.SharedDatabaseRule
 import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
@@ -9,6 +10,7 @@ import ng.tshia.tiggidytaggidy.quality.Examined
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -16,6 +18,8 @@ import org.robolectric.RuntimeEnvironment
 
 @RunWith(RobolectricTestRunner::class)
 class IndexWiringTest {
+    @get:Rule val sharedDatabase = SharedDatabaseRule()
+
     private val context: Context = RuntimeEnvironment.getApplication()
 
     @Test

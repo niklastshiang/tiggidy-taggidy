@@ -2,11 +2,13 @@ package ng.tshia.tiggidytaggidy.library
 
 import android.net.Uri
 import java.io.File
+import ng.tshia.tiggidytaggidy.SharedDatabaseRule
 import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.cover.CoversFound
 import ng.tshia.tiggidytaggidy.cover.Kept
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -19,6 +21,8 @@ import org.robolectric.RuntimeEnvironment
  */
 @RunWith(RobolectricTestRunner::class)
 class UndoCoversFoundTest {
+    @get:Rule val sharedDatabase = SharedDatabaseRule()
+
     private val context = RuntimeEnvironment.getApplication()
     private val db = QueueDatabase.shared(context)
     private val found = CoversFound(db, File(context.filesDir, "covers/found"))

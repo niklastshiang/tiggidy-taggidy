@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.BatteryManager
 import android.os.PowerManager
 import java.io.File
+import ng.tshia.tiggidytaggidy.SharedDatabaseRule
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.genremood.Field
 import ng.tshia.tiggidytaggidy.genremood.FieldState
@@ -27,6 +28,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -36,6 +38,8 @@ import org.robolectric.Shadows.shadowOf
 /** The service's genre work with the real wiring (pipeline-24): which songs, when it starts. */
 @RunWith(RobolectricTestRunner::class)
 class GenreServiceWiringTest {
+    @get:Rule val sharedDatabase = SharedDatabaseRule()
+
     private val context: Application = RuntimeEnvironment.getApplication()
     private val db = QueueDatabase.shared(context)
     private val row = TestRows.bare(1)

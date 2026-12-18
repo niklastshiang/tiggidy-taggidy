@@ -16,6 +16,7 @@ import androidx.compose.ui.test.printToString
 import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
 import ng.tshia.tiggidytaggidy.MainActivity
+import ng.tshia.tiggidytaggidy.SharedDatabaseRule
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
@@ -53,6 +54,8 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w412dp-h2400dp-xhdpi")
 open class SuggestionTapTest {
+    @get:Rule val sharedDatabase = SharedDatabaseRule()
+
     private val compose = createEmptyComposeRule()
 
     @get:Rule val rules: RuleChain = RuleChain.outerRule(NoticeWorkRule()).around(compose)
