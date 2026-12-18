@@ -52,6 +52,8 @@ class GrantPass(
     private val repairing: () -> List<Uri> = { emptyList() },
     /** The repair at start; asks the system for each grant, sends nothing. */
     private val repair: suspend () -> Unit = {},
+    /** Called when a pass ends: the notification of waiting songs is made true (it only goes). */
+    private val done: () -> Unit = {},
     private val startRun: () -> Unit,
 ) {
     /** Runs one pass; says how many waiting songs went back into the queue. */
@@ -77,6 +79,7 @@ class GrantPass(
         }
         val back = queue.returnWaiting(queue.waitingUris().filter { it in granted })
         if (back > 0) startRun()
+        done()
         back
     }
 
@@ -156,6 +159,7 @@ fun grantPass(context: Context): GrantPass {
         startRun = { LibraryScheduler(WorkManager.getInstance(app)).enqueueWhenCharging() },
         repairing = { SafetyRows(QueueDatabase.shared(app)).writing().map { it.uri } },
         repair = { restoreInterruptedWrites(app) },
+        done = { grantNoticeRefresh(app) },
     )
 }
 

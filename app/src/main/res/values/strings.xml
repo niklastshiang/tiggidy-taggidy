@@ -18,6 +18,12 @@
     <string name="channel_alignment">Alignment</string>
     <!-- The notification "n songs have suggestions" (SPEC-suggestions 16; drawing release7/notification.html); its title is list_sugg_title -->
     <string name="channel_suggestions">Suggestions</string>
+    <string name="channel_grants">Waiting for you</string>
+    <plurals name="notification_grants_title">
+        <item quantity="one">%1$d song waits for you to open the app</item>
+        <item quantity="other">%1$d songs wait for you to open the app</item>
+    </plurals>
+    <string name="notification_grants_text">Android lets the app write to your songs only while it is open.</string>
     <string name="notification_suggestions_text">Look through them and accept what you want. Nothing has been written into your files.</string>
     <string name="notification_progress_title">Working on songs</string>
     <plurals name="notification_progress_text">

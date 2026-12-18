@@ -17,6 +17,12 @@
     <string name="channel_notices">Hinweise</string>
     <string name="channel_alignment">Synchronisierung</string>
     <string name="channel_suggestions">Vorschläge</string>
+    <string name="channel_grants">Wartet auf dich</string>
+    <plurals name="notification_grants_title">
+        <item quantity="one">%1$d Song wartet darauf, dass du die App öffnest</item>
+        <item quantity="other">%1$d Songs warten darauf, dass du die App öffnest</item>
+    </plurals>
+    <string name="notification_grants_text">Android erlaubt der App nur bei geöffneter App, in deine Songs zu schreiben.</string>
     <string name="notification_suggestions_text">Sieh sie durch und übernimm, was du willst. In deine Dateien wurde nichts geschrieben.</string>
     <string name="notification_progress_title">Songs werden bearbeitet</string>
     <plurals name="notification_progress_text">

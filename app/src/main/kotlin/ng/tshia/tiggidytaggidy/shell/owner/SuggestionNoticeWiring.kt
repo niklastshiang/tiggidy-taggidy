@@ -97,16 +97,16 @@ fun suggestionNotice(
  * A run of the job or the alignment service ended: the one call that may announce. Blocking; call
  * it off the main thread. What goes wrong is logged and never stops the caller.
  */
-fun noticeRunEnded(context: Context) =
-    guarded("the end of a run") {
-        suggestionNotice(context).runEnded()
-    }
+fun noticeRunEnded(context: Context) {
+    guarded("the end of a run") { suggestionNotice(context).runEnded() }
+    grantNoticeRunEnded(context)
+}
 
 /** The app came to the front or went to the back: what waits counts as seen. Blocking. */
-fun noticeSeen(context: Context) =
-    guarded("the app opened or closed") {
-        suggestionNotice(context).seen()
-    }
+fun noticeSeen(context: Context) {
+    guarded("the app opened or closed") { suggestionNotice(context).seen() }
+    grantNoticeRefresh(context)
+}
 
 /**
  * Something that is no run changed what waits ("Accept all"): the number is kept true. Blocking.
@@ -116,7 +116,7 @@ fun noticeRefresh(context: Context) =
         suggestionNotice(context).refresh()
     }
 
-private fun guarded(what: String, work: () -> Unit) {
+internal fun guarded(what: String, work: () -> Unit) {
     try {
         work()
     } catch (e: CancellationException) {
