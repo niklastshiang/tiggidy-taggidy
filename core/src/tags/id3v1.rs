@@ -3,10 +3,13 @@
 //! the write changed are brought along, so that no player shows the old value, and bytes are patched
 //! in place: nothing else of the tag changes, and a tag that is not there is not made.
 //!
-//! What `ID3v1` cannot hold is left as it was, never cut into something false: a text is
-//! shortened to its 30 bytes (the format's own nature, as every tagger does), but one with a letter
-//! outside Latin-1 stays out, a year needs four digits, and a track number needs `ID3v1.1`'s byte and
-//! a value from 1 to 255. The reader reads the `ID3v2` value first, so a field left behind is not read.
+//! What `ID3v1` cannot hold is emptied, never left stale and never cut into something false (owner,
+//! 2026-12-18, "B, leer"): a text is shortened to its 30 bytes (the format's own nature, as every tagger
+//! does), but one with a letter outside Latin-1 (or a zero byte) is written as 30 zero bytes, a year
+//! above 9999 as four zero bytes, and a track number above 255 as none (byte 0) in a `ID3v1.1` tag; a
+//! tag of `ID3v1.0` (a comment of 30 bytes) has no track field, so there is nothing to empty.
+//! The reader reads the `ID3v2` value first, so an emptied field is not read; where `ID3v2` lacks the
+//! field, an emptied one is missing, as it should be.
 
 use std::io::SeekFrom;
 
@@ -97,18 +100,24 @@ pub(super) fn follow<F: FileLike>(file: &mut F, tags: &BasicTags) -> Result<(), 
         (ARTIST, &tags.artist),
         (ALBUM, &tags.album),
     ] {
-        if let Some(bytes) = value.as_deref().and_then(latin1) {
+        if let Some(value) = value.as_deref() {
+            // A text that cannot be spelled is written empty: nothing false rather than stale.
+            let bytes = latin1(value).unwrap_or_default();
             tag[range.clone()].fill(0);
             tag[range.start..range.start + bytes.len()].copy_from_slice(&bytes);
         }
     }
-    if let Some(year) = tags.year.filter(|year| *year <= 9999) {
-        tag[YEAR].copy_from_slice(format!("{year:04}").as_bytes());
+    if let Some(year) = tags.year {
+        if year <= 9999 {
+            tag[YEAR].copy_from_slice(format!("{year:04}").as_bytes());
+        } else {
+            tag[YEAR].fill(0);
+        }
     }
-    // Only `ID3v1.1` has a place for the track: a comment of 30 bytes has none.
-    let track = tags.track_number.and_then(|n| u8::try_from(n).ok());
-    if let Some(track) = track.filter(|n| *n != 0 && tag[COMMENT_END] == 0) {
-        tag[TRACK] = track;
+    // Only `ID3v1.1` has a place for the track: a comment of 30 bytes has none, so there is
+    // nothing to write or to empty. A number above 255 does not fit the byte: none.
+    if let (Some(n), true) = (tags.track_number, tag[COMMENT_END] == 0) {
+        tag[TRACK] = u8::try_from(n).unwrap_or(0);
     }
     if tag != old {
         let len = file.seek(SeekFrom::End(0)).map_err(|e| io(&e))?;
@@ -173,5 +182,51 @@ mod tests {
         let items = held(&mut file).expect("held");
         assert!(items.contains(&BarItem::Title) && items.contains(&BarItem::Year));
         assert!(!items.contains(&BarItem::Album));
+    }
+
+    #[test]
+    fn what_has_no_place_is_emptied_not_left_stale() {
+        let mut tag = vec![0_u8; 300];
+        tag.extend(b"TAG");
+        tag.extend([b'x'; 30]);
+        tag.extend([b'y'; 30]);
+        tag.extend([b'z'; 30]);
+        tag.extend(b"1999");
+        tag.extend([b'c'; 28]);
+        tag.extend([0, 7, 17]);
+        let wanted = BasicTags {
+            title: Some("a\0b".to_owned()),
+            artist: Some("\u{30a2}".to_owned()),
+            year: Some(10_000),
+            track_number: Some(256),
+            ..BasicTags::default()
+        };
+        let mut file = Cursor::new(tag);
+        follow(&mut file, &wanted).expect("follow");
+        let after = file.into_inner();
+        let end = &after[after.len() - 128..];
+        assert_eq!(&end[3..63], &[0_u8; 60][..]);
+        assert_eq!(&end[63..93], &[b'z'; 30][..], "no album given");
+        assert_eq!(&end[93..97], &[0_u8; 4][..], "a year above 9999 is empty");
+        assert_eq!(end[126], 0, "a track over 255 is none");
+        assert_eq!(end[127], 17);
+    }
+
+    #[test]
+    fn a_v1_0_tag_has_no_track_to_empty() {
+        let mut tag = vec![0_u8; 300];
+        tag.extend(b"TAG");
+        tag.extend([0_u8; 90]);
+        tag.extend(b"1999");
+        tag.extend([b'c'; 30]);
+        tag.push(17);
+        let before = tag.clone();
+        let wanted = BasicTags {
+            track_number: Some(256),
+            ..BasicTags::default()
+        };
+        let mut file = Cursor::new(tag);
+        follow(&mut file, &wanted).expect("follow");
+        assert_eq!(file.into_inner(), before);
     }
 }

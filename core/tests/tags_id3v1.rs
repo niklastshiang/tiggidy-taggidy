@@ -217,7 +217,8 @@ fn a_value_longer_than_thirty_bytes_is_cut_in_the_id3v1_tag_only() {
 }
 
 #[test]
-fn a_value_id3v1_cannot_spell_leaves_its_field_as_it_was() {
+fn a_value_id3v1_cannot_spell_is_written_empty_there() {
+    // Owner, 2026-12-18, "B, leer": nothing false rather than something stale.
     let kana = "\u{30a2}\u{30eb}\u{30d0}\u{30e0}";
     let before = both_disagree(4);
     let tags = BasicTags {
@@ -227,11 +228,43 @@ fn a_value_id3v1_cannot_spell_leaves_its_field_as_it_was() {
     };
     let after = replaced(before.clone(), &tags);
     let read = details(&after);
+    // The reader reads the ID3v2 tag first: the emptied fields cost the bar nothing.
     assert_eq!(read.tags.album.as_deref(), Some(kana));
     assert_eq!(read.track_number, Some(300));
-    // No letter of the album fits Latin-1 and a track of 300 does not fit its byte: each field
-    // stays as it was, none is cut into something else.
-    assert_eq!(tail(&after), tail(&before));
+    let (old, new) = (tail(&before), tail(&after));
+    assert_eq!(&new[63..93], &[0_u8; 30][..], "the album: 30 zero bytes");
+    assert_eq!(&new[93..97], &old[93..97], "no year given: untouched");
+    assert_eq!(new[126], 0, "a track over 255 in a v1.1 tag: none");
+    assert_eq!(&new[..63], &old[..63], "title and artist untouched");
+    assert_eq!(&new[97..126], &old[97..126], "comment stays");
+    assert_eq!(new[127], old[127], "genre stays");
+}
+
+#[test]
+fn a_name_id3v1_cannot_spell_is_written_empty_and_the_other_one_follows() {
+    let before = both_disagree(4);
+    let mut cursor = Cursor::new(before.clone());
+    write_names_to(&mut cursor, Some("\u{30a2}\u{30eb}"), Some("New Artist")).expect("names");
+    let after = cursor.into_inner();
+    assert_eq!(&tail(&after)[3..33], &[0_u8; 30][..]);
+    assert_eq!(text(&tail(&after)[33..63]), "New Artist");
+    assert_eq!(
+        details(&after).tags.title.as_deref(),
+        Some("\u{30a2}\u{30eb}")
+    );
+}
+
+#[test]
+fn an_id3v1_tag_that_was_emptied_does_not_hide_the_value_of_the_id3v2_tag() {
+    let kana = "\u{30a2}\u{30eb}\u{30d0}\u{30e0}";
+    let tags = BasicTags {
+        album: Some(kana.to_owned()),
+        ..BasicTags::default()
+    };
+    let after = replaced(both_disagree(3), &tags);
+    let read = details(&after);
+    assert_eq!(read.tags.album.as_deref(), Some(kana));
+    assert_eq!(read.tags.title.as_deref(), Some("Title v2"));
 }
 
 #[test]

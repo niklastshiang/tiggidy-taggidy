@@ -169,10 +169,16 @@ writing.
     names) into the `ID3v2` tag brings the same field along in an `ID3v1` tag the file has, patching its
     bytes in place (the audio, the other fields, the comment and the genre byte stay as they are; a file
     without the tag does not get one; the tag is never removed). What `ID3v1` cannot hold is not cut into
-    something false: a text of more than 30 bytes is cut to its first 30 (the format's nature), a text with a
-    letter outside Latin-1 leaves the field as it was, a year above 9999 leaves the field, a track number
-    needs a v1.1 tag (a comment of 30 bytes has no place for it) and a value from 1 to 255. In the cases
-    where a field is left, the two tags disagree, and the reader reads the `ID3v2` one. (3) **Filling**
+    something false: a text of more than 30 bytes is cut to its first 30 (the format's nature; the owner was
+    told so with the question below and did not object: recorded as told, not as decided), a text with a
+    letter outside Latin-1 (or a zero byte) is written **empty** (30 zero bytes; owner, 2026-12-18, "B, leer",
+    to the question below, replacing the first build, which left the field as it was: "nothing false
+    rather than something stale"). *Claude's reading of the owner's B; owner not asked:* the same for a year
+    that cannot be written (above 9999: four zero bytes) and for a track number above 255 in a v1.1 tag
+    (track byte 0 = none); a track in a v1.0 tag (a comment of 30 bytes) has no field, so nothing is written
+    and nothing can be emptied. The reader reads the `ID3v2` value first, so an emptied field costs the bar
+    nothing where `ID3v2` holds the value (`held` does not count a field of zero bytes, `an_id3v1_tag_that_was_emptied_does_not_hide_the_value_of_the_id3v2_tag`); where
+    `ID3v2` lacks it, the emptied field is missing, which is true. The undo still gives the whole file back. (3) **Filling**
     counts a value of the `ID3v1` tag as a value (the reader falls back on it), so a field it holds is not
     filled. (4) The undo gives the whole file back byte for byte (the safety copy is the whole file), the
     write's check reads back what the player will most likely show. (5) The `APEv2` tag is read after the
@@ -184,9 +190,14 @@ writing.
     duration) does not compare audio bytes and would not see it. Seen over 64 real MP3s: no such file; the
     chance is about 1 in 16 million per file (reviewed 2026-12-18, as built; owner not asked). The index's
     read version went to 4, because the year read for a file with both tags changed. Tests: `core/tests/tags_id3v1.rs`, `ReplaceTagsWriteTest` (the write,
-    its check and the undo with an `ID3v1` tag). **Question for the owner:** an `ID3v1` field that cannot
-    hold the new value stays old (a player that reads only `ID3v1` then shows the old value); would you
-    rather have it emptied?
+    its check and the undo with an `ID3v1` tag). **Question for the owner, answered 2026-12-18 ("B, leer"):**
+    for a file with an old `ID3v1` tag, when a new value has characters outside Latin-1, (A) keep the old
+    value there or (B) empty the field; values that are too long are cut to 30 characters as every tagger
+    does. B is built (commit of identify-21 below; the tests that pinned "left as it was",
+    `a_value_id3v1_cannot_spell_leaves_its_field_as_it_was`, now say "is written empty there").
+    **Known limit (reviewed 2026-12-18):** the write's "audio unchanged" check compares facts (codec, rate,
+    channels, duration), not bytes, so it cannot catch a patch into a false `ID3v1` tag, i.e. audio whose
+    last 128 bytes happen to start with `TAG`; the odds are about 1 in 16 million per file, and the library reads such bytes as a tag as well.
 - **Instrumental marker** (owner, 2026-11-29): an `.lrc` holding exactly the line
   `[00:00.00]♪ Instrumental ♪` (`instrumental_lrc()` makes it; `parse_lrc` reports it as
   instrumental). As built, the line goes into the file's lyrics field too (and `SYLT` in an MP3),
