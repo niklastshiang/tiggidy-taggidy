@@ -234,6 +234,39 @@ this fault on that build: the owner's library does not advance there. Whether st
       (7) A restore from a backup or a device transfer brings nothing back (no backup of the preferences), so it counts as a fresh install and shows no window: right?
       (8) The debug build has the release's application id unless `-Ptiggidy.idSuffix` is given, so it cannot be installed over the release build: should `scripts/run.sh` set a suffix, so the owner's phone can hold both?
 
+### Phase 7: write grants (SPEC-write-grants, ADR 0012)
+The owner on 2026-12-18, after installing on the Pixel 9: "mir kommt es so vor, als kommt die App nicht weiter"; to the proposal "prima, machen wir so":
+grants are taken while the app is visible, background work only writes to songs that have one (ADR 0012). Tasks in dependency order; the first
+slice (library-37, pipeline-31, app-shell-90) is releasable by itself, but says nothing to the owner when songs wait (no card, no notification yet).
+- [x] library-37 (M): `MediaFiles.hasWriteGrant`, `GrantTaker` (batches of 250, the visible guard, the wait), the queue state `WAITING_FOR_GRANT`. Done 2026-12-18 (not seen on the phone yet).
+- [x] pipeline-31 (M): the sink asks before it looks up, `SinkResult.WAITS`, one open try, waiting songs are no work for the job, the service or "Synchronise now". Done 2026-12-18 (not seen on the phone yet).
+- [x] app-shell-90 (S): the pass at start, at return, after the first scan; waiting songs go back and one charging run is asked for. Done 2026-12-18 (not seen on the phone yet).
+- [ ] pipeline-32 (S): the alignment loop and the service ask before aligning and before the write; the repair at start asks first (no ten-second stall). **First: until then one alignment of about 12 minutes can be wasted per service start for a song without a grant.** After pipeline-31
+- [ ] library-38 (S): undo and "Accept all" through `take` (the last two senders of `requestWriteAccess` besides the taker; `WriteRequestersTest` names them). After library-37
+- [ ] app-shell-91 (S): the notification, its memory and rules, the tests. After pipeline-31
+- [ ] app-shell-92 (S): the status card's two write-access states (W1, W2). **Depends on the status display of "Proposed on 2026-12-18" below, which still waits for the owner (SPEC-status is a draft, so is SPEC-setup-bar); no card exists to put them on.** After app-shell-90, SPEC-status tasks
+- [ ] app-shell-93 (S): German strings, native-graphics tests. After app-shell-91, 92 and the owner's texts
+- [ ] spike-write-grants-2 (S): the phone steps below, plus `hasWriteGrant` on the real phone and the charging run starting within a minute after a pass
+- Phone steps (SPEC-write-grants, in this order; none done):
+  - [ ] 1. Overnight: take the grants, leave the phone idle on the charger, write the next morning (fixes how long a grant lasts)
+  - [ ] 2. Restart: take the grants, restart the phone, write without opening the app (the design copes either way: songs wait, the next opening takes the grants again)
+  - [ ] 3. Another app changes a granted file, then a write
+  - [ ] 4. A media rescan of a granted file, then a write
+  - [ ] 5. The stamp of three songs before and after a pass (no change), and no extra job enqueued by a pass
+  - [ ] 6. 1000 songs of real music from several sources in 4 batches of 250: time, the flash, the list stays usable
+  - [ ] 7. A download while the app is closed: the job leaves it, the notification (after app-shell-91), the tap, the run
+  - [ ] 8. The app's lifecycle log while a batch is requested: `onPause` only, or `onStop` too (a pass that starts at every return would show as many passes), and `hasWriteGrant` for files the app owns
+- **Questions to the owner from the first slice** (SPEC-write-grants, "Questions for the owner from the first slice"):
+  - A. May the database stay at version 17 (no step; the state is a text value)? An older build that reads the new value fails in `SongQueue.state`; Android refuses such a downgrade without an explicit adb flag.
+  - B. One charging run per pass: with the app open and the phone **not** charging nothing starts until the charger comes (the job's own rule, and "Synchronise now" works for the songs that have a grant). Should a pass that freed songs say so, or ask for a faster start?
+  - C. "No grant, no look-up" also in the manual mode? As built it does not apply there (nothing is written, so nothing is needed).
+  - D. May "Accept all" depend on grants taken earlier until library-38?
+  - E. A pass asks for every song of the queue, DONE ones too (the old build left some waiting for the alignment): one look per song at each start, a request only for songs without a grant.
+  - F. One gone song in the queue can keep the other 249 of its batch without a grant until the next opening: filter by the index first?
+  - G. Do pipeline-32 and library-38 belong to the release of the first slice?
+  - H. The repair at start still sends its own request from the job and waits up to 4 seconds per damaged file until pipeline-32: acceptable?
+- The section "Proposed on 2026-12-18" below (the status display, the setup step for the bar) still waits for the owner; the status card's two write-access states (app-shell-92) depend on it.
+
 ### Checkpoint: release 7
 - [ ] The success criteria of both specs on the Pixel 6; a review of the whole range by a fresh subagent; the checklist.
 - [ ] To be tried on the Pixel 6 (library-30): does closing a write descriptor that wrote nothing change the media index's stamp? The library opens the file before it compares the stamps (also at 0ccce83, for the job's writes). Partly answered on 2026-12-16 (evening): closing an unwritten descriptor left the stamp unchanged for the shell user; the app's own access was not tested.
