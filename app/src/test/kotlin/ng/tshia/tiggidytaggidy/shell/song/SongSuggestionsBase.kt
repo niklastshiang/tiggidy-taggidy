@@ -22,6 +22,7 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.Suggestion
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.SuggestionKind
+import ng.tshia.tiggidytaggidy.pipeline.LookedUp
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
@@ -141,6 +142,12 @@ abstract class SongSuggestionsBase {
     /** The bytes of the picture the owner picks from a file. */
     protected open val pickedPicture: ByteArray? = byteArrayOf(5)
 
+    /** The settings the view reads; the mode is the one the sign of the automatic mode asks for. */
+    protected var settings = SettingsSnapshot()
+
+    /** What "Look for suggestions" does and answers; null: the view has no menu. */
+    protected var lookup: (suspend (Song) -> LookedUp)? = null
+
     protected val taps = Taps()
     protected val kept = mutableListOf<OwnersChoice>()
     protected var undoWrittenAt: Long? = null
@@ -190,7 +197,7 @@ abstract class SongSuggestionsBase {
                 ),
             io = Dispatchers.Main.immediate,
             uri = row.uri,
-            sources = SongSources({ row }, { entry }, { false }, { SettingsSnapshot() }),
+            sources = SongSources({ row }, { entry }, { false }, { settings }),
             builder =
                 SongStateBuilder(undoWrittenAt = { undoWrittenAt }) { _: Uri, _: FileStamp ->
                     Memory.New
@@ -205,6 +212,7 @@ abstract class SongSuggestionsBase {
             keep = { choice, _ -> kept += choice },
             desk = desk,
             pictureSize = { CoverSize(1200, 1200) },
+            lookup = lookup,
         )
     }
 

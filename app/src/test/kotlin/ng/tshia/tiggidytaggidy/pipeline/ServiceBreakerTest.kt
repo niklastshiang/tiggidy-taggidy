@@ -326,4 +326,44 @@ class ServiceBreakerTest {
         assertTrue(archive.full("release/r") is FrontResult.TryLater)
         assertEquals(1, requests)
     }
+
+    @Test
+    fun everyRequestThatWasNoAnswerIsNotedWithItsServiceWhateverTheDoorDoesWithIt() {
+        assertEquals(emptyList<ServiceBreaker.Failure>(), breaker.failures())
+        ask(LookupResult.NoQuery)
+        // One timeout does not close the door, but the owner's lookup reads what could not be
+        // asked.
+        ask(later("timeout"))
+        assertFalse(isOpen())
+        ask(later("HTTP 503"), Service.MUSICBRAINZ)
+        ask(later("network: Unable to resolve host"), Service.COVER_ARCHIVE)
+        val noted = breaker.failures()
+        assertEquals(
+            listOf(Service.LRCLIB, Service.MUSICBRAINZ, Service.COVER_ARCHIVE),
+            noted.map { it.service },
+        )
+        assertTrue(noted[1].reason, noted[1].reason.contains("503"))
+        assertTrue(noted[2].noNetwork)
+        assertFalse(noted[1].noNetwork)
+        // A door that is closed answers without a request and notes nothing new.
+        val closed = ServiceBreaker { now }
+        repeat(3) { closed.askWith(later("timeout")) }
+        val before = closed.failures().size
+        closed.askWith(LookupResult.NoQuery)
+        assertEquals(before, closed.failures().size)
+        // Another breaker has none of them.
+        assertEquals(emptyList<ServiceBreaker.Failure>(), ServiceBreaker { now }.failures())
+    }
+
+    @Test
+    fun theNotedFailuresAreBoundedAndTheNewestStayWithoutChangingTheDoor() {
+        val long = ServiceBreaker { now }
+        repeat(ServiceBreaker.MAX_NOTED + 20) { n ->
+            long.askWith(later("network: Unable to resolve host"))
+            if (n == 0) assertEquals(1, long.failures().size)
+        }
+        assertEquals(ServiceBreaker.MAX_NOTED, long.failures().size)
+        // No network is no fault of the service: the door was never closed by the notes.
+        assertEquals(null, long.reasonClosed(Service.LRCLIB))
+    }
 }

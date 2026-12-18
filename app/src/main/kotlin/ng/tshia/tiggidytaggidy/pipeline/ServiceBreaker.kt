@@ -46,6 +46,20 @@ class ServiceBreaker(private val now: () -> Long = { System.nanoTime() / NANOS_P
 
     private val doors = EnumMap<Service, Door>(Service::class.java)
 
+    /**
+     * A request that was no answer: which [service] and why (the safe reason, see [safeReason]).
+     */
+    data class Failure(val service: Service, val reason: String, val noNetwork: Boolean)
+
+    private val noted = ArrayList<Failure>()
+
+    /**
+     * Every request that was no answer since this breaker was made (the newest [MAX_NOTED]),
+     * whatever the door did with it (the owner's "Look for suggestions" asks with a breaker of its
+     * own and reads what it could not ask).
+     */
+    @Synchronized fun failures(): List<Failure> = noted.toList()
+
     private fun door(service: Service) = doors.getOrPut(service) { Door() }
 
     /** A new run begins: a closed door lets one probe through at once. */
@@ -136,6 +150,9 @@ class ServiceBreaker(private val now: () -> Long = { System.nanoTime() / NANOS_P
         val door = door(service)
         val probe = door.probing
         door.probing = false
+        // The job's breaker lives as long as the process and nobody reads it: the newest only.
+        if (noted.size >= MAX_NOTED) noted.removeAt(0)
+        noted += Failure(service, safe, kind == Kind.NO_NETWORK)
         when (kind) {
             Kind.OPEN_NOW -> close(service, door, safe)
             Kind.COUNTED -> {
@@ -172,6 +189,9 @@ class ServiceBreaker(private val now: () -> Long = { System.nanoTime() / NANOS_P
         const val NO_CONNECTION = "network: no connection"
 
         private const val IN_A_ROW = 3
+
+        /** How many failed requests [failures] keeps (a lookup makes far fewer). */
+        const val MAX_NOTED = 100
         private const val NANOS_PER_MS = 1_000_000L
         private const val MS_PER_S = 1_000L
         private const val TAG = "TiggidyService"

@@ -94,6 +94,9 @@ fun SongScreen(
     onAccept: () -> Unit = {},
     onDeclineAll: () -> Unit = {},
     onAllow: () -> Unit = {},
+    look: LookState = LookState.Idle,
+    onLook: (() -> Unit)? = null,
+    quietSign: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     var explaining by remember { mutableStateOf(false) }
@@ -164,6 +167,15 @@ fun SongScreen(
                         tint = colors.onBackground,
                     )
                 }
+                // The song view's menu lies opposite the back button (SPEC-suggestions 17).
+                onLook?.let {
+                    SongMenu(
+                        look,
+                        it,
+                        Modifier.align(Alignment.TopEnd)
+                            .padding(end = 12.dp, top = 8.dp + topInset),
+                    )
+                }
             }
             SwipeLabel(state, swipe, pager.currentPage, searching.value)
             SwipeLines(swipe, pager.currentPage, offered.value, covOpened)
@@ -231,6 +243,7 @@ fun SongScreen(
                     lineHeight = 20.sp,
                 )
             }
+            LookNote(look)
             suggestions?.let {
                 SuggestionsCard(
                     it,
@@ -240,6 +253,7 @@ fun SongScreen(
                     onAccept,
                     onDeclineAll,
                     onAllow,
+                    quietSign = quietSign,
                 )
             }
             if (state.facts.isNotEmpty()) FactsCard(state.facts)

@@ -40,6 +40,8 @@ class LibraryCallersTest {
             "library/Library.kt" to Side.DEFINITION,
             "library/LibraryWorker.kt" to Side.SELF_WIRING,
             "pipeline/AlignmentService.kt" to Side.SELF_WIRING,
+            // The owner's "Look for suggestions": the job's step, given the gate like the job's.
+            "pipeline/LookupWiring.kt" to Side.SELF_WIRING,
             "pipeline/ExtrasWiring.kt" to Side.GATE,
             "pipeline/SelfWrites.kt" to Side.GATE,
             "pipeline/FollowingLibrary.kt" to Side.BELOW_THE_GATE,
@@ -93,7 +95,12 @@ class LibraryCallersTest {
 
     @Test
     fun theWiringOfTheJobAndTheServiceGivesThemOnlyTheGate() {
-        for (name in listOf("library/LibraryWorker.kt", "pipeline/AlignmentService.kt")) {
+        for (name in
+            listOf(
+                "library/LibraryWorker.kt",
+                "pipeline/AlignmentService.kt",
+                "pipeline/LookupWiring.kt",
+            )) {
             val text = code(source.resolve(name))
             // The library is made inside the gate's call, and the gate is what Pipeline and
             // AlignmentLoop receive.
@@ -144,6 +151,7 @@ class LibraryCallersTest {
                 "library/UndoTaker.kt",
                 "library/WriteGuard.kt",
                 "pipeline/AlignmentService.kt",
+                "pipeline/LookupWiring.kt",
                 "shell/cleanup/CleanUpWiring.kt",
                 "shell/index/IndexWiring.kt",
                 "shell/song/SongWiring.kt",
@@ -164,6 +172,7 @@ class LibraryCallersTest {
                 "library/LibraryWorker.kt",
                 "pipeline/AlignmentService.kt",
                 "pipeline/ExtrasWiring.kt",
+                "pipeline/LookupWiring.kt",
             )) {
             val text = code(source.resolve(name))
             assertTrue("$name calls a write", !Regex("\\.write\\(").containsMatchIn(text))

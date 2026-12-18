@@ -73,14 +73,7 @@ fun songExtras(
             pluggedIn = { readPluggedIn(context) },
         )
     val identities = IdentityMemory(database)
-    // The genre lookups are a door of their own, and a probe of it is one request.
-    val genres =
-        GenreClient(
-            MusicBrainzSender(
-                HttpServiceHttp(),
-                gentle = { breaker.isProbing(Service.MUSICBRAINZ_GENRE) },
-            ),
-        )
+    val genres = genreClient(breaker)
     return GenreMoodStep(
         quality,
         quality::due,
@@ -92,8 +85,27 @@ fun songExtras(
     )
 }
 
-/** The songs whose genre or mood is still to be worked on, by the index and the memories. */
-fun genreMoodDue(context: Context, database: QueueDatabase): GenreMoodDue {
+/**
+ * The genre lookups are a door of their own, and a probe of it is one request ([breaker] knows
+ * which).
+ */
+fun genreClient(breaker: ServiceBreaker): GenreClient =
+    GenreClient(
+        MusicBrainzSender(
+            HttpServiceHttp(),
+            gentle = { breaker.isProbing(Service.MUSICBRAINZ_GENRE) },
+        ),
+    )
+
+/**
+ * The songs whose genre or mood is still to be worked on, by the index and the memories; with
+ * [listening] false no model is ever to listen (the owner's "Look for suggestions").
+ */
+fun genreMoodDue(
+    context: Context,
+    database: QueueDatabase,
+    listening: Boolean = true,
+): GenreMoodDue {
     val memory = PipelineMemory(database)
     val identities = IdentityMemory(database)
     return GenreMoodDue(
@@ -105,7 +117,7 @@ fun genreMoodDue(context: Context, database: QueueDatabase): GenreMoodDue {
         },
         bar = { settingsStore(context).barItems.toSet() },
         pluggedIn = { readPluggedIn(context) },
-        models = { moodModels(context) },
+        models = { if (listening) moodModels(context) else null },
         there = itemsThere(context, database),
     )
 }

@@ -44,9 +44,11 @@ import ng.tshia.tiggidytaggidy.pipeline.NewName
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.differs
 import ng.tshia.tiggidytaggidy.pipeline.itemsThere
+import ng.tshia.tiggidytaggidy.pipeline.lookupClaim
 import ng.tshia.tiggidytaggidy.pipeline.moodModels
 import ng.tshia.tiggidytaggidy.pipeline.ownersItemsEnd
 import ng.tshia.tiggidytaggidy.pipeline.songExtras
+import ng.tshia.tiggidytaggidy.pipeline.songLookup
 import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
 import ng.tshia.tiggidytaggidy.pipeline.undoFollow
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
@@ -96,6 +98,10 @@ fun songController(
             queue,
             LibraryScheduler(WorkManager.getInstance(app)),
         )
+    val lookup =
+        songLookup(app, database, queue) { work ->
+            lookupClaim({ AlignmentProgress.now.value != null }, { acceptAllAtWork(app) }, work)
+        }
     return SongController(
         scope = scope,
         io = io,
@@ -152,6 +158,11 @@ fun songController(
             ),
         kept = coversFound,
         beforeApp = BeforeCovers(File(app.filesDir, "covers/before"))::get,
+        lookup = { song ->
+            // In the owner's turn, in the place of a run of the job, never beside the alignment or
+            // "Accept all" (SPEC-suggestions 17); the screens read again when it is over.
+            OwnersWrites.inTurn { lookup.lookUp(song) }.also { RunSignal.emit() }
+        },
     )
 }
 

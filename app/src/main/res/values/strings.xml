@@ -737,6 +737,25 @@
         <item quantity="one">%1$d point waits for your answer</item>
         <item quantity="other">%1$d points wait for your answer</item>
     </plurals>
+    <!-- "Look for suggestions" in the song view's menu (SPEC-suggestions 17; app-shell-78) -->
+    <string name="song_more">More</string>
+    <string name="song_look">Look for suggestions</string>
+    <string name="song_look_running">Looking…</string>
+    <string name="song_look_note_running">The app is looking for suggestions for this song.</string>
+    <plurals name="song_look_found">
+        <item quantity="one">Found %1$d suggestion.</item>
+        <item quantity="other">Found %1$d suggestions.</item>
+    </plurals>
+    <string name="song_look_written">The app wrote what it found into the file.</string>
+    <string name="song_look_unanswered">%1$s did not answer, so the rest may be missing.</string>
+    <string name="song_look_nothing">Nothing to suggest.</string>
+    <string name="song_look_no_network">There is no network, so nothing was looked up.</string>
+    <string name="song_look_no_answer">%1$s did not answer. Try again later.</string>
+    <string name="song_look_busy">The app is working on other songs right now. Try again in a moment. Nothing was changed.</string>
+    <string name="song_look_left_alone">The app leaves this song alone for now. Retry brings it back.</string>
+    <string name="song_look_not_allowed">The app is not allowed to change music files yet. Nothing was changed.</string>
+    <string name="song_look_gone">This song is not on the phone any more.</string>
+    <string name="song_look_failed">The lookup did not work. Try again later.</string>
     <!-- The list and "Accept all" (SPEC-suggestions 10, 14, 15; app-shell-75; drawings release7/list-*.html, accept-all.html) -->
     <plurals name="row_suggestions">
         <item quantity="one">%1$d suggestion</item>

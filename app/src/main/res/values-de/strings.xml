@@ -728,6 +728,25 @@
         <item quantity="one">%1$d Punkt wartet auf deine Antwort</item>
         <item quantity="other">%1$d Punkte warten auf deine Antwort</item>
     </plurals>
+    <!-- „Nach Vorschlägen suchen“ im Menü der Songansicht (SPEC-suggestions 17; app-shell-78) -->
+    <string name="song_more">Mehr</string>
+    <string name="song_look">Nach Vorschlägen suchen</string>
+    <string name="song_look_running">Sucht …</string>
+    <string name="song_look_note_running">Die App sucht Vorschläge für diesen Song.</string>
+    <plurals name="song_look_found">
+        <item quantity="one">%1$d Vorschlag gefunden.</item>
+        <item quantity="other">%1$d Vorschläge gefunden.</item>
+    </plurals>
+    <string name="song_look_written">Die App hat geschrieben, was sie gefunden hat.</string>
+    <string name="song_look_unanswered">%1$s hat nicht geantwortet, vielleicht fehlt also noch etwas.</string>
+    <string name="song_look_nothing">Nichts vorzuschlagen.</string>
+    <string name="song_look_no_network">Es gibt kein Netz, also wurde nichts gesucht.</string>
+    <string name="song_look_no_answer">%1$s hat nicht geantwortet. Versuche es später noch einmal.</string>
+    <string name="song_look_busy">Die App arbeitet gerade an anderen Songs. Versuche es gleich noch einmal. Geändert wurde nichts.</string>
+    <string name="song_look_left_alone">Die App lässt diesen Song vorerst in Ruhe. Mit „Nochmal versuchen“ kommt er zurück.</string>
+    <string name="song_look_not_allowed">Die App darf Musikdateien noch nicht ändern. Geändert wurde nichts.</string>
+    <string name="song_look_gone">Dieser Song ist nicht mehr auf dem Handy.</string>
+    <string name="song_look_failed">Die Suche hat nicht geklappt. Versuche es später noch einmal.</string>
     <!-- Die Liste und „Alle übernehmen“ (SPEC-suggestions 10, 14, 15; app-shell-75) -->
     <plurals name="row_suggestions">
         <item quantity="one">%1$d Vorschlag</item>

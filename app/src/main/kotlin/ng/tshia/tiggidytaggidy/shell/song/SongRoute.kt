@@ -51,6 +51,8 @@ fun SongRoute(
     val tempoChoice by controller.tempoChoice.collectAsState()
     val cleanedUp by controller.cleanUpResult.collectAsState()
     val suggestions by controller.suggestions.collectAsState()
+    val look by controller.lookState.collectAsState()
+    val quiet by controller.quiet.collectAsState()
     val context = LocalContext.current
     var covOpened by rememberSaveable { mutableStateOf(false) }
     val picker =
@@ -106,6 +108,12 @@ fun SongRoute(
                 onAccept = { controller.accept(widthPx) },
                 onDeclineAll = { controller.declineAll(widthPx) },
                 onAllow = { context.startActivity(manageMediaIntent(context.packageName)) },
+                look = look,
+                onLook =
+                    controller.canLook
+                        .takeIf { it }
+                        ?.let { { controller.lookForSuggestions(widthPx) } },
+                quietSign = quiet,
             )
         }
     }

@@ -71,6 +71,9 @@ const val SUGGESTIONS_CARD = "suggestions-card"
 const val SUGGESTIONS_ACCEPT = "suggestions-accept"
 const val SUGGESTIONS_DECLINE_ALL = "suggestions-decline-all"
 
+/** The small sign beside the card's title in the automatic mode (SPEC-suggestions 14). */
+const val SUGGESTIONS_SIGN = "suggestions-sign"
+
 /**
  * The card "Suggestions" (SPEC-suggestions 8; drawing `release7/song-manual.html`): a line per
  * item, "before → after", where it comes from and a tick; "Decline all" and "Accept"; and, after a
@@ -86,6 +89,7 @@ internal fun SuggestionsCard(
     onAccept: () -> Unit,
     onDeclineAll: () -> Unit,
     onAllow: () -> Unit,
+    quietSign: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
@@ -96,14 +100,33 @@ internal fun SuggestionsCard(
             .padding(start = 12.dp, end = 12.dp, top = 18.dp, bottom = 14.dp),
     ) {
         Column(Modifier.padding(horizontal = 8.dp)) {
-            Text(
-                stringResource(R.string.song_sugg_title),
-                Modifier.semantics { heading() },
-                color = colors.primary,
-                fontSize = 24.sp,
-                lineHeight = 30.sp,
-                fontWeight = FontWeight(760),
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    stringResource(R.string.song_sugg_title),
+                    Modifier.semantics { heading() },
+                    color = colors.primary,
+                    fontSize = 24.sp,
+                    lineHeight = 30.sp,
+                    fontWeight = FontWeight(760),
+                )
+                // The quiet mode's small sign (SPEC-suggestions 14), the row's own.
+                if (quietSign && card.lines.isNotEmpty()) {
+                    Icon(
+                        painterResource(R.drawable.ic_suggest),
+                        contentDescription =
+                            pluralStringResource(
+                                R.plurals.row_suggestions,
+                                card.lines.size,
+                                card.lines.size,
+                            ),
+                        Modifier.size(22.dp).testTag(SUGGESTIONS_SIGN),
+                        tint = colors.tertiary,
+                    )
+                }
+            }
             if (card.lines.isNotEmpty()) {
                 Text(
                     if (card.tickedCount == 0) stringResource(R.string.song_sugg_nothing_ticked)

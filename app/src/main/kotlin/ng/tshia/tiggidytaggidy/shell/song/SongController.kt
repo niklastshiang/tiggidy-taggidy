@@ -33,8 +33,10 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.library.TakenBack
+import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
+import ng.tshia.tiggidytaggidy.pipeline.LookedUp
 import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.owner.Accepted
@@ -98,6 +100,8 @@ class SongController(
     private val beforeApp: (Uri) -> ByteArray? = { null },
     /** A picture's hash, to leave a cover out that is among the others already. */
     private val hashOf: (ByteArray) -> ULong? = Pictures::hash,
+    /** "Look for suggestions" for the song (SPEC-suggestions 17); null: the view has no menu. */
+    private val lookup: (suspend (Song) -> LookedUp)? = null,
 ) {
     /** True while this song is the one being aligned (SPEC-expressive-look, 6). */
     val beingAligned: StateFlow<Boolean> =
@@ -419,6 +423,50 @@ class SongController(
 
     private val card = MutableStateFlow<SuggestionCard?>(null)
     private val writing = AtomicBoolean(false)
+    private val looking = AtomicBoolean(false)
+    private val lookNow = MutableStateFlow<LookState>(LookState.Idle)
+    private val automatic = MutableStateFlow(false)
+
+    /** Whether the view has a menu with "Look for suggestions". */
+    val canLook: Boolean = lookup != null
+
+    /** Where "Look for suggestions" is: idle, running, or what it came to (rule 17). */
+    val lookState: StateFlow<LookState> = lookNow
+
+    /** The automatic mode, whose suggestions are shown by a small sign only (rule 14). */
+    val quiet: StateFlow<Boolean> = automatic
+
+    /** The lookup that runs or ran last, for a test to join. */
+    internal var lookJob: Job? = null
+
+    /**
+     * "Look for suggestions" was chosen: one lookup for this song, then the view is read again. A
+     * choice while one runs is ignored. The lookup ends with the view (the claim goes with it), and
+     * what it found stays as suggestions.
+     */
+    fun lookForSuggestions(widthPx: Int) {
+        val ask = lookup ?: return
+        if (!looking.compareAndSet(false, true)) return
+        lookNow.value = LookState.Running
+        lookJob = scope.launch {
+            try {
+                val result =
+                    try {
+                        withContext(io) { sources.entry(uri)?.let { ask(it) } } ?: LookedUp.Gone
+                    } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w(TAG, "the lookup for $uri failed: $e", e)
+                        LookedUp.Failed
+                    }
+                lookNow.value = LookState.Done(result)
+                show(widthPx)
+            } finally {
+                looking.set(false)
+                if (lookNow.value == LookState.Running) lookNow.value = LookState.Idle
+            }
+        }
+    }
 
     /** The tap that runs or ran last, for a test to join. */
     internal var tapJob: kotlinx.coroutines.Job? = null
@@ -696,7 +744,9 @@ class SongController(
         // Queued for other things is not queued for the lyrics when they are settled (a suggestion
         // waits or a no holds): nothing is looked up or aligned for them.
         val queued = sources.queued(uri) && !sources.lyricsSettled(uri)
-        return builder.build(row, entry, queued, sources.settings()) to row.stamp
+        val settings = sources.settings()
+        automatic.value = settings.writeMode == WriteMode.AUTOMATIC
+        return builder.build(row, entry, queued, settings) to row.stamp
     }
 
     private suspend fun loadCover(widthPx: Int): ImageBitmap? {
