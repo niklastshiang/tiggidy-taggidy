@@ -7,6 +7,7 @@ mod support;
 use std::io::Cursor;
 
 use lofty::config::ParseOptions;
+use lofty::flac::FlacFile;
 use lofty::mp4::Mp4File;
 use lofty::prelude::*;
 
@@ -278,4 +279,34 @@ fn a_file_with_two_album_or_track_frames_is_left_alone() {
             Err(TagsError::Unsupported(_))
         ));
     }
+}
+
+/// As built (identify-17 review; owner not asked): a year is replaced by the bare year in the
+/// formats that keep a date, as for ID3v2.4 above. The day and month of the old date go with it.
+#[test]
+fn a_vorbis_date_with_a_full_date_is_replaced_by_the_bare_year() {
+    let comments = support::vorbis_comments(b"v", &[b"DATE=2011-05-17"]);
+    let flac = support::flac_with_blocks(&[(4, &comments)]);
+    let written = replace(flac, &year_only()).expect("writes");
+    assert_eq!(details(&written).year, Some(2005));
+    let file = FlacFile::read_from(&mut Cursor::new(written), ParseOptions::new()).expect("reads");
+    let comments = file.vorbis_comments().expect("comments");
+    assert_eq!(
+        comments.get("DATE"),
+        Some("2005"),
+        "the bare year, no month or day"
+    );
+}
+
+#[test]
+fn an_mp4_date_with_a_full_date_is_replaced_by_the_bare_year() {
+    let day = support::ilst_item(*b"\xa9day", &[support::data_box(0, 1, b"2011-05-17")]);
+    let written = replace(support::mp4_with_ilst(Some(&[day])), &year_only()).expect("writes");
+    assert_eq!(details(&written).year, Some(2005));
+    let text = String::from_utf8_lossy(&written).into_owned();
+    assert!(!text.contains("2011-05-17"), "the old date is gone");
+    assert!(
+        text.contains("2005") && !text.contains("2005-"),
+        "the bare year, no month or day"
+    );
 }

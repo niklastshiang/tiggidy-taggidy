@@ -33,6 +33,7 @@ import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SafetyRow
 import ng.tshia.tiggidytaggidy.library.SafetyRows
+import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.Suggestions
@@ -204,6 +205,12 @@ fun tagDiffers(context: Context, database: QueueDatabase): TagDiffers {
 fun differs(context: Context, database: QueueDatabase): Differs =
     Differs(nameDiffers(context, database), tagDiffers(context, database))
 
+/**
+ * What the job's identify step does for a song it got an answer for (SPEC-suggestions 3): the
+ * differences of that song are judged, and of no other.
+ */
+fun answeredSyncs(differs: Differs): (Song) -> Unit = { song -> differs.sync(song.uri) }
+
 /** The suggestions of the app, with the covers that wait in `filesDir/suggestions/`. */
 fun suggestionStore(context: Context, database: QueueDatabase): Suggestions =
     Suggestions(database, File(context.filesDir, "suggestions"))
@@ -358,7 +365,7 @@ fun tagsAndCover(
                 lookUp = { breaker.guardingFingerprints(acoustIdLookUp(context)) },
                 suggest = breaker.guardingSuggestions(musicBrainz::suggest),
                 acoustIdDown = { breaker.reasonClosed(Service.ACOUSTID) },
-                answered = { song -> differs.sync(song.uri) },
+                answered = answeredSyncs(differs),
             ),
         identities = identities,
         coverer =

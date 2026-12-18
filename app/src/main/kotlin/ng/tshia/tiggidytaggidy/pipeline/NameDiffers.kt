@@ -35,6 +35,9 @@ class NameDiffers(
         val row = indexed(uri) ?: return false
         val stamp = row.stamp
         val recalled = identities.recall(uri, stamp)
+        // Nothing remembered for this stamp is no word to delete on: after a write the rows moved
+        // before the identity followed (SPEC-suggestions 13).
+        if (recalled is Recalled.New) return false
         val wanted =
             suggestionFor(row, recalled) { u, title, artist ->
                 declined.isDeclinedAnyway(u, SuggestionItem.NAME, Declined.nameSaid(title, artist))

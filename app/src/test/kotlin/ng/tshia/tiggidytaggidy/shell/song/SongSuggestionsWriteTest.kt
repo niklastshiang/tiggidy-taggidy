@@ -15,10 +15,14 @@ import kotlinx.coroutines.withTimeout
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.CoverInfo
+import ng.tshia.tiggidytaggidy.core.Edition
 import ng.tshia.tiggidytaggidy.core.FileFacts
+import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.core.Release
 import ng.tshia.tiggidytaggidy.core.Suggestion as Heard
 import ng.tshia.tiggidytaggidy.core.SuggestionKind as HeardKind
+import ng.tshia.tiggidytaggidy.core.Via
 import ng.tshia.tiggidytaggidy.core.readSongDetails
 import ng.tshia.tiggidytaggidy.core.writeBasicTags
 import ng.tshia.tiggidytaggidy.cover.CoverArchive
@@ -50,12 +54,14 @@ import ng.tshia.tiggidytaggidy.library.UndoStore
 import ng.tshia.tiggidytaggidy.library.WriteGuard
 import ng.tshia.tiggidytaggidy.library.inspectWithCore
 import ng.tshia.tiggidytaggidy.minimalFlacBytes
+import ng.tshia.tiggidytaggidy.pipeline.Differs
 import ng.tshia.tiggidytaggidy.pipeline.ExtrasFound
 import ng.tshia.tiggidytaggidy.pipeline.NameDiffers
 import ng.tshia.tiggidytaggidy.pipeline.PendingExtras
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.SongExtras
 import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
+import ng.tshia.tiggidytaggidy.pipeline.TagDiffers
 import ng.tshia.tiggidytaggidy.pipeline.ownersItemsEnd
 import ng.tshia.tiggidytaggidy.pipeline.settledFollow
 import ng.tshia.tiggidytaggidy.shell.TestRows
@@ -155,7 +161,10 @@ class SongSuggestionsWriteTest {
         override fun deleteLrc(uri: Uri) = Unit
     }
 
-    private class NoExtras : SongExtras {
+    /** No extras of its own; the write's follow of the identity is what the job's extras do. */
+    private class NoExtras(
+        private val followed: (Uri, FileStamp, FileStamp) -> Unit = { _, _, _ -> },
+    ) : SongExtras {
         override fun read(song: Song, stamp: FileStamp, fd: Int, names: NewNames?): PendingExtras? =
             null
 
@@ -164,7 +173,9 @@ class SongSuggestionsWriteTest {
             before: FileStamp,
             after: FileStamp?,
             found: ExtrasFound.Write?,
-        ) = Unit
+        ) {
+            if (after != null) followed(song.uri, before, after)
+        }
     }
 
     private val phone by lazy { Phone(file) }
@@ -174,6 +185,12 @@ class SongSuggestionsWriteTest {
     private val memory = PipelineMemory(db)
     private val index = SongIndex(db)
     private val identities = IdentityMemory(db)
+    private val differs by lazy {
+        Differs(
+            NameDiffers(identities, suggestions, declined, index::get) { index.all() },
+            TagDiffers(identities, suggestions, declined, index::get) { index.all() },
+        )
+    }
     private val steps = UndoSteps(db)
     private val newNames = mutableListOf<Pair<Song, FileStamp>>()
     private val kept = mutableListOf<OwnersChoice>()
@@ -226,7 +243,7 @@ class SongSuggestionsWriteTest {
             suggestions,
             index::get,
             memory,
-            NoExtras(),
+            NoExtras { u, b, a -> identities.follow(u, b, a) },
             { false },
             { s, a -> newNames += s to a },
             {
@@ -331,20 +348,25 @@ class SongSuggestionsWriteTest {
             retry = {},
             keep = { choice, _ -> kept += choice },
             desk =
-                suggestionDesk(suggestions, lazy { accepting }, signal = { signals++ }).let { real
-                    ->
-                    SuggestionDesk(
-                        rows = { u, s ->
-                            rowsGate()
-                            real.rows(u, s)
-                        },
-                        keyOf = real.keyOf,
-                        picture = real.picture,
-                        accept = real.accept,
-                        declineAll = real.declineAll,
-                        sync = real.sync,
+                suggestionDesk(
+                        suggestions,
+                        lazy { accepting },
+                        sync = { differs.sync(it) },
+                        signal = { signals++ },
                     )
-                },
+                    .let { real ->
+                        SuggestionDesk(
+                            rows = { u, s ->
+                                rowsGate()
+                                real.rows(u, s)
+                            },
+                            keyOf = real.keyOf,
+                            picture = real.picture,
+                            accept = real.accept,
+                            declineAll = real.declineAll,
+                            sync = real.sync,
+                        )
+                    },
         )
     }
 
@@ -599,6 +621,53 @@ class SongSuggestionsWriteTest {
         assertEquals("LP", d.tags.album)
         assertEquals(1, steps.all().size)
         assertEquals(emptyList<Suggestion>(), suggestions.all(uri))
+    }
+
+    /** MusicBrainz knows the song on "LP" too, of 2016 and its track 3. */
+    private fun rememberedOnLp() {
+        val identity =
+            Identity(
+                "r",
+                "Title",
+                "Artist",
+                Release("x", "g", "LP", 2016u, 3u),
+                Via.TEXT,
+                emptyList(),
+                editions = listOf(Edition(2016u, 3u, false)),
+            )
+        identities.remember(uri, stamp(), Recalled.Found(identity))
+        assertTrue(differs.sync(uri))
+    }
+
+    /**
+     * The desk's sync is the real one here: the song view judges again at every build, so a year
+     * accepted comes back only if the app's own write brings it back (CLAUDE.md, "Triggers").
+     */
+    @Test
+    fun aTickedYearIsNotBroughtBackByTheJudgingAfterTheWriteAndTheOtherDifferenceStaysOnce() {
+        fileWithBasicTags()
+        rememberedOnLp()
+        assertEquals(
+            setOf(SuggestionItem.YEAR, SuggestionItem.TRACK),
+            suggestions.all(uri).map { it.item }.toSet(),
+        )
+        open()
+        controller.tick(SuggestionItem.YEAR, true)
+        controller.accept(1080)
+        assertTrue(ended() is Accepted.Written)
+        assertEquals(2016.toUShort(), details().year)
+        // The build after the write reads the card with a real judging first.
+        val card =
+            waitFor({ controller.suggestions }) {
+                it != null && it.lines.map { l -> l.item } == listOf(SuggestionItem.TRACK)
+            }!!
+        assertEquals(stamp(), card.stamp)
+        assertTrue(identities.recall(uri, stamp()) is Recalled.Found)
+        assertEquals(false, differs.sync(uri))
+        val rows = suggestions.all(uri)
+        assertEquals(listOf(SuggestionItem.TRACK), rows.map { it.item })
+        assertEquals(listOf(stamp()), rows.map { it.stamp })
+        assertEquals(1, steps.all().size)
     }
 
     @Test

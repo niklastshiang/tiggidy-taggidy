@@ -11,8 +11,8 @@ use lofty::mp4::{AtomIdent, Mp4File};
 use lofty::mpeg::MpegFile;
 use lofty::prelude::*;
 use tiggidy_core::tags::{
-    BarItem, BasicTags, SongDetails, TagsError, empty_basic_fields_of, read_song_details_from,
-    write_basic_tags_to,
+    BarItem, BasicTags, ItemState, SongDetails, TagsError, check_bar, empty_basic_fields_of,
+    read_song_details_from, write_basic_tags_to,
 };
 
 fn all() -> BasicTags {
@@ -351,4 +351,37 @@ fn an_empty_year_frame_of_v23_is_filled_and_one_of_v24_left_alone() {
     assert_eq!(details(&write(v23, &all())).year, Some(1975));
     let v24 = support::mp3_with_id3(4, &[("TPE1", &band), ("TDRC", &blank)], 64);
     assert!(!empty(&v24).contains(&BarItem::Year));
+}
+
+/// identify-17 review: a year of "0000" is a year all the same (the file is not asked to fill it,
+/// the bar counts it, and a difference for it is a suggestion to replace it), while a track number
+/// of 0 is none (it is filled, and the bar misses it).
+#[test]
+fn a_year_of_zero_is_a_value_and_a_track_of_zero_is_a_gap() {
+    for (name, bytes) in with_field(false, "0000") {
+        assert!(
+            !empty(&bytes).contains(&BarItem::Year),
+            "{name}: not asked to fill"
+        );
+        let read = details(&bytes);
+        assert_eq!(read.year, Some(0), "{name}: read as year 0");
+        let bar = check_bar(&read, true, &[BarItem::Year], 1000);
+        assert_eq!(
+            bar.items[0].state,
+            ItemState::Met,
+            "{name}: the bar counts it"
+        );
+    }
+    for (name, bytes) in with_field(true, "0") {
+        assert!(
+            empty(&bytes).contains(&BarItem::TrackNumber),
+            "{name}: filled"
+        );
+        let bar = check_bar(&details(&bytes), true, &[BarItem::TrackNumber], 1000);
+        assert_eq!(
+            bar.items[0].state,
+            ItemState::Missing,
+            "{name}: the bar misses it"
+        );
+    }
 }

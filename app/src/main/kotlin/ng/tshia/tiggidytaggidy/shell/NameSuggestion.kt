@@ -21,6 +21,10 @@ fun suggestionFor(
     if (row.file.codec == Codec.OTHER) return null
     val clues = SongClues(row.title, row.artist, row.album, row.durationMs, row.displayName)
     return recalled.suggestion(clues)?.takeUnless {
-        kept(row.uri, row.title.orEmpty(), row.artist.orEmpty())
+        // What the memory suggests may be what the file says by now (the owner took it, the memory
+        // followed the write): that is no difference (SPEC-names 6, "equal names are no
+        // suggestion").
+        (it.title == row.title.orEmpty() && it.artist == row.artist.orEmpty()) ||
+            kept(row.uri, row.title.orEmpty(), row.artist.orEmpty())
     }
 }

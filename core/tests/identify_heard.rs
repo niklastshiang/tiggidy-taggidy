@@ -56,6 +56,101 @@ fn release(identity: &Identity) -> (String, Option<u16>, Option<u32>) {
 
 // ---- parse_acoustid ------------------------------------------------------------------------
 
+/// An answer of one recording, "Song" by "Band", whose releases are `releases` (each the JSON of one
+/// release of the release group "Album"), in the shape `acoustid_*.json` has.
+fn heard_answer(releases: &[&str]) -> String {
+    format!(
+        r#"{{"status":"ok","results":[{{"id":"x","score":1.0,"recordings":[{{
+            "id":"r","title":"Song","duration":200.0,"sources":3,
+            "artists":[{{"id":"a","name":"Band"}}],
+            "releasegroups":[{{"id":"g","type":"Album","title":"Album",
+                "artists":[{{"id":"a","name":"Band"}}],"releases":[{}]}}]}}]}}]}}"#,
+        releases.join(",")
+    )
+}
+
+/// One release of the group, `mediums` being the JSON list under "mediums" (none: no key at all).
+fn heard_release_json(id: &str, mediums: Option<&str>) -> String {
+    let mediums = mediums.map_or_else(String::new, |list| format!(r#","mediums":{list}"#));
+    format!(
+        r#"{{"id":"{id}","title":"Album","date":{{"year":2001}},"artists":[{{"id":"a","name":"Band"}}]{mediums}}}"#
+    )
+}
+
+fn medium(position: u32, track_position: u32) -> String {
+    format!(
+        r#"{{"format":"CD","position":{position},"tracks":[{{"id":"t","position":{track_position}}}]}}"#
+    )
+}
+
+fn parsed_release(body: &str, id: &str) -> tiggidy_core::identify::answer::FoundRelease {
+    let results = parse_acoustid(body).expect("parses");
+    results[0].recordings[0]
+        .releases
+        .iter()
+        .find(|release| release.id == id)
+        .cloned()
+        .expect("the release")
+}
+
+#[test]
+fn a_recording_on_the_second_disc_of_a_release_is_on_a_later_disc() {
+    let body = heard_answer(&[&heard_release_json(
+        "two",
+        Some(&format!("[{}]", medium(2, 5))),
+    )]);
+    let release = parsed_release(&body, "two");
+    assert!(release.later_disc);
+    assert_eq!(release.position, Some(5));
+}
+
+#[test]
+fn a_recording_on_the_first_disc_is_not_on_a_later_one() {
+    let body = heard_answer(&[&heard_release_json(
+        "one",
+        Some(&format!("[{}]", medium(1, 5))),
+    )]);
+    let release = parsed_release(&body, "one");
+    assert!(!release.later_disc);
+    assert_eq!(release.position, Some(5));
+}
+
+#[test]
+fn the_disc_is_the_one_that_has_the_recording_not_the_first_of_the_release() {
+    // The first medium lists no track of the recording; the second does.
+    let list = format!(
+        r#"[{{"format":"CD","position":1,"tracks":[]}},{}]"#,
+        medium(2, 3)
+    );
+    let body = heard_answer(&[&heard_release_json("later", Some(&list))]);
+    let release = parsed_release(&body, "later");
+    assert!(release.later_disc);
+    assert_eq!(release.position, Some(3));
+}
+
+#[test]
+fn a_medium_without_a_position_is_not_a_later_disc() {
+    let list = r#"[{"format":"CD","tracks":[{"id":"t","position":4}]}]"#;
+    let body = heard_answer(&[&heard_release_json("bare", Some(list))]);
+    let release = parsed_release(&body, "bare");
+    assert!(!release.later_disc);
+    assert_eq!(release.position, Some(4));
+}
+
+#[test]
+fn a_release_without_mediums_is_on_no_later_disc_and_has_no_position() {
+    let body = heard_answer(&[
+        &heard_release_json("none", None),
+        &heard_release_json("empty", Some("[]")),
+    ]);
+    for id in ["none", "empty"] {
+        let release = parsed_release(&body, id);
+        assert!(!release.later_disc, "{id}");
+        assert_eq!(release.position, None, "{id}");
+        assert_eq!(release.format, None, "{id}");
+    }
+}
+
 #[test]
 fn every_saved_acoustid_answer_parses() {
     for name in [

@@ -34,8 +34,23 @@ class TagDiffers(
      */
     fun sync(uri: Uri): Boolean {
         val row = indexed(uri) ?: return false
-        return sync(row, (identities.recall(uri, row.stamp) as? Recalled.Found)?.identity)
+        return sync(row, identities.recall(uri, row.stamp))
     }
+
+    /**
+     * [sync] for [row] with what is remembered for its stamp ([recalled]). Nothing remembered is no
+     * word to delete on: the index can name the new stamp of a written file before the memories
+     * followed it (SPEC-suggestions 13), and rows that were moved on would go for want of an
+     * identity that is only a moment behind. Only what is remembered, and says nothing differs (not
+     * found, unsure, or an answer with no difference), takes a row away.
+     */
+    private fun sync(row: IndexedSong, recalled: Recalled): Boolean =
+        when (recalled) {
+            is Recalled.Found -> sync(row, recalled.identity)
+            Recalled.New -> false
+            is Recalled.NotFound,
+            is Recalled.Unsure -> sync(row, null as Identity?)
+        }
 
     /** [sync] for [row] with the identity remembered for it ([identity], null: none). */
     private fun sync(row: IndexedSong, identity: Identity?): Boolean {
@@ -101,7 +116,11 @@ class TagDiffers(
         // The core judges each song once: the identity is the one remembered for the song's stamp.
         val count = songs.count { song ->
             val identity = remembered[song.uri]?.takeIf { it.first == song.stamp }?.second
-            (identity != null || song.uri in withRows) && sync(song, identity)
+            when {
+                identity != null -> sync(song, identity)
+                song.uri in withRows -> sync(song, identities.recall(song.uri, song.stamp))
+                else -> false
+            }
         }
         if (count > 0) changed()
         return count

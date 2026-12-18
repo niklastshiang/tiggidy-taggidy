@@ -174,6 +174,7 @@ class SongController(
                 val fresh = freshSuggestions(state, stamp)
                 if (fresh != null && stamp != null) card.update { joined(it, stamp, fresh) }
                 built.value = state
+                // Judged against the new state, whether or not the card could be read.
                 ownChanged()
                 if (state != null && stamp != coverOf) {
                     coverOf = stamp
@@ -433,7 +434,8 @@ class SongController(
     /**
      * The lines of the song's suggestions for the file [stamp] that [state] was built from; null
      * when there is no desk, nothing to read (the card then keeps only its note) or the reading
-     * failed (the card keeps what it shows; the next build reads again).
+     * failed (the card keeps its lines only when they are of this file; the next build reads
+     * again).
      */
     private suspend fun freshSuggestions(
         state: SongState?,
@@ -458,6 +460,14 @@ class SongController(
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "the suggestions of $uri cannot be read: $e", e)
+            // The lines of another file never stand beside this file's state: its card is not
+            // known, so it shows none until the next build reads again. The lines of this very
+            // file are still true.
+            card.update { old ->
+                old?.takeIf { it.stamp == stamp }
+                    ?: old?.takeIf { it.note != null }
+                        ?.copy(stamp = stamp, lines = emptyList(), changes = emptyMap())
+            }
             null
         }
     }

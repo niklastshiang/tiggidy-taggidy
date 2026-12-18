@@ -296,4 +296,40 @@ class NameDiffersTest {
         racing { suggestions.put(tidy(row)) }.sync(row.uri)
         assertEquals(listOf(tidy(row)), nameRows(row))
     }
+
+    @Test
+    fun aJudgingBetweenTheMoveOfTheRowsAndTheFollowOfTheIdentityTakesNoRowAway() {
+        // The guard moved the rows and the index names the new stamp; the identity is still behind
+        // (nothing remembered for the new stamp is no word to delete on).
+        val row = song()
+        identities.remember(row.uri, row.stamp, notFound)
+        assertTrue(differs.sync(row.uri))
+        val next = row.stamp.copy(generationModified = row.stamp.generationModified + 1)
+        Suggestions.moveRows(db, row.uri, row.stamp, next)
+        index.put(row.copy(stamp = next))
+        assertFalse(differs.sync(row.uri))
+        assertEquals(0, differs.syncAll())
+        val kept = suggestions.of(row.uri, next).filter { it.item == SuggestionItem.NAME }
+        assertEquals(listOf(SuggestionKind.DIFFERS), kept.map { it.kind })
+        // The identity follows: still the one row.
+        identities.follow(row.uri, row.stamp, next)
+        assertFalse(differs.sync(row.uri))
+        assertEquals(1, suggestions.of(row.uri, next).count { it.item == SuggestionItem.NAME })
+    }
+
+    @Test
+    fun aNameTheOwnerAcceptedDoesNotComeBackBecauseTheMemoryStillSaysIt() {
+        // The write put "Song" and "Band" into the file; what is remembered followed it, and still
+        // holds the suggestion that was taken: the file says it already, so nothing differs.
+        val row = song()
+        identities.remember(row.uri, row.stamp, notFound)
+        assertTrue(differs.sync(row.uri))
+        suggestions.remove(row.uri, row.stamp, SuggestionItem.NAME)
+        val written = row.copy(title = "Song", artist = "Band")
+        index.put(written)
+        identities.remember(written.uri, written.stamp, notFound)
+        assertFalse(differs.sync(written.uri))
+        assertEquals(0, differs.syncAll())
+        assertEquals(emptyList<Suggestion>(), nameRows(written))
+    }
 }
