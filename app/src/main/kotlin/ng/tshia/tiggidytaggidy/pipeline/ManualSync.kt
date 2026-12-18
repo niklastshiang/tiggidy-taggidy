@@ -5,6 +5,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkManager
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
@@ -18,12 +19,15 @@ import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
  */
 fun alignmentStep(context: Context, memory: PipelineMemory): AfterRun {
     val genre = genreHearing(context, QueueDatabase.shared(context))
+    val canWrite = canWriteNow(context)
     return AfterRun(
         BatteryCheck(
-            { if (settingsStore(context).lyricsWanted) memory.toAlign() else 0 },
+            {
+                if (settingsStore(context).lyricsWanted) memory.toAlign(canWrite = canWrite) else 0
+            },
             { readBatteryExempt(context) },
             BatteryNotifier(context),
-            { genreWaiting(context, memory, genre) },
+            { genreWaiting(context, memory, genre, canWrite) },
         ),
         { readPluggedIn(context) },
         { modelStore(context).state().values.all { it == FileState.Ready } },
@@ -36,17 +40,25 @@ fun alignmentStep(context: Context, memory: PipelineMemory): AfterRun {
  * The songs that wait to be heard for their genre and not also for their alignment (a song that
  * waits for both is counted once, with the alignment); none while the MAEST file is not ready.
  */
-private fun genreWaiting(context: Context, memory: PipelineMemory, genre: GenreHearing): Int {
+private fun genreWaiting(
+    context: Context,
+    memory: PipelineMemory,
+    genre: GenreHearing,
+    canWrite: (Song) -> Boolean,
+): Int {
     val aligning =
         if (settingsStore(context).lyricsWanted) {
-            (memory.waiting().map { it.song.uri } + memory.checks().map { it.song.uri }).toSet()
+            (memory.waiting().map { it.song.uri } +
+                    memory.checks().map { it.song.uri } +
+                    memory.aligned().map { it.song.uri })
+                .toSet()
         } else {
             emptySet()
         }
     // A song that waits for the app's write grant is no work for the service (SPEC-write-grants 3).
     val asleep = SongQueue(QueueDatabase.shared(context)).waitingUris()
     return genre.pending(existingSongsStore(context).workOnExisting).count {
-        it.song.uri !in aligning && it.song.uri !in asleep
+        it.song.uri !in aligning && it.song.uri !in asleep && canWrite(it.song)
     }
 }
 

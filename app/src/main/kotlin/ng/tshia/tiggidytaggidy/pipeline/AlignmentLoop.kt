@@ -150,20 +150,33 @@ class AlignmentLoop(
                 if (!plugged) {
                     if (!manual) return LoopEnd.UNPLUGGED
                     if (isBatteryLow(batteryPercent())) {
-                        notice.batteryLow(memory.toAlign(includeBacklog()))
+                        notice.batteryLow(memory.toAlign(includeBacklog(), library::canWrite))
                         return LoopEnd.BATTERY_LOW
                     }
                 }
                 val aligning = alignWanted()
+                // A song without a write grant is no work (SPEC-write-grants, second slice): the
+                // alignment costs minutes of battery and could not be written. It keeps its text
+                // and its place, is not tried, not counted and does not end the loop; the system
+                // is asked afresh each time, so a grant taken meanwhile is seen.
                 val waiting =
                     if (aligning) {
-                        memory.waiting(includeBacklog()).filter { it.song.uri.toString() !in tried }
+                        withGrant(memory.waiting(includeBacklog())) { it.song }
+                            .filter { it.song.uri.toString() !in tried }
                     } else {
                         emptyList()
                     }
                 val checks =
                     if (aligning) {
-                        memory.checks(includeBacklog()).filter { it.song.uri.toString() !in tried }
+                        withGrant(memory.checks(includeBacklog())) { it.song }
+                            .filter { it.song.uri.toString() !in tried }
+                    } else {
+                        emptyList()
+                    }
+                val kept =
+                    if (aligning) {
+                        withGrant(memory.aligned(includeBacklog())) { it.song }
+                            .filter { it.song.uri.toString() !in tried }
                     } else {
                         emptyList()
                     }
@@ -177,13 +190,17 @@ class AlignmentLoop(
                     for (candidate in list) {
                         val key = candidate.song.uri.toString()
                         if (candidate.origin != origin || key in heard) continue
+                        if (!library.canWrite(candidate.song)) continue
                         if (genre.stillToHear(candidate)) return candidate
                         heard += key
                     }
                     return null
                 }
                 suspend fun hear(next: SongToHear): LoopEnd? {
-                    val toHear = hearList.orEmpty().count { it.song.uri.toString() !in heard }
+                    val toHear =
+                        hearList.orEmpty().count {
+                            it.song.uri.toString() !in heard && library.canWrite(it.song)
+                        }
                     heard += next.song.uri.toString()
                     n++
                     notice.hearing(
@@ -215,6 +232,20 @@ class AlignmentLoop(
                         continue
                     }
                 }
+                // Lines aligned earlier, whose write found no grant, need only the write now.
+                val early = kept.firstOrNull()
+                if (early != null) {
+                    tried += early.song.uri.toString()
+                    val end =
+                        counted(early.song, early.stamp) {
+                            withContext(NonCancellable) {
+                                writeAligned(early.song, early.stamp, early.lines, null)
+                            }
+                        }
+                    RunSignal.emit()
+                    if (end != null) return end
+                    continue
+                }
                 // Songs waiting for their first lyrics come before the checks.
                 val song = waiting.firstOrNull()?.song ?: checks.firstOrNull()?.song
                 if (song == null) return LoopEnd.EMPTY
@@ -241,6 +272,14 @@ class AlignmentLoop(
         } finally {
             notice.clear()
         }
+    }
+
+    /**
+     * The [items] whose song the app may write to now, as the system says (SPEC-write-grants,
+     * second slice); the others are left out, as no work.
+     */
+    private fun <T> withGrant(items: List<T>, song: (T) -> Song): List<T> = items.filter {
+        library.canWrite(song(it))
     }
 
     /** The song's title when it is known, as the list says it; else the file's name. */
@@ -334,10 +373,11 @@ class AlignmentLoop(
                 if (after != null) genre.memory.markWritten(song.uri, after, genre = true)
                 null
             }
-            // The file is no longer what was heard: the job decides again.
+            // The file is no longer what was heard: the job decides again. No grant at the open:
+            // the heard names are remembered, the job writes them when the app may.
             WriteResult.CHANGED,
-            WriteResult.GONE -> null
-            WriteResult.REFUSED,
+            WriteResult.GONE,
+            WriteResult.REFUSED -> null
             WriteResult.NO_ROOM -> LoopEnd.NOT_READY
             WriteResult.FAILED,
             WriteResult.UNSUPPORTED -> {
@@ -402,22 +442,47 @@ class AlignmentLoop(
             }
         }
         val lines = aligned.lines.map { TimedLine(it.startMs, it.text) }
+        // The grant may have gone while the model worked (minutes): the write would be refused,
+        // so the lines are kept as they are and nothing is aligned twice.
+        if (!library.canWrite(song)) return keep(song, waiting.stamp, lines)
         // A loop that is stopped meanwhile ends after the write and what is remembered of it.
-        return withContext(NonCancellable) { writeAligned(waiting, lines, aligned.agreement) }
+        return withContext(NonCancellable) {
+            writeAligned(song, waiting.stamp, lines, aligned.agreement)
+        }
     }
 
+    /**
+     * Keeps [lines], aligned for [song] as the file is ([stamp]), for the day the app may write to
+     * it (SPEC-write-grants, second slice): in the song's row of `pipeline`'s memory, as an
+     * `aligned` outcome that keeps the song's place. The loop goes on; a song without a grant ends
+     * nothing. A file that changed meanwhile keeps nothing: the lines are for the old file.
+     */
+    private fun keep(song: Song, stamp: FileStamp, lines: List<TimedLine>): LoopEnd? {
+        val kept = memory.keepAligned(song.uri, stamp, lines)
+        Log.i(
+            TAG,
+            "${song.displayName}: aligned, no write grant: " +
+                if (kept) "the lines are kept for the write" else "the file changed, nothing kept",
+        )
+        return null
+    }
+
+    /**
+     * Writes aligned [lines] of [song] ([agreement] is only logged: null for lines kept from an
+     * earlier alignment) and says what the loop does next.
+     */
     private suspend fun writeAligned(
-        waiting: WaitingSong,
+        song: Song,
+        stamp: FileStamp,
         lines: List<TimedLine>,
-        agreement: Float,
+        agreement: Float?,
     ): LoopEnd? {
-        val song = waiting.song
         val self =
             library.write(
                 listOf(
                     SongResult(
                         song,
-                        waiting.stamp,
+                        stamp,
                         syncedLyricsEdit(lines),
                         lrc = formatLrc(lines),
                         lyrics = lines,
@@ -429,7 +494,7 @@ class AlignmentLoop(
             // The manual mode: the aligned lyrics wait as a suggestion, and the text that waited
             // for the alignment is done with; the file is as it was.
             Log.i(TAG, "${song.displayName}: aligned (agreement $agreement), kept as a suggestion")
-            memory.remember(song.uri, waiting.stamp, Memory.New)
+            memory.remember(song.uri, stamp, Memory.New)
             return null
         }
         val outcome = self.outcome
@@ -440,24 +505,22 @@ class AlignmentLoop(
             WriteResult.CHANGED,
             WriteResult.GONE -> {
                 // Done, or the file is no longer what was aligned: the job decides again.
-                memory.remember(song.uri, waiting.stamp, Memory.New)
+                memory.remember(song.uri, stamp, Memory.New)
                 null
             }
-            // No write access, or no room for the safety copy: the next songs would fare no
-            // better. The song stays waiting, with its text, for a later loop.
-            WriteResult.REFUSED,
+            // No grant at the open (nothing was copied or written): the song's turn comes when
+            // the app has taken the grant; the loop goes on with the songs that have one.
+            WriteResult.REFUSED -> keep(song, stamp, lines)
+            // No room for the safety copy: the next songs would fare no better. The song stays
+            // waiting, with its text, for a later loop.
             WriteResult.NO_ROOM -> {
-                followPutBack(song, waiting.stamp, outcome)
+                followPutBack(song, stamp, outcome)
                 LoopEnd.NOT_READY
             }
             WriteResult.FAILED,
             WriteResult.UNSUPPORTED -> {
                 // Under the stamp the file has now: the copy that went back changed it.
-                memory.remember(
-                    song.uri,
-                    outcome.after[song.uri] ?: waiting.stamp,
-                    Memory.Failed,
-                )
+                memory.remember(song.uri, outcome.after[song.uri] ?: stamp, Memory.Failed)
                 null
             }
         }
@@ -493,6 +556,8 @@ class AlignmentLoop(
         val verdict = decide(check.lines, aligned.lines)
         Log.i(TAG, "${song.displayName}: checked (agreement ${aligned.agreement}), $verdict")
         if (verdict !is CheckVerdict.Replace) return over(check)
+        // As after an alignment: a grant that went meanwhile keeps the replacement for the write.
+        if (!library.canWrite(song)) return keep(song, check.stamp, verdict.lines)
         return withContext(NonCancellable) { writeReplaced(check, verdict.lines) }
     }
 
@@ -519,11 +584,14 @@ class AlignmentLoop(
         val outcome = self.outcome
         val written = outcome.results.getValue(song.uri)
         Log.i(TAG, "${song.displayName}: replaced, $written")
-        return if (written == WriteResult.REFUSED || written == WriteResult.NO_ROOM) {
-            followPutBack(song, check.stamp, outcome)
-            LoopEnd.NOT_READY
-        } else {
-            over(check)
+        return when (written) {
+            // No grant at the open: the replacement is kept, the check is not over (see [keep]).
+            WriteResult.REFUSED -> keep(song, check.stamp, lines)
+            WriteResult.NO_ROOM -> {
+                followPutBack(song, check.stamp, outcome)
+                LoopEnd.NOT_READY
+            }
+            else -> over(check)
         }
     }
 

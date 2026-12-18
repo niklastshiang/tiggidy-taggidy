@@ -26,6 +26,18 @@ data class WaitingSong(
 )
 
 /**
+ * A song whose lyrics were aligned but not written because the app had no write grant at the moment
+ * of the write (SPEC-write-grants, second slice): the song as queued, the file it was aligned for,
+ * the aligned lines and the song's origin. Only the write is left.
+ */
+data class AlignedSong(
+    val song: Song,
+    val stamp: FileStamp,
+    val lines: List<TimedLine>,
+    val origin: Origin,
+)
+
+/**
  * A song to check: the song as queued, the file's stamp after LRCLIB's lyrics were written to it,
  * and those lyrics.
  */
@@ -34,7 +46,7 @@ data class CheckSong(val song: Song, val stamp: FileStamp, val lines: List<Timed
 /**
  * What `pipeline` remembers per song (SPEC-pipeline, *Memory*), in the queue's database. An entry
  * holds for the file as it was ([FileStamp]); a changed file reads as [Memory.New]. The outcomes
- * are `no_lyrics`, `waiting`, `failed`, `check` and `taken_back`.
+ * are `no_lyrics`, `waiting`, `aligned`, `failed`, `check` and `taken_back`.
  */
 class PipelineMemory(private val db: QueueDatabase) {
 
@@ -352,7 +364,7 @@ class PipelineMemory(private val db: QueueDatabase) {
         db.writableDatabase.transaction {
             val where =
                 "uri = ? AND size = ? AND date_modified = ? AND generation_modified = ? " +
-                    "AND outcome IN ('$WAITING', '$CHECK') AND text IS NOT NULL"
+                    "AND outcome IN ('$WAITING', '$CHECK', '$ALIGNED') AND text IS NOT NULL"
             val args =
                 arrayOf(
                     uri.toString(),
@@ -383,6 +395,44 @@ class PipelineMemory(private val db: QueueDatabase) {
         }
 
     /**
+     * Keeps the aligned [lines] of [uri] for the file as it is ([stamp]), because they could not be
+     * written for want of a write grant (SPEC-write-grants, second slice): the song's row of a
+     * waiting text or of a check becomes an `aligned` row holding the lines as LRC text, in one
+     * statement, with its place ([since]) and its stamp as they are. Nothing happens for another
+     * stamp or another outcome (a file that changed meanwhile, a song that was forgotten): the
+     * lines are for the file they were made for. Says whether the lines were kept.
+     */
+    fun keepAligned(uri: Uri, stamp: FileStamp, lines: List<TimedLine>): Boolean {
+        val row = ContentValues()
+        row.put("outcome", ALIGNED)
+        row.put("text", formatLrc(lines))
+        return db.writableDatabase.update(
+            TABLE,
+            row,
+            """
+            uri = ? AND size = ? AND date_modified = ? AND generation_modified = ?
+                AND outcome IN ('$WAITING', '$CHECK')
+            """
+                .trimIndent(),
+            arrayOf(
+                uri.toString(),
+                stamp.size.toString(),
+                stamp.dateModified.toString(),
+                stamp.generationModified.toString(),
+            ),
+        ) > 0
+    }
+
+    /**
+     * The songs whose aligned lines wait for a write grant, in the order of [waiting]. A row whose
+     * lines cannot be read back is left out.
+     */
+    fun aligned(includeBacklog: Boolean = true): List<AlignedSong> =
+        rows(ALIGNED, includeBacklog) { song, stamp, text, origin ->
+            parseLrc(text)?.let { AlignedSong(song, stamp, it.lines, origin) }
+        }
+
+    /**
      * The songs to check, in the order of [waiting]. A row whose lines cannot be read back is left
      * out.
      */
@@ -391,9 +441,15 @@ class PipelineMemory(private val db: QueueDatabase) {
             parseLrc(text)?.let { CheckSong(song, stamp, it.lines) }
         }
 
-    /** How many songs the service has to align: those waiting and those to check. */
-    fun toAlign(includeBacklog: Boolean = true): Int =
-        waiting(includeBacklog).size + checks(includeBacklog).size
+    /**
+     * How many songs the service has work for: those waiting to be aligned, those to check and
+     * those with aligned lines to write, of which only the ones [canWrite] says the app may write
+     * to now (SPEC-write-grants, second slice: a song without a grant is no work for the service).
+     */
+    fun toAlign(includeBacklog: Boolean = true, canWrite: (Song) -> Boolean = { true }): Int =
+        waiting(includeBacklog).count { canWrite(it.song) } +
+            checks(includeBacklog).count { canWrite(it.song) } +
+            aligned(includeBacklog).count { canWrite(it.song) }
 
     private fun <T : Any> rows(
         outcome: String,
@@ -465,6 +521,11 @@ class PipelineMemory(private val db: QueueDatabase) {
         when (getString(0)) {
             NO_LYRICS -> Memory.NoLyrics(getLong(1).toUInt(), getLong(2))
             WAITING -> Memory.Waiting(getString(3))
+            // The text is gone into the lines; the song still waits for its lyrics to be written.
+            ALIGNED ->
+                Memory.Waiting(
+                    parseLrc(getString(3))?.lines.orEmpty().joinToString("\n") { it.text },
+                )
             // A check is a note for the service, not an outcome of the job; a count has no outcome.
             CHECK,
             TRYING -> Memory.New
@@ -486,6 +547,7 @@ class PipelineMemory(private val db: QueueDatabase) {
         private const val NO_LYRICS = "no_lyrics"
         private const val WAITING = "waiting"
         private const val CHECK = "check"
+        private const val ALIGNED = "aligned"
         private const val FAILED = "failed"
         private const val TRYING = "trying"
 

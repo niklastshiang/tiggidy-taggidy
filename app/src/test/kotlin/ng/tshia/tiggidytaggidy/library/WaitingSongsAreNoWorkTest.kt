@@ -108,6 +108,33 @@ class WaitingSongsAreNoWorkTest {
         assertFalse(factory.workLeft(db))
     }
 
+    /** A context whose system says that exactly the songs of [system] have a write grant. */
+    private fun withGrants(system: MutableSet<Uri>) =
+        object : android.content.ContextWrapper(context) {
+            override fun checkUriPermission(uri: Uri, pid: Int, uid: Int, flags: Int): Int =
+                if (uri in system) {
+                    android.content.pm.PackageManager.PERMISSION_GRANTED
+                } else {
+                    android.content.pm.PackageManager.PERMISSION_DENIED
+                }
+        }
+
+    @Test
+    fun aSongAwaitingItsAlignmentWithoutAGrantIsNoWorkLeftForAChargerEitherAndIsOneWithIt() {
+        // The automatic mode: the manual mode writes nothing and needs no grant.
+        ng.tshia.tiggidytaggidy.shell.settings.settingsStore(context).writeMode =
+            WriteMode.AUTOMATIC
+        awaitingAlignment(1)
+        val system = mutableSetOf<Uri>()
+        val factory = LibraryWorkerFactory(withGrants(system))
+        // Aligning it would cost minutes of battery and the result could not be written.
+        assertFalse(factory.workLeft(db))
+        system += song(1).uri
+        assertTrue(factory.workLeft(db))
+        system.clear()
+        assertFalse(factory.workLeft(db))
+    }
+
     @Test
     fun theJobHasNoWorkLeftForAChargerBecauseOfASongThatWaitsForAGrant() {
         val factory = LibraryWorkerFactory(context)

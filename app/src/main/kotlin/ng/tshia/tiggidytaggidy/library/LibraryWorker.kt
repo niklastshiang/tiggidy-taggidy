@@ -17,6 +17,7 @@ import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.ServiceBreaker
 import ng.tshia.tiggidytaggidy.pipeline.alignmentStep
+import ng.tshia.tiggidytaggidy.pipeline.canWriteNow
 import ng.tshia.tiggidytaggidy.pipeline.genreMoodDue
 import ng.tshia.tiggidytaggidy.pipeline.guardingLyrics
 import ng.tshia.tiggidytaggidy.pipeline.itemsThere
@@ -209,7 +210,11 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
         val failed = { failedAndDue(breaker, lyricsLater) { extras.due() - asleep } }
         return workLeft(SongQueue(db), backlog, failed) {
             val lyrics =
-                if (settingsStore(context).lyricsWanted) PipelineMemory(db).toAlign(backlog) else 0
+                if (settingsStore(context).lyricsWanted) {
+                    PipelineMemory(db).toAlign(backlog, canWriteNow(context))
+                } else {
+                    0
+                }
             if (lyrics > 0) {
                 lyrics
             } else {

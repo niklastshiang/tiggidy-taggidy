@@ -38,6 +38,7 @@ import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.library.UndoSteps
+import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.models.genreMoodStore
 import ng.tshia.tiggidytaggidy.quality.QualityMemory
@@ -266,6 +267,20 @@ fun selfLibrary(context: Context, database: QueueDatabase, inner: Library): Self
         // The system's answer, asked for each song (SPEC-write-grants 2); never a request.
         { song -> song.uri in MediaStoreFiles(context).hasWriteGrant(listOf(song.uri)) },
     )
+
+/**
+ * Whether the app may write to a song now, by the same rule as the gate of [selfLibrary] (the
+ * system's answer in the automatic mode, nothing needed in the manual mode, where nothing is
+ * written): for the counts that decide whether the service has work (SPEC-write-grants, second
+ * slice). Never requests anything.
+ */
+fun canWriteNow(context: Context): (Song) -> Boolean {
+    val files = MediaStoreFiles(context)
+    return { song ->
+        settingsStore(context).writeMode == WriteMode.MANUAL ||
+            song.uri in files.hasWriteGrant(listOf(song.uri))
+    }
+}
 
 /** The job's cleaning of names, the bar read from the settings for every song. */
 fun nameCleaning(context: Context) = NameCleaning({ settingsStore(context).barItems.toSet() })

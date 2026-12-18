@@ -211,11 +211,20 @@ class AlignmentLoopTest {
     private var genre: GenreHearing? = null
     private var alignWanted = true
     private var mode = WriteMode.AUTOMATIC
+
+    /** The songs the app may write to now; null: every song (the system's answer, per song). */
+    private var granted: Set<Uri>? = null
     private val suggestions by lazy { Suggestions(db, File(folder.root, "suggestions")) }
 
     private fun loop(manual: Boolean = false, onAlign: (String) -> Unit = {}) =
         AlignmentLoop(
-            gated(library ?: files, { mode }, db, suggestions),
+            gated(
+                library ?: files,
+                { mode },
+                db,
+                suggestions,
+                grants = { song -> granted?.contains(song.uri) ?: true },
+            ),
             memory,
             { fd, hint, text, progress, _ ->
                 check(fd >= 0 && hint == "audio/mpeg")
@@ -526,7 +535,8 @@ class AlignmentLoopTest {
                 Triple(WriteResult.GONE, LoopEnd.EMPTY, Memory.New),
                 Triple(WriteResult.FAILED, LoopEnd.EMPTY, Memory.Failed),
                 Triple(WriteResult.UNSUPPORTED, LoopEnd.EMPTY, Memory.Failed),
-                Triple(WriteResult.REFUSED, LoopEnd.NOT_READY, Memory.Waiting("text 1")),
+                // No grant at the open: the aligned lines are kept, the loop goes on.
+                Triple(WriteResult.REFUSED, LoopEnd.EMPTY, Memory.Waiting("one\ntwo")),
                 Triple(WriteResult.NO_ROOM, LoopEnd.NOT_READY, Memory.Waiting("text 1")),
             )
         for ((written, end, remembered) in table) {
@@ -632,7 +642,7 @@ class AlignmentLoopTest {
         files.openFails = true
         repeat(5) { assertEquals(LoopEnd.EMPTY, run()) }
         files.openFails = false
-        files.outcome = WriteResult.REFUSED
+        files.outcome = WriteResult.NO_ROOM
         repeat(5) { assertEquals(LoopEnd.NOT_READY, run()) }
         failure = LyricsException.Model("mms.onnx missing")
         repeat(5) { assertEquals(LoopEnd.MODEL, run()) }
@@ -643,6 +653,193 @@ class AlignmentLoopTest {
         files.outcome = WriteResult.WRITTEN
         assertEquals(LoopEnd.EMPTY, run())
         assertEquals(Memory.New, recall(1))
+    }
+
+    // Write grants (SPEC-write-grants 3, and its second slice): a song without a grant is not
+    // aligned, keeps what it has, is not counted, and ends nothing.
+
+    private fun grantTo(vararg ids: Int) {
+        granted = ids.map { song(it).uri }.toSet()
+    }
+
+    @Test
+    fun aSongWithoutAGrantIsNotAlignedKeepsItsTextAndEndsNothingForTheOthers() {
+        waiting(1, 2, 3)
+        grantTo(1, 3)
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(listOf("text 1", "text 3"), aligned)
+        assertEquals(listOf(song(1), song(3)), files.batches.map { it.song })
+        // It keeps its text, its place and its row, and was neither tried nor counted.
+        assertEquals(Memory.Waiting("text 2"), recall(2))
+        assertEquals(listOf(song(2)), memory.waiting().map { it.song })
+        // The progress counts only the songs that are really aligned.
+        assertEquals(
+            listOf("aligning song1 1/2", "aligning song3 2/2"),
+            notices.calls.filter { it.startsWith("aligning") },
+        )
+    }
+
+    @Test
+    fun withNoGrantAtAllNothingIsAlignedAndTheLoopEndsEmptyWithoutAProgress() {
+        waiting(1, 2)
+        checking(3)
+        grantTo()
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(emptyList<String>(), aligned)
+        assertEquals(emptyList<SongResult>(), files.batches)
+        assertEquals(listOf("clear"), notices.calls)
+        assertEquals(2, memory.waiting().size)
+        assertEquals(1, memory.checks().size)
+        assertEquals(0, memory.toAlign(canWrite = { song -> song.uri in granted.orEmpty() }))
+        assertEquals(3, memory.toAlign())
+    }
+
+    @Test
+    fun aGrantTakenWhileTheLoopRunsIsSeenForTheNextSong() {
+        waiting(1, 2)
+        grantTo(1)
+        val end = run(onAlign = { text -> if (text == "text 1") grantTo(1, 2) })
+        assertEquals(LoopEnd.EMPTY, end)
+        assertEquals(listOf("text 1", "text 2"), aligned)
+        assertEquals(Memory.New, recall(2))
+    }
+
+    @Test
+    fun theManualModeNeedsNoGrantBecauseItWritesNothing() {
+        mode = WriteMode.MANUAL
+        waiting(1)
+        grantTo()
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(listOf("text 1"), aligned)
+        assertEquals(1, suggestions.of(song(1).uri, STAMP).size)
+    }
+
+    @Test
+    fun aGrantThatGoesWhileTheModelWorksKeepsTheAlignedLinesAndNothingIsAlignedTwice() {
+        waiting(1, 2)
+        grantTo(1, 2)
+        // The grant of song 1 goes during its alignment: the lines are kept, song 2 goes on.
+        assertEquals(LoopEnd.EMPTY, run(onAlign = { if (it == "text 1") grantTo(2) }))
+        assertEquals(listOf("text 1", "text 2"), aligned)
+        assertEquals(listOf(song(2)), files.batches.map { it.song })
+        // Kept in pipeline's memory under the file's stamp and its place: the lines, no text.
+        val kept = memory.aligned().single()
+        assertEquals(song(1), kept.song)
+        assertEquals(STAMP, kept.stamp)
+        assertEquals(lines, kept.lines)
+        assertEquals(Memory.Waiting("one\ntwo"), recall(1))
+        assertEquals(emptyList<WaitingSong>(), memory.waiting())
+        // Without a grant the kept song is no work, and no alignment is made again.
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(2, aligned.size)
+        assertEquals(1, memory.aligned().size)
+        // With the grant it is only written: the lines go out as they were aligned.
+        grantTo(1, 2)
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(2, aligned.size)
+        assertEquals(listOf(song(2), song(1)), files.batches.map { it.song })
+        assertEquals(formatLrc(lines), files.batches.last().lrc)
+        assertEquals(lines, files.batches.last().lyrics)
+        assertEquals(STAMP, files.batches.last().stamp)
+        assertEquals(emptyList<AlignedSong>(), memory.aligned())
+        assertEquals(Memory.New, recall(1))
+    }
+
+    @Test
+    fun aWriteRefusedForWantOfAGrantKeepsTheLinesAndTheLoopGoesOn() {
+        waiting(1, 2)
+        files.outcome = WriteResult.REFUSED
+        val end = run(onAlign = { if (it == "text 2") files.outcome = WriteResult.WRITTEN })
+        assertEquals(LoopEnd.EMPTY, end)
+        assertEquals(listOf("text 1", "text 2"), aligned)
+        assertEquals(lines, memory.aligned().single().lines)
+        assertEquals(Memory.New, recall(2))
+        files.outcome = WriteResult.WRITTEN
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(2, aligned.size)
+        assertEquals(Memory.New, recall(1))
+    }
+
+    @Test
+    fun theLinesKeptForAFileThatChangedMeanwhileAreNotKept() {
+        waiting(1)
+        grantTo(1)
+        files.stamp = STAMP
+        val end =
+            run(
+                onAlign = {
+                    grantTo()
+                    // The file changed from outside while the model worked.
+                    memory.remember(song(1).uri, FileStamp(11, 21, 31), Memory.New)
+                },
+            )
+        assertEquals(LoopEnd.EMPTY, end)
+        assertEquals(emptyList<AlignedSong>(), memory.aligned())
+    }
+
+    @Test
+    fun aKeptResultOfAFileThatChangedIsInertAndSettleForgetsIt() {
+        waiting(1)
+        grantTo(1)
+        run(onAlign = { grantTo() })
+        val moved = FileStamp(11, 21, 31)
+        // The app's own write moves what is kept along; another stamp reads as new.
+        assertEquals(Memory.New, memory.recall(song(1).uri, moved))
+        memory.follow(song(1).uri, STAMP, moved)
+        assertEquals(moved, memory.aligned().single().stamp)
+        // The job finds the song done: what is remembered of it goes, as for a waiting text.
+        memory.settle(song(1).uri, moved)
+        assertEquals(emptyList<AlignedSong>(), memory.aligned())
+    }
+
+    @Test
+    fun theOwnersCleanUpOfLyricsGoesThroughKeptLinesToo() {
+        waiting(1)
+        grantTo(1)
+        run(onAlign = { grantTo() })
+        memory.cleanUp(
+            song(1).uri,
+            STAMP,
+            { it },
+            { kept -> kept.map { TimedLine(it.startMs, "X") } },
+        )
+        assertEquals(lines.map { TimedLine(it.startMs, "X") }, memory.aligned().single().lines)
+    }
+
+    @Test
+    fun aCheckWhoseReplacementCannotBeWrittenForWantOfAGrantKeepsTheReplacement() {
+        alignedEarlier(5_000u)
+        checking(1)
+        grantTo(1)
+        val end = run(onAlign = { grantTo() })
+        assertEquals(LoopEnd.EMPTY, end)
+        assertEquals(1, aligned.size)
+        assertEquals(emptyList<CheckSong>(), memory.checks())
+        val kept = memory.aligned().single()
+        assertEquals(song(1), kept.song)
+        grantTo(1)
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(1, aligned.size)
+        assertEquals(kept.lines, files.batches.single().lyrics)
+        assertEquals(Memory.New, recall(1))
+        assertEquals(emptyList<AlignedSong>(), memory.aligned())
+    }
+
+    @Test
+    fun aSongWithoutAGrantIsNotHeardForItsGenreAndAHeardOneWhoseWriteIsRefusedEndsNothing() {
+        hearing(1, 2)
+        grantTo(2)
+        assertEquals(LoopEnd.EMPTY, runGenre())
+        assertEquals(1, hearCalls)
+        assertEquals(listOf(song(2)), files.batches.map { it.song })
+        assertEquals(FieldState.NotYet, heardState(1).state)
+        // A grant that goes between the hearing and the write: the names are remembered, the
+        // job writes them later, and the loop is not ended for the others.
+        hearing(3)
+        grantTo(3)
+        files.outcome = WriteResult.REFUSED
+        assertEquals(LoopEnd.EMPTY, runGenre())
+        assertEquals(Field.found(names, GenreSource.HEARD), heardState(3))
     }
 
     // The check of LRCLIB's synced lyrics (SPEC-pipeline, "Checking LRCLIB's synced lyrics").
@@ -794,7 +991,6 @@ class AlignmentLoopTest {
                 Triple(WriteResult.GONE, LoopEnd.EMPTY, false),
                 Triple(WriteResult.FAILED, LoopEnd.EMPTY, false),
                 Triple(WriteResult.UNSUPPORTED, LoopEnd.EMPTY, false),
-                Triple(WriteResult.REFUSED, LoopEnd.NOT_READY, true),
                 Triple(WriteResult.NO_ROOM, LoopEnd.NOT_READY, true),
             )
         alignedEarlier(5_000u)
@@ -1063,7 +1259,7 @@ class AlignmentLoopTest {
                 listOf(WriteResult.GONE, LoopEnd.EMPTY, FieldState.NotYet, Memory.New),
                 listOf(WriteResult.FAILED, LoopEnd.EMPTY, FieldState.Found, Memory.Failed),
                 listOf(WriteResult.UNSUPPORTED, LoopEnd.EMPTY, FieldState.Found, Memory.Failed),
-                listOf(WriteResult.REFUSED, LoopEnd.NOT_READY, FieldState.Found, Memory.New),
+                listOf(WriteResult.REFUSED, LoopEnd.EMPTY, FieldState.Found, Memory.New),
                 listOf(WriteResult.NO_ROOM, LoopEnd.NOT_READY, FieldState.Found, Memory.New),
             )
         for ((written, end, state, remembered) in table) {
@@ -1087,7 +1283,7 @@ class AlignmentLoopTest {
     fun aSongWhoseGenreCouldNotBeWrittenForWantOfAccessKeepsItsTextUnderTheNewStamp() {
         waiting(1)
         hearing(1)
-        files.outcome = WriteResult.REFUSED
+        files.outcome = WriteResult.NO_ROOM
         files.stampAfterRestore = after
         assertEquals(LoopEnd.NOT_READY, runGenre())
         assertEquals(Memory.Waiting("text 1"), memory.recall(song(1).uri, after))
