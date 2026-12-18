@@ -2728,6 +2728,10 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 
 ## For later (owner)
 
+- [ ] **Order the list by tagging state** (owner, 2026-12-18: "Idee: Sortieren nach Tagging-Status"): today the list
+      has two orders, "By time" and "A–Z" (SPEC-long-list 9; `ListOrder` `TIME` / `NAME`, kept by `FoldStore.order`
+      in `shell/settings/FoldStore.kt`). A third order by how a song stands against the bar (for example: gaps first,
+      then waiting for an answer, then done) is an idea, not specified, not for release 7.
 - [ ] **Release 8: the lyrics** (owner, 2026-12-17: "für Release 8 machen wir die Lyrics"). After release 7, the
       interview first. Proposed by Claude for it: "The synced lyrics in Material 3 Expressive style" and "Noticing a
       text that is incomplete" (both below). Opus decoding as an addition is proposed, not confirmed.

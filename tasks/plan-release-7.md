@@ -44,11 +44,20 @@ this fault on that build: the owner's library does not advance there. Whether st
   9 songs were written in two minutes, each grant logged as `BAL_ALLOW_VISIBLE_WINDOW`, the two songs refused at 08:10
   among them; the screen goes off after 5 minutes by the owner's setting and nothing holds it on (the app holds no
   `KEEP_SCREEN_ON`), so this is no way for a whole library; whether writes stop when the screen goes off was not measured.
+- **Measured by the spike `spikes/write-grants` (2026-12-18, half done; RESULTS.md has the evidence):**
+  - The sending mode does not matter: a request from a job was blocked 9 of 9 over the three modes (`ALLOW_ALWAYS`, the
+    deprecated `ALLOWED`, none); from a foreground service of type `mediaProcessing`, 9 of 9 as well.
+  - No grace period: blocked 9 of 9, two to three seconds after the activity left.
+  - Blocked after the task was swiped away.
+  - A request passes only while the app's uid has a visible window (`BAL_ALLOW_VISIBLE_WINDOW`), and is then silent
+    (`MANAGE_MEDIA`), about 150 ms to the write.
+  - **Open:** whether one grant for many files outlives the activity (questions 3 to 5, not measured: the owner needed the
+    phone). It needs the phone left alone for about 20 minutes; the code for it is in the spike.
 - **Ways that need the owner's decision** (ADR 0007 is open again; nothing is built before he decides):
   1. **One write request for many songs from the foreground, started by a tap on a notification "n songs ready"**
      (the fallback that ADR 0007 itself named and dropped after the spike). Up to 2000 URIs per request (*web*,
      `developer.android.com/reference/android/provider/MediaStore`, 2026-12-18); with `MANAGE_MEDIA` no dialog follows
-     (*seen*). To be proven on the phone: that the grant holds for the whole batch after the activity is left (the
+     (*seen*). To be proven on the phone (the spike did not get to it, see above): that the grant holds for the whole batch after the activity is left (the
      documentation says it is "tied to the lifecycle of the Activity"). It changes the intent's "without being asked" into
      one tap per batch. **Claude recommends this one:** it uses only what is seen to work, adds no permission.
   2. **`SYSTEM_ALERT_WINDOW`** ("Display over other apps"): with `ALLOW_ALWAYS` the source has an exception for it
