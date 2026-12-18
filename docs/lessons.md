@@ -414,3 +414,32 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   the next class read them. Found by a temporary suite that ran each candidate before it in one JVM (five orders
   failed every time); mended by `SharedDatabaseRule` (empties every table before and after) in every class that
   names the shared database, with `SharedDatabaseUsersUseItsRuleTest` as the wall.
+
+## A question the spec marks "not measured" about the system's behaviour was shipped as a guess
+
+- **Seen:** 2026-12-18, the first run of the grant pass on the Pixel 6 (GrantNoticeWiring, GrantTaker; commits of
+  release 7)
+- **What happened:** SPEC-write-grants had written, twice (point 10 of the first slice, question F), that "whether the
+  system refuses a whole request for one gone URI is not measured". The code was built and reviewed with that
+  sentence in it, and a fake media store that grants whatever it is asked. The first phone run measured the worst
+  answer: Android 17's media provider checks every URI of a request and refuses the **whole** list with
+  `IllegalArgumentException: Invalid Uri`; one gone song among 133 queue rows (97 of them gone, never cleaned out of
+  the queue) stopped every grant, twice, silently, for ever, and no notification told the owner.
+  A second gap sat beside it: the only call that could post the notice was the end of a run, so an owner who opened
+  the app while the pass failed and left again was never told.
+- **Next time:** a "not measured" about what the system does with a request the app sends is a phone step before the
+  release, or the code is written for the worst answer (here: cut the request in halves, bounded, and look first which
+  URIs exist) and the shared fake of the system behaves as the worst answer, so that every test of the path runs
+  against it. A rule that waits on the app's own stale data (a queue row of a deleted file) needs the check that
+  removes it, not only the code that tolerates it.
+- **Review of the same day (the clean-up that was added in answer):** the first version of the check removed every
+  queue row the media store did not show, in any state, on the word of one answer. The cases where a store answers
+  with less and no error (a permission taken away, a scope, a scan after an update, the bin, a turn of the screen that
+  stops the activity before it starts again) were each a way to delete a song's memory on a wrong "gone". Mended:
+  the bin counts as there, none of five or more present is "cannot tell", a turn of the screen is no leaving. What
+  is deleted, and what stays under its own rule, is a table in SPEC-write-grants rule 3.
+- **Next time (2):** a clean-up that deletes on the word of a list lists first the answers the list can give without an
+  error, and has a test for each; the shared fake that behaves as the system did on the phone did not by itself turn
+  one old test red (run against the old taker, all of them stayed green): a failure the system showed once needs a
+  test that sends it.
+- **Became a rule:** not yet (a sentence is proposed to the owner in the report of 2026-12-18).
