@@ -99,6 +99,44 @@ class ReplaceTagsWriteTest {
         UndoTaker(disk, steps, parts, copies, rows, queue, ActiveWrites(), {}, {}).takeBack(song)
     }
 
+    /** An ID3v1.1 tag of 128 bytes: the old things, a comment, a track number, the genre Rock. */
+    private fun id3v1(album: String, year: String, track: Int): ByteArray {
+        fun field(text: String, length: Int) = text.toByteArray(Charsets.ISO_8859_1).copyOf(length)
+        return "TAG".toByteArray() +
+            field("Title v1", 30) +
+            field("Artist v1", 30) +
+            field(album, 30) +
+            field(year, 4) +
+            field("keep me", 28) +
+            byteArrayOf(0, track.toByte(), 17)
+    }
+
+    @Test
+    fun anMp3WithAnId3v1TagGetsTheNewValuesInBothTagsPassesItsCheckAndTheUndoGivesItBack() {
+        file.writeBytes(silentMp3Bytes())
+        ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_WRITE).use {
+            writeBasicTags(it.fd, old)
+        }
+        file.appendBytes(id3v1("Old LP v1", "1971", 9))
+        val original = file.readBytes()
+        assertEquals(1999u.toUShort(), details().year)
+        assertEquals(
+            WriteResult.WRITTEN,
+            replaceWith(BasicTags(null, null, "New LP", 2005u, 2u)),
+        )
+        val read = details()
+        assertEquals("New LP", read.tags.album)
+        assertEquals(2005u.toUShort(), read.year)
+        assertEquals(2u, read.trackNumber)
+        val written = file.readBytes()
+        val end = written.copyOfRange(written.size - 128, written.size)
+        assertEquals("New LP", String(end, 63, 30, Charsets.ISO_8859_1).trimEnd { it.code == 0 })
+        assertEquals("2005", String(end, 93, 4, Charsets.ISO_8859_1))
+        assertEquals(2, end[126].toInt())
+        assertEquals(TakeBackResult.TAKEN_BACK, takeBack().result)
+        assertArrayEquals(original, file.readBytes())
+    }
+
     @Test
     fun everyFormatTakesTheAlbumTheYearAndTheTrackInPlaceOfItsOwnAndTheUndoGivesTheFileBack() {
         val cases =

@@ -10,8 +10,9 @@ use lofty::mp4::AtomIdent;
 use lofty::ogg::tag::VorbisComments;
 use lofty::prelude::*;
 
-use super::basic::kind_of;
+use super::basic::{BasicTags, kind_of};
 use super::guard::{self, Goes};
+use super::id3v1;
 use super::read::TagsError;
 use super::write::{edit_fields, edit_id3v2, remove_comments, rewind};
 
@@ -51,23 +52,36 @@ pub fn write_names_to<F: FileLike>(
         ));
     }
     match kind {
-        Some(kind @ (FileType::Mpeg | FileType::Aac)) => edit_id3v2(
-            file,
-            kind == FileType::Mpeg,
-            Goes::Nothing,
-            |tag, encoding, _| {
-                for (id, name) in [("TIT2", title), ("TPE1", artist)] {
-                    if let Some(name) = name {
-                        tag.insert(Frame::Text(TextInformationFrame::new(
-                            FrameId::Valid(Cow::Borrowed(id)),
-                            encoding,
-                            name.to_owned(),
-                        )));
+        Some(kind @ (FileType::Mpeg | FileType::Aac)) => {
+            edit_id3v2(
+                file,
+                kind == FileType::Mpeg,
+                Goes::Nothing,
+                |tag, encoding, _| {
+                    for (id, name) in [("TIT2", title), ("TPE1", artist)] {
+                        if let Some(name) = name {
+                            tag.insert(Frame::Text(TextInformationFrame::new(
+                                FrameId::Valid(Cow::Borrowed(id)),
+                                encoding,
+                                name.to_owned(),
+                            )));
+                        }
                     }
-                }
-                Ok(())
-            },
-        ),
+                    Ok(())
+                },
+            )?;
+            if kind == FileType::Mpeg {
+                id3v1::follow(
+                    file,
+                    &BasicTags {
+                        title: title.map(str::to_owned),
+                        artist: artist.map(str::to_owned),
+                        ..BasicTags::default()
+                    },
+                )?;
+            }
+            Ok(())
+        }
         Some(
             kind @ (FileType::Flac
             | FileType::Vorbis

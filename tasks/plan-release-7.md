@@ -163,7 +163,12 @@ this fault on that build: the owner's library does not advance there. Whether st
       (1) FAULT found 2026-12-18 by running `replace_basic_tags` over 21 real files (copies; the audio unchanged in all):
       on all 8 MP3s that carry an ID3v1 tag the reader still reads the old year after the write, because it prefers
       ID3v1's year over the ID3v2 one just written; whether the write guard then refuses was not run. Needs the owner's
-      decision: write ID3v1 too, prefer ID3v2 when reading, or leave such files alone.
+      decision: write ID3v1 too, prefer ID3v2 when reading, or leave such files alone. MENDED (branch
+      wt/id3v1-year; owner decided 2026-12-18 that it is mended in release 7): the reader takes the ID3v2 value first (the
+      year was read key first, so ID3v1's `Year` beat ID3v2's `RecordingDate`) and the write brings the changed basic
+      fields along into an ID3v1 tag (SPEC-tags, "An ID3v1 tag behind the ID3v2 tag"); without the mend the write's
+      check refused: the write ended as "did not work", the file put back (seen in `ReplaceTagsWriteTest`). Run over 255
+      copies of real MP3s from 4 sources: all fine.
       (2) The owner's library counted on 2026-12-18: a sample of 150 of 1813 files, 76 answered before MusicBrainz slowed
       (text search only, no AcoustID), 65 recognised, 2 album suggestions by the rule (a soundtrack album tagged on
       purpose -> the studio album; an "Instrumentals" edition -> the plain album), no year or track suggestion, 4

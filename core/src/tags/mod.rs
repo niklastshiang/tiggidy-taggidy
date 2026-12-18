@@ -11,6 +11,7 @@ pub(crate) mod fd;
 pub mod ffi;
 mod genre_mood;
 mod guard;
+mod id3v1;
 mod in_place;
 pub mod lrc;
 mod names;

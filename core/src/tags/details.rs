@@ -89,9 +89,7 @@ pub fn read_song_details_from<R: Read + Seek>(reader: &mut R) -> Result<SongDeta
     Ok(SongDetails {
         tags,
         album_artist: text_of(&file, ItemKey::AlbumArtist),
-        year: [ItemKey::Year, ItemKey::RecordingDate, ItemKey::ReleaseDate]
-            .into_iter()
-            .find_map(|key| text_of(&file, key).as_deref().and_then(year_of)),
+        year: year_of_tags(&file),
         track_number: file
             .primary_tag()
             .into_iter()
@@ -159,6 +157,22 @@ pub fn read_cover_to_replace_from<R: Read + Seek>(
                 )
         })
         .map(|picture| picture.data().to_vec()))
+}
+
+/// The year of the first tag that has one, the primary tag (for an MP3 the `ID3v2` tag) before the
+/// others (`ID3v1`, `APEv2`), each tag asked for its year, its recording date and its release date
+/// in this order. The tag comes first, not the key: lofty gives the `ID3v1` year as `Year` and the
+/// `ID3v2` year (`TDRC`) as `RecordingDate`, so asking for `Year` in every tag first put the
+/// `ID3v1` year in front of the `ID3v2` one.
+fn year_of_tags(file: &TaggedFile) -> Option<u16> {
+    file.primary_tag()
+        .into_iter()
+        .chain(file.tags())
+        .find_map(|tag| {
+            [ItemKey::Year, ItemKey::RecordingDate, ItemKey::ReleaseDate]
+                .into_iter()
+                .find_map(|key| tag.get_string(key).and_then(year_of))
+        })
 }
 
 /// The first four digits of a year or date text, when they start it ("2019", "2019-05-03").

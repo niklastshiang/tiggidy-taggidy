@@ -17,6 +17,7 @@ use lofty::tag::items::Timestamp;
 
 use super::bar::BarItem;
 use super::guard::{self, Goes};
+use super::id3v1;
 use super::names::set_comment;
 use super::read::{TagsError, parse_options};
 use super::write::{edit_fields, edit_id3v2, read_id3v2, rewind};
@@ -93,7 +94,14 @@ fn empty_fields<F: FileLike>(file: &mut F, kind: FileType) -> Result<Vec<BarItem
             rewind(file)?;
             let dated = raw.as_deref().map_or(Ok(false), has_date)?;
             let tag = read_id3v2(file, kind == FileType::Mpeg)?;
-            return Ok(empty_id3v2(&tag, dated));
+            let mut empty = empty_id3v2(&tag, dated);
+            if kind == FileType::Mpeg {
+                // The reader falls back on the `ID3v1` tag: what it holds is a value.
+                let held = id3v1::held(file)?;
+                rewind(file)?;
+                empty.retain(|item| !held.contains(item));
+            }
+            return Ok(empty);
         }
         FileType::Mp4 => {
             let parsed = Mp4File::read_from(file, options).map_err(unreadable)?;
@@ -191,15 +199,21 @@ fn write_basic<F: FileLike>(
             | FileType::Speex
             | FileType::Mp4,
         ) if tags.is_empty() => Ok(()),
-        Some(kind @ (FileType::Mpeg | FileType::Aac)) => edit_id3v2(
-            file,
-            kind == FileType::Mpeg,
-            Goes::Nothing,
-            |tag, encoding, _| {
-                fill_id3v2(tag, encoding, tags);
-                Ok(())
-            },
-        ),
+        Some(kind @ (FileType::Mpeg | FileType::Aac)) => {
+            edit_id3v2(
+                file,
+                kind == FileType::Mpeg,
+                Goes::Nothing,
+                |tag, encoding, _| {
+                    fill_id3v2(tag, encoding, tags);
+                    Ok(())
+                },
+            )?;
+            if kind == FileType::Mpeg {
+                id3v1::follow(file, tags)?;
+            }
+            Ok(())
+        }
         Some(
             kind @ (FileType::Flac
             | FileType::Vorbis

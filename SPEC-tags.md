@@ -154,6 +154,34 @@ writing.
     has no flags; in any other case the comparison above finds the frame missing and the write
     is not made. The other formats are still read as before; their write is compared with the
     fields read raw (above).
+  - *An `ID3v1` tag behind the `ID3v2` tag* (found 2026-12-18 over copies of real files: 8 of 21 MP3s; in
+    the owner's two music folders 1229 of 1289 MP3s, about 95 in 100, carry both) **and an `APEv2` tag**
+    (As built; owner not asked, owner decided on 2026-12-18 only that the fault is mended in release 7).
+    The fault: the year was read key first across all tags, and lofty gives the `ID3v1` year as `Year`
+    and the `ID3v2` year (`TDRC`, `TYER`) as `RecordingDate` (lofty 0.26 `ItemKey::Year`: "Since ID3v1 only supports
+    years ... this key will have priority over `ItemKey::RecordingDate`"; `Tag::date` asks `RecordingDate`
+    first), so after a year was written into the `ID3v2` tag the old `ID3v1` year was read back; the write's
+    check read the old year, found it not the one written, and the write ended as "did not work" with the
+    file put back. The rules now: (1) **Reading** takes the primary tag first (for an MP3 the `ID3v2` tag),
+    then `ID3v1`, then `APEv2`, each field from the first tag that has a value (the year per tag: year,
+    recording date, release date). A field the `ID3v2` tag lacks is still read from the others, as before.
+    (2) **Writing** the title, artist, album, year and track number (the basic tags, the replaced ones, the
+    names) into the `ID3v2` tag brings the same field along in an `ID3v1` tag the file has, patching its
+    bytes in place (the audio, the other fields, the comment and the genre byte stay as they are; a file
+    without the tag does not get one; the tag is never removed). What `ID3v1` cannot hold is not cut into
+    something false: a text of more than 30 bytes is cut to its first 30 (the format's nature), a text with a
+    letter outside Latin-1 leaves the field as it was, a year above 9999 leaves the field, a track number
+    needs a v1.1 tag (a comment of 30 bytes has no place for it) and a value from 1 to 255. In the cases
+    where a field is left, the two tags disagree, and the reader reads the `ID3v2` one. (3) **Filling**
+    counts a value of the `ID3v1` tag as a value (the reader falls back on it), so a field it holds is not
+    filled. (4) The undo gives the whole file back byte for byte (the safety copy is the whole file), the
+    write's check reads back what the player will most likely show. (5) The `APEv2` tag is read after the
+    other two and never written; one that disagrees stays as it is. (6) The genre byte and the comment of
+    `ID3v1` are not touched: the genre (a number of the old list) cannot hold a subgenre, and the reader
+    reads the `ID3v2` genre first. Tests: `core/tests/tags_id3v1.rs`, `ReplaceTagsWriteTest` (the write,
+    its check and the undo with an `ID3v1` tag). **Question for the owner:** an `ID3v1` field that cannot
+    hold the new value stays old (a player that reads only `ID3v1` then shows the old value); would you
+    rather have it emptied?
 - **Instrumental marker** (owner, 2026-11-29): an `.lrc` holding exactly the line
   `[00:00.00]♪ Instrumental ♪` (`instrumental_lrc()` makes it; `parse_lrc` reports it as
   instrumental). As built, the line goes into the file's lyrics field too (and `SYLT` in an MP3),
