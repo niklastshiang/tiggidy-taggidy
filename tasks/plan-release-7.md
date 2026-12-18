@@ -39,7 +39,11 @@ this fault on that build: the owner's library does not advance there. Whether st
   would be allowed (`pipeline/AlignmentLoop.kt` 436-451, 522-525): it aligns a song, about 12 minutes each (SPEC-pipeline,
   decision 1), then the write is refused and the song waits with its text.
 - **Workaround without code:** the app open and visible with the screen on, "Synchronise now". Expected to work
-  (*inference* from the 9 of 9 visible starts); not yet tried on purpose.
+  (*inference* from the 9 of 9 visible starts); tried on purpose, see the next line.
+- **Tried on purpose** on 2026-12-18 at 08:40 phone time on the Pixel 9: with the app open and visible and "Synchronise now",
+  9 songs were written in two minutes, each grant logged as `BAL_ALLOW_VISIBLE_WINDOW`, the two songs refused at 08:10
+  among them; the screen goes off after 5 minutes by the owner's setting and nothing holds it on (the app holds no
+  `KEEP_SCREEN_ON`), so this is no way for a whole library; whether writes stop when the screen goes off was not measured.
 - **Ways that need the owner's decision** (ADR 0007 is open again; nothing is built before he decides):
   1. **One write request for many songs from the foreground, started by a tap on a notification "n songs ready"**
      (the fallback that ADR 0007 itself named and dropped after the spike). Up to 2000 URIs per request (*web*,
@@ -164,7 +168,28 @@ this fault on that build: the owner's library does not advance there. Whether st
       MusicBrainz genres) and one more single-row read of the genre memory per song it judges (a song with a remembered
       identity, a row of this kind or a found MusicBrainz genre); for 2000 songs at most about 2000 more reads by
       uri, none for a song that has none of the three.
-- [ ] app-shell-78: the quiet sign, and "Look for suggestions". Size: M
+- [x] app-shell-78: the quiet sign, and "Look for suggestions". Size: M. Done 2026-12-18 (not seen on the phone yet).
+      Reviewed and committed 2026-12-18 (f583774): a test over the real Pipeline and a built MP3 for both modes
+      (`SongLookupRealPipelineTest`; the manual one is red with the gate open), the claim as `lookupClaim` with its own
+      test, a song whose undo began without a known stamp is left alone, the breaker's notes bounded at 100.
+      **Open questions to the owner (app-shell-78):**
+      (1) The menu: three dots on the cover with one entry; or a button somewhere on the page?
+      (2) In the automatic mode the song view keeps its card (it is the only way to accept or decline a *differs*) and
+          gains the row's small sign; right, or should the card go and the sign stand alone?
+      (3) May the lookup ask MusicBrainz for the genre of a song that already has a precise one (one or two requests)?
+      (4) Plain lyrics from LRCLIB wait for the alignment at the charger, as in the job: right?
+      (5) A song the job left alone (failed, attempts used up, taken back) is not looked up; Retry is the way: right?
+      (6) Tempo and the file check are left out of the lookup: wanted?
+      (7) A lookup that finds only what already waits says "Nothing to suggest." although rows wait; better "Nothing new
+          to suggest."?
+      (8) In the automatic mode the lookup may write into an existing song although "Existing songs" is off for the job
+          (the owner asked for this song): allowed?
+      Left open by the review, small: the lookup's "did not answer" also covers a refusal of one query (a 4xx) and the
+      German sentence names "MusicBrainz genres" in English; a lookup that finds no lyrics again starts the "asked again
+      from day N" count of that song at 1 (the job asks again sooner than after a long wait); the claim is held until a
+      blocking request of a lookup that was left ends (seconds, bounded by the request's timeouts); the wiring in
+      `LookupWiring.kt` (`songLookup`: the stores, the clients) is run by no test, only read by `LibraryCallersTest` (gate
+      and no `.write(`); the services were never asked in a test.
 
 - [ ] Found on the Pixel 6 on 2026-12-17 (build bea4969; app-shell-76 and 77 seen there, but not the notification
       itself: "Do not disturb" hid it): (1) "Take back the last run" while the alignment service worked said only "4
