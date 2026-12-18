@@ -392,3 +392,19 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Next time:** a test that draws writes to `app/build/pictures/`; whoever wants the pictures elsewhere copies
   them. Briefs say so, and a review searches the diff for absolute paths.
 - **Became a rule:** not yet.
+
+## Static state is shared by the test classes of one JVM, and their order is not fixed
+
+- **Seen:** 2026-12-18, c433bc7 (13 UI tests failed together after a recompile changed the order of the
+  classes); the fourth shape of "Background work in tests" (before: threads, files, the CI report)
+- **What happened:** the lifecycle library's `AndroidViewModelFactory` keeps the first application it is
+  given in a static for the life of the JVM, and Robolectric gives every test its own. Every later
+  `MainActivity` test read the first test's stores, so the class that ran first decided what the others
+  saw. A second leak sat beside it: a test started its activity twice and stopped it once, and `AppOpen`
+  (a process count) stayed open for the next class. Neither showed in any single class.
+- **Next time:** a test rule resets every static of the process that a UI test reaches (by name, failing
+  loudly when the library renames it), and asserts after the test that it left none behind, so that the
+  leaker is blamed. A change that touches such a rule is run with the two classes in both orders in one
+  JVM.
+- **Became a rule:** not yet (the rule "Background work in tests" is the nearest; a sentence is proposed to
+  the owner).
