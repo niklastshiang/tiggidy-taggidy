@@ -220,10 +220,15 @@ class CmdReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val seq = intent.getStringExtra("seq") ?: return
         val delay = intent.getIntExtra("delay", 0)
-        val req = OneTimeWorkRequestBuilder<SpikeWorker>()
+        val builder = OneTimeWorkRequestBuilder<SpikeWorker>()
             .setInputData(Data.Builder().putString("seq", seq).build())
-            .setInitialDelay(delay.toLong(), TimeUnit.SECONDS)
-            .build()
+        // exp=1: expedited work as the app's "Accept all" uses it (cannot be delayed)
+        if (intent.getIntExtra("exp", 0) == 1) {
+            builder.setExpedited(androidx.work.OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+        } else {
+            builder.setInitialDelay(delay.toLong(), TimeUnit.SECONDS)
+        }
+        val req = builder.build()
         WorkManager.getInstance(context).enqueue(req)
         Log.i(TAG, "JOB queued delay=$delay seq=$seq")
     }
