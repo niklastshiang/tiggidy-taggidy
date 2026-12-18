@@ -19,7 +19,7 @@ class SongLookupViewTest : SongLookupCases() {
             found = { if (it == 1) "Found 1 suggestion." else "Found $it suggestions." },
             written = "The app wrote what it found into the file.",
             unanswered = { "$it did not answer, so the rest may be missing." },
-            nothing = "Nothing to suggest.",
+            nothing = "Nothing new to suggest.",
             noNetwork = "There is no network, so nothing was looked up.",
             noAnswer = { "$it did not answer. Try again later." },
             busy =

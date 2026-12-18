@@ -751,7 +751,7 @@
     </plurals>
     <string name="song_look_written">Die App hat geschrieben, was sie gefunden hat.</string>
     <string name="song_look_unanswered">%1$s hat nicht geantwortet, vielleicht fehlt also noch etwas.</string>
-    <string name="song_look_nothing">Nichts vorzuschlagen.</string>
+    <string name="song_look_nothing">Nichts Neues vorzuschlagen.</string>
     <string name="song_look_no_network">Es gibt kein Netz, also wurde nichts gesucht.</string>
     <string name="song_look_no_answer">%1$s hat nicht geantwortet. Versuche es später noch einmal.</string>
     <string name="song_look_busy">Die App arbeitet gerade an anderen Songs. Versuche es gleich noch einmal. Geändert wurde nichts.</string>

@@ -19,7 +19,7 @@ class SongLookupViewGermanTest : SongLookupCases() {
             found = { if (it == 1) "1 Vorschlag gefunden." else "$it Vorschläge gefunden." },
             written = "Die App hat geschrieben, was sie gefunden hat.",
             unanswered = { "$it hat nicht geantwortet, vielleicht fehlt also noch etwas." },
-            nothing = "Nichts vorzuschlagen.",
+            nothing = "Nichts Neues vorzuschlagen.",
             noNetwork = "Es gibt kein Netz, also wurde nichts gesucht.",
             noAnswer = { "$it hat nicht geantwortet. Versuche es später noch einmal." },
             busy =

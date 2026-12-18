@@ -760,7 +760,7 @@
     </plurals>
     <string name="song_look_written">The app wrote what it found into the file.</string>
     <string name="song_look_unanswered">%1$s did not answer, so the rest may be missing.</string>
-    <string name="song_look_nothing">Nothing to suggest.</string>
+    <string name="song_look_nothing">Nothing new to suggest.</string>
     <string name="song_look_no_network">There is no network, so nothing was looked up.</string>
     <string name="song_look_no_answer">%1$s did not answer. Try again later.</string>
     <string name="song_look_busy">The app is working on other songs right now. Try again in a moment. Nothing was changed.</string>
