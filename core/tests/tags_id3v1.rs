@@ -327,3 +327,10 @@ fn a_fill_leaves_a_value_the_id3v1_tag_holds_and_writes_the_blank_ones() {
     assert_eq!(text(&end[63..93]), "Album v1");
     assert_eq!(&end[93..97], b"2005");
 }
+
+#[test]
+fn a_year_below_a_thousand_is_padded_with_zeros_in_the_id3v1_tag() {
+    let after = replaced(both_disagree(4), &album_year_track("New Album", 900, 2));
+    assert_eq!(&tail(&after)[93..97], b"0900");
+    assert_eq!(details(&after).year, Some(900));
+}
