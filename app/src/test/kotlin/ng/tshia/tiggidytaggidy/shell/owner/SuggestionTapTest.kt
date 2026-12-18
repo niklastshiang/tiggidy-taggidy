@@ -210,7 +210,9 @@ open class SuggestionTapTest {
         assertPlain()
         activity!!.pause().stop()
         deliver(intent)
-        activity!!.restart().start().resume()
+        // `restart()` starts the activity itself (Activity.performRestart): a `start()` after it
+        // would be a second start with one stop, and the app would stay "open" for the next class.
+        activity!!.restart().resume()
         assertFiltered()
     }
 
