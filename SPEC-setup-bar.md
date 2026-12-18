@@ -1,6 +1,6 @@
 # Delta spec: the bar in the first setup — which items the app checks
 
-Status: DRAFT of 2026-12-18, not yet confirmed by the owner. Release 7 (or 8: open question 1). Changes `app-shell` only
+Status: DRAFT of 2026-12-18, not yet confirmed by the owner. Release 8 (owner, 2026-12-18, "Release 7 fix": release 7 is the fix release; Claude's reading, see open question 1). Changes `app-shell` only
 (SPEC-app-shell, "First start (setup)"; the model before it: SPEC-suggestions 18, app-shell-76).
 
 Owner's wish, 2026-12-18: "Ich finde auch, dass bei der Einrichtung fehlt, welche Infos man alle kontrolliert haben möchte. Am besten alle, die wir aktuell haben, als Standard machen, aber die Möglichkeit geben, das zu ändern".
@@ -41,6 +41,7 @@ Owner's wish, 2026-12-18: "Ich finde auch, dass bei der Einrichtung fehlt, welch
      - Synced lyrics: "Finds lyrics with timing, or times them on the phone. Needs a model download."
      - Quality: "Marks songs of low quality."
    - Note under the switches: "You can change this later in the settings, under “Your bar”."
+   - While all eleven switches are off, a hint is shown in the step (owner, 2026-12-18, answer to open question 3: "Muss nichts erlauben, aber dann Hinweis, dass die App dann eben nichts macht"). Proposed English text, to be confirmed with the other texts: "With everything switched off the app does nothing."; German follows with the other strings. Continue stays allowed.
    - Button: "Continue" (`setup_continue`). No "Skip": the step is answered by Continue, the default being all on.
 2. **Where:** directly after `WRITE_MODE`, before the permissions: both are questions about what the app may do, asked
    before the system dialogs begin; and it must come before the two model steps (8, 9), which now depend on it. In the
@@ -54,10 +55,11 @@ Owner's wish, 2026-12-18: "Ich finde auch, dass bei der Einrichtung fehlt, welch
    and `SetupFacts.bar: Set<BarItem>` (read from the settings store) feed `stepStatuses`. `missingSteps` leaves the step out, as it leaves out `WRITE_MODE`.
 6. **The model steps follow the bar:** `MODELS` applies only while synced lyrics is on; `GENRE_MOOD_MODELS` only while subgenre or mood is on.
    A step that does not apply is not in `statuses` (as the Network step on a phone without GrapheneOS). With all on, both are shown as today.
+   The list's notice follows the bar too (`stepStatuses` is shared): a model step that does not apply is not in it (owner, 2026-12-18, "4. ja", read by Claude as the answer to open question 4).
 7. **Switching an item on again** (later, in the settings) brings the offer back the way it does today (the list's notice, the settings' model rows); nothing new.
 8. **Update from release 6 with a finished setup:** the step is not shown, `bar_chosen` stays unset and is never read as "missing", the bar
    stays as it is (the owner's own switches survive). A setup that is unfinished at the update continues and does show the step.
-   The "what is new" window (SPEC-whats-new) may carry a point: "The setup now asks what I look after; you can change it in the settings."
+   The "what is new" window (SPEC-whats-new) carries a point in the release that ships the step (owner, 2026-12-18, "5. ja", read by Claude as the answer to open question 5): "The setup now asks what I look after; you can change it in the settings."
 9. **Not changed:** the sub-switch "Low quality does not meet the bar" and the cover-quality steps stay in the settings only; in the
    step they keep their stored value (default). The bar's rules, the settings' "Your bar" and its hint text.
 10. Texts in English and German; the step is drawn for the owner first.
@@ -65,7 +67,6 @@ Owner's wish, 2026-12-18: "Ich finde auch, dass bei der Einrichtung fehlt, welch
 ## Claude's choices, for the owner
 
 - The step sits after the mode step (2), not just before the models.
-- Continue is allowed with every item off, as the settings allow it (see open question 3).
 - No sub-switches in the step (9).
 
 ## Testing Strategy
@@ -73,6 +74,7 @@ Owner's wish, 2026-12-18: "Ich finde auch, dass bei der Einrichtung fehlt, welch
 - State (no Compose): `SetupFlowBarTest` as `SetupFlowModeTest`: a tap stores nothing; Continue stores all eleven in one edit through `Settings.setOnBar`'s key;
   a store that fails keeps the step; a second press does nothing; no skip; statuses with every combination of lyrics / subgenre / mood on and off
   (model steps there or not); an update (finished, no `bar_chosen`) is `Done` and its bar is untouched, including an item the owner had switched off.
+- The hint "With everything switched off the app does nothing." shows exactly when all eleven are off (state test and pictures), and Continue stays allowed then.
 - One source: a test that the step's write and the settings' switch read back the same `isOnBar` and `barItems` (the list, the pipeline's `bar` lambdas).
 - Triggers (CLAUDE.md): writing the bar in the step does not start a download, a job or a notice by itself; the model steps' consent is still its own.
 - Pictures as the mode step has (`ModePictures`, `ModePicturesGerman`, drawn below the build folder): the step in English and German, all on, and one off.
@@ -95,12 +97,12 @@ Owner's wish, 2026-12-18: "Ich finde auch, dass bei der Einrichtung fehlt, welch
 
 ## Open questions for the owner
 
-1. Release 7 or 8? (The branch is at phase 4; the step touches the setup's order and its tests.)
+1. ~~Release 7 or 8? (The branch is at phase 4; the step touches the setup's order and its tests.)~~ **Answered (Claude's reading):** the owner's "Release 7 fix" of 2026-12-18 makes release 7 the fix release, so the step is for release 8.
 2. After the mode step, or just before the model steps?
-3. Continue with every item off: allowed (as in the settings), or at least one required?
-4. Shall a model step that does not apply also vanish from the list's notice (`stepStatuses` is shared), or only from the setup? Recommended: both; today the notice shows even with lyrics off.
-5. Does the "what is new" window mention the step on the update from release 6 (recommended: yes, one point)?
-6. The lines per item: right as written? Is "Marks songs of low quality" the right words for quality?
+3. ~~Continue with every item off: allowed (as in the settings), or at least one required?~~ **Answered:** the owner, 2026-12-18: "Muss nichts erlauben, aber dann Hinweis, dass die App dann eben nichts macht". Continue is allowed with every switch off; the step then shows a hint that the app will do nothing.
+4. ~~Shall a model step that does not apply also vanish from the list's notice (`stepStatuses` is shared), or only from the setup? Recommended: both; today the notice shows even with lyrics off.~~ **Answered:** the owner, 2026-12-18: "4. ja", read by Claude as the answer to this question: both (the list's notice follows the bar too).
+5. ~~Does the "what is new" window mention the step on the update from release 6 (recommended: yes, one point)?~~ **Answered:** the owner, 2026-12-18: "5. ja", read by Claude as the answer to this question: yes, one point.
+6. ~~The lines per item: right as written? Is "Marks songs of low quality" the right words for quality?~~ **Answered:** the owner, 2026-12-18: "6. ja", read by Claude as the answer to this question (he saw the English lines that day; the German lines are still to be drawn and shown to him).
 
 ## Tasks (to be numbered by Claude: app-shell-B1 …)
 

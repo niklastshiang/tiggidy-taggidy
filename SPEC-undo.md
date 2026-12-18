@@ -42,7 +42,12 @@ write and the check after it (SPEC-library); the scope rules; the bar.
      not settled at the start, for want of write access, say) is settled first, as at the start
      (SPEC-library). When it is still open afterwards, nothing is changed, the steps stay, and
      the answer is `BUSY` (2026-12-05, review of release 2, finding 1: the fragment such a row
-     stands for read as changed outside, and every step of the song went).
+     stands for read as changed outside, and every step of the song went). As built 2026-12-18
+     (owner not asked): the tap takes the song's write grant through `GrantTaker` **before** it
+     settles, so a repair that waited for a grant runs now; when the song has no grant even then
+     (no window, request refused) the answer is `FAILED` (the existing text for a write that
+     could not be taken back), not `BUSY`, whose text ("working on songs right now") would be
+     false; steps and row stay.
    - The song's SHA-256 is compared with the step's "after". Equal: go on. Equal to the step's
      "before": the step was already taken back (an interrupted undo that went through); only
      the bookkeeping below is done. Anything else: the file was changed outside the app, it is

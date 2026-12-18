@@ -12,6 +12,9 @@ First the five small faults of release 6. Then the store and the one gate in fro
 itself, with the test that no byte changes: the manual mode's promise stands or falls there, so it is proven before any
 screen exists. Then accepting, then the screens, then what *differs*, then the news window.
 
+**Decision of 2026-12-18 (owner, "Release 7 fix"):** release 7 is the release of the write-grants fix (phase 7, SPEC-write-grants, ADR 0012) and ships
+what of the suggestions is finished; the unfinished rest of the suggestions moves to release 8.
+
 ## Found on 2026-12-18: no background writes on GrapheneOS 2026121001 (blocks the release)
 
 Correction of fact (2026-12-18): the Pixel 9 took an update that morning and restarted at 08:34 phone time (boot reason `reboot,ota`, read on the phone at 10:13). The block was first seen at 08:10 on GrapheneOS 2026121001; the visible write at 08:40 and every measurement of `spikes/write-grants` ran on 2026121601. So the block holds on both builds, and the way out is measured on the newer one.
@@ -31,7 +34,7 @@ this fault on that build: the owner's library does not advance there. Whether st
   2026-12-16 (*seen*, library-30 to -32), by the same sending code (*code*: `AcceptAllWorker`, expedited work, through a
   `MediaLibrary`); that speaks against the app's sending mode as the cause, as far as it is alike to a job run (the
   process state at the request was not read, nor the Pixel 6's build). The Pixel 6 is in doubt today: its build was not
-  read, and its job ran twice on 2026-12-18 without a log line of the app.
+  read, and its job ran twice on 2026-12-18 without a log line of the app. (Later the same day its build and its log were read, see below under "Wanted whatever the decision" and ADR 0007, "Read on the Pixel 6 on 2026-12-18": the build is 2026113001; only log lines, no background write.)
 - **What the owner sees: nothing.** *Code:* a refused write ends as `REFUSED` (`library/Library.kt:394`), `NOT_READY`
   (`pipeline/Pipeline.kt:463`); `library/LibraryRun.kt:179-184` sets the song aside and ends the run, because no song of
   the run was finished first (`systemWorks`, line 136; a song with nothing found or without lyrics is `SKIPPED`), so a
@@ -75,12 +78,15 @@ this fault on that build: the owner's library does not advance there. Whether st
   3. **`MANAGE_EXTERNAL_STORAGE`**, option A of ADR 0007, which the owner turned down on Day 1: direct file access, no
      request, no start.
 - **Wanted whatever the decision** (no task numbers yet):
-  - [x] Read on the Pixel 6 which build it runs, which mode its media provider logs (`Background activity launch blocked`,
-        `callerStartMode`), and whether a background write still works there. *Seen on the phone*, 2026-12-18 12:33 phone time, adb, read-only: GrapheneOS build
+  - [x] Read on the Pixel 6 which build it runs and which mode its media provider logs (`Background activity launch blocked`,
+        `callerStartMode`). **Open (a phone step): whether a background write still works there**: only log lines were read, no background write was run on the Pixel 6 on that day.
+        *Seen on the phone*, 2026-12-18 12:33 phone time, adb, read-only: GrapheneOS build
         2026113001 (build date 2026-11-30), running since 2026-12-15; the app (versionName 6, installed 2026-12-17) holds `MANAGE_MEDIA`; the logcat holds five
         `create_write_request ... PermissionActivity ... from uid 10113 (com.android.providers.media.module) (realCallingUid=10324)
-        (BAL_ALLOW_ALLOWLISTED_COMPONENT) result code=0` lines of 2026-12-17 11:20 to 11:22 and no blocked start. So the start was allowed there; on 2026121001 and
-        2026121601 (Pixel 9) it is blocked (`balAllowedByPiCreator BSP.NONE`): the change lies in the system between those builds (ADR 0007, "Found on 2026-12-18").
+        (BAL_ALLOW_ALLOWLISTED_COMPONENT) result code=0` lines of 2026-12-17 11:20 to 11:22 and no blocked start. Five `create_write_request` starts of 2026-12-17 were allowed
+        (`BAL_ALLOW_ALLOWLISTED_COMPONENT`); the log does not say whether the app was in the background at those moments, so it does not show that a background write
+        works there. On 2026121001 and 2026121601 (Pixel 9 Pro XL) the start is blocked (`balAllowedByPiCreator BSP.NONE`). These are two different phones (Pixel 6 and Pixel 9 Pro XL):
+        the change most likely lies in the system between those builds, but a difference of the devices is not ruled out; the update of the Pixel 6 will show it on one phone (ADR 0007, "Found on 2026-12-18").
   - [ ] Say plainly, in the list and in a notification, that the system blocks writing in the background while the
         permission is there (not the text for a missing permission): app-shell-91 and 92 of SPEC-write-grants.
   - [ ] Do not align a song whose write would be refused: a probe before the alignment (pipeline-32, SPEC-write-grants; the job already asks before it looks a song up: pipeline-31).
@@ -153,6 +159,7 @@ this fault on that build: the owner's library does not advance there. Whether st
       state after every build, also when the card could not be read): album, year and track number that differ; the
       real answers saved as fixtures, the owner's library counted on the PC: how many songs would get one, and a sample
       read by hand before it goes in. Size: M. Still open:
+      **Owner's answers, 2026-12-18 (in one message to Claude's list V1 to V5; Claude's reading where marked):** V1 album suggestions kept: "1. ja". V2 after an undo of an accepted year: "2. nein, nicht vorschlagen" (not offered again; Claude's reading, to be confirmed: it stays gone until the file changes from outside; the owner said only "not again"). V3 a year of 0 counts as no year: "3. ja". V4 the ID3v1 fault (1): "4. in 7" (mend it in release 7). V5 the text "Nothing new to suggest.": "5. ja". What the code does today and the tasks are under "Phase 7, tasks from the owner's answers" below.
       (1) FAULT found 2026-12-18 by running `replace_basic_tags` over 21 real files (copies; the audio unchanged in all):
       on all 8 MP3s that carry an ID3v1 tag the reader still reads the old year after the write, because it prefers
       ID3v1's year over the ID3v2 one just written; whether the write guard then refuses was not run. Needs the owner's
@@ -165,7 +172,7 @@ this fault on that build: the owner's library does not advance there. Whether st
       run must be started again by hand.
       (3) Questions to the owner: album suggestions kept or dropped (now with these two examples); after an undo of an
       accepted year, is it offered again or does it stay gone (SPEC-suggestions rule 12); a year of 0: missing or a
-      value (built as a value, owner not asked).
+      value (built as a value, owner not asked). **All three answered on 2026-12-18 (V1 "1. ja": kept; V2 "2. nein, nicht vorschlagen": not offered again; V3 "3. ja": a year of 0 is no year); see the tasks below.**
       (4) Left by the review, not decided: a row of kind DIFFERS that stays at the current stamp because the identity
       never followed (a process killed between the move of the rows and the follow) goes only when the song is judged
       with something remembered for its stamp (the next answer of the job, Retry, a new stamp); no test of that exit
@@ -182,7 +189,7 @@ this fault on that build: the owner's library does not advance there. Whether st
       has no genre tree.
       (3) Does a ticked difference replace all the file's genres or add to them? As built: replace.
       (4) After an undo of an accepted difference it is offered again once (same as year and track); SPEC-suggestions
-      rule 12 says "stays gone".
+      rule 12 says "stays gone". **The owner decided on 2026-12-18 ("2. nein, nicht vorschlagen", for an accepted year): not offered again; the code does it differently today, see identify-19 below.**
       (5) Left by the review, not decided: the genre is judged only while the genre memory says something for the
       stamp, so a row of this kind whose memory was forgotten (Retry) stays at its stamp until the owner answers it or
       the file changes; the row is only what MusicBrainz said, so it is not wrong, but it is not taken back either.
@@ -203,7 +210,7 @@ this fault on that build: the owner's library does not advance there. Whether st
       (5) A song the job left alone (failed, attempts used up, taken back) is not looked up; Retry is the way: right?
       (6) Tempo and the file check are left out of the lookup: wanted?
       (7) A lookup that finds only what already waits says "Nothing to suggest." although rows wait; better "Nothing new
-          to suggest."?
+          to suggest."? **Answered (owner, 2026-12-18, "5. ja"): "Nothing new to suggest." is the text. The code and the string `song_look_*` say "Nothing to suggest." today: the text changes (task app-shell-78b below).**
       (8) In the automatic mode the lookup may write into an existing song although "Existing songs" is off for the job
           (the owner asked for this song): allowed?
       Left open by the review, small: the lookup's "did not answer" also covers a refusal of one query (a 4xx) and the
@@ -239,6 +246,13 @@ this fault on that build: the owner's library does not advance there. Whether st
       (8) The debug build has the release's application id unless `-Ptiggidy.idSuffix` is given, so it cannot be installed over the release build: should `scripts/run.sh` set a suffix, so the owner's phone can hold both?
 
 ### Phase 7: write grants (SPEC-write-grants, ADR 0012)
+
+**Tasks from the owner's answers of 2026-12-18 (V1 to V5; none built by this entry):**
+- [ ] identify-18 (S), "4. in 7": the ID3v1 fault (identify-17 (1)): on MP3s with an ID3v1 tag the reader still reads the old year after the write, because it prefers ID3v1's year. The owner said "mend it in release 7"; which way (write ID3v1 too, prefer ID3v2 when reading, or leave such files alone) is still to be decided and is not his answer. Test first on a real MP3 with both tags (the write guard's read-back must see the new year).
+- [ ] identify-19 (S), "2. nein, nicht vorschlagen": a year (and, as the plan says, the other differences) that the owner accepted and then took back by the undo is not offered again; Claude's reading: it stays gone until the file changes from outside, to be confirmed. Today (plan, genre-mood-11 (4)): offered again once after the undo. SPEC-suggestions rule 12 already says "stays gone", so the code, not the rule, changes; a test over the undo's follow functions.
+- [ ] identify-20 (S), "3. ja": a year of 0 ("0000") counts as no year. Today (SPEC-suggestions, review of identify-17 (8)): built as a value: the bar counts it, the write does not fill it, a difference is offered. Changes: the bar does not count it, the write fills it, no difference is offered for it (it is a fill). Test over real tags.
+- [ ] app-shell-78b (S), "5. ja": the text after "Look for suggestions" that found only what already waits is "Nothing new to suggest." (English; German "Nichts Neues vorzuschlagen." proposed, to be confirmed with the other strings), instead of "Nothing to suggest.".
+- Kept as built (V1, "1. ja"): album suggestions stay as they are.
 The owner on 2026-12-18, after installing on the Pixel 9: "mir kommt es so vor, als kommt die App nicht weiter"; to the proposal "prima, machen wir so":
 grants are taken while the app is visible, background work only writes to songs that have one (ADR 0012). Tasks in dependency order; the first
 slice (library-37, pipeline-31, app-shell-90) is releasable by itself, but says nothing to the owner when songs wait (no card, no notification yet).
@@ -275,13 +289,14 @@ slice (library-37, pipeline-31, app-shell-90) is releasable by itself, but says 
 - The section "Proposed on 2026-12-18" below (the status display, the setup step for the bar) still waits for the owner; the status card's two write-access states (app-shell-92) depend on it.
 
 ### Checkpoint: release 7
+- Decision of 2026-12-18 (owner, "Release 7 fix", to the question whether release 7 becomes the release of this fix, with the suggestions' unfinished rest in release 8): release 7 ships the write grants and what of the suggestions is finished; the unfinished rest of the suggestions moves to release 8.
 - [ ] The success criteria of both specs on the Pixel 6; a review of the whole range by a fresh subagent; the checklist.
 - [ ] To be tried on the Pixel 6 (library-30): does closing a write descriptor that wrote nothing change the media index's stamp? The library opens the file before it compares the stamps (also at 0ccce83, for the job's writes). Partly answered on 2026-12-16 (evening): closing an unwritten descriptor left the stamp unchanged for the shell user; the app's own access was not tested.
 - [ ] To be tried on the Pixel 6 (library-32): "Accept all" over several songs with the app closed (expedited quota used up and not, no write dialog per song, the run ends and "Take back the last run" takes it back as one run). Partly answered on 2026-12-16 (evening): with the app closed it is answered for four songs (no dialog); the expedited quota was not read.
 
 ## Proposed on 2026-12-18, not confirmed by the owner
 
-Nothing of either entry is built before the owner confirms its spec and answers its open questions. Both specs are
+Nothing of either entry is built before the owner confirms its spec and answers its open questions. The owner having made release 7 the fix release ("Release 7 fix", 2026-12-18), the status display (`SPEC-status.md`) and the setup step for the bar (`SPEC-setup-bar.md`) are not built in release 7 and stay unconfirmed drafts for release 8 (Claude's reading of the decision; the owner saw both drafts on 2026-12-18 and has not yet answered their questions). Both specs are
 drafts (`SPEC-status.md`, `SPEC-setup-bar.md`), as Claude wrote them on 2026-12-18; the owner's own words are quoted.
 
 ### The status display (SPEC-status.md, DRAFT)

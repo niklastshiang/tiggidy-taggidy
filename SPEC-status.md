@@ -1,7 +1,7 @@
 # Delta spec: status — what the app is doing, and what it waits for
 
 Status: DRAFT of 2026-12-18, not yet confirmed by the owner. Intent: the owner's wish, quoted as he said it: "Woher sehe ich, wie weit die App mit der
-Analyse ist? ... Es sollte irgendwo eine sinnvolle Info geben, wie der Zustand ist. Ob sie wartet oder irgendwas" (owner, 2026-12-18, after installing on a Pixel 9). Release 7 (or later: the owner decides, see the faults below).
+Analyse ist? ... Es sollte irgendwo eine sinnvolle Info geben, wie der Zustand ist. Ob sie wartet oder irgendwas" (owner, 2026-12-18, after installing on a Pixel 9). Release 7 (or later: the owner decides, see the faults below). Since "Release 7 fix" (owner, 2026-12-18) this spec is for release 8 and stays an unconfirmed DRAFT (Claude's reading); the owner answered several of its open questions on 2026-12-18 (marked below, quotes are his).
 
 The setup step for the bar (which items the app checks) is `SPEC-setup-bar.md` and not part of this spec.
 
@@ -13,8 +13,7 @@ This spec only shows and records; it starts no work and writes no file. The faul
 
 ### The status card
 
-1. **One card at the top of the list** (above the notices' fixes, below the top bar), present whenever the index holds at least one song, in every state, also when
-   everything is done. It has a title, one sentence, and at most one button. The first matching state of the table below wins.
+1. **One card at the top of the list** (above the notices' fixes, below the top bar), present whenever the index holds at least one song, in every state **except 10, "Done"**, where it is hidden (owner, 2026-12-18, to open question 1: "Ausblenden, wenn fertig."; rule 4 keeps it hidden only when "done" is known). It has a title, one sentence, and at most one button. The first matching state of the table below wins.
 2. **The states** (the first match wins, evaluated in the order 1, 2, 3, 4, 9, 5, 6, 7, 8, 10, 11; the numbers are names; `%1$s` and `%2$d` are filled in; the German strings follow with the English ones, as for all texts):
 
    | # | State, and when it holds | Title / sentence (English) | Button | Source of truth | New? |
@@ -34,7 +33,7 @@ This spec only shows and records; it starts no work and writes no file. The faul
    Text of 10 without a journal row: "The app has not looked yet." Without a known next time the second sentence is left out; "Last looked" is never replaced by a guess.
 3. **Order matters and is tested:** 1 before everything (a paused app does nothing, whatever else is true); 2, 3, 4 before the waits (what happens now beats what waits);
    9 before 5 (an unplugged phone at the floor would else show 5 and never 9); 5 and 6 before 7; 7 before 8; 8 before 10. States 2 to 4 are shown only while they are true now, never from a journal row.
-4. **The card never claims work that is not happening.** Every fact is read as known or unknown (`Known<T>`: the battery status is missing, the WorkManager query
+4. **The card is hidden in state 10 only when "done" is known** (owner, 2026-12-18, "Ausblenden, wenn fertig."): with unknown facts state 11 still shows, and the details view in the settings still says when the app last looked (14). **The card never claims work that is not happening.** Every fact is read as known or unknown (`Known<T>`: the battery status is missing, the WorkManager query
    throws, the connectivity service answers null). A state whose condition needs an unknown fact does not hold; if none holds because of unknown facts, state 11
    shows, never 10. "Everything is done" needs: no notice with a requirement, no run, work-left summary read and zero, no closed door with songs due.
    "Working" and "Aligning" are shown only while the lock or the service's progress says so; a run killed by the system leaves no row, and the card falls back by the
@@ -96,13 +95,13 @@ The status does not mend these; each shows up on the card as it is. The owner de
 | F1 | A run that ends plugged in while a service did not answer queues no follow-up; the retry waits for the next trigger or periodic run (up to a week) | `LibraryWorker.kt:92` | queue the charging job with its 15 minutes' delay also when plugged in and a door is closed with songs due (bounded: only while a door is closed) |
 | F2 | The service ends plugged in with work left (Cancel, time limit, model problem, no write access) and queues nothing | `AlignmentService.kt:96-107`, `:180-184` | enqueue a follow-up with a delay, except after Cancel, which stays until the next run (to say on the card) |
 | F3 | A refused start of the foreground service is only logged | `AfterRun.kt:37-39`, `AlignmentService.kt:71-76` | write it into the journal and give the card the line "The system did not let the app start the alignment." |
-| F4 | Notifications off stops every run, but its notice says only "The app cannot tell you what it is doing" | `Permissions.kt` (`PermissionState.missing`), `LibraryRun.kt:88-89`, `notice_notifications_text` | change the text now; ask whether notifications should gate the run at all |
+| F4 | Notifications off stops every run, but its notice says only "The app cannot tell you what it is doing" | `Permissions.kt` (`PermissionState.missing`), `LibraryRun.kt:88-89`, `notice_notifications_text` | **Decided (owner, 2026-12-18, "3 nur hinweis"):** a missing notification permission no longer stops the run; a notice only. This is a **change of a rule of the library** (`LibraryRun`'s permission check, `PermissionState.complete`), with its own task (library-37b below) and the specs it touches: SPEC-library (the permission check and the paused state) and SPEC-app-shell (the notice for the permission, state 1 of the card, which then lists four permissions, not five). Not built now. |
 | F5 | Set-aside songs read "queued", are not in `workLeft` and cause no follow-up | `SongQueue.kt:156-170`, `LibraryWorker.kt:281-286` | count them in `workLeft` (the successor delay bounds it) and in the card |
-| F6 | "Synchronise now" on a network with a data limit: the lookups wait for one without, the alignment starts at once; the dialog does not say | `LibraryScheduler.kt:48`, `ManualSync.kt:65-67`, `SyncDialog.kt` | add the dialog line now; ask whether the manual run may use any network |
+| F6 | "Synchronise now" on a network with a data limit: the lookups wait for one without, the alignment starts at once; the dialog does not say | `LibraryScheduler.kt:48`, `ManualSync.kt:65-67`, `SyncDialog.kt` | **Decided (owner, 2026-12-18, "4. ja, wenn man das explizit aktiviert"):** the manual run may use a network with a data limit only when the owner has switched that on explicitly (a setting, off by default; where the switch lives and its text are a new open question, 7). With it off, the dialog says that the look-ups wait for a network without a data limit. |
 
 ## Claude's choices, for the owner
 
-The card is always there (also when done); precedence as in 3; the card says only what a source says (8), so there is no "next look" for a trigger-only phone; the journal keeps 100 rows
+Precedence as in 3 (the card is hidden when done: owner, 2026-12-18); the card says only what a source says (8), so there is no "next look" for a trigger-only phone; the journal keeps 100 rows
 and no titles; "Synchronise now" is the one button of 5, 7 and 9.
 
 ## Testing Strategy
@@ -138,12 +137,14 @@ and no titles; "Synchronise now" is the one button of 5, 7 and 9.
 
 ## Open questions for the owner
 
-1. Always show the card, or hide it (quiet) when everything is done?
-2. Is "in about N minutes" for the next look enough, although a phone on a long check interval may wait a week?
-3. Which of F1 to F6 go into release 7, and may F4 stop notifications from gating the run?
-4. May "Synchronise now" use a network with a data limit (F6)?
-5. Are 100 journal rows and "last 5 in the details" enough? (The journal is not cleared by "Delete undo data", rule 11.)
-6. Are the English texts right; German follows.
+1. ~~Always show the card, or hide it (quiet) when everything is done?~~ **Answered:** the owner, 2026-12-18: "Ausblenden, wenn fertig." (hidden in state 10; see rules 1 and 4).
+2. ~~Is "in about N minutes" for the next look enough, although a phone on a long check interval may wait a week?~~ **Answered:** the owner, 2026-12-18: "2. ja".
+3. ~~Which of F1 to F6 go into release 7, and may F4 stop notifications from gating the run?~~ **Answered in two halves.** F1, F2 and F5 (the follow-ups that are not queued today): the owner, 2026-12-18: "5. ja" (Claude proposes: early in release 8). F4: the owner, 2026-12-18: "3 nur hinweis" (a notice only; a rule change of the library, see F4). F3 stays open.
+4. ~~May "Synchronise now" use a network with a data limit (F6)?~~ **Answered:** the owner, 2026-12-18: "4. ja, wenn man das explizit aktiviert" (see F6).
+5. ~~Are 100 journal rows and "last 5 in the details" enough?~~ **Answered:** the owner, 2026-12-18: "6. ja" (the journal is not cleared by "Delete undo data", rule 11).
+6. Are the English texts right; German follows. **Open.**
+7. **New, open:** where does the switch "the manual run may use a network with a data limit" live (settings section, text, default off), and what does the dialog say with it off?
+8. **New, open:** the state "songs wait for you to open the app" of SPEC-write-grants (W1, W2 and the count of `SongsWaitingForTheApp`) is not in the table of rule 2 yet: where in the order does it go, and does it show the same count as the notification?
 
 ## Tasks (in dependency order; numbers continue release 7's: app-shell-79, library-32, pipeline-28 were the last)
 
@@ -158,7 +159,9 @@ and no titles; "Synchronise now" is the one button of 5, 7 and 9.
 | app-shell-82 | M | Settings: "What the app is doing" (14) | 80, 81 |
 | app-shell-83 | S | German strings for all of it (15), native-graphics tests | 80 to 82, owner's texts |
 | app-shell-84 | S | F4's text and F6's dialog line (only if the owner says so) | |
-| library-36 | S | F1, F5 (follow-ups with a delay), each with its table of ways to end | 33 |
+| library-36 | S | F1, F5 (follow-ups with a delay), each with its table of ways to end (owner, 2026-12-18, "5. ja"; early in release 8) | 33 |
+| library-37b | S | **Rule change (F4):** a missing notification permission no longer stops the run, a notice only: `LibraryRun`'s permission check, `PermissionState.complete`; touches SPEC-library and SPEC-app-shell; tests for the paused states. Not built. | |
+| app-shell-84b | S | F6's switch (off by default) and the dialog line with it off (owner, 2026-12-18); place and text are open question 7 | |
 | pipeline-30 | S | F2, F3 (follow-up after the service, journal and card line) | 33, app-shell-81 |
 
 The first slice, app-shell-80 after library-33 and library-34, is releasable by itself; the rest can follow in release 7 or 8 as the owner decides.

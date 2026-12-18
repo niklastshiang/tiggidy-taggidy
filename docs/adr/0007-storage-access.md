@@ -161,7 +161,7 @@ Android behaves the same has not been measured anywhere. Marked as in the review
   Pixel 6, and the expedited quota was not read. Inference: this speaks against the mode as the cause, as far as an
   "Accept all" run and a job run are alike (same sending code, a background process in both; not known: the same state).
   It speaks for the build, or for a difference of the process state, as the cause. The Pixel 6 is not shown to work
-  today either (its build was not read, and its job ran twice on 2026-12-18 without a log line of the app).
+  today either (its build was not read, and its job ran twice on 2026-12-18 without a log line of the app). (Read later the same day, see "Read on the Pixel 6 on 2026-12-18" below: build 2026113001; only log lines were read, and no background write was run there.)
 - **Not known:** whether stock Android does the same (not measured); what changed in GrapheneOS between the two builds (and
   whether it follows with an update); the Pixel 6's build and which mode its media provider logs (not
   attached, not read yet); whether an Android release note says why (none found); whether a request made
@@ -172,8 +172,8 @@ Android behaves the same has not been measured anywhere. Marked as in the review
   `START ... create_write_request ... PermissionActivity ... from uid 10113 (com.android.providers.media.module) (realCallingUid=10324)
   (BAL_ALLOW_ALLOWLISTED_COMPONENT) result code=0` lines of 2026-12-17 11:20 to 11:22, and no blocked start of the media provider. So on 2026113001
   the media provider's start was allowed as an allowlisted component, while on 2026121001 and 2026121601 (Pixel 9) the log says
-  `balAllowedByPiCreator BSP.NONE` and the start is blocked. *Inference:* the change lies in the system between those builds, not in the app and not in
-  its sending mode (the spike already showed that the mode does not matter). This answers the "not known" about the Pixel 6's build above. Not read:
+  `balAllowedByPiCreator BSP.NONE` and the start is blocked. The log does not say whether the app was in the background at those five moments, and no background write was run on the Pixel 6 that day (a phone step, still open). *Inference:* the change most likely lies in the system between those builds, not in the app and not in
+  its sending mode (the spike already showed that the mode does not matter); but these are two different phones (Pixel 6 and Pixel 9 Pro XL), so a difference of the devices is not ruled out, and the update of the Pixel 6 will show it on one phone. This answers the "not known" about the Pixel 6's build above. Not read:
   whether the Pixel 6 meets the block when it takes the update (expected, not seen); the owner was asked on 2026-12-18 not to update it yet, so that the fix
   can be installed there first and the update then shows whether it holds (before and after on one phone).
 
