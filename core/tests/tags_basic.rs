@@ -187,6 +187,33 @@ fn a_vorbis_year_field_counts_as_a_year() {
     assert_eq!(tag.get("YEAR"), Some("1980"));
 }
 
+/// identify-20 review: a `YEAR` of 0 is replaced where it stands; a new `DATE` beside it would
+/// leave a year of 0 for every player that reads `YEAR` (found over copies of real FLACs).
+#[test]
+fn a_vorbis_year_of_zero_is_replaced_under_its_own_key() {
+    for (keys, expect) in [
+        (
+            vec!["YEAR=0000"],
+            vec![("YEAR", Some("1975")), ("DATE", None)],
+        ),
+        (vec!["DATE=0"], vec![("DATE", Some("1975")), ("YEAR", None)]),
+        (
+            vec!["DATE=0000-00-00", "YEAR=0"],
+            vec![("DATE", Some("1975")), ("YEAR", Some("1975"))],
+        ),
+    ] {
+        let lines: Vec<&[u8]> = keys.iter().map(|key| key.as_bytes()).collect();
+        let flac = support::flac_with_blocks(&[(4, &support::vorbis_comments(b"v", &lines))]);
+        let written = write(flac, &all());
+        let file =
+            FlacFile::read_from(&mut Cursor::new(written), ParseOptions::new()).expect("reads");
+        let tag = file.vorbis_comments().expect("comments");
+        for (key, value) in expect {
+            assert_eq!(tag.get(key), value, "{keys:?}: {key}");
+        }
+    }
+}
+
 #[test]
 fn an_mp4_track_total_stays_when_the_number_is_filled() {
     let mp4 = support::mp4_with_ilst(Some(&[support::ilst_item(

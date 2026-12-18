@@ -375,12 +375,31 @@ fn fill_vorbis(comments: &mut VorbisComments, tags: &BasicTags) {
         ("TITLE", tags.title.clone()),
         ("ARTIST", tags.artist.clone()),
         ("ALBUM", tags.album.clone()),
-        ("DATE", tags.year.map(|year| year.to_string())),
         ("TRACKNUMBER", tags.track_number.map(|n| n.to_string())),
     ] {
         if let Some(value) = value {
             comments.insert(key.to_owned(), value);
         }
+    }
+    if let Some(year) = tags.year {
+        // Under the key the file keeps it: a `YEAR` of 0 beside a new `DATE` would stay a year of 0.
+        set_year(comments, year);
+    }
+}
+
+/// Puts `year` under `DATE` and `YEAR` as far as the file has them, else under `DATE`.
+fn set_year(comments: &mut VorbisComments, year: u16) {
+    let has = |comments: &VorbisComments, key: &str| {
+        comments
+            .items()
+            .any(|(name, _)| name.eq_ignore_ascii_case(key))
+    };
+    let keys: Vec<&str> = ["DATE", "YEAR"]
+        .into_iter()
+        .filter(|key| has(comments, key))
+        .collect();
+    for key in if keys.is_empty() { vec!["DATE"] } else { keys } {
+        set_comment(comments, key, Some(&year.to_string()));
     }
 }
 
@@ -388,22 +407,11 @@ fn fill_vorbis(comments: &mut VorbisComments, tags: &BasicTags) {
 /// whatever case (the year under both `DATE` and `YEAR` when it has both, else `DATE`); a track total
 /// after a slash stays.
 fn replace_vorbis(comments: &mut VorbisComments, tags: &BasicTags) {
-    let has = |comments: &VorbisComments, key: &str| {
-        comments
-            .items()
-            .any(|(name, _)| name.eq_ignore_ascii_case(key))
-    };
     if let Some(album) = &tags.album {
         set_comment(comments, "ALBUM", Some(album));
     }
     if let Some(year) = tags.year {
-        let keys: Vec<&str> = ["DATE", "YEAR"]
-            .into_iter()
-            .filter(|key| has(comments, key))
-            .collect();
-        for key in if keys.is_empty() { vec!["DATE"] } else { keys } {
-            set_comment(comments, key, Some(&year.to_string()));
-        }
+        set_year(comments, year);
     }
     if let Some(track) = tags.track_number {
         let total = comments
