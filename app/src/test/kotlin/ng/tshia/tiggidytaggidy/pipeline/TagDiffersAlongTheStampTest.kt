@@ -222,6 +222,62 @@ class TagDiffersAlongTheStampTest {
         }
     }
 
+    private val s3 = s0.copy(generationModified = s0.generationModified + 3)
+
+    /**
+     * identify-19 (owner, 2026-12-18, "2. nein, nicht vorschlagen"): the year the owner accepted
+     * and took back is not offered again, whichever write of the app moves the stamp after that
+     * (the answer is kept by what the file said, not by its stamp, so no path can lose it). The
+     * accept's own answer is the one `AcceptSuggestions` makes (`AcceptSuggestionsTest`); here it
+     * is given as it makes it.
+     */
+    @Test
+    fun aYearTakenBackIsNotOfferedAgainAfterAnyWriteButAChangeFromOutsideIsJudgedAfresh() {
+        val undo = paths.last()
+        for (later in paths) {
+            for (indexFirst in listOf(true, false)) {
+                val label = "then ${later.name}, index first: $indexFirst"
+                val row = withTwoDifferences()
+                // The accept: the year written and its row consumed, with the answer for the file's
+                // year of then (1999), in the same transaction.
+                assertTrue(suggestions.remove(row.uri, s0, SuggestionItem.YEAR))
+                declined.decline(row.uri, SuggestionItem.YEAR, "2001", "1999")
+                val accepted =
+                    written(row, s0, s1, paths.first(), indexFirst) {
+                        it.copy(year = 2001u.toUShort())
+                    }
+                differs.sync(accepted.uri)
+                // The undo: the file says 1999 again.
+                val back =
+                    written(accepted, s1, s2, undo, indexFirst) { it.copy(year = 1999u.toUShort()) }
+                differs.sync(back.uri)
+                differs.syncAll()
+                assertFalse(label, suggestions.all(back.uri).any { it.item == SuggestionItem.YEAR })
+                // Another write of the app, which leaves the year alone.
+                val later3 = written(back, s2, s3, later, indexFirst)
+                differs.sync(later3.uri)
+                differs.syncAll()
+                assertFalse(label, suggestions.all(back.uri).any { it.item == SuggestionItem.YEAR })
+                // Somebody else changes the year: the file says another one, judged afresh.
+                index.put(later3.copy(year = 1980u.toUShort()))
+                differs.sync(later3.uri)
+                assertTrue(label, suggestions.all(back.uri).any { it.item == SuggestionItem.YEAR })
+            }
+        }
+    }
+
+    @Test
+    fun retryBringsAYearTakenBackAnew() {
+        val row = withTwoDifferences()
+        assertTrue(suggestions.remove(row.uri, s0, SuggestionItem.YEAR))
+        declined.decline(row.uri, SuggestionItem.YEAR, "2001", "1999")
+        differs.sync(row.uri)
+        assertFalse(suggestions.all(row.uri).any { it.item == SuggestionItem.YEAR })
+        declined.forget(row.uri)
+        differs.sync(row.uri)
+        assertTrue(suggestions.all(row.uri).any { it.item == SuggestionItem.YEAR })
+    }
+
     @Test
     fun aJudgingBetweenTheMoveOfTheRowsAndTheFollowOfTheIdentityTakesNoRowAway() {
         val row = withTwoDifferences()

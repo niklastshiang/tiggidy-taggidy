@@ -145,11 +145,13 @@ class GenreDiffersAlongTheStampTest {
     }
 
     @Test
-    fun anAcceptedGenreDoesNotComeBackAndAnUndoOffersItOnceAtTheStampItLeft() {
+    fun anAcceptedGenreDoesNotComeBackAndAnUndoDoesNotOfferItAgain() {
         for (indexFirst in listOf(true, false)) {
             val row = withDifference()
-            // The accept wrote the genre and consumed its row in the same transaction.
+            // The accept wrote the genre and consumed its row in the same transaction, which also
+            // made the answer for the genre the file said then (identify-19, owner, 2026-12-18).
             assertTrue(suggestions.remove(row.uri, s0, SuggestionItem.GENRE))
+            declined.decline(row.uri, SuggestionItem.GENRE, "[\"Dream Pop\"]", "Shoegaze")
             val accepted =
                 written(row, s0, s1, paths.first(), indexFirst) { it.copy(genre = "Dream Pop") }
             differs.sync(accepted.uri)
@@ -159,14 +161,13 @@ class GenreDiffersAlongTheStampTest {
                 emptyList<Suggestion>(),
                 genreRow(accepted.uri),
             )
-            // The undo gives the old genre back: it differs again, once, at the new stamp.
+            // The undo gives the old genre back: it differs again, but the owner took it back, so
+            // it is not offered again.
             val back =
                 written(accepted, s1, s2, paths.last(), indexFirst) { it.copy(genre = "Shoegaze") }
             differs.sync(back.uri)
             differs.syncAll()
-            val rows = genreRow(back.uri)
-            assertEquals("index first: $indexFirst", 1, rows.size)
-            assertEquals(s2, rows.single().stamp)
+            assertEquals("index first: $indexFirst", emptyList<Suggestion>(), genreRow(back.uri))
             assertTrue(suggestions.all(back.uri).none { it.stamp != s2 })
         }
     }

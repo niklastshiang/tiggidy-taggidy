@@ -630,7 +630,9 @@ class AcceptSuggestionsTest {
                 result,
             )
             assertEquals(ticked, w.held())
-            assertEquals(declined, w.noes())
+            // The accepted year left its answer for the file's old year (identify-19): it holds
+            // only if the file says that again.
+            assertEquals(declined + SuggestionItem.YEAR, w.noes())
             // The difference nobody touched is still a suggestion, at the stamp the file has now,
             // and still not ticked.
             val left = w.suggestions.of(w.uri, w.stamp0)
@@ -1029,6 +1031,36 @@ class AcceptSuggestionsTest {
         assertEquals(declined, w.noes())
         assertEquals(0, w.steps().all().size)
         assertTrue(w.memory.isTakenBack(w.uri, w.stamp0))
+    }
+
+    @Test
+    fun aDifferenceTheOwnerAcceptedLeavesTheAnswerThatTheUndoNeedsAndAFillOrAWaitingOneNone() {
+        // identify-19 (owner, 2026-12-18, "2. nein, nicht vorschlagen"): what he accepts and then
+        // takes back is not offered again, so the answer is made with the write itself, for the
+        // value the file had said: it holds when the file says that again (the undo), and for
+        // nothing else.
+        val w = World(formats[1])
+        w.seed()
+        val year = w.suggestions.of(w.uri, w.stamp0).first { it.item == SuggestionItem.YEAR }
+        val album = w.suggestions.of(w.uri, w.stamp0).first { it.item == SuggestionItem.ALBUM }
+        w.suggestions.put(year.copy(kind = SuggestionKind.DIFFERS, ticked = true))
+        w.suggestions.put(album.copy(kind = SuggestionKind.DIFFERS, ticked = false))
+        val fill = w.suggestions.of(w.uri, w.stamp0).first { it.item == SuggestionItem.TRACK }
+        assertEquals(SuggestionKind.MENDS, fill.kind)
+        assertTrue(w.accept(setOf(SuggestionItem.YEAR, SuggestionItem.TRACK)) is Accepted.Written)
+        // The year the file said (1990) and the year suggested: not to be offered for that file.
+        assertTrue(w.declined.isDeclined(w.uri, SuggestionItem.YEAR, year.after, "1990"))
+        // The file as it is after the write says the suggested year: nothing holds for it.
+        assertFalse(w.declined.isDeclined(w.uri, SuggestionItem.YEAR, year.after, year.after))
+        // Another year for the same file is judged afresh.
+        assertFalse(w.declined.isDeclined(w.uri, SuggestionItem.YEAR, "1975", "1990"))
+        // A mend (or a fill) leaves no answer (it is not a difference); a difference that waits
+        // none either.
+        assertFalse(w.declined.holds(w.uri, SuggestionItem.TRACK, null))
+        assertFalse(w.declined.holds(w.uri, SuggestionItem.ALBUM, null))
+        assertEquals(TakeBackResult.TAKEN_BACK, runBlocking { w.taker().takeBack(w.song) }.result)
+        // The undo does not take the answer away.
+        assertTrue(w.declined.isDeclined(w.uri, SuggestionItem.YEAR, year.after, "1990"))
     }
 
     // ----- what the owner saw ----------------------------------------------------------------

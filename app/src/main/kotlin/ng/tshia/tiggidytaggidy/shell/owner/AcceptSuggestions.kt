@@ -516,6 +516,12 @@ class AcceptSuggestions(
             return Preparation.Over(Accepted.Unsupported)
         }
         val noes = noed.map { No(it.item, keyOf(it) ?: it.after, said(index, it)) }
+        // What the owner takes as a difference he may take back: the answer is made with the write,
+        // for what the file says now, so it holds when the file says that again (identify-19).
+        val answered =
+            taken
+                .filter { it.kind == SuggestionKind.DIFFERS && it.item !in ownItems }
+                .map { No(it.item, keyOf(it) ?: it.after, said(index, it)) }
         val short = AtomicBoolean(false)
         val cover = planned.cover ?: ownCover?.bytes
         val explicit = own?.explicit
@@ -524,7 +530,9 @@ class AcceptSuggestions(
         val tagsStep =
             step(uri, stamp, taken + noed, short) { w ->
                 Suggestions.endItemsIn(w, uri, stamp, ownItems)
-                for (no in noes) Declined.declineIn(w, uri, no.item, no.value, no.fileSaid)
+                for (no in noes + answered) {
+                    Declined.declineIn(w, uri, no.item, no.value, no.fileSaid)
+                }
             }
         val lrcStep =
             step(uri, stamp, listOfNotNull(lyricsRow) + noed, short) { w ->
