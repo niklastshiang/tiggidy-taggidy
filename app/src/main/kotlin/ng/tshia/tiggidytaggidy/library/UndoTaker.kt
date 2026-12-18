@@ -129,8 +129,18 @@ class UndoTaker(
         // A write or undo of the song that did not end is settled before the song's checksum is
         // read: a fragment it left would read as changed outside and cost the steps. When it
         // cannot be settled now, the steps stay for a later tap.
-        if (unsettled(song.uri)) settleWrites()
-        if (unsettled(song.uri)) return TakenBack(TakeBackResult.BUSY)
+        // The repair is asked, never requested, in the background (SPEC-write-grants 3): the tap
+        // is a visible moment, so the grant is taken first, and a repair that waited for it can
+        // run now. Without a grant the reason is "no write access" (FAILED), not "busy".
+        if (unsettled(song.uri)) {
+            val granted = grants.take(listOf(song.uri))
+            settleWrites()
+            if (unsettled(song.uri)) {
+                return TakenBack(
+                    if (song.uri in granted) TakeBackResult.BUSY else TakeBackResult.FAILED,
+                )
+            }
+        }
         // From here to its end the undo counts as a write of the song: a run that starts meanwhile
         // leaves the song for a later run (SPEC-undo, 6; review of release 2, finding 4).
         if (!active.claimUndo(song.uri)) return TakenBack(TakeBackResult.BUSY)

@@ -576,6 +576,27 @@ class WriteGuard(
             }
         }
 
+    /**
+     * Settles the unfinished writes of [uri] before a new write of it begins; the caller holds the
+     * song's claim ([claim]). True when no row of the song's unfinished writes is left. A new write
+     * over a file that an earlier one left damaged would make its safety copy from the damaged file
+     * and judge the earlier row against the new edit (SPEC-suggestions, "Release 7, the repair at
+     * start"); a repair that cannot run now (no grant, a file that cannot be read) leaves its row
+     * and copy as they are and says false.
+     */
+    internal suspend fun repairFirst(
+        uri: Uri,
+        files: MediaFiles,
+        pause: suspend (Long) -> Unit = {},
+    ): Boolean = lock.withLock {
+        // Every song would read as gone, and its copy would be deleted for it.
+        if (!files.canSee()) return@withLock false
+        for (row in rows.writing().filter { it.uri == uri && !active.has(it.id) }) {
+            restoreOne(row, files, pause)
+        }
+        rows.writing().none { it.uri == uri && !active.has(it.id) }
+    }
+
     private suspend fun restoreOne(
         row: SafetyRow,
         files: MediaFiles,

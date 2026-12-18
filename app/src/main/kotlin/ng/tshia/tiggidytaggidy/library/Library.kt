@@ -387,6 +387,13 @@ class MediaLibrary(
             return WriteResult.NO_ROOM
         }
         return try {
+            // An earlier write of the song that did not end is settled first, with the grant the
+            // caller took: an edit over the damage it left would copy the damaged file as the
+            // song's safety copy. Not settled (no grant): nothing is touched, the song waits.
+            if (!guard.repairFirst(uri, files, settle)) {
+                Log.w(TAG, "$uri has an unfinished write that cannot be settled now, not written")
+                return WriteResult.REFUSED
+            }
             // What waits for an older write's stamp is settled first when it can be; when it
             // cannot, the write goes on all the same (suggestions never stop a write).
             guard.settlePending(uri, files)

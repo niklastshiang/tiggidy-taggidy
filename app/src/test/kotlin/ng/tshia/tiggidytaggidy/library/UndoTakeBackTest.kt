@@ -425,6 +425,84 @@ class UndoTakeBackTest {
         assertEquals(emptyList<SafetyRow>(), rows.writing())
     }
 
+    /**
+     * The system's grant for a song whose repair waits: the file opens for writing only with it.
+     */
+    private inner class RepairNeedsGrant(var has: Boolean) : MediaFiles by disk {
+        val requests = mutableListOf<List<Uri>>()
+
+        override fun requestWriteAccess(uris: List<Uri>) {
+            requests += uris
+            has = true
+        }
+
+        override fun hasWriteGrant(uris: List<Uri>): Set<Uri> =
+            if (has) uris.toSet() else emptySet()
+
+        override fun openWrite(uri: Uri) = if (has) disk.openWrite(uri) else null
+    }
+
+    private fun diedWhileWritingTheUndo(original: ByteArray) {
+        file.writeBytes(original)
+        write(one, "[00:01.00]one")
+        val dying =
+            UndoTaker(disk, steps, parts, DyingCopies(60), rows, queue, ActiveWrites(), {}, {})
+        val _ = runCatching { runBlocking { dying.takeBack(song) } }
+    }
+
+    @Test
+    fun anUndoOfASongWhoseRepairWaitsForAGrantTakesTheGrantFirstAndIsNotBusy() = runBlocking {
+        val original = sineFlacBytes()
+        diedWhileWritingTheUndo(original)
+        val system = RepairNeedsGrant(has = false)
+        val guard = WriteGuard(copies, rows, ::inspectWithCore, active = ActiveWrites())
+        val taker =
+            UndoTaker(
+                system,
+                steps,
+                parts,
+                copies,
+                rows,
+                queue,
+                ActiveWrites(),
+                settle = {},
+                settleWrites = { guard.restoreInterrupted(system) },
+                grants = GrantTaker(system, { true }) {},
+            )
+        assertEquals(TakeBackResult.TAKEN_BACK, taker.takeBack(song).result)
+        // One request, from the tap, before the repair; the repair itself sent none.
+        assertEquals(listOf(listOf(uri)), system.requests)
+        assertArrayEquals(original, file.readBytes())
+        assertEquals(emptyList<SafetyRow>(), rows.writing())
+    }
+
+    @Test
+    fun anUndoWhoseRepairWaitsAndCannotGetAGrantSaysFailedNotBusyAndKeepsEverything() =
+        runBlocking {
+            diedWhileWritingTheUndo(sineFlacBytes())
+            val fragment = file.readBytes()
+            val system = RepairNeedsGrant(has = false)
+            val guard = WriteGuard(copies, rows, ::inspectWithCore, active = ActiveWrites())
+            val taker =
+                UndoTaker(
+                    system,
+                    steps,
+                    parts,
+                    copies,
+                    rows,
+                    queue,
+                    ActiveWrites(),
+                    settle = {},
+                    settleWrites = { guard.restoreInterrupted(system) },
+                    grants = GrantTaker(system, { false }) {},
+                )
+            assertEquals(TakeBackResult.FAILED, taker.takeBack(song).result)
+            assertEquals(emptyList<List<Uri>>(), system.requests)
+            assertArrayEquals(fragment, file.readBytes())
+            assertTrue(steps.newest(uri) != null)
+            assertEquals(1, rows.writing().size)
+        }
+
     @Test
     fun aStartWhileAnUndoBuildsTheFileBeforeDoesNotDeleteIt() {
         val original = silentMp3Bytes()
