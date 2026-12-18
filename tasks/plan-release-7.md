@@ -94,7 +94,24 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
       beyond the one that the identity's following leaves the rows as they are. The comparison of a suggested name with
       the file's is exact (`suggestionFor`), narrower than SPEC-names 6's "equal as identify compares them" for the
       case of a name that differs only in spelling after the memory still holds it.
-- [ ] genre-mood-11: MusicBrainz's genre beside another one in the file. Size: S
+- [x] genre-mood-11 (2026-12-18; not seen on the phone yet): MusicBrainz's genre beside another one in the file. Size: S
+      Open questions to the owner and points left by the review:
+      (1) Today no path keeps a MusicBrainz genre beside a precise genre in the file, because the genre lookup runs only
+      for a file without a precise genre, so the rule first shows with "Look for suggestions" (app-shell-78), which must
+      remember its genre as found from MusicBrainz. Shall the job also ask for songs that already have a precise genre
+      (one or two requests per song; not built)?
+      (2) Does a genre that is only narrower or wider (Techno / Hard Techno) count as differing? As built: yes, the app
+      has no genre tree.
+      (3) Does a ticked difference replace all the file's genres or add to them? As built: replace.
+      (4) After an undo of an accepted difference it is offered again once (same as year and track); SPEC-suggestions
+      rule 12 says "stays gone".
+      (5) Left by the review, not decided: the genre is judged only while the genre memory says something for the
+      stamp, so a row of this kind whose memory was forgotten (Retry) stays at its stamp until the owner answers it or
+      the file changes; the row is only what MusicBrainz said, so it is not wrong, but it is not taken back either.
+      (6) Cost, reported not optimised: the start-up sync makes one more query for all songs (the genre memory's found
+      MusicBrainz genres) and one more single-row read of the genre memory per song it judges (a song with a remembered
+      identity, a row of this kind or a found MusicBrainz genre); for 2000 songs at most about 2000 more reads by
+      uri, none for a song that has none of the three.
 - [ ] app-shell-78: the quiet sign, and "Look for suggestions". Size: M
 
 - [ ] Found on the Pixel 6 on 2026-12-17 (build bea4969; app-shell-76 and 77 seen there, but not the notification
