@@ -193,7 +193,7 @@ writing.
     its check and the undo with an `ID3v1` tag). **Question for the owner, answered 2026-12-18 ("B, leer"):**
     for a file with an old `ID3v1` tag, when a new value has characters outside Latin-1, (A) keep the old
     value there or (B) empty the field; values that are too long are cut to 30 characters as every tagger
-    does. B is built (commit of identify-21 below; the tests that pinned "left as it was",
+    does. (German, as asked: "Bei Dateien mit altem ID3v1-Tag: Wenn ein neuer Wert Zeichen außerhalb von Latin-1 enthält, soll dort (A) der alte Wert bleiben oder (B) das Feld leer werden? Zu lange Werte werden wie bei jedem Tagger auf 30 Zeichen gekürzt.") B is built (commit of identify-21 below; the tests that pinned "left as it was",
     `a_value_id3v1_cannot_spell_leaves_its_field_as_it_was`, now say "is written empty there").
     **Known limit (reviewed 2026-12-18):** the write's "audio unchanged" check compares facts (codec, rate,
     channels, duration), not bytes, so it cannot catch a patch into a false `ID3v1` tag, i.e. audio whose

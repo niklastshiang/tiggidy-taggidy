@@ -1669,6 +1669,49 @@ class AcceptSuggestionsTest {
         w.nothingLeftBehind("late index")
     }
 
+    // ----- a repair that waits, and the owner's tap ---------------------------------------------
+
+    @Test
+    fun aRepairThatWaitsRunsFirstAtTheTapAndTheSuggestionsAreFoundAtTheRepairedStamp() {
+        // SPEC-write-grants, "As built in the third slice" 2 and review (5): a write that died in
+        // the middle of its edit left the file damaged with its row and its copy, and no grant is
+        // held. The owner taps "Accept" on the card he saw before: the tap takes the grant, the
+        // repair puts the file back first, the edit meant for the old file is not made
+        // (WriteResult.CHANGED), the accept ends as "behind" (the app's own repair moved the rows)
+        // and the suggestions wait at the repaired file's stamp, none lost, none written.
+        for (format in listOf(formats[0], formats[1])) {
+            val w = World(format)
+            val label = format.name
+            w.seed()
+            val seen = w.stamp0
+            val card = w.saw(ticked)
+            val d = checkNotNull(w.phone.openWrite(w.uri))
+            checkNotNull(w.guard().begin(w.uri, d, seen))
+            overwrite(d, ByteArray(w.before.size / 2) { 7 })
+            d.close()
+            // The next start holds nothing, and the repair has no grant (not taken yet).
+            w.active = ActiveWrites()
+            assertEquals(label, 1, SafetyRows(w.db).writing().size)
+            assertFalse(label, w.file.readBytes().contentEquals(w.before))
+            val waiting = w.waiting(seen)
+            val result = runBlocking { w.accepting().accept(w.song, seen, card) }
+            assertEquals(label, Accepted.Behind, result)
+            assertEquals(label, listOf(listOf(w.uri)), w.phone.requests)
+            assertArrayEquals("$label: the file is back as it was", w.before, w.file.readBytes())
+            assertEquals(label, emptyList<Any>(), SafetyRows(w.db).writing())
+            assertEquals(label, 0, w.steps().all().size)
+            assertEquals(label, emptySet<SuggestionItem>(), w.noes())
+            assertTrue(label, w.stamp0 != seen)
+            assertEquals("$label: nothing lost, nothing written", waiting, w.waiting(w.stamp0))
+            assertEquals(label, emptySet<SuggestionItem>(), w.held())
+            w.nothingLeftBehind(label)
+            // The suggestions are the owner's again: the new tap, on the new stamp, writes once.
+            val again = w.accept(ticked, at = w.stamp0)
+            assertTrue("$label: $again", again is Accepted.Written)
+            assertEquals(label, 1, w.steps().all().size)
+        }
+    }
+
     // ----- a death at each point -------------------------------------------------------------
 
     private enum class End {
