@@ -69,8 +69,31 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
 - [x] app-shell-77 (2026-12-16; not yet seen on the phone): the notification. Size: S
 
 ### Phase 5: what differs (3, 14, 17)
-- [ ] identify-17 (built 2026-12-17, the fixes after the first review not reviewed again yet): album, year and track number that differ; the real answers saved as fixtures, the owner's library
-      counted on the PC: how many songs would get one, and a sample read by hand before it goes in. Size: M
+- [ ] identify-17 (built 2026-12-17, f9594ef; second review done 2026-12-18 and its fixes committed in 6c73a41, with the
+      gaps of that review found by the author of the fixes mended in the same commit: NameDiffers.sync leaves its rows when
+      nothing is remembered for the stamp, like TagDiffers.sync; the song view judges the owner's changes against the new
+      state after every build, also when the card could not be read): album, year and track number that differ; the
+      real answers saved as fixtures, the owner's library counted on the PC: how many songs would get one, and a sample
+      read by hand before it goes in. Size: M. Still open:
+      (1) FAULT found 2026-12-18 by running `replace_basic_tags` over 21 real files (copies; the audio unchanged in all):
+      on all 8 MP3s that carry an ID3v1 tag the reader still reads the old year after the write, because it prefers
+      ID3v1's year over the ID3v2 one just written; whether the write guard then refuses was not run. Needs the owner's
+      decision: write ID3v1 too, prefer ID3v2 when reading, or leave such files alone.
+      (2) The owner's library counted on 2026-12-18: a sample of 150 of 1813 files, 76 answered before MusicBrainz slowed
+      (text search only, no AcoustID), 65 recognised, 2 album suggestions by the rule (a soundtrack album tagged on
+      purpose -> the studio album; an "Instrumentals" edition -> the plain album), no year or track suggestion, 4
+      reissue years rightly left alone. The remaining 74 are not fetched; `scripts/fetch_library_answers.py` gives up on a
+      dropped connection (`URLError`, `TimeoutError`: "left for a later run") and tries again only on an HTTP 503, so a
+      run must be started again by hand.
+      (3) Questions to the owner: album suggestions kept or dropped (now with these two examples); after an undo of an
+      accepted year, is it offered again or does it stay gone (SPEC-suggestions rule 12); a year of 0: missing or a
+      value (built as a value, owner not asked).
+      (4) Left by the review, not decided: a row of kind DIFFERS that stays at the current stamp because the identity
+      never followed (a process killed between the move of the rows and the follow) goes only when the song is judged
+      with something remembered for its stamp (the next answer of the job, Retry, a new stamp); no test of that exit
+      beyond the one that the identity's following leaves the rows as they are. The comparison of a suggested name with
+      the file's is exact (`suggestionFor`), narrower than SPEC-names 6's "equal as identify compares them" for the
+      case of a name that differs only in spelling after the memory still holds it.
 - [ ] genre-mood-11: MusicBrainz's genre beside another one in the file. Size: S
 - [ ] app-shell-78: the quiet sign, and "Look for suggestions". Size: M
 
@@ -81,6 +104,11 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
 - [ ] Open question to the owner (identify-17): an album tag set on purpose (bootleg, mixtape, own compilation) gets
       an ALBUM suggestion too, for the rule cannot tell it from a mistake; keep album suggestions or drop them?
 
+- [ ] Seen on the Pixel 6 over adb on 2026-12-18 (the build of 2026-12-17): the periodic job ran twice about an hour
+      apart, about 10 s each, result SUCCESS, and the app wrote no log line of its own in either run, so from outside
+      one cannot tell whether there was nothing to do. This is what the status display and its run journal answer
+      (see "Proposed on 2026-12-18" below).
+
 ### Phase 6: what is new (SPEC-whats-new)
 - [ ] app-shell-79: the window, the tick, the settings, the check for a missing entry. Size: M
 
@@ -88,6 +116,40 @@ screen exists. Then accepting, then the screens, then what *differs*, then the n
 - [ ] The success criteria of both specs on the Pixel 6; a review of the whole range by a fresh subagent; the checklist.
 - [ ] To be tried on the Pixel 6 (library-30): does closing a write descriptor that wrote nothing change the media index's stamp? The library opens the file before it compares the stamps (also at 0ccce83, for the job's writes). Partly answered on 2026-12-16 (evening): closing an unwritten descriptor left the stamp unchanged for the shell user; the app's own access was not tested.
 - [ ] To be tried on the Pixel 6 (library-32): "Accept all" over several songs with the app closed (expedited quota used up and not, no write dialog per song, the run ends and "Take back the last run" takes it back as one run). Partly answered on 2026-12-16 (evening): with the app closed it is answered for four songs (no dialog); the expedited quota was not read.
+
+## Proposed on 2026-12-18, not confirmed by the owner
+
+Nothing of either entry is built before the owner confirms its spec and answers its open questions. Both specs are
+drafts (`SPEC-status.md`, `SPEC-setup-bar.md`), as Claude wrote them on 2026-12-18; the owner's own words are quoted.
+
+### The status display (SPEC-status.md, DRAFT)
+The owner on 2026-12-18: "Woher sehe ich, wie weit die App mit der Analyse ist? ... Es sollte irgendwo eine sinnvolle
+Info geben, wie der Zustand ist". Numbers continue release 7's (app-shell-79, library-32, pipeline-28 were the last).
+- [ ] library-33 (S): `run_journal` table, its store (write, last n, bound 100, no titles), version step, tests (9, 10, 11)
+- [ ] library-34 (S): journal row in the job's `finally`, progress notification at run start, and the run's progress (done, left) as a flow for state 2 (12, 9 for the job). After library-33
+- [ ] app-shell-80 (M): first slice: facts (plug, network, WorkManager state, run lock, journal, work-left summary `WorkLeft` shared with the dialog and the notice) and the resolver with states 1, 2, 3, 5, 6, 10, 11, the card, the refresh (5), texts EN; answers the owner's question on the phone (charger, network, working, last run). After library-34
+- [ ] pipeline-29 (S): hearing kind in `AligningNow`, the service's journal row (`finally` at `AlignmentService.kt:96-107`), no second truth with the notification. After library-33
+- [ ] library-35 (S): process-wide holder of `ServiceBreaker` and `LyricsLater` with a "closed until" accessor (the factory is built in `TiggidyApp.kt:23` and the fields are private)
+- [ ] app-shell-81 (M): states 4, 7, 8, 9, the button, the dialog's "running" line for hearing, texts EN. After app-shell-80, pipeline-29, library-35
+- [ ] app-shell-82 (M): settings: "What the app is doing" (14). After app-shell-80, 81
+- [ ] app-shell-83 (S): German strings for all of it (15), native-graphics tests. After app-shell-80 to 82, the owner's texts
+- [ ] app-shell-84 (S): F4's text and F6's dialog line (only if the owner says so)
+- [ ] library-36 (S): F1, F5 (follow-ups with a delay), each with its table of ways to end. After library-33
+- [ ] pipeline-30 (S): F2, F3 (follow-up after the service, journal and card line). After library-33, app-shell-81
+
+The first slice (app-shell-80 after library-33 and library-34) is releasable by itself; the rest can follow in release 7
+or 8 as the owner decides. Open questions: see the end of SPEC-status.md (six, among them which of F1 to F6 go in).
+
+### The setup step for the bar (SPEC-setup-bar.md, DRAFT)
+The owner on 2026-12-18: "bei der Einrichtung fehlt, welche Infos man alle kontrolliert haben möchte. Am besten alle,
+die wir aktuell haben, als Standard machen, aber die Möglichkeit geben, das zu ändern". The spec still names its tasks
+app-shell-B1 to B5; here they are numbered after the status display's last app-shell number (84), so B1 is
+app-shell-85 and so on. Whether it is release 7 or 8 is the spec's open question 1.
+- [ ] app-shell-85 (S) (spec: B1): `SetupStep.BAR`, `SetupFacts.bar/barChosen`, `SetupStore.bar_chosen`, `Settings.setBar`, the filter of the model steps in `stepStatuses`, `missingSteps`; state tests, red first
+- [ ] app-shell-86 (S) (spec: B2): `SetupFlow` `selectBar`/`confirmBar` as the mode's, `SetupRoute`/`SetupWiring` hand-over, the update path test
+- [ ] app-shell-87 (M) (spec: B3): the screen (`SetupScreen`, `SetupTexts`), strings in English and German, the icon
+- [ ] app-shell-88 (S) (spec: B4): picture tests in both languages and the native layout test (font scale 2.0)
+- [ ] app-shell-89 (S) (spec: B5): the entry in SPEC-whats-new's window for this release, the SPEC-app-shell paragraph; the run on the Pixel 6
 
 ## Open in phase 2 (2026-12-15, review gaps, day ended)
 
