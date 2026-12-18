@@ -131,6 +131,9 @@ class SongSuggestionsFailedReadTest {
         row = row.copy(bpm = 240u)
         controller.show(1080)
         waitFor({ controller.state }) { it?.tags?.bpm == 240 }
+        // The state is shown before the owner's changes are judged against it (the controller
+        // does both in one step, in that order): wait for the card's end, not the state's.
+        waitFor({ controller.suggestions }) { it?.ownChanges == false }
         assertEquals(false, controller.suggestions.value?.ownChanges)
     }
 
