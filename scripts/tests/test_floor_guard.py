@@ -281,15 +281,50 @@ class Constraints(unittest.TestCase):
                       {r for r, _, _ in floor_guard.check(loosened, defer_exceptions=True)})
 
 
+def clean_git_env():
+    """The environment for a program that works on a temporary repository.
+
+    A hook that git starts gets GIT_DIR, GIT_INDEX_FILE, GIT_WORK_TREE and more, which point at
+    the real repository: a `git init` or `git config` that inherits them writes into the real
+    one (lesson, 2026-12-18: core.bare, user.name and user.email of the shared config).
+    """
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
 class CommandLine(unittest.TestCase):
     def run_guard(self, cwd):
         return subprocess.run(
             [sys.executable, str(ROOT / "scripts" / "floor_guard.py")],
-            cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+            cwd=cwd, capture_output=True, text=True, encoding="utf-8", env=clean_git_env(),
         )
 
     def git(self, cwd, *args):
-        subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True)
+        subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, env=clean_git_env())
+
+    def test_git_on_a_temporary_repository_ignores_the_variables_a_hook_gets(self):
+        with tempfile.TemporaryDirectory() as real, tempfile.TemporaryDirectory() as tmp:
+            self.git(real, "init", "-q")
+            config = Path(real, ".git", "config")
+            before = config.read_bytes()
+            hook_env = {
+                "GIT_DIR": str(Path(real, ".git")),
+                "GIT_WORK_TREE": real,
+                "GIT_INDEX_FILE": str(Path(real, ".git", "index")),
+            }
+            saved = {k: os.environ.get(k) for k in hook_env}
+            os.environ.update(hook_env)
+            try:
+                self.git(tmp, "init", "-q")
+                self.git(tmp, "config", "user.name", "guard")
+                self.assertEqual(self.run_guard(tmp).returncode, 0)
+            finally:
+                for k, v in saved.items():
+                    if v is None:
+                        os.environ.pop(k, None)
+                    else:
+                        os.environ[k] = v
+            self.assertEqual(config.read_bytes(), before)
+            self.assertIn("guard", Path(tmp, ".git", "config").read_text())
 
     def test_first_commit_is_checked_against_the_empty_tree(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -305,7 +340,7 @@ class CommandLine(unittest.TestCase):
     def guard(self, cwd, *args):
         return subprocess.run(
             [sys.executable, str(ROOT / "scripts" / "floor_guard.py"), *args],
-            cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+            cwd=cwd, capture_output=True, text=True, encoding="utf-8", env=clean_git_env(),
         )
 
     def repo_with_a_test(self, tmp):
