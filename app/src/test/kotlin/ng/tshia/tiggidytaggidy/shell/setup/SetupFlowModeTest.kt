@@ -1,6 +1,11 @@
 package ng.tshia.tiggidytaggidy.shell.setup
 
 import android.content.Context
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.library.PermissionState
@@ -249,5 +254,39 @@ class SetupFlowModeTest {
         runBlocking { flow.confirmMode() }
         assertEquals(1, storeThreads.size)
         assertTrue(storeThreads.single() !== caller)
+    }
+
+    @Test
+    fun aSecondPressWhileTheFirstIsStoringStoresNothingAndTheFirstStillMovesOn() {
+        val inStore = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val calls = AtomicInteger()
+        val flow =
+            SetupFlow(
+                ::facts,
+                setupStore(context),
+                IdleScan(),
+                giveConsent = {},
+                storedMode = { stored },
+                storeMode = {
+                    calls.incrementAndGet()
+                    inStore.countDown()
+                    release.await(2, TimeUnit.SECONDS)
+                    stored = it
+                    true
+                },
+            )
+        flow.advanceTo(SetupStep.WRITE_MODE)
+        runBlocking {
+            val first = async(Dispatchers.Default) { flow.confirmMode() }
+            assertTrue(inStore.await(5, TimeUnit.SECONDS))
+            assertNull(flow.confirmMode())
+            assertEquals(1, calls.get())
+            assertEquals(SetupStep.WRITE_MODE, flow.step().current.step)
+            release.countDown()
+            assertNull(first.await())
+        }
+        assertEquals(1, calls.get())
+        assertEquals(SetupStep.MANAGE_MEDIA, flow.step().current.step)
     }
 }
