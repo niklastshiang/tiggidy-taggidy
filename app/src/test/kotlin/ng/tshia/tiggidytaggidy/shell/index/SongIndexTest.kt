@@ -182,7 +182,7 @@ class SongIndexTest {
 
     @Test
     fun rowsAreWrittenWithTheCurrentReadVersionByDefault() {
-        assertEquals(4, INDEX_READ_VERSION)
+        assertEquals(5, INDEX_READ_VERSION)
         index.put(full(1))
         assertEquals(INDEX_READ_VERSION, index.readVersionOf(uri(1)))
         assertNull(index.readVersionOf(uri(9)))

@@ -260,7 +260,8 @@ lyrics state shown combines this row with `pipeline`'s memory.
   and every song is read once more, although no file changed. `QueueDatabase` version 4. Read version 4
   (2026-12-18, as built; owner not asked): the reader takes the year of an MP3's `ID3v2` tag before the
   `ID3v1` one (SPEC-tags), so an MP3 with both tags gives another year than before; its row, and the
-  judging of a year difference over it (`TagDiffers`), would stay on the old year until the file changed.
+  judging of a year difference over it (`TagDiffers`), would stay on the old year until the file changed. Read version 5
+  (2026-12-18, owner, "3. ja"): a year of 0 is no year (SPEC-suggestions, review of identify-17 (8)), so a stored year of 0 is read again.
 - The first scan runs while the app is open, with progress, and continues in `library`'s job if the
   app is left; it reads no audio data beyond what `lofty` needs for its properties. How long it
   takes for 724 songs is measured on the phone (success criterion 3); the emulator checks only the

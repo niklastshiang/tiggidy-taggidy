@@ -353,24 +353,32 @@ fn an_empty_year_frame_of_v23_is_filled_and_one_of_v24_left_alone() {
     assert!(!empty(&v24).contains(&BarItem::Year));
 }
 
-/// identify-17 review: a year of "0000" is a year all the same (the file is not asked to fill it,
-/// the bar counts it, and a difference for it is a suggestion to replace it), while a track number
-/// of 0 is none (it is filled, and the bar misses it).
+/// identify-20 (owner, 2026-12-18, "3. ja"): a year of 0 ("0", "0000", "0000-00-00") is no year,
+/// as a track number of 0 is none: the reader says none, the bar misses it, the write fills it.
 #[test]
-fn a_year_of_zero_is_a_value_and_a_track_of_zero_is_a_gap() {
-    for (name, bytes) in with_field(false, "0000") {
-        assert!(
-            !empty(&bytes).contains(&BarItem::Year),
-            "{name}: not asked to fill"
-        );
-        let read = details(&bytes);
-        assert_eq!(read.year, Some(0), "{name}: read as year 0");
-        let bar = check_bar(&read, true, &[BarItem::Year], 1000);
-        assert_eq!(
-            bar.items[0].state,
-            ItemState::Met,
-            "{name}: the bar counts it"
-        );
+fn a_year_of_zero_is_no_year_and_a_track_of_zero_is_none() {
+    for value in ["0", "0000", "0000-00-00"] {
+        for (name, bytes) in with_field(false, value) {
+            assert!(
+                empty(&bytes).contains(&BarItem::Year),
+                "{name} {value}: asked to fill"
+            );
+            let read = details(&bytes);
+            assert_eq!(read.year, None, "{name} {value}: read as no year");
+            let bar = check_bar(&read, true, &[BarItem::Year], 1000);
+            assert_eq!(
+                bar.items[0].state,
+                ItemState::Missing,
+                "{name} {value}: the bar misses it"
+            );
+            let written = write(bytes, &all());
+            assert_eq!(
+                details(&written).year,
+                Some(1975),
+                "{name} {value}: replaced"
+            );
+            assert!(!empty(&written).contains(&BarItem::Year), "{name} {value}");
+        }
     }
     for (name, bytes) in with_field(true, "0") {
         assert!(

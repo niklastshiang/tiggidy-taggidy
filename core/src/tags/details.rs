@@ -175,8 +175,24 @@ fn year_of_tags(file: &TaggedFile) -> Option<u16> {
         })
 }
 
-/// The first four digits of a year or date text, when they start it ("2019", "2019-05-03").
+/// A year or date text that holds no year (owner, 2026-12-18, "3. ja"): blank, or a number made of
+/// zeros only ("0", "0000", "0000-00-00"), as a track number of 0 is none. The one place that decides
+/// it: the reader (so the bar and the differences) and the write's check for empty fields ask it.
+pub(super) fn no_year(text: &str) -> bool {
+    let text = text.trim();
+    let number = text
+        .split(|c: char| !c.is_ascii_digit())
+        .next()
+        .unwrap_or("");
+    text.is_empty() || (!number.is_empty() && number.bytes().all(|b| b == b'0'))
+}
+
+/// The first four digits of a year or date text, when they start it ("2019", "2019-05-03"); none
+/// for a text that holds no year ([`no_year`]).
 fn year_of(text: &str) -> Option<u16> {
+    if no_year(text) {
+        return None;
+    }
     let digits = text.trim().get(..4)?;
     if digits.bytes().all(|b| b.is_ascii_digit()) {
         digits.parse().ok()
@@ -283,6 +299,12 @@ mod tests {
         assert_eq!(year_of("19"), None);
         assert_eq!(year_of("May 2019"), None);
         assert_eq!(year_of(""), None);
+        for none in ["0", "00", "0000", " 0000 ", "0000-00-00", "0000-05-03"] {
+            assert_eq!(year_of(none), None, "{none}");
+            assert!(no_year(none), "{none}");
+        }
+        assert_eq!(year_of("0999"), Some(999));
+        assert!(!no_year("02.05.1999") && !no_year("A1"));
         assert_eq!(year_of("20ä9"), None);
     }
 

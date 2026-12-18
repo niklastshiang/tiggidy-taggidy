@@ -16,6 +16,7 @@ use lofty::probe::Probe;
 use lofty::tag::items::Timestamp;
 
 use super::bar::BarItem;
+use super::details::no_year;
 use super::guard::{self, Goes};
 use super::id3v1;
 use super::names::set_comment;
@@ -153,10 +154,17 @@ fn has_date(raw: &[u8]) -> Result<bool, TagsError> {
     Ok(guard::walk(raw)?.iter().any(|frame| {
         let date = matches!(frame.id.as_str(), "TYER" | "TDRC" | "TYE");
         let text = frame.body.get(1..).unwrap_or_default();
-        let blank = text
+        let kept: Vec<u8> = text
             .iter()
-            .all(|byte| matches!(byte, 0 | b' ' | 0xFE | 0xFF));
-        date && (v24 || !blank)
+            .copied()
+            .filter(|byte| !matches!(byte, 0 | b' ' | 0xFE | 0xFF))
+            .collect();
+        // A blank frame of a v2.4 tag counts (the write keeps it); a year of 0 is no year.
+        date && if kept.is_empty() {
+            v24
+        } else {
+            !no_year(&String::from_utf8_lossy(&kept))
+        }
     }))
 }
 
@@ -264,6 +272,11 @@ fn blank(value: Option<&str>) -> bool {
     value.is_none_or(|text| text.trim().is_empty())
 }
 
+/// A date field that holds no year: missing, blank or zeros ([`no_year`]).
+fn no_year_field(value: Option<&str>) -> bool {
+    value.is_none_or(no_year)
+}
+
 /// A track number field that holds no track: missing, blank or a leading 0 ("0", "0/12").
 fn no_track(value: Option<&str>) -> bool {
     value.is_none_or(|text| {
@@ -279,13 +292,11 @@ fn id3_text(tag: &Id3v2Tag, name: &'static str) -> Option<String> {
 
 fn empty_id3v2(tag: &Id3v2Tag, dated: bool) -> Vec<BarItem> {
     let none = |name| blank(id3_text(tag, name).as_deref());
-    // lofty reads a v2.3 `TYER` as `TDRC`; a `TDRC` that is not a date stays a text frame.
-    let no_frame = |name| tag.get(&FrameId::Valid(Cow::Borrowed(name))).is_none();
     items([
         none("TIT2"),
         none("TPE1"),
         none("TALB"),
-        !dated && no_frame("TDRC") && no_frame("TYER"),
+        !dated,
         no_track(id3_text(tag, "TRCK").as_deref()),
     ])
 }
@@ -295,7 +306,7 @@ fn empty_vorbis(comments: &VorbisComments) -> Vec<BarItem> {
         blank(comments.get("TITLE")),
         blank(comments.get("ARTIST")),
         blank(comments.get("ALBUM")),
-        blank(comments.get("DATE")) && blank(comments.get("YEAR")),
+        no_year_field(comments.get("DATE")) && no_year_field(comments.get("YEAR")),
         no_track(comments.get("TRACKNUMBER")),
     ])
 }
@@ -312,7 +323,7 @@ fn empty_ilst(ilst: &Ilst) -> Vec<BarItem> {
         blank(ilst.title().as_deref()),
         blank(ilst.artist().as_deref()),
         blank(ilst.album().as_deref()),
-        blank(day.as_deref()),
+        no_year_field(day.as_deref()),
         ilst.track().is_none_or(|n| n == 0),
     ])
 }

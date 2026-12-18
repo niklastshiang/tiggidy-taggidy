@@ -367,3 +367,12 @@ fn a_year_below_a_thousand_is_padded_with_zeros_in_the_id3v1_tag() {
     assert_eq!(&tail(&after)[93..97], b"0900");
     assert_eq!(details(&after).year, Some(900));
 }
+
+#[test]
+fn an_id3v1_year_of_zero_is_no_year() {
+    let mut bytes = text_frames(&[("TIT2", "Title v2")], 4);
+    bytes.extend(v1(b"", b"", b"", "0000", None));
+    assert_eq!(details(&bytes).year, None);
+    let empty = tiggidy_core::tags::empty_basic_fields_of(&mut Cursor::new(bytes)).expect("reads");
+    assert!(empty.contains(&tiggidy_core::tags::BarItem::Year));
+}

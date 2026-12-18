@@ -44,7 +44,9 @@ pub fn differing(
         },
         Some(release) if normalise(&release.title) == normalise(&album) => Differing {
             album: None,
+            // A year of 0 is no year (the reader says none for it); a fill, not a difference.
             year: year
+                .filter(|&said| said > 0)
                 .zip(release.year)
                 .filter(|&(said, _)| !on_an_edition(&identity.editions, |e| e.year == Some(said)))
                 .map(|(_, is)| is),

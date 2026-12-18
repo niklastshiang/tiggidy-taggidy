@@ -399,17 +399,13 @@ fn an_album_with_more_editions_than_are_kept_offers_no_year_and_no_track() {
     }
 }
 
-/// A year of 0 ("0000") is a value the file has, as the bar and the write's empty check treat it
-/// (`tags_basic.rs`), so it differs and is offered; a track number of 0 is a gap (no track), which
-/// fills, and so is not judged here.
+/// A year of 0 ("0000") is no year, as for the bar and the write (`tags_basic.rs`, identify-20;
+/// owner, 2026-12-18): it is a fill, not a difference, like a track number of 0.
 #[test]
-fn a_year_of_zero_differs_but_a_track_of_zero_is_a_gap() {
+fn a_year_of_zero_and_a_track_of_zero_are_gaps_not_differences() {
     let releases = [rel("Prototype Sessions", "2000-10-24", 2)];
     assert_eq!(
         said(Some("Prototype Sessions"), Some(0), Some(0), &releases),
-        Differing {
-            year: Some(2000),
-            ..nothing()
-        }
+        nothing()
     );
 }

@@ -58,7 +58,7 @@ pub(super) fn held<F: FileLike>(file: &mut F) -> Result<Vec<BarItem>, TagsError>
         return Ok(Vec::new());
     };
     let text = |range: std::ops::Range<usize>| tag[range].iter().any(|b| !matches!(b, 0 | b' '));
-    let year = tag[YEAR].iter().all(u8::is_ascii_digit);
+    let year = tag[YEAR].iter().all(u8::is_ascii_digit) && tag[YEAR] != *b"0000";
     let track = tag[COMMENT_END] == 0 && tag[TRACK] != 0;
     Ok([
         (BarItem::Title, text(TITLE)),
