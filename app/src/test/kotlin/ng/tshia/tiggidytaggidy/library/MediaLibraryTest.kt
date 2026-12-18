@@ -24,6 +24,10 @@ private class FakeFiles(private val folder: TemporaryFolder) : MediaFiles {
     val requests = mutableListOf<List<Uri>>()
     val opened = mutableListOf<ParcelFileDescriptor>()
 
+    /** The songs the app has no write grant for; a request gives it, when [grantsOnRequest]. */
+    val withoutGrant = mutableSetOf<Uri>()
+    var grantsOnRequest = true
+
     /** Number of failed "rw" tries per URI before one succeeds; null means never. */
     val refusals = mutableMapOf<Uri, Int?>()
     val tries = mutableMapOf<Uri, Int>()
@@ -47,7 +51,11 @@ private class FakeFiles(private val folder: TemporaryFolder) : MediaFiles {
 
     override fun requestWriteAccess(uris: List<Uri>) {
         requests += uris
+        if (grantsOnRequest) withoutGrant.removeAll(uris.toSet())
     }
+
+    override fun hasWriteGrant(uris: List<Uri>): Set<Uri> =
+        uris.filterNot(withoutGrant::contains).toSet()
 
     /** Throws this from [openWrite] before anything else, as the media provider does. */
     var openFailure: Exception? = null
@@ -94,7 +102,8 @@ class MediaLibraryTest {
     @get:Rule val folder = TemporaryFolder()
 
     private val files by lazy { FakeFiles(folder) }
-    private val pauses = mutableListOf<Long>()
+    private val waits = mutableListOf<Long>()
+    private var visible = true
     private val kept = mutableMapOf<Uri, FileStamp?>()
     private val settles = mutableListOf<Long>()
     private val keeper = WrittenStamps { uri, stamp -> kept[uri] = stamp }
@@ -107,7 +116,13 @@ class MediaLibraryTest {
         )
     }
     private val library by lazy {
-        MediaLibrary(files, keeper, guard, settle = { settles += it }) { pauses += it }
+        MediaLibrary(
+            files,
+            keeper,
+            guard,
+            settle = { settles += it },
+            grants = GrantTaker(files, { visible }) { waits += it },
+        )
     }
     private val stamp = FileStamp(100, 200, 300)
 
@@ -143,8 +158,9 @@ class MediaLibraryTest {
     }
 
     @Test
-    fun oneRequestCoversTheWholeBatch() = runBlocking {
+    fun oneRequestCoversTheWholeBatchOfSongsWithoutAGrant() = runBlocking {
         present(1, 2, 3)
+        files.withoutGrant += listOf(song(1).uri, song(2).uri, song(3).uri)
         library.write(listOf(result(1), result(2), result(3)))
         assertEquals(listOf(listOf(song(1).uri, song(2).uri, song(3).uri)), files.requests)
     }
@@ -157,7 +173,7 @@ class MediaLibraryTest {
         assertEquals(mapOf(song(1).uri to WriteResult.WRITTEN), outcome.results)
         assertSame(files.opened.single(), edited)
         assertTrue(closed(files.opened.single()))
-        assertEquals(emptyList<Long>(), pauses)
+        assertEquals(emptyList<Long>(), waits)
     }
 
     private val afterWrite = FileStamp(130, 201, 301)
@@ -325,7 +341,7 @@ class MediaLibraryTest {
         val outcome = library.write(listOf(result(1, lrc = "[00:01.00] la")))
         assertEquals(mapOf(song(1).uri to WriteResult.GONE), outcome.results)
         assertEquals(emptyMap<Uri, LrcResult>(), outcome.lrc)
-        assertEquals(emptyList<Long>(), pauses)
+        assertEquals(emptyList<Long>(), waits)
         assertEquals(emptyMap<Uri, FileStamp?>(), kept)
     }
 
@@ -341,35 +357,48 @@ class MediaLibraryTest {
     }
 
     @Test
-    fun refusedWhenNeverOpenedAfterTenTriesAndNinePauses() = runBlocking {
+    fun refusedWhenTheOpenFindsNoGrantAfterOneTryAndNoPause() = runBlocking {
         present(1)
         files.refusals[song(1).uri] = null
         var edits = 0
         val outcome = library.write(listOf(result(1) { edits++ }))
         assertEquals(mapOf(song(1).uri to WriteResult.REFUSED), outcome.results)
-        assertEquals(10, files.tries[song(1).uri])
-        assertEquals(List(9) { 1000L }, pauses)
+        assertEquals(1, files.tries[song(1).uri])
+        assertEquals(emptyList<Long>(), waits)
         assertEquals(0, edits)
+        // Nothing was touched: no copy, no row, no kept stamp.
+        assertEquals(emptyMap<Uri, FileStamp?>(), kept)
+        assertTrue(files.opened.isEmpty())
     }
 
     @Test
-    fun theDefaultPauseReallyWaitsOneSecond() = runBlocking {
-        present(1)
-        files.refusals[song(1).uri] = 1
-        val start = System.nanoTime()
-        val outcome = MediaLibrary(files, keeper, guard).write(listOf(result(1)))
-        assertEquals(mapOf(song(1).uri to WriteResult.WRITTEN), outcome.results)
-        assertTrue(System.nanoTime() - start >= 900_000_000L)
-    }
-
-    @Test
-    fun opensOnTheThirdTry() = runBlocking {
+    fun aRefusalIsNotTriedAgainWhenTheGrantComesLater() = runBlocking {
         present(1)
         files.refusals[song(1).uri] = 2
         val outcome = library.write(listOf(result(1)))
-        assertEquals(mapOf(song(1).uri to WriteResult.WRITTEN), outcome.results)
-        assertEquals(3, files.tries[song(1).uri])
-        assertEquals(listOf(1000L, 1000L), pauses)
+        assertEquals(mapOf(song(1).uri to WriteResult.REFUSED), outcome.results)
+        assertEquals(1, files.tries[song(1).uri])
+    }
+
+    @Test
+    fun withoutAWindowAWriteSendsNoRequestAndIsRefused() = runBlocking {
+        present(1)
+        visible = false
+        files.withoutGrant += song(1).uri
+        files.refusals[song(1).uri] = null
+        val outcome = library.write(listOf(result(1)))
+        assertEquals(mapOf(song(1).uri to WriteResult.REFUSED), outcome.results)
+        assertEquals(emptyList<List<Uri>>(), files.requests)
+        assertEquals(emptyList<Long>(), waits)
+    }
+
+    @Test
+    fun theDefaultTakerSendsNothingWhileNoActivityIsStarted() = runBlocking {
+        present(1)
+        files.withoutGrant += song(1).uri
+        files.refusals[song(1).uri] = null
+        MediaLibrary(files, keeper, guard).write(listOf(result(1)))
+        assertEquals(emptyList<List<Uri>>(), files.requests)
     }
 
     @Test

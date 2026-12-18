@@ -76,7 +76,6 @@ class WriteCheckTest {
                         { uri, stamp -> kept[uri] = stamp },
                         guard,
                         settle = {},
-                        pause = {},
                     )
                 val outcome = runBlocking {
                     library

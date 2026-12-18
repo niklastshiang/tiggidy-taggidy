@@ -31,6 +31,7 @@ import ng.tshia.tiggidytaggidy.library.ActiveWrites
 import ng.tshia.tiggidytaggidy.library.CoverNotes
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.GrantTaker
 import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.LrcChange
 import ng.tshia.tiggidytaggidy.library.LrcFile
@@ -160,9 +161,15 @@ class AcceptSuggestionsTest {
         override fun openRead(uri: Uri): ParcelFileDescriptor =
             ParcelFileDescriptor.open(song, ParcelFileDescriptor.MODE_READ_ONLY)
 
+        /** What the system has given after a request: the owner's tap grants it at once. */
+        private val given = mutableSetOf<Uri>()
+
         override fun requestWriteAccess(uris: List<Uri>) {
             requests += uris
+            given += uris
         }
+
+        override fun hasWriteGrant(uris: List<Uri>): Set<Uri> = uris.filter { it in given }.toSet()
 
         override fun openWrite(uri: Uri): ParcelFileDescriptor? {
             if (!granted) return null
@@ -308,7 +315,13 @@ class AcceptSuggestionsTest {
             )
 
         fun library(guard: WriteGuard = guard()): Library =
-            MediaLibrary(phone, SongQueue(db), guard, settle = {}, pause = {})
+            MediaLibrary(
+                phone,
+                SongQueue(db),
+                guard,
+                settle = {},
+                grants = GrantTaker(phone, { true }) {},
+            )
 
         /** The owner's own changes, as the song view's write keeps them. */
         fun owners() =

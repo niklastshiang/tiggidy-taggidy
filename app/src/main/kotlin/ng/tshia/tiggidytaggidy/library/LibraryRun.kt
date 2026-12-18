@@ -154,9 +154,11 @@ class LibraryRun(
                 continue
             }
             val result = process(song)
-            if (result != SinkResult.IO_ERROR) ioErrors.clear()
-            if (result != SinkResult.NOT_READY) notReady = 0
+            // A song that waits for a grant is neither a good nor a bad song for the streaks below.
+            if (result != SinkResult.IO_ERROR && result != SinkResult.WAITS) ioErrors.clear()
+            if (result != SinkResult.NOT_READY && result != SinkResult.WAITS) notReady = 0
             when (result) {
+                SinkResult.WAITS -> queue.markWaiting(song)
                 SinkResult.DONE -> {
                     queue.markDone(song)
                     finished()

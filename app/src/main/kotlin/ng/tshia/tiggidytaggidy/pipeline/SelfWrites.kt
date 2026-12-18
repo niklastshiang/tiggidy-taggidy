@@ -31,6 +31,13 @@ interface SelfLibrary {
     /** Opens [song] read-only; the caller closes the result. Throws when the song is gone. */
     fun openForReading(song: Song): OpenedSong
 
+    /**
+     * Whether a write to [song] could happen now: the app has its write grant, or, in the manual
+     * mode, nothing is written at all and none is needed (SPEC-write-grants 3). Asked before a song
+     * is looked up, heard or aligned; it never requests anything.
+     */
+    fun canWrite(song: Song): Boolean
+
     /** Writes [batch] by the mode of this moment, or keeps its plan as suggestions. */
     suspend fun write(batch: List<SongResult>): SelfOutcome
 }
@@ -58,9 +65,17 @@ class GatedLibrary(
      * media index showed its stamp): the rows at that stamp are about to move, not stale.
      */
     private val followWaits: (Uri, FileStamp) -> Boolean = { _, _ -> false },
+    /** Whether the app has the write grant of a song, as the system says now. */
+    private val grants: (Song) -> Boolean = { true },
 ) : SelfLibrary {
 
     override fun openForReading(song: Song): OpenedSong = inner.openForReading(song)
+
+    override fun canWrite(song: Song): Boolean =
+        when (mode()) {
+            WriteMode.AUTOMATIC -> grants(song)
+            WriteMode.MANUAL -> true
+        }
 
     override suspend fun write(batch: List<SongResult>): SelfOutcome =
         when (mode()) {

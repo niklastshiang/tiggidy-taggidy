@@ -338,6 +338,9 @@ class SongLookupTest {
         assertEquals(LookedUp.Failed, lookUp())
         step = { SinkResult.NOT_READY }
         assertEquals(LookedUp.NotAllowed, lookUp())
+        // No write grant: the same words as for a write that is not allowed.
+        step = { SinkResult.WAITS }
+        assertEquals(LookedUp.NotAllowed, lookUp())
         step = {
             index.delete(row.uri)
             SinkResult.DONE

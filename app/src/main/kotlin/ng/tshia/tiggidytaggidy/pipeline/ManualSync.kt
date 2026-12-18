@@ -5,6 +5,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkManager
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.models.FileState
@@ -42,8 +43,10 @@ private fun genreWaiting(context: Context, memory: PipelineMemory, genre: GenreH
         } else {
             emptySet()
         }
+    // A song that waits for the app's write grant is no work for the service (SPEC-write-grants 3).
+    val asleep = SongQueue(QueueDatabase.shared(context)).waitingUris()
     return genre.pending(existingSongsStore(context).workOnExisting).count {
-        it.song.uri !in aligning
+        it.song.uri !in aligning && it.song.uri !in asleep
     }
 }
 

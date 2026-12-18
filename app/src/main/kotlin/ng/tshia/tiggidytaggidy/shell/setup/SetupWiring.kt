@@ -19,6 +19,8 @@ import ng.tshia.tiggidytaggidy.models.genreMoodStore
 import ng.tshia.tiggidytaggidy.models.modelStore
 import ng.tshia.tiggidytaggidy.shell.index.IndexScan
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
+import ng.tshia.tiggidytaggidy.shell.owner.GrantWorks
+import ng.tshia.tiggidytaggidy.shell.owner.thenTakeGrants
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 
 /**
@@ -41,7 +43,9 @@ fun firstScan(context: Context): FirstScan {
             { WorkBudget(SystemClock::elapsedRealtime) },
             ProgressNotifier(context),
         )
-    return IndexScan({ run.refresh() }, queue::all, songIndexer(context)).asFirstScan()
+    return IndexScan({ run.refresh() }, queue::all, songIndexer(context))
+        .asFirstScan()
+        .thenTakeGrants { GrantWorks.of(context).visible() }
 }
 
 /**

@@ -11,6 +11,7 @@ import ng.tshia.tiggidytaggidy.core.parseLrc
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.QueueState
 import ng.tshia.tiggidytaggidy.library.Song
 
 /**
@@ -406,6 +407,7 @@ class PipelineMemory(private val db: QueueDatabase) {
                        s.generation_added, p.size, p.date_modified, p.generation_modified, p.text, s.origin
                 FROM pipeline p JOIN songs s ON s.uri = p.uri
                 WHERE p.outcome = ? AND (s.origin = ? OR ? = '1')
+                  AND s.state <> '${QueueState.WAITING_FOR_GRANT.name}'
                   AND NOT EXISTS (
                     SELECT 1 FROM suggestions g
                     WHERE g.uri = p.uri AND g.item = 'LYRICS' AND g.size = p.size

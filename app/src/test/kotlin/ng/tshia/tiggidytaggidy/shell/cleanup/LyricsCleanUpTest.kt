@@ -97,6 +97,8 @@ class LyricsCleanUpTest {
 
         override fun requestWriteAccess(uris: List<Uri>) = Unit
 
+        override fun hasWriteGrant(uris: List<Uri>): Set<Uri> = uris.toSet()
+
         override fun openWrite(uri: Uri): ParcelFileDescriptor? =
             ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_WRITE)
 
@@ -127,7 +129,6 @@ class LyricsCleanUpTest {
                 undo = UndoStore(parts, steps),
             ),
             settle = {},
-            pause = {},
         )
 
     private fun cleanUp(library: Library = this.library, known: Song? = song) =

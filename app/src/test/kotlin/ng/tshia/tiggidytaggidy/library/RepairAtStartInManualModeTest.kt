@@ -128,6 +128,8 @@ class RepairAtStartInManualModeTest {
             requests += uris
         }
 
+        override fun hasWriteGrant(uris: List<Uri>): Set<Uri> = uris.toSet()
+
         /**
          * The media index learns of a write when its descriptor is closed: a file that differs, or
          * that was written and put back ([forceBump]), has a new generation then.
@@ -285,7 +287,7 @@ class RepairAtStartInManualModeTest {
 
         /** A complete write by the library, which leaves its undo step; the file is [rewritten]. */
         fun written() {
-            val library = MediaLibrary(phone, SongQueue(db()), guard(), settle = {}, pause = {})
+            val library = MediaLibrary(phone, SongQueue(db()), guard(), settle = {})
             val result = SongResult(song, stamp0, syncedLyricsEdit(lines), lyrics = lines)
             assertEquals(
                 WriteResult.WRITTEN,
@@ -408,7 +410,6 @@ class RepairAtStartInManualModeTest {
                         SongQueue(db()),
                         guard(moved = { _, _, _ -> throw IllegalStateException("db") }),
                         settle = {},
-                        pause = {},
                     )
                 val result = SongResult(song, stamp0, syncedLyricsEdit(lines), lyrics = lines)
                 runBlocking { library.write(listOf(result)) }
@@ -706,7 +707,6 @@ class RepairAtStartInManualModeTest {
                         SongQueue(world.db()),
                         world.guard(),
                         settle = {},
-                        pause = {},
                     ),
                     { settingsStore(context).writeMode },
                     SuggestionPlans(world.suggestions(), Declined(world.db())) { null },

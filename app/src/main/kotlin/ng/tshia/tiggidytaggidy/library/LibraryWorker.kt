@@ -203,7 +203,10 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
      */
     internal fun workLeft(db: QueueDatabase = database): Boolean {
         val backlog = existingSongsStore(context).workOnExisting
-        val failed = { failedAndDue(breaker, lyricsLater) { extras.due() } }
+        // A song that waits for the app's write grant is no work for a charger: nothing can be
+        // done with it until the app is opened (SPEC-write-grants 3).
+        val asleep = SongQueue(db).waitingUris()
+        val failed = { failedAndDue(breaker, lyricsLater) { extras.due() - asleep } }
         return workLeft(SongQueue(db), backlog, failed) {
             val lyrics =
                 if (settingsStore(context).lyricsWanted) PipelineMemory(db).toAlign(backlog) else 0
@@ -211,10 +214,14 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
                 lyrics
             } else {
                 val due = genreMoodDue(context, db)
-                tempoDue(context, db).songs(backlog).size +
-                    qualityDue(db).songs(backlog).size +
-                    due.songs(backlog).size +
-                    (if (maestPath(context) != null) due.toHear(backlog).size else 0)
+                (tempoDue(context, db).songs(backlog) - asleep).size +
+                    (qualityDue(db).songs(backlog) - asleep).size +
+                    (due.songs(backlog) - asleep).size +
+                    (if (maestPath(context) != null) {
+                        due.toHear(backlog).count { it.uri !in asleep }
+                    } else {
+                        0
+                    })
             }
         }
     }

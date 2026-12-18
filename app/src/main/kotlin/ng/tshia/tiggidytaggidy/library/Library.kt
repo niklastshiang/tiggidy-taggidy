@@ -5,11 +5,13 @@ import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
+import android.os.Process
 import android.provider.MediaStore
 import android.util.Log
 import java.io.Closeable
@@ -128,7 +130,11 @@ enum class WriteResult {
     /** The file is gone; nothing was written. */
     GONE,
 
-    /** Write access was not granted in time. */
+    /**
+     * The app has no write grant for the file at the moment of the open (SPEC-write-grants 3): no
+     * copy, row or undo step exists, the stamp is unchanged, and the song waits for the app to be
+     * opened. Not an error of the song, and no reason to end a run.
+     */
     REFUSED,
 
     /**
@@ -216,8 +222,19 @@ interface MediaFiles {
      */
     fun openRead(uri: Uri): ParcelFileDescriptor
 
-    /** Asks for write access to [uris] in one request. */
+    /**
+     * Asks for write access to [uris] in one request. Only `GrantTaker` calls this from the app's
+     * own work, and only while a window of the app is visible (SPEC-write-grants 1): the system
+     * blocks the request's activity otherwise.
+     */
     fun requestWriteAccess(uris: List<Uri>)
+
+    /**
+     * The URIs among [uris] that the app may write to now, as the system says (SPEC-write-grants
+     * 2). No table of the app's own: the answer is asked each time, and is a question, never a
+     * promise (the open for writing can still fail).
+     */
+    fun hasWriteGrant(uris: List<Uri>): Set<Uri>
 
     /**
      * Opens [uri] `"rw"`, or returns null while write access is refused. Throws
@@ -245,17 +262,19 @@ interface MediaFiles {
 }
 
 /**
- * [Library] on top of [MediaFiles]; [pause] waits between tries to open for writing. After every
- * successful write the file's new stamp goes to [stamps], so no caller can forget it; [settle]
- * waits for the media index to report the write (see [keepStampOfWrite]). Every edit is made inside
- * [guard]: a copy before it, a check after it (SPEC-library, library-15).
+ * [Library] on top of [MediaFiles]. A write asks [grants] for write access first, which sends a
+ * request only while a window of the app is visible (SPEC-write-grants 4); the file is then opened
+ * once: a song that has no grant at that moment is [WriteResult.REFUSED], before any copy or row
+ * exists. After every successful write the file's new stamp goes to [stamps], so no caller can
+ * forget it; [settle] waits for the media index to report the write (see [keepStampOfWrite]). Every
+ * edit is made inside [guard]: a copy before it, a check after it (SPEC-library, library-15).
  */
 class MediaLibrary(
     private val files: MediaFiles,
     private val stamps: WrittenStamps,
     private val guard: WriteGuard,
     private val settle: suspend (Long) -> Unit = { delay(it) },
-    private val pause: suspend (Long) -> Unit = { delay(it) },
+    private val grants: GrantTaker = appGrantTaker(files),
 ) : Library {
 
     override fun openForReading(song: Song): OpenedSong {
@@ -265,7 +284,7 @@ class MediaLibrary(
 
     override suspend fun write(batch: List<SongResult>): WriteOutcome {
         if (batch.isEmpty()) return WriteOutcome(emptyMap())
-        files.requestWriteAccess(batch.map { it.song.uri })
+        grants.take(batch.map { it.song.uri })
         val after = mutableMapOf<Uri, FileStamp>()
         val steps = mutableMapOf<Uri, Long>()
         val held = mutableSetOf<Uri>()
@@ -385,13 +404,13 @@ class MediaLibrary(
         val uri = result.song.uri
         val descriptor =
             try {
-                openWithRetries(uri)
+                files.openWrite(uri)
             } catch (e: FileNotFoundException) {
                 // A song deleted meanwhile is gone, as when reading; a row that is still there
                 // but cannot be opened is an error of this song.
                 if (files.stamp(uri) == null) return WriteResult.GONE
                 throw e
-            } ?: return WriteResult.REFUSED
+            } ?: return WriteResult.REFUSED // no grant at this moment: nothing was touched
         // Told apart from the result: a ticket kept for the follow must be ended even when closing
         // the descriptor throws (the write was good then: only its follow is left).
         var pending: WriteGuard.Ticket? = null
@@ -569,21 +588,8 @@ class MediaLibrary(
             WriteResult.FAILED
         }
 
-    /** Tries up to [TRIES] times, once a second, while the grant arrives. */
-    private suspend fun openWithRetries(uri: Uri): ParcelFileDescriptor? {
-        repeat(TRIES) { attempt ->
-            files.openWrite(uri)?.let {
-                return it
-            }
-            if (attempt < TRIES - 1) pause(RETRY_MS)
-        }
-        return null
-    }
-
     private companion object {
         const val TAG = "TiggidyLibrary"
-        const val TRIES = 10
-        const val RETRY_MS = 1000L
         const val STAMP_TRIES = 4
         const val STAMP_RETRY_MS = 250L
     }
@@ -624,6 +630,17 @@ class MediaStoreFiles(private val context: Context) : MediaFiles {
      */
     override fun openRead(uri: Uri): ParcelFileDescriptor =
         resolver.openFileDescriptor(uri, "r") ?: throw IOException("cannot open: $uri")
+
+    override fun hasWriteGrant(uris: List<Uri>): Set<Uri> {
+        val pid = Process.myPid()
+        val uid = Process.myUid()
+        return uris
+            .filter {
+                context.checkUriPermission(it, pid, uid, Intent.FLAG_GRANT_WRITE_URI_PERMISSION) ==
+                    PackageManager.PERMISSION_GRANTED
+            }
+            .toSet()
+    }
 
     override fun requestWriteAccess(uris: List<Uri>) {
         val request = MediaStore.createWriteRequest(resolver, uris)

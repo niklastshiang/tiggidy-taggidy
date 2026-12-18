@@ -60,6 +60,8 @@ internal class ContentFiles(val songs: MutableMap<Uri, File>) : MediaFiles {
 
     override fun requestWriteAccess(uris: List<Uri>) = Unit
 
+    override fun hasWriteGrant(uris: List<Uri>): Set<Uri> = uris.toSet()
+
     override fun openWrite(uri: Uri): ParcelFileDescriptor? {
         if (!granted) return null
         opened += uri

@@ -86,7 +86,7 @@ class WriteFollowTest {
         )
 
     private fun library(guard: WriteGuard, on: MediaFiles = files) =
-        MediaLibrary(on, { _, _ -> }, guard, settle = {}, pause = {})
+        MediaLibrary(on, { _, _ -> }, guard, settle = {})
 
     private fun rows() = SafetyRows(db()).writing()
 
@@ -611,7 +611,6 @@ class WriteFollowTest {
                 { _, _ -> },
                 guard(live),
                 settle = { throw kotlinx.coroutines.CancellationException("stop") },
-                pause = {},
             )
         val failed = runCatching { write(cancelling) }
         assertTrue(failed.exceptionOrNull() is kotlinx.coroutines.CancellationException)

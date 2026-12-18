@@ -85,6 +85,8 @@ class SongLookupRealPipelineTest {
             writeAccessAsked++
         }
 
+        override fun hasWriteGrant(uris: List<Uri>): Set<Uri> = uris.toSet()
+
         override fun openWrite(uri: Uri): ParcelFileDescriptor? {
             openedForWriting++
             return ParcelFileDescriptor.open(file(), ParcelFileDescriptor.MODE_READ_WRITE)
@@ -120,7 +122,7 @@ class SongLookupRealPipelineTest {
             ::inspectWithCore,
         )
     }
-    private val inner by lazy { MediaLibrary(files, { _, _ -> }, guard, settle = {}, pause = {}) }
+    private val inner by lazy { MediaLibrary(files, { _, _ -> }, guard, settle = {}) }
     private val suggestions by lazy { Suggestions(db, File(folder.root, "suggestions")) }
     private val index = SongIndex(db)
 

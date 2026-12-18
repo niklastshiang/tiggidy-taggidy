@@ -90,7 +90,6 @@ class UndoTakeBackTest {
                     undo = UndoStore(parts, steps),
                 ),
                 settle = {},
-                pause = {},
             )
         val result = SongResult(song, disk.stamp(uri)!!, syncedLyricsEdit(lines), lrc, lines)
         assertEquals(WriteResult.WRITTEN, library.write(listOf(result)).results.getValue(uri))
@@ -139,7 +138,6 @@ class UndoTakeBackTest {
                     undo = UndoStore(parts, steps),
                 ),
                 settle = {},
-                pause = {},
             )
         val result = SongResult(song, old!!, syncedLyricsEdit(one), "[00:01.00]one", one)
         assertEquals(
@@ -457,7 +455,6 @@ class UndoTakeBackTest {
                     undo = UndoStore(parts, steps),
                 ),
                 settle = {},
-                pause = {},
             )
         var during: WriteResult? = null
         // The run reaches the song while the undo is reading the song's stamp.

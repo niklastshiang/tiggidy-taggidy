@@ -17,6 +17,13 @@ enum class SinkResult {
      * end the run (SPEC-pipeline, "One song never stops the others").
      */
     IO_ERROR,
+
+    /**
+     * The app has no write grant for the song (SPEC-write-grants 3): nothing was looked up, heard,
+     * aligned or written. The run sets it aside as waiting for the app to be opened, does not count
+     * it as skipped, failed or not ready, and goes on with the next song.
+     */
+    WAITS,
 }
 
 /** Where the library hands a song to be processed; `pipeline` implements it. */

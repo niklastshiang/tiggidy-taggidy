@@ -4,6 +4,7 @@ import java.nio.file.Files
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import org.robolectric.RuntimeEnvironment
@@ -22,5 +23,11 @@ internal fun gated(
             database,
             Files.createTempDirectory("tiggidy-suggestions").toFile().also { it.deleteOnExit() },
         ),
+    grants: (Song) -> Boolean = { true },
 ): SelfLibrary =
-    GatedLibrary(library, mode, SuggestionPlans(suggestions, Declined(database)) { null })
+    GatedLibrary(
+        library,
+        mode,
+        SuggestionPlans(suggestions, Declined(database)) { null },
+        grants = grants,
+    )

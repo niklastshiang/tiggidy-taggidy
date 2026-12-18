@@ -174,6 +174,43 @@ class MediaStoreFilesTest {
     }
 
     @Test
+    fun hasWriteGrantAsksTheSystemForEachUriAndKeepsNoTableOfItsOwn() {
+        val second = Uri.parse("content://media/external/audio/media/6")
+        val system = mutableSetOf<Uri>()
+        val asked = mutableListOf<List<Any>>()
+        // The system's answer is a fake that records what it was asked (Robolectric says yes to
+        // everything).
+        val asking =
+            object : android.content.ContextWrapper(context) {
+                override fun checkUriPermission(uri: Uri, pid: Int, uid: Int, flags: Int): Int {
+                    asked += listOf(uri, pid, uid, flags)
+                    return if (uri in system) {
+                        android.content.pm.PackageManager.PERMISSION_GRANTED
+                    } else {
+                        android.content.pm.PackageManager.PERMISSION_DENIED
+                    }
+                }
+            }
+        val real = MediaStoreFiles(asking)
+        assertEquals(emptySet<Uri>(), real.hasWriteGrant(listOf(uri, second)))
+        system += second
+        assertEquals(setOf(second), real.hasWriteGrant(listOf(uri, second)))
+        system.clear()
+        // The answer is the system's of this moment: a grant that is gone is not remembered.
+        assertEquals(emptySet<Uri>(), real.hasWriteGrant(listOf(uri, second)))
+        assertEquals(6, asked.size)
+        assertEquals(
+            listOf(
+                uri,
+                android.os.Process.myPid(),
+                android.os.Process.myUid(),
+                Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            ),
+            asked.first(),
+        )
+    }
+
+    @Test
     fun aFailedSendIsLoggedNotThrown() {
         provider.pendingIntent =
             PendingIntent.getActivity(context, 0, Intent("grant"), PendingIntent.FLAG_IMMUTABLE)
@@ -205,7 +242,7 @@ class MediaStoreFilesTest {
             )
         val gate =
             ng.tshia.tiggidytaggidy.pipeline.GatedLibrary(
-                MediaLibrary(files, { _, _ -> }, guard, settle = {}, pause = {}),
+                MediaLibrary(files, { _, _ -> }, guard, settle = {}),
                 { WriteMode.MANUAL },
                 ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans(
                     Suggestions(db, dir),

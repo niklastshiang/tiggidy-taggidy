@@ -88,6 +88,12 @@ class Pipeline(
         if (!lyricsWanted() && extras?.wanted() != true && cleaning?.wanted() != true) {
             return SinkResult.SKIPPED
         }
+        // No write grant: the song is not looked up, heard or aligned; it waits until the app was
+        // opened and took the grant (SPEC-write-grants 3). A question to the system, no request.
+        if (!library.canWrite(song)) {
+            Log.i(TAG, "${song.displayName}: no write grant, waits for the app to be opened")
+            return SinkResult.WAITS
+        }
         val opened = open(song) ?: return SinkResult.SKIPPED
         // Noted again below when this pass has no answer either.
         lyricsLater.remove(song.uri)
@@ -459,8 +465,9 @@ class Pipeline(
             WriteResult.GONE,
             // No room for the safety copy: nothing is remembered, a later run tries again.
             WriteResult.NO_ROOM -> SinkResult.SKIPPED
-            // Write access was not granted: the next songs would fare no better.
-            WriteResult.REFUSED -> SinkResult.NOT_READY
+            // No grant at the open (the grant went between the check and the write): no copy was
+            // made, the song waits and the run goes on (SPEC-write-grants 3).
+            WriteResult.REFUSED -> SinkResult.WAITS
             WriteResult.FAILED,
             WriteResult.UNSUPPORTED -> {
                 // Under the stamp the file has now: the copy that went back changed it.

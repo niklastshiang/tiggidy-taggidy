@@ -149,11 +149,12 @@ class PipelineTest {
     ) = SongTags(title, artist, "Album", 183_400u, LyricsState(synced, plain, false))
 
     private var checkWanted = false
+    private var hasGrant = true
     private val lyricsLater = LyricsLater()
 
     private fun pipeline(decide: ((ng.tshia.tiggidytaggidy.core.SongFacts) -> Step)? = null) =
         Pipeline(
-            gated(library),
+            gated(library, grants = { hasGrant }),
             lrclib,
             memory,
             ::readTags,
@@ -592,7 +593,7 @@ class PipelineTest {
             assertEquals("$written", Memory.New, remembered())
         }
         library.outcome = WriteResult.REFUSED
-        repeat(5) { assertEquals(SinkResult.NOT_READY, process()) }
+        repeat(5) { assertEquals(SinkResult.WAITS, process()) }
         lrclib.answer = LookupResult.TryLater("429 Too Many Requests")
         repeat(5) { assertEquals(SinkResult.SKIPPED, process()) }
         library.openFails = true
@@ -601,6 +602,32 @@ class PipelineTest {
         library.outcome = WriteResult.WRITTEN
         lrclib.answer = LookupResult.Answer(Found.Synced(lines))
         assertEquals(SinkResult.DONE, process())
+    }
+
+    @Test
+    fun aSongWithoutAWriteGrantWaitsAndNothingIsLookedUpReadOpenedOrRemembered() {
+        hasGrant = false
+        lrclib.answer = LookupResult.Answer(Found.Synced(lines))
+        assertEquals(SinkResult.WAITS, process())
+        assertEquals(emptyList<List<Any?>>(), lrclib.asked)
+        assertEquals(0, tagsRead)
+        assertEquals(0, library.opened)
+        assertEquals(emptyList<List<SongResult>>(), library.batches)
+        assertEquals(Memory.New, remembered())
+        // The grant comes (the app was opened): the same song is handled as any other.
+        hasGrant = true
+        assertEquals(SinkResult.DONE, process())
+        assertEquals(1, lrclib.asked.size)
+    }
+
+    @Test
+    fun aGrantThatWentBetweenTheCheckAndTheWriteMakesTheSongWaitWithoutEndingAnything() {
+        // The check said yes, the open found no grant: no copy was made (the library says REFUSED
+        // before it), the memory is as it was, and the song waits.
+        lrclib.answer = LookupResult.Answer(Found.Synced(lines))
+        library.outcome = WriteResult.REFUSED
+        assertEquals(SinkResult.WAITS, process())
+        assertEquals(Memory.New, remembered())
     }
 
     @Test
@@ -618,7 +645,7 @@ class PipelineTest {
                 WriteResult.CHANGED to SinkResult.SKIPPED,
                 WriteResult.GONE to SinkResult.SKIPPED,
                 WriteResult.NO_ROOM to SinkResult.SKIPPED,
-                WriteResult.REFUSED to SinkResult.NOT_READY,
+                WriteResult.REFUSED to SinkResult.WAITS,
                 WriteResult.FAILED to SinkResult.SKIPPED,
                 WriteResult.UNSUPPORTED to SinkResult.SKIPPED,
             )

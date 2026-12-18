@@ -16,6 +16,13 @@ enum class QueueState {
     QUEUED,
     DONE,
     SKIPPED,
+
+    /**
+     * The app has no write grant for the song: it is not looked up, heard or aligned until the app
+     * was opened and took the grant (SPEC-write-grants 3). Neither skipped nor failed. The state is
+     * a value of the existing text column, so it needs no new column and no version step.
+     */
+    WAITING_FOR_GRANT,
 }
 
 /** The persistent song queue: new songs first, then the backlog (SPEC-library). */
@@ -128,6 +135,55 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
 
     /** Marks [song] as skipped. */
     fun markSkipped(song: Song) = setState(song, QueueState.SKIPPED)
+
+    /**
+     * Sets a queued [song] aside as waiting for the app's write grant. Only a row that is still
+     * queued changes (a compare and set): a song that was done, skipped or removed meanwhile is not
+     * touched, and nothing else of the row is.
+     */
+    fun markWaiting(song: Song) {
+        val row = ContentValues()
+        row.put("state", QueueState.WAITING_FOR_GRANT.name)
+        db.writableDatabase.update(
+            "songs",
+            row,
+            "uri = ? AND state = ?",
+            arrayOf(song.uri.toString(), QueueState.QUEUED.name),
+        )
+    }
+
+    /**
+     * Puts the songs of [uris] that wait for a grant back in the queue, in one transaction; only
+     * rows that are still waiting change, whatever else a URI is by now. Says how many came back.
+     */
+    fun returnWaiting(uris: Collection<Uri>): Int {
+        val row = ContentValues()
+        row.put("state", QueueState.QUEUED.name)
+        var back = 0
+        db.writableDatabase.transaction {
+            for (uri in uris) {
+                back +=
+                    update(
+                        "songs",
+                        row,
+                        "uri = ? AND state = ?",
+                        arrayOf(uri.toString(), QueueState.WAITING_FOR_GRANT.name),
+                    )
+            }
+        }
+        return back
+    }
+
+    /** The URIs of the songs that wait for a write grant. */
+    fun waitingUris(): Set<Uri> =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT uri FROM songs WHERE state = ?",
+                arrayOf(QueueState.WAITING_FOR_GRANT.name),
+            )
+            .use { cursor ->
+                buildSet { while (cursor.moveToNext()) add(Uri.parse(cursor.getString(0))) }
+            }
 
     /**
      * Deletes [song] from the queue, and `pipeline`'s memory of it; its state and origin then read
@@ -278,6 +334,9 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
             writable.update("songs", place, "uri = ?", arrayOf(song.uri.toString()))
             val again = ContentValues()
             again.put("state", QueueState.QUEUED.name)
+            // A song that waits for a grant is a new song when its file changed from outside
+            // (SPEC-write-grants, "Who can change what"); the app's own write left the kept
+            // stamp, which changes nothing, as for a done song.
             // IS NOT compares with NULL as a value: a row without a kept stamp is queued again.
             val unlessOwn =
                 if (current == null) ""
@@ -288,6 +347,7 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
                 listOfNotNull(
                     song.uri.toString(),
                     QueueState.DONE.name,
+                    QueueState.WAITING_FOR_GRANT.name,
                     current?.size?.toString(),
                     current?.dateModified?.toString(),
                     current?.generationModified?.toString(),
@@ -295,7 +355,7 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
             writable.update(
                 "songs",
                 again,
-                "uri = ? AND state = ?$unlessOwn",
+                "uri = ? AND state IN (?, ?)$unlessOwn",
                 args.toTypedArray(),
             )
         }

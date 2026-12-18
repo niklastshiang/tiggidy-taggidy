@@ -83,7 +83,6 @@ class UndoWriteTest {
                 moved = moved,
             ),
             settle = settle,
-            pause = {},
         )
 
     private fun write(

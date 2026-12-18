@@ -128,7 +128,7 @@ class SongLookup(
                     unanswered,
                     failures.any { it.noNetwork },
                 )
-            result == SinkResult.NOT_READY -> LookedUp.NotAllowed
+            result == SinkResult.NOT_READY || result == SinkResult.WAITS -> LookedUp.NotAllowed
             else -> LookedUp.NothingToSuggest
         }
     }

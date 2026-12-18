@@ -132,6 +132,7 @@ class LibraryCallersTest {
         // And inside it, only the files that make a write what it is.
         assertEquals(
             setOf(
+                "library/GrantTaker.kt",
                 "library/Library.kt",
                 "library/SafetyCopies.kt",
                 "library/Undo.kt",

@@ -93,8 +93,7 @@ class WriteGuardTest {
 
     private fun rows() = SafetyRows(QueueDatabase(context, dbName).also { dbs += it }).writing()
 
-    private fun library(guard: WriteGuard) =
-        MediaLibrary(files, { _, _ -> }, guard, settle = {}, pause = {})
+    private fun library(guard: WriteGuard) = MediaLibrary(files, { _, _ -> }, guard, settle = {})
 
     private fun result(
         lyrics: List<TimedLine>? = null,
@@ -407,7 +406,7 @@ class WriteGuardTest {
                 override fun stamp(uri: Uri): FileStamp? =
                     files.stamp(uri)?.copy(generationModified = generation)
             }
-        val library = MediaLibrary(moving, { _, _ -> }, guard(), settle = {}, pause = {})
+        val library = MediaLibrary(moving, { _, _ -> }, guard(), settle = {})
         val failing = result { descriptor ->
             damage(descriptor)
             generation = 2 // what the edit and the copy written back do to the index row

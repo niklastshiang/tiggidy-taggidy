@@ -84,7 +84,6 @@ class ReplaceTagsWriteTest {
                     undo = UndoStore(parts, steps),
                 ),
                 settle = {},
-                pause = {},
             )
         val result =
             SongResult(

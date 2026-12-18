@@ -136,6 +136,8 @@ class SongSuggestionsWriteTest {
 
         override fun requestWriteAccess(uris: List<Uri>) = Unit
 
+        override fun hasWriteGrant(uris: List<Uri>): Set<Uri> = uris.toSet()
+
         override fun openWrite(uri: Uri): ParcelFileDescriptor? {
             onOpenWrite()
             val path = song.toPath()
@@ -245,7 +247,7 @@ class SongSuggestionsWriteTest {
 
     private val accepting by lazy {
         AcceptSuggestions(
-            MediaLibrary(phone, SongQueue(db), guard(), settle = {}, pause = {}),
+            MediaLibrary(phone, SongQueue(db), guard(), settle = {}),
             suggestions,
             index::get,
             memory,

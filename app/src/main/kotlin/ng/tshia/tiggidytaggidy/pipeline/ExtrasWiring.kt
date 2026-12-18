@@ -263,6 +263,8 @@ fun selfLibrary(context: Context, database: QueueDatabase, inner: Library): Self
         // the song can begin (the same claim every write of this process takes).
         ActiveWrites.PROCESS::whileIdle,
         { uri, stamp -> SafetyRows(database).following(uri).any { it.stamp == stamp } },
+        // The system's answer, asked for each song (SPEC-write-grants 2); never a request.
+        { song -> song.uri in MediaStoreFiles(context).hasWriteGrant(listOf(song.uri)) },
     )
 
 /** The job's cleaning of names, the bar read from the settings for every song. */

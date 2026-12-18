@@ -59,7 +59,7 @@ class WriteGuardCoreTest {
                 SafetyRows(db),
                 ::inspectWithCore,
             )
-        val library = MediaLibrary(files, { _, _ -> }, guard, settle = {}, pause = {})
+        val library = MediaLibrary(files, { _, _ -> }, guard, settle = {})
         val outcome = runBlocking {
             library
                 .write(
@@ -229,7 +229,7 @@ class WriteGuardCoreTest {
                 SafetyRows(db),
                 ::inspectWithCore,
             )
-        val library = MediaLibrary(files, { _, _ -> }, guard, settle = {}, pause = {})
+        val library = MediaLibrary(files, { _, _ -> }, guard, settle = {})
         val tags = BasicTags("Song", "Band", "LP", 1990u, 3u)
         val webp = "RIFF\u0000\u0000\u0000\u0000WEBP".toByteArray()
         val result =

@@ -58,7 +58,6 @@ class AlongsideTheStepTest {
                 undo = UndoStore(parts, steps),
             ),
             settle = {},
-            pause = {},
         )
 
     private fun write(
@@ -200,7 +199,6 @@ class AlongsideTheStepTest {
                     undo = UndoStore(parts, steps),
                 ),
                 settle = {},
-                pause = {},
             )
             .write(
                 listOf(
@@ -307,7 +305,6 @@ class AlongsideTheStepTest {
                     undo = UndoStore(parts, steps),
                 ),
                 settle = {},
-                pause = {},
             )
         val outcome = runBlocking {
             held.write(listOf(SongResult(song, stamp, syncedLyricsEdit(lines), lyrics = lines)))

@@ -24,6 +24,7 @@ import ng.tshia.tiggidytaggidy.shell.list.thumbnailLoader
 import ng.tshia.tiggidytaggidy.shell.news.NewsRoute
 import ng.tshia.tiggidytaggidy.shell.news.NewsViewModel
 import ng.tshia.tiggidytaggidy.shell.owner.AppOpen
+import ng.tshia.tiggidytaggidy.shell.owner.GrantWorks
 import ng.tshia.tiggidytaggidy.shell.owner.NoticeWork
 import ng.tshia.tiggidytaggidy.shell.owner.PlatformSuggestionNotifier
 import ng.tshia.tiggidytaggidy.shell.owner.showSuggestionsList
@@ -70,9 +71,12 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         AppOpen.started()
         NoticeWork.seen(this)
+        // A window is visible: the grants of the songs are taken now (SPEC-write-grants 1).
+        GrantWorks.of(this).visible()
     }
 
     override fun onStop() {
+        GrantWorks.of(this).stopped()
         AppOpen.stopped()
         NoticeWork.seen(this)
         super.onStop()

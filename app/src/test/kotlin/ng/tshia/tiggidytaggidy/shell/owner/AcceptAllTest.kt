@@ -23,6 +23,7 @@ import ng.tshia.tiggidytaggidy.core.readSongDetails
 import ng.tshia.tiggidytaggidy.library.ActiveWrites
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.GrantTaker
 import ng.tshia.tiggidytaggidy.library.Library
 import ng.tshia.tiggidytaggidy.library.LrcChange
 import ng.tshia.tiggidytaggidy.library.LrcFile
@@ -157,9 +158,15 @@ class AcceptAllTest {
         override fun openRead(uri: Uri): ParcelFileDescriptor =
             ParcelFileDescriptor.open(files.getValue(uri), ParcelFileDescriptor.MODE_READ_ONLY)
 
+        /** What the system has given after a request: the owner's tap grants it at once. */
+        private val given = mutableSetOf<Uri>()
+
         override fun requestWriteAccess(uris: List<Uri>) {
             requests += uris
+            given += uris
         }
+
+        override fun hasWriteGrant(uris: List<Uri>): Set<Uri> = uris.filter { it in given }.toSet()
 
         override fun openWrite(uri: Uri): ParcelFileDescriptor? {
             if (!granted(uri)) return null
@@ -406,7 +413,15 @@ class AcceptAllTest {
             )
 
         fun library(): Library =
-            libraryOf(MediaLibrary(phone, queue, guard(), settle = {}, pause = {}))
+            libraryOf(
+                MediaLibrary(
+                    phone,
+                    queue,
+                    guard(),
+                    settle = {},
+                    grants = GrantTaker(phone, { true }) {},
+                ),
+            )
 
         fun accepting(): AcceptSuggestions =
             AcceptSuggestions(

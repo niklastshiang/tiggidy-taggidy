@@ -10,5 +10,6 @@ import org.junit.rules.ExternalResource
 class NoticeWorkRule : ExternalResource() {
     override fun after() {
         NoticeWork.idle()
+        GrantWorks.idle()
     }
 }

@@ -861,4 +861,104 @@ class LibraryRunTest {
         assertEquals(RunOutcome.HandedOver(2, StopReason.EMPTY), outcome)
         assertEquals(2, sink.seen.size)
     }
+
+    @Test
+    fun aSongWithoutAGrantWaitsAndDoesNotEndTheRunNorCountAsSkippedOrFailed() = runBlocking {
+        // The 2nd and 4th of five have no write grant (SPEC-write-grants 3): nothing is done for
+        // them, the other three are finished, and the run ends as one that emptied its queue.
+        val waiting = setOf("track2.mp3", "track4.mp3")
+        val sink = RecordingSink {
+            if (it.displayName in waiting) SinkResult.WAITS else SinkResult.DONE
+        }
+        val outcome = run(CountingSource(5), sink).run()
+        assertEquals(RunOutcome.HandedOver(3, StopReason.EMPTY), outcome)
+        for (id in listOf(1, 3, 5)) assertEquals(QueueState.DONE, queue.state(songOf(id)))
+        for (id in listOf(2, 4)) {
+            assertEquals(QueueState.WAITING_FOR_GRANT, queue.state(songOf(id)))
+        }
+        // Each song was handed over once: a waiting one is not tried again in the same run.
+        assertEquals(5, sink.seen.size)
+        assertEquals(0, queue.queuedCount())
+        assertEquals(setOf(songOf(2).uri, songOf(4).uri), queue.waitingUris())
+    }
+
+    @Test
+    fun aSongThatWaitsBeforeAnySongWasFinishedDoesNotStopTheRunAsOneNotReadyDoes() = runBlocking {
+        val sink = RecordingSink {
+            if (it.displayName == "track1.mp3") SinkResult.WAITS else SinkResult.DONE
+        }
+        val outcome = run(CountingSource(3), sink).run()
+        assertEquals(RunOutcome.HandedOver(2, StopReason.EMPTY), outcome)
+        assertEquals(listOf("track1.mp3", "track2.mp3", "track3.mp3"), sink.seen)
+    }
+
+    @Test
+    fun aRunOfSongsThatAllWaitEndsEmptyAndTheNextRunLeavesThemAlone() = runBlocking {
+        val sink = RecordingSink { SinkResult.WAITS }
+        assertEquals(RunOutcome.HandedOver(0, StopReason.EMPTY), run(CountingSource(3), sink).run())
+        assertEquals(3, queue.waitingUris().size)
+        val again = RecordingSink()
+        assertEquals(
+            RunOutcome.HandedOver(0, StopReason.EMPTY),
+            run(CountingSource(3), again).run(),
+        )
+        assertEquals(emptyList<String>(), again.seen)
+        assertEquals(3, queue.waitingUris().size)
+    }
+
+    @Test
+    fun theSongsThatWaitedGoThroughTheSinkWhenTheyAreBackInTheQueue() = runBlocking {
+        run(CountingSource(2), RecordingSink { SinkResult.WAITS }).run()
+        queue.returnWaiting(queue.waitingUris())
+        val sink = RecordingSink()
+        assertEquals(RunOutcome.HandedOver(2, StopReason.EMPTY), run(CountingSource(2), sink).run())
+        assertEquals(listOf("track1.mp3", "track2.mp3"), sink.seen)
+    }
+
+    @Test
+    fun aSongThatWaitsDoesNotCountForOrAgainstTheNotReadyStreak() = runBlocking {
+        // One song was finished, then: not ready, waits, not ready, not ready. Three not ready in
+        // a row end the run; the waiting song between them neither counts nor starts the count
+        // over.
+        val answers =
+            mapOf(
+                "track1.mp3" to SinkResult.DONE,
+                "track2.mp3" to SinkResult.NOT_READY,
+                "track3.mp3" to SinkResult.WAITS,
+                "track4.mp3" to SinkResult.NOT_READY,
+                "track5.mp3" to SinkResult.NOT_READY,
+                "track6.mp3" to SinkResult.DONE,
+            )
+        val sink = RecordingSink { answers.getValue(it.displayName) }
+        val outcome = run(CountingSource(6), sink).run()
+        assertEquals(RunOutcome.HandedOver(1, StopReason.SINK_NOT_READY), outcome)
+        assertEquals(5, sink.seen.size)
+    }
+
+    @Test
+    fun aSongThatWaitsDoesNotCountForOrAgainstTheIoErrorStreak() = runBlocking {
+        val answers =
+            mapOf(
+                "track1.mp3" to SinkResult.IO_ERROR,
+                "track2.mp3" to SinkResult.WAITS,
+                "track3.mp3" to SinkResult.IO_ERROR,
+                "track4.mp3" to SinkResult.IO_ERROR,
+                "track5.mp3" to SinkResult.DONE,
+            )
+        val sink = RecordingSink { answers.getValue(it.displayName) }
+        var takenBack = 0
+        val outcome = run(CountingSource(5), sink, takeBack = { takenBack++ }).run()
+        assertEquals(RunOutcome.HandedOver(0, StopReason.SINK_NOT_READY), outcome)
+        assertEquals(3, takenBack)
+        assertEquals(4, sink.seen.size)
+    }
+
+    @Test
+    fun aSongThatWaitsIsNeverHandedBackToTheSinkByTheRetryOfSetAsideSongs() = runBlocking {
+        // Nothing was finished and the queue is empty after the waiting song: the run tries the
+        // songs set aside once; a waiting song is not one of them.
+        val sink = RecordingSink { SinkResult.WAITS }
+        run(CountingSource(1), sink).run()
+        assertEquals(listOf("track1.mp3"), sink.seen)
+    }
 }

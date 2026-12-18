@@ -148,6 +148,8 @@ class ManualModeWritesNothingTest {
             writeAccessAsked++
         }
 
+        override fun hasWriteGrant(uris: List<Uri>): Set<Uri> = uris.toSet()
+
         override fun openWrite(uri: Uri): ParcelFileDescriptor? {
             openedForWriting++
             return ParcelFileDescriptor.open(file(uri), ParcelFileDescriptor.MODE_READ_WRITE)
@@ -183,7 +185,7 @@ class ManualModeWritesNothingTest {
             ::inspectWithCore,
         )
     }
-    private val inner by lazy { MediaLibrary(files, { _, _ -> }, guard, settle = {}, pause = {}) }
+    private val inner by lazy { MediaLibrary(files, { _, _ -> }, guard, settle = {}) }
 
     /** The checksum of the bytes, and the stamp (length and time of the last change) with it. */
     private fun sha(file: File) =
