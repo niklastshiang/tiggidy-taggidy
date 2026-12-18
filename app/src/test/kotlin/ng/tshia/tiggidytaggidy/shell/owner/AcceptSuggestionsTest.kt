@@ -948,6 +948,24 @@ class AcceptSuggestionsTest {
     }
 
     @Test
+    fun aTickedDifferenceOfAWriteThatWasPutBackLeavesNoAnswerAndIsOfferedOnce() {
+        // identify-19: the answer for an accepted difference is made in the write's transaction, so
+        // a write that ends put back has made none.
+        val w = World(formats[1])
+        w.seed()
+        val year = w.suggestions.of(w.uri, w.stamp0).first { it.item == SuggestionItem.YEAR }
+        w.suggestions.put(year.copy(kind = SuggestionKind.DIFFERS, ticked = true))
+        w.liarFrom = 1
+        assertEquals(Accepted.Failed, w.accept())
+        assertArrayEquals(w.before, w.file.readBytes())
+        assertFalse(w.declined.holds(w.uri, SuggestionItem.YEAR, null))
+        assertEquals(all, w.waiting(w.stamp0))
+        w.liarFrom = Int.MAX_VALUE
+        assertTrue(w.accept() is Accepted.Written)
+        assertTrue(w.declined.isDeclined(w.uri, SuggestionItem.YEAR, year.after, "1990"))
+    }
+
+    @Test
     fun aTapThatIsCancelledWhileTheWriteRunsStillEndsWhole() {
         val w = World(formats[0])
         w.seed()

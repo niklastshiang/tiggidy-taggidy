@@ -52,9 +52,11 @@ import ng.tshia.tiggidytaggidy.library.Suggestion
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.library.Suggestions
+import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.library.UndoParts
 import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.UndoStore
+import ng.tshia.tiggidytaggidy.library.UndoTaker
 import ng.tshia.tiggidytaggidy.library.WriteGuard
 import ng.tshia.tiggidytaggidy.library.inspectWithCore
 import ng.tshia.tiggidytaggidy.minimalFlacBytes
@@ -68,6 +70,7 @@ import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.pipeline.TagDiffers
 import ng.tshia.tiggidytaggidy.pipeline.ownersItemsEnd
 import ng.tshia.tiggidytaggidy.pipeline.settledFollow
+import ng.tshia.tiggidytaggidy.pipeline.undoFollow
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
@@ -676,6 +679,142 @@ class SongSuggestionsWriteTest {
         assertEquals(listOf(SuggestionItem.TRACK), rows.map { it.item })
         assertEquals(listOf(stamp()), rows.map { it.stamp })
         assertEquals(1, steps.all().size)
+    }
+
+    private fun taker() =
+        UndoTaker(
+            phone,
+            steps,
+            UndoParts(File(root, "undo")) { Long.MAX_VALUE },
+            SafetyCopies(File(root, "safety")) { Long.MAX_VALUE },
+            SafetyRows(db),
+            SongQueue(db),
+            active,
+            settle = {},
+            takingBack = memory::rememberTakingBack,
+            moved = undoFollow(db),
+        )
+
+    /** The same for the name that differs, through the real undo and the real judging. */
+    @Test
+    fun aNameAcceptedAndTakenBackByTheRealUndoIsNotOfferedAgain() {
+        index.put(rowFromFile().copy(title = "Band", artist = "Song"))
+        ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_WRITE).use {
+            ng.tshia.tiggidytaggidy.core.writeNames(it.fd, "Band", "Song")
+        }
+        index.put(rowFromFile())
+        identities.remember(
+            uri,
+            stamp(),
+            Recalled.NotFound(1u, 20_000, Heard("Song", "Band", HeardKind.SWAPPED)),
+        )
+        val names = NameDiffers(identities, suggestions, declined, index::get) { index.all() }
+        names.sync(uri)
+        open()
+        controller.tick(SuggestionItem.NAME, true)
+        controller.accept(1080)
+        assertTrue(ended() is Accepted.Written)
+        assertEquals("Song", details().tags.title)
+        index.put(rowFromFile())
+        assertEquals(TakeBackResult.TAKEN_BACK, runBlocking { taker().takeBack(song) }.result)
+        assertEquals("Band", details().tags.title)
+        index.put(rowFromFile())
+        names.sync(uri)
+        assertTrue(
+            "the name taken back is offered again",
+            suggestions.all(uri).none { it.item == SuggestionItem.NAME },
+        )
+    }
+
+    /**
+     * The same for the genre. Protected twice: the genre memory is marked written by the accept,
+     * and the answer holds: this test is not red without the answer.
+     */
+    @Test
+    fun aGenreAcceptedAndTakenBackByTheRealUndoIsNotOfferedAgainButAnotherGenreIs() {
+        ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_WRITE).use {
+            writeGenre(it.fd, listOf("Shoegaze"))
+        }
+        index.put(rowFromFile())
+        val genres = GenreMoodMemory(db)
+        genres.remember(
+            uri,
+            stamp(),
+            genre = Field.found(listOf("Dream Pop"), GenreSource.MUSICBRAINZ),
+        )
+        assertTrue(differs.sync(uri))
+        open()
+        controller.tick(SuggestionItem.GENRE, true)
+        controller.accept(1080)
+        assertTrue(ended() is Accepted.Written)
+        assertEquals("Dream Pop", details().genre)
+        index.put(rowFromFile())
+        assertEquals(TakeBackResult.TAKEN_BACK, runBlocking { taker().takeBack(song) }.result)
+        assertEquals("Shoegaze", details().genre)
+        index.put(rowFromFile())
+        differs.sync(uri)
+        differs.syncAll()
+        assertTrue(
+            "the genre taken back is offered again",
+            suggestions.all(uri).none { it.item == SuggestionItem.GENRE },
+        )
+        genres.remember(
+            uri,
+            stamp(),
+            genre = Field.found(listOf("Slowcore"), GenreSource.MUSICBRAINZ),
+        )
+        differs.sync(uri)
+        assertEquals(
+            1,
+            suggestions.all(uri).count { it.item == SuggestionItem.GENRE },
+        )
+    }
+
+    /**
+     * identify-19 end to end (owner, 2026-12-18, "2. nein, nicht vorschlagen"): the year the owner
+     * ticked is written, the real undo gives the file's own year back, and the real judging does
+     * not offer the same year again; another year for the same file is not the one he said no to.
+     */
+    @Test
+    fun aYearAcceptedAndTakenBackByTheRealUndoIsNotOfferedAgainButAnotherYearIs() {
+        fileWithBasicTags()
+        rememberedOnLp()
+        open()
+        controller.tick(SuggestionItem.YEAR, true)
+        controller.accept(1080)
+        assertTrue(ended() is Accepted.Written)
+        assertEquals(2016.toUShort(), details().year)
+        index.put(rowFromFile())
+        assertEquals(TakeBackResult.TAKEN_BACK, runBlocking { taker().takeBack(song) }.result)
+        assertEquals(1990.toUShort(), details().year)
+        index.put(rowFromFile())
+        differs.sync(uri)
+        differs.syncAll()
+        assertTrue(
+            "the year taken back is offered again",
+            suggestions.all(uri).none { it.item == SuggestionItem.YEAR },
+        )
+        // MusicBrainz now says another year: the owner said no to 2016, not to every year.
+        identities.remember(
+            uri,
+            stamp(),
+            Recalled.Found(
+                Identity(
+                    "r",
+                    "Title",
+                    "Artist",
+                    Release("x", "g", "LP", 2020u, 3u),
+                    Via.TEXT,
+                    emptyList(),
+                    editions = listOf(Edition(2020u, 3u, false)),
+                ),
+            ),
+        )
+        differs.sync(uri)
+        assertEquals(
+            listOf("2020"),
+            suggestions.all(uri).filter { it.item == SuggestionItem.YEAR }.map { it.after },
+        )
     }
 
     @Test
