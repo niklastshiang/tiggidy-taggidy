@@ -1,0 +1,75 @@
+package ng.tshia.tiggidytaggidy.shell.news
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import ng.tshia.tiggidytaggidy.R
+
+/** One point of a release's news: an icon, a line and a sentence (SPEC-whats-new 2). */
+data class NewsPoint(
+    @DrawableRes val icon: Int,
+    @StringRes val title: Int,
+    @StringRes val text: Int,
+)
+
+/**
+ * What a release tells after an update: its [catcher] and at most [MAX_POINTS] [points]. The texts
+ * are string resources in both languages (`news_<release>_*`); nothing is loaded.
+ */
+data class NewsEntry(
+    val release: Int,
+    @StringRes val catcher: Int,
+    val points: List<NewsPoint>,
+) {
+    /** The version code of the release: one more than its number (`app/build.gradle.kts`). */
+    val versionCode: Int
+        get() = release + 1
+
+    companion object {
+        /** SPEC-whats-new 2: at most three points. */
+        const val MAX_POINTS = 3
+    }
+}
+
+/**
+ * The version code release 6 has, which stores no number of its own: a completed setup without a
+ * stored number counts as having opened release 6 (SPEC-whats-new 6).
+ */
+const val RELEASE_6_CODE = 7
+
+/** The first release that tells its news; a check fails when a build from it on has no entry. */
+const val FIRST_NEWS_RELEASE = 7
+
+/**
+ * Every entry, oldest first. A release without an entry shows nothing; from [FIRST_NEWS_RELEASE] on
+ * the checklist asks for one and `NewsEntriesTest` fails without it. Release 7's entry is a DRAFT
+ * of what the branch has built; the owner settles the final text (CLAUDE.md, release notes).
+ */
+val NEWS_ENTRIES: List<NewsEntry> =
+    listOf(
+        NewsEntry(
+            release = 7,
+            catcher = R.string.news_7_catcher,
+            points =
+                listOf(
+                    NewsPoint(
+                        R.drawable.ic_setup_mode,
+                        R.string.news_7_1_title,
+                        R.string.news_7_1_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_suggest,
+                        R.string.news_7_2_title,
+                        R.string.news_7_2_text,
+                    ),
+                    NewsPoint(R.drawable.ic_check, R.string.news_7_3_title, R.string.news_7_3_text),
+                ),
+        ),
+    )
+
+/**
+ * The newest of [entries], or null: what "What is new" in the settings shows. A build that is still
+ * on its way to a release (its number is bumped at the release) shows that release's entry too.
+ */
+fun newestEntry(entries: List<NewsEntry> = NEWS_ENTRIES): NewsEntry? = entries.maxByOrNull {
+    it.release
+}

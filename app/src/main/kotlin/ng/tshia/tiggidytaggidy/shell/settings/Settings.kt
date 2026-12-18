@@ -181,6 +181,14 @@ class SettingsStore(
         return false
     }
 
+    /**
+     * Whether a window tells what is new after an update (SPEC-whats-new 4); the tick of the window
+     * and the switch in the settings are this one value. Set until the owner takes it out.
+     */
+    var newsWanted: Boolean
+        get() = prefs.getBoolean(NEWS_WANTED_KEY, true)
+        set(value) = prefs.edit { putBoolean(NEWS_WANTED_KEY, value) }
+
     /** Whether the owner has chosen a mode (the setup step or the settings). */
     val writeModeChosen: Boolean
         get() = prefs.contains(WRITE_MODE_KEY)
@@ -202,6 +210,7 @@ class SettingsStore(
         const val COVER_QUALITY_KEY = "cover_quality"
         const val CHECK_LYRICS_KEY = "check_lyrics"
         const val WRITE_MODE_KEY = "write_mode"
+        const val NEWS_WANTED_KEY = "news_wanted"
     }
 }
 

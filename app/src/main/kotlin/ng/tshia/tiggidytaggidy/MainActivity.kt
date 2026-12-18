@@ -21,6 +21,8 @@ import ng.tshia.tiggidytaggidy.shell.licences.licenceSource
 import ng.tshia.tiggidytaggidy.shell.list.ListRoute
 import ng.tshia.tiggidytaggidy.shell.list.ListViewModel
 import ng.tshia.tiggidytaggidy.shell.list.thumbnailLoader
+import ng.tshia.tiggidytaggidy.shell.news.NewsRoute
+import ng.tshia.tiggidytaggidy.shell.news.NewsViewModel
 import ng.tshia.tiggidytaggidy.shell.owner.AppOpen
 import ng.tshia.tiggidytaggidy.shell.owner.NoticeWork
 import ng.tshia.tiggidytaggidy.shell.owner.PlatformSuggestionNotifier
@@ -44,6 +46,7 @@ class MainActivity : ComponentActivity() {
     private val songs: SongViewModel by viewModels()
     private val settings: SettingsViewModel by viewModels()
     private val cleanUp: CleanUpViewModel by viewModels()
+    private val news: NewsViewModel by viewModels()
 
     /**
      * Counts the taps on the notification about suggestions that were not handled yet
@@ -82,6 +85,8 @@ class MainActivity : ComponentActivity() {
         val texts = licenceSource(this)
         val backs = onBackPressedDispatcher
         val start = startDestination(setupStore(this).finished)
+        // Built here, at the start, which is when the news window is decided (SPEC-whats-new 1).
+        val newsController = news.controller
         // A recreated activity has been told already; its intent is the one that started it.
         if (savedInstanceState == null && PlatformSuggestionNotifier.opens(intent)) {
             taps.intValue = 1
@@ -139,6 +144,7 @@ class MainActivity : ComponentActivity() {
                                 cleanUp.controller.open()
                                 navigator.open(Destination.CleanUp)
                             },
+                            onWhatIsNew = newsController::openNewest,
                         )
                     },
                     cleanUp = { onTop ->
@@ -153,6 +159,7 @@ class MainActivity : ComponentActivity() {
                     },
                     licence = { LicenceRoute(texts, it.id, onBack = backs::onBackPressed) },
                 )
+                NewsRoute(newsController)
             }
         }
     }

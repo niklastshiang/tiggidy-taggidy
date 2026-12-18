@@ -363,6 +363,12 @@ class SettingsController(
         reload()
     }
 
+    /** "News after an update" was turned (SPEC-whats-new 4, 5). */
+    fun setNewsWanted(on: Boolean) {
+        store.newsWanted = on
+        reload()
+    }
+
     /** The interval slider was released at [interval]. */
     fun setInterval(interval: CheckInterval) {
         actions.changeInterval(interval)

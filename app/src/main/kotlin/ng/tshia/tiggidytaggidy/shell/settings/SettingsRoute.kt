@@ -21,7 +21,7 @@ import ng.tshia.tiggidytaggidy.shell.setup.FixLauncher
  * and the state read again each time the screen comes to the front and every second while the model
  * download runs. [onTop] says whether the screen is the one on top: the shell keeps the previous
  * screen composed under it, and a screen only comes to the front when it is on top. [onLicences]
- * opens the licences, [onCleanUp] the clean-up of the lyrics.
+ * opens the licences, [onCleanUp] the clean-up of the lyrics, [onWhatIsNew] the news window.
  */
 @Composable
 fun SettingsRoute(
@@ -31,6 +31,7 @@ fun SettingsRoute(
     modifier: Modifier = Modifier,
     onLicences: () -> Unit = {},
     onCleanUp: () -> Unit = {},
+    onWhatIsNew: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val dialog =
@@ -99,6 +100,8 @@ fun SettingsRoute(
             onWriteMode = controller::setWriteMode,
             onConfirmModeSwitch = controller::confirmModeSwitch,
             onCancelModeSwitch = controller::cancelModeSwitch,
+            onNewsWanted = controller::setNewsWanted,
+            onWhatIsNew = onWhatIsNew,
         )
     }
 }

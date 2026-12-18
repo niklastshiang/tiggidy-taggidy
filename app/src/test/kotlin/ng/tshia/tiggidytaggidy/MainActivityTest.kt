@@ -1,6 +1,8 @@
 package ng.tshia.tiggidytaggidy
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import ng.tshia.tiggidytaggidy.shell.owner.NoticeWorkRule
 import org.junit.Rule
@@ -19,5 +21,16 @@ class MainActivityTest {
     fun aFreshInstallStartsAtTheFirstSetupStep() {
         compose.onNodeWithText("Find your songs").assertExists()
         compose.onNodeWithText("Allow music access").assertExists()
+    }
+
+    @Test
+    fun aFreshInstallShowsTheSetupAndNeverTheNewsWindow() {
+        // SPEC-whats-new 1: the setup and the window never appear together. (The version and the
+        // tick are tested on the real stores in NewsWiringTest: a second activity in one test
+        // run gets the first one's application in its view models, so preferences cannot be read
+        // back here.)
+        compose.onNodeWithText("Find your songs").assertExists()
+        compose.onAllNodesWithText("Got it").assertCountEquals(0)
+        compose.onAllNodesWithText("New in version", substring = true).assertCountEquals(0)
     }
 }

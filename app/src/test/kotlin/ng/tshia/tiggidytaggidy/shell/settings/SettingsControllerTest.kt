@@ -128,6 +128,16 @@ class SettingsControllerTest {
     }
 
     @Test
+    fun theNewsSwitchIsSetUntilTakenOutAndTheStateFollows() {
+        assertTrue(store.newsWanted)
+        controller.setNewsWanted(false)
+        assertFalse(store.newsWanted)
+        assertFalse(controller.state.value!!.newsWanted)
+        controller.setNewsWanted(true)
+        assertTrue(controller.state.value!!.newsWanted)
+    }
+
+    @Test
     fun theCoverQualityIsStoredAndTheStateFollows() {
         controller.setCoverQuality(CoverQuality.HUGE)
         assertEquals(CoverQuality.HUGE, store.coverQuality)

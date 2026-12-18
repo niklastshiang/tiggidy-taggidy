@@ -70,6 +70,10 @@ that matters adds a line under "Tried by hand".
 ## The tag
 
 - [ ] The release commit; the tag is `v` and the release number (`v6`), the number equals `versionName`.
+- [ ] What is new (release 7 on; SPEC-whats-new 8): the release has its entry in `shell/news/NewsEntries.kt` and its strings in
+      both languages (`news_<release>_*`), the catcher and the points settled with the owner; `NewsEntriesTest` fails
+      when the entry is missing once the number is bumped; the window is seen once on the phone after an update, and not
+      after a fresh install.
 - [ ] The APK attached to the GitHub release, titled `Release v<n>: <catcher>`; the release notes say what is new and what is known
       not to work.
 - [ ] The release is announced in the Telegram channel by `announce.yml`; check that its run is green.

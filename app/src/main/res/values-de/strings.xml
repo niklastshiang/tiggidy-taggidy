@@ -893,4 +893,20 @@
         <item quantity="other">Die App schreibt wie vereinbart in %d Songs, aber „Einfach machen“ ließ sich nicht speichern: Die App bleibt bei „Vorher fragen“.</item>
     </plurals>
     <string name="setup_mode_not_saved">Die Wahl ließ sich nicht speichern. Bitte versuche es noch einmal.</string>
+    <!-- Neu nach einem Update (SPEC-whats-new). Der Eintrag für Release 7 ist ein ENTWURF. -->
+    <string name="news_label">Neu in Version %1$d</string>
+    <string name="news_tick">Nach dem nächsten Update wieder Bescheid sagen</string>
+    <string name="news_close">Verstanden</string>
+    <string name="news_settings_title">Neuigkeiten</string>
+    <string name="news_settings_switch">Neuigkeiten nach einem Update</string>
+    <string name="news_settings_switch_sub">Ein Fenster sagt beim ersten Öffnen, was in einer Version neu ist</string>
+    <string name="news_settings_open">Was ist neu</string>
+    <string name="news_settings_open_sub">Zeigt die Neuigkeiten dieser Version noch einmal</string>
+    <string name="news_7_catcher">Jetzt darf die App auch erst fragen.</string>
+    <string name="news_7_1_title">Vorher fragen</string>
+    <string name="news_7_1_text">Die App bereitet alles vor und schreibt erst, wenn du zustimmst. Du wählst es in den Einstellungen unter Arbeit.</string>
+    <string name="news_7_2_title">Vorschläge</string>
+    <string name="news_7_2_text">Jede Änderung siehst du als „vorher → nachher“ und hakst an, was du willst.</string>
+    <string name="news_7_3_title">Qualität für jeden Song</string>
+    <string name="news_7_3_text">Auch nach dem Zurücknehmen prüft die App jetzt Songs auf Schäden und falsche Qualität.</string>
 </resources>

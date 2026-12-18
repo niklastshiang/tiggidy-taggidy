@@ -117,6 +117,8 @@ data class SettingsState(
     val genreMood: ModelSection = ModelSection(),
     /** Whether the app writes by itself or asks first. */
     val writeMode: WriteMode = WriteMode.DEFAULT,
+    /** Whether a window tells what is new after an update (the switch "News after an update"). */
+    val newsWanted: Boolean = true,
 )
 
 /** The values one [SettingsState] is built from; none of them needs Android. */
@@ -232,5 +234,6 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
                 onDisk = anyOnDisk(input.genreMoodManifest, input.genreMoodFiles),
             ),
         writeMode = input.settings.writeMode,
+        newsWanted = input.settings.newsWanted,
     )
 }

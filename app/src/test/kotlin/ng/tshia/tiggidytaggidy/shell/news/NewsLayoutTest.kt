@@ -1,0 +1,122 @@
+package ng.tshia.tiggidytaggidy.shell.news
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
+import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * The window in German on a small screen (320 dp wide, 568 dp high) at font scale 2.0, with two
+ * releases in it: whatever the font size, no word is cut at the side, the last point of the last
+ * entry can be scrolled to and lays out whole, and the tick and the button stay on the screen (they
+ * sit under the scroll). Native graphics, because the default mode measures text without real glyph
+ * widths (lesson, 2026-12-03).
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "de-w320dp-h568dp-xhdpi")
+class NewsLayoutTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val seven = NEWS_ENTRIES.first()
+    private val lastText =
+        "Auch nach dem Zurücknehmen prüft die App jetzt Songs auf Schäden und falsche Qualität."
+
+    private fun show(fontScale: Float) {
+        RuntimeEnvironment.setFontScale(fontScale)
+        compose.setContent {
+            TiggidyTheme(darkTheme = false) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Box(Modifier.padding(horizontal = 16.dp, vertical = 24.dp)) {
+                        NewsPanel(
+                            listOf(seven.copy(release = 8), seven),
+                            tick = true,
+                            onTick = {},
+                            onClose = {},
+                        )
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+    }
+
+    private fun assertWholeAt(fontScale: Float) {
+        show(fontScale)
+        val screen = RuntimeEnvironment.getApplication().resources.displayMetrics
+        val button = compose.onNodeWithText("Verstanden").fetchSemanticsNode().boundsInWindow
+        val tick =
+            compose
+                .onNodeWithText("Nach dem nächsten Update wieder Bescheid sagen")
+                .fetchSemanticsNode()
+                .boundsInWindow
+        assertTrue(
+            "button on screen: $button",
+            button.bottom <= screen.heightPixels && button.top >= 0f,
+        )
+        assertTrue("tick above the button: $tick, $button", tick.bottom <= button.top)
+        compose.onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) {
+            assertTrue(it(0f, 1_000_000f))
+        }
+        compose.waitForIdle()
+        val line = compose.onAllNodesWithText(lastText).onLast()
+        val results = mutableListOf<TextLayoutResult>()
+        val read = line.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action
+        assertTrue(read?.invoke(results) == true)
+        assertFalse("the last line is cut off", results.single().didOverflowHeight)
+        val bounds = line.fetchSemanticsNode().boundsInWindow
+        assertTrue("the last line ends above the tick: $bounds, $tick", bounds.bottom <= tick.top)
+        assertTrue(
+            "inside the width: $bounds",
+            bounds.left >= 0f && bounds.right <= screen.widthPixels,
+        )
+        // No word is broken in two at the side: every line but the last of every text ends at a
+        // space.
+        val every = compose.onAllNodesWithText("", substring = true, useUnmergedTree = true)
+        for (node in every.fetchSemanticsNodes()) {
+            val layouts = mutableListOf<TextLayoutResult>()
+            val action = node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action
+            // Only what is laid out and placed: a line scrolled away has no place yet.
+            if (!node.boundsInRoot.isEmpty && action?.invoke(layouts) == true) {
+                val layout = layouts.single()
+                val text = layout.layoutInput.text.text
+                // A break inside a word (the line does not end at a space or a hyphen) is what a
+                // word too long for the line looks like: the layout cuts it in two.
+                for (row in 0 until layout.lineCount - 1) {
+                    val last = text[layout.getLineEnd(row) - 1]
+                    assertTrue(
+                        "a word is broken in two at the side of \"$text\"",
+                        last.isWhitespace() || last == '-',
+                    )
+                }
+            }
+        }
+        assertEquals(1, compose.onAllNodesWithText("Verstanden").fetchSemanticsNodes().size)
+    }
+
+    @Test fun wholeAtTheNormalFontSize() = assertWholeAt(1.0f)
+
+    @Test fun wholeAtFontScale2() = assertWholeAt(2.0f)
+}

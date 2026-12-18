@@ -20,6 +20,8 @@ data class SettingsSnapshot(
     val checkLyrics: Boolean = false,
     /** Whether the app writes by itself or asks first (SPEC-suggestions 4). */
     val writeMode: WriteMode = WriteMode.DEFAULT,
+    /** Whether a window tells what is new after an update (SPEC-whats-new 4). */
+    val newsWanted: Boolean = true,
 ) {
     /** Whether synced lyrics belong to the bar. */
     val lyricsWanted: Boolean
@@ -41,4 +43,5 @@ fun SettingsStore.snapshot() =
         colourBlock,
         checkLyrics,
         writeMode,
+        newsWanted,
     )

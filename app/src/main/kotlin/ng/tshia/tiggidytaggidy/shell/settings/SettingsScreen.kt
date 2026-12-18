@@ -105,6 +105,8 @@ fun SettingsScreen(
     onWriteMode: (WriteMode) -> Unit = {},
     onConfirmModeSwitch: () -> Unit = {},
     onCancelModeSwitch: () -> Unit = {},
+    onNewsWanted: (Boolean) -> Unit = {},
+    onWhatIsNew: () -> Unit = {},
 ) {
     var asking by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
@@ -247,6 +249,22 @@ fun SettingsScreen(
             segmentedShape(0, 1),
             onLicences,
         )
+        Section(R.string.news_settings_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            SwitchRow(
+                stringResource(R.string.news_settings_switch),
+                stringResource(R.string.news_settings_switch_sub),
+                state.newsWanted,
+                onChange = onNewsWanted,
+                shape = segmentedShape(0, 2),
+            )
+            LinkRow(
+                stringResource(R.string.news_settings_open),
+                stringResource(R.string.news_settings_open_sub),
+                segmentedShape(1, 2),
+                onWhatIsNew,
+            )
+        }
     }
     if (deletingUndo) {
         val size = Formatter.formatShortFileSize(LocalContext.current, state.undoBytes)

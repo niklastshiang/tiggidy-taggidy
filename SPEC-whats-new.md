@@ -30,3 +30,70 @@ Screens in both languages, font scale 2.0, native graphics.
 ## Success Criteria
 
 The tests pass; on the Pixel 6 the update from release 6 shows the window once, a fresh install none.
+
+## As built (app-shell-79, 2026-12-18)
+
+What the specification above leaves open is read as small as it goes. Every line marked "As built; owner not asked" is
+Claude's reading, for the owner to confirm or change.
+
+### Who can change the state, and what each does (the trigger table, CLAUDE.md "Triggers")
+
+The state is one number kept by the app: the highest version code it was opened with (`news` preferences, key
+`opened`), and the tick (`settings` preferences, key `news_wanted`, true until the owner takes it out). The decision is
+made once, when the app starts (the view model's first build), from the version code, the number, the setup's
+`finished` and the tick.
+
+| Who | What happens | Window |
+|-----|--------------|--------|
+| An update (Obtainium, the installer) | the code is higher than the number: the number is set when the window is closed | yes, if the tick is set and a release between has an entry |
+| A fresh install, or cleared data | nothing is stored and the setup is not finished: the number is set at once | no, and not when the setup ends in this run (the decision is not made again) |
+| Release 6's owner updating | release 6 stores no number; a finished setup without one counts as having opened release 6 (code 7) | yes, the entries after release 6 |
+| An update with a setup that is not finished | the number is set at once | no (as a fresh install) |
+| A downgrade | the code is lower than the number: nothing is set, the number stays the highest | no (As built; owner not asked) |
+| A restore from backup, or a device transfer | nothing comes back: `allowBackup` is false and `data_extraction_rules.xml` excludes the preferences from the cloud backup and the transfer, so the number, the tick and the setup's `finished` are all gone together; it is a fresh install | no |
+| The debug build | `scripts/run.sh` does not set an id suffix: the debug build has the release's application id and another signing key, so Android refuses to install it over the release build; installing it after an uninstall is a fresh install. With `-Ptiggidy.idSuffix` it is another application with its own preferences | none from the release's number |
+| Two activities at once | one `MainActivity`; the notification's intent is single top. A second instance would build its own view model and decide again (the window twice, both closing the same state); not tested, not seen possible | |
+| The job, the alignment service, a notification, the shell's tap on it | none of them reads or writes the number or the tick | never from them |
+| The switch "News after an update" | changes the tick only, at once; no window, no number | no |
+| The button "What is new" | opens the window with the newest entry; closing it sets the tick as it stands and never lowers the number | yes, on purpose |
+| The tick in the window | kept in the window until it is closed (by the button, Back or a tap beside it: one path) | |
+| The process dies with the window open | nothing was set (the number and the tick are set at the close) | once more at the next start |
+| The activity is recreated (turn of the screen) | the view model keeps the window, the tick in it and its scroll | the same one |
+
+With the tick out, an update sets the number at once and shows nothing: the version is remembered (4), so switching the
+tick on again brings no old news.
+
+### Entries
+
+- The texts are Android string resources in `values/strings.xml` and `values-de/strings.xml`, named
+  `news_<release>_catcher`, `news_<release>_<n>_title`, `news_<release>_<n>_text` (n = 1 to 3), and the table
+  `shell/news/NewsEntries.kt` lists, per release, the catcher, and each point's icon, title and text. StringsTest already
+  holds both languages to the same names. (As built; owner not asked.)
+- A window shows "New in version N", the catcher as a heading, then the points. With several releases (3) the newest comes
+  first, each with its own label and catcher, below each other in one scroll; the tick and the button stay below the
+  scroll, so they are always reachable. (As built; owner not asked.)
+- "What is new" in the settings shows the newest entry only, not the skipped ones. (As built; owner not asked.)
+- The window is an `AlertDialog`-style dialog and not the drawing's bottom sheet: `ModalBottomSheet` is experimental in
+  the version in use, and `MarksDialog` and the models' consent made the same choice. Content and order are the
+  drawing's (`docs/drawings/release7/whats-new.html`). (As built; owner not asked.)
+- The tick of the window is set at the close, not at each tap; the switch in the settings is set at each tap.
+  (As built; owner not asked.)
+- The settings' section is called "News" ("Neuigkeiten"), holds the switch and the button "What is new", and is the last one,
+  below "About". (As built; owner not asked.)
+
+### The check for a missing entry (8)
+
+`NewsEntriesTest` (a unit test, so it runs in `scripts/check.sh task` and `full`, in the pre-commit hook and in CI) fails
+when the release number of the build (`BuildConfig.VERSION_NAME`) is 7 or more and `NEWS_ENTRIES` has no entry for it. It
+also fails for an entry with no point or more than three, and for entries not in strictly rising order of release.
+`docs/release-checklist.md` asks for the entry under "The tag". Nothing in `check.sh`, the hooks or the workflow
+changed for it.
+
+The check fails only when `tiggidy.version` in `gradle.properties` is raised to 7: every run before that (CI, the hook)
+builds version 6, for which no entry is required, so a missing entry shows on the release commit, not earlier. Seen red
+with `-Ptiggidy.version=7` and the entry taken out (2026-12-18).
+
+### Release 7's entry
+
+A draft, as far as the branch has built it; the owner and Claude settle the final text and the catcher before the release
+(CLAUDE.md, release notes). The task app-shell-89 (setup-bar spec) and the plan's "Found on 2026-12-18" may change it.
