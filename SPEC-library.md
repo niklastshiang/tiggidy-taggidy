@@ -159,7 +159,9 @@ finding 1).
   activity starts allowed (as in the spike), then each song is opened `"rw"` through its URI, tried
   once a second for up to 10 seconds while the grant arrives, and edited in place. Before editing,
   the song's stamp is compared with the one from reading; if it differs or the song is gone, the
-  song is skipped.
+  song is skipped. *2026-12-18:* the start with background activity starts allowed held on GrapheneOS as
+  measured in the spike (build 2026111801); it does not hold on stock Android 17 (37.2): there the system blocks
+  the request's activity while the app is not visible and every write is refused (ADR 0007, "Found on 2026-12-18").
 - **A copy before every write, a check after it** (owner, 2026-12-03; review before release 1:
   the edit changes the file in place, for Ogg and MP4 by emptying it and writing it back, so a
   full disk or a killed process in that moment left a fragment):

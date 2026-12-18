@@ -2736,6 +2736,14 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       across F-Droid and Obtainium. To look at: paths in the Rust library, the versions of NDK, Rust and JDK, and
       the app's AcoustID key, which F-Droid's build would not have (whether it may be public: to be read at
       AcoustID).
+- [ ] **At the charger, and only with the screen off if wanted** (owner, 2026-12-18: "dass die App am Ladekabel
+      grundsätzlich anfängt, solange der Akku über 20 % ist. Und per Schalter kann man einstellen, ob sie nur dann
+      startet, wenn die App im Ruhemodus ist"; "Bildschirm aus reicht"; "mach es als todo für später"): today the app
+      starts at the charger whether the phone is in use or not; there is no idle condition in the code (no
+      `setRequiresDeviceIdle`), and the 20 % floor holds only without the charger (`AlignmentLoop.kt`
+      `LOW_BATTERY_PERCENT`, line 98; the doc at line 111: "plugged in, the charge does not matter"). Wanted: at the
+      charger the work starts as long as the charge is above 20 %, and a switch, off by default, in the setup and the
+      settings, lets it start only while the screen is off. Not specified, not for release 7.
 
 - [x] **While identify/cover answers HTTP 503, a song gets nothing** (found 2026-12-16 on the Pixel 6, in release 6 and
       7 alike): in that run the song gets nothing at all, no lyrics either, and the song at the front held up the run

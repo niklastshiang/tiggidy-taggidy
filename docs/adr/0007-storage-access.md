@@ -1,6 +1,6 @@
 # ADR 0007: Storage access through the media index
 
-- Status: accepted
+- Status: accepted; questioned on 2026-12-18, the background write does not hold on stock Android 17 (see "Found on 2026-12-18" at the end), open again
 - Date: 2026-11-28
 - Decided by: owner
 
@@ -99,3 +99,49 @@ All read on 2026-11-28.
   <https://android.googlesource.com/platform/packages/providers/MediaProvider/+/refs/heads/main/src/com/android/providers/media/>
 - GrapheneOS usage guide, storage access*: <https://grapheneos.org/usage#storage-access>
 - GrapheneOS features and FAQ: <https://grapheneos.org/features>, <https://grapheneos.org/faq>
+
+## Found on 2026-12-18 (Pixel 9 Pro XL, stock Android 17, build CP4A.261205.008.B2, release 6)
+
+The decision above stands as written; what it rests on does not hold on this phone. Marked as in the review of
+the day: *seen* on the phone, *code* read in the repository, *web* read on the day, *inference* ours.
+
+- **The background grant does not hold** (*seen*, logcat 2026-12-18, CET). The app asked 15 times for the
+  media provider's write request. Nine times the app was visible: `START ... (BAL_ALLOW_VISIBLE_WINDOW [realCaller])
+  result code=0`, the activity finished within about 50 ms (no dialog), and the song was written; exactly nine audio
+  rows have a modification time of that day, each 1 to 2 s after one of those starts (06:37:44 to 08:10:26). Six
+  times the app was in the background (a job or the alignment service): `Background activity launch blocked!`,
+  `(BAL_BLOCK) result code=102`, then ten `RecoverableSecurityException` lines a second apart, then `REFUSED`
+  (06:44:11, 07:30:07, 07:30:21, 07:31:45, 08:10:42, 08:11:27). No song was written after the first refusal.
+- **The right is there, the start is blocked** (*seen*). `READ_MEDIA_AUDIO`, `ACCESS_MEDIA_LOCATION` granted;
+  `cmd appops get` says `MANAGE_MEDIA: allow` (`dumpsys package` shows `granted=false` for it; inference:
+  that is how an app-op permission shows, the dialog was skipped in the nine visible cases). The blocked lines say:
+  `balAllowedByPiCreator: BSP.NONE`, `callerStartMode: MODE_BACKGROUND_ACTIVITY_START_ALLOW_IF_SENDER_CAN_START`,
+  `resultIfPiCreatorAllowsBal: BAL_ALLOW_PERSISTENT_SYSTEM_PROCESS` (the media provider would be allowed to start but
+  does not lend that right), `realCallingUidHasVisibleActivity: false`, `realCallingUidProcState:
+  TRANSIENT_BACKGROUND` (FOREGROUND_SERVICE at 08:11:27), `balAllowedByPiSender: BSP.ALLOW_BAL`,
+  `resultIfPiSenderAllowsBal: BAL_BLOCK`, `realCallerStartMode: MODE_BACKGROUND_ACTIVITY_START_ALWAYS`. So the
+  app's own opt-in (`ALLOW_ALWAYS`, `library/Library.kt` `sendOptions`) is given and counts for nothing: the
+  app itself may not start an activity in the background.
+- **A foreground service is no exception** (*code*, AOSP `BackgroundActivityStartController.java` and
+  `BackgroundLaunchProcessController.java`, main branch, read 2026-12-18): for the sender the exceptions are a
+  visible window, `START_ACTIVITIES_FROM_BACKGROUND`, `SYSTEM_ALERT_WINDOW` (only with `ALLOW_ALWAYS`), a binding
+  by a visible app, an activity in a visible task and a grace period of seconds after an activity started or
+  finished. (*Seen*: the blocked start at 08:11:27 came from a process in `FOREGROUND_SERVICE` state.) That
+  public source is older than the phone's build: it has no `ALLOW_IF_SENDER_CAN_START`, and its `MediaProvider`
+  sets the creator mode `ALLOWED` (`createRequest`), so the media provider lent its right there.
+- **The dialog condition of this ADR is right** (*web*, `PermissionActivity.java`, main branch, 2026-12-18:
+  target SDK 33 or higher, `MANAGE_MEDIA`, the `READ_MEDIA_*` of the type, `ACCESS_MEDIA_LOCATION` for write). The
+  documentation of `createWriteRequest` (`developer.android.com/reference/android/provider/MediaStore`,
+  2026-12-18) names no exception for `MANAGE_MEDIA`, says the grant is "tied to the lifecycle of the Activity
+  that requests them", and allows 2000 URIs per request for apps targeting Android 16 and higher.
+- **The spike proved it on GrapheneOS only** (`spikes/background-write/RESULTS.md`: build 2026111801,
+  2026-11-28). It sent with the older `MODE_BACKGROUND_ACTIVITY_START_ALLOWED` (`Spike.kt`); the app sends
+  `ALLOW_ALWAYS`. Inference (not verified): the difference lies in the media provider of the two builds (the
+  stock 37.2 build here, GrapheneOS in November), not in the app's mode, because the sender's own verdict is
+  `BAL_BLOCK` whatever the mode.
+- **Not known:** whether GrapheneOS follows with an update; which mode the Pixel 6's media provider logs (not
+  attached, not read yet); whether an Android release note says why (none found); whether a request made
+  while the app is visible keeps its grant for a whole batch after the activity is left.
+
+The decision is open again and waits for the owner. The options and a recommendation are in
+`tasks/plan-release-7.md`, "Found on 2026-12-18". Nothing in the decision is changed until he decides.
