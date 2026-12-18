@@ -96,7 +96,7 @@ class UndoTakeBackTest {
     }
 
     private fun taker(active: ActiveWrites = ActiveWrites()) =
-        UndoTaker(disk, steps, parts, copies, rows, queue, active, settle = {}, pause = {})
+        UndoTaker(disk, steps, parts, copies, rows, queue, active, settle = {})
 
     private val moves = mutableListOf<Triple<Uri, FileStamp, FileStamp>>()
 
@@ -110,7 +110,6 @@ class UndoTakeBackTest {
             queue,
             ActiveWrites(),
             settle = {},
-            pause = {},
             moved = { uri, before, after -> moves += Triple(uri, before, after) },
         )
 
@@ -198,6 +197,77 @@ class UndoTakeBackTest {
             assertEquals(emptyList<SafetyRow>(), rows.writing())
             assertEquals(disk.stamp(uri), taken.after)
         }
+    }
+
+    /**
+     * The system's side of the grant: a request gives it, after which the file opens for writing.
+     */
+    private inner class Granting(var has: Boolean) : MediaFiles by disk {
+        val requests = mutableListOf<List<Uri>>()
+
+        override fun requestWriteAccess(uris: List<Uri>) {
+            requests += uris
+            has = true
+        }
+
+        override fun hasWriteGrant(uris: List<Uri>): Set<Uri> =
+            if (has) uris.toSet() else emptySet()
+
+        override fun openWrite(uri: Uri) = if (has) disk.openWrite(uri) else null
+    }
+
+    private fun takerOver(files: MediaFiles, visible: Boolean, waits: MutableList<Long>) =
+        UndoTaker(
+            files,
+            steps,
+            parts,
+            copies,
+            rows,
+            queue,
+            ActiveWrites(),
+            settle = {},
+            grants = GrantTaker(files, { visible }) { waits += it },
+        )
+
+    @Test
+    fun theOwnersUndoGetsItsGrantFromTheTakerOnTheTapAndSendsOneRequest() = runBlocking {
+        val original = silentMp3Bytes()
+        file.writeBytes(original)
+        write(one, "[00:01.00]one")
+        val system = Granting(has = false)
+        val taken = takerOver(system, visible = true, waits = mutableListOf()).takeBack(song)
+        assertEquals(TakeBackResult.TAKEN_BACK, taken.result)
+        assertEquals(listOf(listOf(uri)), system.requests)
+        assertEquals(original.toList(), file.readBytes().toList())
+    }
+
+    @Test
+    fun anUndoWithoutAWindowAndWithoutAGrantSendsNothingWaitsNowhereAndKeepsItsStep() =
+        runBlocking {
+            file.writeBytes(silentMp3Bytes())
+            write(one, "[00:01.00]one")
+            val written = file.readBytes()
+            val system = Granting(has = false)
+            val waits = mutableListOf<Long>()
+            val taken = takerOver(system, visible = false, waits = waits).takeBack(song)
+            assertEquals(TakeBackResult.FAILED, taken.result)
+            assertEquals(emptyList<List<Uri>>(), system.requests)
+            assertEquals(emptyList<Long>(), waits)
+            assertEquals(written.toList(), file.readBytes().toList())
+            assertEquals(uri, steps.newest(uri)?.uri)
+            assertEquals(emptyList<SafetyRow>(), rows.writing())
+        }
+
+    @Test
+    fun anUndoOfASongThatHasItsGrantAlreadySendsNoRequestAtAll() = runBlocking {
+        file.writeBytes(silentMp3Bytes())
+        write(one, "[00:01.00]one")
+        val system = Granting(has = true)
+        assertEquals(
+            TakeBackResult.TAKEN_BACK,
+            takerOver(system, visible = true, waits = mutableListOf()).takeBack(song).result,
+        )
+        assertEquals(emptyList<List<Uri>>(), system.requests)
     }
 
     @Test
@@ -346,7 +416,6 @@ class UndoTakeBackTest {
                 rows,
                 queue,
                 ActiveWrites(),
-                {},
                 {},
                 settleWrites = { restoreAtTheNextStart() },
             )

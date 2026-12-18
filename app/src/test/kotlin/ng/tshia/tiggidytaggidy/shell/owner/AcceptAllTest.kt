@@ -509,7 +509,6 @@ class AcceptAllTest {
                 queue,
                 active,
                 settle = {},
-                pause = {},
                 takingBack = memory::rememberTakingBack,
                 moved = undoFollow(db),
             )

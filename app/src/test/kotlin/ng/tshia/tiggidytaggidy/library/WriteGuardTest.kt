@@ -655,16 +655,41 @@ class WriteGuardTest {
             )
         }
         files.granted = false
+        files.opened.clear()
         val pauses = mutableListOf<Long>()
         guard(inspect = ::byBytes).restoreInterrupted(files) { pauses += it }
         assertEquals(1, rows().size)
-        assertEquals(4, pauses.size)
+        // It waits nowhere and sends no request: no grant, the row and the copy stay.
+        assertEquals(emptyList<Long>(), pauses)
+        assertEquals(emptyList<List<Uri>>(), files.requests)
+        assertEquals(emptyList<Uri>(), files.opened)
         assertNotEquals(original.size, song.length().toInt())
 
         files.granted = true
         guard(inspect = ::byBytes).restoreInterrupted(files)
         assertOriginal()
         assertNothingLeft()
+    }
+
+    @Test
+    fun theRepairNeverSendsAWriteRequestWithAGrantOrWithout() = runBlocking {
+        val _ = runCatching {
+            write(
+                guard(),
+                result { descriptor ->
+                    damage(descriptor)
+                    throw Error("killed")
+                },
+            )
+        }
+        files.granted = false
+        guard(inspect = ::byBytes).restoreInterrupted(files)
+        assertEquals(emptyList<List<Uri>>(), files.requests)
+        files.granted = true
+        guard(inspect = ::byBytes).restoreInterrupted(files)
+        assertOriginal()
+        assertNothingLeft()
+        assertEquals(emptyList<List<Uri>>(), files.requests)
     }
 
     @Test

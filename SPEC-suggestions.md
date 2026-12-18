@@ -453,7 +453,7 @@ mode is that the app by itself changes no byte of a song, and the repair is not 
    a suggestion (7 below).
 2. **Write access only for a copy that goes back.** The file is read through a descriptor for reading and judged (the checksums, then the
    decoding, SPEC-library, "A row found when the app or the job starts"). Only a file judged damaged is asked for write access and opened
-   for writing, and it is judged again on that descriptor. A whole file (the app's own write with its step kept, or as before the write, or someone's later one) gets
+   for writing, and it is judged again on that descriptor. *Changed 2026-12-18 (SPEC-write-grants, "As built in the second slice"; owner not asked):* "asked" is now `hasWriteGrant`, a question to the system, never a request (the system blocks a request from the background, and the repair runs at the start of the process whoever started it); the open is tried once; the pass of the visible app takes the grants of the files with an unfinished write and then runs the repair. A whole file (the app's own write with its step kept, or as before the write, or someone's later one) gets
    no request, no open for writing and no wait for the media index; its row and copy go, also while no grant is there. The app's own edit without its whole step is judged damaged in this sense. A damaged file
    without a grant stays damaged, with its row and copy, for the next start; nothing else is made of it.
 3. **The new stamp of a restored file is the app's own doing.** A file that went back, or a good write left alone, shows a stamp that is
@@ -468,7 +468,7 @@ mode is that the app by itself changes no byte of a song, and the repair is not 
 6. **A stray built file of an undo** (the file before, half built, no row yet) is a copy without a row and is deleted; the song is untouched.
 7. **After the repair in the manual mode** the gate still stores plans as suggestions and opens nothing for writing.
 
-**The states** (a process dies in each; the next start is a new set of objects over the same database and files, the mode is manual; the
+**The states** (since 2026-12-18 the column "Write access asked" reads: the grant is *looked at* with `hasWriteGrant`; no request is ever sent by the repair; "refused" means: no grant, so the row and the copy stay until the visible pass has taken it; a process dies in each; the next start is a new set of objects over the same database and files, the mode is manual; the
 test builds each state with the real write path up to that point, over a real FLAC and a real MP3, `RepairAtStartInManualModeTest`):
 
 | State at the death | The file after the repair | Write access asked | Row, copy | Undo step | Stamp / memories / suggestions |

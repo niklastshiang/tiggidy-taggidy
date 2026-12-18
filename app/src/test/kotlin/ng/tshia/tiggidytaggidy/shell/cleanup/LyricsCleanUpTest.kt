@@ -241,8 +241,7 @@ class LyricsCleanUpTest {
         assertEquals("one\ntwo", lyrics().plain?.trim())
         assertEquals(1, steps.all().size)
 
-        val taker =
-            UndoTaker(disk, steps, parts, copies, rows, queue, ActiveWrites(), {}, pause = {})
+        val taker = UndoTaker(disk, steps, parts, copies, rows, queue, ActiveWrites(), {})
         val taken = runBlocking { taker.takeBack(song) }
         assertEquals(TakeBackResult.TAKEN_BACK, taken.result)
         assertArrayEquals(before, file.readBytes())

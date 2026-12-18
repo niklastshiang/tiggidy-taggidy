@@ -169,6 +169,11 @@ class AcceptSuggestionsTest {
             given += uris
         }
 
+        /** The pass at the app's start took the grant (SPEC-write-grants, second slice). */
+        fun grantAtThePass(uri: Uri) {
+            given += uri
+        }
+
         override fun hasWriteGrant(uris: List<Uri>): Set<Uri> = uris.filter { it in given }.toSet()
 
         override fun openWrite(uri: Uri): ParcelFileDescriptor? {
@@ -492,7 +497,6 @@ class AcceptSuggestionsTest {
                 SongQueue(db),
                 active,
                 settle = {},
-                pause = {},
                 takingBack = memory::rememberTakingBack,
                 moved = undoFollow(db),
             )
@@ -1826,6 +1830,8 @@ class AcceptSuggestionsTest {
                 // The next start: new objects over the same database and files, holding nothing.
                 w.phone.frozen = null
                 w.active = ActiveWrites()
+                // The repair only asks for the grant: the visible pass of the start has taken it.
+                w.phone.grantAtThePass(w.uri)
                 runBlocking { w.guard().restoreInterrupted(w.phone) {} }
                 w.undoStore().sweep(w.phone)
                 if (case.end == End.AS_BEFORE) {

@@ -9,6 +9,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.joinAll
@@ -16,13 +17,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import ng.tshia.tiggidytaggidy.library.GrantTaker
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.appGrantTaker
+import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
 import ng.tshia.tiggidytaggidy.shell.index.ScanResult
 import ng.tshia.tiggidytaggidy.shell.setup.FirstScan
 
@@ -32,8 +36,10 @@ import ng.tshia.tiggidytaggidy.shell.setup.FirstScan
  * request), then puts the songs that waited for a grant and now have it back in the queue
  * ([SongQueue.returnWaiting]) and asks for one run of the job ([startRun]) when any came back. It
  * asks for nothing while [mayAsk] says no (the permission to manage media is missing). Passes of
- * the whole process run one after the other: one that starts while another is going on waits for
- * its end and then finds little to do. A grant changes no file and no stamp, and a pass writes
+ * the whole process run one after the other (the files of writes that did not end, [repairing], are
+ * taken grants for too, and their repair, [repair], runs after the grants are in: the repair itself
+ * never requests, SPEC-write-grants, second slice): one that starts while another is going on waits
+ * for its end and then finds little to do. A grant changes no file and no stamp, and a pass writes
  * nothing, so it can neither put a song back into the waiting state nor queue it again
  * (SPEC-write-grants, "Who can change what").
  */
@@ -42,17 +48,25 @@ class GrantPass(
     private val taker: GrantTaker,
     private val queue: SongQueue,
     private val mayAsk: () -> Boolean = { true },
+    /** The files that wait for the repair of a write that did not end (their copy is kept). */
+    private val repairing: () -> List<Uri> = { emptyList() },
+    /** The repair at start; asks the system for each grant, sends nothing. */
+    private val repair: suspend () -> Unit = {},
     private val startRun: () -> Unit,
 ) {
     /** Runs one pass; says how many waiting songs went back into the queue. */
     suspend fun run(): Int = lock.withLock {
         // Without the permission to manage media a request would show the system's own dialog.
         if (!mayAsk()) return 0
-        val all = songs()
+        val repairs = repairing()
+        val all = (songs() + repairs).distinct()
         if (all.isEmpty()) return 0
         val granted = taker.take(all)
         val back = queue.returnWaiting(queue.waitingUris().filter { it in granted })
         if (back > 0) startRun()
+        // A copy that waited for its grant goes back now; ended as a unit, also when the app
+        // leaves the front meanwhile (the next start settles whatever is left).
+        if (repairs.isNotEmpty()) withContext(NonCancellable) { repair() }
         back
     }
 
@@ -129,6 +143,8 @@ fun grantPass(context: Context): GrantPass {
         mayAsk = { MediaStore.canManageMedia(app) },
         // The one run that waits for a charger and the network (KEEP: one waiting is left alone).
         startRun = { LibraryScheduler(WorkManager.getInstance(app)).enqueueWhenCharging() },
+        repairing = { SafetyRows(QueueDatabase.shared(app)).writing().map { it.uri } },
+        repair = { restoreInterruptedWrites(app) },
     )
 }
 

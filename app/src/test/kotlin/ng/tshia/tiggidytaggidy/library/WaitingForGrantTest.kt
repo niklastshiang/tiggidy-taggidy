@@ -2,9 +2,18 @@ package ng.tshia.tiggidytaggidy.library
 
 import android.content.Context
 import android.net.Uri
+import android.os.ParcelFileDescriptor
+import java.io.File
+import java.io.FileOutputStream
+import java.nio.ByteBuffer
+import java.nio.file.Files
+import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.silentMp3Bytes
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,6 +33,10 @@ class WaitingForGrantTest {
     private val name = "waiting-test-${System.nanoTime()}.db"
     private lateinit var db: QueueDatabase
     private lateinit var queue: SongQueue
+    private val dir = Files.createTempDirectory("tiggidy-waiting").toFile()
+    private val real = mutableMapOf<Uri, File>()
+    private var clock = 1_000L
+    private val lines = listOf(TimedLine(1_000u, "one"))
 
     @Before
     fun open() {
@@ -35,6 +48,84 @@ class WaitingForGrantTest {
     fun cleanUp() {
         db.close()
         context.deleteDatabase(name)
+        dir.deleteRecursively()
+    }
+
+    // The real write, the real put-back, the real undo and a real kill, over real files: the
+    // table below runs them for a waiting song and a queued one (CLAUDE.md, "Memories").
+
+    /** The songs as real files whose stamp moves with every change. */
+    private inner class Disk(private val inner: ContentFiles = ContentFiles(real)) :
+        MediaFiles by inner {
+        /** The media index learns of a write when its descriptor is closed: every open bumps it. */
+        private val bumps = mutableMapOf<Uri, Long>()
+
+        override fun stamp(uri: Uri): FileStamp? =
+            real[uri]
+                ?.takeIf { it.exists() }
+                ?.let {
+                    FileStamp(
+                        it.length(),
+                        it.readBytes().contentHashCode().toLong(),
+                        bumps[uri] ?: 1,
+                    )
+                }
+
+        override fun openWrite(uri: Uri): ParcelFileDescriptor? =
+            inner.openWrite(uri)?.let { opened ->
+                object : ParcelFileDescriptor(opened) {
+                    override fun close() {
+                        super.close()
+                        bumps[uri] = (bumps[uri] ?: 1) + 1
+                    }
+                }
+            }
+    }
+
+    private val disk = Disk()
+    private val parts = UndoParts(File(dir, "undo")) { Long.MAX_VALUE }
+    private val copies = SafetyCopies(File(dir, "safety")) { Long.MAX_VALUE }
+
+    private fun steps() = UndoSteps(db) { clock }
+
+    private fun guard() =
+        WriteGuard(
+            copies,
+            SafetyRows(db),
+            ::inspectWithCore,
+            active = ActiveWrites(),
+            undo = UndoStore(parts, steps()),
+            // As the real wiring: a file the repair put back or left alone keeps its new stamp.
+            settled = { row, stamp -> queue.keep(row.uri, stamp) },
+        )
+
+    private fun write(s: Song, edit: (ParcelFileDescriptor) -> Unit): WriteResult = runBlocking {
+        if (s.uri !in real) {
+            real[s.uri] = File(dir, s.displayName).apply { writeBytes(silentMp3Bytes()) }
+        }
+        val result = SongResult(s, disk.stamp(s.uri)!!, edit, null, lines)
+        MediaLibrary(disk, queue, guard(), settle = {})
+            .write(listOf(result))
+            .results
+            .getValue(s.uri)
+    }
+
+    private fun damage(descriptor: ParcelFileDescriptor) {
+        FileOutputStream(descriptor.fileDescriptor).channel.apply {
+            position(0)
+            write(ByteBuffer.wrap(ByteArray(64) { 9 }))
+        }
+    }
+
+    /** The media index tells the queue what stamp the file has now (the app's own write kept). */
+    private fun indexReports(s: Song) {
+        queue.enqueue(primary, listOf(s), 9, mapOf(s.uri to disk.stamp(s.uri)!!))
+    }
+
+    private fun restart() {
+        db.close()
+        db = QueueDatabase(context, name)
+        queue = SongQueue(db)
     }
 
     private fun song(id: Int, generation: Long = 5) =
@@ -151,12 +242,46 @@ class WaitingForGrantTest {
     fun noEndOfAWriteAndNoHolderOfTheStampChangesTheWaitingState() {
         val ways: Map<String, (Song) -> Unit> =
             mapOf(
-                "written: the stamp it left is kept" to { s -> queue.keep(s.uri, own) },
-                "put back: the copy's stamp is kept" to { s -> queue.keep(s.uri, other) },
+                "written: the stamp it left is kept" to
+                    { s ->
+                        assertEquals(WriteResult.WRITTEN, write(s, syncedLyricsEdit(lines)))
+                        indexReports(s)
+                    },
+                "put back: the check failed and the copy went back over the file" to
+                    { s ->
+                        val stepsBefore = steps().all().size
+                        assertEquals(WriteResult.FAILED, write(s, ::damage))
+                        // A write that was put back leaves no undo step.
+                        assertEquals(stepsBefore, steps().all().size)
+                        indexReports(s)
+                    },
                 "stopped: nothing is kept" to { s -> queue.keep(s.uri, null) },
-                "killed: nothing happens, the index reports it later" to { _ -> },
+                "killed: the write dies in the middle, the next start puts the file back" to
+                    { s ->
+                        val died = runCatching {
+                            write(s) { d ->
+                                damage(d)
+                                throw Error("killed")
+                            }
+                        }
+                        assertTrue(died.exceptionOrNull() is Error)
+                        assertEquals(1, SafetyRows(db).writing().size)
+                        restart()
+                        runBlocking { guard().restoreInterrupted(disk) }
+                        assertEquals(emptyList<SafetyRow>(), SafetyRows(db).writing())
+                        indexReports(s)
+                    },
                 "the view settles the stamp it holds" to { s -> queue.keep(s.uri, own) },
-                "the restore (undo) follows the stamp" to { s -> queue.keep(s.uri, other) },
+                "the restore (undo) takes the written lyrics back" to
+                    { s ->
+                        assertEquals(WriteResult.WRITTEN, write(s, syncedLyricsEdit(lines)))
+                        val taken = runBlocking {
+                            UndoTaker(disk, steps(), parts, copies, SafetyRows(db), queue)
+                                .takeBack(s)
+                        }
+                        assertEquals(TakeBackResult.TAKEN_BACK, taken.result)
+                        indexReports(s)
+                    },
                 "the swipe (cover) follows the stamp" to { s -> queue.keep(s.uri, own) },
                 "the job reads its song" to
                     { s ->
@@ -178,6 +303,8 @@ class WaitingForGrantTest {
             assertEquals(way, QueueState.QUEUED, queue.state(song(2)))
             queue.remove(song(1))
             queue.remove(song(2))
+            real.values.forEach { it.delete() }
+            real.clear()
         }
     }
 

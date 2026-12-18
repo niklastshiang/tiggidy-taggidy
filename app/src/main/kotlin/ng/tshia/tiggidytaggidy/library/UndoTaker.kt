@@ -61,7 +61,6 @@ class UndoTaker(
     private val stamps: WrittenStamps,
     private val active: ActiveWrites = ActiveWrites.PROCESS,
     private val settle: suspend (Long) -> Unit = { delay(it) },
-    private val pause: suspend (Long) -> Unit = { delay(it) },
     /**
      * Settles the writes that did not end ([WriteGuard.restoreInterrupted]): a song with an open
      * safety row is settled before its checksum is read.
@@ -74,6 +73,11 @@ class UndoTaker(
     private val takingBack: (Uri) -> Unit = {},
     /** Told the stamps before and after an undo: `identify`'s memory goes along (its rule 8). */
     private val moved: (Uri, FileStamp, FileStamp) -> Unit = { _, _, _ -> },
+    /**
+     * The one sender of a write request (SPEC-write-grants 4): the owner's tap is a visible moment,
+     * so the taker sends there and only there.
+     */
+    private val grants: GrantTaker = appGrantTaker(files),
     /** Whether a run of the job or the alignment is at work: nothing is taken back then. */
     private val busy: () -> Boolean = { false },
 ) {
@@ -147,8 +151,8 @@ class UndoTaker(
         val before = files.stamp(song.uri)
         val descriptor =
             try {
-                files.requestWriteAccess(listOf(song.uri))
-                openWithRetries(song.uri)
+                grants.take(listOf(song.uri))
+                files.openWrite(song.uri)
             } catch (e: FileNotFoundException) {
                 Log.w(TAG, "${song.uri} cannot be opened to be taken back: $e")
                 null
@@ -312,20 +316,8 @@ class UndoTaker(
         return after
     }
 
-    private suspend fun openWithRetries(uri: Uri): ParcelFileDescriptor? {
-        repeat(TRIES) { attempt ->
-            files.openWrite(uri)?.let {
-                return it
-            }
-            if (attempt < TRIES - 1) pause(RETRY_MS)
-        }
-        return null
-    }
-
     private companion object {
         const val TAG = "TiggidyLibrary"
-        const val TRIES = 10
-        const val RETRY_MS = 1000L
         const val STAMP_TRIES = 4
         const val STAMP_RETRY_MS = 250L
     }

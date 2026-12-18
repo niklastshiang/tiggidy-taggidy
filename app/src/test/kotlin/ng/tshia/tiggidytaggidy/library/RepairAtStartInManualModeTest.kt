@@ -513,7 +513,6 @@ class RepairAtStartInManualModeTest {
                 SongQueue(db()),
                 ActiveWrites(),
                 settle = {},
-                pause = {},
                 takingBack = { if (untouched) throw Error("killed") },
             )
         phone.forceBump = !untouched
@@ -525,8 +524,9 @@ class RepairAtStartInManualModeTest {
         val expected = if (case.end == End.AS_BEFORE) world.before else world.rewritten
         assertArrayEquals("$label: the file", expected, world.songFile.readBytes())
         assertEquals(
+            // The repair only asks the system whether it has the grant; it sends no request.
             "$label: write requests",
-            if (case.copyGoesBack) 1 else 0,
+            0,
             world.phone.requests.size,
         )
         assertEquals(
@@ -771,7 +771,7 @@ class RepairAtStartInManualModeTest {
                     assertArrayEquals("$label: file", expected, world.songFile.readBytes())
                     assertEquals(
                         "$label: requests",
-                        if (case.copyGoesBack) 1 else 0,
+                        0,
                         world.phone.requests.size,
                     )
                     assertEquals(
@@ -888,7 +888,6 @@ class RepairAtStartInManualModeTest {
                             SongQueue(world.db()),
                             ActiveWrites(),
                             settle = {},
-                            pause = {},
                         )
                         .takeBack(song)
                 }

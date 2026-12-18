@@ -611,22 +611,26 @@ class WriteGuard(
             }
             return
         }
+        // Asked, never requested (SPEC-write-grants, second slice): the system blocks a request
+        // from the background, and this runs at the start of the process, whoever started it. A
+        // file without a grant keeps its row and its copy, waits for nothing, and is repaired at
+        // the next moment the app is visible: the pass that takes the grants runs the repair.
+        if (row.uri !in files.hasWriteGrant(listOf(row.uri))) {
+            Log.w(TAG, "${row.uri}: no write grant, the copy stays for the next visible moment")
+            return
+        }
         val descriptor =
             try {
-                files.requestWriteAccess(listOf(row.uri))
-                var opened: ParcelFileDescriptor? = null
-                for (attempt in 1..TRIES) {
-                    opened = files.openWrite(row.uri)
-                    if (opened != null) break
-                    if (attempt < TRIES) pause(RETRY_MS)
-                }
-                opened
+                files.openWrite(row.uri)
             } catch (e: IOException) {
                 Log.w(TAG, "${row.uri} cannot be opened to write the copy back: $e")
                 null
             }
         if (descriptor == null) {
-            Log.w(TAG, "${row.uri}: no write access, the copy stays for the next start")
+            Log.w(
+                TAG,
+                "${row.uri}: cannot be opened for writing, the copy stays for the next start",
+            )
             return
         }
         val atOpen = files.stamp(row.uri)
@@ -826,8 +830,6 @@ class WriteGuard(
 
     private companion object {
         const val TAG = "TiggidyLibrary"
-        const val TRIES = 5
-        const val RETRY_MS = 1000L
         const val STAMP_TRIES = 4
         const val STAMP_RETRY_MS = 250L
 

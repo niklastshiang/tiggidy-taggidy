@@ -40,14 +40,11 @@ class WriteRequestersTest {
     fun theRequestIsNamedOnlyWhereItIsMadeOrWhereTheOwnersTapSendsIt() {
         assertEquals(
             setOf(
-                // The definition (MediaFiles, MediaStoreFiles) and the one caller for the app's
-                // work.
+                // The definition (MediaFiles, MediaStoreFiles) and the one caller, the taker:
+                // no direct caller is left (the owner's undo goes through `take`, the repair at
+                // start only asks `hasWriteGrant`).
                 "library/Library.kt",
                 "library/GrantTaker.kt",
-                // The owner's undo and the repair at start still send it themselves; library-38
-                // (the owner's paths) and pipeline-32 (the settling) move them behind the taker.
-                "library/UndoTaker.kt",
-                "library/WriteGuard.kt",
             ),
             filesWith("createWriteRequest|requestWriteAccess"),
         )
@@ -72,6 +69,7 @@ class WriteRequestersTest {
                 "library/LibraryRun.kt",
                 "library/LibraryWorker.kt",
                 "library/SongSink.kt",
+                "library/WriteGuard.kt",
                 "pipeline/Pipeline.kt",
                 "pipeline/AlignmentLoop.kt",
                 "pipeline/AlignmentService.kt",
@@ -98,9 +96,36 @@ class WriteRequestersTest {
     @Test
     fun aTakerIsBuiltOnlyByTheLibraryAndThePassAndNeverTakesAnotherCallersPlace() {
         assertEquals(
-            setOf("library/GrantTaker.kt", "library/Library.kt", "shell/owner/GrantPass.kt"),
+            setOf(
+                "library/GrantTaker.kt",
+                "library/Library.kt",
+                "library/UndoTaker.kt",
+                "shell/owner/GrantPass.kt",
+            ),
             filesWith("GrantTaker\\(|appGrantTaker"),
         )
+    }
+
+    @Test
+    fun theOwnersUndoSendsItsRequestOnlyThroughTheTakerAndTheRepairAsksOnly() {
+        val undo = code(source.resolve("library/UndoTaker.kt"))
+        assertFalse(Regex("\\.requestWriteAccess\\(").containsMatchIn(undo))
+        assertTrue(Regex("grants\\.take\\(").containsMatchIn(undo))
+        val guard = code(source.resolve("library/WriteGuard.kt"))
+        assertTrue(Regex("\\.hasWriteGrant\\(").containsMatchIn(guard))
+    }
+
+    @Test
+    fun theLoopTheRepairAndTheServiceNeverStartAPassAndThePassNeverStartsTheLoop() {
+        // "Triggers" (CLAUDE.md): the loop's own write and the pass must not start one another.
+        // The pass starts only where the app is visible (the activity, the first scan) and asks for
+        // one charging run; the loop and the service only check grants.
+        assertEquals(
+            setOf("MainActivity.kt", "shell/owner/GrantPass.kt", "shell/setup/SetupWiring.kt"),
+            filesWith("GrantPass|GrantWork|grantPass"),
+        )
+        val pass = code(source.resolve("shell/owner/GrantPass.kt"))
+        assertFalse(Regex("AlignmentService|AlignmentLoop|alignmentStep").containsMatchIn(pass))
     }
 
     @Test

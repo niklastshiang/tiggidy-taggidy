@@ -58,9 +58,16 @@ internal class ContentFiles(val songs: MutableMap<Uri, File>) : MediaFiles {
     override fun openRead(uri: Uri): ParcelFileDescriptor =
         ParcelFileDescriptor.open(songs.getValue(uri), ParcelFileDescriptor.MODE_READ_ONLY)
 
-    override fun requestWriteAccess(uris: List<Uri>) = Unit
+    /** The requests the code under test sent; the repair at start must send none. */
+    val requests = mutableListOf<List<Uri>>()
 
-    override fun hasWriteGrant(uris: List<Uri>): Set<Uri> = uris.toSet()
+    override fun requestWriteAccess(uris: List<Uri>) {
+        requests += uris
+    }
+
+    /** The system's answer: a grant while [granted] (a file that cannot be opened has none). */
+    override fun hasWriteGrant(uris: List<Uri>): Set<Uri> =
+        if (granted) uris.toSet() else emptySet()
 
     override fun openWrite(uri: Uri): ParcelFileDescriptor? {
         if (!granted) return null

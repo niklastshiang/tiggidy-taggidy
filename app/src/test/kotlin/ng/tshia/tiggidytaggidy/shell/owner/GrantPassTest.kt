@@ -137,6 +137,63 @@ class GrantPassTest {
         assertEquals(1, runs)
     }
 
+    private val repaired = mutableListOf<String>()
+
+    private fun repairingPass(
+        rows: List<Uri>,
+        mayAsk: () -> Boolean = { true },
+        taker: GrantTaker = GrantTaker(store, { visible }) { waits += it },
+    ) =
+        GrantPass(
+            { queue.all().map { it.uri } },
+            taker,
+            queue,
+            mayAsk = mayAsk,
+            repairing = { rows },
+            repair = { repaired += "repair after ${store.requests.size} requests" },
+        ) {
+            runs++
+        }
+
+    @Test
+    fun theFilesThatWaitForARepairAreTakenGrantsForAndTheRepairRunsAfterwards() = runBlocking {
+        songs(1)
+        // A file the queue does not list (it left the scope) still waits for its copy to go back.
+        val orphan = Uri.parse("content://media/external/audio/media/77")
+        assertEquals(0, repairingPass(listOf(orphan, song(1).uri)).run())
+        assertEquals(listOf(listOf(song(1).uri, orphan)), store.requests)
+        assertEquals(listOf("repair after 1 requests"), repaired)
+        // The repair starts no run and moves no song: it is not the pass's work to queue anything.
+        assertEquals(0, runs)
+        assertEquals(QueueState.QUEUED, state(1))
+    }
+
+    @Test
+    fun withoutAnyRowToRepairTheRepairDoesNotRun() = runBlocking {
+        songs(1)
+        repairingPass(emptyList()).run()
+        assertEquals(emptyList<String>(), repaired)
+    }
+
+    @Test
+    fun aRepairRowWithoutAGrantAfterTheWaitStillGetsItsRepairAttemptButSendsNothingMore() =
+        runBlocking {
+            val orphan = Uri.parse("content://media/external/audio/media/77")
+            store.grantAfterLooks = null
+            repairingPass(listOf(orphan)).run()
+            // The repair asks the system itself and finds no grant: row and copy stay.
+            assertEquals(listOf(listOf(orphan)), store.requests)
+            assertEquals(listOf("repair after 1 requests"), repaired)
+        }
+
+    @Test
+    fun aPassThatMayNotAskLeavesTheRepairAloneToo() = runBlocking {
+        val orphan = Uri.parse("content://media/external/audio/media/77")
+        repairingPass(listOf(orphan), mayAsk = { false }).run()
+        assertEquals(emptyList<List<Uri>>(), store.requests)
+        assertEquals(emptyList<String>(), repaired)
+    }
+
     @Test
     fun aPassThatMayNotAskSendsNothingAndFreesNothing() = runBlocking {
         // MANAGE_MEDIA was taken away: a request would show the system's own dialog.
