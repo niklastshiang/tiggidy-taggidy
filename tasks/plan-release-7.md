@@ -52,7 +52,14 @@ this fault on that build: the owner's library does not advance there. Whether st
   - A request passes only while the app's uid has a visible window (`BAL_ALLOW_VISIBLE_WINDOW`), and is then silent
     (`MANAGE_MEDIA`), about 150 ms to the write.
   - **Open:** whether one grant for many files outlives the activity (questions 3 to 5, not measured: the owner needed the
-    phone). It needs the phone left alone for about 20 minutes; the code for it is in the spike.
+    phone). It needs the phone left alone for about 20 minutes; the code for it is in the spike. (Answered at 09:29 to 09:54, see the next block.)
+  - **Spike, second half, measured on 2026-12-18 (`spikes/write-grants/RESULTS.md`):**
+    - A batch grant taken while a window of the app is visible is silent (`RESULT_OK`, no tap), for 5, 50 and 300 files.
+    - With it, jobs wrote from the background after Home, after the task was swiped away, after the process was killed, with the screen off and the phone locked, and repeatedly, up to 19 minutes.
+    - A job of the same process can send the request while the activity is visible.
+    - A request without a visible window stays blocked, expedited work included.
+    - Not measured: beyond 19 minutes, a reboot, another program changing the file, real songs.
+    - The owner on 2026-12-18, to the proposal (grants taken silently whenever the app is visible; the app says so and notifies when songs wait for it; no alignment without a grant; a refused song does not end the run): "prima, machen wir so". Spec and ADR are being drafted (SPEC-write-grants.md, ADR 0012).
 - **Ways that need the owner's decision** (ADR 0007 is open again; nothing is built before he decides):
   1. **One write request for many songs from the foreground, started by a tap on a notification "n songs ready"**
      (the fallback that ADR 0007 itself named and dropped after the spike). Up to 2000 URIs per request (*web*,
@@ -213,7 +220,17 @@ this fault on that build: the owner's library does not advance there. Whether st
       (see "Proposed on 2026-12-18" below).
 
 ### Phase 6: what is new (SPEC-whats-new)
-- [ ] app-shell-79: the window, the tick, the settings, the check for a missing entry. Size: M
+- [x] app-shell-79: the window, the tick, the settings, the check for a missing entry. Size: M. Done 2026-12-18 (not seen on the phone yet; release 7's entry is a draft for the owner). Reviewed and committed 2026-12-18.
+      The check for a missing entry fails only once `gradle.properties` says 7 (seen red with `-Ptiggidy.version=7`); CI and the hook build version 6, so it shows on the release commit.
+      **Open questions to the owner (app-shell-79):**
+      (1) The window is an AlertDialog and not the drawing's bottom sheet (`ModalBottomSheet` is experimental): right?
+      (2) A downgrade shows nothing and keeps the highest version: right?
+      (3) "What is new" in the settings shows only the newest entry, not the skipped ones: right?
+      (4) The tick is saved when the window is closed, the switch in the settings at each tap: right?
+      (5) The section is called "News" ("Neuigkeiten") and is the last one, below "About": right?
+      (6) The wording of the third point of release 7's entry ("Songs you took back are now checked for damage and false quality, too."): the catcher and all three points are a draft for you.
+      (7) A restore from a backup or a device transfer brings nothing back (no backup of the preferences), so it counts as a fresh install and shows no window: right?
+      (8) The debug build has the release's application id unless `-Ptiggidy.idSuffix` is given, so it cannot be installed over the release build: should `scripts/run.sh` set a suffix, so the owner's phone can hold both?
 
 ### Checkpoint: release 7
 - [ ] The success criteria of both specs on the Pixel 6; a review of the whole range by a fresh subagent; the checklist.
