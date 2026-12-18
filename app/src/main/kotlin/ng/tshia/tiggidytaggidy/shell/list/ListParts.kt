@@ -177,6 +177,58 @@ internal fun StorageShortNotice() {
     )
 }
 
+/**
+ * The amber card after a pass that could not give the app write access to [songs] songs: what
+ * happened in a sentence and "Try again", which starts one pass (SPEC-write-grants, "Found on the
+ * phone on 2026-12-18", rule 5). It is the card W2 of the status card in a form the list can show
+ * now.
+ */
+@Composable
+internal fun GrantsLeftNotice(songs: Int, onTryAgain: () -> Unit) {
+    val colors = LocalTiggidyColors.current
+    // The button sits under the words, not beside them: at the largest font a button beside them
+    // leaves a column too narrow for one German word (measured, native graphics, font scale 2).
+    Column(
+        Modifier.padding(horizontal = 12.dp, vertical = 3.dp)
+            .fillMaxWidth()
+            .background(colors.noticeContainer, RoundedCornerShape(20.dp))
+            .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Column {
+            Text(
+                pluralStringResource(R.plurals.list_grants_left_title, songs, songs),
+                color = colors.onNoticeContainer,
+                fontSize = 15.sp,
+                lineHeight = 20.sp,
+                fontWeight = FontWeight(650),
+            )
+            Text(
+                stringResource(R.string.list_grants_left_text),
+                color = colors.onNoticeContainer,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+            )
+        }
+        Button(
+            onClick = onTryAgain,
+            Modifier.heightIn(min = 48.dp).align(Alignment.End),
+            colors =
+                ButtonDefaults.buttonColors(
+                    containerColor = colors.onNoticeContainer,
+                    contentColor = colors.noticeContainer,
+                ),
+            contentPadding = PaddingValues(horizontal = 18.dp),
+        ) {
+            Text(
+                stringResource(R.string.list_grants_try_again),
+                fontSize = 14.sp,
+                fontWeight = FontWeight(650),
+            )
+        }
+    }
+}
+
 /** The progress card while the alignment service runs, with Cancel. */
 @Composable
 internal fun ProgressCard(card: ProgressCard, onCancel: () -> Unit) {

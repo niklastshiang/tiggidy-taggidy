@@ -69,6 +69,7 @@ class ListStateBuilderTest {
         toCheck: Int = 0,
         storageShort: Boolean = false,
         genreMoodOpen: Boolean = false,
+        grantsLeft: Int = 0,
     ) =
         ListInput(
             songs,
@@ -81,6 +82,7 @@ class ListStateBuilderTest {
             toCheck,
             storageShort,
             genreMoodOpen = genreMoodOpen,
+            grantsLeft = grantsLeft,
         )
 
     private fun build(songs: List<IndexedSong>, onlyMissing: Boolean = false) =
@@ -417,6 +419,13 @@ class ListStateBuilderTest {
         assertEquals(3, builder.build(input(songs, toCheck = 2)).waitingForAlignment)
         val dropped = SettingsSnapshot(barItems = BarItem.entries - BarItem.SYNCED_LYRICS)
         assertEquals(0, builder.build(input(songs, dropped, toCheck = 2)).waitingForAlignment)
+    }
+
+    @Test
+    fun theStateCarriesTheNumberOfSongsThatCouldNotBeUnlockedForWriting() {
+        val songs = listOf(TestRows.complete(1))
+        assertEquals(0, builder.build(input(songs)).grantsLeft)
+        assertEquals(3, builder.build(input(songs, grantsLeft = 3)).grantsLeft)
     }
 
     @Test

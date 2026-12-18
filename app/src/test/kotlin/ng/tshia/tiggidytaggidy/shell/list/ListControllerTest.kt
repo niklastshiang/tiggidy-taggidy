@@ -64,6 +64,8 @@ class ListControllerTest {
     private var genreMoodOpen = true
     private var accepted = 0
     private var declined = 0
+    private var grantsLeft = 0
+    private var grantTries = 0
 
     private val controller by lazy {
         fold.existingFolded = true
@@ -86,6 +88,7 @@ class ListControllerTest {
                         answers
                     },
                     genreMoodOpen = { genreMoodOpen },
+                    grantsLeft = { grantsLeft },
                 ),
             builder = ListStateBuilder({ _, _ -> Memory.New }),
             fold = fold,
@@ -112,7 +115,25 @@ class ListControllerTest {
                 declined++
                 genreMoodOpen = false
             },
+            startGrantPass = { grantTries++ },
         )
+    }
+
+    @Test
+    fun songsThatCouldNotBeUnlockedComeFromTheSourceAndOnlyTheButtonStartsAPass() {
+        assertEquals(0, controller.state.value!!.grantsLeft)
+        grantsLeft = 4
+        controller.reload()
+        assertEquals(4, controller.state.value!!.grantsLeft)
+        // A pass ended (the signal of a run, the card is built again): nothing starts a pass.
+        runs.tryEmit(Unit)
+        controller.reload()
+        assertEquals(4, controller.state.value!!.grantsLeft)
+        assertEquals(0, grantTries)
+        controller.tryGrantsAgain()
+        assertEquals(1, grantTries)
+        controller.reload()
+        assertEquals(1, grantTries)
     }
 
     @Test

@@ -88,12 +88,13 @@ enum class GrantNoticeOutcome {
 /**
  * Tells the owner once that songs wait for the app to be opened (SPEC-write-grants 7,
  * app-shell-91): the system lets the app write to the songs only while it is open. Only the end of
- * a run of the job or of the alignment service ([runEnded]) may post it, and only when no window of
- * the app is visible, when [count] is more than it was when the owner was told last, and when
- * [GRANT_NOTICE_INTERVAL_MS] have passed since. [refresh] only takes it away (the pass took the
- * grants, the app is open, nothing waits) and lowers the remembered number; it never posts, so the
- * app's own pass cannot raise the notification it then cancels. All of it runs under one lock of
- * the process, because the job and the service can end together.
+ * a run of the job or of the alignment service ([runEnded]) and the app's leaving the front
+ * ([appLeft]) may post it, and only when no window of the app is visible, when [count] is more than
+ * it was when the owner was told last, and when [GRANT_NOTICE_INTERVAL_MS] have passed since.
+ * [refresh] only takes it away (the pass took the grants, the app is open, nothing waits) and
+ * lowers the remembered number; it never posts, so the app's own pass cannot raise the notification
+ * it then cancels. All of it runs under one lock of the process, because the job and the service
+ * can end together.
  */
 class GrantNotice(
     private val memory: GrantNoticeMemory,
@@ -120,6 +121,14 @@ class GrantNotice(
                 else -> announceIfDue(songs)
             }
         }
+
+    /**
+     * The app went to the back (`onStop`): the same as [runEnded], so an owner who opened the app,
+     * where the pass failed or was refused, and left again is told once, under the same limits
+     * (SPEC-write-grants, "Found on the phone on 2026-12-18", rule 5). If the app was started again
+     * before this runs, the app is open and it only cancels.
+     */
+    fun appLeft(): GrantNoticeOutcome = runEnded()
 
     /**
      * The pass took grants, the app opened or closed: the notification goes when it is not true.
@@ -241,6 +250,23 @@ class PlatformGrantNotifier(private val context: Context) : GrantNotifier {
     }
 }
 
+/** The one count of songs that wait for the app, on the real stores. */
+fun waitingForTheApp(
+    context: Context,
+    database: QueueDatabase = QueueDatabase.shared(context.applicationContext),
+): SongsWaitingForTheApp {
+    val app = context.applicationContext
+    val files = MediaStoreFiles(app)
+    return SongsWaitingForTheApp(
+        SongQueue(database),
+        PipelineMemory(database),
+        SafetyRows(database),
+        { files.hasWriteGrant(it) },
+        { settingsStore(app).writeMode },
+        { files.present(it) },
+    )
+}
+
 /** The grant notice on the real stores; [now] and [appOpen] are passed so that a test sets them. */
 fun grantNotice(
     context: Context,
@@ -250,20 +276,11 @@ fun grantNotice(
     appOpen: () -> Boolean = { AppOpen.isOpen },
 ): GrantNotice {
     val app = context.applicationContext
-    val files = MediaStoreFiles(app)
-    val waiting =
-        SongsWaitingForTheApp(
-            SongQueue(database),
-            PipelineMemory(database),
-            SafetyRows(database),
-            { files.hasWriteGrant(it) },
-            { settingsStore(app).writeMode },
-        )
     return GrantNotice(
         PreferencesGrantNoticeMemory(
             app.getSharedPreferences("grant_notice", Context.MODE_PRIVATE),
         ),
-        waiting::count,
+        waitingForTheApp(app, database)::count,
         appOpen,
         notifier,
         now,
@@ -276,6 +293,12 @@ fun grantNotice(
 fun grantNoticeRunEnded(context: Context) =
     guarded("the end of a run (grants)") {
         grantNotice(context).runEnded()
+    }
+
+/** The app went to the back: the one other call that may post. Blocking, off the main thread. */
+fun grantNoticeLeft(context: Context) =
+    guarded("the app left the front (grants)") {
+        grantNotice(context).appLeft()
     }
 
 /** The pass took grants, or the app opened or closed: the notification is made true. Blocking. */

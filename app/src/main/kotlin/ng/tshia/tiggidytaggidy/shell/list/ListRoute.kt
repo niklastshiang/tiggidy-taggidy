@@ -73,6 +73,7 @@ fun ListRoute(
             onDismissTakeBackRun = controller::dismissTakeBackRun,
             onNotNowGenreMood = controller::notNowGenreMood,
             onDownloadGenreMood = controller::acceptGenreMood,
+            onTryGrantsAgain = controller::tryGrantsAgain,
             onFix = { status -> controller.fix(status, launcher::launch) },
             onCancel = controller::cancel,
             onStartSync = controller::startSync,

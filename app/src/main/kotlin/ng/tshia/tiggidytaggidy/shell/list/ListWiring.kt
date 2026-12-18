@@ -29,6 +29,8 @@ import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.index.songIndexer
 import ng.tshia.tiggidytaggidy.shell.index.thumbnailFolder
 import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllProgress
+import ng.tshia.tiggidytaggidy.shell.owner.GrantPassOutcome
+import ng.tshia.tiggidytaggidy.shell.owner.GrantWorks
 import ng.tshia.tiggidytaggidy.shell.owner.acceptAllAtWork
 import ng.tshia.tiggidytaggidy.shell.owner.acceptAllStore
 import ng.tshia.tiggidytaggidy.shell.owner.askAcceptAll
@@ -95,6 +97,7 @@ fun listController(
                     Answers(suggestions.waitingKinds(), Declined(database).all())
                 },
                 genreMoodOpen = genreMood::offerOpen,
+                grantsLeft = GrantPassOutcome::songsLeft,
             ),
         builder =
             ListStateBuilder(
@@ -115,6 +118,8 @@ fun listController(
         acceptGenreMood = { consentToModels(app, ModelGroup.GENRE_MOOD) },
         declineGenreMood = genreMood::decide,
         acceptAll = realAcceptAllDesk(app),
+        // Only the owner's tap starts a pass from the list; it runs on the pass's own scope.
+        startGrantPass = { GrantWorks.of(app).visible() },
     )
 }
 

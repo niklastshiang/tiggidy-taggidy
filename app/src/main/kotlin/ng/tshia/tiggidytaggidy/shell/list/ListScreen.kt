@@ -106,6 +106,7 @@ fun ListScreen(
     onDismissTakeBackRun: () -> Unit = {},
     onNotNowGenreMood: () -> Unit = {},
     onDownloadGenreMood: () -> Unit = {},
+    onTryGrantsAgain: () -> Unit = {},
     lowWithoutCharger: () -> Boolean = { false },
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
@@ -195,6 +196,7 @@ fun ListScreen(
                 listOf(
                         state.genreMoodOffer != null,
                         state.storageShort,
+                        state.grantsLeft > 0,
                         state.lastRunResult != null,
                         state.ownersNote != null,
                         state.showsSuggestionsCard,
@@ -257,6 +259,8 @@ fun ListScreen(
                             key(notice.step) { Notice(notice, state.waitingForAlignment, onFix) }
                         }
                         if (state.storageShort) StorageShortNotice()
+                        if (state.grantsLeft > 0)
+                            GrantsLeftNotice(state.grantsLeft, onTryGrantsAgain)
                         state.lastRunResult?.let { result -> LastRunLine(result) }
                         state.ownersNote?.let { note -> OwnersLine(note) }
                         if (state.showsSuggestionsCard) {

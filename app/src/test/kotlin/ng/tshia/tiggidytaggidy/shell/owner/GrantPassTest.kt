@@ -38,6 +38,12 @@ import org.robolectric.RuntimeEnvironment
  * songs go back into the queue, the one run it asks for, and that a pass of the app's own never
  * moves anything but the waiting songs. Every test returns when what it started has ended.
  */
+/** A media store whose look at the grants fails (a bug, a dead provider). */
+private open class GrantStoreThatFails :
+    ng.tshia.tiggidytaggidy.library.MediaFiles by GrantStore() {
+    override fun hasWriteGrant(uris: List<Uri>): Set<Uri> = throw IllegalStateException("boom")
+}
+
 @RunWith(RobolectricTestRunner::class)
 class GrantPassTest {
     private val primary = "external_primary"
@@ -135,6 +141,93 @@ class GrantPassTest {
         assertEquals(1, pass().run())
         assertEquals(emptyList<List<Uri>>(), store.requests)
         assertEquals(1, runs)
+    }
+
+    @Test
+    fun aGoneSongAmongManyNeverKeepsTheOthersFromTheirGrantAndTheirWaitingState() = runBlocking {
+        // The Pixel 6 on 2026-12-18: 133 rows, one for a file that is gone; one request, no grant.
+        val ids = (1..133).toList()
+        queue.enqueue(primary, ids.map(::song), 9)
+        for (id in 1..20) queue.markWaiting(song(id))
+        store.gone += song(7).uri
+        assertEquals(19, pass().run())
+        assertEquals((ids - 7).map { song(it).uri }.toSet(), store.granted)
+        assertEquals(listOf((ids - 7).map { song(it).uri }), store.requests)
+        // The gone song's row is the index's to remove; the pass leaves it as it is.
+        assertEquals(QueueState.WAITING_FOR_GRANT, state(7))
+    }
+
+    private val reports = mutableListOf<Int?>()
+
+    private fun reporting(
+        left: () -> Int,
+        taker: GrantTaker = GrantTaker(store, { visible }) { waits += it },
+        mayAsk: () -> Boolean = { true },
+    ) =
+        GrantPass(
+            { queue.all().map { it.uri } },
+            taker,
+            queue,
+            mayAsk = mayAsk,
+            stillWaiting = left,
+            report = { reports += it },
+            startRun = { runs++ },
+        )
+
+    @Test
+    fun aPassSaysThatItBeginsAndThenHowManySongsStillWaitForTheApp() = runBlocking {
+        songs(1, 2, 3)
+        for (id in 1..3) queue.markWaiting(song(id))
+        store.only = 1
+        reporting(left = { queue.waitingUris().size }).run()
+        assertEquals(listOf(null, 2), reports)
+    }
+
+    @Test
+    fun aPassThatIsNotAllowedToAskStillSaysWhatWaits() = runBlocking {
+        songs(1, 2)
+        queue.markWaiting(song(1))
+        reporting(left = { queue.waitingUris().size }, mayAsk = { false }).run()
+        assertEquals(listOf(null, 1), reports)
+        assertEquals(emptyList<List<Uri>>(), store.requests)
+    }
+
+    @Test
+    fun aPassThatThrowsStillSaysWhatWaitsAndThenThrows() = runBlocking {
+        songs(1)
+        queue.markWaiting(song(1))
+        val failing = GrantTaker(object : GrantStoreThatFails() {}, { visible }) {}
+        val thrown = runCatching {
+            reporting(left = { 1 }, taker = failing).run()
+        }
+            .exceptionOrNull()
+        assertTrue(thrown is IllegalStateException)
+        assertEquals(listOf(null, 1), reports)
+    }
+
+    @Test
+    fun aPassThatIsCancelledSaysNothingMoreSoTheListShowsNoCard() = runBlocking {
+        songs(1, 2)
+        queue.markWaiting(song(1))
+        store.grantAfterLooks = null
+        val waiting = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val stopping =
+            GrantTaker(store, { visible }) {
+                waiting.complete(Unit)
+                release.await()
+            }
+        val job = launch { reporting(left = { 1 }, taker = stopping).run() }
+        withTimeout(10_000) { waiting.await() }
+        job.cancel()
+        job.join()
+        assertEquals(listOf<Int?>(null), reports)
+    }
+
+    @Test
+    fun aPassWithoutSongsSaysWhatWaitsToo() = runBlocking {
+        reporting(left = { 0 }).run()
+        assertEquals(listOf<Int?>(null, 0), reports)
     }
 
     private val repaired = mutableListOf<String>()

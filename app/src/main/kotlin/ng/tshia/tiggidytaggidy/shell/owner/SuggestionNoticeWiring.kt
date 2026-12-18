@@ -50,6 +50,21 @@ object NoticeWork {
         executor.execute { noticeSeen(app) }
     }
 
+    /**
+     * The activity stopped. A stop for a change of configuration (a turn of the screen) is no
+     * leaving: the activity starts again at once, so nobody is told then, and the day's one notice
+     * is not spent on it.
+     */
+    fun stopped(context: Context, changingConfigurations: Boolean) {
+        if (changingConfigurations) seen(context) else left(context)
+    }
+
+    /** The app went to the back: [noticeLeft], later. */
+    fun left(context: Context) {
+        val app = context.applicationContext
+        executor.execute { noticeLeft(app) }
+    }
+
     /** Returns when everything handed over so far is done. */
     fun idle() {
         executor.submit {}.get()
@@ -106,6 +121,15 @@ fun noticeRunEnded(context: Context) {
 fun noticeSeen(context: Context) {
     guarded("the app opened or closed") { suggestionNotice(context).seen() }
     grantNoticeRefresh(context)
+}
+
+/**
+ * The app went to the back: what waits counts as seen, and songs that still wait for the app are
+ * told once (SPEC-write-grants, "Found on the phone on 2026-12-18", rule 5). Blocking.
+ */
+fun noticeLeft(context: Context) {
+    guarded("the app went to the back") { suggestionNotice(context).seen() }
+    grantNoticeLeft(context)
 }
 
 /**

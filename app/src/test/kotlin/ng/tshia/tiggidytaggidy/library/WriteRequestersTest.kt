@@ -130,12 +130,27 @@ class WriteRequestersTest {
         // "Triggers" (CLAUDE.md): the loop's own write and the pass must not start one another.
         // The pass starts only where the app is visible (the activity, the first scan) and asks for
         // one charging run; the loop and the service only check grants.
+        // The list's "Try again" (SPEC-write-grants, "Found on the phone on 2026-12-18", rule 5) is
+        // the owner's tap: ListWiring hands it the pass, ListController calls it in one place.
         assertEquals(
-            setOf("MainActivity.kt", "shell/owner/GrantPass.kt", "shell/setup/SetupWiring.kt"),
+            setOf(
+                "MainActivity.kt",
+                "shell/list/ListController.kt",
+                "shell/list/ListWiring.kt",
+                "shell/owner/GrantPass.kt",
+                "shell/setup/SetupWiring.kt",
+            ),
             filesWith("GrantPass|GrantWork|grantPass"),
         )
         val pass = code(source.resolve("shell/owner/GrantPass.kt"))
         assertFalse(Regex("AlignmentService|AlignmentLoop|alignmentStep").containsMatchIn(pass))
+        // The card's button is the only way the list starts a pass: the one call is the function
+        // the button calls, never a build of the state.
+        val controller = code(source.resolve("shell/list/ListController.kt"))
+        assertEquals(2, Regex("startGrantPass").findAll(controller).count())
+        assertTrue(
+            Regex("fun tryGrantsAgain\\(\\) = startGrantPass\\(\\)").containsMatchIn(controller),
+        )
     }
 
     @Test

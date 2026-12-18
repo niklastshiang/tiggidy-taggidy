@@ -173,6 +173,12 @@
     <string name="list_genre_mood_title">Genre und Stimmung</string>
     <string name="list_genre_mood_text">Um Genre und Stimmung auf dem Telefon zu hören, lädt die App einmal drei Modelle: %1$s, nur ohne Datenlimit.</string>
     <string name="list_not_now">Nicht jetzt</string>
+    <plurals name="list_grants_left_title">
+        <item quantity="one">%1$d Song konnte nicht zum Schreiben freigegeben werden</item>
+        <item quantity="other">%1$d Songs konnten nicht zum Schreiben freigegeben werden</item>
+    </plurals>
+    <string name="list_grants_left_text">Android hat der App keinen Schreibzugriff gegeben. Öffne die App noch einmal oder versuche es jetzt.</string>
+    <string name="list_grants_try_again">Nochmal versuchen</string>
 
     <!-- Groups and rows of the list -->
     <string name="group_this_week">Diese Woche</string>

@@ -56,6 +56,10 @@ class ListSources(
     val answers: () -> Answers = { Answers.NONE },
     /** Whether the genre-and-mood models are not on the phone and nothing was decided. */
     val genreMoodOpen: () -> Boolean = { false },
+    /**
+     * How many songs a pass could not unlock for writing, while the list shows it; 0 by default.
+     */
+    val grantsLeft: () -> Int = { 0 },
 )
 
 /**
@@ -93,7 +97,15 @@ class ListController(
     private val declineGenreMood: () -> Unit = {},
     /** "Accept all": the question, the start, Cancel, the run's state. */
     private val acceptAll: AcceptAllDesk = AcceptAllDesk.NONE,
+    /** "Try again" on the card of songs that could not be unlocked: starts one pass. */
+    private val startGrantPass: () -> Unit = {},
 ) {
+    /**
+     * The owner's tap on "Try again": one pass of the grants. Nothing else on the list starts one:
+     * a build of the state, also after a pass has ended, only reads what it left.
+     */
+    fun tryGrantsAgain() = startGrantPass()
+
     private val lastRun = MutableStateFlow<LastRunResult?>(null)
 
     /** The plan the owner is asked about; the very one that is started when he confirms. */
@@ -447,6 +459,7 @@ class ListController(
                     answers = sources.answers(),
                     onlySuggestions = onlySuggestions.value,
                     genreMoodOpen = sources.genreMoodOpen(),
+                    grantsLeft = sources.grantsLeft(),
                 ),
             )
         // The last suggestion went: the filter is closed, and stays closed.

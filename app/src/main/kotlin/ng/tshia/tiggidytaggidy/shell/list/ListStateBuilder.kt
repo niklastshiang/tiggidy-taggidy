@@ -60,6 +60,8 @@ data class ListInput(
     val onlySuggestions: Boolean = false,
     /** The genre-and-mood models are not on the phone and nothing was decided about them. */
     val genreMoodOpen: Boolean = false,
+    /** How many songs a pass could not unlock for writing (SPEC-write-grants). */
+    val grantsLeft: Int = 0,
 )
 
 /**
@@ -192,6 +194,7 @@ class ListStateBuilder(
             lastRunSongs = input.lastRunSongs,
             lastRunId = input.lastRunId,
             lastRunResult = input.lastRunResult,
+            grantsLeft = input.grantsLeft,
             genreMoodOffer =
                 Manifest.GENRE_MOOD.totalSize.takeIf {
                     input.genreMoodOpen && (BarItem.SUBGENRE in items || BarItem.MOOD in items)

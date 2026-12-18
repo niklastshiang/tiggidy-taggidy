@@ -78,7 +78,9 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         GrantWorks.of(this).stopped()
         AppOpen.stopped()
-        NoticeWork.seen(this)
+        // Songs that still wait for the app are told to the owner now (SPEC-write-grants 7).
+        // A turn of the screen stops the activity for a moment: nobody has left then.
+        NoticeWork.stopped(this, isChangingConfigurations)
         super.onStop()
     }
 

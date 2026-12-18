@@ -135,6 +135,8 @@ data class ListState(
      * rule 10 of SPEC-genre-mood); null: nothing is offered.
      */
     val genreMoodOffer: Long? = null,
+    /** How many songs a pass could not unlock for writing; 0: no card (SPEC-write-grants). */
+    val grantsLeft: Int = 0,
 ) {
     /** The order the list is in. */
     val order: ListOrder

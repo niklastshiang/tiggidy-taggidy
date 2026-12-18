@@ -23,6 +23,7 @@ import ng.tshia.tiggidytaggidy.library.GrantTaker
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.appGrantTaker
@@ -54,10 +55,49 @@ class GrantPass(
     private val repair: suspend () -> Unit = {},
     /** Called when a pass ends: the notification of waiting songs is made true (it only goes). */
     private val done: () -> Unit = {},
+    /** How many songs still wait for the app, asked when a pass has ended. */
+    private val stillWaiting: () -> Int = { 0 },
+    /**
+     * What the pass says about itself: null when it begins, the songs that still wait at its end.
+     */
+    private val report: (Int?) -> Unit = {},
     private val startRun: () -> Unit,
 ) {
-    /** Runs one pass; says how many waiting songs went back into the queue. */
+    /**
+     * Runs one pass; says how many waiting songs went back into the queue. It says that it begins
+     * ([report] with null) and, when it ends, how many songs still wait for the app (also when it
+     * ends in an error, or without asking); a pass that is cancelled says nothing more, so nothing
+     * is shown for it.
+     */
     suspend fun run(): Int = lock.withLock {
+        report(null)
+        val back =
+            try {
+                pass()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                reportEnd()
+                throw e
+            }
+        reportEnd()
+        back
+    }
+
+    private fun reportEnd() {
+        val left =
+            try {
+                stillWaiting()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "the songs that still wait for the app could not be counted: $e")
+                0
+            }
+        report(left)
+    }
+
+    private suspend fun pass(): Int {
         // Without the permission to manage media a request would show the system's own dialog.
         if (!mayAsk()) return 0
         val repairs = repairing()
@@ -80,7 +120,7 @@ class GrantPass(
         val back = queue.returnWaiting(queue.waitingUris().filter { it in granted })
         if (back > 0) startRun()
         done()
-        back
+        return back
     }
 
     private companion object {
@@ -155,12 +195,34 @@ fun grantPass(context: Context): GrantPass {
         taker = appGrantTaker(MediaStoreFiles(app)),
         queue = queue,
         mayAsk = { MediaStore.canManageMedia(app) },
+        stillWaiting = { waitingForTheApp(app).count() },
+        report = {
+            GrantPassOutcome.set(it)
+            RunSignal.emit()
+        },
         // The one run that waits for a charger and the network (KEEP: one waiting is left alone).
         startRun = { LibraryScheduler(WorkManager.getInstance(app)).enqueueWhenCharging() },
         repairing = { SafetyRows(QueueDatabase.shared(app)).writing().map { it.uri } },
         repair = { restoreInterruptedWrites(app) },
         done = { grantNoticeRefresh(app) },
     )
+}
+
+/**
+ * What the last pass of this process left, for the card on the list (SPEC-write-grants, "Found on
+ * the phone on 2026-12-18", rule 5): null while a pass goes on or when none has ended, else the
+ * number of songs that still wait for the app.
+ */
+object GrantPassOutcome {
+    @Volatile private var left: Int? = null
+
+    /** A pass began (null) or ended with [songs] still waiting. */
+    fun set(songs: Int?) {
+        left = songs
+    }
+
+    /** The songs a pass that has ended could not unlock; 0 while one goes on or none has ended. */
+    fun songsLeft(): Int = left ?: 0
 }
 
 /** The one [GrantWork] of the process, on the real pass. */

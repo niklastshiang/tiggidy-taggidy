@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.net.Uri
 import ng.tshia.tiggidytaggidy.SharedDatabaseRule
+import ng.tshia.tiggidytaggidy.library.FakeFileProvider
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
@@ -13,6 +14,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -31,8 +33,13 @@ class GrantNoticeWiringTest {
     private val manager =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
+    /** The media store, which holds the one song's row (the count asks it, SPEC-write-grants). */
+    private lateinit var media: FakeFileProvider
+
     @Before
     fun aSongWaitsForTheGrantAndTheAppIsInTheBackground() {
+        media = Robolectric.setupContentProvider(FakeFileProvider::class.java, "media")
+        media.idRows = listOf(1L)
         shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         val song =
             Song(
@@ -58,6 +65,13 @@ class GrantNoticeWiringTest {
     }
 
     @Test
+    fun aSongThatIsGoneFromTheMediaStoreIsNeverAnnounced() {
+        media.idRows = emptyList()
+        grantNoticeRunEnded(context)
+        assertEquals(0, posted())
+    }
+
+    @Test
     fun theEndOfARunPostsOnceAndAFurtherEndWithinTheDayPostsNothingNew() {
         grantNoticeRunEnded(context)
         assertEquals(1, posted())
@@ -75,6 +89,45 @@ class GrantNoticeWiringTest {
                 SongQueue(QueueDatabase.shared(context)).waitingUris(),
             )
         grantNoticeRefresh(context)
+        assertEquals(0, posted())
+    }
+
+    @Test
+    fun leavingTheAppWhileSongsStillWaitPostsOnceAndAFurtherLeavingWithinTheDayPostsNothingNew() {
+        NoticeWork.left(context)
+        NoticeWork.idle()
+        assertEquals(1, posted())
+        manager.cancel(8)
+        NoticeWork.left(context)
+        NoticeWork.idle()
+        assertEquals(0, posted())
+    }
+
+    @Test
+    fun leavingTheAppAndComingBackBeforeTheCallRunsPostsNothing() {
+        AppOpen.started()
+        try {
+            NoticeWork.left(context)
+            NoticeWork.idle()
+            assertEquals(0, posted())
+        } finally {
+            AppOpen.stopped()
+        }
+    }
+
+    @Test
+    fun leavingTheAppWithNoSongWaitingAnymorePostsNothing() {
+        val queue = SongQueue(QueueDatabase.shared(context))
+        queue.returnWaiting(queue.waitingUris())
+        NoticeWork.left(context)
+        NoticeWork.idle()
+        assertEquals(0, posted())
+    }
+
+    @Test
+    fun theAppOpeningStillNeverPosts() {
+        NoticeWork.seen(context)
+        NoticeWork.idle()
         assertEquals(0, posted())
     }
 }
