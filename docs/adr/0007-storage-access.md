@@ -167,5 +167,15 @@ Android behaves the same has not been measured anywhere. Marked as in the review
   attached, not read yet); whether an Android release note says why (none found); whether a request made
   while the app is visible keeps its grant for a whole batch after the activity is left.
 
+- **Read on the Pixel 6 on 2026-12-18 (*seen on the phone*, adb, read-only, 12:33 phone time):** GrapheneOS build 2026113001 (build date
+  2026-11-30), running since 2026-12-15; the app (versionName 6, the build installed on 2026-12-17) holds `MANAGE_MEDIA`. Its logcat holds five
+  `START ... create_write_request ... PermissionActivity ... from uid 10113 (com.android.providers.media.module) (realCallingUid=10324)
+  (BAL_ALLOW_ALLOWLISTED_COMPONENT) result code=0` lines of 2026-12-17 11:20 to 11:22, and no blocked start of the media provider. So on 2026113001
+  the media provider's start was allowed as an allowlisted component, while on 2026121001 and 2026121601 (Pixel 9) the log says
+  `balAllowedByPiCreator BSP.NONE` and the start is blocked. *Inference:* the change lies in the system between those builds, not in the app and not in
+  its sending mode (the spike already showed that the mode does not matter). This answers the "not known" about the Pixel 6's build above. Not read:
+  whether the Pixel 6 meets the block when it takes the update (expected, not seen); the owner was asked on 2026-12-18 not to update it yet, so that the fix
+  can be installed there first and the update then shows whether it holds (before and after on one phone).
+
 The decision is open again and waits for the owner. The options and a recommendation are in
 `tasks/plan-release-7.md`, "Found on 2026-12-18". Nothing in the decision is changed until he decides.

@@ -75,8 +75,12 @@ this fault on that build: the owner's library does not advance there. Whether st
   3. **`MANAGE_EXTERNAL_STORAGE`**, option A of ADR 0007, which the owner turned down on Day 1: direct file access, no
      request, no start.
 - **Wanted whatever the decision** (no task numbers yet):
-  - [ ] Read on the Pixel 6 which build it runs, which mode its media provider logs (`Background activity launch blocked`,
-        `callerStartMode`), and whether a background write still works there.
+  - [x] Read on the Pixel 6 which build it runs, which mode its media provider logs (`Background activity launch blocked`,
+        `callerStartMode`), and whether a background write still works there. *Seen on the phone*, 2026-12-18 12:33 phone time, adb, read-only: GrapheneOS build
+        2026113001 (build date 2026-11-30), running since 2026-12-15; the app (versionName 6, installed 2026-12-17) holds `MANAGE_MEDIA`; the logcat holds five
+        `create_write_request ... PermissionActivity ... from uid 10113 (com.android.providers.media.module) (realCallingUid=10324)
+        (BAL_ALLOW_ALLOWLISTED_COMPONENT) result code=0` lines of 2026-12-17 11:20 to 11:22 and no blocked start. So the start was allowed there; on 2026121001 and
+        2026121601 (Pixel 9) it is blocked (`balAllowedByPiCreator BSP.NONE`): the change lies in the system between those builds (ADR 0007, "Found on 2026-12-18").
   - [ ] Say plainly, in the list and in a notification, that the system blocks writing in the background while the
         permission is there (not the text for a missing permission): app-shell-91 and 92 of SPEC-write-grants.
   - [ ] Do not align a song whose write would be refused: a probe before the alignment (pipeline-32, SPEC-write-grants; the job already asks before it looks a song up: pipeline-31).
@@ -247,6 +251,9 @@ slice (library-37, pipeline-31, app-shell-90) is releasable by itself, but says 
 - [ ] app-shell-92 (S): the status card's two write-access states (W1, W2). **Depends on the status display of "Proposed on 2026-12-18" below, which still waits for the owner (SPEC-status is a draft, so is SPEC-setup-bar); no card exists to put them on.** After app-shell-90, SPEC-status tasks
 - [ ] app-shell-93 (S): German strings, native-graphics tests. After app-shell-91, 92 and the owner's texts
 - [ ] spike-write-grants-2 (S): the phone steps below, plus `hasWriteGrant` on the real phone and the charging run starting within a minute after a pass
+- **Plan for the phones (2026-12-18):** the Pixel 6 stays on GrapheneOS 2026113001 (the owner was asked not to update it yet). (a) Install the fix there first, on the build where
+  the start is still allowed, and see it work (grants taken while visible, a run with the app closed). (b) Then update the Pixel 6: the update shows whether the fix holds where
+  the block now applies (before and after on one phone). (c) Then overnight and restart steps there (steps 1 and 2 below), as on the Pixel 9.
 - Phone steps (SPEC-write-grants, in this order; none done):
   - [ ] 1. Overnight: take the grants, leave the phone idle on the charger, write the next morning (fixes how long a grant lasts)
   - [ ] 2. Restart: take the grants, restart the phone, write without opening the app (the design copes either way: songs wait, the next opening takes the grants again)

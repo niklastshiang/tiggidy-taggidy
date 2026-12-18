@@ -13,6 +13,8 @@ and wrote that the background case was unproven. The first spike (2026-11-28, Gr
 shows the cause: from the background the system blocks the request's activity (`Background activity launch blocked`, `BAL_BLOCK result code=102`), the app waits ten seconds per song
 and ends the run (ADR 0007, "Found on 2026-12-18").
 
+Seen on the Pixel 6 on 2026-12-18 (adb, read-only): on GrapheneOS 2026113001 the media provider's start was still allowed as an allowlisted component (`BAL_ALLOW_ALLOWLISTED_COMPONENT`, five starts on 2026-12-17); the block comes with a later build (ADR 0007, "Found on 2026-12-18"), so the Pixel 6 will meet it when it is updated.
+
 Correction of fact (2026-12-18): the Pixel 9 took an update that morning and restarted at 08:34 phone time (boot reason `reboot,ota`, read on the phone at 10:13). The block was first seen at 08:10 on GrapheneOS 2026121001; the visible write at 08:40 and every measurement of `spikes/write-grants` ran on 2026121601. So the block holds on both builds, and the way out is measured on the newer one.
 
 The second spike (`spikes/write-grants/RESULTS.md`, 2026-12-18, same phone, files of its own, 3 or more runs each) measured:
