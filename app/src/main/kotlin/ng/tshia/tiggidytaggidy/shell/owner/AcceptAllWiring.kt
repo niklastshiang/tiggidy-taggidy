@@ -18,6 +18,7 @@ import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.WorkBudget
 import ng.tshia.tiggidytaggidy.library.allocatableBytes
 import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
+import ng.tshia.tiggidytaggidy.library.takeGrantsAtTheTap
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.readLowWithoutCharger
 import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
@@ -54,6 +55,7 @@ fun startAcceptAll(context: Context, plan: AcceptAllPlan): Started {
             UndoSteps(QueueDatabase.shared(app)),
             { AcceptAllScheduler(WorkManager.getInstance(app)).enqueue() },
             workQueued = { acceptAllWorkQueued(app) },
+            takeGrants = { uris -> takeGrantsAtTheTap(app, uris) },
         )
         .start(plan)
 }

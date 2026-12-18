@@ -647,6 +647,14 @@ class AcceptAllStarter(
     private val now: () -> Long = System::currentTimeMillis,
     /** Whether the work of an unfinished run is queued or running (WorkManager says). */
     private val workQueued: () -> Boolean = { true },
+    /**
+     * Takes the write grants of the plan's songs through `GrantTaker` (SPEC-write-grants 4): the
+     * tap is a visible moment and the run goes on after the app is left, when the system blocks a
+     * request. Called before the run is begun and its work is enqueued. A song that has no grant
+     * after it is not dropped: the run ends it as refused ("Android did not allow the change; its
+     * suggestions wait"), its suggestions untouched.
+     */
+    private val takeGrants: (List<Uri>) -> Unit = {},
 ) {
     /** Starts the run of [plan], unless one is at work or the plan names no song. */
     fun start(plan: AcceptAllPlan): Started =
@@ -667,6 +675,7 @@ class AcceptAllStarter(
                     store.endAnyway(AcceptAllEnd.UNREADABLE)
                 }
                 if (plan.songs.isEmpty()) return Started.NothingToWrite
+                grantsTaken(plan)
                 val run = steps.reserveRun()
                 if (!store.begin(plan, run, now())) return Started.AlreadyRunning
                 asked()
@@ -676,6 +685,17 @@ class AcceptAllStarter(
                 Started.Failed
             }
         }
+
+    private fun grantsTaken(plan: AcceptAllPlan) {
+        try {
+            takeGrants(plan.songs.map { it.uri })
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The songs without a grant end as refused; the run is still the owner's.
+            Log.w("TiggidyAcceptAll", "the grants could not be taken: $e", e)
+        }
+    }
 
     private fun asked() {
         try {

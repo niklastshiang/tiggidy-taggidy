@@ -1720,6 +1720,51 @@ class AcceptAllTest {
     }
 
     @Test
+    fun theStarterTakesTheGrantsOfAllSongsOfThePlanAtTheTapBeforeTheWorkIsEnqueued() {
+        val f = Fleet(3)
+        val events = mutableListOf<String>()
+        val starter =
+            AcceptAllStarter(
+                f.store(),
+                f.steps(),
+                { events += "enqueue" },
+                takeGrants = {
+                    events +=
+                        "take:${it.size}:${it.toSet() == f.plan().songs.map { s -> s.uri }.toSet()}"
+                },
+            )
+        assertTrue(starter.start(f.plan()) is Started.Run)
+        assertEquals(listOf("take:3:true", "enqueue"), events)
+        // A second tap while the run is at work takes nothing and enqueues nothing new.
+        events.clear()
+        assertEquals(Started.AlreadyRunning, starter.start(f.plan()))
+        assertEquals(emptyList<String>(), events.filter { it.startsWith("take") })
+    }
+
+    @Test
+    fun aTakerThatThrowsDoesNotStopTheRunItsSongsAreRefusedAndTheirSuggestionsWait() {
+        val f = Fleet(2)
+        val starter =
+            AcceptAllStarter(
+                f.store(),
+                f.steps(),
+                { f.enqueued.incrementAndGet() },
+                takeGrants = { error("the system said no") },
+            )
+        assertTrue(starter.start(f.plan()) is Started.Run)
+        assertEquals(1, f.enqueued.get())
+    }
+
+    @Test
+    fun theStarterTakesNothingWhenThePlanHasNoSong() {
+        val f = Fleet(2)
+        var taken = 0
+        val starter = AcceptAllStarter(f.store(), f.steps(), {}, takeGrants = { taken++ })
+        assertEquals(Started.NothingToWrite, starter.start(AcceptAllPlan(emptyList(), 0)))
+        assertEquals(0, taken)
+    }
+
+    @Test
     fun theStarterLeavesAnUnreadableRunToItsWorkWhenThatIsQueued() {
         val f = Fleet(3)
         f.begin()

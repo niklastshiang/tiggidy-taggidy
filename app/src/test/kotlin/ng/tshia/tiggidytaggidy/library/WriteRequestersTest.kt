@@ -107,6 +107,16 @@ class WriteRequestersTest {
     }
 
     @Test
+    fun theTapsTakerOfAcceptAllIsCalledOnlyByTheStartersWiringAndNeverByBackgroundCode() {
+        // takeGrantsAtTheTap builds a taker for a caller that is not a window: only the tap's
+        // wiring may name it (the taker itself sends nothing when no window is visible).
+        assertEquals(
+            setOf("library/GrantTaker.kt", "shell/owner/AcceptAllWiring.kt"),
+            filesWith("takeGrantsAtTheTap"),
+        )
+    }
+
+    @Test
     fun theOwnersUndoSendsItsRequestOnlyThroughTheTakerAndTheRepairAsksOnly() {
         val undo = code(source.resolve("library/UndoTaker.kt"))
         assertFalse(Regex("\\.requestWriteAccess\\(").containsMatchIn(undo))
