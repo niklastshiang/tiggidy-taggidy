@@ -169,6 +169,48 @@ class GrantPassTest {
     }
 
     @Test
+    fun theRepairRunsBeforeTheWaitingSongsGoBackAndTheRunIsAskedFor() = runBlocking {
+        // A song whose copy waits for its repair must not be worked on by a run that the same
+        // pass has just asked for: the file is put back first (SPEC-write-grants, second slice).
+        songs(1)
+        queue.markWaiting(song(1))
+        val orphan = Uri.parse("content://media/external/audio/media/77")
+        val events = mutableListOf<String>()
+        val pass =
+            GrantPass(
+                { queue.all().map { it.uri } },
+                GrantTaker(store, { visible }) { waits += it },
+                queue,
+                repairing = { listOf(orphan) },
+                repair = { events += "repair, song 1 is ${state(1)}" },
+            ) {
+                events += "run"
+            }
+        assertEquals(1, pass.run())
+        assertEquals(listOf("repair, song 1 is WAITING_FOR_GRANT", "run"), events)
+    }
+
+    @Test
+    fun aRepairThatThrowsDoesNotKeepTheWaitingSongsFromGoingBack() = runBlocking {
+        songs(1)
+        queue.markWaiting(song(1))
+        val orphan = Uri.parse("content://media/external/audio/media/77")
+        val pass =
+            GrantPass(
+                { queue.all().map { it.uri } },
+                GrantTaker(store, { visible }) { waits += it },
+                queue,
+                repairing = { listOf(orphan) },
+                repair = { throw java.io.IOException("the copy cannot be read") },
+            ) {
+                runs++
+            }
+        assertEquals(1, pass.run())
+        assertEquals(QueueState.QUEUED, state(1))
+        assertEquals(1, runs)
+    }
+
+    @Test
     fun withoutAnyRowToRepairTheRepairDoesNotRun() = runBlocking {
         songs(1)
         repairingPass(emptyList()).run()

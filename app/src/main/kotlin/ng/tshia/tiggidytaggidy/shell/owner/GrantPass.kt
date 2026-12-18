@@ -62,15 +62,26 @@ class GrantPass(
         val all = (songs() + repairs).distinct()
         if (all.isEmpty()) return 0
         val granted = taker.take(all)
+        // A copy that waited for its grant goes back now, before any song returns to the queue
+        // and before a run is asked for: no run may read or write a file that is half written.
+        // Ended as a unit, also when the app leaves the front meanwhile (the next start settles
+        // whatever is left); what goes wrong in it is logged and never keeps the songs back.
+        if (repairs.isNotEmpty()) {
+            try {
+                withContext(NonCancellable) { repair() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "the repair of the unfinished writes failed: $e", e)
+            }
+        }
         val back = queue.returnWaiting(queue.waitingUris().filter { it in granted })
         if (back > 0) startRun()
-        // A copy that waited for its grant goes back now; ended as a unit, also when the app
-        // leaves the front meanwhile (the next start settles whatever is left).
-        if (repairs.isNotEmpty()) withContext(NonCancellable) { repair() }
         back
     }
 
     private companion object {
+        const val TAG = "TiggidyShell"
         val lock = Mutex()
     }
 }
