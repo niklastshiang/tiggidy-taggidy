@@ -230,4 +230,32 @@ class MediaStoreSourceTest {
         provider.answersWithoutCursor = true
         assertThrows(IllegalStateException::class.java) { source.rowsModifiedAbove("v2", 12L) }
     }
+
+    @Test
+    fun presentAnswersWithTheRowsTheMediaStoreHoldsAndSaysCannotTellWithoutACursor() {
+        val kept =
+            MediaStore.Audio.Media.getContentUri("external_primary")
+                .buildUpon()
+                .appendPath("2")
+                .build()
+        val gone =
+            MediaStore.Audio.Media.getContentUri("external_primary")
+                .buildUpon()
+                .appendPath("3")
+                .build()
+        provider.cursorRows = listOf(arrayOf<Any?>(2L), arrayOf<Any?>(99L))
+        assertEquals(setOf(kept), source.present(listOf(kept, gone)))
+        // A song in the bin counts as there: its row comes back when it is restored.
+        assertEquals(
+            MediaStore.MATCH_INCLUDE,
+            provider.queryArgs!!.getInt(MediaStore.QUERY_ARG_MATCH_TRASHED),
+        )
+        // Pending rows count as there.
+        assertEquals(
+            MediaStore.MATCH_INCLUDE,
+            provider.queryArgs!!.getInt(MediaStore.QUERY_ARG_MATCH_PENDING),
+        )
+        provider.answersWithoutCursor = true
+        assertEquals(null, source.present(listOf(kept)))
+    }
 }

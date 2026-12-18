@@ -6,6 +6,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
+import android.util.Log
 
 /** One audio row of the media index, before the scope rules are applied. */
 data class MediaRow(
@@ -33,6 +34,12 @@ interface MediaSource {
 
     /** Whether the media index still has a row for [uri]; a pending row counts. */
     fun exists(uri: Uri): Boolean
+
+    /**
+     * The URIs among [uris] whose row the media store still holds (a pending row counts); null when
+     * it cannot tell (no cursor, an error): then nothing may be taken for gone.
+     */
+    fun present(uris: List<Uri>): Set<Uri>? = null
 }
 
 /**
@@ -55,7 +62,8 @@ class MediaIndex(private val source: MediaSource, private val queue: SongQueue) 
     fun refresh(): IndexChanges {
         val seen = mutableListOf<Song>()
         val gone = mutableListOf<Uri>()
-        for (volume in source.volumes()) {
+        val volumes = source.volumes()
+        for (volume in volumes) {
             val generation = source.generation(volume)
             val stored = queue.storedGeneration(volume)
             val all = source.rowsModifiedAbove(volume, stored)
@@ -73,9 +81,53 @@ class MediaIndex(private val source: MediaSource, private val queue: SongQueue) 
             queue.enqueue(volume, songs, generation, stamps)
             seen += songs
         }
+        gone += dropGone(volumes)
         return IndexChanges(seen, gone)
     }
+
+    /**
+     * Takes every queue row of a mounted volume whose row the media store no longer holds out of
+     * the queue, in any state: a deleted file returns no row at all, so nothing above finds it, and
+     * only a queued song next in line was ever dropped for it (SPEC-write-grants, "Found on the
+     * phone on 2026-12-18", rule 3). Nothing is removed when the media store cannot tell (no
+     * cursor, an error), and a row of a volume that is not mounted stays. Returns the songs that
+     * left. A trashed song counts as there (its row comes back when it is restored), and so many
+     * rows all missing at once ([IMPLAUSIBLE_ALL_GONE]) count as "cannot tell".
+     */
+    private fun dropGone(volumes: Set<String>): List<Uri> {
+        val rows = queue.all().filter { it.uri.pathSegments.firstOrNull() in volumes }
+        if (rows.isEmpty()) return emptyList()
+        val held =
+            try {
+                source.present(rows.map { it.uri })
+            } catch (e: RuntimeException) {
+                Log.w("TiggidyLibrary", "gone songs not looked for: ${e.javaClass.simpleName}")
+                null
+            } ?: return emptyList()
+        // Zero of many is the shape of a media store that shows the app nothing (a permission
+        // taken away, a scope, a scan after an update), not of a library that was emptied: it
+        // counts as "cannot tell" and the rows stay until some of them are seen again.
+        if (rows.size >= IMPLAUSIBLE_ALL_GONE && rows.none { it.uri in held }) {
+            Log.w(
+                "TiggidyLibrary",
+                "the media store holds none of ${rows.size} queued songs: taken for cannot tell",
+            )
+            return emptyList()
+        }
+        val missing = rows.filter { it.uri !in held }
+        missing.forEach(queue::remove)
+        if (missing.isNotEmpty()) {
+            Log.i(
+                "TiggidyLibrary",
+                "${missing.size} songs are gone from the media store, out of the queue",
+            )
+        }
+        return missing.map { it.uri }
+    }
 }
+
+/** So many queued songs, all missing at once, are not believed (see [MediaIndex.dropGone]). */
+internal const val IMPLAUSIBLE_ALL_GONE = 5
 
 private fun MediaRow.toSong() =
     Song(uri, relativePath, displayName, mimeType, durationMs, generationAdded)
@@ -127,6 +179,9 @@ class MediaStoreSource(private val context: Context) : MediaSource {
             }
         }
     }
+
+    override fun present(uris: List<Uri>): Set<Uri>? =
+        presentUris(context.contentResolver, uris, includeTrashed = true)
 
     override fun exists(uri: Uri): Boolean {
         val args = Bundle()

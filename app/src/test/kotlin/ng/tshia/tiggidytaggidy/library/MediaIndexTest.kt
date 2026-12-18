@@ -18,6 +18,17 @@ private class FakeSource : MediaSource {
     val queriedAbove = mutableListOf<Long?>()
     var onQuery: () -> Unit = {}
 
+    /** The URIs the media store still holds; null: it cannot tell. */
+    var held: Set<Uri>? = null
+    var presentThrows: RuntimeException? = null
+    val presentAsked = mutableListOf<List<Uri>>()
+
+    override fun present(uris: List<Uri>): Set<Uri>? {
+        presentAsked += uris
+        presentThrows?.let { throw it }
+        return held?.let { h -> uris.filter { it in h }.toSet() }
+    }
+
     override fun volumes(): Set<String> = generations.keys
 
     override fun generation(volume: String): Long = generations.getValue(volume)
@@ -242,6 +253,101 @@ class MediaIndexTest {
         val changes = index.refresh()
         assertTrue(changes.songs.single().uri == uri(1))
         assertEquals(Origin.NEW, queue.origin(song(1, 3)))
+    }
+
+    private fun mine(id: Int, volume: String = primary) =
+        Uri.parse("content://media/$volume/audio/media/$id")
+
+    private fun mineSong(id: Int, volume: String = primary) =
+        Song(mine(id, volume), "Music/", "track$id.mp3", "audio/mpeg", 1_000L * id, 3)
+
+    private fun queued(vararg ids: Int, volume: String = primary) {
+        queue.enqueue(volume, ids.map { mineSong(it, volume) }, 7)
+        source.generations[volume] = 7
+    }
+
+    @Test
+    fun aRowForAFileThatIsGoneLeavesTheQueueInEveryStateAndIsReported() {
+        queued(1, 2, 3, 4, 5)
+        queue.markDone(mineSong(1))
+        queue.markSkipped(mineSong(2))
+        queue.markDone(mineSong(3))
+        queue.markWaiting(mineSong(4)) // a row that waits for its grant
+        source.held = setOf(mine(3))
+        val changes = index.refresh()
+        assertEquals(setOf(mine(1), mine(2), mine(4), mine(5)), changes.gone.toSet())
+        for (id in listOf(1, 2, 4, 5)) assertNull(queue.state(mineSong(id)))
+        assertEquals(QueueState.DONE, queue.state(mineSong(3)))
+    }
+
+    @Test
+    fun theMediaStoreIsAskedAfterThisRefreshHasQueuedItsRows() {
+        source.generations[primary] = 7
+        source.rows[primary] =
+            listOf(
+                MediaRow(mine(9), "Music/", "t.mp3", "audio/mpeg", 1, 5, false),
+            )
+        source.held = setOf(mine(9))
+        index.refresh()
+        assertEquals(listOf(listOf(mine(9))), source.presentAsked)
+        assertEquals(QueueState.QUEUED, queue.state(mineSong(9)))
+    }
+
+    @Test
+    fun aMediaStoreThatCannotTellEmptiesNothing() {
+        queued(1, 2)
+        queue.markDone(mineSong(1))
+        source.held = null
+        assertEquals(emptyList<Uri>(), index.refresh().gone)
+        assertEquals(QueueState.DONE, queue.state(mineSong(1)))
+        assertEquals(QueueState.QUEUED, queue.state(mineSong(2)))
+    }
+
+    @Test
+    fun aMediaStoreThatThrowsEmptiesNothingAndTheRefreshStillEnds() {
+        queued(1, 2)
+        source.presentThrows = SecurityException("no permission")
+        assertEquals(emptyList<Uri>(), index.refresh().gone)
+        assertEquals(2, queue.all().size)
+    }
+
+    @Test
+    fun anAnswerThatHoldsNoneOfThemIsTrustedOnlyWhenTheMediaStoreAnswered() {
+        queued(1, 2)
+        source.held = emptySet()
+        assertEquals(setOf(mine(1), mine(2)), index.refresh().gone.toSet())
+        assertEquals(0, queue.all().size)
+    }
+
+    @Test
+    fun aMediaStoreThatHoldsNoneOfManyQueuedSongsIsNotBelieved() {
+        // The shape of a store that shows the app nothing (permission, scope, scan): no row goes.
+        queued(1, 2, 3, 4, 5, 6)
+        queue.markDone(mineSong(1))
+        source.held = emptySet()
+        assertEquals(emptyList<Uri>(), index.refresh().gone)
+        assertEquals(6, queue.all().size)
+        assertEquals(QueueState.DONE, queue.state(mineSong(1)))
+    }
+
+    @Test
+    fun manyGoneAtOnceAreBelievedWhenSomeOfTheQueueIsSeen() {
+        // The measured case: most rows gone, some still there.
+        queued(1, 2, 3, 4, 5, 6, 7)
+        source.held = setOf(mine(7))
+        assertEquals(6, index.refresh().gone.size)
+        assertEquals(listOf(mine(7)), queue.all().map { it.uri })
+    }
+
+    @Test
+    fun aRowOfAVolumeThatIsNotMountedStaysAndIsNotAsked() {
+        queued(1, volume = primary)
+        queue.enqueue(sdCard, listOf(mineSong(2, sdCard)), 7)
+        source.held = emptySet()
+        index.refresh()
+        assertNull(queue.state(mineSong(1)))
+        assertEquals(QueueState.QUEUED, queue.state(mineSong(2, sdCard)))
+        assertTrue(source.presentAsked.flatten().none { it == mine(2, sdCard) })
     }
 }
 
