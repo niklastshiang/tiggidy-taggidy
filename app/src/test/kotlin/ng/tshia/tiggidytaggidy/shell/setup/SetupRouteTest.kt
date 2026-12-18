@@ -251,6 +251,7 @@ class SetupRouteTest {
                 },
                 store = SetupStore(prefs).also { it.finished = false },
                 scan = scan,
+                io = Dispatchers.Unconfined,
                 giveConsent = {},
             )
         compose.setContent {

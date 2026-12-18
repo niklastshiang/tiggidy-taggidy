@@ -443,3 +443,17 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   one old test red (run against the old taker, all of them stayed green): a failure the system showed once needs a
   test that sends it.
 - **Became a rule:** not yet (a sentence is proposed to the owner in the report of 2026-12-18).
+
+## A flow built in a test kept its default dispatcher, and the test did not wait for it
+
+- **Seen:** 2026-12-18, `SetupRouteTest.theReReadStopsWhenTheModelsAreReady` red in two of three full runs
+- **What happened:** the test built its own `SetupFlow` without `io`, so `Dispatchers.IO` stayed. Its fifth
+  "Continue" is the mode step, whose `confirmMode` stores the choice with `withContext(io)`: the click returned
+  at once, the move to the next step happened later on an IO thread, and the next click met the same step. The
+  step the test expected ("Get the lyrics models") was then not there. It showed in about 1 of 100 runs when the
+  machine was idle (3 red in 30 runs of the class in one JVM) and every time with 100 ms of delay in the dispatcher.
+  Order of test classes had nothing to do with it; the sibling flow in the same class had `io = Unconfined`.
+- **Next time:** a flow, service or wiring that a test builds by hand gets every dispatcher it takes from the
+  test (`Unconfined`, or a test dispatcher), not just the ones the first assertion needs; a test that is red once
+  in a hundred is run 30 times in one JVM (a temporary `Suite` with the class repeated) before anything else is guessed.
+- **Became a rule:** not yet.
