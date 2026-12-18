@@ -382,7 +382,7 @@ class CommandLine(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.repo_with_a_test(tmp)
             base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=tmp, capture_output=True,
-                                  text=True, check=True).stdout.strip()
+                                  text=True, check=True, env=clean_git_env()).stdout.strip()
             self.git(tmp, "rm", "-q", "tests/old.rs")
             self.git(tmp, "commit", "-q", "-m", "drop it")
             self.assertEqual(self.guard(tmp, "--base", base).returncode, 1)
@@ -394,7 +394,7 @@ class CommandLine(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.repo_with_a_test(tmp)
             base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=tmp, capture_output=True,
-                                  text=True, check=True).stdout.strip()
+                                  text=True, check=True, env=clean_git_env()).stdout.strip()
             Path(tmp, "CONSTRAINTS.md").write_text(
                 "| ID | Rule |\n|----|------|\n| E1 | unsafe | core/fd/ | why | owner | 2027-12-01 |\n"
             )
@@ -417,7 +417,7 @@ class CommandLine(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             # scripts/check.sh puts the temp folder under the checkout's target/, which is inside
             # a repository: git must not look above the folder.
-            env = {**os.environ, "GIT_CEILING_DIRECTORIES": str(Path(tmp).parent)}
+            env = {**clean_git_env(), "GIT_CEILING_DIRECTORIES": str(Path(tmp).parent)}
             proc = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / "floor_guard.py")],
                 cwd=tmp, capture_output=True, text=True, encoding="utf-8", env=env,
