@@ -59,7 +59,9 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
 - **Order of sources** (SPEC-lyrics): LRCLIB synced → write (without credits and adverts,
   SPEC-lyrics-cleanup 8); LRCLIB instrumental → write the
   marker; the song's own plain lyrics → align; LRCLIB plain → align. LRCLIB is asked once per song
-  and run; its answer is kept with the song for the alignment step.
+  and run (one lookup: `/api/get`, `/api/search`, and, from release 7, up to two `/api/search` with one artist name when the whole
+  tag brought no synced lyrics, SPEC-lyrics-artist-fallback); its answer is kept with the song for the alignment step. A remembered
+  miss (decision 4) is not asked earlier because of that.
 - **A song without a title or an artist** (pipeline-21; owner, 2026-12-08) is recognised first
   (SPEC-identify), and the lyrics are then looked up with the title, artist and album the same
   write gives the file; lyrics, tags and cover stay one write. Until then the lookup came first,
@@ -222,7 +224,7 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
     not touch the mark, and a song that is gone takes it with it. A song set aside still reads
     as queued everywhere else (the list, the counts); "work left" does not count it, so it does
     not ask for follow-up runs.
-  - LRCLIB statuses: 200 and 404 as before; 429, 5xx and network errors are `TryLater` (the
+  - LRCLIB statuses (also for the further requests of SPEC-lyrics-artist-fallback, whose failure keeps what was found already): 200 and 404 as before; 429, 5xx and network errors are `TryLater` (the
     run stops handing over, as before); any other status (400, 414, a redirect) says something
     about this song's request, counts as nothing found, and the run goes on.
 

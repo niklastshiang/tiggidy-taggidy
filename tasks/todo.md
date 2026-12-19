@@ -2735,6 +2735,9 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
 - [ ] **Release 8: the lyrics** (owner, 2026-12-17: "für Release 8 machen wir die Lyrics"). After release 7, the
       interview first. Proposed by Claude for it: "The synced lyrics in Material 3 Expressive style" and "Noticing a
       text that is incomplete" (both below). Opus decoding as an addition is proposed, not confirmed.
+      Also for release 8 (owner, 2026-12-19): asking LRCLIB again earlier after a remembered miss, or a "look again"
+      by hand; it changes SPEC-pipeline decision 4 (7 and 30 days), which lyrics-15 (release 7, one artist name) leaves
+      as it is.
 - [ ] **Reproducible builds, a trial** (2026-12-17, after release 7): the release APK built in two separate
       environments and compared, so that F-Droid could ship the APK with the owner's signature and updates work
       across F-Droid and Obtainium. To look at: paths in the Rust library, the versions of NDK, Rust and JDK, and

@@ -300,6 +300,9 @@ slice (library-37, pipeline-31, app-shell-90) is releasable by itself, but says 
   - H. The repair at start still sends its own request from the job and waits up to 4 seconds per damaged file until pipeline-32: acceptable?
 - The section "Proposed on 2026-12-18" below (the status display, the setup step for the bar) still waits for the owner; the status card's two write-access states (app-shell-92) depend on it.
 
+### Phase 8: LRCLIB asked with one artist name (SPEC-lyrics-artist-fallback, owner, 2026-12-19)
+- [ ] lyrics-15 (M; owner, 2026-12-19; Claude's design, its open questions are in the spec): when the artist tag holds several names and the requests with the whole tag brought no synced lyrics, LRCLIB is also asked (`/api/search`) with the album artist and with the first name of the artist tag, at most two more requests; seen on 2026-12-19 with "Go Nuts!" by "Matstubs, Chain$aw Huey" (plain for the whole tag, synced for "Matstubs"). A remembered miss is not asked earlier (release 8). Tests first: the names, the table of outcomes, the client's requests, the case end to end.
+
 ### Checkpoint: release 7
 - Decision of 2026-12-18 (owner, "Release 7 fix", to the question whether release 7 becomes the release of this fix, with the suggestions' unfinished rest in release 8): release 7 ships the write grants and what of the suggestions is finished; the unfinished rest of the suggestions moves to release 8.
 - [ ] The success criteria of both specs on the Pixel 6; a review of the whole range by a fresh subagent; the checklist.

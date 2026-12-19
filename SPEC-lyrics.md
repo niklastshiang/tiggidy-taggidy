@@ -79,7 +79,9 @@ request rules are tested with a fake.
   the smallest duration difference, then LRCLIB's order. An instrumental record of the search counts
   only when no record of the answer has lyrics, whatever its length: LRCLIB marks some sung songs as
   instrumental (seen at release 3's check; owner, 2026-12-08). Otherwise nothing is found. A record whose synced text does not parse
-  as LRC (`tags`' `parse_lrc`) counts as plain.
+  as LRC (`tags`' `parse_lrc`) counts as plain. **Since release 7** (SPEC-lyrics-artist-fallback, owner, 2026-12-19): when the
+  whole artist tag brought nothing or plain lyrics only, up to two more `GET /api/search` follow, with the album artist and with the
+  first name of the artist tag; synced lyrics found that way win over plain ones.
 - **Being a good client** (LRCLIB docs, read 2026-11-29): requests one after another, at least
   500 ms apart; the User-Agent from decision 3 (`Tiggidy-Taggidy/<versionName>
   (https://github.com/niklastshiang/tiggidy-taggidy)`); a 429 waits for its `Retry-After` plus up to 30 %
@@ -172,7 +174,7 @@ app/src/main/…/lyrics/        LrclibClient (HTTP), a fake for tests
   windows rebuilds a signal exactly; a tiny ONNX graph built in the test (as in `models`) stands in
   for htdemucs on the host.
 - **Kotlin:** `LrclibClient` with a fake connection: query encoding, the User-Agent, 500 ms spacing,
-  429 with `Retry-After`, 404, 5xx, a network failure.
+  429 with `Retry-After`, 404, 5xx, a network failure; the requests with one artist name (SPEC-lyrics-artist-fallback).
 - **On the target data:** a host program (`core/examples/`, not in CI) runs `align_lyrics` with the
   real model files over the spike's 12 songs from `~/Musik/Sync` and compares with LRCLIB, as
   `evaluate.py` does. Expected: within 0.05 s of the spike's median errors for A and B, and at most
