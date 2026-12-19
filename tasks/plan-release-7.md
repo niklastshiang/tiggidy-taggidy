@@ -273,7 +273,7 @@ slice (library-37, pipeline-31, app-shell-90) is releasable by itself, but says 
 - [x] app-shell-91 (S): the notification, its memory and rules, the tests. After pipeline-31. **Done 2026-12-18 (SPEC-write-grants, "As built in the third slice"; not seen on the phone yet).**
 - [ ] app-shell-92 (S): the status card's two write-access states (W1, W2). **Depends on the status display of "Proposed on 2026-12-18" below, which still waits for the owner (SPEC-status is a draft, so is SPEC-setup-bar); no card exists to put them on.** After app-shell-90, SPEC-status tasks
 - [ ] app-shell-93 (S): German strings, native-graphics tests. After app-shell-91, 92 and the owner's texts
-- [ ] library-40 (S): one log line after every pass with counts only (songs that had a grant, songs taken for, songs returned to the queue, songs left waiting); found on the Pixel 6 on 2026-12-18, second run: the run had to be read from the system's dump. After library-37
+- [x] library-40 (S): one log line after every pass with counts only (songs that had a grant, songs taken for, songs returned to the queue, songs left waiting); found on the Pixel 6 on 2026-12-18, second run: the run had to be read from the system's dump. After library-37
 - [ ] spike-write-grants-2 (S): the phone steps below, plus `hasWriteGrant` on the real phone and the charging run starting within a minute after a pass
 - **Plan for the phones (2026-12-18):** the Pixel 6 stays on GrapheneOS 2026113001 (the owner was asked not to update it yet). (a) Install the fix there first, on the build where
   the start is still allowed, and see it work (grants taken while visible, a run with the app closed). (b) Then update the Pixel 6: the update shows whether the fix holds where
