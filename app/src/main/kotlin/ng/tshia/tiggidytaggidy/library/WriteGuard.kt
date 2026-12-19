@@ -676,10 +676,12 @@ class WriteGuard(
             )
             return
         }
-        val atOpen = files.stamp(row.uri)
         // Judged again on the descriptor for writing: the file may have changed since it was read.
+        // The stamp is read inside the use: a throw there still closes the descriptor.
         var left: Verdict? = null
+        var atOpen: FileStamp? = null
         val back = descriptor.use {
+            atOpen = files.stamp(row.uri)
             val verdict = verdictOf(row, it)
             if (verdict == Verdict.DAMAGED || verdict == Verdict.UNKEPT) {
                 copies.copyBack(row.copy, it).also { back ->

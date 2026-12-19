@@ -186,6 +186,20 @@ class MediaStoreFilesTest {
     @get:Rule val folder = TemporaryFolder()
     private lateinit var provider: FakeFileProvider
     private lateinit var files: MediaStoreFiles
+
+    /** The songs the app knows on every volume (the queue, in production). */
+    private var known: List<Uri> = emptyList()
+
+    /**
+     * [n] known songs with the ids 10 up, on [volume]; the store is told to hold [held] of them.
+     */
+    private fun knowOthers(n: Int, volume: String = "external", held: Int = n): List<Uri> {
+        val others = (10 until 10 + n).map { item(it, volume) }
+        known = others
+        provider.idRows = (provider.idRows.orEmpty()) + (10 until 10 + held).map { it.toLong() }
+        return others
+    }
+
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val uri = Uri.parse("content://media/external/audio/media/5")
 
@@ -193,7 +207,7 @@ class MediaStoreFilesTest {
     fun register() {
         provider = Robolectric.setupContentProvider(FakeFileProvider::class.java, "media")
         provider.file = folder.newFile().apply { writeBytes(byteArrayOf(1, 2, 3)) }
-        files = MediaStoreFiles(context)
+        files = MediaStoreFiles(context) { known }
     }
 
     @Test
@@ -223,6 +237,7 @@ class MediaStoreFilesTest {
     @Test
     fun aRowInTheTrashIsLeftOutOfTheStampButIsNotGone() {
         provider.idRows = listOf(5L)
+        knowOthers(5)
         provider.trashedIds = setOf(5L)
         provider.row = arrayOf(11L, 22L, 33L)
         assertNull(files.stamp(uri))
@@ -234,8 +249,9 @@ class MediaStoreFilesTest {
     }
 
     @Test
-    fun aRowThatIsReallyDeletedIsGone() {
+    fun aRowThatIsReallyDeletedIsGoneWhenFiveOrMoreOtherKnownSongsAreAllHeld() {
         provider.idRows = listOf(6L)
+        knowOthers(5)
         assertNull(files.stamp(uri))
         assertTrue(files.isGone(uri))
     }
@@ -252,6 +268,7 @@ class MediaStoreFilesTest {
         // As documented, a default query leaves a pending row out; only the question that
         // includes pending rows sees it. Without that flag this test fails: the row would be gone.
         provider.idRows = listOf(5L, 6L)
+        knowOthers(5)
         provider.pendingIds = setOf(5L)
         provider.row = arrayOf(11L, 22L, 33L)
         assertNull(files.stamp(uri))
@@ -263,26 +280,76 @@ class MediaStoreFilesTest {
     }
 
     @Test
-    fun aMediaStoreThatShowsTheAppNoOtherSongIsNotBelievedWhenItHoldsNoRowOfThisOne() {
-        // The state of a scan after an update or a rebuilt media database: a cursor and no rows.
+    fun aStoreThatIsOnlyPartlyFilledIsNotBelieved() {
+        // Rebuilding or rescanning: some of the songs the app knows are shown, this one not yet.
         provider.idRows = emptyList()
+        knowOthers(8, held = 3)
         assertFalse(files.isGone(uri))
-        // Only a song in the trash, or only a pending one, is no demonstration either.
-        provider.idRows = listOf(7L, 8L)
-        provider.trashedIds = setOf(7L)
-        provider.pendingIds = setOf(8L)
+        // Nothing is shown at all.
+        provider.idRows = emptyList()
         assertFalse(files.isGone(uri))
     }
 
     @Test
-    fun oneSongReallyDeletedAmongOthersThatAreThereIsGone() {
-        provider.idRows = listOf(6L, 7L)
+    fun fewerThanFiveOtherKnownSongsAreNeverEnoughEvenWhenTheStoreHoldsThemAll() {
+        provider.idRows = emptyList()
+        knowOthers(4)
+        assertFalse(files.isGone(uri))
+        known = emptyList()
+        assertFalse(files.isGone(uri))
+    }
+
+    @Test
+    fun aKnownSongInTheTrashOrPendingCountsAsHeld() {
+        provider.idRows = emptyList()
+        knowOthers(6)
+        provider.trashedIds = setOf(10L, 11L)
+        provider.pendingIds = setOf(12L)
         assertTrue(files.isGone(uri))
+        // The sample is asked with the trashed and the pending rows included, in one query.
+        val asked = provider.queryBundles.last()!!
+        assertEquals(MediaStore.MATCH_INCLUDE, asked.getInt(MediaStore.QUERY_ARG_MATCH_TRASHED))
+        assertEquals(MediaStore.MATCH_INCLUDE, asked.getInt(MediaStore.QUERY_ARG_MATCH_PENDING))
+    }
+
+    @Test
+    fun aSampleQueryThatFailsOrHasNoCursorIsNotBelieved() {
+        provider.idRows = emptyList()
+        knowOthers(6)
+        // The first query (this song) answers; the second (the sample) throws.
+        provider.queryThrowsAt = 2
+        assertFalse(files.isGone(uri))
+    }
+
+    @Test
+    fun songsKnownOnAnotherVolumeDoNotCount() {
+        addPrimaryVolume(context)
+        provider.idRows = emptyList()
+        val primary = item(5, MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        knowOthers(6, volume = "1234-abcd")
+        assertFalse(files.isGone(primary))
+        // The same songs known on the song's own volume make it gone.
+        known = (10 until 16).map { item(it, MediaStore.VOLUME_EXTERNAL_PRIMARY) }
+        assertTrue(files.isGone(primary))
+    }
+
+    @Test
+    fun theSampleIsAtMostTwentyAndSpreadOverTheKnownSongs() {
+        provider.idRows = emptyList()
+        val others = knowOthers(100)
+        assertTrue(files.isGone(uri))
+        val asked = provider.queries.last().second.map { it.toLong() }
+        assertEquals(20, asked.size)
+        // From the first to the last part of the list, not the first twenty.
+        assertEquals(10L, asked.first())
+        assertTrue(asked.last() >= 10L + 90)
+        assertEquals(others.size, 100)
     }
 
     @Test
     fun goneIsNeverSaidWhenTheMediaStoreCannotTell() {
         provider.idRows = emptyList()
+        knowOthers(5)
         provider.noCursor = true
         assertFalse(files.isGone(uri))
         provider.noCursor = false
@@ -300,8 +367,9 @@ class MediaStoreFilesTest {
         provider.queries.clear()
         assertFalse(files.isGone(card))
         assertTrue(provider.queries.isEmpty())
-        // The mounted volume answers, with another song there.
-        provider.idRows = listOf(6L)
+        // The mounted volume answers, with five other known songs there, all held.
+        provider.idRows = (10L..14L).toList()
+        known = (10..14).map { item(it, MediaStore.VOLUME_EXTERNAL_PRIMARY) }
         assertTrue(files.isGone(item(5, MediaStore.VOLUME_EXTERNAL_PRIMARY)))
     }
 

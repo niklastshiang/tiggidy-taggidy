@@ -43,6 +43,15 @@ class RepairOfATrashedSongTest {
     private lateinit var disk: ContentFiles
     private val uri = Uri.parse("content://media/external/audio/media/1")
 
+    /** The songs the app knows (the queue, in production). */
+    private var known: List<Uri> = emptyList()
+
+    /** [n] other known songs, ids 10 up; the store holds the first [held] of them. */
+    private fun knowOthers(n: Int, held: Int = n) {
+        known = (10 until 10 + n).map { Uri.parse("content://media/external/audio/media/$it") }
+        provider.idRows = provider.idRows.orEmpty() + (10L until 10L + held)
+    }
+
     @Before
     fun setUp() {
         provider = Robolectric.setupContentProvider(FakeFileProvider::class.java, "media")
@@ -74,7 +83,7 @@ class RepairOfATrashedSongTest {
 
     /** The bytes of the song, on the disk of the test; stamp and "gone" from the real query. */
     private val phone: MediaFiles by lazy {
-        val real = MediaStoreFiles(context)
+        val real = MediaStoreFiles(context) { known }
         object : MediaFiles by disk {
             override fun stamp(uri: Uri): FileStamp? = real.stamp(uri)
 
@@ -127,6 +136,7 @@ class RepairOfATrashedSongTest {
         killedInTheEdit()
         // The song is in the trash: a default query finds no row, the media store holds it.
         provider.idRows = listOf(1L)
+        knowOthers(5)
         provider.trashedIds = setOf(1L)
         provider.row = arrayOf(original.size.toLong(), 1L, 1L)
         repair()
@@ -143,8 +153,9 @@ class RepairOfATrashedSongTest {
     @Test
     fun aRowThatIsReallyDeletedTakesItsRowAndItsCopyWithIt() {
         killedInTheEdit()
-        // The media store shows the app another song, and none of this one.
-        provider.idRows = listOf(2L)
+        // The store holds five other songs the app knows, all of them, and none of this one.
+        provider.idRows = emptyList()
+        knowOthers(5)
         repair()
         assertEquals(emptyList<SafetyRow>(), rows())
         assertEquals(emptyList<String>(), copies())
@@ -153,6 +164,7 @@ class RepairOfATrashedSongTest {
     @Test
     fun aMediaStoreThatAnswersNothingKeepsRowAndCopy() {
         killedInTheEdit()
+        knowOthers(5)
         provider.noCursor = true
         repair()
         assertEquals(1, rows().size)
@@ -163,6 +175,7 @@ class RepairOfATrashedSongTest {
     fun aQueryThatFailsDeletesNothing() {
         killedInTheEdit()
         provider.idRows = emptyList()
+        knowOthers(5)
         provider.queryThrows = IllegalStateException("the provider died")
         val _ = runCatching { repair() }
         assertEquals(1, rows().size)
@@ -203,9 +216,57 @@ class RepairOfATrashedSongTest {
         killedInTheEdit()
         // A cursor and no rows at all: a media store that shows the app nothing.
         provider.idRows = emptyList()
+        knowOthers(8, held = 0)
         repair()
         assertEquals(1, rows().size)
         assertEquals(1, copies().size)
+    }
+
+    @Test
+    fun aStoreThatIsOnlyPartlyFilledKeepsRowAndCopyAndTheFileIsRepairedWhenItIsComplete() {
+        killedInTheEdit()
+        // One of eight known songs is shown, this one not yet: the file is there, damaged.
+        provider.idRows = emptyList()
+        knowOthers(8, held = 1)
+        repair()
+        assertEquals(1, rows().size)
+        assertEquals(1, copies().size)
+        // The scan is done: the row of the song is there, and the copy goes back.
+        provider.idRows = listOf(1L) + (10L..17L)
+        provider.row = arrayOf(original.size.toLong(), 1L, 1L)
+        repair()
+        assertEquals(emptyList<SafetyRow>(), rows())
+        assertArrayEquals(original, song.readBytes())
+    }
+
+    @Test
+    fun fewerThanFiveOtherKnownSongsKeepRowAndCopyEvenWhenTheStoreHoldsThemAll() {
+        killedInTheEdit()
+        provider.idRows = emptyList()
+        knowOthers(4)
+        repair()
+        assertEquals(1, rows().size)
+        assertEquals(1, copies().size)
+    }
+
+    @Test
+    fun theDescriptorIsClosedWhenTheStampReadAfterTheOpenThrows() {
+        killedInTheEdit()
+        var opened: ParcelFileDescriptor? = null
+        var stamps = 0
+        val files =
+            object : MediaFiles by disk {
+                override fun stamp(uri: Uri): FileStamp? =
+                    if (++stamps == 2) throw IllegalStateException("the index died")
+                    else FileStamp(original.size.toLong(), 1, 1)
+
+                override fun openWrite(uri: Uri): ParcelFileDescriptor? =
+                    disk.openWrite(uri).also { opened = it }
+            }
+        runBlocking { guard().restoreInterrupted(files) }
+        // The throw ended the row, which stays; the descriptor is not left to the collector.
+        assertEquals(1, rows().size)
+        assertEquals(false, opened!!.fileDescriptor.valid())
     }
 
     @Test

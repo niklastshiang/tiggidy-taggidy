@@ -40,8 +40,8 @@ class TiggidyAppTest {
 
     @Test
     fun theUnfinishedWritesOfAnEarlierProcessAreHandledByTheOneFunctionTheStartsCall() {
-        // A row and a copy of a song the media store does not hold, while it shows other songs (it
-        // is known to be gone): both go.
+        // A row and a copy of a song the media store does not hold, while it holds five other
+        // songs the app knows (it is known to be gone): both go.
         val rows = SafetyRows(QueueDatabase.shared(app))
         val folder = File(app.filesDir, "safety").apply { mkdirs() }
         File(folder, "x.copy").writeText("bytes")
@@ -62,7 +62,25 @@ class TiggidyAppTest {
                 ng.tshia.tiggidytaggidy.library.FakeFileProvider::class.java,
                 "media",
             )
-            .idRows = listOf(1L)
+            .idRows = (1L..5L).toList()
+        // Five other songs the app knows on the volume, all held by the store (the queue, as in
+        // production); the one of the row is not.
+        ng.tshia.tiggidytaggidy.library
+            .SongQueue(QueueDatabase.shared(app))
+            .enqueue(
+                "external",
+                (1..5).map {
+                    ng.tshia.tiggidytaggidy.library.Song(
+                        Uri.parse("content://media/external/audio/media/$it"),
+                        "Music/",
+                        "s$it.mp3",
+                        "audio/mpeg",
+                        1,
+                        1,
+                    )
+                },
+                1,
+            )
         runBlocking { restoreInterruptedWrites(app) }
 
         assertEquals(emptyList<Any>(), rows.writing())

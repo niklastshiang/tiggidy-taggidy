@@ -617,8 +617,29 @@ class MediaLibrary(
     }
 }
 
+/** Other songs of a volume that the app must know before a missing row is believed. */
+internal const val MIN_OTHERS_KNOWN = 5
+
+/** The most songs asked for in the sample that must be held. */
+internal const val SAMPLE_SIZE = 20
+
+/** [n] songs of [songs] at the positions i * size / n, from the first part to the last part. */
+internal fun spread(songs: List<Uri>, n: Int): List<Uri> =
+    if (songs.size <= n) songs else List(n) { songs[it * songs.size / n] }
+
+/** The songs of the queue of the shared database whose URI is on [volume]. */
+private fun knownSongs(context: Context, volume: String): List<Uri> =
+    SongQueue(QueueDatabase.shared(context.applicationContext))
+        .all()
+        .map { it.uri }
+        .filter { it.pathSegments.firstOrNull() == volume }
+
 /** The media store of the phone; a failed send of the write request is logged, not thrown. */
-class MediaStoreFiles(private val context: Context) : MediaFiles {
+class MediaStoreFiles(
+    private val context: Context,
+    /** The songs the app knows on [volume] (the queue of the shared database by default). */
+    private val known: (volume: String) -> List<Uri> = { knownSongs(context, it) },
+) : MediaFiles {
     private val resolver = context.contentResolver
 
     override fun stamp(uri: Uri): FileStamp? =
@@ -693,47 +714,23 @@ class MediaStoreFiles(private val context: Context) : MediaFiles {
             return false
         val held = presentUris(resolver, listOf(uri), includeTrashed = true) ?: return false
         if (uri in held) return false
-        // The guard of MediaIndex.dropGone, in the form this check can take: a row is believed
-        // missing only while the media store shows the app another song of that volume right now.
-        // A cursor with no rows at all (a scan after an update, a rebuilt media database) is
-        // "cannot
-        // tell"; so is a volume that holds no other song, which keeps a row and a copy that could
-        // have gone (a cost of a few megabytes until another song is seen).
-        return showsAnotherSong(uri)
-    }
-
-    /**
-     * Whether a default query of the collection of [uri] (no trashed, no pending rows) finds a row
-     * other than [uri]'s.
-     */
-    private fun showsAnotherSong(uri: Uri): Boolean {
-        val id = uri.lastPathSegment?.toLongOrNull() ?: return false
-        val args = Bundle()
-        args.putString(
-            android.content.ContentResolver.QUERY_ARG_SQL_SELECTION,
-            "${MediaStore.MediaColumns._ID} != ?",
-        )
-        args.putStringArray(
-            android.content.ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS,
-            arrayOf(id.toString()),
-        )
-        args.putInt(android.content.ContentResolver.QUERY_ARG_LIMIT, 1)
-        return try {
-            resolver
-                .query(
-                    android.content.ContentUris.removeId(uri),
-                    arrayOf(MediaStore.MediaColumns._ID),
-                    args,
-                    null,
-                )
-                ?.use { it.moveToFirst() } == true
-        } catch (e: RuntimeException) {
-            Log.w(
-                "TiggidyLibrary",
-                "the media store could not be asked for another song: ${e.javaClass.simpleName}",
-            )
-            false
-        }
+        // The guard of MediaIndex.dropGone (SPEC-write-grants, "The guard of isGone"): "gone" is
+        // believed only when the app's own knowledge agrees with the media store. At least
+        // MIN_OTHERS_KNOWN other songs of the volume must be known, and the store must hold every
+        // one of a sample of them (trashed and pending rows count as held). A store that is only
+        // partly filled, a failed query or a volume with few known songs is "cannot tell".
+        val others =
+            try {
+                known(volume)
+                    .filter { it != uri && it.pathSegments.firstOrNull() == volume }
+                    .distinct()
+            } catch (e: RuntimeException) {
+                return false
+            }
+        if (others.size < MIN_OTHERS_KNOWN) return false
+        val sample = spread(others, SAMPLE_SIZE)
+        val heldSample = presentUris(resolver, sample, includeTrashed = true) ?: return false
+        return sample.all { it in heldSample }
     }
 
     override fun requestWriteAccess(uris: List<Uri>) {

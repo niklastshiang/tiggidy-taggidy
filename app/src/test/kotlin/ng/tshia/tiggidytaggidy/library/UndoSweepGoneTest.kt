@@ -53,7 +53,7 @@ class UndoSweepGoneTest {
 
     /** What the sweep sees: the stamp and "gone" from the real query over the fake provider. */
     private val phone: MediaFiles by lazy {
-        val real = MediaStoreFiles(context)
+        val real = MediaStoreFiles(context) { known }
         object : MediaFiles by disk {
             override fun stamp(uri: Uri): FileStamp? = real.stamp(uri)
 
@@ -61,6 +61,15 @@ class UndoSweepGoneTest {
         }
     }
     private lateinit var original: ByteArray
+
+    /** The songs the app knows (the queue, in production). */
+    private var known: List<Uri> = emptyList()
+
+    /** [n] other known songs, ids 10 up; the store holds the first [held] of them. */
+    private fun knowOthers(n: Int, held: Int = n, volume: String = "external") {
+        known = (10 until 10 + n).map { Uri.parse("content://media/$volume/audio/media/$it") }
+        provider.idRows = provider.idRows.orEmpty() + (10L until 10L + held)
+    }
 
     @Before
     fun aSongWithAStep() {
@@ -102,7 +111,8 @@ class UndoSweepGoneTest {
 
     @Test
     fun aSongInTheTrashKeepsItsStepsAndPartsAndIsTakenBackWhenItComesBack() {
-        provider.idRows = listOf(1L, 2L)
+        provider.idRows = listOf(1L)
+        knowOthers(5)
         provider.trashedIds = setOf(1L)
         store.sweep(phone)
         kept()
@@ -118,6 +128,7 @@ class UndoSweepGoneTest {
 
     @Test
     fun aMediaStoreThatAnswersNoCursorKeepsThem() {
+        knowOthers(5)
         provider.noCursor = true
         store.sweep(phone)
         kept()
@@ -125,6 +136,7 @@ class UndoSweepGoneTest {
 
     @Test
     fun aMediaStoreThatShowsTheAppNothingKeepsThem() {
+        knowOthers(8, held = 0)
         provider.row = null
         provider.idRows = emptyList()
         store.sweep(phone)
@@ -137,18 +149,57 @@ class UndoSweepGoneTest {
         val cardSong = Song(card, "Music/", "a.mp3", "audio/mpeg", 1, 1)
         steps.add(card, null, null, null, LrcChange.NONE to null, 1)
         provider.row = null
-        provider.idRows = listOf(2L)
+        provider.idRows = emptyList()
+        knowOthers(6, volume = "1234-abcd")
         store.sweep(phone)
         assertNotNull(steps.newest(card))
         assertEquals(card, cardSong.uri)
     }
 
     @Test
-    fun aSongReallyDeletedAmongOthersLosesItsStepsAndParts() {
+    fun aSongReallyDeletedLosesItsStepsAndPartsWhenFiveOrMoreOtherKnownSongsAreAllHeld() {
         provider.row = null
-        provider.idRows = listOf(2L, 3L)
+        provider.idRows = emptyList()
+        knowOthers(5)
         store.sweep(phone)
         assertNull(steps.newest(uri))
         assertEquals(emptyList<String>(), parts.names().toList())
+    }
+
+    @Test
+    fun aStoreThatIsOnlyPartlyFilledKeepsThem() {
+        provider.row = null
+        provider.idRows = emptyList()
+        knowOthers(8, held = 1)
+        store.sweep(phone)
+        kept()
+    }
+
+    @Test
+    fun fewerThanFiveOtherKnownSongsKeepThemEvenWhenTheStoreHoldsThemAll() {
+        provider.row = null
+        provider.idRows = emptyList()
+        knowOthers(4)
+        store.sweep(phone)
+        kept()
+    }
+
+    @Test
+    fun aSampleQueryThatFailsKeepsThem() {
+        provider.row = null
+        provider.idRows = emptyList()
+        knowOthers(6)
+        provider.queryThrowsAt = 3
+        store.sweep(phone)
+        kept()
+    }
+
+    @Test
+    fun songsKnownOnAnotherVolumeDoNotMakeAGoneSong() {
+        provider.row = null
+        provider.idRows = emptyList()
+        knowOthers(6, volume = "1234-abcd")
+        store.sweep(phone)
+        kept()
     }
 }
