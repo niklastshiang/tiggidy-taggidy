@@ -274,6 +274,8 @@ slice (library-37, pipeline-31, app-shell-90) is releasable by itself, but says 
 - [ ] app-shell-92 (S): the status card's two write-access states (W1, W2). **Depends on the status display of "Proposed on 2026-12-18" below, which still waits for the owner (SPEC-status is a draft, so is SPEC-setup-bar); no card exists to put them on.** After app-shell-90, SPEC-status tasks
 - [ ] app-shell-93 (S): German strings, native-graphics tests. After app-shell-91, 92 and the owner's texts
 - [x] library-40 (S): one log line after every pass with counts only (songs that had a grant, songs taken for, songs returned to the queue, songs left waiting); found on the Pixel 6 on 2026-12-18, second run: the run had to be read from the system's dump. After library-37 (not seen on a phone)
+- [ ] library-41 (S; R1, owner, 2026-12-19: "Ja"; SPEC-write-grants, "R1 and R2 of the review of 2026-12-19"): at the start of a run the job returns to the queue the waiting songs that have a grant by now (a look, no request). Tests first. After library-37
+- [ ] app-shell-95 (S; R2, owner, 2026-12-19: "Ja"; same section): a run that ends with songs waiting that the last pass did not look at, while the app is visible and `MANAGE_MEDIA` is held, starts a pass; the state `LookedAt` keeps it from a loop. Tests first. After app-shell-90, app-shell-91
 - [ ] spike-write-grants-2 (S): the phone steps below, plus `hasWriteGrant` on the real phone and the charging run starting within a minute after a pass
 - **Plan for the phones (2026-12-18):** the Pixel 6 stays on GrapheneOS 2026113001 (the owner was asked not to update it yet). (a) Install the fix there first, on the build where
   the start is still allowed, and see it work (grants taken while visible, a run with the app closed). (b) Then update the Pixel 6: the update shows whether the fix holds where
@@ -288,6 +290,8 @@ slice (library-37, pipeline-31, app-shell-90) is releasable by itself, but says 
   - [ ] 5. The stamp of three songs before and after a pass (no change), and no extra job enqueued by a pass
   - [ ] 6. 1000 songs of real music from several sources in 4 batches of 250: time, the flash, the list stays usable
   - [ ] 7. A download while the app is closed: the job leaves it, the notification (after app-shell-91), the tap, the run
+  - [ ] 9. (R1, library-41; Pixel 6) take the grants, leave the app by Home at once, wait for a run (or charge the phone): the waiting song is returned by the job and handled, without opening the app; the log says how many came back
+  - [ ] 10. (R2, app-shell-95; Pixel 6) with the app open and the charger on, put a new song into Music/: it is set aside, a pass runs at the run's end, the song is written without leaving the app and the list's card never shows "could not be unlocked"; and a song the system refuses causes one pass and no second
   - [ ] 8. The app's lifecycle log while a batch is requested: `onPause` only, or `onStop` too (a pass that starts at every return would show as many passes), and `hasWriteGrant` for files the app owns
 - **Questions to the owner from the first slice** (SPEC-write-grants, "Questions for the owner from the first slice"):
   - A. May the database stay at version 17 (no step; the state is a text value)? An older build that reads the new value fails in `SongQueue.state`; Android refuses such a downgrade without an explicit adb flag.
@@ -298,7 +302,7 @@ slice (library-37, pipeline-31, app-shell-90) is releasable by itself, but says 
   - F. One gone song in the queue can keep the other 249 of its batch without a grant until the next opening: filter by the index first?
   - G. Do pipeline-32 and library-38 belong to the release of the first slice?
   - H. The repair at start still sends its own request from the job and waits up to 4 seconds per damaged file until pipeline-32: acceptable?
-  - I. (review of the earlier range, 2026-12-19; not decided, not built) After the count change, a song whose grant was taken but whose pass was cancelled before `returnWaiting` stays `WAITING_FOR_GRANT` until the next opening of the app and is no longer announced (`returnWaiting` is called only from `GrantPass.pass`). Should the job return such songs itself at the start of a run?
+  - I. (review of the earlier range, 2026-12-19; not decided, not built) After the count change, a song whose grant was taken but whose pass was cancelled before `returnWaiting` stays `WAITING_FOR_GRANT` until the next opening of the app and is no longer announced (`returnWaiting` is called only from `GrantPass.pass`). Should the job return such songs itself at the start of a run? **Answered, owner, 2026-12-19: "Ja"; built as R1 (library-41).**
 - The section "Proposed on 2026-12-18" below (the status display, the setup step for the bar) still waits for the owner; the status card's two write-access states (app-shell-92) depend on it.
 
 ### Phase 8: LRCLIB asked with one artist name (SPEC-lyrics-artist-fallback, owner, 2026-12-19)
