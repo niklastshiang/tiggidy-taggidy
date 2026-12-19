@@ -15,10 +15,10 @@ import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
  * 2. a song whose alignment, check or kept aligned result waits for a grant (the queue says DONE
  *    and `pipeline`'s memory holds its text or lines) and that has no grant now: only in the
  *    automatic mode, because the manual mode writes nothing by itself and needs no grant for it;
+ * 3. a song whose repair waits (an open `writing` row of a write that did not end) and that has no
+ *    grant now, in every mode: the repair needs the grant even in the manual mode;
  * 4. a stored suggestion that the automatic mode's sweep would write (it ended `Refused` for the
  *    missing grant, or has not been tried): in the automatic mode only, as kind 2.
- * 3. a song whose repair waits (an open `writing` row of a write that did not end) and that has no
- *    grant now, in every mode: the repair needs the grant even in the manual mode.
  *
  * The grant is asked of the system each time ([hasGrant], never a request) for every kind, so a
  * song that has its grant by now is not counted (the pass will return it to the queue). A song the

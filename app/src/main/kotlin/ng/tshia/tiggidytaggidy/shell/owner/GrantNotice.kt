@@ -277,6 +277,8 @@ fun waitingForTheApp(
             suggestionStore(app, database)
                 .waitingKinds()
                 .filter { it.kind != SuggestionKind.DIFFERS }
+                // The answer is per song, not per suggestion row.
+                .distinctBy { it.uri }
                 .filterNot {
                     memory.recall(it.uri, it.stamp) == Memory.Failed ||
                         memory.isTakenBack(it.uri, it.stamp)
