@@ -243,6 +243,15 @@ interface MediaFiles {
     fun present(uris: List<Uri>): Set<Uri>? = null
 
     /**
+     * Whether the file of [uri] is known to be gone: true only when the media store was asked,
+     * answered, and holds no row of it, trashed and pending rows counted, on a volume that is
+     * mounted. False in every other case, and by default: a missing stamp may be a trashed file, a
+     * file that is not readable now, a failed query or a volume that is not there, and nothing may
+     * be deleted on the word of a stamp that may be behind (SPEC-write-grants, "R7").
+     */
+    fun isGone(uri: Uri): Boolean = false
+
+    /**
      * Opens [uri] `"rw"`, or returns null while write access is refused. Throws
      * [FileNotFoundException] when the file is gone (or cannot be opened for another reason).
      */
@@ -671,6 +680,19 @@ class MediaStoreFiles(private val context: Context) : MediaFiles {
     }
 
     override fun present(uris: List<Uri>): Set<Uri>? = presentUris(resolver, uris)
+
+    override fun isGone(uri: Uri): Boolean {
+        // A row of a volume that is not mounted stays, as in the queue's check
+        // (MediaIndex.dropGone).
+        val volume = uri.pathSegments.firstOrNull() ?: return false
+        if (
+            volume != MediaStore.VOLUME_EXTERNAL &&
+                volume !in MediaStore.getExternalVolumeNames(context)
+        )
+            return false
+        val held = presentUris(resolver, listOf(uri), includeTrashed = true) ?: return false
+        return uri !in held
+    }
 
     override fun requestWriteAccess(uris: List<Uri>) {
         val request = MediaStore.createWriteRequest(resolver, uris)

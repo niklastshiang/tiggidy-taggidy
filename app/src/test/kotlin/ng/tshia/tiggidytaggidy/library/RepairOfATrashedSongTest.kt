@@ -1,0 +1,198 @@
+package ng.tshia.tiggidytaggidy.library
+
+import android.content.Context
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import androidx.test.core.app.ApplicationProvider
+import java.io.File
+import java.util.Random
+import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.core.SongDetails
+import ng.tshia.tiggidytaggidy.core.TagsException
+import ng.tshia.tiggidytaggidy.core.TimedLine
+import org.junit.After
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+
+/**
+ * R7 of the review of 2026-12-19 (SPEC-write-grants, "R7: the repair keeps its copy when the file
+ * is not known to be gone"): the repair at start over the real [MediaStoreFiles] and the test's
+ * fake of the media provider, which leaves trashed rows out of a default query as the provider's
+ * documentation says. What it shows: which answers of the stamp's query delete the copy and which
+ * do not. What it cannot show: what the real provider answers for a trashed, a pending or an
+ * unmounted row; that only a phone shows.
+ */
+@RunWith(RobolectricTestRunner::class)
+class RepairOfATrashedSongTest {
+    @get:Rule val folder = TemporaryFolder()
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val dbName = "repair-trash-${System.nanoTime()}.db"
+    private val dbs = mutableListOf<QueueDatabase>()
+    private lateinit var provider: FakeFileProvider
+    private lateinit var safety: File
+    private lateinit var song: File
+    private lateinit var original: ByteArray
+    private lateinit var disk: ContentFiles
+    private val uri = Uri.parse("content://media/external/audio/media/1")
+
+    @Before
+    fun setUp() {
+        provider = Robolectric.setupContentProvider(FakeFileProvider::class.java, "media")
+        safety = File(folder.root, "safety")
+        song = folder.newFile("a.mp3")
+        original = ByteArray(300_000).also { Random(7).nextBytes(it) }
+        song.writeBytes(original)
+        disk = ContentFiles(mutableMapOf(uri to song))
+    }
+
+    @After
+    fun tearDown() {
+        dbs.forEach { it.close() }
+        context.deleteDatabase(dbName)
+    }
+
+    private fun guard(): WriteGuard {
+        val db = QueueDatabase(context, dbName).also { dbs += it }
+        return WriteGuard(
+            SafetyCopies(safety) { Long.MAX_VALUE },
+            SafetyRows(db),
+            ::byBytes,
+            StorageShort(
+                context.getSharedPreferences("repair-trash-$dbName", Context.MODE_PRIVATE),
+            ),
+            ActiveWrites(),
+        )
+    }
+
+    /** The bytes of the song, on the disk of the test; stamp and "gone" from the real query. */
+    private val phone: MediaFiles by lazy {
+        val real = MediaStoreFiles(context)
+        object : MediaFiles by disk {
+            override fun stamp(uri: Uri): FileStamp? = real.stamp(uri)
+
+            override fun isGone(uri: Uri): Boolean = real.isGone(uri)
+        }
+    }
+
+    private fun byBytes(descriptor: ParcelFileDescriptor): SongDetails {
+        val bytes =
+            java.io.FileInputStream(descriptor.fileDescriptor).channel.let { channel ->
+                val buffer = java.nio.ByteBuffer.allocate(channel.size().toInt())
+                channel.read(buffer, 0)
+                buffer.array()
+            }
+        if (bytes.isEmpty() || bytes[0] == 9.toByte()) throw TagsException.Unreadable("damaged")
+        return fixedDetails
+    }
+
+    /** A write that was killed in the edit: the file is damaged, row and copy are left. */
+    private fun killedInTheEdit() {
+        val library = MediaLibrary(disk, { _, _ -> }, guard(), settle = {})
+        val result =
+            SongResult(
+                Song(uri, "Music/", "a.mp3", "audio/mpeg", 1, 1),
+                FileStamp(original.size.toLong(), 1, 1),
+                { descriptor ->
+                    java.io.FileOutputStream(descriptor.fileDescriptor).channel.apply {
+                        position(0)
+                        write(java.nio.ByteBuffer.wrap(ByteArray(10) { 9 }))
+                    }
+                    throw Error("killed")
+                },
+                null,
+                null as List<TimedLine>?,
+            )
+        val _ = runCatching { runBlocking { library.write(listOf(result)) } }
+        assertEquals(1, rows().size)
+        assertEquals(1, copies().size)
+    }
+
+    private fun rows() = SafetyRows(QueueDatabase(context, dbName).also { dbs += it }).writing()
+
+    private fun copies() = SafetyCopies(safety) { Long.MAX_VALUE }.names()
+
+    private fun repair() = runBlocking { guard().restoreInterrupted(phone) }
+
+    @Test
+    fun aSongMovedToTheTrashKeepsItsRowAndItsCopyAndIsRepairedWhenItComesBack() {
+        killedInTheEdit()
+        // The song is in the trash: a default query finds no row, the media store holds it.
+        provider.idRows = listOf(1L)
+        provider.trashedIds = setOf(1L)
+        provider.row = arrayOf(original.size.toLong(), 1L, 1L)
+        repair()
+        assertEquals(1, rows().size)
+        assertEquals(1, copies().size)
+        // Restored from the trash: the next settling puts the copy back.
+        provider.trashedIds = emptySet()
+        repair()
+        assertEquals(emptyList<SafetyRow>(), rows())
+        assertEquals(emptyList<String>(), copies())
+        assertArrayEquals(original, song.readBytes())
+    }
+
+    @Test
+    fun aRowThatIsReallyDeletedTakesItsRowAndItsCopyWithIt() {
+        killedInTheEdit()
+        provider.idRows = emptyList()
+        repair()
+        assertEquals(emptyList<SafetyRow>(), rows())
+        assertEquals(emptyList<String>(), copies())
+    }
+
+    @Test
+    fun aMediaStoreThatAnswersNothingKeepsRowAndCopy() {
+        killedInTheEdit()
+        provider.noCursor = true
+        repair()
+        assertEquals(1, rows().size)
+        assertEquals(1, copies().size)
+    }
+
+    @Test
+    fun aQueryThatFailsDeletesNothing() {
+        killedInTheEdit()
+        provider.idRows = emptyList()
+        provider.queryThrows = IllegalStateException("the provider died")
+        val _ = runCatching { repair() }
+        assertEquals(1, rows().size)
+        assertEquals(1, copies().size)
+    }
+
+    @Test
+    fun aRowOfAVolumeThatIsNotMountedKeepsRowAndCopy() {
+        val card = Uri.parse("content://media/1234-abcd/audio/media/1")
+        disk = ContentFiles(mutableMapOf(card to song))
+        val library = MediaLibrary(disk, { _, _ -> }, guard(), settle = {})
+        val _ = runCatching {
+            runBlocking {
+                library.write(
+                    listOf(
+                        SongResult(
+                            Song(card, "Music/", "a.mp3", "audio/mpeg", 1, 1),
+                            FileStamp(original.size.toLong(), 1, 1),
+                            { throw Error("killed") },
+                            null,
+                            null as List<TimedLine>?,
+                        ),
+                    ),
+                )
+            }
+        }
+        assertEquals(1, rows().size)
+        addPrimaryVolume(context)
+        // The provider answers with no row for the card, as an unmounted volume may.
+        provider.idRows = emptyList()
+        repair()
+        assertEquals(1, rows().size)
+        assertEquals(1, copies().size)
+    }
+}

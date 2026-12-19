@@ -53,8 +53,18 @@ class FakeFileProvider : ContentProvider() {
 
     /** The ids of the audio rows the store holds; an id query answers with the ones asked for. */
     var idRows: List<Long>? = null
+
+    /**
+     * The ids of rows in the trash: the way the media provider documents it, a default query leaves
+     * them out (the stamp's) and only a query with `MATCH_TRASHED` set to include shows them. This
+     * is the provider as its documentation says it is, not the real provider.
+     */
+    var trashedIds: Set<Long> = emptySet()
     val queries = mutableListOf<Pair<String?, List<String>>>()
     val queryBundles = mutableListOf<Bundle?>()
+
+    /** The arguments of the query that is being answered; null for a query without a bundle. */
+    private var currentBundle: Bundle? = null
     var queryThrows: RuntimeException? = null
 
     /** The Nth query of the test throws (1 is the first). */
@@ -69,7 +79,12 @@ class FakeFileProvider : ContentProvider() {
         cancellationSignal: android.os.CancellationSignal?,
     ): Cursor? {
         queryBundles += queryArgs
-        return super.query(uri, projection, queryArgs, cancellationSignal)
+        currentBundle = queryArgs
+        try {
+            return super.query(uri, projection, queryArgs, cancellationSignal)
+        } finally {
+            currentBundle = null
+        }
     }
 
     override fun query(
@@ -89,9 +104,15 @@ class FakeFileProvider : ContentProvider() {
         if (noCursor) return null
         val cursor = MatrixCursor(projection!!)
         val held = idRows
+        val withTrashed =
+            currentBundle?.getInt(MediaStore.QUERY_ARG_MATCH_TRASHED) == MediaStore.MATCH_INCLUDE
         if (held != null && projection.toList() == listOf(MediaStore.MediaColumns._ID)) {
             val asked = selectionArgs?.toSet().orEmpty()
-            held.filter { it.toString() in asked }.forEach { cursor.addRow(arrayOf<Any?>(it)) }
+            held
+                .filter { it.toString() in asked && (withTrashed || it !in trashedIds) }
+                .forEach { cursor.addRow(arrayOf<Any?>(it)) }
+        } else if (!withTrashed && uri.lastPathSegment?.toLongOrNull() in trashedIds) {
+            // A default query for an item in the trash finds no row.
         } else {
             row?.let { cursor.addRow(it) }
         }
@@ -169,6 +190,69 @@ class MediaStoreFilesTest {
         assertNull(files.stamp(uri))
         provider.noCursor = true
         assertNull(files.stamp(uri))
+    }
+
+    private fun item(id: Int, volume: String = "external") =
+        Uri.parse("content://media/$volume/audio/media/$id")
+
+    @Test
+    fun aRowInTheTrashIsLeftOutOfTheStampButIsNotGone() {
+        provider.idRows = listOf(5L)
+        provider.trashedIds = setOf(5L)
+        provider.row = arrayOf(11L, 22L, 33L)
+        assertNull(files.stamp(uri))
+        assertFalse(files.isGone(uri))
+        // The question is asked with the trashed and the pending rows included.
+        val asked = provider.queryBundles.last()!!
+        assertEquals(MediaStore.MATCH_INCLUDE, asked.getInt(MediaStore.QUERY_ARG_MATCH_TRASHED))
+        assertEquals(MediaStore.MATCH_INCLUDE, asked.getInt(MediaStore.QUERY_ARG_MATCH_PENDING))
+    }
+
+    @Test
+    fun aRowThatIsReallyDeletedIsGone() {
+        provider.idRows = listOf(6L)
+        assertNull(files.stamp(uri))
+        assertTrue(files.isGone(uri))
+    }
+
+    @Test
+    fun aRowThatIsThereIsNotGone() {
+        provider.idRows = listOf(5L)
+        provider.row = arrayOf(11L, 22L, 33L)
+        assertFalse(files.isGone(uri))
+    }
+
+    @Test
+    fun aPendingRowIsNotGone() {
+        // The provider holds the row (the question includes pending rows); the stamp may not show
+        // it.
+        provider.idRows = listOf(5L)
+        assertNull(files.stamp(uri))
+        assertFalse(files.isGone(uri))
+    }
+
+    @Test
+    fun goneIsNeverSaidWhenTheMediaStoreCannotTell() {
+        provider.idRows = emptyList()
+        provider.noCursor = true
+        assertFalse(files.isGone(uri))
+        provider.noCursor = false
+        provider.queryThrows = IllegalArgumentException("Unknown URL")
+        assertFalse(files.isGone(uri))
+        provider.queryThrows = SecurityException("no")
+        assertFalse(files.isGone(uri))
+    }
+
+    @Test
+    fun aRowOfAVolumeThatIsNotMountedIsNeverGoneAndIsNotAsked() {
+        addPrimaryVolume(context)
+        provider.idRows = emptyList()
+        val card = item(5, "1234-abcd")
+        provider.queries.clear()
+        assertFalse(files.isGone(card))
+        assertTrue(provider.queries.isEmpty())
+        // The mounted volume answers.
+        assertTrue(files.isGone(item(5, MediaStore.VOLUME_EXTERNAL_PRIMARY)))
     }
 
     @Test

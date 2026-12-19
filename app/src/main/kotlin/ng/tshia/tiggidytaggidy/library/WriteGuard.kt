@@ -602,7 +602,14 @@ class WriteGuard(
         files: MediaFiles,
         pause: suspend (Long) -> Unit,
     ) {
-        val gone = files.stamp(row.uri) == null
+        val missing = files.stamp(row.uri) == null
+        // A missing stamp is no proof: the file may be in the trash, or the query may have failed
+        // (SPEC-write-grants, "R7"). The copy goes only when the file is known to be gone.
+        val gone = missing && files.isGone(row.uri)
+        if (missing && !gone && copies.exists(row.copy)) {
+            Log.w(TAG, "${row.uri}: not found, but not known to be gone; the copy stays")
+            return
+        }
         if (gone || !copies.exists(row.copy)) {
             Log.w(TAG, "${row.uri}: ${if (gone) "gone" else "no copy"}, nothing to write back")
             rows.delete(row.id)

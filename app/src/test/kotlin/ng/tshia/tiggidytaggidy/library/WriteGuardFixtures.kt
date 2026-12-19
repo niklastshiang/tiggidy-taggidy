@@ -56,6 +56,8 @@ internal class ContentFiles(val songs: MutableMap<Uri, File>) : MediaFiles {
 
     override fun canSee(): Boolean = visible
 
+    override fun isGone(uri: Uri): Boolean = visible && songs[uri]?.exists() != true
+
     override fun openRead(uri: Uri): ParcelFileDescriptor =
         ParcelFileDescriptor.open(songs.getValue(uri), ParcelFileDescriptor.MODE_READ_ONLY)
 
