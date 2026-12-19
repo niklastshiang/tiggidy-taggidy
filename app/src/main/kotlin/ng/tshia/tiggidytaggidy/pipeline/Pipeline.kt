@@ -37,28 +37,35 @@ import ng.tshia.tiggidytaggidy.lyrics.LookupResult
 /** A lookup at LRCLIB; `LrclibClient::lookup` in the app, a fake in tests. */
 fun interface Lookup {
     /** Looks one song up by its tags and length. */
-    fun lookup(title: String?, artist: String?, album: String?, durationMs: Long): LookupResult
+    fun lookup(
+        title: String?,
+        artist: String?,
+        album: String?,
+        durationMs: Long,
+        albumArtist: String?,
+    ): LookupResult
 }
 
 /**
- * `pipeline` in the job (SPEC-pipeline): reads a song's tags, asks LRCLIB at most once, and writes
- * synced lyrics or the instrumental marker at once. A song that needs alignment is remembered as
- * waiting and handed back as skipped, so it does not stop the run; the foreground service aligns
- * it. With the setting on, LRCLIB's synced lyrics, once written, are also remembered for a check on
- * the phone ([PipelineMemory.rememberCheck]); the service makes it. The `.lrc` next to a song is
- * not read: other apps' files are invisible to the app (library-9), and its own exist only next to
- * tags it wrote. What a single song throws is caught for that song, and an attempt is counted in
- * the memory before the step that can fail (SPEC-pipeline, "One song never stops the others").
- * After the lyrics step (before it for a song without a title or an artist, which is then looked up
- * as what it was recognised as), [extras] (`identify`, `cover` and `tempo`) add the basic tags, the
- * cover and the BPM; what a run found for a song is one write (SPEC-cover rule 8). Before any of
- * that, [cleaning] takes the junk from the title and the artist (SPEC-names 5): the lookups are
- * asked with the clean name, which goes into the same write. The write is made through [library]'s
- * gate: in the manual mode (SPEC-suggestions 5) what it would write is kept as suggestions. A
- * service that does not answer (LRCLIB, MusicBrainz, AcoustID, the Cover Art Archive) costs the
- * song only what depends on it: the rest is written, the missing part stays due and nothing is
- * remembered as not found, and the song is skipped, not stopped on (SPEC-pipeline, "A service that
- * does not answer").
+ * `pipeline` in the job (SPEC-pipeline): reads a song's tags, asks LRCLIB at most once (one lookup,
+ * which may be up to four requests, SPEC-lyrics-artist-fallback), and writes synced lyrics or the
+ * instrumental marker at once. A song that needs alignment is remembered as waiting and handed back
+ * as skipped, so it does not stop the run; the foreground service aligns it. With the setting on,
+ * LRCLIB's synced lyrics, once written, are also remembered for a check on the phone
+ * ([PipelineMemory.rememberCheck]); the service makes it. The `.lrc` next to a song is not read:
+ * other apps' files are invisible to the app (library-9), and its own exist only next to tags it
+ * wrote. What a single song throws is caught for that song, and an attempt is counted in the memory
+ * before the step that can fail (SPEC-pipeline, "One song never stops the others"). After the
+ * lyrics step (before it for a song without a title or an artist, which is then looked up as what
+ * it was recognised as), [extras] (`identify`, `cover` and `tempo`) add the basic tags, the cover
+ * and the BPM; what a run found for a song is one write (SPEC-cover rule 8). Before any of that,
+ * [cleaning] takes the junk from the title and the artist (SPEC-names 5): the lookups are asked
+ * with the clean name, which goes into the same write. The write is made through [library]'s gate:
+ * in the manual mode (SPEC-suggestions 5) what it would write is kept as suggestions. A service
+ * that does not answer (LRCLIB, MusicBrainz, AcoustID, the Cover Art Archive) costs the song only
+ * what depends on it: the rest is written, the missing part stays due and nothing is remembered as
+ * not found, and the song is skipped, not stopped on (SPEC-pipeline, "A service that does not
+ * answer").
  */
 class Pipeline(
     private val library: SelfLibrary,
@@ -224,7 +231,13 @@ class Pipeline(
             facts =
                 when (
                     val answer =
-                        lrclib.lookup(tags.title, tags.artist, tags.album, tags.durationMs.toLong())
+                        lrclib.lookup(
+                            tags.title,
+                            tags.artist,
+                            tags.album,
+                            tags.durationMs.toLong(),
+                            tags.albumArtist,
+                        )
                 ) {
                     is LookupResult.Answer -> facts.copy(lookup = cleaned(answer.found, tags))
                     LookupResult.NoQuery -> facts.copy(canAsk = false)

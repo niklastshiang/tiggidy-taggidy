@@ -322,7 +322,15 @@ class TagDiffersAlongTheStampTest {
 
     private fun details() =
         SongDetails(
-            tags = SongTags("Title", "Artist", "Album", 200_000u, LyricsState(null, null, false)),
+            tags =
+                SongTags(
+                    "Title",
+                    "Artist",
+                    "Album",
+                    null,
+                    200_000u,
+                    LyricsState(null, null, false),
+                ),
             albumArtist = null,
             year = 1999u,
             trackNumber = 7u,

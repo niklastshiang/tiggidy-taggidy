@@ -123,13 +123,13 @@ class PipelineNamesTest {
     private fun process() = runBlocking {
         Pipeline(
                 gated(files),
-                { title, artist, _, _ ->
+                { title, artist, _, _, _ ->
                     queries += title to artist
                     answer
                 },
                 memory,
                 readTags = {
-                    SongTags(title, artist, null, 200_000u, LyricsState(null, null, false))
+                    SongTags(title, artist, null, null, 200_000u, LyricsState(null, null, false))
                 },
                 today = { 20_000 },
                 lyricsWanted = { lyricsWanted },

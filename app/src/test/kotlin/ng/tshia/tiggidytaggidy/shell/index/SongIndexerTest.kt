@@ -147,7 +147,7 @@ class SongIndexerTest {
         explicit: Boolean = false,
     ) =
         SongDetails(
-            SongTags("T", "A", "Al", 200_000uL, lyrics),
+            SongTags("T", "A", "Al", "AA", 200_000uL, lyrics),
             "AA",
             2001u.toUShort(),
             3u,

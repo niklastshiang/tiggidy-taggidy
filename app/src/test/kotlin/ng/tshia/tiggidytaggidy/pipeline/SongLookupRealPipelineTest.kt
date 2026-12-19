@@ -156,7 +156,7 @@ class SongLookupRealPipelineTest {
         val pipeline =
             Pipeline(
                 self,
-                { _, _, _, _ ->
+                { _, _, _, _, _ ->
                     LookupResult.Answer(Found.Synced(listOf(TimedLine(1_000u, "one"))))
                 },
                 memory,

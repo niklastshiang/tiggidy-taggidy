@@ -133,6 +133,12 @@ fn the_bar_fields_of_every_format() {
             "{}",
             case.name
         );
+        assert_eq!(
+            details.tags.album_artist.as_deref(),
+            Some("Various"),
+            "{}",
+            case.name
+        );
         assert_eq!(details.year, Some(2019), "{}", case.name);
         assert_eq!(details.track_number, Some(7), "{}", case.name);
         assert_eq!(details.genre.as_deref(), Some("Hardstyle"), "{}", case.name);

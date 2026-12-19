@@ -72,6 +72,7 @@ data class IndexedSong(
                     title,
                     artist,
                     album,
+                    albumArtist,
                     durationMs,
                     LyricsState(
                         synced = syncedLines,

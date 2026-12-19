@@ -9,6 +9,7 @@ fn details(title: Option<&str>, artist: Option<&str>, album: Option<&str>) -> So
             title: title.map(str::to_owned),
             artist: artist.map(str::to_owned),
             album: album.map(str::to_owned),
+            album_artist: None,
             duration_ms: 354_000,
             lyrics: LyricsState {
                 synced: None,

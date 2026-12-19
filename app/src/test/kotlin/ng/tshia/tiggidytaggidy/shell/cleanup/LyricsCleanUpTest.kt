@@ -316,7 +316,7 @@ class LyricsCleanUpTest {
             assertEquals(CoverRecalled.KeptByOwner, covers.recall(uri, stamp))
             val cleaned = file.readBytes()
             val asked = mutableListOf<String?>()
-            val lookup = { title: String?, _: String?, _: String?, _: Long ->
+            val lookup = { title: String?, _: String?, _: String?, _: Long, _: String? ->
                 asked += title
                 LookupResult.NoQuery
             }

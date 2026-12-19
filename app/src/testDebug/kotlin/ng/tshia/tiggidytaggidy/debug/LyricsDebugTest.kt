@@ -79,6 +79,7 @@ private val TAGS =
         "Title",
         "Artist",
         "Album",
+        null,
         180_400uL,
         LyricsState(synced = null, plain = null, instrumental = false),
     )

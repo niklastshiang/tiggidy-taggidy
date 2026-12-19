@@ -5,6 +5,8 @@ import java.net.URLEncoder
 import kotlin.random.Random
 import ng.tshia.tiggidytaggidy.core.Found
 import ng.tshia.tiggidytaggidy.core.chooseLrclib
+import ng.tshia.tiggidytaggidy.core.lrclibExtraArtists
+import ng.tshia.tiggidytaggidy.core.mergeLrclibExtra
 import ng.tshia.tiggidytaggidy.core.version
 
 /** What a lookup came to. */
@@ -25,10 +27,13 @@ fun lrclibUserAgent(version: UInt = version()) =
 
 /**
  * Looks lyrics up at LRCLIB (SPEC-lyrics, *Lookup* and *Being a good client*): `/api/get` first,
- * `/api/search` when that has nothing usable, one request at a time and at least [MIN_GAP_MS]
- * apart, also across lookups. [nowMs] is a monotonic clock and [sleep] waits; both are injected so
- * tests do not wait. A 429 closes the door until its `Retry-After` plus up to 30 % jitter has
- * passed. Nothing about the user is sent: only the song's title, artist, album and length.
+ * `/api/search` when that has nothing usable, then, when the whole artist tag brought no synced
+ * lyrics, `/api/search` with the album artist and with the first name of the artist tag
+ * (SPEC-lyrics-artist-fallback), at most four requests in all; one request at a time and at least
+ * [MIN_GAP_MS] apart, also across lookups. [nowMs] is a monotonic clock and [sleep] waits; both are
+ * injected so tests do not wait. A 429 closes the door until its `Retry-After` plus up to 30 %
+ * jitter has passed. Nothing about the user is sent: only the song's title, artist (or one name of
+ * it, or the album artist), album and length.
  */
 class LrclibClient(
     private val http: LrclibHttp,
@@ -43,10 +48,31 @@ class LrclibClient(
 
     /** Looks one song up. [durationMs] is the song's length; the rest comes from its tags. */
     @Synchronized
-    fun lookup(title: String?, artist: String?, album: String?, durationMs: Long): LookupResult {
+    fun lookup(
+        title: String?,
+        artist: String?,
+        album: String?,
+        durationMs: Long,
+        albumArtist: String? = null,
+    ): LookupResult {
         val track = title?.trim().orEmpty()
         val by = artist?.trim().orEmpty()
         if (track.isEmpty() || by.isEmpty()) return LookupResult.NoQuery
+        val whole = wholeTag(track, by, album, durationMs)
+        return when ((whole as? LookupResult.Answer)?.found) {
+            is Found.NotFound,
+            is Found.Plain -> withOneName(whole, track, by, albumArtist, durationMs)
+            else -> whole
+        }
+    }
+
+    /** The requests with the artist tag as it is: `/api/get`, then `/api/search`. */
+    private fun wholeTag(
+        track: String,
+        by: String,
+        album: String?,
+        durationMs: Long,
+    ): LookupResult {
         val seconds = ((durationMs + 500) / 1000).coerceIn(MIN_SECONDS, MAX_SECONDS)
         val get = buildString {
             append("$baseUrl/api/get?track_name=${enc(track)}&artist_name=${enc(by)}")
@@ -66,13 +92,49 @@ class LrclibClient(
             val found = chooseLrclib(getBody, null, durationArg)
             if (found !is Found.NotFound) return LookupResult.Answer(found)
         }
-        val second = request("$baseUrl/api/search?track_name=${enc(track)}&artist_name=${enc(by)}")
+        val second = request(searchUrl(track, by))
         return when (second.status) {
             200 -> LookupResult.Answer(chooseLrclib(getBody, second.body, durationArg))
             404 -> LookupResult.Answer(Found.NotFound)
             else -> if (mayTryLater(second)) tryLater(second) else nothingFor()
         }
     }
+
+    /**
+     * The further requests (SPEC-lyrics-artist-fallback): `/api/search` with the album artist and
+     * with the first name of the artist tag, after the [whole] tag brought nothing or plain lyrics
+     * only. The first synced answer ends the asking, and so does a failure. A failure loses nothing
+     * that was found: only when nothing was found at all, the lookup is "try later".
+     */
+    private fun withOneName(
+        whole: LookupResult,
+        track: String,
+        by: String,
+        albumArtist: String?,
+        durationMs: Long,
+    ): LookupResult {
+        var found = (whole as LookupResult.Answer).found
+        var failure: HttpReply? = null
+        for (name in lrclibExtraArtists(by, albumArtist)) {
+            if (found is Found.Synced) break
+            val reply = request(searchUrl(track, name))
+            if (reply.status == 200) {
+                val further = chooseLrclib(null, reply.body, durationMs.coerceAtLeast(0).toULong())
+                found = mergeLrclibExtra(found, further)
+            } else if (mayTryLater(reply)) {
+                failure = reply
+                break
+            }
+        }
+        return if (failure != null && found is Found.NotFound) {
+            tryLater(failure)
+        } else {
+            LookupResult.Answer(found)
+        }
+    }
+
+    private fun searchUrl(track: String, by: String) =
+        "$baseUrl/api/search?track_name=${enc(track)}&artist_name=${enc(by)}"
 
     /**
      * Whether a reply says LRCLIB cannot answer now: 429, 5xx, a network failure or a closed door.

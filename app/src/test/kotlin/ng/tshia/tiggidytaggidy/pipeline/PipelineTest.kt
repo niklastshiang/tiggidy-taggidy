@@ -27,7 +27,10 @@ import ng.tshia.tiggidytaggidy.library.SongResult
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.WriteOutcome
 import ng.tshia.tiggidytaggidy.library.WriteResult
+import ng.tshia.tiggidytaggidy.lyrics.HttpReply
 import ng.tshia.tiggidytaggidy.lyrics.LookupResult
+import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
+import ng.tshia.tiggidytaggidy.lyrics.LrclibHttp
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -85,18 +88,46 @@ private class FakeLibrary(private val folder: File) : Library {
     var stampAfterRestore: FileStamp? = null
 }
 
+/**
+ * LRCLIB as it answered on 2026-12-19 for "Go Nuts!": plain for the whole tag, synced for
+ * "Matstubs".
+ */
+private class FakeLrclib : LrclibHttp {
+    val urls = mutableListOf<String>()
+
+    override fun get(url: String, userAgent: String): HttpReply {
+        urls += url
+        return when {
+            "/api/get" in url ->
+                HttpReply(
+                    200,
+                    """{"duration":184,"instrumental":false,"plainLyrics":"we run it up\nall night long","syncedLyrics":null}""",
+                )
+            url.endsWith("artist_name=Matstubs") ->
+                HttpReply(
+                    200,
+                    """[{"duration":186,"instrumental":false,"plainLyrics":"we run it up\nall night long","syncedLyrics":"[00:01.00] we run it up\n[00:03.00] all night long"}]""",
+                )
+            else -> HttpReply(404, "{}")
+        }
+    }
+}
+
 private class FakeLookup : Lookup {
     var answer: LookupResult = LookupResult.Answer(Found.NotFound)
     var fails: Exception? = null
     val asked = mutableListOf<List<Any?>>()
+    val albumArtists = mutableListOf<String?>()
 
     override fun lookup(
         title: String?,
         artist: String?,
         album: String?,
         durationMs: Long,
+        albumArtist: String?,
     ): LookupResult {
         asked += listOf(title, artist, album, durationMs)
+        albumArtists += albumArtist
         fails?.let { throw it }
         return answer
     }
@@ -146,16 +177,19 @@ class PipelineTest {
         artist: String? = "Artist",
         synced: List<TimedLine>? = null,
         plain: String? = null,
-    ) = SongTags(title, artist, "Album", 183_400u, LyricsState(synced, plain, false))
+        albumArtist: String? = null,
+    ) = SongTags(title, artist, "Album", albumArtist, 183_400u, LyricsState(synced, plain, false))
 
     private var checkWanted = false
     private var hasGrant = true
     private val lyricsLater = LyricsLater()
 
+    private var lookup: Lookup = lrclib
+
     private fun pipeline(decide: ((ng.tshia.tiggidytaggidy.core.SongFacts) -> Step)? = null) =
         Pipeline(
             gated(library, grants = { hasGrant }),
-            lrclib,
+            lookup,
             memory,
             ::readTags,
             { today },
@@ -275,6 +309,73 @@ class PipelineTest {
         }
         assertEquals(emptyList<Any>(), lrclib.asked)
         assertEquals(1, library.batches.size)
+    }
+
+    @Test
+    fun theAlbumArtistOfTheFileGoesToTheLookup() {
+        tags = tags(albumArtist = "Matstubs")
+        process()
+        assertEquals(listOf<String?>("Matstubs"), lrclib.albumArtists)
+    }
+
+    private val goNuts =
+        SongTags(
+            "Go Nuts!",
+            "Matstubs, Chain\$aw Huey",
+            "Sonder",
+            "Matstubs",
+            185_977u,
+            LyricsState(null, null, false),
+        )
+
+    private fun lookingAt(http: LrclibHttp) {
+        val client = LrclibClient(http, { 0L }, {}, userAgent = "UA/1")
+        lookup = Lookup { title, artist, album, durationMs, albumArtist ->
+            client.lookup(title, artist, album, durationMs, albumArtist)
+        }
+    }
+
+    @Test
+    fun goNutsEndsWithSyncedLyricsWrittenNotWaitingForTheAlignment() {
+        val http = FakeLrclib()
+        lookingAt(http)
+        tags = goNuts
+        assertEquals(SinkResult.DONE, process())
+        val written = library.batches.single().single()
+        assertEquals(
+            formatLrc(
+                listOf(TimedLine(1_000u, "we run it up"), TimedLine(3_000u, "all night long")),
+            ),
+            written.lrc,
+        )
+        assertEquals(Memory.New, remembered())
+        assertEquals(2, http.urls.size)
+        assertTrue(http.urls[1].endsWith("/api/search?track_name=Go+Nuts%21&artist_name=Matstubs"))
+    }
+
+    @Test
+    fun theAlbumArtistIsAskedWhenTheArtistTagHasNoSeparator() {
+        val http = FakeLrclib()
+        lookingAt(http)
+        tags = goNuts.copy(artist = "Matstubs x Huey")
+        assertEquals(SinkResult.DONE, process())
+        assertTrue(http.urls.last().endsWith("artist_name=Matstubs"))
+    }
+
+    @Test
+    fun aRememberedMissIsNotAskedEarlierBecauseOfTheFurtherNames() {
+        val http = FakeLrclib()
+        lookingAt(http)
+        tags = goNuts
+        memory.remember(song.uri, STAMP, Memory.NoLyrics(1u, DAY))
+        today = DAY + 6
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(emptyList<String>(), http.urls)
+        assertEquals(Memory.NoLyrics(1u, DAY), remembered())
+        // When its wait is over, it is asked, and now finds the synced lyrics.
+        today = DAY + 7
+        assertEquals(SinkResult.DONE, process())
+        assertEquals(2, http.urls.size)
     }
 
     @Test

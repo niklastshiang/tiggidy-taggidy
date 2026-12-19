@@ -237,7 +237,7 @@ class ManualModeWritesNothingTest {
         val pipeline =
             Pipeline(
                 self,
-                { _, _, _, _ -> LookupResult.Answer(Found.Synced(lines)) },
+                { _, _, _, _, _ -> LookupResult.Answer(Found.Synced(lines)) },
                 memory,
                 today = { 20_000 },
                 extras = extras,

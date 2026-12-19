@@ -121,7 +121,7 @@ class TagsAndCoverTest {
         cover: CoverInfo? = null,
     ) =
         SongDetails(
-            tags = SongTags("Song", "Band", album, 200_000u, LyricsState(null, null, false)),
+            tags = SongTags("Song", "Band", album, null, 200_000u, LyricsState(null, null, false)),
             albumArtist = null,
             year = year,
             trackNumber = track,

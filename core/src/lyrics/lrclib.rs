@@ -13,6 +13,24 @@ use crate::tags::lrc::parse_lrc;
 /// tolerance for `/api/get`), inclusive.
 const TOLERANCE_MS: f64 = 2000.0;
 
+/// What cuts an artist tag into names (SPEC-lyrics-artist-fallback 2). Not "&", " x ", " and " or
+/// "/": those are parts of real names.
+const NAME_SEPARATORS: [&str; 5] = [",", ";", " feat. ", " ft. ", " featuring "];
+
+/// Album artist values that name no artist, as compared by `folded`.
+const VARIOUS_ARTISTS: [&str; 10] = [
+    "various artists",
+    "various",
+    "va",
+    "v.a.",
+    "v/a",
+    "verschiedene interpreten",
+    "verschiedene künstler",
+    "diverse",
+    "diverse interpreten",
+    "разные исполнители",
+];
+
 /// What LRCLIB has for a song.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
 pub enum Found {
@@ -87,6 +105,73 @@ pub fn choose_lrclib(
                 .and_then(|records| best_of_search(&records, duration_ms))
         })
         .map_or(Found::NotFound, Content::into_found)
+}
+
+/// The artist names to ask LRCLIB with after the whole artist tag brought no synced lyrics
+/// (SPEC-lyrics-artist-fallback 2): the album artist, then the first name of the artist tag.
+#[uniffi::export]
+#[must_use]
+pub fn lrclib_extra_artists(artist: &str, album_artist: Option<String>) -> Vec<String> {
+    let whole = folded(artist);
+    let mut names: Vec<String> = Vec::new();
+    for name in [album_artist, first_name(artist).map(str::to_owned)]
+        .into_iter()
+        .flatten()
+    {
+        let name = name.trim();
+        let key = folded(name);
+        if key.is_empty()
+            || key == whole
+            || VARIOUS_ARTISTS.contains(&key.as_str())
+            || names.iter().any(|asked| folded(asked) == key)
+        {
+            continue;
+        }
+        names.push(name.to_owned());
+    }
+    names
+}
+
+/// How names are compared: white space folded to single spaces, lower case. Not
+/// `identify::text::normalise`, which drops a featuring part, so "A feat. B" would equal "A".
+fn folded(name: &str) -> String {
+    name.split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_lowercase()
+}
+
+/// The text of `artist` before its first separator; `None` when there is none.
+fn first_name(artist: &str) -> Option<&str> {
+    // ASCII lower-casing keeps every byte offset, and every separator starts with an ASCII byte.
+    let lower = artist.to_ascii_lowercase();
+    let end = NAME_SEPARATORS
+        .iter()
+        .filter_map(|separator| lower.find(separator))
+        .min()?;
+    Some(&artist[..end])
+}
+
+/// What a lookup comes to when a further request (one artist name) answered `extra` and the
+/// requests so far came to `have` (SPEC-lyrics-artist-fallback 4).
+#[uniffi::export]
+#[must_use]
+pub fn merge_lrclib_extra(have: Found, extra: Found) -> Found {
+    if preference(&extra) < preference(&have) {
+        extra
+    } else {
+        have
+    }
+}
+
+/// Lower is better: synced, plain, instrumental, nothing.
+const fn preference(found: &Found) -> u8 {
+    match found {
+        Found::Synced { .. } => 0,
+        Found::Plain { .. } => 1,
+        Found::Instrumental => 2,
+        Found::NotFound => 3,
+    }
 }
 
 fn best_of_search(records: &Value, duration_ms: u64) -> Option<Content> {

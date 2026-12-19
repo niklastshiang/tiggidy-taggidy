@@ -106,7 +106,15 @@ class NothingTwiceTest {
 
     private fun details(id: Int) =
         SongDetails(
-            tags = SongTags(titles[id], "Band $id", null, 200_000u, LyricsState(null, null, false)),
+            tags =
+                SongTags(
+                    titles[id],
+                    "Band $id",
+                    null,
+                    null,
+                    200_000u,
+                    LyricsState(null, null, false),
+                ),
             albumArtist = null,
             year = null,
             trackNumber = null,
@@ -264,7 +272,7 @@ class NothingTwiceTest {
     private val pipeline by lazy {
         Pipeline(
             gated(files, { mode }, db, suggestions),
-            { title, _, _, _ ->
+            { title, _, _, _, _ ->
                 count("lrclib")
                 when (title) {
                     "Song" -> LookupResult.Answer(Found.Synced(lines))

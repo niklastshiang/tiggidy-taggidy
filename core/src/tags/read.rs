@@ -21,6 +21,8 @@ pub struct SongTags {
     pub title: Option<String>,
     pub artist: Option<String>,
     pub album: Option<String>,
+    /// The album artist tag, the first non-blank text; asked at LRCLIB as a second name.
+    pub album_artist: Option<String>,
     pub duration_ms: u64,
     pub lyrics: LyricsState,
 }
@@ -122,6 +124,7 @@ pub(super) fn song_tags_with(file: &TaggedFile, id3: Option<&Id3v2Tag>) -> SongT
         title: first_of(file, Accessor::title),
         artist: first_of(file, Accessor::artist),
         album: first_of(file, Accessor::album),
+        album_artist: text_of(file, ItemKey::AlbumArtist),
         duration_ms: u64::try_from(file.properties().duration().as_millis()).unwrap_or(u64::MAX),
         lyrics,
     }

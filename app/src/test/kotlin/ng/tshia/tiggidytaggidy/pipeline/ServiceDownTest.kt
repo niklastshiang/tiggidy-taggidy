@@ -177,6 +177,7 @@ class ServiceDownTest {
                     "Song",
                     "Band",
                     if (basic) "LP" else null,
+                    null,
                     200_000u,
                     LyricsState(null, null, false),
                 ),
@@ -285,7 +286,7 @@ class ServiceDownTest {
             )
         return Pipeline(
             gated(files, { mode }, database, suggestions),
-            breaker.guardingLyrics { _, _, _, _ ->
+            breaker.guardingLyrics { _, _, _, _, _ ->
                 lyricsLookups++
                 lrclibAnswer
             },
@@ -296,6 +297,7 @@ class ServiceDownTest {
                 SongTags(
                     "Song",
                     "Band",
+                    null,
                     null,
                     200_000u,
                     LyricsState(if (done) lines else null, null, false),

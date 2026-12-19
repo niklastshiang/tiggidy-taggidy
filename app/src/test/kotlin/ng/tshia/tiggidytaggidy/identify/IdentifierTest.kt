@@ -125,7 +125,7 @@ class IdentifierTest {
         durationMs: ULong = 200_000u,
     ) =
         SongDetails(
-            tags = SongTags(title, artist, "LP", durationMs, LyricsState(null, null, false)),
+            tags = SongTags(title, artist, "LP", null, durationMs, LyricsState(null, null, false)),
             albumArtist = null,
             year = null,
             trackNumber = null,

@@ -76,14 +76,14 @@ fun ServiceBreaker.guardingFingerprints(
 
 /** LRCLIB's lookup, behind the door. */
 fun ServiceBreaker.guardingLyrics(
-    lookup: (String?, String?, String?, Long) -> LookupResult,
-): Lookup = Lookup { title, artist, album, durationMs ->
+    lookup: (String?, String?, String?, Long, String?) -> LookupResult,
+): Lookup = Lookup { title, artist, album, durationMs, albumArtist ->
     guard(
         Service.LRCLIB,
         { (it as? LookupResult.TryLater)?.reason },
         { LookupResult.TryLater(it) },
     ) {
-        lookup(title, artist, album, durationMs)
+        lookup(title, artist, album, durationMs, albumArtist)
     }
 }
 

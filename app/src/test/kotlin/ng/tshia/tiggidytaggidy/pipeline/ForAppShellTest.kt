@@ -124,7 +124,7 @@ class ForAppShellTest {
         val pipeline =
             Pipeline(
                 gated(Untouched),
-                { _, _, _, _ -> error("asked LRCLIB").also { asked++ } },
+                { _, _, _, _, _ -> error("asked LRCLIB").also { asked++ } },
                 memory,
                 lyricsWanted = { false },
             )

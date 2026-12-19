@@ -12,7 +12,7 @@ handling of SPEC-tags stay as they are.
 
 ```rust
 pub struct SongDetails {
-    pub tags: SongTags,                       // as today: title, artist, album, duration, lyrics
+    pub tags: SongTags,                       // as today: title, artist, album, album artist (release 7), duration, lyrics
     pub album_artist: Option<String>,
     pub year: Option<u16>,
     pub track_number: Option<u32>,

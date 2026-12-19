@@ -25,6 +25,7 @@ internal fun details(
                 title = null,
                 artist = null,
                 album = null,
+                albumArtist = null,
                 durationMs = durationMs,
                 lyrics = LyricsState(synced, null, false),
             ),

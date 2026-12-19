@@ -157,6 +157,7 @@ class PipelineExtrasTest {
             title,
             artist,
             null,
+            null,
             200_000u,
             LyricsState(if (lyricsDone) lines else null, null, false),
         )
@@ -164,7 +165,7 @@ class PipelineExtrasTest {
     private fun pipeline() =
         Pipeline(
             gated(files, { mode }, db, suggestions),
-            { title, artist, album, _ ->
+            { title, artist, album, _, _ ->
                 asked++
                 calls += "lrclib"
                 queries += listOf(title, artist, album)

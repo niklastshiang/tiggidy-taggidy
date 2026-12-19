@@ -727,10 +727,10 @@ class GenreMoodStepTest {
     private fun process(files: Files) = runBlocking {
         Pipeline(
                 gated(files),
-                { _, _, _, _ -> LookupResult.NoQuery },
+                { _, _, _, _, _ -> LookupResult.NoQuery },
                 pipelineMemory,
                 readTags = {
-                    SongTags("Song", "Band", null, 200_000u, LyricsState(null, null, false))
+                    SongTags("Song", "Band", null, null, 200_000u, LyricsState(null, null, false))
                 },
                 lyricsWanted = { false },
                 extras = step,

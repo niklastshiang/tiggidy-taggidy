@@ -25,6 +25,7 @@ fn complete() -> SongDetails {
             title: Some("Title".into()),
             artist: Some("Artist".into()),
             album: Some("Album".into()),
+            album_artist: None,
             duration_ms: 180_000,
             lyrics: LyricsState {
                 synced: Some(vec![TimedLine {
