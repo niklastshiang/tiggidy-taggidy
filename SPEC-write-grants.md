@@ -383,6 +383,88 @@ R1: `WaitingForGrantTest`/`LibraryRunTest` style over the real run with the fake
 
 **Phone steps for these two (Pixel 6, not done; the plan's steps 9 and 10 name the same):** (9, R1) take the grants, leave the app by Home at once, wait for a run (or charge the phone): the waiting song is returned by the job and handled without opening the app; the log says how many came back. (10, R2) (a) with the app open and the charger on, put a new song into `Music/`: it is set aside, a pass runs at the run's end, the song is written without leaving the app and the card never shows "could not be unlocked"; (b) a song the system does not grant (if one can be found; else only the unit test shows it): one pass at the run's end and no second.
 
+## The owner's answers to the review of phase 7, and what was built from them (2026-12-19)
+
+The owner answered the open points of the review (`tasks/plan-release-7.md`, "Review of the whole range of phase 7", R1 to R8 and Q1 to Q5) on 2026-12-19 with "Rest wie du gesagt hast", to Claude's recommendations. What the recommendations were, point by point (the sentences below that are not these recommendations are Claude's design, marked "own"):
+
+| Point | Decided (owner, 2026-12-19: "Rest wie du gesagt hast") | State |
+|---|---|---|
+| R3 | The notice's day begins anew when everything that was announced has been settled | built, app-shell-96 |
+| R4 | At the owner's own tap the system's dialog is acceptable; the sweep and the alignment service should send nothing without `MANAGE_MEDIA` | **not built**, release 8 |
+| R5, R6 (Q3) | After a pass the work that only waited for the grant starts by itself, for songs of the kinds `back` does not cover | built, app-shell-97 |
+| R7 | The repair deletes row and copy only when the file is known to be gone; kept when it cannot be told | built, library-42 |
+| R8 | A turn of the screen starting a new pass: decided after phone step 8 | **not built** |
+| Q1 | With a system that refuses, every new song starts a pass that asks for all refused songs again: accepted for release 7, to be looked at on the Pixel 6 after its update | accepted |
+| (card) | The card "could not be unlocked" appearing after a pass at a run's end while the app is used | stays as built |
+| Q2 | A grant lost while the app stays open is asked again only at the next coming to the front | stays as a known limit |
+| Q4 | The cost of the counts and of R1's looks (10 000 songs, about 10 s by extrapolation) | measured at phone step 6 (1000 songs) before anything is rebuilt |
+| Q5 | `SetupWiring` builds a `LibraryRun` without `hasGrant` | not in the owner's list; still open |
+
+### R3: the day of the notice begins anew when everything announced was settled (app-shell-96)
+
+The fault: `GrantNotice` posts at most once in `GRANT_NOTICE_INTERVAL_MS` (24 hours) counted from the last post. A notice at 09:00 for 3 songs, the owner opens the app at 09:05 and the count falls to 0, a new download waits at 14:00 with the app closed: no notice until 09:00 the next day, although nothing announced is left to be told twice.
+
+1. **The rule (decided).** The 24 hours are kept while songs of the announced batch still wait. They do not apply when everything that was announced has been settled since the last post. A notice is then due as for a first one: the app is not visible, the number is more than zero, `canShow`, the memory first. The rule "the number has grown" is unchanged (it is a different question: the batch is not settled).
+2. **The state (own): none new.** "Settled" is *the remembered count is 0 while a post was made* (`GrantNoticeMemory.count == 0`). The count is stored with the post (always more than 0) and only ever lowered by `refresh()` and by an end of a run that finds nothing waiting (`forgetCount`), down to 0 when nothing waits any more. So "the remembered count reached 0 since the last post" is the count itself: the day's test in `announceIfDue` is skipped when `memory.count == 0`, and kept (as it is today, with the clock-set-back rule) when it is more than 0. No preference key, no schema change; a first post (`lastAnnounced == 0`) was never held back by the day.
+3. **Who can change it (CLAUDE.md "Triggers", own).** Lowering to 0: `refresh()` (the pass took the grants, the app opened or closed, "Accept all" ended) and the end of a run or the app's leaving that finds nothing waiting. Raising or posting: only `runEnded()` and `appLeft()`, only with the app closed. **The app itself**: its pass and `refresh()` can bring the count to 0, which only lifts the 24 hours; they never post (`refresh` has no path to `announce`), so a pass or a refresh alone posts nothing, and a pass that settles songs does not make the next notice come at once either: that needs a song that waits and a run or a leaving with the app closed.
+4. **No ping-pong (own).** A notice is only posted with no window visible. A count that goes 1, 0, 1, 0 while the app is open posts nothing (`runEnded` while open only cancels; `refresh` never posts). A song can only be settled by a grant, and a grant is only taken while the app is visible (or was taken then), so a settled batch always has an opening of the app behind it: the notices are bounded by the owner's own openings, not by the clock. A system that refuses a song keeps the count above 0: the day holds.
+5. **The ways it ends (table).**
+
+| Case | `memory.count` after | Posted |
+|---|---|---|
+| 09:00, 3 songs, app closed | 3 | yes |
+| 09:05 the app opens, the pass grants all: `refresh` with 0 | 0 | no |
+| 14:00 a new song waits, app closed, run ends | 1 | **yes** (was: no) |
+| 09:05 only 2 of 3 granted: `refresh` with 1 | 1 | no |
+| 14:00 3 songs wait (a run ends, app closed) | 1 (not 0) | no: the day holds (grown, but 24 hours not over) |
+| count 1, 0, 1, 0 while the app is open | untouched by `runEnded`, lowered by `refresh` | no |
+| the app leaves with a refused song after a settled batch | 0 then the song | yes, once (a new batch) |
+| the clock was set back, count above 0 | unchanged | the old rule |
+
+Tests: `GrantNoticeTest` (the sequence of 09:00, 09:05, 14:00; the batch that is not settled; refresh and a pass alone after a settling post nothing; no ping-pong while the app is open). **Not seen on a phone.**
+
+### R5 and R6: a pass starts the work that only waited for the grant (app-shell-97)
+
+Rule 5 above says "when grants arrive, the work that waited starts by itself". A pass asked for a run only when it returned queue songs (`back > 0`, `GrantPass.pass`). Two kinds are not covered, and the review named them:
+
+- **R6.** Songs whose alignment result, check or text is kept in `pipeline`'s memory (`PipelineMemory.waiting`, `checks`, `aligned`) with the queue state DONE. They are no queue song waiting, so `back` is 0. Who writes them: **the alignment service** (`AlignmentLoop`), which skips a song without a grant (`canWriteNow`). What starts the service: `AfterRun`, at the end of a run of the job, under its own conditions (the battery exemption, the charger or a manual run, the model files, lyrics wanted). **The pass never starts the service itself** (a foreground service may not be started from where a pass runs: it may be started by the app in the background only in a few cases, and this is not one the code can rely on); it asks for the one run through the existing `startRun` (`enqueueWhenCharging`, KEEP), and that run's `afterRun` starts the service under those conditions.
+- **R5.** Stored suggestions that `AutomaticSweep` would write in the automatic mode and that ended refused for the missing grant (`Accepted.Refused`, counted as `kept`). Who writes them: **the sweep**, at the start of a run of the job (`LibraryRun`'s `sweep`, `startOfRun`), where it has no grant gate. What starts it: a run, again through `startRun`.
+
+**The rule (decided, form own).** A pass asks for a run (`startRun`) when `back > 0` **or** when it took a grant for a song of these kinds: a song that the pass found **without** a grant at its start, that has one at its end, and that is in `SongsWaitingForTheApp.runKinds()` (the memory's three lists, and the stored suggestions of the kinds the sweep writes: not `DIFFERS`, not a song that is left alone, the stamp the index holds), in the **automatic mode only** (the manual mode writes nothing by itself: the sweep does nothing there and the service writes nothing, so nothing is started for them; `runKinds()` is empty). No song of these kinds with a new grant, no start. One `startRun` per pass however many songs: the job is unique work (KEEP).
+
+**R5, whether a refused sweep song counts among the songs waiting for the app (decided by Claude, a small change, built).** Yes, in the automatic mode: a stored suggestion of a kind the sweep writes, of a song that is not left alone, **without a grant now**, is a song that waits for the app. `SongsWaitingForTheApp.uris()` adds those songs (kind 4). Without it such a song ended `Accepted.Refused`, was counted nowhere, and waited for a periodic run. The count is asked for its grant like every other kind, so a song that has its grant by now is not counted. It enters the notice's count and the card's, and the pass at a run's end (`LookedAt`).
+
+**No loop with app-shell-95.** Three actors: the pass (starts a run, only for songs it took a grant for), the run or the service (ends, and calls `noticeRunEnded`, which may start a pass only for a song that waits **and** that the last pass did not look at, `LookedAt`), and the next pass. The run the pass asked for sets nothing aside that has a grant (it was just taken); a song that the system refuses stays in `LookedAt` (the pass put the whole list there), so no pass follows; a song with a grant is in no waiting count any more, so nothing is "new" at the run's end. A pass starts a run only for a song that *lacked* a grant before it and has one after; once a grant is held (the check is the truth, nothing stored), the same song can never be that again unless the grant is lost (Q2: a known limit, and then the cost is one more run). Shown by a test over three rounds (pass, run, service end, with the fakes of the tests of app-shell-95): each round one pass, one run asked for, and the end of the run starts no pass.
+
+**Who can change what (own).** The pass asks for a run; the run (sweep, and the service via `AfterRun`) writes; neither changes a grant, a stamp or the `LookedAt` set but the pass at its beginning. The app's own run is not a trigger of a pass (`LookedAt`). Nothing new is stored.
+
+**Left open (own):** the service starts only if `AfterRun`'s conditions hold (the charger, the exemption, the models): with the phone unplugged the one run waits for the charger, as every run a pass asks for does (question B of the first slice). Not seen on a phone.
+
+### R7: the repair keeps its copy when the file is not known to be gone (library-42)
+
+By reading (and tests at the level of the real query): `WriteGuard.restoreOne` took `files.stamp(uri) == null` for "the file is gone" and deleted the row and the safety copy. `MediaStoreFiles.stamp` asks the provider's default query, which leaves **trashed rows out** (and a null cursor reads as null too). A song moved to the trash while its unfinished write waits for a grant (now possibly for days, SPEC-write-grants, repair at start) lost its copy, and after a restore from the trash the half-written file stayed with nothing to repair it from. CLAUDE.md: "nothing is deleted on the word of a stamp that may be behind".
+
+| Case | `stamp` (default query) | Before the change | After |
+|---|---|---|---|
+| trashed | no row | gone: row and copy deleted (**the fault**) | kept |
+| the query's cursor is null | null | gone: deleted (**the fault**) | kept |
+| the row is really deleted (mounted volume, the query answers, no row, trashed included) | no row | deleted | deleted |
+| pending | the default query: not told by reading; `present` includes pending rows, so the check below says "there" | not told | kept |
+| the volume is not mounted | the provider throws or answers nothing; `isGone` is false (the queue's rule: a row of a volume that is not mounted stays) | an exception left the loop, or deleted when it answered with no row | kept |
+| the query throws | an exception | the exception left `restoreOne` | the same; nothing deleted |
+
+**The fix.** `MediaFiles.isGone(uri)`: true only when the media store was asked, answered, holds no row of the URI **trashed ones included, pending ones included**, and the URI's volume is mounted (the same test as `MediaStoreSource.present` with trashed rows and `MediaIndex.dropGone`'s mounted volumes); false in every other case, also by default (cannot be told). `restoreOne` deletes row and copy for a missing stamp only when `isGone`; when the stamp is missing and the file is not known to be gone, the row and its copy stay and the repair is tried at the next settling (as for a file that cannot be read now). A row whose copy does not exist is deleted as before (nothing is lost with it). Nothing else about the repair changes. **Not changed (own, found while reading, reported):** `settleFollowing` (a `following` row has no copy; a missing stamp deletes a small row, the cost is a missed follow), `UndoTaker` and `SongIndexer.removeLocked` use the same stamp-null reading; they delete no copy of an unfinished write.
+
+**What the test can and cannot show.** The tests run `MediaStoreFiles` over the test's fake provider (`FakeFileProvider`), which answers by the rules of the real one as the provider's documentation states them: a trashed row is left out of a default query and shown with `MATCH_TRASHED`. They show which queries the code asks (a default query for `stamp`, a query with the trashed and the pending rows included for `isGone`) and what the repair does with each answer. They **cannot** show what the real media provider answers for a trashed row, for a pending one, or for a volume that is not mounted: that only a phone shows.
+
+Ways a write can end (the table in SPEC-library, "Writing", and the repair at start) gain no row, but one condition: *the file is not found by the stamp's query*: the copy and the row are deleted only when the file is known to be gone; otherwise they stay for the next settling. Who may delete the copy: `restoreOne` (the file is whole, the copy went back, or the file is known to be gone), `Ticket.complete` (the write passed its check and the follow ran), the orphan sweep (a copy without a row). Holders of the stamp at the same time are unchanged.
+
+**Phone steps added (library-42, not done):** (a) tap a song so that its write waits (take the grant away, or write while the phone is without the grant), kill the app in the write, move the song to the trash, open the app: the row and the copy stay (`adb shell run-as` lists `files/safety`); restore it from the trash: the repair writes the copy back. (b) What the real provider answers to the item URI of a trashed row, of a pending row, and of a volume that is unmounted (an SD card taken out): the code reads a missing row as not gone for the first two; for the third it asks the volume names first.
+
+### Tests (app-shell-96, app-shell-97, library-42)
+
+Tests first, seen red for the right reason before the code (the list is in the commit messages and the report). `GrantNoticeTest` (R3); `GrantPassRunKindsTest` and the three-rounds test (R5, R6); `MediaStoreFilesTest` (`isGone` over the fake provider) and `RepairOfATrashedSongTest` (the guard over the real `MediaStoreFiles`, R7). Every test that starts a pass, a run or a service waits for its end.
+
 ## Tasks (in dependency order)
 
 | Task | Size | What | After |
@@ -398,6 +480,9 @@ R1: `WaitingForGrantTest`/`LibraryRunTest` style over the real run with the fake
 | library-40 | S | One log line after every pass with counts only: songs that had a grant, songs taken for, songs returned to the queue, songs left waiting (found on the Pixel 6, second run, 2026-12-18: the run had to be read from the system's dump). | library-37 |
 | library-41 | S | R1: at the start of a run the job returns the waiting songs that have a grant by now (a look, no request); tests first. **Built, not seen on a phone** | library-37 |
 | app-shell-95 | S | R2: a run that ends with songs waiting that the last pass did not look at, while the app is visible, starts a pass; the state `LookedAt`, no loop; tests first. **Built, not seen on a phone** | app-shell-90, app-shell-91 |
+| app-shell-96 | S | R3 (owner, 2026-12-19: "Rest wie du gesagt hast"): the notice's day begins anew when everything announced was settled; tests first. **Built 2026-12-19, not seen on a phone** | app-shell-91 |
+| app-shell-97 | S | R5, R6 (same): a pass asks for a run when it took a grant for a song whose alignment result, check, text or stored suggestion waited for it (automatic mode); the refused sweep song counts as waiting; no loop; tests first. **Built 2026-12-19, not seen on a phone** | app-shell-95 |
+| library-42 | S | R7 (same): the repair deletes row and copy only when the file is known to be gone (`MediaFiles.isGone`); tests first. **Built 2026-12-19, not seen on a phone** | library-15 |
 | spike-write-grants-2 | S | The phone steps 1 to 8, overnight and restart first, plus: hasWriteGrant on the real phone, and that the charging run starts within a minute after a pass | |
 
 The first slice (library-37, pipeline-31, app-shell-90) is releasable by itself: it makes the owner's phone write again.
