@@ -10,6 +10,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.work.testing.WorkManagerTestInitHelper
 import ng.tshia.tiggidytaggidy.MainActivity
+import ng.tshia.tiggidytaggidy.NoGrantApplication
 import ng.tshia.tiggidytaggidy.SharedDatabaseRule
 import ng.tshia.tiggidytaggidy.library.FakeFileProvider
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
@@ -35,7 +36,7 @@ import org.robolectric.annotation.Config
  * if it had failed.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w412dp-h2400dp-xhdpi")
+@Config(application = NoGrantApplication::class, qualifiers = "w412dp-h2400dp-xhdpi")
 class GrantNoticeAtStopTest {
     private val compose = createEmptyComposeRule()
 

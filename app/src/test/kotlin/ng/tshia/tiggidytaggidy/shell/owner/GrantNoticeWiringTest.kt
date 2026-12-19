@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.NotificationManager
 import android.content.Context
 import android.net.Uri
+import ng.tshia.tiggidytaggidy.NoGrantApplication
 import ng.tshia.tiggidytaggidy.SharedDatabaseRule
 import ng.tshia.tiggidytaggidy.library.FakeFileProvider
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
@@ -18,6 +19,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 /**
  * The real wiring of the grant notice (CLAUDE.md, "Triggers"): the end of a run is the one call
@@ -26,6 +28,7 @@ import org.robolectric.Shadows.shadowOf
  * the production functions are the ones that follow them.
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(application = NoGrantApplication::class)
 class GrantNoticeWiringTest {
     @get:Rule val sharedDatabase = SharedDatabaseRule()
 

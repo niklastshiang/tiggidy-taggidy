@@ -79,6 +79,22 @@ class WaitingForTheAppTest {
     }
 
     @Test
+    fun aQueuedSongWaitingForTheGrantThatHasItByNowIsNotCounted() {
+        // Sequence A (review 2026-12-19): the taker took the grants, the app was left before the
+        // pass returned the songs to the queue; the rows still say WAITING_FOR_GRANT.
+        queued(1, 2, 3)
+        queue.markWaiting(song(1))
+        queue.markWaiting(song(2))
+        queue.markWaiting(song(3))
+        granted = setOf(song(1).uri, song(3).uri)
+        assertEquals(1, count.count())
+        mode = WriteMode.MANUAL
+        assertEquals(1, count.count())
+        granted = setOf(song(1).uri, song(2).uri, song(3).uri)
+        assertEquals(0, count.count())
+    }
+
+    @Test
     fun nothingWaitingCountsNothing() {
         queued(1, 2)
         assertEquals(0, count.count())
