@@ -154,11 +154,14 @@ class GrantPass(
  * memory only; a process that dies loses it, which costs at most one pass too many.
  */
 class LookedAt {
-    @Volatile private var uris: Set<Uri> = emptySet()
+    // Every read and write of the set goes through the lock of this object: a replace is never
+    // undone by a takeNew that read the old set (found in the review of app-shell-95).
+    private var uris: Set<Uri> = emptySet()
 
     /** A pass begins and looks at [looked]: they replace what the last pass looked at. */
     fun replace(looked: Collection<Uri>) {
-        uris = looked.toSet()
+        val fresh = looked.toSet()
+        synchronized(this) { uris = fresh }
     }
 
     /** Of [waiting], the songs that the last pass did not look at; they count as looked at now. */

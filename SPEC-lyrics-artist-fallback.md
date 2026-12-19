@@ -15,6 +15,8 @@ search adds records of 182, 189, 183, 180 and 186.88 s, all plain). Asked with t
 record with **synced** lyrics (186 s, album Sonder). The app never reaches it: it aligns the plain text on the phone, about
 12 minutes of work for lyrics that exist ready made.
 
+Seen by the owner on his Pixel 9 Pro XL on 2026-12-19: the song's view says it is asked again on 2026-12-26, that is a first remembered miss dated 2026-12-19 (the 7-day rule; the stored row itself could not be read on the release build). Until release 8 the way to ask earlier is "Retry" on the song (SPEC-pipeline, "Retry": `SongRetry.retry` calls `PipelineMemory.forget` and the other memories, queues the song and starts a run; the screen offers it only where `SongState.canRetry`) and, from release 7, "Look for suggestions" in the song's menu (`SongLookup.askAgain` turns a remembered "no lyrics" back into new before it looks the song up again; it is read from the code, not tried on the phone).
+
 ## Today
 
 One lookup is at most two requests, both with the artist tag as it is: `/api/get`, then `/api/search` (SPEC-lyrics, *Lookup*).

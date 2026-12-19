@@ -126,10 +126,11 @@ class WriteRequestersTest {
     }
 
     @Test
-    fun theLoopTheRepairAndTheServiceNeverStartAPassAndThePassNeverStartsTheLoop() {
+    fun thePassIsStartedByTheAppsOwnHooksAndTheEndOfARunAndNeverByTheLoopOrTheRepair() {
         // "Triggers" (CLAUDE.md): the loop's own write and the pass must not start one another.
-        // The pass starts only where the app is visible (the activity, the first scan) and asks for
-        // one charging run; the loop and the service only check grants.
+        // The pass starts where the app is visible (the activity, the first scan) and at the end of
+        // a run of the job or the service (`noticeRunEnded`, below), which asks and never sends a
+        // request; it asks for one charging run; the loop only checks grants.
         // The list's "Try again" (SPEC-write-grants, "Found on the phone on 2026-12-18", rule 5) is
         // the owner's tap: ListWiring hands it the pass, ListController calls it in one place.
         assertEquals(
@@ -158,6 +159,27 @@ class WriteRequestersTest {
         assertTrue(
             Regex("fun tryGrantsAgain\\(\\) = startGrantPass\\(\\)").containsMatchIn(controller),
         )
+    }
+
+    @Test
+    fun theEndOfARunIsCalledOnlyByTheJobsEndAndTheServicesEnd() {
+        // R2 (SPEC-write-grants, "R1 and R2 of the review of 2026-12-19"): `noticeRunEnded` may
+        // start a pass, so who calls it is a fixed list: the job's finally, the service's end. A
+        // call from inside the alignment loop (or anywhere else) must fail here.
+        assertEquals(
+            setOf(
+                "library/LibraryWorker.kt",
+                "pipeline/AlignmentService.kt",
+                "shell/owner/SuggestionNoticeWiring.kt",
+            ),
+            filesWith("noticeRunEnded"),
+        )
+        val job = code(source.resolve("library/LibraryWorker.kt"))
+        assertEquals(1, Regex("noticeRunEnded\\(").findAll(job).count())
+        val service = code(source.resolve("pipeline/AlignmentService.kt"))
+        assertEquals(1, Regex("noticeRunEnded\\(").findAll(service).count())
+        // The service's seam is called once, after its loop has ended.
+        assertEquals(1, Regex("\\brunEnded\\(\\)").findAll(service).count() - 1)
     }
 
     @Test
