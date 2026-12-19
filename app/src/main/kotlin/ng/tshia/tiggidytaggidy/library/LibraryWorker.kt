@@ -241,6 +241,29 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
         extras.newRun()
     }
 
+    /** One run of the job on the real dependencies; [permissions] is a parameter for tests. */
+    internal fun libraryRun(
+        permissions: () -> PermissionState = { readPermissionState(context) },
+    ): LibraryRun =
+        LibraryRun(
+            MediaIndex(mediaSource, queue),
+            queue,
+            currentSink(),
+            mediaSource::exists,
+            permissions,
+            { readPluggedIn(context) },
+            { WorkBudget(SystemClock::elapsedRealtime) },
+            progress,
+            { existingSongsStore(context).workOnExisting },
+            IndexRowListener(indexer),
+            { readBatteryPercent(context) },
+            { memory.takeBackAttempt(it.uri) },
+            ::startOfRun,
+            { (extras.due() + namesDue.songs()).distinct() },
+            sweep = { mayContinue -> sweepWhatWaits(context, mayContinue) },
+            hasGrant = { MediaStoreFiles(context).hasWriteGrant(it) },
+        )
+
     /** The variant sink (debug switch on) or `pipeline`; read again for every new run. */
     internal fun currentSink(): SongSink = variantSongSink(context) ?: pipeline
 
@@ -250,25 +273,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
         workerParameters: WorkerParameters,
     ): ListenableWorker? {
         if (workerClassName != LibraryWorker::class.java.name) return null
-        val newRun = {
-            LibraryRun(
-                MediaIndex(mediaSource, queue),
-                queue,
-                currentSink(),
-                mediaSource::exists,
-                { readPermissionState(context) },
-                { readPluggedIn(context) },
-                { WorkBudget(SystemClock::elapsedRealtime) },
-                progress,
-                { existingSongsStore(context).workOnExisting },
-                IndexRowListener(indexer),
-                { readBatteryPercent(context) },
-                { memory.takeBackAttempt(it.uri) },
-                ::startOfRun,
-                { (extras.due() + namesDue.songs()).distinct() },
-                sweep = { mayContinue -> sweepWhatWaits(context, mayContinue) },
-            )
-        }
+        val newRun = { libraryRun() }
         return LibraryWorker(
             appContext,
             workerParameters,

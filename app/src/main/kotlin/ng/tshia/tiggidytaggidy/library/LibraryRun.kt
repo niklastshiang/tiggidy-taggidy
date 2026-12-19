@@ -56,6 +56,11 @@ class LibraryRun(
      * Writes what waits, in the automatic mode, once the run may hand songs over (app-shell-76).
      */
     private val sweep: suspend (mayContinue: () -> Boolean) -> Unit = {},
+    /**
+     * Which of these URIs the app has a write grant for now: a look, never a request (SPEC-write-
+     * grants, "R1 and R2 of the review of 2026-12-19").
+     */
+    private val hasGrant: (List<Uri>) -> Set<Uri> = { emptySet() },
 ) {
     /**
      * Runs once; runs of all instances in the process never overlap. A [manual] run, the owner's
@@ -93,6 +98,7 @@ class LibraryRun(
                 queue.requeueDone(moreToDo())
             }
             queue.forgetOrphanedMemory()
+            returnWaitingWithGrant()
             if (!plugged()) return RunOutcome.QueuedOnly
             if (!continuation) newRun()
             val work = budget()
@@ -109,6 +115,31 @@ class LibraryRun(
                 progress.clear()
             }
         }
+
+    /**
+     * Puts the songs that wait for a write grant and have it by now back in the queue, before the
+     * first song is taken, so that this run handles them (SPEC-write-grants, "R1 and R2 of the
+     * review of 2026-12-19"): a pass may have taken the grants and the app been left before the
+     * pass could return the songs. A look ([hasGrant]) and never a request, one call for all of
+     * them off the main thread; only rows still waiting change, in one transaction, as the pass's
+     * own return does, so the two may run together. A look that fails is logged and costs this run
+     * nothing else.
+     */
+    private fun returnWaitingWithGrant() {
+        try {
+            val waiting = queue.waitingUris()
+            if (waiting.isEmpty()) return
+            val back = queue.returnWaiting(hasGrant(waiting.toList()))
+            if (back > 0) {
+                Log.i(
+                    "TiggidyLibrary",
+                    "$back of ${waiting.size} waiting songs have a grant: queued",
+                )
+            }
+        } catch (e: Exception) {
+            Log.w("TiggidyLibrary", "the look at the grants of waiting songs failed: $e", e)
+        }
+    }
 
     /**
      * The automatic mode's write of what waits ([sweep]), under the run's own rules: only while the
