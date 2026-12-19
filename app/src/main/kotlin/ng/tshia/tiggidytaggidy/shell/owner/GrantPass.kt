@@ -66,8 +66,8 @@ class GrantPass(
     /**
      * Runs one pass; says how many waiting songs went back into the queue. It says that it begins
      * ([report] with null) and, when it ends, how many songs still wait for the app (also when it
-     * ends in an error, or without asking); a pass that is cancelled says nothing more, so nothing
-     * is shown for it.
+     * ends in an error, or without asking); a pass that is cancelled reports nothing more, so
+     * nothing is shown for it, but writes one log line ("cancelled before its end").
      */
     suspend fun run(): Int = lock.withLock {
         report(null)
