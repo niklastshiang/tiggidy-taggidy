@@ -682,8 +682,9 @@ class MediaStoreFiles(private val context: Context) : MediaFiles {
     override fun present(uris: List<Uri>): Set<Uri>? = presentUris(resolver, uris)
 
     override fun isGone(uri: Uri): Boolean {
-        // A row of a volume that is not mounted stays, as in the queue's check
-        // (MediaIndex.dropGone).
+        // The merged volume "external" is taken as mounted without asking; any other volume must be
+        // among the names the system lists now (a row of a volume that is not there stays, as in
+        // MediaIndex.dropGone, which looks at the rows of the listed volumes only).
         val volume = uri.pathSegments.firstOrNull() ?: return false
         if (
             volume != MediaStore.VOLUME_EXTERNAL &&
@@ -691,7 +692,48 @@ class MediaStoreFiles(private val context: Context) : MediaFiles {
         )
             return false
         val held = presentUris(resolver, listOf(uri), includeTrashed = true) ?: return false
-        return uri !in held
+        if (uri in held) return false
+        // The guard of MediaIndex.dropGone, in the form this check can take: a row is believed
+        // missing only while the media store shows the app another song of that volume right now.
+        // A cursor with no rows at all (a scan after an update, a rebuilt media database) is
+        // "cannot
+        // tell"; so is a volume that holds no other song, which keeps a row and a copy that could
+        // have gone (a cost of a few megabytes until another song is seen).
+        return showsAnotherSong(uri)
+    }
+
+    /**
+     * Whether a default query of the collection of [uri] (no trashed, no pending rows) finds a row
+     * other than [uri]'s.
+     */
+    private fun showsAnotherSong(uri: Uri): Boolean {
+        val id = uri.lastPathSegment?.toLongOrNull() ?: return false
+        val args = Bundle()
+        args.putString(
+            android.content.ContentResolver.QUERY_ARG_SQL_SELECTION,
+            "${MediaStore.MediaColumns._ID} != ?",
+        )
+        args.putStringArray(
+            android.content.ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS,
+            arrayOf(id.toString()),
+        )
+        args.putInt(android.content.ContentResolver.QUERY_ARG_LIMIT, 1)
+        return try {
+            resolver
+                .query(
+                    android.content.ContentUris.removeId(uri),
+                    arrayOf(MediaStore.MediaColumns._ID),
+                    args,
+                    null,
+                )
+                ?.use { it.moveToFirst() } == true
+        } catch (e: RuntimeException) {
+            Log.w(
+                "TiggidyLibrary",
+                "the media store could not be asked for another song: ${e.javaClass.simpleName}",
+            )
+            false
+        }
     }
 
     override fun requestWriteAccess(uris: List<Uri>) {

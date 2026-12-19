@@ -60,6 +60,17 @@ class FakeFileProvider : ContentProvider() {
      * is the provider as its documentation says it is, not the real provider.
      */
     var trashedIds: Set<Long> = emptySet()
+
+    /**
+     * The ids of pending rows: as documented, a default query of an app leaves them out, and a
+     * query with `MATCH_PENDING` set to include shows them.
+     */
+    var pendingIds: Set<Long> = emptySet()
+
+    /**
+     * A volume (the first path segment) whose queries throw, as the provider does for one it lacks.
+     */
+    var throwsForVolume: String? = null
     val queries = mutableListOf<Pair<String?, List<String>>>()
     val queryBundles = mutableListOf<Bundle?>()
 
@@ -100,19 +111,33 @@ class FakeFileProvider : ContentProvider() {
         this.selectionArgs = selectionArgs?.toList()
         queries += selection to selectionArgs?.toList().orEmpty()
         queryThrows?.let { throw it }
+        if (uri.pathSegments.firstOrNull() == throwsForVolume) {
+            throw IllegalArgumentException("Unknown volume")
+        }
         if (queryThrowsAt == queries.size) throw IllegalStateException("the provider died")
         if (noCursor) return null
         val cursor = MatrixCursor(projection!!)
         val held = idRows
         val withTrashed =
             currentBundle?.getInt(MediaStore.QUERY_ARG_MATCH_TRASHED) == MediaStore.MATCH_INCLUDE
+        val withPending =
+            currentBundle?.getInt(MediaStore.QUERY_ARG_MATCH_PENDING) == MediaStore.MATCH_INCLUDE
+        val itemId = uri.lastPathSegment?.toLongOrNull()
         if (held != null && projection.toList() == listOf(MediaStore.MediaColumns._ID)) {
             val asked = selectionArgs?.toSet().orEmpty()
+            // "_id != ?" asks for any other row; "_id IN (...)" for the rows asked for.
+            val others = selection?.contains("!=") == true
             held
-                .filter { it.toString() in asked && (withTrashed || it !in trashedIds) }
+                .filter {
+                    (it.toString() in asked) != others &&
+                        (withTrashed || it !in trashedIds) &&
+                        (withPending || it !in pendingIds)
+                }
                 .forEach { cursor.addRow(arrayOf<Any?>(it)) }
-        } else if (!withTrashed && uri.lastPathSegment?.toLongOrNull() in trashedIds) {
-            // A default query for an item in the trash finds no row.
+        } else if (
+            (!withTrashed && itemId in trashedIds) || (!withPending && itemId in pendingIds)
+        ) {
+            // A default query for an item in the trash, or a pending one, finds no row.
         } else {
             row?.let { cursor.addRow(it) }
         }
@@ -223,12 +248,36 @@ class MediaStoreFilesTest {
     }
 
     @Test
-    fun aPendingRowIsNotGone() {
-        // The provider holds the row (the question includes pending rows); the stamp may not show
-        // it.
-        provider.idRows = listOf(5L)
+    fun aPendingRowThatTheDefaultStampQueryDoesNotShowIsNotGone() {
+        // As documented, a default query leaves a pending row out; only the question that
+        // includes pending rows sees it. Without that flag this test fails: the row would be gone.
+        provider.idRows = listOf(5L, 6L)
+        provider.pendingIds = setOf(5L)
+        provider.row = arrayOf(11L, 22L, 33L)
         assertNull(files.stamp(uri))
         assertFalse(files.isGone(uri))
+        assertEquals(
+            MediaStore.MATCH_INCLUDE,
+            provider.queryBundles.last()!!.getInt(MediaStore.QUERY_ARG_MATCH_PENDING),
+        )
+    }
+
+    @Test
+    fun aMediaStoreThatShowsTheAppNoOtherSongIsNotBelievedWhenItHoldsNoRowOfThisOne() {
+        // The state of a scan after an update or a rebuilt media database: a cursor and no rows.
+        provider.idRows = emptyList()
+        assertFalse(files.isGone(uri))
+        // Only a song in the trash, or only a pending one, is no demonstration either.
+        provider.idRows = listOf(7L, 8L)
+        provider.trashedIds = setOf(7L)
+        provider.pendingIds = setOf(8L)
+        assertFalse(files.isGone(uri))
+    }
+
+    @Test
+    fun oneSongReallyDeletedAmongOthersThatAreThereIsGone() {
+        provider.idRows = listOf(6L, 7L)
+        assertTrue(files.isGone(uri))
     }
 
     @Test
@@ -251,7 +300,8 @@ class MediaStoreFilesTest {
         provider.queries.clear()
         assertFalse(files.isGone(card))
         assertTrue(provider.queries.isEmpty())
-        // The mounted volume answers.
+        // The mounted volume answers, with another song there.
+        provider.idRows = listOf(6L)
         assertTrue(files.isGone(item(5, MediaStore.VOLUME_EXTERNAL_PRIMARY)))
     }
 

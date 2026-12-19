@@ -95,6 +95,7 @@ class RepairOfATrashedSongTest {
 
     /** A write that was killed in the edit: the file is damaged, row and copy are left. */
     private fun killedInTheEdit() {
+        val before = rows().size
         val library = MediaLibrary(disk, { _, _ -> }, guard(), settle = {})
         val result =
             SongResult(
@@ -111,8 +112,8 @@ class RepairOfATrashedSongTest {
                 null as List<TimedLine>?,
             )
         val _ = runCatching { runBlocking { library.write(listOf(result)) } }
-        assertEquals(1, rows().size)
-        assertEquals(1, copies().size)
+        assertEquals(before + 1, rows().size)
+        assertEquals(before + 1, copies().size)
     }
 
     private fun rows() = SafetyRows(QueueDatabase(context, dbName).also { dbs += it }).writing()
@@ -142,7 +143,8 @@ class RepairOfATrashedSongTest {
     @Test
     fun aRowThatIsReallyDeletedTakesItsRowAndItsCopyWithIt() {
         killedInTheEdit()
-        provider.idRows = emptyList()
+        // The media store shows the app another song, and none of this one.
+        provider.idRows = listOf(2L)
         repair()
         assertEquals(emptyList<SafetyRow>(), rows())
         assertEquals(emptyList<String>(), copies())
@@ -192,6 +194,70 @@ class RepairOfATrashedSongTest {
         // The provider answers with no row for the card, as an unmounted volume may.
         provider.idRows = emptyList()
         repair()
+        assertEquals(1, rows().size)
+        assertEquals(1, copies().size)
+    }
+
+    @Test
+    fun anEmptyMediaStoreWithKnownSongsKeepsRowAndCopy() {
+        killedInTheEdit()
+        // A cursor and no rows at all: a media store that shows the app nothing.
+        provider.idRows = emptyList()
+        repair()
+        assertEquals(1, rows().size)
+        assertEquals(1, copies().size)
+    }
+
+    @Test
+    fun aRowWhoseQueryThrowsDoesNotStopTheRepairOfTheRowsAfterIt() {
+        val card = Uri.parse("content://media/1234-abcd/audio/media/2")
+        val cardFile = folder.newFile("b.mp3").also { it.writeBytes(original) }
+        disk = ContentFiles(mutableMapOf(card to cardFile, uri to song))
+        val library = MediaLibrary(disk, { _, _ -> }, guard(), settle = {})
+        // The first row is the card's, the second the damaged file on the primary volume.
+        val _ = runCatching {
+            runBlocking {
+                library.write(
+                    listOf(
+                        SongResult(
+                            Song(card, "Music/", "b.mp3", "audio/mpeg", 1, 1),
+                            FileStamp(original.size.toLong(), 1, 1),
+                            { throw Error("killed") },
+                            null,
+                            null as List<TimedLine>?,
+                        ),
+                    ),
+                )
+            }
+        }
+        assertEquals(1, rows().size)
+        killedInTheEdit()
+        assertEquals(2, rows().size)
+        provider.throwsForVolume = "1234-abcd"
+        provider.idRows = listOf(1L, 2L)
+        provider.row = arrayOf(original.size.toLong(), 1L, 1L)
+        repair()
+        // The damaged file was put back, the row that threw is kept untouched.
+        assertArrayEquals(original, song.readBytes())
+        assertEquals(listOf(card), rows().map { it.uri })
+        assertEquals(1, copies().size)
+    }
+
+    @Test
+    fun aCancellationInTheRepairStillEndsTheLoop() {
+        killedInTheEdit()
+        val cancelling =
+            object : MediaFiles by disk {
+                override fun stamp(uri: Uri): FileStamp? =
+                    throw kotlinx.coroutines.CancellationException("cancelled")
+            }
+        var ended = false
+        try {
+            runBlocking { guard().restoreInterrupted(cancelling) }
+        } catch (_: kotlinx.coroutines.CancellationException) {
+            ended = true
+        }
+        assertEquals(true, ended)
         assertEquals(1, rows().size)
         assertEquals(1, copies().size)
     }

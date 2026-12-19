@@ -561,7 +561,7 @@ class WriteGuard(
             for (row in stale) {
                 if (!active.claimWrite(row.uri)) continue
                 try {
-                    restoreOne(row, files, pause)
+                    perRow { restoreOne(row, files, pause) }
                 } finally {
                     active.releaseWrite(row.uri)
                 }
@@ -569,7 +569,7 @@ class WriteGuard(
             for (row in rows.following()) {
                 if (!active.claimWrite(row.uri)) continue
                 try {
-                    settleFollowing(row, files)
+                    perRow { settleFollowing(row, files) }
                 } finally {
                     active.releaseWrite(row.uri)
                 }
@@ -592,9 +592,24 @@ class WriteGuard(
         // Every song would read as gone, and its copy would be deleted for it.
         if (!files.canSee()) return@withLock false
         for (row in rows.writing().filter { it.uri == uri && !active.has(it.id) }) {
-            restoreOne(row, files, pause)
+            perRow { restoreOne(row, files, pause) }
         }
         rows.writing().none { it.uri == uri && !active.has(it.id) }
+    }
+
+    /**
+     * What one row throws (a query that fails for its volume, say) is logged by its class only and
+     * ends that row, which stays as it is; the rows after it are settled all the same. A
+     * cancellation is never swallowed (SPEC-write-grants, "R7", second review).
+     */
+    private suspend fun perRow(settle: suspend () -> Unit) {
+        try {
+            settle()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "an unfinished write could not be settled now: ${e.javaClass.simpleName}")
+        }
     }
 
     private suspend fun restoreOne(
@@ -607,7 +622,7 @@ class WriteGuard(
         // (SPEC-write-grants, "R7"). The copy goes only when the file is known to be gone.
         val gone = missing && files.isGone(row.uri)
         if (missing && !gone && copies.exists(row.copy)) {
-            Log.w(TAG, "${row.uri}: not found, but not known to be gone; the copy stays")
+            Log.w(TAG, "a song is not found, but not known to be gone; its copy stays")
             return
         }
         if (gone || !copies.exists(row.copy)) {

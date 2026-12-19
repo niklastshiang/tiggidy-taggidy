@@ -530,17 +530,20 @@ class UndoStore(
         steps.all().any { it.uri == uri && it.shaAfter == before && it.shaBefore == after }
 
     /**
-     * What makes steps go without the owner (SPEC-undo, 7): the steps of songs the media index no
-     * longer shows (only while the app can see its songs), a step whose part is missing, a part
-     * without a step. A part that is being stored holds [LOCK] with its row, so none of those is
-     * taken for one without a step.
+     * What makes steps go without the owner (SPEC-undo, 7): the steps of songs the media store is
+     * known to no longer hold (only while the app can see its songs; [MediaFiles.isGone], so a song
+     * in the trash or a failed query keeps its steps), a step whose part is missing, a part without
+     * a step. A part that is being stored holds [LOCK] with its row, so none of those is taken for
+     * one without a step.
      */
     fun sweep(files: MediaFiles) =
         synchronized(LOCK) {
             val all = steps.all()
             val seen = files.canSee()
             for ((uri, ofSong) in all.groupBy { it.uri }) {
-                val gone = seen && files.stamp(uri) == null
+                // A missing stamp is no proof (a song in the trash, a failed query): the steps go
+                // only when the file is known to be gone (SPEC-write-grants, "R7").
+                val gone = seen && files.stamp(uri) == null && files.isGone(uri)
                 // A step without its part cuts off every older step of the song too.
                 val broken = ofSong.any { it.part != null && !parts.file(it.part).isFile }
                 if (gone || broken) forget(uri)

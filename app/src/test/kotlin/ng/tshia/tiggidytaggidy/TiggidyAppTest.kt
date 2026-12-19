@@ -40,7 +40,8 @@ class TiggidyAppTest {
 
     @Test
     fun theUnfinishedWritesOfAnEarlierProcessAreHandledByTheOneFunctionTheStartsCall() {
-        // A row and a copy of a song the media store does not know (it is gone): both go.
+        // A row and a copy of a song the media store does not hold, while it shows other songs (it
+        // is known to be gone): both go.
         val rows = SafetyRows(QueueDatabase.shared(app))
         val folder = File(app.filesDir, "safety").apply { mkdirs() }
         File(folder, "x.copy").writeText("bytes")
@@ -57,6 +58,11 @@ class TiggidyAppTest {
 
         org.robolectric.Shadows.shadowOf(app)
             .grantPermissions(android.Manifest.permission.READ_MEDIA_AUDIO)
+        org.robolectric.Robolectric.setupContentProvider(
+                ng.tshia.tiggidytaggidy.library.FakeFileProvider::class.java,
+                "media",
+            )
+            .idRows = listOf(1L)
         runBlocking { restoreInterruptedWrites(app) }
 
         assertEquals(emptyList<Any>(), rows.writing())
