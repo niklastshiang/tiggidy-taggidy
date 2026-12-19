@@ -15,6 +15,8 @@ import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
  * 2. a song whose alignment, check or kept aligned result waits for a grant (the queue says DONE
  *    and `pipeline`'s memory holds its text or lines) and that has no grant now: only in the
  *    automatic mode, because the manual mode writes nothing by itself and needs no grant for it;
+ * 4. a stored suggestion that the automatic mode's sweep would write (it ended `Refused` for the
+ *    missing grant, or has not been tried): in the automatic mode only, as kind 2.
  * 3. a song whose repair waits (an open `writing` row of a write that did not end) and that has no
  *    grant now, in every mode: the repair needs the grant even in the manual mode.
  *
@@ -30,7 +32,38 @@ class SongsWaitingForTheApp(
     private val mode: () -> WriteMode,
     /** The URIs the media store still holds; null: it cannot tell, nothing is left out. */
     private val present: (List<Uri>) -> Set<Uri>? = { null },
+    /**
+     * The songs whose stored suggestions the automatic mode's sweep would write (a kind it writes,
+     * not a song that is left alone, at the stamp the index holds); asked in the automatic mode
+     * only.
+     */
+    private val sweepable: () -> Collection<Uri> = { emptyList() },
 ) {
+    /**
+     * The songs whose work only waits for a grant, whatever grant they have now: the memory's
+     * texts, checks and kept results and the stored suggestions the sweep would write. Only in the
+     * automatic mode: the manual mode writes nothing by itself, so nothing waits for a grant there
+     * and nothing is started for it.
+     */
+    private fun runKinds(): Set<Uri> {
+        if (mode() != WriteMode.AUTOMATIC) return emptySet()
+        val kinds = memory.waiting().map { it.song.uri }.toMutableSet()
+        kinds += memory.checks().map { it.song.uri }
+        kinds += memory.aligned().map { it.song.uri }
+        kinds += sweepable()
+        return kinds
+    }
+
+    /**
+     * Of [runKinds], the songs without a grant now: what a pass that takes their grant starts a run
+     * for (SPEC-write-grants, "R5 and R6").
+     */
+    fun runWaiting(): Set<Uri> {
+        val kinds = runKinds()
+        if (kinds.isEmpty()) return emptySet()
+        return kinds - hasGrant(kinds.toList())
+    }
+
     /** How many songs wait for the app. */
     fun count(): Int = uris().size
 
@@ -41,11 +74,7 @@ class SongsWaitingForTheApp(
         // "Review of the whole range", 2026-12-19). One check per candidate, off the main thread.
         val maybe = queue.waitingUris().toMutableSet()
         maybe += rows.writing().map { it.uri }
-        if (mode() == WriteMode.AUTOMATIC) {
-            maybe += memory.waiting().map { it.song.uri }
-            maybe += memory.checks().map { it.song.uri }
-            maybe += memory.aligned().map { it.song.uri }
-        }
+        maybe += runKinds()
         if (maybe.isEmpty()) return emptySet()
         val waiting = maybe - hasGrant(maybe.toList())
         if (waiting.isEmpty()) return emptySet()

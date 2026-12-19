@@ -63,6 +63,12 @@ class GrantPass(
     private val report: (Int?) -> Unit = {},
     /** What this pass looked at is noted here, for the rule of the pass at a run's end. */
     private val looked: LookedAt = LookedAt(),
+    /**
+     * The songs whose stored result, check, text or suggestion waits for a grant that they lack now
+     * (automatic mode only; SPEC-write-grants, "R5 and R6"): a grant taken for one of them asks for
+     * a run, which the job's sweep and the step after the run (the service) follow.
+     */
+    private val runWaiting: () -> Collection<Uri> = { emptyList() },
     private val startRun: () -> Unit,
 ) {
     /**
@@ -122,6 +128,8 @@ class GrantPass(
         // What this pass looks at: a run's end starts another pass only for a song not among them.
         looked.replace(all)
         if (all.isEmpty()) return Counts(0, 0, 0)
+        // Asked before the request: a song that had its grant already is no reason for a run.
+        val lacking = runWaiting().toSet()
         val granted = taker.take(all)
         // A copy that waited for its grant goes back now, before any song returns to the queue
         // and before a run is asked for: no run may read or write a file that is half written.
@@ -137,7 +145,10 @@ class GrantPass(
             }
         }
         val back = queue.returnWaiting(queue.waitingUris().filter { it in granted })
-        if (back > 0) startRun()
+        // The work that only waited for the grant starts by itself: the run is the job's own (its
+        // sweep writes the stored suggestions, its step after the run starts the service under the
+        // service's own conditions); a pass never starts a foreground service.
+        if (back > 0 || lacking.any { it in granted }) startRun()
         done()
         return Counts(all.size, all.count { it in granted }, back)
     }
@@ -254,6 +265,7 @@ fun grantPass(context: Context, looked: LookedAt = LookedAt()): GrantPass {
         queue = queue,
         mayAsk = { MediaStore.canManageMedia(app) },
         stillWaiting = { waitingForTheApp(app).count() },
+        runWaiting = { waitingForTheApp(app).runWaiting() },
         report = {
             GrantPassOutcome.set(it)
             RunSignal.emit()
