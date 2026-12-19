@@ -208,8 +208,8 @@ class GrantPassTest {
         val lines = passLines()
         assertEquals(1, lines.size)
         assertEquals(
-            "grant pass: 6 songs asked for, 3 with a grant, 3 refused or gone, " +
-                "2 returned to the queue, 1 still waiting",
+            "grant pass: 6 songs looked at, 3 with a grant, 3 without, " +
+                "2 returned to the queue, 1 still waiting for the app",
             lines.single().msg,
         )
         assertTrue(
@@ -225,8 +225,8 @@ class GrantPassTest {
         reporting(left = { queue.waitingUris().size }, mayAsk = { false }).run()
         assertEquals(
             listOf(
-                "grant pass: 0 songs asked for, 0 with a grant, 0 refused or gone, " +
-                    "0 returned to the queue, 1 still waiting",
+                "grant pass: 0 songs looked at, 0 with a grant, 0 without, " +
+                    "0 returned to the queue, 1 still waiting for the app",
             ),
             passLines().map { it.msg },
         )
@@ -262,6 +262,24 @@ class GrantPassTest {
         job.cancel()
         job.join()
         assertEquals(listOf<Int?>(null), reports)
+    }
+
+    @Test
+    fun aPassThatIsCancelledWritesALineWithoutCounts() = runBlocking {
+        ShadowLog.clear()
+        songs(1, 2)
+        store.grantAfterLooks = null
+        val waiting = CompletableDeferred<Unit>()
+        val stopping =
+            GrantTaker(store, { visible }) {
+                waiting.complete(Unit)
+                CompletableDeferred<Unit>().await()
+            }
+        val job = launch { reporting(left = { 1 }, taker = stopping).run() }
+        withTimeout(10_000) { waiting.await() }
+        job.cancel()
+        job.join()
+        assertEquals(listOf("grant pass: cancelled before its end"), passLines().map { it.msg })
     }
 
     @Test

@@ -75,6 +75,7 @@ class GrantPass(
             try {
                 pass()
             } catch (e: CancellationException) {
+                Log.i(TAG, "grant pass: cancelled before its end")
                 throw e
             } catch (e: Exception) {
                 reportEnd()
@@ -84,14 +85,17 @@ class GrantPass(
         // Counts only, never a song's name, a path or a URI (SPEC-write-grants, "Rules" 7).
         Log.i(
             TAG,
-            "grant pass: ${counts.asked} songs asked for, ${counts.granted} with a grant, " +
-                "${counts.asked - counts.granted} refused or gone, " +
-                "${counts.back} returned to the queue, $left still waiting",
+            "grant pass: ${counts.asked} songs looked at, ${counts.granted} with a grant, " +
+                "${counts.asked - counts.granted} without, " +
+                "${counts.back} returned to the queue, $left still waiting for the app",
         )
         counts.back
     }
 
-    /** What a pass looked at, what it got and what it put back. */
+    /**
+     * What a pass looked at ([asked], songs that had a grant included), what it got and what it put
+     * back.
+     */
     private class Counts(val asked: Int, val granted: Int, val back: Int)
 
     private fun reportEnd(): Int {
