@@ -71,7 +71,7 @@ class GrantPass(
      */
     suspend fun run(): Int = lock.withLock {
         report(null)
-        val back =
+        val counts =
             try {
                 pass()
             } catch (e: CancellationException) {
@@ -80,11 +80,21 @@ class GrantPass(
                 reportEnd()
                 throw e
             }
-        reportEnd()
-        back
+        val left = reportEnd()
+        // Counts only, never a song's name, a path or a URI (SPEC-write-grants, "Rules" 7).
+        Log.i(
+            TAG,
+            "grant pass: ${counts.asked} songs asked for, ${counts.granted} with a grant, " +
+                "${counts.asked - counts.granted} refused or gone, " +
+                "${counts.back} returned to the queue, $left still waiting",
+        )
+        counts.back
     }
 
-    private fun reportEnd() {
+    /** What a pass looked at, what it got and what it put back. */
+    private class Counts(val asked: Int, val granted: Int, val back: Int)
+
+    private fun reportEnd(): Int {
         val left =
             try {
                 stillWaiting()
@@ -95,14 +105,15 @@ class GrantPass(
                 0
             }
         report(left)
+        return left
     }
 
-    private suspend fun pass(): Int {
+    private suspend fun pass(): Counts {
         // Without the permission to manage media a request would show the system's own dialog.
-        if (!mayAsk()) return 0
+        if (!mayAsk()) return Counts(0, 0, 0)
         val repairs = repairing()
         val all = (songs() + repairs).distinct()
-        if (all.isEmpty()) return 0
+        if (all.isEmpty()) return Counts(0, 0, 0)
         val granted = taker.take(all)
         // A copy that waited for its grant goes back now, before any song returns to the queue
         // and before a run is asked for: no run may read or write a file that is half written.
@@ -120,7 +131,7 @@ class GrantPass(
         val back = queue.returnWaiting(queue.waitingUris().filter { it in granted })
         if (back > 0) startRun()
         done()
-        return back
+        return Counts(all.size, all.count { it in granted }, back)
     }
 
     private companion object {

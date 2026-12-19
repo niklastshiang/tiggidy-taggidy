@@ -32,6 +32,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.shadows.ShadowLog
 
 /**
  * The pass of SPEC-write-grants 1 and the work that starts it (app-shell): what it asks for, which
@@ -190,6 +191,45 @@ class GrantPassTest {
         reporting(left = { queue.waitingUris().size }, mayAsk = { false }).run()
         assertEquals(listOf(null, 1), reports)
         assertEquals(emptyList<List<Uri>>(), store.requests)
+    }
+
+    private fun passLines() =
+        ShadowLog.getLogsForTag("TiggidyShell").filter { it.msg.startsWith("grant pass:") }
+
+    @Test
+    fun aPassWritesOneLineWithCountsAndNoSongNameOrUri() = runBlocking {
+        ShadowLog.clear()
+        songs(1, 2, 3, 4, 5, 6)
+        store.granted += song(1).uri
+        store.gone += song(6).uri
+        for (id in 2..4) queue.markWaiting(song(id))
+        store.only = 2
+        reporting(left = { queue.waitingUris().size }).run()
+        val lines = passLines()
+        assertEquals(1, lines.size)
+        assertEquals(
+            "grant pass: 6 songs asked for, 3 with a grant, 3 refused or gone, " +
+                "2 returned to the queue, 1 still waiting",
+            lines.single().msg,
+        )
+        assertTrue(
+            !lines.single().msg.contains("content:") && !lines.single().msg.contains("track"),
+        )
+    }
+
+    @Test
+    fun aPassThatMayNotAskStillWritesItsLineWithZeros() = runBlocking {
+        ShadowLog.clear()
+        songs(1, 2)
+        queue.markWaiting(song(1))
+        reporting(left = { queue.waitingUris().size }, mayAsk = { false }).run()
+        assertEquals(
+            listOf(
+                "grant pass: 0 songs asked for, 0 with a grant, 0 refused or gone, " +
+                    "0 returned to the queue, 1 still waiting",
+            ),
+            passLines().map { it.msg },
+        )
     }
 
     @Test
