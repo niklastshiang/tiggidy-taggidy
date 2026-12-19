@@ -32,7 +32,10 @@ class SongsWaitingForTheApp(
     private val present: (List<Uri>) -> Set<Uri>? = { null },
 ) {
     /** How many songs wait for the app. */
-    fun count(): Int {
+    fun count(): Int = uris().size
+
+    /** The songs that wait for the app (the set [count] counts). */
+    fun uris(): Set<Uri> {
         // Every kind is asked for its grant, the queue state too: a taker may have taken the grants
         // and the app been left before the pass returned the songs to the queue (SPEC-write-grants,
         // "Review of the whole range", 2026-12-19). One check per candidate, off the main thread.
@@ -43,11 +46,11 @@ class SongsWaitingForTheApp(
             maybe += memory.checks().map { it.song.uri }
             maybe += memory.aligned().map { it.song.uri }
         }
-        if (maybe.isEmpty()) return 0
+        if (maybe.isEmpty()) return emptySet()
         val waiting = maybe - hasGrant(maybe.toList())
-        if (waiting.isEmpty()) return 0
+        if (waiting.isEmpty()) return emptySet()
         // A song the media store no longer holds waits for nothing, whatever its rows say.
-        val held = present(waiting.toList()) ?: return waiting.size
-        return waiting.count { it in held }
+        val held = present(waiting.toList()) ?: return waiting
+        return waiting.filter { it in held }.toSet()
     }
 }

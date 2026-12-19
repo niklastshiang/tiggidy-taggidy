@@ -356,6 +356,10 @@ The fault: a song that arrives while the app is open: the content trigger starts
 5. **The card (own).** The pass at a run's end reports like any pass: the card is hidden while it runs and shows "could not be unlocked for writing" with "Try again" if songs still wait at its end. So a refused song shows on the card right after the run that set it aside, and stays there until the next coming to the front or the button: this is the state W2 of the draft SPEC-status, as the list shows it now.
 6. **Cost (own).** One `SongsWaitingForTheApp.uris()` per run's end while the app is visible (the same checks the notice already makes at that point: one `checkUriPermission` per candidate); nothing when the app is not visible.
 
+### As built (2026-12-19)
+
+R1: `LibraryRun.returnWaitingWithGrant` (called after `forgetOrphanedMemory`, before the charger check), wired in `LibraryWorkerFactory.libraryRun` with `MediaStoreFiles.hasWriteGrant`; one log line with counts when songs came back. R2: `GrantWork.runEnded(waiting, mayAsk)` and `LookedAt` (`takeNew` adds what it starts a pass for, `GrantPass` `replace`s with the list it looks at, after its permission check and before its request); `grantPassAtRunEnd(context)`, called by `noticeRunEnded` after the notice; `SongsWaitingForTheApp.uris()` is the set `count()` counts. `runEnded` asks `open` and `mayAsk` before it asks which songs wait, so a run's end with the app closed costs no look. A run that ends in the worker's `finally` is the call site, so a run that failed or was cancelled still ends there. The pass at a run's end asks for its charging run as any pass does (`enqueueWhenCharging`, KEEP).
+
 ### The ways a pass or a run can end now, and who holds what (CLAUDE.md "Memories")
 
 | Case | Rows of the queue | `LookedAt` | Passes started |

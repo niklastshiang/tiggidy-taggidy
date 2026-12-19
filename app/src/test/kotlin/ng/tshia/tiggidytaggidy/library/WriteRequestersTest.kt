@@ -138,10 +138,17 @@ class WriteRequestersTest {
                 "shell/list/ListController.kt",
                 "shell/list/ListWiring.kt",
                 "shell/owner/GrantPass.kt",
+                "shell/owner/SuggestionNoticeWiring.kt",
                 "shell/setup/SetupWiring.kt",
             ),
             filesWith("GrantPass|GrantWork|grantPass"),
         )
+        // The end of a run (app-shell-95, SPEC-write-grants, "R1 and R2 of the review of
+        // 2026-12-19") is the one place the background names a pass, and it asks, never starts:
+        // `GrantWork.runEnded` checks the window, the permission and what the last pass looked at.
+        val ends = code(source.resolve("shell/owner/SuggestionNoticeWiring.kt"))
+        assertEquals(1, Regex("grantPassAtRunEnd").findAll(ends).count())
+        assertFalse(Regex("GrantWorks|\\.visible\\(\\)").containsMatchIn(ends))
         val pass = code(source.resolve("shell/owner/GrantPass.kt"))
         assertFalse(Regex("AlignmentService|AlignmentLoop|alignmentStep").containsMatchIn(pass))
         // The card's button is the only way the list starts a pass: the one call is the function

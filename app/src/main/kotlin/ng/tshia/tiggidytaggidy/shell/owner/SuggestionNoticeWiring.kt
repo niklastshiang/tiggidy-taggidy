@@ -115,6 +115,8 @@ fun suggestionNotice(
 fun noticeRunEnded(context: Context) {
     guarded("the end of a run") { suggestionNotice(context).runEnded() }
     grantNoticeRunEnded(context)
+    // With the app open, a song set aside in this run that no pass looked at gets one.
+    grantPassAtRunEnd(context)
 }
 
 /** The app came to the front or went to the back: what waits counts as seen. Blocking. */
