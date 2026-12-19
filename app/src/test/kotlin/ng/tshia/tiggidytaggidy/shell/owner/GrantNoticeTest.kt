@@ -142,7 +142,10 @@ class GrantNoticeTest {
 
     @Test
     fun aClockSetBackCountsTheDayFromNow() {
+        // A post stores its number (more than 0); a settled batch would lift the day anyway.
         memory.lastAnnounced = clock + 5 * GRANT_NOTICE_INTERVAL_MS
+        memory.count = 2
+        waiting = 3
         assertEquals(GrantNoticeOutcome.WAITS_FOR_THE_DAY, notice.runEnded())
         clock += GRANT_NOTICE_INTERVAL_MS
         waiting = 5
@@ -204,5 +207,95 @@ class GrantNoticeTest {
             db.close()
             context.deleteDatabase(name)
         }
+    }
+
+    @Test
+    fun theDayBeginsAnewWhenEverythingThatWasAnnouncedWasSettled() {
+        // 09:00: three songs wait, the notice is posted.
+        assertEquals(GrantNoticeOutcome.ANNOUNCED, notice.runEnded())
+        // 09:05: the owner opens the app, the pass grants all, the count falls to 0.
+        clock += 5 * 60 * 1000L
+        open = true
+        waiting = 0
+        notice.refresh()
+        open = false
+        // 14:00: a new download waits with the app closed.
+        clock += 5 * 60 * 60 * 1000L
+        waiting = 1
+        assertEquals(GrantNoticeOutcome.ANNOUNCED, notice.runEnded())
+        assertEquals(listOf(3, 1), notifier.announced)
+        assertEquals(1, memory.count)
+    }
+
+    @Test
+    fun theDayBeginsAnewAlsoWhenOnlyTheEndOfARunSawTheSettling() {
+        notice.runEnded()
+        clock += 60 * 1000L
+        waiting = 0
+        assertEquals(GrantNoticeOutcome.NOTHING_WAITS, notice.runEnded())
+        clock += 60 * 60 * 1000L
+        waiting = 2
+        assertEquals(GrantNoticeOutcome.ANNOUNCED, notice.runEnded())
+        assertEquals(listOf(3, 2), notifier.announced)
+    }
+
+    @Test
+    fun whileSongsOfTheAnnouncedBatchStillWaitTheDayHolds() {
+        notice.runEnded()
+        // Two of the three were granted; the third still waits.
+        waiting = 2
+        notice.refresh()
+        assertEquals(2, memory.count)
+        clock += 5 * 60 * 60 * 1000L
+        // Nothing new: not grown.
+        assertEquals(GrantNoticeOutcome.NOT_GROWN, notice.runEnded())
+        // A new song: grown, but the 24 hours are not over and the batch is not settled.
+        waiting = 3
+        assertEquals(GrantNoticeOutcome.WAITS_FOR_THE_DAY, notice.runEnded())
+        assertEquals(listOf(3), notifier.announced)
+    }
+
+    @Test
+    fun aRefreshOrAPassAloneNeverPostsEvenWhenTheDayIsFree() {
+        notice.runEnded()
+        waiting = 0
+        notice.refresh()
+        assertEquals(0, memory.count)
+        // The day is free now; the app's own refresh, with songs waiting or not, posts nothing.
+        waiting = 4
+        notice.refresh()
+        open = true
+        notice.refresh()
+        assertEquals(listOf(3), notifier.announced)
+    }
+
+    @Test
+    fun aCountThatGoesOneZeroOneZeroWhileTheAppIsOpenPostsNothing() {
+        notice.runEnded()
+        open = true
+        repeat(3) {
+            waiting = 1
+            assertEquals(GrantNoticeOutcome.APP_OPEN, notice.runEnded())
+            notice.refresh()
+            waiting = 0
+            notice.refresh()
+        }
+        assertEquals(listOf(3), notifier.announced)
+        // The owner leaves with nothing waiting: nothing is posted either.
+        open = false
+        assertEquals(GrantNoticeOutcome.NOTHING_WAITS, notice.appLeft())
+        assertEquals(listOf(3), notifier.announced)
+    }
+
+    @Test
+    fun aSettledBatchThenASongTheSystemRefusesPostsOnceAtLeavingAndThenTheDayHolds() {
+        notice.runEnded()
+        waiting = 0
+        notice.refresh()
+        waiting = 1
+        assertEquals(GrantNoticeOutcome.ANNOUNCED, notice.appLeft())
+        // The same song, again and again: grown is false, and nothing more is posted.
+        repeat(3) { assertEquals(GrantNoticeOutcome.NOT_GROWN, notice.appLeft()) }
+        assertEquals(listOf(3, 1), notifier.announced)
     }
 }

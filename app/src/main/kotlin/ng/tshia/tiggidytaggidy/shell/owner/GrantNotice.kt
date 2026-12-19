@@ -14,11 +14,14 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import ng.tshia.tiggidytaggidy.MainActivity
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.pipeline.suggestionStore
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 
 /**
@@ -90,11 +93,12 @@ enum class GrantNoticeOutcome {
  * app-shell-91): the system lets the app write to the songs only while it is open. Only the end of
  * a run of the job or of the alignment service ([runEnded]) and the app's leaving the front
  * ([appLeft]) may post it, and only when no window of the app is visible, when [count] is more than
- * it was when the owner was told last, and when [GRANT_NOTICE_INTERVAL_MS] have passed since.
- * [refresh] only takes it away (the pass took the grants, the app is open, nothing waits) and
- * lowers the remembered number; it never posts, so the app's own pass cannot raise the notification
- * it then cancels. All of it runs under one lock of the process, because the job and the service
- * can end together.
+ * it was when the owner was told last, and when [GRANT_NOTICE_INTERVAL_MS] have passed since,
+ * unless everything that was announced has been settled since (the remembered number fell to 0):
+ * then the day begins anew (R3, owner, 2026-12-19). [refresh] only takes it away (the pass took the
+ * grants, the app is open, nothing waits) and lowers the remembered number; it never posts, so the
+ * app's own pass cannot raise the notification it then cancels. All of it runs under one lock of
+ * the process, because the job and the service can end together.
  */
 class GrantNotice(
     private val memory: GrantNoticeMemory,
@@ -154,7 +158,10 @@ class GrantNotice(
             last = t
             memory.store(last, memory.count)
         }
-        if (last != 0L && t - last < GRANT_NOTICE_INTERVAL_MS) {
+        // The day holds only while songs of the announced batch still wait: when the remembered
+        // number has fallen to 0, everything announced was settled and the day begins anew
+        // (SPEC-write-grants, "R3"; the app's own refresh can lift the day, never post).
+        if (memory.count > 0 && last != 0L && t - last < GRANT_NOTICE_INTERVAL_MS) {
             return GrantNoticeOutcome.WAITS_FOR_THE_DAY
         }
         // A notification that cannot be shown leaves the day and the number as they were.
@@ -257,13 +264,25 @@ fun waitingForTheApp(
 ): SongsWaitingForTheApp {
     val app = context.applicationContext
     val files = MediaStoreFiles(app)
+    val memory = PipelineMemory(database)
     return SongsWaitingForTheApp(
         SongQueue(database),
-        PipelineMemory(database),
+        memory,
         SafetyRows(database),
         { files.hasWriteGrant(it) },
         { settingsStore(app).writeMode },
         { files.present(it) },
+        sweepable = {
+            // What AutomaticSweep writes: not a difference, and not a song left alone.
+            suggestionStore(app, database)
+                .waitingKinds()
+                .filter { it.kind != SuggestionKind.DIFFERS }
+                .filterNot {
+                    memory.recall(it.uri, it.stamp) == Memory.Failed ||
+                        memory.isTakenBack(it.uri, it.stamp)
+                }
+                .map { it.uri }
+        },
     )
 }
 
