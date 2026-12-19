@@ -106,7 +106,7 @@ private class FakeLrclib : LrclibHttp {
             url.endsWith("artist_name=Matstubs") ->
                 HttpReply(
                     200,
-                    """[{"duration":186,"instrumental":false,"plainLyrics":"we run it up\nall night long","syncedLyrics":"[00:01.00] we run it up\n[00:03.00] all night long"}]""",
+                    """[{"id":9,"trackName":"Go Nuts!","artistName":"Matstubs","albumName":"Sonder","duration":186,"instrumental":false,"plainLyrics":"we run it up\nall night long","syncedLyrics":"[00:01.00] we run it up\n[00:03.00] all night long"}]""",
                 )
             else -> HttpReply(404, "{}")
         }

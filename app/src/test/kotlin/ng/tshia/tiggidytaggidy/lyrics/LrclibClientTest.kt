@@ -45,7 +45,7 @@ class LrclibClientTest {
     @Test
     fun aFoundSongIsOneGetRequest() {
         val fake = Fake(mutableListOf(HttpReply(200, record)))
-        val result = client(fake).lookup("Song", "Band", "Album", 180_000)
+        val result = client(fake).lookup("Song", "Band", "Album", 180_000, null)
         val found = (result as LookupResult.Answer).found as Found.Synced
         assertEquals("la", found.lines.single().text)
         assertEquals(
@@ -58,7 +58,7 @@ class LrclibClientTest {
     @Test
     fun queryValuesAreEncodedAsUtf8() {
         val fake = Fake(mutableListOf(HttpReply(404, "{}"), HttpReply(200, "[]")))
-        client(fake).lookup(" Über den Wolken ", "Reinhard & Mey", "50% =", 90_000)
+        client(fake).lookup(" Über den Wolken ", "Reinhard & Mey", "50% =", 90_000, null)
         assertEquals(
             "https://lrclib.net/api/get?track_name=%C3%9Cber+den+Wolken&artist_name=Reinhard+%26+Mey" +
                 "&album_name=50%25+%3D&duration=90",
@@ -74,7 +74,7 @@ class LrclibClientTest {
     fun aBlankOrMissingAlbumIsLeftOut() {
         for (album in listOf(null, "", "  ")) {
             val fake = Fake(mutableListOf(HttpReply(200, plainOnly)))
-            client(fake).lookup("S", "A", album, 180_000)
+            client(fake).lookup("S", "A", album, 180_000, null)
             assertEquals(
                 "https://lrclib.net/api/get?track_name=S&artist_name=A&duration=180",
                 fake.urls[0],
@@ -88,7 +88,7 @@ class LrclibClientTest {
             listOf(180_499L to 180, 180_500L to 181, 0L to 1, -5L to 1, 4_000_000L to 3600).map {
                 (ms, _) ->
                 val fake = Fake(mutableListOf(HttpReply(200, plainOnly)))
-                client(fake).lookup("S", "A", null, ms)
+                client(fake).lookup("S", "A", null, ms, null)
                 fake.urls[0].substringAfter("duration=").toInt()
             }
         assertEquals(listOf(180, 181, 1, 1, 3600), seen)
@@ -98,10 +98,10 @@ class LrclibClientTest {
     fun withoutTitleOrArtistThereIsNoRequest() {
         val fake = Fake(mutableListOf())
         val client = client(fake)
-        assertEquals(LookupResult.NoQuery, client.lookup(null, "A", null, 1000))
-        assertEquals(LookupResult.NoQuery, client.lookup("S", null, null, 1000))
-        assertEquals(LookupResult.NoQuery, client.lookup(" ", "A", null, 1000))
-        assertEquals(LookupResult.NoQuery, client.lookup("S", "", null, 1000))
+        assertEquals(LookupResult.NoQuery, client.lookup(null, "A", null, 1000, null))
+        assertEquals(LookupResult.NoQuery, client.lookup("S", null, null, 1000, null))
+        assertEquals(LookupResult.NoQuery, client.lookup(" ", "A", null, 1000, null))
+        assertEquals(LookupResult.NoQuery, client.lookup("S", "", null, 1000, null))
         assertTrue(fake.urls.isEmpty())
     }
 
@@ -109,7 +109,7 @@ class LrclibClientTest {
     fun a404GoesToSearchAndTheSearchRecordsAreChosen() {
         val search = """[{"duration":181,"plainLyrics":"x"},{"duration":180,"plainLyrics":"y"}]"""
         val fake = Fake(mutableListOf(HttpReply(404, "{}"), HttpReply(200, search)))
-        val result = client(fake).lookup("S", "A", "B", 180_000)
+        val result = client(fake).lookup("S", "A", "B", 180_000, null)
         assertEquals(LookupResult.Answer(Found.Plain("y")), result)
         assertEquals(2, fake.urls.size)
     }
@@ -119,7 +119,7 @@ class LrclibClientTest {
         val fake = Fake(mutableListOf(HttpReply(200, """{"duration":180}"""), HttpReply(404, "{}")))
         assertEquals(
             LookupResult.Answer(Found.NotFound),
-            client(fake).lookup("S", "A", null, 180_000),
+            client(fake).lookup("S", "A", null, 180_000, null),
         )
         assertEquals(2, fake.urls.size)
     }
@@ -129,7 +129,7 @@ class LrclibClientTest {
         val fake = Fake(mutableListOf(HttpReply(404, "{}"), HttpReply(200, "[]")))
         assertEquals(
             LookupResult.Answer(Found.NotFound),
-            client(fake).lookup("S", "A", null, 180_000),
+            client(fake).lookup("S", "A", null, 180_000, null),
         )
     }
 
@@ -144,9 +144,9 @@ class LrclibClientTest {
                 ),
             )
         val client = client(fake)
-        client.lookup("S", "A", null, 180_000)
+        client.lookup("S", "A", null, 180_000, null)
         now += 100
-        client.lookup("S2", "A", null, 180_000)
+        client.lookup("S2", "A", null, 180_000, null)
         assertEquals(listOf(500L, 400L), sleeps)
         assertEquals(listOf(10_000L, 10_500L, 11_000L), fake.times)
     }
@@ -155,9 +155,9 @@ class LrclibClientTest {
     fun noSleepWhenEnoughTimePassed() {
         val fake = Fake(mutableListOf(HttpReply(200, plainOnly), HttpReply(200, plainOnly)))
         val client = client(fake)
-        client.lookup("S", "A", null, 180_000)
+        client.lookup("S", "A", null, 180_000, null)
         now += 500
-        client.lookup("S", "A", null, 180_000)
+        client.lookup("S", "A", null, 180_000, null)
         assertTrue(sleeps.isEmpty())
     }
 
@@ -166,16 +166,16 @@ class LrclibClientTest {
         val fake = Fake(mutableListOf(HttpReply(429, "{}", "10"), HttpReply(200, plainOnly)))
         val client = client(fake, Random(7))
         val start = now
-        val result = client.lookup("S", "A", null, 180_000)
+        val result = client.lookup("S", "A", null, 180_000, null)
         assertTrue(result is LookupResult.TryLater)
         assertEquals("429 Too Many Requests", (result as LookupResult.TryLater).reason)
         // Before the window ends: no request.
         now = start + 9_999
-        assertTrue(client.lookup("S", "A", null, 180_000) is LookupResult.TryLater)
+        assertTrue(client.lookup("S", "A", null, 180_000, null) is LookupResult.TryLater)
         assertEquals(1, fake.urls.size)
         // After the longest possible window (10 s plus 30 %): requests resume.
         now = start + 13_001
-        assertTrue(client.lookup("S", "A", null, 180_000) is LookupResult.Answer)
+        assertTrue(client.lookup("S", "A", null, 180_000, null) is LookupResult.Answer)
         assertEquals(2, fake.urls.size)
     }
 
@@ -199,11 +199,11 @@ class LrclibClientTest {
         now = 0
         val fake = Fake(mutableListOf(HttpReply(429, "", retryAfter), HttpReply(200, plainOnly)))
         val client = client(fake, random)
-        client.lookup("S", "A", null, 180_000)
+        client.lookup("S", "A", null, 180_000, null)
         var t = 0L
         while (true) {
             now = t
-            if (client.lookup("S", "A", null, 180_000) is LookupResult.Answer) return t
+            if (client.lookup("S", "A", null, 180_000, null) is LookupResult.Answer) return t
             t += 1000
         }
     }
@@ -228,7 +228,7 @@ class LrclibClientTest {
             val fake = Fake(mutableListOf(HttpReply(status, "oops")))
             assertEquals(
                 LookupResult.TryLater("HTTP $status"),
-                client(fake).lookup("S", "A", null, 180_000),
+                client(fake).lookup("S", "A", null, 180_000, null),
             )
         }
     }
@@ -240,7 +240,7 @@ class LrclibClientTest {
             assertEquals(
                 "$status",
                 LookupResult.Answer(Found.NotFound),
-                client(fake).lookup("S", "A", null, 180_000),
+                client(fake).lookup("S", "A", null, 180_000, null),
             )
             // The same request would meet the same answer: no search follows.
             assertEquals("$status", 1, fake.urls.size)
@@ -252,7 +252,7 @@ class LrclibClientTest {
         val fake = Fake(mutableListOf(HttpReply(404, "{}"), HttpReply(400, "no")))
         assertEquals(
             LookupResult.Answer(Found.NotFound),
-            client(fake).lookup("S", "A", null, 180_000),
+            client(fake).lookup("S", "A", null, 180_000, null),
         )
     }
 
@@ -261,7 +261,7 @@ class LrclibClientTest {
         val fake = Fake(mutableListOf(HttpReply(404, "{}"), HttpReply(502, "")))
         assertEquals(
             LookupResult.TryLater("HTTP 502"),
-            client(fake).lookup("S", "A", null, 180_000),
+            client(fake).lookup("S", "A", null, 180_000, null),
         )
     }
 
@@ -271,9 +271,9 @@ class LrclibClientTest {
         val client = client(fake)
         assertEquals(
             LookupResult.TryLater("network: no route"),
-            client.lookup("S", "A", null, 180_000),
+            client.lookup("S", "A", null, 180_000, null),
         )
-        assertTrue(client.lookup("S", "A", null, 180_000) is LookupResult.Answer)
+        assertTrue(client.lookup("S", "A", null, 180_000, null) is LookupResult.Answer)
         assertEquals(listOf(500L), sleeps)
     }
 
@@ -282,7 +282,7 @@ class LrclibClientTest {
         val fake = Fake(mutableListOf(IOException()))
         assertEquals(
             LookupResult.TryLater("network: IOException"),
-            client(fake).lookup("S", "A", null, 180_000),
+            client(fake).lookup("S", "A", null, 180_000, null),
         )
     }
 
@@ -297,7 +297,7 @@ class LrclibClientTest {
     @Test
     fun theDefaultsWork() {
         val fake = Fake(mutableListOf(HttpReply(200, plainOnly)))
-        val result = LrclibClient(fake).lookup("S", "A", null, 180_000)
+        val result = LrclibClient(fake).lookup("S", "A", null, 180_000, null)
         assertEquals(LookupResult.Answer(Found.Plain("la")), result)
         assertEquals(lrclibUserAgent(), fake.agents.single())
     }

@@ -152,6 +152,34 @@ fn first_name(artist: &str) -> Option<&str> {
     Some(&artist[..end])
 }
 
+/// The lyrics of a further request's `/api/search` body (SPEC-lyrics-artist-fallback 3): as
+/// `choose_lrclib` with no `get` body, but only records whose `trackName` is `title` and whose
+/// `artistName` is one of `artists` (the name asked, the whole artist tag) compete.
+#[uniffi::export]
+#[must_use]
+pub fn choose_lrclib_further(
+    search_body: &str,
+    duration_ms: u64,
+    title: &str,
+    artists: &[String],
+) -> Found {
+    let title = folded(title);
+    let artists: Vec<String> = artists.iter().map(|artist| folded(artist)).collect();
+    let of_the_song = |record: &Value| {
+        let text = |key: &str| record.get(key).and_then(Value::as_str).map(folded);
+        text("trackName").is_some_and(|track| track == title)
+            && text("artistName").is_some_and(|artist| artists.contains(&artist))
+    };
+    serde_json::from_str::<Value>(search_body)
+        .ok()
+        .and_then(|records| {
+            let records = records.as_array()?;
+            let kept: Vec<Value> = records.iter().filter(|r| of_the_song(r)).cloned().collect();
+            best_of_search(&Value::Array(kept), duration_ms)
+        })
+        .map_or(Found::NotFound, Content::into_found)
+}
+
 /// What a lookup comes to when a further request (one artist name) answered `extra` and the
 /// requests so far came to `have` (SPEC-lyrics-artist-fallback 4).
 #[uniffi::export]

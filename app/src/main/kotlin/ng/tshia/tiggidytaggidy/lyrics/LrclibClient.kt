@@ -5,6 +5,7 @@ import java.net.URLEncoder
 import kotlin.random.Random
 import ng.tshia.tiggidytaggidy.core.Found
 import ng.tshia.tiggidytaggidy.core.chooseLrclib
+import ng.tshia.tiggidytaggidy.core.chooseLrclibFurther
 import ng.tshia.tiggidytaggidy.core.lrclibExtraArtists
 import ng.tshia.tiggidytaggidy.core.mergeLrclibExtra
 import ng.tshia.tiggidytaggidy.core.version
@@ -53,7 +54,7 @@ class LrclibClient(
         artist: String?,
         album: String?,
         durationMs: Long,
-        albumArtist: String? = null,
+        albumArtist: String?,
     ): LookupResult {
         val track = title?.trim().orEmpty()
         val by = artist?.trim().orEmpty()
@@ -103,8 +104,10 @@ class LrclibClient(
     /**
      * The further requests (SPEC-lyrics-artist-fallback): `/api/search` with the album artist and
      * with the first name of the artist tag, after the [whole] tag brought nothing or plain lyrics
-     * only. The first synced answer ends the asking, and so does a failure. A failure loses nothing
-     * that was found: only when nothing was found at all, the lookup is "try later".
+     * only. The first synced answer ends the asking, and so does a failure: a failure of a further
+     * request makes the lookup "try later" whatever was found before (plain lyrics are found again,
+     * and an instrumental flag is no answer while a request is missing). Only records of the song
+     * and of the artist asked (or the whole tag) count.
      */
     private fun withOneName(
         whole: LookupResult,
@@ -119,18 +122,20 @@ class LrclibClient(
             if (found is Found.Synced) break
             val reply = request(searchUrl(track, name))
             if (reply.status == 200) {
-                val further = chooseLrclib(null, reply.body, durationMs.coerceAtLeast(0).toULong())
+                val further =
+                    chooseLrclibFurther(
+                        reply.body,
+                        durationMs.coerceAtLeast(0).toULong(),
+                        track,
+                        listOf(name, by),
+                    )
                 found = mergeLrclibExtra(found, further)
             } else if (mayTryLater(reply)) {
                 failure = reply
                 break
             }
         }
-        return if (failure != null && found is Found.NotFound) {
-            tryLater(failure)
-        } else {
-            LookupResult.Answer(found)
-        }
+        return if (failure != null) tryLater(failure) else LookupResult.Answer(found)
     }
 
     private fun searchUrl(track: String, by: String) =

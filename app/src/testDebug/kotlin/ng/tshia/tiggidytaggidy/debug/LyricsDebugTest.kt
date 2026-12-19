@@ -79,7 +79,7 @@ private val TAGS =
         "Title",
         "Artist",
         "Album",
-        null,
+        "Album Artist",
         180_400uL,
         LyricsState(synced = null, plain = null, instrumental = false),
     )
@@ -96,6 +96,7 @@ class LyricsDebugTest {
     private var result: LookupResult =
         LookupResult.Answer(Found.Synced(listOf(TimedLine(1000u, "one"), TimedLine(5500u, "two"))))
     private var queries = mutableListOf<List<Any?>>()
+    private val albumArtists = mutableListOf<String?>()
     private var align:
         (String, String, CancelHandle, ng.tshia.tiggidytaggidy.core.Progress) -> Aligned =
         { _, _, _, progress ->
@@ -129,8 +130,9 @@ class LyricsDebugTest {
             },
             LyricsDebugHooks(
                 readTags = { tags(it) },
-                lookup = { title, artist, album, ms ->
+                lookup = { title, artist, album, ms, albumArtist ->
                     queries += listOf(title, artist, album, ms)
+                    albumArtists += albumArtist
                     clock += 250
                     result
                 },
@@ -165,6 +167,7 @@ class LyricsDebugTest {
             lines[0],
         )
         assertEquals(listOf("Title", "Artist", "Album", 180_400L), queries[0])
+        assertEquals(listOf<String?>("Album Artist"), albumArtists)
         assertEquals("action=lookup song=a.mp3 result=synced lines=2 took_ms=250", lines[1])
         assertEquals("action=lookup first_line 1=[00:01.00]one", lines[2])
         assertEquals("action=lookup first_line 2=[00:05.50]two", lines[3])

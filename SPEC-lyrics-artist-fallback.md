@@ -36,23 +36,37 @@ One lookup is at most two requests, both with the artist tag as it is: `/api/get
      "Tom and Jerry"). The same various-artists exclusion applies.
    - When (a) and (b) are the same name (as compared above), it is asked once. So at most two further requests.
 3. **How.** The kind of request the fallback already uses: `GET /api/search` with `track_name` and the one `artist_name`
-   (not `/api/get`: it would have to match the album too). Records within 2 s of the song's duration compete, the same title
-   matching and the same choice among them as today (`choose_lrclib` with no `get` body). The politeness is the client's, unchanged:
+   (not `/api/get`: it would have to match the album too). Records within 2 s of the song's duration compete and the choice among them is
+   as today (synced before plain, the smallest difference, LRCLIB's order; `choose_lrclib` with no `get` body), but **only records of
+   the song and the artist count** (changed after review, 2026-12-19): a record competes only when its `trackName` equals the song's
+   title and its `artistName` equals the name that was asked or the whole artist tag, compared as in rule 2 (trimmed, spaces folded,
+   lower-cased); any other record is treated as not there (`choose_lrclib_further`). Reason: a bare first name ("Tyler" of "Tyler,
+   The Creator", "Earth" of "Earth, Wind & Fire") with a common title would otherwise take another artist's record within 2 s and
+   write its text into the file. **Open point:** the whole-tag search has the same weakness (`best_of_search` compares only the
+   duration; there was never a title or artist matching, an earlier sentence of this spec that said so was wrong); it is left
+   unchanged on purpose in this change. The politeness is the client's, unchanged:
    one request at a time, at least 500 ms apart, the User-Agent, a 429's `Retry-After` and the door that stays closed after it.
    Nothing else is sent: the same fields as before, `artist_name` now possibly one name out of the artist tag or the album
    artist tag. The album artist tag is sent to LRCLIB only in this place.
-4. **What wins.** Synced lyrics of a further request win over plain lyrics of the whole tag (SPEC-lyrics order of sources: LRCLIB's
+4. **What wins.** (Records of the further requests only, as in rule 3.) Synced lyrics of a further request win over plain lyrics of the whole tag (SPEC-lyrics order of sources: LRCLIB's
    synced lyrics come before aligning plain text). Plain lyrics of a further request are used only when the whole tag brought nothing.
    An instrumental flag of a further request is ignored when anything else was found, and taken only when nothing else was found
-   (the whole tag and the other further request brought nothing). Order of preference over all answers: synced, plain,
+   and every further request that was due has answered without a failure (after review: a failed request has not "brought
+   nothing"; with a failure the lookup is `TryLater`, rule 5). Order of preference over all answers: synced, plain,
    instrumental; among equals the earlier request. The first synced answer ends the asking.
-5. **A failure of a further request.** "Nothing already found is lost": when the whole tag brought plain lyrics, the lookup stays
-   an answer with those (a 429, a 5xx or a network failure of a further request does not turn it into `TryLater`, and no more
-   further requests are made after it). When nothing at all was found by then, a failure ends the lookup as `TryLater` (as
-   everywhere: never as `NotFound`, which would be remembered as a miss for 7 days). A failure of a further request is not
-   seen by the doors (`ServiceBreaker`) when it is swallowed this way; they see the lookup's answer, as before. A 429 still closes
-   the client's own door, so the next request waits for it. Any other status of a further request (400, 414, redirects) says
-   something about that request only and counts as nothing.
+5. **A failure of a further request** (changed after review, 2026-12-19): a 429, a 5xx, a timeout or a network failure of a further
+   request ends the lookup as `TryLater`, whatever the whole tag brought (nothing, or plain lyrics), and no more further requests
+   are made. Nothing is lost by it: what the whole tag found is found again at the next lookup. Reason: kept plain lyrics send the
+   song to the alignment, and a song waiting for alignment is never asked again, so the synced record that the failed request
+   might have found would be lost for good. The first synced answer comes before any failure (it ends the asking), so a
+   lookup with synced lyrics is never `TryLater`. A 404 or any other status (400, 414, redirects) of a further request is not a
+   failure: it says something about that request only and counts as nothing; the plain lyrics stay. The failure is a failure of
+   the lookup for the doors (`ServiceBreaker`) and for `LyricsLater`, as any `TryLater`. A 429 closes the client's own door.
+   **When such a song is asked again:** it is not remembered (no `NoLyrics`, no `Waiting`), so it is due in the next run (a new
+   song, the owner's interval, "Synchronise now"), and a run that ended unplugged asks for one follow-up run at the charger
+   (SPEC-pipeline, "When the rest comes"; `LyricsLater`). No loop: the doors close after a 429 or three failures in a row and
+   half-open after 10 minutes; the client waits 500 ms between requests and holds its own door after a 429.
+   A 400 or 414 answer of `/api/get` counts as nothing (the request is not repeated as a search); the further requests then follow.
 6. **Unchanged on purpose** (SPEC-pipeline decision 4): a remembered miss (`Memory.NoLyrics`, 7 days, then 30, then never) is not
    asked earlier because of this. A song that already has a remembered miss profits only when its wait ends; a song that waits for
    alignment (`Memory.Waiting`) is not asked again at all (so one that was written off as plain before this release keeps its
@@ -66,29 +80,34 @@ One lookup is at most two requests, both with the artist tag as it is: `/api/get
 
 ## The table of outcomes
 
-The whole tag (the requests of today) against one further request. "—" is a request that is not made.
+The whole tag (the requests of today) against the further requests. "—" is a request that is not made. "Nothing" includes a 404
+and any status that is no failure.
 
 | whole tag \ further request | nothing | plain | synced | instrumental | try later |
 |---|---|---|---|---|---|
 | **nothing** | nothing | plain (further) | synced (further) | instrumental (further) | TryLater |
-| **plain** | plain (whole) | plain (whole) | synced (further) | plain (whole) | plain (whole) |
+| **plain** | plain (whole) | plain (whole) | synced (further) | plain (whole) | TryLater |
 | **synced** | synced (whole), — | — | — | — | — |
 | **instrumental** | instrumental, — | — | — | — | — |
 | **try later** | TryLater, — | — | — | — | — |
 
 With two further requests the answers are folded in order by rule 4, and the asking stops at the first synced answer and at the
-first failure. Examples: nothing, then (plain, try later) → plain; nothing, then (nothing, try later) → TryLater; nothing, then
-(instrumental, plain) → plain; plain, then (nothing, synced) → synced.
+first failure; **a failure anywhere before a synced answer makes the lookup `TryLater`**, whatever the other request answered.
+Examples: nothing, then (plain, try later) → TryLater; nothing, then (instrumental, try later) → TryLater, and (try later) alone
+the same, in either order; nothing, then (nothing, nothing) → nothing; nothing, then (instrumental, plain) → plain; plain, then
+(nothing, synced) → synced; plain, then (nothing, try later) → TryLater.
 
 ## Claude's choices, for the owner (not asked)
 
 - **Open question, the separators.** Not cut at "&", " x ", " and ", "/" and not at "(feat. …)" in brackets; "A & B" and "A x B"
   as tags are asked as they are, and only the album artist helps there. Wanted otherwise?
-- **Open question, the instrumental flag** of a further request: ignored next to anything found, taken alone (rule 4). A song
+- **Open question, the instrumental flag** of a further request: ignored next to anything found, taken alone and only when no further request failed (rule 4). A song
   that the whole tag found nothing for and a further name calls instrumental is written as instrumental (a marker `.lrc`).
-- **Open question, plain lyrics and a failed further request** (rule 5): the plain lyrics stay and are aligned, so the synced
-  record that the failed request might have found is not looked for again (the song is then waiting for alignment; rule 6).
-  The other way, `TryLater` for a song with plain lyrics, would hold the song's other finds until LRCLIB answers.
+- **Changed after review (2026-12-19), built, the owner not asked:** plain lyrics of the whole tag and a failed further request end the
+  lookup as `TryLater` (rule 5) instead of keeping the plain lyrics for the alignment, which would never have asked again.
+  Also built after review, not asked: an instrumental flag of a further request counts only when no further request failed
+  (rule 4); and the records of a further request must be of the song and the artist (rule 3). The whole-tag search is left as
+  it is (open point of rule 3).
 - The various-artists list (rule 2a) is a guess at what taggers write; "VA" and "Diverse" could be real names.
 - Comparison of names without `normalise` (rule 2), see there.
 - The further requests are asked also when the song has plain lyrics of its own (SPEC-lyrics order: LRCLIB's synced before the song's

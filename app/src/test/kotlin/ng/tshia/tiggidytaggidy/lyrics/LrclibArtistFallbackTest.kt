@@ -47,14 +47,21 @@ class LrclibArtistFallbackTest {
         synced: String? = null,
         plain: String? = null,
         instrumental: Boolean = false,
+        track: String = "S",
+        artist: String = "Duo A",
     ): String {
         fun text(value: String?) = value?.let { "\"${it}\"" }
-        return """{"duration":${seconds},"instrumental":${instrumental},""" +
+        return """{"trackName":"${track}","artistName":"${artist}","duration":${seconds},""" +
+            """"instrumental":${instrumental},""" +
             """"plainLyrics":${text(plain)},"syncedLyrics":${text(synced)}}"""
     }
 
     private val goNutsPlain = record(184.0, plain = "one\\ntwo")
-    private val matstubsSynced = record(186.0, synced = "[00:01.00] one\\n[00:03.00] two")
+    private val matstubsSynced = syncedBy("Matstubs", "Go Nuts!")
+
+    private fun syncedBy(artist: String, track: String = "S") =
+        record(186.0, synced = "[00:01.00] one\\n[00:03.00] two", track = track, artist = artist)
+
     private val searchBase = "https://lrclib.net/api/search?track_name=Go+Nuts%21&artist_name="
 
     private fun goNuts(client: LrclibClient) =
@@ -152,14 +159,14 @@ class LrclibArtistFallbackTest {
 
     @Test
     fun theFirstSyncedAnswerEndsTheAsking() {
-        val fake = Fake(mutableListOf(HttpReply(200, goNutsPlain), one(matstubsSynced)))
+        val fake = Fake(mutableListOf(HttpReply(200, goNutsPlain), one(syncedBy("E"))))
         assertTrue(answer(lookup(fake, "A, B", "E")) is Found.Synced)
         assertEquals(2, fake.urls.size)
     }
 
     @Test
     fun syncedLyricsOfASecondFurtherRequestWinOverPlainOnesOfTheWholeTag() {
-        val fake = Fake(mutableListOf(HttpReply(200, goNutsPlain), nothing, one(matstubsSynced)))
+        val fake = Fake(mutableListOf(HttpReply(200, goNutsPlain), nothing, one(syncedBy("A"))))
         assertTrue(answer(lookup(fake, "A, B", "E")) is Found.Synced)
         assertEquals(3, fake.urls.size)
     }
@@ -170,7 +177,7 @@ class LrclibArtistFallbackTest {
             lookup(Fake(mutableListOf(notFound, nothing, *further)))
         assertEquals(LookupResult.Answer(Found.NotFound), run(nothing))
         assertEquals(LookupResult.Answer(Found.Plain("p")), run(one(record(plain = "p"))))
-        assertTrue(answer(run(one(matstubsSynced))) is Found.Synced)
+        assertTrue(answer(run(one(syncedBy("Duo A")))) is Found.Synced)
         assertEquals(
             LookupResult.Answer(Found.Instrumental),
             run(one(record(instrumental = true))),
@@ -191,19 +198,20 @@ class LrclibArtistFallbackTest {
         assertEquals(whole, run(nothing))
         assertEquals(whole, run(notFound))
         assertEquals(whole, run(one(record(plain = "other"))))
-        assertTrue(answer(run(one(matstubsSynced))) is Found.Synced)
+        assertTrue(answer(run(one(syncedBy("Duo A")))) is Found.Synced)
         assertEquals(whole, run(one(record(instrumental = true))))
-        // A failure of the further request loses nothing that was found.
-        assertEquals(whole, run(HttpReply(503, "")))
-        assertEquals(whole, run(IOException("x")))
-        assertEquals(whole, run(HttpReply(429, "", "5")))
+        // A failure of the further request is "try later": the plain lyrics are found again.
+        assertEquals(LookupResult.TryLater("HTTP 503"), run(HttpReply(503, "")))
+        assertEquals(LookupResult.TryLater("network: x"), run(IOException("x")))
+        assertEquals(LookupResult.TryLater("429 Too Many Requests"), run(HttpReply(429, "", "5")))
+        // Any other status is no failure: the plain lyrics stay.
         assertEquals(whole, run(HttpReply(400, "no")))
     }
 
     @Test
     fun aFailureOfTheFirstFurtherRequestMeansNoMoreRequests() {
         val fake = Fake(mutableListOf(HttpReply(200, goNutsPlain), HttpReply(503, "")))
-        assertEquals(LookupResult.Answer(Found.Plain("one\ntwo")), lookup(fake, "A, B", "E"))
+        assertEquals(LookupResult.TryLater("HTTP 503"), lookup(fake, "A, B", "E"))
         assertEquals(2, fake.urls.size)
     }
 
@@ -215,10 +223,64 @@ class LrclibArtistFallbackTest {
     }
 
     @Test
-    fun plainThenAFailureOfTheSecondFurtherRequestKeepsThePlainLyrics() {
+    fun plainThenAFailureOfTheSecondFurtherRequestIsTryLater() {
         val fake =
-            Fake(mutableListOf(notFound, nothing, one(record(plain = "p")), IOException("x")))
-        assertEquals(LookupResult.Answer(Found.Plain("p")), lookup(fake, "A, B", "E"))
+            Fake(
+                mutableListOf(
+                    notFound,
+                    nothing,
+                    one(record(plain = "p", artist = "E")),
+                    IOException("x"),
+                ),
+            )
+        assertEquals(LookupResult.TryLater("network: x"), lookup(fake, "A, B", "E"))
+    }
+
+    @Test
+    fun anInstrumentalFlagAndAFailureOfTheOtherFurtherRequestIsTryLaterInBothOrders() {
+        val instrumental = one(record(instrumental = true, artist = "E"))
+        val first = Fake(mutableListOf(notFound, nothing, instrumental, HttpReply(503, "")))
+        assertEquals(LookupResult.TryLater("HTTP 503"), lookup(first, "A, B", "E"))
+        assertEquals(4, first.urls.size)
+        val second = Fake(mutableListOf(notFound, nothing, HttpReply(503, ""), instrumental))
+        assertEquals(LookupResult.TryLater("HTTP 503"), lookup(second, "A, B", "E"))
+        assertEquals(3, second.urls.size)
+    }
+
+    @Test
+    fun anInstrumentalFlagAloneIsTakenWhenEveryFurtherRequestAnswered() {
+        val fake =
+            Fake(
+                mutableListOf(
+                    notFound,
+                    nothing,
+                    one(record(instrumental = true, artist = "E")),
+                    nothing,
+                ),
+            )
+        assertEquals(LookupResult.Answer(Found.Instrumental), lookup(fake, "A, B", "E"))
+    }
+
+    @Test
+    fun aRecordOfAnotherArtistOrTitleInAFurtherAnswerIsNotTaken() {
+        val other = one(syncedBy("Somebody Else"), syncedBy("Duo A", track = "Other Song"))
+        assertEquals(
+            LookupResult.Answer(Found.NotFound),
+            lookup(Fake(mutableListOf(notFound, nothing, other))),
+        )
+    }
+
+    @Test
+    fun a400Or414OfGetCountsAsNothingAndTheFurtherRequestsFollow() {
+        for (status in listOf(400, 414)) {
+            val fake = Fake(mutableListOf(HttpReply(status, "no"), one(syncedBy("Duo A"))))
+            assertTrue("$status", answer(lookup(fake)) is Found.Synced)
+            assertEquals(
+                "$status",
+                listOf("https://lrclib.net/api/search?track_name=S&artist_name=Duo+A"),
+                fake.urls.drop(1),
+            )
+        }
     }
 
     @Test
@@ -228,19 +290,19 @@ class LrclibArtistFallbackTest {
                 mutableListOf(
                     notFound,
                     nothing,
-                    one(record(instrumental = true)),
-                    one(matstubsSynced),
+                    one(record(instrumental = true, artist = "E")),
+                    one(syncedBy("A")),
                 ),
             )
         assertTrue(answer(lookup(fake, "A, B", "E")) is Found.Synced)
     }
 
     @Test
-    fun a429OfAFurtherRequestKeepsThePlainLyricsAndClosesTheDoorForTheNextLookup() {
+    fun a429OfAFurtherRequestIsTryLaterAndClosesTheDoorForTheNextLookup() {
         val fake = Fake(mutableListOf(HttpReply(200, goNutsPlain), HttpReply(429, "", "10")))
         val client = client(fake)
         assertEquals(
-            LookupResult.Answer(Found.Plain("one\ntwo")),
+            LookupResult.TryLater("429 Too Many Requests"),
             client.lookup("S", "A, B", null, 186_000, null),
         )
         assertTrue(client.lookup("S2", "A, B", null, 186_000, null) is LookupResult.TryLater)

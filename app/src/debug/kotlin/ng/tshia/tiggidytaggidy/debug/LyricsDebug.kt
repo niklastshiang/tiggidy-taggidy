@@ -188,7 +188,13 @@ class MediaStoreSongOpener(private val resolver: ContentResolver) : SongOpener {
 class LyricsDebugHooks(
     val readTags: (fd: Int) -> SongTags = ::readTags,
     val lookup:
-        (title: String?, artist: String?, album: String?, durationMs: Long) -> LookupResult =
+        (
+            title: String?,
+            artist: String?,
+            album: String?,
+            durationMs: Long,
+            albumArtist: String?,
+        ) -> LookupResult =
         LrclibClient(HttpLrclibHttp())::lookup,
     val align:
         (
@@ -294,7 +300,14 @@ class LyricsDebugController(
         val seconds = (tags.durationMs.toLong() + HALF_SECOND) / MS_PER_SECOND
         say(formatQuery(song, tags, seconds))
         val start = hooks.nowMs()
-        val result = hooks.lookup(tags.title, tags.artist, tags.album, tags.durationMs.toLong())
+        val result =
+            hooks.lookup(
+                tags.title,
+                tags.artist,
+                tags.album,
+                tags.durationMs.toLong(),
+                tags.albumArtist,
+            )
         val took = hooks.nowMs() - start
         say("action=lookup song=$song result=${lookupKind(result)} took_ms=$took")
         val text = lookupText(result)

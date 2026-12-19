@@ -1,7 +1,9 @@
 //! The names LRCLIB is asked with besides the whole artist tag, and what a further answer
 //! changes (SPEC-lyrics-artist-fallback, lyrics-15).
 
-use tiggidy_core::lyrics::lrclib::{Found, lrclib_extra_artists, merge_lrclib_extra};
+use tiggidy_core::lyrics::lrclib::{
+    Found, choose_lrclib_further, lrclib_extra_artists, merge_lrclib_extra,
+};
 use tiggidy_core::tags::TimedLine;
 
 fn names(artist: &str, album_artist: Option<&str>) -> Vec<String> {
@@ -185,5 +187,100 @@ fn merge_folds_two_further_answers_by_preference() {
     assert_eq!(
         fold(plain("w"), plain("a"), Found::Instrumental),
         plain("w")
+    );
+}
+
+/// A record as LRCLIB documents it (id, name, trackName, artistName, albumName, duration,
+/// instrumental, plainLyrics, syncedLyrics).
+fn record(track: &str, artist: &str, seconds: f64, kind: &str) -> String {
+    let (instrumental, plain, synced) = match kind {
+        "synced" => ("false", r#""la""#, r#""[00:01.00] la""#),
+        "plain" => ("false", r#""la""#, "null"),
+        _ => ("true", "null", "null"),
+    };
+    format!(
+        r#"{{"id":1,"name":"{track}","trackName":"{track}","artistName":"{artist}","albumName":"Sonder","duration":{seconds},"instrumental":{instrumental},"plainLyrics":{plain},"syncedLyrics":{synced}}}"#
+    )
+}
+
+fn further(records: &[String]) -> Found {
+    choose_lrclib_further(
+        &format!("[{}]", records.join(",")),
+        185_977,
+        "Go Nuts!",
+        &["Matstubs".to_owned(), "Matstubs, Chain$aw Huey".to_owned()],
+    )
+}
+
+#[test]
+fn the_record_of_go_nuts_by_matstubs_is_taken() {
+    let found = further(&[record("Go Nuts!", "Matstubs", 186.0, "synced")]);
+    assert!(matches!(found, Found::Synced { .. }), "{found:?}");
+}
+
+#[test]
+fn a_record_of_another_artist_within_two_seconds_is_not_taken() {
+    for kind in ["synced", "plain", "instrumental"] {
+        assert_eq!(
+            further(&[record("Go Nuts!", "Somebody Else", 186.0, kind)]),
+            Found::NotFound,
+            "{kind}"
+        );
+    }
+}
+
+#[test]
+fn a_record_with_another_title_is_not_taken() {
+    for kind in ["synced", "plain", "instrumental"] {
+        assert_eq!(
+            further(&[record("Go Nuts Again", "Matstubs", 186.0, kind)]),
+            Found::NotFound,
+            "{kind}"
+        );
+    }
+}
+
+#[test]
+fn case_and_spacing_still_match() {
+    let found = further(&[record("  go   NUTS! ", "MATSTUBS ", 186.0, "synced")]);
+    assert!(matches!(found, Found::Synced { .. }), "{found:?}");
+}
+
+#[test]
+fn the_whole_artist_tag_matches_too() {
+    let found = further(&[record(
+        "Go Nuts!",
+        "Matstubs, Chain$aw Huey",
+        186.0,
+        "plain",
+    )]);
+    assert!(matches!(found, Found::Plain { .. }), "{found:?}");
+}
+
+#[test]
+fn a_record_without_a_title_or_an_artist_is_not_taken() {
+    let body = r#"[{"duration":186,"instrumental":false,"plainLyrics":"la","syncedLyrics":null}]"#;
+    assert_eq!(
+        choose_lrclib_further(body, 185_977, "Go Nuts!", &["Matstubs".to_owned()]),
+        Found::NotFound
+    );
+}
+
+#[test]
+fn the_records_that_count_compete_as_before_and_the_others_do_not_block() {
+    let found = further(&[
+        record("Go Nuts!", "Somebody Else", 186.0, "synced"),
+        record("Go Nuts!", "Matstubs", 186.0, "plain"),
+        record("Go Nuts!", "Matstubs", 185.0, "synced"),
+        record("Go Nuts!", "Matstubs", 200.0, "synced"),
+    ]);
+    assert!(matches!(found, Found::Synced { .. }), "{found:?}");
+    // A sung record of another artist does not hide the instrumental one of this artist.
+    assert_eq!(
+        further(&[
+            record("Go Nuts!", "Somebody Else", 186.0, "plain"),
+            record("Go Nuts!", "Matstubs", 186.0, "instrumental"),
+        ]),
+        Found::Instrumental
     );
 }

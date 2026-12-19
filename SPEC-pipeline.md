@@ -224,7 +224,7 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
     not touch the mark, and a song that is gone takes it with it. A song set aside still reads
     as queued everywhere else (the list, the counts); "work left" does not count it, so it does
     not ask for follow-up runs.
-  - LRCLIB statuses (also for the further requests of SPEC-lyrics-artist-fallback, whose failure keeps what was found already): 200 and 404 as before; 429, 5xx and network errors are `TryLater` (the
+  - LRCLIB statuses (also for the further requests of SPEC-lyrics-artist-fallback, whose failure too makes the lookup `TryLater`): 200 and 404 as before; 429, 5xx and network errors are `TryLater` (the
     run stops handing over, as before); any other status (400, 414, a redirect) says something
     about this song's request, counts as nothing found, and the run goes on.
 
