@@ -75,12 +75,40 @@ fn parts_of_real_names_are_not_cut() {
         "AC/DC",
         "Tom and Jerry",
         "Mahmut x Someone",
-        "Duo A (feat. Guest)",
+        "Duo A (UK)",
+        "Sunn O)))",
+        "(Sandy) Alex G",
+        "A (Featured B)",
+        "A (ftp B)",
+        "A (feather)",
         "Aftershock",
         "Soft ft",
     ] {
         assert_eq!(names(artist, None), Vec::<String>::new(), "{artist}");
     }
+}
+
+#[test]
+fn a_bracketed_feature_part_cuts_the_artist_tag() {
+    for artist in [
+        "A (feat. B)",
+        "A [ft. B]",
+        "A (Featuring B)",
+        "A (FEAT B)",
+        "A ( ft B)",
+        "A[feat.B]",
+        "A   (Ft. B)",
+        "A (feat. B) [UK]",
+    ] {
+        assert_eq!(names(artist, None), vec!["A"], "{artist}");
+    }
+    assert_eq!(
+        names("A (feat. B)", Some("Album Artist")),
+        vec!["Album Artist", "A"]
+    );
+    assert_eq!(names("(feat. B)", None), Vec::<String>::new());
+    assert_eq!(names("A, B (feat. C)", None), vec!["A"]);
+    assert_eq!(names("A (feat. B), C", None), vec!["A"]);
 }
 
 #[test]

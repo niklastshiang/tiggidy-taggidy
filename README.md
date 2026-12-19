@@ -166,7 +166,7 @@ Read this before you install it.
 
 | To | What | When |
 |---|---|---|
-| `lrclib.net` | title, artist, album, length | looking for lyrics |
+| `lrclib.net` | title, artist or album artist, album, length | looking for lyrics |
 | `musicbrainz.org` | title, artist, album, length; parts of the file name when the title or artist is missing | recognising a song |
 | `musicbrainz.org` | the MusicBrainz number of the recording and of its album | looking for a recognised song's genre |
 | `coverartarchive.org`, `archive.org` | the MusicBrainz number of the release | looking for a cover, also when you swipe |

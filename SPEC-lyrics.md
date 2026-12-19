@@ -81,7 +81,7 @@ request rules are tested with a fake.
   instrumental (seen at release 3's check; owner, 2026-12-08). Otherwise nothing is found. A record whose synced text does not parse
   as LRC (`tags`' `parse_lrc`) counts as plain. **Since release 7** (SPEC-lyrics-artist-fallback, owner, 2026-12-19): when the
   whole artist tag brought nothing or plain lyrics only, up to two more `GET /api/search` follow, with the album artist and with the
-  first name of the artist tag; synced lyrics found that way win over plain ones.
+  first name of the artist tag (cut at a comma, a semicolon, "feat."/"ft."/"featuring" and at a bracket that opens with one of those words); synced lyrics found that way win over plain ones.
 - **Being a good client** (LRCLIB docs, read 2026-11-29): requests one after another, at least
   500 ms apart; the User-Agent from decision 3 (`Tiggidy-Taggidy/<versionName>
   (https://github.com/niklastshiang/tiggidy-taggidy)`); a 429 waits for its `Retry-After` plus up to 30 %

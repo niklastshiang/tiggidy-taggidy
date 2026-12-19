@@ -13,7 +13,8 @@ use crate::tags::lrc::parse_lrc;
 /// tolerance for `/api/get`), inclusive.
 const TOLERANCE_MS: f64 = 2000.0;
 
-/// What cuts an artist tag into names (SPEC-lyrics-artist-fallback 2). Not "&", " x ", " and " or
+/// What cuts an artist tag into names (SPEC-lyrics-artist-fallback 2; a bracketed feature part
+/// cuts too, see `feature_bracket`). Not "&", " x ", " and " or
 /// "/": those are parts of real names.
 const NAME_SEPARATORS: [&str; 5] = [",", ";", " feat. ", " ft. ", " featuring "];
 
@@ -148,8 +149,25 @@ fn first_name(artist: &str) -> Option<&str> {
     let end = NAME_SEPARATORS
         .iter()
         .filter_map(|separator| lower.find(separator))
+        .chain(feature_bracket(&lower))
         .min()?;
     Some(&artist[..end])
+}
+
+/// The offset of the first opening round or square bracket whose text, after optional spaces,
+/// starts with feat., feat, ft., ft or featuring as a whole word (SPEC-lyrics-artist-fallback 2b).
+/// `lower` is ASCII-lower-cased, so the offsets are those of the artist tag.
+fn feature_bracket(lower: &str) -> Option<usize> {
+    lower.char_indices().find_map(|(at, c)| {
+        if c != '(' && c != '[' {
+            return None;
+        }
+        let inside = lower[at + 1..].trim_start();
+        let word_end = inside
+            .find(|c: char| !c.is_alphanumeric())
+            .unwrap_or(inside.len());
+        matches!(&inside[..word_end], "feat" | "ft" | "featuring").then_some(at)
+    })
 }
 
 /// The lyrics of a further request's `/api/search` body (SPEC-lyrics-artist-fallback 3): as

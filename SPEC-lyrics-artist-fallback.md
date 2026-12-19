@@ -34,7 +34,10 @@ One lookup is at most two requests, both with the artist tag as it is: `/api/get
      as above). The code and the specs had no such list (cover and identify treat "Various Artists" only through
      MusicBrainz' own id); this list is new and is the one place that names them.
    - (b) the **first name of the artist tag**: the text before the first of "," ";" " feat. " " ft. " " featuring " (the words
-     in any case), trimmed. Not cut at "&", " x ", " and " or "/": those are parts of real names (Simon & Garfunkel, AC/DC,
+     in any case) and, since the owner's answer of 2026-12-19, of an opening round or square bracket that is directly followed (after
+     optional spaces) by feat., feat, ft., ft or featuring as a whole word, in any case ("A (feat. B)", "A [ft. B]", "A (Featuring B)"
+     give "A"), trimmed. A bracket that holds anything else does not cut ("A (UK)", "Sunn O)))", "(Sandy) Alex G"). A tag that starts with
+     such a bracket has an empty first name, which is not asked. Not cut at "&", " x ", " and " or "/": those are parts of real names (Simon & Garfunkel, AC/DC,
      "Tom and Jerry"). The same various-artists exclusion applies.
    - When (a) and (b) are the same name (as compared above), it is asked once. So at most two further requests.
 3. **How.** The kind of request the fallback already uses: `GET /api/search` with `track_name` and the one `artist_name`
@@ -78,7 +81,7 @@ One lookup is at most two requests, both with the artist tag as it is: `/api/get
    `album_artist` (read as the album artist tag, the first non-blank text, as `title`), and `Lookup` gets one more argument.
 8. Other places that say "once" or list the requests are brought in line: SPEC-lyrics (*Lookup*, *Being a good client*, *Testing
    Strategy*), SPEC-pipeline (*Order of sources*), the header of `Pipeline.kt` and of `LrclibClient.kt`. The README's table of what
-   is sent ("title, artist, album, length") stays true.
+   is sent says "title, artist or album artist, album, length" (owner, 2026-12-19).
 
 ## The table of outcomes
 
@@ -101,16 +104,20 @@ the same, in either order; nothing, then (nothing, nothing) → nothing; nothing
 
 ## Claude's choices, for the owner (not asked)
 
-- **Open question, the separators.** Not cut at "&", " x ", " and ", "/" and not at "(feat. …)" in brackets; "A & B" and "A x B"
-  as tags are asked as they are, and only the album artist helps there. Wanted otherwise?
-- **Open question, the instrumental flag** of a further request: ignored next to anything found, taken alone and only when no further request failed (rule 4). A song
+- **Answered by the owner, 2026-12-19 ("wie du gesagt hast"), the separators.** Not cut at "&", " x ", " and ", "/": "A & B" and "A x B"
+  as tags are asked as they are, and only the album artist helps there. A bracketed feature part ("A (feat. B)") is cut after all: built
+  in the change `lyrics-feat-bracket` (rule 2b).
+- **Answered by the owner, 2026-12-19 ("wie du gesagt hast"), the instrumental flag** of a further request: ignored next to anything found, taken alone and only when no further request failed (rule 4): stays. A song
   that the whole tag found nothing for and a further name calls instrumental is written as instrumental (a marker `.lrc`).
 - **Changed after review (2026-12-19), built, the owner not asked:** plain lyrics of the whole tag and a failed further request end the
   lookup as `TryLater` (rule 5) instead of keeping the plain lyrics for the alignment, which would never have asked again.
   Also built after review, not asked: an instrumental flag of a further request counts only when no further request failed
   (rule 4); and the records of a further request must be of the song and the artist (rule 3). The whole-tag search is left as
   it is (open point of rule 3).
-- The various-artists list (rule 2a) is a guess at what taggers write; "VA" and "Diverse" could be real names.
+- **Answered by the owner, 2026-12-19 ("wie du gesagt hast"):** the various-artists list (rule 2a) stays as built, "VA" and "Diverse" included.
+- **Answered by the owner, 2026-12-19 ("wie du gesagt hast"):** a transient failure of a further request ends the lookup as `TryLater` (rule 5): stays.
+- **Answered by the owner, 2026-12-19 ("wie du gesagt hast"), wanted in release 8, not built now:** a bound that ends a further request which
+  fails at every run (after three runs the whole tag's result is kept); it needs a count per file (CLAUDE.md, "Memories"). Line in `tasks/todo.md`.
 - Comparison of names without `normalise` (rule 2), see there.
 - The further requests are asked also when the song has plain lyrics of its own (SPEC-lyrics order: LRCLIB's synced before the song's
   own plain text); only the cost is a request or two more for such a song.
