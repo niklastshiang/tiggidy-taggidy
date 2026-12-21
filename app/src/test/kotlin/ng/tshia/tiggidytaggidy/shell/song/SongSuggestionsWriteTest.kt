@@ -27,6 +27,7 @@ import ng.tshia.tiggidytaggidy.core.readSongDetails
 import ng.tshia.tiggidytaggidy.core.writeBasicTags
 import ng.tshia.tiggidytaggidy.core.writeGenre
 import ng.tshia.tiggidytaggidy.cover.CoverArchive
+import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.FrontResult
 import ng.tshia.tiggidytaggidy.genremood.Field
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
@@ -63,6 +64,7 @@ import ng.tshia.tiggidytaggidy.minimalFlacBytes
 import ng.tshia.tiggidytaggidy.pipeline.Differs
 import ng.tshia.tiggidytaggidy.pipeline.ExtrasFound
 import ng.tshia.tiggidytaggidy.pipeline.NameDiffers
+import ng.tshia.tiggidytaggidy.pipeline.NewName
 import ng.tshia.tiggidytaggidy.pipeline.PendingExtras
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.SongExtras
@@ -256,7 +258,13 @@ class SongSuggestionsWriteTest {
             memory,
             NoExtras { u, b, a -> identities.follow(u, b, a) },
             { false },
-            { s, a -> newNames += s to a },
+            // The real new-name step, as the song view wires it (it resets the count of failed
+            // further LRCLIB requests); the pair is noted too.
+            { s, a ->
+                newNames += s to a
+                NewName(memory, identities, CoverMemory(db), GenreMoodMemory(db), {}, {})
+                    .written(s, a)
+            },
             {
                 reindexed++
                 index.put(rowFromFile())
@@ -592,6 +600,66 @@ class SongSuggestionsWriteTest {
         assertEquals(1, newNames.size)
         assertEquals(emptySet<Uri>(), songsWithSuggestions(index.all(), suggestions))
         assertEquals(1, steps.all().size)
+    }
+
+    private fun furtherFailureCount(): Int =
+        db.readableDatabase
+            .rawQuery("SELECT later_failures FROM pipeline WHERE uri = ?", arrayOf(uri.toString()))
+            .use { if (it.moveToFirst()) it.getInt(0) else -1 }
+
+    private fun twoDaysCounted() {
+        memory.beginAttempt(uri, stamp())
+        memory.countFurtherFailure(uri, stamp(), 20_000L)
+        memory.countFurtherFailure(uri, stamp(), 20_001L)
+        memory.endAttempt(uri)
+        assertEquals(2, furtherFailureCount())
+    }
+
+    @Test
+    fun anAcceptedTitleOrArtistStartsTheCountOfFailedFurtherRequestsOver() {
+        index.put(rowFromFile().copy(title = "Band", artist = "Song"))
+        identities.remember(
+            uri,
+            stamp(),
+            Recalled.NotFound(1u, 20_000, Heard("Song", "Band", HeardKind.SWAPPED)),
+        )
+        Differs(
+                NameDiffers(identities, suggestions, declined, index::get) { index.all() },
+                TagDiffers(identities, suggestions, declined, GenreMoodMemory(db), index::get) {
+                    index.all()
+                },
+            )
+            .sync(uri)
+        twoDaysCounted()
+        open()
+        controller.tick(SuggestionItem.NAME, true)
+        controller.accept(1080)
+        assertTrue(ended() is Accepted.Written)
+        // The count moved to the stamp after the write and was reset there, day included.
+        assertEquals(0, furtherFailureCount())
+        beginAndCount(stamp(), expected = 0)
+    }
+
+    @Test
+    fun anAcceptedSuggestionThatIsNoNameKeepsTheCountAtTheStampAfterTheWrite() {
+        fileWithBasicTags()
+        suggestions.put(differing(SuggestionItem.YEAR, "2016", "1990"))
+        twoDaysCounted()
+        open()
+        controller.tick(SuggestionItem.YEAR, true)
+        controller.accept(1080)
+        assertTrue(ended() is Accepted.Written)
+        assertEquals(2016.toUShort(), details().year)
+        assertEquals(2, furtherFailureCount())
+        // The row is at the new stamp and the day moved along: the same day counts nothing.
+        memory.beginAttempt(uri, stamp())
+        assertEquals(null, memory.countFurtherFailure(uri, stamp(), 20_001L))
+    }
+
+    private fun beginAndCount(at: FileStamp, expected: Int) {
+        memory.beginAttempt(uri, at)
+        // A day that was counted before: after the reset it counts again, as the first.
+        assertEquals(expected, memory.countFurtherFailure(uri, at, 20_001L))
     }
 
     /** The file has the album "LP", 1990 and track 5 before the owner ticks what differs. */

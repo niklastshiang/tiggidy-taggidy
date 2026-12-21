@@ -13,11 +13,14 @@ import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.createVersionThreeIndex
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+
+private const val DAY = 20_000L
 
 @RunWith(RobolectricTestRunner::class)
 class PipelineMemoryTest {
@@ -557,7 +560,8 @@ class PipelineMemoryTest {
     private fun counted(id: Int, failed: Int, at: FileStamp = stamp) {
         val uri = song(id).uri
         memory.beginAttempt(uri, at)
-        repeat(failed) { memory.countFurtherFailure(uri, at) }
+        // One failure a day: the count is of days.
+        repeat(failed) { memory.countFurtherFailure(uri, at, DAY + it) }
         memory.endAttempt(uri)
     }
 
@@ -565,9 +569,9 @@ class PipelineMemoryTest {
     fun aFailureIsCountedAndTheCountBeforeItIsReturned() {
         val uri = song(1).uri
         memory.beginAttempt(uri, stamp)
-        assertEquals(0, memory.countFurtherFailure(uri, stamp))
-        assertEquals(1, memory.countFurtherFailure(uri, stamp))
-        assertEquals(2, memory.countFurtherFailure(uri, stamp))
+        assertEquals(0, memory.countFurtherFailure(uri, stamp, DAY))
+        assertEquals(1, memory.countFurtherFailure(uri, stamp, DAY + 1))
+        assertEquals(2, memory.countFurtherFailure(uri, stamp, DAY + 2))
         assertEquals(3, furtherFailures(1))
     }
 
@@ -580,16 +584,17 @@ class PipelineMemoryTest {
         assertEquals(0, attempts(1))
         // The next step's first failure sees the two before it.
         memory.beginAttempt(uri, stamp)
-        assertEquals(2, memory.countFurtherFailure(uri, stamp))
+        assertEquals(2, memory.countFurtherFailure(uri, stamp, DAY))
     }
 
     @Test
     fun theCountSitsOnTheSongsRowAndLeavesItsOutcomeAlone() {
         val uri = song(1).uri
-        memory.remember(uri, stamp, Memory.NoLyrics(2u, 20_000))
+        // Its day is not the day of the failure: the miss rule reads `last_day`, the count its own.
+        memory.remember(uri, stamp, Memory.NoLyrics(2u, 19_000))
         counted(1, 1)
         assertEquals(1, furtherFailures(1))
-        assertEquals(Memory.NoLyrics(2u, 20_000), memory.recall(uri, stamp))
+        assertEquals(Memory.NoLyrics(2u, 19_000), memory.recall(uri, stamp))
     }
 
     @Test
@@ -599,11 +604,11 @@ class PipelineMemoryTest {
         counted(1, 2, other)
         // A caller with another stamp touches nothing of the row of the first.
         memory.beginAttempt(uri, stamp)
-        assertEquals(0, memory.countFurtherFailure(uri, stamp))
+        assertEquals(0, memory.countFurtherFailure(uri, stamp, DAY))
         // Its beginAttempt replaced the row of the older file: the count started over.
         assertEquals(1, furtherFailures(1))
         // And a caller whose stamp is behind finds no row of its own: nothing is written.
-        assertEquals(0, memory.countFurtherFailure(uri, other))
+        assertNull(memory.countFurtherFailure(uri, other, DAY))
         assertEquals(1, furtherFailures(1))
         memory.resetFurtherFailures(uri, other)
         assertEquals(1, furtherFailures(1))
@@ -616,7 +621,7 @@ class PipelineMemoryTest {
         memory.resetFurtherFailures(uri, stamp)
         assertEquals(0, furtherFailures(1))
         memory.beginAttempt(uri, stamp)
-        assertEquals(0, memory.countFurtherFailure(uri, stamp))
+        assertEquals(0, memory.countFurtherFailure(uri, stamp, DAY))
     }
 
     @Test
@@ -652,7 +657,7 @@ class PipelineMemoryTest {
         assertEquals(2, furtherFailures(1))
         assertEquals(1, furtherFailures(2))
         memory.beginAttempt(song(1).uri, written)
-        assertEquals(2, memory.countFurtherFailure(song(1).uri, written))
+        assertEquals(2, memory.countFurtherFailure(song(1).uri, written, DAY + 5))
     }
 
     @Test
@@ -661,7 +666,7 @@ class PipelineMemoryTest {
         counted(1, 2)
         val changed = stamp.copy(generationModified = 43)
         memory.beginAttempt(uri, changed)
-        assertEquals(0, memory.countFurtherFailure(uri, changed))
+        assertEquals(0, memory.countFurtherFailure(uri, changed, DAY))
     }
 
     @Test
@@ -683,7 +688,7 @@ class PipelineMemoryTest {
             counted(id, 2)
             drop(song(id).uri)
             memory.beginAttempt(song(id).uri, stamp)
-            assertEquals("path $index", 0, memory.countFurtherFailure(song(id).uri, stamp))
+            assertEquals("path $index", 0, memory.countFurtherFailure(song(id).uri, stamp, DAY + 9))
         }
     }
 
@@ -700,7 +705,7 @@ class PipelineMemoryTest {
     fun anAttemptTakenBackKeepsTheCountOfTheSong() {
         val uri = song(1).uri
         memory.beginAttempt(uri, stamp)
-        memory.countFurtherFailure(uri, stamp)
+        memory.countFurtherFailure(uri, stamp, DAY)
         memory.takeBackAttempt(uri)
         assertEquals(1, furtherFailures(1))
         assertEquals(0, attempts(1))
@@ -718,5 +723,58 @@ class PipelineMemoryTest {
         memory.attemptFailed(uri, stamp)
         assertEquals(Memory.Failed, memory.recall(uri, stamp))
         assertEquals(0, furtherFailures(1))
+    }
+
+    @Test
+    fun aSecondFailureOnTheSameDayCountsNothing() {
+        val uri = song(1).uri
+        memory.beginAttempt(uri, stamp)
+        assertEquals(0, memory.countFurtherFailure(uri, stamp, DAY))
+        assertNull(memory.countFurtherFailure(uri, stamp, DAY))
+        assertNull(memory.countFurtherFailure(uri, stamp, DAY))
+        assertEquals(1, furtherFailures(1))
+        assertEquals(1, memory.countFurtherFailure(uri, stamp, DAY + 1))
+        assertEquals(2, furtherFailures(1))
+    }
+
+    @Test
+    fun aClockSetBackCountsTheEarlierDayOnceAndNeverTwiceForOneDay() {
+        val uri = song(1).uri
+        memory.beginAttempt(uri, stamp)
+        assertEquals(0, memory.countFurtherFailure(uri, stamp, DAY + 10))
+        // Today is before the stored day: it counts (counting is not blocked until the calendar
+        // catches up), once.
+        assertEquals(1, memory.countFurtherFailure(uri, stamp, DAY))
+        assertNull(memory.countFurtherFailure(uri, stamp, DAY))
+        assertEquals(2, furtherFailures(1))
+    }
+
+    @Test
+    fun resettingTheCountForgetsItsDayToo() {
+        val uri = song(1).uri
+        counted(1, 1)
+        memory.resetFurtherFailures(uri, stamp)
+        memory.beginAttempt(uri, stamp)
+        // The day of the earlier count (DAY) counts again after the reset.
+        assertEquals(0, memory.countFurtherFailure(uri, stamp, DAY))
+    }
+
+    @Test
+    fun theDayMovesAlongWithTheStampSoTheAppsOwnWriteDoesNotMakeItCountTwice() {
+        val written = FileStamp(1_200, 1_700_000_100, 43)
+        counted(1, 1)
+        memory.follow(song(1).uri, stamp, written)
+        memory.beginAttempt(song(1).uri, written)
+        assertNull(memory.countFurtherFailure(song(1).uri, written, DAY))
+        assertEquals(1, furtherFailures(1))
+    }
+
+    @Test
+    fun aChangeFromOutsideForgetsTheDayToo() {
+        val uri = song(1).uri
+        counted(1, 1)
+        val changed = stamp.copy(generationModified = 43)
+        memory.beginAttempt(uri, changed)
+        assertEquals(0, memory.countFurtherFailure(uri, changed, DAY))
     }
 }

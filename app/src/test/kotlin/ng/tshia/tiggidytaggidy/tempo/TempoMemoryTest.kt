@@ -204,6 +204,7 @@ class TempoMemoryTest {
         db.writableDatabase.execSQL("DROP TABLE quality_check")
         db.writableDatabase.execSQL("DROP TABLE covers_found")
         db.writableDatabase.execSQL("ALTER TABLE pipeline DROP COLUMN later_failures")
+        db.writableDatabase.execSQL("ALTER TABLE pipeline DROP COLUMN later_day")
         db.writableDatabase.version = 12
         db.close()
         db = QueueDatabase(context, name)

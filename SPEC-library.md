@@ -242,7 +242,7 @@ finding 1).
     row learns the SHA-256 of the file after it; when the check then fails and the copy is to go
     back, the row forgets it again (2026-12-05, review of release 2, finding 1; `QueueDatabase`
     version 10, rows of older versions have no checksums).
-    `QueueDatabase` version 18 (release 8, lyrics-16) adds the column `later_failures` to `pipeline` (SPEC-lyrics-artist-fallback 9).
+    `QueueDatabase` version 18 (release 8, lyrics-16) adds the column `later_failures` to `pipeline`, version 19 (lyrics-17) the column `later_day` (SPEC-lyrics-artist-fallback 9).
     `QueueDatabase` version 17 (release 7, library-29) adds `suggestions` and `declined` (SPEC-suggestions 1, 9); the
     names kept moved from `names_kept` into `declined`. The cover's row in `suggestions` also holds `cover_notes`, a nullable JSON text:
     the release of a wrong cover it replaces, the release of a stand-in, and the album's other songs, which the automatic write hands to the
