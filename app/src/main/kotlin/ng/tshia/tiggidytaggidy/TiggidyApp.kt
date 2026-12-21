@@ -7,10 +7,12 @@ import androidx.work.WorkManager
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.RunSignal
+import ng.tshia.tiggidytaggidy.library.catchUpRunAtStart
 import ng.tshia.tiggidytaggidy.library.checkIntervalStore
 import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
 import ng.tshia.tiggidytaggidy.pipeline.differs
@@ -18,6 +20,9 @@ import ng.tshia.tiggidytaggidy.shell.owner.resumeAcceptAll
 
 /** The application: configures WorkManager and starts the library's background jobs. */
 class TiggidyApp : Application(), Configuration.Provider {
+
+    /** The coroutine of the catch-up run at the start (library-43); a test waits for its end. */
+    internal lateinit var catchUpJob: Job
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(TiggidyWorkerFactory(this)).build()
@@ -49,7 +54,22 @@ class TiggidyApp : Application(), Configuration.Provider {
                 Log.w("TiggidyApp", "the names to suggest could not be read: $e", e)
             }
         }
-        LibraryScheduler(WorkManager.getInstance(this)).start(checkIntervalStore(this).interval)
+        val scheduler = LibraryScheduler(WorkManager.getInstance(this))
+        scheduler.start(checkIntervalStore(this).interval)
+        // One run without a trigger (library-43): always after a user-requested exit of the process
+        // (WorkManager then cancels the trigger job this process was started for), otherwise at
+        // most once in 24 hours. Off the main thread: it reads the system's exit records and writes
+        // preferences; its end can be waited for ([catchUpJob]).
+        catchUpJob =
+            CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    catchUpRunAtStart(this@TiggidyApp, scheduler)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w("TiggidyApp", "the catch-up run could not be asked for: $e", e)
+                }
+            }
         // A run of "Accept all" that was not finished (a killed process, a reboot) goes on.
         resumeAcceptAll(this)
     }

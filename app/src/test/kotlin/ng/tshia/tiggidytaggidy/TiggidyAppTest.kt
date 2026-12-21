@@ -34,6 +34,26 @@ class TiggidyAppTest {
     }
 
     @Test
+    fun theStartOfTheAppAsksForOneCatchUpRunWithoutATriggerOnTheNetworkRuleAndKeepsTheTime() {
+        // library-43: the app's own start, the one call of TiggidyApp.onCreate. The call runs off
+        // the main thread: the test waits for its end.
+        runBlocking { app.catchUpJob.join() }
+        val infos =
+            WorkManager.getInstance(app)
+                .getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK)
+                .get()
+        val info = infos.single()
+        assertTrue(LibraryScheduler.FOLLOW_UP_TAG in info.tags)
+        assertTrue(LibraryScheduler.MANUAL_TAG !in info.tags)
+        assertTrue(info.constraints.contentUriTriggers.isEmpty())
+        assertEquals(androidx.work.NetworkType.UNMETERED, info.constraints.requiredNetworkType)
+        assertTrue(
+            app.getSharedPreferences("catch_up", android.content.Context.MODE_PRIVATE)
+                .getLong("last_asked", 0L) > 0L,
+        )
+    }
+
+    @Test
     fun workManagerUsesTheAppsWorkerFactory() {
         assertTrue(app.workManagerConfiguration.workerFactory is TiggidyWorkerFactory)
     }

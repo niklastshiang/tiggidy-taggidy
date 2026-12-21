@@ -155,6 +155,69 @@ finding 1).
   empty. Between songs it re-reads the plug state and stops when unplugged; an unfinished song stays
   queued. Progress is shown in an ordinary notification.
 
+### Catch-up run at the start of the process (library-43, owner, 2026-12-21)
+
+- **Rule.** When the app's process starts (`TiggidyApp.onCreate`, after `LibraryScheduler.start`), one run
+  without a content trigger is asked for: `enqueueFollowUp(ExistingWorkPolicy.KEEP)`, the follow-up work
+  with the job's network rule (unmetered). It is asked for (a) **always** when the newest recorded exit
+  of the app's process was requested by the user (`ApplicationExitInfo.REASON_USER_REQUESTED`: a force
+  stop, or the removal of the task from Recents) and is newer than the last exit that was answered,
+  without regard to the stored time; (b) otherwise at most once in 24 hours
+  (`CATCH_UP_INTERVAL_MS`, 2026-12-21, Claude's choice), the net for causes not known. It is 24 hours
+  and not 15 minutes because a run that is not a continuation queues skipped songs again and asks the
+  network for them again (`LibraryRun`: `requeueSkipped`, `requeueDone`; up to three LRCLIB requests per
+  song that is due in a later run), and the periodic job already starts the process and runs every 15
+  minutes by default: (b) at 15 minutes could double the runs (up to about 96 more a day). (a) covers
+  the one cause that is known. Both times are kept in the preferences file `catch_up`
+  (`last_asked`, `answered_exit`) in one `commit` whose result is the answer, written **before** the work
+  is enqueued; the whole of it (reading the exit, storing, asking) runs in one coroutine off the main
+  thread, as the other heavy work of `onCreate`; in case (a)
+  the exit's timestamp is stored as answered, in case (b) the answered one stays. A write that fails
+  asks for nothing. If the exit records cannot be read (an exception, an empty list) it is case (b).
+  The run is an ordinary run: it reads every media row above the stored generation, so a song that
+  arrived while no run was looking is found. What `start()` requires today (nothing: it asks neither for
+  the setup nor for the permission) the catch-up run requires too; the run itself reports a missing
+  permission or an unfinished setup as every run does, and queues nothing before the setup is done.
+- **Why** (found on the Pixel 6 on 2026-12-21, `tasks/plan-release-7.md`, "a download right after the
+  task was removed was not noticed"). With the task removed from Recents the system gives the process's
+  exit the reason "user requested"; in the new process WorkManager takes that for a force stop (it reads
+  the same exit record), cancels the trigger job the process was started for and schedules a new one,
+  which sees only changes made after that. The song stayed unnoticed for three minutes, until the next
+  change. A run that reads the media index does not depend on a trigger, so one run closes the gap
+  whoever started the process. *Why (a) and not the limit alone:* the owner opens the app (a start, a
+  catch-up asked for), swipes it away two minutes later, a song arrives three minutes after that: the
+  trigger job's new process is cancelled by WorkManager and the limit says "not due". Exactly the
+  condition under which WorkManager cancels its jobs is therefore asked about, and (b) stays for the
+  causes nobody has seen.
+- **Who can cause what.** *The condition of (a)*, a user-requested exit: only the owner (swipe from
+  Recents, force stop in the system settings) or the system on his behalf; the app cannot end its own
+  process with that reason (it ends with `System.exit`, a crash or the system's memory kill, which are
+  other reasons and ask for nothing by (a)). *The start of the process*: the system, for a job of the app
+  (the trigger job, the periodic job, the charging run, a follow-up run); the alignment service, started
+  by a run; the owner, by opening the app or by a tap on a notification; no receiver of the app's own
+  (the manifest holds none and no boot receiver, checked 2026-12-21; WorkManager's own boot receiver only
+  starts the process to reschedule its jobs). Each start asks at most once for (a) per exit and at
+  most once in 24 hours for (b).
+- **Why no loop follows.** The catch-up run runs in the process that asked for it and does not end it.
+  (a): each user-requested exit is followed by one start that asks once; the exit's timestamp is stored as
+  answered before the ask, so a second start that sees the same newest record (no other exit happened in
+  between) does not ask for it again; (b) alone decides then. Nothing in a run asks for a process: the end
+  of a run, the app's own writes (tags, covers, the `.lrc` file) and the worker's own re-enqueue of the
+  trigger call `enqueueTrigger`, not the catch-up (a test holds this). A process that dies by another
+  reason and starts again at once asks again only after 24 hours.
+- **The time stored first, on purpose.** If the enqueue throws, the times stay stored and the start asks
+  for nothing again (within 24 hours, and for the same exit): a process that crashes at each start cannot
+  ask for a run at each start. The exception is logged and does not stop `onCreate`. A stored time **in
+  the future** (the clock was set back) is treated as due and is replaced by now, so it cannot block (b)
+  for ever (as in `GrantNotice`); a stored `answered_exit` in the future is treated as none and is
+  replaced, so a later user-requested exit is answered.
+- **What is read of the exit records.** *Reversal of the first version of this section (same day), which
+  did not read them because the limit alone seemed enough; it is not, see "Why".* Only the newest record
+  (`getHistoricalProcessExitReasons(null, 0, 1)`), and of it only the reason and the timestamp; nothing
+  else of it is read, kept or logged. The reading is a function of its own so that a test replaces it;
+  an exception in it is caught and logged in that one place, and counts as "cannot be read".
+- **Log:** tag `TiggidyLibrary`, "catch-up run asked for at the start of the process"; no file names.
+
 ### Writing
 
 - **Tags** (2026-12-18, SPEC-write-grants, ADR 0012, as built in the first slice): `GrantTaker.take`

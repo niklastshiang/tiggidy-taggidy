@@ -346,6 +346,27 @@ class LibraryWorkerTest {
     }
 
     @Test
+    fun theEndOfARunAndTheReEnqueueOfTheTriggerAskForNoCatchUpRun() = runBlocking {
+        // library-43, "the app's own action does not trigger it": a trigger run, a periodic run
+        // and a failing run each re-register the trigger and end, and none asks for the run
+        // that is asked for at the start of the process or moves its time.
+        build(LibraryScheduler.TRIGGER_TAG).doWork()
+        build("something-else").doWork()
+        failing = true
+        build(LibraryScheduler.TRIGGER_TAG).doWork()
+        assertEquals(
+            0,
+            manager.getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK).get().size,
+        )
+        assertEquals(
+            0L,
+            context
+                .getSharedPreferences("catch_up", Context.MODE_PRIVATE)
+                .getLong("last_asked", 0L),
+        )
+    }
+
+    @Test
     fun otherRunsRestoreAMissingTrigger() = runBlocking {
         build("something-else").doWork()
         assertEquals(1, triggers().size)
