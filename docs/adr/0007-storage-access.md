@@ -162,7 +162,7 @@ Android behaves the same has not been measured anywhere. Marked as in the review
   "Accept all" run and a job run are alike (same sending code, a background process in both; not known: the same state).
   It speaks for the build, or for a difference of the process state, as the cause. The Pixel 6 is not shown to work
   today either (its build was not read, and its job ran twice on 2026-12-18 without a log line of the app). (Read later the same day, see "Read on the Pixel 6 on 2026-12-18" below: build 2026113001; only log lines were read, and no background write was run there.)
-- **Not known:** whether stock Android does the same (not measured); what changed in GrapheneOS between the two builds (and
+- **Not known:** whether stock Android does the same (not measured on that day; measured on the emulator on 2026-12-21, see the section of that name below); what changed in GrapheneOS between the two builds (and
   whether it follows with an update); the Pixel 6's build and which mode its media provider logs (not
   attached, not read yet); whether an Android release note says why (none found); whether a request made
   while the app is visible keeps its grant for a whole batch after the activity is left.
@@ -179,3 +179,25 @@ Android behaves the same has not been measured anywhere. Marked as in the review
 
 The decision is open again and waits for the owner. The options and a recommendation are in
 `tasks/plan-release-7.md`, "Found on 2026-12-18". Nothing in the decision is changed until he decides.
+
+## Measured on the emulator on 2026-12-21 (stock Android 17, image 37.2)
+
+*Seen on the emulator* (a subagent of Claude, the spike APK of 2026-12-18 unchanged; logs not kept in the repository):
+
+- Image `system-images;android-37.2;google_apis;x86_64` revision 8, fingerprint
+  `google/sdk_gphone64_x86_64/emu64xa:17/CE4A.260930.018/17096306:userdebug/dev-keys`, security patch 2026-11-05,
+  `ro.build.version.sdk_full` 37.2 (as the Pixel 9 reports); media provider `com.google.android.providers.media.module`,
+  versionName 17, versionCode 37.
+- The spike app with the three read permissions and `MANAGE_MEDIA` (set over adb), 60 small WAVs indexed in Music/.
+- **No request was blocked.** From the background: 9 of 9 from a job after Home (three each for `ALLOW_ALWAYS`, the
+  deprecated `ALLOWED` and none), 3 of 3 from a foreground service of type `mediaProcessing`, 3 of 3 as expedited
+  work. With the app visible or just left: 24 of 24, a batch of 30 files among them. No
+  `Background activity launch blocked` line; every `create_write_request` start logged
+  `BAL_ALLOW_PERSISTENT_SYSTEM_PROCESS`, in the background runs as `[onlyCaller]`.
+- *Inference:* the block of 2026-12-18 is GrapheneOS's (builds 2026121001 and 2026121601), not Android 17's: on stock the
+  media provider's own right to start is enough, as it was on GrapheneOS 2026113001
+  (`BAL_ALLOW_ALLOWLISTED_COMPONENT`). GrapheneOS's code was not read.
+- **Not measured:** a user build or a real stock phone (one userdebug emulator image); the screen off or the phone
+  locked; a task swiped from Recents; how long a grant lasts; the real app; three runs per case only.
+
+The decision of ADR 0012 (grants taken while the app is visible) is unchanged by this: a batch grant taken while the app is visible, and a job writing with it after Home, were seen on both systems (the spike app; the real app on GrapheneOS only).
