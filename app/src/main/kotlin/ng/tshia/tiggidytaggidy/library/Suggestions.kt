@@ -132,10 +132,26 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
      * of a newer one (SPEC-suggestions, "Review of phase 2, races", 3). A plan that fails half way
      * leaves no row and no picture file; the pictures of replaced rows go after the commit. The
      * pictures are written to their files before the lock is taken and before the transaction
-     * begins; only the stamp check and the rows are under them.
+     * begins; only the stamp check and the rows are under them. As the files are there before their
+     * rows, their names are in [IN_FLIGHT] from before the first byte until the rows are in (or the
+     * files are gone), and [sweep] leaves them alone.
      */
     fun putAll(items: List<Pair<Suggestion, ByteArray?>>, stillCurrent: () -> Boolean): Boolean {
         val written = mutableListOf<String>()
+        try {
+            return putAllReserving(items, stillCurrent, written)
+        } finally {
+            // The row is in (or the plan failed and the files are gone): [sweep] may look at the
+            // names again.
+            synchronized(LOCK) { IN_FLIGHT.removeAll(written.toSet()) }
+        }
+    }
+
+    private fun putAllReserving(
+        items: List<Pair<Suggestion, ByteArray?>>,
+        stillCurrent: () -> Boolean,
+        written: MutableList<String>,
+    ): Boolean {
         try {
             // The pictures go to their files first, outside the lock and the transaction (a file
             // write is slow, and the stamp is to be read as late as can be). Whatever comes of the
@@ -147,7 +163,13 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
                 if (cover == null) {
                     suggestion
                 } else {
-                    suggestion.copy(after = writeCover(cover)).also { written += it.after }
+                    // The name is told to [sweep] before the file exists (a file in the folder
+                    // without a row is what the sweep deletes): it is taken up again when the row
+                    // is in, or the files are gone.
+                    val name = "${UUID.randomUUID()}.pic"
+                    synchronized(LOCK) { IN_FLIGHT += name }
+                    written += name
+                    suggestion.copy(after = writeCover(cover, name))
                 }
             }
             return synchronized(LOCK) {
@@ -431,7 +453,14 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
     /**
      * Removes the files in the folder that no row names (a death between a picture's file and its
      * row, or between a row's end and its file's), and the half-written ones. Run at the start of a
-     * run; safe at any time, as it holds the lock of every change.
+     * run and of the service; safe at any time. It holds the lock of every change, but [putAll]
+     * writes its pictures before it takes the lock, so a file without a row may be one whose row is
+     * about to come: it decides on the answers of two reads, under the lock. (1) The rows' names
+     * (an error ends the sweep, nothing is deleted; no row at all means every file not in flight
+     * goes). (2) [IN_FLIGHT], the names of pictures a [putAll] of this process is writing or has
+     * written and whose rows are not in yet (the file and its `.tmp`): those stay. A folder that
+     * cannot be listed ends the sweep without deleting. A file of a process that died stays in no
+     * set, so it goes.
      */
     fun sweep() {
         synchronized(LOCK) {
@@ -446,7 +475,12 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
                         while (it.moveToNext()) names += it.getString(0)
                         names
                     }
-            folder.listFiles()?.filter { it.isFile && it.name !in named }?.forEach { it.delete() }
+            folder
+                .listFiles()
+                ?.filter {
+                    it.isFile && it.name !in named && it.name.removeSuffix(".tmp") !in IN_FLIGHT
+                }
+                ?.forEach { it.delete() }
         }
     }
 
@@ -483,9 +517,8 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
                 .use { if (it.moveToFirst()) it.getString(0) else null }
         }
 
-    private fun writeCover(bytes: ByteArray): String {
+    private fun writeCover(bytes: ByteArray, name: String = "${UUID.randomUUID()}.pic"): String {
         folder.mkdirs()
-        val name = "${UUID.randomUUID()}.pic"
         val temporary = File(folder, "$name.tmp")
         try {
             temporary.writeBytes(bytes)
@@ -563,6 +596,13 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
 
         /** One lock for every instance: the rows and the files change together. */
         private val LOCK = Any()
+
+        /**
+         * Names of pictures a `putAll` is writing or has written whose rows are not in yet; guarded
+         * by [LOCK]. In memory on purpose: a process that dies takes its half-done plan with it,
+         * and the next sweep removes the files.
+         */
+        private val IN_FLIGHT = mutableSetOf<String>()
 
         /**
          * The suggestions of [uri] found for [before] go along to [after], in one statement; those

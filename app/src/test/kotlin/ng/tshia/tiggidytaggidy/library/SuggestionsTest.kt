@@ -197,6 +197,46 @@ class SuggestionsTest {
     }
 
     @Test
+    fun aSweepBetweenThePicturesFileAndItsRowOfAPlanLeavesThePictureAlone() {
+        // putAll writes the pictures before it takes the lock; a sweep (the start of a job run, of
+        // the service) that comes in that gap sees a file without a row. The check of the stamp
+        // runs after the files and before the rows, so the sweep is called there (the lock is
+        // reentrant on this thread; the lock does not keep a sweep out of the gap, whose thread
+        // would have run before the plan took it).
+        val plan = listOf(suggestion(SuggestionItem.COVER) to byteArrayOf(1, 2, 3))
+        var sweptWith = emptyList<String>()
+        val kept =
+            store.putAll(plan) {
+                sweptWith = pictures()
+                store.sweep()
+                true
+            }
+        assertTrue(kept)
+        // The picture was in the folder when the sweep ran, and is still there with its row.
+        assertEquals(1, sweptWith.size)
+        assertEquals(sweptWith, pictures())
+        val row = store.of(uri, stamp).single()
+        assertEquals(sweptWith.single(), row.after)
+        assertEquals(listOf(1, 2, 3), File(dir, row.after).readBytes().map { it.toInt() })
+        // Once the row is in, the name is the row's: an orphan next to it still goes.
+        File(dir, "orphan.pic").writeBytes(byteArrayOf(9))
+        store.sweep()
+        assertEquals(listOf(row.after), pictures())
+    }
+
+    @Test
+    fun aPlanThatStopsOrFailsHandsItsNamesBackToTheSweep() {
+        val stopped = listOf(suggestion(SuggestionItem.COVER) to byteArrayOf(1))
+        assertFalse(store.putAll(stopped) { false })
+        assertEquals(emptyList<String>(), pictures())
+        // A leftover of the same kind (a death between file and row) is swept as before.
+        File(dir, "dead.pic").writeBytes(byteArrayOf(9))
+        File(dir, "dead2.pic.tmp").writeBytes(byteArrayOf(9))
+        store.sweep()
+        assertEquals(emptyList<String>(), pictures())
+    }
+
+    @Test
     fun aRowWithoutItsFileIsDroppedWhenReadAndHarmsNothing() {
         val kept = store.put(suggestion(SuggestionItem.COVER), byteArrayOf(1))
         store.put(suggestion(SuggestionItem.ALBUM))

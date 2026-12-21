@@ -54,6 +54,23 @@ class TiggidyAppTest {
     }
 
     @Test
+    fun aFailureOfTheResumeOfAnUnfinishedAcceptAllRunDoesNotTakeTheStartDown() {
+        // The one call of onCreate that had no guard: WorkManager or the run's files may throw.
+        var asked = 0
+        app.resumeRun = {
+            asked++
+            throw IllegalStateException("WorkManager is not there")
+        }
+        try {
+            app.onCreate()
+        } finally {
+            // The start's own background work, begun again by the second call, is waited for.
+            runBlocking { app.catchUpJob.join() }
+        }
+        assertEquals(1, asked)
+    }
+
+    @Test
     fun workManagerUsesTheAppsWorkerFactory() {
         assertTrue(app.workManagerConfiguration.workerFactory is TiggidyWorkerFactory)
     }

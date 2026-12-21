@@ -169,8 +169,11 @@ was taken: never write without consent, never lose the owner's no.
   (primary key song and item), each with its own stamp, kind, before, after, source and tick; `declined` has song, item,
   value and what the file said. The cover's picture is a file `<uuid>.pic` in `filesDir/suggestions/`, its row's `after`
   is the file's name. A picture's file is written (as `.tmp`, then renamed) before its row, a row goes before its file, so
-  a death between leaves only a file without a row, which `Suggestions.sweep()` removes (it holds the same lock as every
-  change, so it cannot take a picture whose row is about to come); a row whose file is missing is dropped when read.
+  a death between leaves only a file without a row, which `Suggestions.sweep()` removes. `putAll` writes its pictures before it takes the lock, so the lock alone does not keep the
+  sweep from a picture whose row is about to come (review of 2026-12-21): the names of such pictures are in an in-memory set, `IN_FLIGHT`, from before
+  the file is written until the rows are in or the files are gone, and the sweep leaves them (and their `.tmp`) alone. The sweep decides on two reads
+  under the lock: the rows' names (an error ends it with nothing deleted; no rows means every file not in flight goes) and the in-flight names (a
+  process that died has none, so its leftovers go); a folder that cannot be listed ends it without deleting; a row whose file is missing is dropped when read.
   Every read and change names a stamp: a row of another stamp is neither returned nor deleted.
 - **The names kept (9).** `names_kept` is gone; each row became a no of the item `NAME` with **no value**, which holds
   for every suggestion of the item while the file says the same title and artist (as before: the old table never knew the

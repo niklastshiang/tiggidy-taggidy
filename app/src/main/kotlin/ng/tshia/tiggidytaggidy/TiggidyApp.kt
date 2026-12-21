@@ -24,6 +24,9 @@ class TiggidyApp : Application(), Configuration.Provider {
     /** The coroutine of the catch-up run at the start (library-43); a test waits for its end. */
     internal lateinit var catchUpJob: Job
 
+    /** What the start calls to go on with an unfinished "Accept all" run; a test puts its own. */
+    internal var resumeRun: (Application) -> Unit = ::resumeAcceptAll
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(TiggidyWorkerFactory(this)).build()
 
@@ -71,6 +74,14 @@ class TiggidyApp : Application(), Configuration.Provider {
                 }
             }
         // A run of "Accept all" that was not finished (a killed process, a reboot) goes on.
-        resumeAcceptAll(this)
+        // Like every call above, it may not take the start of the process down: the run waits for
+        // the next start (WorkManager or the run's files can fail).
+        try {
+            resumeRun(this)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("TiggidyApp", "an unfinished run of Accept all could not be resumed: $e", e)
+        }
     }
 }
