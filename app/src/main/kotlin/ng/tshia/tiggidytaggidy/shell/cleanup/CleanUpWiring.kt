@@ -41,7 +41,7 @@ internal fun newCleanUpRun(app: Context): CleanUpRun {
     val indexer = songIndexer(app)
     val cleanUp =
         LyricsCleanUp(
-            MediaLibrary(files, queue, writeGuard(app)),
+            MediaLibrary(files, queue, writeGuard(app), atTheTap = true),
             { uri -> queue.all().firstOrNull { it.uri == uri } },
             { ownLrcText(files, it) },
             memoriesFollow(database),

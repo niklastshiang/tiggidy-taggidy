@@ -77,7 +77,7 @@ class UndoTaker(
      * The one sender of a write request (SPEC-write-grants 4): the owner's tap is a visible moment,
      * so the taker sends there and only there.
      */
-    private val grants: GrantTaker = appGrantTaker(files),
+    private val grants: GrantTaker = appGrantTaker(files, atTheTap = true),
     /** Whether a run of the job or the alignment is at work: nothing is taken back then. */
     private val busy: () -> Boolean = { false },
 ) {

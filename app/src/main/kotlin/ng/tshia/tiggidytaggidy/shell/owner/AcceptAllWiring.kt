@@ -107,7 +107,7 @@ internal fun acceptAllRunner(context: Context): AcceptAllRunner {
             store = acceptAllStore(app),
             steps = UndoSteps(database),
             suggestions = suggestionStore(app, database),
-            accepting = acceptSuggestions(app, followUp::wanted) {},
+            accepting = acceptSuggestions(app, atTheTap = true, followUp::wanted) {},
             songOf = { songs[it] },
             stampOf = { index.get(it)?.stamp },
             titleOf = { uri ->
@@ -153,7 +153,7 @@ suspend fun sweepWhatWaits(context: Context, mayContinue: () -> Boolean): SweepR
         AutomaticSweep(
             mode = { settingsStore(app).writeMode },
             suggestions = suggestionStore(app, database),
-            accepting = acceptSuggestions(app, followUp::wanted) {},
+            accepting = acceptSuggestions(app, atTheTap = false, followUp::wanted) {},
             songOf = { songs[it] },
             stampOf = { index.get(it)?.stamp },
             leftAlone = { uri, stamp ->

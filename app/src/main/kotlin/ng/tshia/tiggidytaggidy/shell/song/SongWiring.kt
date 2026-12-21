@@ -152,7 +152,7 @@ fun songController(
         desk =
             suggestionDesk(
                 suggestionStore(app, database),
-                lazy { acceptSuggestions(app) },
+                lazy { acceptSuggestions(app, atTheTap = true) },
                 differs(app, database)::sync,
                 RunSignal::emit,
             ),
@@ -238,7 +238,7 @@ private suspend fun writeOwnersChoice(
     val database = QueueDatabase.shared(app)
     val queue = SongQueue(database)
     val song = queue.all().firstOrNull { it.uri == uri } ?: return false
-    val library = MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))
+    val library = MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app), atTheTap = true)
     val owners = ownersWrite(app, database, queue, library)
     val result = owners.keep(song, row.stamp, choice) ?: return false
     songIndexer(app).update(song)
@@ -255,6 +255,12 @@ private suspend fun writeOwnersChoice(
  */
 fun acceptSuggestions(
     app: Context,
+    /**
+     * The owner's tap starts the writes (the song view, "Accept all"); false for the automatic
+     * sweep, which sends no write request without the permission to manage media
+     * (SPEC-write-grants, "R4").
+     */
+    atTheTap: Boolean,
     /** The new-name lookups are to run: by default one follow-up run of the job, at once. */
     startFollowUp: () -> Unit = {
         LibraryScheduler(WorkManager.getInstance(app)).enqueueFollowUp(ExistingWorkPolicy.KEEP)
@@ -266,7 +272,7 @@ fun acceptSuggestions(
     val queue = SongQueue(database)
     val index = SongIndex(database)
     val active = ActiveWrites.PROCESS
-    val library = MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))
+    val library = MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app), atTheTap = atTheTap)
     return AcceptSuggestions(
         library = library,
         suggestions = suggestionStore(app, database),

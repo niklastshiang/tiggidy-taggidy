@@ -15,7 +15,10 @@ import ng.tshia.tiggidytaggidy.shell.owner.AppOpen
  * The one place that sends a write request for the app's own work (SPEC-write-grants 1, ADR 0012).
  * The system lets the request's activity start only while a window of the app is visible, so the
  * taker sends only while [visible] says so; background code (the job, the service, expedited work)
- * never asks for a grant, it only checks for one ([MediaFiles.hasWriteGrant]).
+ * never asks for a grant, it only checks for one ([MediaFiles.hasWriteGrant]). Without the
+ * permission to manage media ([MediaFiles.canManageMedia]) a request makes the system show its own
+ * dialog, so a taker that is not [atTheTap] sends nothing then; only the owner's own tap may
+ * (SPEC-write-grants, "R4").
  *
  * [wait] pauses between two looks at the grants (the test's clock replaces the real one). The
  * question which songs the media store still holds ([MediaFiles.present]) is asked on [io].
@@ -24,6 +27,7 @@ class GrantTaker(
     private val files: MediaFiles,
     private val visible: () -> Boolean,
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val atTheTap: Boolean = false,
     private val wait: suspend (Long) -> Unit = { delay(it) },
 ) {
     /**
@@ -31,13 +35,14 @@ class GrantTaker(
      * the media store still holds are requested in batches of [BATCH], one after the other, each
      * batch waited for until all of it has its grant or [POLLS] looks, [POLL_MS] apart, have passed
      * (the grants arrive a little after the request, SPEC-write-grants 1). Nothing is sent when
-     * every song has its grant, or when no window of the app is visible (checked before every
-     * request). A request that throws does not end its batch: the media provider of Android 17
-     * refuses the **whole** list for one URI it does not hold (measured on the Pixel 6,
-     * 2026-12-18), so the batch is cut in halves down to single songs, a song that fails alone is
-     * dropped, and at most [MAX_EXTRA_REQUESTS] requests beyond the first are made for a batch
-     * (what is left waits for the next visible moment). Returns the URIs that have a grant at the
-     * end: a refused or a missing one is just not in the set, never an error.
+     * every song has its grant, when no window of the app is visible, or, unless the taker is
+     * [atTheTap], when the permission to manage media is missing (checked before every request). A
+     * request that throws does not end its batch: the media provider of Android 17 refuses the
+     * **whole** list for one URI it does not hold (measured on the Pixel 6, 2026-12-18), so the
+     * batch is cut in halves down to single songs, a song that fails alone is dropped, and at most
+     * [MAX_EXTRA_REQUESTS] requests beyond the first are made for a batch (what is left waits for
+     * the next visible moment). Returns the URIs that have a grant at the end: a refused or a
+     * missing one is just not in the set, never an error.
      */
     suspend fun take(uris: Collection<Uri>): Set<Uri> {
         val all = uris.distinct()
@@ -46,11 +51,18 @@ class GrantTaker(
         // Every look is a call to the system for each song: no second one when nothing was sent.
         if (missing.isEmpty()) return granted
         for (batch in stillThere(missing).chunked(BATCH)) {
-            if (!visible()) break
+            if (!mayRequest()) break
             requestBatch(batch)
         }
         return files.hasWriteGrant(all)
     }
+
+    /**
+     * Whether a request may be sent now: a window of the app is visible, and the app holds the
+     * permission to manage media or the owner's tap started this ([atTheTap]; the system then shows
+     * its own dialog, which the owner accepted, SPEC-write-grants, "R4").
+     */
+    private fun mayRequest(): Boolean = visible() && (atTheTap || files.canManageMedia())
 
     /**
      * [missing] without the songs the media store no longer holds; all of them when it cannot tell.
@@ -93,7 +105,7 @@ class GrantTaker(
         var left = 0
         while (parts.isNotEmpty()) {
             currentCoroutineContext().ensureActive()
-            if (!visible()) {
+            if (!mayRequest()) {
                 left += parts.sumOf { it.size }
                 break
             }
@@ -170,9 +182,10 @@ class GrantTaker(
  */
 fun takeGrantsAtTheTap(context: android.content.Context, uris: Collection<Uri>) {
     kotlinx.coroutines.runBlocking {
-        appGrantTaker(MediaStoreFiles(context.applicationContext)).take(uris)
+        appGrantTaker(MediaStoreFiles(context.applicationContext), atTheTap = true).take(uris)
     }
 }
 
 /** The taker the app's own code uses: sends while an activity of the app is started. */
-fun appGrantTaker(files: MediaFiles): GrantTaker = GrantTaker(files, { AppOpen.isOpen })
+fun appGrantTaker(files: MediaFiles, atTheTap: Boolean = false): GrantTaker =
+    GrantTaker(files, { AppOpen.isOpen }, atTheTap = atTheTap)

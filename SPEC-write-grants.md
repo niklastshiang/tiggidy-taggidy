@@ -74,7 +74,7 @@ work only writes to songs that have one.
    | Case | What the app does | What it says |
    |---|---|---|
    | The request is refused or cancelled with a window visible (no grant after 5 s) | the batch's songs stay waiting; no second try in this pass; the next visible moment asks again; the pass goes on with the next batch | status card state W2 (7) with its button |
-   | `MANAGE_MEDIA` was taken away | the taker sends nothing (a real dialog would appear: never shown from this path); `Permissions` already lists it as missing, so the run does not start | the existing notice for the missing permission, not a new one |
+   | `MANAGE_MEDIA` was taken away | the taker sends nothing for everything the app runs by itself (a real dialog would appear: never shown from those paths; app-shell-98, "R4" below); at the owner's own tap it sends and the system shows its own dialog (owner, 2026-12-19); `Permissions` already lists it as missing, so the run does not start | the existing notice for the missing permission, not a new one |
    | A grant is gone when the write comes (another program changed the file, a restart of the phone, time: **none of these measured**) | the open fails: `REFUSED`, no copy was made; the song waits (3); no retry loop | the card and the notification as for any waiting song |
    | The app is opened while a job runs | the pass runs in parallel (it only requests and checks); songs it frees go into the queue; the trigger waits behind the run's lock | none |
    | More songs than one batch | batches of 250 in turn; the pass stops at `onStop`; what is left waits for the next visible moment | W1 shows the count |
@@ -391,7 +391,7 @@ The owner answered the open points of the review (`tasks/plan-release-7.md`, "Re
 | Point | Decided (owner, 2026-12-19: "Rest wie du gesagt hast") | State |
 |---|---|---|
 | R3 | The notice's day begins anew when everything that was announced has been settled | built, app-shell-96 |
-| R4 | At the owner's own tap the system's dialog is acceptable; the sweep and the alignment service should send nothing without `MANAGE_MEDIA` | **not built**, release 8 |
+| R4 | At the owner's own tap the system's dialog is acceptable; the sweep and the alignment service should send nothing without `MANAGE_MEDIA` | built, app-shell-98 |
 | R5, R6 (Q3) | After a pass the work that only waited for the grant starts by itself, for songs of the kinds `back` does not cover | built, app-shell-97 |
 | R7 | The repair deletes row and copy only when the file is known to be gone; kept when it cannot be told | built, library-42 |
 | R8 | A turn of the screen starting a new pass: decided after phone step 8 | **not built** |
@@ -400,6 +400,28 @@ The owner answered the open points of the review (`tasks/plan-release-7.md`, "Re
 | Q2 | A grant lost while the app stays open is asked again only at the next coming to the front | stays as a known limit |
 | Q4 | The cost of the counts and of R1's looks (10 000 songs, about 10 s by extrapolation) | measured at phone step 6 (1000 songs) before anything is rebuilt |
 | Q5 | `SetupWiring` builds a `LibraryRun` without `hasGrant` | not in the owner's list; still open |
+
+### R4: nothing is sent without `MANAGE_MEDIA`, except at the owner's tap (app-shell-98)
+
+The fault (review of phase 7): only `GrantPass.mayAsk` asked whether the app holds `MANAGE_MEDIA`. `GrantTaker.take` is also reached from the song view, the undo, "Accept all", the automatic sweep and the alignment loop and service (through `MediaLibrary.write`); without the permission a write request makes the system show its own dialog.
+
+1. **The rule (decided by the owner, 2026-12-19).** At the owner's own tap the system's dialog is acceptable. What the app runs by itself sends nothing without `MANAGE_MEDIA`.
+2. **One gate, in the taker (own).** `GrantTaker` has a flag `atTheTap`, false by default. A taker that is not `atTheTap` asks `MediaFiles.canManageMedia()` (`MediaStore.canManageMedia`) before every request, in the place where it asks whether a window is visible, and sends nothing when the answer is no. A taker `atTheTap` does not ask. The default is the cautious one: a new caller sends nothing without the permission until it names itself a tap. `MediaFiles.canManageMedia()` answers true by default (a fake that does not say), and `MediaStoreFiles` asks the system.
+3. **The callers of `GrantTaker.take`, and so of the write request (it is made nowhere else), and their class:**
+   | Caller | Class | Without `MANAGE_MEDIA` |
+   |---|---|---|
+   | `MediaLibrary.write` of the job (`LibraryWorker`, `Pipeline`) | by itself | sends nothing; the song waits (WAITS) |
+   | `MediaLibrary.write` of the alignment loop and service (`AlignmentLoop`) | by itself | sends nothing; REFUSED, the aligned result is kept (`keep`) and counted as waiting (kind 2) |
+   | `MediaLibrary.write` of the indexer (`songIndexer`) | by itself | sends nothing |
+   | `MediaLibrary.write` of the owner's "Look for suggestions" (`songLookup`, in the automatic mode its pipeline writes) | by itself (**Claude's choice, owner not asked**: it is the owner's tap, but what it writes is the job's work and is not told to him; the cautious reading) | sends nothing |
+   | The automatic sweep (`sweepWhatWaits`, `acceptSuggestions` with `atTheTap = false`; it also checks `permitted` at its start and per song) | by itself | sends nothing; REFUSED, the suggestion waits (kind 4) |
+   | `GrantPass.run` (the visible pass: the app's opening and return, the end of a run, "Try again") | by itself (the opening and the end of a run are not a tap; `mayAsk` stays as built, the taker's gate is a second one) | sends nothing, as before |
+   | The song view: accept (`acceptSuggestions` with `atTheTap = true`) and the owner's own change (`writeOwnersChoice`) | the owner's tap | sends; the system's dialog may show |
+   | Clean-up of the lyrics (`newCleanUpRun`) | the owner's tap | sends |
+   | The undo (`UndoTaker`) | the owner's tap | sends |
+   | "Accept all": the grants at the tap (`takeGrantsAtTheTap`) and its own accepting (`acceptSuggestions` with `atTheTap = true`) | the owner's tap | sends at the tap; the run itself still ends `NO_WRITE_ACCESS` without the permission (`permitted`, as built), so the tap's dialog is all the owner sees |
+4. **What happens to the song (Work left).** Nothing new: a taker that sends nothing ends the write as the no-window case does (no grant at the open: REFUSED, nothing copied, nothing written, the stamp unchanged), and the songs wait in the kinds 1, 2 and 4 of `SongsWaitingForTheApp`, counted by the card and the notice, which is the existing notice for the missing permission. The way back is the pass: it asks nothing without the permission (rule 8 of the first slice), and when the permission is back and the app is opened it takes the grants and returns the songs to the queue. Tests: `NoRequestWithoutManageMediaTest`.
+5. **Who can change it (CLAUDE.md "Triggers").** The permission is changed by the owner only (the system's settings); the app never changes it. The taker only reads it, so no write of the app can make a song new or waiting again by this rule.
 
 ### R3: the day of the notice begins anew when everything announced was settled (app-shell-96)
 
