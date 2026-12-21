@@ -797,4 +797,129 @@ class PipelineTest {
         assertEquals(SinkResult.SKIPPED, process { Step.Skip("because") })
         assertEquals(Memory.NoLyrics(1u, DAY), remembered())
     }
+
+    // A further request that fails at every run (SPEC-lyrics-artist-fallback 9).
+
+    private fun furtherFailed(whole: Found) {
+        lrclib.answer = LookupResult.TryLater("LRCLIB: HTTP 503", whole)
+    }
+
+    /** Three runs end "try later": the song stays new and due. */
+    private fun threeRunsEndTryLater() {
+        repeat(3) {
+            assertEquals(SinkResult.SKIPPED, process())
+            assertEquals(Memory.New, remembered())
+            assertTrue(!lyricsLater.isEmpty())
+        }
+    }
+
+    @Test
+    fun afterThreeRunsOfAFailedFurtherRequestThePlainLyricsGoOnToTheAlignment() {
+        furtherFailed(Found.Plain("from lrclib"))
+        threeRunsEndTryLater()
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.Waiting("from lrclib"), remembered())
+        assertEquals(4, lrclib.asked.size)
+        assertTrue(lyricsLater.isEmpty())
+    }
+
+    @Test
+    fun afterThreeRunsOfAFailedFurtherRequestNothingFoundBecomesTheRememberedMiss() {
+        furtherFailed(Found.NotFound)
+        threeRunsEndTryLater()
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.NoLyrics(1u, DAY), remembered())
+        assertTrue(lyricsLater.isEmpty())
+    }
+
+    @Test
+    fun afterThreeRunsOfAFailedFurtherRequestTheInstrumentalMarkerIsWritten() {
+        furtherFailed(Found.Instrumental)
+        threeRunsEndTryLater()
+        assertEquals(SinkResult.DONE, process())
+        assertEquals(1, library.batches.size)
+        assertEquals(Memory.New, remembered())
+    }
+
+    @Test
+    fun aFailureOfTheWholeTagIsNeverCounted() {
+        lrclib.answer = LookupResult.TryLater("LRCLIB: HTTP 503")
+        repeat(8) {
+            assertEquals(SinkResult.SKIPPED, process())
+            assertEquals(Memory.New, remembered())
+        }
+        // The eight did not count: the further failures start from nothing.
+        furtherFailed(Found.Plain("p"))
+        threeRunsEndTryLater()
+    }
+
+    @Test
+    fun anAnsweredLookupInBetweenStartsTheCountOver() {
+        furtherFailed(Found.Plain("p"))
+        repeat(3) { process() }
+        // Answered, but nothing of it could be written: no outcome replaces the row.
+        lrclib.answer = LookupResult.Answer(Found.Instrumental)
+        library.outcome = WriteResult.CHANGED
+        process()
+        library.outcome = WriteResult.WRITTEN
+        furtherFailed(Found.Plain("p"))
+        threeRunsEndTryLater()
+        process()
+        assertEquals(Memory.Waiting("p"), remembered())
+    }
+
+    @Test
+    fun theCountIsOfTheFileAChangeFromOutsideStartsItOver() {
+        furtherFailed(Found.Plain("p"))
+        repeat(3) { process() }
+        val changed = FileStamp(12, 22, 32)
+        library.stamp = changed
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.New, memory.recall(song.uri, changed))
+    }
+
+    @Test
+    fun theCountMovesWithTheAppsOwnWriteOfTheFile() {
+        furtherFailed(Found.Plain("p"))
+        repeat(3) { process() }
+        // The app's own doing moved the stamp (a write of tags, a safety copy put back).
+        memory.follow(song.uri, STAMP, AFTER_WRITE)
+        library.stamp = AFTER_WRITE
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.Waiting("p"), memory.recall(song.uri, AFTER_WRITE))
+    }
+
+    @Test
+    fun aSongWhoseFurtherRequestFailsAtEveryRunWaitsForTheAlignmentAtTheFourthWithTheRealClient() {
+        val http =
+            object : LrclibHttp {
+                val urls = mutableListOf<String>()
+
+                override fun get(url: String, userAgent: String): HttpReply {
+                    urls += url
+                    return when {
+                        "/api/get" in url ->
+                            HttpReply(
+                                200,
+                                """{"duration":184,"instrumental":false,"plainLyrics":"we run it up\nall night long","syncedLyrics":null}""",
+                            )
+                        url.endsWith("artist_name=Matstubs") -> HttpReply(503, "")
+                        else -> HttpReply(404, "{}")
+                    }
+                }
+            }
+        val client = LrclibClient(http, { 0L }, {}, userAgent = "UA/1")
+        val breaker = ServiceBreaker()
+        val guarded = breaker.guardingLyrics(client::lookup)
+        lookup = Lookup { title, artist, album, durationMs, albumArtist ->
+            breaker.reset()
+            guarded.lookup(title, artist, album, durationMs, albumArtist)
+        }
+        tags = goNuts
+        threeRunsEndTryLater()
+        assertEquals(SinkResult.SKIPPED, process())
+        assertEquals(Memory.Waiting("we run it up\nall night long"), remembered())
+        // Each run asked the further name once (the album artist and the first name are one).
+        assertEquals(4, http.urls.count { it.endsWith("artist_name=Matstubs") })
+    }
 }

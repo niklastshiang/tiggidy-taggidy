@@ -1,6 +1,6 @@
 # Delta spec: lyrics-artist-fallback — LRCLIB is also asked with one artist name
 
-Status: decided by the owner on 2026-12-19 for release 7 ("ask additionally with the album artist or the first name when
+Status: built in release 7, except rule 9, which the owner decided on 2026-12-19 and which is built in release 8 (task `lyrics-16`). Decided by the owner on 2026-12-19 for release 7 ("ask additionally with the album artist or the first name when
 the whole tag brings nothing or only text without timestamps"); the design below is Claude's, the points the owner was not
 asked about are listed at the end. Task `lyrics-15` (`tasks/plan-release-7.md`, phase 8).
 
@@ -63,7 +63,8 @@ One lookup is at most two requests, both with the artist tag as it is: `/api/get
    request ends the lookup as `TryLater`, whatever the whole tag brought (nothing, or plain lyrics), and no more further requests
    are made. Nothing is lost by it: what the whole tag found is found again at the next lookup. Reason: kept plain lyrics send the
    song to the alignment, and a song waiting for alignment is never asked again, so the synced record that the failed request
-   might have found would be lost for good. The first synced answer comes before any failure (it ends the asking), so a
+   might have found would be lost for good. **Bounded by rule 9** (release 8): a song whose further request fails at every run
+   is not `TryLater` for good. The first synced answer comes before any failure (it ends the asking), so a
    lookup with synced lyrics is never `TryLater`. A 404 or any other status (400, 414, redirects) of a further request is not a
    failure: it says something about that request only and counts as nothing; the plain lyrics stay. The failure is a failure of
    the lookup for the doors (`ServiceBreaker`) and for `LyricsLater`, as any `TryLater`. A 429 closes the client's own door.
@@ -82,6 +83,30 @@ One lookup is at most two requests, both with the artist tag as it is: `/api/get
 8. Other places that say "once" or list the requests are brought in line: SPEC-lyrics (*Lookup*, *Being a good client*, *Testing
    Strategy*), SPEC-pipeline (*Order of sources*), the header of `Pipeline.kt` and of `LrclibClient.kt`. The README's table of what
    is sent says "title, artist or album artist, album, length" (owner, 2026-12-19).
+9. **A further request that fails at every run** (owner, 2026-12-19, "wie du gesagt hast"; built in release 8, task `lyrics-16`).
+   After three runs in which the lookup of a song ended `TryLater` only because a further request failed, the whole tag's result
+   is kept instead, at the next such failure: plain lyrics go on to the alignment (`Memory.Waiting`), nothing found becomes the
+   usual remembered miss (`Memory.NoLyrics`), the instrumental flag is taken (the marker `.lrc` is written). The further requests
+   are still made at that run; only their failure no longer decides. A failure of the whole tag's request is never counted and stays
+   `TryLater` as before (rule 1). The whole tag's result travels in `LookupResult.TryLater.whole` (null for any other failure).
+   - **The count** is one number per song and file: the column `pipeline.later_failures` (`QueueDatabase` version 18), on the song's row
+     in `pipeline`, under the file's stamp, like `attempts` (SPEC-pipeline, "One song never stops the others"). A song with no outcome
+     keeps it on a row of outcome `trying`, which reads as `Memory.New` and which `endAttempt` no longer deletes while the count is
+     above 0. `PipelineMemory.countFurtherFailure(uri, stamp)` adds one and says how many were counted before, in one transaction and
+     only for a row of the caller's stamp (no row of that stamp: nothing is written, 0); `resetFurtherFailures(uri, stamp)` sets it to 0.
+   - **Who can hold the file's stamp, and what each path does with the count.** Moves along with the stamp: the job's write of tags or
+     cover without lyrics (`follow`), the alignment service's write (`follow`), the owner's own change (`OwnersWrite`, `follow`), the
+     settling of a write that did not end (`settledFollow`), a safety copy put back over the file (`follow`, Pipeline's write). Dropped
+     on purpose: a changed
+     file (another stamp starts over; a row of an older stamp is not touched by a caller with the new stamp, and is replaced by its
+     `beginAttempt`), Retry (`forget`), the song leaving the library, every outcome that replaces the row (`remember` of
+     `NoLyrics`, `Waiting`, `Failed` or `New`, `rememberCheck`, `rememberTakenBack`, which is also what the owner's undo does: the song has an outcome now, the count
+     is of no use; "Look for suggestions" turns a remembered `NoLyrics` into `New` the same way), `settle` (the song is done), and any lookup that is answered (`resetFurtherFailures`, so the count is of runs in a
+     row). Kept: `endAttempt` (the end of a step), `takeBackAttempt` (an attempt taken back is not a lookup that failed).
+   - **How a write can end, for the count:** written (lyrics written: `remember(New)` drops the row; tags only: `follow`), put back
+     or changed (a new stamp: `follow` for the app's own, else starts over), stopped (the attempt ends, the count stays), killed (the
+     count was written before; the attempt counts, `attempts` as before).
+   - **What the song's view shows:** nothing new. A song counting toward the bound reads as before (`TryLater` leaves it new and due).
 
 ## The table of outcomes
 
@@ -98,6 +123,8 @@ and any status that is no failure.
 
 With two further requests the answers are folded in order by rule 4, and the asking stops at the first synced answer and at the
 first failure; **a failure anywhere before a synced answer makes the lookup `TryLater`**, whatever the other request answered.
+Rule 9 changes the last column only at the fourth failing run of a song: "plain (whole)" and "nothing (whole)" and "instrumental
+(whole)" then take the place of "TryLater" in the rows "nothing" and "plain", the whole tag's answer being what it was.
 Examples: nothing, then (plain, try later) → TryLater; nothing, then (instrumental, try later) → TryLater, and (try later) alone
 the same, in either order; nothing, then (nothing, nothing) → nothing; nothing, then (instrumental, plain) → plain; plain, then
 (nothing, synced) → synced; plain, then (nothing, try later) → TryLater.
@@ -116,12 +143,52 @@ the same, in either order; nothing, then (nothing, nothing) → nothing; nothing
   it is (open point of rule 3).
 - **Answered by the owner, 2026-12-19 ("wie du gesagt hast"):** the various-artists list (rule 2a) stays as built, "VA" and "Diverse" included.
 - **Answered by the owner, 2026-12-19 ("wie du gesagt hast"):** a transient failure of a further request ends the lookup as `TryLater` (rule 5): stays.
-- **Answered by the owner, 2026-12-19 ("wie du gesagt hast"), wanted in release 8, not built now:** a bound that ends a further request which
-  fails at every run (after three runs the whole tag's result is kept); it needs a count per file (CLAUDE.md, "Memories"). Line in `tasks/todo.md`.
+- **Answered by the owner, 2026-12-19 ("wie du gesagt hast"), built in release 8 (`lyrics-16`, rule 9):** a bound that ends a further request which
+  fails at every run: after three runs the whole tag's result is kept. The count per file is built as CLAUDE.md, "Memories", asks.
+  The design choices of the build, **Claude's choice, owner not asked**:
+  - **Which run decides.** "After three runs" is read literally: three lookups ended `TryLater` because of a further request, and the
+    fourth lookup that fails so keeps the whole tag's result (not the third). If a further request of that run answers, its answer
+    is used as it is. The alternative, the third failure decides, would cost one run less.
+  - **A run is a lookup.** The count goes up once per lookup of the song that ended in a failure of a further request. The job looks a
+    song up once per pass, so a follow-up run for the charger or "Synchronise now" counts as a run as well.
+  - **Runs in a row.** An answered lookup (no failure of a further request, whatever it found) sets the count to 0; so a song that
+    fails now and then never reaches the bound.
+  - **Where the count lives.** A column of `pipeline` (database version 18), not a table of its own: the row already moves with the
+    stamp in every path that writes the file (`follow`) and goes with Retry and the removal of the song.
+  - **Only a change from outside the app starts the count over.** A song whose file another app (or anything but the app itself)
+    changes has another stamp and starts at 0. The app's own writes keep the count, the owner's change in the song view included
+    (`OwnersWrite` calls `follow`), also when he changes the title or the artist or takes a cleaned name with "Use", although the
+    next lookup then asks LRCLIB with other names: `NewName.written` forgets the row only for `NoLyrics`. Known; whether a new name
+    should start the count over is a question for the owner (see "Open questions").
+  - **Retry and "Look for suggestions"** (`SongLookup`): Retry forgets the count (`forget`). "Look for suggestions" runs the job's step
+    (`Pipeline`), so a lookup of it that ends in a failure of a further request counts as a run, and one that is answered resets the
+    count. Counting the owner's own tap as a run is a consequence of reusing the step, not something the owner chose.
+  - **What is kept is decided by the same rules as an answer:** the cleaning of credits (SPEC-lyrics-cleanup 8) applies to the plain text kept.
+  - **No notice and no change in the song's view** when the bound is reached; the log line says it.
+  - **A closed door** (`ServiceBreaker`, or the client's own after a 429) at a lookup that never reached a request counts as no failure of a
+    further request: only a `TryLater` that carries the whole tag's result counts.
 - Comparison of names without `normalise` (rule 2), see there.
 - The further requests are asked also when the song has plain lyrics of its own (SPEC-lyrics order: LRCLIB's synced before the song's
   own plain text); only the cost is a request or two more for such a song.
 - No setting: it is always on.
+
+## Open questions for the owner (not decided; built as stated, release 8)
+
+- **(a) What a run is.** A run is one lookup of the song. Runs start at every change of the media index (`LibraryScheduler`'s content
+  trigger), at "Synchronise now", at follow-up runs and at the owner's "Look for suggestions". An LRCLIB outage that lasts a few
+  downloads can therefore reach the fourth failure within minutes, and the plain lyrics then go to the alignment although a later
+  lookup might have found the synced record. A way out: count at most one failing run per day (the row has `last_day`).
+- **(b) Which run keeps the result.** "After three runs" is built as: the fourth failing lookup keeps it. The other reading: the
+  third failing run keeps it.
+- **(c) A `trying` row with a count after the job left the lookup.** A kept or declined lyrics suggestion makes the job skip the
+  lookup, so a count of earlier runs stays on the row. The row reads as `New` and goes with `settle`, Retry or the song's removal;
+  a lookup that is made later goes on from that count. (A write that does not end `WRITTEN`, and an instrumental stored only as a
+  suggestion, reset the count at the answer and leave no count behind.)
+- **(d) An I/O error after the count was raised.** The count is raised in the lookup, before the write; an I/O error of the step
+  (`attemptFailed`, or an attempt taken back for a fault of the system) leaves it, and the song is looked up again in the next
+  run, which counts again. A run can therefore count early by one.
+- **(e) A new name.** The owner's change of title or artist, and "Use" of a cleaned name, keep the count (see above) although the next
+  lookup asks with other names.
 
 ## Testing Strategy
 
@@ -131,5 +198,10 @@ the same, in either order; nothing, then (nothing, nothing) → nothing; nothing
 - **Kotlin** (`LrclibClientTest`, a fake connection): the requests and their order for the case above; none after synced, instrumental
   or a failure of the whole tag; none without a different name; at most two; failures of a further request in each row of the table;
   the 500 ms gap, the User-Agent and a 429's wait for them.
+- **Rule 9** (release 8): `PipelineMemoryTest` (the count per stamp, `follow`, every path that drops it, `endAttempt` and
+  `takeBackAttempt` keep it, a row of another stamp is not touched), `QueueDatabaseUpgradeTest` (version 18 and the step from 17),
+  `LrclibArtistFallbackTest` (`whole` set for a failure of a further request only), `LyricsGuardKeepsWholeTest` (the door's guard keeps it, and makes none for a closed door),
+  `PipelineTest` (three runs `TryLater`, the fourth keeps plain, nothing and instrumental; no count for a whole-tag failure; an
+  answer in between resets) and one end to end with the real `LrclibClient` and a fake that fails the further requests.
 - **End to end** (`PipelineTest` or its neighbour, a fake LRCLIB that answers as it did on 2026-12-19): "Go Nuts!" ends with synced lyrics
   written, not waiting for alignment; a remembered miss is not asked earlier.

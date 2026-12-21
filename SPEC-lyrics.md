@@ -87,7 +87,7 @@ request rules are tested with a fake.
   (https://github.com/niklastshiang/tiggidy-taggidy)`); a 429 waits for its `Retry-After` plus up to 30 %
   random jitter, and a 429, a 5xx or a network failure ends the lookup as "try later" (the song stays
   open), never as `NotFound`, also when it is a failure of one of the further requests with one artist name
-  (SPEC-lyrics-artist-fallback 5: plain lyrics found before are not kept for it, they are found again); the song's other finds are written all the same, and LRCLIB's door closes at
+  (SPEC-lyrics-artist-fallback 5: plain lyrics found before are not kept for it, they are found again; since release 8, rule 9, after three runs of such a failure they are kept); the song's other finds are written all the same, and LRCLIB's door closes at
   once for a 429, after three in a row for a 5xx or a network failure (SPEC-pipeline, "A service that does not answer", 2026-12-16). No other header and nothing about the user is sent.
 - **Text for MMS** (as in the spike): empty lines are dropped; a line wholly in square brackets
   (`[Chorus]`) is a section label and is dropped; each remaining line is lower-cased, ä→ae, ö→oe,

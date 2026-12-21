@@ -1,5 +1,6 @@
 package ng.tshia.tiggidytaggidy.pipeline
 
+import ng.tshia.tiggidytaggidy.core.Found
 import ng.tshia.tiggidytaggidy.core.SongClues
 import ng.tshia.tiggidytaggidy.cover.CoverArchive
 import ng.tshia.tiggidytaggidy.cover.FrontResult
@@ -78,10 +79,16 @@ fun ServiceBreaker.guardingFingerprints(
 fun ServiceBreaker.guardingLyrics(
     lookup: (String?, String?, String?, Long, String?) -> LookupResult,
 ): Lookup = Lookup { title, artist, album, durationMs, albumArtist ->
+    // The door makes its own "try later" out of a failure; what the whole artist tag found goes
+    // along (SPEC-lyrics-artist-fallback 9), and a closed door has none.
+    var whole: Found? = null
     guard(
         Service.LRCLIB,
-        { (it as? LookupResult.TryLater)?.reason },
-        { LookupResult.TryLater(it) },
+        {
+            whole = (it as? LookupResult.TryLater)?.whole
+            (it as? LookupResult.TryLater)?.reason
+        },
+        { LookupResult.TryLater(it, whole) },
     ) {
         lookup(title, artist, album, durationMs, albumArtist)
     }

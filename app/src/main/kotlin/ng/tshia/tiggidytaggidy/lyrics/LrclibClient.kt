@@ -18,8 +18,12 @@ sealed interface LookupResult {
     /** No request was made: the title or the artist is missing. */
     data object NoQuery : LookupResult
 
-    /** LRCLIB did not give an answer (429, 5xx, network); the song stays open. */
-    data class TryLater(val reason: String) : LookupResult
+    /**
+     * LRCLIB did not give an answer (429, 5xx, network); the song stays open. [whole] is what the
+     * requests with the whole artist tag found, set only when a further request failed
+     * (SPEC-lyrics-artist-fallback 9): the job keeps it after three runs that ended so.
+     */
+    data class TryLater(val reason: String, val whole: Found? = null) : LookupResult
 }
 
 /** The User-Agent LRCLIB asks for; [version] is the core's release number (the `versionName`). */
@@ -106,7 +110,8 @@ class LrclibClient(
      * with the first name of the artist tag, after the [whole] tag brought nothing or plain lyrics
      * only. The first synced answer ends the asking, and so does a failure: a failure of a further
      * request makes the lookup "try later" whatever was found before (plain lyrics are found again,
-     * and an instrumental flag is no answer while a request is missing). Only records of the song
+     * and an instrumental flag is no answer while a request is missing); the whole tag's result
+     * goes with it, for the job's bound (SPEC-lyrics-artist-fallback 9). Only records of the song
      * and of the artist asked (or the whole tag) count.
      */
     private fun withOneName(
@@ -117,6 +122,7 @@ class LrclibClient(
         durationMs: Long,
     ): LookupResult {
         var found = (whole as LookupResult.Answer).found
+        val wholeFound = found
         var failure: HttpReply? = null
         for (name in lrclibExtraArtists(by, albumArtist)) {
             if (found is Found.Synced) break
@@ -135,7 +141,7 @@ class LrclibClient(
                 break
             }
         }
-        return if (failure != null) tryLater(failure) else LookupResult.Answer(found)
+        return if (failure != null) tryLater(failure, wholeFound) else LookupResult.Answer(found)
     }
 
     private fun searchUrl(track: String, by: String) =
@@ -182,7 +188,7 @@ class LrclibClient(
         return reply
     }
 
-    private fun tryLater(reply: HttpReply): LookupResult.TryLater =
+    private fun tryLater(reply: HttpReply, whole: Found? = null): LookupResult.TryLater =
         LookupResult.TryLater(
             when (reply.status) {
                 NETWORK -> "network: ${reply.body}"
@@ -190,6 +196,7 @@ class LrclibClient(
                 TOO_MANY -> "429 Too Many Requests"
                 else -> "HTTP ${reply.status}"
             },
+            whole,
         )
 
     private fun enc(value: String) = URLEncoder.encode(value, Charsets.UTF_8)

@@ -541,4 +541,182 @@ class PipelineMemoryTest {
         memory.follow(uri, stamp, FileStamp(1_200, 1_700_000_100, 43))
         assertEquals(Memory.Waiting("words"), memory.recall(uri, other))
     }
+
+    // The count of lookups that ended TryLater because a further request failed
+    // (SPEC-lyrics-artist-fallback 9), per song and file.
+
+    private fun furtherFailures(id: Int): Int =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT later_failures FROM pipeline WHERE uri = ?",
+                arrayOf(song(id).uri.toString()),
+            )
+            .use { if (it.moveToFirst()) it.getInt(0) else 0 }
+
+    /** A song in its job step with [failed] failures counted, as the job leaves it. */
+    private fun counted(id: Int, failed: Int, at: FileStamp = stamp) {
+        val uri = song(id).uri
+        memory.beginAttempt(uri, at)
+        repeat(failed) { memory.countFurtherFailure(uri, at) }
+        memory.endAttempt(uri)
+    }
+
+    @Test
+    fun aFailureIsCountedAndTheCountBeforeItIsReturned() {
+        val uri = song(1).uri
+        memory.beginAttempt(uri, stamp)
+        assertEquals(0, memory.countFurtherFailure(uri, stamp))
+        assertEquals(1, memory.countFurtherFailure(uri, stamp))
+        assertEquals(2, memory.countFurtherFailure(uri, stamp))
+        assertEquals(3, furtherFailures(1))
+    }
+
+    @Test
+    fun theCountSurvivesTheEndOfTheStepOnASongWithNoOutcomeAndLeavesNoMemoryBehind() {
+        val uri = song(1).uri
+        counted(1, 2)
+        assertEquals(2, furtherFailures(1))
+        assertEquals(Memory.New, memory.recall(uri, stamp))
+        assertEquals(0, attempts(1))
+        // The next step's first failure sees the two before it.
+        memory.beginAttempt(uri, stamp)
+        assertEquals(2, memory.countFurtherFailure(uri, stamp))
+    }
+
+    @Test
+    fun theCountSitsOnTheSongsRowAndLeavesItsOutcomeAlone() {
+        val uri = song(1).uri
+        memory.remember(uri, stamp, Memory.NoLyrics(2u, 20_000))
+        counted(1, 1)
+        assertEquals(1, furtherFailures(1))
+        assertEquals(Memory.NoLyrics(2u, 20_000), memory.recall(uri, stamp))
+    }
+
+    @Test
+    fun aCountIsCountedOnlyForTheFileAsItIs() {
+        val uri = song(1).uri
+        val other = stamp.copy(size = 999)
+        counted(1, 2, other)
+        // A caller with another stamp touches nothing of the row of the first.
+        memory.beginAttempt(uri, stamp)
+        assertEquals(0, memory.countFurtherFailure(uri, stamp))
+        // Its beginAttempt replaced the row of the older file: the count started over.
+        assertEquals(1, furtherFailures(1))
+        // And a caller whose stamp is behind finds no row of its own: nothing is written.
+        assertEquals(0, memory.countFurtherFailure(uri, other))
+        assertEquals(1, furtherFailures(1))
+        memory.resetFurtherFailures(uri, other)
+        assertEquals(1, furtherFailures(1))
+    }
+
+    @Test
+    fun resettingTheCountStartsItOver() {
+        val uri = song(1).uri
+        counted(1, 3)
+        memory.resetFurtherFailures(uri, stamp)
+        assertEquals(0, furtherFailures(1))
+        memory.beginAttempt(uri, stamp)
+        assertEquals(0, memory.countFurtherFailure(uri, stamp))
+    }
+
+    @Test
+    fun aRowThatOnlyHeldTheCountGoesWhenItIsReset() {
+        val uri = song(1).uri
+        counted(1, 1)
+        memory.resetFurtherFailures(uri, stamp)
+        // Nothing stays behind (the end of the next step removes the bare row).
+        memory.beginAttempt(uri, stamp)
+        memory.endAttempt(uri)
+        assertEquals(0, rows(1))
+    }
+
+    private fun rows(id: Int): Int =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT COUNT(*) FROM pipeline WHERE uri = ?",
+                arrayOf(song(id).uri.toString()),
+            )
+            .use {
+                it.moveToFirst()
+                it.getInt(0)
+            }
+
+    @Test
+    fun theAppsOwnWritesMoveTheCountAlongWithTheStamp() {
+        val written = FileStamp(1_200, 1_700_000_100, 43)
+        counted(1, 2)
+        memory.remember(song(2).uri, stamp, Memory.NoLyrics(1u, 20_000))
+        counted(2, 1)
+        memory.follow(song(1).uri, stamp, written)
+        memory.follow(song(2).uri, stamp, written)
+        assertEquals(2, furtherFailures(1))
+        assertEquals(1, furtherFailures(2))
+        memory.beginAttempt(song(1).uri, written)
+        assertEquals(2, memory.countFurtherFailure(song(1).uri, written))
+    }
+
+    @Test
+    fun aChangeFromOutsideStartsTheCountOver() {
+        val uri = song(1).uri
+        counted(1, 2)
+        val changed = stamp.copy(generationModified = 43)
+        memory.beginAttempt(uri, changed)
+        assertEquals(0, memory.countFurtherFailure(uri, changed))
+    }
+
+    @Test
+    fun everyOutcomeThatReplacesTheRowDropsTheCountOnPurpose() {
+        val dropped =
+            listOf<(Uri) -> Unit>(
+                { memory.remember(it, stamp, Memory.Waiting("w")) },
+                { memory.remember(it, stamp, Memory.NoLyrics(1u, 20_000)) },
+                { memory.remember(it, stamp, Memory.Failed) },
+                { memory.remember(it, stamp, Memory.New) },
+                { memory.rememberCheck(it, stamp, listOf(TimedLine(1_000u, "one"))) },
+                { memory.rememberTakenBack(it, stamp) },
+                { memory.rememberTakingBack(it) },
+                { memory.settle(it, stamp) },
+                { memory.forget(it) },
+            )
+        for ((index, drop) in dropped.withIndex()) {
+            val id = index + 1
+            counted(id, 2)
+            drop(song(id).uri)
+            memory.beginAttempt(song(id).uri, stamp)
+            assertEquals("path $index", 0, memory.countFurtherFailure(song(id).uri, stamp))
+        }
+    }
+
+    @Test
+    fun removingTheSongFromTheQueueDropsTheCount() {
+        val queue = SongQueue(db)
+        queue.enqueue("external_primary", listOf(song(1)), 2)
+        counted(1, 2)
+        queue.remove(song(1))
+        assertEquals(0, rows(1))
+    }
+
+    @Test
+    fun anAttemptTakenBackKeepsTheCountOfTheSong() {
+        val uri = song(1).uri
+        memory.beginAttempt(uri, stamp)
+        memory.countFurtherFailure(uri, stamp)
+        memory.takeBackAttempt(uri)
+        assertEquals(1, furtherFailures(1))
+        assertEquals(0, attempts(1))
+        // A row that held nothing else but an attempt still goes.
+        memory.beginAttempt(song(2).uri, stamp)
+        memory.takeBackAttempt(song(2).uri)
+        assertEquals(0, rows(2))
+    }
+
+    @Test
+    fun aSongParkedAsFailedLosesItsCount() {
+        val uri = song(1).uri
+        counted(1, 2)
+        repeat(3) { memory.beginAttempt(uri, stamp) }
+        memory.attemptFailed(uri, stamp)
+        assertEquals(Memory.Failed, memory.recall(uri, stamp))
+        assertEquals(0, furtherFailures(1))
+    }
 }

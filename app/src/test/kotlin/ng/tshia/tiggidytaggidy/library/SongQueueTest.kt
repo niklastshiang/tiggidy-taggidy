@@ -462,6 +462,7 @@ class SongQueueTest {
                 """
                     .trimIndent(),
             )
+            createVersionTenPipeline(v7)
             v7.version = 7
         }
         db = QueueDatabase(context, name)
