@@ -25,10 +25,13 @@ import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.genremood.GenreSource
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
+import ng.tshia.tiggidytaggidy.library.ManageMediaPhone
+import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.OpenedSong
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.RunSignal
+import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.SongResult
@@ -37,9 +40,17 @@ import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.library.WriteOutcome
 import ng.tshia.tiggidytaggidy.library.WriteResult
+import ng.tshia.tiggidytaggidy.library.appGrantTaker
+import ng.tshia.tiggidytaggidy.library.guardOver
 import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
+import ng.tshia.tiggidytaggidy.shell.owner.AppOpen
+import ng.tshia.tiggidytaggidy.shell.owner.GrantPass
+import ng.tshia.tiggidytaggidy.shell.owner.SongsWaitingForTheApp
+import ng.tshia.tiggidytaggidy.silentMp3Bytes
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Before
@@ -657,6 +668,60 @@ class AlignmentLoopTest {
 
     // Write grants (SPEC-write-grants 3, and its second slice): a song without a grant is not
     // aligned, keeps what it has, is not counted, and ends nothing.
+
+    @Test
+    fun aGrantMissingAtTheWriteSendsNoRequestWithoutManageMediaTheLinesAreKeptAndWrittenAfterAPass() {
+        // R4 (SPEC-write-grants): the loop's check of the grant says yes (a grant that went
+        // between that check and the write), the real default library has no grant and no
+        // permission to manage media: no request, the lines are kept, counted as waiting, and
+        // written by the next loop once the permission is back and a pass took the grant.
+        val s = song(1)
+        val file =
+            File(folder.newFolder("real"), "song1.mp3").apply { writeBytes(silentMp3Bytes()) }
+        val original = file.readBytes()
+        val phone = ManageMediaPhone(s.uri, file)
+        val queue = SongQueue(db)
+        queue.enqueue("external_primary", listOf(s), 10)
+        memory.remember(s.uri, phone.stamp(s.uri)!!, Memory.Waiting("text 1"))
+        library =
+            MediaLibrary(phone, queue, guardOver(db, folder.newFolder("guard"), queue), settle = {})
+        val waiting =
+            SongsWaitingForTheApp(
+                queue,
+                memory,
+                SafetyRows(db),
+                phone::hasWriteGrant,
+                { WriteMode.AUTOMATIC },
+            )
+        AppOpen.started()
+        try {
+            assertEquals(LoopEnd.EMPTY, run())
+            assertEquals(emptyList<List<Uri>>(), phone.requests)
+            assertArrayEquals(original, file.readBytes())
+            assertEquals(lines, memory.aligned().single().lines)
+            assertEquals(setOf(s.uri), waiting.uris())
+
+            phone.manage = true
+            val pass =
+                GrantPass(
+                    songs = { listOf(s.uri) },
+                    taker = appGrantTaker(phone),
+                    queue = queue,
+                    mayAsk = { phone.manage },
+                    startRun = {},
+                )
+            runBlocking { pass.run() }
+            assertEquals(listOf(listOf(s.uri)), phone.requests)
+            assertEquals(emptySet<Uri>(), waiting.uris())
+
+            assertEquals(LoopEnd.EMPTY, run())
+            assertFalse(file.readBytes().contentEquals(original))
+            assertEquals(emptyList<AlignedSong>(), memory.aligned())
+            assertEquals(1, aligned.size)
+        } finally {
+            AppOpen.stopped()
+        }
+    }
 
     private fun grantTo(vararg ids: Int) {
         granted = ids.map { song(it).uri }.toSet()
