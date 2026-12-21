@@ -62,6 +62,11 @@ while it decodes and says how many. It only shows this; no file is changed, dele
 All of this happens while the phone charges, on a network without a data limit, or when you tap
 **Synchronise now** (the tempo and the quality check only on the charger).
 
+The app can also ask first. In the setup, and later in the settings, you choose between "Just do it" and "Ask first": the second prepares
+everything and writes only when you accept. In both, what would change something that is already there, such as another album, year or genre
+than the file has, is not written but shown as a suggestion, "before → after", which you tick and accept song by song; **Accept all** takes only what fills a gap or mends a mistake, never such a difference.
+What you untick is not suggested again.
+
 The app also shows every song against a bar you set: synchronised lyrics, title, artist, album,
 year, track number, genre, mood, tempo, cover, file quality. A song without a precise genre gets
 up to three, from MusicBrainz when it knows the recording or its album, else heard on the phone by
@@ -84,7 +89,7 @@ quality is judged from the tags and from the audio, and not changed. What the ap
 
 **How it goes**
 
-1. Start the app and walk through the setup: seven steps (eight on GrapheneOS), each one permission or setting with the
+1. Start the app and walk through the setup: eight steps (nine on GrapheneOS), each one permission or setting with the
    reason for it. A step can be skipped and fixed later from the list.
 2. In the last two steps, agree to the download of the lyrics' models (441 MB) and of the genre and
    mood models (113 MB), each once, or skip either: without the first no text is timed on the phone,
@@ -101,6 +106,8 @@ quality is judged from the tags and from the audio, and not changed. What the ap
    an earlier change come last, as "Earlier in the file".
 6. In a song you can also mark it as explicit, halve or double its BPM, and take credits and adverts
    out of its lyrics; the settings do the last for all songs. You see the lines before they go.
+7. After an update, the first time you open the app, a window tells what is new in that version, at most three points. It does not
+   come after a fresh install; a tick in it, or "News after an update" in the settings, turns it off.
 
 ---
 
@@ -118,6 +125,10 @@ Read this before you install it.
   BPM, the lyrics' clean-up, the cover) is written too. Every other tag stays as it is. Before each write the app keeps a copy of the file, reads the file again
   afterwards and puts the copy back unless it has the same audio format and length as before and
   holds what was meant to be written.
+- **A song that arrives while the app is closed can wait.** On GrapheneOS builds from 2026121001 on, the system refuses an app's request
+  for write access while the app is in the background. The app therefore takes that access while it is open and keeps writing after you leave it;
+  a song that arrives while the app is closed waits, untouched, until you open the app once, and one notification tells you.
+  Stock Android 17 did not block this on an emulator on 2026-12-21 ([ADR 0007](docs/adr/0007-storage-access.md)).
 - **A cover can be another release's** when the song had none and its own album has none at the
   archive, even a sampler's. The song says which one it is.
 - **Covers are replaced without a question** when they are too small or belong to another release, and
@@ -178,8 +189,10 @@ Read this before you install it.
 <details>
 <summary><b>Known in release 6</b>: smaller things that are not fixed yet</summary>
 
-- When LRCLIB, MusicBrainz, the Cover Art Archive or AcoustID cannot be reached, the song is tried again
-  at the next run; three such songs in a row, or the first one of a run, end the run.
+- In release 6, when LRCLIB, MusicBrainz, the Cover Art Archive or AcoustID could not be reached, the song was tried again
+  at the next run, and three such songs in a row, or the first one of a run, ended the run. Since release 7 the song gets everything
+  that does not depend on that service, and only what is missing is asked for again at the next run. A service that failed three
+  times in a row, or said it is busy, is left alone for ten minutes, so the songs behind it do not wait for it.
 - A picture over 10 MB taken with "Picture from file" is not used, and the app does not say why.
 - MusicBrainz takes one request a second and often refuses for a while. The first run over a large
   collection takes many hours of charging.
@@ -195,8 +208,9 @@ Read this before you install it.
 - About 1 % of real lossy files read red for fake quality (1.01 % measured on a PC), though they are not
   fake; the line names the frequency where the spectrum ends, not the source.
 - Damage in the last quarter of a song is not counted: the check decodes up to the end of its last window.
-- A song for which the app failed, or whose change you took back, is not checked and says "not checked
-  yet" for good.
+- In release 6 a song for which the app failed, or whose change you took back, was not checked and said "not checked
+  yet" for good. Since release 7 it is checked at the charger like the others; the check only reads, and a file it cannot
+  read is marked as not checkable until the file changes.
 - A very long song that says how long it is takes its time to check at the charger; one that does not say
   is checked on at most its first 15 minutes.
 - The covers kept for a file that was changed by another program stay in the undo data's room (and are not
@@ -227,7 +241,7 @@ browser or file manager may install apps.
 
 The setup then asks for what the app needs, one thing per step: access to your music, the
 location stored in media files (Android puts this under "Photos and videos" and wants it before
-an app may change media files without a question each time), the right to change media files
+an app may change media files without a question each time), whether the app shall just do it or ask first before it changes a file, the right to change media files
 without asking, notifications (for the progress while songs are timed), unrestricted
 battery use, and the model download. On GrapheneOS it also asks for the Network permission.
 

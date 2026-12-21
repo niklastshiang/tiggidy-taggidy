@@ -2,7 +2,7 @@
 
 Status: direction confirmed by the owner on 2026-12-18 with "prima, machen wir so", to the proposal: grants are taken silently whenever the app is visible; the app says so and
 notifies when songs wait; no alignment without a grant; a refused song does not end the run; a new download waits until the app was opened once. Which release carries it
-and the questions at the end that are not marked answered are still open. Intent: the owner, 2026-12-18, after installing on the Pixel 9: "mir kommt es so vor, als kommt die App
+was answered on 2026-12-18 ("Release 7 fix", open question 3): release 7 ships the write grants; the questions at the end that are not marked answered are still open (note of 2026-12-21). Intent: the owner, 2026-12-18, after installing on the Pixel 9: "mir kommt es so vor, als kommt die App
 nicht weiter" and "warum es die ganzen Lieder von mir nicht eingereiht hat". Decision: ADR 0012 (accepted, owner, 2026-12-18).
 What was found and measured: ADR 0007 "Found on 2026-12-18" and `spikes/write-grants/RESULTS.md` (Pixel 9 Pro XL, 2026-12-18).
 
@@ -83,6 +83,7 @@ work only writes to songs that have one.
    | The app leaves the front mid-pass (Home) | the coroutine is cancelled; a request already sent may still be granted; nothing is half-kept, because the check is the only truth | none |
    | The system gives a grant to fewer songs than asked | the others wait; no error is invented | W2 if any is left after the wait |
 7. **What the owner is told.**
+   - **Superseded in part (note of 2026-12-21, after the review at commit 31f32bc):** the wording below was the proposal. As built, the notification reads "%1$d song waits for you to open the app" / "%1$d songs wait for you to open the app" with the text "Android lets the app write to your songs only while it is open.", and it stays quiet until the count has grown since the last post (point 4 of "As built in the third slice"; `GrantNotice.kt`; `notification_grants_*` in `strings.xml` and `values-de`). The card's wording below was changed too: as built it is the card of "Rules" 5 and 6 of "Found on the phone on 2026-12-18" (`list_grants_left_title`, `list_grants_left_text`, `list_grants_try_again`), not the text of W1/W2. The key per song below was not built: the notice remembers a time and one number and nothing per file (same point 4). Where this rule and those sections differ, those win.
    - **Status card** (the draft `SPEC-status.md`; the card is read only while the app is open, so a song cannot "wait for the app to be opened" on it: it shows what the pass is doing, and what it could not do):
      | # | State and when it holds | Title / sentence (English) | Button | Place in the order of SPEC-status 2 |
      |---|---|---|---|---|

@@ -23,9 +23,10 @@ that matters adds a line under "Tried by hand".
 ## Tried by hand, on the phone, with the release APK
 
 - [ ] Install over the previous release: the app starts, settings, queue and index are kept.
-- [ ] Fresh install: the setup's steps (eight on GrapheneOS, seven elsewhere), GrapheneOS's own dialogs included; a skipped step
+- [ ] Fresh install: the setup's steps (nine on GrapheneOS, eight elsewhere: `SetupStep` has nine entries, and the Network step shows only on GrapheneOS or when that permission is off), GrapheneOS's own dialogs included; a skipped step
       shows as a notice and can be fixed from the list.
-- [ ] A song without lyrics copied into `Music/`: it appears in the list, gets LRCLIB's synced
+- [ ] A song without lyrics copied into `Music/`: it appears in the list and is looked up; with the app open (or opened
+      once since, where the system blocks requests from the background, see the write grants below) it gets LRCLIB's synced
       lyrics without a tap; filled tags are unchanged, empty basic tags are filled, the cover is kept,
       replaced or made smaller as SPEC-cover says (compare the fields).
 - [ ] A song without any tags, with an AcoustID key connected: tags, cover and lyrics in one write;
@@ -63,6 +64,23 @@ that matters adds a line under "Tried by hand".
 - [ ] The covers that stay (release 6): found by the swipe, the app stopped, the song opened again: they are there at
       once and nothing is written; "Delete undo data" forgets them.
 - [ ] The launcher icon (release 6): light, dark and themed.
+- [ ] The mode that asks first (release 7; SPEC-suggestions): in the settings choose "Ask first"; a song copied into `Music/` is
+      looked up and nothing is written into its file; its song view shows the suggestion as "before → after" and the file is as
+      it was; Accept writes it (seen in another player) and undo takes it back; unticked (declined), it stays a no: the
+      app does not suggest it again while the file says what it says now.
+- [ ] "Accept all" with the app closed (release 7; SPEC-write-grants 3): start it in the list, leave the app, let the run end;
+      the songs are written (seen in the file and in another player), and a song that was not written is counted on the list's card; a suggestion that "differs" is never taken by it.
+- [ ] The write grants (release 7; SPEC-write-grants, ADR 0012): with the app closed (swiped away) a new song is looked up and,
+      where the system blocks a request from the background (a GrapheneOS build of 2026121001 or later, the Pixel 9), it waits;
+      one notification "... wait for you to open the app" comes, not a second one until the number has grown; its tap opens
+      the app, which takes the grants, and the song is written after the app is left. Also on a build that does not block
+      (stock Android 17, the Pixel 6 before its update) the song is written without the app being opened.
+- [ ] The catch-up run (release 7; SPEC-library, library-43): swipe the app away from Recents, then download a song a minute
+      later: it is noticed without a second download or a tap on the app.
+- [ ] An MP3 with an ID3v1 tag behind its ID3v2 tag (release 7; SPEC-tags): a year, album or name written by the app shows
+      the new value in another player (Symfonium) and in the app, not the old ID3v1 one.
+- [ ] LRCLIB asked with one artist name (release 7; SPEC-lyrics-artist-fallback): a song by two artists ("A, B") whose synced
+      lyrics LRCLIB holds only under "A" gets them; the whole tag is still asked first.
 - [ ] Light and dark, German and English, each main screen once.
 - [ ] The tag writer run over real files from several sources (other programs' tags), not only
       the built fixtures; each compared before and after.

@@ -44,6 +44,8 @@ Release 6 (owner, 2026-12-11): `quality`'s later part, damage and suspected upsc
 spec `SPEC-quality-check.md` (`quality`, `audio`, `pipeline`, `app-shell`); the covers the swipe found stay with
 the song, in SPEC-cover 13 (`cover`, `library`, `app-shell`).
 
+Release 7 (owner, 2026-12-15, `docs/intent/release-7.md`; on 2026-12-18 the owner made it the release of the write-grants fix: "Release 7 fix"): no new module; four delta specs change shipped ones. `SPEC-suggestions.md` (`pipeline`, `library`, `identify`, `genre-mood`, `app-shell`): a mode that asks first and what the app would change, shown as "before → after". `SPEC-write-grants.md` (`library`, `pipeline`, `app-shell`; ADR 0012): write access is taken while the app is visible, because GrapheneOS from build 2026121001 blocks the request from the background. `SPEC-whats-new.md` (`app-shell`): a window with the news after an update. `SPEC-lyrics-artist-fallback.md` (`lyrics`, `pipeline`): LRCLIB is also asked with one artist name.
+
 ## V1
 
 V1 is synchronised lyrics for new songs, without being asked, on the phone. Assumptions the owner
@@ -67,5 +69,7 @@ confirmed on 2026-11-28:
    runs as a foreground service with a notification while a song is worked on, because a
    background job gets only the four small cores on the Pixel 6 (4–6× slower, `tasks/todo.md`,
    models-2). A short spike on the phone measures it before `pipeline` builds on it.*
+   *Noted 2026-12-21 (ADR 0012, `SPEC-write-grants.md`): the job still looks up, aligns, checks and writes in the background for songs whose write access it holds, but on GrapheneOS from build 2026121001 it cannot ask for that access there; a song that arrives while the app is closed is left as it is (no look-up, no alignment, no write) until the app has been opened once.*
 5. The models are not in the APK: the app downloads them once, after the user's consent.
 6. Storage access follows ADR 0007: `READ_MEDIA_AUDIO`, `ACCESS_MEDIA_LOCATION`, `MANAGE_MEDIA`.
+   *Amended 2026-12-18 (owner, ADR 0012, "prima, machen wir so"): the permissions stay; only the way write access is taken changes. The app requests it for the songs in scope while it is visible (silently, with `MANAGE_MEDIA`) and keeps writing after it is left; ADR 0007's claim that the request can be sent from a background job does not hold on GrapheneOS from build 2026121001.*

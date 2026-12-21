@@ -180,6 +180,8 @@ Android behaves the same has not been measured anywhere. Marked as in the review
 The decision is open again and waits for the owner. The options and a recommendation are in
 `tasks/plan-release-7.md`, "Found on 2026-12-18". Nothing in the decision is changed until he decides.
 
+*Note of 2026-12-21: settled. The owner decided on 2026-12-18 ("prima, machen wir so", option A) and ADR 0012 records it (accepted): the write grants are taken while the app is visible. The two lines above are the state at the moment this section was written and are kept as the record.*
+
 ## Measured on the emulator on 2026-12-21 (stock Android 17, image 37.2)
 
 *Seen on the emulator* (a subagent of Claude, the spike APK of 2026-12-18 unchanged; logs not kept in the repository):
