@@ -101,7 +101,7 @@ cut short would agree with.
 ## Tech Stack
 
 Rust 1.100.1, Symphonia =0.6.1 (MPL-2.0, ADR 0002; read 2026-11-29: released 2026-08-13, MSRV
-1.85; no released Opus decoder), `rubato` =5.1.0 (MIT OR Apache-2.0, approved by the owner
+1.85; no released Opus decoder), `rubato` =5.1.1 (5.1.0 until 2026-12-21; MIT OR Apache-2.0, approved by the owner
 2026-11-29; read the same day: released 2026-11-12, MSRV 1.87, FFT resampler for fixed ratios, Neon
 on aarch64). Versions go into ADR 0003's table.
 
