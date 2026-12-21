@@ -24,7 +24,9 @@ import android.database.sqlite.SQLiteOpenHelper
  * table: what the deep check found per song and file, and the `covers_found` table: the covers the
  * swipe found for a song, version 17 (library-29) the `suggestions` and `declined` tables
  * (SPEC-suggestions 1 and 9); the title and artist the owner kept (`names_kept`, version 15) move
- * into `declined`.
+ * into `declined`, version 18 (lyrics-16) the `later_failures` column of `pipeline`: the lookups of
+ * a song's file that ended "try later" because a further request failed
+ * (SPEC-lyrics-artist-fallback 9).
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -81,6 +83,9 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         }
         if (oldVersion in 2..5) {
             db.execSQL("ALTER TABLE pipeline ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0")
+        }
+        if (oldVersion in 2..17) {
+            db.execSQL("ALTER TABLE pipeline ADD COLUMN later_failures INTEGER NOT NULL DEFAULT 0")
         }
         if (oldVersion < 7) createSafety(db)
         if (oldVersion < 8) {
@@ -411,6 +416,9 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
      * LRCLIB's lines as LRC text in the text column; it needs no column of its own. [attempts]
      * counts the attempts made on this file that have not ended (SPEC-pipeline, "One song never
      * stops the others"); an outcome `trying` is such a count on a song with no outcome.
+     * [later_failures] counts the lookups of this file that ended "try later" only because a
+     * further request failed (SPEC-lyrics-artist-fallback 9); a `trying` row stays while it is
+     * above 0.
      */
     private fun createPipeline(db: SQLiteDatabase) {
         db.execSQL(
@@ -425,7 +433,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 last_day INTEGER NOT NULL DEFAULT 0,
                 text TEXT,
                 since INTEGER NOT NULL DEFAULT 0,
-                attempts INTEGER NOT NULL DEFAULT 0
+                attempts INTEGER NOT NULL DEFAULT 0,
+                later_failures INTEGER NOT NULL DEFAULT 0
             )
             """
                 .trimIndent(),
@@ -484,7 +493,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 17
+        private const val VERSION = 18
 
         @Volatile private var shared: QueueDatabase? = null
 

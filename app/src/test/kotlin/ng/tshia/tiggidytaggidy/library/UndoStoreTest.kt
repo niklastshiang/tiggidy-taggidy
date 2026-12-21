@@ -265,6 +265,7 @@ class UndoStoreTest {
             v8.execSQL(
                 "INSERT INTO safety VALUES (1, '$uri', 'a.copy', 1000, 1, 1, 'writing', 5)",
             )
+            createVersionTenPipeline(v8)
             v8.version = 8
         }
         db = QueueDatabase(context, name)

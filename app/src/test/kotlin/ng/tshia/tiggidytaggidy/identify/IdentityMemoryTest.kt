@@ -130,6 +130,7 @@ class IdentityMemoryTest {
         db.writableDatabase.execSQL("DROP TABLE declined")
         db.writableDatabase.execSQL("DROP TABLE quality_check")
         db.writableDatabase.execSQL("DROP TABLE covers_found")
+        db.writableDatabase.execSQL("ALTER TABLE pipeline DROP COLUMN later_failures")
         db.writableDatabase.version = 10
         db.close()
         db = QueueDatabase(context, name)
@@ -161,6 +162,7 @@ class IdentityMemoryTest {
         db.writableDatabase.execSQL("DROP TABLE declined")
         db.writableDatabase.execSQL("DROP TABLE quality_check")
         db.writableDatabase.execSQL("DROP TABLE covers_found")
+        db.writableDatabase.execSQL("ALTER TABLE pipeline DROP COLUMN later_failures")
         db.writableDatabase.version = 13
         db.close()
         db = QueueDatabase(context, name)

@@ -87,6 +87,7 @@ class SafetyRowsTest {
                 "INSERT INTO safety VALUES (3, '$uri', 'a.copy', 1000, 1700000000, 42, " +
                     "'writing', 5)",
             )
+            createVersionTenPipeline(v9)
             v9.version = 9
         }
         db = QueueDatabase(context, name)

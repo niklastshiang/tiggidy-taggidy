@@ -127,12 +127,16 @@ class PipelineMemory(private val db: QueueDatabase) {
     }
 
     /**
-     * The step of [uri] has ended, whatever its result: nothing is counted any more, and a row that
-     * only held the count goes.
+     * The step of [uri] has ended, whatever its result: no attempt is counted any more, and a row
+     * that only held the attempts goes (one that holds a count of further failures stays).
      */
     fun endAttempt(uri: Uri) {
         db.writableDatabase.transaction {
-            delete(TABLE, "uri = ? AND outcome = ?", arrayOf(uri.toString(), TRYING))
+            delete(
+                TABLE,
+                "uri = ? AND outcome = ? AND later_failures = 0",
+                arrayOf(uri.toString(), TRYING),
+            )
             execSQL(
                 "UPDATE $TABLE SET attempts = 0 WHERE uri = ? AND attempts <> 0",
                 arrayOf(uri.toString()),
@@ -160,14 +164,19 @@ class PipelineMemory(private val db: QueueDatabase) {
     fun takeBackAttempt(uri: Uri) {
         db.writableDatabase.transaction {
             val args = arrayOf(uri.toString())
-            val (outcome, counted) =
-                rawQuery("SELECT outcome, attempts FROM $TABLE WHERE uri = ?", args).use {
-                    if (it.moveToFirst()) it.getString(0) to it.getInt(1) else return@transaction
-                }
+            val (outcome, counted, later) =
+                rawQuery(
+                        "SELECT outcome, attempts, later_failures FROM $TABLE WHERE uri = ?",
+                        args,
+                    )
+                    .use {
+                        if (it.moveToFirst()) Triple(it.getString(0), it.getInt(1), it.getInt(2))
+                        else return@transaction
+                    }
             // A parked song lost its count when it was parked; the attempt that parked it was the
             // last one allowed.
             val left = if (outcome == FAILED) MAX_ATTEMPTS - 1 else maxOf(counted - 1, 0)
-            if (left == 0 && (outcome == TRYING || outcome == FAILED)) {
+            if (left == 0 && later == 0 && (outcome == TRYING || outcome == FAILED)) {
                 delete(TABLE, "uri = ?", args)
                 return@transaction
             }
@@ -177,6 +186,40 @@ class PipelineMemory(private val db: QueueDatabase) {
             update(TABLE, row, "uri = ?", args)
         }
     }
+
+    /**
+     * Counts one lookup of [uri], for the file as it is ([stamp]), that ended "try later" only
+     * because a further request failed (SPEC-lyrics-artist-fallback 9), and returns how many were
+     * counted before it. The count sits on the song's row; the end of the step keeps a row that
+     * holds nothing else. Only a row of this stamp is touched: with none, nothing is written and
+     * the answer is 0.
+     */
+    fun countFurtherFailure(uri: Uri, stamp: FileStamp): Int =
+        db.writableDatabase.transaction {
+            val args = stampArgs(uri, stamp)
+            val before =
+                rawQuery("SELECT later_failures FROM $TABLE WHERE $STAMPED", args).use {
+                    if (it.moveToFirst()) it.getInt(0) else return@transaction 0
+                }
+            execSQL("UPDATE $TABLE SET later_failures = later_failures + 1 WHERE $STAMPED", args)
+            before
+        }
+
+    /** A lookup of [uri] was answered, for the file as it is ([stamp]): the count starts over. */
+    fun resetFurtherFailures(uri: Uri, stamp: FileStamp) {
+        db.writableDatabase.execSQL(
+            "UPDATE $TABLE SET later_failures = 0 WHERE $STAMPED AND later_failures <> 0",
+            stampArgs(uri, stamp),
+        )
+    }
+
+    private fun stampArgs(uri: Uri, stamp: FileStamp) =
+        arrayOf(
+            uri.toString(),
+            stamp.size.toString(),
+            stamp.dateModified.toString(),
+            stamp.generationModified.toString(),
+        )
 
     /** The attempts counted for [uri] as the file is ([stamp]); null when there is no row. */
     private fun attempts(uri: Uri, stamp: FileStamp): Int? =
@@ -544,6 +587,8 @@ class PipelineMemory(private val db: QueueDatabase) {
         const val MAX_ATTEMPTS = 3
 
         private const val TABLE = "pipeline"
+        private const val STAMPED =
+            "uri = ? AND size = ? AND date_modified = ? AND generation_modified = ?"
         private const val NO_LYRICS = "no_lyrics"
         private const val WAITING = "waiting"
         private const val CHECK = "check"

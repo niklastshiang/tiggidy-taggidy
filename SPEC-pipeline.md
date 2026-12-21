@@ -79,7 +79,9 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
   it) and is marked in the memory as waiting, with its text.
 - **Memory** (a table next to `library`'s queue, keyed by URI and the file's stamp): per song the last
   outcome (`no_lyrics`, `waiting`, `check`, `failed`, `trying`, `taken_back`) and its date, and the LRCLIB text when it is
-  waiting for alignment. A changed file (new stamp) starts over.
+  waiting for alignment. A changed file (new stamp) starts over. The row also holds `later_failures` (release 8,
+  SPEC-lyrics-artist-fallback 9): how many lookups in a row ended `TryLater` only because a further request failed; after three,
+  the fourth such failure keeps the whole tag's result.
 - **Without the battery setting** (decision 2): the job still does the lookups and writes synced
   lyrics; songs that need alignment wait, and the notice "Battery setting needed to align <n>
   songs" says which setting is missing.
@@ -224,7 +226,7 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
     not touch the mark, and a song that is gone takes it with it. A song set aside still reads
     as queued everywhere else (the list, the counts); "work left" does not count it, so it does
     not ask for follow-up runs.
-  - LRCLIB statuses (also for the further requests of SPEC-lyrics-artist-fallback, whose failure too makes the lookup `TryLater`): 200 and 404 as before; 429, 5xx and network errors are `TryLater` (the
+  - LRCLIB statuses (also for the further requests of SPEC-lyrics-artist-fallback, whose failure too makes the lookup `TryLater`, but not for good: after three runs the whole tag's result is kept, SPEC-lyrics-artist-fallback 9): 200 and 404 as before; 429, 5xx and network errors are `TryLater` (the
     run stops handing over, as before); any other status (400, 414, a redirect) says something
     about this song's request, counts as nothing found, and the run goes on.
 

@@ -239,19 +239,47 @@ class Pipeline(
                             tags.albumArtist,
                         )
                 ) {
-                    is LookupResult.Answer -> facts.copy(lookup = cleaned(answer.found, tags))
+                    is LookupResult.Answer -> {
+                        memory.resetFurtherFailures(song.uri, stamp)
+                        facts.copy(lookup = cleaned(answer.found, tags))
+                    }
                     LookupResult.NoQuery -> facts.copy(canAsk = false)
                     is LookupResult.TryLater -> {
-                        Log.i(
-                            TAG,
-                            "${song.displayName}: lyrics due in a later run, ${answer.reason}",
-                        )
-                        return LyricsPart(SinkResult.SKIPPED, later = answer.reason)
+                        val kept = keptAfterFurtherFailures(song, stamp, answer)
+                        if (kept == null) {
+                            Log.i(
+                                TAG,
+                                "${song.displayName}: lyrics due in a later run, ${answer.reason}",
+                            )
+                            return LyricsPart(SinkResult.SKIPPED, later = answer.reason)
+                        }
+                        facts.copy(lookup = cleaned(kept, tags))
                     }
                 }
             step = decide(facts)
         }
         return carryOut(song, stamp, remembered, step)
+    }
+
+    /**
+     * What the whole artist tag found, when a further request failed at the [MAX_FURTHER_RUNS] runs
+     * before this one too (SPEC-lyrics-artist-fallback 9): then it stands in the place of the
+     * failure. Null: the lookup is "try later" as before (the failure was not of a further request,
+     * or the count is not there yet). Every failure of a further request is counted.
+     */
+    private fun keptAfterFurtherFailures(
+        song: Song,
+        stamp: FileStamp,
+        answer: LookupResult.TryLater,
+    ): Found? {
+        val whole = answer.whole ?: return null
+        val earlier = memory.countFurtherFailure(song.uri, stamp)
+        if (earlier < MAX_FURTHER_RUNS) return null
+        Log.i(
+            TAG,
+            "${song.displayName}: a further request failed ${earlier + 1} runs, ${answer.reason}",
+        )
+        return whole
     }
 
     /**
@@ -533,5 +561,8 @@ class Pipeline(
 
     private companion object {
         const val TAG = "TiggidyPipeline"
+
+        /** Runs that ended "try later" for a failed further request before the whole tag stands. */
+        const val MAX_FURTHER_RUNS = 3
     }
 }
