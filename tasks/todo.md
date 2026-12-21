@@ -10,7 +10,10 @@ from the kickoff follows below.
 - [x] Built before it, both decided by the owner on 2026-12-19: app-shell-98 (no write request without `MANAGE_MEDIA`
       but at the owner's tap) and lyrics-16 (the bound for a further LRCLIB request that fails at every run); a spike
       on Opus decoding. Each built and reviewed by subagents; not seen on a phone.
-- [ ] Six questions to the owner from that work: the plan, "For the owner, from this work".
+- [x] Six questions to the owner from that work, answered on 2026-12-21 ("ja." to Claude's recommendations) and built
+      the same day: app-shell-99, lyrics-17, Opus not built now (the plan).
+- [ ] The app from its user's view (owner, 2026-12-21): the first round by reading is `docs/user-view-release-8.md`; the
+      owner says which findings become work; the second round is on a phone (the plan).
 
 ## Release 7: out since 2026-12-21 (preparation the same day, `docs/release-checklist.md`; the plan: `tasks/plan-release-7.md`)
 

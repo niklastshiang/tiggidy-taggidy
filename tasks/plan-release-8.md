@@ -31,20 +31,36 @@ reviewed by a second one with a fresh context; no must-fix in either review. Nei
       `opus-pure` is the best pure-Rust decoder tried (largest difference 4.7e-5); `opus-decoder`, the one SPEC-audio
       names, is not usable. Tried on 16 generated files only, no real music, no phone.
 
-## For the owner, from this work (not decided)
+## The owner's answers of 2026-12-21, and what was built from them
 
-1. app-shell-98: "Look for suggestions" is the owner's tap, but was classed as "by itself" (it runs the job's
-   pipeline): without `MANAGE_MEDIA` it writes nothing and waits. Claude's choice.
-2. app-shell-98: "Accept all" without `MANAGE_MEDIA` shows the system's dialog at the tap and then ends with "no write
-   access" all the same. Should the tap send nothing there?
-3. lyrics-16: "after three runs" is built as: three failing runs are counted, the fourth keeps the result. Or the third?
-4. lyrics-16: a run is one lookup, and runs start at every download, so an LRCLIB outage over a few downloads can
-   reach the bound within minutes; plain lyrics then go to the alignment although a later lookup might have found
-   the synced record. Claude's proposal: count at most one failing run per day (the row has `last_day`).
-5. lyrics-16: the count stays when the owner changes the title or the artist in the song view, although the next
-   lookup asks with other names. Reset it there?
-6. Opus: the five questions at the end of `spikes/opus-decoding/RESULTS.md` (wanted at all for 3 of about 1800 songs;
-   a C build or pure Rust; cmake in the container; when; the owner's three files for a check).
+Claude gave a recommendation for each of six open points of the work above; the owner answered "ja." to all of them.
+
+- [x] **app-shell-99** (commit 801c060; `SPEC-write-grants.md`, "R4"; `SPEC-suggestions.md` 10 and 17): "Look for
+      suggestions" is the owner's tap and may send the write request without `MANAGE_MEDIA`; "Accept all" sends none at
+      its tap without the permission (no dialog after which nothing is written), and the run ends "no write access" as
+      before. The diff was read by Claude, not by a second subagent (five files, two lines of product code changed).
+- [x] **lyrics-17** (commit 9b196f9; `SPEC-lyrics-artist-fallback.md`, rule 9): at most one failing run is counted per
+      day, the third counted day keeps the whole tag's result (before: the fourth run), and a new title or artist
+      starts the count over (the owner's edit; an accepted name suggestion too, Claude's choice). A second column,
+      `pipeline.later_day`, database version 19. Reviewed by a second subagent, no must-fix; the tests were seen red by
+      mutations (the author's report lists four that were not).
+- [x] **Opus is not built now** (commit 5d1799c, `SPEC-audio.md`): 3 of about 1800 songs, which get tags, cover and
+      LRCLIB's lyrics today. If later: libopus through `symphonia-adapter-libopus` (needs cmake in the container and
+      CI). `opus-decoder` is no longer named as the candidate.
+
+Left open in `SPEC-lyrics-artist-fallback.md`, "Open questions": (c) a `trying` row with a count can stay after a kept
+or declined lyrics suggestion; (d) an I/O error after the count was raised delays the keeping by a day.
+
+## The app from its user's view (owner, 2026-12-21)
+
+The owner asked for an analysis for this release: "ob aus Nutzersicht die Oberfläche und die Features gut
+funktionieren, konsistent sind und was fehlen könnte oder so. und was logisch ist". A first round, by reading only
+(code, both languages' strings, specs, some screenshots; nothing seen running), is `docs/user-view-release-8.md`:
+findings on consistency, logic, what is missing, dead ends, what works well, and 14 steps to check on a phone.
+Nothing in it is decided or built.
+
+- [ ] The owner reads it and says which findings become work of release 8 (it belongs with the interview).
+- [ ] The second round on a phone: the 14 steps of the document.
 
 ## What the interview has to settle (read from the files on 2026-12-21 by a subagent; nothing here is decided)
 
@@ -72,7 +88,7 @@ Candidates, with who brought them:
   setup step for the bar (`SPEC-setup-bar.md`), both unconfirmed drafts. Open there: SPEC-status questions 3 (F3), 6,
   7 and 8; SPEC-setup-bar question 2 and the German lines. library-36 (the follow-ups F1, F2, F5; owner, "5. ja")
   waits for the spec's confirmation.
-- Opus decoding (Claude's proposal, not confirmed; the spike above).
+- ~~Opus decoding~~: not built now (owner, 2026-12-21, see above).
 - Lyrics beside lyrics in another language (found 2026-12-11; whether it is a bug is not decided).
 - Publishing aligned lyrics back to LRCLIB (an open owner question of `SPEC-lyrics.md`).
 - Kept from release 7's reviews: R8 and Qa in `tasks/plan-release-7.md`.
