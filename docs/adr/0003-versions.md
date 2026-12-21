@@ -30,7 +30,7 @@ Option A, and the rest as proposed ("Option A. Passt sonst").
 | Component | Version | Released | Support confirmed by |
 |---|---|---|---|
 | JDK | 21 (LTS) | — | AGP needs 17 or newer; Robolectric needs 21 or newer for SDK 36 and 37; JDK 25 is not confirmed for Kotlin 2.4 and Robolectric 4.18.1 |
-| Gradle | 9.7.1 | 2026-08-19 | Kotlin table (2.5.0: 8.14 to 9.8.1); AGP 9.3 minimum 9.5.0 |
+| Gradle | 9.8.2 | 2026-10-19 | Kotlin table (2.5.0: 8.14 to 9.8.1; 9.8.2 is the patch release above the listed maximum, as 9.7.1 was above 9.7.0); AGP 9.3 minimum 9.5.0; from 9.7.1 on 2026-12-21 (owner) |
 | Android Gradle Plugin | 9.3.3 | 2026-09-17 | Kotlin table (2.5.0: 8.8.2 to 9.4.1); AGP 9.3 release notes |
 | Kotlin and Compose compiler plugin | 2.5.0 | 2026-12-02 | Kotlin releases; compose plugin 2.5.0 on Maven Central; from 2.4.21 on 2026-12-05 (owner) |
 | Compose BOM | 2026.12.00 (Compose 1.13.1, material3 1.5.0) | 2026-12-02 | its POM; from 2026.11.01 on 2026-12-08 |
@@ -46,7 +46,7 @@ Option A, and the rest as proposed ("Option A. Passt sonst").
 | `androidx.graphics:graphics-shapes` | 1.0.1 | — | Named in the catalog on 2026-12-03 for the louder look's shapes; the version material3 1.5.0 brings along, so no new library; its manifest declares no component and no permission (read 2026-12-05) |
 | lofty | 0.26.0 | 2026-12-05 | MSRV 1.89; from 0.25.5 on 2026-12-08 |
 | Symphonia | 0.6.1 | 2026-08-13 | Decoding for the `audio` module (ADR 0002); MPL-2.0, MSRV 1.85; features `aac`, `flac`, `id3v2`, `isomp4`, `mp3`, `ogg`, `vorbis` only; no released Opus decoder; read on 2026-11-29 |
-| rubato | 5.1.0 | 2026-11-12 | Resampling for the `audio` module, approved by the owner on 2026-11-29; MIT OR Apache-2.0, MSRV 1.87; default feature `fft_resampler` only; read on 2026-11-29 |
+| rubato | 5.1.1 | 2026-12-10 | Resampling for the `audio` module, approved by the owner on 2026-11-29; MIT OR Apache-2.0, MSRV 1.87; default feature `fft_resampler` only; read on 2026-11-29; from 5.1.0 (2026-11-12) on 2026-12-21 (owner) |
 | rustfft | 6.4.1 | 2025-09-18 | FFT for the Demucs STFT in `lyrics` (`lyrics-2`) and, since release 6, for the spectrogram of `quality`'s check of the audio (`core/src/quality/check.rs`); newest on crates.io, MIT OR Apache-2.0, MSRV 1.61; already in `Cargo.lock` through rubato, so no new crate; plain complex FFT chosen over `realfft` (3.5.1, MIT, a wrapper around it) to keep one direct dependency, the cost is negligible next to the network; read on 2026-11-29 |
 | Symphonia | 0.6.1 | 2026-08-13 | MSRV 1.85 |
 | `ort` (in `core`, for the `models` module) | =2.0.0-rc.15 | 2026-10-19 | Added to `core/Cargo.toml` for `models-1`; MIT OR Apache-2.0, MSRV 1.92; features `load-dynamic`, `std`, `api-24` only (no nnapi, no xnnpack, no download of binaries); `Cargo.lock` adds libloading, ndarray, tracing and their small dependencies; read on 2026-11-29 |
@@ -151,6 +151,23 @@ CI, for the scaffold:
   `gradle/actions` v6.4.1 (v6.5.0 of 2026-12-11). No RustSec advisory and no yanked crate (`cargo deny check
   advisories` ok; serde 1.0.229 was yanked and replaced in 32d7347). Advisories for the items that are not
   crates and for the Android SDK, NDK and build-tools were not checked that day.
+- **2026-12-21, before release 7: `rubato` 5.1.1 and Gradle 9.8.2** (owner, 2026-12-21: the version updates are made
+  before release 7; each is its own commit). `rubato` 5.1.1 (2026-12-10, MSRV 1.87, not yanked) changes only
+  documentation: the GitHub release notes name a fix of the `chunk_size` documentation of the `Async`
+  constructors and a clarified `process_into_buffer` (PR 149) and release housekeeping (PR 150), and a diff of the
+  crates' sources shows only comments in `asynchro.rs` and `lib.rs`. Nothing else in `Cargo.lock` moved. `hear_songs`
+  over 60 of the owner's songs (`spikes/genre-mood/work/app-list.tsv`) gave the same 56 mood and the same style
+  numbers with 5.1.0 and 5.1.1 (every number, to the six decimals the example prints), and `cargo deny check` is
+  clean. Gradle 9.8.2 (2026-10-19; the one fix over 9.8.1 is a false "graph wasn't stable enough" warning with a
+  virtual platform; 9.8.1 had closed three high-rated security advisories) is the patch release above the
+  maximum 9.8.1 in Kotlin 2.5.0's table (8.14 to 9.8.1) and far above the minimum 9.5.0 of AGP 9.3, which names no
+  maximum; the page says newer versions work with possible warnings. Wrapper properties: URL and SHA-256 from
+  gradle.org's checksum page. Held as before: Gradle 9.9.4 and AGP 9.5.3 (outside Kotlin 2.5.0's range), ONNX
+  Runtime 1.32.0 (no `ort` after rc.15). Sources, read on 2026-12-21: <https://crates.io/api/v1/crates/rubato/5.1.1>,
+  <https://github.com/HEnquist/rubato/releases>, <https://kotlinlang.org/docs/gradle-configure-project.html>,
+  <https://developer.android.com/build/releases/agp-9-3-0-release-notes>,
+  <https://docs.gradle.org/9.8.2/release-notes.html>, <https://services.gradle.org/versions/all>,
+  <https://downloads.gradle.org/distributions/gradle-9.8.2-bin.zip.sha256>, <https://gradle.org/release-checksums/>.
 
 ## Consequences
 
