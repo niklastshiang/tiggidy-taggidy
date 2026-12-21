@@ -68,7 +68,7 @@ check after it, the undo step; the scope; the charger and battery rules.
 9. **A no** is kept per song, item and suggested value, with what the file said then. The same value is not suggested again and
    the item counts as settled for the bar, as long as the file says the same there. It survives the app's own writes, an undo
    and a change of other parts of the file; Retry forgets it. The names kept since release 5 become such noes.
-10. **The list, "Accept all":** writes the ticked-by-default suggestions (fills, mends) of every song in scope; *differs* never.
+10. **The list, "Accept all":** writes the ticked-by-default suggestions (fills, mends) of every song in scope; *differs* never. Without `MANAGE_MEDIA` the tap sends no write request and shows no dialog; the run ends "no write access" with every suggestion left as it was (app-shell-99; owner, 2026-12-21; SPEC-write-grants, "R4").
     The question names the number of songs that will be written, and apart from them the songs with only *differs*. It needs no charger and no network, runs as a job with its progress in the
     list's card, and "Cancel" stops it between two songs. All of it is one run for SPEC-undo 5, so "Take back the last
     run" takes it back. A song that cannot be written is told and keeps its suggestions. While a run or the service is at
@@ -115,7 +115,7 @@ check after it, the undo step; the scope; the charger and battery rules.
     unsure answer, no lyrics, no cover, a genre MusicBrainz had none for), keeps every waiting suggestion and every no, and
     in the automatic mode writes what the job writes and suggests what differs; in the manual mode all of it becomes
     suggestions and nothing is written. Who can start it: the owner's tap, and nothing else; its own writes and rows start
-    nothing (see "app-shell-78").
+    nothing (see "app-shell-78"). It is the owner's tap for the write grant too (app-shell-99; owner, 2026-12-21): in the automatic mode, without `MANAGE_MEDIA`, its write may send the write request and the system shows its own dialog, as the song view's other writes do (SPEC-write-grants, "R4").
 18. **Setup:** one step, before any file can be written: "Shall I just do it, or ask first?", "Just do it" preselected, and
     in plain words that the app changes the music files. An update skips it and stays automatic. **Settings,** "Work":
     the same choice.

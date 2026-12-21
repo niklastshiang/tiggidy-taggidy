@@ -178,12 +178,15 @@ class GrantTaker(
 
 /**
  * Takes the grants of [uris] at an owner's tap that goes on after the app is left ("Accept all"):
- * blocks until the taker is done, so call it off the main thread. The taker's rules are its own.
+ * blocks until the taker is done, so call it off the main thread. The taker is not [atTheTap]: the
+ * run cannot write without the permission to manage media, so without it nothing is sent and no
+ * dialog shows (SPEC-write-grants, "R4").
  */
-fun takeGrantsAtTheTap(context: android.content.Context, uris: Collection<Uri>) {
-    kotlinx.coroutines.runBlocking {
-        appGrantTaker(MediaStoreFiles(context.applicationContext), atTheTap = true).take(uris)
-    }
+fun takeGrantsAtTheTap(context: android.content.Context, uris: Collection<Uri>) =
+    takeGrantsAtTheTap(MediaStoreFiles(context.applicationContext), uris)
+
+internal fun takeGrantsAtTheTap(files: MediaFiles, uris: Collection<Uri>) {
+    kotlinx.coroutines.runBlocking { appGrantTaker(files).take(uris) }
 }
 
 /** The taker the app's own code uses: sends while an activity of the app is started. */

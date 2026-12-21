@@ -23,9 +23,10 @@ import org.robolectric.RuntimeEnvironment
 /**
  * SPEC-write-grants, "R4" (app-shell-98): without the permission to manage media a write request
  * makes the system show its own dialog. What the app runs by itself (the job, the alignment loop
- * and service, the indexer, the lookup, the sweep) sends nothing then; the owner's own tap may. One
- * real file, the real guard, the real library with the taker the wiring builds, a window of the app
- * visible all the time (`AppOpen`), so that the permission is the only reason nothing is sent.
+ * and service, the indexer, the sweep) sends nothing then; the owner's own tap may (the song view's
+ * writes, "Look for suggestions", clean-up, the undo). One real file, the real guard, the real
+ * library with the taker the wiring builds, a window of the app visible all the time (`AppOpen`),
+ * so that the permission is the only reason nothing is sent.
  */
 @RunWith(RobolectricTestRunner::class)
 class NoRequestWithoutManageMediaTest {
@@ -111,7 +112,7 @@ class NoRequestWithoutManageMediaTest {
 
     @Test
     fun aWriteTheAppRunsByItselfSendsNothingAndTheSongIsWrittenOnceThePermissionIsBack() {
-        // The job, the alignment loop and service, the indexer, the lookup and the sweep all build
+        // The job, the alignment loop and service, the indexer and the sweep all build
         // their library without the flag (the source test below holds that).
         val byItself = library(atTheTap = false)
         assertEquals(WriteResult.REFUSED, write(byItself))
@@ -141,26 +142,59 @@ class NoRequestWithoutManageMediaTest {
         assertEquals(1, phone.requests.size)
     }
 
+    private fun songs(count: Int) =
+        (1..count).map { Uri.parse("content://media/external/audio/media/$it") }
+
+    @Test
+    fun theGrantsAtTheTapOfAcceptAllAreNotRequestedWithoutThePermissionAndNothingIsShown() {
+        // The window is visible (AppOpen), so the permission is the only reason. The songs stay
+        // without a grant: the run ends NO_WRITE_ACCESS and its suggestions wait (AcceptAllTest).
+        val store = GrantStore()
+        store.manageMedia = false
+        takeGrantsAtTheTap(store, songs(3))
+        assertEquals(emptyList<List<Uri>>(), store.requests)
+        assertEquals(emptySet<Uri>(), store.granted)
+    }
+
+    @Test
+    fun theGrantsAtTheTapOfAcceptAllAreRequestedWithThePermission() {
+        val store = GrantStore()
+        val all = songs(3)
+        takeGrantsAtTheTap(store, all)
+        assertEquals(listOf(all), store.requests)
+        assertEquals(all.toSet(), store.granted)
+    }
+
+    @Test
+    fun theGrantsAtTheTapSendNothingWhenNoWindowIsVisibleEither() {
+        AppOpen.stopped()
+        val store = GrantStore()
+        takeGrantsAtTheTap(store, songs(2))
+        assertEquals(emptyList<List<Uri>>(), store.requests)
+        AppOpen.started()
+    }
+
     @Test
     fun theCallersAreClassifiedAsTheSpecSaysAndTheDefaultIsTheCautiousOne() {
         val tap = Regex("atTheTap = true")
         val named = { path: String, regex: Regex -> regex.findAll(sourceOf(path)).count() }
         // The owner's tap: the song view (the owner's own change and its accept), "Accept all" (its
-        // accepting; the grants at its tap), clean-up, the undo.
+        // accepting only: the grants at its tap are taken by a taker that is not at the tap, so
+        // that nothing is sent without the permission), "Look for suggestions", clean-up, the undo.
         assertEquals(2, named("shell/song/SongWiring.kt", tap))
         assertEquals(1, named("shell/owner/AcceptAllWiring.kt", tap))
         assertEquals(1, named("shell/owner/AcceptAllWiring.kt", Regex("atTheTap = false")))
         assertEquals(1, named("shell/cleanup/CleanUpWiring.kt", tap))
         assertEquals(1, named("library/UndoTaker.kt", tap))
-        assertEquals(1, named("library/GrantTaker.kt", tap))
-        // By itself: the job, the alignment service, the indexer, the lookup and the visible pass
-        // never name the flag, so they get the default, which sends nothing without the permission.
+        assertEquals(0, named("library/GrantTaker.kt", tap))
+        assertEquals(1, named("pipeline/LookupWiring.kt", tap))
+        // By itself: the job, the alignment service, the indexer and the visible pass never name
+        // the flag, so they get the default, which sends nothing without the permission.
         for (path in
             listOf(
                 "library/LibraryWorker.kt",
                 "pipeline/AlignmentService.kt",
                 "pipeline/AlignmentLoop.kt",
-                "pipeline/LookupWiring.kt",
                 "shell/index/IndexWiring.kt",
                 "shell/owner/GrantPass.kt",
             )) {

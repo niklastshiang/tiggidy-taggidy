@@ -83,7 +83,12 @@ private fun lookupParts(
                 context,
                 database,
                 IndexingLibrary(
-                    MediaLibrary(MediaStoreFiles(context), queue, writeGuard(context)),
+                    MediaLibrary(
+                        MediaStoreFiles(context),
+                        queue,
+                        writeGuard(context),
+                        atTheTap = true,
+                    ),
                     songIndexer(context),
                 ),
             ),
