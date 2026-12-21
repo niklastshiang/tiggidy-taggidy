@@ -3,6 +3,41 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
+## Release 7: in preparation (2026-12-21, `docs/release-checklist.md`; the plan: `tasks/plan-release-7.md`)
+
+- [x] The title, settled by the owner on 2026-12-21: "Release v7: It writes again, and asks first if you like" (the owner's choice of four, "1."; the first proposal, "GrapheneOS shut the door, so the app uses the window", he turned down: "passt, außer der Catcher"). The README's release entries and the removal of the doubled usage record: "passt".
+- [x] The first paragraph of the notes and the README's changes: the first paragraph and the draft of the README (the
+      steps, the limit of ADR 0012, the mode that asks first, the window) approved by the owner on 2026-12-21 ("ja,
+      perfekt"); the release's entries in the README (the latest release's catcher, "Release 7 was tried", "Known in
+      release 7", the roadmap line, the AI cost) are drafted after that and are for the owner to read (2026-12-21).
+- [ ] Published: tag `v7` on the commit of the release, CI green, the APK built from that commit (SHA-256), Taaada's
+      run green. Not done yet.
+- [x] The number 7 (`gradle.properties`, both `Cargo.toml`, `Cargo.lock`); `versionCode` 8.
+- [x] Versions (owner, 2026-12-21: "ja, version updates machen"): rubato 5.1.1 (0af0fdc) and Gradle 9.8.2 (75e24a1; one
+      patch above the range Kotlin 2.5.0 documents, told to the owner). `CONSTRAINTS.md` still names Gradle 9.7.1 in a
+      bracket, since the guard lets a number there change only with an exception the owner registers.
+- [ ] `main` green, no open Dependabot alert, versions read on the web, `docs/lessons.md` read through to the commit it
+      names, the usage recorded: done on 2026-12-21 (`main` and `release-7` green at the start of the session; 0 open alerts; the versions read on the web, ADR 0003; the lessons read through 80e448c, five became rules; the usage recorded for linux, and `docs/usage/release7-agent.json` removed: a subagent's copy of linux's days of 2026-12-03 to 2026-12-15 under another device name, which `--summary` counted twice, about 651 USD).
+- [x] Two reviews by subagents with a fresh context (2026-12-21, at 31f32bc, by reading): the documents against the code,
+      and the code changed since v6. No must-fix in the code; two faults mended in 41f7905 (the sweep of the suggestions'
+      pictures; the resume of "Accept all" at the start of the process), each with a test that was red before; the
+      documents corrected. Known and not built: see the plan, "Kept as known".
+- [x] **Seen on the owner's Pixel 9 Pro XL** (GrapheneOS build 2026121601, which blocks; 2026-12-21, 17:44 to 18:00): a
+      release build of 31f32bc with the version raised to 7, installed over release 6: the access for 731 songs taken
+      without a dialog; the library went on, 49 songs written in twenty minutes, most of them with the phone locked; two
+      new songs waited, the notice came, both were written after the app was opened; no blocked request in the log. The
+      window "what is new" came after the update (the owner: "das fenster ist erschienen"). Not seen on this phone: the
+      tap on the notice (seen on the Pixel 6), a restart. **The final APK** (built from the tree of c9da8b9, SHA-256 `af06daffe8597fe0f0907da9bb84528aa05c6f17d390d7d9bf7262a5976423b3`, signer digest `af2d151e…dfd4` as in ADR 0006, versionCode 8, versionName 7) was installed over that build at 18:43 and opened: three passes, 733 songs with a grant, 0 without; no fatal exception and no blocked launch in the log after it, the writing went on.
+- [x] **Seen on the Pixel 6** (GrapheneOS build 2026113001, which does not block; debug builds, 2026-12-21): a song
+      arriving while the app is open is written without leaving it; the second notice on the same day; after a restart
+      the access is gone and the songs are written after one opening; a download right after the app was swiped away is
+      noticed (library-43). "Accept all" over four songs with the app swiped away: 2026-12-16, the mode set by hand.
+- [x] **Seen on an emulator** with stock Android 17 (image 37.2): the background request was not blocked, 15 of 15.
+- [ ] Not tried for release 7: the window's final texts on a phone (the owner saw the window with the draft texts; the final ones are held by `NewsLayoutTest` in native graphics), a night on the charger with the new build, 1000 songs granted at
+      once, a file changed by another app after its access was taken, stock Android on a real phone, the mode that asks
+      first beyond "Accept all", the card of the grants on a phone (the notice was seen in German on the Pixel 9 Pro XL).
+- [ ] Obtainium finds release 7 and installs it over release 6: not tried.
+
 ## Release 6: out since 2026-12-15 (preparation the same day, `docs/release-checklist.md`; the plan: `tasks/plan-release-6.md`)
 
 - [x] The title, settled by the owner on 2026-12-15: "Release v6: Your FLAC was an MP3 in disguise".
@@ -2732,6 +2767,7 @@ stay open until then. Test songs come from real downloads, not `adb push` (spike
       has two orders, "By time" and "A–Z" (SPEC-long-list 9; `ListOrder` `TIME` / `NAME`, kept by `FoldStore.order`
       in `shell/settings/FoldStore.kt`). A third order by how a song stands against the bar (for example: gaps first,
       then waiting for an answer, then done) is an idea, not specified, not for release 7.
+- [ ] **"x of y songs done" with a running bar** (owner, 2026-12-21, for the next release: "Todo für nächstes Release x von y songs fertig mit laufendem Balken, wenn möglich"): while a run works through the library the app shows how many songs are done of how many, with a bar that moves. Not specified. Near it: the draft SPEC-status.md (the run's progress as "done, left", library-34 and app-shell-80 in `tasks/plan-release-7.md`, "Proposed on 2026-12-18", not confirmed) and the progress notification "Songs werden bearbeitet"; seen on 2026-12-21 on the Pixel 9 Pro XL, where a backlog of 729 songs was worked through and nothing said how far it was.
 - [ ] **Release 8: the lyrics** (owner, 2026-12-17: "für Release 8 machen wir die Lyrics"). After release 7, the
       interview first. Proposed by Claude for it: "The synced lyrics in Material 3 Expressive style" and "Noticing a
       text that is incomplete" (both below). Opus decoding as an addition is proposed, not confirmed.

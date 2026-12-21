@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v6"><strong>Your FLAC was an MP3 in disguise</strong></a>
+  The latest release: <a href="https://github.com/niklastshiang/tiggidy-taggidy/releases/tag/v7"><strong>It writes again, and asks first if you like</strong></a>
 </p>
 
 <p align="center">
@@ -146,6 +146,19 @@ Read this before you install it.
 - **Timing done on the phone is not exact.** On 12 test songs, 78 % of the lines started within one
   second of a reference and 84 % within two (see [`> RESULTS`](#-results)). A text that does not
   belong to the recording is left out as a whole.
+- **Release 7 was tried on two phones and on an emulator.** On a Pixel 9 Pro XL with GrapheneOS build 2026121601,
+  which blocks the background request, a release build of the code (before its last changes) was installed over
+  release 6: the access for 731 songs was taken without a dialog, and the library that had stood still went on, 49
+  songs written in twenty minutes, most of them with the phone locked. Two new songs waited, the notification came,
+  and after the app was opened both were written, one of them after leaving it; the log held no blocked request.
+  On a Pixel 6 with GrapheneOS build 2026113001, which does not block, with debug builds: a song that arrived while
+  the app was open was written without leaving it, a second notification came on the same day once everything was
+  settled, after a restart of the phone the access was gone and the songs waited and were written after one opening,
+  and a song downloaded right after the app was swiped away was noticed. The mode that asks first was tried on the
+  Pixel 6 only through "Accept all" over four songs, with the mode set by hand. On an emulator with stock Android 17
+  the background request was not blocked, 15 of 15. The final APK was then installed over that build on the same phone and opened: the access for 733 songs was there, and the writing went on. Not tried: a night on the charger with
+  the new build, 1000 songs granted at once, a file changed by another app after its access was taken, stock
+  Android on a real phone.
 - **Release 6 was tried on one phone**, a Pixel 6 with GrapheneOS, with debug builds at the charger: a FLAC
   made from an MP3 at 128 kbit/s turned red with its line ("Das Spektrum endet bei 16,5 kHz, typisch für eine
   MP3 mit 128 kbit/s."), a real FLAC stayed green, and a damaged file of the library turned red; the check took a
@@ -153,7 +166,7 @@ Read this before you install it.
   process was stopped and started, and nothing was written into the file. A FLAC at 32 kHz was not called a
   fake, a song of one hour was checked in 1.1 seconds, and unplugged at 9 % battery "Synchronise now" started
   no song. The release build was installed over the debug build and starts. The
-  limits of the check were measured on a PC (see "Known in release 6" below).
+  limits of the check were measured on a PC (see "Known in release 7" below).
 - **Release 5 was tried on one phone**, a Pixel 6 with GrapheneOS and Android 17: new songs got genre,
   mood and a cleaned title without a tap, and undo gave the file back byte for byte. Its new writes were
   compared over 1,800 real files on a PC, each taken back byte for byte. The genres heard were compared
@@ -187,12 +200,15 @@ Read this before you install it.
 | GitHub (`niklastshiang/models`) | the download of the genre and mood models | once, after you agree to them |
 
 <details>
-<summary><b>Known in release 6</b>: smaller things that are not fixed yet</summary>
+<summary><b>Known in release 7</b>: smaller things that are not fixed yet</summary>
 
-- In release 6, when LRCLIB, MusicBrainz, the Cover Art Archive or AcoustID could not be reached, the song was tried again
-  at the next run, and three such songs in a row, or the first one of a run, ended the run. Since release 7 the song gets everything
-  that does not depend on that service, and only what is missing is asked for again at the next run. A service that failed three
-  times in a row, or said it is busy, is left alone for ten minutes, so the songs behind it do not wait for it.
+- A song that arrives while the app is closed waits until you open the app, on systems that block the request
+  (the GrapheneOS builds named above). The notification comes once in 24 hours, and again when everything it
+  announced was settled.
+- When LRCLIB answers with a server error or a timeout for one of the further names (the album artist, the first name
+  of the artist tag), the song is asked again at every run, and the list shows nothing about it; three such songs in a
+  row close LRCLIB's door for ten minutes.
+- The rest of the suggestions (a status card, a setup step for the bar) is not in this release.
 - A picture over 10 MB taken with "Picture from file" is not used, and the app does not say why.
 - MusicBrainz takes one request a second and often refuses for a while. The first run over a large
   collection takes many hours of charging.
@@ -208,9 +224,7 @@ Read this before you install it.
 - About 1 % of real lossy files read red for fake quality (1.01 % measured on a PC), though they are not
   fake; the line names the frequency where the spectrum ends, not the source.
 - Damage in the last quarter of a song is not counted: the check decodes up to the end of its last window.
-- In release 6 a song for which the app failed, or whose change you took back, was not checked and said "not checked
-  yet" for good. Since release 7 it is checked at the charger like the others; the check only reads, and a file it cannot
-  read is marked as not checkable until the file changes.
+- A file the quality check cannot read is marked as not checkable until the file changes.
 - A very long song that says how long it is takes its time to check at the charger; one that does not say
   is checked on at most its first 15 minutes.
 - The covers kept for a file that was changed by another program stay in the undo data's room (and are not
@@ -359,6 +373,10 @@ LICENSE file and MAEST's page name them, read on 2026-12-09.
 
 **Done**
 
+- [x] **Release 7:** writing again on GrapheneOS builds that refuse a background app its write access: the app takes
+  the access while it is open and goes on writing after you leave it, and one notification says when songs wait for you
+  to open it; a mode that asks first, with every change shown as "before → after"; a window that says what is new
+  after an update
 - [x] **Release 6:** the quality of the audio itself: damaged places counted and fake quality named, a
   "lossless" file that was an MP3 shown yellow or red with one line that says why; the covers the swipe
   found stay with the song; a new icon
@@ -431,7 +449,7 @@ the phone.
 </details>
 
 <details>
-<summary><b>What the AI cost</b>: about 985 USD at API prices for releases 1 to 6 (about 85 since release 5)</summary>
+<summary><b>What the AI cost</b>: about 1,366 USD at API prices for releases 1 to 7 (about 380 since release 6)</summary>
 
 Claude Code logs the tokens of every response;
 [`scripts/ai_usage.py`](scripts/ai_usage.py) sums them and prices them with Anthropic's
@@ -441,9 +459,9 @@ subscription the real cost differs; this is what the same work would cost on the
 
 | Device | Days | Active time | Responses | Tokens | Cost (API, USD) |
 |---|---|---:|---:|---:|---:|
-| linux | 2026-11-28 to 2026-12-15 | 72.0 h | 13,189 | 1,962 M | 837.40 |
+| linux | 2026-11-28 to 2026-12-21 | 110.8 h | 37,284 | 3,066 M | 1,218.72 |
 | windows | 2026-11-30 to 2026-12-09 | 23.8 h | 1,510 | 346 M | 147.26 |
-| **Total** | | 95.8 h | 14,699 | 2,308 M | 984.66 |
+| **Total** | | 134.6 h | 38,794 | 3,412 M | 1,365.98 |
 
 </details>
 

@@ -1,5 +1,5 @@
 <!-- Draft of the GitHub release notes, for the owner to read before the tag.
-Title (settled by the owner, 2026-12-21): Release v7: GrapheneOS shut the door, so the app uses the window
+Title (settled by the owner, 2026-12-21): Release v7: It writes again, and asks first if you like
 The first paragraph was approved by the owner on 2026-12-21; Taaada announces the title and this paragraph,
 nothing else. The figures under "Tried" are those of the builds named there. -->
 
@@ -40,7 +40,8 @@ On the owner's Pixel 9 Pro XL (GrapheneOS build 2026121601, which blocks), a rel
 installed over release 6: the access for 731 songs was taken without a dialog, and the library that had
 stood still went on, 49 songs written in twenty minutes, most of them with the phone locked; two new songs
 waited, the notification came, and after the app was opened both were written, one of them after leaving
-it; no blocked request in the log. On a Pixel 6 (GrapheneOS build 2026113001, which does not block), with
+it; no blocked request in the log. The APK of this release was then installed over that build and
+opened: the access for 733 songs was there, and the writing went on. On a Pixel 6 (GrapheneOS build 2026113001, which does not block), with
 debug builds: a song arriving while the app is open is written without leaving it; a second notification
 comes on the same day once everything was settled; after a restart the access is gone, the songs wait and
 are written after one opening; a song downloaded right after the app was swiped away is noticed. On an
