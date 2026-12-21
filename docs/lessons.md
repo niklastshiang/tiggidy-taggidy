@@ -158,7 +158,7 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   stamp's default query leaves trashed rows out), 15dc7ec (the undo sweep forgot every step of a song on a
   missing stamp) and 76a4186 (a media store that was only partly filled made the repair delete row and copy of
   a damaged file that exists). See also "Next time (2)" of the entry on a question the spec marks "not measured".
-- **Became a rule:** not yet (seen a second time 2026-12-18; a rule was proposed to the owner on 2026-12-21).
+- **Became a rule:** 2026-12-21, `CLAUDE.md` ("Reads that decide"; owner: "Ja, regeln aufnehmen").
 
 ## A draft that waits for the owner is a file
 
@@ -226,7 +226,7 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Next time:** a test for a parser of a file format takes its input from the format's
   definition or from a real writer (`lofty`'s own, another program's file), never from the
   shape the code under test expects.
-- **Became a rule:** not yet.
+- **Became a rule:** 2026-12-21, `CLAUDE.md` ("Test inputs"; owner: "Ja, regeln aufnehmen").
 
 ## A review finding is reproduced before it is listed as a fault
 
@@ -426,7 +426,7 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   grant was taken but whose pass ended early stayed WAITING_FOR_GRANT, and a song set aside while the app was open
   had no pass and no run waiting for it. Each new state that sets a song aside was found without a way back to
   work only by a review.
-- **Became a rule:** not yet (seen three times; a rule was proposed to the owner on 2026-12-21).
+- **Became a rule:** 2026-12-21, `CLAUDE.md` ("Work left"; owner: "Ja, regeln aufnehmen").
 
 ## A test writes only below the repository's build folder
 
@@ -498,7 +498,7 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Next time (3):** the fake of the system is first made to give every answer the real one can (empty, partly
   filled, trashed, pending, unmounted, throwing, no cursor) and the clean-up is tested against each, before the
   clean-up is written; what the real system answers beyond that is a phone step.
-- **Became a rule:** not yet (a sentence was proposed to the owner in the report of 2026-12-18; seen a second time 2026-12-19; a rule was proposed to the owner on 2026-12-21).
+- **Became a rule:** 2026-12-21, `CLAUDE.md` ("Reads that decide"; owner: "Ja, regeln aufnehmen").
 
 ## A flow built in a test kept its default dispatcher, and the test did not wait for it
 
@@ -526,7 +526,7 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   that could touch the real repository checks that its config is unchanged (4f68694 added such a test). A change to
   a hook test is also run from inside a commit in a linked worktree, as the hook runs it. Close to "A subagent's
   worktree shares the repository's git settings".
-- **Became a rule:** not yet.
+- **Became a rule:** 2026-12-21, `CLAUDE.md` ("Git in tests"; owner: "Ja, regeln aufnehmen").
 
 ## A change to what the reader reads raises the index's read version in the same commit
 
@@ -539,7 +539,7 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   commit, with read version 5.
 - **Next time:** a commit that changes what the reader returns for a file that is already indexed raises the read
   version in the same commit, with a test that a row of the old version is read again.
-- **Became a rule:** not yet (seen a second time 2026-12-18; a rule was proposed to the owner on 2026-12-21).
+- **Became a rule:** 2026-12-21, `CLAUDE.md` ("Reader changes"; owner: "Ja, regeln aufnehmen").
 
 ## One bad row or one unreadable file does not end the loop that serves the others
 
