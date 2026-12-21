@@ -1,4 +1,4 @@
-<!-- Draft of the GitHub release notes, for the owner to read before the tag.
+<!-- The GitHub release notes of release 7 as published on 2026-12-21.
 Title (settled by the owner, 2026-12-21): Release v7: It writes again, and asks first if you like
 The first paragraph was approved by the owner on 2026-12-21; Taaada announces the title and this paragraph,
 nothing else. The figures under "Tried" are those of the builds named there. -->
@@ -40,8 +40,8 @@ On the owner's Pixel 9 Pro XL (GrapheneOS build 2026121601, which blocks), a rel
 installed over release 6: the access for 731 songs was taken without a dialog, and the library that had
 stood still went on, 49 songs written in twenty minutes, most of them with the phone locked; two new songs
 waited, the notification came, and after the app was opened both were written, one of them after leaving
-it; no blocked request in the log. The APK of this release was then installed over that build and
-opened: the access for 733 songs was there, and the writing went on. On a Pixel 6 (GrapheneOS build 2026113001, which does not block), with
+it; no blocked request in the log. A release build of the final code with the number 7 was then installed over that build and
+opened: the access for 733 songs was there, and the writing went on. The APK attached here was built from the tagged commit and differs from that build only in the record of the commit inside it and in the signature over it. On a Pixel 6 (GrapheneOS build 2026113001, which does not block), with
 debug builds: a song arriving while the app is open is written without leaving it; a second notification
 comes on the same day once everything was settled; after a restart the access is gone, the songs wait and
 are written after one opening; a song downloaded right after the app was swiped away is noticed. On an
@@ -55,3 +55,7 @@ emulator with stock Android 17 (image 37.2) the background request was not block
 - Not tried: a night on the charger with the new build, 1000 songs granted at once, a file changed by
   another app after its access was taken, stock Android on a real phone.
 - The rest of the suggestions (the status card, a setup step for the bar) is not in this release.
+
+Updating keeps your settings, your songs' state and the models. The APK is signed with the same key as
+releases 1 to 6 (certificate SHA-256
+`af2d151e42c67ecec6552d180ed76ff1bd22053fc03fd2343fb2ffc92dccdfd4`).

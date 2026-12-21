@@ -3,20 +3,25 @@
 Tasks for the module being built come first (plan: `tasks/plan.md`); the backlog of open points
 from the kickoff follows below.
 
-## Release 7: in preparation (2026-12-21, `docs/release-checklist.md`; the plan: `tasks/plan-release-7.md`)
+## Release 7: out since 2026-12-21 (preparation the same day, `docs/release-checklist.md`; the plan: `tasks/plan-release-7.md`)
 
 - [x] The title, settled by the owner on 2026-12-21: "Release v7: It writes again, and asks first if you like" (the owner's choice of four, "1."; the first proposal, "GrapheneOS shut the door, so the app uses the window", he turned down: "passt, außer der Catcher"). The README's release entries and the removal of the doubled usage record: "passt".
 - [x] The first paragraph of the notes and the README's changes: the first paragraph and the draft of the README (the
       steps, the limit of ADR 0012, the mode that asks first, the window) approved by the owner on 2026-12-21 ("ja,
       perfekt"); the release's entries in the README (the latest release's catcher, "Release 7 was tried", "Known in
       release 7", the roadmap line, the AI cost) are drafted after that and are for the owner to read (2026-12-21).
-- [ ] Published: tag `v7` on the commit of the release, CI green, the APK built from that commit (SHA-256), Taaada's
-      run green. Not done yet.
+- [x] Published on 2026-12-21: tag `v7` on 5fcd9e2 (CI runs 50864579258 on `release-7`, 50868468760 on `main` and
+      50868459249 on the tag, all green), `main` moved forward to that commit; the APK built from that commit (SHA-256
+      `b7b8660f…3f695942`, signer digest `af2d151e…dfd4` as in ADR 0006, `release_keeps.py` passed). It differs from the
+      APK tried on the Pixel 9 Pro XL (`af06daff…`, built from a tree with the number not yet committed) only in
+      `META-INF/version-control-info.textproto` (the commit's id) and the signature files over it; every other entry
+      has the same CRC. The notes say so, and end with the line about the key as release 6's did. Taaada's run
+      50868515096 is green, so it is announced in the channel.
 - [x] The number 7 (`gradle.properties`, both `Cargo.toml`, `Cargo.lock`); `versionCode` 8.
 - [x] Versions (owner, 2026-12-21: "ja, version updates machen"): rubato 5.1.1 (0af0fdc) and Gradle 9.8.2 (75e24a1; one
       patch above the range Kotlin 2.5.0 documents, told to the owner). `CONSTRAINTS.md` still names Gradle 9.7.1 in a
       bracket, since the guard lets a number there change only with an exception the owner registers.
-- [ ] `main` green, no open Dependabot alert, versions read on the web, `docs/lessons.md` read through to the commit it
+- [x] `main` green, no open Dependabot alert, versions read on the web, `docs/lessons.md` read through to the commit it
       names, the usage recorded: done on 2026-12-21 (`main` and `release-7` green at the start of the session; 0 open alerts; the versions read on the web, ADR 0003; the lessons read through 80e448c, five became rules; the usage recorded for linux, and `docs/usage/release7-agent.json` removed: a subagent's copy of linux's days of 2026-12-03 to 2026-12-15 under another device name, which `--summary` counted twice, about 651 USD).
 - [x] Two reviews by subagents with a fresh context (2026-12-21, at 31f32bc, by reading): the documents against the code,
       and the code changed since v6. No must-fix in the code; two faults mended in 41f7905 (the sweep of the suggestions'
