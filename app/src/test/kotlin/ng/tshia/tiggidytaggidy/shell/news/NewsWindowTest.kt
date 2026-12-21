@@ -52,7 +52,7 @@ class NewsWindowTest {
     fun theWindowSaysTheVersionTheCatcherAndEveryPoint() {
         show()
         compose.onNodeWithText("New in version 7").assertExists()
-        compose.onNodeWithText("Now the app can ask first, too.").assertExists()
+        compose.onNodeWithText("The app writes again, and asks first if you like.").assertExists()
         for (point in entry.points) {
             compose
                 .onNodeWithText(RuntimeEnvironment.getApplication().getString(point.title))
@@ -66,7 +66,10 @@ class NewsWindowTest {
     @Test
     fun theCatcherIsAHeadingAndTheTickIsACheckboxWithItsLabel() {
         show()
-        val catcher = compose.onNodeWithText("Now the app can ask first, too.").fetchSemanticsNode()
+        val catcher =
+            compose
+                .onNodeWithText("The app writes again, and asks first if you like.")
+                .fetchSemanticsNode()
         assertTrue(catcher.config.getOrNull(SemanticsProperties.Heading) != null)
         compose.onNodeWithText("Tell me again after the next update").assertIsOn()
         val role =

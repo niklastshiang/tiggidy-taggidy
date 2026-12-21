@@ -923,11 +923,11 @@
     <string name="news_settings_switch_sub">A window tells what is new in a version the first time you open it</string>
     <string name="news_settings_open">What is new</string>
     <string name="news_settings_open_sub">Shows the news of this version again</string>
-    <string name="news_7_catcher">Now the app can ask first, too.</string>
+    <string name="news_7_catcher">The app writes again, and asks first if you like.</string>
     <string name="news_7_1_title">Ask first</string>
     <string name="news_7_1_text">The app prepares everything and writes only when you agree. You choose it in the settings, under Work.</string>
     <string name="news_7_2_title">Suggestions</string>
     <string name="news_7_2_text">You see every change as “before → after” and tick what you want.</string>
-    <string name="news_7_3_title">Quality for every song</string>
-    <string name="news_7_3_text">Songs you took back are now checked for damage and false quality, too.</string>
+    <string name="news_7_3_title">Opening it once is enough</string>
+    <string name="news_7_3_text">Newer GrapheneOS versions let the app write only after it was open. A notification reminds you after new downloads.</string>
 </resources>

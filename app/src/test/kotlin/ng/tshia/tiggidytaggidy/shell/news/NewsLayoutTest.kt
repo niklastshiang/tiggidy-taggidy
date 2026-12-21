@@ -42,7 +42,7 @@ class NewsLayoutTest {
 
     private val seven = NEWS_ENTRIES.first()
     private val lastText =
-        "Auch nach dem Zurücknehmen prüft die App jetzt Songs auf Schäden und falsche Qualität."
+        "GrapheneOS lässt die App neuerdings nur schreiben, wenn sie offen war. Nach neuen Downloads meldet sie sich."
 
     private fun show(fontScale: Float) {
         RuntimeEnvironment.setFontScale(fontScale)

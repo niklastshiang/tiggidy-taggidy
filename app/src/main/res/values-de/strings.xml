@@ -914,11 +914,11 @@
     <string name="news_settings_switch_sub">Ein Fenster sagt beim ersten Öffnen, was in einer Version neu ist</string>
     <string name="news_settings_open">Was ist neu</string>
     <string name="news_settings_open_sub">Zeigt die Neuigkeiten dieser Version noch einmal</string>
-    <string name="news_7_catcher">Jetzt darf die App auch erst fragen.</string>
+    <string name="news_7_catcher">Die App schreibt wieder – und fragt auf Wunsch vorher.</string>
     <string name="news_7_1_title">Vorher fragen</string>
     <string name="news_7_1_text">Die App bereitet alles vor und schreibt erst, wenn du zustimmst. Du wählst es in den Einstellungen unter Arbeit.</string>
     <string name="news_7_2_title">Vorschläge</string>
     <string name="news_7_2_text">Jede Änderung siehst du als „vorher → nachher“ und hakst an, was du willst.</string>
-    <string name="news_7_3_title">Qualität für jeden Song</string>
-    <string name="news_7_3_text">Auch nach dem Zurücknehmen prüft die App jetzt Songs auf Schäden und falsche Qualität.</string>
+    <string name="news_7_3_title">Einmal öffnen genügt</string>
+    <string name="news_7_3_text">GrapheneOS lässt die App neuerdings nur schreiben, wenn sie offen war. Nach neuen Downloads meldet sie sich.</string>
 </resources>
