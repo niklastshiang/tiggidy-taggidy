@@ -155,8 +155,11 @@ the same, in either order; nothing, then (nothing, nothing) → nothing; nothing
     fails now and then never reaches the bound.
   - **Where the count lives.** A column of `pipeline` (database version 18), not a table of its own: the row already moves with the
     stamp in every path that writes the file (`follow`) and goes with Retry and the removal of the song.
-  - **The count is dropped with the file's change.** A song whose file the owner or another app changes starts at 0; the app's own
-    writes keep it.
+  - **Only a change from outside the app starts the count over.** A song whose file another app (or anything but the app itself)
+    changes has another stamp and starts at 0. The app's own writes keep the count, the owner's change in the song view included
+    (`OwnersWrite` calls `follow`), also when he changes the title or the artist or takes a cleaned name with "Use", although the
+    next lookup then asks LRCLIB with other names: `NewName.written` forgets the row only for `NoLyrics`. Known; whether a new name
+    should start the count over is a question for the owner (see "Open questions").
   - **Retry and "Look for suggestions"** (`SongLookup`): Retry forgets the count (`forget`). "Look for suggestions" runs the job's step
     (`Pipeline`), so a lookup of it that ends in a failure of a further request counts as a run, and one that is answered resets the
     count. Counting the owner's own tap as a run is a consequence of reusing the step, not something the owner chose.
@@ -169,6 +172,24 @@ the same, in either order; nothing, then (nothing, nothing) → nothing; nothing
   own plain text); only the cost is a request or two more for such a song.
 - No setting: it is always on.
 
+## Open questions for the owner (not decided; built as stated, release 8)
+
+- **(a) What a run is.** A run is one lookup of the song. Runs start at every change of the media index (`LibraryScheduler`'s content
+  trigger), at "Synchronise now", at follow-up runs and at the owner's "Look for suggestions". An LRCLIB outage that lasts a few
+  downloads can therefore reach the fourth failure within minutes, and the plain lyrics then go to the alignment although a later
+  lookup might have found the synced record. A way out: count at most one failing run per day (the row has `last_day`).
+- **(b) Which run keeps the result.** "After three runs" is built as: the fourth failing lookup keeps it. The other reading: the
+  third failing run keeps it.
+- **(c) A `trying` row with a count after the job left the lookup.** A kept or declined lyrics suggestion makes the job skip the
+  lookup, so a count of earlier runs stays on the row. The row reads as `New` and goes with `settle`, Retry or the song's removal;
+  a lookup that is made later goes on from that count. (A write that does not end `WRITTEN`, and an instrumental stored only as a
+  suggestion, reset the count at the answer and leave no count behind.)
+- **(d) An I/O error after the count was raised.** The count is raised in the lookup, before the write; an I/O error of the step
+  (`attemptFailed`, or an attempt taken back for a fault of the system) leaves it, and the song is looked up again in the next
+  run, which counts again. A run can therefore count early by one.
+- **(e) A new name.** The owner's change of title or artist, and "Use" of a cleaned name, keep the count (see above) although the next
+  lookup asks with other names.
+
 ## Testing Strategy
 
 - **Rust** (`core/tests/lyrics_ffi.rs` or its own file): `lrclib_extra_artists` for the case above, each separator, "&", "x", "and"
@@ -179,7 +200,7 @@ the same, in either order; nothing, then (nothing, nothing) → nothing; nothing
   the 500 ms gap, the User-Agent and a 429's wait for them.
 - **Rule 9** (release 8): `PipelineMemoryTest` (the count per stamp, `follow`, every path that drops it, `endAttempt` and
   `takeBackAttempt` keep it, a row of another stamp is not touched), `QueueDatabaseUpgradeTest` (version 18 and the step from 17),
-  `LrclibArtistFallbackTest` (`whole` set for a failure of a further request only), `ServiceBreakerTest` (the door's guard keeps it),
+  `LrclibArtistFallbackTest` (`whole` set for a failure of a further request only), `LyricsGuardKeepsWholeTest` (the door's guard keeps it, and makes none for a closed door),
   `PipelineTest` (three runs `TryLater`, the fourth keeps plain, nothing and instrumental; no count for a whole-tag failure; an
   answer in between resets) and one end to end with the real `LrclibClient` and a fake that fails the further requests.
 - **End to end** (`PipelineTest` or its neighbour, a fake LRCLIB that answers as it did on 2026-12-19): "Go Nuts!" ends with synced lyrics
