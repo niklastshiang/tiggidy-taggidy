@@ -1,6 +1,6 @@
 # Lessons
 
-Read through: 37e02d9 (2026-12-15; before that 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
+Read through: 80e448c (2026-12-20, read on 2026-12-21; before that 37e02d9, 2026-12-15, 6fc1627, 2026-12-11, cd2e08d, 2026-12-08, 32db81b and c7ac7d0, the same day, and dea5732, 2026-12-05). The commits up to 2026-12-01 were read by their subjects
 only; the entries below come from the two days whose work is on record in `tasks/todo.md`.
 
 <!-- Before every release, read the commits since the one named above and look for work that
@@ -49,6 +49,16 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   owner's change, the undo) were forgotten. This is the rule "Triggers" from a third side.
 - **Next time:** a new memory is added to the one list of things that move with a file, and its test
   runs over every path that writes: job, service, owner's change, undo.
+- **Seen again:** 2026-12-15, e3e9c4e (pipeline-28 moved the suggestions and noes along every path that moves or
+  ends a stamp) and then the review of phase 2 found more: bb2807d (the undo moves rows), 813ffa4 (a cover's
+  bookkeeping was not kept with its suggestion), 5964a71 (the owner's change ends a waiting suggestion for that
+  item); 2026-12-16, 9f39efa (rows followed only after the write returned, so a second holder told CHANGED could
+  drop rows about to move, and a death in between left them behind); 2026-12-18, 6c73a41 (second review of
+  identify-17: rows deleted in the window between the move of the rows and the follow of the identity).
+  The rule "Memories" was followed in the design this time; the gaps the reviews found were mostly in the
+  windows between two steps and in what the rows carry, not in a path nobody had listed.
+- **Next time (2):** the table of paths gets the order of two holders as well (the index before the follow and
+  the follow before the index, as TagDiffersAlongTheStampTest runs them), and a row moves inside the song's claim.
 - **Became a rule:** 2026-12-08, `CLAUDE.md` ("Memories"); release 4's plan has "One place that moves
   the memories to the new stamp".
 
@@ -102,6 +112,12 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   red, and those are few and named.
 - **Next time:** every brief asks for each test to be run red for the right reason and for a list
   of those that were not; a test that cannot fail without the feature is said to be one.
+- **Seen again:** 2026-12-18, review of the work on the write grants: 202297b (a mutation that wrote the year
+  without its padding went unseen by the five new ID3v1 tests), e818eaa (three conditions of pipeline-32 passed
+  every test under the mutation that removes them), 16c8c1c (the two tests the author wrote simulated the accept's
+  answer by hand and were never red) and 1d6849e (a guard had no test; red with the guard removed); also
+  2026-12-15, 6e78692 (one test had its expected list corrected after the fix and was not run red in that form).
+  Each finding came from a second look (a review or a check asked for), not from the first run.
 - **Became a rule:** 2026-12-03, `CLAUDE.md` ("Subagents").
 
 ## A statement about earlier work is checked before it is made
@@ -114,6 +130,12 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   corrected a message later.
 - **Next time:** before telling the owner what exists, what was decided or what a spike found,
   open the file that says so.
+- **Seen again:** 2026-12-18, b8993e2 (the Pixel 9's block of background writes was written down as "stock Android
+  17" and ADR 0007 opened again on it) corrected the same day by c2372b2 (the fingerprint is the stock one, the
+  system is GrapheneOS build 2026121001; whether stock Android behaves the same is not measured); ca54e50 and
+  06bcf34 then had to straighten out two builds of the same phone (2026121001 and 2026121601) across the plan,
+  the ADR, SPEC-library and the spike's RESULTS.md. This time the statement was about a device, not about the
+  project's files.
 - **Became a rule:** 2026-12-03, `CLAUDE.md` ("Facts about this project").
 
 ## A rule that undoes something reads the state it finds first
@@ -128,7 +150,15 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Next time:** a rule that restores, deletes or overwrites lists in its spec every way the
   state it reacts to can come about, and acts only after it has read what is there now. This is
   the "Triggers" rule seen from the other side.
-- **Became a rule:** not yet.
+- **Seen again:** 2026-12-18, 6cfe63d (found by running the old behaviour: a write with a grant over a damaged
+  file ended WRITTEN with the damaged file as its safety copy, and the next settling deleted the original copy
+  of the file before; the repair now runs first, under the song's claim) and 2011be6 (the pass asked for its
+  charging run before the repair of a half-written file, so a run could read or write a file whose copy was still
+  waiting to go back); 2026-12-19, d1c2dfa (the repair deleted row and copy of a song in the trash, because the
+  stamp's default query leaves trashed rows out), 15dc7ec (the undo sweep forgot every step of a song on a
+  missing stamp) and 76a4186 (a media store that was only partly filled made the repair delete row and copy of
+  a damaged file that exists). See also "Next time (2)" of the entry on a question the spec marks "not measured".
+- **Became a rule:** not yet (seen a second time 2026-12-18; a rule was proposed to the owner on 2026-12-21).
 
 ## A draft that waits for the owner is a file
 
@@ -151,6 +181,10 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Next time:** a module that writes into files others made keeps a small set of real files
   from several sources (free-licensed, or the owner's own outside the repository) and runs its
   write over each before a release; what breaks becomes a built fixture.
+- **Seen again, the rule held:** 2026-12-18, 4215eb3 (a run over copies of real files found that a file with an
+  ID3v1 tag next to the ID3v2 one still read the old year, so the write's check refused it) and 2b49b33 (copies of
+  real FLACs with YEAR=0: the fill added a DATE and kept the 0). Both were found before a release, not by the
+  owner. 6829730 says the real-file check over copies was not re-run after its change.
 - **Became a rule:** 2026-12-03, in `CLAUDE.md` ("Files from elsewhere") and as a line of the
   release checklist, because it was seen twice.
 
@@ -221,6 +255,12 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Next time:** a test that starts a loop, a thread or a service keeps a handle to it and waits
   for it in `@After`. A failure that goes away on the next run is read in its report before the
   run is started again.
+- **Seen again:** 2026-12-16, 925364a (tests that start a controller on an io pool or a database now cancel and
+  join its scope); 2026-12-18, 476e5ea (CI run 50035800719: `drain()` of the test pool waited only for tasks queued
+  before it, and `SettingsController.setWriteMode` hands on from inside a task; the product code was not at
+  fault), 2d2c3ab (a test read the owner's changes before the controller judged them; red with a sleep, then 30
+  runs green) and a8e161d (UI tests ran the real grant pass on a thread no test owns). The two entries below
+  on static state and on a flow's dispatcher are further shapes of the same lesson.
 - **Became a rule:** 2026-12-08, `CLAUDE.md` ("Background work in tests").
 
 ## Work that arrives by cherry-pick or rebase passes the task tier again
@@ -380,7 +420,13 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   counted the songs to check from its first test.
 - **Next time:** a step that runs only at the charger adds its due songs to `workLeft` in the same
   task, with a test that a song arriving unplugged queues a run.
-- **Became a rule:** not yet.
+- **Seen again:** 2026-12-16, 2af96ee (a song whose LRCLIB request failed ended skipped with nothing remembered,
+  so no follow-up run for the charger was asked for; LyricsLater now counts it in `workLeft`); and 2026-12-19,
+  R1 and R2 of the review of phase 7 (built as library-41 in 0981856 and app-shell-95 in c183d23): a song whose
+  grant was taken but whose pass ended early stayed WAITING_FOR_GRANT, and a song set aside while the app was open
+  had no pass and no run waiting for it. Each new state that sets a song aside was found without a way back to
+  work only by a review.
+- **Became a rule:** not yet (seen three times; a rule was proposed to the owner on 2026-12-21).
 
 ## A test writes only below the repository's build folder
 
@@ -442,7 +488,17 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
   error, and has a test for each; the shared fake that behaves as the system did on the phone did not by itself turn
   one old test red (run against the old taker, all of them stayed green): a failure the system showed once needs a
   test that sends it.
-- **Became a rule:** not yet (a sentence is proposed to the owner in the report of 2026-12-18).
+- **Seen again, the same spot:** 2026-12-18, a37cf36 (the queue clean-up as it was built after the first review);
+  2026-12-19, d1c2dfa (the repair deleted on a missing stamp; the fake modelled the provider's documented trash
+  rule only), 15dc7ec (the undo sweep, and a row that throws no longer ends the repair; the fake gained pending
+  rows and a volume that throws) and 76a4186, the third review of R7 (a store only partly filled showed one other
+  song but not yet this one; "gone" is now believed only with at least five other known songs on the volume and a
+  sample of up to twenty held). Three reviews in a row found one more answer the media store can give without an
+  error.
+- **Next time (3):** the fake of the system is first made to give every answer the real one can (empty, partly
+  filled, trashed, pending, unmounted, throwing, no cursor) and the clean-up is tested against each, before the
+  clean-up is written; what the real system answers beyond that is a phone step.
+- **Became a rule:** not yet (a sentence was proposed to the owner in the report of 2026-12-18; seen a second time 2026-12-19; a rule was proposed to the owner on 2026-12-21).
 
 ## A flow built in a test kept its default dispatcher, and the test did not wait for it
 
@@ -456,4 +512,57 @@ names nothing of this project is proposed to the owner for `house-rules`. -->
 - **Next time:** a flow, service or wiring that a test builds by hand gets every dispatcher it takes from the
   test (`Unconfined`, or a test dispatcher), not just the ones the first assertion needs; a test that is red once
   in a hundred is run 30 times in one JVM (a temporary `Suite` with the class repeated) before anything else is guessed.
+- **Became a rule:** not yet.
+
+## A test helper that runs git takes none of the hook's GIT_* variables, and a test reads the real config afterwards
+
+- **Seen:** 2026-12-18, 4f68694 and, the same day, 53ddc90
+- **What happened:** during a commit in a linked worktree git gives the pre-commit hook GIT_DIR, GIT_INDEX_FILE and
+  GIT_WORK_TREE. The floor guard's test helper ran `git init` and `git config` on temporary repositories with those
+  variables set, and wrote core.bare, user.name and user.email into the real repository's shared config. The first
+  fix dropped the variables of the helper and of both floor_guard runs; 53ddc90 then also dropped them in the
+  guard's own git calls on temporary repositories.
+- **Next time:** a test that runs git on a temporary repository starts with every GIT_* variable removed, and a test
+  that could touch the real repository checks that its config is unchanged (4f68694 added such a test). A change to
+  a hook test is also run from inside a commit in a linked worktree, as the hook runs it. Close to "A subagent's
+  worktree shares the repository's git settings".
+- **Became a rule:** not yet.
+
+## A change to what the reader reads raises the index's read version in the same commit
+
+- **Seen:** 2026-12-02, 6f416e6 (index rows written by the old reader needed a read version); and again 2026-12-18,
+  4215eb3 followed by c4030fe (the reader now takes the ID3v2 year before the ID3v1 one, but a file's stamp does not
+  change by a change of the reader: the index row, and TagDiffers over it, stayed on the ID3v1 year until
+  INDEX_READ_VERSION went from 3 to 4)
+- **What happened:** the first commit changed what the reader returns for a file with both tags and left the stored
+  rows as they were; the version step came as its own commit. ee741af (a year of 0 is no year) did it in the same
+  commit, with read version 5.
+- **Next time:** a commit that changes what the reader returns for a file that is already indexed raises the read
+  version in the same commit, with a test that a row of the old version is read again.
+- **Became a rule:** not yet (seen a second time 2026-12-18; a rule was proposed to the owner on 2026-12-21).
+
+## One bad row or one unreadable file does not end the loop that serves the others
+
+- **Seen:** 2026-12-16, ce2475d (AcceptAllStore read its log without catching a failing read, so `unfinished()`,
+  `state()` and the resume at the app's start could throw out of Application.onCreate); and again 2026-12-19, 15dc7ec
+  (a row on a volume whose query throws blocked the rows after it in the repair of unfinished writes; now each row
+  is settled inside its own catch, cancellation never swallowed)
+- **What happened:** each loop over stored rows or each read at the start of the app was written for the readable
+  case; a failing read was found by the review of the commit. 76a4186 shows the same family: the descriptor of a
+  repair stayed open when its stamp read threw.
+- **Next time:** a loop over rows, and any read that runs in `Application.onCreate`, says in its spec what one row
+  that throws does (here: is logged by class only, and the rest go on) and has a test with a row that throws.
+- **Became a rule:** not yet.
+
+## A new way for a song to be handled again reopens the reason it was left alone
+
+- **Seen:** 2026-12-15, 6f262e2 and 9645d65 (quality check)
+- **What happened:** songs that failed or were taken back were never due for the damage and fake-quality check
+  (6f262e2 made them due, read only, once per stamp). A song that failed may have failed because the process died
+  in its step three times; its check can kill the process again and nothing counts an attempt for it, so it would
+  die at every run. 9645d65 the same day settles such a song as "cannot be checked" for its stamp before the check
+  begins, with a test for a death within the check.
+- **Next time:** when a rule brings songs back that were left alone, the spec first lists why each was left alone
+  (failed by an error, failed by a death of the process, taken back by the owner) and says how the new path is
+  kept from repeating the cause.
 - **Became a rule:** not yet.
