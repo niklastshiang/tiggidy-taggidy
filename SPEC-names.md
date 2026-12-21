@@ -94,7 +94,7 @@ and its first duty is to leave good titles alone.
    stays (the card's rule). The two tests of `WrongNames` (a row of another stamp does not count, an answered or gone row stops counting)
    now run against the list's batched standings (`BarStandingBatchTest`); `ListNamesTest` is replaced by `ListSuggestionsTest`.
 10. **What follows a new name:** "nothing found" of the lyrics, "not recognised" and "no cover found" are forgotten for that song,
-    so the next run asks with the new name. This is the one place where the app's own write starts work, on purpose: for
+    so the next run asks with the new name; the count of failed further LRCLIB requests of that song starts over too, for a name of the owner or an accepted one (SPEC-lyrics-artist-fallback 9, "The names LRCLIB is asked with"). This is the one place where the app's own write starts work, on purpose: for
     1 to 3 and for "Use". Everything found before goes along to the new stamp. It cannot run in a circle: the cleaned name
     cleans to itself (4), and "Use" is the owner's tap. Both are tested.
     As built (pipeline-22, 2026-12-09): in the job the forgetting comes before the lookups of the same run, which

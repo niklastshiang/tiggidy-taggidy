@@ -189,26 +189,39 @@ class PipelineMemory(private val db: QueueDatabase) {
 
     /**
      * Counts one lookup of [uri], for the file as it is ([stamp]), that ended "try later" only
-     * because a further request failed (SPEC-lyrics-artist-fallback 9), and returns how many were
-     * counted before it. The count sits on the song's row; the end of the step keeps a row that
-     * holds nothing else. Only a row of this stamp is touched: with none, nothing is written and
-     * the answer is 0.
+     * because a further request failed (SPEC-lyrics-artist-fallback 9), on the day [day], and
+     * returns how many were counted before it. At most one a day: null, and nothing written, when a
+     * failure is counted for [day] already (a day that differs from the stored one counts, also an
+     * earlier one, so a clock set back cannot block the count) or when there is no row of this
+     * stamp. The count sits on the song's row; the end of the step keeps a row that holds nothing
+     * else.
      */
-    fun countFurtherFailure(uri: Uri, stamp: FileStamp): Int =
+    fun countFurtherFailure(uri: Uri, stamp: FileStamp, day: Long): Int? =
         db.writableDatabase.transaction {
             val args = stampArgs(uri, stamp)
-            val before =
-                rawQuery("SELECT later_failures FROM $TABLE WHERE $STAMPED", args).use {
-                    if (it.moveToFirst()) it.getInt(0) else return@transaction 0
+            val (before, last) =
+                rawQuery("SELECT later_failures, later_day FROM $TABLE WHERE $STAMPED", args).use {
+                    if (it.moveToFirst()) it.getInt(0) to it.getLong(1) else return@transaction null
                 }
-            execSQL("UPDATE $TABLE SET later_failures = later_failures + 1 WHERE $STAMPED", args)
+            if (last == day) return@transaction null
+            execSQL(
+                "UPDATE $TABLE SET later_failures = later_failures + 1, later_day = ? WHERE $STAMPED",
+                arrayOf(day.toString()) + args,
+            )
             before
         }
 
-    /** A lookup of [uri] was answered, for the file as it is ([stamp]): the count starts over. */
+    /**
+     * A lookup of [uri] was answered, or the song has a new name, for the file as it is ([stamp]):
+     * the count starts over, and so does its day.
+     */
     fun resetFurtherFailures(uri: Uri, stamp: FileStamp) {
         db.writableDatabase.execSQL(
-            "UPDATE $TABLE SET later_failures = 0 WHERE $STAMPED AND later_failures <> 0",
+            """
+            UPDATE $TABLE SET later_failures = 0, later_day = 0
+            WHERE $STAMPED AND (later_failures <> 0 OR later_day <> 0)
+            """
+                .trimIndent(),
             stampArgs(uri, stamp),
         )
     }
