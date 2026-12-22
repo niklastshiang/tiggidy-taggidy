@@ -46,6 +46,7 @@ Owner's wish, 2026-12-18: "Ich finde auch, dass bei der Einrichtung fehlt, welch
 - No sub-switches in the step (9).
 - Twelve rows: the cover has the two switches of SPEC-says-what-it-does, Part D; a single "Cover" row that sets both was rejected, because the step would hide the choice the owner decided to offer.
 - Where the draft and the settings' sub-lines differ, the step uses the settings' (one text, one key).
+- **Claude's choice (app-shell-125, 2026-12-22):** `SetupFacts.bar` is the set of items on the bar as `SettingsStore.barItems` reads it (the cover is in it while either switch is on); the improve flag is not a fact of `stepStatuses`, which asks only for lyrics, subgenre and mood: the flow reads the two cover switches itself when it opens (app-shell-126). The bar step also has the fix `Fix.ChooseBar` (like `ChooseMode`), the settings' list of requirements and the list's notices leave it out (`SettingsState`, `missingSteps`), and the step's title, text and state line (`setup_bar_title`, `setup_bar_text`, `setup_bar_state_off/on`) and its icon (`ic_setup_bar`) come with the step in this task, because `SetupStep.texts` must answer for every step; the twelve rows' lines come with app-shell-127. The exhaustive `when` over `SetupStep` in `shell/list/ListTexts.kt` (`noticeText`) and `shell/settings/SettingsTexts.kt` (`requirementName`) each got a branch for the new step, which is the whole change outside `shell/setup/`.
 
 ## Testing Strategy
 

@@ -168,7 +168,7 @@ class SetupRouteTest {
     @Test
     fun theMediaManagementStepOpensItsSystemPage() {
         show()
-        pass(3)
+        pass(4)
         compose.onNodeWithText("Open the setting").performClick()
         assertEquals(
             Settings.ACTION_REQUEST_MANAGE_MEDIA,
@@ -179,7 +179,7 @@ class SetupRouteTest {
     @Test
     fun theModelsStepRecordsTheConsent() {
         show()
-        pass(7)
+        pass(8)
         compose.onNodeWithText("Get the lyrics models").assertExists()
         compose.onNodeWithText("Download").performClick()
         assertEquals(1, consents)
@@ -188,9 +188,9 @@ class SetupRouteTest {
     @Test
     fun theGenreMoodStepIsTheLastAndRecordsItsOwnConsent() {
         show()
-        pass(8)
+        pass(9)
         compose.onNodeWithText("Get the genre and mood models").assertExists()
-        compose.onNodeWithText("Step 9 of 9").assertExists()
+        compose.onNodeWithText("Step 10 of 10").assertExists()
         compose.onNodeWithText("Download").performClick()
         assertEquals(listOf(ModelGroup.GENRE_MOOD), groups)
         assertFalse(consented)
@@ -199,7 +199,7 @@ class SetupRouteTest {
     @Test
     fun theModelDownloadIsFollowedEverySecondFromTheConsentToTheEnd() {
         show()
-        pass(7)
+        pass(8)
         compose.onNodeWithText("Download").performClick()
         compose.mainClock.autoAdvance = false
         compose.mainClock.advanceTimeBy(100)
@@ -247,6 +247,7 @@ class SetupRouteTest {
                         modelsReady = modelsReady,
                         modelsConsented = true,
                         modelBytes = 441_000_000L,
+                        barChosen = true,
                     )
                 },
                 store = SetupStore(prefs).also { it.finished = false },
@@ -259,7 +260,7 @@ class SetupRouteTest {
                 SetupRoute(counting, CoroutineScope(Dispatchers.Unconfined), {}, onTop = true)
             }
         }
-        repeat(6) { compose.onNodeWithText("Continue").performClick() }
+        repeat(7) { compose.onNodeWithText("Continue").performClick() }
         compose.onNodeWithText("Get the lyrics models").assertExists()
         compose.mainClock.autoAdvance = false
         compose.mainClock.advanceTimeBy(3_000)
@@ -323,7 +324,7 @@ class SetupRouteTest {
         assertEquals(emptyList<WriteMode>(), stores)
         compose.onNodeWithText("Continue").performClick()
         assertEquals(listOf(WriteMode.MANUAL), stores)
-        compose.onNodeWithText("Allow writing, part 2").assertExists()
+        compose.onNodeWithText("What should the app look after?").assertExists()
     }
 
     /** Moves on [steps] steps: Skip, and Continue on the mode step, which cannot be skipped. */

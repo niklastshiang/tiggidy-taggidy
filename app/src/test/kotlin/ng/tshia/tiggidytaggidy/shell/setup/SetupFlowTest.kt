@@ -89,10 +89,10 @@ class SetupFlowTest {
     @Test
     fun theNetworkStepIsOnlyThereOnGrapheneOsOrWhileItIsOff() {
         missing.remove(Requirement.INTERNET)
-        assertEquals(8, flow().step().statuses.size)
+        assertEquals(9, flow().step().statuses.size)
         grapheneOs = true
         val onGraphene = flow().step()
-        assertEquals(9, onGraphene.statuses.size)
+        assertEquals(10, onGraphene.statuses.size)
         assertTrue(onGraphene.grapheneOs)
     }
 

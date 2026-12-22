@@ -82,7 +82,7 @@ class SetupModeStepScreenTest {
     fun theStepAsksTheQuestionAndShowsItsPlaceAmongTheSteps() {
         show()
         compose.onNodeWithText("Shall I just do it, or ask first?").assertExists()
-        compose.onNodeWithText("Step 3 of 9").assertExists()
+        compose.onNodeWithText("Step 3 of 10").assertExists()
     }
 
     @Test

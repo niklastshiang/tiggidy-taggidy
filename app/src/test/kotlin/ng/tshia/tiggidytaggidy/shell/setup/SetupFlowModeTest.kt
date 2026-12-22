@@ -75,10 +75,10 @@ class SetupFlowModeTest {
     }
 
     @Test
-    fun theModeStepIsThirdAfterTheMediaLocationAndBeforeTheMediaManagement() {
+    fun theModeStepIsThirdAfterTheMediaLocationAndBeforeTheBarStep() {
         val flow = flow()
         assertEquals(
-            listOf(SetupStep.ACCESS_MEDIA_LOCATION, SetupStep.WRITE_MODE, SetupStep.MANAGE_MEDIA),
+            listOf(SetupStep.ACCESS_MEDIA_LOCATION, SetupStep.WRITE_MODE, SetupStep.BAR),
             flow.step().statuses.map { it.step }.subList(1, 4),
         )
         flow.advanceTo(SetupStep.WRITE_MODE)
@@ -102,13 +102,13 @@ class SetupFlowModeTest {
     }
 
     @Test
-    fun continueStoresTheChoiceOnceAndMovesOnToTheMediaManagement() {
+    fun continueStoresTheChoiceOnceAndMovesOnToTheBarStep() {
         val flow = flow()
         flow.advanceTo(SetupStep.WRITE_MODE)
         flow.selectMode(WriteMode.MANUAL)
         assertNull(runBlocking { flow.confirmMode() })
         assertEquals(listOf(WriteMode.MANUAL), storeCalls)
-        assertEquals(SetupStep.MANAGE_MEDIA, flow.step().current.step)
+        assertEquals(SetupStep.BAR, flow.step().current.step)
         assertTrue(flow.step().statuses.first { it.step == SetupStep.WRITE_MODE }.met)
     }
 
@@ -118,7 +118,7 @@ class SetupFlowModeTest {
         flow.advanceTo(SetupStep.WRITE_MODE)
         assertNull(runBlocking { flow.confirmMode() })
         assertEquals(listOf(WriteMode.AUTOMATIC), storeCalls)
-        assertEquals(SetupStep.MANAGE_MEDIA, flow.step().current.step)
+        assertEquals(SetupStep.BAR, flow.step().current.step)
     }
 
     @Test
@@ -232,7 +232,7 @@ class SetupFlowModeTest {
         assertNull(runBlocking { flow.confirmMode() })
         assertFalse(flow.modeNotSaved.value)
         assertEquals(WriteMode.MANUAL, stored)
-        assertEquals(SetupStep.MANAGE_MEDIA, flow.step().current.step)
+        assertEquals(SetupStep.BAR, flow.step().current.step)
     }
 
     @Test
@@ -287,6 +287,6 @@ class SetupFlowModeTest {
             assertNull(first.await())
         }
         assertEquals(1, calls.get())
-        assertEquals(SetupStep.MANAGE_MEDIA, flow.step().current.step)
+        assertEquals(SetupStep.BAR, flow.step().current.step)
     }
 }

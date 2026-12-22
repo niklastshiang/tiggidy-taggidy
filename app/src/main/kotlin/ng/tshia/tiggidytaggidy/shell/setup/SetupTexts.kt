@@ -59,6 +59,17 @@ internal val SetupStep.texts: StepTexts
                     null,
                     R.drawable.ic_setup_mode,
                 )
+            SetupStep.BAR ->
+                StepTexts(
+                    R.string.setup_bar_title,
+                    R.string.setup_bar_text,
+                    R.string.setup_continue,
+                    R.string.setup_bar_state_off,
+                    R.string.setup_bar_state_on,
+                    null,
+                    null,
+                    R.drawable.ic_setup_bar,
+                )
             SetupStep.MANAGE_MEDIA ->
                 StepTexts(
                     R.string.setup_manage_title,

@@ -232,7 +232,8 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
             input.steps.filter {
                 it.step != SetupStep.MODELS &&
                     it.step != SetupStep.GENRE_MOOD_MODELS &&
-                    it.step != SetupStep.WRITE_MODE
+                    it.step != SetupStep.WRITE_MODE &&
+                    it.step != SetupStep.BAR
             },
         undoSteps = input.undoSteps,
         undoBytes = input.undoBytes,

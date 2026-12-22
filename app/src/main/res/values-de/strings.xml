@@ -923,6 +923,10 @@
         <item quantity="other">Die %1$d Songs, die schon auf dem Handy sind, werden auch bearbeitet.</item>
     </plurals>
     <string name="setup_existing_note_off">Nur neue Songs werden bearbeitet. Das kannst du später in den Einstellungen ändern.</string>
+    <string name="setup_bar_title">Worum soll sich die App kümmern?</string>
+    <string name="setup_bar_text">Wähle, was ein Song haben muss, um die Messlatte zu erfüllen. Was du ausschaltest, wird weder geprüft noch bearbeitet.</string>
+    <string name="setup_bar_state_off">Noch nicht gewählt</string>
+    <string name="setup_bar_state_on">Gewählt</string>
     <string name="settings_mode_text">Soll die App einfach machen oder vorher fragen? Deine Musikdateien ändert sie nur so, wie du es hier einstellst.</string>
     <string name="settings_mode_auto_sub">Füllt Lücken und verbessert Titel, Interpreten, Genres und Cover ohne Frage; andere Änderungen werden nur vorgeschlagen</string>
     <string name="settings_mode_manual_sub">Alles vorbereiten, nichts schreiben, bis du zustimmst</string>

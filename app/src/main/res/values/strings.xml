@@ -932,6 +932,10 @@
         <item quantity="other">The %1$d songs already on the phone are worked on too.</item>
     </plurals>
     <string name="setup_existing_note_off">Only new songs are worked on. You can change this later in the settings.</string>
+    <string name="setup_bar_title">What should the app look after?</string>
+    <string name="setup_bar_text">Choose what a song needs to meet the bar. What you switch off is neither checked nor worked on.</string>
+    <string name="setup_bar_state_off">Not chosen yet</string>
+    <string name="setup_bar_state_on">Chosen</string>
     <string name="settings_mode_text">Shall the app just do it, or ask first? It changes your music files only as you choose here.</string>
     <string name="settings_mode_auto_sub">Fills gaps and improves titles, artists, genres and covers without a question; other changes are only suggested</string>
     <string name="settings_mode_manual_sub">Prepares everything and writes nothing until you agree</string>
