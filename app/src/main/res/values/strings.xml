@@ -578,7 +578,7 @@
     <string name="song_swipe_end">Another picture</string>
     <string name="song_swipe_stays">The cover in the file stays</string>
     <string name="song_swipe_pick">Picture from file</string>
-    <string name="song_swipe_cov">Search for covers on COV (opens the browser)</string>
+    <string name="song_swipe_cov">Covers on COV (browser)</string>
     <string name="song_swipe_cov_back">Saved a picture on COV? Use it with “Picture from file”.</string>
     <string name="song_swipe_loading">Looking for covers</string>
     <string name="song_swipe_unreachable">The archive cannot be reached, its covers are missing</string>

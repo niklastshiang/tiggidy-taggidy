@@ -570,7 +570,7 @@
     <string name="song_swipe_end">Anderes Bild</string>
     <string name="song_swipe_stays">Das Cover in der Datei bleibt</string>
     <string name="song_swipe_pick">Bild aus Datei</string>
-    <string name="song_swipe_cov">Auf COV nach Covern suchen (öffnet den Browser)</string>
+    <string name="song_swipe_cov">Cover auf COV (Browser)</string>
     <string name="song_swipe_cov_back">Auf COV ein Bild gespeichert? Verwende es mit „Bild aus Datei“.</string>
     <string name="song_swipe_loading">Suche nach Covern</string>
     <string name="song_swipe_unreachable">Das Archiv ist nicht erreichbar, Cover daraus fehlen</string>

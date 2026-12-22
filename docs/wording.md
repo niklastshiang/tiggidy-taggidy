@@ -35,7 +35,7 @@ Read from: `app/src/main/res/values/strings.xml` and `values-de/strings.xml` (70
 | 23 | Download | Download (consistent) | "Laden/Geladen/Lädt" for the download in 11 keys, and "lädt" for charging | download | herunterladen / heruntergeladen | [mine] "Laden" means charging and downloading in the same screen (setup_battery_title, setup_models_action). 12 German keys change. [unsure: "Herunterladen" / keep "Laden"; pick Herunterladen] |
 | 24 | Lyrics models | lyrics models (consistent) | "Modelle für die Songtexte" (3 keys), "Songtext-Modelle" (4 keys) | lyrics models | Songtext-Modelle | [mine] One compound, as the settings use. "Modelle für Genre und Stimmung" stays. |
 | 25 | Look for new songs (interval) | "Check for new songs every" (settings_interval_title) | "Nach neuen Songs suchen alle" | Also look for new songs every | Außerdem nach neuen Songs suchen alle | [mine, B7] README line 308: the job also wakes when the media index changes; the interval is the fallback, so "Also" tells that. Not read in the job code. |
-| 26 | COV | "Search on COV", "Saved a picture on COV?" | "Auf COV suchen" | Search for covers on COV (opens the browser) | Auf COV nach Covern suchen (öffnet den Browser) | [mine, C7] COV is covers.musichoarders.xyz (README line 198, SPEC-cover). Width of the button is not checked; shorter [unsure]: "Covers on COV (browser)". |
+| 26 | COV | "Search on COV", "Saved a picture on COV?" | "Auf COV suchen" | Covers on COV (browser) | Cover auf COV (Browser) | [mine, C7] COV is covers.musichoarders.xyz (README line 198, SPEC-cover). **Changed in the build (2026-12-23):** the long text ("Search for covers on COV (opens the browser)") was cut at font scale 2.0, so the shorter alternative of this row is used; the German text is Claude's choice for the owner to see. At font scale 1.0 both fit on one line; at 2.0 both wrap over two lines, none is cut. |
 | 27 | Minutes per song | 12 / 10 minutes | 12 / 10 minutes | about 10 minutes | etwa 10 Minuten | see the numbers section |
 
 ## Voice and form in German
@@ -456,9 +456,9 @@ All three are the same thing (aligning one song on the phone), measured or proje
 
 ### `song_swipe_cov`
 - EN now: Search on COV
-- EN new: Search for covers on COV (opens the browser)
+- EN new: Covers on COV (browser)
 - DE now: Auf COV suchen
-- DE new: Auf COV nach Covern suchen (öffnet den Browser)
+- DE new: Cover auf COV (Browser) (Claude's choice, 2026-12-23; the long text was cut at font scale 2.0)
 
 ### `song_swipe_cov_back`
 - EN now: Saved a picture on COV? Take it with “Picture from file”.

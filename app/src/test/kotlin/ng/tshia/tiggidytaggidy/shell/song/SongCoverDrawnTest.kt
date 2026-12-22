@@ -42,10 +42,6 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w412dp-h3200dp-xhdpi")
 class SongCoverDrawnTest {
-    private companion object {
-        const val WRAPPED_LINES = 3
-    }
-
     @get:Rule val compose = createComposeRule()
 
     private val red =
@@ -69,13 +65,8 @@ class SongCoverDrawnTest {
         compose.waitForIdle()
     }
 
-    /**
-     * Each text is whole: nothing ellipsised or cut. [wraps] names the label of the COV tile
-     * ("Search for covers on COV (opens the browser)", docs/wording.md concept 26), which is longer
-     * than a line since the word-list pass and may wrap over at most [WRAPPED_LINES] lines in its
-     * tile; every other text stays on one line.
-     */
-    private fun assertWhole(vararg texts: String, wraps: String? = null) {
+    /** Each text is whole on one line: nothing wrapped, ellipsised or cut. */
+    private fun assertWhole(vararg texts: String) {
         showEnd()
         for (text in texts) {
             val node = compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
@@ -83,15 +74,6 @@ class SongCoverDrawnTest {
             val _ = node.config[SemanticsActions.GetTextLayoutResult].action!!(results)
             val layout = results.single()
             val paragraph = layout.multiParagraph
-            if (text == wraps) {
-                assertTrue("$text lines", paragraph.lineCount in 1..WRAPPED_LINES)
-                assertTrue(
-                    "$text is cut",
-                    (0 until layout.lineCount).none { layout.isLineEllipsized(it) },
-                )
-                assertEquals(text.length, layout.layoutInput.text.length)
-                continue
-            }
             assertEquals("$text lines", 1, paragraph.lineCount)
             assertTrue(
                 "$text needs ${paragraph.maxIntrinsicWidth} px of ${paragraph.width}",
@@ -117,10 +99,55 @@ class SongCoverDrawnTest {
     fun englishTextsAreWhole() =
         assertWhole(
             "Picture from file",
-            "Search for covers on COV (opens the browser)",
+            "Covers on COV (browser)",
             "The cover in the file stays",
-            wraps = "Search for covers on COV (opens the browser)",
         )
+
+    /**
+     * At twice the font size the tile labels may wrap but are never cut: no line ellipsised, no
+     * more than two lines, the text inside its tile and the tile inside the screen.
+     */
+    private fun assertNotCutAtTwiceTheFontSize(vararg texts: String) {
+        showEnd(topInset = 40.dp, fontScale = 2f)
+        val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        for (text in texts) {
+            val node = compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
+            val results = mutableListOf<TextLayoutResult>()
+            val _ = node.config[SemanticsActions.GetTextLayoutResult].action!!(results)
+            val layout = results.single()
+            assertTrue(
+                "$text is ellipsised",
+                (0 until layout.lineCount).none { layout.isLineEllipsized(it) },
+            )
+            assertTrue("$text needs more than two lines", layout.lineCount <= 2)
+            assertEquals(text.length, layout.layoutInput.text.length)
+            val box = node.boundsInRoot
+            val tile = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot
+            assertTrue(
+                "$text sticks out of its tile: $box in $tile",
+                box.top >= tile.top - 1 &&
+                    box.bottom <= tile.bottom + 1 &&
+                    box.left >= tile.left - 1 &&
+                    box.right <= tile.right + 1,
+            )
+            assertTrue(
+                "$text lies outside the screen: $box in $root",
+                box.top >= root.top &&
+                    box.bottom <= root.bottom &&
+                    box.left >= root.left &&
+                    box.right <= root.right,
+            )
+        }
+    }
+
+    @Test
+    fun theEnglishTileLabelsAreNotCutAtTwiceTheFontSize() =
+        assertNotCutAtTwiceTheFontSize("Picture from file", "Covers on COV (browser)")
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
+    fun theGermanTileLabelsAreNotCutAtTwiceTheFontSize() =
+        assertNotCutAtTwiceTheFontSize("Bild aus Datei", "Cover auf COV (Browser)")
 
     @Test fun theEnglishEndAtTwiceTheFontSizeIsDrawn() = picture("en")
 
@@ -133,9 +160,8 @@ class SongCoverDrawnTest {
     fun germanTextsAreWhole() =
         assertWhole(
             "Bild aus Datei",
-            "Auf COV nach Covern suchen (öffnet den Browser)",
+            "Cover auf COV (Browser)",
             "Das Cover in der Datei bleibt",
-            wraps = "Auf COV nach Covern suchen (öffnet den Browser)",
         )
 
     @Test
@@ -157,7 +183,7 @@ class SongCoverDrawnTest {
         fun bounds(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot
         val cover = compose.onNodeWithTag("cover").fetchSemanticsNode().boundsInRoot
         val pick = bounds("Picture from file")
-        val cov = bounds("Search for covers on COV (opens the browser)")
+        val cov = bounds("Covers on COV (browser)")
         val dp = cover.width / 412
         val drawn = compose.onNodeWithTag("cover").captureToImage().toPixelMap()
         assertEquals(pick.top - 40 * dp, cover.bottom - cov.bottom, 2f)

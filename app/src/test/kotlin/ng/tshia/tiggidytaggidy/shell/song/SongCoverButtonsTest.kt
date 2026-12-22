@@ -44,8 +44,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
- * "Picture from file" and "Search for covers on COV (opens the browser)" with the real pager and
- * the real controller (SPEC-cover 12): who moves the pager, and who brings COV's line up.
+ * "Picture from file" and "Covers on COV (browser)" with the real pager and the real controller
+ * (SPEC-cover 12): who moves the pager, and who brings COV's line up.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w412dp-h3200dp-xhdpi")
@@ -192,7 +192,7 @@ class SongCoverButtonsTest {
     fun covOpensInTheBrowserAndItsLineStaysUntilAPictureIsPicked() {
         show()
         compose.onNodeWithText(GO_ON).assertDoesNotExist()
-        tap("Search for covers on COV (opens the browser)")
+        tap("Covers on COV (browser)")
         val started = shadowOf(compose.activity).nextStartedActivity
         assertEquals(Intent.ACTION_VIEW, started.action)
         assertEquals("covers.musichoarders.xyz", started.data?.host)
@@ -208,7 +208,7 @@ class SongCoverButtonsTest {
     fun leavingFromTheEndWritesNothingThoughTheWayWentOverOtherCovers() {
         val _ = candidates.complete(Unit)
         show()
-        tap("Search for covers on COV (opens the browser)")
+        tap("Covers on COV (browser)")
         compose.runOnIdle { controller.leave() }
         assertEquals(emptyList<Candidate>(), kept)
     }
@@ -244,7 +244,7 @@ class SongCoverButtonsTest {
     fun aPhoneWithoutABrowserStaysWhereItIsWithoutTheLine() {
         shadowOf(RuntimeEnvironment.getApplication()).checkActivities(true)
         show()
-        tap("Search for covers on COV (opens the browser)")
+        tap("Covers on COV (browser)")
         assertNull(shadowOf(compose.activity).nextStartedActivity)
         compose.onNodeWithText(GO_ON).assertDoesNotExist()
     }
