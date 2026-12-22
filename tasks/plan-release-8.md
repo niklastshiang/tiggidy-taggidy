@@ -230,11 +230,11 @@ nothing. Sizes are those of the specs.
 ### Phase 5: setup (the count, the mode step, the bar step)
 
 - [x] library-44 (S): `MediaSource.countInScope`; `SPEC-says-what-it-does.md` 3
-- [ ] app-shell-124 (M): the mode step's existing-songs switch and the sentence (from 100 songs "many nights"); `SPEC-says-what-it-does.md` 1, 2, 4 to 6, 8
-- [ ] app-shell-125 (S): `SetupStep.BAR` after the mode step, state, `bar_chosen`, the model steps follow the bar; `SPEC-setup-bar.md` 1 to 9
-- [ ] app-shell-126 (S): `selectBar` and `confirmBar`, the hand-over, the update path; `SPEC-setup-bar.md`
-- [ ] app-shell-127 (M): the bar step's screen with twelve rows, the strings, the icon; `SPEC-setup-bar.md`
-- [ ] app-shell-128 (S): pictures and native layout of both steps, both languages, font scale 1.0 and 2.0; `SPEC-setup-bar.md`, `SPEC-says-what-it-does.md`
+- [x] app-shell-124 (M): the mode step's existing-songs switch and the sentence (from 100 songs "many nights"); `SPEC-says-what-it-does.md` 1, 2, 4 to 6, 8
+- [x] app-shell-125 (S): `SetupStep.BAR` after the mode step, state, `bar_chosen`, the model steps follow the bar; `SPEC-setup-bar.md` 1 to 9
+- [x] app-shell-126 (S): `selectBar` and `confirmBar`, the hand-over, the update path; `SPEC-setup-bar.md`
+- [x] app-shell-127 (M): the bar step's screen with twelve rows, the strings, the icon; `SPEC-setup-bar.md`
+- [x] app-shell-128 (S): pictures and native layout of both steps, both languages, font scale 1.0 and 2.0; `SPEC-setup-bar.md`, `SPEC-says-what-it-does.md`
 
 ### Phase 6: changes shown (the undo card, the run's songs, the model download failures)
 
