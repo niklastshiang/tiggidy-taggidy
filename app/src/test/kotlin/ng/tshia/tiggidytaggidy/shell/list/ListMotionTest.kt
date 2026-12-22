@@ -196,7 +196,7 @@ class ListMotionTest {
         show(state(), onFilter = { set -> set(shorter().copy(onlyMissing = true)) })
         val before = top("Older")
         compose.mainClock.autoAdvance = false
-        compose.onNodeWithContentDescription("Only songs that miss something").performClick()
+        compose.onNodeWithContentDescription("Only songs with gaps").performClick()
         frames(4)
         val moving = top("Older")
         compose.mainClock.advanceTimeBy(3_000)

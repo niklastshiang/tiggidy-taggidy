@@ -245,7 +245,7 @@ class SettingsGenreMoodTest {
                     "Music Technology Group, Barcelona.",
             )
             .assertExists()
-        compose.onNodeWithText("Laden").performClick()
+        compose.onNodeWithText("Herunterladen").performClick()
         compose.onNodeWithText("Modelle für Genre und Stimmung laden?").assertExists()
         compose
             .onNodeWithText(

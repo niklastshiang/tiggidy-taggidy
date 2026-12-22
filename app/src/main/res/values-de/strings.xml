@@ -190,21 +190,21 @@
     <string name="letter_bar">Buchstabe</string>
     <string name="letter_other">Ziffern, Zeichen und andere Schriften</string>
     <string name="list_fix">Beheben</string>
-    <string name="list_download">Laden</string>
+    <string name="list_download">Herunterladen</string>
     <string name="list_cancel">Abbrechen</string>
     <string name="list_empty_waiting">Songs werden gelesen, sobald %1$s erlaubt ist.</string>
     <string name="list_empty_names_and">%1$s und %2$s</string>
     <string name="list_empty_none">Noch keine Songs in Music oder Download.</string>
-    <string name="list_progress_title">Songtexte synchronisieren · %1$d von %2$d</string>
+    <string name="list_progress_title">Songtexte takten · %1$d von %2$d</string>
     <string name="list_progress_description">Fortschritt: %1$d%%</string>
-    <string name="list_progress_label">Songtexte synchronisieren</string>
+    <string name="list_progress_label">Songtexte takten</string>
     <string name="list_progress_count">%1$d/%2$d</string>
     <string name="list_hearing_title">Das Genre wird herausgehört · %1$d von %2$d</string>
     <string name="list_hearing_label">Das Genre wird herausgehört</string>
 
     <!-- The search in the list -->
     <string name="search_button">Suchen</string>
-    <string name="search_hint">Titel, Künstler oder Album</string>
+    <string name="search_hint">Titel, Interpret oder Album</string>
     <string name="search_close">Suche schließen</string>
     <string name="search_none">Kein Song passt zu „%1$s“</string>
     <string name="search_none_filter">„%1$s“ ist an, deshalb werden Songs, die die Messlatte erfüllen, nicht durchsucht.</string>
@@ -221,15 +221,15 @@
     <string name="notice_network_title">Netzwerk ist aus</string>
     <string name="notice_network_text">Songtexte, Tags und Cover lassen sich nicht suchen.</string>
     <string name="notice_battery_title">Akkueinstellung nötig</string>
-    <string name="notice_battery_text">Songtexte werden nur mit der Akkueinstellung „Uneingeschränkt“ synchronisiert.</string>
+    <string name="notice_battery_text">Songtexte werden nur mit der Akkueinstellung „Uneingeschränkt“ getaktet.</string>
     <plurals name="notice_battery_waiting">
-        <item quantity="one">%1$d Song wartet auf die Synchronisierung seines Songtexts.</item>
-        <item quantity="other">%1$d Songs warten auf die Synchronisierung ihrer Songtexte.</item>
+        <item quantity="one">%1$d Song wartet auf die Taktung seines Songtexts.</item>
+        <item quantity="other">%1$d Songs warten auf die Taktung ihrer Songtexte.</item>
     </plurals>
-    <string name="notice_models_title">Songtext-Modelle nicht geladen</string>
+    <string name="notice_models_title">Songtext-Modelle nicht heruntergeladen</string>
     <string name="notice_models_text">%1$s, nur in einem Netz ohne Datenlimit (meist WLAN).</string>
     <string name="list_genre_mood_title">Genre und Stimmung</string>
-    <string name="list_genre_mood_text">Um Genre und Stimmung auf dem Telefon zu hören, lädt die App einmal drei Modelle: %1$s, nur ohne Datenlimit.</string>
+    <string name="list_genre_mood_text">Um Genre und Stimmung auf dem Handy zu hören, lädt die App einmal drei Modelle herunter: %1$s, nur ohne Datenlimit.</string>
     <string name="list_not_now">Nicht jetzt</string>
     <plurals name="list_grants_left_title">
         <item quantity="one">%1$d Song konnte nicht zum Schreiben freigegeben werden</item>
@@ -285,12 +285,12 @@
         <item quantity="one">· %1$d weiterer fehlt</item>
         <item quantity="other">· %1$d weitere fehlen</item>
     </plurals>
-    <string name="row_lyrics_waiting">Songtext: wartet auf Synchronisierung</string>
+    <string name="row_lyrics_waiting">Songtext: wartet auf Taktung</string>
     <string name="row_lyrics_nothing">Songtext: nichts gefunden</string>
     <string name="row_lyrics_nothing_again">Songtext: nichts gefunden · neue Suche am %1$s</string>
     <string name="row_lyrics_failed">Songtext: fehlgeschlagen</string>
     <string name="row_lyrics_queued">Songtext: eingereiht</string>
-    <string name="row_lyrics_taken_back">Songtext: zurückgenommen</string>
+    <string name="row_lyrics_taken_back">Songtext: rückgängig gemacht</string>
     <string name="last_run_button">Letzten Lauf rückgängig machen</string>
     <string name="last_run_title">Letzten Lauf rückgängig machen?</string>
     <plurals name="last_run_text">
@@ -841,10 +841,10 @@
     <string name="licences_title">Lizenzen</string>
     <string name="licences_app">Diese App</string>
     <string name="licences_app_sub">GPL-3.0-or-later · © 2026 Niklas Tshiang Tshiananga</string>
-    <string name="licences_models_hint">Nicht Teil der App; sie werden geladen, wenn du zustimmst.</string>
+    <string name="licences_models_hint">Nicht Teil der App; sie werden heruntergeladen, wenn du zustimmst.</string>
     <string name="licences_model_mms">CC BY-NC 4.0, nicht kommerziell</string>
     <string name="licences_model_htdemucs">Code MIT, Gewichte ungeklärt, möglicherweise nicht kommerziell</string>
-    <string name="licences_gm_hint">Nicht Teil der App; sie werden geladen, wenn du zustimmst, unverändert von github.com/niklastshiang/models, und gegen ihre SHA-256 geprüft.</string>
+    <string name="licences_gm_hint">Nicht Teil der App; sie werden heruntergeladen, wenn du zustimmst, unverändert von github.com/niklastshiang/models, und gegen ihre SHA-256 geprüft.</string>
     <string name="licences_model_effnet">CC BY-NC-ND 4.0, nicht kommerziell · Music Technology Group, Universitat Pompeu Fabra · Alonso-Jiménez, Serra, Bogdanov: „Music Representation Learning Based on Editorial Metadata from Discogs“, ISMIR 2022</string>
     <string name="licences_model_mood">CC BY-NC-ND 4.0, nicht kommerziell · Music Technology Group, Universitat Pompeu Fabra · der MTG-Jamendo-Kopf für Stimmung und Thema auf EffNet</string>
     <string name="licences_model_maest">CC BY-NC-SA 4.0, nicht kommerziell · Music Technology Group, Universitat Pompeu Fabra · quantisiert und nach ONNX umgewandelt von Xenova, nicht von den Autoren · Alonso-Jiménez, Serra, Bogdanov: „Efficient Supervised Training of Audio Transformers for Music Representation Learning“, ISMIR 2023</string>

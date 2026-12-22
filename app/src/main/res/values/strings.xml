@@ -182,7 +182,7 @@
 
     <!-- The list -->
     <string name="list_title">Your songs</string>
-    <string name="list_filter">Only songs that miss something</string>
+    <string name="list_filter">Only songs with gaps</string>
     <string name="list_filter_short">Only gaps</string>
     <string name="list_order">Order</string>
     <string name="list_order_time">By time</string>
@@ -196,9 +196,9 @@
     <string name="list_empty_waiting">Songs are read as soon as %1$s is allowed.</string>
     <string name="list_empty_names_and">%1$s and %2$s</string>
     <string name="list_empty_none">No songs in Music or Download yet.</string>
-    <string name="list_progress_title">Aligning lyrics · %1$d of %2$d</string>
+    <string name="list_progress_title">Timing lyrics · %1$d of %2$d</string>
     <string name="list_progress_description">Progress: %1$d%%</string>
-    <string name="list_progress_label">Aligning lyrics</string>
+    <string name="list_progress_label">Timing lyrics</string>
     <string name="list_progress_count">%1$d/%2$d</string>
     <string name="list_hearing_title">Listening for the genre · %1$d of %2$d</string>
     <string name="list_hearing_label">Listening for the genre</string>
@@ -222,10 +222,10 @@
     <string name="notice_network_title">Network is off</string>
     <string name="notice_network_text">Lyrics, tags and covers cannot be looked up.</string>
     <string name="notice_battery_title">Battery setting needed</string>
-    <string name="notice_battery_text">Lyrics are aligned only with the battery setting “Unrestricted”.</string>
+    <string name="notice_battery_text">Lyrics are timed only with the battery setting “Unrestricted”.</string>
     <plurals name="notice_battery_waiting">
-        <item quantity="one">%1$d song waits for its lyrics to be aligned.</item>
-        <item quantity="other">%1$d songs wait for their lyrics to be aligned.</item>
+        <item quantity="one">%1$d song waits for its lyrics to be timed.</item>
+        <item quantity="other">%1$d songs wait for their lyrics to be timed.</item>
     </plurals>
     <string name="notice_models_title">Lyrics models not downloaded</string>
     <string name="notice_models_text">%1$s, only on a network without a data limit (usually Wi-Fi).</string>
@@ -286,12 +286,12 @@
         <item quantity="one">· %1$d more missing</item>
         <item quantity="other">· %1$d more missing</item>
     </plurals>
-    <string name="row_lyrics_waiting">Lyrics: waiting for alignment</string>
+    <string name="row_lyrics_waiting">Lyrics: waiting for timing</string>
     <string name="row_lyrics_nothing">Lyrics: nothing found</string>
-    <string name="row_lyrics_nothing_again">Lyrics: nothing found · asked again on %1$s</string>
+    <string name="row_lyrics_nothing_again">Lyrics: nothing found · looked up again on %1$s</string>
     <string name="row_lyrics_failed">Lyrics: failed</string>
     <string name="row_lyrics_queued">Lyrics: queued</string>
-    <string name="row_lyrics_taken_back">Lyrics: taken back</string>
+    <string name="row_lyrics_taken_back">Lyrics: undone</string>
     <string name="last_run_button">Undo the last run</string>
     <string name="last_run_title">Undo the last run?</string>
     <plurals name="last_run_text">

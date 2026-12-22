@@ -124,14 +124,14 @@ class ListScreenTest {
         show(mainState().copy(progress = null))
         compose.onNodeWithText("Your songs").assertExists()
         compose.onNodeWithContentDescription("Settings").assertExists()
-        compose.onNodeWithContentDescription("Only songs that miss something").assertExists()
+        compose.onNodeWithContentDescription("Only songs with gaps").assertExists()
         compose.onNodeWithText("This week").assertExists()
         compose.onNodeWithText("3 songs").assertExists()
         compose.onNodeWithText("Last week").assertExists()
         compose.onNodeWithText("2 songs").assertExists()
         compose.onNodeWithText("Teardrop").assertExists()
         compose.onNodeWithText("Massive Attack").assertExists()
-        compose.onNodeWithText("Lyrics: waiting for alignment").assertExists()
+        compose.onNodeWithText("Lyrics: waiting for timing").assertExists()
         compose.onNodeWithText("Missing: mood, BPM").assertExists()
         compose.onNodeWithText("Missing: cover, subgenre, mood, BPM").assertExists()
         compose.onNodeWithText("Meets the bar").assertExists()
@@ -154,7 +154,7 @@ class ListScreenTest {
     @Test
     fun aLyricsLineThatGivesUpIsFollowedByTheDayItIsAskedAgain() {
         show(mainState().copy(progress = null))
-        compose.onNodeWithText("Lyrics: nothing found · asked again on Dec 9").assertExists()
+        compose.onNodeWithText("Lyrics: nothing found · looked up again on Dec 9").assertExists()
     }
 
     @Test
@@ -206,7 +206,7 @@ class ListScreenTest {
         compose.onNodeWithText("Starboy").assertExists()
         compose.onNodeWithText("10 songs · 4 meet the bar").assertExists()
         compose.onNodeWithContentDescription("Hide existing songs").assertExists()
-        compose.onNodeWithContentDescription("Only songs that miss something").assertIsSelected()
+        compose.onNodeWithContentDescription("Only songs with gaps").assertIsSelected()
     }
 
     @Test
@@ -242,9 +242,9 @@ class ListScreenTest {
     fun theProgressCardShowsTheSongTheCountAndCancel() {
         show(aligningAngel())
         // The count is the card's largest text; a screen reader hears the sentence it stands for.
-        compose.onNodeWithContentDescription("Aligning lyrics · 1 of 3").assertExists()
+        compose.onNodeWithContentDescription("Timing lyrics · 1 of 3").assertExists()
         compose.onNodeWithText("1/3", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("Aligning lyrics").assertExists()
+        compose.onNodeWithText("Timing lyrics").assertExists()
         compose.onNodeWithText("Angel").assertExists()
         compose.onNodeWithContentDescription("Progress: 33%").assertExists()
         compose.onNodeWithText("Cancel").assertHeightIsAtLeast(48.dp).performClick()
@@ -277,17 +277,15 @@ class ListScreenTest {
     @Test
     fun theFilterIsATargetOf48dp() {
         show(mainState())
-        compose
-            .onNodeWithContentDescription("Only songs that miss something")
-            .assertHeightIsAtLeast(48.dp)
+        compose.onNodeWithContentDescription("Only songs with gaps").assertHeightIsAtLeast(48.dp)
     }
 
     @Test
     @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
     fun theProgressCardIsInGermanToo() {
         show(mainState())
-        compose.onNodeWithContentDescription("Songtexte synchronisieren · 1 von 3").assertExists()
-        compose.onNodeWithText("Songtexte synchronisieren").assertExists()
+        compose.onNodeWithContentDescription("Songtexte takten · 1 von 3").assertExists()
+        compose.onNodeWithText("Songtexte takten").assertExists()
     }
 
     private fun emptyState(reason: EmptyReason?) =
@@ -544,7 +542,7 @@ class ListScreenTest {
             )) {
             compose.onNodeWithText(title).assertExists()
         }
-        compose.onNodeWithText("3 songs wait for their lyrics to be aligned.").assertExists()
+        compose.onNodeWithText("3 songs wait for their lyrics to be timed.").assertExists()
         val size = Formatter.formatShortFileSize(RuntimeEnvironment.getApplication(), 441_000_000L)
         compose
             .onNodeWithText("$size, only on a network without a data limit (usually Wi-Fi).")
@@ -566,7 +564,7 @@ class ListScreenTest {
     fun theBatteryNoticeWithNobodyWaitingSaysWhatTheSettingIs() {
         show(mainState().copy(notices = listOf(notice(SetupStep.BATTERY)), progress = null))
         compose
-            .onNodeWithText("Lyrics are aligned only with the battery setting “Unrestricted”.")
+            .onNodeWithText("Lyrics are timed only with the battery setting “Unrestricted”.")
             .assertExists()
         compose.onNodeWithText("Fix").performClick()
         assertEquals(listOf(SetupStep.BATTERY), fixed.map { it.step })
@@ -584,7 +582,7 @@ class ListScreenTest {
     fun theButtonsReportTheirTaps() {
         show(mainState().copy(progress = null))
         compose.onNodeWithContentDescription("Settings").performClick()
-        compose.onNodeWithContentDescription("Only songs that miss something").performClick()
+        compose.onNodeWithContentDescription("Only songs with gaps").performClick()
         compose.onNodeWithText("Around the World").clickTopLeft()
         assertEquals(1, settings)
         assertEquals(1, filter)
@@ -979,20 +977,18 @@ class ListScreenTest {
         compose.onNodeWithText("Diese Woche").assertExists()
         compose.onNodeWithText("Letzte Woche").assertExists()
         compose.onNodeWithText("3 Songs").assertExists()
-        compose.onNodeWithContentDescription("Songtexte synchronisieren · 1 von 3").assertExists()
+        compose.onNodeWithContentDescription("Songtexte takten · 1 von 3").assertExists()
         compose.onNodeWithText("Abbrechen").assertExists()
         compose.onNodeWithText("Fehlt: Stimmung, BPM").assertExists()
         compose.onNodeWithText("Erfüllt die Messlatte").assertExists()
-        compose.onNodeWithText("Songtext: wartet auf Synchronisierung").assertExists()
+        compose.onNodeWithText("Songtext: wartet auf Taktung").assertExists()
         compose.onNodeWithText("Songtext: nichts gefunden · neue Suche am 9. Dez.").assertExists()
         compose.onNodeWithText("Unbekannter Interpret").assertExists()
         compose
             .onNodeWithText("724 Songs · 310 erfüllen die Messlatte · häufigste Lücke: Stimmung")
             .assertExists()
         compose.onNodeWithText("Akkueinstellung nötig").assertExists()
-        compose
-            .onNodeWithText("1 Song wartet auf die Synchronisierung seines Songtexts.")
-            .assertExists()
+        compose.onNodeWithText("1 Song wartet auf die Taktung seines Songtexts.").assertExists()
         compose.onNodeWithText("Beheben").assertExists()
         compose
             .onNodeWithContentDescription("8 von 11 Punkten der Messlatte erfüllt")

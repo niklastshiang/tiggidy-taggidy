@@ -192,7 +192,7 @@ class ListRouteTest {
         show()
         compose.onNodeWithText("Title 1").clickTopLeft()
         compose.onNodeWithContentDescription("Settings").performClick()
-        compose.onNodeWithContentDescription("Only songs that miss something").performClick()
+        compose.onNodeWithContentDescription("Only songs with gaps").performClick()
         assertEquals(listOf(TestRows.uri(1)), opened)
         assertEquals(1, settings)
         assertEquals(true, controller.state.value!!.onlyMissing)

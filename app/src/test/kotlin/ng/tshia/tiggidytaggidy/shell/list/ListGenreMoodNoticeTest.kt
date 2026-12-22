@@ -101,7 +101,7 @@ class ListGenreMoodNoticeTest {
         show(mainState().copy(genreMoodOffer = all))
         compose.onNodeWithText("Genre und Stimmung").assertExists()
         val text =
-            "Um Genre und Stimmung auf dem Telefon zu hören, lädt die App einmal drei Modelle: " +
+            "Um Genre und Stimmung auf dem Handy zu hören, lädt die App einmal drei Modelle herunter: " +
                 "${size()}, nur ohne Datenlimit."
         val node = compose.onNodeWithText(text, useUnmergedTree = true)
         val results = mutableListOf<TextLayoutResult>()
@@ -111,7 +111,7 @@ class ListGenreMoodNoticeTest {
         assertFalse(layout.isLineEllipsized(layout.lineCount - 1))
         assertEquals(text.length, layout.layoutInput.text.length)
         assertTrue(node.getBoundsInRoot().right <= 412.dp)
-        for (button in listOf("Nicht jetzt", "Laden")) {
+        for (button in listOf("Nicht jetzt", "Herunterladen")) {
             val bounds = compose.onNodeWithText(button).getBoundsInRoot()
             assertTrue("$button is cut off: $bounds", bounds.right <= 412.dp && bounds.left >= 0.dp)
         }

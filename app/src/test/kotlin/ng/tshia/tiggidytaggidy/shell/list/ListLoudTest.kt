@@ -116,7 +116,7 @@ class ListLoudTest {
         assertTrue("$hint needs $needed and has $room", needed <= room)
     }
 
-    @Test fun theGermanHintFits() = theHintFits("Titel, Künstler oder Album")
+    @Test fun theGermanHintFits() = theHintFits("Titel, Interpret oder Album")
 
     @Test
     @Config(qualifiers = "w412dp-h915dp-xhdpi")

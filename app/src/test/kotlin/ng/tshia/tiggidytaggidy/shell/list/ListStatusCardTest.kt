@@ -161,7 +161,7 @@ class ListStatusCardTest {
             StatusCardState.Listening,
         )
         compose.onNodeWithText("Listening for the genre").assertExists()
-        compose.onAllNodesWithText("Aligning lyrics").assertCountEquals(0)
+        compose.onAllNodesWithText("Timing lyrics").assertCountEquals(0)
         compose.onAllNodesWithText("Cancel").assertCountEquals(1)
         compose.onNodeWithText("Cancel").performClick()
         assertEquals(1, cancelled)
