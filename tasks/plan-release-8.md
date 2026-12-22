@@ -214,16 +214,16 @@ nothing. Sizes are those of the specs.
 
 ### Phase 4: status, part 2 (the card)
 
-- [ ] app-shell-130 (S): the pass state (none yet, going, ended with n); `SPEC-status.md` 2g
-- [ ] app-shell-131 (S): the empty list's sentence names the blocking permissions (B8); `SPEC-status.md` 2f
-- [ ] app-shell-80 (M): first slice: the facts, the resolver with states 1, 2, 3, 5, 6, 10, 11, the card, the refresh; `SPEC-status.md` 1 to 8
-- [ ] app-shell-81 (M): states 4, 7, 8, 9, the button, the dialog's "running" line for hearing; `SPEC-status.md`
-- [ ] app-shell-92 (S): states 12 and 13, the card replaces `GrantsLeftNotice`, the edit of SPEC-write-grants 7; `SPEC-status.md` 2h
-- [ ] app-shell-82 (M): settings, "What the app is doing"; `SPEC-status.md` 14
-- [ ] app-shell-84 (S): F4's notice text; `SPEC-status.md` F4
-- [ ] app-shell-84b (S): the settings switch for the manual run on a network with a data limit (off by default) and the dialog line; `SPEC-status.md` F6
-- [ ] app-shell-83 (S): native-graphics tests of the card in every state, both languages, font scale 2.0; `SPEC-status.md`
-- [ ] app-shell-93 (S): German strings and native-graphics tests of states 12 and 13; `SPEC-status.md`
+- [x] app-shell-130 (S): the pass state (none yet, going, ended with n); `SPEC-status.md` 2g
+- [x] app-shell-131 (S): the empty list's sentence names the blocking permissions (B8); `SPEC-status.md` 2f
+- [x] app-shell-80 (M): first slice: the facts, the resolver with states 1, 2, 3, 5, 6, 10, 11, the card, the refresh; `SPEC-status.md` 1 to 8
+- [x] app-shell-81 (M): states 4, 7, 8, 9, the button, the dialog's "running" line for hearing; `SPEC-status.md`
+- [x] app-shell-92 (S): states 12 and 13, the card replaces `GrantsLeftNotice`, the edit of SPEC-write-grants 7; `SPEC-status.md` 2h
+- [x] app-shell-82 (M): settings, "What the app is doing"; `SPEC-status.md` 14
+- [x] app-shell-84 (S): F4's notice text; `SPEC-status.md` F4
+- [x] app-shell-84b (S): the settings switch for the manual run on a network with a data limit (off by default) and the dialog line; `SPEC-status.md` F6
+- [x] app-shell-83 (S): native-graphics tests of the card in every state, both languages, font scale 2.0; `SPEC-status.md`
+- [x] app-shell-93 (S): German strings and native-graphics tests of states 12 and 13; `SPEC-status.md`
 - [x] library-36 (S): the follow-ups F1 and F5, each with its table of ways to end; `SPEC-status.md` F1, F5
 - [x] pipeline-30 (S): F2 (follow-up after the service) and F3 (journal and card line); `SPEC-status.md` F2, F3
 

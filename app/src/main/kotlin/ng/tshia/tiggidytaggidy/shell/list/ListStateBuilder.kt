@@ -8,9 +8,9 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.library.Requirement
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.models.Manifest
-import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.Answers
 import ng.tshia.tiggidytaggidy.shell.BarView
@@ -186,7 +186,7 @@ class ListStateBuilder(
             // 10).
             notices = missingSteps(input.steps).filter { it.step != SetupStep.GENRE_MOOD_MODELS },
             // Only the timing has a card here; the status card's "listening" is app-shell-81.
-            progress = input.aligning?.takeIf { it.kind == AligningKind.ALIGNING }?.toCard(),
+            progress = input.aligning?.toCard(),
             onlyMissing = input.onlyMissing,
             mode = input.settings.writeMode,
             suggestionSongs = withSuggestions,
@@ -201,7 +201,10 @@ class ListStateBuilder(
                 } + if (input.settings.lyricsWanted) input.toCheck else 0,
             lyricsWanted = input.settings.lyricsWanted,
             bpmWanted = BarItem.BPM in input.settings.barItems,
+            manualMetered = input.settings.manualMetered,
             emptyReason = emptyReason(input),
+            emptyBlockedBy =
+                if (input.songs.isEmpty()) blockingRequirements(input) else emptyList(),
             storageShort = input.storageShort,
             lastRunSongs = input.lastRunSongs,
             lastRunId = input.lastRunId,
@@ -238,9 +241,14 @@ class ListStateBuilder(
     private fun emptyReason(input: ListInput): EmptyReason? =
         when {
             input.songs.isNotEmpty() -> null
-            input.steps.any { !it.met && it.step.requirement?.blocksRuns == true } ->
-                EmptyReason.WAITING_FOR_PERMISSIONS
+            blockingRequirements(input).isNotEmpty() -> EmptyReason.WAITING_FOR_PERMISSIONS
             else -> EmptyReason.NO_SONGS
+        }
+
+    /** The requirements not met that stop a run, in the order of the steps (SPEC-status 2f). */
+    private fun blockingRequirements(input: ListInput): List<Requirement> =
+        input.steps.mapNotNull { status ->
+            status.step.requirement?.takeIf { !status.met && it.blocksRuns }
         }
 
     /**

@@ -14,6 +14,7 @@ import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.FollowWhile
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.FixLauncher
+import ng.tshia.tiggidytaggidy.shell.status.WatchPlugAndNetwork
 
 /**
  * The list as the app shows it: [controller]'s state drawn by [ListScreen], the notices' fixes
@@ -51,6 +52,10 @@ fun ListRoute(
     val downloading =
         state?.notices.orEmpty().any { (it.fix as? Fix.DownloadModels)?.consented == true }
     FollowWhile(onTop && downloading) { controller.reload() }
+    val statusCard by controller.statusCard.collectAsState()
+    // The card's own clock: "in about N minutes" is read again once a minute while it is in front.
+    FollowWhile(onTop, everyMillis = STATUS_TICK_MS) { controller.refreshStatus() }
+    WatchPlugAndNetwork(onTop) { controller.refreshStatus() }
     state?.let { shown ->
         ListScreen(
             shown,
@@ -82,6 +87,9 @@ fun ListRoute(
             onTop = onTop,
             search = controller.search,
             lowWithoutCharger = { readLowWithoutCharger(context) },
+            statusCard = statusCard,
         )
     }
 }
+
+private const val STATUS_TICK_MS = 60_000L

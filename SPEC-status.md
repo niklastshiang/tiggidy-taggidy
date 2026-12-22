@@ -133,6 +133,50 @@ This spec only shows and records; it starts no work and writes no file. (The exc
 
 The test that holds the word list (`docs/wording.md`, last section) allows "done" / "fertig" in `notification_progress_text` and in the card's strings of states 2 and 10, and nowhere for the bar.
 
+### Claude's choices while building app-shell-80 (2026-12-22)
+
+- **The work left** (rule 7) is `songsWithWorkLeft` (`WorkLeft.kt`): the songs with any work left, each counted once, with a song that waits for the app's grant left out, and the same origin filter as the run. The dialog's line "N songs wait for alignment" stays the timing count: it says another thing, and the dialog's sentence is not changed by this task.
+- **State 3** is drawn by the list's own progress card (live numbers and Cancel), which stands in the card's place at the top while a status card is wired; without one it keeps its old place.
+- **5 and 6 together** use the sentence of 5. The sentences of 5, 6 and the minutes of 10 have a singular ("1 song waits", "in about 1 minute").
+- **State 6** needs work left (n > 0): the periodic job is always enqueued, and a phone with nothing to do is not waiting for a network.
+- **A connectivity service that answers null is unknown; no network at all is a plain "no unmetered network".** A journal that cannot be read does not take "done" away: the card is hidden then anyway, and the time is just missing.
+- **The gap of 2d** needs the follow-up with the continuation tag enqueued, an unmetered network, and the stretch manual (its tag) or the phone plugged in.
+- **The bar without a value** carries no percentage in its description.
+
+### Claude's choices while building app-shell-92 (2026-12-22)
+
+- **State 13 uses the built strings** (`list_grants_left_title`, `_text`, `list_grants_try_again`), as the table says: "N songs could not be unlocked for writing" / "Android did not give the app write access. Open the app again, or try now." / "Try again". The words in the table's English column are not used; the German of the table likewise.
+- **State 12** shows while a pass goes (whatever the permission says) and, before the first pass of this visit, when MANAGE_MEDIA is held and songs wait; it needs a count above 0. **State 13** needs a pass that ended with songs left (`Ended(left > 0)`) and a count of the notification's above 0 now; a pass that ended with none left says nothing. "Done" needs the count to be read and 0; an unreadable count gives state 11.
+- The count is read once per reading, off the main thread, as the other facts are. The amber notice (`GrantsLeftNotice`) stays only for a list without a wired status card; the app always wires one.
+
+### Claude's choices while building app-shell-81 (2026-12-22)
+
+- **State 4** is the list's progress card in its hearing form (label "Listening for the genre", the song, Cancel); `ProgressCard` has the kind of `AligningNow`, and the dialog's running line says "The genre of a song is being listened for right now." while the service hears.
+- **State 7** names the first closed door (the services' order) or LRCLIB when only songs wait for its answer; the number is the songs due for the services (as the job counts them for its follow-up, without the songs that wait for the app) plus the songs that wait for LRCLIB. "Asks again" says the periodic job's time first, then "when the phone charges" while unplugged, else the owner's tap or a new song.
+- **State 8** shows only in the manual mode (as `offersSuggestions`), with the button "Look through" (the key of the suggestions' card), and does not replace that card.
+- **State 9** needs the last service row's end `BATTERY_LOW`, the phone unplugged and at the floor now, and songs left; the percent is the charge now. "Done" needs the doors read (an unreadable door is an unknown fact).
+
+### Claude's choices while building app-shell-82 (2026-12-22)
+
+- **The section** lies between "Undo" and "Setup" in the settings, in blocks: the phone, the runs (the four jobs and the service), the last five journal rows, what is left (the work-left count and the groups of `songsLeftNow`), write access (the notification's count and the pass state), the services' doors, the models. It is read when the screen comes to the front and every second while it is on top (`StatusDetailsController`, `FollowWhile`); it starts nothing and writes nothing.
+- **"For the two one-time ones"** (14): the follow-up and the run for the charger say what they wait for (the charger, a network without a data limit), from the facts of state 6; the trigger and the periodic job give their state only (the trigger also waits for a change of the media, which the card cannot read). A queued job whose wait cannot be read says so.
+- **The service** is "at work" while it has a song in hand (`AlignmentProgress`), not while its loop merely runs between two songs.
+- **A door** is "being asked again" while `closedForMs` is 0 (the probe is due or on its way), "closed" with the safe reason otherwise, "open" when it would be asked.
+- **A journal row** says time, kind, the outcome and stop in words (an outcome or stop the code does not know reads as plain "Ended" and is not shown raw), "Done" for the job only, "Left" (the queue's count) when it was read, the follow-up or why none, the services that did not answer, and "Started by you". No row shows a name of an enum.
+- **The network permission** is the socket probe of the setup (`canOpenInetSocket`: it opens and closes a socket and sends nothing).
+- **New strings** are `settings_status_title` and `status_details_*`, in both languages.
+
+### Claude's choices while building app-shell-84b (2026-12-22)
+
+- **Where the switch lives:** the last row of the card with "Also work on existing songs", the check of the lyrics and the interval slider (the section of "Check for new songs every" / "Also look for new songs every"); its key is `manual_metered` in the settings' preferences, off by default.
+- **Its sub-line** has two forms, one for each position (the table gave only the off one): off, "Off: Lookups wait for a network without a data limit."; on, "On: The lookups of that run may use a network with a data limit." / "An: Das Suchen darf dabei ein Netz mit Datenlimit nutzen." (`settings_work_metered_off`, `_on`).
+- **The dialog's line** has two forms as well: with the switch off the spec's text (new key `sync_metered_off`, next to the old `sync_*` keys, which are not touched); with it on "The lookups for lyrics, tags and covers may use a network with a data limit, because you allowed it in the settings." (`sync_metered_on`; German "..., weil du es in den Einstellungen erlaubt hast."). It shows only while nothing runs (as the other lines).
+- **What it changes in the job:** the follow-up that "Work on songs now" queues, and the continuation of a manual run, ask for `NetworkType.CONNECTED` instead of `UNMETERED` while the switch is on; the switch is read when the run is queued. No other job changes (SPEC-library, "The owner's Work on songs now on a network with a data limit").
+
+### Claude's choices while building app-shell-83 and app-shell-93 (2026-12-22)
+
+- The layout test of the card already held every state that has a card, in both languages at font scale 1.0 and 2.0 (app-shell-80, 92); the two tasks add the singular of 12 and 13 ("1 song"), a guard that the list of states holds every state with a card (an exhaustive `when`, so a new state fails to compile until it is listed), and the German sentence of 13 as built (`list_grants_left_text`). The German of 12 was in place and tested. The German of 13 in the table above stays unused, as app-shell-92 chose. The two tasks share one commit because nothing was left to build for either.
+
 ## Faults found while writing this
 
 The status does not mend these; each shows up on the card as it is. The owner decides which go into release 8 (proposed mend in one line each; sizes in the tasks). Line numbers read on 2026-12-22.

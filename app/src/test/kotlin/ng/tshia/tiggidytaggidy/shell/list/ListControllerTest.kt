@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.library.RunProgressNow
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.library.WaitingKind
@@ -26,6 +27,10 @@ import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.status.StatusCardState
+import ng.tshia.tiggidytaggidy.shell.status.StatusController
+import ng.tshia.tiggidytaggidy.shell.status.StatusReader
+import ng.tshia.tiggidytaggidy.shell.status.StatusSources
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -66,6 +71,28 @@ class ListControllerTest {
     private var declined = 0
     private var grantsLeft = 0
     private var grantTries = 0
+
+    private var statusReads = 0
+    private var statusWorkLeft = 3
+    private val status =
+        StatusController(
+            CoroutineScope(Dispatchers.Unconfined),
+            Dispatchers.Unconfined,
+            StatusReader(
+                StatusSources(
+                    runLock = { false },
+                    progress = { RunProgressNow(null, 0, null) },
+                    pluggedIn = {
+                        statusReads++
+                        false
+                    },
+                    unmetered = { true },
+                    workLeft = { statusWorkLeft },
+                    jobs = { emptyList() },
+                    lastLooked = { null },
+                ),
+            ),
+        )
 
     private val controller by lazy {
         fold.existingFolded = true
@@ -116,7 +143,70 @@ class ListControllerTest {
                 genreMoodOpen = false
             },
             startGrantPass = { grantTries++ },
+            status = status,
         )
+    }
+
+    @Test
+    fun theStatusCardFollowsWhatTheListHolds() {
+        // The list has songs and nothing blocks: the facts say work waits for the charger.
+        assertEquals(StatusCardState.WaitingForCharger(3, false), controller.statusCard.value)
+        // A permission that blocks the runs shows its notice: the card says paused.
+        steps = listOf(StepStatus(SetupStep.READ_MEDIA_AUDIO, false, Fix.AppSettings))
+        controller.reload()
+        assertEquals(StatusCardState.Paused, controller.statusCard.value)
+        // The notifications do not block (F4): the card is as without the notice.
+        steps = listOf(StepStatus(SetupStep.POST_NOTIFICATIONS, false, Fix.AppSettings))
+        controller.reload()
+        assertEquals(StatusCardState.WaitingForCharger(3, false), controller.statusCard.value)
+        // The service has a song: the card says timing.
+        aligning.value = AligningNow("Song", 1, 2, 0, 4)
+        assertEquals(StatusCardState.Timing, controller.statusCard.value)
+        aligning.value = null
+        // No song in the index: no card.
+        songs = emptyList()
+        controller.reload()
+        assertNull(controller.statusCard.value)
+    }
+
+    @Test
+    fun theHearingAndTheSuggestionsThatWaitForTheOwnerReachTheCard() {
+        statusWorkLeft = 0
+        controller.reload()
+        assertEquals(StatusCardState.Done(null, null), controller.statusCard.value)
+        aligning.value =
+            AligningNow(
+                "Song",
+                1,
+                2,
+                0,
+                0,
+                null,
+                ng.tshia.tiggidytaggidy.pipeline.AligningKind.HEARING,
+            )
+        assertEquals(StatusCardState.Listening, controller.statusCard.value)
+        aligning.value = null
+        // Suggestions in the manual mode wait for the owner; in the automatic mode they are quiet.
+        answers =
+            Answers(listOf(waiting(2, SuggestionItem.ALBUM, SuggestionKind.FILLS)), emptyList())
+        settings = SettingsSnapshot(writeMode = ng.tshia.tiggidytaggidy.library.WriteMode.AUTOMATIC)
+        controller.reload()
+        assertEquals(StatusCardState.Done(null, null), controller.statusCard.value)
+        settings = SettingsSnapshot(writeMode = ng.tshia.tiggidytaggidy.library.WriteMode.MANUAL)
+        controller.reload()
+        assertEquals(StatusCardState.WaitingForOwner(1), controller.statusCard.value)
+    }
+
+    @Test
+    fun aRunsEndAndAFreshReadAreSeenByTheCardButAListBuildAloneReadsOnce() {
+        assertEquals(StatusCardState.WaitingForCharger(3, false), controller.statusCard.value)
+        val reads = statusReads
+        // Building the list again with the same facts does not read the card's facts again.
+        controller.reload()
+        assertEquals(reads, statusReads)
+        statusWorkLeft = 0
+        controller.refreshStatus()
+        assertEquals(StatusCardState.Done(null, null), controller.statusCard.value)
     }
 
     @Test

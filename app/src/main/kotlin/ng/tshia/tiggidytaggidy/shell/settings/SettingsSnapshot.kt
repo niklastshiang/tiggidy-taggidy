@@ -26,6 +26,8 @@ data class SettingsSnapshot(
     val coverFill: Boolean = true,
     /** Whether the app improves a cover that is there: replaces and shrinks it. */
     val coverImprove: Boolean = true,
+    /** Whether "Work on songs now" may use a network with a data limit (SPEC-status F6). */
+    val manualMetered: Boolean = false,
 ) {
     /** The two cover switches together. */
     val coverSwitches: CoverSwitches
@@ -54,4 +56,5 @@ fun SettingsStore.snapshot() =
         newsWanted,
         coverFill,
         coverImprove,
+        manualMetered,
     )

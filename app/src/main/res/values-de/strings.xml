@@ -30,6 +30,60 @@
         <item quantity="other">%1$d von %2$d Songs fertig</item>
     </plurals>
     <string name="progress_looking">Die App sieht nach, welche Songs Arbeit brauchen.</string>
+    <string name="status_paused_title">Pausiert</string>
+    <string name="status_paused_text">Bis die Berechtigungen oben erteilt sind, arbeitet die App gar nicht, sie sucht nicht einmal nach neuen Songs.</string>
+    <string name="status_working_title">Songs werden bearbeitet</string>
+    <plurals name="status_working_text">
+        <item quantity="one">%1$d von %2$d Song fertig.</item>
+        <item quantity="other">%1$d von %2$d Songs fertig.</item>
+    </plurals>
+    <string name="status_charger_title">Wartet auf das Ladegerät</string>
+    <plurals name="status_charger_text">
+        <item quantity="one">%1$d Song wartet. Suche, Taktung, BPM und Qualitätsprüfung laufen nur, solange das Handy lädt.</item>
+        <item quantity="other">%1$d Songs warten. Suche, Taktung, BPM und Qualitätsprüfung laufen nur, solange das Handy lädt.</item>
+    </plurals>
+    <string name="status_network_title">Wartet auf ein Netz ohne Datenlimit</string>
+    <plurals name="status_network_text">
+        <item quantity="one">%1$d Song wartet. Die App macht weiter, sobald WLAN da ist.</item>
+        <item quantity="other">%1$d Songs warten. Die App macht weiter, sobald WLAN da ist.</item>
+    </plurals>
+    <string name="status_both_title">Wartet auf das Ladegerät und ein Netz ohne Datenlimit</string>
+    <string name="status_done_title">Alles erledigt</string>
+    <string name="status_done_last">Zuletzt nachgesehen um %1$s.</string>
+    <plurals name="status_done_next">
+        <item quantity="one">Nächster Blick in etwa %1$d Minute.</item>
+        <item quantity="other">Nächster Blick in etwa %1$d Minuten.</item>
+    </plurals>
+    <string name="status_done_never">Die App hat noch nicht nachgesehen.</string>
+    <string name="status_unknown_title">Die App kann nicht sagen, was sie tut</string>
+    <string name="status_unknown_text">Sieh unter „Was die App gerade tut“ in den Einstellungen nach.</string>
+    <string name="status_work_now">Jetzt bearbeiten</string>
+    <string name="status_stopped_title">Bei %1$d %% Akku gestoppt</string>
+    <plurals name="status_stopped_text">
+        <item quantity="one">%1$d Song wartet noch. Stecke das Handy an oder starte neu.</item>
+        <item quantity="other">%1$d Songs warten noch. Stecke das Handy an oder starte neu.</item>
+    </plurals>
+    <string name="status_silent_title">%1$s hat nicht geantwortet</string>
+    <plurals name="status_silent_text">
+        <item quantity="one">%1$d Song wartet darauf. Die App fragt beim nächsten Mal wieder, %2$s.</item>
+        <item quantity="other">%1$d Songs warten darauf. Die App fragt beim nächsten Mal wieder, %2$s.</item>
+    </plurals>
+    <plurals name="status_asks_minutes">
+        <item quantity="one">in etwa %1$d Minute</item>
+        <item quantity="other">in etwa %1$d Minuten</item>
+    </plurals>
+    <string name="status_asks_charging">wenn das Handy lädt</string>
+    <string name="status_asks_other">wenn ein neuer Song kommt oder du „Jetzt bearbeiten“ tippst</string>
+    <string name="status_access_title">Schreibzugriff wird geholt</string>
+    <plurals name="status_access_text">
+        <item quantity="one">Android wird um Schreibzugriff für %1$d Song gebeten.</item>
+        <item quantity="other">Android wird um Schreibzugriff für %1$d Songs gebeten.</item>
+    </plurals>
+    <string name="status_owner_title">Wartet auf deine Antwort</string>
+    <plurals name="status_owner_text">
+        <item quantity="one">%1$d Song hat Vorschläge.</item>
+        <item quantity="other">%1$d Songs haben Vorschläge.</item>
+    </plurals>
     <string name="notification_paused_title">Tiggidy Taggidy pausiert</string>
     <string name="notification_paused_text">Fehlt: %1$s</string>
     <plurals name="notification_battery_title">
@@ -138,12 +192,15 @@
     <string name="list_fix">Beheben</string>
     <string name="list_download">Laden</string>
     <string name="list_cancel">Abbrechen</string>
-    <string name="list_empty_waiting">Songs werden gelesen, sobald alles oben erlaubt ist.</string>
+    <string name="list_empty_waiting">Songs werden gelesen, sobald %1$s erlaubt ist.</string>
+    <string name="list_empty_names_and">%1$s und %2$s</string>
     <string name="list_empty_none">Noch keine Songs in Music oder Download.</string>
     <string name="list_progress_title">Songtexte synchronisieren · %1$d von %2$d</string>
     <string name="list_progress_description">Fortschritt: %1$d%%</string>
     <string name="list_progress_label">Songtexte synchronisieren</string>
     <string name="list_progress_count">%1$d/%2$d</string>
+    <string name="list_hearing_title">Das Genre wird herausgehört · %1$d von %2$d</string>
+    <string name="list_hearing_label">Das Genre wird herausgehört</string>
 
     <!-- The search in the list -->
     <string name="search_button">Suchen</string>
@@ -160,7 +217,7 @@
     <string name="notice_manage_title">Medienverwaltung nötig</string>
     <string name="notice_manage_text">Nötig, um Songtexte, Tags und Cover im Hintergrund zu schreiben.</string>
     <string name="notice_notifications_title">Benachrichtigungen sind aus</string>
-    <string name="notice_notifications_text">Die App kann dir nicht sagen, was sie gerade tut.</string>
+    <string name="notice_notifications_text">Die App arbeitet auch ohne sie, kann dir aber nicht sagen, was sie gerade tut.</string>
     <string name="notice_network_title">Netzwerk ist aus</string>
     <string name="notice_network_text">Songtexte, Tags und Cover lassen sich nicht suchen.</string>
     <string name="notice_battery_title">Akkueinstellung nötig</string>
@@ -297,7 +354,10 @@
     <string name="sync_quality">Die Qualität prüft die App nur, während das Handy lädt. Ohne Ladegerät bleibt sie aus.</string>
     <string name="sync_low_battery">Bei %1$d %% Akku oder weniger sucht die App ohne Ladegerät nur nach neuen Songs. Songtexte, Tags und Cover holt sie nicht, und getaktet wird auch nichts.</string>
     <string name="sync_running">Gerade werden Songtexte getaktet. Mit Abbrechen auf der Fortschrittskarte oder in der Benachrichtigung hörst du auf.</string>
+    <string name="sync_running_hearing">Gerade wird das Genre eines Songs herausgehört. Mit Abbrechen auf der Fortschrittskarte oder in der Benachrichtigung hörst du auf.</string>
     <string name="sync_start">Starten</string>
+    <string name="sync_metered_off">Das Suchen von Songtexten, Tags und Covern wartet auf ein Netz ohne Datenlimit; wartende Songs werden sofort bearbeitet.</string>
+    <string name="sync_metered_on">Das Suchen von Songtexten, Tags und Covern darf ein Netz mit Datenlimit nutzen, weil du es in den Einstellungen erlaubt hast.</string>
     <string name="dialog_close">Schließen</string>
     <string name="marks_title">Was die Markierungen bedeuten</string>
     <string name="marks_legend">Legende</string>
@@ -600,6 +660,9 @@
     <string name="settings_interval_720">12 Std.</string>
     <string name="settings_interval_1440">1 Tag</string>
     <string name="settings_interval_10080">1 Woche</string>
+    <string name="settings_work_metered">„Jetzt bearbeiten“ darf mobile Daten nutzen</string>
+    <string name="settings_work_metered_off">Aus: Das Suchen wartet auf ein Netz ohne Datenlimit.</string>
+    <string name="settings_work_metered_on">An: Das Suchen darf dabei ein Netz mit Datenlimit nutzen.</string>
     <string name="settings_models_title">Songtext-Modelle</string>
     <string name="settings_model_aligner">Synchronisierung (MMS)</string>
     <string name="settings_model_separation">Stimmentrennung (Demucs)</string>
@@ -648,6 +711,98 @@
     <string name="settings_undo_delete">Rückgängig-Daten löschen</string>
     <string name="settings_undo_delete_title">Rückgängig-Daten löschen?</string>
     <string name="settings_undo_delete_text">%1$s werden frei. Was die App bisher geändert hat, lässt sich dann nicht mehr zurücknehmen, und die für Songs gefundenen Cover werden vergessen.</string>
+    <string name="settings_status_title">Was die App gerade tut</string>
+    <string name="status_details_phone">Das Handy</string>
+    <string name="status_details_charger">Ladegerät</string>
+    <string name="status_details_plugged">Angesteckt</string>
+    <string name="status_details_unplugged">Nicht angesteckt</string>
+    <string name="status_details_charge">Ladestand</string>
+    <string name="status_details_percent">%1$d %%</string>
+    <string name="status_details_battery_setting">Akkueinstellung „Uneingeschränkt“</string>
+    <string name="status_details_yes">Ja</string>
+    <string name="status_details_no">Nein</string>
+    <string name="status_details_network">Netz</string>
+    <string name="status_details_net_none">Keins</string>
+    <string name="status_details_net_metered">Mit Datenlimit</string>
+    <string name="status_details_net_unmetered">Ohne Datenlimit</string>
+    <string name="status_details_net_permission">Netzwerkberechtigung</string>
+    <string name="status_details_allowed">Erlaubt</string>
+    <string name="status_details_not_allowed">Nicht erlaubt</string>
+    <string name="status_details_unknown">Nicht lesbar</string>
+    <string name="status_details_jobs">Läufe</string>
+    <string name="status_details_job_trigger">Wenn Songs dazukommen</string>
+    <string name="status_details_job_periodic">Regelmäßiger Blick</string>
+    <string name="status_details_job_follow_up">Weitermachen</string>
+    <string name="status_details_job_charging">Lauf fürs Ladegerät</string>
+    <string name="status_details_job_not_queued">Nichts geplant</string>
+    <string name="status_details_job_enqueued">Wartet auf den Start</string>
+    <string name="status_details_job_running">Läuft</string>
+    <string name="status_details_job_blocked">Wartet auf einen anderen Lauf</string>
+    <string name="status_details_every">Alle %1$s</string>
+    <plurals name="status_details_next_in">
+        <item quantity="one">nächster in etwa %1$d Minute</item>
+        <item quantity="other">nächster in etwa %1$d Minuten</item>
+    </plurals>
+    <string name="status_details_service">Taktung und Hören</string>
+    <string name="status_details_service_busy">Arbeitet an einem Song</string>
+    <string name="status_details_service_idle">Arbeitet nicht</string>
+    <string name="status_details_journal">Die letzten Läufe</string>
+    <string name="status_details_journal_none">Noch kein Lauf vermerkt.</string>
+    <string name="status_details_kind_job">Lauf</string>
+    <string name="status_details_row_title">%1$s · %2$s</string>
+    <string name="status_details_out_handed">Songs bearbeitet</string>
+    <string name="status_details_out_queued">Nur nach neuen Songs gesehen</string>
+    <string name="status_details_out_permission">Gestoppt: Eine Berechtigung fehlt</string>
+    <string name="status_details_out_cancelled">Abgebrochen</string>
+    <string name="status_details_out_failed">Fehlgeschlagen</string>
+    <string name="status_details_out_ended">Beendet</string>
+    <string name="status_details_out_refused">Das System hat der App den Start nicht erlaubt</string>
+    <string name="status_details_stopped">Grund: %1$s</string>
+    <string name="status_details_stop_empty">nichts mehr übrig</string>
+    <string name="status_details_stop_budget">Zeitgrenze des Laufs</string>
+    <string name="status_details_stop_unplugged">das Handy wurde abgesteckt</string>
+    <string name="status_details_stop_not_ready">eine Datei war nicht bereit</string>
+    <string name="status_details_stop_battery">Akku fast leer</string>
+    <string name="status_details_stop_cancelled">von dir abgebrochen</string>
+    <string name="status_details_stop_model">Modelle fehlen</string>
+    <string name="status_details_stop_time_limit">Zeitgrenze des Systems</string>
+    <string name="status_details_row_done">Fertig: %1$d</string>
+    <string name="status_details_row_left">Übrig: %1$d</string>
+    <string name="status_details_row_manual">Von dir gestartet</string>
+    <string name="status_details_row_follow_up">Nächster Lauf geplant</string>
+    <string name="status_details_row_charging">Lauf fürs Ladegerät geplant</string>
+    <string name="status_details_row_no_run">Kein weiterer Lauf: %1$s</string>
+    <string name="status_details_why_plugged">das Handy lädt</string>
+    <string name="status_details_why_nothing">nichts ist übrig</string>
+    <string name="status_details_why_manual">du hast ihn gestartet</string>
+    <string name="status_details_why_permission">eine Berechtigung fehlt</string>
+    <string name="status_details_why_failed">der Lauf ist fehlgeschlagen</string>
+    <string name="status_details_row_closed">Haben nicht geantwortet: %1$s</string>
+    <string name="status_details_left">Was noch aussteht</string>
+    <string name="status_details_left_total">Songs mit Arbeit</string>
+    <string name="status_details_left_queued">Warten auf den Lauf</string>
+    <string name="status_details_left_align">Warten auf die Taktung</string>
+    <string name="status_details_left_check">Getaktet, warten auf die Prüfung</string>
+    <string name="status_details_left_tempo">Warten auf BPM</string>
+    <string name="status_details_left_quality">Warten auf die Qualitätsprüfung</string>
+    <string name="status_details_left_genre">Warten auf Genre und Stimmung</string>
+    <string name="status_details_left_aside">Zurückgestellt</string>
+    <string name="status_details_access">Schreibzugriff</string>
+    <string name="status_details_waiting_songs">Songs, die auf die App warten</string>
+    <string name="status_details_pass">Anfrage an Android</string>
+    <string name="status_details_pass_none">Noch nicht, seit die App vorn ist</string>
+    <string name="status_details_pass_going">Läuft gerade</string>
+    <string name="status_details_pass_ended_none">Beendet, kein Song ist übrig</string>
+    <plurals name="status_details_pass_ended">
+        <item quantity="one">Beendet, %1$d Song hat ihn noch nicht</item>
+        <item quantity="other">Beendet, %1$d Songs haben ihn noch nicht</item>
+    </plurals>
+    <string name="status_details_doors">Dienste</string>
+    <string name="status_details_door_open">Offen</string>
+    <string name="status_details_door_probing">Wird erneut gefragt</string>
+    <string name="status_details_door_closed">Geschlossen: %1$s</string>
+    <string name="status_details_door_closed_plain">Geschlossen</string>
+    <string name="status_details_models">Modelle</string>
     <string name="settings_setup_title">Einrichtung</string>
     <string name="settings_requirement_done">Erledigt</string>
     <string name="settings_requirement_battery">Akku</string>

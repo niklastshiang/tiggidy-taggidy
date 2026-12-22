@@ -133,6 +133,8 @@ class WriteRequestersTest {
         // request; it asks for one charging run; the loop only checks grants.
         // The list's "Try again" (SPEC-write-grants, "Found on the phone on 2026-12-18", rule 5) is
         // the owner's tap: ListWiring hands it the pass, ListController calls it in one place.
+        // The status card's reader only reads the pass's state (`GrantPassOutcome`, app-shell-92);
+        // the next lines say that it names nothing else of the pass.
         assertEquals(
             setOf(
                 "MainActivity.kt",
@@ -141,9 +143,13 @@ class WriteRequestersTest {
                 "shell/owner/GrantPass.kt",
                 "shell/owner/SuggestionNoticeWiring.kt",
                 "shell/setup/SetupWiring.kt",
+                "shell/status/StatusReader.kt",
             ),
             filesWith("GrantPass|GrantWork|grantPass"),
         )
+        val reads = code(source.resolve("shell/status/StatusReader.kt"))
+        assertFalse(Regex("GrantWork|GrantPass\\b|grantPass|startGrantPass").containsMatchIn(reads))
+        assertTrue(Regex("GrantPassOutcome::state").containsMatchIn(reads))
         // The end of a run (app-shell-95, SPEC-write-grants, "R1 and R2 of the review of
         // 2026-12-19") is the one place the background names a pass, and it asks, never starts:
         // `GrantWork.runEnded` checks the window, the permission and what the last pass looked at.

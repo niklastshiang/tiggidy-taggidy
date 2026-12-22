@@ -381,6 +381,12 @@ class SettingsController(
         reload()
     }
 
+    /** "Work on songs now may use mobile data" was turned (SPEC-status F6). */
+    fun setManualMetered(on: Boolean) {
+        store.manualMetered = on
+        reload()
+    }
+
     /** The interval slider was released at [interval]. */
     fun setInterval(interval: CheckInterval) {
         actions.changeInterval(interval)

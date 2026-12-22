@@ -283,6 +283,24 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
             }
 
     /**
+     * The URIs of the queued songs, those set aside included, with the filter of [next]: the songs
+     * a run for the charger would try (SPEC-status 5).
+     */
+    fun queuedWork(includeBacklog: Boolean = true): Set<Uri> =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT uri FROM songs WHERE state = ? AND (origin = ? OR ? = '1')",
+                arrayOf(
+                    QueueState.QUEUED.name,
+                    Origin.NEW.name,
+                    if (includeBacklog) "1" else "0",
+                ),
+            )
+            .use { cursor ->
+                buildSet { while (cursor.moveToNext()) add(Uri.parse(cursor.getString(0))) }
+            }
+
+    /**
      * How many songs [next] can still take: queued, not set aside, and new ones only without
      * [includeBacklog] (the run's y, SPEC-status 2a).
      */

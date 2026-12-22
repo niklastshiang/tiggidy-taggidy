@@ -31,6 +31,60 @@
         <item quantity="other">%1$d of %2$d songs done</item>
     </plurals>
     <string name="progress_looking">Looking at which songs need work.</string>
+    <string name="status_paused_title">Paused</string>
+    <string name="status_paused_text">Until the permissions above are allowed, the app does no work at all, not even looking for new songs.</string>
+    <string name="status_working_title">Working on songs</string>
+    <plurals name="status_working_text">
+        <item quantity="one">%1$d of %2$d song done.</item>
+        <item quantity="other">%1$d of %2$d songs done.</item>
+    </plurals>
+    <string name="status_charger_title">Waiting for the charger</string>
+    <plurals name="status_charger_text">
+        <item quantity="one">%1$d song waits. Lookups, timing, BPM and the quality check happen only while the phone charges.</item>
+        <item quantity="other">%1$d songs wait. Lookups, timing, BPM and the quality check happen only while the phone charges.</item>
+    </plurals>
+    <string name="status_network_title">Waiting for a network without a data limit</string>
+    <plurals name="status_network_text">
+        <item quantity="one">%1$d song waits. The app goes on when Wi-Fi is there.</item>
+        <item quantity="other">%1$d songs wait. The app goes on when Wi-Fi is there.</item>
+    </plurals>
+    <string name="status_both_title">Waiting for the charger and a network without a data limit</string>
+    <string name="status_done_title">Everything is done</string>
+    <string name="status_done_last">Last looked at %1$s.</string>
+    <plurals name="status_done_next">
+        <item quantity="one">Next look in about %1$d minute.</item>
+        <item quantity="other">Next look in about %1$d minutes.</item>
+    </plurals>
+    <string name="status_done_never">The app has not looked yet.</string>
+    <string name="status_unknown_title">Cannot tell what the app is doing</string>
+    <string name="status_unknown_text">Look at What the app is doing in the settings.</string>
+    <string name="status_work_now">Work on songs now</string>
+    <string name="status_stopped_title">Stopped at %1$d %% battery</string>
+    <plurals name="status_stopped_text">
+        <item quantity="one">%1$d song still waits. Plug the phone in or start again.</item>
+        <item quantity="other">%1$d songs still wait. Plug the phone in or start again.</item>
+    </plurals>
+    <string name="status_silent_title">%1$s did not answer</string>
+    <plurals name="status_silent_text">
+        <item quantity="one">%1$d song waits for it. The app asks again at its next look, %2$s.</item>
+        <item quantity="other">%1$d songs wait for it. The app asks again at its next look, %2$s.</item>
+    </plurals>
+    <plurals name="status_asks_minutes">
+        <item quantity="one">in about %1$d minute</item>
+        <item quantity="other">in about %1$d minutes</item>
+    </plurals>
+    <string name="status_asks_charging">when the phone charges</string>
+    <string name="status_asks_other">when a new song comes or you tap Work on songs now</string>
+    <string name="status_access_title">Getting write access</string>
+    <plurals name="status_access_text">
+        <item quantity="one">Asking Android for write access to %1$d song.</item>
+        <item quantity="other">Asking Android for write access to %1$d songs.</item>
+    </plurals>
+    <string name="status_owner_title">Waiting for your answer</string>
+    <plurals name="status_owner_text">
+        <item quantity="one">%1$d song has suggestions.</item>
+        <item quantity="other">%1$d songs have suggestions.</item>
+    </plurals>
     <string name="notification_paused_title">Tiggidy Taggidy is paused</string>
     <string name="notification_paused_text">Missing: %1$s</string>
     <plurals name="notification_battery_title">
@@ -139,12 +193,15 @@
     <string name="list_fix">Fix</string>
     <string name="list_download">Download</string>
     <string name="list_cancel">Cancel</string>
-    <string name="list_empty_waiting">Songs are read as soon as everything above is allowed.</string>
+    <string name="list_empty_waiting">Songs are read as soon as %1$s is allowed.</string>
+    <string name="list_empty_names_and">%1$s and %2$s</string>
     <string name="list_empty_none">No songs in Music or Download yet.</string>
     <string name="list_progress_title">Aligning lyrics · %1$d of %2$d</string>
     <string name="list_progress_description">Progress: %1$d%%</string>
     <string name="list_progress_label">Aligning lyrics</string>
     <string name="list_progress_count">%1$d/%2$d</string>
+    <string name="list_hearing_title">Listening for the genre · %1$d of %2$d</string>
+    <string name="list_hearing_label">Listening for the genre</string>
 
     <!-- The search in the list -->
     <string name="search_button">Search</string>
@@ -161,7 +218,7 @@
     <string name="notice_manage_title">Media management needed</string>
     <string name="notice_manage_text">Needed to write lyrics, tags and covers in the background.</string>
     <string name="notice_notifications_title">Notifications are off</string>
-    <string name="notice_notifications_text">The app cannot tell you what it is doing.</string>
+    <string name="notice_notifications_text">The app works without them, but it cannot tell you what it is doing.</string>
     <string name="notice_network_title">Network is off</string>
     <string name="notice_network_text">Lyrics, tags and covers cannot be looked up.</string>
     <string name="notice_battery_title">Battery setting needed</string>
@@ -298,7 +355,10 @@
     <string name="sync_quality">The quality is checked only while the phone is charging. Without the charger it is left out.</string>
     <string name="sync_low_battery">At %1$d %% battery or less the app without the charger only looks for new songs. It fetches no lyrics, tags or covers and times nothing.</string>
     <string name="sync_running">Lyrics are being timed right now. Stop it with Cancel on the progress card or in the notification.</string>
+    <string name="sync_running_hearing">The genre of a song is being listened for right now. Stop it with Cancel on the progress card or in the notification.</string>
     <string name="sync_start">Start</string>
+    <string name="sync_metered_off">Lookups for lyrics, tags and covers wait for a network without a data limit; songs that wait for timing start at once.</string>
+    <string name="sync_metered_on">The lookups for lyrics, tags and covers may use a network with a data limit, because you allowed it in the settings.</string>
     <string name="dialog_close">Close</string>
     <string name="marks_title">What the marks mean</string>
     <string name="marks_legend">Legend</string>
@@ -608,6 +668,9 @@
     <string name="settings_interval_720">12 h</string>
     <string name="settings_interval_1440">1 day</string>
     <string name="settings_interval_10080">1 week</string>
+    <string name="settings_work_metered">“Work on songs now” may use mobile data</string>
+    <string name="settings_work_metered_off">Off: Lookups wait for a network without a data limit.</string>
+    <string name="settings_work_metered_on">On: The lookups of that run may use a network with a data limit.</string>
     <string name="settings_models_title">Lyrics models</string>
     <string name="settings_model_aligner">Aligner (MMS)</string>
     <string name="settings_model_separation">Vocal separation (Demucs)</string>
@@ -656,6 +719,98 @@
     <string name="settings_undo_delete">Delete undo data</string>
     <string name="settings_undo_delete_title">Delete the undo data?</string>
     <string name="settings_undo_delete_text">%1$s are freed. What the app changed so far can no longer be taken back, and the covers found for songs are forgotten.</string>
+    <string name="settings_status_title">What the app is doing</string>
+    <string name="status_details_phone">The phone</string>
+    <string name="status_details_charger">Charger</string>
+    <string name="status_details_plugged">Plugged in</string>
+    <string name="status_details_unplugged">Not plugged in</string>
+    <string name="status_details_charge">Charge</string>
+    <string name="status_details_percent">%1$d %%</string>
+    <string name="status_details_battery_setting">Battery setting “Unrestricted”</string>
+    <string name="status_details_yes">Yes</string>
+    <string name="status_details_no">No</string>
+    <string name="status_details_network">Network</string>
+    <string name="status_details_net_none">None</string>
+    <string name="status_details_net_metered">With a data limit</string>
+    <string name="status_details_net_unmetered">Without a data limit</string>
+    <string name="status_details_net_permission">Network permission</string>
+    <string name="status_details_allowed">Allowed</string>
+    <string name="status_details_not_allowed">Not allowed</string>
+    <string name="status_details_unknown">Cannot be read</string>
+    <string name="status_details_jobs">Runs</string>
+    <string name="status_details_job_trigger">When songs arrive</string>
+    <string name="status_details_job_periodic">Regular look</string>
+    <string name="status_details_job_follow_up">Carrying on</string>
+    <string name="status_details_job_charging">Run for the charger</string>
+    <string name="status_details_job_not_queued">Nothing planned</string>
+    <string name="status_details_job_enqueued">Waiting to start</string>
+    <string name="status_details_job_running">Running</string>
+    <string name="status_details_job_blocked">Waits for another run</string>
+    <string name="status_details_every">Every %1$s</string>
+    <plurals name="status_details_next_in">
+        <item quantity="one">next in about %1$d minute</item>
+        <item quantity="other">next in about %1$d minutes</item>
+    </plurals>
+    <string name="status_details_service">Timing and listening</string>
+    <string name="status_details_service_busy">At work on a song</string>
+    <string name="status_details_service_idle">Not at work</string>
+    <string name="status_details_journal">The last runs</string>
+    <string name="status_details_journal_none">No run is noted yet.</string>
+    <string name="status_details_kind_job">Run</string>
+    <string name="status_details_row_title">%1$s · %2$s</string>
+    <string name="status_details_out_handed">Worked on songs</string>
+    <string name="status_details_out_queued">Only looked for new songs</string>
+    <string name="status_details_out_permission">Stopped: a permission is missing</string>
+    <string name="status_details_out_cancelled">Cancelled</string>
+    <string name="status_details_out_failed">Failed</string>
+    <string name="status_details_out_ended">Ended</string>
+    <string name="status_details_out_refused">The system did not let the app start it</string>
+    <string name="status_details_stopped">Reason: %1$s</string>
+    <string name="status_details_stop_empty">nothing left</string>
+    <string name="status_details_stop_budget">time limit of the run</string>
+    <string name="status_details_stop_unplugged">the phone was unplugged</string>
+    <string name="status_details_stop_not_ready">a file was not ready</string>
+    <string name="status_details_stop_battery">low battery</string>
+    <string name="status_details_stop_cancelled">cancelled by you</string>
+    <string name="status_details_stop_model">models missing</string>
+    <string name="status_details_stop_time_limit">time limit of the system</string>
+    <string name="status_details_row_done">Done: %1$d</string>
+    <string name="status_details_row_left">Left: %1$d</string>
+    <string name="status_details_row_manual">Started by you</string>
+    <string name="status_details_row_follow_up">Next run planned</string>
+    <string name="status_details_row_charging">Run for the charger planned</string>
+    <string name="status_details_row_no_run">No further run: %1$s</string>
+    <string name="status_details_why_plugged">the phone is charging</string>
+    <string name="status_details_why_nothing">nothing is left</string>
+    <string name="status_details_why_manual">you started it</string>
+    <string name="status_details_why_permission">a permission is missing</string>
+    <string name="status_details_why_failed">the run failed</string>
+    <string name="status_details_row_closed">Did not answer: %1$s</string>
+    <string name="status_details_left">What is left</string>
+    <string name="status_details_left_total">Songs with work left</string>
+    <string name="status_details_left_queued">Waiting for the run</string>
+    <string name="status_details_left_align">Waiting for timing</string>
+    <string name="status_details_left_check">Timed, waiting for the check</string>
+    <string name="status_details_left_tempo">Waiting for BPM</string>
+    <string name="status_details_left_quality">Waiting for the quality check</string>
+    <string name="status_details_left_genre">Waiting for genre and mood</string>
+    <string name="status_details_left_aside">Set aside</string>
+    <string name="status_details_access">Write access</string>
+    <string name="status_details_waiting_songs">Songs that wait for the app</string>
+    <string name="status_details_pass">Asking Android</string>
+    <string name="status_details_pass_none">Not yet since the app came to the front</string>
+    <string name="status_details_pass_going">Going now</string>
+    <string name="status_details_pass_ended_none">Ended, no song is left</string>
+    <plurals name="status_details_pass_ended">
+        <item quantity="one">Ended, %1$d song is still without it</item>
+        <item quantity="other">Ended, %1$d songs are still without it</item>
+    </plurals>
+    <string name="status_details_doors">Services</string>
+    <string name="status_details_door_open">Open</string>
+    <string name="status_details_door_probing">Being asked again</string>
+    <string name="status_details_door_closed">Closed: %1$s</string>
+    <string name="status_details_door_closed_plain">Closed</string>
+    <string name="status_details_models">Models</string>
     <string name="settings_setup_title">Setup</string>
     <string name="settings_requirement_done">Done</string>
     <string name="settings_requirement_battery">Battery</string>

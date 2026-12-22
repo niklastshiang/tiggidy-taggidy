@@ -14,6 +14,7 @@ import ng.tshia.tiggidytaggidy.identify.KeyStanding
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.FollowWhile
 import ng.tshia.tiggidytaggidy.shell.setup.FixLauncher
+import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsController
 
 /**
  * The settings as the app shows them: [controller]'s state drawn by [SettingsScreen], the
@@ -22,6 +23,9 @@ import ng.tshia.tiggidytaggidy.shell.setup.FixLauncher
  * download runs. [onTop] says whether the screen is the one on top: the shell keeps the previous
  * screen composed under it, and a screen only comes to the front when it is on top. [onLicences]
  * opens the licences, [onCleanUp] the clean-up of the lyrics, [onWhatIsNew] the news window.
+ * [details] is the state holder of the section "What the app is doing" (SPEC-status 14): read when
+ * the screen comes to the front and every second while it is on top; without it the section is not
+ * shown.
  */
 @Composable
 fun SettingsRoute(
@@ -32,6 +36,7 @@ fun SettingsRoute(
     onLicences: () -> Unit = {},
     onCleanUp: () -> Unit = {},
     onWhatIsNew: () -> Unit = {},
+    details: StatusDetailsController? = null,
 ) {
     val context = LocalContext.current
     val dialog =
@@ -48,6 +53,7 @@ fun SettingsRoute(
         controller.reload()
         // The owner may come back from approving the key in the browser.
         controller.checkAcoustId()
+        details?.reload()
     }
 
     val state by controller.state.collectAsState()
@@ -60,6 +66,9 @@ fun SettingsRoute(
                     it.genreMood.rows.any { row -> row.condition != ModelCondition.Ready })
         } == true
     FollowWhile(onTop && downloading) { controller.reload() }
+    // What the app is doing changes without a signal, so the section is read every second.
+    FollowWhile(onTop && details != null) { details?.reload() }
+    val shownDetails = details?.state?.collectAsState()?.value
     val waiting = state?.acoustId?.standing is KeyStanding.Waiting
     FollowWhile(onTop && waiting, ACOUSTID_EVERY_MILLIS) { controller.checkAcoustId() }
     val open =
@@ -104,6 +113,8 @@ fun SettingsRoute(
             onCancelModeSwitch = controller::cancelModeSwitch,
             onNewsWanted = controller::setNewsWanted,
             onWhatIsNew = onWhatIsNew,
+            details = shownDetails,
+            onManualMetered = controller::setManualMetered,
         )
     }
 }

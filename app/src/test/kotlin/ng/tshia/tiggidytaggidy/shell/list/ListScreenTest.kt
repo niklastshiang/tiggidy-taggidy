@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.YearMonth
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.library.Requirement
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.clickTopLeft
@@ -302,13 +303,47 @@ class ListScreenTest {
     fun anEmptyListWaitingForPermissionsSaysSoUnderTheNotices() {
         show(
             emptyState(EmptyReason.WAITING_FOR_PERMISSIONS)
-                .copy(notices = listOf(notice(SetupStep.READ_MEDIA_AUDIO))),
+                .copy(
+                    notices = listOf(notice(SetupStep.READ_MEDIA_AUDIO)),
+                    emptyBlockedBy = listOf(Requirement.READ_MEDIA_AUDIO),
+                ),
         )
         compose.onNodeWithText("Music access needed").assertExists()
-        compose
-            .onNodeWithText("Songs are read as soon as everything above is allowed.")
-            .assertExists()
+        compose.onNodeWithText("Songs are read as soon as Music access is allowed.").assertExists()
         compose.onAllNodesWithText("No songs in Music or Download yet.").assertCountEquals(0)
+    }
+
+    @Test
+    fun theEmptyListNamesSeveralPermissionsWithCommasAndAnAnd() {
+        show(
+            emptyState(EmptyReason.WAITING_FOR_PERMISSIONS)
+                .copy(
+                    emptyBlockedBy =
+                        listOf(
+                            Requirement.READ_MEDIA_AUDIO,
+                            Requirement.ACCESS_MEDIA_LOCATION,
+                            Requirement.INTERNET,
+                        ),
+                ),
+        )
+        compose
+            .onNodeWithText(
+                "Songs are read as soon as Music access, Media location and Network is allowed.",
+            )
+            .assertExists()
+    }
+
+    @Test
+    fun theEmptyListNamesTwoPermissionsWithAnAnd() {
+        show(
+            emptyState(EmptyReason.WAITING_FOR_PERMISSIONS)
+                .copy(
+                    emptyBlockedBy = listOf(Requirement.MANAGE_MEDIA, Requirement.INTERNET),
+                ),
+        )
+        compose
+            .onNodeWithText("Songs are read as soon as Media management and Network is allowed.")
+            .assertExists()
     }
 
     @Test
@@ -316,7 +351,7 @@ class ListScreenTest {
         show(emptyState(EmptyReason.NO_SONGS))
         compose.onNodeWithText("No songs in Music or Download yet.").assertExists()
         compose
-            .onAllNodesWithText("Songs are read as soon as everything above is allowed.")
+            .onAllNodesWithText("Songs are read as soon as", substring = true)
             .assertCountEquals(0)
     }
 
@@ -348,9 +383,16 @@ class ListScreenTest {
     @Test
     @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
     fun theGermanEmptyListSpeaksGerman() {
-        show(emptyState(EmptyReason.WAITING_FOR_PERMISSIONS))
+        show(
+            emptyState(EmptyReason.WAITING_FOR_PERMISSIONS)
+                .copy(
+                    emptyBlockedBy = listOf(Requirement.READ_MEDIA_AUDIO, Requirement.INTERNET),
+                ),
+        )
         compose
-            .onNodeWithText("Songs werden gelesen, sobald alles oben erlaubt ist.")
+            .onNodeWithText(
+                "Songs werden gelesen, sobald Zugriff auf Musik und Netzwerk erlaubt ist.",
+            )
             .assertExists()
     }
 
@@ -512,7 +554,9 @@ class ListScreenTest {
         compose
             .onNodeWithText("Needed to write lyrics, tags and covers in the background.")
             .assertExists()
-        compose.onNodeWithText("The app cannot tell you what it is doing.").assertExists()
+        compose
+            .onNodeWithText("The app works without them, but it cannot tell you what it is doing.")
+            .assertExists()
         compose.onNodeWithText("Lyrics, tags and covers cannot be looked up.").assertExists()
         compose.onNodeWithText("Download").performClick()
         assertEquals(SetupStep.MODELS, fixed.single().step)

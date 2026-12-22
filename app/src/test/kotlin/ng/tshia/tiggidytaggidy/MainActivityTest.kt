@@ -4,7 +4,11 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.lifecycle.Lifecycle
+import ng.tshia.tiggidytaggidy.shell.owner.GrantPassOutcome
 import ng.tshia.tiggidytaggidy.shell.owner.NoticeWorkRule
+import ng.tshia.tiggidytaggidy.shell.owner.PassState
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -21,6 +25,15 @@ class MainActivityTest {
     fun aFreshInstallStartsAtTheFirstSetupStep() {
         compose.onNodeWithText("Find your songs").assertExists()
         compose.onNodeWithText("Allow music access").assertExists()
+    }
+
+    @Test
+    fun theAppComingToTheFrontPutsThePassBackToNoneYet() {
+        // SPEC-status 2g: what the last pass of an earlier visit said is not said again.
+        compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        GrantPassOutcome.set(5)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        assertEquals(PassState.NoneYet, GrantPassOutcome.state())
     }
 
     @Test

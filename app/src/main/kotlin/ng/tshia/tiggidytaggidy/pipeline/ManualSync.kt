@@ -114,14 +114,22 @@ private fun genreWaiting(
  * loop, the work request with the work; nothing is stored, so no restart can leave it on. The
  * alignment of the songs that already wait starts at once, without waiting for the job's network.
  */
-class ManualSync(private val scheduler: LibraryScheduler, private val alignment: AfterRun) {
+class ManualSync(
+    private val scheduler: LibraryScheduler,
+    private val alignment: AfterRun,
+    private val meteredAllowed: () -> Boolean = { false },
+) {
     /**
      * Starts the run. [AfterRun] may touch the database, so call this off the main thread. Songs
      * that get their text from this run's lookups are aligned too: the service reads the memory
      * before every song, and the job's own step starts it again if it has already ended.
      */
     fun start() {
-        scheduler.enqueueFollowUp(ExistingWorkPolicy.APPEND_OR_REPLACE, manual = true)
+        scheduler.enqueueFollowUp(
+            ExistingWorkPolicy.APPEND_OR_REPLACE,
+            manual = true,
+            anyNetwork = meteredAllowed(),
+        )
         alignment.run(manual = true)
     }
 
@@ -131,6 +139,8 @@ class ManualSync(private val scheduler: LibraryScheduler, private val alignment:
             ManualSync(
                 LibraryScheduler(WorkManager.getInstance(context)),
                 alignmentStep(context, memory),
-            )
+            ) {
+                settingsStore(context).manualMetered
+            }
     }
 }

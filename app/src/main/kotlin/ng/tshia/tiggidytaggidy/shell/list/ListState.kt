@@ -2,7 +2,9 @@ package ng.tshia.tiggidytaggidy.shell.list
 
 import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.library.Requirement
 import ng.tshia.tiggidytaggidy.library.WriteMode
+import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
@@ -84,7 +86,14 @@ data class ExistingPart(
 )
 
 /** The progress card while the alignment service runs: song [n] of [m], [done] of [total] steps. */
-data class ProgressCard(val title: String, val n: Int, val m: Int, val done: Int, val total: Int)
+data class ProgressCard(
+    val title: String,
+    val n: Int,
+    val m: Int,
+    val done: Int,
+    val total: Int,
+    val kind: AligningKind = AligningKind.ALIGNING,
+)
 
 /** Why a list without any song is empty (SPEC-app-shell, *An empty list says why*). */
 enum class EmptyReason {
@@ -110,8 +119,15 @@ data class ListState(
     val lyricsWanted: Boolean = true,
     /** Whether the BPM is on the bar: it is measured only with the charger (SPEC-tempo 7). */
     val bpmWanted: Boolean = true,
+    /** Whether "Work on songs now" may use a network with a data limit (SPEC-status F6). */
+    val manualMetered: Boolean = false,
     /** Set only when the index holds no song at all. */
     val emptyReason: EmptyReason? = null,
+    /**
+     * With [EmptyReason.WAITING_FOR_PERMISSIONS], the requirements that block the reading and are
+     * not met, in the order of the steps; the empty list's sentence names them (SPEC-status 2f).
+     */
+    val emptyBlockedBy: List<Requirement> = emptyList(),
     /** The last write was refused for lack of room for the safety copy (library-15). */
     val storageShort: Boolean = false,
     /** How many songs "Take back the last run" would take back; 0: it is not offered. */
@@ -183,4 +199,4 @@ data class ListState(
 /** [takenBack] songs are what they were before the last run, [not] could not be taken back. */
 data class LastRunResult(val takenBack: Int, val not: Int)
 
-internal fun AligningNow.toCard() = ProgressCard(title, n, m, done, total)
+internal fun AligningNow.toCard() = ProgressCard(title, n, m, done, total, kind)

@@ -123,6 +123,12 @@ finding 1).
   constraint "unmetered network" only, which needs the `INTERNET` permission (see Setup). It does
   not use the constraint "charging". (The library-1 spike blamed "charging" for a job that did not
   start; the job-start spike found the real cause: the app had no `INTERNET` permission.)
+- **The owner's "Work on songs now" on a network with a data limit** (SPEC-status F6; owner, 2026-12-18, "4. ja, wenn man das explizit aktiviert"; app-shell-84b): the one-time run that "Work on songs now" queues
+  (and its continuations, which stay manual) asks for an unmetered network, like every other run, **unless the owner switched on "Work on songs now may use mobile data"**
+  in the settings (off by default; kept in the settings' preferences as `manual_metered`): then it asks for any connected network (`NetworkType.CONNECTED`). Nothing else changes: the trigger, the periodic job,
+  an automatic follow-up or continuation and the run that waits for the charger keep the constraint "unmetered network" whatever the switch says, and the alignment service never needed a network. The switch is read when the run is queued
+  (the owner's tap, or a manual run's continuation), so a change holds from the next queued run on. **Who can change it:** the owner, by the settings' switch, and nobody else; no run, the service, the status card
+  or a reload writes it, and turning it starts no run (tests: `ManualMeteredTest`, `ManualMeteredSettingTest`, `LibraryWorkerTest`).
 - **Check interval, a setting** (owner, 2026-11-29): the periodic run's interval is set by the
   user: 15 minutes (the default, WorkManager's minimum), 1 hour, 4 hours, 12 hours, 1 day or 1 week
   (owner, 2026-12-02: up to once a week, fewer steps; 30 minutes and 2 hours went, a stored one

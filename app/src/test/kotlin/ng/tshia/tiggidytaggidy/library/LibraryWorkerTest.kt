@@ -141,6 +141,8 @@ class LibraryWorkerTest {
         context.deleteDatabase(name)
     }
 
+    private var meteredAllowed = false
+
     private fun build(vararg tags: String) =
         TestListenableWorkerBuilder<LibraryWorker>(context)
             .setTags(tags.toList())
@@ -179,6 +181,7 @@ class LibraryWorkerTest {
                             leftNow = { counts() },
                             closedDoors = { doors() },
                             failedAndDue = { failedDue },
+                            meteredAllowed = { meteredAllowed },
                             wallClock = { wall.also { wall += 500 } },
                         ) { manual ->
                             afterRuns++
@@ -304,6 +307,32 @@ class LibraryWorkerTest {
         assertTrue(LibraryScheduler.CONTINUATION_TAG in tags)
         assertTrue(LibraryScheduler.MANUAL_TAG in tags)
     }
+
+    private fun followUpNetwork() = followUps().single().constraints.requiredNetworkType
+
+    @Test
+    fun theContinuationOfAManualRunWaitsForAnUnmeteredNetworkWithTheSwitchOff() = runBlocking {
+        budgetRunsOut()
+        build(LibraryScheduler.MANUAL_TAG).doWork()
+        assertEquals(androidx.work.NetworkType.UNMETERED, followUpNetwork())
+    }
+
+    @Test
+    fun theContinuationOfAManualRunMayUseAnyNetworkWithTheSwitchOn() = runBlocking {
+        meteredAllowed = true
+        budgetRunsOut()
+        build(LibraryScheduler.MANUAL_TAG).doWork()
+        assertEquals(androidx.work.NetworkType.CONNECTED, followUpNetwork())
+    }
+
+    @Test
+    fun theContinuationOfAnAutomaticRunStaysOnAnUnmeteredNetworkWhateverTheSwitchSays() =
+        runBlocking {
+            meteredAllowed = true
+            budgetRunsOut()
+            build().doWork()
+            assertEquals(androidx.work.NetworkType.UNMETERED, followUpNetwork())
+        }
 
     @Test
     fun retryAndSynchroniseNowFollowUpsAreNoContinuationAndQueueSkippedSongsAgain() = runBlocking {

@@ -68,6 +68,8 @@ class LibraryWorker(
      * factory): a run that ends plugged in then asks again later (library-36, SPEC-library).
      */
     private val failedAndDue: () -> Boolean = { false },
+    /** Whether the owner allowed a manual run to use a network with a data limit (F6). */
+    private val meteredAllowed: () -> Boolean = { false },
     private val wallClock: () -> Long = System::currentTimeMillis,
     private val afterRun: (manual: Boolean) -> Unit = {},
 ) : CoroutineWorker(context, params) {
@@ -145,7 +147,14 @@ class LibraryWorker(
                     } else {
                         ExistingWorkPolicy.KEEP
                     }
-                scheduler.enqueueFollowUp(policy, manual, continuation = true)
+                // A manual run goes on over a network with a data limit only when the owner allowed
+                // it (SPEC-status F6); every other run waits for one without.
+                scheduler.enqueueFollowUp(
+                    policy,
+                    manual,
+                    continuation = true,
+                    anyNetwork = manual && meteredAllowed(),
+                )
                 followUp = JournalFollowUp.FOLLOW_UP
                 whyNot = null
             }
@@ -423,6 +432,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
                 doors.closed().map { it.service.name }
             },
             failedAndDue = { failedNow() },
+            meteredAllowed = { settingsStore(context).manualMetered },
         ) { manual ->
             afterRun.run(manual)
         }
