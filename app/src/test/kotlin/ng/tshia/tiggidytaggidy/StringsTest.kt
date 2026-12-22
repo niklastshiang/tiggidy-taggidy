@@ -92,6 +92,82 @@ class StringsTest {
         }
     }
 
+    /**
+     * SPEC-changes-shown, "Texts": the new keys exist in both languages with a text, and the German
+     * ones use the words of docs/wording.md from the start ("Handy", "Herunterladen",
+     * "Rückgängig").
+     */
+    private fun changesShownTextsExist(keys: Set<String>) {
+        for (dir in listOf("values", "values-de")) {
+            val texts = textsOf(dir, keys)
+            assertEquals("$dir has every key", keys, texts.keys)
+            for ((key, items) in texts) {
+                assertTrue(
+                    "$dir/$key has a text",
+                    items.isNotEmpty() && items.all { it.isNotBlank() },
+                )
+            }
+        }
+        for (text in textsOf("values-de", keys).values.flatten()) {
+            assertTrue("no Telefon in: $text", !text.contains("Telefon"))
+            assertTrue("no zurücknehmen in: $text", !text.contains("zurücknehm"))
+            assertTrue("no Laden button in: $text", !text.contains("„Laden“"))
+        }
+    }
+
+    @Test
+    fun theTextsOfTheUndoCardExistInBothLanguages() {
+        changesShownTextsExist(
+            setOf(
+                "song_undo_before",
+                "song_undo_after",
+                "song_undo_cover_before",
+                "song_undo_cover_after",
+                "song_undo_lyrics_plain",
+                "song_undo_explicit_on",
+                "song_undo_explicit_off",
+                "song_undo_item_lrc",
+                "song_undo_earlier",
+                "song_undo_maybe_changed",
+                "song_undo_no_details",
+                "song_undo_nothing_visible",
+            ),
+        )
+    }
+
+    @Test
+    fun theTextsOfTheLastRunDialogExistInBothLanguages() {
+        changesShownTextsExist(
+            setOf(
+                "last_run_row_changed",
+                "last_run_row_no_details",
+                "last_run_row_gone",
+                "last_run_loading",
+            ),
+        )
+    }
+
+    @Test
+    fun theTextsOfTheModelFailuresExistInBothLanguages() {
+        val groups = listOf("missing", "busy", "wrong", "interrupted", "space", "other")
+        changesShownTextsExist(
+            groups.flatMap { listOf("model_problem_$it", "model_problem_${it}_next") }.toSet(),
+        )
+        // The next step that names the button uses the word of the word list in German.
+        assertTrue(
+            textsOf("values-de", setOf("model_problem_wrong_next"))
+                .values
+                .single()[0]
+                .contains("„Herunterladen“"),
+        )
+        assertTrue(
+            textsOf("values", setOf("model_problem_wrong_next"))
+                .values
+                .single()[0]
+                .contains("Tap Download"),
+        )
+    }
+
     @Test
     fun everyStringOfTheEnglishFileHasTheSamePlaceholdersInGerman() {
         fun placeholders(dir: String): Map<String, List<String>> {

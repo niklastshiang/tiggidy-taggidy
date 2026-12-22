@@ -91,6 +91,42 @@ class ListWiringTest {
         assertEquals(1, controller.state.value!!.waitingForAlignment)
     }
 
+    @Test
+    fun theTopBarsQuestionListsTheLastRunsSongsFromTheRealStores() {
+        val database = QueueDatabase.shared(app)
+        val uris = (601..603).map { Uri.parse("content://media/external/audio/media/$it") }
+        // 603 has a step but no row in the queue any more: its file is gone.
+        SongQueue(database)
+            .enqueue(
+                "wiring-test",
+                uris.take(2).mapIndexed { i, uri ->
+                    Song(uri, "Music/", "file${601 + i}.mp3", "audio/mpeg", 1_000L, 1L)
+                },
+                1L,
+            )
+        val index = ng.tshia.tiggidytaggidy.shell.index.SongIndex(database)
+        index.put(ng.tshia.tiggidytaggidy.shell.TestRows.complete(601).copy(title = "Zebra"))
+        index.put(ng.tshia.tiggidytaggidy.shell.TestRows.complete(602).copy(title = "Apple"))
+        val steps = ng.tshia.tiggidytaggidy.library.UndoSteps(database)
+        val record =
+            ng.tshia.tiggidytaggidy.library.ChangeRecord(
+                listOf(
+                    ng.tshia.tiggidytaggidy.library.ChangedItem(
+                        ng.tshia.tiggidytaggidy.library.ChangeItem.YEAR,
+                        null,
+                        ng.tshia.tiggidytaggidy.library.ChangeValue.Number(1999),
+                    ),
+                ),
+            )
+        for (uri in uris) steps.add(uri, "p", null, run = 5, changes = record.toJson())
+        val controller = controller()
+        controller.askTakeBackLastRun()
+        val accept = controller.state.value!!.accept
+        assertEquals(TakeBackAsk(5, 3), accept.takeBack)
+        assertEquals(listOf("Apple", "Zebra", null), accept.takeBackList.orEmpty().map { it.title })
+        assertEquals(listOf(false, false, true), accept.takeBackList.orEmpty().map { it.gone })
+    }
+
     private fun controller() =
         listController(app, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
 

@@ -168,7 +168,7 @@ class SettingsGenreMoodTest {
     fun whenConsentWasGivenDownloadStartsAtOnce() {
         val failed = ModelCondition.Failed("HTTP 503")
         show(state(section(genre = failed, consented = true)))
-        compose.onNodeWithText("${size(maestBytes)} · Failed: HTTP 503").assertExists()
+        compose.onNodeWithText("${size(maestBytes)} · Failed: the server is busy").assertExists()
         compose.onAllNodesWithText("Download")[1].performClick()
         assertEquals(1, genreMoodDownloads)
         compose.onAllNodesWithText("Download the genre and mood models?").assertCountEquals(0)

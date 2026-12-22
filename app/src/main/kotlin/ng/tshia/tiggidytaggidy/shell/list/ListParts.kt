@@ -137,7 +137,8 @@ internal fun Notice(status: StepStatus, waiting: Int, onFix: (StepStatus) -> Uni
                 lineHeight = 18.sp,
             )
         }
-        if (!waitingForWifi) {
+        // A failed download offers the button again: the next step may say "tap Download".
+        if (!waitingForWifi || fix.failure != null) {
             Button(
                 onClick = { onFix(status) },
                 Modifier.height(44.dp),

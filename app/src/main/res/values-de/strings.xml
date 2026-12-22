@@ -241,6 +241,10 @@
         <item quantity="other">%1$d Songs werden wieder so, wie sie vor dem letzten Lauf waren. Die App lässt sie danach in Ruhe, bis du bei ihnen „Nochmal versuchen“ tippst.</item>
     </plurals>
     <string name="last_run_confirm">Zurücknehmen</string>
+    <string name="last_run_row_changed">Geändert: %1$s</string>
+    <string name="last_run_row_no_details">Einzelheiten nicht festgehalten</string>
+    <string name="last_run_row_gone">nicht mehr auf dem Handy</string>
+    <string name="last_run_loading">Die Songs werden gelesen …</string>
     <plurals name="last_run_done">
         <item quantity="one">%1$d Song zurückgenommen</item>
         <item quantity="other">%1$d Songs zurückgenommen</item>
@@ -404,6 +408,24 @@
     <string name="settings_lyrics_title">Songtexte</string>
     <string name="song_undo_label">Rückgängig</string>
     <string name="song_undo_written">Die App hat diese Datei am %1$s geändert.</string>
+    <string name="song_undo_before">Vorher: %1$s</string>
+    <string name="song_undo_after">Danach: %1$s</string>
+    <string name="song_undo_cover_before">Cover vorher</string>
+    <string name="song_undo_cover_after">Cover danach</string>
+    <plurals name="song_undo_lyrics_plain">
+        <item quantity="one">%1$d Zeile, ohne Zeiten</item>
+        <item quantity="other">%1$d Zeilen, ohne Zeiten</item>
+    </plurals>
+    <string name="song_undo_explicit_on">als explizit markiert</string>
+    <string name="song_undo_explicit_off">nicht als explizit markiert</string>
+    <string name="song_undo_item_lrc">Songtext-Datei</string>
+    <plurals name="song_undo_earlier">
+        <item quantity="one">Davor gibt es %1$d frühere Änderung der App, die sich danach rückgängig machen lässt (die älteste vom %2$s).</item>
+        <item quantity="other">Davor gibt es %1$d frühere Änderungen der App, die sich danach nacheinander rückgängig machen lassen (die älteste vom %2$s).</item>
+    </plurals>
+    <string name="song_undo_maybe_changed">Die Datei wurde seitdem vielleicht geändert, von dir oder von einer anderen App. Beim Rückgängigmachen prüft die App das zuerst.</string>
+    <string name="song_undo_no_details">Was genau sich geändert hat, wurde bei dieser Änderung nicht festgehalten.</string>
+    <string name="song_undo_nothing_visible">Die App hat die Datei neu geschrieben, aber kein Wert, den du sehen kannst, ist anders.</string>
     <string name="song_undo_action">Änderung zurücknehmen</string>
     <string name="song_undo_title">Änderung zurücknehmen?</string>
     <string name="song_undo_text">Die Datei wird wieder so, wie sie vor dem %1$s war.</string>
@@ -586,6 +608,18 @@
     <string name="settings_model_missing">Nicht geladen</string>
     <string name="settings_model_partial">%1$s von %2$s geladen</string>
     <string name="settings_model_failed">Fehlgeschlagen: %1$s</string>
+    <string name="model_problem_missing">der Server hat die Datei nicht</string>
+    <string name="model_problem_missing_next">Das kann die App nicht beheben. Sie versucht es immer wieder, und eine neuere Version der App kennt vielleicht den neuen Ort.</string>
+    <string name="model_problem_busy">der Server ist gerade überlastet</string>
+    <string name="model_problem_busy_next">Die App versucht es von selbst noch einmal. Du musst nichts tun.</string>
+    <string name="model_problem_wrong">die Datei ist nicht die erwartete</string>
+    <string name="model_problem_wrong_next">Die App hat sie verworfen. Tippe auf „Herunterladen“, um es noch einmal zu versuchen. Klappt es wieder nicht, hilft nur ein Update der App.</string>
+    <string name="model_problem_interrupted">der Download wurde unterbrochen</string>
+    <string name="model_problem_interrupted_next">Was angekommen ist, bleibt erhalten. Die App macht von selbst weiter, sobald ein Netz ohne Datenlimit da ist.</string>
+    <string name="model_problem_space">nicht genug Speicher</string>
+    <string name="model_problem_space_next">Gib Speicher auf dem Handy frei. Danach macht die App von selbst weiter.</string>
+    <string name="model_problem_other">der Download hat nicht geklappt</string>
+    <string name="model_problem_other_next">Die App versucht es von selbst noch einmal. Klappt es weiter nicht, hilft vielleicht eine neuere Version der App.</string>
     <string name="settings_model_delete">Modelle löschen</string>
     <string name="settings_consent_title">Songtext-Modelle laden?</string>
     <string name="settings_consent_text">%1$s, nur in einem Netz ohne Datenlimit (meist WLAN). Das Laden beginnt, sobald ein solches Netz da ist.</string>

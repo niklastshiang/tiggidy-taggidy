@@ -52,6 +52,11 @@ class ListSources(
     val lastRunSongs: () -> Int = { 0 },
     /** The number of the last run by the undo store; 0 when none. */
     val lastRunId: () -> Long = { 0L },
+    /**
+     * The songs of run n for the dialog of "Undo the last run"; null: it is not the last run any
+     * more. Empty by default.
+     */
+    val lastRunList: (Long) -> List<RunRow>? = { emptyList() },
     /** What waits and what was declined, for every song at once; nothing by default. */
     val answers: () -> Answers = { Answers.NONE },
     /** Whether the genre-and-mood models are not on the phone and nothing was decided. */
@@ -267,17 +272,61 @@ class ListController(
         scope.launch { withContext(io) { guarded { acceptAll.cancel() } } }
     }
 
+    /**
+     * "Undo the last run" in the top bar: asks about the last run as it stands now. The question
+     * carries that run's number, so a run that begins while it is open is never the one taken back
+     * ([confirmTakeBackRun]).
+     */
+    fun askTakeBackLastRun() {
+        scope.launch {
+            val run = withContext(io) { guarded { sources.lastRunId() } } ?: return@launch
+            askRun(run)
+        }
+    }
+
     /** "Take back the last run" on the end card of a run: asks about that run, if it can be. */
     fun askTakeBackRun() {
         val run = currentRun()?.takeIf { it.end != null && it.written > 0 } ?: return
-        scope.launch {
-            val songs = withContext(io) { guarded { songsOfRun(run.run) } }
+        scope.launch { askRun(run.run) }
+    }
+
+    /**
+     * The question about [run]: how many songs it would take back is read at once, the dialog is
+     * shown with that number, and the songs are listed when they are read
+     * ([AcceptAllPart.takeBackList]). No run, or one with no step left, asks nothing and says so. A
+     * list that cannot be read leaves the question with an empty list: the take-back itself still
+     * checks the run and its count.
+     */
+    private suspend fun askRun(run: Long) {
+        val songs = withContext(io) { guarded { songsOfRun(run) } }
+        if (songs == null || songs == 0) {
             acceptPart.update {
-                if (songs == null || songs == 0) {
-                    it.copy(takeBack = null, note = AcceptAllNote.RUN_NOT_LAST)
-                } else {
-                    it.copy(takeBack = TakeBackAsk(run.run, songs), note = null)
+                it.copy(takeBack = null, takeBackList = null, note = AcceptAllNote.RUN_NOT_LAST)
+            }
+            return
+        }
+        acceptPart.update {
+            it.copy(takeBack = TakeBackAsk(run, songs), takeBackList = null, note = null)
+        }
+        val rows =
+            withContext(io) {
+                try {
+                    sources.lastRunList(run)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w("TiggidyList", "list the songs of a run: $e", e)
+                    emptyList()
                 }
+            }
+        acceptPart.update {
+            when {
+                // The question was dismissed or is another one by now: this list is not its.
+                it.takeBack?.run != run -> it
+                // The run is not the last any more: what the dialog said is not true.
+                rows == null ->
+                    it.copy(takeBack = null, takeBackList = null, note = AcceptAllNote.RUN_NOT_LAST)
+                else -> it.copy(takeBackList = rows)
             }
         }
     }
@@ -289,7 +338,7 @@ class ListController(
      */
     fun confirmTakeBackRun() {
         val asked = acceptPart.value.takeBack ?: return
-        acceptPart.update { it.copy(takeBack = null) }
+        acceptPart.update { it.copy(takeBack = null, takeBackList = null) }
         scope.launch {
             val result =
                 withContext(io) {
@@ -314,7 +363,7 @@ class ListController(
 
     /** The question of [askTakeBackRun] was answered "Cancel". */
     fun dismissTakeBackRun() {
-        acceptPart.update { it.copy(takeBack = null) }
+        acceptPart.update { it.copy(takeBack = null, takeBackList = null) }
     }
 
     /** The owner has read how the run ended: its record goes and the card with it. */

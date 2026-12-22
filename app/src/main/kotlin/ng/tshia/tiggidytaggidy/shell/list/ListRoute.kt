@@ -78,7 +78,7 @@ fun ListRoute(
             onCancel = controller::cancel,
             onStartSync = controller::startSync,
             modifier = modifier,
-            onTakeBackLastRun = controller::takeBackLastRun,
+            onAskTakeBackLastRun = controller::askTakeBackLastRun,
             onTop = onTop,
             search = controller.search,
             lowWithoutCharger = { readLowWithoutCharger(context) },

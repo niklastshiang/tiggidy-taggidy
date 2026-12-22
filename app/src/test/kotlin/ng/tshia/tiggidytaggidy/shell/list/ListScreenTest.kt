@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.text.format.Formatter
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.semantics.SemanticsActions
@@ -74,13 +75,17 @@ class ListScreenTest {
     }
 
     private var lastRuns = 0
+    private var asks = 0
     private var lowWithoutCharger = false
 
     private fun show(state: ListState, dark: Boolean = false) {
+        // The question of "Undo the last run" comes from the controller; here the state takes its
+        // place: asking shows it, confirming or cancelling clears it.
+        val shown = mutableStateOf(state)
         compose.setContent {
             TiggidyTheme(darkTheme = dark) {
                 ListScreen(
-                    state,
+                    shown.value,
                     loader,
                     onOpenSong = { opened += it },
                     onOpenSettings = { settings++ },
@@ -89,7 +94,24 @@ class ListScreenTest {
                     onFix = { fixed += it },
                     onCancel = { cancelled++ },
                     onStartSync = { syncs++ },
-                    onTakeBackLastRun = { lastRuns++ },
+                    onAskTakeBackLastRun = {
+                        asks++
+                        shown.value =
+                            shown.value.copy(
+                                accept =
+                                    AcceptAllPart(
+                                        takeBack = TakeBackAsk(7, shown.value.lastRunSongs),
+                                        takeBackList = emptyList(),
+                                    ),
+                            )
+                    },
+                    onConfirmTakeBackRun = {
+                        lastRuns++
+                        shown.value = shown.value.copy(accept = AcceptAllPart())
+                    },
+                    onDismissTakeBackRun = {
+                        shown.value = shown.value.copy(accept = AcceptAllPart())
+                    },
                     lowWithoutCharger = { lowWithoutCharger },
                 )
             }
@@ -957,6 +979,7 @@ class ListScreenTest {
         compose.onNodeWithText("Cancel").performClick()
         assertEquals(0, lastRuns)
         compose.onNodeWithContentDescription("Take back the last run").performClick()
+        assertEquals(2, asks)
         compose.onNodeWithText("Take back").performClick()
         assertEquals(1, lastRuns)
         compose.onAllNodesWithText("Take back the last run?").assertCountEquals(0)

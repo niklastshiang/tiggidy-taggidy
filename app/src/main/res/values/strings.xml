@@ -242,6 +242,10 @@
         <item quantity="other">%1$d songs become what they were before the last run. The app then leaves them alone until you tap Retry on them.</item>
     </plurals>
     <string name="last_run_confirm">Take back</string>
+    <string name="last_run_row_changed">Changed: %1$s</string>
+    <string name="last_run_row_no_details">Details not kept</string>
+    <string name="last_run_row_gone">not on the phone any more</string>
+    <string name="last_run_loading">Reading the songs …</string>
     <plurals name="last_run_done">
         <item quantity="one">%1$d song taken back</item>
         <item quantity="other">%1$d songs taken back</item>
@@ -411,6 +415,24 @@
     <string name="settings_lyrics_title">Lyrics</string>
     <string name="song_undo_label">Undo</string>
     <string name="song_undo_written">The app changed this file on %1$s.</string>
+    <string name="song_undo_before">Before: %1$s</string>
+    <string name="song_undo_after">After: %1$s</string>
+    <string name="song_undo_cover_before">Cover before</string>
+    <string name="song_undo_cover_after">Cover after</string>
+    <plurals name="song_undo_lyrics_plain">
+        <item quantity="one">%1$d line, without times</item>
+        <item quantity="other">%1$d lines, without times</item>
+    </plurals>
+    <string name="song_undo_explicit_on">marked as explicit</string>
+    <string name="song_undo_explicit_off">not marked as explicit</string>
+    <string name="song_undo_item_lrc">Lyrics file</string>
+    <plurals name="song_undo_earlier">
+        <item quantity="one">%1$d earlier change by the app can be undone after this one (the oldest from %2$s).</item>
+        <item quantity="other">%1$d earlier changes by the app can be undone after this one, one after the other (the oldest from %2$s).</item>
+    </plurals>
+    <string name="song_undo_maybe_changed">The file may have been changed since, by you or by another app. Undoing checks this first.</string>
+    <string name="song_undo_no_details">What exactly changed was not kept for this change.</string>
+    <string name="song_undo_nothing_visible">The app rewrote the file, but no value you can see is different.</string>
     <string name="song_undo_action">Take back change</string>
     <string name="song_undo_title">Take back the change?</string>
     <string name="song_undo_text">The file becomes what it was before %1$s.</string>
@@ -594,6 +616,18 @@
     <string name="settings_model_missing">Not downloaded</string>
     <string name="settings_model_partial">%1$s of %2$s downloaded</string>
     <string name="settings_model_failed">Failed: %1$s</string>
+    <string name="model_problem_missing">the server does not have the file</string>
+    <string name="model_problem_missing_next">The app cannot fix this. It tries again now and then, and a newer version of the app may know the new place.</string>
+    <string name="model_problem_busy">the server is busy</string>
+    <string name="model_problem_busy_next">The app tries again by itself. You do not have to do anything.</string>
+    <string name="model_problem_wrong">the file is not the expected one</string>
+    <string name="model_problem_wrong_next">The app threw it away. Tap Download to try once more. If it fails again, only an update of the app will help.</string>
+    <string name="model_problem_interrupted">the download was interrupted</string>
+    <string name="model_problem_interrupted_next">What has arrived is kept. The app goes on by itself as soon as a network without a data limit is there.</string>
+    <string name="model_problem_space">not enough storage</string>
+    <string name="model_problem_space_next">Free some storage on the phone. The app then goes on by itself.</string>
+    <string name="model_problem_other">the download did not work</string>
+    <string name="model_problem_other_next">The app tries again by itself. If it keeps failing, a newer version of the app may help.</string>
     <string name="settings_model_delete">Delete models</string>
     <string name="settings_consent_title">Download the lyrics models?</string>
     <string name="settings_consent_text">%1$s, only on a network without a data limit (usually Wi-Fi). The download starts as soon as such a network is there.</string>

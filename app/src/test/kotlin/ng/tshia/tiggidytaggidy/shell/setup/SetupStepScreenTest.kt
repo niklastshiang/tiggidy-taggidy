@@ -300,7 +300,11 @@ class SetupStepScreenTest {
                 fix = Fix.DownloadModels(441_000_000L, true, true, failure = "HTTP 503"),
             ),
         )
-        compose.onNodeWithText("Failed: HTTP 503").assertExists()
+        compose
+            .onNodeWithText(
+                "Failed: the server is busy. The app tries again by itself. You do not have to do anything.",
+            )
+            .assertExists()
     }
 
     @Test

@@ -46,6 +46,12 @@ data class AcceptAllPart(
     val note: AcceptAllNote? = null,
     /** The question "Take back the last run?" for the ended [run], while it is asked. */
     val takeBack: TakeBackAsk? = null,
+    /**
+     * The songs of the run [takeBack] asks about, as the dialog lists them; null while they are
+     * being read (the dialog says so and cannot be confirmed yet). An empty list when the read
+     * failed: the sentence and the buttons stand, the take-back itself still checks the run.
+     */
+    val takeBackList: List<RunRow>? = null,
 ) {
     /** A run is at work. */
     val working: Boolean
