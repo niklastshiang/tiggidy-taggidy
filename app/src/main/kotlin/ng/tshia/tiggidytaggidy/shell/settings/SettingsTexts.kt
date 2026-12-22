@@ -147,6 +147,13 @@ internal val ModelGroup.nameRes: Int
             ModelGroup.GENRE -> R.string.settings_gm_genre
         }
 
+/**
+ * What to do about a failed download, as the second sentence of the row; null when it did not fail.
+ */
+@Composable
+internal fun ModelRow.nextStep(): String? =
+    (condition as? ModelCondition.Failed)?.let { failedNextStep(it.reason) }
+
 /** "356 MB · Ready", "85 MB · Not downloaded": the size, then where the model stands. */
 @Composable
 internal fun ModelRow.line(): String {
@@ -163,8 +170,7 @@ internal fun ModelRow.line(): String {
                     Formatter.formatShortFileSize(context, condition.done),
                     Formatter.formatShortFileSize(context, condition.total),
                 )
-            is ModelCondition.Failed ->
-                stringResource(R.string.settings_model_failed, condition.reason)
+            is ModelCondition.Failed -> failedReason(condition.reason)
         }
     return stringResource(
         R.string.settings_model_line,

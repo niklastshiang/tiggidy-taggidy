@@ -148,6 +148,27 @@ class StringsTest {
     }
 
     @Test
+    fun theTextsOfTheModelFailuresExistInBothLanguages() {
+        val groups = listOf("missing", "busy", "wrong", "interrupted", "space", "other")
+        changesShownTextsExist(
+            groups.flatMap { listOf("model_problem_$it", "model_problem_${it}_next") }.toSet(),
+        )
+        // The next step that names the button uses the word of the word list in German.
+        assertTrue(
+            textsOf("values-de", setOf("model_problem_wrong_next"))
+                .values
+                .single()[0]
+                .contains("„Herunterladen“"),
+        )
+        assertTrue(
+            textsOf("values", setOf("model_problem_wrong_next"))
+                .values
+                .single()[0]
+                .contains("Tap Download"),
+        )
+    }
+
+    @Test
     fun everyStringOfTheEnglishFileHasTheSamePlaceholdersInGerman() {
         fun placeholders(dir: String): Map<String, List<String>> {
             val file = File("src/main/res/$dir/strings.xml")

@@ -721,7 +721,9 @@ class SettingsScreenTest {
                 "${size(356_000_000L)} · ${size(100_000_000L)} of ${size(356_000_000L)} downloaded",
             )
             .assertExists()
-        compose.onNodeWithText("${size(85_000_000L)} · Failed: hash mismatch").assertExists()
+        compose
+            .onNodeWithText("${size(85_000_000L)} · Failed: the file is not the expected one")
+            .assertExists()
     }
 
     @Test

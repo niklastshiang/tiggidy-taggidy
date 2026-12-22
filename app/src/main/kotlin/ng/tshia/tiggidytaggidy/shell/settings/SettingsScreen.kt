@@ -615,6 +615,15 @@ internal fun ModelRowView(
                     fontSize = 12.sp,
                     lineHeight = 16.sp,
                 )
+                row.nextStep()?.let {
+                    Text(
+                        it,
+                        Modifier.padding(top = 2.dp),
+                        color = colors.onSurfaceVariant,
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                    )
+                }
             }
             if (offersDownload) {
                 Button(

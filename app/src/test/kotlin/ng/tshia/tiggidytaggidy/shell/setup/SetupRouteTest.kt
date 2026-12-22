@@ -232,7 +232,11 @@ class SetupRouteTest {
 
         failure = "HTTP 503"
         compose.mainClock.advanceTimeBy(1_000)
-        compose.onNodeWithText("Failed: HTTP 503").assertExists()
+        compose
+            .onNodeWithText(
+                "Failed: the server is busy. The app tries again by itself. You do not have to do anything.",
+            )
+            .assertExists()
 
         failure = null
         modelsReady = true

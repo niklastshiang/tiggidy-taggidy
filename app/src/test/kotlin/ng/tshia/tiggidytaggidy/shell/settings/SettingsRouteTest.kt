@@ -178,7 +178,7 @@ class SettingsRouteTest {
         files =
             mapOf("mms.onnx" to FileState.Failed("HTTP 503"), "mms_vocab.json" to FileState.Missing)
         compose.mainClock.advanceTimeBy(1_000)
-        compose.onNodeWithText("${size(total)} · Failed: HTTP 503").assertExists()
+        compose.onNodeWithText("${size(total)} · Failed: the server is busy").assertExists()
 
         files =
             mapOf(

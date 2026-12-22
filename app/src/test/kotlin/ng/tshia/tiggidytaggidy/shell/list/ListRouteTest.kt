@@ -268,11 +268,16 @@ class ListRouteTest {
                 ),
             )
         compose.mainClock.advanceTimeBy(1_000)
-        compose.onNodeWithText("Failed: HTTP 503").assertExists()
+        compose
+            .onNodeWithText(
+                "Failed: the server is busy. The app tries again by itself. You do not have to do anything.",
+            )
+            .assertExists()
+        compose.onAllNodesWithText("HTTP 503", substring = true).assertCountEquals(0)
 
         steps = emptyList()
         compose.mainClock.advanceTimeBy(1_000)
-        compose.onAllNodesWithText("Failed: HTTP 503").assertCountEquals(0)
+        compose.onAllNodesWithText("Failed:", substring = true).assertCountEquals(0)
     }
 
     @Test
