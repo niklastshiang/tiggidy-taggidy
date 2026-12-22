@@ -251,6 +251,7 @@ finding 1).
     row learns the SHA-256 of the file after it; when the check then fails and the copy is to go
     back, the row forgets it again (2026-12-05, review of release 2, finding 1; `QueueDatabase`
     version 10, rows of older versions have no checksums).
+    `MediaSource.countInScope(): Int?` (release 8, library-44, SPEC-says-what-it-does 3) counts the in-scope rows of every volume with the same read and scope rule as the index (`rowsModifiedAbove(volume, null)`, `inScope`); null without the read permission, on a null cursor and on any exception but a cancellation, never zero for "do not know". The interface's default answer is null, so a fake that does not count says "unknown" (Claude's choice: the fakes of other tests stay as they are).
     `QueueDatabase` version 21 (release 8, library-84) adds the column `undo.changes`, the change record of a step (JSON text, null for a step written before; SPEC-changes-shown 1, 10, 12); it is counted in `UndoStore.bytes` and goes with its step.
     `QueueDatabase` version 20 (release 8, library-33) adds the table `run_journal`, the last 100 runs of the job and the service (SPEC-status 9 to 11).
     `QueueDatabase` version 18 (release 8, lyrics-16) adds the column `later_failures` to `pipeline`, version 19 (lyrics-17) the column `later_day` (SPEC-lyrics-artist-fallback 9).
