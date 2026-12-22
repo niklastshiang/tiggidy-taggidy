@@ -12,8 +12,15 @@ from the kickoff follows below.
       on Opus decoding. Each built and reviewed by subagents; not seen on a phone.
 - [x] Six questions to the owner from that work, answered on 2026-12-21 ("ja." to Claude's recommendations) and built
       the same day: app-shell-99, lyrics-17, Opus not built now (the plan).
-- [ ] The app from its user's view (owner, 2026-12-21): the first round by reading is `docs/user-view-release-8.md`; the
-      owner says which findings become work; the second round is on a phone (the plan).
+- [x] The app from its user's view (owner, 2026-12-21): the first round by reading is `docs/user-view-release-8.md`. The
+      owner went through it with Claude on 2026-12-22 and said "ja" to each of nine recommendations; the decisions are
+      in the plan ("Decided for release 8"). Nothing of them is specified or built yet.
+- [ ] From those decisions, each with its spec first: the declined item's own state and its way back; the setup that
+      says what the app will do (with the step for the bar); the honest texts in settings and setup; the status card
+      with "x of y"; the word list (the owner confirms it) and the pass over the wording; "before → after" in the
+      song view and the songs in the last run's dialog; the low-quality state and Retry for the whole song; the row's
+      other gaps and the two cover switches; the translated download failures.
+- [ ] The second round of the user's view on a phone: the 14 steps of the document; step 5 decides A8.
 
 ## Release 7: out since 2026-12-21 (preparation the same day, `docs/release-checklist.md`; the plan: `tasks/plan-release-7.md`)
 

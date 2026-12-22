@@ -57,10 +57,59 @@ The owner asked for an analysis for this release: "ob aus Nutzersicht die Oberfl
 funktionieren, konsistent sind und was fehlen könnte oder so. und was logisch ist". A first round, by reading only
 (code, both languages' strings, specs, some screenshots; nothing seen running), is `docs/user-view-release-8.md`:
 findings on consistency, logic, what is missing, dead ends, what works well, and 14 steps to check on a phone.
-Nothing in it is decided or built.
+Nothing in it was decided by the document itself, and nothing of it is built.
 
-- [ ] The owner reads it and says which findings become work of release 8 (it belongs with the interview).
+- [x] The owner went through it with Claude on 2026-12-22, group by group; Claude gave a recommendation for each and
+      the owner answered "ja" to every one. The decisions are below. Nothing of them is built or specified yet: each
+      gets its spec first, and the owner sees the wordings and the word list before they are built. No task ids yet.
 - [ ] The second round on a phone: the 14 steps of the document.
+
+### Decided for release 8 (owner, 2026-12-22, "ja" to each of Claude's nine recommendations)
+
+1. **A declined item gets its own state (B1, D1).** "Declined by you" with its own mark in the strip and its own text,
+   instead of "cannot be filled in this version"; the song still counts as done. In the song view each declined item
+   gets a way back ("suggest it after all") that takes back that one "no" only.
+2. **The setup says what the app will do (B3, C6).** "Just do it" stays preselected and existing songs stay on; the
+   step for the way of working gets a sentence that the songs already on the phone are worked on too and that this
+   takes many nights, with the same switch as in the settings (and the number of songs, if it is known at that point:
+   not checked yet). The setup step for the bar (`SPEC-setup-bar.md`, still a draft) belongs to the same work
+   (Claude's reading of the "ja", told to the owner). No trial run (idea 5).
+3. **The settings and the setup say what "Just do it" really changes (B2, A9).** Texts only, no change of behaviour:
+   the sub-lines for title, artist, genre and cover name the cutting of additions, the more precise genre and the
+   replaced small cover; the mode's note says that the app also improves what is there. The sub-lines then say in
+   words what bold and grey mean today. The sentences go to the owner in German and English before they are built.
+4. **The status card (C1, D4, D5, B8, B10).** `SPEC-status.md` is built in release 8; "x of y songs done" with a
+   running bar (owner, 2026-12-21) is its state "working", not a display of its own. With it F4 and F6 as the owner
+   decided them on 2026-12-18, a state for songs that wait for the app to be opened where the system blocks
+   background writes (D4), and the empty list's sentence narrowed to the permissions that block (B8). The spec is
+   still a draft; its open questions 3, 6, 7 and 8 are put to the owner when it is confirmed.
+5. **One pass over the wording, with a word list first (A1 to A7, A4, B7, C7).** The list fixes one German and one
+   English word per concept and is confirmed by the owner; a test holds it. Claude's proposals for it:
+   "synchronisieren" only for the result ("synchronisierte Songtexte"), the button for the whole run "Jetzt
+   bearbeiten", the timing "getaktet"; "Rückgängig" as the one name, "Zurücknehmen" goes. The list is drafted before
+   the interview's result, the pass itself comes after the new screens, so that nothing is renamed twice. The
+   interval's text (B7) and "COV" (C7) are part of the pass.
+6. **What the app changed (C2, C3).** The undo card in the song view shows "before → after" per changed item, in the
+   form of the suggestions (whether the app keeps enough for it is not checked yet); the dialog of "take back the last
+   run" lists the run's songs. Where the lyrics' times came from (LRCLIB or timed on the phone) is a fixed point of
+   the interview. No "since your last visit" digest now (idea 1): the status card and the dialog's list first.
+7. **Quality and looking again (B4, D2, C5, B9).** A low-quality song gets a state and text of its own that promises
+   nothing ("the app cannot change this, only a better file can"); it stays a gap. Retry moves out of the lyrics card
+   to a place for the whole song and is offered whenever a miss is remembered for any item; its text says what is
+   lost; it no longer takes the owner's "no" answers with it (those have 1's way back).
+8. **The row and the cover switch (B5, B6, A8).** The row shows the other gaps beside the lyrics' state. The cover
+   switch becomes two: fill a missing cover, and improve an existing one (replace and shrink). A8 (a change of
+   Explicit, BPM or cover when the app is swiped away) is checked on a phone first (step 5); if it is lost, that is a
+   fault to mend; no "Save" button.
+9. **Small ones (C8, C9).** A failed model download shows a translated reason with a next step, for the three reasons
+   the code has. Release 8's "what is new" entry comes with the release, as for every release.
+
+Into the interview, as fixed points: where the lyrics' times came from (C3) and a per-song shift of the times with a
+mark for uncertain timing (idea 4).
+
+Not in release 8, candidates for release 9: picking another match or entering a name for a song that is not
+recognised (D3, idea 3); excluding folders and songs (C4). Not now: a list "needs a better file" (idea 2), the digest
+(idea 1), the trial run (idea 5).
 
 ## What the interview has to settle (read from the files on 2026-12-21 by a subagent; nothing here is decided)
 

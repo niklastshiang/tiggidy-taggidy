@@ -3,7 +3,8 @@
 The owner asked for this analysis on 2026-12-21 (his words: "eine Analyse, ob aus Nutzersicht die Oberfläche und die
 Features gut funktionieren, konsistent sind und was fehlen könnte oder so. und was logisch ist"). It was made on
 2026-12-21 by a subagent, by reading the code, the strings of both languages, the specs and some screenshots, at commit
-39c7760. Nothing was seen running, and nothing in it is decided.
+39c7760. Nothing was seen running. The owner decided on its findings on 2026-12-22; the decisions are in
+`tasks/plan-release-8.md`, "Decided for release 8", not here.
 
 ## Summary
 
