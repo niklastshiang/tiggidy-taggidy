@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.list
 
 import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.library.Requirement
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
@@ -112,6 +113,11 @@ data class ListState(
     val bpmWanted: Boolean = true,
     /** Set only when the index holds no song at all. */
     val emptyReason: EmptyReason? = null,
+    /**
+     * With [EmptyReason.WAITING_FOR_PERMISSIONS], the requirements that block the reading and are
+     * not met, in the order of the steps; the empty list's sentence names them (SPEC-status 2f).
+     */
+    val emptyBlockedBy: List<Requirement> = emptyList(),
     /** The last write was refused for lack of room for the safety copy (library-15). */
     val storageShort: Boolean = false,
     /** How many songs "Take back the last run" would take back; 0: it is not offered. */

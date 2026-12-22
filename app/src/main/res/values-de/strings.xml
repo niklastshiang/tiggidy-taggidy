@@ -138,7 +138,8 @@
     <string name="list_fix">Beheben</string>
     <string name="list_download">Laden</string>
     <string name="list_cancel">Abbrechen</string>
-    <string name="list_empty_waiting">Songs werden gelesen, sobald alles oben erlaubt ist.</string>
+    <string name="list_empty_waiting">Songs werden gelesen, sobald %1$s erlaubt ist.</string>
+    <string name="list_empty_names_and">%1$s und %2$s</string>
     <string name="list_empty_none">Noch keine Songs in Music oder Download.</string>
     <string name="list_progress_title">Songtexte synchronisieren · %1$d von %2$d</string>
     <string name="list_progress_description">Fortschritt: %1$d%%</string>

@@ -8,6 +8,7 @@ import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.library.Requirement
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.models.Manifest
 import ng.tshia.tiggidytaggidy.pipeline.AligningKind
@@ -202,6 +203,8 @@ class ListStateBuilder(
             lyricsWanted = input.settings.lyricsWanted,
             bpmWanted = BarItem.BPM in input.settings.barItems,
             emptyReason = emptyReason(input),
+            emptyBlockedBy =
+                if (input.songs.isEmpty()) blockingRequirements(input) else emptyList(),
             storageShort = input.storageShort,
             lastRunSongs = input.lastRunSongs,
             lastRunId = input.lastRunId,
@@ -238,9 +241,14 @@ class ListStateBuilder(
     private fun emptyReason(input: ListInput): EmptyReason? =
         when {
             input.songs.isNotEmpty() -> null
-            input.steps.any { !it.met && it.step.requirement?.blocksRuns == true } ->
-                EmptyReason.WAITING_FOR_PERMISSIONS
+            blockingRequirements(input).isNotEmpty() -> EmptyReason.WAITING_FOR_PERMISSIONS
             else -> EmptyReason.NO_SONGS
+        }
+
+    /** The requirements not met that stop a run, in the order of the steps (SPEC-status 2f). */
+    private fun blockingRequirements(input: ListInput): List<Requirement> =
+        input.steps.mapNotNull { status ->
+            status.step.requirement?.takeIf { !status.met && it.blocksRuns }
         }
 
     /**

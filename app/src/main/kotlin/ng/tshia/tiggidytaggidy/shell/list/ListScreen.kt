@@ -61,6 +61,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.library.Requirement
 import ng.tshia.tiggidytaggidy.shell.MarksDialog
 import ng.tshia.tiggidytaggidy.shell.parts.HeroText
 import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
@@ -268,7 +269,7 @@ fun ListScreen(
                                 onTakeBack = onAskTakeBackRun,
                             )
                         }
-                        state.emptyReason?.let { reason -> EmptyText(reason) }
+                        state.emptyReason?.let { reason -> EmptyText(reason, state.emptyBlockedBy) }
                         state.progress?.let { card -> ProgressCard(card, onCancel) }
                     }
                 }
@@ -647,14 +648,23 @@ internal fun CardBody(last: Boolean, content: @Composable () -> Unit) {
 
 /** The sentence of a list without songs, under the notices. */
 @Composable
-private fun EmptyText(reason: EmptyReason) {
+private fun EmptyText(reason: EmptyReason, blockedBy: List<Requirement>) {
     Text(
-        stringResource(
-            when (reason) {
-                EmptyReason.WAITING_FOR_PERMISSIONS -> R.string.list_empty_waiting
-                EmptyReason.NO_SONGS -> R.string.list_empty_none
-            },
-        ),
+        when (reason) {
+            EmptyReason.WAITING_FOR_PERMISSIONS -> {
+                val names = blockedBy.map { stringResource(it.label) }
+                val joined =
+                    if (names.size < 2) names.joinToString("")
+                    else
+                        stringResource(
+                            R.string.list_empty_names_and,
+                            names.dropLast(1).joinToString(", "),
+                            names.last(),
+                        )
+                stringResource(R.string.list_empty_waiting, joined)
+            }
+            EmptyReason.NO_SONGS -> stringResource(R.string.list_empty_none)
+        },
         Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontSize = 16.sp,

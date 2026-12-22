@@ -15,6 +15,7 @@ import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.DeclinedNo
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.library.Requirement
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.library.WaitingKind
@@ -600,6 +601,43 @@ class ListStateBuilderTest {
             val state = builder.build(input(emptyList(), steps = listOf(missing(step))))
             assertEquals(step.name, EmptyReason.WAITING_FOR_PERMISSIONS, state.emptyReason)
         }
+    }
+
+    @Test
+    fun theEmptySentenceNamesOnlyTheBlockingPermissions() {
+        // Battery, models and notifications are missing too: none of them blocks the reading.
+        val steps =
+            listOf(
+                missing(SetupStep.BATTERY),
+                missing(SetupStep.POST_NOTIFICATIONS),
+                missing(SetupStep.NETWORK),
+                missing(SetupStep.MODELS),
+                missing(SetupStep.READ_MEDIA_AUDIO),
+            )
+        val state = builder.build(input(emptyList(), steps = steps))
+        assertEquals(EmptyReason.WAITING_FOR_PERMISSIONS, state.emptyReason)
+        assertEquals(
+            listOf(Requirement.INTERNET, Requirement.READ_MEDIA_AUDIO),
+            state.emptyBlockedBy,
+        )
+    }
+
+    @Test
+    fun aMetPermissionIsNotNamedAndAListWithSongsNamesNone() {
+        val met = StepStatus(SetupStep.READ_MEDIA_AUDIO, true, Fix.AppSettings)
+        val steps = listOf(met, missing(SetupStep.MANAGE_MEDIA))
+        assertEquals(
+            listOf(Requirement.MANAGE_MEDIA),
+            builder.build(input(emptyList(), steps = steps)).emptyBlockedBy,
+        )
+        val withSong = builder.build(input(listOf(TestRows.bare(1)), steps = steps))
+        assertEquals(emptyList<Requirement>(), withSong.emptyBlockedBy)
+        assertEquals(
+            emptyList<Requirement>(),
+            builder
+                .build(input(emptyList(), steps = listOf(missing(SetupStep.POST_NOTIFICATIONS))))
+                .emptyBlockedBy,
+        )
     }
 
     @Test
