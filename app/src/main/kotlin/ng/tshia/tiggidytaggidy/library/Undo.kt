@@ -53,7 +53,12 @@ data class UndoStep(
      * out so that a sweep does not load the pictures in it.
      */
     val changes: String? = null,
+    /** The stamp the song had after the write; null when the media index was late. */
+    val after: FileStamp? = null,
 )
+
+/** The steps of a song older than its newest (SPEC-changes-shown 5): how many, and the oldest. */
+data class EarlierSteps(val count: Int, val oldestAt: Long)
 
 /** What two files have in common and what tells them apart. */
 data class Difference(
@@ -286,6 +291,25 @@ class UndoSteps(
      */
     fun all(): List<UndoStep> = query("ORDER BY id", null)
 
+    /** The steps of [uri] older than its newest, or null when there are none. */
+    fun earlier(uri: Uri): EarlierSteps? {
+        val ofSong = query("WHERE uri = ? ORDER BY id", arrayOf(uri.toString()))
+        return if (ofSong.size < 2) null
+        else EarlierSteps(ofSong.size - 1, ofSong.first().createdAt)
+    }
+
+    /**
+     * The newest step of every song whose newest step is of run [run], with the change records, in
+     * one query (SPEC-changes-shown 14, 15).
+     */
+    fun ofRunWithRecords(run: Long): List<UndoStep> =
+        query(
+            "WHERE run = ? AND id = (SELECT MAX(o.id) FROM $TABLE AS o WHERE o.uri = $TABLE.uri) " +
+                "ORDER BY id",
+            arrayOf(run.toString()),
+            withChanges = true,
+        )
+
     /** The bytes the change records of all steps take (counted in the undo data's room). */
     fun changesBytes(): Long =
         db.readableDatabase
@@ -375,7 +399,8 @@ class UndoSteps(
             .rawQuery(
                 """
                 SELECT id, uri, part, prefix, size_before, size_after, sha_before, sha_after, lrc,
-                    lrc_text, run, created_at, ${if (withChanges) "changes" else "NULL"}
+                    lrc_text, run, created_at, ${if (withChanges) "changes" else "NULL"},
+                    after_size, after_date_modified, after_generation_modified
                 FROM $TABLE $tail
                 """
                     .trimIndent(),
@@ -399,6 +424,8 @@ class UndoSteps(
                                 it.getLong(10),
                                 it.getLong(11),
                                 it.getString(12),
+                                if (it.isNull(13)) null
+                                else FileStamp(it.getLong(13), it.getLong(14), it.getLong(15)),
                             ),
                         )
                     }

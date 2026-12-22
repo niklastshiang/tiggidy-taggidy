@@ -47,6 +47,39 @@ data class TakenBack(
     val writtenAt: Long? = null,
 )
 
+/** Whether the song's file is what the app left (SPEC-changes-shown 8); only a label. */
+enum class FileVsStep {
+    /** The stamp is the one after the write. */
+    AS_LEFT,
+
+    /** The stamp differs: another app, the owner or a late index may have changed the file. */
+    MAYBE_CHANGED,
+
+    /** Nothing can be said: no stamp after, no stamp now, or a write or undo is open. */
+    UNKNOWN,
+}
+
+/** What the song view's card shows of a song's undo steps (SPEC-changes-shown 3, 5, 7, 8). */
+data class SongUndo(
+    val step: UndoStep,
+    /**
+     * The newest step's record; null: not kept, does not parse, or a version this build does not
+     * know.
+     */
+    val record: ChangeRecord?,
+    val earlier: EarlierSteps?,
+    val file: FileVsStep,
+)
+
+/** One song of a run, for the dialog of "Undo the last run" (SPEC-changes-shown 15). */
+data class RunSong(
+    val uri: Uri,
+    val createdAt: Long,
+    val record: ChangeRecord?,
+    /** False: the index does not hold the song any more. */
+    val known: Boolean,
+)
+
 /**
  * Takes back the newest write of a song (SPEC-undo, 3 and 4). The song's checksum decides: only a
  * file that is the one the app wrote is changed, and the file before is checked by its checksum
@@ -97,6 +130,43 @@ class UndoTaker(
 
     /** How many songs "Take back the last run" would take back. */
     fun songsOfLastRun(): Int = steps.ofLastRun().size
+
+    /** What the card of [uri] shows; null when the song has no step. Writes and deletes nothing. */
+    fun cardOf(uri: Uri): SongUndo? {
+        val step = steps.newest(uri) ?: return null
+        return SongUndo(
+            step,
+            ChangeRecord.parse(step.changes),
+            steps.earlier(uri),
+            fileAgainst(step),
+        )
+    }
+
+    /**
+     * Every answer the sources can give without an error, and only a label comes of it: no stamp
+     * after the write, no stamp now (gone, trashed, pending, the query failed), or a write or undo
+     * of the song open or going on say nothing; equal is as left; another stamp may be a change by
+     * someone else, or an index that was behind. Nothing is forgotten or restored on this word.
+     */
+    private fun fileAgainst(step: UndoStep): FileVsStep {
+        val after = step.after ?: return FileVsStep.UNKNOWN
+        if (unsettled(step.uri) || active.hasUri(step.uri)) return FileVsStep.UNKNOWN
+        val now = files.stamp(step.uri) ?: return FileVsStep.UNKNOWN
+        return if (now == after) FileVsStep.AS_LEFT else FileVsStep.MAYBE_CHANGED
+    }
+
+    /** The songs of the last run with their records; [songOf] says whether the index holds one. */
+    fun songsOfLastRunList(songOf: (Uri) -> Song?): List<RunSong> =
+        runSongs(steps.lastRun(), songOf)
+
+    /** The songs of run [run]; null when it is no longer the last. */
+    fun songsOfRunList(run: Long, songOf: (Uri) -> Song?): List<RunSong>? =
+        runSongs(run, songOf).takeIf { steps.lastRun() == run }
+
+    private fun runSongs(run: Long, songOf: (Uri) -> Song?): List<RunSong> =
+        steps.ofRunWithRecords(run).map {
+            RunSong(it.uri, it.createdAt, ChangeRecord.parse(it.changes), songOf(it.uri) != null)
+        }
 
     /** The number of the last run, 0 when there is none. */
     fun lastRunId(): Long = steps.lastRun()
