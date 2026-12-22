@@ -357,6 +357,8 @@
     <string name="sync_running">Songs are being aligned right now. Stop it with Cancel on the progress card or in the notification.</string>
     <string name="sync_running_hearing">The genre of a song is being listened for right now. Stop it with Cancel on the progress card or in the notification.</string>
     <string name="sync_start">Start</string>
+    <string name="sync_metered_off">Lookups for lyrics, tags and covers wait for a network without a data limit; songs that wait for timing start at once.</string>
+    <string name="sync_metered_on">The lookups for lyrics, tags and covers may use a network with a data limit, because you allowed it in the settings.</string>
     <string name="dialog_close">Close</string>
     <string name="marks_title">What the marks mean</string>
     <string name="marks_legend">Legend</string>
@@ -660,6 +662,9 @@
     <string name="settings_interval_720">12 h</string>
     <string name="settings_interval_1440">1 day</string>
     <string name="settings_interval_10080">1 week</string>
+    <string name="settings_work_metered">“Work on songs now” may use mobile data</string>
+    <string name="settings_work_metered_off">Off: Lookups wait for a network without a data limit.</string>
+    <string name="settings_work_metered_on">On: The lookups of that run may use a network with a data limit.</string>
     <string name="settings_models_title">Lyrics models</string>
     <string name="settings_model_aligner">Aligner (MMS)</string>
     <string name="settings_model_separation">Vocal separation (Demucs)</string>

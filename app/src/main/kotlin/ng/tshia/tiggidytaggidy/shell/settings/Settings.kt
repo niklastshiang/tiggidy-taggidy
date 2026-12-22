@@ -157,6 +157,14 @@ class SettingsStore(
     val lyricsWanted: Boolean
         get() = isOnBar(BarItem.SYNCED_LYRICS)
 
+    /**
+     * Whether the owner's "Work on songs now" may use a network with a data limit (SPEC-status F6,
+     * owner, 2026-12-18); off until the owner turns it on.
+     */
+    var manualMetered: Boolean
+        get() = prefs.getBoolean(MANUAL_METERED_KEY, false)
+        set(value) = prefs.edit { putBoolean(MANUAL_METERED_KEY, value) }
+
     /** The grouping of new songs; anything unknown reads as [Grouping.DEFAULT]. */
     var grouping: Grouping
         get() =
@@ -299,6 +307,7 @@ class SettingsStore(
         const val CHECK_LYRICS_KEY = "check_lyrics"
         const val WRITE_MODE_KEY = "write_mode"
         const val NEWS_WANTED_KEY = "news_wanted"
+        const val MANUAL_METERED_KEY = "manual_metered"
     }
 }
 

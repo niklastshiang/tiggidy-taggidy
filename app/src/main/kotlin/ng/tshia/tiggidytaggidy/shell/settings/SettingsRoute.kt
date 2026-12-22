@@ -114,6 +114,7 @@ fun SettingsRoute(
             onNewsWanted = controller::setNewsWanted,
             onWhatIsNew = onWhatIsNew,
             details = shownDetails,
+            onManualMetered = controller::setManualMetered,
         )
     }
 }

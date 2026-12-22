@@ -112,6 +112,7 @@ fun SettingsScreen(
     onNewsWanted: (Boolean) -> Unit = {},
     onWhatIsNew: () -> Unit = {},
     details: StatusDetails? = null,
+    onManualMetered: (Boolean) -> Unit = {},
 ) {
     var asking by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
@@ -202,6 +203,15 @@ fun SettingsScreen(
                 onChange = onCheckLyrics,
             )
             IntervalSlider(state.interval, onInterval)
+            SwitchRow(
+                stringResource(R.string.settings_work_metered),
+                stringResource(
+                    if (state.manualMetered) R.string.settings_work_metered_on
+                    else R.string.settings_work_metered_off,
+                ),
+                state.manualMetered,
+                onChange = onManualMetered,
+            )
         }
         state.acoustId?.let { view ->
             Section(R.string.settings_acoustid_title, Modifier.padding(top = 24.dp, bottom = 8.dp))

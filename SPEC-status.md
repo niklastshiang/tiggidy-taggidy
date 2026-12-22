@@ -166,6 +166,13 @@ The test that holds the word list (`docs/wording.md`, last section) allows "done
 - **The network permission** is the socket probe of the setup (`canOpenInetSocket`: it opens and closes a socket and sends nothing).
 - **New strings** are `settings_status_title` and `status_details_*`, in both languages.
 
+### Claude's choices while building app-shell-84b (2026-12-22)
+
+- **Where the switch lives:** the last row of the card with "Also work on existing songs", the check of the lyrics and the interval slider (the section of "Check for new songs every" / "Also look for new songs every"); its key is `manual_metered` in the settings' preferences, off by default.
+- **Its sub-line** has two forms, one for each position (the table gave only the off one): off, "Off: Lookups wait for a network without a data limit."; on, "On: The lookups of that run may use a network with a data limit." / "An: Das Suchen darf dabei ein Netz mit Datenlimit nutzen." (`settings_work_metered_off`, `_on`).
+- **The dialog's line** has two forms as well: with the switch off the spec's text (new key `sync_metered_off`, next to the old `sync_*` keys, which are not touched); with it on "The lookups for lyrics, tags and covers may use a network with a data limit, because you allowed it in the settings." (`sync_metered_on`; German "..., weil du es in den Einstellungen erlaubt hast."). It shows only while nothing runs (as the other lines).
+- **What it changes in the job:** the follow-up that "Work on songs now" queues, and the continuation of a manual run, ask for `NetworkType.CONNECTED` instead of `UNMETERED` while the switch is on; the switch is read when the run is queued. No other job changes (SPEC-library, "The owner's Work on songs now on a network with a data limit").
+
 ## Faults found while writing this
 
 The status does not mend these; each shows up on the card as it is. The owner decides which go into release 8 (proposed mend in one line each; sizes in the tasks). Line numbers read on 2026-12-22.

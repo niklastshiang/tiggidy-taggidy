@@ -201,6 +201,7 @@ class ListStateBuilder(
                 } + if (input.settings.lyricsWanted) input.toCheck else 0,
             lyricsWanted = input.settings.lyricsWanted,
             bpmWanted = BarItem.BPM in input.settings.barItems,
+            manualMetered = input.settings.manualMetered,
             emptyReason = emptyReason(input),
             emptyBlockedBy =
                 if (input.songs.isEmpty()) blockingRequirements(input) else emptyList(),

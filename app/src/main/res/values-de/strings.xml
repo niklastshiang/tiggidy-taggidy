@@ -356,6 +356,8 @@
     <string name="sync_running">Gerade werden Songs synchronisiert. Mit Abbrechen auf der Fortschrittskarte oder in der Benachrichtigung hörst du auf.</string>
     <string name="sync_running_hearing">Gerade wird das Genre eines Songs herausgehört. Mit Abbrechen auf der Fortschrittskarte oder in der Benachrichtigung hörst du auf.</string>
     <string name="sync_start">Starten</string>
+    <string name="sync_metered_off">Das Suchen von Songtexten, Tags und Covern wartet auf ein Netz ohne Datenlimit; wartende Songs werden sofort bearbeitet.</string>
+    <string name="sync_metered_on">Das Suchen von Songtexten, Tags und Covern darf ein Netz mit Datenlimit nutzen, weil du es in den Einstellungen erlaubt hast.</string>
     <string name="dialog_close">Schließen</string>
     <string name="marks_title">Was die Markierungen bedeuten</string>
     <string name="marks_legend">Legende</string>
@@ -652,6 +654,9 @@
     <string name="settings_interval_720">12 Std.</string>
     <string name="settings_interval_1440">1 Tag</string>
     <string name="settings_interval_10080">1 Woche</string>
+    <string name="settings_work_metered">„Jetzt bearbeiten“ darf mobile Daten nutzen</string>
+    <string name="settings_work_metered_off">Aus: Das Suchen wartet auf ein Netz ohne Datenlimit.</string>
+    <string name="settings_work_metered_on">An: Das Suchen darf dabei ein Netz mit Datenlimit nutzen.</string>
     <string name="settings_models_title">Songtext-Modelle</string>
     <string name="settings_model_aligner">Synchronisierung (MMS)</string>
     <string name="settings_model_separation">Stimmentrennung (Demucs)</string>

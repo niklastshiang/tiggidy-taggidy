@@ -595,6 +595,14 @@ class ListStateBuilderTest {
         assertFalse(builder.build(input(songs, settings = noBpm)).bpmWanted)
     }
 
+    @Test
+    fun theStateSaysWhetherTheManualRunMayUseAMeteredNetwork() {
+        val songs = listOf(TestRows.bare(1))
+        assertFalse(builder.build(input(songs)).manualMetered)
+        val metered = SettingsSnapshot(manualMetered = true)
+        assertTrue(builder.build(input(songs, settings = metered)).manualMetered)
+    }
+
     private fun missing(step: SetupStep) = StepStatus(step, false, Fix.AppSettings)
 
     @Test

@@ -123,6 +123,8 @@ data class SettingsState(
     val coverFill: Boolean = true,
     /** The switch "Improve existing covers". */
     val coverImprove: Boolean = true,
+    /** The switch "Work on songs now may use mobile data". */
+    val manualMetered: Boolean = false,
 ) {
     /** The cover quality buttons work only while covers are improved. */
     val coverQualityEnabled: Boolean
@@ -254,5 +256,6 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
         newsWanted = input.settings.newsWanted,
         coverFill = input.settings.coverFill,
         coverImprove = input.settings.coverImprove,
+        manualMetered = input.settings.manualMetered,
     )
 }

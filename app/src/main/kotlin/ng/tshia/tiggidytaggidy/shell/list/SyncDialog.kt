@@ -90,6 +90,13 @@ internal fun SyncDialog(
                             LOW_BATTERY_PERCENT,
                         ),
                     )
+                    // What the run does about a network with a data limit (SPEC-status F6).
+                    Line(
+                        stringResource(
+                            if (state.manualMetered) R.string.sync_metered_on
+                            else R.string.sync_metered_off,
+                        ),
+                    )
                     // The same facts as the notices and `AfterRun`: the unmet steps, the bar.
                     if (state.notices.any { it.step == SetupStep.BATTERY }) {
                         Line(stringResource(R.string.sync_no_battery))
