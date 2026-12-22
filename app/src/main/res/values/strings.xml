@@ -219,6 +219,16 @@
     <string name="row_unknown_artist">Unknown artist</string>
     <string name="row_meets">Meets the bar</string>
     <string name="row_missing">Missing: %1$s</string>
+    <string name="row_low_quality">Sound quality is low</string>
+    <string name="row_low_quality_tail">· low quality</string>
+    <plurals name="row_declined_tail">
+        <item quantity="one">· %1$d declined</item>
+        <item quantity="other">· %1$d declined</item>
+    </plurals>
+    <plurals name="row_more_missing_tail">
+        <item quantity="one">· %1$d more missing</item>
+        <item quantity="other">· %1$d more missing</item>
+    </plurals>
     <string name="row_lyrics_waiting">Lyrics: waiting for alignment</string>
     <string name="row_lyrics_nothing">Lyrics: nothing found</string>
     <string name="row_lyrics_nothing_again">Lyrics: nothing found · asked again on %1$s</string>

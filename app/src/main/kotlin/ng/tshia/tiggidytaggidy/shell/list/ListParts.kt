@@ -683,39 +683,90 @@ private fun DoneMark(morphIn: Boolean) {
     }
 }
 
+/**
+ * The line below the strip, by [rowLine]: a lead that may be cut with an ellipsis and, after it, at
+ * most one tail that never is (SPEC-standings 26): the tail is measured first, the lead takes what
+ * is left.
+ */
 @Composable
 private fun RowNote(row: SongRow, modifier: Modifier, size: TextUnit = 12.sp) {
     val colors = MaterialTheme.colorScheme
-    // The manual mode says it in words: the number of the lines the song's card will have.
-    if (row.countSuggestions && row.suggestions > 0) {
-        SuggestionsNote(row.suggestions, modifier, size)
-        return
-    }
-    val lyrics = row.lyrics
-    val gaps = row.gaps.map { stringResource(it.nameRes) }
-    val (text, color, weight) =
-        when {
-            lyrics != null ->
-                Triple(
-                    lyrics.rowText(),
-                    if (lyrics is LyricsLine.NothingFound || lyrics is LyricsLine.Failed)
-                        colors.error
-                    else colors.onSurfaceVariant,
-                    if (lyrics is LyricsLine.NothingFound || lyrics is LyricsLine.Failed) 600
-                    else 400,
+    val line = rowLine(row)
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        val lead = Modifier.weight(1f, fill = false)
+        when (val first = line.lead) {
+            // The manual mode says it in words: the number of the lines the song's card will have.
+            is RowLead.Suggestions -> SuggestionsNote(first.count, lead, size)
+            is RowLead.Lyrics -> {
+                val failed =
+                    first.line is LyricsLine.NothingFound || first.line is LyricsLine.Failed
+                NoteText(
+                    first.line.rowText(),
+                    lead,
+                    size,
+                    if (failed) colors.error else colors.onSurfaceVariant,
+                    if (failed) 600 else 400,
                 )
-            row.meetsBar ->
-                Triple(stringResource(R.string.row_meets), LocalTiggidyColors.current.good, 600)
-            else ->
-                Triple(
-                    stringResource(
-                        R.string.row_missing,
-                        gaps.joinToString(", "),
-                    ),
+            }
+            RowLead.Meets ->
+                NoteText(
+                    stringResource(R.string.row_meets),
+                    lead,
+                    size,
+                    LocalTiggidyColors.current.good,
+                    600,
+                )
+            is RowLead.Missing -> {
+                val names = first.items.map { stringResource(it.nameRes) }
+                NoteText(
+                    stringResource(R.string.row_missing, names.joinToString(", ")),
+                    lead,
+                    size,
+                    colors.onSurfaceVariant,
+                    400,
+                )
+            }
+            RowLead.LowQuality ->
+                NoteText(
+                    stringResource(R.string.row_low_quality),
+                    lead,
+                    size,
                     colors.onSurfaceVariant,
                     400,
                 )
         }
+        val tail =
+            when (val last = line.tail) {
+                null -> null
+                is RowTail.MoreMissing ->
+                    pluralStringResource(R.plurals.row_more_missing_tail, last.count, last.count)
+                RowTail.LowQuality -> stringResource(R.string.row_low_quality_tail)
+                is RowTail.Declined ->
+                    pluralStringResource(R.plurals.row_declined_tail, last.count, last.count)
+            }
+        if (tail != null) {
+            NoteText(
+                tail,
+                Modifier.padding(start = 4.dp),
+                size,
+                colors.onSurfaceVariant,
+                400,
+                cut = false,
+            )
+        }
+    }
+}
+
+/** One piece of the note's line: on one line with an ellipsis ([cut]), else never cut. */
+@Composable
+private fun NoteText(
+    text: String,
+    modifier: Modifier,
+    size: TextUnit,
+    color: Color,
+    weight: Int,
+    cut: Boolean = true,
+) {
     Text(
         text,
         modifier,
@@ -723,8 +774,9 @@ private fun RowNote(row: SongRow, modifier: Modifier, size: TextUnit = 12.sp) {
         fontSize = size,
         lineHeight = size * NOTE_LINE,
         fontWeight = FontWeight(weight),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+        // A tail that does not fit goes to a second line rather than being cut.
+        maxLines = if (cut) 1 else Int.MAX_VALUE,
+        overflow = if (cut) TextOverflow.Ellipsis else TextOverflow.Clip,
     )
 }
 

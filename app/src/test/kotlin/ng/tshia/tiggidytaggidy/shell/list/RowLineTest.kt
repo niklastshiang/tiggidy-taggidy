@@ -3,9 +3,6 @@ package ng.tshia.tiggidytaggidy.shell.list
 import java.time.LocalDate
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
-import ng.tshia.tiggidytaggidy.shell.Mark
-import ng.tshia.tiggidytaggidy.shell.MarkState
-import ng.tshia.tiggidytaggidy.shell.TestRows
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -14,7 +11,6 @@ import org.robolectric.RobolectricTestRunner
 /** The twelve rows of the table of SPEC-standings 27: the lead and the tail of the row's line. */
 @RunWith(RobolectricTestRunner::class)
 class RowLineTest {
-    /** A row whose items in [missing] are missing; [lowQuality] makes the quality a red light. */
     private fun songRow(
         missing: List<BarItem> = emptyList(),
         lowQuality: Boolean = false,
@@ -23,34 +19,7 @@ class RowLineTest {
         manual: Boolean = false,
         declined: Int = 0,
         moreGaps: Int = 0,
-    ): SongRow {
-        val marks =
-            BarItem.entries.map {
-                Mark(
-                    it,
-                    when {
-                        it == BarItem.QUALITY && lowQuality -> MarkState.LOW_QUALITY
-                        it in missing -> MarkState.MISSING_FILLABLE
-                        else -> MarkState.MET
-                    },
-                )
-            }
-        val gaps = marks.filter { it.state != MarkState.MET }.map { it.item }
-        return SongRow(
-            uri = TestRows.uri(1),
-            title = "Song",
-            artist = "Artist",
-            thumbnail = null,
-            marks = marks,
-            meetsBar = gaps.isEmpty(),
-            gaps = gaps,
-            lyrics = lyrics,
-            suggestions = suggestions,
-            countSuggestions = manual,
-            declined = declined,
-            moreGaps = moreGaps,
-        )
-    }
+    ) = noteRow("Song", missing, lowQuality, lyrics, suggestions, manual, declined, moreGaps)
 
     private fun line(lead: RowLead, tail: RowTail? = null) = RowLine(lead, tail)
 

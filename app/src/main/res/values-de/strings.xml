@@ -218,6 +218,16 @@
     <string name="row_unknown_artist">Unbekannter Interpret</string>
     <string name="row_meets">Erfüllt die Messlatte</string>
     <string name="row_missing">Fehlt: %1$s</string>
+    <string name="row_low_quality">Klangqualität ist niedrig</string>
+    <string name="row_low_quality_tail">· Qualität niedrig</string>
+    <plurals name="row_declined_tail">
+        <item quantity="one">· %1$d abgelehnt</item>
+        <item quantity="other">· %1$d abgelehnt</item>
+    </plurals>
+    <plurals name="row_more_missing_tail">
+        <item quantity="one">· %1$d weiterer fehlt</item>
+        <item quantity="other">· %1$d weitere fehlen</item>
+    </plurals>
     <string name="row_lyrics_waiting">Songtext: wartet auf Synchronisierung</string>
     <string name="row_lyrics_nothing">Songtext: nichts gefunden</string>
     <string name="row_lyrics_nothing_again">Songtext: nichts gefunden · neue Suche am %1$s</string>

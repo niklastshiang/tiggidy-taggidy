@@ -46,6 +46,50 @@ internal fun row(
     )
 }
 
+/**
+ * A row for the line below the strip: the items in [missing] are missing, [lowQuality] makes the
+ * quality a red light; [declined], [moreGaps], [suggestions] and [manual] are what the builder
+ * counts (SPEC-standings 26, 27).
+ */
+internal fun noteRow(
+    title: String = "Song",
+    missing: List<BarItem> = emptyList(),
+    lowQuality: Boolean = false,
+    lyrics: LyricsLine? = null,
+    suggestions: Int = 0,
+    manual: Boolean = false,
+    declined: Int = 0,
+    moreGaps: Int = 0,
+    id: Int = 1,
+): SongRow {
+    val marks =
+        BarItem.entries.map {
+            Mark(
+                it,
+                when {
+                    it == BarItem.QUALITY && lowQuality -> MarkState.LOW_QUALITY
+                    it in missing -> MarkState.MISSING_FILLABLE
+                    else -> MarkState.MET
+                },
+            )
+        }
+    val gaps = marks.filter { it.state != MarkState.MET }.map { it.item }
+    return SongRow(
+        uri = TestRows.uri(id),
+        title = title,
+        artist = "Artist",
+        thumbnail = null,
+        marks = marks,
+        meetsBar = gaps.isEmpty(),
+        gaps = gaps,
+        lyrics = lyrics,
+        suggestions = suggestions,
+        countSuggestions = manual,
+        declined = declined,
+        moreGaps = moreGaps,
+    )
+}
+
 /** The notice of an unmet [step] with the fix its step would have. */
 internal fun notice(step: SetupStep, fix: Fix = Fix.AppSettings) = StepStatus(step, false, fix)
 
