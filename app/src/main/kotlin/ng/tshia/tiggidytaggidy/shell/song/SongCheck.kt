@@ -10,6 +10,7 @@ import java.util.Locale
 import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.DeepCheck
+import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.core.Reason
 import ng.tshia.tiggidytaggidy.shell.list.currentLocale
 
@@ -62,6 +63,23 @@ internal fun QualityView.checkFindings(): List<CheckFinding> {
         )
     }
 }
+
+/**
+ * What the app cannot change about a red light (SPEC-standings 17): the damaged variant for ten or
+ * more damaged places and for a file that cannot be read, the low-quality one for any other red.
+ * Null for green and yellow.
+ */
+internal fun QualityView.cannotChange(): Int? {
+    if (light != Light.RED) return null
+    val damaged = reasons.any {
+        it is Reason.Unreadable || (it is Reason.Damaged && it.places >= RED_DAMAGE)
+    }
+    return if (damaged) R.string.song_quality_damaged_cannot_change
+    else R.string.song_quality_cannot_change
+}
+
+/** From this many damaged places the core's light is red (SPEC-quality-check, rule 3). */
+private const val RED_DAMAGE = 10u
 
 /** The line's words. */
 @Composable

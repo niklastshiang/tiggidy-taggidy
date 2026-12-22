@@ -104,7 +104,12 @@ private fun LyricsLine.cardText(locale: Locale): String =
         LyricsLine.TakenBack -> stringResource(R.string.song_lyrics_taken_back)
     }
 
-/** "7 of 11 · mood and BPM cannot be filled in this version yet" (what [marks] say). */
+/**
+ * "6 of 7 · meets the bar · cover declined by you" (what [marks] say, in this order, SPEC-standings
+ * 5): the count of the items met; what waits for the owner's answer, and then nothing else; "meets
+ * the bar" when every item is met or declined; the declined items by name; low quality; what no
+ * version can fill.
+ */
 @Composable
 internal fun barSummary(marks: List<Mark>, waiting: Int = 0): String {
     val locale = currentLocale()
@@ -114,27 +119,38 @@ internal fun barSummary(marks: List<Mark>, waiting: Int = 0): String {
     if (waiting > 0) {
         return "$count · " + pluralStringResource(R.plurals.song_bar_waiting, waiting, waiting)
     }
-    // Until the summary says low quality in its own words (SPEC-standings 5, app-shell-103), it is
-    // told as before.
-    val stuck =
-        marks
-            .filter {
-                it.state == MarkState.MISSING_NOT_FILLABLE || it.state == MarkState.LOW_QUALITY
-            }
-            .map { it.item }
-    val names = stuck.map { stringResource(it.nameRes) }
-    return when {
-        names.isNotEmpty() ->
-            "$count · " +
-                pluralStringResource(
-                    R.plurals.song_bar_unfillable,
-                    names.size,
-                    ListFormatter.getInstance(locale).format(names),
-                )
-        met == marks.size && marks.isNotEmpty() ->
-            "$count · " + stringResource(R.string.song_bar_meets)
-        else -> count
+    @Composable
+    fun names(state: MarkState) =
+        marks.filter { it.state == state }.map { it.item }.map { stringResource(it.nameRes) }
+    val declined = names(MarkState.DECLINED)
+    val stuck = names(MarkState.MISSING_NOT_FILLABLE)
+    val parts = mutableListOf(count)
+    if (
+        marks.isNotEmpty() &&
+            marks.all { it.state == MarkState.MET || it.state == MarkState.DECLINED }
+    ) {
+        parts += stringResource(R.string.song_bar_meets)
     }
+    if (declined.isNotEmpty()) {
+        parts +=
+            pluralStringResource(
+                R.plurals.song_bar_declined,
+                declined.size,
+                ListFormatter.getInstance(locale).format(declined),
+            )
+    }
+    if (marks.any { it.state == MarkState.LOW_QUALITY }) {
+        parts += stringResource(R.string.song_bar_low_quality)
+    }
+    if (stuck.isNotEmpty()) {
+        parts +=
+            pluralStringResource(
+                R.plurals.song_bar_unfillable,
+                stuck.size,
+                ListFormatter.getInstance(locale).format(stuck),
+            )
+    }
+    return parts.joinToString(" · ")
 }
 
 /** The channel count in words: "2 (stereo)". */

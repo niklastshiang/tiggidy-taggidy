@@ -695,6 +695,14 @@ internal fun QualityCard(quality: QualityView) {
                 lineHeight = 18.sp,
             )
         }
+        quality.cannotChange()?.let {
+            Text(
+                stringResource(it),
+                color = colors.onSurfaceVariant,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+            )
+        }
     }
 }
 

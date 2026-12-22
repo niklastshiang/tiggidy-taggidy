@@ -199,7 +199,7 @@ nothing. Sizes are those of the specs.
 - [x] app-shell-100 (S): `MarkState.DECLINED` and `shownOn`, after app-shell-122; `SPEC-standings.md` 1, 2 — done: A declined item now has its own mark state, declined, instead of reading as missing and not fillable; it is still no gap and the song still meets the bar.
 - [x] app-shell-101 (S): `MarkState.LOW_QUALITY` from the verdict; `SPEC-standings.md` 16 — done: A song whose sound quality is red now has its own mark state, low quality, instead of reading as not fillable, and it stays a gap.
 - [x] app-shell-102 (S): strip segment, dot, legend lines, spoken texts, `ic_declined` from the drawing; `SPEC-standings.md` 3, 4 — done: The strip now draws a declined item as two short halves with a gap, the song view shows it as a grey disc with a minus, and the legend and the spoken texts call it "declined by you" in both languages.
-- [ ] app-shell-103 (S): `barSummary` and the quality card's line, the "no yet" string test; `SPEC-standings.md` 5, 17, 18
+- [x] app-shell-103 (S): `barSummary` and the quality card's line, the "no yet" string test; `SPEC-standings.md` 5, 17, 18 — done: The summary of the song view now says "declined by you" by name and "sound quality is low" in its own words, never "yet" or "in this version", and the quality card says the app cannot change a red light.
 - [ ] app-shell-104 (S): `SongRow.declined`, `moreGaps` and the pure row resolver; `SPEC-standings.md` 26, 27
 - [ ] app-shell-105 (M): `RowNote` with the tail that is never cut, texts, native graphics at font scale 2.0; `SPEC-standings.md` 26, 27
 - [ ] library-63 (S): `Declined.takeBackIn` and the requeue inside a caller's transaction; `SPEC-standings.md` 9, 15

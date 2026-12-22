@@ -298,6 +298,13 @@
     <string name="song_mark_missing_unfillable">Fehlt, in dieser Version nicht ergänzbar</string>
     <string name="song_bar_count">%1$d von %2$d</string>
     <string name="song_bar_meets">erfüllt die Messlatte</string>
+    <string name="song_bar_low_quality">Klangqualität ist niedrig</string>
+    <plurals name="song_bar_declined">
+        <item quantity="one">%1$s von dir abgelehnt</item>
+        <item quantity="other">%1$s von dir abgelehnt</item>
+    </plurals>
+    <string name="song_quality_cannot_change">Die Klangqualität ist niedrig. Das kann die App nicht ändern; nur eine bessere Datei hilft.</string>
+    <string name="song_quality_damaged_cannot_change">Die Datei ist beschädigt. Das kann die App nicht reparieren; nur eine andere Kopie hilft.</string>
     <plurals name="song_bar_unfillable">
         <item quantity="one">%1$s lässt sich in dieser Version noch nicht ergänzen</item>
         <item quantity="other">%1$s lassen sich in dieser Version noch nicht ergänzen</item>

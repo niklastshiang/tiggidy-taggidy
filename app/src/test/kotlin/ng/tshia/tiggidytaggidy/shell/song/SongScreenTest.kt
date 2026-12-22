@@ -373,10 +373,7 @@ class SongScreenTest {
     fun aQualityTheAppCannotFillIsSaidInTheStrip() {
         show(songState(lowQuality()))
         compose
-            .onNodeWithContentDescription(
-                "quality cannot be filled in this version yet",
-                substring = true,
-            )
+            .onNodeWithContentDescription("8 of 11 · sound quality is low", substring = true)
             .assertExists()
     }
 
@@ -385,10 +382,7 @@ class SongScreenTest {
     fun aQualityTheAppCannotFillIsSaidInGerman() {
         show(songState(lowQuality()))
         compose
-            .onNodeWithContentDescription(
-                "lässt sich in dieser Version noch nicht ergänzen",
-                substring = true,
-            )
+            .onNodeWithContentDescription("Klangqualität ist niedrig", substring = true)
             .assertExists()
     }
 

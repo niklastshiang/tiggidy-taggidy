@@ -299,6 +299,13 @@
     <string name="song_mark_missing_unfillable">Missing, cannot be filled in this version</string>
     <string name="song_bar_count">%1$d of %2$d</string>
     <string name="song_bar_meets">meets the bar</string>
+    <string name="song_bar_low_quality">sound quality is low</string>
+    <plurals name="song_bar_declined">
+        <item quantity="one">%1$s declined by you</item>
+        <item quantity="other">%1$s declined by you</item>
+    </plurals>
+    <string name="song_quality_cannot_change">Sound quality is low. The app cannot change that; only a better file can.</string>
+    <string name="song_quality_damaged_cannot_change">The file is damaged. The app cannot repair it; only another copy can.</string>
     <plurals name="song_bar_unfillable">
         <item quantity="one">%1$s cannot be filled in this version yet</item>
         <item quantity="other">%1$s cannot be filled in this version yet</item>

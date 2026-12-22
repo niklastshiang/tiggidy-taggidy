@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import java.util.Locale
 import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.DeepCheck
+import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.core.Reason
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
@@ -101,6 +102,69 @@ class SongCheckTest {
     private fun says(view: QualityView, vararg lines: String) {
         compose.setContent { TiggidyTheme { QualityCard(view) } }
         for (line in lines) compose.onNodeWithText(line).assertExists()
+    }
+
+    private val cannotChange =
+        "Sound quality is low. The app cannot change that; only a better file can."
+    private val damagedCannotChange =
+        "The file is damaged. The app cannot repair it; only another copy can."
+
+    /** How many lines of the card say each of [texts]. */
+    private fun lineCounts(view: QualityView, vararg texts: String): List<Int> {
+        compose.setContent { TiggidyTheme { QualityCard(view) } }
+        return texts.map { compose.onAllNodesWithText(it).fetchSemanticsNodes().size }
+    }
+
+    private fun lineCount(view: QualityView, text: String): Int = lineCounts(view, text).single()
+
+    @Test
+    fun aRedLightSaysTheAppCannotChangeIt() {
+        // SPEC-standings 17: for a red light of the file's facts, and for a red cutoff.
+        val facts =
+            view(DeepCheck.NotChecked, listOf(Reason.LowBitrate(96u))).copy(light = Light.RED)
+        assertEquals(listOf(1, 0), lineCounts(facts, cannotChange, damagedCannotChange))
+    }
+
+    @Test
+    fun aRedCutoffSaysTheSame() {
+        val cutoff = view(red, listOf(redReason)).copy(light = Light.RED)
+        assertEquals(1, lineCount(cutoff, cannotChange))
+    }
+
+    @Test
+    fun tenDamagedPlacesAndAFileThatCannotBeReadSayTheFileIsDamaged() {
+        val ten =
+            view(DeepCheck.Checked(null, 10u, false), listOf(Reason.Damaged(10u)))
+                .copy(light = Light.RED)
+        assertEquals(listOf(1, 0), lineCounts(ten, damagedCannotChange, cannotChange))
+    }
+
+    @Test
+    fun anUnreadableFileSaysTheFileIsDamaged() {
+        val unreadable =
+            view(DeepCheck.Checked(null, 0u, true), listOf(Reason.Unreadable))
+                .copy(light = Light.RED)
+        assertEquals(1, lineCount(unreadable, damagedCannotChange))
+    }
+
+    @Test
+    fun aGreenOrYellowLightSaysNothingOfTheKind() {
+        val yellowCard = view(yellow, listOf(yellowReason)).copy(light = Light.YELLOW)
+        assertEquals(listOf(0, 0), lineCounts(yellowCard, cannotChange, damagedCannotChange))
+    }
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h2400dp-xhdpi")
+    fun theGermanLinesAreInGerman() {
+        val facts =
+            view(DeepCheck.NotChecked, listOf(Reason.LowBitrate(96u))).copy(light = Light.RED)
+        assertEquals(
+            1,
+            lineCount(
+                facts,
+                "Die Klangqualität ist niedrig. Das kann die App nicht ändern; nur eine bessere Datei hilft.",
+            ),
+        )
     }
 
     @Test
