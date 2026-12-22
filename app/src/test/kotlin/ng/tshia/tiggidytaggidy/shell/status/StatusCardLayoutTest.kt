@@ -57,7 +57,27 @@ abstract class StatusCardLayoutBase(private val lang: String) {
             "owner" to StatusCardState.WaitingForOwner(729),
             "write-access" to StatusCardState.GettingWriteAccess(729),
             "refused" to StatusCardState.SongsCannotBeWritten(729),
+            "write-access-one" to StatusCardState.GettingWriteAccess(1),
+            "refused-one" to StatusCardState.SongsCannotBeWritten(1),
         )
+
+    /** Every state that has a card of its own; the timing, hearing and done states have none. */
+    private fun kind(state: StatusCardState): String =
+        when (state) {
+            is StatusCardState.Paused -> "1"
+            is StatusCardState.Working -> "2"
+            is StatusCardState.WaitingForCharger -> "5"
+            is StatusCardState.WaitingForNetwork -> "6"
+            is StatusCardState.ServiceSilent -> "7"
+            is StatusCardState.WaitingForOwner -> "8"
+            is StatusCardState.StoppedAtLowBattery -> "9"
+            is StatusCardState.CannotTell -> "11"
+            is StatusCardState.GettingWriteAccess -> "12"
+            is StatusCardState.SongsCannotBeWritten -> "13"
+            is StatusCardState.Timing,
+            is StatusCardState.Listening,
+            is StatusCardState.Done -> "none"
+        }
 
     private fun wholeText(node: SemanticsNodeInteraction) {
         val results = mutableListOf<TextLayoutResult>()
@@ -112,6 +132,14 @@ abstract class StatusCardLayoutBase(private val lang: String) {
             }
             assertEquals(name, true, image.height > 40)
         }
+    }
+
+    @Test
+    fun theListHoldsEveryStateThatHasACardAndTheSingularOfTwelveAndThirteen() {
+        val kinds = states.map { kind(it.second) }.toSet()
+        assertEquals(setOf("1", "2", "5", "6", "7", "8", "9", "11", "12", "13"), kinds)
+        assertEquals(1, states.count { it.second == StatusCardState.GettingWriteAccess(1) })
+        assertEquals(1, states.count { it.second == StatusCardState.SongsCannotBeWritten(1) })
     }
 
     @Test fun everyStateShowsWholeAtFontScaleOne() = check(1f)

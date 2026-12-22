@@ -173,6 +173,10 @@ The test that holds the word list (`docs/wording.md`, last section) allows "done
 - **The dialog's line** has two forms as well: with the switch off the spec's text (new key `sync_metered_off`, next to the old `sync_*` keys, which are not touched); with it on "The lookups for lyrics, tags and covers may use a network with a data limit, because you allowed it in the settings." (`sync_metered_on`; German "..., weil du es in den Einstellungen erlaubt hast."). It shows only while nothing runs (as the other lines).
 - **What it changes in the job:** the follow-up that "Work on songs now" queues, and the continuation of a manual run, ask for `NetworkType.CONNECTED` instead of `UNMETERED` while the switch is on; the switch is read when the run is queued. No other job changes (SPEC-library, "The owner's Work on songs now on a network with a data limit").
 
+### Claude's choices while building app-shell-83 and app-shell-93 (2026-12-22)
+
+- The layout test of the card already held every state that has a card, in both languages at font scale 1.0 and 2.0 (app-shell-80, 92); the two tasks add the singular of 12 and 13 ("1 song"), a guard that the list of states holds every state with a card (an exhaustive `when`, so a new state fails to compile until it is listed), and the German sentence of 13 as built (`list_grants_left_text`). The German of 12 was in place and tested. The German of 13 in the table above stays unused, as app-shell-92 chose. The two tasks share one commit because nothing was left to build for either.
+
 ## Faults found while writing this
 
 The status does not mend these; each shows up on the card as it is. The owner decides which go into release 8 (proposed mend in one line each; sizes in the tasks). Line numbers read on 2026-12-22.

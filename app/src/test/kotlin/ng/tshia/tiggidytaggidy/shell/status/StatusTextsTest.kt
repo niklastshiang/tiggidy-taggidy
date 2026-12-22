@@ -374,6 +374,14 @@ class StatusTextsTest {
             de(StatusCardState.SongsCannotBeWritten(1)).title,
         )
         assertEquals(
+            StatusText(
+                "7 Songs konnten nicht zum Schreiben freigegeben werden",
+                "Android hat der App keinen Schreibzugriff gegeben. Öffne die App noch einmal oder versuche es jetzt.",
+                StatusButton.TRY_AGAIN,
+            ),
+            de(StatusCardState.SongsCannotBeWritten(7)),
+        )
+        assertEquals(
             "Try again",
             english.getString(ng.tshia.tiggidytaggidy.R.string.list_grants_try_again),
         )
