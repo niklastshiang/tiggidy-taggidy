@@ -90,6 +90,7 @@ There is no cover setting of its own: the switch is the bar item `BarItem.COVER`
     - The album requeue after a write (`requeue`) queues only songs the switches want (a cover-less song with fill off is not queued; a song with a poor cover with improve off is not).
     - `wanted()` is true for the cover when either switch is on.
     - The song view's "Look for suggestions" and the manual mode's plans go through the same gate (same `bar()` lambda). The owner's own swipe on a cover (`SongSwipe`) is the owner's action and is not gated by either switch (not read in full, see "Not verified"; test `SongSwipeTest.ignoresBothSwitches` must be written to find out).
+19a. **Claude's choice (pipeline-33, 2026-12-22):** `TagsAndCover` takes the switches as a lambda (`coverSwitches`, wired at `ExtrasWiring.kt` from `SettingsStore.coverSwitches`) beside `bar`; `due` asks the row's cover, `read` the file's, `written` the album row's cover, each through `CoverSwitches.wants`; `wanted()` counts the cover only while `CoverSwitches.any`. `SongSwipeTest.ignoresBothSwitches` found the swipe does not read the switches (it passed at once).
 20. **What the bar item "cover" means with each combination.** `barItems` contains `COVER` when fill or improve is on (one reader for every other consumer). The per-song rule is in `barView`:
 
     | fill | improve | The item "cover" on the bar, for a song with no cover | for a song with a cover |

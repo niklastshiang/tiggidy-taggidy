@@ -183,6 +183,33 @@ class UndoTakeBackTest {
         File(dir, "safety").list().orEmpty().toList() + File(dir, "undo").list().orEmpty().toList()
 
     @Test
+    fun takeBackLeavesTheCoverSwitchesAlone() {
+        // SPEC-says-what-it-does 23 (CLAUDE.md "Triggers"): the app's own undo is no owner's
+        // change.
+        val settings = ng.tshia.tiggidytaggidy.shell.settings.settingsStore(context)
+        settings.coverFill = false
+        settings.coverImprove = true
+        val prefs = context.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+        val before = prefs.all.toMap()
+        val touched = mutableListOf<String?>()
+        val listener =
+            android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                touched += key
+            }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        file.writeBytes(silentMp3Bytes())
+        write(one, "[00:01.00]one")
+        assertEquals(TakeBackResult.TAKEN_BACK, takeBack().result)
+        prefs.unregisterOnSharedPreferenceChangeListener(listener)
+        assertEquals(emptyList<String?>(), touched)
+        assertEquals(before, prefs.all.toMap())
+        assertEquals(
+            ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches(fill = false, improve = true),
+            ng.tshia.tiggidytaggidy.shell.settings.settingsStore(context).coverSwitches,
+        )
+    }
+
+    @Test
     fun aWriteTakenBackGivesTheFileByteForByteAndItsLrcGoes() {
         for (bytes in listOf(silentMp3Bytes(), minimalFlacBytes())) {
             file.writeBytes(bytes)

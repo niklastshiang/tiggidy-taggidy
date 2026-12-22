@@ -189,7 +189,7 @@ nothing. Sizes are those of the specs.
 
 - [x] app-shell-120 (S): the honest texts of Part C, the legend line, the notes name the control by its string; `SPEC-says-what-it-does.md` 13 to 16 — done: The settings and the mode texts now say what "Just do it" changes in something that is already there (cut upload words, a broad genre, a BPM range), a legend says what bold means, and the notes name the undo button by its own name.
 - [x] app-shell-121 (S): the store of the two cover switches, the migration (item g), `SettingsSnapshot`; `SPEC-says-what-it-does.md` 17, 18, 23 to 25 — done: The cover now has two switches in the settings store, fill missing covers and improve existing ones, and whoever had the one cover switch off before the update has both off after it.
-- [ ] pipeline-33 (S): the gate in `TagsAndCover` by `CoverSwitches.wants`; `SPEC-says-what-it-does.md` 19, 24
+- [x] pipeline-33 (S): the gate in `TagsAndCover` by `CoverSwitches.wants`; `SPEC-says-what-it-does.md` 19, 24 — done: The job now works on a song's cover only when the matching cover switch is on, fill for a song without a cover and improve for one with a cover, and remembers nothing for a song the switches keep it from.
 - [ ] app-shell-122 (S): `barView`, the `BarViews` cache key, `standingOf`'s waiting set, list counts; **built before app-shell-100 and 101**; `SPEC-says-what-it-does.md` 20, 22
 - [ ] app-shell-123 (M): the settings screen with the two cover rows, the disabled quality buttons and note; `SPEC-says-what-it-does.md` 21, 26
 

@@ -421,6 +421,7 @@ fun tagsAndCover(
         requeue = queue::requeue,
         bar = { settingsStore(context).barItems.toSet() },
         minSide = minSide,
+        coverSwitches = { settingsStore(context).coverSwitches },
         there = itemsThere(context, database),
     )
 }
