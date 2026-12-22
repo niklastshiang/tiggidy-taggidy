@@ -148,6 +148,8 @@ class WriteGuard(
      * what waits for the old one moves along (SPEC-suggestions, "Review of phase 2, races").
      */
     internal val moved: (Uri, FileStamp, FileStamp) -> Unit = { _, _, _ -> },
+    /** Makes the small pictures of a change record (SPEC-changes-shown 1). */
+    private val thumbnails: Thumbnails = Thumbnails.PLATFORM,
 ) {
     /** A write between its row and its end. */
     inner class Ticket
@@ -165,6 +167,9 @@ class WriteGuard(
 
         /** The song as it was before the edit; null when the core could not read it then. */
         internal var before: SongDetails? = null
+
+        /** The song as the check read it after the edit; null until a check passed that far. */
+        internal var after: SongDetails? = null
 
         /**
          * The edit has finished: the row learns the checksum of the file behind [descriptor], so
@@ -200,12 +205,15 @@ class WriteGuard(
             descriptor: ParcelFileDescriptor,
             run: Long?,
             alongside: ((SQLiteDatabase) -> Unit)? = null,
+            /** The picture the write gave as the cover, when it gave one. */
+            cover: ByteArray? = null,
         ): Long? {
             check(alongside == null || undo != null) {
                 "what comes with a step needs an undo store"
             }
             return try {
-                undo?.record(uri, copies.file(copy), descriptor, run, alongside)
+                val changes = if (undo != null) changeRecord(descriptor, cover) else null
+                undo?.record(uri, copies.file(copy), descriptor, run, alongside, changes)
             } catch (e: NoRoomForUndo) {
                 storageShort?.isShort = true
                 throw e
@@ -214,6 +222,33 @@ class WriteGuard(
                 // (one transaction), and the write is put back like one without room for its step.
                 if (alongside == null) throw e
                 throw IOException("the step and what comes with it could not be kept: $e", e)
+            }
+        }
+
+        /**
+         * What the write changed, from the two reads of the song (SPEC-changes-shown 1): null when
+         * the check did not read the song after, or the record could not be built; the step is kept
+         * all the same, a record is never a reason to stop a write.
+         */
+        private fun changeRecord(descriptor: ParcelFileDescriptor, given: ByteArray?): String? {
+            val after = after ?: return null
+            return try {
+                val covers =
+                    CoverSides(
+                        before = {
+                            ParcelFileDescriptor.open(
+                                    copies.file(copy),
+                                    ParcelFileDescriptor.MODE_READ_ONLY,
+                                )
+                                .use { readCover(it) }
+                        },
+                        after = { readCover(descriptor) },
+                        given = given,
+                    )
+                ChangeRecords.build(before, after, covers, thumbnails).toJson()
+            } catch (e: Exception) {
+                Log.w(TAG, "the change record of $uri could not be built: $e")
+                null
             }
         }
 
@@ -483,6 +518,7 @@ class WriteGuard(
                 Log.w(TAG, "the song does not open after the write: $e")
                 return false
             }
+        ticket.after = after
         val before = ticket.before
         if (before != null && !sameAudio(before, after)) {
             Log.w(TAG, "the audio facts changed by the write: $before -> $after")

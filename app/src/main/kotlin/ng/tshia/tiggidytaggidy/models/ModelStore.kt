@@ -2,13 +2,18 @@ package ng.tshia.tiggidytaggidy.models
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import androidx.core.content.edit
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.net.SocketException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
+import javax.net.ssl.SSLException
 
 /** What the disk and the last attempt say about one model file. */
 sealed interface FileState {
@@ -34,6 +39,12 @@ const val HASH_MISMATCH = "hash mismatch"
 
 /** Failure reason: the server sent more bytes than the file has. */
 const val TOO_LARGE = "too large"
+
+/** Failure reason: the connection failed (no host, a timeout, a reset, TLS), see [ModelProblem]. */
+const val NETWORK_REASON = "network"
+
+/** Failure reason: the disk is full. */
+const val NO_SPACE_REASON = "no space"
 
 /**
  * Thrown by a progress callback to end [ModelStore.download] early (the job was stopped). It is an
@@ -233,9 +244,22 @@ class ModelStore(
         } catch (e: DownloadStopped) {
             throw e
         } catch (e: IOException) {
-            return e.message ?: e.javaClass.simpleName
+            // The platform's text can name a host: it goes to the log, a short fixed reason is
+            // stored for the two kinds the screens tell apart (SPEC-changes-shown 21).
+            Log.w(TAG, "the download of ${file.name} failed: $e")
+            return reasonOf(e)
         }
     }
+
+    private fun reasonOf(e: IOException): String =
+        when {
+            e is UnknownHostException ||
+                e is SocketException ||
+                e is SocketTimeoutException ||
+                e is SSLException -> NETWORK_REASON
+            e.message?.let { "ENOSPC" in it || "No space left" in it } == true -> NO_SPACE_REASON
+            else -> e.message ?: e.javaClass.simpleName
+        }
 
     private fun stateOf(file: ModelFile): FileState {
         if (finalFile(file).isFile) return FileState.Ready
@@ -269,6 +293,7 @@ class ModelStore(
         const val OK = 200
         const val PARTIAL = 206
         const val BUFFER = 64 * 1024
+        const val TAG = "TiggidyModels"
     }
 }
 

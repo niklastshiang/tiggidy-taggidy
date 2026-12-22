@@ -148,6 +148,28 @@ finding 1).
   the job by the plug, and the two can differ, for instance "full" with the charger already
   gone. Without the wait the run started itself again at once: on the emulator 225 times in 20
   seconds. (15 minutes is Claude's choice: WorkManager's shortest interval, as for the periodic run.)
+- **A retry also while plugged in, and the songs set aside count as work** (library-36, SPEC-status faults F1 and F5; owner,
+  2026-12-18, "5. ja"; built 2026-12-22). (F1) A run that ends **plugged in** while a service did not answer and songs are due
+  for it (`failedAndDue`: a door is closed with names or covers due, or lyrics wait for LRCLIB) queues the same one run that requires
+  charging, **with the 15 minutes' wait** (a run behind itself when it is the charging run: the successor), whatever the run's origin
+  (trigger, periodic, follow-up, charging, manual: Claude's choice). The wait is the bound: the retry comes at most once in 15 minutes, only
+  while a door is closed or lyrics wait, asks only for what is missing, and ends at the first run that finds every door open. The
+  run's journal row says `CHARGING`. (F5) A song that is set aside (SPEC-pipeline, "Those three are set aside") counts as work left in
+  `workLeft`, with the filter of `next` (without "work on existing songs" the backlog's set-aside songs do not count): an unplugged run
+  that has only such songs left queues the run for the charger, which hands them over again (a run tries the songs set aside once,
+  when nothing else is queued). A song that waits for the app's write grant is no work here as before (SPEC-write-grants 3). It is no loop:
+  a plugged-in run asks for nothing because of set-aside songs, and the charging run's successor waits 15 minutes.
+
+  | The run ends as | Retry for a service that did not answer | Run for the charger because of set-aside songs |
+  | --- | --- | --- |
+  | handed over, plugged in | the delayed charging run, if a door is closed or lyrics wait | none |
+  | handed over, unplugged | the charging run as before (its own `workLeft`) | counted in `workLeft` |
+  | budget (a continuation is queued) | the delayed charging run besides the continuation | as the run's end says |
+  | only queued, unplugged | as unplugged | counted in `workLeft` |
+  | permission missing | none (nothing was asked) | none |
+  | failed (the run threw) | none (the doors are not known) | none |
+  | stopped (cancelled) | none: the next trigger or the periodic run asks again | none |
+  | killed (the process died) | none: nothing is written, the next trigger or periodic run asks again | the songs stay set aside in the queue and count at the next run |
 - **Long work in job pieces:** lookups, tags and covers run inside the job; alignment runs in the
   foreground service the job starts (SPEC-pipeline, decision 1; allowed with battery optimisation
   off, `spikes/fgs-speed`). The job works in pieces that end well before JobScheduler's 10-minute limit per run; while
@@ -251,6 +273,8 @@ finding 1).
     row learns the SHA-256 of the file after it; when the check then fails and the copy is to go
     back, the row forgets it again (2026-12-05, review of release 2, finding 1; `QueueDatabase`
     version 10, rows of older versions have no checksums).
+    `MediaSource.countInScope(): Int?` (release 8, library-44, SPEC-says-what-it-does 3) counts the in-scope rows of every volume with the same read and scope rule as the index (`rowsModifiedAbove(volume, null)`, `inScope`); null without the read permission, on a null cursor and on any exception but a cancellation, never zero for "do not know". The interface's default answer is null, so a fake that does not count says "unknown" (Claude's choice: the fakes of other tests stay as they are).
+    `QueueDatabase` version 21 (release 8, library-84) adds the column `undo.changes`, the change record of a step (JSON text, null for a step written before; SPEC-changes-shown 1, 10, 12); it is counted in `UndoStore.bytes` and goes with its step.
     `QueueDatabase` version 20 (release 8, library-33) adds the table `run_journal`, the last 100 runs of the job and the service (SPEC-status 9 to 11).
     `QueueDatabase` version 18 (release 8, lyrics-16) adds the column `later_failures` to `pipeline`, version 19 (lyrics-17) the column `later_day` (SPEC-lyrics-artist-fallback 9).
     `QueueDatabase` version 17 (release 7, library-29) adds `suggestions` and `declined` (SPEC-suggestions 1, 9); the

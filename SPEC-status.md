@@ -169,6 +169,22 @@ waiting state, without the per-song grant check of `SongsWaitingForTheApp` (the 
 song was finished counts in x only when a later song ended well (else it is set aside and leaves the work); a manual run posts the notification
 from its start even when it ends at once for a low charge.
 
+**Made while building library-36 (2026-12-22, not asked):** the retry of F1 is asked by every run that ends plugged in, a manual one too (the
+spec named no origin), and by the charging run itself as its own successor; "a service did not answer" is `failedAndDue` as `workLeft` has it
+(a closed door with songs due, or lyrics waiting for LRCLIB), read at the end of the run by `LibraryWorkerFactory.failedNow`; a read of it that
+throws says no (the next trigger asks again) and is logged. The 15 minutes' wait is the one of the successor (`enqueueWhenCharging(delayed = true)`;
+a waiting run is kept). F5 counts the songs set aside in `workLeft` with the filter of `next` (`SongQueue.setAsideCount(includeBacklog)`); the card's
+count of them is app-shell's. The table of the ways to end is in SPEC-library, "A retry also while plugged in".
+
+**Made while building pipeline-30 (2026-12-22, not asked):** the service asks for the run of F2 (one run for the charger, 15 minutes later, `CHARGING`
+in its journal row) after every end except `EMPTY` and the owner's Cancel (the button's action: `ownerCancelled`; a loop that ends `CANCELLED` for
+another reason, the time limit or a destroyed service, does ask); that includes `UNPLUGGED` and `BATTERY_LOW`, which the spec did not name (no
+other run waits for the charger for them), a loop that threw and a destroyed service. Work that cannot be counted is taken as work left; a run
+that cannot be queued is logged. "Work left" is `serviceWorkLeft`: the count of the step after a run (to align, to hear) without its notice,
+whatever the plug, the models and the battery setting say. F3's row is `outcome` "refused" of kind SERVICE, with the counts of the songs left and
+no `stop`; it is written for both refusals (`AfterRun`'s start, the service's foreground entry), in a scope of its own off the main thread for the
+second. The card's line is app-shell's: it shows only while the last SERVICE row says "refused" and the start is still refused.
+
 Precedence as in 3 (the card is hidden when done: owner, 2026-12-18); the card says only what a source says (8), so there is no "next look" for a trigger-only phone; the journal keeps 100 rows
 and no titles; "Work on songs now" is the one button of 5, 7 and 9; x counts a song "done" when the job is through with it, aligned or not; y is "what the run now knows" and may grow; the bar spans a stretch of runs, in memory, and starts again after a killed process; a pass of seconds (12) does not hide a run's bar.
 

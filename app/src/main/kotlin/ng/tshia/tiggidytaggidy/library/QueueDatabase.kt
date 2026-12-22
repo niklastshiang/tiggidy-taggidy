@@ -28,7 +28,8 @@ import android.database.sqlite.SQLiteOpenHelper
  * a song's file that ended "try later" because a further request failed
  * (SPEC-lyrics-artist-fallback 9), version 19 (lyrics-17) its `later_day`: the day of the last one,
  * version 20 (library-33) the `run_journal` table: one row for each run of the job and of the
- * service ([RunJournal], SPEC-status 9).
+ * service ([RunJournal], SPEC-status 9), version 21 (library-84) the column `undo.changes`: the
+ * change record of a step, JSON text (SPEC-changes-shown 1).
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -129,6 +130,9 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
             if (oldVersion >= 15) moveNamesKept(db)
         }
         if (oldVersion < 20) createRunJournal(db)
+        // A step written before has no record (SPEC-changes-shown 12); a database older than 9
+        // got the column with its table.
+        if (oldVersion in 9..20) db.execSQL("ALTER TABLE undo ADD COLUMN changes TEXT")
     }
 
     /**
@@ -411,7 +415,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 lrc TEXT NOT NULL,
                 lrc_text TEXT,
                 run INTEGER NOT NULL,
-                created_at INTEGER NOT NULL
+                created_at INTEGER NOT NULL,
+                changes TEXT
             )
             """
                 .trimIndent(),
@@ -535,7 +540,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 20
+        private const val VERSION = 21
 
         @Volatile private var shared: QueueDatabase? = null
 

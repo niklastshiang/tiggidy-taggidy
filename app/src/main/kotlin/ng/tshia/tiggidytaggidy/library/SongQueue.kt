@@ -291,12 +291,20 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
                 it.getInt(0)
             }
 
-    /** How many songs are set aside: still queued, but left out of [next]. */
-    fun setAsideCount(): Int =
+    /**
+     * How many songs are set aside: still queued, but left out of [next]; with the filter of [next]
+     * ([includeBacklog] false leaves the backlog's out).
+     */
+    fun setAsideCount(includeBacklog: Boolean = true): Int =
         db.readableDatabase
             .rawQuery(
-                "SELECT COUNT(*) FROM songs WHERE state = ? AND set_aside = 1",
-                arrayOf(QueueState.QUEUED.name),
+                "SELECT COUNT(*) FROM songs WHERE state = ? AND set_aside = 1 " +
+                    "AND (origin = ? OR ? = '1')",
+                arrayOf(
+                    QueueState.QUEUED.name,
+                    Origin.NEW.name,
+                    if (includeBacklog) "1" else "0",
+                ),
             )
             .use {
                 it.moveToFirst()

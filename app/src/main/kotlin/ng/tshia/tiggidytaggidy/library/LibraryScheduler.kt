@@ -61,9 +61,12 @@ class LibraryScheduler(private val workManager: WorkManager) {
      * charger starts when it comes*), with the job's network rule; a waiting one is left alone. A
      * charging run queues its [successor] behind itself, because a running unique work must not be
      * replaced by itself, and with a delay: WorkManager goes by the battery's status and the run by
-     * the plug, and where they differ it would start itself again at once.
+     * the plug, and where they differ it would start itself again at once. A run that retries a
+     * service that did not answer, or the service's own end with work left, asks for the same wait
+     * with [delayed] (and is kept if one waits, as an undelayed one is): the wait bounds how often
+     * it comes back (library-36, pipeline-30).
      */
-    fun enqueueWhenCharging(successor: Boolean = false) {
+    fun enqueueWhenCharging(successor: Boolean = false, delayed: Boolean = successor) {
         val constraints =
             Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.UNMETERED)
@@ -72,7 +75,7 @@ class LibraryScheduler(private val workManager: WorkManager) {
         val request =
             OneTimeWorkRequestBuilder<LibraryWorker>()
                 .setConstraints(constraints)
-                .setInitialDelay(if (successor) SUCCESSOR_DELAY_MINUTES else 0, TimeUnit.MINUTES)
+                .setInitialDelay(if (delayed) SUCCESSOR_DELAY_MINUTES else 0, TimeUnit.MINUTES)
                 .addTag(CHARGING_TAG)
                 .build()
         val policy =

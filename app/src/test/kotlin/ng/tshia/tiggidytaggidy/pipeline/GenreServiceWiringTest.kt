@@ -15,7 +15,9 @@ import ng.tshia.tiggidytaggidy.genremood.GenreSource
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.JournalKind
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.RunJournal
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.shell.TestRows
@@ -90,6 +92,37 @@ class GenreServiceWiringTest {
     fun theServiceStartsForASongToHearAloneWithoutLyricsOrTheirModels() {
         assertTrue(step().run())
         assertNotNull(shadowOf(context).nextStartedService)
+    }
+
+    @Test
+    fun theServicesWorkLeftIsASongToHearWhateverThePlugAndPostsNoNotice() {
+        // pipeline-30: the same count the step after a run uses, without its battery notice.
+        shadowOf(context).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        shadowOf(context.getSystemService(PowerManager::class.java))
+            .setIgnoringBatteryOptimizations(context.packageName, false)
+        assertTrue(serviceWorkLeft(context, PipelineMemory(db)))
+        plug(false)
+        assertTrue(serviceWorkLeft(context, PipelineMemory(db)))
+        val manager = context.getSystemService(android.app.NotificationManager::class.java)
+        assertEquals(0, shadowOf(manager).allNotifications.size)
+        maest(false)
+        assertFalse(serviceWorkLeft(context, PipelineMemory(db)))
+    }
+
+    @Test
+    fun aRefusedStartOfTheServiceLeavesARowInTheJournalWithTheCountsOfTheSongsLeft() {
+        val step =
+            alignmentStep(context, PipelineMemory(db)) { _, _ ->
+                throw IllegalStateException("ForegroundServiceStartNotAllowedException")
+            }
+        assertFalse(step.run(manual = true))
+        val row = RunJournal(db).last(1).single()
+        assertEquals(JournalKind.SERVICE, row.kind)
+        assertEquals(AlignmentService.REFUSED, row.outcome)
+        assertTrue(row.manual)
+        assertNull(row.stop)
+        assertEquals(1, row.left.genreMood)
+        assertTrue(row.ended >= row.started && row.started > 0)
     }
 
     @Test

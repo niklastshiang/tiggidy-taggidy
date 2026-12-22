@@ -88,6 +88,18 @@ class SafetyRowsTest {
                     "'writing', 5)",
             )
             createVersionTenPipeline(v9)
+            // Version 9 is the one that made the undo table; the column `changes` came in 21.
+            v9.execSQL(
+                """
+                CREATE TABLE undo (id INTEGER PRIMARY KEY AUTOINCREMENT, uri TEXT NOT NULL,
+                    part TEXT, prefix INTEGER NOT NULL, size_before INTEGER NOT NULL,
+                    size_after INTEGER NOT NULL, sha_before TEXT NOT NULL,
+                    sha_after TEXT NOT NULL, after_size INTEGER, after_date_modified INTEGER,
+                    after_generation_modified INTEGER, lrc TEXT NOT NULL, lrc_text TEXT,
+                    run INTEGER NOT NULL, created_at INTEGER NOT NULL)
+                """
+                    .trimIndent(),
+            )
             v9.version = 9
         }
         db = QueueDatabase(context, name)

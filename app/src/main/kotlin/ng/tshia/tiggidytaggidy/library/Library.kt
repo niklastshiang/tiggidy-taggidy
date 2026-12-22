@@ -354,6 +354,7 @@ class MediaLibrary(
                                 null,
                                 result.run,
                                 alongside,
+                                ChangeRecords.lrcItem(null, text),
                             )
                         } catch (e: RuntimeException) {
                             // Without its step (and what comes with it) the `.lrc` is not kept.
@@ -378,6 +379,7 @@ class MediaLibrary(
                                 before,
                                 result.run,
                                 alongside,
+                                ChangeRecords.lrcItem(before, text),
                             )
                         } catch (e: RuntimeException) {
                             if (alongside != null) files.updateLrc(existing.uri, before)
@@ -583,7 +585,13 @@ class MediaLibrary(
                 ) ->
                 try {
                     ticket
-                        .keepStep(result.song.uri, descriptor, result.run, result.alongsideStep)
+                        .keepStep(
+                            result.song.uri,
+                            descriptor,
+                            result.run,
+                            result.alongsideStep,
+                            result.cover,
+                        )
                         ?.let {
                             steps[result.song.uri] = it
                         }
