@@ -15,10 +15,12 @@ import ng.tshia.tiggidytaggidy.library.DeclinedNo
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.pipeline.missesGenre
 import ng.tshia.tiggidytaggidy.quality.Examined
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.MarkState
+import ng.tshia.tiggidytaggidy.shell.Standing
 import ng.tshia.tiggidytaggidy.shell.barView
 import ng.tshia.tiggidytaggidy.shell.cleanup.songToClean
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
@@ -26,6 +28,7 @@ import ng.tshia.tiggidytaggidy.shell.lyricsLine
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.shownOn
 import ng.tshia.tiggidytaggidy.shell.standingOf
+import ng.tshia.tiggidytaggidy.shell.suggestionItemOf
 import ng.tshia.tiggidytaggidy.tempo.TempoRecalled
 
 /**
@@ -81,12 +84,21 @@ class SongStateBuilder(
         // The owner's noes put into the view as the list does, so that both tell one thing: what
         // waits is the card's (the screen marks it), what was declined is a mark of its own and
         // no gap (SPEC-standings 1, 2 and 7).
-        val shown =
+        val standing =
             declined(row.uri)
                 .takeIf { it.isNotEmpty() }
-                ?.let {
-                    standingOf(row, view, emptyList(), it, settings.coverSwitches).shownOn(view)
-                } ?: view
+                ?.let { standingOf(row, view, emptyList(), it, settings.coverSwitches) }
+        val shown = standing?.shownOn(view) ?: view
+        // The card "Declined by you" lists the same items, one line each, title and artist as one
+        // (SPEC-standings 8); an item the bar has off has no mark and so no line (12a).
+        val declinedItems =
+            standing
+                ?.items
+                ?.filter { it.standing == Standing.DECLINED }
+                ?.mapNotNull { suggestionItemOf(it.item) }
+                ?.distinct()
+                ?.map { DeclinedItem(it, SuggestionPlans.said(row, it) ?: "") }
+                .orEmpty()
         val lyricsOpen =
             settings.lyricsWanted && view.stateOf(BarItem.SYNCED_LYRICS) != MarkState.MET
         val line =
@@ -124,6 +136,7 @@ class SongStateBuilder(
                     bpm = row.bpm?.toInt(),
                 ),
             lyrics = LyricsView(row.lyrics, row.syncedLines, row.plainText, line),
+            declined = declinedItems,
             marks = shown.marks,
             gaps = shown.gaps,
             meetsBar = shown.meets,

@@ -55,6 +55,7 @@ import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.MarksDialog
 import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
 import ng.tshia.tiggidytaggidy.shell.list.Strip
+import ng.tshia.tiggidytaggidy.shell.owner.WayBack
 import ng.tshia.tiggidytaggidy.shell.parts.CookieShape
 import ng.tshia.tiggidytaggidy.shell.parts.HeroText
 import ng.tshia.tiggidytaggidy.shell.parts.LocalCoverFlight
@@ -94,6 +95,9 @@ fun SongScreen(
     onAccept: () -> Unit = {},
     onDeclineAll: () -> Unit = {},
     onAllow: () -> Unit = {},
+    wayBackNote: WayBack? = null,
+    wayBackWorking: Boolean = false,
+    onWayBack: (DeclinedItem) -> Unit = {},
     look: LookState = LookState.Idle,
     onLook: (() -> Unit)? = null,
     quietSign: Boolean = false,
@@ -256,6 +260,7 @@ fun SongScreen(
                     quietSign = quietSign,
                 )
             }
+            DeclinedCard(state.declined, wayBackNote, wayBackWorking, onWayBack)
             if (state.facts.isNotEmpty()) FactsCard(state.facts)
             LyricsCard(state, onRetry, beingAligned, cleanedUp, onCleanUp)
             TagsCard(state, explicitChoice, onExplicit, tempoChoice, onTempo)

@@ -51,6 +51,8 @@ fun SongRoute(
     val tempoChoice by controller.tempoChoice.collectAsState()
     val cleanedUp by controller.cleanUpResult.collectAsState()
     val suggestions by controller.suggestions.collectAsState()
+    val wayBackNote by controller.wayBackNote.collectAsState()
+    val wayBackWorking by controller.wayBackWorking.collectAsState()
     val look by controller.lookState.collectAsState()
     val quiet by controller.quiet.collectAsState()
     val context = LocalContext.current
@@ -108,6 +110,9 @@ fun SongRoute(
                 onAccept = { controller.accept(widthPx) },
                 onDeclineAll = { controller.declineAll(widthPx) },
                 onAllow = { context.startActivity(manageMediaIntent(context.packageName)) },
+                wayBackNote = wayBackNote,
+                wayBackWorking = wayBackWorking,
+                onWayBack = { controller.suggestAfterAll(it, widthPx) },
                 look = look,
                 onLook =
                     controller.canLook

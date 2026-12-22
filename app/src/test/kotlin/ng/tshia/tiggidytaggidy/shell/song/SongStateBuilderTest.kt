@@ -139,6 +139,119 @@ class SongStateBuilderTest {
         }
     }
 
+    private fun noOf(row: IndexedSong, item: SuggestionItem) =
+        DeclinedNo(row.uri, item, SuggestionPlans.said(row, item) ?: "")
+
+    @Test
+    fun theDeclinedListHasOneEntryPerDeclinedItemInTheBarsOrderAndTitleAndArtistOnce() {
+        // SPEC-standings 8: one line for every item whose no holds, the name once.
+        val row = TestRows.bare(2)
+        val items =
+            listOf(
+                SuggestionItem.GENRE,
+                SuggestionItem.NAME,
+                SuggestionItem.YEAR,
+                SuggestionItem.LYRICS,
+            )
+        val view = songState(row, declined = items.map { noOf(row, it) })
+        assertEquals(
+            listOf(
+                SuggestionItem.NAME,
+                SuggestionItem.YEAR,
+                SuggestionItem.GENRE,
+                SuggestionItem.LYRICS,
+            ),
+            view.declined.map { it.item },
+        )
+        assertEquals(
+            DeclinedItem(SuggestionItem.NAME, SuggestionPlans.said(row, SuggestionItem.NAME) ?: ""),
+            view.declined.first(),
+        )
+        assertEquals(emptyList<DeclinedItem>(), songState(row).declined)
+        // A no that does not hold (the file says something else now) or of another song: no line.
+        val stale = noOf(row, SuggestionItem.YEAR).copy(fileSaid = "1066")
+        val other = noOf(row, SuggestionItem.ALBUM).copy(uri = TestRows.uri(9))
+        assertEquals(
+            emptyList<DeclinedItem>(),
+            songState(row, declined = listOf(stale, other)).declined,
+        )
+    }
+
+    @Test
+    fun noDeclinedLineWhileTheItemIsOffTheBar() {
+        // SPEC-standings 12a: a mark exists only for an item the bar has on; no mark, no line.
+        val row = TestRows.bare(2)
+        for (bar in BarItem.entries) {
+            val item = ng.tshia.tiggidytaggidy.shell.suggestionItemOf(bar) ?: continue
+            val no = noOf(row, item)
+            val on = songState(row, declined = listOf(no))
+            assertEquals("$bar on", listOf(item), on.declined.map { it.item })
+            val off =
+                songState(
+                    row,
+                    declined = listOf(no),
+                    settings = SettingsSnapshot(barItems = BarItem.entries - bar),
+                )
+            // Title and artist are one item: the line stays while the other of the two is on.
+            val expected =
+                if (bar == BarItem.TITLE || bar == BarItem.ARTIST) listOf(item) else emptyList()
+            assertEquals("$bar off", expected, off.declined.map { it.item })
+        }
+        val both =
+            songState(
+                row,
+                declined = listOf(noOf(row, SuggestionItem.NAME)),
+                settings =
+                    SettingsSnapshot(barItems = BarItem.entries - BarItem.TITLE - BarItem.ARTIST),
+            )
+        assertEquals(emptyList<DeclinedItem>(), both.declined)
+    }
+
+    @Test
+    fun noDeclinedLineForTheCoverWhileItsSwitchForThisSongIsOff() {
+        // SPEC-standings 12a, the four pairs of the two switches, a song with and without a cover.
+        for (withCover in listOf(false, true)) {
+            for (fill in listOf(false, true)) {
+                for (improve in listOf(false, true)) {
+                    val row =
+                        if (withCover) {
+                            TestRows.bare(2).copy(cover = CoverInfo(500u, 500u, "image/jpeg"))
+                        } else {
+                            TestRows.bare(2)
+                        }
+                    val settings =
+                        SettingsSnapshot(
+                            coverFill = fill,
+                            coverImprove = improve,
+                            coverQuality = CoverQuality.HUGE,
+                        )
+                    val no = noOf(row, SuggestionItem.COVER)
+                    val view = songState(row, declined = listOf(no), settings = settings)
+                    val listed = view.declined.any { it.item == SuggestionItem.COVER }
+                    assertEquals(
+                        "cover=$withCover fill=$fill improve=$improve",
+                        if (withCover) improve else fill,
+                        listed,
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun aNoComesBackWhenTheSwitchIsSwitchedOn() {
+        // The no is not deleted by a switch (SPEC-says-what-it-does 22): same noes, switch on.
+        val row = TestRows.bare(2)
+        val noes = listOf(noOf(row, SuggestionItem.COVER), noOf(row, SuggestionItem.BPM))
+        val off = songState(row, declined = noes, settings = SettingsSnapshot(coverFill = false))
+        assertEquals(listOf(SuggestionItem.BPM), off.declined.map { it.item })
+        val on = songState(row, declined = noes, settings = SettingsSnapshot(coverFill = true))
+        assertEquals(
+            listOf(SuggestionItem.COVER, SuggestionItem.BPM),
+            on.declined.map { it.item },
+        )
+    }
+
     @Test
     fun theCoverMarkFollowsTheCoverQualityButTheTagRowShowsTheRealSize() {
         val row = TestRows.complete(1).copy(cover = CoverInfo(700u, 700u, "image/jpeg"))

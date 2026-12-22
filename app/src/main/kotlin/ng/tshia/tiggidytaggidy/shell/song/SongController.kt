@@ -43,6 +43,7 @@ import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.owner.Accepted
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersChoice
 import ng.tshia.tiggidytaggidy.shell.owner.Saw
+import ng.tshia.tiggidytaggidy.shell.owner.WayBack
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 
 /** Where a song's values come from; each is read off the main thread. */
@@ -103,6 +104,14 @@ class SongController(
     private val hashOf: (ByteArray) -> ULong? = Pictures::hash,
     /** "Look for suggestions" for the song (SPEC-suggestions 17); null: the view has no menu. */
     private val lookup: (suspend (Song) -> LookedUp)? = null,
+    /**
+     * The way back for one declined item (SPEC-standings 9): the song, the stamp of the file the
+     * view showed, the item and what the file said when its no was given.
+     */
+    private val wayBack: suspend (Song, FileStamp, SuggestionItem, String) -> WayBack =
+        { _, _, _, _ ->
+            WayBack.Gone
+        },
 ) {
     /** True while this song is the one being aligned (SPEC-expressive-look, 6), not heard. */
     val beingAligned: StateFlow<Boolean> =
@@ -423,6 +432,50 @@ class SongController(
     fun setExplicit(on: Boolean) {
         marked.value = on
         ownChanged()
+    }
+
+    private val backNote = MutableStateFlow<WayBack?>(null)
+    private val backing = MutableStateFlow(false)
+
+    /** What became of the last "Suggest it after all" on this screen; null before the first. */
+    val wayBackNote: StateFlow<WayBack?> = backNote
+
+    /** True while a "Suggest it after all" is on its way: its buttons wait. */
+    val wayBackWorking: StateFlow<Boolean> = backing
+
+    /**
+     * "Suggest it after all" was tapped on the line of [declined] (SPEC-standings 9): its no is
+     * taken back for the file the view was built from, then the view is built again. The tap writes
+     * no file and sends no write request; once begun it is carried to its end, and a second tap
+     * meanwhile is ignored.
+     */
+    fun suggestAfterAll(declined: DeclinedItem, widthPx: Int) {
+        val stamp = builtStamp ?: return
+        if (!backing.compareAndSet(false, true)) return
+        backNote.value = null
+        scope.launch(NonCancellable) {
+            try {
+                val result =
+                    try {
+                        withContext(io) {
+                            sources.entry(uri)?.let {
+                                wayBack(it, stamp, declined.item, declined.fileSaid)
+                            } ?: WayBack.Gone
+                        }
+                    } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        // Whatever it was, it came before or instead of the commit: nothing
+                        // changed.
+                        Log.w(TAG, "the way back for $uri ended with an error: $e", e)
+                        WayBack.Gone
+                    }
+                backNote.value = result
+            } finally {
+                backing.value = false
+            }
+            show(widthPx)
+        }
     }
 
     private val card = MutableStateFlow<SuggestionCard?>(null)

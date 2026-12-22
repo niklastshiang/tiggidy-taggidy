@@ -8,6 +8,7 @@ import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.core.Reason
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.core.Via
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
@@ -108,6 +109,13 @@ sealed interface SongFact {
     data class CoverStandIn(val release: String) : SongFact
 }
 
+/**
+ * An item of the song whose no holds, as the card "Declined by you" lists it (SPEC-standings 8):
+ * the suggestion [item] (title and artist are one item) and what the file said when the view was
+ * read, which is what the take-back names so that it deletes the no of this very state of the file.
+ */
+data class DeclinedItem(val item: SuggestionItem, val fileSaid: String)
+
 /** The cover's size in pixels, as the tags report it. */
 data class CoverSize(val width: Int, val height: Int)
 
@@ -148,4 +156,9 @@ data class SongState(
     val tempo: TempoView = TempoView(),
     /** Where the genre came from and why genre or mood is empty (SPEC-genre-mood 12 and 16). */
     val genreMood: GenreMoodView = GenreMoodView(),
+    /**
+     * The items whose no holds and that the bar has on (SPEC-standings 8 and 12a), in the bar's
+     * order, title and artist as one; the card "Declined by you" lists them.
+     */
+    val declined: List<DeclinedItem> = emptyList(),
 )

@@ -28,6 +28,7 @@ import ng.tshia.tiggidytaggidy.identify.IdentityMemory
 import ng.tshia.tiggidytaggidy.library.ActiveWrites
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
+import ng.tshia.tiggidytaggidy.library.MediaFiles
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
@@ -40,6 +41,7 @@ import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.library.undoTaker
 import ng.tshia.tiggidytaggidy.library.writeGuard
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
+import ng.tshia.tiggidytaggidy.pipeline.AskAgain
 import ng.tshia.tiggidytaggidy.pipeline.NewName
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
 import ng.tshia.tiggidytaggidy.pipeline.differs
@@ -62,6 +64,7 @@ import ng.tshia.tiggidytaggidy.shell.owner.OwnersChoice
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersNote
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrite
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrites
+import ng.tshia.tiggidytaggidy.shell.owner.TakeBack
 import ng.tshia.tiggidytaggidy.shell.owner.acceptAllAtWork
 import ng.tshia.tiggidytaggidy.shell.owner.memoriesFollow
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
@@ -75,6 +78,8 @@ fun songController(
     uri: Uri,
     scope: CoroutineScope,
     io: CoroutineDispatcher = Dispatchers.IO,
+    /** The media store the way back reads the file's stamp from; the system's by default. */
+    files: MediaFiles = MediaStoreFiles(context.applicationContext),
 ): SongController {
     val app = context.applicationContext
     val database = QueueDatabase.shared(app)
@@ -102,6 +107,23 @@ fun songController(
         songLookup(app, database, queue) { work ->
             lookupClaim({ AlignmentProgress.now.value != null }, { acceptAllAtWork(app) }, work)
         }
+    // The way back reads the file's stamp through the library and writes only the database: its
+    // library never asks for write access (SPEC-standings 12, 14).
+    val takeBackNo =
+        TakeBack(
+            library = MediaLibrary(files, queue, writeGuard(app)),
+            database = database,
+            queue = queue,
+            askAgain =
+                AskAgain(
+                    memory,
+                    IdentityMemory(database),
+                    CoverMemory(database),
+                    GenreMoodMemory(database),
+                ),
+            held = ActiveWrites.PROCESS::whileIdle,
+            io = io,
+        )
     return SongController(
         scope = scope,
         io = io,
@@ -159,6 +181,7 @@ fun songController(
             ),
         kept = coversFound,
         beforeApp = BeforeCovers(File(app.filesDir, "covers/before"))::get,
+        wayBack = takeBackNo::takeBack,
         lookup = { song ->
             // In the owner's turn, in the place of a run of the job, never beside the alignment or
             // "Accept all" (SPEC-suggestions 17); the screens read again when it is over.

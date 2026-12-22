@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import ng.tshia.tiggidytaggidy.core.CoverInfo
 import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.library.DeclinedNo
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.Suggestion
@@ -29,6 +30,7 @@ import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
 import ng.tshia.tiggidytaggidy.shell.owner.Accepted
 import ng.tshia.tiggidytaggidy.shell.owner.OwnersChoice
 import ng.tshia.tiggidytaggidy.shell.owner.Saw
+import ng.tshia.tiggidytaggidy.shell.owner.WayBack
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Rule
@@ -148,6 +150,16 @@ abstract class SongSuggestionsBase {
     /** What "Look for suggestions" does and answers; null: the view has no menu. */
     protected var lookup: (suspend (Song) -> LookedUp)? = null
 
+    /** The noes the index's song holds, and what the way back is asked and answers. */
+    protected val noes = mutableListOf<DeclinedNo>()
+
+    protected val wayBackAsked = mutableListOf<Triple<FileStamp, SuggestionItem, String>>()
+    protected var wayBackAnswer: WayBack = WayBack.Done(SuggestionItem.YEAR)
+    protected var wayBackGate: CompletableDeferred<Unit>? = null
+
+    /** What the way back does to the song's noes before it answers (the real one deletes one). */
+    protected var wayBackEffect: (SuggestionItem) -> Unit = {}
+
     protected val taps = Taps()
     protected val kept = mutableListOf<OwnersChoice>()
     protected var undoWrittenAt: Long? = null
@@ -199,7 +211,10 @@ abstract class SongSuggestionsBase {
             uri = row.uri,
             sources = SongSources({ row }, { entry }, { false }, { settings }),
             builder =
-                SongStateBuilder(undoWrittenAt = { undoWrittenAt }) { _: Uri, _: FileStamp ->
+                SongStateBuilder(
+                    undoWrittenAt = { undoWrittenAt },
+                    declined = { uri -> noes.filter { it.uri == uri } },
+                ) { _: Uri, _: FileStamp ->
                     Memory.New
                 },
             covers =
@@ -213,6 +228,12 @@ abstract class SongSuggestionsBase {
             desk = desk,
             pictureSize = { CoverSize(1200, 1200) },
             lookup = lookup,
+            wayBack = { _, stamp, item, said ->
+                wayBackAsked += Triple(stamp, item, said)
+                wayBackGate?.await()
+                wayBackEffect(item)
+                wayBackAnswer
+            },
         )
     }
 
