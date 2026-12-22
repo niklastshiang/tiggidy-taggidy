@@ -24,6 +24,7 @@ import ng.tshia.tiggidytaggidy.shell.list.thumbnailLoader
 import ng.tshia.tiggidytaggidy.shell.news.NewsRoute
 import ng.tshia.tiggidytaggidy.shell.news.NewsViewModel
 import ng.tshia.tiggidytaggidy.shell.owner.AppOpen
+import ng.tshia.tiggidytaggidy.shell.owner.GrantPassOutcome
 import ng.tshia.tiggidytaggidy.shell.owner.GrantWorks
 import ng.tshia.tiggidytaggidy.shell.owner.NoticeWork
 import ng.tshia.tiggidytaggidy.shell.owner.PlatformSuggestionNotifier
@@ -70,6 +71,8 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         AppOpen.started()
+        // What an earlier pass said is not said again (SPEC-status 2g).
+        GrantPassOutcome.reset()
         NoticeWork.seen(this)
         // A window is visible: the grants of the songs are taken now (SPEC-write-grants 1).
         GrantWorks.of(this).visible()
