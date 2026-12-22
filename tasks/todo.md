@@ -15,11 +15,7 @@ from the kickoff follows below.
 - [x] The app from its user's view (owner, 2026-12-21): the first round by reading is `docs/user-view-release-8.md`. The
       owner went through it with Claude on 2026-12-22 and said "ja" to each of nine recommendations; the decisions are
       in the plan ("Decided for release 8"). Nothing of them is specified or built yet.
-- [ ] From those decisions, each with its spec first: the declined item's own state and its way back; the setup that
-      says what the app will do (with the step for the bar); the honest texts in settings and setup; the status card
-      with "x of y"; the word list (the owner confirms it) and the pass over the wording; "before → after" in the
-      song view and the songs in the last run's dialog; the low-quality state and Retry for the whole song; the row's
-      other gaps and the two cover switches; the translated download failures.
+- [ ] The specs for those decisions are confirmed (owner, 2026-12-22, "Ja" at one checkpoint: `SPEC-status.md`, `SPEC-says-what-it-does.md`, `SPEC-setup-bar.md`, `SPEC-standings.md`, `SPEC-changes-shown.md`, `docs/wording.md`); the build order is in the plan (`tasks/plan-release-8.md`, "The build of 2026-12-22": phases 1 to 8, app-shell-100 to 150 and the modules' tasks), the open phone and eyes steps are its last list. Nothing is built yet.
 - [ ] The second round of the user's view on a phone: the 14 steps of the document; step 5 decides A8.
 
 ## Release 7: out since 2026-12-21 (preparation the same day, `docs/release-checklist.md`; the plan: `tasks/plan-release-7.md`)

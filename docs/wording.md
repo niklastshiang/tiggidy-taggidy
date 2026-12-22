@@ -1,8 +1,8 @@
-# Word list for release 8 (DRAFT)
+# Word list for release 8
 
-Status: a draft by Claude for the owner, 2026-12-22. Nothing here is decided, nothing is built, no string file was changed. It belongs to item 5 of "Decided for release 8" in `tasks/plan-release-8.md` (findings A1 to A7, B7, C7 of `docs/user-view-release-8.md`). The owner confirms the list (or strikes rows); only then does the pass run, after the new screens, and the test of the last section holds it.
+Status: Confirmed by the owner on 2026-12-22 at one checkpoint ("Ja" to the recommendations as a whole, with the instruction to fix the contradictions between the drafts and then build all tasks in the proposed order). He did not read the single sentences, and the strip's mark for "declined" is drawn during the build; he sees the texts and the drawing in screenshots afterwards and may change them. It belongs to item 5 of "Decided for release 8" in `tasks/plan-release-8.md` (findings A1 to A7, B7, C7 of `docs/user-view-release-8.md`). **Changed at the checkpoint (owner, 2026-12-22, item a):** every new string of the specs uses this list from the start; the pass over the existing strings is the last build step of this work (app-shell-145 to 149; the test of the last section is written first, app-shell-145). **The owner decided explicitly (item b):** the whole run is "Jetzt bearbeiten" (EN "Work on songs now"); the timing is "takten / getaktet" (EN "time / timed"); "Rückgängig" / "Undo" is the one name; "Handy", not "Telefon"; "Ladegerät", not "Ladekabel"; "about 10 minutes" / "etwa 10 Minuten" per song everywhere in the app; the song-level Retry is "Start over" / "Neu beginnen"; every other row as its author picked it. **Exception (item c):** the status card and the progress notification say "x of y songs done" / "x von y Songs fertig" (the owner's own words of 2026-12-21), see concept 10. Where a spec changes the content of an existing key, the spec gives the one final text, which has both the new content and this list's words, and the section "Keys that change under the list" shows the same text (or says that the spec owns it).
 
-Read from: `app/src/main/res/values/strings.xml` and `values-de/strings.xml` (702 keys each, all paired), the user view, the plan, `SPEC-pipeline.md`, `SPEC-app-shell.md`, `SPEC-cover.md` and the README. Marks: **[owner-heard]** is a proposal Claude already told the owner (the owner has not confirmed the words); **[mine]** is new here; **[unsure: A / B, pick A]** names both candidates and the choice.
+Read from: `app/src/main/res/values/strings.xml` and `values-de/strings.xml` (702 keys each, all paired), the user view, the plan, `SPEC-pipeline.md`, `SPEC-app-shell.md`, `SPEC-cover.md` and the README. Marks: **[owner-heard]** is a proposal Claude already told the owner (confirmed at the checkpoint of 2026-12-22, see Status); **[mine]** is new here; **[unsure: A / B, pick A]** names both candidates and the choice.
 
 ## Concepts
 
@@ -19,7 +19,7 @@ Read from: `app/src/main/res/values/strings.xml` and `values-de/strings.xml` (70
 | 7 | Try the same thing again (transient failure) | list_grants_try_again "Try again"; "Try again later" in ~8 keys | "Nochmal versuchen" (list_grants_try_again); "Versuch(e) es später noch einmal" | Try again | Nochmal versuchen (button); "Versuche es später noch einmal" (sentence) | [mine] With "Start over" taking song_retry, "Nochmal versuchen" belongs to one action only (A2). |
 | 8 | Ask an online source | "look up", "asked again on", "search" | "suchen", "Suche", "fragt erneut" | look up (and "looked up again on") | suchen / Suche | [mine, low priority] Only the "asked again" keys change; the owner listed "Nothing found · asked again on" as working well, so strike it if he likes the old words. |
 | 9 | The bar | bar, "your bar" (settings_bar_title, row_meets, many) | Messlatte | bar | Messlatte | Keep; the word is never explained before the first row (A3). Proposal [mine]: one new sentence in the legend dialog and at the top of the list ("The bar is what a song needs: …"); it is a new text, not in the count below. |
-| 10 | Song meets the bar / counted as done | "Meets the bar", "count as done" (settings_bar_hint), "%1$d done, %2$d left" (notification_progress_text) | "erfüllt die Messlatte", "als fertig gelten", "%1$d fertig, %2$d übrig" | meets the bar (state of song or item); "worked on" for what a run has handled | erfüllt die Messlatte; "bearbeitet" für das, was ein Lauf abgehandelt hat | [mine] A3: three meanings. "Done/Erledigt/Fertig" stays only for "an action you started has finished" (settings_requirement_done, song_sugg_done) and never for the bar. |
+| 10 | Song meets the bar / progress of the app's work | "Meets the bar", "count as done" (settings_bar_hint), "%1$d done, %2$d left" (notification_progress_text) | "erfüllt die Messlatte", "als fertig gelten", "%1$d fertig, %2$d übrig" | meets the bar (state of a song or an item). "done" only for what the app has finished handling: a run's progress, "x of y songs done" (the status card of `SPEC-status.md` and the progress notification), and the card's "Everything is done" | erfüllt die Messlatte. „fertig“ nur für das, was die App abgehandelt hat: den Fortschritt eines Laufs, „x von y Songs fertig“ (Statuskarte und Benachrichtigung), und „Alles erledigt“ | Owner's decision of 2026-12-22 (c), replacing Claude's "worked on / bearbeitet" (his own words of 2026-12-21 win). "Done/Erledigt/Fertig" also stays for "an action you started has finished" (settings_requirement_done, song_sugg_done). It is never the word for the bar: that is "meets the bar" / "erfüllt die Messlatte" (settings_bar_hint, setup_bar_text). |
 | 11 | Item is empty / song has a gap | row_missing "Missing", song_gap "Gap", list_filter "Only songs that miss something", list_filter_short "Only gaps" | "Fehlt", "Lücke", "Nur Songs mit Lücken", "häufigste Lücke" | missing = the item is empty; gap = the same fact as a noun; a song "with gaps" | fehlt; Lücke; Songs mit Lücken | [mine] Only list_filter in English changes ("Only songs with gaps", as the German already says). notification_paused_text "Missing: …" names settings, not gaps; it stays and is listed as an exception for the test. |
 | 12 | One entry of the bar | "item" (row_bar_description), "point" (song_bar_waiting), "items" (song_sugg_lrc_only) | "Punkt" (2 keys) | item | Punkt | [mine] Only song_bar_waiting changes (EN). [unsure: "Punkt" / "Eintrag"; pick "Punkt" for now, because both German keys use it] |
 | 13 | Phone | phone (consistent) | Handy 16 keys, Telefon 10 keys | phone | Handy | [mine] The majority wins. [unsure: Handy / Telefon; pick Handy; Telefon is the plainer written word, but 6 more keys use Handy] |
@@ -64,13 +64,13 @@ What each number measures, from the files:
 
 All three are the same thing (aligning one song on the phone), measured or projected on different songs; the app text should not make them look different. `SPEC-app-shell.md` line 85 says "about 12 minutes" for the dialog, `SPEC-lyrics-artist-fallback.md` line 16 also 12.
 
-**Proposal [mine]:** the three app texts all say "about 10 minutes per song" (the middle of the measured range), the README keeps the measured "7 to 14 minutes on a Pixel 6 (about 10 on average)", and `SPEC-app-shell.md` line 85 and `SPEC-pipeline.md` line 321 follow. The word is "per song" with "a song" being a song of three to five minutes; the dialog (`sync_cost`) says "Timing a song takes about 10 minutes". [unsure: "about 10 minutes" in the app / "7 to 14 minutes" in the app; pick "about 10", because the range would need the Pixel 6 qualifier in a text that is read on other phones; the owner's own Pixel 9 Pro XL was not measured for this.] The owner decides. The proposed texts are in the key list (setup_battery_text, sync_cost; settings_work_check_sub already says 10).
+**Proposal [mine]:** the three app texts all say "about 10 minutes per song" (the middle of the measured range), the README keeps the measured "7 to 14 minutes on a Pixel 6 (about 10 on average)", and `SPEC-app-shell.md` line 85 and `SPEC-pipeline.md` line 321 follow. The word is "per song" with "a song" being a song of three to five minutes; the dialog (`sync_cost`) says "Timing a song takes about 10 minutes". [unsure: "about 10 minutes" in the app / "7 to 14 minutes" in the app; pick "about 10", because the range would need the Pixel 6 qualifier in a text that is read on other phones; the owner's own Pixel 9 Pro XL was not measured for this.] **Decided (owner, 2026-12-22, item b):** "about 10 minutes" / "etwa 10 Minuten" per song everywhere in the app. The texts are in the key list (setup_battery_text, sync_cost; settings_work_check_sub already says 10).
 
 ## Counts and words that do not match the effect (A7)
 
 1. **"Accept all" does not accept all** (`list_sugg_accept_all`, `list_accept_confirm`, title `list_accept_title`). The run writes the suggestions that fill a gap or repair a mistake and skips those that change something already there (`list_accept_differs`). Proposal: EN "Accept fills and repairs", DE "Füllungen und Korrekturen übernehmen"; the title "Accept the fills and repairs?" / "Füllungen und Korrekturen übernehmen?". These reuse the words of the marks "fills / repairs / changes what is there" (song_sugg_fills, mends, differs), so the three marks and the button agree. [unsure: "Accept fills and repairs" / "Accept all that are safe", pick the first; "safe" would overpromise, since a "repair" can rewrite a title (B2). German is clumsy; alternative: "Alle ohne Änderung übernehmen" / "Accept all that change nothing".]
 2. **"12 songs have suggestions" against 9 written.** `list_sugg_title` counts all songs with suggestions; the dialog writes into those without a difference. Proposal: the card says both numbers, the same as the dialog will, from one count in the code (new text, needs a second argument): EN "[one] %1$d song has suggestions: %2$d can be accepted at once. [other] %1$d songs have suggestions: %2$d can be accepted at once." and a second line "%3$d change something that is there; you look at those yourself." (only if %3$d > 0). DE "[one] %1$d Song hat Vorschläge, davon lassen sich %2$d sofort übernehmen. [other] %1$d Songs haben Vorschläge, davon lassen sich %2$d sofort übernehmen." and "Bei %3$d würde die App etwas ändern, das schon da ist; die schaust du dir selbst an." The dialog (`list_accept_songs`, `list_accept_differs`) then says the same %2 and %3. These are new texts, not counted in the key list; they need the code to give both numbers from one query.
-3. **"Done" for a run.** `notification_progress_text` says "%1$d done, %2$d left" while "done" elsewhere means the bar is met. Proposal: "%1$d worked on, %2$d left" / "%1$d bearbeitet, %2$d übrig" (in the key list).
+3. **"Done" for a run: an exception the owner decided (2026-12-22, item c).** `notification_progress_text` said "%1$d done, %2$d left" while "done" elsewhere meant the bar is met. Claude proposed "worked on / bearbeitet"; the owner kept his own words of 2026-12-21: the status card (state 2) and the progress notification say "x of y songs done" / "x von y Songs fertig". So "done" / "fertig" is allowed for a run's progress (songs the run has finished handling), the bar uses "meets the bar" / "erfüllt die Messlatte" only, and `notification_progress_text` takes x and y instead of done and left (in the key list; `SPEC-status.md` 2a).
 4. **"Take back" / "Retry".** Words that did not match what a button does: "Take back" is "Undo"; "Retry" (a reset) is "Start over" (see the concept table).
 5. **`last_run_done_not` (EN).** The English text "%1$s, %2$d could not be" ends in the air; it reads as if the code appends the verb. Not read in the code; the German text ends on its own. Check before the pass.
 
@@ -86,9 +86,10 @@ All three are the same thing (aligning one song on the phone), measured or proje
 
 ### `notification_progress_text`
 - EN now: [one] %1$d done, %2$d left [other] %1$d done, %2$d left
-- EN new: [one] %1$d worked on, %2$d left [other] %1$d worked on, %2$d left
+- EN new: [one] %1$d of %2$d song done [other] %1$d of %2$d songs done
 - DE now: [one] %1$d fertig, %2$d übrig [other] %1$d fertig, %2$d übrig
-- DE new: [one] %1$d bearbeitet, %2$d übrig [other] %1$d bearbeitet, %2$d übrig
+- DE new: [one] %1$d von %2$d Song fertig [other] %1$d von %2$d Songs fertig
+- Note: the arguments change from (done, left) to (x, y); the card's sentence of state 2 is the same text with a full stop (`SPEC-status.md`, "The texts").
 
 ### `notification_battery_title`
 - EN now: [one] Battery setting needed to align %1$d song [other] Battery setting needed to align %1$d songs
@@ -357,6 +358,7 @@ All three are the same thing (aligning one song on the phone), measured or proje
 - EN new: Start over
 - DE now: Nochmal versuchen
 - DE new: Neu beginnen
+- Same text in `SPEC-standings.md` (the control moves into the song view's menu with a confirm dialog; `song_retry_title` and `song_retry_confirm` there use the same two words).
 
 ### `clean_up_undo_hint`
 - EN now: You can take it back in the song view.
@@ -466,9 +468,10 @@ All three are the same thing (aligning one song on the phone), measured or proje
 
 ### `song_fact_not_recognised_text`
 - EN now: No recording at MusicBrainz matches the title, artist and length. Retry asks again.
-- EN new: No recording at MusicBrainz matches the title, artist and length. Start over asks again.
+- EN new: No recording at MusicBrainz matches the title, artist and length. “Start over” in the menu asks again.
 - DE now: Keine Aufnahme bei MusicBrainz passt zu Titel, Künstler und Länge. „Nochmal versuchen“ fragt erneut.
-- DE new: Keine Aufnahme bei MusicBrainz passt zu Titel, Interpret und Länge. „Neu beginnen“ fragt erneut.
+- DE new: Keine Aufnahme bei MusicBrainz passt zu Titel, Interpret und Länge. „Neu beginnen“ im Menü fragt erneut.
+- Same text in `SPEC-standings.md` (its button moves into the song view's menu).
 
 ### `song_check_not_yet`
 - DE now: Beschädigung und Fake-Qualität: noch nicht geprüft (passiert am Ladekabel).
@@ -481,12 +484,18 @@ All three are the same thing (aligning one song on the phone), measured or proje
 - DE new: Was ein Song haben muss, um die Messlatte zu erfüllen. Was du ausschaltest, wird weder gezählt noch bearbeitet.
 
 ### `settings_sub_subgenre`
+- EN now: From MusicBrainz, else heard while charging
+- EN new: From MusicBrainz, else heard while charging. A broad genre such as “Electronic” is replaced.
 - DE now: Von MusicBrainz, sonst am Ladekabel gehört
-- DE new: Von MusicBrainz, sonst am Ladegerät gehört
+- DE new: Von MusicBrainz, sonst am Ladegerät gehört. Ein grobes Genre wie „Electronic“ wird ersetzt.
+- The one final text, owned by `SPEC-says-what-it-does.md`, Part C (it adds the content; "Ladegerät" is this list's).
 
 ### `settings_sub_bpm`
+- EN now: Measured while charging, when it is empty
+- EN new: Measured while charging, when it is empty or a range such as “120-130”.
 - DE now: Am Ladekabel gemessen, wenn sie fehlt
-- DE new: Am Ladegerät gemessen, wenn sie fehlt
+- DE new: Am Ladegerät gemessen, wenn sie fehlt oder ein Bereich wie „120-130“ ist.
+- The one final text, owned by `SPEC-says-what-it-does.md`, Part C; the bar step of `SPEC-setup-bar.md` reuses this key.
 
 ### `settings_sub_mood`
 - DE now: Am Ladekabel gehört, wenn sie fehlt
@@ -610,9 +619,10 @@ All three are the same thing (aligning one song on the phone), measured or proje
 
 ### `song_look_left_alone`
 - EN now: The app leaves this song alone for now. Retry brings it back.
-- EN new: The app leaves this song alone for now. Start over brings it back.
+- EN new: The app leaves this song alone for now. “Start over” in the menu brings it back.
 - DE now: Die App lässt diesen Song vorerst in Ruhe. Mit „Nochmal versuchen“ kommt er zurück.
-- DE new: Die App lässt diesen Song vorerst in Ruhe. Mit „Neu beginnen“ kommt er zurück.
+- DE new: Die App lässt diesen Song vorerst in Ruhe. Mit „Neu beginnen“ im Menü kommt er zurück.
+- Same text in `SPEC-standings.md`.
 
 ### `list_sugg_accept_all`
 - EN now: Accept all
@@ -670,15 +680,17 @@ All three are the same thing (aligning one song on the phone), measured or proje
 
 ### `setup_mode_note_auto`
 - EN now: The app changes your music files by itself: tags, covers and lyrics. “Undo” brings every change back. You can switch this later in the settings.
-- EN new: The app changes your music files by itself: tags, covers and lyrics. Every change can be undone. You can switch this later in the settings.
+- EN new: The app changes your music files by itself. It fills in tags, covers and lyrics, and it also improves what is there. Every change can be undone with “%1$s” at the song. You can switch this later in the settings.
 - DE now: Die App ändert deine Musikdateien selbst: Tags, Cover und Songtexte. „Rückgängig“ holt jede Änderung zurück. Du kannst das später in den Einstellungen umstellen.
-- DE new: Die App ändert deine Musikdateien selbst: Tags, Cover und Songtexte. Jede Änderung lässt sich rückgängig machen. Du kannst das später in den Einstellungen umstellen.
+- DE new: Die App ändert deine Musikdateien selbst. Sie ergänzt Tags, Cover und Songtexte und verbessert auch, was schon da ist. Jede Änderung lässt sich am Song mit „%1$s“ rückgängig machen. Du kannst das später in den Einstellungen umstellen.
+- The one final text, owned by `SPEC-says-what-it-does.md` (it adds the content; the words are this list's); %1$s is the name of `song_undo_action` ("Undo change" / „Änderung rückgängig machen“).
 
 ### `setup_mode_note_manual`
 - EN now: The app changes your music files only when you accept something: tags, covers and lyrics. “Undo” brings every change back. You can switch this later in the settings.
-- EN new: The app changes your music files only when you accept something: tags, covers and lyrics. Every change can be undone. You can switch this later in the settings.
+- EN new: The app changes your music files only when you accept something: tags, covers and lyrics. Every change can be undone with “%1$s” at the song. You can switch this later in the settings.
 - DE now: Die App ändert deine Musikdateien erst, wenn du etwas übernimmst: Tags, Cover und Songtexte. „Rückgängig“ holt jede Änderung zurück. Du kannst das später in den Einstellungen umstellen.
-- DE new: Die App ändert deine Musikdateien erst, wenn du etwas übernimmst: Tags, Cover und Songtexte. Jede Änderung lässt sich rückgängig machen. Du kannst das später in den Einstellungen umstellen.
+- DE new: Die App ändert deine Musikdateien erst, wenn du etwas übernimmst: Tags, Cover und Songtexte. Jede Änderung lässt sich am Song mit „%1$s“ rückgängig machen. Du kannst das später in den Einstellungen umstellen.
+- The one final text, owned by `SPEC-says-what-it-does.md`; %1$s is the name of `song_undo_action`.
 
 ### `settings_mode_q_text`
 - EN now: The app then writes into %1$s what it has prepared: it fills gaps and repairs mistakes. What would change something that is already there stays a suggestion, and your noes still hold.
@@ -686,8 +698,10 @@ All three are the same thing (aligning one song on the phone), measured or proje
 - DE now: Die App schreibt dann in %1$s, was sie vorbereitet hat: Lücken füllen und Fehler ausbessern. Was etwas Vorhandenes ändern würde, bleibt ein Vorschlag, und deine Neins gelten weiter.
 - DE new: Die App schreibt dann in %1$s, was sie vorbereitet hat: Lücken füllen und Fehler ausbessern. Was etwas Vorhandenes ändern würde, bleibt ein Vorschlag, und was du abgelehnt hast, bleibt abgelehnt.
 
-Not in this count: the new sentence that explains the bar, the card text with two numbers (A7), the settings sub-lines of B2 and A9 (owner's decision 3, separate wording round), and any text of the new screens (status card, setup step for the bar).
+Spec-owned keys that this list shows with their final text: `setup_mode_note_auto`, `setup_mode_note_manual`, `settings_sub_subgenre`, `settings_sub_bpm` (`SPEC-says-what-it-does.md`), `song_retry`, `song_fact_not_recognised_text`, `song_look_left_alone` (`SPEC-standings.md`), and the `last_run_*` keys (`SPEC-changes-shown.md`, table B, which shows the same final text). The new keys of the four specs are written with these words from the start and are not renamed by the pass.
+
+Not in this count: the new sentence that explains the bar, the card text with two numbers (A7), the settings sub-lines of B2 and A9 (owner's decision 3, written in `SPEC-says-what-it-does.md` with this list's words), and any text of the new screens (status card, setup step for the bar).
 
 ## The test that will hold the list
 
-[mine] One unit test (JVM, no device) reads both string files and holds a table of banned words per language, each with a list of keys where it is allowed. For German the table has at least: synchronisier* (allowed only in the keys for the result: `bar_item_synced_lyrics`, `sync_no_lyrics`, `song_sugg_lyrics_synced`), zurücknehm*/zurückgenommen (none), Telefon, Künstler, Ladekabel, "Nochmal versuchen" outside `list_grants_try_again`, Laden/Geladen as a download word (the check is on "geladen" without "herunter" outside the keys that mean charging), " ich " and "Soll ich". For English: align* (none, the word is "time"), "Take back"/"taken back" (none), "Retry" (none), "Synchronise" (none), "check for new songs", and "done" outside the keys of finished actions. Each rule names the concept of this file, so a failing run says which row of the list is violated; a second test asserts that a key named in an allow-list still exists, so the list cannot rot. A third, smaller check keeps the quoted names in the setup notes and the dialogs equal to the button texts they quote (the `“…”` in `setup_mode_note_*`, `song_sugg_foot`, `list_accept_undo`, `clean_up_take_back` against `last_run_confirm`, `song_undo_action` and the others). The test is written red first against the current files, so it fails on 118 keys or fewer, and goes green with the pass. It does not hold the rules a machine cannot read (song against file, voice beyond "ich", tone).
+[mine] One unit test (JVM, no device) reads both string files and holds a table of banned words per language, each with a list of keys where it is allowed. For German the table has at least: synchronisier* (allowed only in the keys for the result: `bar_item_synced_lyrics`, `sync_no_lyrics`, `song_sugg_lyrics_synced`), zurücknehm*/zurückgenommen (none), Telefon, Künstler, Ladekabel, "Nochmal versuchen" outside `list_grants_try_again`, Laden/Geladen as a download word (the check is on "geladen" without "herunter" outside the keys that mean charging), " ich " and "Soll ich". For English: align* (none, the word is "time"), "Take back"/"taken back" (none), "Retry" (none), "Synchronise" (none), "check for new songs", and "done" outside the keys of finished actions and of the app's own work: `settings_requirement_done`, `song_sugg_done`, `notification_progress_text`, and the status card's strings of states 2 and 10 (the owner's exception, concept 10); "done" never stands for the bar. For German the same allow-list holds for "fertig" and "erledigt". Each rule names the concept of this file, so a failing run says which row of the list is violated; a second test asserts that a key named in an allow-list still exists, so the list cannot rot. A third, smaller check keeps the quoted names in the setup notes and the dialogs equal to the button texts they quote (the `“…”` in `setup_mode_note_*`, `song_sugg_foot`, `list_accept_undo`, `clean_up_take_back` against `last_run_confirm`, `song_undo_action` and the others). The test is the first task of the pass (app-shell-145), written red first against the current files, so it fails on 118 keys or fewer; the new strings of the four specs are written with the list from the start and pass it at once (a new key that breaks it is a fault of that task); the pass over the existing keys (app-shell-146 to 149, the last build step) makes it green. It does not hold the rules a machine cannot read (song against file, voice beyond "ich", tone).

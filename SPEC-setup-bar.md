@@ -1,6 +1,6 @@
 # Delta spec: the bar in the first setup — which items the app checks
 
-Status: DRAFT of 2026-12-18, brought up to date against the code on 2026-12-22, not yet confirmed by the owner. Release 8 (owner, 2026-12-18, "Release 7 fix": release 7 is the fix release; Claude's reading). Since 2026-12-22 (owner: "ja", plan, "Decided for release 8", item 2) it belongs to the same piece of work as the setup's way-of-working step: see `SPEC-says-what-it-does.md` (Part B), which also fixes the order of the tasks. Changes `app-shell` only (SPEC-app-shell, "First start (setup)"; the model before it: SPEC-suggestions 18, app-shell-76).
+Status: Confirmed by the owner on 2026-12-22 at one checkpoint ("Ja" to the recommendations as a whole, with the instruction to fix the contradictions between the drafts and then build all tasks in the proposed order). He did not read the single sentences, and the strip's mark for "declined" is drawn during the build; he sees the texts and the drawing in screenshots afterwards and may change them. Drafted on 2026-12-18, brought up to date against the code on 2026-12-22. Every open question below is answered with Claude's recommendation (owner, 2026-12-22, "Ja" at that checkpoint as a whole). The build order is in `tasks/plan-release-8.md`, "The build of 2026-12-22". Release 8 (owner, 2026-12-18, "Release 7 fix": release 7 is the fix release; Claude's reading). Since 2026-12-22 (owner: "ja", plan, "Decided for release 8", item 2) it belongs to the same piece of work as the setup's way-of-working step: see `SPEC-says-what-it-does.md` (Part B), which also fixes the order of the tasks. Changes `app-shell` only (SPEC-app-shell, "First start (setup)"; the model before it: SPEC-suggestions 18, app-shell-76).
 
 Owner's wish, 2026-12-18: "Ich finde auch, dass bei der Einrichtung fehlt, welche Infos man alle kontrolliert haben möchte. Am besten alle, die wir aktuell haben, als Standard machen, aber die Möglichkeit geben, das zu ändern".
 
@@ -17,13 +17,13 @@ Owner's wish, 2026-12-18: "Ich finde auch, dass bei der Einrichtung fehlt, welch
 
 1. **A new step `SetupStep.BAR`** ("Your bar"), a question like the mode step. Its title and texts (English; German in `values-de`, same keys; every string is in the table at the end):
    - Title: **"What should the app look after?"** (the draft's "What shall I look after?" is changed to "die App", open question 5 of SPEC-says-what-it-does)
-   - Text: "Choose what a song needs to count as done. What you switch off is neither checked nor worked on."
+   - Text: "Choose what a song needs to meet the bar. What you switch off is neither checked nor worked on."
    - **Twelve switches**, all on, one line each. Eleven carry the label of the settings (`BarItem.label()`); the cover has two rows: "Fill in missing covers" and "Improve existing covers" (the settings' keys). The lines are the settings' sub-lines for title, artist, subgenre, cover fill and cover improve (one text, one key); the other lines are:
      - Album: "Looks up a missing album."
      - Year: "Looks up a missing year."
      - Track number: "Looks up a missing track number."
      - Mood: "Hears a song's moods. Needs a model download."
-     - BPM: "Measures the tempo while the phone charges. A range such as “120-130” is replaced."
+     - BPM: the settings' own line `settings_sub_bpm`, “Measured while charging, when it is empty or a range such as “120-130”.” (one text, one key; no `setup_bar_line_bpm` key)
      - Synced lyrics: "Finds lyrics with timing, or times them on the phone. Needs a model download."
      - Quality: "Marks songs of low quality."
      (The draft's lines for title, artist, cover and subgenre are replaced by the honest ones of SPEC-says-what-it-does, Part C, because "Looks up a missing title" hid that a title with "(Official Video)" is rewritten, and "Hears a precise subgenre. Needs a model download" hid the MusicBrainz lookup and the replaced broad genre. The owner said "6. ja" to the draft's lines on 2026-12-18; he sees the changed ones again.)
@@ -36,7 +36,7 @@ Owner's wish, 2026-12-18: "Ich finde auch, dass bei der Einrichtung fehlt, welch
 5. **"Answered" is stored** in `SetupStore` (`bar_chosen`), not derived from the bar (all on is also an answer); `SetupFacts.barChosen` and `SetupFacts.bar: Set<BarItem>` with the improve flag (read from the settings store) feed `stepStatuses`. `missingSteps` leaves the step out, as it leaves out `WRITE_MODE`.
 6. **The model steps follow the bar:** `MODELS` applies only while synced lyrics is on; `GENRE_MOOD_MODELS` only while subgenre or mood is on. A step that does not apply is not in `statuses` (as the Network step on a phone without GrapheneOS). With all on, both are shown as today. The list's notice follows the bar too (`stepStatuses` is shared): a model step that does not apply is not in it (owner, 2026-12-18, "4. ja", read by Claude as the answer to open question 4).
 7. **Switching an item on again** (later, in the settings) brings the offer back the way it does today (the list's notice, the settings' model rows); nothing new.
-8. **Update from release 6 or 7 with a finished setup:** the step is not shown, `bar_chosen` stays unset and is never read as "missing", the bar stays as it is (the owner's own switches survive; the cover's migration is in SPEC-says-what-it-does 18: a switch that was off stays off in both). A setup that is unfinished at the update continues and does show the step. The "what is new" window (SPEC-whats-new) carries a point in the release that ships the step (owner, 2026-12-18, "5. ja", read by Claude as the answer to open question 5); its text for an update is open question 8 of SPEC-says-what-it-does.
+8. **Update from release 6 or 7 with a finished setup:** the step is not shown, `bar_chosen` stays unset and is never read as "missing", the bar stays as it is (the owner's own switches survive; the cover's migration is in SPEC-says-what-it-does 18: a switch that was off stays off in both). A setup that is unfinished at the update continues and does show the step. The "what is new" window (SPEC-whats-new) carries a point in the release that ships the step (owner, 2026-12-18, "5. ja", read by Claude as the answer to open question 5); its text for an update is open question 8 of SPEC-says-what-it-does (answered); the entry is written by the closing task app-shell-150.
 9. **Not changed:** the sub-switch "Low quality does not meet the bar" and the cover-quality steps stay in the settings only; in the step they keep their stored value (default). The bar's rules, the settings' "Your bar" and its hint text.
 10. Texts in English and German; the step is drawn for the owner first.
 
@@ -77,14 +77,14 @@ All new keys in `values/strings.xml` and `values-de/strings.xml`. Keys of lines 
 | Key | Current EN | Current DE | Proposed EN | Proposed DE |
 | --- | --- | --- | --- | --- |
 | `setup_bar_title` | — | — | What should the app look after? | Worum soll sich die App kümmern? |
-| `setup_bar_text` | — | — | Choose what a song needs to count as done. What you switch off is neither checked nor worked on. | Wähle, was ein Song haben muss, um als fertig zu gelten. Was du ausschaltest, wird weder geprüft noch bearbeitet. |
+| `setup_bar_text` | — | — | Choose what a song needs to meet the bar. What you switch off is neither checked nor worked on. | Wähle, was ein Song haben muss, um die Messlatte zu erfüllen. Was du ausschaltest, wird weder geprüft noch bearbeitet. |
 | `setup_bar_state_off` / `setup_bar_state_on` (as `setup_mode_state_*`) | — | — | Not chosen yet / Chosen | Noch nicht gewählt / Gewählt |
 | `setup_bar_line_album` | — | — | Looks up a missing album. | Sucht ein fehlendes Album. |
 | `setup_bar_line_year` | — | — | Looks up a missing year. | Sucht ein fehlendes Jahr. |
 | `setup_bar_line_track` | — | — | Looks up a missing track number. | Sucht eine fehlende Titelnummer. |
-| `setup_bar_line_mood` | — | — | Hears a song's moods. Needs a model download. | Hört die Stimmungen eines Songs. Dafür müssen Modelle geladen werden. |
-| `setup_bar_line_bpm` (the settings' `settings_sub_bpm` may be reused: open to the build) | — | — | Measures the tempo while the phone charges. A range such as “120-130” is replaced. | Misst das Tempo am Ladekabel. Ein Bereich wie „120-130“ wird ersetzt. |
-| `setup_bar_line_lyrics` | — | — | Finds lyrics with timing, or times them on the phone. Needs a model download. | Sucht Songtexte mit Zeiten oder legt die Zeiten auf dem Handy selbst fest. Dafür müssen Modelle geladen werden. |
+| `setup_bar_line_mood` | — | — | Hears a song's moods. Needs a model download. | Hört die Stimmungen eines Songs. Dafür müssen Modelle heruntergeladen werden. |
+| `setup_bar_line_bpm` | — | — | **No key of its own: the row reuses `settings_sub_bpm`** (one text, one key; final text in `SPEC-says-what-it-does.md`, Part C: “Measured while charging, when it is empty or a range such as “120-130”.” / „Am Ladegerät gemessen, wenn sie fehlt oder ein Bereich wie „120-130“ ist.“) | |
+| `setup_bar_line_lyrics` | — | — | Finds lyrics with timing, or times them on the phone. Needs a model download. | Sucht Songtexte mit Zeiten oder taktet sie auf dem Handy selbst. Dafür müssen Modelle heruntergeladen werden. |
 | `setup_bar_line_quality` | — | — | Marks songs of low quality. | Markiert Songs von niedriger Qualität. |
 | `setup_bar_note` | — | — | You can change this later in the settings, under “Your bar”. | Das kannst du später in den Einstellungen unter „Deine Messlatte“ ändern. |
 | `setup_bar_nothing` | — | — | With everything switched off the app does nothing. | Ist alles ausgeschaltet, tut die App nichts. |
@@ -96,12 +96,12 @@ The labels of the rows are `BarItem.label()` (`bar_item_*`: "Titel", "Interpret"
 ## Open questions for the owner
 
 1. ~~Release 7 or 8? (The branch is at phase 4; the step touches the setup's order and its tests.)~~ **Answered (Claude's reading):** the owner's "Release 7 fix" of 2026-12-18 makes release 7 the fix release, so the step is for release 8.
-2. After the mode step, or just before the model steps? **Open.** Recommendation: after the mode step (the step then sits with the other question about what the app may do, and the models' steps depend on the bar). Both are in one piece of work now, so the order costs nothing either way.
+2. ~~After the mode step, or just before the model steps?~~ **Answered with the recommendation (owner, 2026-12-22, "Ja" at one checkpoint, to the recommendations as a whole).** **After the mode step** (owner, 2026-12-22, item i; the step then sits with the other question about what the app may do, and the models' steps depend on the bar).
 3. ~~Continue with every item off: allowed (as in the settings), or at least one required?~~ **Answered:** the owner, 2026-12-18: "Muss nichts erlauben, aber dann Hinweis, dass die App dann eben nichts macht". Continue is allowed with every switch off; the step then shows a hint that the app will do nothing.
 4. ~~Shall a model step that does not apply also vanish from the list's notice (`stepStatuses` is shared), or only from the setup? Recommended: both; today the notice shows even with lyrics off.~~ **Answered:** the owner, 2026-12-18: "4. ja", read by Claude as the answer to this question: both (the list's notice follows the bar too).
 5. ~~Does the "what is new" window mention the step on the update from release 6 (recommended: yes, one point)?~~ **Answered:** the owner, 2026-12-18: "5. ja", read by Claude as the answer to this question: yes, one point. (Its wording for an update: SPEC-says-what-it-does, open question 8.)
-6. ~~The lines per item: right as written? Is "Marks songs of low quality" the right words for quality?~~ **Answered:** the owner, 2026-12-18: "6. ja", read by Claude as the answer to this question (he saw the English lines that day). **Re-asked in part:** the lines for title, artist, cover and subgenre changed (they now say what the app changes in what is there) and the German lines are written; both are in the tables for him to approve.
-7. **New:** one cover row or two in the step? Recommendation: two (as the settings), see "Claude's choices".
+6. ~~The lines per item: right as written? Is "Marks songs of low quality" the right words for quality?~~ **Answered:** the owner, 2026-12-18: "6. ja", read by Claude as the answer to this question (he saw the English lines that day). **Re-asked in part and answered with the recommendation (owner, 2026-12-22, "Ja" at one checkpoint):** the lines for title, artist, cover and subgenre changed (they now say what the app changes in what is there) and the German lines are written, with the words of the word list; he did not read the single sentences and sees them in screenshots.
+7. ~~One cover row or two in the step?~~ **Answered with the recommendation (owner, 2026-12-22, "Ja" at one checkpoint, to the recommendations as a whole).** **Two** (as the settings), see "Claude's choices".
 
 ## Tasks (the numbers of SPEC-says-what-it-does; this spec's earlier B1 to B5 are renumbered into them)
 
@@ -109,4 +109,4 @@ The labels of the rows are `BarItem.label()` (`bar_item_*`: "Titel", "Interpret"
 - [ ] app-shell-126 (S) (was B2): `SetupFlow` `selectBar`/`confirmBar` as the mode's, `SetupRoute`/`SetupWiring` hand-over, the update path test.
 - [ ] app-shell-127 (M) (was B3): the screen (`SetupScreen`, `SetupTexts`), strings in English and German, the icon.
 - [ ] app-shell-128 (S) (was B4, together with the mode step's pictures): picture tests in both languages and the native layout test (font scale 2.0).
-- [ ] app-shell-129 (S) (was B5): the entry in SPEC-whats-new's window for this release, the SPEC-app-shell paragraph; the run on the Pixel 6.
+- app-shell-129 (was B5) is not a task of its own any more: the entry in SPEC-whats-new's window for this release and the SPEC-app-shell paragraph are part of the one closing task **app-shell-150** (plan, "The build of 2026-12-22"); the run on the Pixel 6 is an open phone step of that plan and blocks no task. The order of the build is the plan's: app-shell-125, 126, 127, 128 after the mode step (app-shell-124).

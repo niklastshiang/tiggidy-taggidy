@@ -87,7 +87,8 @@ Nothing in it was decided by the document itself, and nothing of it is built.
    English word per concept and is confirmed by the owner; a test holds it. Claude's proposals for it:
    "synchronisieren" only for the result ("synchronisierte Songtexte"), the button for the whole run "Jetzt
    bearbeiten", the timing "getaktet"; "Rückgängig" as the one name, "Zurücknehmen" goes. The list is drafted before
-   the interview's result, the pass itself comes after the new screens, so that nothing is renamed twice. The
+   the interview's result. (Changed at the checkpoint of 2026-12-22, see "The build of 2026-12-22": the new strings use the
+   list from the start and the pass over the existing strings is the last build step, so that nothing is renamed twice.) The
    interval's text (B7) and "COV" (C7) are part of the pass.
 6. **What the app changed (C2, C3).** The undo card in the song view shows "before → after" per changed item, in the
    form of the suggestions (whether the app keeps enough for it is not checked yet); the dialog of "take back the last
@@ -112,7 +113,8 @@ Five subagents wrote drafts the same day, each from the code; none is confirmed 
 app-shell-120 to 129, pipeline-33, library-44), the updated `SPEC-status.md` (decision 4; its two new shell tasks are
 app-shell-130 and 131, renumbered by Claude because 100 and 101 were taken), `SPEC-changes-shown.md` (decisions 6 and
 9; library-84 to 86, models-46, app-shell-140 to 144) and the word list `docs/wording.md` (decision 5; 27 concepts, 118
-of 702 keys would change). Each ends with open questions for the owner and Claude's or its author's recommendation.
+of 702 keys would change). Each ends with open questions for the owner and Claude's or its author's recommendation. **All five were confirmed on 2026-12-22
+at one checkpoint, see the next section;** the closing parts of app-shell-129, 113, 114 and 144 are now the one task app-shell-150, and the word-list pass is app-shell-145 to 149.
 
 The interview: the owner answered its first question on 2026-12-22 (where he notices that a song's lyrics are wrong:
 "im player") and put the rest off ("das interview machen wir später").
@@ -123,6 +125,149 @@ mark for uncertain timing (idea 4).
 Not in release 8, candidates for release 9: picking another match or entering a name for a song that is not
 recognised (D3, idea 3); excluding folders and songs (C4). Not now: a list "needs a better file" (idea 2), the digest
 (idea 1), the trial run (idea 5).
+
+## The build of 2026-12-22 (owner: Ja at one checkpoint)
+
+**What the owner did.** A reviewer found contradictions between the five drafts (two database versions, the renumbered
+status tasks, two names for the song-level Retry, keys with two proposed texts, banned words, the order of the tasks
+that edit `standingOf`). The owner was shown one checkpoint and answered "Ja" on 2026-12-22 to: fix the contradictions,
+then build all tasks in the proposed order, with the recommendations as the answers to the open questions. So **every
+open question of the five documents is answered with the recommendation written next to it** (said in exactly that
+sense: "Ja" to the recommendations as a whole at one checkpoint; there is no quote per question). The Status lines of
+`SPEC-status.md`, `SPEC-says-what-it-does.md`, `SPEC-setup-bar.md`, `SPEC-standings.md`, `SPEC-changes-shown.md` and
+`docs/wording.md` say so. Nothing is built yet; the contradictions are fixed in the six documents.
+
+**Two deviations the owner accepted (recorded as asked):**
+
+1. **The single sentences were not read one by one.** The English and German strings of the specs and the word list are
+   confirmed as a block. He sees them in screenshots after the build and may change them (the specs' own rule, "the owner
+   approves the sentences before they are built", is thereby replaced by "the owner sees them afterwards").
+2. **The drawing for the strip's mark "declined" is made during the build** (task app-shell-116 draws it into
+   `docs/drawings/`, read by Claude as an image; app-shell-102 builds it), not approved before. He sees it in screenshots
+   and may change it.
+
+**What the owner decided explicitly at the checkpoint:**
+
+- (a) New strings use the word list (`docs/wording.md`) from the start; the pass over the existing strings is the LAST
+  build step (phase 7), replacing "the pass comes after the new screens".
+- (b) Words: the whole run is "Jetzt bearbeiten" (EN "Work on songs now"); the timing is "takten / getaktet" (EN
+  "time / timed"); "Rückgängig" / "Undo" is the one name; "Handy", not "Telefon"; "Ladegerät", not "Ladekabel"; "about 10
+  minutes" / "etwa 10 Minuten" per song everywhere in the app; the song-level Retry is "Start over" / "Neu beginnen"; every
+  other row of the list as its author picked it.
+- (c) Exception to the list: the status card and the progress notification say "x of y songs done" / "x von y Songs
+  fertig" (his own words of 2026-12-21). "done / fertig" is allowed for a run's progress (what the app has finished
+  handling), "meets the bar / erfüllt die Messlatte" is the word for the bar (`docs/wording.md`, concept 10).
+- (d) Two database steps, built in this order: the run journal of `SPEC-status.md` is **version 20** (library-33), the undo
+  change record of `SPEC-changes-shown.md` is **version 21** (library-84). Changes written by releases 2 to 7 show "what
+  exactly changed was not kept".
+- (e) "Suggest it after all" works at the next run, not at once; for an item whose switch is off (for the cover the matching
+  one of the two new switches) the card has no line and no button (rule 12a of `SPEC-standings.md`, with its test).
+- (f) "Start over" gets a confirm dialog, stays its own menu entry next to "Look for suggestions", and keeps the owner's
+  "no" answers.
+- (g) Cover switches: whoever has the one switch off today has both off after the update (`SPEC-says-what-it-does.md` 18).
+- (h) `SPEC-status.md` open questions 3, 6, 7, 8 as recommended; the switch for a network with a data limit lives in the
+  settings, off by default.
+- (i) The bar step comes after the mode step; "This takes many nights" is said from 100 songs.
+- (j) Model download failures: six groups.
+
+**The order.** Everything is built one task after the other (no two tasks run in parallel), each with its tests first and
+the diff read before the commit. The order below respects every "After" column of the specs and the rule that tasks which
+touch the same files do not run in parallel. In particular **app-shell-122 is built before app-shell-100 and 101**:
+all three edit `standingOf`, `shownOn` and the `BarViews` cache (`BarStanding.kt`, `BarView.kt`, `list/BarViews.kt`).
+No task waits for an owner's answer any more; what needs a phone or the owner's eyes stands in the last list and blocks
+nothing. Sizes are those of the specs.
+
+### Phase 1: status, part 1 (the journal, the permission rule, the numbers)
+
+- [ ] library-33 (S): `run_journal` table and store, **database version 20**; `SPEC-status.md` 9 to 11
+- [ ] library-37b (S): a missing notification permission no longer stops the run (F4); the specs SPEC-library and SPEC-app-shell first; `SPEC-status.md`
+- [ ] library-34 (M): `SongQueue.toHandOver`, `RunProgress`, `Progress` with x and y, the notification "x of y songs done" with a bar from the start of the hand-over, the journal row in the job's `finally`; `SPEC-status.md` 2a to 2d, 12
+- [ ] pipeline-29 (S): hearing kind in `AligningNow`, the service's journal row; `SPEC-status.md` 13
+- [ ] library-35 (S): process-wide holder of `ServiceBreaker` and `LyricsLater` with a "closed until" accessor; `SPEC-status.md` 7
+
+### Phase 2: honest texts and the two cover switches
+
+- [ ] app-shell-120 (S): the honest texts of Part C, the legend line, the notes name the control by its string; `SPEC-says-what-it-does.md` 13 to 16
+- [ ] app-shell-121 (S): the store of the two cover switches, the migration (item g), `SettingsSnapshot`; `SPEC-says-what-it-does.md` 17, 18, 23 to 25
+- [ ] pipeline-33 (S): the gate in `TagsAndCover` by `CoverSwitches.wants`; `SPEC-says-what-it-does.md` 19, 24
+- [ ] app-shell-122 (S): `barView`, the `BarViews` cache key, `standingOf`'s waiting set, list counts; **built before app-shell-100 and 101**; `SPEC-says-what-it-does.md` 20, 22
+- [ ] app-shell-123 (M): the settings screen with the two cover rows, the disabled quality buttons and note; `SPEC-says-what-it-does.md` 21, 26
+
+### Phase 3: standings (the declined item, the way back, low quality, Start over, the row)
+
+- [ ] app-shell-116 (S): draw the strip's segment and dot for "declined" and `ic_declined` into `docs/drawings/`, read as an image, before it is built; `SPEC-standings.md` 3
+- [ ] app-shell-100 (S): `MarkState.DECLINED` and `shownOn`, after app-shell-122; `SPEC-standings.md` 1, 2
+- [ ] app-shell-101 (S): `MarkState.LOW_QUALITY` from the verdict; `SPEC-standings.md` 16
+- [ ] app-shell-102 (S): strip segment, dot, legend lines, spoken texts, `ic_declined` from the drawing; `SPEC-standings.md` 3, 4
+- [ ] app-shell-103 (S): `barSummary` and the quality card's line, the "no yet" string test; `SPEC-standings.md` 5, 17, 18
+- [ ] app-shell-104 (S): `SongRow.declined`, `moreGaps` and the pure row resolver; `SPEC-standings.md` 26, 27
+- [ ] app-shell-105 (M): `RowNote` with the tail that is never cut, texts, native graphics at font scale 2.0; `SPEC-standings.md` 26, 27
+- [ ] library-63 (S): `Declined.takeBackIn` and the requeue inside a caller's transaction; `SPEC-standings.md` 9, 15
+- [ ] pipeline-52 (S): the one-item "ask again" for the way back; `SPEC-standings.md` 11
+- [ ] app-shell-106 (M): `TakeBack`: claim, stamp comparison, one transaction, the results; `SPEC-standings.md` 9, 10, 14, 15
+- [ ] app-shell-107 (M): the card "Declined by you" with "Suggest it after all", the rule that an item whose switch is off has no line (12a); `SPEC-standings.md` 8, 12a, 13
+- [ ] app-shell-108 (S): the follow-up after the commit, the charger text; `SPEC-standings.md` 12, 15
+- [ ] app-shell-109 (S): Start over keeps the noes; `SPEC-suggestions.md` 9, 12, 181 and the pipeline-28 table first; `SPEC-standings.md` 20
+- [ ] app-shell-110 (S): `RememberedMisses` replaces `canRetry`; `SPEC-standings.md` 23
+- [ ] app-shell-111 (M): Start over moves to the menu with the confirm dialog and the claim; `SPEC-standings.md` 21, 22, 25
+- [ ] app-shell-112 (S): the texts that name Start over and the hints; `SPEC-standings.md` 24, 25
+
+### Phase 4: status, part 2 (the card)
+
+- [ ] app-shell-130 (S): the pass state (none yet, going, ended with n); `SPEC-status.md` 2g
+- [ ] app-shell-131 (S): the empty list's sentence names the blocking permissions (B8); `SPEC-status.md` 2f
+- [ ] app-shell-80 (M): first slice: the facts, the resolver with states 1, 2, 3, 5, 6, 10, 11, the card, the refresh; `SPEC-status.md` 1 to 8
+- [ ] app-shell-81 (M): states 4, 7, 8, 9, the button, the dialog's "running" line for hearing; `SPEC-status.md`
+- [ ] app-shell-92 (S): states 12 and 13, the card replaces `GrantsLeftNotice`, the edit of SPEC-write-grants 7; `SPEC-status.md` 2h
+- [ ] app-shell-82 (M): settings, "What the app is doing"; `SPEC-status.md` 14
+- [ ] app-shell-84 (S): F4's notice text; `SPEC-status.md` F4
+- [ ] app-shell-84b (S): the settings switch for the manual run on a network with a data limit (off by default) and the dialog line; `SPEC-status.md` F6
+- [ ] app-shell-83 (S): native-graphics tests of the card in every state, both languages, font scale 2.0; `SPEC-status.md`
+- [ ] app-shell-93 (S): German strings and native-graphics tests of states 12 and 13; `SPEC-status.md`
+- [ ] library-36 (S): the follow-ups F1 and F5, each with its table of ways to end; `SPEC-status.md` F1, F5
+- [ ] pipeline-30 (S): F2 (follow-up after the service) and F3 (journal and card line); `SPEC-status.md` F2, F3
+
+### Phase 5: setup (the count, the mode step, the bar step)
+
+- [ ] library-44 (S): `MediaSource.countInScope`; `SPEC-says-what-it-does.md` 3
+- [ ] app-shell-124 (M): the mode step's existing-songs switch and the sentence (from 100 songs "many nights"); `SPEC-says-what-it-does.md` 1, 2, 4 to 6, 8
+- [ ] app-shell-125 (S): `SetupStep.BAR` after the mode step, state, `bar_chosen`, the model steps follow the bar; `SPEC-setup-bar.md` 1 to 9
+- [ ] app-shell-126 (S): `selectBar` and `confirmBar`, the hand-over, the update path; `SPEC-setup-bar.md`
+- [ ] app-shell-127 (M): the bar step's screen with twelve rows, the strings, the icon; `SPEC-setup-bar.md`
+- [ ] app-shell-128 (S): pictures and native layout of both steps, both languages, font scale 1.0 and 2.0; `SPEC-setup-bar.md`, `SPEC-says-what-it-does.md`
+
+### Phase 6: changes shown (the undo card, the run's songs, the model download failures)
+
+- [ ] library-84 (S): column `undo.changes`, **database version 21** (after version 20), the pin of `INDEX_READ_VERSION`, the thumbnail measured; `SPEC-changes-shown.md` 10, 12
+- [ ] library-85 (M): `ChangeRecord` and its builder, stored in the step's transaction; `SPEC-changes-shown.md` 1, 2, 10, 13
+- [ ] library-86 (S): the read side: the newest step with its record, the older steps, the run's songs in one query; `SPEC-changes-shown.md` 5, 8, 14
+- [ ] models-46 (S): `ModelProblem.of` (six groups) and the short stored reasons; `SPEC-changes-shown.md` 18, 20, 21
+- [ ] app-shell-140 (S): the strings of A, B, C and the card's state; `SPEC-changes-shown.md` 3 to 9
+- [ ] app-shell-141 (M): the undo card in the song view; `SPEC-changes-shown.md` 3, 4, 11
+- [ ] app-shell-142 (M): the dialog of "Undo the last run" with the list of songs; `SPEC-changes-shown.md` 14 to 17
+- [ ] app-shell-143 (S): the model rows and the setup line say the reason and the next step; `SPEC-changes-shown.md` 19, 22
+
+### Phase 7: the wording pass over the existing strings (the last build step)
+
+- [ ] app-shell-145 (S): the test that holds the list first (`docs/wording.md`, last section): banned words per language with their allow-lists (including the owner's exception for "done"), the allow-list's keys must exist, the quoted names equal the buttons they quote; red against the current files (run once without its list of known violations to see it red), committed with that list of the 118 old keys, which the next tasks empty
+- [ ] app-shell-146 (M): the pass, part 1: `channel_*`, `notification_*`, `setup_*`, `sync_*` (timing, "Work on songs now", "about 10 minutes", Herunterladen, Stecke/Zeige/Prüfe, Handy); `docs/wording.md`
+- [ ] app-shell-147 (M): the pass, part 2: `list_*` (not `list_accept_*`), `notice_*`, `row_*`, `search_hint`, `settings_*`, `licences_*`; `docs/wording.md`
+- [ ] app-shell-148 (M): the pass, part 3: `song_*`, `last_run_*`, `clean_up_*`, `list_accept_*`, `cover_*` ("Undo", "Start over", "Use", "Accept fills and repairs", COV); `docs/wording.md`
+- [ ] app-shell-149 (S): the rest of the list: the sentence that explains the bar, the card text with two numbers (A7) if the code gives both numbers, the voice section; the test's list of known violations is empty and the test is green; `docs/wording.md`
+
+### Phase 8: closing
+
+- [ ] app-shell-150 (M): the one closing task: (1) the release's "what is new" entry (`SPEC-whats-new.md`: the declined mark and its way back, the status card, the setup's two steps, the two cover switches, "what the app changed", the download reasons), (2) the paragraphs of `SPEC-app-shell.md` (strip, row, legend, setup, settings, song view, the status card, the dialogs) and `SPEC-quality-check.md` 4, "about 10 minutes" in `SPEC-app-shell.md` and `SPEC-pipeline.md`, (3) the strings parity check (`StringsTest`: both languages carry the same keys; German proofread: umlauts, "die App"), (4) the README text the work needs (the cover warning of README line 134 and the others) **drafted into `tasks/`, not into README.md**: the owner approves README text. It takes over what was in app-shell-129, app-shell-113 and 114 and app-shell-144, and `SPEC-setup-bar.md`'s entry.
+
+### Open phone and eyes steps (blocks no task above)
+
+- [ ] The second round on a phone: the 14 steps of `docs/user-view-release-8.md`; step 5 decides A8.
+- [ ] app-shell-115: steps 2, 3 and 8 of that document (the declined item, low quality, the row) with the screenshots read.
+- [ ] app-shell-144: the screenshots of the undo card, the dialog and a failed download in German read; records over real files of several sources (`SPEC-changes-shown.md` success criteria 2 to 6).
+- [ ] The status card on the phones: `SPEC-status.md` success criteria 2 to 9 on the Pixel 9 and the Pixel 6 (GrapheneOS), and the facts "not verified" there (WorkManager's `WorkInfo`, a process that stays alive between runs, the cost of the count on 10 000 songs).
+- [ ] The setup on the Pixel 6 (was app-shell-129): a fresh install, both steps, both languages, font scale 2.0, with and without the music permission; the count on the owner's phone.
+- [ ] The cover gate over real files of several sources (`SPEC-says-what-it-does.md`, Testing Strategy).
+- [ ] The owner sees the new and the changed texts and the strip's mark for "declined" in screenshots (the two accepted deviations above) and may change them.
 
 ## What the interview has to settle (read from the files on 2026-12-21 by a subagent; nothing here is decided)
 
