@@ -158,7 +158,8 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
     run and by the song's next pass; no network at all stays the queue's matter); songs due for other reasons
     (lyrics not found, waiting for alignment) are not counted by it. A process that dies loses the note, and
     WorkManager starts a new run anyway. It is no loop: the follow-up is
-    enqueued only by a run that ends unplugged, and it waits for the charger. Otherwise the rest comes at the
+    enqueued by a run that ends unplugged (it waits for the charger) and, since release 8 (library-36, SPEC-library, "A retry also while
+    plugged in"), by a run that ends plugged in while a door is closed or lyrics wait (the same run, 15 minutes later). Otherwise the rest comes at the
     next run: a new song, the interval the owner set (up to a week), or "Synchronise now".
   - **One write, then a second:** how the second write (a later run, finding what the first lacked) can end:
 
@@ -224,8 +225,9 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
     the system's after all. Who can set a song aside: only the run, at that stop or at a `NOT_READY`. Who brings it
     back: only the run, in the two cases above; `requeueSkipped`, Retry and a changed file do
     not touch the mark, and a song that is gone takes it with it. A song set aside still reads
-    as queued everywhere else (the list, the counts); "work left" does not count it, so it does
-    not ask for follow-up runs.
+    as queued everywhere else (the list, the counts); since release 8 (library-36, SPEC-status F5) "work left"
+    counts it (with the filter of `next`), so an unplugged run that has only such songs left queues the run for the charger (15 minutes' wait for
+    its successor, so it is no loop); a plugged-in run asks for none because of them.
   - LRCLIB statuses (also for the further requests of SPEC-lyrics-artist-fallback, whose failure too makes the lookup `TryLater`, but not for good: on the third day with such a failure the whole tag's result is kept, SPEC-lyrics-artist-fallback 9): 200 and 404 as before; 429, 5xx and network errors are `TryLater` (the
     run stops handing over, as before); any other status (400, 414, a redirect) says something
     about this song's request, counts as nothing found, and the run goes on.

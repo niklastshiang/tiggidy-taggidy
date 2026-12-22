@@ -63,6 +63,11 @@ class LibraryWorker(
     private val leftNow: () -> JournalCounts = { JournalCounts() },
     /** The names of the services whose door is closed now. */
     private val closedDoors: () -> List<String> = { emptyList() },
+    /**
+     * Whether a service did not answer in this run and songs are due for it ([failedAndDue] of the
+     * factory): a run that ends plugged in then asks again later (library-36, SPEC-library).
+     */
+    private val failedAndDue: () -> Boolean = { false },
     private val wallClock: () -> Long = System::currentTimeMillis,
     private val afterRun: (manual: Boolean) -> Unit = {},
 ) : CoroutineWorker(context, params) {
@@ -114,6 +119,14 @@ class LibraryWorker(
                             successor = LibraryScheduler.CHARGING_TAG in tags,
                         )
                         followUp = JournalFollowUp.CHARGING
+                    } else if (plugged && serviceDidNotAnswer()) {
+                        // A service that did not answer is asked again, 15 minutes later at the
+                        // earliest, whatever the run's origin (library-36, SPEC-status F1).
+                        scheduler.enqueueWhenCharging(
+                            successor = LibraryScheduler.CHARGING_TAG in tags,
+                            delayed = true,
+                        )
+                        followUp = JournalFollowUp.CHARGING
                     } else {
                         whyNot =
                             when {
@@ -149,6 +162,15 @@ class LibraryWorker(
             writeJournal(started, manual, outcome, ending, followUp, whyNot)
         }
     }
+
+    /** [failedAndDue]; a read that throws says no (the next trigger asks again), and is logged. */
+    private fun serviceDidNotAnswer(): Boolean =
+        try {
+            failedAndDue()
+        } catch (e: Exception) {
+            Log.w(TAG, "whether a service did not answer could not be read: $e", e)
+            false
+        }
 
     private enum class Ending {
         RAN,
@@ -332,6 +354,15 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
         }
     }
 
+    /**
+     * Whether a service did not answer in the run that just ended and songs are due for it
+     * ([failedAndDue] over the process's doors): the run's retry while plugged in asks it.
+     */
+    internal fun failedNow(): Boolean {
+        val asleep = queue.waitingUris()
+        return failedAndDue(breaker, lyricsLater) { extras.due() - asleep }
+    }
+
     /** What a new run does before it looks at a song. */
     internal fun startOfRun() {
         UndoSteps(database).nextRun()
@@ -391,6 +422,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             closedDoors = {
                 doors.closed().map { it.service.name }
             },
+            failedAndDue = { failedNow() },
         ) { manual ->
             afterRun.run(manual)
         }
@@ -400,11 +432,17 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
 /**
  * Whether songs are left for a run that has a charger: any song queued (new ones only without
  * [includeBacklog]), or [waiting] songs, which `pipeline` counts (the songs waiting for their
- * lyrics, those to check and those to measure).
+ * lyrics, those to check and those to measure). A song set aside counts too (SPEC-library, "A retry
+ * also while plugged in"; SPEC-status F5), with the same filter: the run for the charger tries it
+ * again, and its successor's wait bounds how often.
  */
 fun workLeft(
     queue: SongQueue,
     includeBacklog: Boolean,
     failedAndDue: () -> Boolean = { false },
     waiting: () -> Int,
-): Boolean = queue.next(1, includeBacklog).isNotEmpty() || waiting() > 0 || failedAndDue()
+): Boolean =
+    queue.next(1, includeBacklog).isNotEmpty() ||
+        queue.setAsideCount(includeBacklog) > 0 ||
+        waiting() > 0 ||
+        failedAndDue()
