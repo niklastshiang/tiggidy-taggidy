@@ -40,7 +40,14 @@ import org.robolectric.annotation.GraphicsMode
  * menu and of the dialog go into `app/build/pictures/app-shell-111/` for the eye.
  */
 abstract class StartOverLayout(private val lang: String, private val words: Words) {
-    class Words(val entry: String, val title: String, val text: String, val confirm: String)
+    class Words(
+        val entry: String,
+        val title: String,
+        val text: String,
+        val confirm: String,
+        val startHint: String,
+        val lookHint: String,
+    )
 
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
@@ -53,7 +60,13 @@ abstract class StartOverLayout(private val lang: String, private val words: Word
         compose.setContent {
             TiggidyTheme(darkTheme = false) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    SongScreen(songState(row, Memory.Failed), null, onBack = {}, onStartOver = {})
+                    SongScreen(
+                        songState(row, Memory.Failed),
+                        null,
+                        onBack = {},
+                        onStartOver = {},
+                        onLook = {},
+                    )
                 }
             }
         }
@@ -84,6 +97,13 @@ abstract class StartOverLayout(private val lang: String, private val words: Word
         assertTrue("entry $entry on $screen", inside(entry, screen))
         assertTrue("entry $entry is 48 dp high", entry.bottom - entry.top >= 48.dp)
         compose.onNodeWithText(words.entry).assertExists()
+        // A line under each entry says which is which (SPEC-standings 24), whole and on screen.
+        for (hint in listOf(words.startHint, words.lookHint)) {
+            val box = compose.onNodeWithText(hint).getBoundsInRoot()
+            assertTrue("'$hint' $box on $screen", inside(box, screen))
+        }
+        val lookEntry = compose.onNodeWithTag(SONG_LOOK).getBoundsInRoot()
+        assertTrue("entries $lookEntry and $entry apart", lookEntry.bottom <= entry.top)
         assertTrue("menu button $menuButton on $screen", inside(menuButton, screen))
         // The menu is a window of its own, the second root.
         // The menu's column: the entry (and, beside it, "Look for suggestions" where there is one).
@@ -141,6 +161,8 @@ class SongStartOverLayoutEnglishTest :
             "Start over with this song?",
             "The app forgets what it found and what it could not find, and the suggestions that wait for this song. Then it looks again at its next run. What you declined stays declined.",
             "Start over",
+            "Forgets what the app found and could not find for this song.",
+            "Looks now, with what the app remembers.",
         ),
     )
 
@@ -155,5 +177,7 @@ class SongStartOverLayoutGermanTest :
             "Mit diesem Song neu beginnen?",
             "Die App vergisst, was sie gefunden und nicht gefunden hat, und die Vorschläge, die für diesen Song warten. Danach sucht sie bei ihrem nächsten Lauf noch einmal. Was du abgelehnt hast, bleibt abgelehnt.",
             "Neu beginnen",
+            "Vergisst, was die App zu diesem Song gefunden und nicht gefunden hat.",
+            "Sucht jetzt, mit dem, was die App behalten hat.",
         ),
     )

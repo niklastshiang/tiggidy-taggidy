@@ -88,10 +88,11 @@ internal fun SongMenu(
             if (onLook != null) {
                 DropdownMenuItem(
                     text = {
-                        Text(
+                        EntryText(
                             stringResource(
                                 if (running) R.string.song_look_running else R.string.song_look,
                             ),
+                            stringResource(R.string.song_look_hint),
                         )
                     },
                     onClick = {
@@ -104,7 +105,12 @@ internal fun SongMenu(
             }
             if (onStartOver != null) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.song_retry)) },
+                    text = {
+                        EntryText(
+                            stringResource(R.string.song_retry),
+                            stringResource(R.string.song_retry_hint),
+                        )
+                    },
                     onClick = {
                         open = false
                         onStartOver()
@@ -114,6 +120,20 @@ internal fun SongMenu(
                 )
             }
         }
+    }
+}
+
+/** A menu entry's name with the line under it that says what it does (SPEC-standings 24). */
+@Composable
+private fun EntryText(name: String, hint: String) {
+    Column(Modifier.padding(vertical = 8.dp)) {
+        Text(name)
+        Text(
+            hint,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+        )
     }
 }
 

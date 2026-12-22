@@ -25,7 +25,7 @@ class SongLookupViewGermanTest : SongLookupCases() {
             busy =
                 "Die App arbeitet gerade an anderen Songs. Versuche es gleich noch einmal. Geändert wurde nichts.",
             leftAlone =
-                "Die App lässt diesen Song vorerst in Ruhe. Mit „Nochmal versuchen“ kommt er zurück.",
+                "Die App lässt diesen Song vorerst in Ruhe. Mit „Neu beginnen“ im Menü kommt er zurück.",
             notAllowed = "Die App darf Musikdateien noch nicht ändern. Geändert wurde nichts.",
             gone = "Dieser Song ist nicht mehr auf dem Handy.",
             failed = "Die Suche hat nicht geklappt. Versuche es später noch einmal.",

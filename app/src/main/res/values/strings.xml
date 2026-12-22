@@ -340,6 +340,7 @@
     <string name="song_lyrics_show_fewer">Show fewer lines</string>
     <string name="song_lyrics_taken_back">Taken back. The app leaves this song alone.</string>
     <string name="song_retry">Start over</string>
+    <string name="song_retry_hint">Forgets what the app found and could not find for this song.</string>
     <string name="song_retry_title">Start over with this song?</string>
     <string name="song_retry_text">The app forgets what it found and what it could not find, and the suggestions that wait for this song. Then it looks again at its next run. What you declined stays declined.</string>
     <string name="song_retry_confirm">Start over</string>
@@ -508,7 +509,7 @@
     <string name="song_fact_acoustid">AcoustID: %1$s</string>
     <string name="song_fact_tag_said">%1$s. The title tag said “%2$s”.</string>
     <string name="song_fact_not_recognised">Not recognised</string>
-    <string name="song_fact_not_recognised_text">No recording at MusicBrainz matches the title, artist and length. Retry asks again.</string>
+    <string name="song_fact_not_recognised_text">No recording at MusicBrainz matches the title, artist and length. “Start over” in the menu asks again.</string>
     <string name="song_fact_unsure">Not recognised for sure</string>
     <string name="song_fact_unsure_differ">The sound and the tags name different songs. Nothing was written.</string>
     <string name="song_fact_unsure_version">A recording matches only without the version in brackets. Nothing was written.</string>
@@ -798,6 +799,7 @@
     <!-- "Look for suggestions" in the song view's menu (SPEC-suggestions 17; app-shell-78) -->
     <string name="song_more">More</string>
     <string name="song_look">Look for suggestions</string>
+    <string name="song_look_hint">Looks now, with what the app remembers.</string>
     <string name="song_look_running">Looking…</string>
     <string name="song_look_note_running">The app is looking for suggestions for this song.</string>
     <plurals name="song_look_found">
@@ -810,7 +812,7 @@
     <string name="song_look_no_network">There is no network, so nothing was looked up.</string>
     <string name="song_look_no_answer">%1$s did not answer. Try again later.</string>
     <string name="song_look_busy">The app is working on other songs right now. Try again in a moment. Nothing was changed.</string>
-    <string name="song_look_left_alone">The app leaves this song alone for now. Retry brings it back.</string>
+    <string name="song_look_left_alone">The app leaves this song alone for now. “Start over” in the menu brings it back.</string>
     <string name="song_look_not_allowed">The app is not allowed to change music files yet. Nothing was changed.</string>
     <string name="song_look_gone">This song is not on the phone any more.</string>
     <string name="song_look_failed">The lookup did not work. Try again later.</string>
