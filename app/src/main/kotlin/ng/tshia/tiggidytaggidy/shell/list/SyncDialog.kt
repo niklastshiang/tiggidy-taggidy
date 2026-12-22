@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.LOW_BATTERY_PERCENT
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 
@@ -59,7 +60,15 @@ internal fun SyncDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (running) {
-                    Line(stringResource(R.string.sync_running))
+                    Line(
+                        stringResource(
+                            if (state.progress.kind == AligningKind.HEARING) {
+                                R.string.sync_running_hearing
+                            } else {
+                                R.string.sync_running
+                            },
+                        ),
+                    )
                 } else {
                     Line(stringResource(R.string.sync_what))
                     val waiting = state.waitingForAlignment

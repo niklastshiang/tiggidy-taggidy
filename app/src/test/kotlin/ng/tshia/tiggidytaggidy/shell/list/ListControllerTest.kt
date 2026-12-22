@@ -170,6 +170,34 @@ class ListControllerTest {
     }
 
     @Test
+    fun theHearingAndTheSuggestionsThatWaitForTheOwnerReachTheCard() {
+        statusWorkLeft = 0
+        controller.reload()
+        assertEquals(StatusCardState.Done(null, null), controller.statusCard.value)
+        aligning.value =
+            AligningNow(
+                "Song",
+                1,
+                2,
+                0,
+                0,
+                null,
+                ng.tshia.tiggidytaggidy.pipeline.AligningKind.HEARING,
+            )
+        assertEquals(StatusCardState.Listening, controller.statusCard.value)
+        aligning.value = null
+        // Suggestions in the manual mode wait for the owner; in the automatic mode they are quiet.
+        answers =
+            Answers(listOf(waiting(2, SuggestionItem.ALBUM, SuggestionKind.FILLS)), emptyList())
+        settings = SettingsSnapshot(writeMode = ng.tshia.tiggidytaggidy.library.WriteMode.AUTOMATIC)
+        controller.reload()
+        assertEquals(StatusCardState.Done(null, null), controller.statusCard.value)
+        settings = SettingsSnapshot(writeMode = ng.tshia.tiggidytaggidy.library.WriteMode.MANUAL)
+        controller.reload()
+        assertEquals(StatusCardState.WaitingForOwner(1), controller.statusCard.value)
+    }
+
+    @Test
     fun aRunsEndAndAFreshReadAreSeenByTheCardButAListBuildAloneReadsOnce() {
         assertEquals(StatusCardState.WaitingForCharger(3, false), controller.statusCard.value)
         val reads = statusReads

@@ -14,7 +14,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
+import ng.tshia.tiggidytaggidy.shell.status.AsksAgain
 import ng.tshia.tiggidytaggidy.shell.status.StatusCardState
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
@@ -38,6 +40,7 @@ class ListStatusCardTest {
 
     private var cancelled = 0
     private var syncs = 0
+    private var looks = 0
 
     private fun show(state: ListState, card: StatusCardState?, fontScale: Float = 1f) {
         compose.setContent {
@@ -54,6 +57,7 @@ class ListStatusCardTest {
                         onFix = {},
                         onCancel = { cancelled++ },
                         onStartSync = { syncs++ },
+                        onLookThrough = { looks++ },
                         statusCard = card,
                     )
                 }
@@ -146,5 +150,61 @@ class ListStatusCardTest {
         show(plain(), StatusCardState.WaitingForCharger(5, alsoNetwork = true))
         assertEquals(0, syncs)
         assertEquals(0, cancelled)
+    }
+
+    @Test
+    fun theHearingShowsTheProgressCardInItsHearingFormOnceWithItsCancel() {
+        show(
+            plain().copy(progress = ProgressCard("Song", 2, 5, 0, 0, AligningKind.HEARING)),
+            StatusCardState.Listening,
+        )
+        compose.onNodeWithText("Listening for the genre").assertExists()
+        compose.onAllNodesWithText("Aligning lyrics").assertCountEquals(0)
+        compose.onAllNodesWithText("Cancel").assertCountEquals(1)
+        compose.onNodeWithText("Cancel").performClick()
+        assertEquals(1, cancelled)
+    }
+
+    @Test
+    fun theDialogsRunningLineNamesTheHearing() {
+        show(
+            plain().copy(progress = ProgressCard("Song", 2, 5, 0, 0, AligningKind.HEARING)),
+            StatusCardState.Listening,
+        )
+        compose.onNodeWithContentDescription("Synchronise now").performClick()
+        compose
+            .onNodeWithText(
+                "The genre of a song is being listened for right now.",
+                substring = true,
+            )
+            .assertExists()
+        compose.onAllNodesWithText("Songs are being aligned", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun theLowBatteryAndTheSilentServiceOfferWorkOnSongsNowAndTheOwnerWaitOffersLookThrough() {
+        show(plain(), StatusCardState.StoppedAtLowBattery(18, 5))
+        compose.onNodeWithText("Stopped at 18 % battery").assertExists()
+        compose.onNodeWithText("Work on songs now").assertHasClickAction()
+    }
+
+    @Test
+    fun theSilentServiceShowsItsNameAndWhenItIsAskedAgain() {
+        show(plain(), StatusCardState.ServiceSilent("LRCLIB", 4, AsksAgain.InMinutes(15)))
+        compose.onNodeWithText("LRCLIB did not answer").assertExists()
+        compose.onNodeWithText("Work on songs now").performClick()
+        compose.onNodeWithText("Start").assertExists()
+        assertEquals(0, syncs)
+    }
+
+    @Test
+    fun theOwnerWaitLeadsBackToTheSuggestionsAndStartsNothingElse() {
+        show(plain(), StatusCardState.WaitingForOwner(3))
+        compose.onNodeWithText("Waiting for your answer").assertExists()
+        compose.onAllNodesWithText("Work on songs now").assertCountEquals(0)
+        assertEquals(0, looks)
+        compose.onNodeWithText("Look through").performClick()
+        assertEquals(1, looks)
+        assertEquals(0, syncs)
     }
 }

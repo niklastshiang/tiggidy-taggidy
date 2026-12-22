@@ -17,6 +17,7 @@ import ng.tshia.tiggidytaggidy.library.RunJournal
 import ng.tshia.tiggidytaggidy.library.RunProgress
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.pipeline.ServiceDoors
 import ng.tshia.tiggidytaggidy.shell.owner.GrantPassOutcome
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -110,6 +111,36 @@ class StatusReadTest {
         journal.append(JournalRow(JournalKind.SERVICE, 30, 40, false, "DONE"))
         val facts = StatusReader(realStatusSources(context)).read(false, false)
         assertEquals(Known.Value(20L), facts.lastLooked)
+    }
+
+    @Test
+    fun theLastServiceEndIsTheLastServiceRowsStop() {
+        val journal = RunJournal(database)
+        journal.append(
+            JournalRow(JournalKind.SERVICE, 10, 20, false, "STOPPED", stop = "BATTERY_LOW"),
+        )
+        journal.append(JournalRow(JournalKind.JOB, 30, 40, false, "DONE", stop = "BUDGET"))
+        val facts = StatusReader(realStatusSources(context)).read(false, false)
+        assertEquals(Known.Value<String?>("BATTERY_LOW"), facts.lastServiceEnd)
+        journal.append(JournalRow(JournalKind.SERVICE, 50, 60, false, "DONE", stop = "DONE"))
+        assertEquals(
+            Known.Value<String?>("DONE"),
+            StatusReader(realStatusSources(context)).read(false, false).lastServiceEnd,
+        )
+    }
+
+    @Test
+    fun theDoorsAreThoseOfTheProcessWideHolder() {
+        val none = StatusReader(realStatusSources(context)).read(false, false).doors
+        assertEquals(Known.Value(Doors()), none)
+        val song = Uri.parse("content://media/external/audio/media/9")
+        ServiceDoors.shared.lyricsLater.add(song)
+        try {
+            val waiting = StatusReader(realStatusSources(context)).read(false, false).doors
+            assertEquals(Known.Value(Doors(emptyList(), 1, 0)), waiting)
+        } finally {
+            ServiceDoors.shared.lyricsLater.remove(song)
+        }
     }
 
     @Test

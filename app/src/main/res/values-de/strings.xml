@@ -58,6 +58,27 @@
     <string name="status_unknown_title">Die App kann nicht sagen, was sie tut</string>
     <string name="status_unknown_text">Sieh unter „Was die App gerade tut“ in den Einstellungen nach.</string>
     <string name="status_work_now">Jetzt bearbeiten</string>
+    <string name="status_stopped_title">Bei %1$d %% Akku gestoppt</string>
+    <plurals name="status_stopped_text">
+        <item quantity="one">%1$d Song wartet noch. Stecke das Handy an oder starte neu.</item>
+        <item quantity="other">%1$d Songs warten noch. Stecke das Handy an oder starte neu.</item>
+    </plurals>
+    <string name="status_silent_title">%1$s hat nicht geantwortet</string>
+    <plurals name="status_silent_text">
+        <item quantity="one">%1$d Song wartet darauf. Die App fragt beim nächsten Mal wieder, %2$s.</item>
+        <item quantity="other">%1$d Songs warten darauf. Die App fragt beim nächsten Mal wieder, %2$s.</item>
+    </plurals>
+    <plurals name="status_asks_minutes">
+        <item quantity="one">in etwa %1$d Minute</item>
+        <item quantity="other">in etwa %1$d Minuten</item>
+    </plurals>
+    <string name="status_asks_charging">wenn das Handy lädt</string>
+    <string name="status_asks_other">wenn ein neuer Song kommt oder du „Jetzt bearbeiten“ tippst</string>
+    <string name="status_owner_title">Wartet auf deine Antwort</string>
+    <plurals name="status_owner_text">
+        <item quantity="one">%1$d Song hat Vorschläge.</item>
+        <item quantity="other">%1$d Songs haben Vorschläge.</item>
+    </plurals>
     <string name="notification_paused_title">Tiggidy Taggidy pausiert</string>
     <string name="notification_paused_text">Fehlt: %1$s</string>
     <plurals name="notification_battery_title">
@@ -173,6 +194,8 @@
     <string name="list_progress_description">Fortschritt: %1$d%%</string>
     <string name="list_progress_label">Songtexte synchronisieren</string>
     <string name="list_progress_count">%1$d/%2$d</string>
+    <string name="list_hearing_title">Das Genre wird herausgehört · %1$d von %2$d</string>
+    <string name="list_hearing_label">Das Genre wird herausgehört</string>
 
     <!-- The search in the list -->
     <string name="search_button">Suchen</string>
@@ -326,6 +349,7 @@
     <string name="sync_quality">Die Qualität prüft die App nur, während das Handy lädt. Ohne Ladegerät bleibt sie aus.</string>
     <string name="sync_low_battery">Bei %1$d %% Akku oder weniger sucht die App ohne Ladegerät nur nach neuen Songs. Songtexte, Tags und Cover holt sie nicht, und synchronisiert wird auch nichts.</string>
     <string name="sync_running">Gerade werden Songs synchronisiert. Mit Abbrechen auf der Fortschrittskarte oder in der Benachrichtigung hörst du auf.</string>
+    <string name="sync_running_hearing">Gerade wird das Genre eines Songs herausgehört. Mit Abbrechen auf der Fortschrittskarte oder in der Benachrichtigung hörst du auf.</string>
     <string name="sync_start">Starten</string>
     <string name="dialog_close">Schließen</string>
     <string name="marks_title">Was die Markierungen bedeuten</string>

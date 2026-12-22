@@ -3,8 +3,17 @@ package ng.tshia.tiggidytaggidy.shell.status
 import android.content.res.Resources
 import ng.tshia.tiggidytaggidy.R
 
-/** The words of a card: a title, a sentence, and whether the button "Work on songs now" shows. */
-data class StatusText(val title: String, val sentence: String, val workNowButton: Boolean)
+/** The one button a card may have (SPEC-status 1). */
+enum class StatusButton {
+    /** "Work on songs now": opens the dialog of the run. */
+    WORK_NOW,
+
+    /** "Look through": the suggestions. */
+    LOOK_THROUGH,
+}
+
+/** The words of a card: a title, a sentence and its button, if it has one. */
+data class StatusText(val title: String, val sentence: String, val button: StatusButton?)
 
 /**
  * The words of [state] (SPEC-status 15). [time] writes a time of day for "Last looked at". Null for
@@ -16,7 +25,7 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
             StatusText(
                 resources.getString(R.string.status_paused_title),
                 resources.getString(R.string.status_paused_text),
-                workNowButton = false,
+                button = null,
             )
         is StatusCardState.Working ->
             StatusText(
@@ -29,9 +38,46 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
                         state.done,
                         state.total,
                     ),
-                workNowButton = false,
+                button = null,
             )
-        StatusCardState.Timing -> null
+        StatusCardState.Timing,
+        StatusCardState.Listening -> null
+        is StatusCardState.StoppedAtLowBattery ->
+            StatusText(
+                resources.getString(R.string.status_stopped_title, state.percent),
+                resources.getQuantityString(
+                    R.plurals.status_stopped_text,
+                    state.songs,
+                    state.songs,
+                ),
+                StatusButton.WORK_NOW,
+            )
+        is StatusCardState.ServiceSilent ->
+            StatusText(
+                resources.getString(R.string.status_silent_title, state.service),
+                resources.getQuantityString(
+                    R.plurals.status_silent_text,
+                    state.songs,
+                    state.songs,
+                    when (val again = state.again) {
+                        is AsksAgain.InMinutes ->
+                            resources.getQuantityString(
+                                R.plurals.status_asks_minutes,
+                                again.minutes,
+                                again.minutes,
+                            )
+                        AsksAgain.WhenCharging -> resources.getString(R.string.status_asks_charging)
+                        AsksAgain.NewSongOrTap -> resources.getString(R.string.status_asks_other)
+                    },
+                ),
+                StatusButton.WORK_NOW,
+            )
+        is StatusCardState.WaitingForOwner ->
+            StatusText(
+                resources.getString(R.string.status_owner_title),
+                resources.getQuantityString(R.plurals.status_owner_text, state.songs, state.songs),
+                StatusButton.LOOK_THROUGH,
+            )
         is StatusCardState.WaitingForCharger ->
             StatusText(
                 resources.getString(
@@ -43,7 +89,7 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
                     state.songs,
                     state.songs,
                 ),
-                workNowButton = true,
+                button = StatusButton.WORK_NOW,
             )
         is StatusCardState.WaitingForNetwork ->
             StatusText(
@@ -53,19 +99,19 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
                     state.songs,
                     state.songs,
                 ),
-                workNowButton = false,
+                button = null,
             )
         is StatusCardState.Done ->
             StatusText(
                 resources.getString(R.string.status_done_title),
                 doneSentence(resources, state, time),
-                workNowButton = false,
+                button = null,
             )
         StatusCardState.CannotTell ->
             StatusText(
                 resources.getString(R.string.status_unknown_title),
                 resources.getString(R.string.status_unknown_text),
-                workNowButton = false,
+                button = null,
             )
     }
 

@@ -29,6 +29,18 @@ data class StatusFacts(
     val progress: RunProgressNow,
     /** The service has a song to time (state 3). */
     val timing: Boolean = false,
+    /** The service hears a song for its genre (state 4). */
+    val hearing: Boolean = false,
+    /** How many songs have suggestions while the owner answers them (manual mode); else 0. */
+    val ownerWaits: Int = 0,
+    /** The doors of the outside services (state 7). */
+    val doors: Known<Doors> = Known.Value(Doors()),
+    /** What the last service run ended with, a `LoopEnd` name; null: no such row. */
+    val lastServiceEnd: Known<String?> = Known.Value(null),
+    /** The charge is at the floor or under it and the phone is not charging (state 9). */
+    val lowWithoutCharger: Known<Boolean> = Known.Value(false),
+    /** The charge in whole percent. */
+    val batteryPercent: Known<Int> = Known.Value(100),
     val pluggedIn: Known<Boolean>,
     /** The songs with work left, from [ng.tshia.tiggidytaggidy.library.songsWithWorkLeft]. */
     val workLeft: Known<Int>,
@@ -44,6 +56,25 @@ data class StatusFacts(
     val nextLookAt: Long? = null,
 )
 
+/**
+ * The outside services that did not answer ([closed]: their names, in the order of the services),
+ * the songs whose lyrics wait for LRCLIB, and the songs that are due for a service (SPEC-status 7).
+ */
+data class Doors(
+    val closed: List<String> = emptyList(),
+    val lyricsWaiting: Int = 0,
+    val due: Int = 0,
+)
+
+/** When the app asks a service that did not answer again (SPEC-status 7, the third blank). */
+sealed interface AsksAgain {
+    data class InMinutes(val minutes: Int) : AsksAgain
+
+    data object WhenCharging : AsksAgain
+
+    data object NewSongOrTap : AsksAgain
+}
+
 /** What the card says (SPEC-status 2); [Done] is the state in which the card is hidden. */
 sealed interface StatusCardState {
     /** State 1. */
@@ -54,6 +85,19 @@ sealed interface StatusCardState {
 
     /** State 3: the list's progress card says it, with its own numbers. */
     data object Timing : StatusCardState
+
+    /** State 4: the list's progress card says it, in its hearing form. */
+    data object Listening : StatusCardState
+
+    /** State 9. */
+    data class StoppedAtLowBattery(val percent: Int, val songs: Int) : StatusCardState
+
+    /** State 7: [service] did not answer and [songs] wait for it. */
+    data class ServiceSilent(val service: String, val songs: Int, val again: AsksAgain) :
+        StatusCardState
+
+    /** State 8: [songs] have suggestions that wait for the owner. */
+    data class WaitingForOwner(val songs: Int) : StatusCardState
 
     /** State 5, with [alsoNetwork] 5 and 6 together. */
     data class WaitingForCharger(val songs: Int, val alsoNetwork: Boolean) : StatusCardState
@@ -76,14 +120,28 @@ object StatusResolver {
             return it
         }
         if (facts.timing) return StatusCardState.Timing
+        if (facts.hearing) return StatusCardState.Listening
         val songs = (facts.workLeft as? Known.Value)?.value?.takeIf { it > 0 }
+        stoppedAtLowBattery(facts, songs)?.let {
+            return it
+        }
         val charger = songs != null && facts.pluggedIn.isFalse()
         val network = songs != null && facts.jobWaits.isTrue() && facts.unmetered.isFalse()
         if (songs != null && (charger || network)) {
             return if (network && !charger) StatusCardState.WaitingForNetwork(songs)
             else StatusCardState.WaitingForCharger(songs, alsoNetwork = network)
         }
-        if (facts.runLock.isFalse() && (facts.workLeft as? Known.Value)?.value == 0) {
+        val doors = (facts.doors as? Known.Value)?.value
+        silent(facts, doors, now)?.let {
+            return it
+        }
+        if (facts.ownerWaits > 0) return StatusCardState.WaitingForOwner(facts.ownerWaits)
+        if (
+            facts.runLock.isFalse() &&
+                doors != null &&
+                songs == null &&
+                facts.workLeft is Known.Value
+        ) {
             return StatusCardState.Done(
                 (facts.lastLooked as? Known.Value)?.value,
                 minutes(facts, now),
@@ -103,7 +161,35 @@ object StatusResolver {
         return StatusCardState.Working(progress.done, total?.coerceAtLeast(progress.done))
     }
 
+    /** State 9: the service stopped at the floor, the phone is still unplugged and at the floor. */
+    private fun stoppedAtLowBattery(facts: StatusFacts, songs: Int?): StatusCardState? {
+        val stopped = (facts.lastServiceEnd as? Known.Value)?.value == LOW_BATTERY_END
+        val percent = (facts.batteryPercent as? Known.Value)?.value
+        if (songs == null || percent == null || !stopped) return null
+        if (!facts.pluggedIn.isFalse() || !facts.lowWithoutCharger.isTrue()) return null
+        return StatusCardState.StoppedAtLowBattery(percent, songs)
+    }
+
+    /** State 7: a door is closed with songs due for it, or songs wait for LRCLIB's answer. */
+    private fun silent(facts: StatusFacts, doors: Doors?, now: Long): StatusCardState? {
+        if (doors == null) return null
+        val waiting =
+            when {
+                doors.closed.isNotEmpty() -> doors.due + doors.lyricsWaiting
+                else -> doors.lyricsWaiting
+            }
+        if (waiting == 0) return null
+        val again =
+            minutes(facts, now)?.let { AsksAgain.InMinutes(it) }
+                ?: if (facts.pluggedIn.isFalse()) AsksAgain.WhenCharging else AsksAgain.NewSongOrTap
+        return StatusCardState.ServiceSilent(doors.closed.firstOrNull() ?: LRCLIB, waiting, again)
+    }
+
     /** The periodic job's next look in whole minutes, rounded up; only a time ahead (rule 8). */
     private fun minutes(facts: StatusFacts, now: Long): Int? =
         facts.nextLookAt?.takeIf { it > now }?.let { ((it - now + 59_999) / 60_000).toInt() }
+
+    /** The name of `LoopEnd.BATTERY_LOW`, as the journal keeps it. */
+    private const val LOW_BATTERY_END = "BATTERY_LOW"
+    private const val LRCLIB = "LRCLIB"
 }

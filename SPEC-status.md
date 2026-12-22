@@ -143,6 +143,13 @@ The test that holds the word list (`docs/wording.md`, last section) allows "done
 - **The gap of 2d** needs the follow-up with the continuation tag enqueued, an unmetered network, and the stretch manual (its tag) or the phone plugged in.
 - **The bar without a value** carries no percentage in its description.
 
+### Claude's choices while building app-shell-81 (2026-12-22)
+
+- **State 4** is the list's progress card in its hearing form (label "Listening for the genre", the song, Cancel); `ProgressCard` has the kind of `AligningNow`, and the dialog's running line says "The genre of a song is being listened for right now." while the service hears.
+- **State 7** names the first closed door (the services' order) or LRCLIB when only songs wait for its answer; the number is the songs due for the services (as the job counts them for its follow-up, without the songs that wait for the app) plus the songs that wait for LRCLIB. "Asks again" says the periodic job's time first, then "when the phone charges" while unplugged, else the owner's tap or a new song.
+- **State 8** shows only in the manual mode (as `offersSuggestions`), with the button "Look through" (the key of the suggestions' card), and does not replace that card.
+- **State 9** needs the last service row's end `BATTERY_LOW`, the phone unplugged and at the floor now, and songs left; the percent is the charge now. "Done" needs the doors read (an unreadable door is an unknown fact).
+
 ## Faults found while writing this
 
 The status does not mend these; each shows up on the card as it is. The owner decides which go into release 8 (proposed mend in one line each; sizes in the tasks). Line numbers read on 2026-12-22.

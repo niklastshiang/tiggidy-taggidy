@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.MarkState
@@ -236,8 +237,18 @@ internal fun GrantsLeftNotice(songs: Int, onTryAgain: () -> Unit) {
 internal fun ProgressCard(card: ProgressCard, onCancel: () -> Unit) {
     ProgressFace(
         count = stringResource(R.string.list_progress_count, card.n, card.m),
-        sentence = stringResource(R.string.list_progress_title, card.n, card.m),
-        label = stringResource(R.string.list_progress_label),
+        sentence =
+            stringResource(
+                if (card.kind == AligningKind.HEARING) R.string.list_hearing_title
+                else R.string.list_progress_title,
+                card.n,
+                card.m,
+            ),
+        label =
+            stringResource(
+                if (card.kind == AligningKind.HEARING) R.string.list_hearing_label
+                else R.string.list_progress_label,
+            ),
         title = card.title,
         done = card.done,
         total = card.total,

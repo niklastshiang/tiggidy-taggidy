@@ -31,6 +31,8 @@ class StatusController(
         val songsPresent: Boolean,
         val blocked: Boolean,
         val timing: Boolean,
+        val hearing: Boolean,
+        val ownerWaits: Int,
     )
 
     private val list = MutableStateFlow<ListFacts?>(null)
@@ -51,8 +53,14 @@ class StatusController(
     }
 
     /** The list was built: [songsPresent], whether a [blocked] notice shows, [timing] a song. */
-    fun listChanged(songsPresent: Boolean, blocked: Boolean, timing: Boolean) {
-        val facts = ListFacts(songsPresent, blocked, timing)
+    fun listChanged(
+        songsPresent: Boolean,
+        blocked: Boolean,
+        timing: Boolean,
+        hearing: Boolean = false,
+        ownerWaits: Int = 0,
+    ) {
+        val facts = ListFacts(songsPresent, blocked, timing, hearing, ownerWaits)
         if (list.value == facts) return
         list.value = facts
         refresh()
@@ -66,7 +74,10 @@ class StatusController(
     private suspend fun resolve(facts: ListFacts): StatusCardState =
         withContext(io) {
             try {
-                StatusResolver.resolve(reader.read(facts.blocked, facts.timing), now())
+                StatusResolver.resolve(
+                    reader.read(facts.blocked, facts.timing, facts.hearing, facts.ownerWaits),
+                    now(),
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

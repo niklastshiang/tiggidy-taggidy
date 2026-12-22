@@ -29,7 +29,7 @@ class StatusResolverTest {
 
     private fun resolve(facts: StatusFacts) = StatusResolver.resolve(facts, now)
 
-    /** One way to make each state true, in the order of the table. */
+    /** One way to make each state true, in the order of the table (SPEC-status 3). */
     private val makers: List<Pair<String, (StatusFacts) -> StatusFacts>> =
         listOf(
             "paused" to { f -> f.copy(blocked = true) },
@@ -41,38 +41,56 @@ class StatusResolverTest {
                     )
                 },
             "timing" to { f -> f.copy(timing = true) },
+            "listening" to { f -> f.copy(hearing = true) },
+            "lowBattery" to
+                { f ->
+                    f.copy(
+                        lastServiceEnd = Value("BATTERY_LOW"),
+                        lowWithoutCharger = Value(true),
+                        batteryPercent = Value(18),
+                        pluggedIn = Value(false),
+                        workLeft = Value(3),
+                    )
+                },
             "charger" to { f -> f.copy(pluggedIn = Value(false), workLeft = Value(3)) },
             "network" to
                 { f ->
                     f.copy(jobWaits = Value(true), unmetered = Value(false), workLeft = Value(3))
                 },
+            "silent" to { f -> f.copy(doors = Value(Doors(listOf("MusicBrainz"), 0, 3))) },
+            "owner" to { f -> f.copy(ownerWaits = 3) },
+        )
+
+    private val states =
+        mapOf(
+            "paused" to StatusCardState.Paused,
+            "working" to StatusCardState.Working(1, 4),
+            "timing" to StatusCardState.Timing,
+            "listening" to StatusCardState.Listening,
+            "lowBattery" to StatusCardState.StoppedAtLowBattery(18, 3),
+            "charger" to StatusCardState.WaitingForCharger(3, false),
+            "network" to StatusCardState.WaitingForNetwork(3),
+            "silent" to StatusCardState.ServiceSilent("MusicBrainz", 3, AsksAgain.NewSongOrTap),
+            "owner" to StatusCardState.WaitingForOwner(3),
         )
 
     @Test
+    fun eachStateHoldsAloneAsTheTableSays() {
+        for ((name, make) in makers) assertEquals(name, states.getValue(name), resolve(make(quiet)))
+    }
+
+    @Test
     fun eachPairOfStatesBothTrueTheEarlierWins() {
-        val first =
-            mapOf(
-                "paused" to StatusCardState.Paused,
-                "working" to StatusCardState.Working(1, 4),
-                "timing" to StatusCardState.Timing,
-            )
         for (i in makers.indices) for (j in i + 1 until makers.size) {
             val (earlier, makeEarlier) = makers[i]
             val (later, makeLater) = makers[j]
             val got = resolve(makeLater(makeEarlier(quiet)))
-            val label = "$earlier before $later"
-            when (earlier) {
-                "paused",
-                "working",
-                "timing" -> assertEquals(label, first.getValue(earlier), got)
-                // 5 and 6 together say so in one card.
-                else ->
-                    assertEquals(
-                        label,
-                        StatusCardState.WaitingForCharger(3, alsoNetwork = true),
-                        got,
-                    )
-            }
+            // 5 and 6 together say so in one card; every other pair shows the earlier alone.
+            val expected =
+                if (earlier == "charger" && later == "network")
+                    StatusCardState.WaitingForCharger(3, alsoNetwork = true)
+                else states.getValue(earlier)
+            assertEquals("$earlier before $later", expected, got)
         }
     }
 
@@ -230,5 +248,82 @@ class StatusResolverTest {
             )) {
             assertNotEquals(StatusCardState.Done(null, null), resolve(facts))
         }
+    }
+
+    @Test
+    fun theLowBatteryStopNeedsEveryPartOfItAndOtherwiseTheChargerWaits() {
+        val low = makers.first { it.first == "lowBattery" }.second(quiet)
+        assertEquals(StatusCardState.StoppedAtLowBattery(18, 3), resolve(low))
+        val charger = StatusCardState.WaitingForCharger(3, false)
+        // Plugged in since, charged since, ended for another reason, or no song waits.
+        assertEquals(StatusCardState.CannotTell, resolve(low.copy(pluggedIn = Value(true))))
+        assertEquals(charger, resolve(low.copy(lowWithoutCharger = Value(false))))
+        assertEquals(charger, resolve(low.copy(lastServiceEnd = Value("DONE"))))
+        assertEquals(charger, resolve(low.copy(lastServiceEnd = Value(null))))
+        assertEquals(StatusCardState.Done(null, null), resolve(low.copy(workLeft = Value(0))))
+        // An unreadable fact is no claim.
+        assertEquals(charger, resolve(low.copy(lowWithoutCharger = Unknown)))
+        assertEquals(charger, resolve(low.copy(lastServiceEnd = Unknown)))
+        assertEquals(charger, resolve(low.copy(batteryPercent = Unknown)))
+    }
+
+    @Test
+    fun aServiceThatDidNotAnswerNeedsSongsDueForIt() {
+        val closed = quiet.copy(doors = Value(Doors(listOf("AcoustID"), 0, 0)))
+        assertEquals(StatusCardState.Done(null, null), resolve(closed))
+        val due = quiet.copy(doors = Value(Doors(listOf("AcoustID"), 0, 5)))
+        assertEquals(
+            StatusCardState.ServiceSilent("AcoustID", 5, AsksAgain.NewSongOrTap),
+            resolve(due),
+        )
+        // Songs that wait for LRCLIB's answer are enough, with no door closed.
+        val lyrics = quiet.copy(doors = Value(Doors(emptyList(), 2, 0)))
+        assertEquals(
+            StatusCardState.ServiceSilent("LRCLIB", 2, AsksAgain.NewSongOrTap),
+            resolve(lyrics),
+        )
+        // With a door closed, the songs of both groups wait.
+        val both = quiet.copy(doors = Value(Doors(listOf("MusicBrainz", "AcoustID"), 2, 5)))
+        assertEquals(
+            StatusCardState.ServiceSilent("MusicBrainz", 7, AsksAgain.NewSongOrTap),
+            resolve(both),
+        )
+    }
+
+    @Test
+    fun theCardSaysWhenTheAppAsksAgainOnlyFromWhatIsKnown() {
+        val silent = quiet.copy(doors = Value(Doors(listOf("MusicBrainz"), 0, 3)))
+        fun again(f: StatusFacts) = (resolve(f) as StatusCardState.ServiceSilent).again
+        assertEquals(AsksAgain.InMinutes(15), again(silent.copy(nextLookAt = now + 15 * 60_000L)))
+        // The periodic job's time wins over the charger.
+        val unplugged = silent.copy(pluggedIn = Value(false))
+        assertEquals(
+            AsksAgain.InMinutes(2),
+            again(unplugged.copy(nextLookAt = now + 100_000L)),
+        )
+        assertEquals(AsksAgain.WhenCharging, again(unplugged))
+        // Plugged in or unknown, and no time: the owner's tap or a new song.
+        assertEquals(AsksAgain.NewSongOrTap, again(silent))
+        assertEquals(AsksAgain.NewSongOrTap, again(silent.copy(pluggedIn = Unknown)))
+    }
+
+    @Test
+    fun doorsThatCannotBeReadTakeDoneAwayAndGiveEleven() {
+        assertEquals(StatusCardState.CannotTell, resolve(quiet.copy(doors = Unknown)))
+    }
+
+    @Test
+    fun suggestionsThatWaitForTheOwnerComeBeforeDone() {
+        assertEquals(StatusCardState.WaitingForOwner(4), resolve(quiet.copy(ownerWaits = 4)))
+        assertEquals(StatusCardState.Done(null, null), resolve(quiet.copy(ownerWaits = 0)))
+    }
+
+    @Test
+    fun theHearingNeedsNoTimingAndTimingWinsWhenBoth() {
+        assertEquals(StatusCardState.Listening, resolve(quiet.copy(hearing = true)))
+        assertEquals(
+            StatusCardState.Timing,
+            resolve(quiet.copy(hearing = true, timing = true)),
+        )
     }
 }

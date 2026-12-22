@@ -47,6 +47,14 @@ class StatusTextsTest {
             StatusCardState.Done(1_000L, 1),
             StatusCardState.Done(1_000L, 11),
             StatusCardState.CannotTell,
+            StatusCardState.StoppedAtLowBattery(18, 7),
+            StatusCardState.StoppedAtLowBattery(18, 1),
+            StatusCardState.ServiceSilent("MusicBrainz", 7, AsksAgain.InMinutes(15)),
+            StatusCardState.ServiceSilent("LRCLIB", 1, AsksAgain.InMinutes(1)),
+            StatusCardState.ServiceSilent("AcoustID", 2, AsksAgain.WhenCharging),
+            StatusCardState.ServiceSilent("Cover Art Archive", 2, AsksAgain.NewSongOrTap),
+            StatusCardState.WaitingForOwner(4),
+            StatusCardState.WaitingForOwner(1),
         )
 
     @Test
@@ -55,12 +63,12 @@ class StatusTextsTest {
             StatusText(
                 "Paused",
                 "Until the permissions above are allowed, the app does no work at all, not even looking for new songs.",
-                false,
+                null,
             ),
             en(StatusCardState.Paused),
         )
         assertEquals(
-            StatusText("Working on songs", "3 of 40 songs done.", false),
+            StatusText("Working on songs", "3 of 40 songs done.", null),
             en(StatusCardState.Working(3, 40)),
         )
         assertEquals("1 of 1 song done.", en(StatusCardState.Working(1, 1)).sentence)
@@ -72,7 +80,7 @@ class StatusTextsTest {
             StatusText(
                 "Waiting for the charger",
                 "7 songs wait. Lookups, timing, BPM and the quality check happen only while the phone charges.",
-                true,
+                StatusButton.WORK_NOW,
             ),
             en(StatusCardState.WaitingForCharger(7, false)),
         )
@@ -87,7 +95,7 @@ class StatusTextsTest {
             StatusText(
                 "Waiting for a network without a data limit",
                 "7 songs wait. The app goes on when Wi-Fi is there.",
-                false,
+                null,
             ),
             en(StatusCardState.WaitingForNetwork(7)),
         )
@@ -95,7 +103,7 @@ class StatusTextsTest {
             StatusText(
                 "Everything is done",
                 "Last looked at 14:05. Next look in about 11 minutes.",
-                false,
+                null,
             ),
             en(StatusCardState.Done(1_000L, 11)),
         )
@@ -109,7 +117,7 @@ class StatusTextsTest {
             StatusText(
                 "Cannot tell what the app is doing",
                 "Look at What the app is doing in the settings.",
-                false,
+                null,
             ),
             en(StatusCardState.CannotTell),
         )
@@ -123,7 +131,7 @@ class StatusTextsTest {
             de(StatusCardState.Paused).sentence,
         )
         assertEquals(
-            StatusText("Songs werden bearbeitet", "3 von 40 Songs fertig.", false),
+            StatusText("Songs werden bearbeitet", "3 von 40 Songs fertig.", null),
             de(StatusCardState.Working(3, 40)),
         )
         assertEquals("1 von 1 Song fertig.", de(StatusCardState.Working(1, 1)).sentence)
@@ -135,7 +143,7 @@ class StatusTextsTest {
             StatusText(
                 "Wartet auf das Ladegerät",
                 "7 Songs warten. Suche, Taktung, BPM und Qualitätsprüfung laufen nur, solange das Handy lädt.",
-                true,
+                StatusButton.WORK_NOW,
             ),
             de(StatusCardState.WaitingForCharger(7, false)),
         )
@@ -150,7 +158,7 @@ class StatusTextsTest {
             StatusText(
                 "Wartet auf ein Netz ohne Datenlimit",
                 "7 Songs warten. Die App macht weiter, sobald WLAN da ist.",
-                false,
+                null,
             ),
             de(StatusCardState.WaitingForNetwork(7)),
         )
@@ -158,7 +166,7 @@ class StatusTextsTest {
             StatusText(
                 "Alles erledigt",
                 "Zuletzt nachgesehen um 14:05. Nächster Blick in etwa 11 Minuten.",
-                false,
+                null,
             ),
             de(StatusCardState.Done(1_000L, 11)),
         )
@@ -174,7 +182,7 @@ class StatusTextsTest {
             StatusText(
                 "Die App kann nicht sagen, was sie tut",
                 "Sieh unter „Was die App gerade tut“ in den Einstellungen nach.",
-                false,
+                null,
             ),
             de(StatusCardState.CannotTell),
         )
@@ -202,13 +210,17 @@ class StatusTextsTest {
     }
 
     @Test
-    fun onlyTheStateWithTheChargerHasAButtonAndItIsWorkOnSongsNow() {
+    fun theButtonsAreWorkOnSongsNowWhereSongsWaitAndLookThroughForSuggestions() {
         for (state in states) {
-            assertEquals(
-                state.toString(),
-                state is StatusCardState.WaitingForCharger,
-                en(state).workNowButton,
-            )
+            val expected =
+                when (state) {
+                    is StatusCardState.WaitingForCharger,
+                    is StatusCardState.StoppedAtLowBattery,
+                    is StatusCardState.ServiceSilent -> StatusButton.WORK_NOW
+                    is StatusCardState.WaitingForOwner -> StatusButton.LOOK_THROUGH
+                    else -> null
+                }
+            assertEquals(state.toString(), expected, en(state).button)
         }
         assertEquals(
             "Work on songs now",
@@ -218,5 +230,104 @@ class StatusTextsTest {
             "Jetzt bearbeiten",
             german.getString(ng.tshia.tiggidytaggidy.R.string.status_work_now),
         )
+    }
+
+    @Test
+    fun theNewStatesSpeakEnglish() {
+        assertEquals(
+            StatusText(
+                "Stopped at 18 % battery",
+                "7 songs still wait. Plug the phone in or start again.",
+                StatusButton.WORK_NOW,
+            ),
+            en(StatusCardState.StoppedAtLowBattery(18, 7)),
+        )
+        assertEquals(
+            "1 song still waits. Plug the phone in or start again.",
+            en(StatusCardState.StoppedAtLowBattery(18, 1)).sentence,
+        )
+        assertEquals(
+            StatusText(
+                "MusicBrainz did not answer",
+                "7 songs wait for it. The app asks again at its next look, in about 15 minutes.",
+                StatusButton.WORK_NOW,
+            ),
+            en(StatusCardState.ServiceSilent("MusicBrainz", 7, AsksAgain.InMinutes(15))),
+        )
+        assertEquals(
+            "1 song waits for it. The app asks again at its next look, in about 1 minute.",
+            en(StatusCardState.ServiceSilent("LRCLIB", 1, AsksAgain.InMinutes(1))).sentence,
+        )
+        assertEquals(
+            "2 songs wait for it. The app asks again at its next look, when the phone charges.",
+            en(StatusCardState.ServiceSilent("AcoustID", 2, AsksAgain.WhenCharging)).sentence,
+        )
+        assertEquals(
+            "2 songs wait for it. The app asks again at its next look, when a new song comes or you tap Work on songs now.",
+            en(StatusCardState.ServiceSilent("AcoustID", 2, AsksAgain.NewSongOrTap)).sentence,
+        )
+        assertEquals(
+            StatusText(
+                "Waiting for your answer",
+                "4 songs have suggestions.",
+                StatusButton.LOOK_THROUGH,
+            ),
+            en(StatusCardState.WaitingForOwner(4)),
+        )
+        assertEquals("1 song has suggestions.", en(StatusCardState.WaitingForOwner(1)).sentence)
+        assertEquals(
+            "Look through",
+            english.getString(ng.tshia.tiggidytaggidy.R.string.list_sugg_look),
+        )
+    }
+
+    @Test
+    fun theNewStatesSpeakGerman() {
+        assertEquals(
+            StatusText(
+                "Bei 18 % Akku gestoppt",
+                "7 Songs warten noch. Stecke das Handy an oder starte neu.",
+                StatusButton.WORK_NOW,
+            ),
+            de(StatusCardState.StoppedAtLowBattery(18, 7)),
+        )
+        assertEquals(
+            "1 Song wartet noch. Stecke das Handy an oder starte neu.",
+            de(StatusCardState.StoppedAtLowBattery(18, 1)).sentence,
+        )
+        assertEquals(
+            StatusText(
+                "MusicBrainz hat nicht geantwortet",
+                "7 Songs warten darauf. Die App fragt beim nächsten Mal wieder, in etwa 15 Minuten.",
+                StatusButton.WORK_NOW,
+            ),
+            de(StatusCardState.ServiceSilent("MusicBrainz", 7, AsksAgain.InMinutes(15))),
+        )
+        assertEquals(
+            "1 Song wartet darauf. Die App fragt beim nächsten Mal wieder, in etwa 1 Minute.",
+            de(StatusCardState.ServiceSilent("LRCLIB", 1, AsksAgain.InMinutes(1))).sentence,
+        )
+        assertEquals(
+            "2 Songs warten darauf. Die App fragt beim nächsten Mal wieder, wenn das Handy lädt.",
+            de(StatusCardState.ServiceSilent("AcoustID", 2, AsksAgain.WhenCharging)).sentence,
+        )
+        assertEquals(
+            "2 Songs warten darauf. Die App fragt beim nächsten Mal wieder, wenn ein neuer Song kommt oder du „Jetzt bearbeiten“ tippst.",
+            de(StatusCardState.ServiceSilent("AcoustID", 2, AsksAgain.NewSongOrTap)).sentence,
+        )
+        assertEquals(
+            StatusText(
+                "Wartet auf deine Antwort",
+                "4 Songs haben Vorschläge.",
+                StatusButton.LOOK_THROUGH,
+            ),
+            de(StatusCardState.WaitingForOwner(4)),
+        )
+        assertEquals("1 Song hat Vorschläge.", de(StatusCardState.WaitingForOwner(1)).sentence)
+    }
+
+    @Test
+    fun theHearingStateIsSaidByTheProgressCardToo() {
+        assertNull(statusText(english, StatusCardState.Listening) { "14:05" })
     }
 }

@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.library.RunSignal
+import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.Answers
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
@@ -216,7 +217,9 @@ class ListController(
                     card.listChanged(
                         songsPresent = shown.emptyReason == null,
                         blocked = shown.notices.any { it.step.requirement?.blocksRuns == true },
-                        timing = shown.progress != null,
+                        timing = shown.progress?.kind == AligningKind.ALIGNING,
+                        hearing = shown.progress?.kind == AligningKind.HEARING,
+                        ownerWaits = if (shown.offersSuggestions) shown.suggestionSongs else 0,
                     )
                 }
             }

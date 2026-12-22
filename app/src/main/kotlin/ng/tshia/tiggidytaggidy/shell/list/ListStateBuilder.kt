@@ -11,7 +11,6 @@ import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Requirement
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.models.Manifest
-import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.Answers
 import ng.tshia.tiggidytaggidy.shell.BarView
@@ -187,7 +186,7 @@ class ListStateBuilder(
             // 10).
             notices = missingSteps(input.steps).filter { it.step != SetupStep.GENRE_MOOD_MODELS },
             // Only the timing has a card here; the status card's "listening" is app-shell-81.
-            progress = input.aligning?.takeIf { it.kind == AligningKind.ALIGNING }?.toCard(),
+            progress = input.aligning?.toCard(),
             onlyMissing = input.onlyMissing,
             mode = input.settings.writeMode,
             suggestionSongs = withSuggestions,

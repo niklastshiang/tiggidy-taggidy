@@ -4,6 +4,7 @@ import android.net.Uri
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.Requirement
 import ng.tshia.tiggidytaggidy.library.WriteMode
+import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
@@ -85,7 +86,14 @@ data class ExistingPart(
 )
 
 /** The progress card while the alignment service runs: song [n] of [m], [done] of [total] steps. */
-data class ProgressCard(val title: String, val n: Int, val m: Int, val done: Int, val total: Int)
+data class ProgressCard(
+    val title: String,
+    val n: Int,
+    val m: Int,
+    val done: Int,
+    val total: Int,
+    val kind: AligningKind = AligningKind.ALIGNING,
+)
 
 /** Why a list without any song is empty (SPEC-app-shell, *An empty list says why*). */
 enum class EmptyReason {
@@ -189,4 +197,4 @@ data class ListState(
 /** [takenBack] songs are what they were before the last run, [not] could not be taken back. */
 data class LastRunResult(val takenBack: Int, val not: Int)
 
-internal fun AligningNow.toCard() = ProgressCard(title, n, m, done, total)
+internal fun AligningNow.toCard() = ProgressCard(title, n, m, done, total, kind)

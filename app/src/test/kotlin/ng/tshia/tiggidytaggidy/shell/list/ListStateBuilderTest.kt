@@ -540,9 +540,17 @@ class ListStateBuilderTest {
     }
 
     @Test
-    fun aSongThatIsHeardGivesNoTimingCardUntilTheStatusCardSaysSo() {
+    fun aSongThatIsHeardGivesTheProgressCardOfTheHearing() {
         val hearing = AligningNow("Song", 2, 5, 0, 0, null, AligningKind.HEARING)
-        assertNull(builder.build(input(emptyList(), aligning = hearing)).progress)
+        assertEquals(
+            ProgressCard("Song", 2, 5, 0, 0, AligningKind.HEARING),
+            builder.build(input(emptyList(), aligning = hearing)).progress,
+        )
+        val timing = AligningNow("Song", 2, 5, 3, 10)
+        assertEquals(
+            AligningKind.ALIGNING,
+            builder.build(input(emptyList(), aligning = timing)).progress!!.kind,
+        )
     }
 
     @Test

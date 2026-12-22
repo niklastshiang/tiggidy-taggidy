@@ -24,6 +24,10 @@ class StatusReaderTest {
         workLeft: () -> Int = { 0 },
         jobs: Map<String, () -> List<JobInfo>> = none,
         lastLooked: () -> Long? = { null },
+        doors: () -> Doors = { Doors() },
+        lastServiceEnd: () -> String? = { null },
+        lowWithoutCharger: () -> Boolean = { false },
+        batteryPercent: () -> Int = { 100 },
     ) =
         StatusReader(
             StatusSources(
@@ -34,13 +38,22 @@ class StatusReaderTest {
                 workLeft,
                 { name -> (jobs[name] ?: { emptyList() })() },
                 lastLooked,
+                doors,
+                lastServiceEnd,
+                lowWithoutCharger,
+                batteryPercent,
             ) {
                 now
             },
         )
 
-    private fun facts(r: StatusReader, blocked: Boolean = false, timing: Boolean = false) =
-        r.read(blocked, timing)
+    private fun facts(
+        r: StatusReader,
+        blocked: Boolean = false,
+        timing: Boolean = false,
+        hearing: Boolean = false,
+        ownerWaits: Int = 0,
+    ) = r.read(blocked, timing, hearing, ownerWaits)
 
     private fun job(state: JobState, vararg tags: String, next: Long? = null) =
         JobInfo(state, tags.toSet(), next)
@@ -165,6 +178,46 @@ class StatusReaderTest {
     fun theLastLookIsWhatTheJournalSaysOrNothing() {
         assertEquals(Value(1234L), facts(reader(lastLooked = { 1234L })).lastLooked)
         assertEquals(Value(null), facts(reader(lastLooked = { null })).lastLooked)
+    }
+
+    @Test
+    fun theHearingAndTheSuggestionsThatWaitAreHandedOn() {
+        val f = facts(reader(), hearing = true, ownerWaits = 4)
+        assertEquals(true, f.hearing)
+        assertEquals(4, f.ownerWaits)
+    }
+
+    @Test
+    fun theDoorsTheServiceEndAndTheBatteryAreReadOrUnknown() {
+        val doors = Doors(listOf("LRCLIB"), 2, 5)
+        val f =
+            facts(
+                reader(
+                    doors = { doors },
+                    lastServiceEnd = { "BATTERY_LOW" },
+                    lowWithoutCharger = { true },
+                    batteryPercent = { 18 },
+                ),
+            )
+        assertEquals(Value(doors), f.doors)
+        assertEquals(Value<String?>("BATTERY_LOW"), f.lastServiceEnd)
+        assertEquals(Value(true), f.lowWithoutCharger)
+        assertEquals(Value(18), f.batteryPercent)
+        assertEquals(Value<String?>(null), facts(reader()).lastServiceEnd)
+        val boom = { error("unreadable") }
+        val broken =
+            facts(
+                reader(
+                    doors = boom,
+                    lastServiceEnd = boom,
+                    lowWithoutCharger = boom,
+                    batteryPercent = boom,
+                ),
+            )
+        assertEquals(Unknown, broken.doors)
+        assertEquals(Unknown, broken.lastServiceEnd)
+        assertEquals(Unknown, broken.lowWithoutCharger)
+        assertEquals(Unknown, broken.batteryPercent)
     }
 }
 

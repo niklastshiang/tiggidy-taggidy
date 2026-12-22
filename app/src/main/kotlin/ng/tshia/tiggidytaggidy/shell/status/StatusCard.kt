@@ -39,20 +39,26 @@ import ng.tshia.tiggidytaggidy.R
 fun StatusSlot(
     state: StatusCardState?,
     onWorkNow: () -> Unit,
+    onLookThrough: () -> Unit,
     timingCard: @Composable () -> Unit,
 ) {
     when (state) {
         null,
         is StatusCardState.Done -> Unit
-        is StatusCardState.Timing -> timingCard()
-        else -> StatusCard(state, onWorkNow)
+        StatusCardState.Timing,
+        StatusCardState.Listening -> timingCard()
+        else -> StatusCard(state, onWorkNow, onLookThrough)
     }
 }
 
 /** The card for every state but the timing one and "Done". */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun StatusCard(state: StatusCardState, onWorkNow: () -> Unit) {
+fun StatusCard(
+    state: StatusCardState,
+    onWorkNow: () -> Unit,
+    onLookThrough: () -> Unit = {},
+) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val text =
@@ -83,9 +89,9 @@ fun StatusCard(state: StatusCardState, onWorkNow: () -> Unit) {
             )
         }
         if (state is StatusCardState.Working) WorkingBar(state)
-        if (text.workNowButton) {
+        text.button?.let { button ->
             Button(
-                onClick = onWorkNow,
+                onClick = if (button == StatusButton.WORK_NOW) onWorkNow else onLookThrough,
                 Modifier.heightIn(min = 48.dp).align(Alignment.End),
                 colors =
                     ButtonDefaults.buttonColors(
@@ -95,7 +101,10 @@ fun StatusCard(state: StatusCardState, onWorkNow: () -> Unit) {
                 contentPadding = PaddingValues(horizontal = 18.dp),
             ) {
                 Text(
-                    stringResource(R.string.status_work_now),
+                    stringResource(
+                        if (button == StatusButton.WORK_NOW) R.string.status_work_now
+                        else R.string.list_sugg_look,
+                    ),
                     fontSize = 14.sp,
                     fontWeight = FontWeight(650),
                 )

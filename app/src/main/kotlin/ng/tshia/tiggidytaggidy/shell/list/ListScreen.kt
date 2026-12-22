@@ -251,7 +251,11 @@ fun ListScreen(
             ) {
                 item(key = "head") {
                     Column(Modifier.animateItem(null, placement, null)) {
-                        StatusSlot(statusCard, onWorkNow = { syncing = true }) {
+                        StatusSlot(
+                            statusCard,
+                            onWorkNow = { syncing = true },
+                            onLookThrough = onLookThrough,
+                        ) {
                             state.progress?.let { card -> ProgressCard(card, onCancel) }
                         }
                         state.genreMoodOffer?.let {

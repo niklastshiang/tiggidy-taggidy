@@ -49,6 +49,12 @@ abstract class StatusCardLayoutBase(private val lang: String) {
             "charger-network" to StatusCardState.WaitingForCharger(729, alsoNetwork = true),
             "network" to StatusCardState.WaitingForNetwork(1),
             "cannot-tell" to StatusCardState.CannotTell,
+            "low-battery" to StatusCardState.StoppedAtLowBattery(18, 729),
+            "silent" to
+                StatusCardState.ServiceSilent("Cover Art Archive", 729, AsksAgain.NewSongOrTap),
+            "silent-minutes" to
+                StatusCardState.ServiceSilent("MusicBrainz genres", 1, AsksAgain.InMinutes(15)),
+            "owner" to StatusCardState.WaitingForOwner(729),
         )
 
     private fun wholeText(node: SemanticsNodeInteraction) {
@@ -79,10 +85,16 @@ abstract class StatusCardLayoutBase(private val lang: String) {
                 statusText(RuntimeEnvironment.getApplication().resources, state) { "14:05" }!!
             wholeText(compose.onNodeWithText(text.title))
             wholeText(compose.onNodeWithText(text.sentence))
-            if (text.workNowButton) {
+            if (text.button != null) {
                 val label =
                     RuntimeEnvironment.getApplication()
-                        .getString(ng.tshia.tiggidytaggidy.R.string.status_work_now)
+                        .getString(
+                            if (text.button == StatusButton.WORK_NOW) {
+                                ng.tshia.tiggidytaggidy.R.string.status_work_now
+                            } else {
+                                ng.tshia.tiggidytaggidy.R.string.list_sugg_look
+                            },
+                        )
                 val bounds = compose.onNodeWithText(label).getBoundsInRoot()
                 assertTrue(
                     "the button is cut off: $bounds",

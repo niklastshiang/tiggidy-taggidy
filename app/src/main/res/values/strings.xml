@@ -59,6 +59,27 @@
     <string name="status_unknown_title">Cannot tell what the app is doing</string>
     <string name="status_unknown_text">Look at What the app is doing in the settings.</string>
     <string name="status_work_now">Work on songs now</string>
+    <string name="status_stopped_title">Stopped at %1$d %% battery</string>
+    <plurals name="status_stopped_text">
+        <item quantity="one">%1$d song still waits. Plug the phone in or start again.</item>
+        <item quantity="other">%1$d songs still wait. Plug the phone in or start again.</item>
+    </plurals>
+    <string name="status_silent_title">%1$s did not answer</string>
+    <plurals name="status_silent_text">
+        <item quantity="one">%1$d song waits for it. The app asks again at its next look, %2$s.</item>
+        <item quantity="other">%1$d songs wait for it. The app asks again at its next look, %2$s.</item>
+    </plurals>
+    <plurals name="status_asks_minutes">
+        <item quantity="one">in about %1$d minute</item>
+        <item quantity="other">in about %1$d minutes</item>
+    </plurals>
+    <string name="status_asks_charging">when the phone charges</string>
+    <string name="status_asks_other">when a new song comes or you tap Work on songs now</string>
+    <string name="status_owner_title">Waiting for your answer</string>
+    <plurals name="status_owner_text">
+        <item quantity="one">%1$d song has suggestions.</item>
+        <item quantity="other">%1$d songs have suggestions.</item>
+    </plurals>
     <string name="notification_paused_title">Tiggidy Taggidy is paused</string>
     <string name="notification_paused_text">Missing: %1$s</string>
     <plurals name="notification_battery_title">
@@ -174,6 +195,8 @@
     <string name="list_progress_description">Progress: %1$d%%</string>
     <string name="list_progress_label">Aligning lyrics</string>
     <string name="list_progress_count">%1$d/%2$d</string>
+    <string name="list_hearing_title">Listening for the genre · %1$d of %2$d</string>
+    <string name="list_hearing_label">Listening for the genre</string>
 
     <!-- The search in the list -->
     <string name="search_button">Search</string>
@@ -327,6 +350,7 @@
     <string name="sync_quality">The quality is checked only while the phone is charging. Without the charger it is left out.</string>
     <string name="sync_low_battery">At %1$d %% battery or less the app without the charger only looks for new songs. It fetches no lyrics, tags or covers and aligns nothing.</string>
     <string name="sync_running">Songs are being aligned right now. Stop it with Cancel on the progress card or in the notification.</string>
+    <string name="sync_running_hearing">The genre of a song is being listened for right now. Stop it with Cancel on the progress card or in the notification.</string>
     <string name="sync_start">Start</string>
     <string name="dialog_close">Close</string>
     <string name="marks_title">What the marks mean</string>
