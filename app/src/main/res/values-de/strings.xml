@@ -398,6 +398,24 @@
     <string name="settings_lyrics_title">Songtexte</string>
     <string name="song_undo_label">Rückgängig</string>
     <string name="song_undo_written">Die App hat diese Datei am %1$s geändert.</string>
+    <string name="song_undo_before">Vorher: %1$s</string>
+    <string name="song_undo_after">Danach: %1$s</string>
+    <string name="song_undo_cover_before">Cover vorher</string>
+    <string name="song_undo_cover_after">Cover danach</string>
+    <plurals name="song_undo_lyrics_plain">
+        <item quantity="one">%1$d Zeile, ohne Zeiten</item>
+        <item quantity="other">%1$d Zeilen, ohne Zeiten</item>
+    </plurals>
+    <string name="song_undo_explicit_on">als explizit markiert</string>
+    <string name="song_undo_explicit_off">nicht als explizit markiert</string>
+    <string name="song_undo_item_lrc">Songtext-Datei</string>
+    <plurals name="song_undo_earlier">
+        <item quantity="one">Davor gibt es %1$d frühere Änderung der App, die sich danach rückgängig machen lässt (die älteste vom %2$s).</item>
+        <item quantity="other">Davor gibt es %1$d frühere Änderungen der App, die sich danach nacheinander rückgängig machen lassen (die älteste vom %2$s).</item>
+    </plurals>
+    <string name="song_undo_maybe_changed">Die Datei wurde seitdem vielleicht geändert, von dir oder von einer anderen App. Beim Rückgängigmachen prüft die App das zuerst.</string>
+    <string name="song_undo_no_details">Was genau sich geändert hat, wurde bei dieser Änderung nicht festgehalten.</string>
+    <string name="song_undo_nothing_visible">Die App hat die Datei neu geschrieben, aber kein Wert, den du sehen kannst, ist anders.</string>
     <string name="song_undo_action">Änderung zurücknehmen</string>
     <string name="song_undo_title">Änderung zurücknehmen?</string>
     <string name="song_undo_text">Die Datei wird wieder so, wie sie vor dem %1$s war.</string>

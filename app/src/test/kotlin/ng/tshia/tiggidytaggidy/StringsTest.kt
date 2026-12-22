@@ -92,6 +92,49 @@ class StringsTest {
         }
     }
 
+    /**
+     * SPEC-changes-shown, "Texts": the new keys exist in both languages with a text, and the German
+     * ones use the words of docs/wording.md from the start ("Handy", "Herunterladen",
+     * "Rückgängig").
+     */
+    private fun changesShownTextsExist(keys: Set<String>) {
+        for (dir in listOf("values", "values-de")) {
+            val texts = textsOf(dir, keys)
+            assertEquals("$dir has every key", keys, texts.keys)
+            for ((key, items) in texts) {
+                assertTrue(
+                    "$dir/$key has a text",
+                    items.isNotEmpty() && items.all { it.isNotBlank() },
+                )
+            }
+        }
+        for (text in textsOf("values-de", keys).values.flatten()) {
+            assertTrue("no Telefon in: $text", !text.contains("Telefon"))
+            assertTrue("no zurücknehmen in: $text", !text.contains("zurücknehm"))
+            assertTrue("no Laden button in: $text", !text.contains("„Laden“"))
+        }
+    }
+
+    @Test
+    fun theTextsOfTheUndoCardExistInBothLanguages() {
+        changesShownTextsExist(
+            setOf(
+                "song_undo_before",
+                "song_undo_after",
+                "song_undo_cover_before",
+                "song_undo_cover_after",
+                "song_undo_lyrics_plain",
+                "song_undo_explicit_on",
+                "song_undo_explicit_off",
+                "song_undo_item_lrc",
+                "song_undo_earlier",
+                "song_undo_maybe_changed",
+                "song_undo_no_details",
+                "song_undo_nothing_visible",
+            ),
+        )
+    }
+
     @Test
     fun everyStringOfTheEnglishFileHasTheSamePlaceholdersInGerman() {
         fun placeholders(dir: String): Map<String, List<String>> {

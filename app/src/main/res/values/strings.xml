@@ -405,6 +405,24 @@
     <string name="settings_lyrics_title">Lyrics</string>
     <string name="song_undo_label">Undo</string>
     <string name="song_undo_written">The app changed this file on %1$s.</string>
+    <string name="song_undo_before">Before: %1$s</string>
+    <string name="song_undo_after">After: %1$s</string>
+    <string name="song_undo_cover_before">Cover before</string>
+    <string name="song_undo_cover_after">Cover after</string>
+    <plurals name="song_undo_lyrics_plain">
+        <item quantity="one">%1$d line, without times</item>
+        <item quantity="other">%1$d lines, without times</item>
+    </plurals>
+    <string name="song_undo_explicit_on">marked as explicit</string>
+    <string name="song_undo_explicit_off">not marked as explicit</string>
+    <string name="song_undo_item_lrc">Lyrics file</string>
+    <plurals name="song_undo_earlier">
+        <item quantity="one">%1$d earlier change by the app can be undone after this one (the oldest from %2$s).</item>
+        <item quantity="other">%1$d earlier changes by the app can be undone after this one, one after the other (the oldest from %2$s).</item>
+    </plurals>
+    <string name="song_undo_maybe_changed">The file may have been changed since, by you or by another app. Undoing checks this first.</string>
+    <string name="song_undo_no_details">What exactly changed was not kept for this change.</string>
+    <string name="song_undo_nothing_visible">The app rewrote the file, but no value you can see is different.</string>
     <string name="song_undo_action">Take back change</string>
     <string name="song_undo_title">Take back the change?</string>
     <string name="song_undo_text">The file becomes what it was before %1$s.</string>
