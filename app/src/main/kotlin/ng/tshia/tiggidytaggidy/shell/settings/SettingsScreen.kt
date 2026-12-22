@@ -95,6 +95,8 @@ fun SettingsScreen(
     onDeleteModels: () -> Unit,
     onFix: (StepStatus) -> Unit,
     modifier: Modifier = Modifier,
+    onCoverFill: (Boolean) -> Unit = {},
+    onCoverImprove: (Boolean) -> Unit = {},
     onDeleteUndo: () -> Unit = {},
     onDownloadGenreMood: () -> Unit = {},
     onDeleteGenreMood: () -> Unit = {},
@@ -121,16 +123,31 @@ fun SettingsScreen(
         Section(R.string.settings_bar_title, Modifier.padding(top = 12.dp, bottom = 2.dp))
         SectionHint(R.string.settings_bar_hint)
         SectionHint(R.string.settings_bar_legend)
+        // The cover has two switches (fill, improve) instead of one: its item's row is the first,
+        // the second follows it.
+        val rows = state.bar.size + 1
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            state.bar.forEachIndexed { index, switch ->
+            var index = 0
+            for (switch in state.bar) {
+                val cover = switch.item == BarItem.COVER
                 SwitchRow(
-                    switch.item.label(),
-                    switch.item.subLineText(state.coverQuality),
+                    if (cover) stringResource(R.string.settings_cover_fill)
+                    else switch.item.label(),
+                    switch.item.subLineText(),
                     switch.on,
-                    onChange = { onBar(switch.item, it) },
-                    shape = segmentedShape(index, state.bar.size),
+                    onChange = { if (cover) onCoverFill(it) else onBar(switch.item, it) },
+                    shape = segmentedShape(index++, rows),
                     fills = switch.item.isFilled,
                 )
+                if (cover) {
+                    SwitchRow(
+                        stringResource(R.string.settings_cover_improve),
+                        stringResource(R.string.settings_cover_improve_sub),
+                        state.coverImprove,
+                        onChange = onCoverImprove,
+                        shape = segmentedShape(index++, rows),
+                    )
+                }
             }
         }
         Section(R.string.settings_cover_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
@@ -140,8 +157,18 @@ fun SettingsScreen(
             state.coverQuality,
             { it.label },
             onCoverQuality,
+            enabled = state.coverQualityEnabled,
         ) {
             it.sizeText()
+        }
+        if (!state.coverQualityEnabled) {
+            Text(
+                stringResource(R.string.settings_cover_quality_note),
+                Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+            )
         }
         Section(R.string.settings_grouping_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
         ChoiceButtons(
@@ -417,6 +444,7 @@ private fun <T> ChoiceButtons(
     label: (T) -> Int,
     onChange: (T) -> Unit,
     perRow: Int = options.size,
+    enabled: Boolean = true,
     sizeLine: (@Composable (T) -> String)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -442,6 +470,7 @@ private fun <T> ChoiceButtons(
                         checked = option == selected,
                         onCheckedChange = { if (it) onChange(option) },
                         Modifier.weight(1f).heightIn(min = 52.dp),
+                        enabled = enabled,
                         shapes = shapes,
                         colors =
                             ToggleButtonDefaults.colors(

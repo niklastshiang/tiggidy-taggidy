@@ -71,6 +71,8 @@ fun SettingsRoute(
             shown,
             onBack = onBack,
             onBar = controller::setOnBar,
+            onCoverFill = controller::setCoverFill,
+            onCoverImprove = controller::setCoverImprove,
             onGrouping = controller::setGrouping,
             onCoverQuality = controller::setCoverQuality,
             onColours = controller::setColours,

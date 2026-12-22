@@ -108,6 +108,28 @@ class SettingsControllerTest {
     }
 
     @Test
+    fun coverHasNoSingleSwitch() {
+        // SPEC-says-what-it-does 26: the screen sets the two cover switches apart.
+        controller.setCoverFill(false)
+        assertFalse(store.coverFill)
+        assertTrue("improve is not touched by fill", store.coverImprove)
+        assertEquals(false, controller.state.value!!.coverFill)
+        assertEquals(true, controller.state.value!!.coverImprove)
+        assertEquals(false, controller.state.value!!.bar.single { it.item == BarItem.COVER }.on)
+        controller.setCoverImprove(false)
+        assertFalse(store.coverImprove)
+        assertFalse(store.isOnBar(BarItem.COVER))
+        assertEquals(false, controller.state.value!!.coverImprove)
+        assertEquals(false, controller.state.value!!.coverQualityEnabled)
+        controller.setCoverFill(true)
+        assertTrue(store.coverFill)
+        assertFalse("fill is not touched by improve", store.coverImprove)
+        assertTrue(store.isOnBar(BarItem.COVER))
+        controller.setCoverImprove(true)
+        assertEquals(CoverSwitches(fill = true, improve = true), store.coverSwitches)
+    }
+
+    @Test
     fun theGroupingAndTheExistingSongsAreStored() {
         controller.setGrouping(Grouping.DAY)
         assertEquals(Grouping.DAY, store.grouping)

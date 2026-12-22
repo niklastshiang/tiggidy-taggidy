@@ -154,7 +154,7 @@ class HonestTextsTest {
         }
         compose.onNodeWithText(text(R.string.settings_bar_legend)).performScrollTo().assertExists()
         for (item in BarItem.entries) {
-            val line = if (item == BarItem.COVER) text(item.subLine, 600) else text(item.subLine)
+            val line = text(item.subLine)
             val nodes =
                 compose.onAllNodesWithText(line, useUnmergedTree = true).fetchSemanticsNodes()
             assertTrue("a sub-line for $item", nodes.isNotEmpty())

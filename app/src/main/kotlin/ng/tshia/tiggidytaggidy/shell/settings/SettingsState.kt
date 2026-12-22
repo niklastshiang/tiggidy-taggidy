@@ -119,7 +119,15 @@ data class SettingsState(
     val writeMode: WriteMode = WriteMode.DEFAULT,
     /** Whether a window tells what is new after an update (the switch "News after an update"). */
     val newsWanted: Boolean = true,
-)
+    /** The switch "Fill in missing covers"; the bar's row of the cover shows it. */
+    val coverFill: Boolean = true,
+    /** The switch "Improve existing covers". */
+    val coverImprove: Boolean = true,
+) {
+    /** The cover quality buttons work only while covers are improved. */
+    val coverQualityEnabled: Boolean
+        get() = coverImprove
+}
 
 /** The values one [SettingsState] is built from; none of them needs Android. */
 data class SettingsInput(
@@ -200,7 +208,15 @@ private fun anyOnDisk(manifest: Manifest, fileStates: Map<String, FileState>): B
  */
 fun buildSettingsState(input: SettingsInput): SettingsState {
     return SettingsState(
-        bar = BarItem.entries.map { BarSwitch(it, it in input.settings.barItems) },
+        // The cover's row is the switch "Fill in missing covers"; the other is its own row.
+        bar =
+            BarItem.entries.map {
+                BarSwitch(
+                    it,
+                    if (it == BarItem.COVER) input.settings.coverFill
+                    else it in input.settings.barItems,
+                )
+            },
         grouping = input.settings.grouping,
         coverQuality = input.settings.coverQuality,
         colours = input.settings.colours,
@@ -235,5 +251,7 @@ fun buildSettingsState(input: SettingsInput): SettingsState {
             ),
         writeMode = input.settings.writeMode,
         newsWanted = input.settings.newsWanted,
+        coverFill = input.settings.coverFill,
+        coverImprove = input.settings.coverImprove,
     )
 }

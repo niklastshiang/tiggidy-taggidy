@@ -509,10 +509,14 @@
     <string name="settings_bar_hint">What a song needs to count as done. What you switch off is neither counted nor worked on.</string>
     <string name="settings_sub_fills">The app can fill it when it is empty</string>
     <string name="settings_sub_title">Filled when empty. Cut from it: “(Official Video)”, “[HD]” and the artist at the front.</string>
+    <string name="settings_cover_fill">Fill in missing covers</string>
+    <string name="settings_cover_fill_sub">Finds a cover for a song that has none, maybe one from another release of the album.</string>
+    <string name="settings_cover_improve">Improve existing covers</string>
+    <string name="settings_cover_improve_sub">Replaces a cover that is too small, not square or from another release. Makes one over 1200 px or 1 MB smaller.</string>
+    <string name="settings_cover_quality_note">Used while “Improve existing covers” is on.</string>
     <string name="settings_sub_artist">Filled when empty. A trailing “ - Topic” is cut.</string>
     <string name="settings_bar_legend">Bold: the app fills it when it is empty. Grey: looked up or heard, or only checked.</string>
     <string name="settings_sub_year">The app can fill it when it is empty: the album’s year</string>
-    <string name="settings_sub_cover">Square, %1$d px or more · the app can find, replace and shrink it</string>
     <string name="settings_sub_subgenre">From MusicBrainz, else heard while charging. A broad genre such as “Electronic” is replaced.</string>
     <string name="settings_sub_bpm">Measured while charging, when it is empty or a range such as “120–130”.</string>
     <string name="settings_sub_mood">Heard while charging, when it is empty</string>

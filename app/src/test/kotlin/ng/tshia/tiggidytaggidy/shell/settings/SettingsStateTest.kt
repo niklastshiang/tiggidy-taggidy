@@ -325,6 +325,32 @@ class SettingsStateTest {
     }
 
     @Test
+    fun coverQualityDisabledWhenImproveOff() {
+        // SPEC-says-what-it-does 21: the minimum size is asked only while covers are improved.
+        assertEquals(true, buildSettingsState(input()).coverQualityEnabled)
+        val off = buildSettingsState(input(settings = SettingsSnapshot(coverImprove = false)))
+        assertEquals(false, off.coverQualityEnabled)
+        assertEquals(false, off.coverImprove)
+        assertEquals(true, off.coverFill)
+    }
+
+    @Test
+    fun theCoverRowOfTheBarIsTheFillSwitch() {
+        val fillOff =
+            buildSettingsState(
+                input(settings = SettingsSnapshot(coverFill = false, coverImprove = true)),
+            )
+        assertEquals(false, fillOff.bar.single { it.item == BarItem.COVER }.on)
+        val improveOff =
+            buildSettingsState(
+                input(settings = SettingsSnapshot(coverFill = true, coverImprove = false)),
+            )
+        assertEquals(true, improveOff.bar.single { it.item == BarItem.COVER }.on)
+        assertEquals(true, improveOff.coverFill)
+        assertEquals(false, improveOff.coverImprove)
+    }
+
+    @Test
     fun legendMatchesIsFilled() {
         // The legend says: bold is what the app fills when it is empty (SPEC-says-what-it-does 14).
         assertEquals(

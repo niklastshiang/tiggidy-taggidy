@@ -12,6 +12,8 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
@@ -61,6 +63,8 @@ class SettingsScreenTest {
     private val coloursChosen = mutableListOf<ColourSource>()
     private val blocksChosen = mutableListOf<Int>()
     private val existing = mutableListOf<Boolean>()
+    private val coverFills = mutableListOf<Boolean>()
+    private val coverImproves = mutableListOf<Boolean>()
     private val checks = mutableListOf<Boolean>()
     private val intervals = mutableListOf<CheckInterval>()
     private var downloads = 0
@@ -82,6 +86,8 @@ class SettingsScreenTest {
         off: Set<BarItem> = setOf(BarItem.BPM),
         grouping: Grouping = Grouping.WEEK,
         coverQuality: CoverQuality = CoverQuality.NICE,
+        coverFill: Boolean = true,
+        coverImprove: Boolean = true,
         colours: ColourSource = ColourSource.ORIGINAL,
         colourBlock: Int = ColourBlocks.VIOLET,
         checkLyrics: Boolean = false,
@@ -97,6 +103,8 @@ class SettingsScreenTest {
             bar = BarItem.entries.map { BarSwitch(it, it !in off) },
             grouping = grouping,
             coverQuality = coverQuality,
+            coverFill = coverFill,
+            coverImprove = coverImprove,
             colours = colours,
             colourBlock = colourBlock,
             workOnExisting = true,
@@ -122,6 +130,8 @@ class SettingsScreenTest {
                     state(),
                     onBack = { backs++ },
                     onBar = { item, on -> bar += item to on },
+                    onCoverFill = { coverFills += it },
+                    onCoverImprove = { coverImproves += it },
                     onGrouping = { groupings += it },
                     onCoverQuality = { qualities += it },
                     onColours = { coloursChosen += it },
@@ -158,7 +168,8 @@ class SettingsScreenTest {
                 "Album",
                 "Year",
                 "Track number",
-                "Cover",
+                "Fill in missing covers",
+                "Improve existing covers",
                 "Subgenre",
                 "Mood",
                 "BPM",
@@ -187,7 +198,9 @@ class SettingsScreenTest {
         compose.onNodeWithText("Heard while charging, when it is empty").assertExists()
         compose.onAllNodesWithText("Shown only", substring = true).assertCountEquals(0)
         compose
-            .onNodeWithText("Square, 600 px or more · the app can find, replace and shrink it")
+            .onNodeWithText(
+                "Finds a cover for a song that has none, maybe one from another release of the album.",
+            )
             .assertExists()
         compose
             .onNodeWithText(
@@ -276,11 +289,50 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun theCoverSwitchsSubLineFollowsTheChosenSize() {
-        show(state(coverQuality = CoverQuality.HUGE))
+    fun theCoverHasTwoSwitchesOfItsOwnAndNoSingleOne() {
+        show(state(coverFill = true, coverImprove = false))
+        compose.onNodeWithText("Fill in missing covers").assertIsOn()
+        compose.onNodeWithText("Improve existing covers").assertIsOff()
         compose
-            .onNodeWithText("Square, 800 px or more · the app can find, replace and shrink it")
+            .onNodeWithText(
+                "Finds a cover for a song that has none, maybe one from another release of the album.",
+            )
             .assertExists()
+        compose
+            .onNodeWithText(
+                "Replaces a cover that is too small, not square or from another release. Makes one over 1200 px or 1 MB smaller.",
+            )
+            .assertExists()
+        compose.onNodeWithText("Cover", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText("Fill in missing covers").performClick()
+        compose.onNodeWithText("Improve existing covers").performClick()
+        assertEquals(listOf(false), coverFills)
+        assertEquals(listOf(true), coverImproves)
+        assertEquals(
+            "the cover never reaches the single switch",
+            emptyList<Pair<BarItem, Boolean>>(),
+            bar,
+        )
+    }
+
+    @Test
+    fun theQualityButtonsAreDisabledWithANoteWhileImproveIsOff() {
+        show(state(coverImprove = false))
+        for (name in listOf("Okay", "Quite nice", "Huge")) {
+            compose.onNodeWithText(name).assertIsNotEnabled()
+        }
+        compose.onNodeWithText("Used while “Improve existing covers” is on.").assertExists()
+        compose.onNodeWithText("Huge").performClick()
+        assertEquals(emptyList<CoverQuality>(), qualities)
+    }
+
+    @Test
+    fun theQualityButtonsWorkAndNeedNoNoteWhileImproveIsOn() {
+        show(state(coverImprove = true))
+        for (name in listOf("Okay", "Quite nice", "Huge")) {
+            compose.onNodeWithText(name).assertIsEnabled()
+        }
+        compose.onNodeWithText("Used while “Improve existing covers” is on.").assertDoesNotExist()
     }
 
     @Test

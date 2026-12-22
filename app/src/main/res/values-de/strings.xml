@@ -501,10 +501,14 @@
     <string name="settings_bar_hint">Was ein Song haben muss, um als fertig zu gelten. Was du ausschaltest, wird weder gezählt noch bearbeitet.</string>
     <string name="settings_sub_fills">Die App kann es ergänzen, wenn es fehlt</string>
     <string name="settings_sub_title">Wird ergänzt, wenn es fehlt. Entfernt werden „(Official Video)“, „[HD]“ und der Interpret am Anfang.</string>
+    <string name="settings_cover_fill">Fehlende Cover ergänzen</string>
+    <string name="settings_cover_fill_sub">Sucht ein Cover für einen Song ohne Cover, notfalls von einer anderen Veröffentlichung des Albums.</string>
+    <string name="settings_cover_improve">Vorhandene Cover verbessern</string>
+    <string name="settings_cover_improve_sub">Ersetzt ein Cover, das zu klein, nicht quadratisch oder von einer anderen Veröffentlichung ist. Verkleinert eines über 1200 px oder 1 MB.</string>
+    <string name="settings_cover_quality_note">Gilt, solange „Vorhandene Cover verbessern“ an ist.</string>
     <string name="settings_sub_artist">Wird ergänzt, wenn es fehlt. Ein „ - Topic“ am Ende wird entfernt.</string>
     <string name="settings_bar_legend">Fett: Die App ergänzt es, wenn es fehlt. Grau: wird gesucht oder gehört, oder nur geprüft.</string>
     <string name="settings_sub_year">Die App kann es ergänzen, wenn es fehlt: das Jahr des Albums</string>
-    <string name="settings_sub_cover">Quadratisch, %1$d px oder mehr · die App kann es suchen, ersetzen und verkleinern</string>
     <string name="settings_sub_subgenre">Von MusicBrainz, sonst am Ladegerät gehört. Ein grobes Genre wie „Electronic“ wird ersetzt.</string>
     <string name="settings_sub_bpm">Am Ladegerät gemessen, wenn sie fehlt oder ein Bereich wie „120–130“ ist.</string>
     <string name="settings_sub_mood">Am Ladekabel gehört, wenn sie fehlt</string>

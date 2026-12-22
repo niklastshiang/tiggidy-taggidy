@@ -22,7 +22,7 @@ internal val BarItem.subLine: Int
             BarItem.TITLE -> R.string.settings_sub_title
             BarItem.ARTIST -> R.string.settings_sub_artist
             BarItem.YEAR -> R.string.settings_sub_year
-            BarItem.COVER -> R.string.settings_sub_cover
+            BarItem.COVER -> R.string.settings_cover_fill_sub
             BarItem.SUBGENRE -> R.string.settings_sub_subgenre
             BarItem.MOOD -> R.string.settings_sub_mood
             BarItem.BPM -> R.string.settings_sub_bpm
@@ -49,10 +49,8 @@ internal val BarItem.isFilled: Boolean
                 BarItem.BPM,
             )
 
-/** The sub-line of [item]'s switch; the cover's names the minimum size [quality] asks for. */
-@Composable
-internal fun BarItem.subLineText(quality: CoverQuality): String =
-    if (this == BarItem.COVER) stringResource(subLine, quality.minPx) else stringResource(subLine)
+/** The sub-line of the item's switch. */
+@Composable internal fun BarItem.subLineText(): String = stringResource(subLine)
 
 /** The size under a cover quality's name, "800 × 800". */
 @Composable

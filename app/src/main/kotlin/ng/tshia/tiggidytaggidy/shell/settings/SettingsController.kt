@@ -324,6 +324,18 @@ class SettingsController(
         reload()
     }
 
+    /** The switch "Fill in missing covers" was turned. */
+    fun setCoverFill(on: Boolean) {
+        store.coverFill = on
+        reload()
+    }
+
+    /** The switch "Improve existing covers" was turned. */
+    fun setCoverImprove(on: Boolean) {
+        store.coverImprove = on
+        reload()
+    }
+
     /** A grouping was chosen. */
     fun setGrouping(grouping: Grouping) {
         store.grouping = grouping
