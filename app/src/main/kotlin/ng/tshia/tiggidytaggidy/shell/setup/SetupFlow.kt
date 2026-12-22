@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.setup
 
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,6 +67,9 @@ class SetupFlow(
     private val skipGenreMood: () -> Unit = {},
     private val storedMode: () -> WriteMode? = { null },
     private val storeMode: (WriteMode) -> Boolean = { true },
+    private val storedExisting: () -> Boolean = { true },
+    private val storeExisting: (Boolean) -> Unit = {},
+    private val countSongs: () -> Int? = { null },
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val giveConsent: (ModelGroup) -> Unit,
 ) {
@@ -83,6 +87,42 @@ class SetupFlow(
      * (the flow outlives a turn of the screen); it is stored when the owner presses Continue.
      */
     val chosenMode: StateFlow<WriteMode> = mode.asStateFlow()
+
+    private val existing = MutableStateFlow(storedExisting())
+
+    /**
+     * The mode step's switch "Also work on existing songs": the stored value (on by default). A tap
+     * changes only this; Continue stores it (SPEC-says-what-it-does 4).
+     */
+    val existingOn: StateFlow<Boolean> = existing.asStateFlow()
+
+    private val songs = MutableStateFlow<Int?>(null)
+
+    /**
+     * How many songs the media store holds in scope, as the last [readSongCount] found it; null
+     * while that is not known. Never stored and never taken from the index (rule 3).
+     */
+    val songCount: StateFlow<Int?> = songs.asStateFlow()
+
+    /** The switch of the mode step was tapped; nothing is stored. */
+    fun selectExisting(on: Boolean) {
+        existing.value = on
+    }
+
+    /**
+     * Reads the number of songs again, off the calling thread: when the step opens and when the app
+     * returns to the setup. A throw is "do not know", like a missing answer.
+     */
+    suspend fun readSongCount() {
+        songs.value =
+            try {
+                withContext(io) { countSongs() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+    }
 
     private val notSaved = MutableStateFlow(false)
     private val confirming = AtomicBoolean(false)
@@ -110,9 +150,18 @@ class SetupFlow(
         if (!confirming.compareAndSet(false, true)) return null
         try {
             val chosen = mode.value
+            val existingChosen = existing.value
             // The preferences are written off the main thread; the screen stays as it is until the
             // choice is stored, and stays if it could not be (nothing is written without a choice).
-            if (!withContext(io) { storeMode(chosen) }) {
+            // The switch first, then the mode: a mode that cannot be stored keeps the step, and the
+            // switch is the owner's choice already and starts nothing (no run before the setup
+            // ends).
+            if (
+                !withContext(io) {
+                    storeExisting(existingChosen)
+                    storeMode(chosen)
+                }
+            ) {
                 notSaved.value = true
                 return null
             }

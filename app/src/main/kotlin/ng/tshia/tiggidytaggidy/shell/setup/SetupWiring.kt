@@ -63,6 +63,9 @@ fun setupFlow(context: Context): SetupFlow {
             if (settings.writeModeChosen) settings.writeMode else null
         },
         storeMode = { settingsStore(app).storeWriteMode(it) },
+        storedExisting = { settingsStore(app).workOnExisting },
+        storeExisting = { settingsStore(app).workOnExisting = it },
+        countSongs = { MediaStoreSource(app).countInScope() },
         giveConsent = { consentToModels(app, it) },
         skipGenreMood = { genreMoodStore(app).decide() },
     )

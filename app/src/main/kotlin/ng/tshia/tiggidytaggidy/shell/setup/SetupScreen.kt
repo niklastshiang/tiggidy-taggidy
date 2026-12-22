@@ -11,16 +11,19 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -64,10 +68,23 @@ fun SetupStepScreen(
     onSelectMode: (WriteMode) -> Unit = {},
     onConfirmMode: () -> Unit = {},
     modeNotSaved: Boolean = false,
+    existingOn: Boolean = true,
+    songCount: Int? = null,
+    onSelectExisting: (Boolean) -> Unit = {},
 ) {
     val status = state.current
     if (status.step == SetupStep.WRITE_MODE) {
-        WriteModeStep(state, selectedMode, onSelectMode, onConfirmMode, modifier, modeNotSaved)
+        WriteModeStep(
+            state,
+            selectedMode,
+            onSelectMode,
+            onConfirmMode,
+            modifier,
+            modeNotSaved,
+            existingOn,
+            songCount,
+            onSelectExisting,
+        )
         return
     }
     val texts = status.step.texts
@@ -174,6 +191,9 @@ private fun WriteModeStep(
     onContinue: () -> Unit,
     modifier: Modifier,
     notSaved: Boolean = false,
+    existingOn: Boolean = true,
+    songCount: Int? = null,
+    onSelectExisting: (Boolean) -> Unit = {},
 ) {
     val texts = state.current.step.texts
     Column(
@@ -196,6 +216,7 @@ private fun WriteModeStep(
             )
             WriteModeChoice(selected, onSelect, WriteModeStyle.SETUP, Modifier.padding(top = 20.dp))
             ModeNote(selected)
+            ExistingSongs(existingOn, songCount, onSelectExisting)
             if (notSaved) {
                 Text(
                     stringResource(R.string.setup_mode_not_saved),
@@ -220,6 +241,56 @@ private fun WriteModeStep(
                 fontWeight = FontWeight(650),
             )
         }
+    }
+}
+
+/**
+ * "Also work on existing songs": one sentence that says what the switch does, read again when the
+ * switch or the number changes, and the switch under it (the settings' label, one text, one key).
+ */
+@Composable
+private fun ExistingSongs(on: Boolean, count: Int?, onChange: (Boolean) -> Unit) {
+    Text(
+        existingNote(on, count).text(),
+        Modifier.padding(top = 18.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        fontSize = 15.sp,
+        lineHeight = 22.sp,
+    )
+    SwitchRow(stringResource(R.string.settings_work_existing), null, on, onChange)
+}
+
+/**
+ * A row with a label, an optional line under it and a switch at the end; the whole row is the
+ * switch (one touch target of at least 48 dp, read out as one switch).
+ */
+@Composable
+internal fun SwitchRow(
+    label: String,
+    line: String?,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .toggleable(checked, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(label, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium)
+            if (line != null) {
+                Text(
+                    line,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                )
+            }
+        }
+        Switch(checked, onCheckedChange = null)
     }
 }
 

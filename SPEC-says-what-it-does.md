@@ -63,6 +63,7 @@ There is no cover setting of its own: the switch is the bar item `BarItem.COVER`
 6. **An update from a finished setup** never sees the step; its value stays as the owner left it. Test: `SetupFlowExistingTest.finishedSetupIsDoneAndValueUntouched`.
 7. **No trial run** (owner, 2026-12-22): the step does not run, preview or time anything.
 8. **The settings' sub-line of the switch** ends with the same fact: "New songs always come first. A large collection takes many nights of charging." (`settings_work_existing_sub`).
+8a. **Claude's choice (app-shell-124, 2026-12-22):** the flow holds `existingOn` and `songCount` and gets the three reads as lambdas (`storedExisting`, `storeExisting`, `countSongs`, wired to `SettingsStore.workOnExisting` and `MediaStoreSource.countInScope`). The count is read by the suspend function `SetupFlow.readSongCount()` (off the calling thread; a throw is "unknown"), which `SetupRoute` calls when the mode step is on screen and again each time the app comes back to the front; `reread()` itself stays free of I/O. The sentence's cases are the pure function `existingNote(on, count)`. The step's switch row and the mode step's layout test (`SetupStepsLayoutTest`, native graphics, both languages, font scale 1.0 and 2.0, pictures in `app/build/pictures/app-shell-128/`) are shared with the bar step (app-shell-128).
 
 ### Part B — the setup step for the bar belongs to the same piece of work
 

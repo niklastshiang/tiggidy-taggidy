@@ -562,7 +562,7 @@
     <string name="settings_hue_pink">Rosa</string>
     <string name="settings_work_title">Arbeit</string>
     <string name="settings_work_existing">Auch vorhandene Songs bearbeiten</string>
-    <string name="settings_work_existing_sub">Neue Songs kommen immer zuerst.</string>
+    <string name="settings_work_existing_sub">Neue Songs kommen immer zuerst. Eine große Sammlung braucht viele Nächte am Ladegerät.</string>
     <string name="settings_work_check">Songtexte von LRCLIB am Handy prüfen</string>
     <string name="settings_work_check_sub">Etwa 10 Minuten pro Song, nur am Ladekabel oder mit „Jetzt synchronisieren“</string>
     <string name="settings_interval_title">Nach neuen Songs suchen alle</string>
@@ -913,6 +913,16 @@
     <string name="setup_mode_manual_text">Die App bereitet alles vor und schreibt erst, wenn du zustimmst.</string>
     <string name="setup_mode_note_auto">Die App ändert deine Musikdateien selbst. Sie ergänzt Tags, Cover und Songtexte und verbessert auch, was schon da ist. Jede Änderung lässt sich am Song mit „%1$s“ rückgängig machen. Du kannst das später in den Einstellungen umstellen.</string>
     <string name="setup_mode_note_manual">Die App ändert deine Musikdateien erst, wenn du etwas übernimmst: Tags, Cover und Songtexte. Jede Änderung lässt sich am Song mit „%1$s“ rückgängig machen. Du kannst das später in den Einstellungen umstellen.</string>
+    <string name="setup_existing_note_unknown">Die Songs, die schon auf dem Handy sind, werden auch bearbeitet. Das dauert viele Nächte.</string>
+    <plurals name="setup_existing_note_many">
+        <item quantity="one">Der eine Song, der schon auf dem Handy ist, wird auch bearbeitet. Das dauert viele Nächte.</item>
+        <item quantity="other">Die %1$d Songs, die schon auf dem Handy sind, werden auch bearbeitet. Das dauert viele Nächte.</item>
+    </plurals>
+    <plurals name="setup_existing_note_few">
+        <item quantity="one">Der eine Song, der schon auf dem Handy ist, wird auch bearbeitet.</item>
+        <item quantity="other">Die %1$d Songs, die schon auf dem Handy sind, werden auch bearbeitet.</item>
+    </plurals>
+    <string name="setup_existing_note_off">Nur neue Songs werden bearbeitet. Das kannst du später in den Einstellungen ändern.</string>
     <string name="settings_mode_text">Soll die App einfach machen oder vorher fragen? Deine Musikdateien ändert sie nur so, wie du es hier einstellst.</string>
     <string name="settings_mode_auto_sub">Füllt Lücken und verbessert Titel, Interpreten, Genres und Cover ohne Frage; andere Änderungen werden nur vorgeschlagen</string>
     <string name="settings_mode_manual_sub">Alles vorbereiten, nichts schreiben, bis du zustimmst</string>
