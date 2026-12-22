@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
@@ -29,6 +30,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /** The mode step's screen, English (drawing `release7/setup-mode.html`; app-shell-76). */
@@ -36,6 +38,14 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "w412dp-h915dp-xhdpi")
 class SetupModeStepScreenTest {
     @get:Rule val compose = createComposeRule()
+
+    /**
+     * A mode note as the screen writes it: with the undo control's own name, read from its string.
+     */
+    private fun modeNote(note: Int): String {
+        val app = RuntimeEnvironment.getApplication()
+        return app.getString(note, app.getString(R.string.song_undo_action))
+    }
 
     private val fixes = mutableListOf<Fix>()
     private val selected = mutableListOf<WriteMode>()
@@ -89,7 +99,7 @@ class SetupModeStepScreenTest {
         compose.onNode(radio and hasText("Ask first")).assertIsNotSelected()
         compose
             .onNodeWithText(
-                "The app fills gaps and repairs mistakes right away. What it would see differently, it only suggests.",
+                "The app fills gaps right away and also improves what is there: titles, artists, genres and covers. Other changes it only suggests.",
             )
             .assertExists()
         compose
@@ -140,7 +150,7 @@ class SetupModeStepScreenTest {
         show(WriteMode.AUTOMATIC)
         compose
             .onNodeWithText(
-                "The app changes your music files by itself: tags, covers and lyrics. “Undo” brings every change back. You can switch this later in the settings.",
+                modeNote(R.string.setup_mode_note_auto),
             )
             .assertExists()
     }
@@ -150,7 +160,7 @@ class SetupModeStepScreenTest {
         show(WriteMode.MANUAL)
         compose
             .onNodeWithText(
-                "The app changes your music files only when you accept something: tags, covers and lyrics. “Undo” brings every change back. You can switch this later in the settings.",
+                modeNote(R.string.setup_mode_note_manual),
             )
             .assertExists()
         compose.onAllNodesWithText("by itself", substring = true).assertCountEquals(0)

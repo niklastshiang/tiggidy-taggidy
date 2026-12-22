@@ -122,7 +122,7 @@ class SettingsModeGermanTest {
             .assertExists()
         compose
             .onNodeWithText(
-                "Lücken füllen und Fehler ausbessern ohne Frage; Abweichendes nur vorschlagen",
+                "Füllt Lücken und verbessert Titel, Interpreten, Genres und Cover ohne Frage; andere Änderungen werden nur vorgeschlagen",
             )
             .assertExists()
         compose.onNode(radio and hasText("Einfach machen")).performClick()

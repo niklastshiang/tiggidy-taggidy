@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
+import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
@@ -23,6 +24,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /** The mode step's screen in German (drawing `release7/setup-mode.html`; app-shell-76). */
@@ -30,6 +32,14 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "de-w412dp-h915dp-xhdpi")
 class SetupModeStepGermanTest {
     @get:Rule val compose = createComposeRule()
+
+    /**
+     * A mode note as the screen writes it: with the undo control's own name, read from its string.
+     */
+    private fun modeNote(note: Int): String {
+        val app = RuntimeEnvironment.getApplication()
+        return app.getString(note, app.getString(R.string.song_undo_action))
+    }
 
     private val selected = mutableListOf<WriteMode>()
     private var confirmed = 0
@@ -66,7 +76,7 @@ class SetupModeStepGermanTest {
         assertEquals(listOf(WriteMode.MANUAL), selected)
         compose
             .onNodeWithText(
-                "Die App ändert deine Musikdateien selbst: Tags, Cover und Songtexte. „Rückgängig“ holt jede Änderung zurück. Du kannst das später in den Einstellungen umstellen.",
+                modeNote(R.string.setup_mode_note_auto),
             )
             .assertExists()
         compose.onAllNodesWithText("Überspringen").assertCountEquals(0)
@@ -79,7 +89,7 @@ class SetupModeStepGermanTest {
         show(WriteMode.MANUAL)
         compose
             .onNodeWithText(
-                "Die App ändert deine Musikdateien erst, wenn du etwas übernimmst: Tags, Cover und Songtexte. „Rückgängig“ holt jede Änderung zurück. Du kannst das später in den Einstellungen umstellen.",
+                modeNote(R.string.setup_mode_note_manual),
             )
             .assertExists()
     }

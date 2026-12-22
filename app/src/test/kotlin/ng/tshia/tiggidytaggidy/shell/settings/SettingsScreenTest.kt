@@ -168,18 +168,32 @@ class SettingsScreenTest {
             compose.onNodeWithText(name).assertExists()
         }
         // What the app fills since release 3 says so (drawing `release3/Settings.dc.html`).
-        compose.onAllNodesWithText("The app can fill it when it is empty").assertCountEquals(4)
+        compose.onAllNodesWithText("The app can fill it when it is empty").assertCountEquals(2)
+        compose
+            .onNodeWithText(
+                "Filled when empty. Cut from it: “(Official Video)”, “[HD]” and the artist at the front.",
+            )
+            .assertExists()
+        compose.onNodeWithText("Filled when empty. A trailing “ - Topic” is cut.").assertExists()
         compose
             .onNodeWithText("The app can fill it when it is empty: the album’s year")
             .assertExists()
         // Since release 5 the app fills the subgenre and the mood too (drawing `Settings.dc.html`).
-        compose.onNodeWithText("Measured while charging, when it is empty").assertExists()
+        compose
+            .onNodeWithText(
+                "Measured while charging, when it is empty or a range such as “120–130”.",
+            )
+            .assertExists()
         compose.onNodeWithText("Heard while charging, when it is empty").assertExists()
         compose.onAllNodesWithText("Shown only", substring = true).assertCountEquals(0)
         compose
             .onNodeWithText("Square, 600 px or more · the app can find, replace and shrink it")
             .assertExists()
-        compose.onNodeWithText("From MusicBrainz, else heard while charging").assertExists()
+        compose
+            .onNodeWithText(
+                "From MusicBrainz, else heard while charging. A broad genre such as “Electronic” is replaced.",
+            )
+            .assertExists()
         compose.onNodeWithText("Looked up, or timed on the phone").assertExists()
         compose.onNodeWithText("Low quality does not meet the bar").assertExists()
     }
@@ -188,9 +202,17 @@ class SettingsScreenTest {
     @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
     fun theSubLinesOfSubgenreMoodAndBpmSayWhatTheAppFillsInGerman() {
         show(state())
-        compose.onNodeWithText("Von MusicBrainz, sonst am Ladekabel gehört").assertExists()
+        compose
+            .onNodeWithText(
+                "Von MusicBrainz, sonst am Ladegerät gehört. Ein grobes Genre wie „Electronic“ wird ersetzt.",
+            )
+            .assertExists()
         compose.onNodeWithText("Am Ladekabel gehört, wenn sie fehlt").assertExists()
-        compose.onNodeWithText("Am Ladekabel gemessen, wenn sie fehlt").assertExists()
+        compose
+            .onNodeWithText(
+                "Am Ladegerät gemessen, wenn sie fehlt oder ein Bereich wie „120–130“ ist.",
+            )
+            .assertExists()
         compose.onNodeWithText("Die App, ihre Bibliotheken und die Modelle").assertExists()
     }
 

@@ -492,9 +492,9 @@ All three are the same thing (aligning one song on the phone), measured or proje
 
 ### `settings_sub_bpm`
 - EN now: Measured while charging, when it is empty
-- EN new: Measured while charging, when it is empty or a range such as “120-130”.
+- EN new: Measured while charging, when it is empty or a range such as “120–130”.
 - DE now: Am Ladekabel gemessen, wenn sie fehlt
-- DE new: Am Ladegerät gemessen, wenn sie fehlt oder ein Bereich wie „120-130“ ist.
+- DE new: Am Ladegerät gemessen, wenn sie fehlt oder ein Bereich wie „120–130“ ist.
 - The one final text, owned by `SPEC-says-what-it-does.md`, Part C; the bar step of `SPEC-setup-bar.md` reuses this key.
 
 ### `settings_sub_mood`

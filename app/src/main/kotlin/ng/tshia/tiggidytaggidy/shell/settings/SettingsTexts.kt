@@ -17,10 +17,10 @@ import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 internal val BarItem.subLine: Int
     get() =
         when (this) {
-            BarItem.TITLE,
-            BarItem.ARTIST,
             BarItem.ALBUM,
             BarItem.TRACK_NUMBER -> R.string.settings_sub_fills
+            BarItem.TITLE -> R.string.settings_sub_title
+            BarItem.ARTIST -> R.string.settings_sub_artist
             BarItem.YEAR -> R.string.settings_sub_year
             BarItem.COVER -> R.string.settings_sub_cover
             BarItem.SUBGENRE -> R.string.settings_sub_subgenre
@@ -31,8 +31,10 @@ internal val BarItem.subLine: Int
         }
 
 /**
- * Whether the item's sub-line says the app fills it (drawn in the primary colour): the basic tags
- * and the cover since release 3, the BPM since release 4.
+ * Whether the item is drawn bold in the primary colour: the app fills it from the tags' own lookups
+ * or measures it when it is empty (the basic tags and the cover since release 3, the BPM since
+ * release 4). The others are looked up or heard with a model, or only checked. The settings' legend
+ * (`settings_bar_legend`) says so in words and describes this set and nothing more.
  */
 internal val BarItem.isFilled: Boolean
     get() =

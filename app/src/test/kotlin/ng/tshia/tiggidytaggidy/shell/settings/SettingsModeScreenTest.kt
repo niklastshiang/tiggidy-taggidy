@@ -128,7 +128,7 @@ class SettingsModeScreenTest {
             .assertExists()
         compose
             .onNodeWithText(
-                "Fills gaps and repairs mistakes without a question; only suggests what would change something that is there",
+                "Fills gaps and improves titles, artists, genres and covers without a question; other changes are only suggested",
             )
             .assertExists()
     }

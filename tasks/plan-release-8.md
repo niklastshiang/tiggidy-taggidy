@@ -187,7 +187,7 @@ nothing. Sizes are those of the specs.
 
 ### Phase 2: honest texts and the two cover switches
 
-- [ ] app-shell-120 (S): the honest texts of Part C, the legend line, the notes name the control by its string; `SPEC-says-what-it-does.md` 13 to 16
+- [x] app-shell-120 (S): the honest texts of Part C, the legend line, the notes name the control by its string; `SPEC-says-what-it-does.md` 13 to 16 — done: The settings and the mode texts now say what "Just do it" changes in something that is already there (cut upload words, a broad genre, a BPM range), a legend says what bold means, and the notes name the undo button by its own name.
 - [ ] app-shell-121 (S): the store of the two cover switches, the migration (item g), `SettingsSnapshot`; `SPEC-says-what-it-does.md` 17, 18, 23 to 25
 - [ ] pipeline-33 (S): the gate in `TagsAndCover` by `CoverSwitches.wants`; `SPEC-says-what-it-does.md` 19, 24
 - [ ] app-shell-122 (S): `barView`, the `BarViews` cache key, `standingOf`'s waiting set, list counts; **built before app-shell-100 and 101**; `SPEC-says-what-it-does.md` 20, 22

@@ -323,4 +323,21 @@ class SettingsStateTest {
         assertEquals(ng.tshia.tiggidytaggidy.library.WriteMode.MANUAL, state.writeMode)
         assertEquals(listOf(SetupStep.READ_MEDIA_AUDIO), state.requirements.map { it.step })
     }
+
+    @Test
+    fun legendMatchesIsFilled() {
+        // The legend says: bold is what the app fills when it is empty (SPEC-says-what-it-does 14).
+        assertEquals(
+            setOf(
+                BarItem.TITLE,
+                BarItem.ARTIST,
+                BarItem.ALBUM,
+                BarItem.YEAR,
+                BarItem.TRACK_NUMBER,
+                BarItem.COVER,
+                BarItem.BPM,
+            ),
+            BarItem.entries.filter { it.isFilled }.toSet(),
+        )
+    }
 }

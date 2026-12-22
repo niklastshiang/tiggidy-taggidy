@@ -246,6 +246,8 @@ private fun ModeNote(mode: WriteMode) {
                     WriteMode.AUTOMATIC -> R.string.setup_mode_note_auto
                     WriteMode.MANUAL -> R.string.setup_mode_note_manual
                 },
+                // The control's own name, so the note says what the button is called.
+                stringResource(R.string.song_undo_action),
             ),
             color = MaterialTheme.colorScheme.onTertiaryContainer,
             fontSize = 14.sp,

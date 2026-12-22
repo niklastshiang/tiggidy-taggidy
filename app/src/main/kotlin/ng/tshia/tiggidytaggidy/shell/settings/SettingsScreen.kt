@@ -120,6 +120,7 @@ fun SettingsScreen(
         ScreenTop(stringResource(R.string.title_settings), onBack)
         Section(R.string.settings_bar_title, Modifier.padding(top = 12.dp, bottom = 2.dp))
         SectionHint(R.string.settings_bar_hint)
+        SectionHint(R.string.settings_bar_legend)
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             state.bar.forEachIndexed { index, switch ->
                 SwitchRow(
