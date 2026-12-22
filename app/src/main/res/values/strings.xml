@@ -570,7 +570,7 @@
     <string name="settings_hue_pink">Pink</string>
     <string name="settings_work_title">Work</string>
     <string name="settings_work_existing">Also work on existing songs</string>
-    <string name="settings_work_existing_sub">New songs always come first.</string>
+    <string name="settings_work_existing_sub">New songs always come first. A large collection takes many nights of charging.</string>
     <string name="settings_work_check">Check lyrics from LRCLIB on the phone</string>
     <string name="settings_work_check_sub">About 10 minutes per song, only while charging or with “Synchronise now”</string>
     <string name="settings_interval_title">Check for new songs every</string>
@@ -934,6 +934,28 @@
     <string name="setup_mode_manual_text">The app prepares everything and writes only when you agree.</string>
     <string name="setup_mode_note_auto">The app changes your music files by itself. It fills in tags, covers and lyrics, and it also improves what is there. Every change can be undone with “%1$s” at the song. You can switch this later in the settings.</string>
     <string name="setup_mode_note_manual">The app changes your music files only when you accept something: tags, covers and lyrics. Every change can be undone with “%1$s” at the song. You can switch this later in the settings.</string>
+    <string name="setup_existing_note_unknown">The songs already on the phone are worked on too. This takes many nights.</string>
+    <plurals name="setup_existing_note_many">
+        <item quantity="one">The one song already on the phone is worked on too. This takes many nights.</item>
+        <item quantity="other">The %1$d songs already on the phone are worked on too. This takes many nights.</item>
+    </plurals>
+    <plurals name="setup_existing_note_few">
+        <item quantity="one">The one song already on the phone is worked on too.</item>
+        <item quantity="other">The %1$d songs already on the phone are worked on too.</item>
+    </plurals>
+    <string name="setup_existing_note_off">Only new songs are worked on. You can change this later in the settings.</string>
+    <string name="setup_bar_title">What should the app look after?</string>
+    <string name="setup_bar_text">Choose what a song needs to meet the bar. What you switch off is neither checked nor worked on.</string>
+    <string name="setup_bar_state_off">Not chosen yet</string>
+    <string name="setup_bar_state_on">Chosen</string>
+    <string name="setup_bar_line_album">Looks up a missing album.</string>
+    <string name="setup_bar_line_year">Looks up a missing year.</string>
+    <string name="setup_bar_line_track">Looks up a missing track number.</string>
+    <string name="setup_bar_line_mood">Hears a song’s moods. Needs a model download.</string>
+    <string name="setup_bar_line_lyrics">Finds lyrics with timing, or times them on the phone. Needs a model download.</string>
+    <string name="setup_bar_line_quality">Marks songs of low quality.</string>
+    <string name="setup_bar_note">You can change this later in the settings, under “Your bar”.</string>
+    <string name="setup_bar_nothing">With everything switched off the app does nothing.</string>
     <string name="settings_mode_text">Shall the app just do it, or ask first? It changes your music files only as you choose here.</string>
     <string name="settings_mode_auto_sub">Fills gaps and improves titles, artists, genres and covers without a question; other changes are only suggested</string>
     <string name="settings_mode_manual_sub">Prepares everything and writes nothing until you agree</string>

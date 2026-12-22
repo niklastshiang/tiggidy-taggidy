@@ -494,7 +494,11 @@ class SettingsScreenTest {
     @Test
     fun alsoWorkOnExistingSongsIsASwitch() {
         show(state())
-        compose.onNodeWithText("New songs always come first.").assertExists()
+        compose
+            .onNodeWithText(
+                "New songs always come first. A large collection takes many nights of charging.",
+            )
+            .assertExists()
         compose.onNodeWithText("Also work on existing songs").assertIsOn()
         compose.onNodeWithText("Also work on existing songs").performClick()
         assertEquals(listOf(false), existing)

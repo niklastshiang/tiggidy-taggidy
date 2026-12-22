@@ -325,6 +325,26 @@ class SettingsStateTest {
     }
 
     @Test
+    fun theRequirementsLeaveTheBarStepOut() {
+        val input =
+            SettingsInput(
+                SettingsSnapshot(),
+                CheckInterval.HOUR_1,
+                emptyMap(),
+                false,
+                Manifest.PINNED,
+                listOf(
+                    StepStatus(SetupStep.READ_MEDIA_AUDIO, true, Fix.AppSettings),
+                    StepStatus(SetupStep.BAR, false, Fix.ChooseBar),
+                ),
+            )
+        assertEquals(
+            listOf(SetupStep.READ_MEDIA_AUDIO),
+            buildSettingsState(input).requirements.map { it.step },
+        )
+    }
+
+    @Test
     fun coverQualityDisabledWhenImproveOff() {
         // SPEC-says-what-it-does 21: the minimum size is asked only while covers are improved.
         assertEquals(true, buildSettingsState(input()).coverQualityEnabled)

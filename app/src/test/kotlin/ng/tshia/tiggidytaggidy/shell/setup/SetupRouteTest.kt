@@ -73,7 +73,9 @@ class SetupRouteTest {
     private val asked = mutableListOf<String>()
     private var done = 0
     private var storedMode: WriteMode? = null
+    private var barChosen = false
     private val stores = mutableListOf<WriteMode>()
+    private val bars = mutableListOf<BarChoice>()
 
     /** Answers every runtime dialog with "refused". */
     private val registry =
@@ -101,6 +103,7 @@ class SetupRouteTest {
                     modelBytesOnDisk = onDisk,
                     modelFailure = failure,
                     modeChosen = storedMode != null,
+                    barChosen = barChosen,
                 )
             },
             store = SetupStore(prefs),
@@ -110,6 +113,11 @@ class SetupRouteTest {
             storeMode = {
                 stores += it
                 storedMode = it
+                true
+            },
+            storeBar = {
+                bars += it
+                barChosen = true
                 true
             },
             giveConsent = { group ->
@@ -168,7 +176,7 @@ class SetupRouteTest {
     @Test
     fun theMediaManagementStepOpensItsSystemPage() {
         show()
-        pass(3)
+        pass(4)
         compose.onNodeWithText("Open the setting").performClick()
         assertEquals(
             Settings.ACTION_REQUEST_MANAGE_MEDIA,
@@ -179,7 +187,7 @@ class SetupRouteTest {
     @Test
     fun theModelsStepRecordsTheConsent() {
         show()
-        pass(7)
+        pass(8)
         compose.onNodeWithText("Get the lyrics models").assertExists()
         compose.onNodeWithText("Download").performClick()
         assertEquals(1, consents)
@@ -188,9 +196,9 @@ class SetupRouteTest {
     @Test
     fun theGenreMoodStepIsTheLastAndRecordsItsOwnConsent() {
         show()
-        pass(8)
+        pass(9)
         compose.onNodeWithText("Get the genre and mood models").assertExists()
-        compose.onNodeWithText("Step 9 of 9").assertExists()
+        compose.onNodeWithText("Step 10 of 10").assertExists()
         compose.onNodeWithText("Download").performClick()
         assertEquals(listOf(ModelGroup.GENRE_MOOD), groups)
         assertFalse(consented)
@@ -199,7 +207,7 @@ class SetupRouteTest {
     @Test
     fun theModelDownloadIsFollowedEverySecondFromTheConsentToTheEnd() {
         show()
-        pass(7)
+        pass(8)
         compose.onNodeWithText("Download").performClick()
         compose.mainClock.autoAdvance = false
         compose.mainClock.advanceTimeBy(100)
@@ -247,6 +255,7 @@ class SetupRouteTest {
                         modelsReady = modelsReady,
                         modelsConsented = true,
                         modelBytes = 441_000_000L,
+                        barChosen = true,
                     )
                 },
                 store = SetupStore(prefs).also { it.finished = false },
@@ -259,7 +268,7 @@ class SetupRouteTest {
                 SetupRoute(counting, CoroutineScope(Dispatchers.Unconfined), {}, onTop = true)
             }
         }
-        repeat(6) { compose.onNodeWithText("Continue").performClick() }
+        repeat(7) { compose.onNodeWithText("Continue").performClick() }
         compose.onNodeWithText("Get the lyrics models").assertExists()
         compose.mainClock.autoAdvance = false
         compose.mainClock.advanceTimeBy(3_000)
@@ -323,18 +332,32 @@ class SetupRouteTest {
         assertEquals(emptyList<WriteMode>(), stores)
         compose.onNodeWithText("Continue").performClick()
         assertEquals(listOf(WriteMode.MANUAL), stores)
+        compose.onNodeWithText("What should the app look after?").assertExists()
+    }
+
+    @Test
+    fun theBarStepStoresTheChoiceOnlyWhenContinueIsPressedAndOffersNoSkip() {
+        show()
+        pass(3)
+        compose.onNodeWithText("What should the app look after?").assertExists()
+        compose.onAllNodesWithText("Skip").assertCountEquals(0)
+        assertEquals(emptyList<BarChoice>(), bars)
+        compose.onNodeWithText("Continue").performClick()
+        assertEquals(listOf(BarChoice.ALL), bars)
         compose.onNodeWithText("Allow writing, part 2").assertExists()
     }
 
-    /** Moves on [steps] steps: Skip, and Continue on the mode step, which cannot be skipped. */
+    /**
+     * Moves on [steps] steps: Skip, and Continue on the mode step and the bar step, which cannot be
+     * skipped.
+     */
     private fun pass(steps: Int) {
         repeat(steps) {
-            val atMode =
-                compose
-                    .onAllNodesWithText("Shall I just do it, or ask first?")
-                    .fetchSemanticsNodes()
-                    .isNotEmpty()
-            compose.onNodeWithText(if (atMode) "Continue" else "Skip").performClick()
+            val atQuestion =
+                listOf("Shall I just do it, or ask first?", "What should the app look after?").any {
+                    compose.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty()
+                }
+            compose.onNodeWithText(if (atQuestion) "Continue" else "Skip").performClick()
         }
     }
 }

@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.setup
 
 import android.content.Context
+import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.PermissionState
 import ng.tshia.tiggidytaggidy.library.readPermissionState
 import ng.tshia.tiggidytaggidy.models.FileState
@@ -25,6 +26,8 @@ fun readSetupFacts(
     genreMood: ModelStore = genreMoodStore(context),
     genreMoodManifest: Manifest = Manifest.GENRE_MOOD,
     modeChosen: () -> Boolean = { settingsStore(context).writeModeChosen },
+    bar: () -> Set<BarItem> = { settingsStore(context).barItems.toSet() },
+    barChosen: () -> Boolean = { setupStore(context).barChosen },
 ): SetupFacts {
     val files = models.state()
     val genreMoodFiles = genreMood.state()
@@ -43,6 +46,8 @@ fun readSetupFacts(
         genreMoodFailure =
             genreMoodFiles.values.filterIsInstance<FileState.Failed>().firstOrNull()?.reason,
         modeChosen = modeChosen(),
+        bar = bar(),
+        barChosen = barChosen(),
     )
 }
 

@@ -20,7 +20,8 @@ class FixLauncher(
     fun launch(fix: Fix) {
         when (fix) {
             is Fix.RequestPermission -> requestPermission(fix.permission)
-            Fix.ChooseMode -> Unit
+            Fix.ChooseMode,
+            Fix.ChooseBar -> Unit
             Fix.ManageMediaSettings -> startPage(manageMediaIntent(packageName))
             Fix.AppSettings -> startPage(appSettingsIntent(packageName))
             is Fix.DownloadModels -> consent(fix.group)

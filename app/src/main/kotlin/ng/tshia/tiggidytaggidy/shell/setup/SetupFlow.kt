@@ -1,12 +1,14 @@
 package ng.tshia.tiggidytaggidy.shell.setup
 
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.models.ModelGroup
 import ng.tshia.tiggidytaggidy.shell.index.IndexScan
@@ -66,6 +68,11 @@ class SetupFlow(
     private val skipGenreMood: () -> Unit = {},
     private val storedMode: () -> WriteMode? = { null },
     private val storeMode: (WriteMode) -> Boolean = { true },
+    private val storedExisting: () -> Boolean = { true },
+    private val storeExisting: (Boolean) -> Unit = {},
+    private val countSongs: () -> Int? = { null },
+    private val storedBar: () -> BarChoice = { BarChoice.ALL },
+    private val storeBar: (BarChoice) -> Boolean = { true },
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val giveConsent: (ModelGroup) -> Unit,
 ) {
@@ -83,6 +90,42 @@ class SetupFlow(
      * (the flow outlives a turn of the screen); it is stored when the owner presses Continue.
      */
     val chosenMode: StateFlow<WriteMode> = mode.asStateFlow()
+
+    private val existing = MutableStateFlow(storedExisting())
+
+    /**
+     * The mode step's switch "Also work on existing songs": the stored value (on by default). A tap
+     * changes only this; Continue stores it (SPEC-says-what-it-does 4).
+     */
+    val existingOn: StateFlow<Boolean> = existing.asStateFlow()
+
+    private val songs = MutableStateFlow<Int?>(null)
+
+    /**
+     * How many songs the media store holds in scope, as the last [readSongCount] found it; null
+     * while that is not known. Never stored and never taken from the index (rule 3).
+     */
+    val songCount: StateFlow<Int?> = songs.asStateFlow()
+
+    /** The switch of the mode step was tapped; nothing is stored. */
+    fun selectExisting(on: Boolean) {
+        existing.value = on
+    }
+
+    /**
+     * Reads the number of songs again, off the calling thread: when the step opens and when the app
+     * returns to the setup. A throw is "do not know", like a missing answer.
+     */
+    suspend fun readSongCount() {
+        songs.value =
+            try {
+                withContext(io) { countSongs() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+    }
 
     private val notSaved = MutableStateFlow(false)
     private val confirming = AtomicBoolean(false)
@@ -110,13 +153,78 @@ class SetupFlow(
         if (!confirming.compareAndSet(false, true)) return null
         try {
             val chosen = mode.value
+            val existingChosen = existing.value
             // The preferences are written off the main thread; the screen stays as it is until the
             // choice is stored, and stays if it could not be (nothing is written without a choice).
-            if (!withContext(io) { storeMode(chosen) }) {
+            // The switch first, then the mode: a mode that cannot be stored keeps the step, and the
+            // switch is the owner's choice already and starts nothing (no run before the setup
+            // ends).
+            if (
+                !withContext(io) {
+                    storeExisting(existingChosen)
+                    storeMode(chosen)
+                }
+            ) {
                 notSaved.value = true
                 return null
             }
             notSaved.value = false
+            return moveOn(here)
+        } finally {
+            confirming.set(false)
+        }
+    }
+
+    private val bar = MutableStateFlow(storedBar())
+
+    /**
+     * The bar step's twelve switches as the step shows them: what the settings hold, all on on a
+     * fresh install. A tap changes only this; it is stored when the owner presses Continue.
+     */
+    val chosenBar: StateFlow<BarChoice> = bar.asStateFlow()
+
+    private val barUnsaved = MutableStateFlow(false)
+
+    /** Whether the last "Continue" on the bar step could not store the choice. */
+    val barNotSaved: StateFlow<Boolean> = barUnsaved.asStateFlow()
+
+    /** A switch of the bar step was tapped ([BarItem.COVER] is "Fill in missing covers"). */
+    fun selectBar(item: BarItem, on: Boolean) {
+        bar.value = bar.value.with(item, on)
+        barUnsaved.value = false
+    }
+
+    /** The switch "Improve existing covers" of the bar step was tapped. */
+    fun selectCoverImprove(on: Boolean) {
+        bar.value = bar.value.copy(improve = on)
+        barUnsaved.value = false
+    }
+
+    /**
+     * Continue on the bar step: stores the twelve switches in one write and the answer
+     * (`bar_chosen`), then moves on. Does nothing on another step. Allowed with every switch off.
+     * The step stays and [barNotSaved] says so when the preferences do not take the choice. Writes
+     * no run, no download and no consent; the model steps' consent is its own.
+     */
+    suspend fun confirmBar(): ScanResult? {
+        if (state.value !is SetupState.AtStep) return null
+        val here = atStep()
+        if (here.current.step != SetupStep.BAR) return null
+        if (!confirming.compareAndSet(false, true)) return null
+        try {
+            val chosen = bar.value
+            val stored =
+                withContext(io) {
+                    val written = storeBar(chosen)
+                    // The answer is kept only after the bar is: all on is an answer too.
+                    if (written) store.barChosen = true
+                    written
+                }
+            if (!stored) {
+                barUnsaved.value = true
+                return null
+            }
+            barUnsaved.value = false
             return moveOn(here)
         } finally {
             confirming.set(false)
@@ -142,8 +250,8 @@ class SetupFlow(
     suspend fun advance(): ScanResult? {
         if (state.value !is SetupState.AtStep) return null
         val here = atStep()
-        // The mode step is a question that has to be answered: it cannot be skipped.
-        if (here.current.step == SetupStep.WRITE_MODE && !here.current.met) return null
+        // The mode step and the bar step are questions that have to be answered: no skip.
+        if (here.current.step in QUESTIONS && !here.current.met) return null
         return moveOn(here)
     }
 
@@ -180,6 +288,10 @@ class SetupFlow(
     fun consent(group: ModelGroup) {
         giveConsent(group)
         reread()
+    }
+
+    private companion object {
+        val QUESTIONS = setOf(SetupStep.WRITE_MODE, SetupStep.BAR)
     }
 
     private fun atStep(): SetupState.AtStep {
