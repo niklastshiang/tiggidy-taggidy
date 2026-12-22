@@ -273,7 +273,7 @@ class SongCheckTest {
                 view(DeepCheck.Checked(null, 0u, false)) to
                     "Beschädigung und Fake-Qualität: nichts gefunden; das Spektrum ließ sich nicht messen.",
                 view(DeepCheck.NotChecked) to
-                    "Beschädigung und Fake-Qualität: noch nicht geprüft (passiert am Ladekabel).",
+                    "Beschädigung und Fake-Qualität: noch nicht geprüft (passiert am Ladegerät).",
                 view(DeepCheck.NotChecked, cannot = true) to
                     "Beschädigung und Fake-Qualität: für dieses Format nicht prüfbar.",
             )

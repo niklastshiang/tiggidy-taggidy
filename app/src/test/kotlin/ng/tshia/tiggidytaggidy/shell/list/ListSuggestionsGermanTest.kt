@@ -112,7 +112,7 @@ class ListSuggestionsGermanTest {
     @Test
     fun theQuestionNamesTheTrueNumbers() {
         show(manual(writable = 0).copy(accept = AcceptAllPart(question = AcceptAllNumbers(9, 3))))
-        compose.onNodeWithText("Alle Vorschläge übernehmen?").assertExists()
+        compose.onNodeWithText("Füllungen und Korrekturen übernehmen?").assertExists()
         compose
             .onNodeWithText(
                 "Die App schreibt in 9 Songs, was angehakt ist: Sie füllt Lücken und bessert Fehler aus.",
@@ -124,9 +124,11 @@ class ListSuggestionsGermanTest {
             )
             .assertExists()
         compose
-            .onNodeWithText("Mit „Letzten Lauf zurücknehmen“ holst du alles auf einmal zurück.")
+            .onNodeWithText(
+                "Mit „Letzten Lauf rückgängig machen“ machst du alles auf einmal rückgängig.",
+            )
             .assertExists()
-        compose.onNodeWithText("Alle übernehmen").performClick()
+        compose.onNodeWithText("Füllungen und Korrekturen übernehmen").performClick()
         assertEquals(listOf("confirm"), taps)
     }
 
@@ -171,7 +173,7 @@ class ListSuggestionsGermanTest {
         compose
             .onNodeWithText("1 Song: Android hat die Änderung nicht erlaubt", substring = true)
             .assertExists()
-        compose.onNodeWithText("Letzten Lauf zurücknehmen").assertHasClickAction()
+        compose.onNodeWithText("Letzten Lauf rückgängig machen").assertHasClickAction()
     }
 
     @Test
@@ -204,7 +206,7 @@ class ListSuggestionsGermanTest {
             fontScale = 2f,
         )
         compose
-            .onNodeWithText("Letzten Lauf zurücknehmen")
+            .onNodeWithText("Letzten Lauf rückgängig machen")
             .assertHeightIsAtLeast(48.dp)
             .assertExists()
         compose.onNodeWithText("OK").assertHeightIsAtLeast(48.dp).assertExists()
@@ -219,7 +221,7 @@ class ListSuggestionsGermanTest {
         compose.setContent { TiggidyTheme(darkTheme = false) { text = SongEnd.BEHIND.sentence(1) } }
         compose.waitForIdle()
         assertEquals(
-            "1 Song: Das Telefon hatte die letzte Änderung der Datei noch nicht bemerkt, deshalb hat die App ihn nicht angefasst; seine Vorschläge warten.",
+            "1 Song: Das Handy hatte die letzte Änderung der Datei noch nicht bemerkt, deshalb hat die App ihn nicht angefasst; seine Vorschläge warten.",
             text,
         )
     }

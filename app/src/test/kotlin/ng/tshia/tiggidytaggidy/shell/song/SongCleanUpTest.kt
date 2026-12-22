@@ -109,7 +109,7 @@ class SongCleanUpTest {
         compose.onNodeWithText("1 line changes").assertIsDisplayed()
         inSheet("again12Embed").assertIsDisplayed()
         inSheet("again").assertIsDisplayed()
-        compose.onNodeWithText("You can take it back in the song view.").assertIsDisplayed()
+        compose.onNodeWithText("You can undo it in the song view.").assertIsDisplayed()
         compose.onNodeWithText("Cancel").performClick()
         compose.onNodeWithText("1 line goes").assertDoesNotExist()
         assertEquals(emptyList<SongToClean>(), written)

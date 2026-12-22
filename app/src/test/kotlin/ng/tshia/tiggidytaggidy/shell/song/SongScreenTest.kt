@@ -19,6 +19,9 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertTopPositionInRootIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -242,7 +245,7 @@ class SongScreenTest {
     @Test
     fun aWaitingSongShowsItsStateWithoutRetry() {
         show(songState(missingLyrics(), Memory.Waiting("text")))
-        compose.onNodeWithText("Waiting for alignment").assertExists()
+        compose.onNodeWithText("Waiting for timing").assertExists()
         compose.onAllNodesWithText("Start over").assertCountEquals(0)
         // The lyrics, the BPM and the mood, which the app all fills.
         compose.onAllNodesWithContentDescription("Missing").assertCountEquals(3)
@@ -252,7 +255,7 @@ class SongScreenTest {
     fun aSongWithNothingFoundSaysWhenItIsAskedAgainAndOffersRetry() {
         val memory = Memory.NoLyrics(1u, LocalDate.of(2026, 12, 2).toEpochDay())
         show(songState(missingLyrics(), memory))
-        compose.onNodeWithText("Nothing found · asked again on Dec 9").assertExists()
+        compose.onNodeWithText("Nothing found · looked up again on Dec 9").assertExists()
         startOverEntry().performClick()
         // It asks first, and says what is lost (SPEC-standings 25).
         assertEquals(0, retries)
@@ -334,7 +337,7 @@ class SongScreenTest {
         // SPEC-expressive-look, 6: the app waits without knowing how long.
         show(songState(missingLyrics()), beingAligned = true)
         compose
-            .onNodeWithContentDescription("Being aligned now")
+            .onNodeWithContentDescription("Being timed now")
             .assertWidthIsEqualTo(32.dp)
             .assertHeightIsEqualTo(32.dp)
     }
@@ -342,7 +345,7 @@ class SongScreenTest {
     @Test
     fun aSongNotBeingAlignedShowsNoLoadingIndicator() {
         show(songState(missingLyrics()))
-        compose.onNodeWithContentDescription("Being aligned now").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Being timed now").assertDoesNotExist()
     }
 
     @Test
@@ -443,7 +446,7 @@ class SongScreenTest {
         compose.onNodeWithText("Top").assertExists()
         compose
             .onNodeWithText(
-                "Beschädigung und Fake-Qualität: noch nicht geprüft (passiert am Ladekabel).",
+                "Beschädigung und Fake-Qualität: noch nicht geprüft (passiert am Ladegerät).",
             )
             .assertExists()
         compose.onNodeWithContentDescription("Details anzeigen").performClick()
@@ -456,7 +459,7 @@ class SongScreenTest {
     @Test
     fun aSongWithoutAStepOffersNoUndo() {
         show(songState(teardrop()))
-        compose.onAllNodesWithText("Take back change").assertCountEquals(0)
+        compose.onAllNodesWithText("Undo change").assertCountEquals(0)
         compose.onAllNodesWithText("Undo").assertCountEquals(0)
     }
 
@@ -486,29 +489,29 @@ class SongScreenTest {
         // 3 December 2026, noon UTC.
         show(songState(teardrop(), undoWrittenAt = 1_796_299_200_000))
         compose.onNodeWithText("The app changed this file on Dec 3, 2026.").assertExists()
-        compose.onNodeWithText("Take back change").assertHeightIsAtLeast(48.dp).performClick()
-        compose.onNodeWithText("Take back the change?").assertExists()
+        compose.onNodeWithText("Undo change").assertHeightIsAtLeast(48.dp).performClick()
+        compose.onNodeWithText("Undo the change?").assertExists()
         compose.onNodeWithText("The file becomes what it was before Dec 3, 2026.").assertExists()
         assertEquals(0, takeBacks)
         compose.onNodeWithText("Cancel").performClick()
-        compose.onAllNodesWithText("Take back the change?").assertCountEquals(0)
+        compose.onAllNodesWithText("Undo the change?").assertCountEquals(0)
         assertEquals(0, takeBacks)
-        compose.onNodeWithText("Take back change").performClick()
-        compose.onNodeWithText("Take back").performClick()
+        compose.onNodeWithText("Undo change").performClick()
+        compose.onNode(hasText("Undo") and hasAnyAncestor(isDialog())).performClick()
         assertEquals(1, takeBacks)
-        compose.onAllNodesWithText("Take back the change?").assertCountEquals(0)
+        compose.onAllNodesWithText("Undo the change?").assertCountEquals(0)
     }
 
     @Test
     fun everyResultOfTakingBackIsSaid() {
         val texts =
             mapOf(
-                TakeBackResult.TAKEN_BACK to "Taken back: the change of Dec 3, 2026.",
+                TakeBackResult.TAKEN_BACK to "Undone: the change of Dec 3, 2026.",
                 TakeBackResult.CHANGED_OUTSIDE to
-                    "The file was changed outside the app, it cannot be taken back.",
-                TakeBackResult.NO_ROOM to "Not enough storage to take the change back.",
-                TakeBackResult.FAILED to "Could not be taken back.",
-                TakeBackResult.NOTHING to "Could not be taken back.",
+                    "The file was changed outside the app, it cannot be undone.",
+                TakeBackResult.NO_ROOM to "Not enough storage to undo the change.",
+                TakeBackResult.FAILED to "Could not be undone.",
+                TakeBackResult.NOTHING to "Could not be undone.",
                 TakeBackResult.BUSY to
                     "The app is working on songs right now. Try again afterwards.",
             )
@@ -534,7 +537,7 @@ class SongScreenTest {
     @Test
     fun aSongTakenBackSaysThatTheAppLeavesItAloneAndOffersRetry() {
         show(songState(missingLyrics(), Memory.Failed, takenBack = true))
-        compose.onNodeWithText("Taken back. The app leaves this song alone.").assertExists()
+        compose.onNodeWithText("Undone. The app leaves this song alone.").assertExists()
         startOverEntry().assertExists()
     }
 
@@ -560,7 +563,7 @@ class SongScreenTest {
         startOverEntry().assertExists()
         assertFalse(isError("38 lines, 37 timed"))
         state = songState(missingLyrics(), Memory.Failed, takenBack = true)
-        assertFalse(isError("Taken back. The app leaves this song alone."))
+        assertFalse(isError("Undone. The app leaves this song alone."))
         state = songState(missingLyrics(), Memory.Failed)
         assertTrue(
             isError(RuntimeEnvironment.getApplication().getString(R.string.song_lyrics_failed)),
@@ -580,11 +583,13 @@ class SongScreenTest {
             undoResult = TakeBackResult.CHANGED_OUTSIDE,
         )
         compose.onNodeWithText("Die App hat diese Datei am 3. Dez. 2026 geändert.").assertExists()
-        compose.onNodeWithText("Änderung zurücknehmen").assertExists()
-        compose.onNodeWithText("Zurückgenommen. Die App lässt diesen Song in Ruhe.").assertExists()
+        compose.onNodeWithText("Änderung rückgängig machen").assertExists()
+        compose
+            .onNodeWithText("Rückgängig gemacht. Die App lässt diesen Song in Ruhe.")
+            .assertExists()
         compose
             .onNodeWithText(
-                "Die Datei wurde außerhalb der App geändert und lässt sich nicht zurücknehmen.",
+                "Die Datei wurde außerhalb der App geändert und lässt sich nicht rückgängig machen.",
             )
             .assertExists()
     }
@@ -597,7 +602,7 @@ class SongScreenTest {
             undoResult = TakeBackResult.TAKEN_BACK,
             undoneStepAt = 1_796_299_200_000,
         )
-        compose.onNodeWithText("Zurückgenommen: die Änderung vom 3. Dez. 2026.").assertExists()
+        compose.onNodeWithText("Rückgängig gemacht: die Änderung vom 3. Dez. 2026.").assertExists()
     }
 
     private fun sizesOf(text: String): List<TextUnit> =
@@ -644,7 +649,7 @@ class SongScreenTest {
         assertEquals(listOf(22.sp), sizesOf("Line 1"))
         assertEquals(listOf(22.sp), sizesOf("Line 2"))
         compose.onNodeWithText("Show all 38 lines").assertHeightIsAtLeast(56.dp)
-        compose.onNodeWithText("Take back change").assertHeightIsAtLeast(56.dp)
+        compose.onNodeWithText("Undo change").assertHeightIsAtLeast(56.dp)
     }
 
     @Test

@@ -1,19 +1,25 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
 import android.graphics.Bitmap
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import java.io.File
 import ng.tshia.tiggidytaggidy.cover.Candidate
 import ng.tshia.tiggidytaggidy.shell.theme.LightColorScheme
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
@@ -36,6 +42,10 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w412dp-h3200dp-xhdpi")
 class SongCoverDrawnTest {
+    private companion object {
+        const val WRAPPED_LINES = 3
+    }
+
     @get:Rule val compose = createComposeRule()
 
     private val red =
@@ -44,25 +54,44 @@ class SongCoverDrawnTest {
             .asImageBitmap()
 
     /** The song view with the file's cover alone, swiped to the end. */
-    private fun showEnd(topInset: Dp = 0.dp) {
+    private fun showEnd(topInset: Dp = 0.dp, fontScale: Float = 1f) {
         val state = songState(teardrop())
         val swipe = SwipeView(listOf(SwipePage(null, red, null)), null)
         compose.setContent {
-            TiggidyTheme(darkTheme = false) {
-                SongScreen(state, red, {}, swipe = swipe, topInset = topInset)
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                TiggidyTheme(darkTheme = false) {
+                    SongScreen(state, red, {}, swipe = swipe, topInset = topInset)
+                }
             }
         }
         compose.onNodeWithTag("cover").performTouchInput { swipeLeft() }
         compose.waitForIdle()
     }
 
-    private fun assertWhole(vararg texts: String) {
+    /**
+     * Each text is whole: nothing ellipsised or cut. [wraps] names the label of the COV tile
+     * ("Search for covers on COV (opens the browser)", docs/wording.md concept 26), which is longer
+     * than a line since the word-list pass and may wrap over at most [WRAPPED_LINES] lines in its
+     * tile; every other text stays on one line.
+     */
+    private fun assertWhole(vararg texts: String, wraps: String? = null) {
         showEnd()
         for (text in texts) {
             val node = compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
             val results = mutableListOf<TextLayoutResult>()
             val _ = node.config[SemanticsActions.GetTextLayoutResult].action!!(results)
-            val paragraph = results.single().multiParagraph
+            val layout = results.single()
+            val paragraph = layout.multiParagraph
+            if (text == wraps) {
+                assertTrue("$text lines", paragraph.lineCount in 1..WRAPPED_LINES)
+                assertTrue(
+                    "$text is cut",
+                    (0 until layout.lineCount).none { layout.isLineEllipsized(it) },
+                )
+                assertEquals(text.length, layout.layoutInput.text.length)
+                continue
+            }
             assertEquals("$text lines", 1, paragraph.lineCount)
             assertTrue(
                 "$text needs ${paragraph.maxIntrinsicWidth} px of ${paragraph.width}",
@@ -71,14 +100,43 @@ class SongCoverDrawnTest {
         }
     }
 
+    /**
+     * The end of the swipe at font scale 2.0, into `app/build/pictures/app-shell-148/` for the eye.
+     */
+    private fun picture(language: String) {
+        showEnd(topInset = 40.dp, fontScale = 2f)
+        val image = compose.onRoot().captureToImage().asAndroidBitmap()
+        val dir = File("build/pictures/app-shell-148").apply { mkdirs() }
+        File(dir, "$language-cover-swipe-end-scale2.png").outputStream().use {
+            image.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        assertTrue(image.width > 0 && image.height > 200)
+    }
+
     @Test
     fun englishTextsAreWhole() =
-        assertWhole("Picture from file", "Search on COV", "The cover in the file stays")
+        assertWhole(
+            "Picture from file",
+            "Search for covers on COV (opens the browser)",
+            "The cover in the file stays",
+            wraps = "Search for covers on COV (opens the browser)",
+        )
+
+    @Test fun theEnglishEndAtTwiceTheFontSizeIsDrawn() = picture("en")
+
+    @Test
+    @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
+    fun theGermanEndAtTwiceTheFontSizeIsDrawn() = picture("de")
 
     @Test
     @Config(qualifiers = "de-w412dp-h3200dp-xhdpi")
     fun germanTextsAreWhole() =
-        assertWhole("Bild aus Datei", "Auf COV suchen", "Das Cover in der Datei bleibt")
+        assertWhole(
+            "Bild aus Datei",
+            "Auf COV nach Covern suchen (öffnet den Browser)",
+            "Das Cover in der Datei bleibt",
+            wraps = "Auf COV nach Covern suchen (öffnet den Browser)",
+        )
 
     @Test
     fun atTheEndTheRightQuarterOfTheLastCoverStaysInView() {
@@ -99,7 +157,7 @@ class SongCoverDrawnTest {
         fun bounds(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot
         val cover = compose.onNodeWithTag("cover").fetchSemanticsNode().boundsInRoot
         val pick = bounds("Picture from file")
-        val cov = bounds("Search on COV")
+        val cov = bounds("Search for covers on COV (opens the browser)")
         val dp = cover.width / 412
         val drawn = compose.onNodeWithTag("cover").captureToImage().toPixelMap()
         assertEquals(pick.top - 40 * dp, cover.bottom - cov.bottom, 2f)

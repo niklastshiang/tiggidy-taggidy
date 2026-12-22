@@ -168,7 +168,7 @@ class CleanUpScreenTest {
         compose
             .onNodeWithText("2 songs were left out: this kind of file cannot take it.")
             .assertIsDisplayed()
-        compose.onNodeWithText("“Take back the last run”", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("“Undo the last run”", substring = true).assertIsDisplayed()
         compose.onNodeWithText("2 songs still have credits", substring = true).assertExists()
         compose.onNodeWithText("Clean up 2 songs").assertIsDisplayed()
     }
@@ -177,7 +177,7 @@ class CleanUpScreenTest {
     fun whenNoSongWasCleanedThereIsNothingToTakeBack() {
         show(emptyList(), CleanUpState.Done(0, mapOf(WriteResult.GONE to 1)))
         compose.onNodeWithText("0 songs cleaned up").assertIsDisplayed()
-        compose.onNodeWithText("“Take back the last run”", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("“Undo the last run”", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Nothing to clean up").assertDoesNotExist()
     }
 

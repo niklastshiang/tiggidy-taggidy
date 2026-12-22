@@ -234,24 +234,24 @@
     <string name="row_lyrics_failed">Songtext: fehlgeschlagen</string>
     <string name="row_lyrics_queued">Songtext: eingereiht</string>
     <string name="row_lyrics_taken_back">Songtext: zurückgenommen</string>
-    <string name="last_run_button">Letzten Lauf zurücknehmen</string>
-    <string name="last_run_title">Letzten Lauf zurücknehmen?</string>
+    <string name="last_run_button">Letzten Lauf rückgängig machen</string>
+    <string name="last_run_title">Letzten Lauf rückgängig machen?</string>
     <plurals name="last_run_text">
-        <item quantity="one">%1$d Song wird wieder so, wie er vor dem letzten Lauf war. Die App lässt ihn danach in Ruhe, bis du bei ihm „Nochmal versuchen“ tippst.</item>
-        <item quantity="other">%1$d Songs werden wieder so, wie sie vor dem letzten Lauf waren. Die App lässt sie danach in Ruhe, bis du bei ihnen „Nochmal versuchen“ tippst.</item>
+        <item quantity="one">%1$d Song wird wieder so, wie er vor dem letzten Lauf war. Die App lässt ihn danach in Ruhe, bis du bei ihm „Neu beginnen“ tippst.</item>
+        <item quantity="other">%1$d Songs werden wieder so, wie sie vor dem letzten Lauf waren. Die App lässt sie danach in Ruhe, bis du bei ihnen „Neu beginnen“ tippst.</item>
     </plurals>
-    <string name="last_run_confirm">Zurücknehmen</string>
+    <string name="last_run_confirm">Rückgängig</string>
     <string name="last_run_row_changed">Geändert: %1$s</string>
     <string name="last_run_row_no_details">Einzelheiten nicht festgehalten</string>
     <string name="last_run_row_gone">nicht mehr auf dem Handy</string>
     <string name="last_run_loading">Die Songs werden gelesen …</string>
     <plurals name="last_run_done">
-        <item quantity="one">%1$d Song zurückgenommen</item>
-        <item quantity="other">%1$d Songs zurückgenommen</item>
+        <item quantity="one">%1$d Song rückgängig gemacht</item>
+        <item quantity="other">%1$d Songs rückgängig gemacht</item>
     </plurals>
     <plurals name="last_run_done_not">
-        <item quantity="one">%1$s, %2$d ließ sich nicht zurücknehmen</item>
-        <item quantity="other">%1$s, %2$d ließen sich nicht zurücknehmen</item>
+        <item quantity="one">%1$s, %2$d ließ sich nicht rückgängig machen</item>
+        <item quantity="other">%1$s, %2$d ließen sich nicht rückgängig machen</item>
     </plurals>
     <plurals name="row_bar_description">
         <item quantity="one">%1$d von %2$d Punkt der Messlatte erfüllt</item>
@@ -327,8 +327,8 @@
         <item quantity="one">%1$d Zeile, %2$d mit Zeit</item>
         <item quantity="other">%1$d Zeilen, %2$d mit Zeit</item>
     </plurals>
-    <string name="song_lyrics_waiting">Wartet auf Synchronisierung</string>
-    <string name="song_lyrics_aligning">Wird gerade synchronisiert</string>
+    <string name="song_lyrics_waiting">Wartet auf Taktung</string>
+    <string name="song_lyrics_aligning">Wird gerade getaktet</string>
     <string name="song_lyrics_nothing">Nichts gefunden</string>
     <string name="song_lyrics_nothing_again">Nichts gefunden · neue Suche am %1$s</string>
     <string name="song_lyrics_failed">Fehlgeschlagen</string>
@@ -341,7 +341,7 @@
         <item quantity="other">Alle %1$d Zeilen anzeigen</item>
     </plurals>
     <string name="song_lyrics_show_fewer">Weniger Zeilen anzeigen</string>
-    <string name="song_lyrics_taken_back">Zurückgenommen. Die App lässt diesen Song in Ruhe.</string>
+    <string name="song_lyrics_taken_back">Rückgängig gemacht. Die App lässt diesen Song in Ruhe.</string>
     <string name="song_retry">Neu beginnen</string>
     <string name="song_retry_hint">Vergisst, was die App zu diesem Song gefunden und nicht gefunden hat.</string>
     <string name="song_retry_title">Mit diesem Song neu beginnen?</string>
@@ -368,7 +368,7 @@
     <string name="clean_up_after">Nachher</string>
     <string name="clean_up_line_goes">Fällt weg: %1$s</string>
     <string name="clean_up_line_changes">%1$s → %2$s</string>
-    <string name="clean_up_undo_hint">Du kannst es in der Songansicht zurücknehmen.</string>
+    <string name="clean_up_undo_hint">Du kannst es in der Songansicht rückgängig machen.</string>
     <string name="clean_up_confirm">Aufräumen</string>
     <string name="clean_up_song_done">Der Songtext ist aufgeräumt.</string>
     <string name="clean_up_song_not">Der Songtext konnte nicht aufgeräumt werden: %1$s.</string>
@@ -397,7 +397,7 @@
         <item quantity="one">%1$d Song wurde ausgelassen: %2$s.</item>
         <item quantity="other">%1$d Songs wurden ausgelassen: %2$s.</item>
     </plurals>
-    <string name="clean_up_take_back">„Letzten Lauf zurücknehmen“ in der Liste nimmt das ganze Aufräumen zurück.</string>
+    <string name="clean_up_take_back">„Letzten Lauf rückgängig machen“ in der Liste macht das ganze Aufräumen rückgängig.</string>
     <plurals name="clean_up_still">
         <item quantity="one">%1$d Song hat noch Credits oder Werbung im Songtext.</item>
         <item quantity="other">%1$d Songs haben noch Credits oder Werbung im Songtext.</item>
@@ -426,16 +426,16 @@
     <string name="song_undo_maybe_changed">Die Datei wurde seitdem vielleicht geändert, von dir oder von einer anderen App. Beim Rückgängigmachen prüft die App das zuerst.</string>
     <string name="song_undo_no_details">Was genau sich geändert hat, wurde bei dieser Änderung nicht festgehalten.</string>
     <string name="song_undo_nothing_visible">Die App hat die Datei neu geschrieben, aber kein Wert, den du sehen kannst, ist anders.</string>
-    <string name="song_undo_action">Änderung zurücknehmen</string>
-    <string name="song_undo_title">Änderung zurücknehmen?</string>
+    <string name="song_undo_action">Änderung rückgängig machen</string>
+    <string name="song_undo_title">Änderung rückgängig machen?</string>
     <string name="song_undo_text">Die Datei wird wieder so, wie sie vor dem %1$s war.</string>
-    <string name="song_undo_confirm">Zurücknehmen</string>
+    <string name="song_undo_confirm">Rückgängig</string>
     <string name="song_undo_cancel">Abbrechen</string>
-    <string name="song_undo_done">Zurückgenommen: die Änderung vom %1$s.</string>
-    <string name="song_undo_changed">Die Datei wurde außerhalb der App geändert und lässt sich nicht zurücknehmen.</string>
-    <string name="song_undo_no_room">Nicht genug Speicher, um die Änderung zurückzunehmen.</string>
-    <string name="song_undo_failed">Ließ sich nicht zurücknehmen.</string>
-    <string name="song_undo_busy">Die App arbeitet gerade an Songs. Versuch es danach noch einmal.</string>
+    <string name="song_undo_done">Rückgängig gemacht: die Änderung vom %1$s.</string>
+    <string name="song_undo_changed">Die Datei wurde außerhalb der App geändert und lässt sich nicht rückgängig machen.</string>
+    <string name="song_undo_no_room">Nicht genug Speicher, um die Änderung rückgängig zu machen.</string>
+    <string name="song_undo_failed">Ließ sich nicht rückgängig machen.</string>
+    <string name="song_undo_busy">Die App arbeitet gerade an Songs. Versuche es danach noch einmal.</string>
     <string name="song_quality_good">Top</string>
     <string name="song_quality_ok">OK</string>
     <string name="song_quality_low">Niedrig</string>
@@ -460,9 +460,9 @@
     <string name="song_fact_unknown">—</string>
     <string name="song_channels_mono">1 (Mono)</string>
     <string name="song_channels_stereo">2 (Stereo)</string>
-    <string name="song_swipe_tap">Tippe auf das Cover, um es zu nehmen</string>
-    <string name="song_swipe_choose">Dieses Cover nehmen</string>
-    <string name="song_swipe_used">Dieses Cover wird übernommen, wenn du die Ansicht verlässt</string>
+    <string name="song_swipe_tap">Tippe auf das Cover, um es zu verwenden</string>
+    <string name="song_swipe_choose">Dieses Cover verwenden</string>
+    <string name="song_swipe_used">Dieses Cover wird verwendet, wenn du die Ansicht verlässt</string>
     <string name="owners_change_done">%1$s: %2$s</string>
     <string name="owners_change_cover">Cover geändert</string>
     <string name="owners_change_explicit_on">als explizit markiert</string>
@@ -475,24 +475,24 @@
     <string name="song_tempo_half">Halbieren: %1$d</string>
     <string name="song_tempo_double">Verdoppeln: %1$d</string>
     <string name="song_tempo_measured">Gemessen: %1$d</string>
-    <string name="song_tempo_use">%1$d übernehmen</string>
+    <string name="song_tempo_use">%1$d verwenden</string>
     <string name="song_tempo_none">Kein Tempo gefunden</string>
     <string name="song_tempo_unsupported">Dieses Format lässt sich nicht messen</string>
     <string name="song_genre_from_musicbrainz">Von MusicBrainz</string>
-    <string name="song_genre_heard">Auf diesem Telefon gehört</string>
+    <string name="song_genre_heard">Auf diesem Handy gehört</string>
     <string name="song_genre_none">Kein Genre</string>
-    <string name="song_genre_cannot_be_heard">Opus-Dateien kann das Telefon nicht anhören, und MusicBrainz kennt kein Genre.</string>
+    <string name="song_genre_cannot_be_heard">Opus-Dateien kann das Handy nicht anhören, und MusicBrainz kennt kein Genre.</string>
     <string name="song_genre_nothing_heard">Zu kurz oder beschädigt, um gehört zu werden, und MusicBrainz kennt kein Genre.</string>
     <string name="song_mood_none">Keine Stimmung</string>
     <string name="song_mood_not_yet">Noch keine</string>
-    <string name="song_mood_cannot_be_heard">Opus-Dateien kann das Telefon nicht anhören.</string>
+    <string name="song_mood_cannot_be_heard">Opus-Dateien kann das Handy nicht anhören.</string>
     <string name="song_mood_nothing_heard">Zu kurz oder beschädigt, um gehört zu werden.</string>
     <string name="song_mood_needs_models">Braucht die Modelle für Genre und Stimmung</string>
     <string name="explicit_change_not">%1$s: Die Markierung „Explizit“ konnte nicht geschrieben werden: %2$s</string>
     <string name="song_explicit">Explizit</string>
-    <string name="song_used_on_leaving">Wird übernommen, wenn du die Ansicht verlässt</string>
+    <string name="song_used_on_leaving">Wird verwendet, wenn du die Ansicht verlässt</string>
     <string name="cover_change_not">%1$s: Das Cover konnte nicht geschrieben werden: %2$s</string>
-    <string name="cover_change_why_picture">das Bild ließ sich nicht laden oder lesen</string>
+    <string name="cover_change_why_picture">das Bild ließ sich nicht abrufen oder lesen</string>
     <string name="cover_change_why_changed">die Datei hat sich inzwischen geändert</string>
     <string name="cover_change_why_gone">die Datei ist weg</string>
     <string name="cover_change_why_refused">der Schreibzugriff wurde nicht erlaubt</string>
@@ -510,8 +510,8 @@
     <string name="song_swipe_end">Anderes Bild</string>
     <string name="song_swipe_stays">Das Cover in der Datei bleibt</string>
     <string name="song_swipe_pick">Bild aus Datei</string>
-    <string name="song_swipe_cov">Auf COV suchen</string>
-    <string name="song_swipe_cov_back">Auf COV ein Bild gespeichert? Nimm es mit „Bild aus Datei“.</string>
+    <string name="song_swipe_cov">Auf COV nach Covern suchen (öffnet den Browser)</string>
+    <string name="song_swipe_cov_back">Auf COV ein Bild gespeichert? Verwende es mit „Bild aus Datei“.</string>
     <string name="song_swipe_loading">Suche nach Covern</string>
     <string name="song_swipe_unreachable">Das Archiv ist nicht erreichbar, Cover daraus fehlen</string>
     <string name="song_swipe_not_recognised">Nicht erkannt, darum keine Cover aus dem Archiv</string>
@@ -542,7 +542,7 @@
     <string name="song_check_unreadable">Die Datei lässt sich nicht lesen.</string>
     <string name="song_check_none">Beschädigung und Fake-Qualität: nichts gefunden.</string>
     <string name="song_check_none_unmeasured">Beschädigung und Fake-Qualität: nichts gefunden; das Spektrum ließ sich nicht messen.</string>
-    <string name="song_check_not_yet">Beschädigung und Fake-Qualität: noch nicht geprüft (passiert am Ladekabel).</string>
+    <string name="song_check_not_yet">Beschädigung und Fake-Qualität: noch nicht geprüft (passiert am Ladegerät).</string>
     <string name="song_check_cannot">Beschädigung und Fake-Qualität: für dieses Format nicht prüfbar.</string>
 
     <!-- Settings -->
@@ -781,13 +781,13 @@
     <string name="song_sugg_decline_all">Alle ablehnen</string>
     <string name="song_sugg_working">Einen Moment …</string>
     <string name="song_sugg_allow">Erlauben</string>
-    <string name="song_sugg_foot">Was du abwählst, schlägt die App nicht noch einmal vor; ein Unterschied, den du nicht anhakst, bleibt stehen. „Änderung zurücknehmen“ weiter unten holt die Änderung in einem Schritt zurück.</string>
+    <string name="song_sugg_foot">Was du abwählst, schlägt die App nicht noch einmal vor; ein Unterschied, den du nicht anhakst, bleibt stehen. „Änderung rückgängig machen“ weiter unten macht die Änderung in einem Schritt rückgängig.</string>
     <string name="song_sugg_foot_own">Was du auf dieser Seite geändert hast, wird mitgeschrieben.</string>
     <string name="song_sugg_done">Erledigt: Was du angehakt hast, steht jetzt in der Datei.</string>
     <string name="song_sugg_done_own">Was du auf dieser Seite geändert hast, ist dabei.</string>
     <string name="song_sugg_done_declined">Was du abgewählt hast, schlägt die App nicht noch einmal vor.</string>
     <string name="song_sugg_done_waiting">Weitere Vorschläge warten noch auf deine Antwort.</string>
-    <string name="song_sugg_undo_offered">„Änderung zurücknehmen“ weiter unten macht es in einem Schritt rückgängig.</string>
+    <string name="song_sugg_undo_offered">„Änderung rückgängig machen“ weiter unten macht es in einem Schritt rückgängig.</string>
     <string name="song_sugg_lrc_only">Nur der Songtext ist gespeichert, als .lrc-Datei neben dem Song: In diese Art Datei kann die App sonst nichts schreiben, der Rest bleibt als Vorschlag stehen.</string>
     <string name="song_sugg_lrc_only_own">Was du auf dieser Seite geändert hast, ließ sich auch nicht schreiben.</string>
     <string name="song_sugg_card_changed">Die Vorschläge haben sich geändert, während du geschaut hast. Die App hat sie neu gelesen und deine Haken behalten, wo die Zeile gleich ist. Geschrieben wurde nichts.</string>
@@ -856,7 +856,7 @@
     <string name="list_sugg_text">Die App hat alles vorbereitet und noch nichts in deine Dateien geschrieben.</string>
     <string name="list_sugg_look">Durchsehen</string>
     <string name="list_sugg_accept_all">Alle übernehmen</string>
-    <string name="list_accept_title">Alle Vorschläge übernehmen?</string>
+    <string name="list_accept_title">Füllungen und Korrekturen übernehmen?</string>
     <plurals name="list_accept_songs">
         <item quantity="one">%1$d Song</item>
         <item quantity="other">%1$d Songs</item>
@@ -866,8 +866,8 @@
         <item quantity="one">Bei %1$d weiteren Song würde sie etwas ändern, das schon da ist; den schaust du dir selbst an.</item>
         <item quantity="other">Bei %1$d weiteren Songs würde sie etwas ändern, das schon da ist; die schaust du dir selbst an.</item>
     </plurals>
-    <string name="list_accept_undo">Mit „%1$s“ holst du alles auf einmal zurück.</string>
-    <string name="list_accept_confirm">Alle übernehmen</string>
+    <string name="list_accept_undo">Mit „%1$s“ machst du alles auf einmal rückgängig.</string>
+    <string name="list_accept_confirm">Füllungen und Korrekturen übernehmen</string>
     <string name="list_accept_label">Vorschläge übernehmen</string>
     <string name="list_accept_progress_title">Vorschläge übernehmen · Song %1$d von %2$d</string>
     <string name="list_accept_idle">Gleich geht es los…</string>
@@ -884,9 +884,9 @@
     <string name="list_accept_why_done">Jeder Song des Laufs wurde erledigt.</string>
     <string name="list_accept_why_cancelled">Du hast ihn angehalten. Was geschrieben wurde, bleibt; die übrigen Songs warten weiter.</string>
     <string name="list_accept_why_no_write_access">Die App darf deine Musikdateien nicht (mehr) ändern und hat deshalb aufgehört. Was geschrieben wurde, bleibt; die übrigen Songs warten weiter.</string>
-    <string name="list_accept_why_no_room">Auf dem Telefon ist kein Platz mehr für die Sicherheitskopien, deshalb hat die App aufgehört. Was geschrieben wurde, bleibt; die übrigen Songs warten weiter.</string>
-    <string name="list_accept_why_battery_low">Das Telefon lädt nicht und der Akku ist schwach, deshalb hat die App aufgehört. Was geschrieben wurde, bleibt; die übrigen Songs warten weiter.</string>
-    <string name="list_accept_why_unreadable">Die App konnte ihren eigenen Plan für diesen Lauf nicht lesen und hat deshalb aufgehört. Was geschrieben wurde, bleibt und lässt sich zurücknehmen; die übrigen Songs warten weiter.</string>
+    <string name="list_accept_why_no_room">Auf dem Handy ist kein Platz mehr für die Sicherheitskopien, deshalb hat die App aufgehört. Was geschrieben wurde, bleibt; die übrigen Songs warten weiter.</string>
+    <string name="list_accept_why_battery_low">Das Handy lädt nicht und der Akku ist schwach, deshalb hat die App aufgehört. Was geschrieben wurde, bleibt; die übrigen Songs warten weiter.</string>
+    <string name="list_accept_why_unreadable">Die App konnte ihren eigenen Plan für diesen Lauf nicht lesen und hat deshalb aufgehört. Was geschrieben wurde, bleibt und lässt sich rückgängig machen; die übrigen Songs warten weiter.</string>
     <string name="list_accept_why_interrupted">Der Lauf wurde immer wieder abgebrochen, ohne weiterzukommen, deshalb hat die App aufgehört. Was geschrieben wurde, bleibt; die übrigen Songs warten weiter.</string>
     <plurals name="list_accept_not_written">
         <item quantity="one">%1$d Song wurde nicht geschrieben:</item>
@@ -929,8 +929,8 @@
         <item quantity="other">%1$d Songs wurden die ganze Zeit von der App bearbeitet; ihre Vorschläge warten.</item>
     </plurals>
     <plurals name="list_accept_song_behind">
-        <item quantity="one">%1$d Song: Das Telefon hatte die letzte Änderung der Datei noch nicht bemerkt, deshalb hat die App ihn nicht angefasst; seine Vorschläge warten.</item>
-        <item quantity="other">%1$d Songs: Das Telefon hatte die letzte Änderung der Dateien noch nicht bemerkt, deshalb hat die App sie nicht angefasst; ihre Vorschläge warten.</item>
+        <item quantity="one">%1$d Song: Das Handy hatte die letzte Änderung der Datei noch nicht bemerkt, deshalb hat die App ihn nicht angefasst; seine Vorschläge warten.</item>
+        <item quantity="other">%1$d Songs: Das Handy hatte die letzte Änderung der Dateien noch nicht bemerkt, deshalb hat die App sie nicht angefasst; ihre Vorschläge warten.</item>
     </plurals>
     <plurals name="list_accept_song_no_room">
         <item quantity="one">%1$d Song: kein Platz für die Sicherheitskopie; seine Vorschläge warten.</item>
@@ -951,7 +951,7 @@
     <string name="list_accept_note_already_running">Ein Lauf ist schon in Arbeit; die Karte zeigt, wie weit er ist.</string>
     <string name="list_accept_note_nothing_to_write">Es wartet nichts mehr, was die App schreiben könnte. Es wurde nichts gestartet.</string>
     <string name="list_accept_note_could_not_start">Der Lauf ließ sich nicht starten. Es wurde nichts geschrieben.</string>
-    <string name="list_accept_note_run_not_last">Dieser Lauf ist nicht mehr der neueste, deshalb wurde nichts zurückgenommen.</string>
+    <string name="list_accept_note_run_not_last">Dieser Lauf ist nicht mehr der neueste, deshalb wurde nichts rückgängig gemacht.</string>
     <string name="list_accept_note_could_not_ask">Die App konnte nicht lesen, was wartet. Es wurde nichts gestartet.</string>
 
     <!-- Setup step "Just do it or ask first" and the same choice in the settings (SPEC-suggestions 18, app-shell-76) -->

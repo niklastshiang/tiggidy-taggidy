@@ -62,7 +62,7 @@ class ListLoudTest {
         }
         val without = compose.onNodeWithText("Deine Songs").fetchSemanticsNode().boundsInRoot
         compose.runOnUiThread { state = mainState().copy(lastRunSongs = 2) }
-        compose.onNodeWithContentDescription("Letzten Lauf zurücknehmen").assertExists()
+        compose.onNodeWithContentDescription("Letzten Lauf rückgängig machen").assertExists()
         assertEquals(
             without,
             compose.onNodeWithText("Deine Songs").fetchSemanticsNode().boundsInRoot,

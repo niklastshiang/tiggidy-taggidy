@@ -140,7 +140,7 @@ class SettingsModeGermanTest {
             .assertExists()
         compose
             .onNodeWithText(
-                "Mit „Letzten Lauf zurücknehmen“ holst du alles auf einmal zurück.",
+                "Mit „Letzten Lauf rückgängig machen“ machst du alles auf einmal rückgängig.",
                 substring = true,
             )
             .assertExists()

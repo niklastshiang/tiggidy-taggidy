@@ -1,6 +1,9 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -102,7 +105,7 @@ class UndoCardTest {
         compose.onNodeWithText("The app changed this file on Dec 3, 2026.").assertExists()
         compose.onNodeWithText("What exactly changed was not kept for this change.").assertExists()
         compose.onAllNodesWithText("Before:", substring = true).assertCountEquals(0)
-        compose.onNodeWithText("Take back change").assertExists()
+        compose.onNodeWithText("Undo change").assertExists()
     }
 
     @Test
@@ -152,7 +155,7 @@ class UndoCardTest {
         show(undoCardOf(synced, file = FileVsStep.MAYBE_CHANGED))
         compose.onNodeWithText(line).assertExists()
         compose.onNodeWithText("After: 23 lines, 23 timed").assertExists()
-        compose.onNodeWithText("Take back change").assertExists()
+        compose.onNodeWithText("Undo change").assertExists()
     }
 
     @Test fun aFileAsLeftGetsNoLine() = noLine(FileVsStep.AS_LEFT)
@@ -240,10 +243,10 @@ class UndoCardTest {
     @Test
     fun theButtonStillAsksOnceAndThenTakesTheChangeBack() {
         show(undoCardOf(synced))
-        compose.onNodeWithText("Take back change").performClick()
-        compose.onNodeWithText("Take back the change?").assertExists()
+        compose.onNodeWithText("Undo change").performClick()
+        compose.onNodeWithText("Undo the change?").assertExists()
         assertEquals(0, takeBacks)
-        compose.onNodeWithText("Take back").performClick()
+        compose.onNode(hasText("Undo") and hasAnyAncestor(isDialog())).performClick()
         assertEquals(1, takeBacks)
     }
 
@@ -260,14 +263,14 @@ class UndoCardTest {
             result = TakeBackResult.TAKEN_BACK,
             undoneStepAt = STEP_AT,
         )
-        compose.onNodeWithText("Taken back: the change of Dec 3, 2026.").assertExists()
+        compose.onNodeWithText("Undone: the change of Dec 3, 2026.").assertExists()
         compose.onNodeWithText("After: B").assertExists()
     }
 
     @Test
     fun aResultWithoutAStepDrawsTheResultAndNoCard() {
         show(null, writtenAt = null, result = TakeBackResult.TAKEN_BACK, undoneStepAt = STEP_AT)
-        compose.onNodeWithText("Taken back: the change of Dec 3, 2026.").assertExists()
+        compose.onNodeWithText("Undone: the change of Dec 3, 2026.").assertExists()
         compose.onAllNodesWithText("Before:", substring = true).assertCountEquals(0)
     }
 

@@ -235,20 +235,20 @@
     <string name="row_lyrics_failed">Lyrics: failed</string>
     <string name="row_lyrics_queued">Lyrics: queued</string>
     <string name="row_lyrics_taken_back">Lyrics: taken back</string>
-    <string name="last_run_button">Take back the last run</string>
-    <string name="last_run_title">Take back the last run?</string>
+    <string name="last_run_button">Undo the last run</string>
+    <string name="last_run_title">Undo the last run?</string>
     <plurals name="last_run_text">
-        <item quantity="one">%1$d song becomes what it was before the last run. The app then leaves it alone until you tap Retry on it.</item>
-        <item quantity="other">%1$d songs become what they were before the last run. The app then leaves them alone until you tap Retry on them.</item>
+        <item quantity="one">%1$d song becomes what it was before the last run. The app then leaves it alone until you tap Start over on it.</item>
+        <item quantity="other">%1$d songs become what they were before the last run. The app then leaves them alone until you tap Start over on them.</item>
     </plurals>
-    <string name="last_run_confirm">Take back</string>
+    <string name="last_run_confirm">Undo</string>
     <string name="last_run_row_changed">Changed: %1$s</string>
     <string name="last_run_row_no_details">Details not kept</string>
     <string name="last_run_row_gone">not on the phone any more</string>
     <string name="last_run_loading">Reading the songs …</string>
     <plurals name="last_run_done">
-        <item quantity="one">%1$d song taken back</item>
-        <item quantity="other">%1$d songs taken back</item>
+        <item quantity="one">%1$d song undone</item>
+        <item quantity="other">%1$d songs undone</item>
     </plurals>
     <plurals name="last_run_done_not">
         <item quantity="one">%1$s, %2$d could not be</item>
@@ -328,10 +328,10 @@
         <item quantity="one">%1$d line, %2$d timed</item>
         <item quantity="other">%1$d lines, %2$d timed</item>
     </plurals>
-    <string name="song_lyrics_waiting">Waiting for alignment</string>
-    <string name="song_lyrics_aligning">Being aligned now</string>
+    <string name="song_lyrics_waiting">Waiting for timing</string>
+    <string name="song_lyrics_aligning">Being timed now</string>
     <string name="song_lyrics_nothing">Nothing found</string>
-    <string name="song_lyrics_nothing_again">Nothing found · asked again on %1$s</string>
+    <string name="song_lyrics_nothing_again">Nothing found · looked up again on %1$s</string>
     <string name="song_lyrics_failed">Failed</string>
     <string name="song_lyrics_queued">Queued for the next run</string>
     <string name="song_lyrics_instrumental">Instrumental</string>
@@ -342,7 +342,7 @@
         <item quantity="other">Show all %1$d lines</item>
     </plurals>
     <string name="song_lyrics_show_fewer">Show fewer lines</string>
-    <string name="song_lyrics_taken_back">Taken back. The app leaves this song alone.</string>
+    <string name="song_lyrics_taken_back">Undone. The app leaves this song alone.</string>
     <string name="song_retry">Start over</string>
     <string name="song_retry_hint">Forgets what the app found and could not find for this song.</string>
     <string name="song_retry_title">Start over with this song?</string>
@@ -372,7 +372,7 @@
     <!-- For screen readers: a line of the page that goes, and one that changes -->
     <string name="clean_up_line_goes">Goes: %1$s</string>
     <string name="clean_up_line_changes">%1$s → %2$s</string>
-    <string name="clean_up_undo_hint">You can take it back in the song view.</string>
+    <string name="clean_up_undo_hint">You can undo it in the song view.</string>
     <string name="clean_up_confirm">Clean up</string>
     <string name="clean_up_song_done">The lyrics are cleaned up.</string>
     <!-- %1$s: why, one of cover_change_why_… -->
@@ -404,7 +404,7 @@
         <item quantity="one">%1$d song was left out: %2$s.</item>
         <item quantity="other">%1$d songs were left out: %2$s.</item>
     </plurals>
-    <string name="clean_up_take_back">“Take back the last run” in the list takes the whole clean-up back.</string>
+    <string name="clean_up_take_back">“Undo the last run” in the list undoes the whole clean-up.</string>
     <plurals name="clean_up_still">
         <item quantity="one">%1$d song still has credits or adverts in its lyrics.</item>
         <item quantity="other">%1$d songs still have credits or adverts in their lyrics.</item>
@@ -433,15 +433,15 @@
     <string name="song_undo_maybe_changed">The file may have been changed since, by you or by another app. Undoing checks this first.</string>
     <string name="song_undo_no_details">What exactly changed was not kept for this change.</string>
     <string name="song_undo_nothing_visible">The app rewrote the file, but no value you can see is different.</string>
-    <string name="song_undo_action">Take back change</string>
-    <string name="song_undo_title">Take back the change?</string>
+    <string name="song_undo_action">Undo change</string>
+    <string name="song_undo_title">Undo the change?</string>
     <string name="song_undo_text">The file becomes what it was before %1$s.</string>
-    <string name="song_undo_confirm">Take back</string>
+    <string name="song_undo_confirm">Undo</string>
     <string name="song_undo_cancel">Cancel</string>
-    <string name="song_undo_done">Taken back: the change of %1$s.</string>
-    <string name="song_undo_changed">The file was changed outside the app, it cannot be taken back.</string>
-    <string name="song_undo_no_room">Not enough storage to take the change back.</string>
-    <string name="song_undo_failed">Could not be taken back.</string>
+    <string name="song_undo_done">Undone: the change of %1$s.</string>
+    <string name="song_undo_changed">The file was changed outside the app, it cannot be undone.</string>
+    <string name="song_undo_no_room">Not enough storage to undo the change.</string>
+    <string name="song_undo_failed">Could not be undone.</string>
     <string name="song_undo_busy">The app is working on songs right now. Try again afterwards.</string>
     <string name="song_quality_good">Top</string>
     <string name="song_quality_ok">OK</string>
@@ -518,8 +518,8 @@
     <string name="song_swipe_end">Another picture</string>
     <string name="song_swipe_stays">The cover in the file stays</string>
     <string name="song_swipe_pick">Picture from file</string>
-    <string name="song_swipe_cov">Search on COV</string>
-    <string name="song_swipe_cov_back">Saved a picture on COV? Take it with “Picture from file”.</string>
+    <string name="song_swipe_cov">Search for covers on COV (opens the browser)</string>
+    <string name="song_swipe_cov_back">Saved a picture on COV? Use it with “Picture from file”.</string>
     <string name="song_swipe_loading">Looking for covers</string>
     <string name="song_swipe_unreachable">The archive cannot be reached, its covers are missing</string>
     <string name="song_swipe_not_recognised">Not recognised, so no covers from the archive</string>
@@ -759,7 +759,7 @@
     <string name="song_sugg_empty">empty</string>
     <string name="song_sugg_no_lyrics">none</string>
     <string name="song_sugg_no_cover">none</string>
-    <string name="song_sugg_lyrics_synced">synchronised</string>
+    <string name="song_sugg_lyrics_synced">synced</string>
     <string name="song_sugg_lyrics_plain">plain, without times</string>
     <string name="song_sugg_lyrics_instrumental">instrumental</string>
     <plurals name="song_sugg_read">
@@ -790,13 +790,13 @@
     <string name="song_sugg_decline_all">Decline all</string>
     <string name="song_sugg_working">One moment…</string>
     <string name="song_sugg_allow">Allow</string>
-    <string name="song_sugg_foot">What you untick, the app will not suggest again; a difference you leave unticked stays. “Take back change” below brings the change back in one step.</string>
+    <string name="song_sugg_foot">What you untick, the app will not suggest again; a difference you leave unticked stays. “Undo change” below undoes the change in one step.</string>
     <string name="song_sugg_foot_own">What you changed on this page is written with it.</string>
     <string name="song_sugg_done">Done: what you ticked is in the file.</string>
     <string name="song_sugg_done_own">What you changed on this page is in it too.</string>
     <string name="song_sugg_done_declined">What you unticked, the app will not suggest again.</string>
     <string name="song_sugg_done_waiting">Other suggestions still wait for your answer.</string>
-    <string name="song_sugg_undo_offered">“Take back change” below undoes it in one step.</string>
+    <string name="song_sugg_undo_offered">“Undo change” below undoes it in one step.</string>
     <string name="song_sugg_lrc_only">Only the lyrics are saved, as an .lrc file next to the song: this kind of file cannot hold the other items, so they stay as suggestions.</string>
     <string name="song_sugg_lrc_only_own">What you changed on this page could not be written either.</string>
     <string name="song_sugg_card_changed">The suggestions changed while you were looking. The app read them again and kept your ticks where the line is the same. Nothing was written.</string>
@@ -827,8 +827,8 @@
     <string name="song_declined_busy">The app is working on this song right now. Try again in a moment. Nothing was changed.</string>
     <string name="song_sugg_declined_waiting">Newer suggestions still wait for your answer.</string>
     <plurals name="song_bar_waiting">
-        <item quantity="one">%1$d point waits for your answer</item>
-        <item quantity="other">%1$d points wait for your answer</item>
+        <item quantity="one">%1$d item waits for your answer</item>
+        <item quantity="other">%1$d items wait for your answer</item>
     </plurals>
     <!-- "Look for suggestions" in the song view's menu (SPEC-suggestions 17; app-shell-78) -->
     <string name="song_more">More</string>
@@ -865,7 +865,7 @@
     <string name="list_sugg_text">The app has prepared everything and has not written anything into your files yet.</string>
     <string name="list_sugg_look">Look through</string>
     <string name="list_sugg_accept_all">Accept all</string>
-    <string name="list_accept_title">Accept all suggestions?</string>
+    <string name="list_accept_title">Accept the fills and repairs?</string>
     <plurals name="list_accept_songs">
         <item quantity="one">%1$d song</item>
         <item quantity="other">%1$d songs</item>
@@ -875,8 +875,8 @@
         <item quantity="one">For %1$d more song it would change something that is already there; you look at that one yourself.</item>
         <item quantity="other">For %1$d more songs it would change something that is already there; you look at those yourself.</item>
     </plurals>
-    <string name="list_accept_undo">“%1$s” brings everything back at once.</string>
-    <string name="list_accept_confirm">Accept all</string>
+    <string name="list_accept_undo">“%1$s” undoes everything at once.</string>
+    <string name="list_accept_confirm">Accept fills and repairs</string>
     <string name="list_accept_label">Accepting suggestions</string>
     <string name="list_accept_progress_title">Accepting suggestions · song %1$d of %2$d</string>
     <string name="list_accept_idle">Getting ready…</string>
@@ -895,7 +895,7 @@
     <string name="list_accept_why_no_write_access">The app is not allowed to change your music files (any more), so it stopped. What was written stays; the other songs still wait.</string>
     <string name="list_accept_why_no_room">There is no room left on the phone for the safety copies, so it stopped. What was written stays; the other songs still wait.</string>
     <string name="list_accept_why_battery_low">The phone is not charging and the battery is low, so it stopped. What was written stays; the other songs still wait.</string>
-    <string name="list_accept_why_unreadable">The app could not read its own plan for this run, so it stopped. What was written stays and can be taken back; the other songs still wait.</string>
+    <string name="list_accept_why_unreadable">The app could not read its own plan for this run, so it stopped. What was written stays and can be undone; the other songs still wait.</string>
     <string name="list_accept_why_interrupted">The run was cut off again and again without getting further, so it stopped. What was written stays; the other songs still wait.</string>
     <plurals name="list_accept_not_written">
         <item quantity="one">%1$d song was not written:</item>
@@ -960,7 +960,7 @@
     <string name="list_accept_note_already_running">A run is already at work; the card shows how far it is.</string>
     <string name="list_accept_note_nothing_to_write">Nothing that the app could write waits any more. Nothing was started.</string>
     <string name="list_accept_note_could_not_start">The run could not be started. Nothing was written.</string>
-    <string name="list_accept_note_run_not_last">This run is not the newest one any more, so nothing was taken back.</string>
+    <string name="list_accept_note_run_not_last">This run is not the newest one any more, so nothing was undone.</string>
     <string name="list_accept_note_could_not_ask">The app could not read what waits. Nothing was started.</string>
 
     <!-- Setup step "Just do it or ask first" and the same choice in the settings (SPEC-suggestions 18, app-shell-76) -->

@@ -1283,7 +1283,7 @@ class AcceptAllTest {
         // The job's step carries the number it had; the run's carry the run's.
         assertEquals(run, f.steps().all().first { it.uri == f.uri(0) }.run)
         assertNotEquals(run, f.steps().all().first { it.uri == f.uri(5) }.run)
-        // "Take back the last run" takes back the run and nothing else.
+        // "Undo the last run" takes back the run and nothing else.
         val taken = f.takeBackLastRun()
         assertEquals(5, taken.takenBack)
         assertEquals(0, taken.not)

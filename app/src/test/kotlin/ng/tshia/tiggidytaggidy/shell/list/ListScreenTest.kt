@@ -958,39 +958,39 @@ class ListScreenTest {
     @Test
     fun withoutStepsOfALastRunTheListDoesNotOfferToTakeItBack() {
         show(mainState().copy(progress = null))
-        compose.onAllNodesWithContentDescription("Take back the last run").assertCountEquals(0)
+        compose.onAllNodesWithContentDescription("Undo the last run").assertCountEquals(0)
     }
 
     @Test
     fun theLastRunIsTakenBackOnlyAfterTheDialogNamedItsSongs() {
         show(mainState().copy(progress = null, lastRunSongs = 12))
-        compose.onNodeWithContentDescription("Take back the last run").performClick()
-        compose.onNodeWithText("Take back the last run?").assertExists()
+        compose.onNodeWithContentDescription("Undo the last run").performClick()
+        compose.onNodeWithText("Undo the last run?").assertExists()
         compose
             .onNodeWithText(
                 "12 songs become what they were before the last run. The app then leaves " +
-                    "them alone until you tap Retry on them.",
+                    "them alone until you tap Start over on them.",
             )
             .assertExists()
         compose.onNodeWithText("Cancel").performClick()
         assertEquals(0, lastRuns)
-        compose.onNodeWithContentDescription("Take back the last run").performClick()
+        compose.onNodeWithContentDescription("Undo the last run").performClick()
         assertEquals(2, asks)
-        compose.onNodeWithText("Take back").performClick()
+        compose.onNodeWithText("Undo").performClick()
         assertEquals(1, lastRuns)
-        compose.onAllNodesWithText("Take back the last run?").assertCountEquals(0)
+        compose.onAllNodesWithText("Undo the last run?").assertCountEquals(0)
     }
 
     @Test
     fun whatBecameOfTheLastRunIsSaidInOneLine() {
         show(mainState().copy(progress = null, lastRunResult = LastRunResult(12, 1)))
-        compose.onNodeWithText("12 songs taken back, 1 could not be").assertExists()
+        compose.onNodeWithText("12 songs undone, 1 could not be").assertExists()
     }
 
     @Test
     fun aLastRunThatWentBackWholeSaysOnlyThat() {
         show(mainState().copy(progress = null, lastRunResult = LastRunResult(1, 0)))
-        compose.onNodeWithText("1 song taken back").assertExists()
+        compose.onNodeWithText("1 song undone").assertExists()
     }
 
     @Test
@@ -1001,10 +1001,10 @@ class ListScreenTest {
                 .copy(progress = null, lastRunSongs = 1, lastRunResult = LastRunResult(3, 2)),
         )
         compose
-            .onNodeWithText("3 Songs zurückgenommen, 2 ließen sich nicht zurücknehmen")
+            .onNodeWithText("3 Songs rückgängig gemacht, 2 ließen sich nicht rückgängig machen")
             .assertExists()
-        compose.onNodeWithContentDescription("Letzten Lauf zurücknehmen").performClick()
-        compose.onNodeWithText("Letzten Lauf zurücknehmen?").assertExists()
+        compose.onNodeWithContentDescription("Letzten Lauf rückgängig machen").performClick()
+        compose.onNodeWithText("Letzten Lauf rückgängig machen?").assertExists()
     }
 
     @Test

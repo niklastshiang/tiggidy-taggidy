@@ -252,7 +252,7 @@ nothing. Sizes are those of the specs.
 - [x] app-shell-145 (S): the test that holds the list first (`docs/wording.md`, last section): banned words per language with their allow-lists (including the owner's exception for "done"), the allow-list's keys must exist, the quoted names equal the buttons they quote; red against the current files (run once without its list of known violations to see it red), committed with that list of the 118 old keys, which the next tasks empty
 - [x] app-shell-146 (M): the pass, part 1: `channel_*`, `notification_*`, `setup_*`, `sync_*` (timing, "Work on songs now", "about 10 minutes", Herunterladen, Stecke/Zeige/Prüfe, Handy); `docs/wording.md`
 - [ ] app-shell-147 (M): the pass, part 2: `list_*` (not `list_accept_*`), `notice_*`, `row_*`, `search_hint`, `settings_*`, `licences_*`; `docs/wording.md`
-- [ ] app-shell-148 (M): the pass, part 3: `song_*`, `last_run_*`, `clean_up_*`, `list_accept_*`, `cover_*` ("Undo", "Start over", "Use", "Accept fills and repairs", COV); `docs/wording.md`
+- [x] app-shell-148 (M): the pass, part 3: `song_*`, `last_run_*`, `clean_up_*`, `list_accept_*`, `cover_*` ("Undo", "Start over", "Use", "Accept fills and repairs", COV); `docs/wording.md`
 - [ ] app-shell-149 (S): the rest of the list: the sentence that explains the bar, the card text with two numbers (A7) if the code gives both numbers, the voice section; the test's list of known violations is empty and the test is green; `docs/wording.md`
 
 ### Phase 8: closing

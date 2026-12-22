@@ -203,7 +203,7 @@ class SongTempoTest {
 
     @Test
     fun aMeasurementThatIsNotInTheFileIsOffered() {
-        // After "Take back change", or a field with text that is no number.
+        // After "Undo change", or a field with text that is no number.
         row = row.copy(bpm = null)
         recalled = TempoRecalled(Heard.Measured(98.0))
         show()
@@ -260,10 +260,10 @@ class SongTempoTest {
         recalled = TempoRecalled(Heard.Measured(198.0))
         show()
         assertEquals(1, lines("Gemessen: 198"))
-        assertEquals(1, lines("198 übernehmen"))
+        assertEquals(1, lines("198 verwenden"))
         button("Halbieren: 60").performClick()
         // Beside the buttons the long line has two.
-        assertTrue(lines("Wird übernommen, wenn du die Ansicht verlässt") <= 2)
+        assertTrue(lines("Wird verwendet, wenn du die Ansicht verlässt") <= 2)
     }
 
     @Test

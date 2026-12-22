@@ -163,9 +163,7 @@ class SettingsModeScreenTest {
                 "The app then writes into 9 songs what it has prepared: it fills gaps and repairs mistakes. What would change something that is already there stays a suggestion, and your noes still hold.",
             )
             .assertExists()
-        compose
-            .onNodeWithText("“Take back the last run” brings everything back at once.")
-            .assertExists()
+        compose.onNodeWithText("“Undo the last run” undoes everything at once.").assertExists()
         compose.onNodeWithText("Cancel").performClick()
         compose.onNodeWithText("Switch").performClick()
         assertEquals(1, cancels)

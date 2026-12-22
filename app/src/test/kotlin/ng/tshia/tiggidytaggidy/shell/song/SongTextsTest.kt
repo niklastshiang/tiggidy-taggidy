@@ -73,7 +73,7 @@ class SongTextsTest {
     @Test
     fun whatWaitsIsToldAloneEvenWhereSomethingWasDeclined() {
         assertEquals(
-            "4 of 7 · 1 point waits for your answer",
+            "4 of 7 · 1 item waits for your answer",
             summary(
                 marks(
                     BarItem.ALBUM to MarkState.MISSING_FILLABLE,

@@ -304,7 +304,7 @@ class SongGenreMoodTest {
                 written(GenreSource.HEARD, "Hardstyle"),
             ),
         )
-        compose.onNodeWithText("Auf diesem Telefon gehört").assertExists()
+        compose.onNodeWithText("Auf diesem Handy gehört").assertExists()
         compose.onNodeWithText("Fröhlich").assertExists()
         compose.onNodeWithText("Energisch").assertExists()
         compose.onNodeWithText("Aggressiv").assertExists()
@@ -362,7 +362,7 @@ class SongGenreMoodTest {
         compose.onNodeWithText("Kein Genre").assertExists()
         compose
             .onNodeWithText(
-                "Opus-Dateien kann das Telefon nicht anhören, und MusicBrainz kennt kein Genre.",
+                "Opus-Dateien kann das Handy nicht anhören, und MusicBrainz kennt kein Genre.",
             )
             .assertExists()
         compose.onNodeWithText("Keine Stimmung").assertExists()

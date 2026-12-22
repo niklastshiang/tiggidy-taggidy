@@ -173,7 +173,7 @@ class SongExplicitTest {
         val line =
             compose
                 .onNodeWithText(
-                    "Wird übernommen, wenn du die Ansicht verlässt",
+                    "Wird verwendet, wenn du die Ansicht verlässt",
                     useUnmergedTree = true,
                 )
                 .fetchSemanticsNode()

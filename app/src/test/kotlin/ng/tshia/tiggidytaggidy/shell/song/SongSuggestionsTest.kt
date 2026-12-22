@@ -45,9 +45,9 @@ class SongSuggestionsTest : SongSuggestionsCases() {
                     " ticked. Only what is ticked goes into your file."
             },
             barWaiting = { n ->
-                if (n == 1) "1 point waits for your answer" else "$n points wait for your answer"
+                if (n == 1) "1 item waits for your answer" else "$n items wait for your answer"
             },
-            undo = "“Take back change” below undoes it in one step.",
+            undo = "“Undo change” below undoes it in one step.",
             written = "Done: what you ticked is in the file.",
             reasonSwapped = "title and artist look swapped",
             reasonMisspelt = "spelled differently",

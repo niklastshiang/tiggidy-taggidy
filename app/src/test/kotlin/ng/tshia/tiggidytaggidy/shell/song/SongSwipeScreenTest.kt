@@ -150,7 +150,7 @@ class SongSwipeScreenTest {
         compose.onNodeWithContentDescription("5 of 5").assertExists()
         compose.onNodeWithText("Picture from file").performClick()
         assertEquals(1, picks)
-        compose.onNodeWithText("Search on COV").performClick()
+        compose.onNodeWithText("Search for covers on COV (opens the browser)").performClick()
         assertEquals(
             listOf("https://covers.musichoarders.xyz/?artist=Massive+Attack&album=Mezzanine"),
             opened,
@@ -161,7 +161,7 @@ class SongSwipeScreenTest {
     fun covOpensWithWhatTheTagsHave() {
         show(teardrop().copy(artist = " ", album = null))
         swipeTo(2)
-        compose.onNodeWithText("Search on COV").performClick()
+        compose.onNodeWithText("Search for covers on COV (opens the browser)").performClick()
         assertEquals(listOf("https://covers.musichoarders.xyz/"), opened)
     }
 
@@ -209,7 +209,7 @@ class SongSwipeScreenTest {
 
     @Test
     fun onceCovWasOpenedALineSaysHowToGoOnInPlaceOfTheArchives() {
-        val goOn = "Saved a picture on COV? Take it with “Picture from file”."
+        val goOn = "Saved a picture on COV? Use it with “Picture from file”."
         swipe.value = SwipeView(pages, ArchiveNote.UNREACHABLE)
         show()
         compose.onNodeWithText(goOn).assertDoesNotExist()
