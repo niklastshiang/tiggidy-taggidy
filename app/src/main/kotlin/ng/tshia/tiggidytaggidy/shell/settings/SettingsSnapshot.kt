@@ -22,6 +22,10 @@ data class SettingsSnapshot(
     val writeMode: WriteMode = WriteMode.DEFAULT,
     /** Whether a window tells what is new after an update (SPEC-whats-new 4). */
     val newsWanted: Boolean = true,
+    /** Whether the app fills a missing cover (SPEC-says-what-it-does 17). */
+    val coverFill: Boolean = true,
+    /** Whether the app improves a cover that is there: replaces and shrinks it. */
+    val coverImprove: Boolean = true,
 ) {
     /** Whether synced lyrics belong to the bar. */
     val lyricsWanted: Boolean
@@ -44,4 +48,6 @@ fun SettingsStore.snapshot() =
         checkLyrics,
         writeMode,
         newsWanted,
+        coverFill,
+        coverImprove,
     )

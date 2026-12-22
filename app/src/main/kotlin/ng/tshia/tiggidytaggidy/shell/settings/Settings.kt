@@ -14,6 +14,19 @@ import ng.tshia.tiggidytaggidy.shell.setup.setupStore
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 
+/**
+ * The two cover switches (SPEC-says-what-it-does 17): [fill] a song that has no cover, [improve] a
+ * song that has one (replace and shrink). [wants] is the one place that combines them.
+ */
+data class CoverSwitches(val fill: Boolean, val improve: Boolean) {
+    /** Whether the cover of a song is worked on; [hasCover]: the file's cover bytes are there. */
+    fun wants(hasCover: Boolean): Boolean = if (hasCover) improve else fill
+
+    /** Whether the cover is on the bar at all. */
+    val any: Boolean
+        get() = fill || improve
+}
+
 /** How the list of new songs is grouped (SPEC-app-shell, *Settings*). */
 enum class Grouping {
     DAY,
@@ -66,13 +79,52 @@ class SettingsStore(
 ) {
     init {
         migrateColours()
+        migrateCoverSwitches()
     }
 
-    /** Whether [item] belongs to the bar; every item does until the owner drops it. */
-    fun isOnBar(item: BarItem): Boolean = prefs.getBoolean(barKey(item), true)
+    /**
+     * Whether the app fills a missing cover (SPEC-says-what-it-does 17). The key is the one the
+     * single cover switch had, `bar_COVER`: no stored value moves.
+     */
+    var coverFill: Boolean
+        get() = prefs.getBoolean(barKey(BarItem.COVER), true)
+        set(value) = prefs.edit { putBoolean(barKey(BarItem.COVER), value) }
 
-    /** Puts [item] on the bar or drops it. */
-    fun setOnBar(item: BarItem, onBar: Boolean) = prefs.edit { putBoolean(barKey(item), onBar) }
+    /** Whether the app improves a cover that is there: replaces and shrinks it. */
+    var coverImprove: Boolean
+        get() = prefs.getBoolean(COVER_IMPROVE_KEY, true)
+        set(value) = prefs.edit { putBoolean(COVER_IMPROVE_KEY, value) }
+
+    /**
+     * The two switches together, read at once; the one place that combines them is [CoverSwitches].
+     */
+    val coverSwitches: CoverSwitches
+        get() = CoverSwitches(coverFill, coverImprove)
+
+    /**
+     * Whether [item] belongs to the bar; every item does until the owner drops it. The cover does
+     * while either of its two switches is on.
+     */
+    fun isOnBar(item: BarItem): Boolean =
+        if (item == BarItem.COVER) coverSwitches.any else prefs.getBoolean(barKey(item), true)
+
+    /**
+     * Puts [item] on the bar or drops it. For the cover this sets both switches (the item as a
+     * whole; the settings screen and the bar step use the two switches themselves).
+     */
+    fun setOnBar(item: BarItem, onBar: Boolean) = prefs.edit {
+        if (item == BarItem.COVER) putBoolean(COVER_IMPROVE_KEY, onBar)
+        putBoolean(barKey(item), onBar)
+    }
+
+    /**
+     * The bar step's write (SPEC-setup-bar 4): every item with its switch in one edit, and the
+     * cover's second switch. [items] holds the cover when the app is to fill missing covers.
+     */
+    fun setBar(items: Set<BarItem>, coverImprove: Boolean) = prefs.edit {
+        for (item in BarItem.entries) putBoolean(barKey(item), item in items)
+        putBoolean(COVER_IMPROVE_KEY, coverImprove)
+    }
 
     /** The items on the bar, in the order of [BarItem]; what `checkBar` takes. */
     val barItems: List<BarItem>
@@ -123,6 +175,18 @@ class SettingsStore(
                 if (block != null) putInt(COLOUR_BLOCK_KEY, block)
             }
         }
+    }
+
+    /**
+     * Release 7 had one cover switch, `bar_COVER`, for finding, replacing and shrinking alike. It
+     * becomes two (SPEC-says-what-it-does 18): `cover_improve` is written once, when it is absent,
+     * with the value the one switch has now (absent: on), so whoever had it off has both off and
+     * nobody gets a cover written that the old switch kept away. Only the settings preferences are
+     * written: no media row, no stamp, no work.
+     */
+    private fun migrateCoverSwitches() {
+        if (prefs.contains(COVER_IMPROVE_KEY)) return
+        prefs.edit { putBoolean(COVER_IMPROVE_KEY, prefs.getBoolean(barKey(BarItem.COVER), true)) }
     }
 
     /** Whether existing songs are worked on ([ExistingSongsStore]). */
@@ -208,6 +272,7 @@ class SettingsStore(
         const val COLOUR_SOURCE_KEY = "colour_source"
         const val COLOUR_BLOCK_KEY = "colour_block"
         const val COVER_QUALITY_KEY = "cover_quality"
+        const val COVER_IMPROVE_KEY = "cover_improve"
         const val CHECK_LYRICS_KEY = "check_lyrics"
         const val WRITE_MODE_KEY = "write_mode"
         const val NEWS_WANTED_KEY = "news_wanted"
