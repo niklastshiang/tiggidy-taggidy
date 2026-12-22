@@ -235,6 +235,17 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
         db.writableDatabase.update("songs", row, "uri = ?", arrayOf(uri.toString()))
     }
 
+    /**
+     * [requeue] inside the caller's transaction on [w] (SPEC-standings 15): the song at [uri] goes
+     * back to work with the rest of that transaction, or not at all; its origin stays. Says how
+     * many rows changed: 0 when the queue does not know the song.
+     */
+    fun requeueIn(w: android.database.sqlite.SQLiteDatabase, uri: Uri): Int {
+        val row = ContentValues()
+        row.put("state", QueueState.QUEUED.name)
+        return w.update("songs", row, "uri = ?", arrayOf(uri.toString()))
+    }
+
     /** Puts every skipped song back in the queue. */
     fun requeueSkipped() {
         val row = ContentValues()

@@ -3,9 +3,11 @@ package ng.tshia.tiggidytaggidy.library
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
+import androidx.core.database.sqlite.transaction
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -499,5 +501,50 @@ class SongQueueTest {
         assertEquals(listOf(1), uris(queue.next(10)))
         queue.setAside(queue.next(10))
         assertEquals(emptyList<Song>(), queue.next(10))
+    }
+
+    @Test
+    fun requeueingInACallersTransactionPutsADoneOrSkippedSongBackToWorkKeepingItsOrigin() {
+        queue.enqueue(primary, listOf(song(1, 5), song(2, 9)), 9)
+        queue.markDone(song(1, 5))
+        queue.markSkipped(song(2, 9))
+        assertEquals(0, queue.queuedCount())
+
+        val moved =
+            db.writableDatabase.transaction {
+                queue.requeueIn(this, song(1, 5).uri) + queue.requeueIn(this, song(2, 9).uri)
+            }
+
+        assertEquals(2, moved)
+        assertEquals(2, queue.queuedCount())
+        assertEquals(Origin.BACKLOG, queue.origin(song(1, 5)))
+    }
+
+    @Test
+    fun requeueingASongTheQueueDoesNotKnowChangesNothingAndCountsZero() {
+        queue.enqueue(primary, listOf(song(1, 5)), 5)
+        queue.markDone(song(1, 5))
+
+        val moved = db.writableDatabase.transaction { queue.requeueIn(this, song(7, 1).uri) }
+
+        assertEquals(0, moved)
+        assertEquals(QueueState.DONE, queue.state(song(1, 5)))
+        assertNull(queue.state(song(7, 1)))
+    }
+
+    @Test
+    fun requeueingInATransactionThatIsRolledBackLeavesTheSongWhereItWas() {
+        queue.enqueue(primary, listOf(song(1, 5)), 5)
+        queue.markDone(song(1, 5))
+
+        assertThrows(IllegalStateException::class.java) {
+            db.writableDatabase.transaction {
+                queue.requeueIn(this, song(1, 5).uri)
+                throw IllegalStateException("the rest of the transaction failed")
+            }
+        }
+
+        assertEquals(QueueState.DONE, queue.state(song(1, 5)))
+        assertEquals(0, queue.queuedCount())
     }
 }

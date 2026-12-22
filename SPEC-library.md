@@ -148,6 +148,9 @@ finding 1).
   the job by the plug, and the two can differ, for instance "full" with the charger already
   gone. Without the wait the run started itself again at once: on the emulator 225 times in 20
   seconds. (15 minutes is Claude's choice: WorkManager's shortest interval, as for the periodic run.)
+- **A song can be put back to work inside another store's transaction** (library-63, SPEC-standings 15): `SongQueue.requeueIn(w, uri)` is
+  `requeue` on the caller's `SQLiteDatabase` (state `QUEUED`, origin and the rest of the row stay; 0 rows for a song the queue does not know), so the owner's
+  take-back of a no deletes the no and queues the song in one commit; only the follow-up run (WorkManager) comes after it.
 - **A retry also while plugged in, and the songs set aside count as work** (library-36, SPEC-status faults F1 and F5; owner,
   2026-12-18, "5. ja"; built 2026-12-22). (F1) A run that ends **plugged in** while a service did not answer and songs are due
   for it (`failedAndDue`: a door is closed with names or covers due, or lyrics wait for LRCLIB) queues the same one run that requires

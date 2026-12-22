@@ -829,6 +829,21 @@ class Declined(private val db: QueueDatabase) {
         }
 
         /**
+         * The owner takes back his no for [item] of [uri] ("Suggest it after all", SPEC-standings
+         * 9), inside the caller's transaction on [w]: every no of the item that was given while the
+         * file said [fileSaid], whatever its value (a no without a value and a no for one value are
+         * both the item's no, as [holds] reads them). A no given while the file said something
+         * else, a no of another item and every no of another song stay. Says how many rows went; 0
+         * is a no that was gone already, or one the view that asked was behind.
+         */
+        fun takeBackIn(w: SQLiteDatabase, uri: Uri, item: SuggestionItem, fileSaid: String): Int =
+            w.delete(
+                TABLE,
+                "uri = ? AND item = ? AND file_said = ?",
+                arrayOf(uri.toString(), item.name, fileSaid),
+            )
+
+        /**
          * What the file says for the item `name`: its title and artist, as one string. A missing
          * and an empty value are the same thing here (a song without a title is one whose title is
          * null in the index and "" in a tag), so a no and a card agree about it.

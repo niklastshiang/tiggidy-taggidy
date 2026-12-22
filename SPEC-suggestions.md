@@ -68,6 +68,11 @@ check after it, the undo step; the scope; the charger and battery rules.
 9. **A no** is kept per song, item and suggested value, with what the file said then. The same value is not suggested again and
    the item counts as settled for the bar, as long as the file says the same there. It survives the app's own writes, an undo
    and a change of other parts of the file; Retry forgets it. The names kept since release 5 become such noes.
+   Since release 8 (library-63, SPEC-standings 9 and 15) the owner can take one item's no back: `Declined.takeBackIn(w, uri, item, fileSaid)`
+   deletes, inside the caller's transaction, every no of that song and item (whatever its value) that was given while the file said
+   `fileSaid`, and says how many rows went (0: gone already, or the view was behind); no other item, song or `file_said` is touched.
+   `SongQueue.requeueIn(w, uri)` puts the song back to work in the same transaction, so a kill cannot leave the no gone and the song
+   not queued.
 10. **The list, "Accept all":** writes the ticked-by-default suggestions (fills, mends) of every song in scope; *differs* never. Without `MANAGE_MEDIA` the tap sends no write request and shows no dialog; the run ends "no write access" with every suggestion left as it was (app-shell-99; owner, 2026-12-21; SPEC-write-grants, "R4").
     The question names the number of songs that will be written, and apart from them the songs with only *differs*. It needs no charger and no network, runs as a job with its progress in the
     list's card, and "Cancel" stops it between two songs. All of it is one run for SPEC-undo 5, so "Take back the last
