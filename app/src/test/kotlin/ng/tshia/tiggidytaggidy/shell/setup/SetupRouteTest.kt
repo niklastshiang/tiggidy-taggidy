@@ -323,7 +323,7 @@ class SetupRouteTest {
     fun theModeStepStoresTheTappedChoiceOnlyWhenContinueIsPressedAndOffersNoSkip() {
         show()
         pass(2)
-        compose.onNodeWithText("Shall I just do it, or ask first?").assertExists()
+        compose.onNodeWithText("Should the app just do it, or ask first?").assertExists()
         compose.onAllNodesWithText("Skip").assertCountEquals(0)
         compose.onNodeWithText("Ask first").performScrollTo().performClick()
         compose.onAllNodes(androidx.compose.ui.test.isSelectable()).assertCountEquals(2)
@@ -358,9 +358,13 @@ class SetupRouteTest {
     private fun pass(steps: Int) {
         repeat(steps) {
             val atQuestion =
-                listOf("Shall I just do it, or ask first?", "What should the app look after?").any {
-                    compose.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty()
-                }
+                listOf(
+                        "Should the app just do it, or ask first?",
+                        "What should the app look after?",
+                    )
+                    .any {
+                        compose.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty()
+                    }
             compose.onNodeWithText(if (atQuestion) "Continue" else "Skip").performClick()
         }
     }

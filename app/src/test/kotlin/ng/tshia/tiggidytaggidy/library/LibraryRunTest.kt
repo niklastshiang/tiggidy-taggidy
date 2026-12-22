@@ -1061,7 +1061,7 @@ class LibraryRunTest {
             )
             .run()
         assertEquals(1, sweeps)
-        // The owner's "Synchronise now" works unplugged while the charge allows it.
+        // The owner's "Work on songs now" works unplugged while the charge allows it.
         run(CountingSource(1), RecordingSink(), pluggedIn = { false }, sweep = { sweeps++ })
             .run(manual = true)
         assertEquals(2, sweeps)

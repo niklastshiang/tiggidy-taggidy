@@ -30,9 +30,9 @@ private class IdleScan : FirstScan {
 }
 
 /**
- * The setup's step "Shall I just do it, or ask first?" (SPEC-suggestions 18, app-shell-76): its
- * place, what is preselected, that a tap stores nothing and only Continue does, that it cannot be
- * skipped, and what a turn of the screen or a closed app leaves.
+ * The setup's step "Should the app just do it, or ask first?" (SPEC-suggestions 18, app-shell-76):
+ * its place, what is preselected, that a tap stores nothing and only Continue does, that it cannot
+ * be skipped, and what a turn of the screen or a closed app leaves.
  */
 @RunWith(RobolectricTestRunner::class)
 class SetupFlowModeTest {

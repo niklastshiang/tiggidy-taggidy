@@ -115,7 +115,7 @@ class BatteryTest {
         BatteryNotifier(context).show(4)
         val notification = posted().single()
         assertEquals("notices", notification.channelId)
-        assertEquals("Battery setting needed to align 4 songs", text(notification, "android.title"))
+        assertEquals("Battery setting needed to time 4 songs", text(notification, "android.title"))
         assertEquals(
             "Settings → Apps → Tiggidy Taggidy → Battery: Unrestricted",
             text(notification, "android.text"),
@@ -132,7 +132,7 @@ class BatteryTest {
         shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         BatteryNotifier(context).show(1)
         assertEquals(
-            "Battery setting needed to align 1 song",
+            "Battery setting needed to time 1 song",
             text(posted().single(), "android.title"),
         )
     }
@@ -153,7 +153,7 @@ class BatteryTest {
         assertEquals(0, posted().size)
         assertTrue(
             ShadowLog.getLogsForTag("TiggidyPipeline").any {
-                it.msg == "Battery setting needed to align 2 songs"
+                it.msg == "Battery setting needed to time 2 songs"
             },
         )
     }

@@ -38,7 +38,7 @@ class AlignmentNotifierTest {
         notifier.aligning("Bohemian Rhapsody", 2, 3, "content://song")
         val n = shown(AlignmentNotifier.ID)
         assertEquals("alignment", n.channelId)
-        assertEquals("Aligning lyrics: Bohemian Rhapsody (2 of 3)", text(n, "android.title"))
+        assertEquals("Timing lyrics: Bohemian Rhapsody (2 of 3)", text(n, "android.title"))
         assertTrue(n.flags and Notification.FLAG_ONGOING_EVENT != 0)
         assertEquals("Cancel", n.actions.single().title.toString())
         assertEquals(cancel, n.actions.single().actionIntent)
@@ -67,7 +67,7 @@ class AlignmentNotifierTest {
         notifier.aligning("Song", 1, 1, "content://song")
         notifier.progress(3, 12)
         val n = shown(AlignmentNotifier.ID)
-        assertEquals("Aligning lyrics: Song (1 of 1)", text(n, "android.title"))
+        assertEquals("Timing lyrics: Song (1 of 1)", text(n, "android.title"))
         assertEquals(12, n.extras.getInt(Notification.EXTRA_PROGRESS_MAX))
         assertEquals(3, n.extras.getInt(Notification.EXTRA_PROGRESS))
     }
@@ -75,7 +75,7 @@ class AlignmentNotifierTest {
     @Test
     fun theStartingNotificationNeedsNoPermission() {
         val n = AlignmentNotifier(context, cancel).starting()
-        assertEquals("Aligning lyrics", text(n, "android.title"))
+        assertEquals("Timing lyrics", text(n, "android.title"))
         assertEquals(true, n.extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE))
     }
 
@@ -88,7 +88,7 @@ class AlignmentNotifierTest {
         notifier.clear()
         val n = shadowOf(manager).activeNotifications.single().notification
         assertEquals("notices", n.channelId)
-        assertEquals("Alignment stopped", text(n, "android.title"))
+        assertEquals("Timing stopped", text(n, "android.title"))
         assertEquals(
             "The lyrics models are missing or broken: mms.onnx missing",
             text(n, "android.text"),
@@ -117,7 +117,7 @@ class AlignmentNotifierTest {
         notifier.batteryLow(3)
         val n = shown(AlignmentNotifier.LOW_BATTERY_ID)
         assertEquals("notices", n.channelId)
-        assertEquals("Alignment paused at 20 % battery", text(n, "android.title"))
+        assertEquals("Timing paused at 20 % battery", text(n, "android.title"))
         assertEquals(
             "3 songs still wait. Plug the phone in or start again.",
             text(n, "android.text"),

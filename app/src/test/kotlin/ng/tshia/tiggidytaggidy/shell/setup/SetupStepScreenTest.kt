@@ -185,7 +185,7 @@ class SetupStepScreenTest {
         compose.onNodeWithText("Schritt 10 von 10").assertExists()
         compose.onNodeWithText("Modelle für Genre und Stimmung").assertExists()
         compose
-            .onNodeWithText("lädt die App einmal drei Modelle: ", substring = true)
+            .onNodeWithText("lädt die App einmal drei Modelle herunter: ", substring = true)
             .assertExists()
         compose
             .onNodeWithText(
@@ -193,9 +193,9 @@ class SetupStepScreenTest {
                     "(CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).",
             )
             .assertExists()
-        compose.onNodeWithText("Nicht geladen").assertExists()
+        compose.onNodeWithText("Nicht heruntergeladen").assertExists()
         compose.onNodeWithText("Überspringen").assertExists()
-        compose.onNodeWithText("Laden").assertExists()
+        compose.onNodeWithText("Herunterladen").assertExists()
     }
 
     @Test

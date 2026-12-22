@@ -939,7 +939,7 @@ class PipelineTest {
     @Test
     fun anOutageOverManyLookupsOfOneDayCountsOnce() {
         furtherFailed(Found.Plain("p"))
-        // Downloads, "Synchronise now", follow-ups: every lookup fails, all on one day.
+        // Downloads, "Work on songs now", follow-ups: every lookup fails, all on one day.
         repeat(6) {
             assertEquals(SinkResult.SKIPPED, process())
             assertEquals(Memory.New, remembered())

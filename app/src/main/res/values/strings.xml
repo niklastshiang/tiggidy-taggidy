@@ -15,7 +15,7 @@
     <!-- Notifications of library and pipeline -->
     <string name="channel_progress">Progress</string>
     <string name="channel_notices">Notices</string>
-    <string name="channel_alignment">Alignment</string>
+    <string name="channel_alignment">Timing</string>
     <!-- The notification "n songs have suggestions" (SPEC-suggestions 16; drawing release7/notification.html); its title is list_sugg_title -->
     <string name="channel_suggestions">Suggestions</string>
     <string name="channel_grants">Waiting for you</string>
@@ -34,24 +34,24 @@
     <string name="notification_paused_title">Tiggidy Taggidy is paused</string>
     <string name="notification_paused_text">Missing: %1$s</string>
     <plurals name="notification_battery_title">
-        <item quantity="one">Battery setting needed to align %1$d song</item>
-        <item quantity="other">Battery setting needed to align %1$d songs</item>
+        <item quantity="one">Battery setting needed to time %1$d song</item>
+        <item quantity="other">Battery setting needed to time %1$d songs</item>
     </plurals>
     <plurals name="notification_battery_title_genre">
         <item quantity="one">Battery setting needed to work on %1$d song</item>
         <item quantity="other">Battery setting needed to work on %1$d songs</item>
     </plurals>
     <string name="notification_battery_text">Settings → Apps → Tiggidy Taggidy → Battery: Unrestricted</string>
-    <string name="notification_low_battery_title">Alignment paused at %1$d %% battery</string>
+    <string name="notification_low_battery_title">Timing paused at %1$d %% battery</string>
     <plurals name="notification_low_battery_text">
         <item quantity="one">%1$d song still waits. Plug the phone in or start again.</item>
         <item quantity="other">%1$d songs still wait. Plug the phone in or start again.</item>
     </plurals>
-    <string name="notification_aligning">Aligning lyrics</string>
-    <string name="notification_aligning_song">Aligning lyrics: %1$s (%2$d of %3$d)</string>
+    <string name="notification_aligning">Timing lyrics</string>
+    <string name="notification_aligning_song">Timing lyrics: %1$s (%2$d of %3$d)</string>
     <string name="notification_hearing_song">Listening for the genre: %1$s (%2$d of %3$d)</string>
     <string name="notification_cancel">Cancel</string>
-    <string name="notification_models_title">Alignment stopped</string>
+    <string name="notification_models_title">Timing stopped</string>
     <string name="notification_models_text">The lyrics models are missing or broken: %1$s</string>
 
     <!-- Setup: the frame of every step -->
@@ -87,7 +87,7 @@
 
     <!-- Setup step 4: notifications -->
     <string name="setup_notifications_title">Show what is going on</string>
-    <string name="setup_notifications_text">A notification shows while lyrics are aligned, and tells you when a setting is missing.</string>
+    <string name="setup_notifications_text">A notification shows while lyrics are timed, and tells you when a setting is missing.</string>
     <string name="setup_notifications_action">Allow notifications</string>
     <string name="setup_notifications_state_off">Not allowed yet</string>
     <string name="setup_notifications_state_on">Allowed</string>
@@ -102,7 +102,7 @@
 
     <!-- Setup step 6: battery -->
     <string name="setup_battery_title">Let it work while charging</string>
-    <string name="setup_battery_text">Aligning lyrics takes about 12 minutes per song. Android allows that in the background only with the battery setting “Unrestricted”.</string>
+    <string name="setup_battery_text">Timing lyrics takes about 10 minutes per song. Android allows that in the background only with the battery setting “Unrestricted”.</string>
     <string name="setup_battery_action">Set to Unrestricted</string>
     <string name="setup_battery_state_off">Battery: Optimised</string>
     <string name="setup_battery_state_on">Battery: Unrestricted</string>
@@ -281,23 +281,23 @@
     <string name="song_gap">Gap</string>
     <string name="song_cover_size">%1$d × %2$d px</string>
     <string name="song_cover_size_unknown">Size not known</string>
-    <string name="sync_button">Synchronise now</string>
-    <string name="sync_title">Synchronise now</string>
-    <string name="sync_what">The app looks for new songs, looks up their lyrics, missing tags and covers, and aligns the lyrics of the songs that wait for it.</string>
+    <string name="sync_button">Work on songs now</string>
+    <string name="sync_title">Work on songs now</string>
+    <string name="sync_what">The app looks for new songs, looks up their lyrics, missing tags and covers, and times the lyrics of the songs that wait for it.</string>
     <plurals name="sync_waiting">
-        <item quantity="one">%1$d song is waiting for alignment.</item>
-        <item quantity="other">%1$d songs are waiting for alignment.</item>
+        <item quantity="one">%1$d song is waiting for timing.</item>
+        <item quantity="other">%1$d songs are waiting for timing.</item>
     </plurals>
-    <string name="sync_none">No song is waiting for alignment yet.</string>
-    <string name="sync_cost">Each song takes about 12 minutes, also without the charger. That uses battery and warms the phone.</string>
+    <string name="sync_none">No song is waiting for timing yet.</string>
+    <string name="sync_cost">Timing a song takes about 10 minutes, also without the charger. That uses battery and warms the phone.</string>
     <string name="sync_stop">It stops when the battery reaches %1$d %% and the phone is not charging.</string>
-    <string name="sync_no_models">The lyrics models are not downloaded. Alignment needs them, so only the search for new songs and the lookups run.</string>
-    <string name="sync_no_battery">Nothing will be aligned: the battery setting “Unrestricted” is missing.</string>
+    <string name="sync_no_models">The lyrics models are not downloaded. Timing needs them, so only the search for new songs and the lookups run.</string>
+    <string name="sync_no_battery">Nothing will be timed: the battery setting “Unrestricted” is missing.</string>
     <string name="sync_no_lyrics">Synced lyrics are switched off in the bar, so only the search for new songs, their tags and covers runs.</string>
     <string name="sync_bpm">BPM and quality are checked only while the phone is charging. Without the charger they are left out.</string>
     <string name="sync_quality">The quality is checked only while the phone is charging. Without the charger it is left out.</string>
-    <string name="sync_low_battery">At %1$d %% battery or less the app without the charger only looks for new songs. It fetches no lyrics, tags or covers and aligns nothing.</string>
-    <string name="sync_running">Songs are being aligned right now. Stop it with Cancel on the progress card or in the notification.</string>
+    <string name="sync_low_battery">At %1$d %% battery or less the app without the charger only looks for new songs. It fetches no lyrics, tags or covers and times nothing.</string>
+    <string name="sync_running">Lyrics are being timed right now. Stop it with Cancel on the progress card or in the notification.</string>
     <string name="sync_start">Start</string>
     <string name="dialog_close">Close</string>
     <string name="marks_title">What the marks mean</string>
@@ -964,7 +964,7 @@
     <string name="list_accept_note_could_not_ask">The app could not read what waits. Nothing was started.</string>
 
     <!-- Setup step "Just do it or ask first" and the same choice in the settings (SPEC-suggestions 18, app-shell-76) -->
-    <string name="setup_mode_title">Shall I just do it, or ask first?</string>
+    <string name="setup_mode_title">Should the app just do it, or ask first?</string>
     <string name="setup_mode_text">Choose how the app works with your music files.</string>
     <string name="setup_mode_state_off">Not chosen yet</string>
     <string name="setup_mode_state_on">Chosen</string>

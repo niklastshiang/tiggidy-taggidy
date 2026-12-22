@@ -208,7 +208,7 @@ class GenreServiceWiringTest {
         val manager = context.getSystemService(android.app.NotificationManager::class.java)
         val notice = shadowOf(manager).allNotifications.single()
         assertEquals(
-            "Battery setting needed to align 1 song",
+            "Battery setting needed to time 1 song",
             notice.extras.getCharSequence("android.title").toString(),
         )
     }

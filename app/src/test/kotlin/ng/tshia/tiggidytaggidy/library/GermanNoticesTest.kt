@@ -83,12 +83,12 @@ class GermanNoticesTest {
         val notifier = BatteryNotifier(context)
         notifier.show(1)
         assertEquals(
-            "Akkueinstellung nötig, um 1 Song zu synchronisieren",
+            "Akkueinstellung nötig, um 1 Song zu takten",
             text(posted(3), "android.title"),
         )
         notifier.show(4)
         assertEquals(
-            "Akkueinstellung nötig, um 4 Songs zu synchronisieren",
+            "Akkueinstellung nötig, um 4 Songs zu takten",
             text(posted(3), "android.title"),
         )
         assertEquals(
@@ -104,13 +104,13 @@ class GermanNoticesTest {
         val notifier = AlignmentNotifier(context, cancel)
         notifier.aligning("Song", 2, 3, "content://song")
         val n = posted(AlignmentNotifier.ID)
-        assertEquals("Songtexte synchronisieren: Song (2 von 3)", text(n, "android.title"))
+        assertEquals("Songtexte takten: Song (2 von 3)", text(n, "android.title"))
         assertEquals("Abbrechen", n.actions.single().title.toString())
         notifier.modelProblem("x")
         val problem = posted(5)
-        assertEquals("Synchronisierung gestoppt", text(problem, "android.title"))
+        assertEquals("Taktung gestoppt", text(problem, "android.title"))
         assertEquals(
-            "Die Modelle für die Songtexte fehlen oder sind defekt: x",
+            "Die Songtext-Modelle fehlen oder sind defekt: x",
             text(problem, "android.text"),
         )
     }

@@ -679,20 +679,20 @@ class ListScreenTest {
 
     private fun openSync(
         state: ListState = mainState().copy(progress = null),
-        button: String = "Synchronise now",
+        button: String = "Work on songs now",
     ) {
         show(state)
         compose.onNodeWithContentDescription(button).performClick()
     }
 
     private fun openGermanSync(state: ListState = mainState().copy(progress = null)) =
-        openSync(state, "Jetzt synchronisieren")
+        openSync(state, "Jetzt bearbeiten")
 
     @Test
     fun theSyncButtonSitsLeftOfSettingsAndOpensTheDialogWithoutStarting() {
         openSync(mainState().copy(progress = null, waitingForAlignment = 3))
         compose.onNodeWithContentDescription("Settings").assertExists()
-        compose.onNodeWithText("Synchronise now").assertExists()
+        compose.onNodeWithText("Work on songs now").assertExists()
         assertEquals(0, syncs)
     }
 
@@ -701,13 +701,13 @@ class ListScreenTest {
         openSync(mainState().copy(progress = null, waitingForAlignment = 3))
         compose
             .onNodeWithText(
-                "The app looks for new songs, looks up their lyrics, missing tags and covers, and aligns the lyrics of the songs that wait for it.",
+                "The app looks for new songs, looks up their lyrics, missing tags and covers, and times the lyrics of the songs that wait for it.",
             )
             .assertExists()
-        compose.onNodeWithText("3 songs are waiting for alignment.").assertExists()
+        compose.onNodeWithText("3 songs are waiting for timing.").assertExists()
         compose
             .onNodeWithText(
-                "Each song takes about 12 minutes, also without the charger. That uses battery and warms the phone.",
+                "Timing a song takes about 10 minutes, also without the charger. That uses battery and warms the phone.",
             )
             .assertExists()
         compose
@@ -719,16 +719,14 @@ class ListScreenTest {
     @Test
     fun oneWaitingSongIsInTheSingular() {
         openSync(mainState().copy(progress = null, waitingForAlignment = 1))
-        compose.onNodeWithText("1 song is waiting for alignment.").assertExists()
+        compose.onNodeWithText("1 song is waiting for timing.").assertExists()
     }
 
     @Test
     fun withNoSongWaitingTheDialogSaysSoInsteadOfACount() {
         openSync(mainState().copy(progress = null, waitingForAlignment = 0))
-        compose.onNodeWithText("No song is waiting for alignment yet.").assertExists()
-        compose
-            .onAllNodesWithText("are waiting for alignment", substring = true)
-            .assertCountEquals(0)
+        compose.onNodeWithText("No song is waiting for timing yet.").assertExists()
+        compose.onAllNodesWithText("are waiting for timing", substring = true).assertCountEquals(0)
     }
 
     @Test
@@ -737,7 +735,7 @@ class ListScreenTest {
         openSync(mainState().copy(progress = null, notices = listOf(models)))
         compose
             .onNodeWithText(
-                "The lyrics models are not downloaded. Alignment needs them, so only the search for new songs and the lookups run.",
+                "The lyrics models are not downloaded. Timing needs them, so only the search for new songs and the lookups run.",
             )
             .assertExists()
     }
@@ -747,7 +745,7 @@ class ListScreenTest {
         openSync(mainState().copy(progress = null, notices = listOf(notice(SetupStep.BATTERY))))
         compose
             .onNodeWithText(
-                "Nothing will be aligned: the battery setting “Unrestricted” is missing.",
+                "Nothing will be timed: the battery setting “Unrestricted” is missing.",
             )
             .assertExists()
     }
@@ -789,7 +787,7 @@ class ListScreenTest {
         openSync(mainState().copy(progress = null))
         compose
             .onNodeWithText(
-                "At 20 % battery or less the app without the charger only looks for new songs. It fetches no lyrics, tags or covers and aligns nothing.",
+                "At 20 % battery or less the app without the charger only looks for new songs. It fetches no lyrics, tags or covers and times nothing.",
             )
             .assertExists()
         compose
@@ -832,7 +830,7 @@ class ListScreenTest {
         openGermanSync(mainState().copy(progress = null))
         compose
             .onNodeWithText(
-                "Bei 20 % Akku oder weniger sucht die App ohne Ladegerät nur nach neuen Songs. Songtexte, Tags und Cover holt sie nicht, und synchronisiert wird auch nichts.",
+                "Bei 20 % Akku oder weniger sucht die App ohne Ladegerät nur nach neuen Songs. Songtexte, Tags und Cover holt sie nicht, und getaktet wird auch nichts.",
             )
             .assertExists()
     }
@@ -840,7 +838,7 @@ class ListScreenTest {
     @Test
     fun whenNothingIsMissingTheDialogHasNoSuchSentence() {
         openSync(mainState().copy(progress = null))
-        compose.onAllNodesWithText("Nothing will be aligned", substring = true).assertCountEquals(0)
+        compose.onAllNodesWithText("Nothing will be timed", substring = true).assertCountEquals(0)
         compose.onAllNodesWithText("switched off", substring = true).assertCountEquals(0)
         compose.onAllNodesWithText("not downloaded", substring = true).assertCountEquals(0)
     }
@@ -856,10 +854,10 @@ class ListScreenTest {
                     lyricsWanted = false,
                 ),
         )
-        compose.onNodeWithContentDescription("Jetzt synchronisieren").performClick()
+        compose.onNodeWithContentDescription("Jetzt bearbeiten").performClick()
         compose
             .onNodeWithText(
-                "Nichts wird synchronisiert: Die Akkueinstellung „Uneingeschränkt“ fehlt.",
+                "Nichts wird getaktet: Die Akkueinstellung „Uneingeschränkt“ fehlt.",
             )
             .assertExists()
         compose
@@ -888,14 +886,12 @@ class ListScreenTest {
     @Test
     fun whileAnAlignmentRunsTheDialogSaysSoAndOffersNothingToStart() {
         openSync(mainState())
-        compose
-            .onNodeWithText("Songs are being aligned right now.", substring = true)
-            .assertExists()
+        compose.onNodeWithText("Lyrics are being timed right now.", substring = true).assertExists()
         compose.onAllNodesWithText("Start").assertCountEquals(0)
         compose.onNodeWithText("Close").performClick()
         assertEquals(0, syncs)
         compose
-            .onAllNodesWithText("Songs are being aligned right now.", substring = true)
+            .onAllNodesWithText("Lyrics are being timed right now.", substring = true)
             .assertCountEquals(0)
     }
 
@@ -904,8 +900,8 @@ class ListScreenTest {
     fun theGermanDialogSpeaksGerman() {
         val models = notice(SetupStep.MODELS, Fix.DownloadModels(441_000_000L, true, false))
         show(mainState().copy(progress = null, notices = listOf(models), waitingForAlignment = 2))
-        compose.onNodeWithContentDescription("Jetzt synchronisieren").performClick()
-        compose.onNodeWithText("2 Songs warten auf die Synchronisierung.").assertExists()
+        compose.onNodeWithContentDescription("Jetzt bearbeiten").performClick()
+        compose.onNodeWithText("2 Songs warten auf die Taktung.").assertExists()
         compose
             .onNodeWithText("Bei 20 % Akku hört es auf, wenn das Handy nicht lädt.")
             .assertExists()

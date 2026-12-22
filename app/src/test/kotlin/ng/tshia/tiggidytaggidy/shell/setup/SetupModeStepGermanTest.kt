@@ -68,7 +68,7 @@ class SetupModeStepGermanTest {
     @Test
     fun theStepSpeaksGermanWithTheRadiosAndTheNote() {
         show()
-        compose.onNodeWithText("Soll ich einfach machen oder vorher fragen?").assertExists()
+        compose.onNodeWithText("Soll die App einfach machen oder vorher fragen?").assertExists()
         compose.onNodeWithText("Schritt 3 von 10").assertExists()
         compose.onNodeWithContentDescription("Wie die App arbeitet").assertExists()
         compose.onNode(radio and hasText("Einfach machen")).assertIsSelected()

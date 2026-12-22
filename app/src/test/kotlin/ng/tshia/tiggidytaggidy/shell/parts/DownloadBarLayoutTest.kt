@@ -93,5 +93,5 @@ class DownloadBarLayoutTest {
 
     @Test
     @Config(qualifiers = "de-w412dp-h915dp-xhdpi")
-    fun theGermanStepIsWhole() = theStepIsWhole("Lädt: %s von %s")
+    fun theGermanStepIsWhole() = theStepIsWhole("Wird heruntergeladen: %s von %s")
 }

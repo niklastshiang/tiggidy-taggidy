@@ -81,7 +81,7 @@ class SetupModeStepScreenTest {
     @Test
     fun theStepAsksTheQuestionAndShowsItsPlaceAmongTheSteps() {
         show()
-        compose.onNodeWithText("Shall I just do it, or ask first?").assertExists()
+        compose.onNodeWithText("Should the app just do it, or ask first?").assertExists()
         compose.onNodeWithText("Step 3 of 10").assertExists()
     }
 
@@ -170,7 +170,7 @@ class SetupModeStepScreenTest {
     fun atFontScale2EverythingCanBeReachedAndTheButtonStaysOnScreen() {
         show(fontScale = 2f)
         compose
-            .onNodeWithText("Shall I just do it, or ask first?")
+            .onNodeWithText("Should the app just do it, or ask first?")
             .performScrollTo()
             .assertIsDisplayed()
         compose.onNode(radio and hasText("Just do it")).performScrollTo().assertIsDisplayed()

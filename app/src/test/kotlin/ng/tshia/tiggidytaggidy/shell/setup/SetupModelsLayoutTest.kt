@@ -69,7 +69,7 @@ class SetupModelsLayoutTest {
         assertLicencesFit(
             "MMS: CC BY-NC 4.0, nicht kommerziell. htdemucs: Code MIT, Gewichte ungeklärt, " +
                 "möglicherweise nicht kommerziell.",
-            "Nicht geladen",
+            "Nicht heruntergeladen",
         )
     }
 
@@ -89,7 +89,7 @@ class SetupModelsLayoutTest {
         assertLicencesFit(
             "Von der Music Technology Group, Barcelona; frei für nicht-kommerzielle Nutzung " +
                 "(CC BY-NC-ND 4.0, CC BY-NC-SA 4.0).",
-            "Nicht geladen",
+            "Nicht heruntergeladen",
             SetupStep.GENRE_MOOD_MODELS,
         )
     }
