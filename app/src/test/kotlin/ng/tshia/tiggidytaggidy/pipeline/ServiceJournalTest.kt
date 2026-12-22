@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.pipeline
 
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import ng.tshia.tiggidytaggidy.library.JournalCounts
@@ -148,6 +149,37 @@ class ServiceJournalTest {
         controller.destroy()
         end(service)
         assertEquals("cancelled", service.rows.single().outcome)
+    }
+
+    @Test
+    fun aServiceThatIsDestroyedBeforeItsLoopHasStartedStillLeavesARowSayingCancelled() {
+        // The loop's coroutine waits for a thread of Dispatchers.Default; every thread is held, so
+        // the destroy comes first. A coroutine that is cancelled before its body runs leaves no
+        // row.
+        val cores = Runtime.getRuntime().availableProcessors().coerceAtLeast(2)
+        val held = java.util.concurrent.CountDownLatch(cores)
+        val free = java.util.concurrent.CountDownLatch(1)
+        val blockers =
+            List(cores) {
+                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+                    held.countDown()
+                    free.await()
+                }
+            }
+        try {
+            assertTrue(held.await(5, java.util.concurrent.TimeUnit.SECONDS))
+            val controller =
+                Robolectric.buildService(JournalingService::class.java).create().startCommand(0, 1)
+            val service = controller.get()
+            services += service
+            controller.destroy()
+            free.countDown()
+            end(service)
+            assertEquals("cancelled", service.rows.single().outcome)
+        } finally {
+            free.countDown()
+            runBlocking { withTimeout(5_000) { blockers.forEach { it.join() } } }
+        }
     }
 
     @Test

@@ -12,6 +12,8 @@ import androidx.work.WorkManager
 import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -71,6 +73,8 @@ open class AlignmentService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    // ATOMIC below is a delicate API; its use here is the point (see the comment at the launch).
+    @OptIn(DelicateCoroutinesApi::class)
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_CANCEL) {
             Log.i(TAG, "alignment cancelled by the owner")
@@ -95,52 +99,58 @@ open class AlignmentService : Service() {
             return START_NOT_STICKY
         }
         val loop = newLoop(handle, PublishingNotice(notifier), manual)
-        running = scope.launch {
-            val started = wallClock()
-            var outcome = "cancelled"
-            var stop: String? = null
-            try {
+        // ATOMIC: a destroy that comes before a thread is free must not cancel the coroutine before
+        // its body runs, or the finally below never writes the row of this run.
+        running =
+            scope.launch(start = CoroutineStart.ATOMIC) {
+                val started = wallClock()
+                var outcome = "cancelled"
+                var stop: String? = null
                 try {
-                    undoUnfinishedWrites()
-                    suggestionStore(
-                            this@AlignmentService,
-                            QueueDatabase.shared(this@AlignmentService),
-                        )
-                        .sweep()
-                    val end = runLoop(loop)
-                    outcome = "ended"
-                    stop = end.name
-                    Log.i(TAG, "alignment loop ended: $end")
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    // A song's error is caught in the loop; what reaches here is the loop's own.
-                    outcome = "failed"
-                    Log.w(TAG, "alignment loop failed: $e", e)
-                }
-            } finally {
-                // The row of this run (SPEC-status 9); nothing in it may keep the service in the
-                // foreground, and a process that is killed leaves none.
-                journalRow(
-                    started,
-                    manual,
-                    outcome,
-                    if (timedOut) TIME_LIMIT else stop,
-                    askForARun(outcome, stop),
-                )
-                // The loop is over, whatever came of it, also by the time limit or a cancelled
-                // scope (the hook does not suspend, so a cancelled coroutine runs it too): the one
-                // place the service may announce. Nothing it does may keep the service in the
-                // foreground.
-                try {
-                    runEnded()
-                } catch (e: Exception) {
-                    Log.w(TAG, "the notice at the end of the run failed: $e", e)
+                    try {
+                        undoUnfinishedWrites()
+                        suggestionStore(
+                                this@AlignmentService,
+                                QueueDatabase.shared(this@AlignmentService),
+                            )
+                            .sweep()
+                        val end = runLoop(loop)
+                        outcome = "ended"
+                        stop = end.name
+                        Log.i(TAG, "alignment loop ended: $end")
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        // A song's error is caught in the loop; what reaches here is the loop's
+                        // own.
+                        outcome = "failed"
+                        Log.w(TAG, "alignment loop failed: $e", e)
+                    }
                 } finally {
-                    finish()
+                    // The row of this run (SPEC-status 9); nothing in it may keep the service in
+                    // the
+                    // foreground, and a process that is killed leaves none.
+                    journalRow(
+                        started,
+                        manual,
+                        outcome,
+                        if (timedOut) TIME_LIMIT else stop,
+                        askForARun(outcome, stop),
+                    )
+                    // The loop is over, whatever came of it, also by the time limit or a cancelled
+                    // scope (the hook does not suspend, so a cancelled coroutine runs it too): the
+                    // one
+                    // place the service may announce. Nothing it does may keep the service in the
+                    // foreground.
+                    try {
+                        runEnded()
+                    } catch (e: Exception) {
+                        Log.w(TAG, "the notice at the end of the run failed: $e", e)
+                    } finally {
+                        finish()
+                    }
                 }
             }
-        }
         return START_NOT_STICKY
     }
 
