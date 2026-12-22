@@ -47,6 +47,12 @@ data class UndoStep(
     /** The number of the run that wrote (SPEC-undo, 5). */
     val run: Long,
     val createdAt: Long,
+    /**
+     * The change record of the write, JSON text ([ChangeRecord]); null for a step written before
+     * version 21 of the database, and for a step read by [UndoSteps.all], which leaves the column
+     * out so that a sweep does not load the pictures in it.
+     */
+    val changes: String? = null,
 )
 
 /** What two files have in common and what tells them apart. */
@@ -211,6 +217,8 @@ class UndoSteps(
         lrc: Pair<LrcChange, String?>? = null,
         /** The run the step belongs to; null: the one the counter stands at (SPEC-undo, 5). */
         run: Long? = null,
+        /** The change record of the write (JSON), stored in the step's transaction. */
+        changes: String? = null,
     ): Long {
         val row = ContentValues()
         row.put("uri", uri.toString())
@@ -222,6 +230,7 @@ class UndoSteps(
         row.put("sha_after", difference?.shaAfter.orEmpty())
         row.put("lrc", (lrc?.first ?: LrcChange.NONE).name)
         row.put("lrc_text", lrc?.second)
+        row.put("changes", changes)
         val run = run ?: counter(RUN)
         row.put("run", run)
         row.put("created_at", now())
@@ -254,12 +263,22 @@ class UndoSteps(
         db.writableDatabase.update(TABLE, row, "id = ?", arrayOf(id.toString()))
     }
 
-    /** The newest step of [uri], or null. */
+    /** The newest step of [uri] with its change record, or null. */
     fun newest(uri: Uri): UndoStep? =
-        query("WHERE uri = ? ORDER BY id DESC LIMIT 1", arrayOf(uri.toString())).firstOrNull()
+        query("WHERE uri = ? ORDER BY id DESC LIMIT 1", arrayOf(uri.toString()), withChanges = true)
+            .firstOrNull()
 
-    /** Every step, oldest first. */
+    /**
+     * Every step, oldest first, without the change records: a sweep reads them all and has no use
+     * for the pictures in the records.
+     */
     fun all(): List<UndoStep> = query("ORDER BY id", null)
+
+    /** The bytes the change records of all steps take (counted in the undo data's room). */
+    fun changesBytes(): Long =
+        db.readableDatabase
+            .rawQuery("SELECT COALESCE(SUM(LENGTH(CAST(changes AS BLOB))), 0) FROM $TABLE", null)
+            .use { if (it.moveToFirst()) it.getLong(0) else 0L }
 
     /** Deletes the step [id]. */
     fun delete(id: Long) {
@@ -335,12 +354,16 @@ class UndoSteps(
         )
     }
 
-    private fun query(tail: String, args: Array<String>?): List<UndoStep> =
+    private fun query(
+        tail: String,
+        args: Array<String>?,
+        withChanges: Boolean = false,
+    ): List<UndoStep> =
         db.readableDatabase
             .rawQuery(
                 """
                 SELECT id, uri, part, prefix, size_before, size_after, sha_before, sha_after, lrc,
-                    lrc_text, run, created_at
+                    lrc_text, run, created_at, ${if (withChanges) "changes" else "NULL"}
                 FROM $TABLE $tail
                 """
                     .trimIndent(),
@@ -363,6 +386,7 @@ class UndoSteps(
                                 it.getString(9),
                                 it.getLong(10),
                                 it.getLong(11),
+                                it.getString(12),
                             ),
                         )
                     }
@@ -576,7 +600,7 @@ class UndoStore(
         }
 
     /** The bytes the undo data takes. */
-    fun bytes(): Long = parts.bytes() + extras.bytes()
+    fun bytes(): Long = parts.bytes() + extras.bytes() + steps.changesBytes()
 
     internal companion object {
         /**

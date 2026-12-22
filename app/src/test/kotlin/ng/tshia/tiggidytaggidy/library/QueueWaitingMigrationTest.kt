@@ -11,7 +11,7 @@ import org.robolectric.RuntimeEnvironment
 
 /**
  * The queue state of SPEC-write-grants 3 is one more value of the text column `songs.state`: the
- * database keeps its version (20) and needs no step. This test holds that to account: a database of
+ * database keeps its version (21) and needs no step. This test holds that to account: a database of
  * the current version with a row in every state that existed before (queued, done, skipped, and a
  * set-aside one) is closed and opened again by the new code, reads every row as it was, and the new
  * state can be set, kept over another opening, and left again.
@@ -41,14 +41,14 @@ class QueueWaitingMigrationTest {
     @Test
     fun aDatabaseWithRowsInEveryOldStateOpensAgainAndTakesTheNewState() {
         QueueDatabase(context, name).use { db ->
-            assertEquals(20, db.readableDatabase.version)
+            assertEquals(21, db.readableDatabase.version)
             row(db, 1, "QUEUED")
             row(db, 2, "DONE")
             row(db, 3, "SKIPPED")
             row(db, 4, "QUEUED", setAside = 1)
         }
         QueueDatabase(context, name).use { db ->
-            assertEquals(20, db.readableDatabase.version)
+            assertEquals(21, db.readableDatabase.version)
             val queue = SongQueue(db)
             assertEquals(QueueState.QUEUED, queue.state(song(1)))
             assertEquals(QueueState.DONE, queue.state(song(2)))
