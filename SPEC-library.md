@@ -365,8 +365,10 @@ buttons (owner, 2026-11-29):
 1. `READ_MEDIA_AUDIO` (runtime dialog)
 2. `ACCESS_MEDIA_LOCATION` (runtime dialog)
 3. `MANAGE_MEDIA` (Settings → Media management apps, `ACTION_REQUEST_MANAGE_MEDIA`)
-4. `POST_NOTIFICATIONS` (runtime dialog; required, owner 2026-11-28: progress and the
-   "permission missing" notice depend on it)
+4. `POST_NOTIFICATIONS` (runtime dialog; asked for, owner 2026-11-28: progress and the
+   "permission missing" notice depend on it; **not required since release 8, library-37b**, owner
+   2026-12-18, "3 nur hinweis", confirmed 2026-12-22: without it the app works, only the notices
+   are not shown, and a notice in the app says so; `Requirement.blocksRuns` is false for it)
 5. `INTERNET`, GrapheneOS's Network permission (Settings → the app → Network; owner, 2026-11-29):
    without it no job with a network constraint starts, although `dumpsys` shows the constraint as
    satisfied (`spikes/job-start/RESULTS.md`). On other systems it is always granted.
@@ -387,7 +389,11 @@ library is never touched. Off by default; the release build has no switch.
 **Notification texts** (progress, "permission missing") are written in English as a first version;
 approved by the owner at the checkpoint (owner, 2026-11-29). The app re-checks the state
 on every start and every job run; a missing permission pauses the job and shows a notification
-instead of failing silently.
+instead of failing silently. Since release 8 (library-37b) only a permission that **blocks a run**
+does so (`Requirement.blocksRuns`: Music access, Media location, Media management, Network;
+`PermissionState.blocking`, and `complete` means that none of them is missing); a missing
+notification permission pauses nothing, and the pause notice names only the blocking ones
+(`RunOutcome.PermissionMissing` carries them).
 
 ## Tech Stack
 
@@ -484,7 +490,7 @@ fun inScope(relativePath: String, mimeType: String, isPending: Boolean): Boolean
 
 1. ~~Existing songs~~: decided, the existing library once, then only new songs.
 2. ~~Delay~~: decided, as soon as the phone charges on Wi-Fi, at any time of day.
-3. ~~Notification permission~~: decided, required.
+3. ~~Notification permission~~: decided, required; since release 8 (library-37b) a notice only, it no longer pauses the job (owner, 2026-12-18, "3 nur hinweis").
 4. ~~Spike result~~: known (`spikes/background-write/RESULTS.md`): the write passes from the
    background; the job may not start a `mediaProcessing` service; the "charging" constraint is not
    reliable on the owner's phone.

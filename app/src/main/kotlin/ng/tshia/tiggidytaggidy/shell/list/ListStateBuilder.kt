@@ -219,13 +219,14 @@ class ListStateBuilder(
 
     /**
      * Why there is no song, null when there is one. Nothing is read while a permission is missing
-     * (`LibraryRun`: `PermissionState.complete`); those are the steps with a requirement, so the
-     * battery and the models do not count.
+     * (`LibraryRun`: `PermissionState.complete`); those are the steps whose requirement blocks a
+     * run ([Requirement.blocksRuns]), so the battery, the models and the notifications do not
+     * count.
      */
     private fun emptyReason(input: ListInput): EmptyReason? =
         when {
             input.songs.isNotEmpty() -> null
-            input.steps.any { !it.met && it.step.requirement != null } ->
+            input.steps.any { !it.met && it.step.requirement?.blocksRuns == true } ->
                 EmptyReason.WAITING_FOR_PERMISSIONS
             else -> EmptyReason.NO_SONGS
         }

@@ -9,7 +9,7 @@ import ng.tshia.tiggidytaggidy.pipeline.isBatteryLow
 
 /** What one [LibraryRun] did. */
 sealed interface RunOutcome {
-    /** A permission is missing; nothing was touched. */
+    /** A permission that stops a run is missing ([Requirement.blocksRuns]); nothing was touched. */
     data class PermissionMissing(val missing: List<Requirement>) : RunOutcome
 
     /** The queue was updated; the phone is not plugged in, so no song was handed over. */
@@ -91,7 +91,7 @@ class LibraryRun(
                 pluggedIn() || (manual && !isBatteryLow(batteryPercent()))
             }
             val state = permissions()
-            if (!state.complete) return RunOutcome.PermissionMissing(state.missing)
+            if (!state.complete) return RunOutcome.PermissionMissing(state.blocking)
             index.refresh().let { tell(it.songs, it.gone) }
             if (!continuation) {
                 queue.requeueSkipped()

@@ -44,11 +44,10 @@ class GermanNoticesTest {
 
     @Test
     fun thePausedNoticeNamesTheRequirementsInGerman() {
-        PermissionNotifier(context)
-            .show(listOf(Requirement.MANAGE_MEDIA, Requirement.POST_NOTIFICATIONS))
+        PermissionNotifier(context).show(listOf(Requirement.MANAGE_MEDIA, Requirement.INTERNET))
         val n = posted(2)
         assertEquals("Tiggidy Taggidy pausiert", text(n, "android.title"))
-        assertEquals("Fehlt: Medienverwaltung, Benachrichtigungen", text(n, "android.text"))
+        assertEquals("Fehlt: Medienverwaltung, Netzwerk", text(n, "android.text"))
         assertEquals("Hinweise", manager.getNotificationChannel("notices").name.toString())
     }
 

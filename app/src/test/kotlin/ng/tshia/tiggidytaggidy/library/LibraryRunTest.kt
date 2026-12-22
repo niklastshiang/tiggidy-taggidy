@@ -395,6 +395,36 @@ class LibraryRunTest {
     }
 
     @Test
+    fun aMissingNotificationPermissionDoesNotStopTheRun() = runBlocking {
+        val sink = RecordingSink()
+        val outcome = run(CountingSource(2), sink, state(Requirement.POST_NOTIFICATIONS)).run()
+        assertEquals(RunOutcome.HandedOver(2, StopReason.EMPTY), outcome)
+        assertEquals(2, sink.seen.size)
+    }
+
+    @Test
+    fun theOutcomeNamesOnlyThePermissionsThatBlockWhenNotificationsAreMissingToo() = runBlocking {
+        val source = CountingSource(2)
+        val outcome =
+            run(
+                    source,
+                    RecordingSink(),
+                    state(Requirement.POST_NOTIFICATIONS, Requirement.MANAGE_MEDIA),
+                )
+                .run()
+        assertEquals(RunOutcome.PermissionMissing(listOf(Requirement.MANAGE_MEDIA)), outcome)
+        assertEquals(0, source.refreshes)
+    }
+
+    @Test
+    fun theFirstScanOfTheAppAlsoReadsWithoutTheNotificationPermission() = runBlocking {
+        val source = CountingSource(2)
+        val songs = run(source, RecordingSink(), state(Requirement.POST_NOTIFICATIONS)).refresh()
+        assertEquals(2, songs?.size)
+        assertEquals(1, source.refreshes)
+    }
+
+    @Test
     fun aManualRunStillObeysThePermissionsAndTheBudget() = runBlocking {
         val missing = state(Requirement.MANAGE_MEDIA)
         val sink = RecordingSink()

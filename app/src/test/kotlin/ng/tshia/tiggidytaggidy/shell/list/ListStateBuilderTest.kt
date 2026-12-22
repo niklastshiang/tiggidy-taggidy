@@ -552,12 +552,20 @@ class ListStateBuilderTest {
                 SetupStep.READ_MEDIA_AUDIO,
                 SetupStep.ACCESS_MEDIA_LOCATION,
                 SetupStep.MANAGE_MEDIA,
-                SetupStep.POST_NOTIFICATIONS,
                 SetupStep.NETWORK,
             )) {
             val state = builder.build(input(emptyList(), steps = listOf(missing(step))))
             assertEquals(step.name, EmptyReason.WAITING_FOR_PERMISSIONS, state.emptyReason)
         }
+    }
+
+    @Test
+    fun withoutNotificationsTheRunsReadSongsSoTheEmptyListIsNotWaiting() {
+        val steps = listOf(missing(SetupStep.POST_NOTIFICATIONS))
+        assertEquals(
+            EmptyReason.NO_SONGS,
+            builder.build(input(emptyList(), steps = steps)).emptyReason,
+        )
     }
 
     @Test

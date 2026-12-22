@@ -81,13 +81,15 @@ class PermissionNotifier(private val context: Context) : PermissionNotice {
     private val manager = NotificationManagerCompat.from(context)
 
     override fun show(missing: List<Requirement>) {
-        val names = missing.joinToString(", ") { context.getString(it.label) }
+        val blocking = missing.filter { it.blocksRuns }
+        if (blocking.isEmpty()) return
+        val names = blocking.joinToString(", ") { context.getString(it.label) }
         val text = context.getString(R.string.notification_paused_text, names)
         val granted =
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
         if (!granted) {
-            Log.w(TAG, "paused, missing: ${missing.joinToString(", ") { it.name }}")
+            Log.w(TAG, "paused, missing: ${blocking.joinToString(", ") { it.name }}")
             return
         }
         manager.createNotificationChannel(

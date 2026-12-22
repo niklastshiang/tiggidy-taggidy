@@ -65,7 +65,14 @@ enum class Requirement(
         Manifest.permission.INTERNET,
         GrantPath.APP_SETTINGS,
         R.string.requirement_internet,
-    ),
+    );
+
+    /**
+     * Whether a run of the job stops without it. Notifications do not (owner, 2026-12-18, "3 nur
+     * hinweis"): the app works and the notice says what it cannot tell.
+     */
+    val blocksRuns: Boolean
+        get() = this != POST_NOTIFICATIONS
 }
 
 /** Which requirements are granted, and whether the device runs GrapheneOS. */
@@ -74,9 +81,13 @@ data class PermissionState(val granted: Map<Requirement, Boolean>, val grapheneO
     val missing: List<Requirement>
         get() = Requirement.entries.filter { granted[it] != true }
 
-    /** True when nothing is missing. */
+    /** The requirements not granted yet that stop a run of the job, in declaration order. */
+    val blocking: List<Requirement>
+        get() = missing.filter { it.blocksRuns }
+
+    /** True when nothing is missing that stops a run. */
     val complete: Boolean
-        get() = missing.isEmpty()
+        get() = blocking.isEmpty()
 }
 
 /**

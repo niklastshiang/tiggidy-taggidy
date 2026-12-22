@@ -47,7 +47,9 @@ their own licences (SPEC-genre-mood 10, `SetupStep.GENRE_MOOD_MODELS`).
 
 - **Since release 7 (app-shell-76):** a step "Shall I just do it, or ask first?" (`SetupStep.WRITE_MODE`) sits between 2 (`ACCESS_MEDIA_LOCATION`) and 3 (`MANAGE_MEDIA`), so the setup has 9 steps (8 on a phone without GrapheneOS's Network step, as before). "Just do it" is preselected; nothing is stored until "Continue"; the step has no "Skip". Titles of the two permission steps read "Allow writing, part 1/2". An installation that updates from release 6 sees none of this and stays automatic (see SPEC-suggestions, app-shell-76).
 - A step can be skipped (except the mode step). A skipped or later revoked requirement shows as a notice at the top of
-  the list, with the button that fixes it; nothing blocks the list.
+  the list, with the button that fixes it; nothing blocks the list. Since release 8 (library-37b) the notifications step is
+  the one requirement that does not pause the app: with notifications off the app works and its notice says only that it
+  cannot tell what it is doing (`Requirement.blocksRuns`; `SPEC-status.md` F4).
 - After two refusals Android no longer shows a runtime dialog (library-5): the button then opens
   the app's settings page.
 - Every step re-reads its state when the app returns to it (as the debug setup screen does).
@@ -238,7 +240,9 @@ The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPE
 - **An empty list says why** (owner, 2026-12-03): while a requirement the reading needs is
   missing, nothing is read (SPEC-library), so a list without songs shows under the notices
   "Songs are read as soon as everything above is allowed." With every requirement met and still
-  no song: "No songs in Music or Download yet."
+  no song: "No songs in Music or Download yet." Since release 8 (library-37b) the notifications
+  are not a requirement the reading needs (`Requirement.blocksRuns`): a list without songs and with only
+  them off shows "No songs in Music or Download yet." (The sentence naming the blocking permissions is app-shell-131.)
 - **Notifications and channels** (since release 7 the list is): `progress` ("Progress", the job's ongoing line, id 1), `notices` ("Notices", the pause notice id 2, the battery-setting notice id 3 (`Battery.kt`: "Settings → Apps → Tiggidy Taggidy → Battery: Unrestricted"), the model notice id 5, the low-battery notice id 6), `alignment` ("Alignment", the foreground service, id 4) and, new, `suggestions` ("Suggestions" / "Vorschläge", low importance, id 7): "n songs have suggestions" in the manual mode, at most one in 24 hours, never while the app is open, without a song name; a tap opens the list with the filter "With suggestions" on from wherever the app is (app-shell-77; the rules, who triggers it and how its number is kept true are in SPEC-suggestions, "As built") and `grants` ("Waiting for you" / "Wartet auf dich", low importance, id 8; `GrantNotice.kt`, `PlatformGrantNotifier`): "%1$d songs wait for you to open the app", posted only at the end of a run of the job or the service or when the app is left, never while the app is open, at most once in 24 hours and not again until the number has grown, without a song name; a tap opens the app, which takes the write grants (SPEC-write-grants, "As built in the third slice", point 4). `POST_NOTIFICATIONS` stays the one permission for all of them; without it, or with a channel switched off, the app shows nothing and breaks nothing.
 - **Texts:** in string resources, English and German (decision 7); the notification texts of
   `library` and `pipeline` move into the same resources.
