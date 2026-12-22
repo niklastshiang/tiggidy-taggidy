@@ -62,6 +62,9 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
   and run (one lookup: `/api/get`, `/api/search`, and, from release 7, up to two `/api/search` with one artist name when the whole
   tag brought no synced lyrics, SPEC-lyrics-artist-fallback); its answer is kept with the song for the alignment step. A remembered
   miss (decision 4) is not asked earlier because of that.
+- **One item asked again for the way back** (pipeline-52, release 8, SPEC-standings 11): `AskAgain.forItem(uri, stamp, item)` forgets, for that stamp only, what a miss would hold back from the
+  next run's suggestion of that one item: an identity not found or unsure (name; for album, year and track number also one from before release 7), "no cover found", "lyrics not found", a genre
+  asked for in vain. A found value, a failure, a taken-back song and the memories of other items and stamps stay; mood and tempo have nothing to forget. It runs inside the transaction of the way back.
 - **A song without a title or an artist** (pipeline-21; owner, 2026-12-08) is recognised first
   (SPEC-identify), and the lyrics are then looked up with the title, artist and album the same
   write gives the file; lyrics, tags and cover stay one write. Until then the lookup came first,

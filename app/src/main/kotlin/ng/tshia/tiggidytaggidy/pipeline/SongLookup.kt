@@ -3,7 +3,6 @@ package ng.tshia.tiggidytaggidy.pipeline
 import android.net.Uri
 import android.util.Log
 import kotlin.coroutines.cancellation.CancellationException
-import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
@@ -151,8 +150,6 @@ class SongLookup(
         if (covers.recall(uri, stamp) is CoverRecalled.NoneFound) covers.forget(uri)
         genres.forgetAskedGenre(uri, stamp)
     }
-
-    private fun Identity.hasNoEditions() = ownAlbum == null && editions.isEmpty()
 
     /**
      * The step asks for a genre only for a file that misses one. For a file that has a precise
