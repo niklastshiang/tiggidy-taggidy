@@ -581,6 +581,12 @@ class ListScreenTest {
         compose
             .onAllNodesWithText("Missing, this version cannot fill it yet")
             .assertCountEquals(2 + 1)
+        // The legend names the declined mark too, once (SPEC-standings 4).
+        compose
+            .onAllNodesWithText(
+                "Declined by you. The app leaves it alone; the song still meets the bar.",
+            )
+            .assertCountEquals(1)
         compose.onNodeWithText("Legend").assertExists()
         compose.onNodeWithText("Close").performClick()
         compose.onAllNodesWithText("Legend").assertCountEquals(0)
@@ -636,6 +642,11 @@ class ListScreenTest {
         compose
             .onAllNodesWithText("Fehlt, das kann diese Version noch nicht ergänzen")
             .assertCountEquals(3)
+        compose
+            .onAllNodesWithText(
+                "Von dir abgelehnt. Die App lässt es in Ruhe; der Song erfüllt die Messlatte trotzdem.",
+            )
+            .assertCountEquals(1)
         compose.onNodeWithText("Schließen").performClick()
     }
 

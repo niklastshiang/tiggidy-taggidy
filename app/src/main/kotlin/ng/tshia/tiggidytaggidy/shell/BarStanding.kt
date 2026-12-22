@@ -178,8 +178,8 @@ private fun IndexedSong.said(item: SuggestionItem): String = SuggestionPlans.sai
 
 /**
  * [view] as the list draws it for this standing: an item that waits is missing on the strip even
- * where the file meets it (a mend); an item settled by a no is drawn as one the app leaves alone
- * and is no gap; the song meets the bar when it is [SongStanding.done].
+ * where the file meets it (a mend); an item settled by a no is [MarkState.DECLINED] and is no gap
+ * (SPEC-standings 1 and 2); the song meets the bar when it is [SongStanding.done].
  */
 fun SongStanding.shownOn(view: BarView): BarView {
     if (items.all { it.standing == Standing.MET }) return view
@@ -188,7 +188,7 @@ fun SongStanding.shownOn(view: BarView): BarView {
         view.marks.map { mark ->
             when (by[mark.item]) {
                 Standing.WAITING -> Mark(mark.item, MarkState.MISSING_FILLABLE)
-                Standing.DECLINED -> Mark(mark.item, MarkState.MISSING_NOT_FILLABLE)
+                Standing.DECLINED -> Mark(mark.item, MarkState.DECLINED)
                 else -> mark
             }
         }

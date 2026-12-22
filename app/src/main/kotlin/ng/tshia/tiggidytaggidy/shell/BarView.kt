@@ -21,6 +21,9 @@ enum class MarkState {
 
     /** The item is missing and no module of this version can fill it yet (drawn greyed). */
     MISSING_NOT_FILLABLE,
+
+    /** The item is missing, the owner said no, and the file still says what it said then. */
+    DECLINED,
 }
 
 /** One mark of a row: [item] and how it stands. */

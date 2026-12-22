@@ -34,6 +34,7 @@ internal val MarkState.words: Int
             MarkState.MET -> R.string.song_mark_met
             MarkState.MISSING_FILLABLE -> R.string.marks_fillable
             MarkState.MISSING_NOT_FILLABLE -> R.string.marks_unfillable
+            MarkState.DECLINED -> R.string.marks_declined
         }
 
 /**

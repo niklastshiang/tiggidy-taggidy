@@ -289,6 +289,7 @@
     <string name="marks_legend">Legende</string>
     <string name="marks_fillable">Fehlt, die App kann es ergänzen</string>
     <string name="marks_unfillable">Fehlt, das kann diese Version noch nicht ergänzen</string>
+    <string name="marks_declined">Von dir abgelehnt. Die App lässt es in Ruhe; der Song erfüllt die Messlatte trotzdem.</string>
     <string name="song_mark_met">Erfüllt</string>
     <string name="song_mark_missing">Fehlt</string>
     <string name="song_mark_missing_unfillable">Fehlt, in dieser Version nicht ergänzbar</string>

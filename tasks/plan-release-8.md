@@ -196,7 +196,7 @@ nothing. Sizes are those of the specs.
 ### Phase 3: standings (the declined item, the way back, low quality, Start over, the row)
 
 - [x] app-shell-116 (S): draw the strip's segment and dot for "declined" and `ic_declined` into `docs/drawings/`, read as an image, before it is built; `SPEC-standings.md` 3 — done: The mark for a declined item is drawn (two short filled halves with a gap; a filled dot with a minus) in docs/drawings/release8/, read as an image, ready to be built.
-- [ ] app-shell-100 (S): `MarkState.DECLINED` and `shownOn`, after app-shell-122; `SPEC-standings.md` 1, 2
+- [x] app-shell-100 (S): `MarkState.DECLINED` and `shownOn`, after app-shell-122; `SPEC-standings.md` 1, 2 — done: A declined item now has its own mark state, declined, instead of reading as missing and not fillable; it is still no gap and the song still meets the bar.
 - [ ] app-shell-101 (S): `MarkState.LOW_QUALITY` from the verdict; `SPEC-standings.md` 16
 - [ ] app-shell-102 (S): strip segment, dot, legend lines, spoken texts, `ic_declined` from the drawing; `SPEC-standings.md` 3, 4
 - [ ] app-shell-103 (S): `barSummary` and the quality card's line, the "no yet" string test; `SPEC-standings.md` 5, 17, 18
