@@ -11,6 +11,7 @@ import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import ng.tshia.tiggidytaggidy.core.BarItem
@@ -54,7 +55,7 @@ private class NoSource(private val failing: () -> Boolean) : MediaSource {
 }
 
 private object NoProgress : Progress {
-    override fun update(done: Int, left: Int) = Unit
+    override fun update(done: Int, total: Int) = Unit
 
     override fun clear() = Unit
 }
@@ -113,6 +114,11 @@ class LibraryWorkerTest {
     private var workLeft = false
     private val events = mutableListOf<String>()
     private var restoreFails = false
+    private val rows = mutableListOf<JournalRow>()
+    private var journalWrite: (JournalRow) -> Unit = { rows += it }
+    private var counts: () -> JournalCounts = { JournalCounts(queued = 3) }
+    private var doors: () -> List<String> = { emptyList() }
+    private var wall = 1_000L
 
     @Before
     fun setUp() {
@@ -165,6 +171,10 @@ class LibraryWorkerTest {
                                 events += "restore"
                                 if (restoreFails) error("no grant")
                             },
+                            journal = { journalWrite(it) },
+                            leftNow = { counts() },
+                            closedDoors = { doors() },
+                            wallClock = { wall.also { wall += 500 } },
                         ) { manual ->
                             afterRuns++
                             manualFlags += manual
@@ -804,5 +814,170 @@ class LibraryWorkerTest {
         build().doWork()
         assertEquals(0, notice.cleared)
         assertTrue(notice.shown.isEmpty())
+    }
+
+    private fun last() = rows.last()
+
+    @Test
+    fun aRowForTheRunThatFoundAPermissionMissing() = runBlocking {
+        permissions = PermissionState(emptyMap(), false)
+        build().doWork()
+        val row = last()
+        assertEquals(JournalKind.JOB, row.kind)
+        assertEquals("PermissionMissing", row.outcome)
+        assertNull(row.stop)
+        assertEquals(JournalFollowUp.NONE, row.followUp)
+        assertEquals(JournalWhyNot.PERMISSION_MISSING, row.whyNot)
+        assertEquals(1_000L, row.started)
+        assertTrue(row.ended > row.started)
+    }
+
+    @Test
+    fun aRowForARunThatOnlyQueuedAndWaitsForTheCharger() = runBlocking {
+        plugged = false
+        workLeft = true
+        build().doWork()
+        assertEquals("QueuedOnly", last().outcome)
+        assertEquals(JournalFollowUp.CHARGING, last().followUp)
+        assertNull(last().whyNot)
+        assertEquals(JournalCounts(queued = 3), last().left)
+    }
+
+    @Test
+    fun aRowSaysWhyNoRunWasQueued() = runBlocking {
+        plugged = false
+        workLeft = false
+        build().doWork()
+        assertEquals(JournalWhyNot.NOTHING_LEFT, last().whyNot)
+        plugged = true
+        workLeft = true
+        build().doWork()
+        assertEquals(JournalWhyNot.PLUGGED, last().whyNot)
+        build(LibraryScheduler.MANUAL_TAG).doWork()
+        assertEquals(JournalWhyNot.MANUAL, last().whyNot)
+        assertTrue(last().manual)
+        assertFalse(rows.first().manual)
+    }
+
+    @Test
+    fun aRowForARunThatEndedEmptyBudgetUnpluggedAndNotReady() = runBlocking {
+        source = FiveSongs()
+        build().doWork()
+        assertEquals("HandedOver", last().outcome)
+        assertEquals("EMPTY", last().stop)
+        assertEquals(5, last().done)
+
+        sink = SongSink {
+            clock += 2_000L
+            SinkResult.DONE
+        }
+        queue.requeueDone(queue.all().map { it.uri })
+        build().doWork()
+        assertEquals("BUDGET", last().stop)
+        assertEquals(1, last().done)
+        assertEquals(JournalFollowUp.FOLLOW_UP, last().followUp)
+
+        clock = 0
+        sink = SongSink {
+            plugged = false
+            SinkResult.DONE
+        }
+        workLeft = true
+        build().doWork()
+        assertEquals("UNPLUGGED", last().stop)
+        assertEquals(JournalFollowUp.CHARGING, last().followUp)
+
+        plugged = true
+        sink = SongSink { SinkResult.NOT_READY }
+        build().doWork()
+        assertEquals("SINK_NOT_READY", last().stop)
+        assertEquals(0, last().done)
+    }
+
+    @Test
+    fun aRowForARunThatThrewSaysFailed() = runBlocking {
+        failing = true
+        assertEquals(ListenableWorker.Result.success(), build().doWork())
+        assertEquals("failed", last().outcome)
+        assertNull(last().stop)
+        assertEquals(JournalWhyNot.RUN_FAILED, last().whyNot)
+        assertEquals(0, last().done)
+    }
+
+    @Test
+    fun aRunThatWasCancelledLeavesARowSayingSo() {
+        // Claude's choice: a cancelled coroutine can still write, a killed process cannot.
+        source = FiveSongs()
+        val entered = kotlinx.coroutines.CompletableDeferred<Unit>()
+        sink = SongSink {
+            entered.complete(Unit)
+            kotlinx.coroutines.CompletableDeferred<Unit>().await()
+            SinkResult.DONE
+        }
+        runBlocking {
+            val job = launch { build().doWork() }
+            entered.await()
+            job.cancelAndJoin()
+        }
+        assertEquals("cancelled", last().outcome)
+    }
+
+    @Test
+    fun aRunKilledBeforeItsEndLeavesNoRow() = runBlocking {
+        source = FiveSongs()
+        val journal = RunJournal(db)
+        val during = mutableListOf<Int>()
+        sink = SongSink {
+            during += journal.last(10).size
+            SinkResult.DONE
+        }
+        build().doWork()
+        assertEquals(listOf(0, 0, 0, 0, 0), during)
+    }
+
+    @Test
+    fun aJournalThatCannotBeWrittenLeavesTheRunsResultAsItWas() = runBlocking {
+        source = FiveSongs()
+        journalWrite = { error("disk full") }
+        assertEquals(ListenableWorker.Result.success(), build().doWork())
+        assertEquals(1, afterRuns)
+        assertEquals(5, queue.all().count { queue.state(it) == QueueState.DONE })
+        assertTrue(triggers().isNotEmpty())
+    }
+
+    @Test
+    fun aCountThatCannotBeReadIsUnknownAndTheDoorsAreNamed() = runBlocking {
+        counts = { error("db down") }
+        doors = { listOf("LRCLIB", "AcoustID") }
+        build().doWork()
+        assertEquals(JournalCounts(), last().left)
+        assertEquals(listOf("LRCLIB", "AcoustID"), last().closed)
+        doors = { error("breaker") }
+        build().doWork()
+        assertEquals(emptyList<String>(), last().closed)
+    }
+
+    @Test
+    fun noRowHoldsATitleOrAUri() = runBlocking {
+        source = FiveSongs()
+        val real = RunJournal(db)
+        journalWrite = { real.append(it) }
+        doors = { listOf("LRCLIB") }
+        build().doWork()
+        permissions = PermissionState(emptyMap(), false)
+        build().doWork()
+        val texts = mutableListOf<String>()
+        db.readableDatabase.rawQuery("SELECT * FROM run_journal", null).use { c ->
+            while (c.moveToNext()) {
+                for (i in 0 until c.columnCount) {
+                    if (c.getType(i) == android.database.Cursor.FIELD_TYPE_STRING) {
+                        texts += c.getString(i)
+                    }
+                }
+            }
+        }
+        assertTrue(texts.isNotEmpty())
+        assertTrue(texts.joinToString("|"), texts.all { it.matches(Regex("[A-Za-z_,]*")) })
+        assertEquals(2, real.last(10).size)
     }
 }

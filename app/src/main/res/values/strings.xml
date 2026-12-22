@@ -27,9 +27,10 @@
     <string name="notification_suggestions_text">Look through them and accept what you want. Nothing has been written into your files.</string>
     <string name="notification_progress_title">Working on songs</string>
     <plurals name="notification_progress_text">
-        <item quantity="one">%1$d done, %2$d left</item>
-        <item quantity="other">%1$d done, %2$d left</item>
+        <item quantity="one">%1$d of %2$d song done</item>
+        <item quantity="other">%1$d of %2$d songs done</item>
     </plurals>
+    <string name="progress_looking">Looking at which songs need work.</string>
     <string name="notification_paused_title">Tiggidy Taggidy is paused</string>
     <string name="notification_paused_text">Missing: %1$s</string>
     <plurals name="notification_battery_title">

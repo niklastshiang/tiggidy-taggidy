@@ -91,8 +91,12 @@ private class RecordingSink(val answers: (Song) -> SinkResult = { SinkResult.DON
 private class RecordingProgress : Progress {
     val events = mutableListOf<String>()
 
-    override fun update(done: Int, left: Int) {
-        events += "update($done,$left)"
+    override fun looking(done: Int, handsOver: Boolean) {
+        events += "looking($done,$handsOver)"
+    }
+
+    override fun update(done: Int, total: Int) {
+        events += "update($done,$total)"
     }
 
     override fun clear() {
@@ -263,7 +267,18 @@ class LibraryRunTest {
         assertEquals(listOf("track1.mp3", "track2.mp3", "track3.mp3"), sink.seen)
         assertEquals(0, queue.queuedCount())
         assertEquals(QueueState.SKIPPED, queue.state(queue.skippedSong("track2.mp3")))
-        assertEquals(listOf("update(1,2)", "update(2,0)", "clear"), progress.events)
+        // Every song that ended counts, the skipped one too (SPEC-status 2a).
+        assertEquals(
+            listOf(
+                "looking(0,true)",
+                "update(0,3)",
+                "update(1,3)",
+                "update(2,3)",
+                "update(3,3)",
+                "clear",
+            ),
+            progress.events,
+        )
     }
 
     @Test
@@ -394,6 +409,169 @@ class LibraryRunTest {
         assertEquals(3, sink.seen.size)
     }
 
+    private fun inQueue(vararg ids: Int, generation: Long) =
+        queue.enqueue(
+            "external_primary",
+            ids.map {
+                Song(media(it), "Music/", "track$it.mp3", "audio/mpeg", 1_000L * it, it.toLong())
+            },
+            generation,
+        )
+
+    @Test
+    fun xCountsDoneAndSkippedAndYIsWhatCanStillBeTaken() = runBlocking {
+        // 1 done, 2 skipped, 3 waits for a grant, 4 is gone, 5 done: only 1, 2 and 5 are x; the
+        // two that leave the work take their place out of y (SPEC-status 2a).
+        val sink = RecordingSink {
+            when (it.displayName) {
+                "track2.mp3" -> SinkResult.SKIPPED
+                "track3.mp3" -> SinkResult.WAITS
+                else -> SinkResult.DONE
+            }
+        }
+        run(CountingSource(5), sink, exists = { it != media(4) }).run()
+        assertEquals(
+            listOf(
+                "looking(0,true)",
+                "update(0,5)",
+                "update(1,5)",
+                "update(2,5)",
+                "update(2,4)",
+                "update(2,3)",
+                "update(3,3)",
+                "clear",
+            ),
+            progress.events,
+        )
+    }
+
+    @Test
+    fun theBacklogAndTheSongsSetAsideAreNotInYWhileTheyAreOutOfTheRunsReach() = runBlocking {
+        inQueue(1, 2, generation = 5) // the first rows of a volume are the backlog
+        inQueue(3, 4, generation = 6) // later ones are new
+        queue.setAside(listOf(queue.all().first { it.uri == media(4) }))
+        val sink = RecordingSink()
+        run(CountingSource(0), sink, includeBacklog = false).run()
+        assertEquals(listOf("track3.mp3", "track4.mp3"), sink.seen)
+        // Song 4 is set aside at the start, comes back with the first finished song (the system
+        // works), and y counts it from then on; the backlog (1 and 2) never counts.
+        assertEquals(
+            listOf("looking(0,true)", "update(0,1)", "update(1,2)", "update(2,2)", "clear"),
+            progress.events,
+        )
+    }
+
+    @Test
+    fun aSongThatArrivesDuringTheRunRaisesY() = runBlocking {
+        inQueue(1, generation = 5)
+        val sink = SongSink {
+            if (it.displayName == "track1.mp3") inQueue(2, generation = 6)
+            SinkResult.DONE
+        }
+        run(CountingSource(0), sink).run()
+        assertEquals(
+            listOf("looking(0,true)", "update(0,1)", "update(1,2)", "update(2,2)", "clear"),
+            progress.events,
+        )
+    }
+
+    @Test
+    fun anIoErrorOfASongThatIsSetAsideDoesNotCountButOneAfterASongWasFinishedDoes() = runBlocking {
+        // 1 and 2 end in an I/O error before any song was finished, 3 is done (so they stay
+        // skipped and count from then on), 4 ends in an I/O error of its own.
+        val sink = RecordingSink {
+            if (it.displayName == "track3.mp3") SinkResult.DONE else SinkResult.IO_ERROR
+        }
+        run(CountingSource(4), sink).run()
+        assertEquals(
+            listOf(
+                "looking(0,true)",
+                "update(0,4)",
+                "update(0,3)",
+                "update(0,2)",
+                "update(3,4)",
+                "update(4,4)",
+                "clear",
+            ),
+            progress.events,
+        )
+    }
+
+    @Test
+    fun theNotificationComesAtTheStartOfARunWhoseSongsAllEndSkipped() = runBlocking {
+        run(CountingSource(2), RecordingSink { SinkResult.SKIPPED }).run()
+        assertEquals(
+            listOf("looking(0,true)", "update(0,2)", "update(1,2)", "update(2,2)", "clear"),
+            progress.events,
+        )
+    }
+
+    @Test
+    fun anUnpluggedRunThatOnlyQueuesPostsNoNotification() = runBlocking {
+        val sink = RecordingSink()
+        run(CountingSource(2), sink, pluggedIn = { false }).run()
+        assertEquals(emptyList<String>(), sink.seen)
+        // The card may say it looks (no notification: the run hands nothing over).
+        assertEquals(listOf("looking(0,false)", "clear"), progress.events)
+    }
+
+    @Test
+    fun anUnreadableQueueGivesNoNumbersAndTheRunGoesOn() = runBlocking {
+        val sink = RecordingSink()
+        val outcome =
+            LibraryRun(
+                    MediaIndex(CountingSource(2), queue),
+                    queue,
+                    sink,
+                    { true },
+                    { state() },
+                    { true },
+                    { WorkBudget({ clock }, 1_000L) },
+                    progress,
+                    handOverCount = { error("queue down") },
+                )
+                .run()
+        assertEquals(RunOutcome.HandedOver(2, StopReason.EMPTY), outcome)
+        assertEquals(
+            listOf(
+                "looking(0,true)",
+                "looking(0,true)",
+                "looking(1,true)",
+                "looking(2,true)",
+                "clear",
+            ),
+            progress.events,
+        )
+    }
+
+    @Test
+    fun withNothingToHandOverTheNumbersAreNeverZeroOfZero() = runBlocking {
+        run(CountingSource(0), RecordingSink()).run()
+        assertEquals(listOf("looking(0,true)", "looking(0,true)", "clear"), progress.events)
+    }
+
+    @Test
+    fun aContinuationGoesOnWhereTheStretchWas() = runBlocking {
+        inQueue(1, 2, generation = 5)
+        val sink = RecordingSink()
+        LibraryRun(
+                MediaIndex(CountingSource(0), queue),
+                queue,
+                sink,
+                { true },
+                { state() },
+                { true },
+                { WorkBudget({ clock }, 1_000L) },
+                progress,
+                stretchDone = { 7 },
+            )
+            .run(continuation = true)
+        assertEquals(
+            listOf("looking(7,true)", "update(7,9)", "update(8,9)", "update(9,9)", "clear"),
+            progress.events,
+        )
+    }
+
     @Test
     fun aMissingNotificationPermissionDoesNotStopTheRun() = runBlocking {
         val sink = RecordingSink()
@@ -502,13 +680,23 @@ class LibraryRunTest {
     @Test
     fun reportsProgressAfterEachSongAndClearsOnce() = runBlocking {
         run(CountingSource(3), RecordingSink()).run()
-        assertEquals(listOf("update(1,2)", "update(2,1)", "update(3,0)", "clear"), progress.events)
+        assertEquals(
+            listOf(
+                "looking(0,true)",
+                "update(0,3)",
+                "update(1,3)",
+                "update(2,3)",
+                "update(3,3)",
+                "clear",
+            ),
+            progress.events,
+        )
     }
 
     @Test
     fun aSinkThatDoesNotFinishStillClearsProgress() = runBlocking {
         run(CountingSource(2), RecordingSink { SinkResult.NOT_READY }).run()
-        assertEquals(listOf("clear"), progress.events)
+        assertEquals(listOf("looking(0,true)", "update(0,2)", "clear"), progress.events)
     }
 
     @Test
@@ -524,7 +712,10 @@ class LibraryRunTest {
         assertEquals(listOf("track1.mp3", "track2.mp3"), seen)
         assertEquals(QueueState.SKIPPED, queue.state(queue.skippedSong("track1.mp3")))
         assertEquals(0, queue.queuedCount())
-        assertEquals(listOf("update(1,0)", "clear"), progress.events)
+        assertEquals(
+            listOf("looking(0,true)", "update(0,2)", "update(1,2)", "update(2,2)", "clear"),
+            progress.events,
+        )
     }
 
     @Test
@@ -539,7 +730,11 @@ class LibraryRunTest {
         assertEquals(QueueState.QUEUED, queue.state(songOf(1)))
         assertEquals(QueueState.QUEUED, queue.state(songOf(2)))
         assertEquals("track4.mp3", queue.next(1).first().displayName)
-        assertEquals(listOf("clear"), progress.events)
+        // The songs set aside leave the work: they were never counted as ended, and y falls.
+        assertEquals(
+            listOf("looking(0,true)", "update(0,5)", "update(0,4)", "update(0,3)", "clear"),
+            progress.events,
+        )
     }
 
     @Test
@@ -653,7 +848,7 @@ class LibraryRunTest {
         val job = launch { run(CountingSource(2), sink).run() }
         entered.await()
         job.cancelAndJoin()
-        assertEquals(listOf("clear"), progress.events)
+        assertEquals(listOf("looking(0,true)", "update(0,2)", "clear"), progress.events)
         assertEquals(2, queue.queuedCount())
     }
 
@@ -668,7 +863,17 @@ class LibraryRunTest {
         assertEquals(0, queue.queuedCount())
         assertNull(queue.state(queue.skippedSong("track2.mp3")))
         assertEquals(QueueState.DONE, queue.state(queue.skippedSong("track3.mp3")))
-        assertEquals(listOf("update(1,2)", "update(2,0)", "clear"), progress.events)
+        assertEquals(
+            listOf(
+                "looking(0,true)",
+                "update(0,3)",
+                "update(1,3)",
+                "update(1,2)",
+                "update(2,2)",
+                "clear",
+            ),
+            progress.events,
+        )
     }
 
     @Test
@@ -709,7 +914,7 @@ class LibraryRunTest {
         assertEquals(emptyList<String>(), sink.seen)
         assertEquals(2, queue.queuedCount())
         assertEquals(QueueState.QUEUED, queue.state(queue.skippedSong("track1.mp3")))
-        assertEquals(listOf("clear"), progress.events)
+        assertEquals(listOf("looking(0,true)", "update(0,2)", "clear"), progress.events)
     }
 
     @Test

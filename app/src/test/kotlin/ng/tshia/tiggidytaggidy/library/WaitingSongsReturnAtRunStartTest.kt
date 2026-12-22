@@ -100,7 +100,7 @@ class WaitingSongsReturnAtRunStartTest {
                 { plugged },
                 { WorkBudget({ 0L }, 1_000L) },
                 object : Progress {
-                    override fun update(done: Int, left: Int) = Unit
+                    override fun update(done: Int, total: Int) = Unit
 
                     override fun clear() = Unit
                 },

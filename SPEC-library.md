@@ -154,6 +154,15 @@ finding 1).
   songs are left, the job queues a follow-up run (one-time work, same constraint) until the queue is
   empty. Between songs it re-reads the plug state and stops when unplugged; an unfinished song stays
   queued. Progress is shown in an ordinary notification.
+  Since release 8 (library-34, SPEC-status 2a to 2d and 12): the notification and the status card read one source, `Progress`
+  (`looking` while the songs are not counted, `update(x, y)` from the first moment of the hand-over and after every song that
+  ended). x is the songs of the stretch (a run and its continuations; `RunProgress`, in memory) that ended `DONE` or
+  `SKIPPED`; y is x plus `SongQueue.toHandOver` (queued, not set aside, with the filter of `next`). A song that waits for a grant,
+  one that is set aside and one whose file is gone leave the work and count in neither. An I/O error of a song before any song was
+  finished counts only once the system turns out to work (else the song is set aside). The text is "x of y songs done" (plural by y)
+  with a bar; with no total (the queue cannot be read, or y is 0) the text is "Looking at which songs need work." and the bar has no
+  value, never "0 of 0". An automatic run that is unplugged posts no notification (it hands nothing over); a manual run posts one from the
+  start even if its charge turns out too low. Every run of the job also writes one row to the run journal (SPEC-status 9 to 11).
 
 ### Catch-up run at the start of the process (library-43, owner, 2026-12-21)
 

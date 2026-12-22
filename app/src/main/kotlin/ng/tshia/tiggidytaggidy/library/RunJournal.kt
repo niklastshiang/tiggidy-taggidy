@@ -77,10 +77,11 @@ data class JournalRow(
 class RunJournal(private val db: QueueDatabase) {
 
     /**
-     * Adds [row] and removes the rows beyond the last [KEPT], in one transaction. A write that
-     * fails is logged and answers false: a journal never fails or delays a run (SPEC-status 10).
+     * Adds [row] (appends it) and removes the rows beyond the last [KEPT], in one transaction. A
+     * write that fails is logged and answers false: a journal never fails or delays a run
+     * (SPEC-status 10).
      */
-    fun write(row: JournalRow): Boolean =
+    fun append(row: JournalRow): Boolean =
         try {
             db.writableDatabase.transaction {
                 insertOrThrow(TABLE, null, values(row))

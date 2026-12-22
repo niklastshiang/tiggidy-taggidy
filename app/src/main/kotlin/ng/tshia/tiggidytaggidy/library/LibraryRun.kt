@@ -61,6 +61,10 @@ class LibraryRun(
      * grants, "R1 and R2 of the review of 2026-12-19").
      */
     private val hasGrant: (List<Uri>) -> Set<Uri> = { emptySet() },
+    /** The songs the stretch has ended so far: where a continuation goes on (SPEC-status 2c). */
+    private val stretchDone: () -> Int = { 0 },
+    /** What the run can still take; a throw means the queue cannot be read (SPEC-status 2b). */
+    private val handOverCount: (includeBacklog: Boolean) -> Int = queue::toHandOver,
 ) {
     /**
      * Runs once; runs of all instances in the process never overlap. A [manual] run, the owner's
@@ -92,29 +96,63 @@ class LibraryRun(
             }
             val state = permissions()
             if (!state.complete) return RunOutcome.PermissionMissing(state.blocking)
-            index.refresh().let { tell(it.songs, it.gone) }
-            if (!continuation) {
-                queue.requeueSkipped()
-                queue.requeueDone(moreToDo())
-            }
-            queue.forgetOrphanedMemory()
-            returnWaitingWithGrant()
-            if (!plugged()) return RunOutcome.QueuedOnly
-            if (!continuation) newRun()
-            val work = budget()
-            sweepWhatWaits { plugged() && work.mayStartAnotherSong() }
-            var done = 0
+            // A continuation goes on where its stretch was; any other run begins one (SPEC-status
+            // 2c).
+            val tally = Tally(if (continuation) stretchDone() else 0)
+            // The run is seen from here (SPEC-status 12); an automatic unplugged one hands nothing
+            // over and has no notification. (A manual run that finds the charge too low ends the
+            // same way a moment later: its notification is gone with the run, Claude's choice.)
+            progress.looking(tally.ended, manual || pluggedIn())
             try {
-                val stop =
-                    handOver(work, plugged) {
-                        done++
-                        progress.update(done, queue.queuedCount())
-                    }
-                RunOutcome.HandedOver(done, stop)
+                index.refresh().let { tell(it.songs, it.gone) }
+                if (!continuation) {
+                    queue.requeueSkipped()
+                    queue.requeueDone(moreToDo())
+                }
+                queue.forgetOrphanedMemory()
+                returnWaitingWithGrant()
+                if (!plugged()) return RunOutcome.QueuedOnly
+                if (!continuation) newRun()
+                val work = budget()
+                sweepWhatWaits { plugged() && work.mayStartAnotherSong() }
+                report(tally)
+                val stop = handOver(work, plugged, tally)
+                RunOutcome.HandedOver(tally.done, stop)
             } finally {
                 progress.clear()
             }
         }
+
+    /**
+     * What the run has taken from the queue: [done] ended `DONE` in this run, [ended] ended `DONE`
+     * or `SKIPPED` in this stretch ("x" of SPEC-status 2a, begun at the stretch's number);
+     * [pendingIo] are songs skipped for an I/O error before any song was finished, which count only
+     * when the system turns out to work (else they are set aside and leave the work).
+     */
+    private class Tally(var ended: Int) {
+        var done = 0
+        var pendingIo = 0
+    }
+
+    /**
+     * Tells [progress] x and y: x is [Tally.ended], y is x plus what can still be taken. A queue
+     * that cannot be read, or nothing at all to take, is no number ("never 0 of 0"): the run looks.
+     */
+    private fun report(tally: Tally) {
+        val left =
+            try {
+                handOverCount(includeBacklog())
+            } catch (e: Exception) {
+                Log.w("TiggidyLibrary", "the songs left to hand over could not be counted: $e", e)
+                null
+            }
+        val total = left?.let { tally.ended + it }
+        if (total == null || total == 0) {
+            progress.looking(tally.ended, handsOver = true)
+        } else {
+            progress.update(tally.ended, total)
+        }
+    }
 
     /**
      * Puts the songs that wait for a write grant and have it by now back in the queue, before the
@@ -159,7 +197,7 @@ class LibraryRun(
     private suspend fun handOver(
         work: WorkBudget,
         plugged: () -> Boolean,
-        finished: () -> Unit,
+        tally: Tally,
     ): StopReason {
         val ioErrors = mutableListOf<Song>()
         var notReady = 0
@@ -182,23 +220,34 @@ class LibraryRun(
                 // The file is gone: the song would stay queued for ever otherwise.
                 queue.remove(song)
                 tell(emptyList(), listOf(song.uri))
+                report(tally)
                 continue
             }
             val result = process(song)
             // A song that waits for a grant is neither a good nor a bad song for the streaks below.
-            if (result != SinkResult.IO_ERROR && result != SinkResult.WAITS) ioErrors.clear()
+            if (result != SinkResult.IO_ERROR && result != SinkResult.WAITS) {
+                // The system works (or the run ends below): the I/O errors before were the songs'
+                // own.
+                tally.ended += tally.pendingIo
+                tally.pendingIo = 0
+                ioErrors.clear()
+            }
             if (result != SinkResult.NOT_READY && result != SinkResult.WAITS) notReady = 0
             when (result) {
                 SinkResult.WAITS -> queue.markWaiting(song)
                 SinkResult.DONE -> {
                     queue.markDone(song)
-                    finished()
+                    tally.done++
+                    tally.ended++
                     if (!systemWorks) {
                         systemWorks = true
                         queue.returnSetAside()
                     }
                 }
-                SinkResult.SKIPPED -> queue.markSkipped(song)
+                SinkResult.SKIPPED -> {
+                    queue.markSkipped(song)
+                    tally.ended++
+                }
                 SinkResult.IO_ERROR -> {
                     ioErrors += song
                     if (!systemWorks && ioErrors.size >= IO_ERRORS_IN_A_ROW) {
@@ -208,6 +257,7 @@ class LibraryRun(
                         return StopReason.SINK_NOT_READY
                     }
                     queue.markSkipped(song)
+                    if (systemWorks) tally.ended++ else tally.pendingIo++
                 }
                 SinkResult.NOT_READY -> {
                     notReady++
@@ -216,8 +266,10 @@ class LibraryRun(
                         return StopReason.SINK_NOT_READY
                     }
                     queue.markSkipped(song)
+                    tally.ended++
                 }
             }
+            report(tally)
         }
     }
 

@@ -15,8 +15,14 @@ import ng.tshia.tiggidytaggidy.R
 
 /** Shows how far the background job has got. */
 interface Progress {
-    /** [done] songs are finished in this run, [left] are still queued. */
-    fun update(done: Int, left: Int)
+    /**
+     * The run holds the lock and has not counted its songs yet (or cannot): [done] songs of its
+     * stretch are finished. [handsOver]: it may hand songs over, so the notification shows too.
+     */
+    fun looking(done: Int, handsOver: Boolean) = Unit
+
+    /** [done] songs of the stretch are finished; [total] is [done] plus what can still be taken. */
+    fun update(done: Int, total: Int)
 
     /** The run is over; the progress goes away. */
     fun clear()
@@ -26,7 +32,24 @@ interface Progress {
 class ProgressNotifier(private val context: Context) : Progress {
     private val manager = NotificationManagerCompat.from(context)
 
-    override fun update(done: Int, left: Int) {
+    override fun looking(done: Int, handsOver: Boolean) {
+        // A run that only brings the queue up to date hands nothing over: no notification.
+        if (!handsOver) return
+        post(context.getString(R.string.progress_looking)) { setProgress(0, 0, true) }
+    }
+
+    override fun update(done: Int, total: Int) {
+        val text =
+            context.resources.getQuantityString(
+                R.plurals.notification_progress_text,
+                total,
+                done,
+                total,
+            )
+        post(text) { setProgress(total, done, false) }
+    }
+
+    private fun post(text: String, bar: NotificationCompat.Builder.() -> Unit) {
         val granted =
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
@@ -42,16 +65,10 @@ class ProgressNotifier(private val context: Context) : Progress {
             NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(context.getString(R.string.notification_progress_title))
-                .setContentText(
-                    context.resources.getQuantityString(
-                        R.plurals.notification_progress_text,
-                        done,
-                        done,
-                        left,
-                    ),
-                )
+                .setContentText(text)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
+                .apply(bar)
                 .build()
         manager.notify(ID, notification)
     }

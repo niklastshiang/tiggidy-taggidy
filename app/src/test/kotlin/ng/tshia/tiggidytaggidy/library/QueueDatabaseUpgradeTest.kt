@@ -407,7 +407,7 @@ class QueueDatabaseUpgradeTest {
         // And the journal works on the upgraded database.
         val journal = RunJournal(db)
         assertTrue(
-            journal.write(
+            journal.append(
                 JournalRow(JournalKind.JOB, 1, 2, manual = false, outcome = "QueuedOnly"),
             ),
         )

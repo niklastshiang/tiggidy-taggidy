@@ -148,6 +148,14 @@ The status does not mend these; each shows up on the card as it is. The owner de
 
 ## Claude's choices, for the owner
 
+**Made while building library-33 and library-34 (2026-12-22, not asked):** the journal's counts are null (not 0) for a group that could not be
+read; its outcome for a run whose coroutine was cancelled is "cancelled" (a killed process still leaves no row); its "to align" count is the songs
+waiting for alignment plus those with aligned lines to write, "to check" those to check; its "waiting for the app" count is the queue's songs in the
+waiting state, without the per-song grant check of `SongsWaitingForTheApp` (the card's own count stays the notification's); the notification's
+"Looking at which songs need work." is the string `progress_looking` (the card uses the same key); an I/O error that skipped a song before any
+song was finished counts in x only when a later song ended well (else it is set aside and leaves the work); a manual run posts the notification
+from its start even when it ends at once for a low charge.
+
 Precedence as in 3 (the card is hidden when done: owner, 2026-12-18); the card says only what a source says (8), so there is no "next look" for a trigger-only phone; the journal keeps 100 rows
 and no titles; "Work on songs now" is the one button of 5, 7 and 9; x counts a song "done" when the job is through with it, aligned or not; y is "what the run now knows" and may grow; the bar spans a stretch of runs, in memory, and starts again after a killed process; a pass of seconds (12) does not hide a run's bar.
 

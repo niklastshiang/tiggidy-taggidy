@@ -46,6 +46,35 @@ class SongQueueTest {
     private fun uris(songs: List<Song>) = songs.map { it.uri.lastPathSegment!!.toInt() }
 
     @Test
+    fun toHandOverCountsWhatNextCanTakeAndNothingElse() {
+        queue.enqueue(primary, listOf(song(1, 1), song(2, 2), song(3, 3), song(4, 4)), 5)
+        queue.enqueue(primary, listOf(song(5, 6), song(6, 7), song(7, 8)), 9)
+        queue.markDone(song(1, 1))
+        queue.markSkipped(song(2, 2))
+        queue.markWaiting(song(3, 3))
+        queue.setAside(listOf(song(6, 7)))
+        // Left: 4 (backlog) and 5, 7 (new); 6 is set aside, 1 to 3 are not queued.
+        assertEquals(3, queue.toHandOver(includeBacklog = true))
+        assertEquals(2, queue.toHandOver(includeBacklog = false))
+        assertEquals(queue.next(10, true).size, queue.toHandOver(true))
+        assertEquals(queue.next(10, false).size, queue.toHandOver(false))
+        // The count that includes the set-aside one is the queue's, and differs.
+        assertEquals(4, queue.queuedCount())
+    }
+
+    @Test
+    fun setAsideCountCountsOnlyTheSongsSetAside() {
+        queue.enqueue(primary, listOf(song(1, 1), song(2, 2), song(3, 3)), 5)
+        assertEquals(0, queue.setAsideCount())
+        queue.setAside(listOf(song(1, 1), song(3, 3)))
+        assertEquals(2, queue.setAsideCount())
+        queue.markDone(song(2, 2))
+        assertEquals(2, queue.setAsideCount())
+        queue.returnSetAside()
+        assertEquals(0, queue.setAsideCount())
+    }
+
+    @Test
     fun unknownVolumeHasNoGeneration() {
         assertNull(queue.storedGeneration(primary))
     }

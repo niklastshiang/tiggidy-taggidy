@@ -26,9 +26,10 @@
     <string name="notification_suggestions_text">Sieh sie durch und übernimm, was du willst. In deine Dateien wurde nichts geschrieben.</string>
     <string name="notification_progress_title">Songs werden bearbeitet</string>
     <plurals name="notification_progress_text">
-        <item quantity="one">%1$d fertig, %2$d übrig</item>
-        <item quantity="other">%1$d fertig, %2$d übrig</item>
+        <item quantity="one">%1$d von %2$d Song fertig</item>
+        <item quantity="other">%1$d von %2$d Songs fertig</item>
     </plurals>
+    <string name="progress_looking">Die App sieht nach, welche Songs Arbeit brauchen.</string>
     <string name="notification_paused_title">Tiggidy Taggidy pausiert</string>
     <string name="notification_paused_text">Fehlt: %1$s</string>
     <plurals name="notification_battery_title">

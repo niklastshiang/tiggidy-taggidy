@@ -271,6 +271,38 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
                 buildSet { while (cursor.moveToNext()) add(Uri.parse(cursor.getString(0))) }
             }
 
+    /**
+     * How many songs [next] can still take: queued, not set aside, and new ones only without
+     * [includeBacklog] (the run's y, SPEC-status 2a).
+     */
+    fun toHandOver(includeBacklog: Boolean = true): Int =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT COUNT(*) FROM songs WHERE state = ? AND set_aside = 0 " +
+                    "AND (origin = ? OR ? = '1')",
+                arrayOf(
+                    QueueState.QUEUED.name,
+                    Origin.NEW.name,
+                    if (includeBacklog) "1" else "0",
+                ),
+            )
+            .use {
+                it.moveToFirst()
+                it.getInt(0)
+            }
+
+    /** How many songs are set aside: still queued, but left out of [next]. */
+    fun setAsideCount(): Int =
+        db.readableDatabase
+            .rawQuery(
+                "SELECT COUNT(*) FROM songs WHERE state = ? AND set_aside = 1",
+                arrayOf(QueueState.QUEUED.name),
+            )
+            .use {
+                it.moveToFirst()
+                it.getInt(0)
+            }
+
     /** Number of songs waiting in the queue. */
     fun queuedCount(): Int =
         db.readableDatabase

@@ -76,7 +76,7 @@ private class QueuedOnly : MediaSource {
 }
 
 private object Quiet : Progress {
-    override fun update(done: Int, left: Int) = Unit
+    override fun update(done: Int, total: Int) = Unit
 
     override fun clear() = Unit
 }

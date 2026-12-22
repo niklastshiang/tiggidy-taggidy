@@ -57,8 +57,8 @@ class RunJournalTest {
                 whyNot = JournalWhyNot.NOTHING_LEFT,
                 closed = listOf("LRCLIB", "AcoustID"),
             )
-        assertTrue(journal.write(row(1)))
-        assertTrue(journal.write(full))
+        assertTrue(journal.append(row(1)))
+        assertTrue(journal.append(full))
         assertEquals(listOf(full, row(1)), journal.last(5))
         assertEquals(listOf(full), journal.last(1))
     }
@@ -66,17 +66,17 @@ class RunJournalTest {
     @Test
     fun aCountThatCouldNotBeReadStaysUnknownAndIsNotZero() {
         val unknown = row(1).copy(left = JournalCounts(queued = 0, toAlign = null))
-        journal.write(unknown)
+        journal.append(unknown)
         assertEquals(unknown, journal.last(1).single())
         assertEquals(null, journal.last(1).single().left.toAlign)
     }
 
     @Test
     fun theHundredAndFirstRowRemovesTheOldest() {
-        for (n in 1..RunJournal.KEPT) journal.write(row(n))
+        for (n in 1..RunJournal.KEPT) journal.append(row(n))
         assertEquals(RunJournal.KEPT, journal.last(1000).size)
         assertEquals(1, journal.last(1000).last().done)
-        journal.write(row(101))
+        journal.append(row(101))
         val kept = journal.last(1000)
         assertEquals(RunJournal.KEPT, kept.size)
         assertEquals(101, kept.first().done)
@@ -86,7 +86,7 @@ class RunJournalTest {
     @Test
     fun aFailingWriteLeavesTheCallerAloneAndAFailingReadThrows() {
         db.writableDatabase.execSQL("DROP TABLE run_journal")
-        assertFalse(journal.write(row(1)))
+        assertFalse(journal.append(row(1)))
         assertThrows(Exception::class.java) { journal.last(5) }
     }
 
@@ -98,7 +98,7 @@ class RunJournalTest {
                 generateSequence { if (rows.moveToNext()) rows.getString(1) else null }.toList()
             }
         assertTrue(columns.none { it in setOf("title", "artist", "uri", "text", "reason", "name") })
-        journal.write(
+        journal.append(
             row(1)
                 .copy(
                     kind = JournalKind.SERVICE,
@@ -121,8 +121,8 @@ class RunJournalTest {
 
     @Test
     fun deletingTheUndoDataLeavesTheJournal() {
-        journal.write(row(1))
-        journal.write(row(2))
+        journal.append(row(1))
+        journal.append(row(2))
         val parts = UndoParts(File(dir, "undo")) { Long.MAX_VALUE }
         UndoStore(parts, UndoSteps(db)).clear()
         assertEquals(listOf(row(2), row(1)), journal.last(5))

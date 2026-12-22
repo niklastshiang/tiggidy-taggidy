@@ -15,6 +15,7 @@ import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
 import ng.tshia.tiggidytaggidy.pipeline.LyricsLater
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.pipeline.Service
 import ng.tshia.tiggidytaggidy.pipeline.ServiceBreaker
 import ng.tshia.tiggidytaggidy.pipeline.alignmentStep
 import ng.tshia.tiggidytaggidy.pipeline.canWriteNow
@@ -56,63 +57,158 @@ class LibraryWorker(
     private val restoreWrites: suspend () -> Unit = {},
     /** The end of the run, for the notification about suggestions (app-shell-77). */
     private val runEnded: () -> Unit = {},
+    /** Writes the row of the run's end (SPEC-status 9). */
+    private val journal: (JournalRow) -> Unit = {},
+    /** How many songs are left, in the groups of the journal. */
+    private val leftNow: () -> JournalCounts = { JournalCounts() },
+    /** The names of the services whose door is closed now. */
+    private val closedDoors: () -> List<String> = { emptyList() },
+    private val wallClock: () -> Long = System::currentTimeMillis,
     private val afterRun: (manual: Boolean) -> Unit = {},
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
         val manual = LibraryScheduler.MANUAL_TAG in tags
         val continuation = LibraryScheduler.CONTINUATION_TAG in tags
+        val started = wallClock()
         var outcome: RunOutcome? = null
+        var ending = Ending.FAILED
+        var followUp = JournalFollowUp.NONE
+        var whyNot: JournalWhyNot? = null
         try {
-            undoUnfinishedWrites()
-            outcome = newRun().run(manual, continuation)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "library run failed: ${e.message}", e)
-        } finally {
-            // The index is refreshed by now (the run's row listener); open screens read again.
-            RunSignal.emit()
-            // The run is over, whatever came of it: the one place the job may announce. Nothing it
-            // does may turn the run into a failed one.
             try {
-                runEnded()
+                undoUnfinishedWrites()
+                outcome = newRun().run(manual, continuation)
+                ending = Ending.RAN
             } catch (e: CancellationException) {
+                ending = Ending.CANCELLED
                 throw e
             } catch (e: Exception) {
-                Log.w(TAG, "the notice at the end of the run failed: $e", e)
-            }
-        }
-        when (outcome) {
-            null -> Unit
-            is RunOutcome.PermissionMissing -> notice.show(outcome.missing)
-            else -> {
-                notice.clear()
-                // `pipeline`'s step after a run: the battery notice, the alignment service.
-                afterRun(manual)
-                if (!manual && !pluggedIn() && workLeft()) {
-                    scheduler.enqueueWhenCharging(successor = LibraryScheduler.CHARGING_TAG in tags)
+                Log.w(TAG, "library run failed: ${e.message}", e)
+            } finally {
+                // The index is refreshed by now (the run's row listener); open screens read again.
+                RunSignal.emit()
+                // The run is over, whatever came of it: the one place the job may announce. Nothing
+                // it does may turn the run into a failed one.
+                try {
+                    runEnded()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "the notice at the end of the run failed: $e", e)
                 }
             }
-        }
-        if (outcome is RunOutcome.HandedOver && outcome.stop == StopReason.BUDGET) {
-            // A running unique work must not be replaced by itself.
-            val policy =
-                if (LibraryScheduler.FOLLOW_UP_TAG in tags) {
-                    ExistingWorkPolicy.APPEND_OR_REPLACE
-                } else {
-                    ExistingWorkPolicy.KEEP
+            when (outcome) {
+                null -> whyNot = if (ending == Ending.FAILED) JournalWhyNot.RUN_FAILED else null
+                is RunOutcome.PermissionMissing -> {
+                    notice.show(outcome.missing)
+                    whyNot = JournalWhyNot.PERMISSION_MISSING
                 }
-            scheduler.enqueueFollowUp(policy, manual, continuation = true)
+                else -> {
+                    notice.clear()
+                    // `pipeline`'s step after a run: the battery notice, the alignment service.
+                    afterRun(manual)
+                    val plugged = pluggedIn()
+                    if (!manual && !plugged && workLeft()) {
+                        scheduler.enqueueWhenCharging(
+                            successor = LibraryScheduler.CHARGING_TAG in tags,
+                        )
+                        followUp = JournalFollowUp.CHARGING
+                    } else {
+                        whyNot =
+                            when {
+                                manual -> JournalWhyNot.MANUAL
+                                plugged -> JournalWhyNot.PLUGGED
+                                else -> JournalWhyNot.NOTHING_LEFT
+                            }
+                    }
+                }
+            }
+            if (outcome is RunOutcome.HandedOver && outcome.stop == StopReason.BUDGET) {
+                // A running unique work must not be replaced by itself.
+                val policy =
+                    if (LibraryScheduler.FOLLOW_UP_TAG in tags) {
+                        ExistingWorkPolicy.APPEND_OR_REPLACE
+                    } else {
+                        ExistingWorkPolicy.KEEP
+                    }
+                scheduler.enqueueFollowUp(policy, manual, continuation = true)
+                followUp = JournalFollowUp.FOLLOW_UP
+                whyNot = null
+            }
+            if (LibraryScheduler.TRIGGER_TAG in tags) {
+                // The trigger work is running now, so it must not be replaced by itself.
+                scheduler.enqueueTrigger(ExistingWorkPolicy.APPEND_OR_REPLACE)
+            } else {
+                // A periodic run brings back a trigger that was lost (KEEP leaves a waiting one
+                // alone).
+                scheduler.enqueueTrigger(ExistingWorkPolicy.KEEP)
+            }
+            return Result.success()
+        } finally {
+            writeJournal(started, manual, outcome, ending, followUp, whyNot)
         }
-        if (LibraryScheduler.TRIGGER_TAG in tags) {
-            // The trigger work is running now, so it must not be replaced by itself.
-            scheduler.enqueueTrigger(ExistingWorkPolicy.APPEND_OR_REPLACE)
-        } else {
-            // A periodic run brings back a trigger that was lost (KEEP leaves a waiting one alone).
-            scheduler.enqueueTrigger(ExistingWorkPolicy.KEEP)
+    }
+
+    private enum class Ending {
+        RAN,
+        FAILED,
+        CANCELLED,
+    }
+
+    /**
+     * The row of this run's end (SPEC-status 9, 10). Nothing in it may fail the run: the counts and
+     * the doors that cannot be read are unknown, and a write that fails is logged.
+     */
+    private fun writeJournal(
+        started: Long,
+        manual: Boolean,
+        outcome: RunOutcome?,
+        ending: Ending,
+        followUp: JournalFollowUp,
+        whyNot: JournalWhyNot?,
+    ) {
+        try {
+            val counts =
+                try {
+                    leftNow()
+                } catch (e: Exception) {
+                    Log.w(TAG, "the songs left could not be counted for the journal: $e", e)
+                    JournalCounts()
+                }
+            val closed =
+                try {
+                    closedDoors()
+                } catch (e: Exception) {
+                    Log.w(TAG, "the closed services could not be read for the journal: $e", e)
+                    emptyList()
+                }
+            val handed = outcome as? RunOutcome.HandedOver
+            journal(
+                JournalRow(
+                    kind = JournalKind.JOB,
+                    started = started,
+                    ended = wallClock(),
+                    manual = manual,
+                    outcome =
+                        when {
+                            outcome is RunOutcome.PermissionMissing -> "PermissionMissing"
+                            outcome is RunOutcome.QueuedOnly -> "QueuedOnly"
+                            outcome is RunOutcome.HandedOver -> "HandedOver"
+                            ending == Ending.CANCELLED -> "cancelled"
+                            else -> "failed"
+                        },
+                    stop = handed?.stop?.name,
+                    done = handed?.done ?: 0,
+                    left = counts,
+                    followUp = followUp,
+                    whyNot = whyNot,
+                    closed = closed,
+                ),
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "the run journal could not be written: $e", e)
         }
-        return Result.success()
     }
 
     /**
@@ -143,7 +239,8 @@ class LibraryWorker(
 class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     private val database by lazy { QueueDatabase.shared(context) }
     private val queue by lazy { SongQueue(database) }
-    private val progress by lazy { ProgressNotifier(context) }
+    private val progress by lazy { ProgressToAll(RunProgress.shared, ProgressNotifier(context)) }
+    private val journal by lazy { RunJournal(database) }
     private val notice by lazy { PermissionNotifier(context) }
     private val mediaSource by lazy { MediaStoreSource(context) }
     private val memory by lazy { PipelineMemory(database) }
@@ -231,6 +328,62 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
         }
     }
 
+    /**
+     * How many songs are left, in the groups of the run journal (SPEC-status 9); a group that
+     * cannot be read is null. "Waiting for the app" is the queue's songs that wait for a grant (no
+     * check per song: Claude's choice, library-34); the card's own count is read elsewhere.
+     */
+    internal fun leftNow(db: QueueDatabase = database): JournalCounts {
+        val backlog = existingSongsStore(context).workOnExisting
+        val queue = SongQueue(db)
+        val asleep by lazy { queue.waitingUris() }
+        fun read(what: String, count: () -> Int): Int? =
+            try {
+                count()
+            } catch (e: Exception) {
+                Log.w("TiggidyLibrary", "$what could not be counted for the journal: $e", e)
+                null
+            }
+        val lyrics = settingsStore(context).lyricsWanted
+        val memory = PipelineMemory(db)
+        return JournalCounts(
+            queued = read("queued") { queue.toHandOver(backlog) },
+            toAlign =
+                read("to align") {
+                    if (lyrics) {
+                        val canWrite = canWriteNow(context)
+                        memory.waiting(backlog).count { canWrite(it.song) } +
+                            memory.aligned(backlog).count { canWrite(it.song) }
+                    } else {
+                        0
+                    }
+                },
+            toCheck =
+                read("to check") {
+                    if (lyrics) {
+                        val canWrite = canWriteNow(context)
+                        memory.checks(backlog).count { canWrite(it.song) }
+                    } else {
+                        0
+                    }
+                },
+            tempo = read("tempo") { (tempoDue(context, db).songs(backlog) - asleep).size },
+            quality = read("quality") { (qualityDue(db).songs(backlog) - asleep).size },
+            genreMood =
+                read("genre and mood") {
+                    val due = genreMoodDue(context, db)
+                    (due.songs(backlog) - asleep).size +
+                        (if (maestPath(context) != null) {
+                            due.toHear(backlog).count { it.uri !in asleep }
+                        } else {
+                            0
+                        })
+                },
+            setAside = read("set aside") { queue.setAsideCount() },
+            waitingForTheApp = read("waiting for the app") { asleep.size },
+        )
+    }
+
     /** What a new run does before it looks at a song. */
     internal fun startOfRun() {
         UndoSteps(database).nextRun()
@@ -262,6 +415,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             { (extras.due() + namesDue.songs()).distinct() },
             sweep = { mayContinue -> sweepWhatWaits(context, mayContinue) },
             hasGrant = { MediaStoreFiles(context).hasWriteGrant(it) },
+            stretchDone = RunProgress.shared::stretchDone,
         )
 
     /** The variant sink (debug switch on) or `pipeline`; read again for every new run. */
@@ -284,6 +438,11 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             { workLeft() },
             { restoreInterruptedWrites(context) },
             { noticeRunEnded(context) },
+            journal = { journal.append(it) },
+            leftNow = { leftNow() },
+            closedDoors = {
+                Service.entries.filter { breaker.reasonClosed(it) != null }.map { it.name }
+            },
         ) { manual ->
             afterRun.run(manual)
         }
