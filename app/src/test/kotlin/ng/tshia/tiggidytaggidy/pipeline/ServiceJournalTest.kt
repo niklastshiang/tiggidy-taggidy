@@ -1,0 +1,161 @@
+package ng.tshia.tiggidytaggidy.pipeline
+
+import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import ng.tshia.tiggidytaggidy.library.JournalCounts
+import ng.tshia.tiggidytaggidy.library.JournalFollowUp
+import ng.tshia.tiggidytaggidy.library.JournalKind
+import ng.tshia.tiggidytaggidy.library.JournalRow
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+
+/** A service whose loop ends as the test says and whose journal row is kept in memory. */
+open class JournalingService : GatedAlignmentService() {
+    val gate = CompletableDeferred<LoopEnd>()
+    val rows = java.util.Collections.synchronizedList(mutableListOf<JournalRow>())
+    private val clock = AtomicLong(1_000)
+    var writeFails = false
+
+    override suspend fun runLoop(loop: AlignmentLoop): LoopEnd = gate.await()
+
+    override fun writeJournal(row: JournalRow) {
+        if (writeFails) error("disk full")
+        rows += row
+    }
+
+    override fun songsLeft() = JournalCounts(queued = 2, toAlign = 1)
+
+    override fun wallClock() = clock.getAndAdd(100)
+}
+
+/** A journaling service whose system refuses the foreground start. */
+class RefusedJournalingService : JournalingService() {
+    override fun enterForeground(notification: android.app.Notification) {
+        throw IllegalStateException("ForegroundServiceStartNotAllowedException")
+    }
+}
+
+/** The service's row in the run journal (SPEC-status 9, pipeline-29). */
+@RunWith(RobolectricTestRunner::class)
+class ServiceJournalTest {
+    private val services = mutableListOf<JournalingService>()
+
+    @After
+    fun releaseTheLoops() {
+        services.forEach {
+            it.release.countDown()
+            it.gate.cancel()
+            end(it)
+        }
+    }
+
+    private fun end(service: JournalingService) = runBlocking {
+        withTimeout(5_000) { service.running?.join() }
+    }
+
+    private fun serviceFor(manual: Boolean, setUp: (JournalingService) -> Unit): JournalingService {
+        val controller =
+            Robolectric.buildService(
+                    JournalingService::class.java,
+                    android.content.Intent().putExtra(AlignmentService.EXTRA_MANUAL, manual),
+                )
+                .create()
+        val service = controller.get()
+        services += service
+        setUp(service)
+        controller.startCommand(0, 1)
+        return service
+    }
+
+    @Test
+    fun aRowForEveryWayTheLoopCanEnd() {
+        for (loopEnd in LoopEnd.entries) {
+            val service = serviceFor(manual = false) { it.gate.complete(loopEnd) }
+            end(service)
+            assertEquals(
+                loopEnd.name,
+                listOf(
+                    JournalRow(
+                        kind = JournalKind.SERVICE,
+                        started = 1_000,
+                        ended = 1_100,
+                        manual = false,
+                        outcome = "ended",
+                        stop = loopEnd.name,
+                        left = JournalCounts(queued = 2, toAlign = 1),
+                        followUp = JournalFollowUp.NONE,
+                    ),
+                ),
+                service.rows,
+            )
+        }
+    }
+
+    @Test
+    fun theOwnersStartIsMarkedManual() {
+        val service = serviceFor(manual = true) { it.gate.complete(LoopEnd.EMPTY) }
+        end(service)
+        assertTrue(service.rows.single().manual)
+    }
+
+    @Test
+    fun aLoopThatThrewLeavesARowSayingFailed() {
+        val service =
+            serviceFor(manual = false) { it.gate.completeExceptionally(IllegalStateException("x")) }
+        end(service)
+        val row = service.rows.single()
+        assertEquals("failed", row.outcome)
+        assertEquals(null, row.stop)
+    }
+
+    @Test
+    fun theTimeLimitIsNamedAsTheStop() {
+        val service = serviceFor(manual = false) {}
+        service.onTimeout(1, 2)
+        service.gate.complete(LoopEnd.CANCELLED)
+        end(service)
+        assertEquals("TIME_LIMIT", service.rows.single().stop)
+    }
+
+    @Test
+    fun aServiceThatIsDestroyedLeavesARowSayingCancelled() {
+        val controller =
+            Robolectric.buildService(JournalingService::class.java).create().startCommand(0, 1)
+        val service = controller.get()
+        services += service
+        controller.destroy()
+        end(service)
+        assertEquals("cancelled", service.rows.single().outcome)
+    }
+
+    @Test
+    fun aJournalThatCannotBeWrittenDoesNotKeepTheServiceInTheForeground() {
+        val service =
+            serviceFor(manual = false) {
+                it.writeFails = true
+                it.gate.complete(LoopEnd.EMPTY)
+            }
+        end(service)
+        assertTrue(service.rows.isEmpty())
+        assertTrue(shadowOf(service).isStoppedBySelf)
+    }
+
+    @Test
+    fun aServiceThatIsRefusedTheForegroundStartsNoRunAndLeavesNoRow() {
+        val service =
+            Robolectric.buildService(RefusedJournalingService::class.java)
+                .create()
+                .startCommand(0, 1)
+                .get()
+        assertEquals(0, service.loops)
+        assertTrue(service.rows.isEmpty())
+    }
+}

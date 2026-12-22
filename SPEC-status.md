@@ -148,6 +148,13 @@ The status does not mend these; each shows up on the card as it is. The owner de
 
 ## Claude's choices, for the owner
 
+**Made while building pipeline-29 (2026-12-22, not asked):** the service's journal row has `outcome` "ended" (the loop returned; its `LoopEnd`
+name is `stop`), "failed" (it threw) or "cancelled" (the service was destroyed); `stop` is `TIME_LIMIT` when the system's time limit ended it;
+`done` is 0 (the loop does not count songs), no follow-up, no closed doors (the service has no breaker until library-35), the counts are the
+job's (`songsLeftNow`). A hearing is published as `AligningNow` with `kind = HEARING`; the list's timing card and the song view's "aligning"
+mark show the `ALIGNING` kind only until the status card (app-shell-80, 81) says "Listening for the genre" (so nothing visible changes yet), while the
+places that ask whether the service is at work (the lookup claim, the clean-up, "Accept all") now see it busy while a song is heard.
+
 **Made while building library-33 and library-34 (2026-12-22, not asked):** the journal's counts are null (not 0) for a group that could not be
 read; its outcome for a run whose coroutine was cancelled is "cancelled" (a killed process still leaves no row); its "to align" count is the songs
 waiting for alignment plus those with aligned lines to write, "to check" those to check; its "waiting for the app" count is the queue's songs in the

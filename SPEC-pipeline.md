@@ -269,7 +269,11 @@ with each other (`tasks/todo.md`, lyrics-9). An option in the settings, **off by
   and since release 6 the quality verdict and the covers found (SPEC-quality-check, SPEC-cover 13). The deep
   quality check is a step of the job at the charger (`QualityStep`, SPEC-quality-check 1).
 - **Progress for the app:** the service publishes its current song and `n` of `m` in the process
-  (a state the app's list reads while it is open); the notification stays as it is.
+  (a state the app's list reads while it is open); the notification stays as it is. Since release 8 (pipeline-29,
+  SPEC-status 13) the progress carries a kind: `AligningNow.kind` is `ALIGNING` or `HEARING` (a song heard for its genre; it was
+  published as nothing before). The service also writes one row to the run journal when its loop is over, whatever came
+  of it (SPEC-status 9): `outcome` "ended", "failed" (the loop threw) or "cancelled" (the service was destroyed), `stop` the `LoopEnd`
+  name or `TIME_LIMIT` when the system's time limit ended it; a refused foreground start launches no loop and leaves no row.
 
 ## Tech Stack
 

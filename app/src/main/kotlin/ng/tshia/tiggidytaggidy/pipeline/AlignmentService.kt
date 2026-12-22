@@ -17,14 +17,19 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.core.alignLyrics
+import ng.tshia.tiggidytaggidy.library.JournalCounts
+import ng.tshia.tiggidytaggidy.library.JournalKind
+import ng.tshia.tiggidytaggidy.library.JournalRow
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.RunJournal
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
 import ng.tshia.tiggidytaggidy.library.readBatteryPercent
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
+import ng.tshia.tiggidytaggidy.library.songsLeftNow
 import ng.tshia.tiggidytaggidy.library.writeGuard
 import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
 import ng.tshia.tiggidytaggidy.models.FileState
@@ -77,6 +82,9 @@ open class AlignmentService : Service() {
         val manual = intent?.getBooleanExtra(EXTRA_MANUAL, false) ?: false
         val loop = newLoop(handle, PublishingNotice(notifier), manual)
         running = scope.launch {
+            val started = wallClock()
+            var outcome = "cancelled"
+            var stop: String? = null
             try {
                 try {
                     undoUnfinishedWrites()
@@ -85,15 +93,21 @@ open class AlignmentService : Service() {
                             QueueDatabase.shared(this@AlignmentService),
                         )
                         .sweep()
-                    val end = loop.run()
+                    val end = runLoop(loop)
+                    outcome = "ended"
+                    stop = end.name
                     Log.i(TAG, "alignment loop ended: $end")
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     // A song's error is caught in the loop; what reaches here is the loop's own.
+                    outcome = "failed"
                     Log.w(TAG, "alignment loop failed: $e", e)
                 }
             } finally {
+                // The row of this run (SPEC-status 9); nothing in it may keep the service in the
+                // foreground, and a process that is killed leaves none.
+                journalRow(started, manual, outcome, if (timedOut) TIME_LIMIT else stop)
                 // The loop is over, whatever came of it, also by the time limit or a cancelled
                 // scope (the hook does not suspend, so a cancelled coroutine runs it too): the one
                 // place the service may announce. Nothing it does may keep the service in the
@@ -109,6 +123,20 @@ open class AlignmentService : Service() {
         }
         return START_NOT_STICKY
     }
+
+    /** Writes the journal row of the loop's end (SPEC-status 9); a seam for tests. */
+    internal open fun writeJournal(row: JournalRow) {
+        RunJournal(QueueDatabase.shared(this)).append(row)
+    }
+
+    /** How many songs are left, in the groups of the journal; a seam for tests. */
+    internal open fun songsLeft(): JournalCounts = songsLeftNow(this, QueueDatabase.shared(this))
+
+    /** The wall clock; a seam for tests. */
+    internal open fun wallClock(): Long = System.currentTimeMillis()
+
+    /** Runs [loop]; a seam for tests, which end it in every way the loop can end. */
+    internal open suspend fun runLoop(loop: AlignmentLoop): LoopEnd = loop.run()
 
     /** The loop is over: the notification about suggestions may be announced; a seam for tests. */
     internal open fun runEnded() = noticeRunEnded(this)
@@ -176,8 +204,37 @@ open class AlignmentService : Service() {
             },
         )
 
+    /** True once the system's time limit for the service type was reached. */
+    @Volatile private var timedOut = false
+
+    private fun journalRow(started: Long, manual: Boolean, outcome: String, stop: String?) {
+        try {
+            val left =
+                try {
+                    songsLeft()
+                } catch (e: Exception) {
+                    Log.w(TAG, "the songs left could not be counted for the journal: $e", e)
+                    JournalCounts()
+                }
+            writeJournal(
+                JournalRow(
+                    kind = JournalKind.SERVICE,
+                    started = started,
+                    ended = wallClock(),
+                    manual = manual,
+                    outcome = outcome,
+                    stop = stop,
+                    left = left,
+                ),
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "the run journal could not be written: $e", e)
+        }
+    }
+
     /** The system ends a mediaProcessing service after its time limit: cancel and stop at once. */
     override fun onTimeout(startId: Int, fgsType: Int) {
+        timedOut = true
         Log.i(TAG, "alignment service reached its time limit")
         handle.cancel()
         finish()
@@ -198,6 +255,9 @@ open class AlignmentService : Service() {
         /** The action of the notification's Cancel button. */
         const val ACTION_CANCEL = "ng.tshia.tiggidytaggidy.pipeline.CANCEL_ALIGNMENT"
         private const val TAG = "TiggidyPipeline"
+
+        /** The stop a journal row names when the system's time limit ended the service. */
+        const val TIME_LIMIT = "TIME_LIMIT"
 
         /**
          * The boolean extra of the start intent that says the owner started this run with

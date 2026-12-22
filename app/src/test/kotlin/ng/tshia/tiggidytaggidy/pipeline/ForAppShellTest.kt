@@ -188,13 +188,27 @@ class ForAppShellTest {
     }
 
     @Test
-    fun aSongBeingHeardIsNotPublishedAsAligned() {
+    fun hearingPublishesItsKind() {
         val inner = Recorded()
         val notice = PublishingNotice(inner)
         notice.aligning("Song", 1, 3, "content://song/1")
+        assertEquals(AligningKind.ALIGNING, AlignmentProgress.now.value?.kind)
         notice.hearing("Other", 2, 3, "content://song/2")
-        assertNull(AlignmentProgress.now.value)
-        assertEquals(listOf("aligning(Song,1,3)", "hearing(Other,2,3)"), inner.events)
+        assertEquals(
+            AligningNow("Other", 2, 3, 0, 0, "content://song/2", AligningKind.HEARING),
+            AlignmentProgress.now.value,
+        )
+        // The numbers that follow keep the kind of the song they are for.
+        notice.progress(1, 2)
+        assertEquals(
+            AligningNow("Other", 2, 3, 1, 2, "content://song/2", AligningKind.HEARING),
+            AlignmentProgress.now.value,
+        )
+        assertEquals(
+            listOf("aligning(Song,1,3)", "hearing(Other,2,3)", "progress(1,2)"),
+            inner.events,
+        )
         notice.clear()
+        assertNull(AlignmentProgress.now.value)
     }
 }

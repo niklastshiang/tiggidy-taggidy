@@ -35,6 +35,7 @@ import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.library.TakenBack
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.library.WriteResult
+import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.pipeline.LookedUp
 import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
@@ -103,11 +104,14 @@ class SongController(
     /** "Look for suggestions" for the song (SPEC-suggestions 17); null: the view has no menu. */
     private val lookup: (suspend (Song) -> LookedUp)? = null,
 ) {
-    /** True while this song is the one being aligned (SPEC-expressive-look, 6). */
+    /** True while this song is the one being aligned (SPEC-expressive-look, 6), not heard. */
     val beingAligned: StateFlow<Boolean> =
         aligning
-            .map { it?.uri == uri.toString() }
-            .stateIn(scope, SharingStarted.Eagerly, aligning.value?.uri == uri.toString())
+            .map { it.isTimingOf(uri.toString()) }
+            .stateIn(scope, SharingStarted.Eagerly, aligning.value.isTimingOf(uri.toString()))
+
+    private fun AligningNow?.isTimingOf(uri: String) =
+        this != null && kind == AligningKind.ALIGNING && this.uri == uri
 
     private val undone = MutableStateFlow<TakeBackResult?>(null)
 

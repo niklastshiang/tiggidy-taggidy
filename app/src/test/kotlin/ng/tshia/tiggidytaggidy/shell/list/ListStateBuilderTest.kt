@@ -17,6 +17,7 @@ import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.SuggestionKind
 import ng.tshia.tiggidytaggidy.library.WaitingKind
 import ng.tshia.tiggidytaggidy.library.WriteMode
+import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.shell.Answers
@@ -499,6 +500,12 @@ class ListStateBuilderTest {
         assertEquals(emptyList<StepStatus>(), idle.notices)
         assertNull(idle.progress)
         assertEquals(ExistingSummary(0, 0, null), idle.existing.summary)
+    }
+
+    @Test
+    fun aSongThatIsHeardGivesNoTimingCardUntilTheStatusCardSaysSo() {
+        val hearing = AligningNow("Song", 2, 5, 0, 0, null, AligningKind.HEARING)
+        assertNull(builder.build(input(emptyList(), aligning = hearing)).progress)
     }
 
     @Test

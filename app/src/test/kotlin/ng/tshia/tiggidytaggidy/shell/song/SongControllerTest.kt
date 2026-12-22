@@ -15,6 +15,7 @@ import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
 import ng.tshia.tiggidytaggidy.library.TakenBack
+import ng.tshia.tiggidytaggidy.pipeline.AligningKind
 import ng.tshia.tiggidytaggidy.pipeline.AligningNow
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
@@ -94,6 +95,15 @@ class SongControllerTest {
         aligning.value = AligningNow("Song", 2, 2, 0, 0, TestRows.uri(1).toString())
         assertTrue(controller.beingAligned.value)
         aligning.value = null
+        assertFalse(controller.beingAligned.value)
+    }
+
+    @Test
+    fun aSongThatIsHeardForItsGenreIsNotBeingAligned() {
+        // The hearing has a kind (SPEC-status 13); the song's lyrics card says "aligning" for the
+        // timing only.
+        aligning.value =
+            AligningNow("Song", 1, 1, 0, 0, TestRows.uri(1).toString(), AligningKind.HEARING)
         assertFalse(controller.beingAligned.value)
     }
 

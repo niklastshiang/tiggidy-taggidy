@@ -182,7 +182,7 @@ nothing. Sizes are those of the specs.
 - [x] library-33 (S): `run_journal` table and store, **database version 20**; `SPEC-status.md` 9 to 11 — done: The app can now keep a journal of its last 100 runs of the job and the service, without a song, title or address in it (database version 20).
 - [x] library-37b (S): a missing notification permission no longer stops the run (F4); the specs SPEC-library and SPEC-app-shell first; `SPEC-status.md` — done: The app now keeps working when notifications are switched off, and its pause notice and empty list name only the permissions that really stop it.
 - [x] library-34 (M): `SongQueue.toHandOver`, `RunProgress`, `Progress` with x and y, the notification "x of y songs done" with a bar from the start of the hand-over, the journal row in the job's `finally`; `SPEC-status.md` 2a to 2d, 12 — done: The progress notification now says "x of y songs done" with a bar from the start of a run, the run publishes the same numbers for the status card, and every run of the job writes a row into the run journal.
-- [ ] pipeline-29 (S): hearing kind in `AligningNow`, the service's journal row; `SPEC-status.md` 13
+- [x] pipeline-29 (S): hearing kind in `AligningNow`, the service's journal row; `SPEC-status.md` 13 — done: The status card can now tell a song that is heard for its genre from one that is timed, and the alignment service writes a row into the run journal when its loop is over.
 - [ ] library-35 (S): process-wide holder of `ServiceBreaker` and `LyricsLater` with a "closed until" accessor; `SPEC-status.md` 7
 
 ### Phase 2: honest texts and the two cover switches
