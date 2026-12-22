@@ -23,6 +23,20 @@ open class JournalingService : GatedAlignmentService() {
     val rows = java.util.Collections.synchronizedList(mutableListOf<JournalRow>())
     private val clock = AtomicLong(1_000)
     var writeFails = false
+    var workLeft = false
+    var workLeftFails = false
+    var queueFails = false
+    val retries = java.util.Collections.synchronizedList(mutableListOf<String>())
+
+    override fun serviceWorkLeft(): Boolean {
+        if (workLeftFails) error("the memory cannot be read")
+        return workLeft
+    }
+
+    override fun queueRetry() {
+        if (queueFails) error("work manager is gone")
+        retries += "charging"
+    }
 
     override suspend fun runLoop(loop: AlignmentLoop): LoopEnd = gate.await()
 
@@ -149,13 +163,49 @@ class ServiceJournalTest {
     }
 
     @Test
-    fun aServiceThatIsRefusedTheForegroundStartsNoRunAndLeavesNoRow() {
+    fun aServiceThatIsRefusedTheForegroundStartsNoRunAndLeavesARowSayingRefused() {
+        // SPEC-status F3 (pipeline-30): the refusal was only logged before.
         val service =
             Robolectric.buildService(RefusedJournalingService::class.java)
                 .create()
                 .startCommand(0, 1)
                 .get()
+        runBlocking { withTimeout(5_000) { service.refusal?.join() } }
         assertEquals(0, service.loops)
-        assertTrue(service.rows.isEmpty())
+        assertEquals(
+            listOf(
+                JournalRow(
+                    kind = JournalKind.SERVICE,
+                    started = 1_000,
+                    ended = 1_100,
+                    manual = false,
+                    outcome = AlignmentService.REFUSED,
+                    left = JournalCounts(queued = 2, toAlign = 1),
+                ),
+            ),
+            service.rows,
+        )
+        assertTrue(shadowOf(service).isStoppedBySelf)
+        assertTrue(service.retries.isEmpty())
+    }
+
+    @Test
+    fun aRefusedStartOfTheOwnersRunIsMarkedManualAndAJournalThatFailsChangesNothing() {
+        val manual =
+            Robolectric.buildService(
+                    RefusedJournalingService::class.java,
+                    android.content.Intent().putExtra(AlignmentService.EXTRA_MANUAL, true),
+                )
+                .create()
+                .startCommand(0, 1)
+                .get()
+        runBlocking { withTimeout(5_000) { manual.refusal?.join() } }
+        assertTrue(manual.rows.single().manual)
+        val failing = Robolectric.buildService(RefusedJournalingService::class.java).create()
+        failing.get().writeFails = true
+        failing.startCommand(0, 1)
+        runBlocking { withTimeout(5_000) { failing.get().refusal?.join() } }
+        assertTrue(failing.get().rows.isEmpty())
+        assertTrue(shadowOf(failing.get()).isStoppedBySelf)
     }
 }

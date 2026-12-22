@@ -183,6 +183,26 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
   2026-12-02): a run the user started with "Synchronise now" in the app (SPEC-app-shell) aligns
   unplugged too, until no song waits, Cancel, or the battery falls to 20 % while unplugged; the
   job's own starts keep the rule.
+  **When the service ends with work left** (release 8, pipeline-30, SPEC-status F2; owner, 2026-12-18, "5. ja"): it asks the job for one
+  run that requires charging, 15 minutes later (`LibraryScheduler.enqueueWhenCharging`, one at a time, kept if one waits), whose step then
+  starts the service again. "Work left" is what the job's step counts for the service: songs waiting for alignment or to check while
+  lyrics are wanted, or songs to hear for their genre (`serviceWorkLeft`). Its ways to end:
+
+  | The service ends as | Run for the charger |
+  | --- | --- |
+  | `EMPTY` (nothing waits that was not tried) | none |
+  | the owner's Cancel (the button's action; the row says `CANCELLED`) | none: the owner stopped it, the next run of the job asks again; the card says so |
+  | the system's time limit (row: `TIME_LIMIT`) | queued, if work is left |
+  | `MODEL`, `NOT_READY` | queued, if work is left (the wait bounds a fault that lasts) |
+  | `UNPLUGGED`, `BATTERY_LOW` | queued, if work is left: it starts when the charger comes (Claude's choice: no other run waits for it) |
+  | the loop threw (`failed`) or the service was destroyed (`cancelled`) | queued, if work is left |
+  | killed (the process died) | none: nothing runs; the next trigger or periodic run asks again |
+  | the foreground start was refused | none (see below: a row says so) |
+
+  Work that cannot be counted (the read threw) is taken as work left: a wasted run costs less than a lost one. A run for the charger that cannot be
+  queued is logged and changes nothing else. The row says `CHARGING` when one was queued. Who can cause a retry: only the end of a service
+  that was started by the job or the owner; the retry itself starts the job, which starts a service only if work is left and the rules of
+  `AfterRun` hold, so a service that ends at once asks for one run every 15 minutes at the most, only while the phone is charging.
 - **Models:** no alignment without the downloaded files; a song that needs them waits. Asking for
   the download is `app-shell`'s (the consent screen).
 - **Errors:** `LyricsError::NoText`, `LowConfidence` (owner, 2026-12-02: option a) and
@@ -275,7 +295,11 @@ with each other (`tasks/todo.md`, lyrics-9). An option in the settings, **off by
   SPEC-status 13) the progress carries a kind: `AligningNow.kind` is `ALIGNING` or `HEARING` (a song heard for its genre; it was
   published as nothing before). The service also writes one row to the run journal when its loop is over, whatever came
   of it (SPEC-status 9): `outcome` "ended", "failed" (the loop threw) or "cancelled" (the service was destroyed), `stop` the `LoopEnd`
-  name or `TIME_LIMIT` when the system's time limit ended it; a refused foreground start launches no loop and leaves no row.
+  name or `TIME_LIMIT` when the system's time limit ended it. A **refused foreground start** (SPEC-status F3; owner, 2026-12-22) launches no loop and
+  leaves a row with `outcome` "refused" (no `stop`, no run queued): from `AfterRun` when the system refuses to start the service
+  (`ForegroundServiceStartNotAllowedException`) and from the service when it refuses to enter the foreground. The status card says
+  "The system did not let the app start the timing." only while that is the last row of the service and the start is still refused; a row
+  holds no text of the refusal.
 - **The doors for the app (release 8, library-35, SPEC-status 7):** the job's `ServiceBreaker` and `LyricsLater` are the process's one pair
   (`ServiceDoors.shared`), not a pair per factory, so the status card and the details view read what the last run left: which services are
   closed, with the reason (`safeReason` only) and the time until the next probe (`ServiceBreaker.closedForMs`), and how many songs wait for

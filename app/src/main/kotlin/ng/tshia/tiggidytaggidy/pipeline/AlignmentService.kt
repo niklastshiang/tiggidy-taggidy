@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
 import android.util.Log
+import androidx.work.WorkManager
 import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -18,8 +19,10 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import ng.tshia.tiggidytaggidy.core.alignLyrics
 import ng.tshia.tiggidytaggidy.library.JournalCounts
+import ng.tshia.tiggidytaggidy.library.JournalFollowUp
 import ng.tshia.tiggidytaggidy.library.JournalKind
 import ng.tshia.tiggidytaggidy.library.JournalRow
+import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
@@ -52,6 +55,10 @@ fun coreAligner(modelsDir: File) = Aligner { fd, hint, text, progress, cancel ->
  * while it runs is ignored; whether the run is manual is the first start's.
  */
 open class AlignmentService : Service() {
+    /** The row of a refused start, while it is being written; for tests. */
+    internal var refusal: Job? = null
+        private set
+
     /** The cancel request of this service's loop. */
     internal val handle = CancelHandle()
 
@@ -67,19 +74,26 @@ open class AlignmentService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_CANCEL) {
             Log.i(TAG, "alignment cancelled by the owner")
+            ownerCancelled = true
             handle.cancel()
             return START_NOT_STICKY
         }
         if (running != null) return START_NOT_STICKY
+        val manual = intent?.getBooleanExtra(EXTRA_MANUAL, false) ?: false
         try {
             enterForeground(notifier.starting())
         } catch (e: IllegalStateException) {
             // ForegroundServiceStartNotAllowedException: no exemption, or started too late.
             Log.w(TAG, "alignment service may not start in the foreground: $e")
+            // The row of the refusal (SPEC-status F3) is written off the main thread, in a scope
+            // of its own: the stop that follows destroys the service and cancels [scope].
+            refusal =
+                CoroutineScope(Dispatchers.Default).launch {
+                    journalRow(wallClock(), manual, REFUSED, null)
+                }
             stopSelf()
             return START_NOT_STICKY
         }
-        val manual = intent?.getBooleanExtra(EXTRA_MANUAL, false) ?: false
         val loop = newLoop(handle, PublishingNotice(notifier), manual)
         running = scope.launch {
             val started = wallClock()
@@ -107,7 +121,13 @@ open class AlignmentService : Service() {
             } finally {
                 // The row of this run (SPEC-status 9); nothing in it may keep the service in the
                 // foreground, and a process that is killed leaves none.
-                journalRow(started, manual, outcome, if (timedOut) TIME_LIMIT else stop)
+                journalRow(
+                    started,
+                    manual,
+                    outcome,
+                    if (timedOut) TIME_LIMIT else stop,
+                    askForARun(outcome, stop),
+                )
                 // The loop is over, whatever came of it, also by the time limit or a cancelled
                 // scope (the hook does not suspend, so a cancelled coroutine runs it too): the one
                 // place the service may announce. Nothing it does may keep the service in the
@@ -122,6 +142,41 @@ open class AlignmentService : Service() {
             }
         }
         return START_NOT_STICKY
+    }
+
+    /** Whether the service has work left (what the job's step counts); a seam for tests. */
+    internal open fun serviceWorkLeft(): Boolean =
+        serviceWorkLeft(this, PipelineMemory(QueueDatabase.shared(this)))
+
+    /** Asks for one run that waits for the charger and the delay; a seam for tests. */
+    internal open fun queueRetry() =
+        LibraryScheduler(WorkManager.getInstance(this)).enqueueWhenCharging(delayed = true)
+
+    /**
+     * What the service asks of the job when its loop is over (SPEC-pipeline, "When the service ends
+     * with work left"; SPEC-status F2): one run for the charger, 15 minutes later, unless the owner
+     * pressed Cancel or nothing waits that was not tried. Work that cannot be counted is taken as
+     * work left; a run that cannot be queued is logged and changes nothing.
+     */
+    private fun askForARun(outcome: String, stop: String?): JournalFollowUp {
+        if (ownerCancelled || (outcome == "ended" && stop == LoopEnd.EMPTY.name)) {
+            return JournalFollowUp.NONE
+        }
+        val left =
+            try {
+                serviceWorkLeft()
+            } catch (e: Exception) {
+                Log.w(TAG, "the work left could not be counted for the retry: $e", e)
+                true
+            }
+        if (!left) return JournalFollowUp.NONE
+        return try {
+            queueRetry()
+            JournalFollowUp.CHARGING
+        } catch (e: Exception) {
+            Log.w(TAG, "the run for the charger could not be queued: $e", e)
+            JournalFollowUp.NONE
+        }
     }
 
     /** Writes the journal row of the loop's end (SPEC-status 9); a seam for tests. */
@@ -207,7 +262,18 @@ open class AlignmentService : Service() {
     /** True once the system's time limit for the service type was reached. */
     @Volatile private var timedOut = false
 
-    private fun journalRow(started: Long, manual: Boolean, outcome: String, stop: String?) {
+    /**
+     * True once the owner pressed Cancel (the button's action), not for the other ways to cancel.
+     */
+    @Volatile private var ownerCancelled = false
+
+    private fun journalRow(
+        started: Long,
+        manual: Boolean,
+        outcome: String,
+        stop: String?,
+        followUp: JournalFollowUp = JournalFollowUp.NONE,
+    ) {
         try {
             val left =
                 try {
@@ -225,6 +291,7 @@ open class AlignmentService : Service() {
                     outcome = outcome,
                     stop = stop,
                     left = left,
+                    followUp = followUp,
                 ),
             )
         } catch (e: Exception) {
@@ -255,6 +322,9 @@ open class AlignmentService : Service() {
         /** The action of the notification's Cancel button. */
         const val ACTION_CANCEL = "ng.tshia.tiggidytaggidy.pipeline.CANCEL_ALIGNMENT"
         private const val TAG = "TiggidyPipeline"
+
+        /** The outcome of a journal row for a start the system refused (SPEC-status F3). */
+        const val REFUSED = "refused"
 
         /** The stop a journal row names when the system's time limit ended the service. */
         const val TIME_LIMIT = "TIME_LIMIT"

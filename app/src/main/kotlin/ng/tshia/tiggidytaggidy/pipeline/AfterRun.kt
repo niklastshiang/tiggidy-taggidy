@@ -17,6 +17,8 @@ class AfterRun(
     private val modelsReady: () -> Boolean,
     private val startService: (manual: Boolean) -> Unit,
     private val lyricsWanted: () -> Boolean = { true },
+    /** Told when the system refused the start, with the run's kind (SPEC-status F3). */
+    private val refused: (manual: Boolean) -> Unit = {},
 ) {
     /** Runs the step; true when the service was started. */
     fun run(manual: Boolean = false): Boolean {
@@ -36,6 +38,11 @@ class AfterRun(
             true
         } catch (e: IllegalStateException) {
             Log.w(TAG, "the alignment service was not allowed to start: $e")
+            try {
+                refused(manual)
+            } catch (e: Exception) {
+                Log.w(TAG, "the refused start could not be written to the journal: $e", e)
+            }
             false
         }
     }
