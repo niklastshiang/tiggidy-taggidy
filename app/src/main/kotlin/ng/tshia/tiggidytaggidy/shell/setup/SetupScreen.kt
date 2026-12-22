@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.GrantPath
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.shell.parts.DownloadBar
@@ -71,6 +72,11 @@ fun SetupStepScreen(
     existingOn: Boolean = true,
     songCount: Int? = null,
     onSelectExisting: (Boolean) -> Unit = {},
+    bar: BarChoice = BarChoice.ALL,
+    onSelectBar: (BarItem, Boolean) -> Unit = { _, _ -> },
+    onSelectCoverImprove: (Boolean) -> Unit = {},
+    onConfirmBar: () -> Unit = {},
+    barNotSaved: Boolean = false,
 ) {
     val status = state.current
     if (status.step == SetupStep.WRITE_MODE) {
@@ -145,7 +151,8 @@ fun SetupStepScreen(
             DownloadBar(it.onDisk, it.totalBytes, Modifier.padding(bottom = 18.dp))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (!status.met) {
+            // The bar step is a question like the mode step: no Skip.
+            if (!status.met && status.step != SetupStep.BAR) {
                 TextButton(onClick = onAdvance, Modifier.height(56.dp)) {
                     Text(
                         stringResource(R.string.setup_skip),
@@ -156,7 +163,13 @@ fun SetupStepScreen(
                 Spacer(Modifier.width(8.dp))
             }
             Button(
-                onClick = { if (status.met) onAdvance() else onFix(fix) },
+                onClick = {
+                    when {
+                        status.met -> onAdvance()
+                        fix == Fix.ChooseBar -> onConfirmBar()
+                        else -> onFix(fix)
+                    }
+                },
                 Modifier.weight(1f).height(64.dp),
                 shape = RoundedCornerShape(32.dp),
             ) {

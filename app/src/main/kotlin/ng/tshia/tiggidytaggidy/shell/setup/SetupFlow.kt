@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.WriteMode
 import ng.tshia.tiggidytaggidy.models.ModelGroup
 import ng.tshia.tiggidytaggidy.shell.index.IndexScan
@@ -70,6 +71,8 @@ class SetupFlow(
     private val storedExisting: () -> Boolean = { true },
     private val storeExisting: (Boolean) -> Unit = {},
     private val countSongs: () -> Int? = { null },
+    private val storedBar: () -> BarChoice = { BarChoice.ALL },
+    private val storeBar: (BarChoice) -> Boolean = { true },
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val giveConsent: (ModelGroup) -> Unit,
 ) {
@@ -172,6 +175,62 @@ class SetupFlow(
         }
     }
 
+    private val bar = MutableStateFlow(storedBar())
+
+    /**
+     * The bar step's twelve switches as the step shows them: what the settings hold, all on on a
+     * fresh install. A tap changes only this; it is stored when the owner presses Continue.
+     */
+    val chosenBar: StateFlow<BarChoice> = bar.asStateFlow()
+
+    private val barUnsaved = MutableStateFlow(false)
+
+    /** Whether the last "Continue" on the bar step could not store the choice. */
+    val barNotSaved: StateFlow<Boolean> = barUnsaved.asStateFlow()
+
+    /** A switch of the bar step was tapped ([BarItem.COVER] is "Fill in missing covers"). */
+    fun selectBar(item: BarItem, on: Boolean) {
+        bar.value = bar.value.with(item, on)
+        barUnsaved.value = false
+    }
+
+    /** The switch "Improve existing covers" of the bar step was tapped. */
+    fun selectCoverImprove(on: Boolean) {
+        bar.value = bar.value.copy(improve = on)
+        barUnsaved.value = false
+    }
+
+    /**
+     * Continue on the bar step: stores the twelve switches in one write and the answer
+     * (`bar_chosen`), then moves on. Does nothing on another step. Allowed with every switch off.
+     * The step stays and [barNotSaved] says so when the preferences do not take the choice. Writes
+     * no run, no download and no consent; the model steps' consent is its own.
+     */
+    suspend fun confirmBar(): ScanResult? {
+        if (state.value !is SetupState.AtStep) return null
+        val here = atStep()
+        if (here.current.step != SetupStep.BAR) return null
+        if (!confirming.compareAndSet(false, true)) return null
+        try {
+            val chosen = bar.value
+            val stored =
+                withContext(io) {
+                    val written = storeBar(chosen)
+                    // The answer is kept only after the bar is: all on is an answer too.
+                    if (written) store.barChosen = true
+                    written
+                }
+            if (!stored) {
+                barUnsaved.value = true
+                return null
+            }
+            barUnsaved.value = false
+            return moveOn(here)
+        } finally {
+            confirming.set(false)
+        }
+    }
+
     /** The first scan's progress ("Reading songs: 312 of 724"). */
     val scanProgress: StateFlow<ScanProgress?> = scan.progress
 
@@ -191,8 +250,8 @@ class SetupFlow(
     suspend fun advance(): ScanResult? {
         if (state.value !is SetupState.AtStep) return null
         val here = atStep()
-        // The mode step is a question that has to be answered: it cannot be skipped.
-        if (here.current.step == SetupStep.WRITE_MODE && !here.current.met) return null
+        // The mode step and the bar step are questions that have to be answered: no skip.
+        if (here.current.step in QUESTIONS && !here.current.met) return null
         return moveOn(here)
     }
 
@@ -229,6 +288,10 @@ class SetupFlow(
     fun consent(group: ModelGroup) {
         giveConsent(group)
         reread()
+    }
+
+    private companion object {
+        val QUESTIONS = setOf(SetupStep.WRITE_MODE, SetupStep.BAR)
     }
 
     private fun atStep(): SetupState.AtStep {

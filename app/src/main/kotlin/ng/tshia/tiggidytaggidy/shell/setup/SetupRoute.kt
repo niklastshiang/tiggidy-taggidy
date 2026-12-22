@@ -58,6 +58,8 @@ fun SetupRoute(
     val progress by flow.scanProgress.collectAsState()
     val chosenMode by flow.chosenMode.collectAsState()
     val modeNotSaved by flow.modeNotSaved.collectAsState()
+    val chosenBar by flow.chosenBar.collectAsState()
+    val barNotSaved by flow.barNotSaved.collectAsState()
     val existingOn by flow.existingOn.collectAsState()
     val songCount by flow.songCount.collectAsState()
     // The number is read when the mode step opens and when the app comes back to the setup.
@@ -77,6 +79,11 @@ fun SetupRoute(
                 existingOn = existingOn,
                 songCount = songCount,
                 onSelectExisting = flow::selectExisting,
+                bar = chosenBar,
+                onSelectBar = flow::selectBar,
+                onSelectCoverImprove = flow::selectCoverImprove,
+                onConfirmBar = { scope.launch { flow.confirmBar() } },
+                barNotSaved = barNotSaved,
             )
         SetupState.Scanning -> ScanScreen(progress ?: ScanProgress(0, 0), modifier)
         SetupState.Done -> LaunchedEffect(Unit) { onDone() }

@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.shell.setup
 import android.content.Context
 import android.os.SystemClock
 import androidx.work.WorkManager
+import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.LibraryRun
 import ng.tshia.tiggidytaggidy.library.MediaIndex
 import ng.tshia.tiggidytaggidy.library.MediaStoreSource
@@ -66,6 +67,19 @@ fun setupFlow(context: Context): SetupFlow {
         storedExisting = { settingsStore(app).workOnExisting },
         storeExisting = { settingsStore(app).workOnExisting = it },
         countSongs = { MediaStoreSource(app).countInScope() },
+        storedBar = {
+            val settings = settingsStore(app)
+            // The cover's switch in the set is "Fill in missing covers"; "Improve" is the flag.
+            BarChoice(
+                BarItem.entries
+                    .filter {
+                        if (it == BarItem.COVER) settings.coverFill else settings.isOnBar(it)
+                    }
+                    .toSet(),
+                settings.coverImprove,
+            )
+        },
+        storeBar = { settingsStore(app).storeBar(it.items, it.improve) },
         giveConsent = { consentToModels(app, it) },
         skipGenreMood = { genreMoodStore(app).decide() },
     )

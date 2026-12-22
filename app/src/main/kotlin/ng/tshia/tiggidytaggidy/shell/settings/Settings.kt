@@ -126,6 +126,25 @@ class SettingsStore(
      * cover's second switch. [items] holds the cover when the app is to fill missing covers.
      */
     fun setBar(items: Set<BarItem>, coverImprove: Boolean) = prefs.edit {
+        putBar(items, coverImprove)
+    }
+
+    /**
+     * [setBar], committed at once, and whether the preferences took it (the commit's answer): the
+     * bar step stays when they did not (SPEC-setup-bar 4).
+     */
+    fun storeBar(items: Set<BarItem>, coverImprove: Boolean): Boolean {
+        // The extension hides the commit's answer; committing the same editor again gives it (as
+        // storeWriteMode does).
+        var editor: SharedPreferences.Editor? = null
+        prefs.edit(commit = true) {
+            editor = this
+            putBar(items, coverImprove)
+        }
+        return editor?.commit() == true
+    }
+
+    private fun SharedPreferences.Editor.putBar(items: Set<BarItem>, coverImprove: Boolean) {
         for (item in BarItem.entries) putBoolean(barKey(item), item in items)
         putBoolean(COVER_IMPROVE_KEY, coverImprove)
     }

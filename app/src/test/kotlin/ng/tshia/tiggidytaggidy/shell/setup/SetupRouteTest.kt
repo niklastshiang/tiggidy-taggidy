@@ -73,7 +73,9 @@ class SetupRouteTest {
     private val asked = mutableListOf<String>()
     private var done = 0
     private var storedMode: WriteMode? = null
+    private var barChosen = false
     private val stores = mutableListOf<WriteMode>()
+    private val bars = mutableListOf<BarChoice>()
 
     /** Answers every runtime dialog with "refused". */
     private val registry =
@@ -101,6 +103,7 @@ class SetupRouteTest {
                     modelBytesOnDisk = onDisk,
                     modelFailure = failure,
                     modeChosen = storedMode != null,
+                    barChosen = barChosen,
                 )
             },
             store = SetupStore(prefs),
@@ -110,6 +113,11 @@ class SetupRouteTest {
             storeMode = {
                 stores += it
                 storedMode = it
+                true
+            },
+            storeBar = {
+                bars += it
+                barChosen = true
                 true
             },
             giveConsent = { group ->
@@ -327,15 +335,29 @@ class SetupRouteTest {
         compose.onNodeWithText("What should the app look after?").assertExists()
     }
 
-    /** Moves on [steps] steps: Skip, and Continue on the mode step, which cannot be skipped. */
+    @Test
+    fun theBarStepStoresTheChoiceOnlyWhenContinueIsPressedAndOffersNoSkip() {
+        show()
+        pass(3)
+        compose.onNodeWithText("What should the app look after?").assertExists()
+        compose.onAllNodesWithText("Skip").assertCountEquals(0)
+        assertEquals(emptyList<BarChoice>(), bars)
+        compose.onNodeWithText("Continue").performClick()
+        assertEquals(listOf(BarChoice.ALL), bars)
+        compose.onNodeWithText("Allow writing, part 2").assertExists()
+    }
+
+    /**
+     * Moves on [steps] steps: Skip, and Continue on the mode step and the bar step, which cannot be
+     * skipped.
+     */
     private fun pass(steps: Int) {
         repeat(steps) {
-            val atMode =
-                compose
-                    .onAllNodesWithText("Shall I just do it, or ask first?")
-                    .fetchSemanticsNodes()
-                    .isNotEmpty()
-            compose.onNodeWithText(if (atMode) "Continue" else "Skip").performClick()
+            val atQuestion =
+                listOf("Shall I just do it, or ask first?", "What should the app look after?").any {
+                    compose.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty()
+                }
+            compose.onNodeWithText(if (atQuestion) "Continue" else "Skip").performClick()
         }
     }
 }
