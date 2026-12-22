@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -60,6 +61,7 @@ import ng.tshia.tiggidytaggidy.shell.label
 import ng.tshia.tiggidytaggidy.shell.list.dashedOutline
 import ng.tshia.tiggidytaggidy.shell.parts.MainButton
 import ng.tshia.tiggidytaggidy.shell.parts.TiggidyLoading
+import ng.tshia.tiggidytaggidy.shell.parts.UndoCardState
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedCorners
 import ng.tshia.tiggidytaggidy.shell.theme.LocalTiggidyColors
 
@@ -698,6 +700,9 @@ internal fun QualityCard(quality: QualityView) {
     }
 }
 
+/** The test tag of the undo card. */
+internal const val UNDO_CARD = "undo-card"
+
 /**
  * Undo (SPEC-undo, 10): when the app last changed the file ([writtenAt], null: nothing to take
  * back) with "Take back change", which asks once before [onTakeBack]; and what became of the last
@@ -706,6 +711,7 @@ internal fun QualityCard(quality: QualityView) {
 @Composable
 internal fun UndoCard(
     writtenAt: Long?,
+    card: UndoCardState?,
     result: TakeBackResult?,
     undoneStepAt: Long?,
     onTakeBack: () -> Unit,
@@ -739,6 +745,7 @@ internal fun UndoCard(
     Column(
         Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)
             .fillMaxWidth()
+            .testTag(UNDO_CARD)
             .background(colors.surfaceContainer, RoundedCornerShape(28.dp))
             .padding(start = 20.dp, end = 18.dp, top = 18.dp, bottom = 18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -766,6 +773,7 @@ internal fun UndoCard(
                 fontSize = 16.sp,
                 lineHeight = 22.sp,
             )
+            card?.let { UndoCardBody(it) }
             MainButton(
                 stringResource(R.string.song_undo_action),
                 onClick = { asking = true },

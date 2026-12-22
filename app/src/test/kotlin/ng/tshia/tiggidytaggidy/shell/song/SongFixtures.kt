@@ -21,11 +21,13 @@ internal fun songState(
     settings: SettingsSnapshot = SettingsSnapshot(),
     takenBack: Boolean = false,
     undoWrittenAt: Long? = null,
+    undoCard: ng.tshia.tiggidytaggidy.shell.parts.UndoCardState? = null,
     declined: List<DeclinedNo> = emptyList(),
 ): SongState =
     SongStateBuilder(
             takenBack = { _, _ -> takenBack },
             undoWrittenAt = { undoWrittenAt },
+            undoCard = { undoCard },
             declined = { uri -> declined.filter { it.uri == uri } },
             recall = { _: Uri, _: FileStamp -> memory },
         )

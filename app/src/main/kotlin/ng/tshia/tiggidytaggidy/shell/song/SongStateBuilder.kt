@@ -24,6 +24,7 @@ import ng.tshia.tiggidytaggidy.shell.barView
 import ng.tshia.tiggidytaggidy.shell.cleanup.songToClean
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.lyricsLine
+import ng.tshia.tiggidytaggidy.shell.parts.UndoCardState
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.shownOn
 import ng.tshia.tiggidytaggidy.shell.standingOf
@@ -40,6 +41,8 @@ class SongStateBuilder(
     private val takenBack: (Uri, FileStamp) -> Boolean = { _, _ -> false },
     /** When the newest write of a song that can be taken back was made, or null. */
     private val undoWrittenAt: (Uri) -> Long? = { null },
+    /** What the undo card says of the song's newest step, or null (SPEC-changes-shown 3). */
+    private val undoCard: (Uri) -> UndoCardState? = { null },
     /** What `identify` remembers of the song as the file is. */
     private val identity: (Uri, FileStamp) -> Recalled = { _, _ -> Recalled.New },
     /** What `cover` remembers of the song as the file is. */
@@ -111,6 +114,7 @@ class SongStateBuilder(
                 null
             }
         val file = row.file
+        val card = undoCard(row.uri)
         val recalled = identity(row.uri, row.stamp)
         val facts = facts(row, recalled)
         val tempoRecalled = tempo(row.uri, row.stamp)
@@ -171,7 +175,8 @@ class SongStateBuilder(
                     tempoRecalled,
                     genreMoodRecalled,
                 ),
-            undoWrittenAt = undoWrittenAt(row.uri),
+            undoWrittenAt = card?.writtenAt ?: undoWrittenAt(row.uri),
+            undoCard = card,
             facts = facts,
             explicit = row.explicit,
             writable = row.file.codec != Codec.OTHER,

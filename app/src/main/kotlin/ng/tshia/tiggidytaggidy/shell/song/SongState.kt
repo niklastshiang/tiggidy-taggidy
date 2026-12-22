@@ -13,6 +13,7 @@ import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.cleanup.SongToClean
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
+import ng.tshia.tiggidytaggidy.shell.parts.UndoCardState
 
 /** The tags a song's screen lists (SPEC-app-shell, *A song*), as the index row holds them. */
 data class SongTagsView(
@@ -144,6 +145,8 @@ data class SongState(
      * when there is nothing to take back (SPEC-undo, 10).
      */
     val undoWrittenAt: Long? = null,
+    /** What the undo card says of the newest step (SPEC-changes-shown 3); null: no step. */
+    val undoCard: UndoCardState? = null,
     /** The card under the bar; empty when `identify` and `cover` have not seen the song. */
     val facts: List<SongFact> = emptyList(),
     /** The file is marked as explicit (SPEC-explicit 3). */

@@ -461,6 +461,27 @@ class SongScreenTest {
     }
 
     @Test
+    fun theUndoCardOfTheStateIsDrawnInTheScreen() {
+        show(
+            songState(
+                teardrop(),
+                undoWrittenAt = STEP_AT,
+                undoCard =
+                    undoCardOf(
+                        textItem(
+                            ng.tshia.tiggidytaggidy.library.ChangeItem.ALBUM,
+                            "Old",
+                            "Mezzanine",
+                        ),
+                    ),
+            ),
+        )
+        compose.onNodeWithText("The app changed this file on Dec 3, 2026.").assertExists()
+        compose.onNodeWithText("Before: Old").assertExists()
+        compose.onNodeWithText("After: Mezzanine").assertExists()
+    }
+
+    @Test
     fun aSongTheAppWroteOffersToTakeTheChangeBackAndAsksOnce() {
         // 3 December 2026, noon UTC.
         show(songState(teardrop(), undoWrittenAt = 1_796_299_200_000))

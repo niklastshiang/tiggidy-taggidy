@@ -381,6 +381,15 @@ class SongStateBuilderTest {
     }
 
     @Test
+    fun theUndoCardIsTheOneTheSourceGivesAndItsDateIsTheOneOfTheStep() {
+        assertEquals(null, songState(TestRows.complete(1)).undoCard)
+        val card = undoCardOf(textItem(ng.tshia.tiggidytaggidy.library.ChangeItem.TITLE, "a", "b"))
+        val state = songState(TestRows.complete(1), undoCard = card)
+        assertEquals(card, state.undoCard)
+        assertEquals(card.writtenAt, state.undoWrittenAt)
+    }
+
+    @Test
     fun aSongWithItsLyricsCanBeRetriedWhenItWasNotRecognisedOrTakenBack() {
         // The text under "Not recognised" names Retry, and there was no button.
         fun offered(identity: Recalled, takenBack: Boolean = false): Boolean {

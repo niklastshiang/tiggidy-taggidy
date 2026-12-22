@@ -21,6 +21,9 @@ object UndoCardTexts {
             res.getString(R.string.song_undo_after, words(res, item.item, item.after)),
         )
 
+    /** One side of [item] as words: its value, or the word for nothing that fits the item. */
+    fun side(res: Resources, item: ChangeItem, side: CardSide): String = words(res, item, side)
+
     /** The caption (and content description) of one of the two small pictures of a cover. */
     fun coverCaption(res: Resources, before: Boolean): String =
         res.getString(

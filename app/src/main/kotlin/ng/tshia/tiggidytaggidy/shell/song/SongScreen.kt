@@ -281,7 +281,7 @@ fun SongScreen(
             if (state.facts.isNotEmpty()) FactsCard(state.facts)
             LyricsCard(state, beingAligned, cleanedUp, onCleanUp)
             TagsCard(state, explicitChoice, onExplicit, tempoChoice, onTempo)
-            UndoCard(state.undoWrittenAt, undoResult, undoneStepAt, onTakeBack)
+            UndoCard(state.undoWrittenAt, state.undoCard, undoResult, undoneStepAt, onTakeBack)
             QualityCard(state.quality)
             Spacer(Modifier.height(16.dp))
         }

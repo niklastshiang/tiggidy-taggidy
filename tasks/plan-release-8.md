@@ -243,7 +243,7 @@ nothing. Sizes are those of the specs.
 - [x] library-86 (S): the read side: the newest step with its record, the older steps, the run's songs in one query; `SPEC-changes-shown.md` 5, 8, 14
 - [x] models-46 (S): `ModelProblem.of` (six groups) and the short stored reasons; `SPEC-changes-shown.md` 18, 20, 21
 - [x] app-shell-140 (S): the strings of A, B, C and the card's state; `SPEC-changes-shown.md` 3 to 9
-- [ ] app-shell-141 (M): the undo card in the song view; `SPEC-changes-shown.md` 3, 4, 11
+- [x] app-shell-141 (M): the undo card in the song view; `SPEC-changes-shown.md` 3, 4, 11
 - [x] app-shell-142 (M): the dialog of "Undo the last run" with the list of songs; `SPEC-changes-shown.md` 14 to 17
 - [x] app-shell-143 (S): the model rows and the setup line say the reason and the next step; `SPEC-changes-shown.md` 19, 22
 

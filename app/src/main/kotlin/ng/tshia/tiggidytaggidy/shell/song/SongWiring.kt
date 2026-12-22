@@ -36,7 +36,6 @@ import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
-import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.library.undoTaker
@@ -68,6 +67,7 @@ import ng.tshia.tiggidytaggidy.shell.owner.OwnersWrites
 import ng.tshia.tiggidytaggidy.shell.owner.TakeBack
 import ng.tshia.tiggidytaggidy.shell.owner.acceptAllAtWork
 import ng.tshia.tiggidytaggidy.shell.owner.memoriesFollow
+import ng.tshia.tiggidytaggidy.shell.parts.UndoCardState
 import ng.tshia.tiggidytaggidy.shell.settings.settingsStore
 import ng.tshia.tiggidytaggidy.shell.settings.snapshot
 import ng.tshia.tiggidytaggidy.shell.theme.coverHueOf
@@ -95,6 +95,9 @@ fun songController(
     val queue = SongQueue(database)
     val memory = PipelineMemory(database)
     val settings = settingsStore(app)
+    // The card reads the steps and the file's stamp and nothing else: it takes nothing back.
+    val cards =
+        undoTaker(app, takingBack = {}, moved = { _, _, _ -> }, working = { false }, files = files)
     val coversFound = CoversFound(database, File(app.filesDir, "covers/found"))
     val lyricsThere = itemsThere(app, database)
     val retry =
@@ -157,7 +160,7 @@ fun songController(
         builder =
             SongStateBuilder(
                 takenBack = memory::isTakenBack,
-                undoWrittenAt = { UndoSteps(database).newest(it)?.createdAt },
+                undoCard = { uri -> cards.cardOf(uri)?.let(UndoCardState::of) },
                 identity = IdentityMemory(database)::recall,
                 cover = CoverMemory(database)::recall,
                 tempo = TempoMemory(database)::recall,

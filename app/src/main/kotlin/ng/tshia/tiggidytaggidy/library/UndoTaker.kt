@@ -412,13 +412,14 @@ fun undoTaker(
     context: Context,
     takingBack: (Uri) -> Unit,
     moved: (Uri, FileStamp, FileStamp) -> Unit,
+    files: MediaFiles = MediaStoreFiles(context),
     working: () -> Boolean,
 ): UndoTaker {
     val db = QueueDatabase.shared(context)
     val safety = File(context.filesDir, "safety")
     val undo = File(context.filesDir, "undo")
     return UndoTaker(
-        MediaStoreFiles(context),
+        files,
         UndoSteps(db),
         UndoParts(undo) { allocatableBytes(context, undo) },
         SafetyCopies(safety) { allocatableBytes(context, safety) },
