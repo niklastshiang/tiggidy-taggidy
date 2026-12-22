@@ -218,7 +218,7 @@
     <string name="notice_manage_title">Media management needed</string>
     <string name="notice_manage_text">Needed to write lyrics, tags and covers in the background.</string>
     <string name="notice_notifications_title">Notifications are off</string>
-    <string name="notice_notifications_text">The app cannot tell you what it is doing.</string>
+    <string name="notice_notifications_text">The app works without them, but it cannot tell you what it is doing.</string>
     <string name="notice_network_title">Network is off</string>
     <string name="notice_network_text">Lyrics, tags and covers cannot be looked up.</string>
     <string name="notice_battery_title">Battery setting needed</string>

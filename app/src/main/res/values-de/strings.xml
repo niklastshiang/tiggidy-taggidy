@@ -217,7 +217,7 @@
     <string name="notice_manage_title">Medienverwaltung nötig</string>
     <string name="notice_manage_text">Nötig, um Songtexte, Tags und Cover im Hintergrund zu schreiben.</string>
     <string name="notice_notifications_title">Benachrichtigungen sind aus</string>
-    <string name="notice_notifications_text">Die App kann dir nicht sagen, was sie gerade tut.</string>
+    <string name="notice_notifications_text">Die App arbeitet auch ohne sie, kann dir aber nicht sagen, was sie gerade tut.</string>
     <string name="notice_network_title">Netzwerk ist aus</string>
     <string name="notice_network_text">Songtexte, Tags und Cover lassen sich nicht suchen.</string>
     <string name="notice_battery_title">Akkueinstellung nötig</string>

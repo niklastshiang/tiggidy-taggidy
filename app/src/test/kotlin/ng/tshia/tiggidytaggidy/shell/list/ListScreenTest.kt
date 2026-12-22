@@ -554,7 +554,9 @@ class ListScreenTest {
         compose
             .onNodeWithText("Needed to write lyrics, tags and covers in the background.")
             .assertExists()
-        compose.onNodeWithText("The app cannot tell you what it is doing.").assertExists()
+        compose
+            .onNodeWithText("The app works without them, but it cannot tell you what it is doing.")
+            .assertExists()
         compose.onNodeWithText("Lyrics, tags and covers cannot be looked up.").assertExists()
         compose.onNodeWithText("Download").performClick()
         assertEquals(SetupStep.MODELS, fixed.single().step)
