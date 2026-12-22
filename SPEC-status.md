@@ -156,6 +156,16 @@ The test that holds the word list (`docs/wording.md`, last section) allows "done
 - **State 8** shows only in the manual mode (as `offersSuggestions`), with the button "Look through" (the key of the suggestions' card), and does not replace that card.
 - **State 9** needs the last service row's end `BATTERY_LOW`, the phone unplugged and at the floor now, and songs left; the percent is the charge now. "Done" needs the doors read (an unreadable door is an unknown fact).
 
+### Claude's choices while building app-shell-82 (2026-12-22)
+
+- **The section** lies between "Undo" and "Setup" in the settings, in blocks: the phone, the runs (the four jobs and the service), the last five journal rows, what is left (the work-left count and the groups of `songsLeftNow`), write access (the notification's count and the pass state), the services' doors, the models. It is read when the screen comes to the front and every second while it is on top (`StatusDetailsController`, `FollowWhile`); it starts nothing and writes nothing.
+- **"For the two one-time ones"** (14): the follow-up and the run for the charger say what they wait for (the charger, a network without a data limit), from the facts of state 6; the trigger and the periodic job give their state only (the trigger also waits for a change of the media, which the card cannot read). A queued job whose wait cannot be read says so.
+- **The service** is "at work" while it has a song in hand (`AlignmentProgress`), not while its loop merely runs between two songs.
+- **A door** is "being asked again" while `closedForMs` is 0 (the probe is due or on its way), "closed" with the safe reason otherwise, "open" when it would be asked.
+- **A journal row** says time, kind, the outcome and stop in words (an outcome or stop the code does not know reads as plain "Ended" and is not shown raw), "Done" for the job only, "Left" (the queue's count) when it was read, the follow-up or why none, the services that did not answer, and "Started by you". No row shows a name of an enum.
+- **The network permission** is the socket probe of the setup (`canOpenInetSocket`: it opens and closes a socket and sends nothing).
+- **New strings** are `settings_status_title` and `status_details_*`, in both languages.
+
 ## Faults found while writing this
 
 The status does not mend these; each shows up on the card as it is. The owner decides which go into release 8 (proposed mend in one line each; sizes in the tasks). Line numbers read on 2026-12-22.

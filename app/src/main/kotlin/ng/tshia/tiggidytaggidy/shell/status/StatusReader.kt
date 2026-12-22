@@ -8,7 +8,6 @@ import android.net.NetworkCapabilities
 import android.provider.MediaStore
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
-import java.util.concurrent.CancellationException
 import ng.tshia.tiggidytaggidy.library.JournalKind
 import ng.tshia.tiggidytaggidy.library.LibraryRun
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
@@ -149,14 +148,7 @@ class StatusReader(private val sources: StatusSources) {
             Known.Unknown -> Known.Unknown
         }
 
-    private fun <T> known(read: () -> T): Known<T> =
-        try {
-            Known.Value(read())
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Known.Unknown
-        }
+    private fun <T> known(read: () -> T): Known<T> = knownOf(read)
 
     private companion object {
         val JOBS =

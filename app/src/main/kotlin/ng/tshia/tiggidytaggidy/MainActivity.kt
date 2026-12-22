@@ -154,6 +154,7 @@ class MainActivity : ComponentActivity() {
                                 navigator.open(Destination.CleanUp)
                             },
                             onWhatIsNew = newsController::openNewest,
+                            details = settings.details,
                         )
                     },
                     cleanUp = { onTop ->

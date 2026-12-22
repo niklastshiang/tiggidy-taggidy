@@ -68,6 +68,8 @@ import ng.tshia.tiggidytaggidy.shell.parts.WriteModeStyle
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.setup.texts
+import ng.tshia.tiggidytaggidy.shell.status.StatusDetails
+import ng.tshia.tiggidytaggidy.shell.status.StatusDetailsSection
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 
 /**
@@ -109,6 +111,7 @@ fun SettingsScreen(
     onCancelModeSwitch: () -> Unit = {},
     onNewsWanted: (Boolean) -> Unit = {},
     onWhatIsNew: () -> Unit = {},
+    details: StatusDetails? = null,
 ) {
     var asking by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
@@ -264,6 +267,7 @@ fun SettingsScreen(
                 }
             }
         }
+        details?.let { StatusDetailsSection(it, state.models + state.genreMood.rows) }
         Section(R.string.settings_setup_title, Modifier.padding(top = 24.dp, bottom = 8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             state.requirements.forEachIndexed { index, status ->
