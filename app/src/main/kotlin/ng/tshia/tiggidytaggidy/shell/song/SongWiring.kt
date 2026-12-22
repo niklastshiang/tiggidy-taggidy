@@ -107,7 +107,6 @@ fun songController(
             GenreMoodMemory(database),
             coversFound,
             suggestionStore(app, database),
-            Declined(database),
             queue,
             LibraryScheduler(WorkManager.getInstance(app)),
         )

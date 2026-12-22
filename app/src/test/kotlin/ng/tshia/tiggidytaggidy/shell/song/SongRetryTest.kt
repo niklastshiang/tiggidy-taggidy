@@ -101,7 +101,6 @@ class SongRetryTest {
                 genreMoods,
                 found,
                 suggestions,
-                declined,
                 queue,
                 LibraryScheduler(manager),
             )
@@ -206,16 +205,16 @@ class SongRetryTest {
     }
 
     @Test
-    fun aNameTheOwnerKeptIsForgottenByRetryLikeEveryNo() {
-        // Release 5 kept it through Retry; SPEC-suggestions 9 says that Retry forgets the noes.
+    fun aNameTheOwnerKeptStaysThroughStartOverLikeEveryNo() {
+        // Release 8 (SPEC-standings 20, SPEC-suggestions 9): Start over keeps the noes again.
         val kept = NamesKept(db)
         kept.keep(song.uri, "Band", "Song")
         retry.retry(song)
-        assertFalse(kept.isKept(song.uri, "Band", "Song"))
+        assertTrue(kept.isKept(song.uri, "Band", "Song"))
     }
 
     @Test
-    fun theSuggestionsAndTheNoesOfTheSongGoWithRetry() {
+    fun theSuggestionsOfTheSongGoWithStartOverAndItsNoesStay() {
         val other = TestRows.uri(2)
         for (uri in listOf(song.uri, other)) {
             suggestions.put(
@@ -234,7 +233,7 @@ class SongRetryTest {
         }
         retry.retry(song)
         assertTrue(suggestions.all(song.uri).isEmpty())
-        assertFalse(declined.holds(song.uri, SuggestionItem.ALBUM, null))
+        assertTrue(declined.holds(song.uri, SuggestionItem.ALBUM, null))
         assertEquals(1, suggestions.all(other).size)
         assertTrue(declined.holds(other, SuggestionItem.ALBUM, null))
     }

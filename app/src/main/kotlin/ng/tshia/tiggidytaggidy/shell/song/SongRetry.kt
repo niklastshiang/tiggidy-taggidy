@@ -5,7 +5,6 @@ import ng.tshia.tiggidytaggidy.cover.CoverMemory
 import ng.tshia.tiggidytaggidy.cover.CoversFound
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
 import ng.tshia.tiggidytaggidy.identify.IdentityMemory
-import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
@@ -15,12 +14,13 @@ import ng.tshia.tiggidytaggidy.quality.QualityMemory
 import ng.tshia.tiggidytaggidy.tempo.TempoMemory
 
 /**
- * Retry (SPEC-app-shell, *Rules*): clears the song's memory in `pipeline`, `identify`, `cover`,
- * `tempo`, `quality` and `genre-mood` and drops the covers the swipe found (SPEC-identify rule 8,
- * SPEC-cover rules 11 and 13, SPEC-tempo rule 10, SPEC-genre-mood 11, SPEC-quality-check 5), queues
- * it again in `library`'s queue (its origin stays, so new songs still go before existing ones) and
- * starts a one-time run at once, with the job's own constraints. The song then reads "queued" until
- * that run has handled it. The screen offers it only where [SongState.canRetry].
+ * Start over, once called Retry (SPEC-app-shell, *Rules*; SPEC-standings D): clears the song's
+ * memory in `pipeline`, `identify`, `cover`, `tempo`, `quality` and `genre-mood` and drops the
+ * covers the swipe found (SPEC-identify rule 8, SPEC-cover rules 11 and 13, SPEC-tempo rule 10,
+ * SPEC-genre-mood 11, SPEC-quality-check 5), queues it again in `library`'s queue (its origin
+ * stays, so new songs still go before existing ones) and starts a one-time run at once, with the
+ * job's own constraints. The owner's noes stay. The song then reads "queued" until that run has
+ * handled it. The screen offers it only where [SongState.canRetry].
  */
 class SongRetry(
     private val memory: PipelineMemory,
@@ -31,7 +31,6 @@ class SongRetry(
     private val genreMoods: GenreMoodMemory,
     private val coversFound: CoversFound,
     private val suggestions: Suggestions,
-    private val declined: Declined,
     private val queue: SongQueue,
     private val scheduler: LibraryScheduler,
 ) {
@@ -44,10 +43,9 @@ class SongRetry(
         qualities.forget(song.uri)
         genreMoods.forget(song.uri)
         coversFound.drop(song.uri)
-        // The suggestions and the owner's noes too (SPEC-suggestions 9 and 12): Retry brings the
-        // suggestions anew, and a no that outlived it would hide them.
+        // The suggestions go and are brought anew; the owner's noes stay (SPEC-standings 20,
+        // SPEC-suggestions 9): a no is taken back only by the owner's tap on that item.
         suggestions.forget(song.uri)
-        declined.forget(song.uri)
         queue.requeue(song)
         scheduler.enqueueFollowUp(ExistingWorkPolicy.KEEP)
     }
