@@ -274,6 +274,10 @@ with each other (`tasks/todo.md`, lyrics-9). An option in the settings, **off by
   published as nothing before). The service also writes one row to the run journal when its loop is over, whatever came
   of it (SPEC-status 9): `outcome` "ended", "failed" (the loop threw) or "cancelled" (the service was destroyed), `stop` the `LoopEnd`
   name or `TIME_LIMIT` when the system's time limit ended it; a refused foreground start launches no loop and leaves no row.
+- **The doors for the app (release 8, library-35, SPEC-status 7):** the job's `ServiceBreaker` and `LyricsLater` are the process's one pair
+  (`ServiceDoors.shared`), not a pair per factory, so the status card and the details view read what the last run left: which services are
+  closed, with the reason (`safeReason` only) and the time until the next probe (`ServiceBreaker.closedForMs`), and how many songs wait for
+  LRCLIB. The rules of the doors do not change; a new run still opens each closed door for one probe.
 
 ## Tech Stack
 

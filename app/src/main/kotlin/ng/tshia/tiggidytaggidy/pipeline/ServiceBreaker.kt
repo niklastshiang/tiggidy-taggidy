@@ -83,6 +83,17 @@ class ServiceBreaker(private val now: () -> Long = { System.nanoTime() / NANOS_P
         return if (now() < until || door.probing) door.reason else null
     }
 
+    /**
+     * How long [service] stays closed until its next probe is due, in milliseconds; 0 while a probe
+     * is on its way; null when it would be asked ([reasonClosed] is null). Asking changes nothing.
+     */
+    @Synchronized
+    fun closedForMs(service: Service): Long? {
+        reasonClosed(service) ?: return null
+        val until = door(service).closedUntil ?: return null
+        return maxOf(0L, until - now())
+    }
+
     /** Whether any service is closed now (a probe is not yet due, or is on its way). */
     @Synchronized fun anyClosed(): Boolean = Service.entries.any { reasonClosed(it) != null }
 

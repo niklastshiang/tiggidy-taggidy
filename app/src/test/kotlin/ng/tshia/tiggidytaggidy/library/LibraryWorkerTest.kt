@@ -133,6 +133,9 @@ class LibraryWorkerTest {
 
     @After
     fun cleanUp() {
+        // The doors and the note of waiting lyrics are the process's (library-35).
+        ng.tshia.tiggidytaggidy.pipeline.ServiceDoors.shared.lyricsLater.clear()
+        ng.tshia.tiggidytaggidy.pipeline.ServiceDoors.shared.breaker.reset()
         db.close()
         context.deleteDatabase(name)
     }

@@ -148,6 +148,12 @@ The status does not mend these; each shows up on the card as it is. The owner de
 
 ## Claude's choices, for the owner
 
+**Made while building library-35 (2026-12-22, not asked):** the holder is `ServiceDoors.shared` (`pipeline/ServiceDoors.kt`): the one `ServiceBreaker` and the one `LyricsLater` of the
+job's factory, so every factory of the process (and the card and the details view, which read it) sees the same doors. "Closed until" is
+`ServiceBreaker.closedForMs(service)`: the time left until the next probe is due (0 while a probe is on its way, null when the service would be
+asked); `ServiceDoors.closed()` lists the closed services with the `safeReason` text and that time, and `songsWaitingForLyrics()` counts the songs
+that wait for LRCLIB. The owner's "Look for suggestions" keeps its own breaker per tap (`LookupWiring`), as before: it is no part of the job's doors.
+
 **Made while building pipeline-29 (2026-12-22, not asked):** the service's journal row has `outcome` "ended" (the loop returned; its `LoopEnd`
 name is `stop`), "failed" (it threw) or "cancelled" (the service was destroyed); `stop` is `TIME_LIMIT` when the system's time limit ended it;
 `done` is 0 (the loop does not count songs), no follow-up, no closed doors (the service has no breaker until library-35), the counts are the

@@ -15,8 +15,8 @@ import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
 import ng.tshia.tiggidytaggidy.pipeline.LyricsLater
 import ng.tshia.tiggidytaggidy.pipeline.Pipeline
 import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
-import ng.tshia.tiggidytaggidy.pipeline.Service
 import ng.tshia.tiggidytaggidy.pipeline.ServiceBreaker
+import ng.tshia.tiggidytaggidy.pipeline.ServiceDoors
 import ng.tshia.tiggidytaggidy.pipeline.alignmentStep
 import ng.tshia.tiggidytaggidy.pipeline.canWriteNow
 import ng.tshia.tiggidytaggidy.pipeline.genreMoodDue
@@ -245,10 +245,14 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
     private val mediaSource by lazy { MediaStoreSource(context) }
     private val memory by lazy { PipelineMemory(database) }
     private val indexer by lazy { songIndexer(context) }
-    /** The services that did not answer in this run; a new run asks them again. */
-    private val breaker by lazy { ServiceBreaker() }
-    /** The songs whose lyrics wait for a service that did not answer in this run. */
-    internal val lyricsLater = LyricsLater()
+    /**
+     * The doors of the services and the songs that wait for LRCLIB: the process's one holder, so
+     * that the status card reads what a run left (SPEC-status 7). A new run resets them
+     * ([startOfRun]).
+     */
+    internal val doors = ServiceDoors.shared
+    private val breaker by lazy { doors.breaker }
+    internal val lyricsLater = doors.lyricsLater
     private val extras by lazy { songExtras(context, database, queue, breaker) }
     private val pipeline by lazy {
         val lrclib = LrclibClient(HttpLrclibHttp())
@@ -385,7 +389,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             journal = { journal.append(it) },
             leftNow = { songsLeftNow(context, database) },
             closedDoors = {
-                Service.entries.filter { breaker.reasonClosed(it) != null }.map { it.name }
+                doors.closed().map { it.service.name }
             },
         ) { manual ->
             afterRun.run(manual)
