@@ -242,6 +242,10 @@
         <item quantity="other">%1$d songs become what they were before the last run. The app then leaves them alone until you tap Retry on them.</item>
     </plurals>
     <string name="last_run_confirm">Take back</string>
+    <string name="last_run_row_changed">Changed: %1$s</string>
+    <string name="last_run_row_no_details">Details not kept</string>
+    <string name="last_run_row_gone">not on the phone any more</string>
+    <string name="last_run_loading">Reading the songs …</string>
     <plurals name="last_run_done">
         <item quantity="one">%1$d song taken back</item>
         <item quantity="other">%1$d songs taken back</item>

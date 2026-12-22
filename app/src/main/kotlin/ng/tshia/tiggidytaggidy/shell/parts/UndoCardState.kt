@@ -56,7 +56,7 @@ data class UndoCardState(
          * record of a song the core could not read before, with nothing else in it: no details. A
          * record with no item the owner can see: the file was rewritten, no value differs.
          */
-        private fun bodyOf(record: ChangeRecord?): CardBody {
+        fun bodyOf(record: ChangeRecord?): CardBody {
             if (record == null) return CardBody.NoDetails
             val shown =
                 ChangeItem.entries

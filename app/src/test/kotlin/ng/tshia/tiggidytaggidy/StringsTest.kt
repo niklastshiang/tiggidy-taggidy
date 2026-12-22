@@ -136,6 +136,18 @@ class StringsTest {
     }
 
     @Test
+    fun theTextsOfTheLastRunDialogExistInBothLanguages() {
+        changesShownTextsExist(
+            setOf(
+                "last_run_row_changed",
+                "last_run_row_no_details",
+                "last_run_row_gone",
+                "last_run_loading",
+            ),
+        )
+    }
+
+    @Test
     fun everyStringOfTheEnglishFileHasTheSamePlaceholdersInGerman() {
         fun placeholders(dir: String): Map<String, List<String>> {
             val file = File("src/main/res/$dir/strings.xml")

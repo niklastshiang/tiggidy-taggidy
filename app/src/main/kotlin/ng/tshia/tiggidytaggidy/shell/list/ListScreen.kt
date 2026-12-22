@@ -89,7 +89,7 @@ fun ListScreen(
     onCancel: () -> Unit,
     onStartSync: () -> Unit,
     modifier: Modifier = Modifier,
-    onTakeBackLastRun: () -> Unit = {},
+    onAskTakeBackLastRun: () -> Unit = {},
     onTop: Boolean = true,
     search: ListSearch = remember { ListSearch() },
     onToggleGroup: (GroupId) -> Unit = {},
@@ -122,19 +122,13 @@ fun ListScreen(
             onDismiss = { syncing = false },
         )
     }
-    var takingBack by remember { mutableStateOf(false) }
-    if (takingBack) {
-        LastRunDialog(
-            state.lastRunSongs,
-            onConfirm = {
-                takingBack = false
-                onTakeBackLastRun()
-            },
-            onDismiss = { takingBack = false },
-        )
-    }
     state.accept.takeBack?.let {
-        LastRunDialog(it.songs, onConfirm = onConfirmTakeBackRun, onDismiss = onDismissTakeBackRun)
+        LastRunDialog(
+            it.songs,
+            state.accept.takeBackList,
+            onConfirm = onConfirmTakeBackRun,
+            onDismiss = onDismissTakeBackRun,
+        )
     }
     state.accept.question?.let { AcceptAllDialog(it, onConfirmAcceptAll, onDismissQuestion) }
     explained?.let { MarksDialog(it.title, it.marks) { explained = null } }
@@ -144,7 +138,7 @@ fun ListScreen(
         if (field == null) {
             TopBar(
                 lastRun = state.lastRunSongs > 0,
-                onTakeBack = { takingBack = true },
+                onTakeBack = onAskTakeBackLastRun,
                 onSearch = {
                     opening = true
                     search.open()

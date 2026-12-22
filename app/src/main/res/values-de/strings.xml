@@ -241,6 +241,10 @@
         <item quantity="other">%1$d Songs werden wieder so, wie sie vor dem letzten Lauf waren. Die App lässt sie danach in Ruhe, bis du bei ihnen „Nochmal versuchen“ tippst.</item>
     </plurals>
     <string name="last_run_confirm">Zurücknehmen</string>
+    <string name="last_run_row_changed">Geändert: %1$s</string>
+    <string name="last_run_row_no_details">Einzelheiten nicht festgehalten</string>
+    <string name="last_run_row_gone">nicht mehr auf dem Handy</string>
+    <string name="last_run_loading">Die Songs werden gelesen …</string>
     <plurals name="last_run_done">
         <item quantity="one">%1$d Song zurückgenommen</item>
         <item quantity="other">%1$d Songs zurückgenommen</item>

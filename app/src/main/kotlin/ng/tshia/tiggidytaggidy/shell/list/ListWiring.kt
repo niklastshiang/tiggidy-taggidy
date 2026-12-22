@@ -92,6 +92,14 @@ fun listController(
                 storageShort = short::isShort,
                 lastRunSongs = taker::songsOfLastRun,
                 lastRunId = taker::lastRunId,
+                lastRunList = { run ->
+                    val known = queue.all().associateBy { it.uri }
+                    taker
+                        .songsOfRunList(run) { known[it] }
+                        ?.let { songs ->
+                            runRows(songs, known, index.all().associateBy { it.uri })
+                        }
+                },
                 answers = {
                     val suggestions = suggestionStore(app, database)
                     Answers(suggestions.waitingKinds(), Declined(database).all())
