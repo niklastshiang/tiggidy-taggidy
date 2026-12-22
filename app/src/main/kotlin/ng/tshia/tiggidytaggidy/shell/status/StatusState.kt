@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.status
 
 import ng.tshia.tiggidytaggidy.library.RunPhase
 import ng.tshia.tiggidytaggidy.library.RunProgressNow
+import ng.tshia.tiggidytaggidy.shell.owner.PassState
 
 /**
  * A fact the card needs, read or not (SPEC-status 4): a source that throws, or answers that it
@@ -41,6 +42,12 @@ data class StatusFacts(
     val lowWithoutCharger: Known<Boolean> = Known.Value(false),
     /** The charge in whole percent. */
     val batteryPercent: Known<Int> = Known.Value(100),
+    /** What the passes for write grants say (SPEC-status 2g). */
+    val pass: PassState = PassState.NoneYet,
+    /** The songs that wait for the app, the notification's count (states 12 and 13). */
+    val waitingForApp: Known<Int> = Known.Value(0),
+    /** The app may ask for write grants: the permission to manage media is held. */
+    val mayAsk: Known<Boolean> = Known.Value(false),
     val pluggedIn: Known<Boolean>,
     /** The songs with work left, from [ng.tshia.tiggidytaggidy.library.songsWithWorkLeft]. */
     val workLeft: Known<Int>,
@@ -99,6 +106,12 @@ sealed interface StatusCardState {
     /** State 8: [songs] have suggestions that wait for the owner. */
     data class WaitingForOwner(val songs: Int) : StatusCardState
 
+    /** State 12: a pass asks Android for the write access of [songs]. */
+    data class GettingWriteAccess(val songs: Int) : StatusCardState
+
+    /** State 13: Android did not give the write access of [songs]. */
+    data class SongsCannotBeWritten(val songs: Int) : StatusCardState
+
     /** State 5, with [alsoNetwork] 5 and 6 together. */
     data class WaitingForCharger(val songs: Int, val alsoNetwork: Boolean) : StatusCardState
 
@@ -121,6 +134,10 @@ object StatusResolver {
         }
         if (facts.timing) return StatusCardState.Timing
         if (facts.hearing) return StatusCardState.Listening
+        val waitingForApp = (facts.waitingForApp as? Known.Value)?.value ?: 0
+        gettingWriteAccess(facts, waitingForApp)?.let {
+            return it
+        }
         val songs = (facts.workLeft as? Known.Value)?.value?.takeIf { it > 0 }
         stoppedAtLowBattery(facts, songs)?.let {
             return it
@@ -136,11 +153,17 @@ object StatusResolver {
             return it
         }
         if (facts.ownerWaits > 0) return StatusCardState.WaitingForOwner(facts.ownerWaits)
+        val refused = (facts.pass as? PassState.Ended)?.left ?: 0
+        if (refused > 0 && waitingForApp > 0) {
+            return StatusCardState.SongsCannotBeWritten(waitingForApp)
+        }
+        // "Everything is done" also needs the count of the songs that wait for the app (W2).
         if (
             facts.runLock.isFalse() &&
                 doors != null &&
                 songs == null &&
-                facts.workLeft is Known.Value
+                facts.workLeft is Known.Value &&
+                facts.waitingForApp == Known.Value(0)
         ) {
             return StatusCardState.Done(
                 (facts.lastLooked as? Known.Value)?.value,
@@ -148,6 +171,21 @@ object StatusResolver {
             )
         }
         return StatusCardState.CannotTell
+    }
+
+    /**
+     * State 12: a pass asks Android for write access, or the app has just come to the front, the
+     * permission to manage media is held and no pass has ended yet (the pass starts within the
+     * first moments).
+     */
+    private fun gettingWriteAccess(facts: StatusFacts, songs: Int): StatusCardState? {
+        if (songs <= 0) return null
+        val beforeThePass = facts.pass == PassState.NoneYet && facts.mayAsk.isTrue()
+        return if (facts.pass == PassState.Going || beforeThePass) {
+            StatusCardState.GettingWriteAccess(songs)
+        } else {
+            null
+        }
     }
 
     /** State 2: the lock is held by a run, or the follow-up of its stretch waits to start. */

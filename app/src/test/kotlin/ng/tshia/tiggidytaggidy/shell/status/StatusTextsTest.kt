@@ -55,6 +55,10 @@ class StatusTextsTest {
             StatusCardState.ServiceSilent("Cover Art Archive", 2, AsksAgain.NewSongOrTap),
             StatusCardState.WaitingForOwner(4),
             StatusCardState.WaitingForOwner(1),
+            StatusCardState.GettingWriteAccess(1),
+            StatusCardState.GettingWriteAccess(7),
+            StatusCardState.SongsCannotBeWritten(1),
+            StatusCardState.SongsCannotBeWritten(7),
         )
 
     @Test
@@ -218,6 +222,7 @@ class StatusTextsTest {
                     is StatusCardState.StoppedAtLowBattery,
                     is StatusCardState.ServiceSilent -> StatusButton.WORK_NOW
                     is StatusCardState.WaitingForOwner -> StatusButton.LOOK_THROUGH
+                    is StatusCardState.SongsCannotBeWritten -> StatusButton.TRY_AGAIN
                     else -> null
                 }
             assertEquals(state.toString(), expected, en(state).button)
@@ -324,6 +329,58 @@ class StatusTextsTest {
             de(StatusCardState.WaitingForOwner(4)),
         )
         assertEquals("1 Song hat Vorschläge.", de(StatusCardState.WaitingForOwner(1)).sentence)
+    }
+
+    @Test
+    fun theWriteAccessStatesSpeakEnglishAndGermanAsTheTableSays() {
+        assertEquals(
+            StatusText("Getting write access", "Asking Android for write access to 7 songs.", null),
+            en(StatusCardState.GettingWriteAccess(7)),
+        )
+        assertEquals(
+            "Asking Android for write access to 1 song.",
+            en(StatusCardState.GettingWriteAccess(1)).sentence,
+        )
+        assertEquals(
+            StatusText(
+                "7 songs could not be unlocked for writing",
+                "Android did not give the app write access. Open the app again, or try now.",
+                StatusButton.TRY_AGAIN,
+            ),
+            en(StatusCardState.SongsCannotBeWritten(7)),
+        )
+        assertEquals(
+            "1 song could not be unlocked for writing",
+            en(StatusCardState.SongsCannotBeWritten(1)).title,
+        )
+        assertEquals(
+            StatusText(
+                "Schreibzugriff wird geholt",
+                "Android wird um Schreibzugriff für 7 Songs gebeten.",
+                null,
+            ),
+            de(StatusCardState.GettingWriteAccess(7)),
+        )
+        assertEquals(
+            "Android wird um Schreibzugriff für 1 Song gebeten.",
+            de(StatusCardState.GettingWriteAccess(1)).sentence,
+        )
+        assertEquals(
+            "7 Songs konnten nicht zum Schreiben freigegeben werden",
+            de(StatusCardState.SongsCannotBeWritten(7)).title,
+        )
+        assertEquals(
+            "1 Song konnte nicht zum Schreiben freigegeben werden",
+            de(StatusCardState.SongsCannotBeWritten(1)).title,
+        )
+        assertEquals(
+            "Try again",
+            english.getString(ng.tshia.tiggidytaggidy.R.string.list_grants_try_again),
+        )
+        assertEquals(
+            "Nochmal versuchen",
+            german.getString(ng.tshia.tiggidytaggidy.R.string.list_grants_try_again),
+        )
     }
 
     @Test

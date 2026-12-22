@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.status
 
 import ng.tshia.tiggidytaggidy.library.RunPhase
 import ng.tshia.tiggidytaggidy.library.RunProgressNow
+import ng.tshia.tiggidytaggidy.shell.owner.PassState
 import ng.tshia.tiggidytaggidy.shell.status.Known.Unknown
 import ng.tshia.tiggidytaggidy.shell.status.Known.Value
 import org.junit.Assert.assertEquals
@@ -42,6 +43,7 @@ class StatusResolverTest {
                 },
             "timing" to { f -> f.copy(timing = true) },
             "listening" to { f -> f.copy(hearing = true) },
+            "writeAccess" to { f -> f.copy(pass = PassState.Going, waitingForApp = Value(2)) },
             "lowBattery" to
                 { f ->
                     f.copy(
@@ -59,6 +61,7 @@ class StatusResolverTest {
                 },
             "silent" to { f -> f.copy(doors = Value(Doors(listOf("MusicBrainz"), 0, 3))) },
             "owner" to { f -> f.copy(ownerWaits = 3) },
+            "refused" to { f -> f.copy(pass = PassState.Ended(2), waitingForApp = Value(2)) },
         )
 
     private val states =
@@ -72,6 +75,8 @@ class StatusResolverTest {
             "network" to StatusCardState.WaitingForNetwork(3),
             "silent" to StatusCardState.ServiceSilent("MusicBrainz", 3, AsksAgain.NewSongOrTap),
             "owner" to StatusCardState.WaitingForOwner(3),
+            "writeAccess" to StatusCardState.GettingWriteAccess(2),
+            "refused" to StatusCardState.SongsCannotBeWritten(2),
         )
 
     @Test
@@ -84,6 +89,8 @@ class StatusResolverTest {
         for (i in makers.indices) for (j in i + 1 until makers.size) {
             val (earlier, makeEarlier) = makers[i]
             val (later, makeLater) = makers[j]
+            // Going and ended are two values of one fact: they cannot both be true.
+            if (earlier == "writeAccess" && later == "refused") continue
             val got = resolve(makeLater(makeEarlier(quiet)))
             // 5 and 6 together say so in one card; every other pair shows the earlier alone.
             val expected =
@@ -98,6 +105,7 @@ class StatusResolverTest {
     fun theOrderIsTheSameWhenTheLaterStateIsMadeFirst() {
         for (i in makers.indices) for (j in i + 1 until makers.size) {
             val a = makers[j].second(makers[i].second(quiet))
+            if (makers[i].first == "writeAccess" && makers[j].first == "refused") continue
             val b = makers[i].second(makers[j].second(quiet))
             assertEquals("${makers[i].first} and ${makers[j].first}", resolve(a), resolve(b))
         }
@@ -325,5 +333,56 @@ class StatusResolverTest {
             StatusCardState.Timing,
             resolve(quiet.copy(hearing = true, timing = true)),
         )
+    }
+
+    @Test
+    fun gettingWriteAccessHoldsWhileAPassGoesOrBeforeTheFirstOneWhenItMayAsk() {
+        val writing = StatusCardState.GettingWriteAccess(2)
+        val waiting = quiet.copy(waitingForApp = Value(2))
+        // None yet since the app came to the front: songs wait, the permission is held, a window
+        // shows.
+        assertEquals(writing, resolve(waiting.copy(mayAsk = Value(true))))
+        // Nothing is asked without the permission to manage media.
+        assertEquals(StatusCardState.CannotTell, resolve(waiting.copy(mayAsk = Value(false))))
+        assertEquals(StatusCardState.CannotTell, resolve(waiting.copy(mayAsk = Unknown)))
+        // A pass that goes on says it, with or without the permission read.
+        assertEquals(writing, resolve(waiting.copy(pass = PassState.Going)))
+        // No song waits: a pass that goes on has nothing to say. An unreadable count says "cannot
+        // tell".
+        assertEquals(
+            StatusCardState.Done(null, null),
+            resolve(quiet.copy(pass = PassState.Going, mayAsk = Value(true))),
+        )
+        assertEquals(
+            StatusCardState.CannotTell,
+            resolve(quiet.copy(pass = PassState.Going, waitingForApp = Unknown)),
+        )
+    }
+
+    @Test
+    fun theSongsTheSystemRefusedShowTheCountOfTheNotificationNotTheCountOfThePass() {
+        // The pass ended with 5 left; 3 are counted now (two got their grant meanwhile).
+        val ended = quiet.copy(pass = PassState.Ended(5), waitingForApp = Value(3))
+        assertEquals(StatusCardState.SongsCannotBeWritten(3), resolve(ended))
+        // All of them have their grant by now: done.
+        assertEquals(
+            StatusCardState.Done(null, null),
+            resolve(ended.copy(waitingForApp = Value(0))),
+        )
+        // A pass that ended with none left says nothing even when a count shows songs.
+        assertEquals(
+            StatusCardState.CannotTell,
+            resolve(ended.copy(pass = PassState.Ended(0))),
+        )
+        assertEquals(StatusCardState.CannotTell, resolve(ended.copy(waitingForApp = Unknown)))
+    }
+
+    @Test
+    fun songsThatWaitForTheAppAreInNoOtherCountAndForbidDone() {
+        val waiting = quiet.copy(waitingForApp = Value(2))
+        assertNotEquals(StatusCardState.Done(null, null), resolve(waiting))
+        // The work left is read without them (the card of the charger counts the others).
+        val charger = waiting.copy(pluggedIn = Value(false), workLeft = Value(4))
+        assertEquals(StatusCardState.WaitingForCharger(4, false), resolve(charger))
     }
 }

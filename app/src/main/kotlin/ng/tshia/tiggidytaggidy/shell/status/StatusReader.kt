@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.provider.MediaStore
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import java.util.concurrent.CancellationException
@@ -22,6 +23,9 @@ import ng.tshia.tiggidytaggidy.library.songsWithWorkLeft
 import ng.tshia.tiggidytaggidy.pipeline.ServiceDoors
 import ng.tshia.tiggidytaggidy.pipeline.isBatteryLow
 import ng.tshia.tiggidytaggidy.pipeline.songExtras
+import ng.tshia.tiggidytaggidy.shell.owner.GrantPassOutcome
+import ng.tshia.tiggidytaggidy.shell.owner.PassState
+import ng.tshia.tiggidytaggidy.shell.owner.waitingForTheApp
 
 /** How WorkManager says a job stands, reduced to what the card asks (SPEC-status 6, 2d, 8). */
 enum class JobState {
@@ -56,6 +60,12 @@ class StatusSources(
     val lastServiceEnd: () -> String? = { null },
     val lowWithoutCharger: () -> Boolean = { false },
     val batteryPercent: () -> Int = { 100 },
+    /** The grant passes' state since the app came to the front. */
+    val pass: () -> PassState = { PassState.NoneYet },
+    /** How many songs wait for the app (the notification's count). */
+    val waitingForApp: () -> Int = { 0 },
+    /** The app holds the permission to manage media. */
+    val mayAsk: () -> Boolean = { false },
     val now: () -> Long = System::currentTimeMillis,
 )
 
@@ -119,6 +129,9 @@ class StatusReader(private val sources: StatusSources) {
             lastServiceEnd = known { sources.lastServiceEnd() },
             lowWithoutCharger = known { sources.lowWithoutCharger() },
             batteryPercent = known { sources.batteryPercent() },
+            pass = sources.pass(),
+            waitingForApp = known { sources.waitingForApp() },
+            mayAsk = known { sources.mayAsk() },
             pluggedIn = plugged,
             workLeft = known { sources.workLeft() },
             unmetered = unmetered(),
@@ -217,6 +230,9 @@ fun realStatusSources(context: Context): StatusSources {
             !isPluggedIn(status) && isBatteryLow(batteryPercent(status))
         },
         batteryPercent = { batteryPercent(battery()) },
+        pass = GrantPassOutcome::state,
+        waitingForApp = { waitingForTheApp(app).count() },
+        mayAsk = { MediaStore.canManageMedia(app) },
     )
 }
 

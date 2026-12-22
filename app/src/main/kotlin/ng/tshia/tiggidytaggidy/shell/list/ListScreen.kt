@@ -255,6 +255,7 @@ fun ListScreen(
                             statusCard,
                             onWorkNow = { syncing = true },
                             onLookThrough = onLookThrough,
+                            onTryAgain = onTryGrantsAgain,
                         ) {
                             state.progress?.let { card -> ProgressCard(card, onCancel) }
                         }
@@ -265,7 +266,8 @@ fun ListScreen(
                             key(notice.step) { Notice(notice, state.waitingForAlignment, onFix) }
                         }
                         if (state.storageShort) StorageShortNotice()
-                        if (state.grantsLeft > 0)
+                        // The status card says it (state 13); the notice stays where none is wired.
+                        if (state.grantsLeft > 0 && statusCard == null)
                             GrantsLeftNotice(state.grantsLeft, onTryGrantsAgain)
                         state.lastRunResult?.let { result -> LastRunLine(result) }
                         state.ownersNote?.let { note -> OwnersLine(note) }

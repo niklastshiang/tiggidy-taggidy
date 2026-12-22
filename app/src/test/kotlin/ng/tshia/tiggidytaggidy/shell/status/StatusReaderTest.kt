@@ -3,6 +3,7 @@ package ng.tshia.tiggidytaggidy.shell.status
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.RunPhase
 import ng.tshia.tiggidytaggidy.library.RunProgressNow
+import ng.tshia.tiggidytaggidy.shell.owner.PassState
 import ng.tshia.tiggidytaggidy.shell.status.Known.Unknown
 import ng.tshia.tiggidytaggidy.shell.status.Known.Value
 import org.junit.Assert.assertEquals
@@ -28,6 +29,9 @@ class StatusReaderTest {
         lastServiceEnd: () -> String? = { null },
         lowWithoutCharger: () -> Boolean = { false },
         batteryPercent: () -> Int = { 100 },
+        pass: () -> PassState = { PassState.NoneYet },
+        waitingForApp: () -> Int = { 0 },
+        mayAsk: () -> Boolean = { false },
     ) =
         StatusReader(
             StatusSources(
@@ -42,6 +46,9 @@ class StatusReaderTest {
                 lastServiceEnd,
                 lowWithoutCharger,
                 batteryPercent,
+                pass,
+                waitingForApp,
+                mayAsk,
             ) {
                 now
             },
@@ -218,6 +225,21 @@ class StatusReaderTest {
         assertEquals(Unknown, broken.lastServiceEnd)
         assertEquals(Unknown, broken.lowWithoutCharger)
         assertEquals(Unknown, broken.batteryPercent)
+    }
+
+    @Test
+    fun theGrantPassTheCountOfTheSongsThatWaitAndThePermissionAreReadOrUnknown() {
+        val f =
+            facts(
+                reader(pass = { PassState.Ended(3) }, waitingForApp = { 2 }, mayAsk = { true }),
+            )
+        assertEquals(PassState.Ended(3), f.pass)
+        assertEquals(Value(2), f.waitingForApp)
+        assertEquals(Value(true), f.mayAsk)
+        val boom = { error("unreadable") }
+        val broken = facts(reader(waitingForApp = boom, mayAsk = boom))
+        assertEquals(Unknown, broken.waitingForApp)
+        assertEquals(Unknown, broken.mayAsk)
     }
 }
 

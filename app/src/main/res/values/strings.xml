@@ -75,6 +75,11 @@
     </plurals>
     <string name="status_asks_charging">when the phone charges</string>
     <string name="status_asks_other">when a new song comes or you tap Work on songs now</string>
+    <string name="status_access_title">Getting write access</string>
+    <plurals name="status_access_text">
+        <item quantity="one">Asking Android for write access to %1$d song.</item>
+        <item quantity="other">Asking Android for write access to %1$d songs.</item>
+    </plurals>
     <string name="status_owner_title">Waiting for your answer</string>
     <plurals name="status_owner_text">
         <item quantity="one">%1$d song has suggestions.</item>

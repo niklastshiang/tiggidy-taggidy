@@ -55,6 +55,8 @@ abstract class StatusCardLayoutBase(private val lang: String) {
             "silent-minutes" to
                 StatusCardState.ServiceSilent("MusicBrainz genres", 1, AsksAgain.InMinutes(15)),
             "owner" to StatusCardState.WaitingForOwner(729),
+            "write-access" to StatusCardState.GettingWriteAccess(729),
+            "refused" to StatusCardState.SongsCannotBeWritten(729),
         )
 
     private fun wholeText(node: SemanticsNodeInteraction) {
@@ -89,10 +91,12 @@ abstract class StatusCardLayoutBase(private val lang: String) {
                 val label =
                     RuntimeEnvironment.getApplication()
                         .getString(
-                            if (text.button == StatusButton.WORK_NOW) {
-                                ng.tshia.tiggidytaggidy.R.string.status_work_now
-                            } else {
-                                ng.tshia.tiggidytaggidy.R.string.list_sugg_look
+                            when (text.button) {
+                                StatusButton.WORK_NOW ->
+                                    ng.tshia.tiggidytaggidy.R.string.status_work_now
+                                StatusButton.LOOK_THROUGH ->
+                                    ng.tshia.tiggidytaggidy.R.string.list_sugg_look
+                                else -> ng.tshia.tiggidytaggidy.R.string.list_grants_try_again
                             },
                         )
                 val bounds = compose.onNodeWithText(label).getBoundsInRoot()

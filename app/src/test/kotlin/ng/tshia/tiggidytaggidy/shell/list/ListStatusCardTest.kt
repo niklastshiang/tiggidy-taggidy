@@ -41,6 +41,7 @@ class ListStatusCardTest {
     private var cancelled = 0
     private var syncs = 0
     private var looks = 0
+    private var retries = 0
 
     private fun show(state: ListState, card: StatusCardState?, fontScale: Float = 1f) {
         compose.setContent {
@@ -58,6 +59,7 @@ class ListStatusCardTest {
                         onCancel = { cancelled++ },
                         onStartSync = { syncs++ },
                         onLookThrough = { looks++ },
+                        onTryGrantsAgain = { retries++ },
                         statusCard = card,
                     )
                 }
@@ -206,5 +208,31 @@ class ListStatusCardTest {
         compose.onNodeWithText("Look through").performClick()
         assertEquals(1, looks)
         assertEquals(0, syncs)
+    }
+
+    @Test
+    fun theRefusedSongsCardReplacesTheAmberNoticeAndItsButtonStartsOnePass() {
+        show(plain().copy(grantsLeft = 3), StatusCardState.SongsCannotBeWritten(3))
+        compose.onNodeWithText("3 songs could not be unlocked for writing").assertExists()
+        compose.onAllNodesWithText("Try again").assertCountEquals(1)
+        compose.onNodeWithText("Try again").performClick()
+        assertEquals(1, retries)
+        assertEquals(0, syncs)
+    }
+
+    @Test
+    fun withoutAWiredCardTheAmberNoticeStaysWhereTheListNeedsIt() {
+        show(plain().copy(grantsLeft = 3), null)
+        compose.onNodeWithText("3 songs could not be unlocked for writing").assertExists()
+        compose.onAllNodesWithText("Try again").assertCountEquals(1)
+    }
+
+    @Test
+    fun gettingWriteAccessHasNoButton() {
+        show(plain(), StatusCardState.GettingWriteAccess(3))
+        compose.onNodeWithText("Getting write access").assertExists()
+        compose.onNodeWithText("Asking Android for write access to 3 songs.").assertExists()
+        compose.onAllNodesWithText("Try again").assertCountEquals(0)
+        compose.onAllNodesWithText("Work on songs now").assertCountEquals(0)
     }
 }

@@ -143,6 +143,12 @@ The test that holds the word list (`docs/wording.md`, last section) allows "done
 - **The gap of 2d** needs the follow-up with the continuation tag enqueued, an unmetered network, and the stretch manual (its tag) or the phone plugged in.
 - **The bar without a value** carries no percentage in its description.
 
+### Claude's choices while building app-shell-92 (2026-12-22)
+
+- **State 13 uses the built strings** (`list_grants_left_title`, `_text`, `list_grants_try_again`), as the table says: "N songs could not be unlocked for writing" / "Android did not give the app write access. Open the app again, or try now." / "Try again". The words in the table's English column are not used; the German of the table likewise.
+- **State 12** shows while a pass goes (whatever the permission says) and, before the first pass of this visit, when MANAGE_MEDIA is held and songs wait; it needs a count above 0. **State 13** needs a pass that ended with songs left (`Ended(left > 0)`) and a count of the notification's above 0 now; a pass that ended with none left says nothing. "Done" needs the count to be read and 0; an unreadable count gives state 11.
+- The count is read once per reading, off the main thread, as the other facts are. The amber notice (`GrantsLeftNotice`) stays only for a list without a wired status card; the app always wires one.
+
 ### Claude's choices while building app-shell-81 (2026-12-22)
 
 - **State 4** is the list's progress card in its hearing form (label "Listening for the genre", the song, Cancel); `ProgressCard` has the kind of `AligningNow`, and the dialog's running line says "The genre of a song is being listened for right now." while the service hears.

@@ -40,6 +40,7 @@ fun StatusSlot(
     state: StatusCardState?,
     onWorkNow: () -> Unit,
     onLookThrough: () -> Unit,
+    onTryAgain: () -> Unit,
     timingCard: @Composable () -> Unit,
 ) {
     when (state) {
@@ -47,7 +48,7 @@ fun StatusSlot(
         is StatusCardState.Done -> Unit
         StatusCardState.Timing,
         StatusCardState.Listening -> timingCard()
-        else -> StatusCard(state, onWorkNow, onLookThrough)
+        else -> StatusCard(state, onWorkNow, onLookThrough, onTryAgain)
     }
 }
 
@@ -58,6 +59,7 @@ fun StatusCard(
     state: StatusCardState,
     onWorkNow: () -> Unit,
     onLookThrough: () -> Unit = {},
+    onTryAgain: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -91,7 +93,12 @@ fun StatusCard(
         if (state is StatusCardState.Working) WorkingBar(state)
         text.button?.let { button ->
             Button(
-                onClick = if (button == StatusButton.WORK_NOW) onWorkNow else onLookThrough,
+                onClick =
+                    when (button) {
+                        StatusButton.WORK_NOW -> onWorkNow
+                        StatusButton.LOOK_THROUGH -> onLookThrough
+                        StatusButton.TRY_AGAIN -> onTryAgain
+                    },
                 Modifier.heightIn(min = 48.dp).align(Alignment.End),
                 colors =
                     ButtonDefaults.buttonColors(
@@ -102,8 +109,11 @@ fun StatusCard(
             ) {
                 Text(
                     stringResource(
-                        if (button == StatusButton.WORK_NOW) R.string.status_work_now
-                        else R.string.list_sugg_look,
+                        when (button) {
+                            StatusButton.WORK_NOW -> R.string.status_work_now
+                            StatusButton.LOOK_THROUGH -> R.string.list_sugg_look
+                            StatusButton.TRY_AGAIN -> R.string.list_grants_try_again
+                        },
                     ),
                     fontSize = 14.sp,
                     fontWeight = FontWeight(650),

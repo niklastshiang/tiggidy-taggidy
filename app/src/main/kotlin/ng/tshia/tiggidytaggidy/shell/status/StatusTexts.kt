@@ -10,6 +10,9 @@ enum class StatusButton {
 
     /** "Look through": the suggestions. */
     LOOK_THROUGH,
+
+    /** "Try again": one pass for write grants. */
+    TRY_AGAIN,
 }
 
 /** The words of a card: a title, a sentence and its button, if it has one. */
@@ -71,6 +74,22 @@ fun statusText(resources: Resources, state: StatusCardState, time: (Long) -> Str
                     },
                 ),
                 StatusButton.WORK_NOW,
+            )
+        is StatusCardState.GettingWriteAccess ->
+            StatusText(
+                resources.getString(R.string.status_access_title),
+                resources.getQuantityString(R.plurals.status_access_text, state.songs, state.songs),
+                null,
+            )
+        is StatusCardState.SongsCannotBeWritten ->
+            StatusText(
+                resources.getQuantityString(
+                    R.plurals.list_grants_left_title,
+                    state.songs,
+                    state.songs,
+                ),
+                resources.getString(R.string.list_grants_left_text),
+                StatusButton.TRY_AGAIN,
             )
         is StatusCardState.WaitingForOwner ->
             StatusText(
