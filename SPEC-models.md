@@ -44,6 +44,15 @@ source, consent and "Delete" (models-6, `ModelGroup`); this spec describes the l
   before it counts as ready (a wrong hash deletes the file and reports it), stored in
   `filesDir/models/`. `delete()` frees the space and takes the consent back (owner, 2026-12-03: after "Delete models"
   nothing waits for Wi-Fi). No download without consent.
+  A failed file stores a short reason: the status ("HTTP 404"), "incomplete", "hash mismatch",
+  "too large", and, since release 8 (models-46, SPEC-changes-shown 18 to 21), the fixed "network"
+  for a connection error (no host, timeout, reset, TLS) and "no space" for a full disk (found by
+  `ENOSPC` or "No space left" in the message, as the platform gives no typed exception); the
+  platform's own text goes to the log only. `ModelProblem.of(reason)` is the pure, total function
+  that names the group of a stored reason (the server has no such file, is busy, sent a wrong
+  file, was interrupted, no storage, other: a status counts only from 100 to 599, Claude's choice);
+  it only chooses a text, and the worker's rule (only "hash mismatch" and "too large" are
+  permanent) is unchanged.
 - **Rust `models` (`core/src/models/`):** `Session::open(path)` for each model through `ort` with
   `load-dynamic` on the `libonnxruntime.so` from the official AAR; settings from the spike (CPU,
   4 threads; the lean-memory switches for Demucs); `run_mms(&[f32]) -> Logits` and
