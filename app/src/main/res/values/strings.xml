@@ -293,6 +293,7 @@
     <string name="marks_declined">Declined by you. The app leaves it alone; the song still meets the bar.</string>
     <string name="marks_low_quality">Sound quality is low. The app cannot change that; only a better file can.</string>
     <string name="song_mark_met">Met</string>
+    <string name="song_mark_declined">Declined by you</string>
     <string name="song_mark_low_quality">Sound quality is low</string>
     <string name="song_mark_missing">Missing</string>
     <string name="song_mark_missing_unfillable">Missing, cannot be filled in this version</string>

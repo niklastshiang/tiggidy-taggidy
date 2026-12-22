@@ -37,8 +37,11 @@ import ng.tshia.tiggidytaggidy.core.CoverInfo
 import ng.tshia.tiggidytaggidy.core.FileFacts
 import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.core.Memory
+import ng.tshia.tiggidytaggidy.library.DeclinedNo
 import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.TakeBackResult
+import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.hasClickLabel
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
@@ -126,6 +129,23 @@ class SongScreenTest {
             .assertCountEquals(0)
         compose.onAllNodesWithContentDescription("Missing").assertCountEquals(2)
         compose.onNodeWithContentDescription("9 of 11").assertExists()
+    }
+
+    @Test
+    fun aDeclinedItemHasItsOwnDotAndNoGapPill() {
+        // SPEC-standings 3, 4: the mood of Teardrop is declined; the BPM is still a gap.
+        val row = teardrop()
+        val no =
+            DeclinedNo(
+                row.uri,
+                SuggestionItem.MOOD,
+                SuggestionPlans.said(row, SuggestionItem.MOOD) ?: "",
+            )
+        show(songState(row, declined = listOf(no)))
+        compose.onAllNodesWithContentDescription("Declined by you").assertCountEquals(1)
+        compose.onAllNodesWithText("Gap").assertCountEquals(1)
+        // Declined is no unmet item: the summary counts it as the strip's fourth mark.
+        compose.onAllNodesWithContentDescription("Missing").assertCountEquals(1)
     }
 
     @Test

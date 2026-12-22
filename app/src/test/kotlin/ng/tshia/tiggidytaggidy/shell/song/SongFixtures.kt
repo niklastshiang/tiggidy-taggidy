@@ -6,6 +6,7 @@ import ng.tshia.tiggidytaggidy.core.FileFacts
 import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.library.DeclinedNo
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.shell.TestRows
@@ -20,8 +21,14 @@ internal fun songState(
     settings: SettingsSnapshot = SettingsSnapshot(),
     takenBack: Boolean = false,
     undoWrittenAt: Long? = null,
+    declined: List<DeclinedNo> = emptyList(),
 ): SongState =
-    SongStateBuilder({ _, _ -> takenBack }, { undoWrittenAt }) { _: Uri, _: FileStamp -> memory }
+    SongStateBuilder(
+            takenBack = { _, _ -> takenBack },
+            undoWrittenAt = { undoWrittenAt },
+            declined = { uri -> declined.filter { it.uri == uri } },
+            recall = { _: Uri, _: FileStamp -> memory },
+        )
         .build(
             row,
             Song(

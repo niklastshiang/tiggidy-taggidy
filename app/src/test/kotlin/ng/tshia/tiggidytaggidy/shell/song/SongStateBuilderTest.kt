@@ -11,9 +11,12 @@ import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.Reason
 import ng.tshia.tiggidytaggidy.core.TimedLine
 import ng.tshia.tiggidytaggidy.identify.Recalled
+import ng.tshia.tiggidytaggidy.library.DeclinedNo
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.quality.Examined
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.MarkState
@@ -105,6 +108,35 @@ class SongStateBuilderTest {
         val dropped = state(row, settings = SettingsSnapshot(barItems = listOf(BarItem.TITLE)))
         assertEquals(listOf(BarItem.TITLE), dropped.gaps)
         assertTrue(state(TestRows.complete(3)).meetsBar)
+    }
+
+    @Test
+    fun aDeclinedItemIsDeclinedInTheSongViewAndNoGapAndTheSongStillMeetsTheBar() {
+        // SPEC-standings 1, 2, 7: the song view tells a no as the list does.
+        val row = TestRows.complete(1).copy(bpm = null)
+        val no =
+            DeclinedNo(
+                row.uri,
+                SuggestionItem.BPM,
+                SuggestionPlans.said(row, SuggestionItem.BPM) ?: "",
+            )
+        val view = songState(row, declined = listOf(no))
+        assertEquals(MarkState.DECLINED, view.marks.single { it.item == BarItem.BPM }.state)
+        assertEquals(emptyList<BarItem>(), view.gaps)
+        assertTrue(view.meetsBar)
+        // Without the no, or with a no of another song, or of what the file no longer says, the
+        // item is a gap as before.
+        val other = DeclinedNo(TestRows.uri(2), SuggestionItem.BPM, no.fileSaid)
+        val stale = no.copy(fileSaid = "128")
+        for (noes in listOf(emptyList(), listOf(other), listOf(stale))) {
+            val plain = songState(row, declined = noes)
+            assertEquals(
+                MarkState.MISSING_FILLABLE,
+                plain.marks.single { it.item == BarItem.BPM }.state,
+            )
+            assertEquals(listOf(BarItem.BPM), plain.gaps)
+            assertFalse(plain.meetsBar)
+        }
     }
 
     @Test

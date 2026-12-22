@@ -136,7 +136,7 @@ fun barStandings(
  * The one rule for a song: of its [waiting] rows only those at the stamp the song's row carries
  * count, and of its [noes] those that hold for what the file says now.
  */
-private fun standingOf(
+internal fun standingOf(
     song: IndexedSong,
     view: BarView,
     waiting: List<WaitingKind>,

@@ -319,7 +319,7 @@ private fun ExplicitRow(inFile: Boolean, on: Boolean, onChange: (Boolean) -> Uni
 private fun TagCellView(cell: TagCell, modifier: Modifier, shape: Shape) {
     val colors = MaterialTheme.colorScheme
     val own = LocalTiggidyColors.current
-    val gap = cell.mark != null && cell.mark != MarkState.MET
+    val gap = cell.mark != null && cell.mark != MarkState.MET && cell.mark != MarkState.DECLINED
     val text = if (gap) own.onGapContainer else colors.onSurface
     val soft = if (gap) own.onGapContainer else colors.onSurfaceVariant
     Row(
@@ -423,7 +423,10 @@ internal fun GapPill(fillable: Boolean, modifier: Modifier = Modifier) {
     )
 }
 
-/** The round mark of a bar item: filled check, red ring, or dashed ring; nothing when null. */
+/**
+ * The round mark of a bar item: filled check, red ring, dashed ring, or a minus in a grey disc (a
+ * no); nothing when null.
+ */
 @Composable
 internal fun MarkDot(state: MarkState?) {
     val colors = MaterialTheme.colorScheme
@@ -447,9 +450,17 @@ internal fun MarkDot(state: MarkState?) {
                 },
             )
         }
+        MarkState.DECLINED ->
+            Box(dot.background(colors.outline, CircleShape), Alignment.Center) {
+                Icon(
+                    painterResource(R.drawable.ic_declined),
+                    contentDescription = stringResource(R.string.song_mark_declined),
+                    Modifier.size(14.dp),
+                    tint = colors.surface,
+                )
+            }
         MarkState.MISSING_NOT_FILLABLE,
-        MarkState.LOW_QUALITY,
-        MarkState.DECLINED -> {
+        MarkState.LOW_QUALITY -> {
             val said =
                 stringResource(
                     if (state == MarkState.LOW_QUALITY) R.string.song_mark_low_quality

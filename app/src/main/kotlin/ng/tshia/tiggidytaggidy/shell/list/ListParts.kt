@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -816,6 +817,9 @@ internal fun Strip(
     }
 }
 
+/** The gap between the two halves of the segment of a declined item. */
+private val DECLINED_GAP = 4.dp
+
 /** The time between two segments that start to fill. */
 private const val FILL_STEP_MS = 60L
 
@@ -856,8 +860,19 @@ internal fun MarkSegment(
         MarkState.MISSING_FILLABLE ->
             Box(segment.border(2.dp, colors.error, RoundedCornerShape(corner)))
         MarkState.MISSING_NOT_FILLABLE,
-        MarkState.LOW_QUALITY,
-        MarkState.DECLINED -> Box(segment.dashedOutline(colors.outline, 1.5.dp, corner))
+        MarkState.LOW_QUALITY -> Box(segment.dashedOutline(colors.outline, 1.5.dp, corner))
+        // Two short filled halves with a gap, in the outline colour: a form of its own, not only a
+        // colour (docs/drawings/release8/declined-mark.html).
+        MarkState.DECLINED ->
+            Row(segment, horizontalArrangement = Arrangement.spacedBy(DECLINED_GAP)) {
+                repeat(2) {
+                    Box(
+                        Modifier.weight(1f)
+                            .fillMaxHeight()
+                            .background(colors.outline, RoundedCornerShape(corner)),
+                    )
+                }
+            }
     }
 }
 

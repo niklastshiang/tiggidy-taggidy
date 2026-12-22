@@ -128,6 +128,7 @@ fun songController(
                 examined = QualityMemory(database)::recall,
                 genreMood = GenreMoodMemory(database)::recall,
                 moodModelsReady = { moodModels(app) != null },
+                declined = Declined(database)::of,
                 recall = memory::recall,
             ),
         covers = LibraryCoverSource(MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))),

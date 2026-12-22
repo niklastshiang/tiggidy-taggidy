@@ -11,6 +11,7 @@ import ng.tshia.tiggidytaggidy.core.qualityVerdict
 import ng.tshia.tiggidytaggidy.cover.CoverRecalled
 import ng.tshia.tiggidytaggidy.genremood.GenreMoodRecalled
 import ng.tshia.tiggidytaggidy.identify.Recalled
+import ng.tshia.tiggidytaggidy.library.DeclinedNo
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Song
@@ -23,6 +24,8 @@ import ng.tshia.tiggidytaggidy.shell.cleanup.songToClean
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.lyricsLine
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import ng.tshia.tiggidytaggidy.shell.shownOn
+import ng.tshia.tiggidytaggidy.shell.standingOf
 import ng.tshia.tiggidytaggidy.tempo.TempoRecalled
 
 /**
@@ -49,6 +52,8 @@ class SongStateBuilder(
     },
     /** Whether the mood models are on the phone. */
     private val moodModelsReady: () -> Boolean = { true },
+    /** The owner's noes for a song (SPEC-standings 1): an item with one that holds is declined. */
+    private val declined: (Uri) -> List<DeclinedNo> = { emptyList() },
     private val recall: (Uri, FileStamp) -> Memory,
 ) {
 
@@ -73,6 +78,15 @@ class SongStateBuilder(
                 deep = deep,
                 switches = settings.coverSwitches,
             )
+        // The owner's noes put into the view as the list does, so that both tell one thing: what
+        // waits is the card's (the screen marks it), what was declined is a mark of its own and
+        // no gap (SPEC-standings 1, 2 and 7).
+        val shown =
+            declined(row.uri)
+                .takeIf { it.isNotEmpty() }
+                ?.let {
+                    standingOf(row, view, emptyList(), it, settings.coverSwitches).shownOn(view)
+                } ?: view
         val lyricsOpen =
             settings.lyricsWanted && view.stateOf(BarItem.SYNCED_LYRICS) != MarkState.MET
         val line =
@@ -110,9 +124,9 @@ class SongStateBuilder(
                     bpm = row.bpm?.toInt(),
                 ),
             lyrics = LyricsView(row.lyrics, row.syncedLines, row.plainText, line),
-            marks = view.marks,
-            gaps = view.gaps,
-            meetsBar = view.meets,
+            marks = shown.marks,
+            gaps = shown.gaps,
+            meetsBar = shown.meets,
             quality =
                 QualityView(
                     // The row keeps the metadata's light; the check can only lower it.
