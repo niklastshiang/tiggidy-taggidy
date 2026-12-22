@@ -21,9 +21,13 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import java.io.File
+import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -82,6 +86,7 @@ abstract class SetupStepsLayoutTest(private val lang: String) {
         for (scale in listOf(1f, 2f)) {
             draw(scale, content)
             val root = compose.onRoot().getBoundsInRoot()
+            picture(name, scale, "top")
             for (text in texts) {
                 val node = compose.onNodeWithText(text, useUnmergedTree = true)
                 node.performScrollTo().assertIsDisplayed()
@@ -106,13 +111,25 @@ abstract class SetupStepsLayoutTest(private val lang: String) {
             compose
                 .onNodeWithText(app.getString(ng.tshia.tiggidytaggidy.R.string.setup_continue))
                 .assertIsDisplayed()
-            val image = compose.onRoot().captureToImage().asAndroidBitmap()
-            val dir = File("build/pictures/app-shell-128").apply { mkdirs() }
-            File(dir, "$lang-$name-scale${scale.toInt()}.png").outputStream().use {
-                image.compress(Bitmap.CompressFormat.PNG, 100, it)
+            // To the very end of the list, as a swipe would: the last card shows whole.
+            repeat(3) {
+                compose.onRoot().performTouchInput {
+                    swipeUp(startY = height * 0.7f, endY = height * 0.1f, durationMillis = 100)
+                }
+                compose.waitForIdle()
             }
-            assertTrue(image.width > 0 && image.height > 200)
+            picture(name, scale, "end")
         }
+    }
+
+    /** The screen as it is drawn now, into `app/build/pictures/app-shell-128/`. */
+    private fun picture(name: String, scale: Float, where: String) {
+        val image = compose.onRoot().captureToImage().asAndroidBitmap()
+        val dir = File("build/pictures/app-shell-128").apply { mkdirs() }
+        File(dir, "$lang-$name-scale${scale.toInt()}-$where.png").outputStream().use {
+            image.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        assertTrue(image.width > 0 && image.height > 200)
     }
 
     private fun modeStep(on: Boolean, count: Int?): @Composable () -> Unit = {
@@ -127,6 +144,78 @@ abstract class SetupStepsLayoutTest(private val lang: String) {
 
     private fun modeTexts(note: String) =
         listOf(app.getString(ng.tshia.tiggidytaggidy.R.string.settings_work_existing), note)
+
+    private fun barStep(bar: BarChoice, notSaved: Boolean = false): @Composable () -> Unit = {
+        SetupStepScreen(
+            stepState(SetupStep.BAR),
+            onFix = {},
+            onAdvance = {},
+            bar = bar,
+            barNotSaved = notSaved,
+        )
+    }
+
+    /**
+     * The twelve rows' labels and lines, the title, the text and the note, as the app words them.
+     */
+    private fun barTexts(): List<String> {
+        fun label(id: Int) = app.getString(id).replaceFirstChar(Char::titlecase)
+        return listOf(
+            app.getString(R.string.setup_bar_title),
+            app.getString(R.string.setup_bar_text),
+            label(R.string.bar_item_title),
+            app.getString(R.string.settings_sub_title),
+            label(R.string.bar_item_artist),
+            app.getString(R.string.settings_sub_artist),
+            label(R.string.bar_item_album),
+            app.getString(R.string.setup_bar_line_album),
+            label(R.string.bar_item_year),
+            app.getString(R.string.setup_bar_line_year),
+            label(R.string.bar_item_track_number),
+            app.getString(R.string.setup_bar_line_track),
+            app.getString(R.string.settings_cover_fill),
+            app.getString(R.string.settings_cover_fill_sub),
+            app.getString(R.string.settings_cover_improve),
+            app.getString(R.string.settings_cover_improve_sub),
+            label(R.string.bar_item_subgenre),
+            app.getString(R.string.settings_sub_subgenre),
+            label(R.string.bar_item_mood),
+            app.getString(R.string.setup_bar_line_mood),
+            label(R.string.bar_item_bpm),
+            app.getString(R.string.settings_sub_bpm),
+            label(R.string.bar_item_synced_lyrics),
+            app.getString(R.string.setup_bar_line_lyrics),
+            label(R.string.bar_item_quality),
+            app.getString(R.string.setup_bar_line_quality),
+            app.getString(R.string.setup_bar_note),
+        )
+    }
+
+    @Test
+    fun barStepAllOn() {
+        check("bar-all-on", barTexts(), barStep(BarChoice.ALL))
+    }
+
+    @Test
+    fun barStepWithOneOffAndTheCoverImproveOff() {
+        check(
+            "bar-some-off",
+            barTexts(),
+            barStep(BarChoice(BarItem.entries.toSet() - BarItem.MOOD, improve = false)),
+        )
+    }
+
+    @Test
+    fun barStepEverythingOffShowsTheHintWhole() {
+        val hint = app.getString(ng.tshia.tiggidytaggidy.R.string.setup_bar_nothing)
+        check("bar-nothing", barTexts() + hint, barStep(BarChoice(emptySet(), improve = false)))
+    }
+
+    @Test
+    fun barStepNotSavedShowsTheNoteWhole() {
+        val note = app.getString(ng.tshia.tiggidytaggidy.R.string.setup_mode_not_saved)
+        check("bar-not-saved", barTexts() + note, barStep(BarChoice.ALL, notSaved = true))
+    }
 
     @Test
     fun modeStepKnownMany() {
