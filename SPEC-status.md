@@ -1,75 +1,88 @@
 # Delta spec: status — what the app is doing, and what it waits for
 
-Status: DRAFT of 2026-12-18, not yet confirmed by the owner. Intent: the owner's wish, quoted as he said it: "Woher sehe ich, wie weit die App mit der
+Status: **DRAFT of 2026-12-18, brought up to date on 2026-12-22 for release 8; still not confirmed by the owner.** The owner confirms it at one checkpoint (the status card's checkpoint in `tasks/plan-release-8.md`), together with the open questions 3, 6, 7 and 8 below, each with Claude's recommendation. Nothing is built before that. Intent: the owner's wish, quoted as he said it: "Woher sehe ich, wie weit die App mit der
 Analyse ist? ... Es sollte irgendwo eine sinnvolle Info geben, wie der Zustand ist. Ob sie wartet oder irgendwas" (owner, 2026-12-18, after installing on a Pixel 9). Release 7 (or later: the owner decides, see the faults below). Since "Release 7 fix" (owner, 2026-12-18) this spec is for release 8 and stays an unconfirmed DRAFT (Claude's reading); the owner answered several of its open questions on 2026-12-18 (marked below, quotes are his).
+
+**Decided for release 8 (owner, 2026-12-22, "ja" to each of Claude's nine recommendations; `tasks/plan-release-8.md`, "Decided for release 8", item 4, findings C1, D4, D5, B8, B10 of `docs/user-view-release-8.md`):** this card is built in release 8. The owner's wish of 2026-12-21, "Todo für nächstes Release x von y songs fertig mit laufendem Balken, wenn möglich", is the card's state 2, "Working" (rules 2a to 2e); it is not a display of its own. With it go F4 and F6 as the owner decided them on 2026-12-18 (below), a state for songs that wait for the app to be opened (D4: states 12 and 13), and the empty list's sentence narrowed to the permissions that block (B8, rule 2f).
 
 The setup step for the bar (which items the app checks) is `SPEC-setup-bar.md` and not part of this spec.
 
-Changes the shipped modules `app-shell` (list, settings), `library` (a journal of runs, the progress notification) and `pipeline` (the hearing's progress, the
+Changes the shipped modules `app-shell` (list, settings), `library` (a journal of runs, the progress notification, one rule of the permission check) and `pipeline` (the hearing's progress, the
 service's journal row). What does not change: what is looked up, heard, aligned and checked; the charger, network and battery rules; the scope; every write.
-This spec only shows and records; it starts no work and writes no file. The faults it found (below) are separate and the owner decides on each.
+This spec only shows and records; it starts no work and writes no file. (The exceptions are F4, F6 and the follow-ups F1, F2, F5, each its own task and its own decision of the owner.) The faults it found (below) are separate. The text of the list's rows for a song that waits for the app (D4, "the row texts say nothing about it") is not part of this spec; it is the row's, in `SPEC-app-shell.md`.
 
 ## What changes
 
 ### The status card
 
-1. **One card at the top of the list** (above the notices' fixes, below the top bar), present whenever the index holds at least one song, in every state **except 10, "Done"**, where it is hidden (owner, 2026-12-18, to open question 1: "Ausblenden, wenn fertig."; rule 4 keeps it hidden only when "done" is known). It has a title, one sentence, and at most one button. The first matching state of the table below wins.
-2. **The states** (the first match wins, evaluated in the order 1, 2, 3, 4, 9, 5, 6, 7, 8, 10, 11; the numbers are names; `%1$s` and `%2$d` are filled in; the German strings follow with the English ones, as for all texts):
+1. **One card at the top of the list** (above the notices' fixes, below the top bar), present whenever the index holds at least one song, in every state **except 10, "Done"**, where it is hidden (owner, 2026-12-18, to open question 1: "Ausblenden, wenn fertig."; rule 4 keeps it hidden only when "done" is known). It has a title, one sentence, at most one button, and in state 2 a bar. The first matching state of the table below wins. The card is the list's own element and **replaces** the built card "N songs could not be unlocked for writing" (`GrantsLeftNotice`, `ListScreen.kt:262-263`, `list_grants_left_*`), which is state 13 in this card's form (SPEC-write-grants 7 said it goes when this card is built); the notices of the permissions stay (they carry the fixes).
+2. **The states** (the first match wins, evaluated in the order **1, 2, 3, 4, 12, 9, 5, 6, 7, 8, 13, 10, 11**; the numbers are names, 12 and 13 are SPEC-write-grants' W1 and W2; `%1$d` and `%2$d` are filled in; English and German strings are given below, in "The texts"):
 
    | # | State, and when it holds | Title / sentence (English) | Button | Source of truth | New? |
    | --- | --- | --- | --- | --- | --- |
-   | 1 | **Paused:** a notice with a requirement is shown (the five permissions, Network included: they stop every run, `LibraryRun.kt:88-89`, `PermissionState.complete`) | "Paused" / "Until everything above is allowed, the app does no work at all, not even looking for new songs." | none (the notices have theirs) | `ListState.notices` with `step.requirement != null` (as `ListStateBuilder.emptyReason`) | no |
-   | 2 | **Working:** a run of the job holds the lock | "Working on songs" / "Looking up lyrics, tags and covers: %1$d done, %2$d left." | none | `LibraryRun.isRunning()`; counts from the run's progress | flow and counts new |
+   | 1 | **Paused:** a notice with a requirement is shown, for the permissions that stop every run: **four** (Music access, Media location, Media management, Network; `PermissionState.complete` at `Permissions.kt:78`, the check at `LibraryRun.kt:93-94`). After F4 (owner, 2026-12-18, "3 nur hinweis") Notifications is no longer one of them: with notifications off the app works and the card says so by its notice only | "Paused" / "Until the permissions above are allowed, the app does no work at all, not even looking for new songs." | none (the notices have theirs) | `ListState.notices` with `step.requirement != null` **and** a requirement the run needs (one list, shared with the empty list's sentence, rule 2f) | text changed |
+   | 2 | **Working:** a run of the job holds the lock, or a follow-up of its stretch waits to start (rule 2d) | "Working on songs" / "%1$d of %2$d songs done." and a bar; without a known total "Looking at which songs need work." and a bar without a value | none | `LibraryRun.isRunning()` (`LibraryRun.kt:270`); numbers from the run's progress (2a to 2e) | flow and counts new |
    | 3 | **Aligning:** the service has a song | "Aligning lyrics" / "Song %1$d of %2$d: %3$s." | Cancel (as today) | `AlignmentProgress.now` | no |
-   | 4 | **Listening:** the service hears a song for its genre | "Listening for the genre" / "Song %1$d of %2$d: %3$s." | Cancel | `AlignmentProgress.now` with a kind (today `PublishingNotice.hearing` sets null, `AlignmentProgress.kt:45`) | kind new |
-   | 5 | **Waiting for the charger:** unplugged, work is left, nothing runs | "Waiting for the charger" / "%1$d songs wait. Lookups, alignment, BPM and the quality check are done only while the phone charges." | "Synchronise now" (opens today's dialog) | `readPluggedIn` (`Power.kt:13`); work left: a summary of `PipelineMemory.toAlign`, `tempoDue`, `qualityDue`, `genreMoodDue`, `SongQueue.queuedCount` minus set-aside, as `LibraryWorkerFactory.workLeft` counts | summary new |
-   | 6 | **Waiting for a network without a data limit:** a job of the library is `ENQUEUED` and no unmetered network is there (alone, or with 5: "Waiting for the charger and a network without a data limit") | "Waiting for a network without a data limit" / "%1$d songs wait. The app goes on when Wi-Fi is there." | none | `WorkManager.getWorkInfosForUniqueWork` of `library-trigger`, `library-follow-up`, `library-charging`, `library-periodic`; `ConnectivityManager` (`NET_CAPABILITY_NOT_METERED`) | both new |
+   | 4 | **Listening:** the service hears a song for its genre | "Listening for the genre" / "Song %1$d of %2$d: %3$s." | Cancel | `AlignmentProgress.now` with a kind (today `PublishingNotice.hearing` sets null, `AlignmentProgress.kt:43-47`) | kind new |
+   | 12 | **Getting write access (W1):** a pass for write grants is going, or the app has just come to the front, songs wait for the app, MANAGE_MEDIA is held and no pass has ended yet (the pass starts within the first moments, `GrantWork.visible`) | "Getting write access" / "Asking Android for write access to %1$d songs." | none | a pass state (rule 2g); the count of `SongsWaitingForTheApp.count()` | state new |
+   | 9 | **Stopped at low battery:** the last service run ended `BATTERY_LOW`, the phone is still unplugged and the charge still at or under 20 % | "Stopped at %1$d %% battery" / "%2$d songs still wait. Plug the phone in or start again." | "Synchronise now" | the journal's last service row; `readLowWithoutCharger` (`Battery.kt:41`) | journal new |
+   | 5 | **Waiting for the charger:** unplugged, work is left, nothing runs | "Waiting for the charger" / "%1$d songs wait. Lookups, alignment, BPM and the quality check are done only while the phone charges." | "Synchronise now" (opens today's dialog) | `readPluggedIn` (`Power.kt:13`); work left: a summary of `PipelineMemory.toAlign`, `tempoDue`, `qualityDue`, `genreMoodDue`, queued songs minus set-aside minus songs that wait for the app, as `LibraryWorkerFactory.workLeft` counts (`LibraryWorker.kt:205-232`) | summary new |
+   | 6 | **Waiting for a network without a data limit:** a job of the library is `ENQUEUED` and no unmetered network is there (alone, or with 5: "Waiting for the charger and a network without a data limit") | "Waiting for a network without a data limit" / "%1$d songs wait. The app goes on when Wi-Fi is there." | none | `WorkManager.getInfosForUniqueWork` of `library-trigger`, `library-follow-up`, `library-charging`, `library-periodic`; `ConnectivityManager` (`NET_CAPABILITY_NOT_METERED`) | both new |
    | 7 | **A service did not answer:** a door is closed, or songs wait for LRCLIB, and songs are due for it | "%1$s did not answer" / "%2$d songs wait for it. The app asks again at its next look, %3$s." (%3$s: "in about 12 minutes" when the periodic job's next time is known, "when the phone charges" when unplugged, else "when a new song comes or you tap Synchronise now") | "Synchronise now" | `ServiceBreaker.reasonClosed`, `LyricsLater`; a closed door's reason is only what `safeReason` built | holder and accessor new |
    | 8 | **Waiting for the owner:** manual mode, songs have suggestions | "Waiting for your answer" / "%1$d songs have suggestions." | "Look through" (as today) | `ListState.offersSuggestions`, `suggestionSongs` | no (the card of suggestions stays; this line is its summary when nothing is running) |
-   | 9 | **Stopped at low battery:** the last service run ended `BATTERY_LOW`, the phone is still unplugged and the charge still at or under 20 % | "Stopped at %1$d %% battery" / "%2$d songs still wait. Plug the phone in or start again." | "Synchronise now" | the journal's last service row; `readLowWithoutCharger` (`Battery.kt:41`) | journal new |
-   | 10 | **Done:** nothing above holds, the work-left summary was read and is zero, no run is going | "Everything is done" / "Last looked at 14:05. Next look in about 11 minutes." | none | the journal's last job row (time); `WorkInfo.nextScheduleTimeMillis` of `library-periodic` | journal new |
+   | 13 | **Songs wait for write access (W2):** a pass ended and %1$d songs still have no grant (Android refused them, or gave fewer than asked) | "%1$d songs cannot be written to yet" / "Android did not give the app write access to them. Open the app again to try once more." (the built `list_grants_left_*` strings stay as they are; see "The texts") | "Try again" (starts one pass, as today) | the pass state (2g) and `SongsWaitingForTheApp.count()`, the one count of the notification | state new (replaces the built card) |
+   | 10 | **Done:** nothing above holds, the work-left summary was read and is zero, no song waits for the app, no run is going | "Everything is done" / "Last looked at 14:05. Next look in about 11 minutes." | none | the journal's last job row (time); `WorkInfo.nextScheduleTimeMillis` of `library-periodic` | journal new |
    | 11 | **Cannot be read:** a fact the table needs cannot be read (see 4) | "Cannot tell what the app is doing" / "Look at What the app is doing in the settings." | none | the resolver | new |
 
    Text of 10 without a journal row: "The app has not looked yet." Without a known next time the second sentence is left out; "Last looked" is never replaced by a guess.
-3. **Order matters and is tested:** 1 before everything (a paused app does nothing, whatever else is true); 2, 3, 4 before the waits (what happens now beats what waits);
-   9 before 5 (an unplugged phone at the floor would else show 5 and never 9); 5 and 6 before 7; 7 before 8; 8 before 10. States 2 to 4 are shown only while they are true now, never from a journal row.
+
+   **2a. What x and y are (state 2; read from `LibraryRun`, `SongQueue`, `ProgressNotifier` on 2026-12-22).** Today `LibraryRun` calls `progress.update(done, queue.queuedCount())` (`LibraryRun.kt:111`) only after a song ended `DONE`, with *done* = songs ended `DONE` in this run and *left* = the rows in the queue state `QUEUED` (`SongQueue.kt:275`). That *left* is **not** a usable y: it also counts songs that are set aside (`setAside` keeps the state `QUEUED`, `SongQueue.kt:212`) and, when the owner switched "work on existing songs" off, the backlog the run never takes (`next` filters by origin, `SongQueue.kt:70`), so it would never reach zero. The numbers for the card and the notification are therefore new and defined here:
+   - **x, "done":** the songs this *stretch* (2c) took from the queue and ended as `DONE`, `SKIPPED` ("nothing found"; an I/O error that skipped the song counts too). "Done" means the job is through with the song, whether or not it found something; it does **not** mean the song is aligned (alignment is the service's and has its own state 3, "song n of m"). A song that ended `WAITS` (no write grant; it is set aside as `WAITING_FOR_GRANT`, `LibraryRun.kt:192`), a song set aside after I/O or not-ready streaks, and a song whose file is gone (`queue.remove`, `LibraryRun.kt:181-185`) count in neither x nor y: they leave the work. Songs that wait for the app are the card's states 12 and 13.
+   - **y, "of":** x plus the songs still to take: a new count `SongQueue.toHandOver(includeBacklog)`, the rows in `QUEUED` with `set_aside = 0` and the same origin filter as `next` (so it is exactly what the run can still take). Read after the hand-over has begun and again after every song, so y grows when a new song arrives during the run and falls by the songs that leave the work as above; it is never a promise, only "what the run now knows".
+   - **Where the numbers come from:** `LibraryRun`'s `Progress` interface (`Notices.kt:17-23`) gets the two numbers and a phase (looking, handing over); one implementation posts the notification (`ProgressNotifier`, `Notices.kt:26-64`), the other publishes a `StateFlow` in a process-wide holder `RunProgress` (as `AlignmentProgress` does for the service) that the card reads. One source, so the notification and the card cannot disagree; the notification keeps its text "%1$d done, %2$d left" (left = y - x) and gets a determinate bar.
+   **2b. When y is not known.** The run holds the lock before the hand-over begins (the index refresh, the requeue, the sweep of waiting suggestions, `LibraryRun.kt:93-105`) and, unplugged, ends after the index refresh without a hand-over (`QueuedOnly`, `LibraryRun.kt:102`). In that phase, or when the queue cannot be read (a thrown error is an unknown fact), the card shows state 2 with the sentence "Looking at which songs need work." and a bar **without a value** (the indeterminate one); never "0 of 0". When the hand-over has begun and y is 0 the run ends at once: the card shows the bar without a value until the lock is gone. Work in the lock's place (`LibraryRun.inPlaceOfARun`, `LibraryRun.kt:276`) holds the lock too and is no run: it carries no phase, so the card does not claim songs are being worked on (state 2 does not hold; the next state that holds shows).
+   **2c. A stretch, not a run.** A run stops starting songs after 5 minutes (`WorkBudget.START_CUTOFF_MS`) and queues a continuation (`LibraryWorker.kt:98-107`, tag `CONTINUATION_TAG`), so a backlog such as the 729 songs of 2026-12-21 is worked in many runs. A bar that starts at 0 every 5 minutes would be false. A **stretch** is a run and its continuations; `RunProgress` keeps x across them (the continuation starts with the x its predecessor ended with) and a run that is no continuation starts a new stretch at 0. The holder lives in the process and is kept in no table: after a killed process the stretch begins again at 0 of what is left, which is smaller but never wrong. "Synchronise now" (a manual run) always begins a stretch, and its follow-ups carry on as the code does today (`LibraryScheduler.enqueueFollowUp` with `manual`).
+   **2d. Between two runs of a stretch.** The continuation is queued as unique work with an unmetered-network constraint (`LibraryScheduler.kt:47-48`) and starts within seconds, but the lock is free in between. State 2 therefore also holds while `library-follow-up` is `ENQUEUED` with the continuation tag, an unmetered network is there and the phone is plugged in or the stretch is manual: the bar then shows the last numbers of the stretch. If no unmetered network is there, state 6 holds, as for any waiting job. Without this clause the card would show "Cannot tell" (11) or a wrong "Waiting" in the gap.
+   **2e. What the card does not say:** no time left ("about 40 minutes": ask first, see Boundaries), no per-song names for the job (the job's songs are many and fast), no count of songs aligned.
+   **2f. The empty list's sentence (B8, `ListStateBuilder.kt:225-231`, `ListScreen.kt:656-668`, `list_empty_waiting`).** The code already chooses `WAITING_FOR_PERMISSIONS` only for unmet steps with a requirement, but the sentence says "as soon as everything above is allowed", and above it stand also the battery notice and the models' notice, which do not block reading songs. The sentence now names what blocks, from the same list as state 1: "Songs are read as soon as %1$s is allowed." with the names of the unmet blocking requirements (`Requirement.label`: Music access, Media location, Media management, Network; joined with commas and "and"). After F4 Notifications is not in the list: a list without songs and with only the notifications notice shows "No songs in Music or Download yet." The list is empty only while the index holds no song, so this sentence and the card (rule 1) never show together.
+   **2g. The pass state (D4).** `GrantPassOutcome` (`GrantPass.kt:287`) answers null both while a pass goes on and when none has ended, so it cannot tell state 12 from "no pass yet". It gets a third value: *none yet since the app came to the front*, *going*, *ended with n left*. Who sets it: the pass (begin, end), the app's coming to the front (reset to *none yet*), and a pass cancelled at `onStop` (reset to *none yet*, not "ended"). State 12 holds while *going*, or *none yet* with songs waiting, MANAGE_MEDIA held and a window visible; state 13 holds for *ended with n > 0 left* (n read again with the card, as `SongsWaitingForTheApp.count()` says). Without MANAGE_MEDIA nothing is asked (SPEC-write-grants "R4"), no pass is going, and state 1 already holds (the permission is one of the four).
+   **2h. Why 12 and 13 stand where they do (D4; SPEC-write-grants 7 said "after 1, before 2" and "after 8, before 10"; this rule replaces those places).** The app can only show a card while it is open, and while it is open the pass takes the grants within seconds, so a song "waits for the app to be opened" on the card only (a) for those seconds (12) and (b) when the system refused it (13). The closed-app case is the notification's (at most once in 24 hours, `GRANT_NOTICE_INTERVAL_MS`, `GrantNotice.kt:32`). **12 stands after 2, 3, 4:** a run or the service with a bar is more to say than a pass of seconds, the run does not need the pass (a set-aside song is the pass's), and a card that changed to "Getting write access" and back at every opening of the app would flicker; 12 stands before 9, 5, 6 and 7 because it holds only while the app has just come to the front and clears itself. **13 stands after 8, before 10:** it is a wait for the owner's action (a tap or opening the app again) like 8, but it holds for the songs the system refused and not for all, so the waits that hold for every song (5, 6, 7: charger, network, service) come first and 13 comes before "Done", which it must forbid. The counts of 5, 6 and 7 leave out the songs that wait for the app (`LibraryWorker.kt:209-210`), so no song is counted in two states.
+3. **Order matters and is tested:** 1 before everything (a paused app does nothing, whatever else is true); 2, 3, 4 before the waits (what happens now beats what waits); 12 after 4;
+   9 before 5 (an unplugged phone at the floor would else show 5 and never 9); 5 and 6 before 7; 7 before 8; 8 before 13; 13 before 10. States 2 to 4 are shown only while they are true now (state 2 also in the gap of 2d), never from a journal row.
 4. **The card is hidden in state 10 only when "done" is known** (owner, 2026-12-18, "Ausblenden, wenn fertig."): with unknown facts state 11 still shows, and the details view in the settings still says when the app last looked (14). **The card never claims work that is not happening.** Every fact is read as known or unknown (`Known<T>`: the battery status is missing, the WorkManager query
-   throws, the connectivity service answers null). A state whose condition needs an unknown fact does not hold; if none holds because of unknown facts, state 11
-   shows, never 10. "Everything is done" needs: no notice with a requirement, no run, work-left summary read and zero, no closed door with songs due.
-   "Working" and "Aligning" are shown only while the lock or the service's progress says so; a run killed by the system leaves no row, and the card falls back by the
+   throws, the connectivity service answers null, the queue cannot be read, the count of songs that wait for the app throws). A state whose condition needs an unknown fact does not hold; if none holds because of unknown facts, state 11
+   shows, never 10. "Everything is done" needs: no notice with a requirement, no run, work-left summary read and zero, no closed door with songs due, no song waiting for the app.
+   "Working" and "Aligning" are shown only while the lock or the service's progress says so (or in the gap of 2d); a run killed by the system leaves no row, and the card falls back by the
    next reading (the lock is gone with the process).
-5. **When it is read:** when the list is built (as today), after `RunSignal`, when the plug state or the connectivity changes (a receiver and a network callback
-   that live while the list is open), and once a minute while the list is open and at the front (for "in about N minutes"). It is read-only: building the card
-   starts no job, enqueues nothing, posts no notification, writes no file and no row.
+5. **When it is read:** when the list is built (as today), after `RunSignal` (the job's `finally`, `LibraryWorker.kt:73-76`, and a pass's end), when the plug state or the connectivity changes (a receiver and a network callback
+   that live while the list is open), when the progress holder changes (a flow, at most once a second for the bar), and once a minute while the list is open and at the front (for "in about N minutes"). It is read-only: building the card
+   starts no job, enqueues nothing, posts no notification, writes no file and no row. **The count of songs that wait for the app** costs one `checkUriPermission` per candidate (`SongsWaitingForTheApp.uris()`, `WaitingForTheApp.kt:71-84`; not measured for 10 000 songs): it is read off the main thread, only when the queue or the repairs hold a waiting row or the pass state is not *none yet*, and not by the once-a-minute tick; the last answer is kept until the next `RunSignal` or pass end.
 6. **Triggers** (CLAUDE.md): who can change what the card shows, and what it does about it.
-   - The owner: plugs or unplugs, switches Wi-Fi, grants a permission, taps Synchronise now, Cancel, changes the check interval, the mode, the bar. The card follows by 5.
-   - The system: Doze, a killed process, a network that goes, a job that is delayed. The card follows by 5 and never by a guess.
-   - The app itself: a run ends and writes the journal row (7), the service starts or ends. These change the card, and nothing else: the journal write is not a
-     change of the media index (it is a table of the queue database), so it starts no trigger job; its test shows that after a journal write no job is enqueued.
+   - The owner: plugs or unplugs, switches Wi-Fi, grants a permission, switches notifications off or on, taps Synchronise now, Cancel, "Try again", opens or leaves the app, changes the check interval, the mode, the bar. The card follows by 5.
+   - The system: Doze, a killed process (the stretch's x, the lock and the pass state are gone with it), a network that goes, a job that is delayed, a grant that does not survive a restart. The card follows by 5 and never by a guess.
+   - The app itself: a run ends and writes the journal row (7), the service starts or ends, a pass begins and ends, the run publishes x and y after every song. These change the card, and nothing else: the journal write is not a
+     change of the media index (it is a table of the queue database), so it starts no trigger job; the publishing of x and y writes no table and posts only the one existing notification (a quiet update of the same id). Its test shows that after a journal write, a progress update and a pass state change no job is enqueued and no media stamp changes.
 7. **The numbers are the card's, not a second truth:** "%1$d songs wait" in 5 and 6 are the same count as the Synchronise-now dialog's and the battery notice's
-   (one function, `WorkLeft`), so the three cannot disagree.
+   (one function, `WorkLeft`), so the three cannot disagree; the count in 12 and 13 is the notification's (`SongsWaitingForTheApp.count()`); x and y are the notification's and the card's (2a).
 8. **What the card may say about the future:** only what a source says. "In about N minutes" is the periodic job's next time (`library-periodic`, `ENQUEUED`) rounded
-   up to whole minutes; with the job `RUNNING`, absent or the time in the past nothing is said. The card never says when the charger "will" come.
+   up to whole minutes; with the job `RUNNING`, absent or the time in the past nothing is said. The card never says when the charger "will" come, and never how long the bar needs.
 
 ### The run journal
 
 9. **A table `run_journal`** in the queue database (a version step; no existing table changes). One row for each run of the job and each run of the service, written in
-   the `finally` of `LibraryWorker.doWork` (`LibraryWorker.kt:72-84`) and of the service's launch (`AlignmentService.kt:96-107`): `kind` (job, service), `started` and
+   the `finally` of `LibraryWorker.doWork` (`LibraryWorker.kt:73-85`) and of the service's launch (`AlignmentService.kt:96-108`): `kind` (job, service), `started` and
    `ended` (wall-clock milliseconds), `manual`, `outcome` (`RunOutcome` name, or "failed" when the run threw), `stop` (`StopReason` or `LoopEnd` name), `done`, counts of
-   songs left (queued, waiting for alignment, to check, tempo, quality, genre and mood due, set aside), `followUp` (none, follow-up, charging) and `whyNot` when none was queued
+   songs left (queued, waiting for alignment, to check, tempo, quality, genre and mood due, set aside, waiting for the app), `followUp` (none, follow-up, charging) and `whyNot` when none was queued
    (plugged, nothing left, manual, permission missing, run failed), the services whose door was closed at the end (names only).
 10. **No song, title, artist, URI or text** goes into a row, nor a reason beyond `safeReason` (the rule of the breaker's log). Only the last 100 rows are kept; the
    write that adds one deletes the older ones in one transaction. A journal that cannot be written is logged and never fails or delays a run; the card then shows
    "Last looked" from the rows it has, and a failure to read the journal is an unknown fact (4).
 11. **The journal is no memory of a file** (CLAUDE.md "Memories"): it is kept per run, not per stamp, and nothing is moved along by any write path. It is dropped on
-   purpose only by the limit of 100 (and by uninstalling), not by "Delete undo data". A killed process leaves no row for its run.
+   purpose only by the limit of 100 (and by uninstalling), not by "Delete undo data". A killed process leaves no row for its run. The same holds for `RunProgress` (2c): per stretch, in memory, no file's stamp.
 
 ### A running job is seen from its start
 
-12. **The progress notification** (`ProgressNotifier`, id 1) and state 2 appear when the run has passed the permission check and may hand songs over
-   (`LibraryRun.kt:96-99`), with "0 done, N left"; today the first `update` comes only after a finished song (`LibraryRun.kt:103-106`, `:160-163`), so a run that
-   ends every song as `SKIPPED` shows nothing. It is cleared as today in the `finally` (`:108-110`). An unplugged run that only updates the queue shows nothing (it
-   is short and hands nothing over).
+12. **The progress notification** (`ProgressNotifier`, id 1) and state 2 appear when the run holds the lock after the permission check (`LibraryRun.kt:93-94`): with the bar without a value while the phase is "looking" (2b), and with "0 done, N left" and a determinate bar from the first moment of the hand-over (`LibraryRun.kt:104`), updated after **every** song that ended (today only after `DONE`, `LibraryRun.kt:110-112`, so a run that ends every song as `SKIPPED` shows nothing). It is cleared as today in the `finally` (`LibraryRun.kt:114-116`). An unplugged run that only updates the queue shows **no notification** (it is short and hands nothing over); the card shows its state 2 with the indeterminate bar for those seconds.
 13. **The hearing has a card:** `AligningNow` gets a kind (aligning, hearing); the list's card and the dialog's "running" line (`SyncDialog.kt:39,61-62`) use it.
 
 ### The details view
@@ -78,52 +91,102 @@ This spec only shows and records; it starts no work and writes no file. The faul
    not; charge; battery setting "Unrestricted" yes or no; network: none, with a data limit, without; GrapheneOS Network permission), the four library jobs
    (`library-trigger`, `library-periodic` with its interval and next time, `library-follow-up`, `library-charging`) each with its WorkManager state and, for the
    two one-time ones, whether it is waiting for the charger or the network (from the same facts as 6; "unknown" when not readable), the service (running or not), the last
-   5 journal rows (time, job or service, what it ended with, counts, follow-up or why none), the counts of the work-left summary, the services' doors (`Service.label`:
+   5 journal rows (time, job or service, what it ended with, counts, follow-up or why none), the counts of the work-left summary, the count of songs that wait for the app and the pass state, the services' doors (`Service.label`:
    open, probing, or closed with the reason), and the models' states.
+
 ### What the texts are
 
-15. **English and German** in string resources, with the plain style of `notice_*` and `sync_*`; the English strings above are the draft, the German strings follow
-   when the owner has confirmed these. No jargon: not "job", "service", "door", "constraint" or "WorkManager" on the card; the details view may say "service" (a
-   named outside service) but not the library's internals; no ids, no URIs.
+15. **English and German** in string resources, with the plain style of `notice_*` and `sync_*`; both languages are given below and the owner confirms both at the checkpoint (open question 6). No jargon: not "job", "service", "door", "constraint" or "WorkManager" on the card; the details view may say "service" (a named outside service) but not the library's internals; no ids, no URIs. The button's name "Synchronise now" is today's; the word-list pass of release 8 (plan, item 5) renames it, and then this card's button follows the list and not this spec.
+
+#### The texts (new or changed; `%1$d` etc. as in the table; plurals have one and other forms)
+
+| Where | English | German |
+| --- | --- | --- |
+| 1, title | Paused | Pausiert |
+| 1, sentence (changed) | Until the permissions above are allowed, the app does no work at all, not even looking for new songs. | Bis die Berechtigungen oben erteilt sind, arbeitet die App gar nicht, sie sucht nicht einmal nach neuen Songs. |
+| 2, title (the notification's today) | Working on songs | Songs werden bearbeitet |
+| 2, sentence, total known (plural by y) | one: %1$d of %2$d song done. / other: %1$d of %2$d songs done. | one: %1$d von %2$d Song fertig. / other: %1$d von %2$d Songs fertig. |
+| 2, sentence, total not known | Looking at which songs need work. | Die App sieht nach, welche Songs Arbeit brauchen. |
+| 2, bar's description (accessibility) | Progress: %1$d %% | Fortschritt: %1$d %% |
+| 3, title / sentence (existing strings `list_progress_*`) | Aligning lyrics / Song %1$d of %2$d: %3$s. | Songtexte synchronisieren / Song %1$d von %2$d: %3$s. |
+| 4, title / sentence (new) | Listening for the genre / Song %1$d of %2$d: %3$s. | Das Genre wird herausgehört / Song %1$d von %2$d: %3$s. |
+| 12, title / sentence (plural by the count) | Getting write access / Asking Android for write access to %1$d songs. | Schreibzugriff wird geholt / Android wird um Schreibzugriff für %1$d Songs gebeten. (one: für 1 Song) |
+| 9, title / sentence | Stopped at %1$d %% battery / %2$d songs still wait. Plug the phone in or start again. | Bei %1$d %% Akku gestoppt / %2$d Songs warten noch. Schließe das Handy an oder starte neu. |
+| 5, title / sentence | Waiting for the charger / %1$d songs wait. Lookups, alignment, BPM and the quality check are done only while the phone charges. | Wartet auf das Ladegerät / %1$d Songs warten. Suche, Songtext-Abgleich, BPM und Qualitätsprüfung laufen nur, solange das Handy lädt. |
+| 6, title / sentence | Waiting for a network without a data limit / %1$d songs wait. The app goes on when Wi-Fi is there. | Wartet auf ein Netz ohne Datenlimit / %1$d Songs warten. Die App macht weiter, sobald WLAN da ist. |
+| 5 and 6 together, title | Waiting for the charger and a network without a data limit | Wartet auf das Ladegerät und ein Netz ohne Datenlimit |
+| 7, title / sentence | %1$s did not answer / %2$d songs wait for it. The app asks again at its next look, %3$s. | %1$s hat nicht geantwortet / %2$d Songs warten darauf. Die App fragt beim nächsten Mal wieder, %3$s. |
+| 7, %3$s | in about 12 minutes / when the phone charges / when a new song comes or you tap Synchronise now | in etwa 12 Minuten / wenn das Handy lädt / wenn ein neuer Song kommt oder du „Jetzt synchronisieren“ tippst |
+| 8, title / sentence | Waiting for your answer / %1$d songs have suggestions. | Wartet auf deine Antwort / %1$d Songs haben Vorschläge. |
+| 13, title / sentence (the built strings `list_grants_left_title`, `_text` stay; not re-read on 2026-12-22, see "Not verified") | %1$d songs cannot be written to yet / Android did not give the app write access to them. Open the app again to try once more. | %1$d Songs können noch nicht beschrieben werden / Android hat der App keinen Schreibzugriff darauf gegeben. Öffne die App noch einmal, um es erneut zu versuchen. |
+| 13, button (built, `list_grants_try_again`) | Try again | Nochmal versuchen |
+| 10, title / sentence | Everything is done / Last looked at %1$s. Next look in about %2$d minutes. | Alles erledigt / Zuletzt nachgesehen um %1$s. Nächster Blick in etwa %2$d Minuten. |
+| 10, without a row | The app has not looked yet. | Die App hat noch nicht nachgesehen. |
+| 11, title / sentence | Cannot tell what the app is doing / Look at What the app is doing in the settings. | Die App kann nicht sagen, was sie tut / Sieh unter „Was die App gerade tut“ in den Einstellungen nach. |
+| Empty list (2f, changed) | Songs are read as soon as %1$s is allowed. | Songs werden gelesen, sobald %1$s erlaubt ist. |
+| Empty list, only Notifications off after F4 | (the existing) No songs in Music or Download yet. | (the existing) Noch keine Songs in Music oder Download. |
+| F3, card line (open question 3) | The system did not let the app start the alignment. | Das System hat der App den Start der Synchronisierung nicht erlaubt. |
+| F6, dialog line (switch off, question 7) | Lookups for lyrics, tags and covers wait for a network without a data limit; songs that wait for alignment start at once. | Das Suchen von Songtexten, Tags und Covern wartet auf ein Netz ohne Datenlimit; wartende Songs werden sofort bearbeitet. |
+| F6, switch (question 7) | Synchronise now may use mobile data / Off: lookups wait for a network without a data limit. | „Jetzt synchronisieren“ darf mobile Daten nutzen / Aus: Das Suchen wartet auf ein Netz ohne Datenlimit. |
+| F4, notice (changed, `notice_notifications_text`) | The app works without them, but it cannot tell you what it is doing. | Die App arbeitet auch ohne sie, kann dir aber nicht sagen, was sie gerade tut. |
+
+The German words of "synchronisieren", "Jetzt synchronisieren" and "Songtext-Abgleich" follow today's strings; the release's word-list pass (plan, item 5) fixes them once, and a test holds that list (not this spec's).
 
 ## Faults found while writing this
 
-The status does not mend these; each shows up on the card as it is. The owner decides which go into release 7 (proposed mend in one line each; sizes in the tasks).
+The status does not mend these; each shows up on the card as it is. The owner decides which go into release 8 (proposed mend in one line each; sizes in the tasks). Line numbers read on 2026-12-22.
 
 | # | Fault | Where | Proposed mend |
 | --- | --- | --- | --- |
-| F1 | A run that ends plugged in while a service did not answer queues no follow-up; the retry waits for the next trigger or periodic run (up to a week) | `LibraryWorker.kt:92` | queue the charging job with its 15 minutes' delay also when plugged in and a door is closed with songs due (bounded: only while a door is closed) |
-| F2 | The service ends plugged in with work left (Cancel, time limit, model problem, no write access) and queues nothing | `AlignmentService.kt:96-107`, `:180-184` | enqueue a follow-up with a delay, except after Cancel, which stays until the next run (to say on the card) |
-| F3 | A refused start of the foreground service is only logged | `AfterRun.kt:37-39`, `AlignmentService.kt:71-76` | write it into the journal and give the card the line "The system did not let the app start the alignment." |
-| F4 | Notifications off stops every run, but its notice says only "The app cannot tell you what it is doing" | `Permissions.kt` (`PermissionState.missing`), `LibraryRun.kt:88-89`, `notice_notifications_text` | **Decided (owner, 2026-12-18, "3 nur hinweis"):** a missing notification permission no longer stops the run; a notice only. This is a **change of a rule of the library** (`LibraryRun`'s permission check, `PermissionState.complete`), with its own task (library-37b below) and the specs it touches: SPEC-library (the permission check and the paused state) and SPEC-app-shell (the notice for the permission, state 1 of the card, which then lists four permissions, not five). Not built now. |
-| F5 | Set-aside songs read "queued", are not in `workLeft` and cause no follow-up | `SongQueue.kt:156-170`, `LibraryWorker.kt:281-286` | count them in `workLeft` (the successor delay bounds it) and in the card |
-| F6 | "Synchronise now" on a network with a data limit: the lookups wait for one without, the alignment starts at once; the dialog does not say | `LibraryScheduler.kt:48`, `ManualSync.kt:65-67`, `SyncDialog.kt` | **Decided (owner, 2026-12-18, "4. ja, wenn man das explizit aktiviert"):** the manual run may use a network with a data limit only when the owner has switched that on explicitly (a setting, off by default; where the switch lives and its text are a new open question, 7). With it off, the dialog says that the look-ups wait for a network without a data limit. |
+| F1 | A run that ends plugged in while a service did not answer queues no follow-up; the retry waits for the next trigger or periodic run (up to a week) | `LibraryWorker.kt:93` | queue the charging job with its 15 minutes' delay also when plugged in and a door is closed with songs due (bounded: only while a door is closed) |
+| F2 | The service ends plugged in with work left (Cancel, time limit, model problem, no write access) and queues nothing | `AlignmentService.kt:96-108`, `:180-184` | enqueue a follow-up with a delay, except after Cancel, which stays until the next run (to say on the card) |
+| F3 | A refused start of the foreground service is only logged | `AfterRun.kt:37-40`, `AlignmentService.kt:71-76` | write it into the journal and give the card the line "The system did not let the app start the alignment." (open question 3) |
+| F4 | Notifications off stops every run, but its notice says only "The app cannot tell you what it is doing" | `Permissions.kt` (`PermissionState.missing` :74, `complete` :78), `LibraryRun.kt:93-94`, `LibraryWorker.kt:88` (the notice of the missing), `notice_notifications_text` | **Decided (owner, 2026-12-18, "3 nur hinweis"); in scope for release 8 (owner, 2026-12-22, plan item 4):** a missing notification permission no longer stops the run; a notice only. This is a **change of a rule of the library** (`LibraryRun`'s permission check, `PermissionState.complete`), with its own task (library-37b below) and the specs it touches: SPEC-library (the permission check and the paused state) and SPEC-app-shell (the notice for the permission, state 1 of the card, which then lists four permissions, not five; `PermissionNotifier` names only the blocking ones). Its test: with only POST_NOTIFICATIONS missing a run hands songs over, and with it missing the card is not "Paused". |
+| F5 | Set-aside songs read "queued", are not in `workLeft` and cause no follow-up | `SongQueue.kt:212-228`, `LibraryWorker.kt:298-303` | count them in `workLeft` (the successor delay bounds it) and in the card |
+| F6 | "Synchronise now" on a network with a data limit: the lookups wait for one without, the alignment starts at once; the dialog does not say | `LibraryScheduler.kt:47-48`, `ManualSync.kt:81-82`, `SyncDialog.kt` | **Decided (owner, 2026-12-18, "4. ja, wenn man das explizit aktiviert"); in scope for release 8 (owner, 2026-12-22):** the manual run may use a network with a data limit only when the owner has switched that on explicitly (a setting, off by default; where the switch lives and its text are open question 7). With it off, the dialog says that the look-ups wait for a network without a data limit. |
 
 ## Claude's choices, for the owner
 
 Precedence as in 3 (the card is hidden when done: owner, 2026-12-18); the card says only what a source says (8), so there is no "next look" for a trigger-only phone; the journal keeps 100 rows
-and no titles; "Synchronise now" is the one button of 5, 7 and 9.
+and no titles; "Synchronise now" is the one button of 5, 7 and 9; x counts a song "done" when the job is through with it, aligned or not; y is "what the run now knows" and may grow; the bar spans a stretch of runs, in memory, and starts again after a killed process; a pass of seconds (12) does not hide a run's bar.
 
 ## Testing Strategy
 
-- **State (no Compose)** for the resolver: one row per state of the table with its facts; the order (each pair of 3: both true, the earlier wins); every fact unknown in turn
-  (the card is 11, never 10); unplugged and plugged; the charge exactly 20 and 21 %; a closed door and an open one; the periodic time in the past, absent, and 59 seconds ahead
-  ("in about 1 minute"); the same count in the card, the dialog and the battery notice.
-- **Journal:** a row for each ending of the worker (permission missing, queued only, handed over with each `StopReason`, thrown) and of the service (each `LoopEnd`, thrown, time
-  limit); the 101st row removes the oldest; a failing write leaves the run's result as it was; no row holds a title or a URI (a test feeds songs with recognisable names and searches
-  the table); a run killed before its end leaves no row.
-- **Triggers:** building the card, reading the details and writing the journal enqueue no job, post no notification, change no media stamp.
-- **Library:** the notification comes at the start of a run whose songs all end `SKIPPED`; none for an unplugged run that only queues.
-- **Background work in tests** (CLAUDE.md): every test that starts a run, the service or a view model's first build waits for its end (no sleeping); the receivers and the
-  once-a-minute tick run on the test's clock.
-- **Compose and native graphics:** the card in every state in English and German, at font scale 2.0, long titles and a long service name; the card above a notice; the details view whole.
-- **On the phone:** see below; the screenshots are read before the owner is told.
+Every rule has at least one named test (the name is the test's intended name, written red first for the right reason):
+
+| Rule | Test |
+| --- | --- |
+| 2, 3 order | `StatusResolverTest.eachPairOfStatesBothTrueTheEarlierWins` (one row per state, every pair of the order 1, 2, 3, 4, 12, 9, 5, 6, 7, 8, 13, 10, 11) |
+| 1 (and F4) | `StatusResolverTest.pausedNeedsOneOfTheFourBlockingPermissions`; `LibraryRunTest.aMissingNotificationPermissionDoesNotStopTheRun`; `PermissionNotifierTest.theNoticeNamesOnlyTheBlockingOnes` |
+| 2a x and y | `LibraryRunTest.xCountsDoneAndSkippedAndYIsWhatCanStillBeTaken` (set-aside songs, backlog with "existing songs" off, a gone file, a song that waits for a grant, a song that arrives meanwhile); `SongQueueTest.toHandOverUsesTheFilterOfNext` |
+| 2b y unknown | `StatusResolverTest.beforeTheHandOverTheBarHasNoValue`; `StatusResolverTest.anUnreadableQueueGivesNoNumbers`; `StatusResolverTest.workInTheLocksPlaceIsNoWorking` |
+| 2c stretch | `RunProgressTest.aContinuationKeepsXAndAnyOtherRunStartsAtZero`; `RunProgressTest.aKilledProcessStartsAtZero` (a fresh holder) |
+| 2d gap | `StatusResolverTest.betweenTwoRunsTheLastNumbersShowWhileTheFollowUpWaitsToStart`; with no unmetered network state 6 |
+| 12 notification | `LibraryRunTest.theNotificationComesAtTheStartOfARunWhoseSongsAllEndSkipped`; `LibraryRunTest.anUnpluggedRunThatOnlyQueuesPostsNoNotification`; `ProgressNotifierTest.theBarIsDeterminateWithATotalAndNotWithout` |
+| 2f B8 | `ListStateBuilderTest.theEmptySentenceNamesOnlyTheBlockingPermissions` (battery and models notices present, notifications off alone gives "No songs") |
+| 2g, 2h, 12, 13 (D4) | `GrantPassStateTest.noneYetGoingEndedAndTheResetAtTheComingToTheFront` (also: a pass cancelled at `onStop` resets); `StatusResolverTest.twelveHoldsWhileAPassGoesAndNotWhenAMediaManagementIsMissing`; `StatusResolverTest.thirteenShowsTheSongsTheSystemRefusedAndTheCountOfTheNotification` (the fake of the system gives each answer: no grant, a grant by now, a gone song, a throw); `StatusResolverTest.songsThatWaitForTheAppAreInNoOtherCount` |
+| 4 unknown facts | `StatusResolverTest.everyUnknownFactInTurnGivesElevenNeverTen` (each fact: battery, WorkManager, connectivity, queue, count of waiting) |
+| 5 reading | `StatusReadTest.buildingTheCardStartsNothing` (no job, no notification, no file, no row); the card is read again after `RunSignal`, a plug change and a network change |
+| 6 triggers | `StatusTriggersTest.aJournalWriteAProgressUpdateAndAPassStateChangeEnqueueNoJobAndChangeNoStamp` |
+| 7 one count | `WorkLeftTest.theCardTheDialogAndTheBatteryNoticeCountTheSame`; `StatusResolverTest.thirteenReadsTheNotificationsCount` |
+| 8 future | `StatusResolverTest.nextLookIsOnlyAFutureTimeOfAnEnqueuedPeriodicJob` (past, absent, running, 59 seconds ahead gives "in about 1 minute") |
+| 9, 10, 11 journal | `RunJournalTest.aRowForEachEndingOfTheWorker` (permission missing, queued only, handed over with each `StopReason`, thrown) and `...OfTheService` (each `LoopEnd`, thrown, time limit); `RunJournalTest.theHundredAndFirstRowRemovesTheOldest`; `RunJournalTest.aFailingWriteLeavesTheRunsResultAsItWas`; `RunJournalTest.noRowHoldsATitleOrAUri` (songs with recognisable names, the table searched); `RunJournalTest.aRunKilledBeforeItsEndLeavesNoRow`; `RunJournalTest.deleteUndoDataLeavesTheJournal` |
+| 13 hearing | `AlignmentProgressTest.hearingPublishesItsKind`; `SyncDialogTest.theRunningLineNamesHearing` |
+| 14 details | `StatusDetailsTest.everyStateOfTheFourJobsIsNamed` |
+| 15 texts | `GermanStatusTextsTest.everyStringHasBothLanguagesAndTheUmlauts` (the table above, plurals one and other) |
+| Compose and native graphics | the card in every state in English and German, at font scale 2.0, long titles and a long service name; the card above a notice; the bar with and without a value; the details view whole |
+| F1, F2, F5, F6 | their own tables of the ways to end (written, put back, stopped, killed) in their tasks; `ManualSyncTest.withTheSwitchOffTheFollowUpWaitsForAnUnmeteredNetwork` and `...OnItMayUseAny` |
+
+- **Background work in tests** (CLAUDE.md): every test that starts a run, the service, a pass or a view model's first build waits for its end (`GrantWork.idle`, the worker's result, no sleeping); the receivers and the once-a-minute tick run on the test's clock; a CI failure that goes away on the next run is read in its report first.
+- **A fake of the system behaves as the system was seen to** (CLAUDE.md "Test inputs"): the WorkManager fake gives `ENQUEUED`, `RUNNING`, `BLOCKED`, absent and a throw; the connectivity fake gives null; the grant fake gives the answers of "Reads that decide".
+- **Reads that decide:** the card only shows; nothing is deleted, restored or forgotten on the word of a read here, and so the tests above list the answers (empty, partly filled, throws), not more.
+- **On the phone:** see Success Criteria; the screenshots are read before the owner is told.
 
 ## Boundaries
 
-- **Always:** a line is shown only while its fact is known to be true; the card and the dialog count the same songs.
+- **Always:** a line is shown only while its fact is known to be true; the card and the dialog count the same songs; a bar without a value when the total is not known.
 - **Ask first:** an estimate of how long the work takes; a new notification; a new permission; anything the card does without a tap.
-- **Never:** a card that starts, retries or changes work; a title, a URI or a raw error text in the journal; "done" on a guess.
+- **Never:** a card that starts, retries or changes work; a title, a URI or a raw error text in the journal; "done" on a guess; "0 of 0".
 
 ## Success Criteria
 
@@ -132,36 +195,53 @@ and no titles; "Synchronise now" is the one button of 5, 7 and 9.
 3. Pixel 9 with Wi-Fi off and a job waiting: "Waiting for a network without a data limit"; with Wi-Fi back the card changes without a tap.
 4. The progress notification shows from the start of a run on a library whose songs are all "nothing found".
 5. With the lyrics models and the genre model, a run shows "Aligning lyrics" and then "Listening for the genre" on the card.
-6. With notifications switched off the card says "Paused" and the notice's fix works; the details view names every state of the library's jobs.
+6. With notifications switched off the app still works (F4), the card does not say "Paused" and the notice says so; with Network off the card says "Paused" and the notice's fix works; the details view names every state of the library's jobs.
 7. The owner can say from the card alone, without logs, whether the app works, waits or is done.
+8. With a backlog of several hundred songs (as the 729 of 2026-12-21) the bar runs from 0 to the total across the 5-minute runs without going back, and "x of y songs done" matches the notification.
+9. On the Pixel 6 (GrapheneOS, which blocks background writes): with the app closed and a new song, the notification comes; opening the app shows "Getting write access" and then, once the song is written, no card about it; a song the system refuses shows "cannot be written to yet" with "Try again". The list's empty sentence with a missing permission names that permission only.
 
 ## Open questions for the owner
 
 1. ~~Always show the card, or hide it (quiet) when everything is done?~~ **Answered:** the owner, 2026-12-18: "Ausblenden, wenn fertig." (hidden in state 10; see rules 1 and 4).
 2. ~~Is "in about N minutes" for the next look enough, although a phone on a long check interval may wait a week?~~ **Answered:** the owner, 2026-12-18: "2. ja".
-3. ~~Which of F1 to F6 go into release 7, and may F4 stop notifications from gating the run?~~ **Answered in two halves.** F1, F2 and F5 (the follow-ups that are not queued today): the owner, 2026-12-18: "5. ja" (Claude proposes: early in release 8). F4: the owner, 2026-12-18: "3 nur hinweis" (a notice only; a rule change of the library, see F4). F3 stays open.
+3. **Open (F3 only).** ~~Which of F1 to F6 go into release 7, and may F4 stop notifications from gating the run?~~ F1, F2 and F5 (the follow-ups that are not queued today): the owner, 2026-12-18: "5. ja" (they stand in the plan of release 8 as library-36). F4: the owner, 2026-12-18: "3 nur hinweis"; F6: "4. ja, wenn man das explizit aktiviert"; both in scope for release 8 (owner, 2026-12-22). F3 stays open. **Claude's recommendation (not the owner's decision):** yes, build F3 with the journal row and the card line "The system did not let the app start the alignment." It is a few lines in pipeline-30, the code path (`AfterRun.kt:37-40`) is the only one where the app today does work-left and says nothing, and the journal is built anyway; the line shows only for the state that the journal's last row says and the system still refuses. Answer yes or no.
 4. ~~May "Synchronise now" use a network with a data limit (F6)?~~ **Answered:** the owner, 2026-12-18: "4. ja, wenn man das explizit aktiviert" (see F6).
 5. ~~Are 100 journal rows and "last 5 in the details" enough?~~ **Answered:** the owner, 2026-12-18: "6. ja" (the journal is not cleared by "Delete undo data", rule 11).
-6. Are the English texts right; German follows. **Open.**
-7. **New, open:** where does the switch "the manual run may use a network with a data limit" live (settings section, text, default off), and what does the dialog say with it off?
-8. **New, open:** the state "songs wait for you to open the app" of SPEC-write-grants (W1, W2 and the count of `SongsWaitingForTheApp`) is not in the table of rule 2 yet: where in the order does it go, and does it show the same count as the notification?
+6. **Open:** are the English texts right, and the German ones with them (the table "The texts")? **Claude's recommendation:** yes to both as a block, with one exception to leave to the word-list pass: the words "synchronisieren" and the button's name stay as today's strings until the list is confirmed, so the owner is asked about those once, not twice. Answer yes or no (or name the lines).
+7. **Open:** where does the switch "the manual run may use a network with a data limit" live (settings section, text, default off), and what does the dialog say with it off? **Claude's recommendation:** in the settings, in the section of "Check for new songs every" (the other switch about when the app works), default off, named "Synchronise now may use mobile data" with the sub-line "Off: lookups wait for a network without a data limit"; with it off the dialog gets the line "Lookups for lyrics, tags and covers wait for a network without a data limit; songs that wait for alignment start at once."; with it on the manual run (and its follow-ups) use any network, nothing else changes (the automatic runs and the model download keep the unmetered rule). Answer yes or no.
+8. **Open:** the state "songs wait for you to open the app" of SPEC-write-grants (W1, W2 and the count of `SongsWaitingForTheApp`): where in the order, and the same count as the notification? **Claude's recommendation:** this draft answers it: W1 is state 12, after 4 and before 9; W2 is state 13, after 8 and before 10; both read the notification's one count; the built card of the list is replaced by 13 and SPEC-write-grants 7's "Place" column is superseded (an edit of that spec comes with app-shell-92). The reasons are in 2h. Answer yes or no.
 
-## Tasks (in dependency order; numbers continue release 7's: app-shell-79, library-32, pipeline-28 were the last)
+## Tasks (in dependency order)
+
+The ids of library-33 to 37b, pipeline-29, 30 and app-shell-80 to 84b were reserved on 2026-12-18 in `tasks/plan-release-7.md`; the numbers between were taken meanwhile by the write grants (library-37 to 43, pipeline-31, 32, app-shell-85 to 99), so the reserved ones are kept and the new ones continue after the highest (app-shell-130, 101). All are in scope for release 8 unless the "After" column says an answer is needed.
 
 | Task | Size | What | After |
 | --- | --- | --- | --- |
 | library-33 | S | `run_journal` table, its store (write, last n, bound 100, no titles), version step, tests (9, 10, 11) | |
-| library-34 | S | Journal row in the job's `finally`, progress notification at run start, and the run's progress (done, left) as a flow for state 2 (12, 9 for the job) | 33 |
-| app-shell-80 | M | **First slice:** facts (plug, network, WorkManager state, run lock, journal, work-left summary `WorkLeft` shared with the dialog and the notice) and the resolver with states 1, 2, 3, 5, 6, 10, 11, the card, the refresh (5), texts EN; answers the owner's question on the phone (charger, network, working, last run) | 34 |
-| pipeline-29 | S | Hearing kind in `AligningNow`, the service's journal row (`finally` at `AlignmentService.kt:96-107`), no second truth with the notification | 33 |
-| library-35 | S | Process-wide holder of `ServiceBreaker` and `LyricsLater` with a "closed until" accessor (the factory is built in `TiggidyApp.kt:23` and the fields are private) | |
-| app-shell-81 | M | States 4, 7, 8, 9, the button, the dialog's "running" line for hearing, texts EN | 80, pipeline-29, library-35 |
-| app-shell-82 | M | Settings: "What the app is doing" (14) | 80, 81 |
-| app-shell-83 | S | German strings for all of it (15), native-graphics tests | 80 to 82, owner's texts |
-| app-shell-84 | S | F4's text and F6's dialog line (only if the owner says so) | |
-| library-36 | S | F1, F5 (follow-ups with a delay), each with its table of ways to end (owner, 2026-12-18, "5. ja"; early in release 8) | 33 |
-| library-37b | S | **Rule change (F4):** a missing notification permission no longer stops the run, a notice only: `LibraryRun`'s permission check, `PermissionState.complete`; touches SPEC-library and SPEC-app-shell; tests for the paused states. Not built. | |
-| app-shell-84b | S | F6's switch (off by default) and the dialog line with it off (owner, 2026-12-18); place and text are open question 7 | |
-| pipeline-30 | S | F2, F3 (follow-up after the service, journal and card line) | 33, app-shell-81 |
+| library-37b | S | **Rule change (F4), in scope for release 8 (owner, 2026-12-22):** a missing notification permission no longer stops the run, a notice only: `LibraryRun`'s permission check, `PermissionState.complete` (and the list of the blocking requirements, one list for state 1 and 2f); touches SPEC-library and SPEC-app-shell (edit the specs first); tests for the paused states | |
+| library-34 | M | `SongQueue.toHandOver`, `RunProgress` (phase, x, y, the stretch), the interface `Progress` with the two numbers, the notification at the start of the hand-over and after every song with a bar, the journal row in the job's `finally` (2a to 2d, 9, 12) | 33 |
+| pipeline-29 | S | Hearing kind in `AligningNow`, the service's journal row (`finally` at `AlignmentService.kt:96-108`), no second truth with the notification | 33 |
+| library-35 | S | Process-wide holder of `ServiceBreaker` and `LyricsLater` with a "closed until" accessor (`LibraryWorkerFactory` builds them as private fields, `LibraryWorker.kt:152,154`, in the factory that `TiggidyWorkerFactory.kt` adds) | |
+| app-shell-130 | S | The pass state of 2g (none yet, going, ended with n), its reset at the app's coming to the front and at `onStop`, tests (replaces the null of `GrantPassOutcome`) | |
+| app-shell-131 | S | The empty list's sentence of 2f (B8), German and English; the shared list of the blocking requirements | library-37b |
+| app-shell-80 | M | **First slice:** facts (plug, network, WorkManager state, run lock, journal, work-left summary `WorkLeft` shared with the dialog and the notice) and the resolver with states 1, 2 (with its bar), 3, 5, 6, 10, 11, the card, the refresh (5), texts EN and DE of those states; answers the owner's question on the phone (charger, network, working, last run, x of y) | 34, 37b |
+| app-shell-81 | M | States 4, 7, 8, 9, the button, the dialog's "running" line for hearing, texts EN and DE | 80, pipeline-29, library-35 |
+| app-shell-92 | S | States 12 and 13 (D4: W1, W2) in the resolver, the card replaces `GrantsLeftNotice`; the edit of SPEC-write-grants 7's "Place" column | 80, 100 |
+| app-shell-82 | M | Settings: "What the app is doing" (14) | 80, 81, 92 |
+| app-shell-84 | S | F4's text (the changed notice) | 37b |
+| app-shell-84b | S | F6's switch (off by default) and the dialog line with it off (owner, 2026-12-18; in scope since 2026-12-22); place and text are open question 7 | question 7 |
+| app-shell-83 | S | Native-graphics tests of the card in every state, German and English at font scale 2.0 (the strings themselves come with the tasks above) | 80 to 82, 92 |
+| app-shell-93 | S | German strings and native-graphics tests of 12 and 13 (open in the plan of release 7; the German of this table) | 92 |
+| library-36 | S | F1, F5 (follow-ups with a delay), each with its table of ways to end (owner, 2026-12-18, "5. ja"); F2 is pipeline-30 | 33 |
+| pipeline-30 | S | F2 (follow-up after the service) and, only if the owner answers yes to question 3, F3 (journal and card line) | 33, app-shell-81 |
 
-The first slice, app-shell-80 after library-33 and library-34, is releasable by itself; the rest can follow in release 7 or 8 as the owner decides.
+The first slice, app-shell-80 after library-33, library-37b and library-34, is releasable by itself; app-shell-92 completes D4 and should ship in the same release.
+
+## Not verified in the code on 2026-12-22
+
+- Whether WorkManager's `WorkInfo` says that a job's constraints are unmet (the card infers "waits for a network" from `ENQUEUED` plus a missing unmetered network, 6 and 2d), and whether `nextScheduleTimeMillis` is filled for the periodic job on the WorkManager version used.
+- The cost of `SongsWaitingForTheApp.count()` on 10 000 songs (SPEC-write-grants says "not measured"); and the cost of `SongQueue.toHandOver` after every song (one `COUNT` query; assumed small).
+- That a process stays alive between a run and its continuation (2c); if WorkManager often starts the continuation in a new process, the bar restarts at 0 and the stretch must be kept in a table or preferences file (a decision for library-34, to be measured on the phone).
+- The text of `list_grants_left_title` (plural) in both languages, which this table repeats from SPEC-write-grants 7 and not from `strings.xml` line 177.
+- That the `SetupStep` of notifications (`Requirements.kt`) can be told from the blocking steps without a new field (it has `requirement = POST_NOTIFICATIONS`; the shared list of the blocking ones is new).
+- Phone behaviour of 12 (how short the moment is on a cold start with 1000 songs) and of the notification's bar on GrapheneOS: phone steps.

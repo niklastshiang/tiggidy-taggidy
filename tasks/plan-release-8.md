@@ -104,6 +104,19 @@ Nothing in it was decided by the document itself, and nothing of it is built.
 9. **Small ones (C8, C9).** A failed model download shows a translated reason with a next step, for the three reasons
    the code has. Release 8's "what is new" entry comes with the release, as for every release.
 
+### Drafted for those decisions (2026-12-22; the owner typed `/build auto`, which needs a spec first)
+
+Five subagents wrote drafts the same day, each from the code; none is confirmed by the owner, nothing is built.
+`SPEC-standings.md` (decisions 1, 7 and the row of 8; app-shell-100 to 115, library-63, pipeline-52),
+`SPEC-says-what-it-does.md` with the updated `SPEC-setup-bar.md` (decisions 2, 3 and the cover switches of 8;
+app-shell-120 to 129, pipeline-33, library-44), the updated `SPEC-status.md` (decision 4; its two new shell tasks are
+app-shell-130 and 131, renumbered by Claude because 100 and 101 were taken), `SPEC-changes-shown.md` (decisions 6 and
+9; library-84 to 86, models-46, app-shell-140 to 144) and the word list `docs/wording.md` (decision 5; 27 concepts, 118
+of 702 keys would change). Each ends with open questions for the owner and Claude's or its author's recommendation.
+
+The interview: the owner answered its first question on 2026-12-22 (where he notices that a song's lyrics are wrong:
+"im player") and put the rest off ("das interview machen wir später").
+
 Into the interview, as fixed points: where the lyrics' times came from (C3) and a per-song shift of the times with a
 mark for uncertain timing (idea 4).
 

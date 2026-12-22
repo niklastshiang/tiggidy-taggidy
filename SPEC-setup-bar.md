@@ -1,113 +1,112 @@
 # Delta spec: the bar in the first setup — which items the app checks
 
-Status: DRAFT of 2026-12-18, not yet confirmed by the owner. Release 8 (owner, 2026-12-18, "Release 7 fix": release 7 is the fix release; Claude's reading, see open question 1). Changes `app-shell` only
-(SPEC-app-shell, "First start (setup)"; the model before it: SPEC-suggestions 18, app-shell-76).
+Status: DRAFT of 2026-12-18, brought up to date against the code on 2026-12-22, not yet confirmed by the owner. Release 8 (owner, 2026-12-18, "Release 7 fix": release 7 is the fix release; Claude's reading). Since 2026-12-22 (owner: "ja", plan, "Decided for release 8", item 2) it belongs to the same piece of work as the setup's way-of-working step: see `SPEC-says-what-it-does.md` (Part B), which also fixes the order of the tasks. Changes `app-shell` only (SPEC-app-shell, "First start (setup)"; the model before it: SPEC-suggestions 18, app-shell-76).
 
 Owner's wish, 2026-12-18: "Ich finde auch, dass bei der Einrichtung fehlt, welche Infos man alle kontrolliert haben möchte. Am besten alle, die wir aktuell haben, als Standard machen, aber die Möglichkeit geben, das zu ändern".
 
-## What is today (read 2026-12-18)
+## What is today (read 2026-12-18, checked again 2026-12-22)
 
-- The bar is stored per item in the settings preferences, key `bar_<ITEM>`, **default true** for every item
-  (`shell/settings/Settings.kt:72`, `isOnBar(item) = prefs.getBoolean(barKey(item), true)`; `barItems`, line 78; also
-  `SettingsSnapshot.kt:14`, `barItems = BarItem.entries`). The eleven items: title, artist, album, year, track number, cover,
-  subgenre, mood, BPM, synced lyrics, quality (`BarItem`). The only writer is `setOnBar` (`Settings.kt:75`), called by
-  `SettingsController.setOnBar` (`SettingsController.kt:322`) from the switches of "Your bar" (`settings_bar_title`).
-- So **"all on" is today's default and changes nothing**: no item is off by default, none is tied to a consent beyond the two
-  model groups below. No spec read (tags-bar, tempo, genre-mood, quality) puts an item off by default.
-- The setup has no step for the bar. `SetupStep` (`setup/Requirements.kt:11`) has nine steps; `WRITE_MODE` is the third.
-  `MODELS` (lyrics) and `GENRE_MOOD_MODELS` come last and are shown **whatever the bar says** (`stepStatuses`, `Requirements.kt:125`,
-  reads no bar). Dropping subgenre and mood from the bar still shows the genre-and-mood download.
-- The model of how a choice step works: `WRITE_MODE` (`SetupFlow.kt`): taps change only the flow's state (`selectMode`), "Continue" stores
-  (`confirmMode`, off the main thread, a second press ignored, the step stays when the store cannot take it), no "Skip".
-  The list's notices leave it out (`missingSteps`, `Requirements.kt:162`). An update with `SetupStore.finished` goes straight to `Done`
-  (`SetupFlow.kt:65`), so the new step is never shown to it.
+- The bar is stored per item in the settings preferences, key `bar_<ITEM>`, **default true** for every item (`shell/settings/Settings.kt:72`, `isOnBar(item) = prefs.getBoolean(barKey(item), true)`; `barItems`, line 78; also `SettingsSnapshot.kt:14`, `barItems = BarItem.entries`). The eleven items: title, artist, album, year, track number, cover, subgenre, mood, BPM, synced lyrics, quality (`BarItem`). The only writer is `setOnBar` (`Settings.kt:75`), called by `SettingsController.setOnBar` (`SettingsController.kt:322`) from the switches of "Your bar" (`settings_bar_title`).
+- **Changed by the two cover switches (SPEC-says-what-it-does, Part D):** the cover item is two settings, "fill" (the old key `bar_COVER`) and "improve" (`cover_improve`); `barItems` contains `COVER` when either is on. So the bar has **twelve switches** and eleven items. This spec is written for the twelve.
+- So **"all on" is today's default and changes nothing**: no item is off by default, none is tied to a consent beyond the two model groups below. No spec read (tags-bar, tempo, genre-mood, quality) puts an item off by default.
+- The setup has no step for the bar. `SetupStep` (`setup/Requirements.kt:11`) has nine steps; `WRITE_MODE` is the third. `MODELS` (lyrics) and `GENRE_MOOD_MODELS` come last and are shown **whatever the bar says** (`stepStatuses`, `Requirements.kt:117`, reads no bar; checked 2026-12-22). Dropping subgenre and mood from the bar still shows the genre-and-mood download.
+- The model of how a choice step works: `WRITE_MODE` (`SetupFlow.kt`): taps change only the flow's state (`selectMode`, line 94), "Continue" stores (`confirmMode`, line 108, off the main thread, a second press ignored, the step stays when the store cannot take it), no "Skip" (`advance` refuses an unmet `WRITE_MODE`). The list's notices leave it out (`missingSteps`, `Requirements.kt:166`). An update with `SetupStore.finished` goes straight to `Done` (`SetupFlow.kt`, the initial state), so the new step is never shown to it.
+- **New since the draft:** the mode step also asks "Also work on existing songs" (SPEC-says-what-it-does, Part A), so the setup then has two question steps in a row, the way of working and the bar. The first scan still runs only after the last step; the index is empty at both.
 
 ## What changes
 
-1. **A new step `SetupStep.BAR`** ("Your bar"), a question like the mode step. Its title and texts (English; German in
-   `values-de`, same keys):
-   - Title: **"What shall I look after?"**
+1. **A new step `SetupStep.BAR`** ("Your bar"), a question like the mode step. Its title and texts (English; German in `values-de`, same keys; every string is in the table at the end):
+   - Title: **"What should the app look after?"** (the draft's "What shall I look after?" is changed to "die App", open question 5 of SPEC-says-what-it-does)
    - Text: "Choose what a song needs to count as done. What you switch off is neither checked nor worked on."
-   - Eleven switches, all on, label as in the settings (`BarItem.label()`), one line each:
-     - Title: "Looks up a missing title."
-     - Artist: "Looks up a missing artist."
+   - **Twelve switches**, all on, one line each. Eleven carry the label of the settings (`BarItem.label()`); the cover has two rows: "Fill in missing covers" and "Improve existing covers" (the settings' keys). The lines are the settings' sub-lines for title, artist, subgenre, cover fill and cover improve (one text, one key); the other lines are:
      - Album: "Looks up a missing album."
      - Year: "Looks up a missing year."
      - Track number: "Looks up a missing track number."
-     - Cover: "Finds a good cover when there is none or it is too small."
-     - Subgenre: "Hears a precise subgenre. Needs a model download."
      - Mood: "Hears a song's moods. Needs a model download."
-     - BPM: "Measures the tempo while the phone charges."
+     - BPM: "Measures the tempo while the phone charges. A range such as “120-130” is replaced."
      - Synced lyrics: "Finds lyrics with timing, or times them on the phone. Needs a model download."
      - Quality: "Marks songs of low quality."
+     (The draft's lines for title, artist, cover and subgenre are replaced by the honest ones of SPEC-says-what-it-does, Part C, because "Looks up a missing title" hid that a title with "(Official Video)" is rewritten, and "Hears a precise subgenre. Needs a model download" hid the MusicBrainz lookup and the replaced broad genre. The owner said "6. ja" to the draft's lines on 2026-12-18; he sees the changed ones again.)
    - Note under the switches: "You can change this later in the settings, under “Your bar”."
-   - While all eleven switches are off, a hint is shown in the step (owner, 2026-12-18, answer to open question 3: "Muss nichts erlauben, aber dann Hinweis, dass die App dann eben nichts macht"). Proposed English text, to be confirmed with the other texts: "With everything switched off the app does nothing."; German follows with the other strings. Continue stays allowed.
+   - While all twelve switches are off, a hint is shown in the step (owner, 2026-12-18, answer to open question 3: "Muss nichts erlauben, aber dann Hinweis, dass die App dann eben nichts macht"): "With everything switched off the app does nothing." Continue stays allowed.
    - Button: "Continue" (`setup_continue`). No "Skip": the step is answered by Continue, the default being all on.
-2. **Where:** directly after `WRITE_MODE`, before the permissions: both are questions about what the app may do, asked
-   before the system dialogs begin; and it must come before the two model steps (8, 9), which now depend on it. In the
-   enum it sits between `WRITE_MODE` and `MANAGE_MEDIA` (the flow moves by ordinal). The setup has 10 steps (9 without the Network step).
-3. **Default:** every item on, shown and stored as today (no item changes; nothing new is downloaded or scheduled).
-4. **One source of truth:** "Continue" writes each item with the same `Settings.setOnBar` the settings use (one prefs edit
-   for all eleven, a new `setBar(Set<BarItem>)` on that store beside it, built on the same `barKey`); nothing else keeps the bar.
-   Taps in the step change only the flow's state (like `selectMode`) until Continue. When the write fails the step stays and says
-   "The choice could not be saved. Please try again." (`setup_mode_not_saved`, reused). A killed app before Continue stores nothing: all on.
-5. **"Answered" is stored** in `SetupStore` (`bar_chosen`), not derived from the bar (all on is also an answer); `SetupFacts.barChosen`
-   and `SetupFacts.bar: Set<BarItem>` (read from the settings store) feed `stepStatuses`. `missingSteps` leaves the step out, as it leaves out `WRITE_MODE`.
-6. **The model steps follow the bar:** `MODELS` applies only while synced lyrics is on; `GENRE_MOOD_MODELS` only while subgenre or mood is on.
-   A step that does not apply is not in `statuses` (as the Network step on a phone without GrapheneOS). With all on, both are shown as today.
-   The list's notice follows the bar too (`stepStatuses` is shared): a model step that does not apply is not in it (owner, 2026-12-18, "4. ja", read by Claude as the answer to open question 4).
+2. **Where:** directly after `WRITE_MODE`, before the permissions: both are questions about what the app may do, asked before the system dialogs begin; and it must come before the two model steps (8, 9), which now depend on it. In the enum it sits between `WRITE_MODE` and `MANAGE_MEDIA` (the flow moves by ordinal). The setup has 10 steps (9 without the Network step). Still open question 2.
+3. **Default:** every item on, shown and stored as today (no item changes; nothing new is downloaded or scheduled). For the cover that means fill on and improve on, which is what the one switch did.
+4. **One source of truth:** "Continue" writes every item with the same store the settings use: one prefs edit for all, a new `setBar(items: Set<BarItem>, coverImprove: Boolean)` on `SettingsStore` beside `setOnBar`, built on the same `barKey` and the same key `cover_improve` (`bar_COVER` is the cover-fill key). `setOnBar(BarItem.COVER, …)` is not used by the step. Nothing else keeps the bar. Taps in the step change only the flow's state (like `selectMode`) until Continue. When the write fails the step stays and says "The choice could not be saved. Please try again." (`setup_mode_not_saved`, reused). A killed app before Continue stores nothing: all on.
+5. **"Answered" is stored** in `SetupStore` (`bar_chosen`), not derived from the bar (all on is also an answer); `SetupFacts.barChosen` and `SetupFacts.bar: Set<BarItem>` with the improve flag (read from the settings store) feed `stepStatuses`. `missingSteps` leaves the step out, as it leaves out `WRITE_MODE`.
+6. **The model steps follow the bar:** `MODELS` applies only while synced lyrics is on; `GENRE_MOOD_MODELS` only while subgenre or mood is on. A step that does not apply is not in `statuses` (as the Network step on a phone without GrapheneOS). With all on, both are shown as today. The list's notice follows the bar too (`stepStatuses` is shared): a model step that does not apply is not in it (owner, 2026-12-18, "4. ja", read by Claude as the answer to open question 4).
 7. **Switching an item on again** (later, in the settings) brings the offer back the way it does today (the list's notice, the settings' model rows); nothing new.
-8. **Update from release 6 with a finished setup:** the step is not shown, `bar_chosen` stays unset and is never read as "missing", the bar
-   stays as it is (the owner's own switches survive). A setup that is unfinished at the update continues and does show the step.
-   The "what is new" window (SPEC-whats-new) carries a point in the release that ships the step (owner, 2026-12-18, "5. ja", read by Claude as the answer to open question 5): "The setup now asks what I look after; you can change it in the settings."
-9. **Not changed:** the sub-switch "Low quality does not meet the bar" and the cover-quality steps stay in the settings only; in the
-   step they keep their stored value (default). The bar's rules, the settings' "Your bar" and its hint text.
+8. **Update from release 6 or 7 with a finished setup:** the step is not shown, `bar_chosen` stays unset and is never read as "missing", the bar stays as it is (the owner's own switches survive; the cover's migration is in SPEC-says-what-it-does 18: a switch that was off stays off in both). A setup that is unfinished at the update continues and does show the step. The "what is new" window (SPEC-whats-new) carries a point in the release that ships the step (owner, 2026-12-18, "5. ja", read by Claude as the answer to open question 5); its text for an update is open question 8 of SPEC-says-what-it-does.
+9. **Not changed:** the sub-switch "Low quality does not meet the bar" and the cover-quality steps stay in the settings only; in the step they keep their stored value (default). The bar's rules, the settings' "Your bar" and its hint text.
 10. Texts in English and German; the step is drawn for the owner first.
 
 ## Claude's choices, for the owner
 
 - The step sits after the mode step (2), not just before the models.
 - No sub-switches in the step (9).
+- Twelve rows: the cover has the two switches of SPEC-says-what-it-does, Part D; a single "Cover" row that sets both was rejected, because the step would hide the choice the owner decided to offer.
+- Where the draft and the settings' sub-lines differ, the step uses the settings' (one text, one key).
 
 ## Testing Strategy
 
-- State (no Compose): `SetupFlowBarTest` as `SetupFlowModeTest`: a tap stores nothing; Continue stores all eleven in one edit through `Settings.setOnBar`'s key;
-  a store that fails keeps the step; a second press does nothing; no skip; statuses with every combination of lyrics / subgenre / mood on and off
-  (model steps there or not); an update (finished, no `bar_chosen`) is `Done` and its bar is untouched, including an item the owner had switched off.
-- The hint "With everything switched off the app does nothing." shows exactly when all eleven are off (state test and pictures), and Continue stays allowed then.
-- One source: a test that the step's write and the settings' switch read back the same `isOnBar` and `barItems` (the list, the pipeline's `bar` lambdas).
-- Triggers (CLAUDE.md): writing the bar in the step does not start a download, a job or a notice by itself; the model steps' consent is still its own.
+- State (no Compose): `SetupFlowBarTest` as `SetupFlowModeTest`: a tap stores nothing; Continue stores all twelve in one edit through the settings store's keys; a store that fails keeps the step; a second press does nothing; no skip; statuses with every combination of lyrics / subgenre / mood on and off (model steps there or not); an update (finished, no `bar_chosen`) is `Done` and its bar is untouched, including an item the owner had switched off and a cover pair set to off, off.
+- The hint "With everything switched off the app does nothing." shows exactly when all twelve are off (state test and pictures), and Continue stays allowed then. Fill off with improve on is not "everything off".
+- One source: a test that the step's write and the settings' switches read back the same `isOnBar`, `barItems`, `coverFill` and `coverImprove` (the list, the pipeline's `bar` lambdas).
+- Triggers (CLAUDE.md): who can change the bar: the owner (step, settings) and, for the cover pair, the migration at the first start after the update. Writing the bar in the step does not start a download, a job or a notice by itself; the model steps' consent is still its own; the app's own writes (a cover, a tag) never change a switch.
 - Pictures as the mode step has (`ModePictures`, `ModePicturesGerman`, drawn below the build folder): the step in English and German, all on, and one off.
-- Layout in native graphics mode (CLAUDE.md, lesson of 2026-12-03): eleven rows with a label, a line and a switch, in German and English, at font scale 1.0 and 2.0: every text whole, the switches reachable, the list scrolls and Continue stays reachable.
+- Layout in native graphics mode (CLAUDE.md, lesson of 2026-12-03): twelve rows with a label, a line and a switch, in German and English, at font scale 1.0 and 2.0: every text whole, the switches reachable, the list scrolls and Continue stays reachable.
 - Phone: Pixel 6 (adb, display off afterwards).
 
 ## Success Criteria
 
-- A fresh install shows the step after the mode step with eleven switches on; Continue with nothing changed leaves the bar as it was before
-  this release, and the lyrics and genre-and-mood steps follow as today.
+- A fresh install shows the step after the mode step with twelve switches on; Continue with nothing changed leaves the bar as it was before this release, and the lyrics and genre-and-mood steps follow as today.
 - With lyrics off the lyrics' model step does not come; with subgenre and mood off the genre-and-mood step does not come.
-- The settings' "Your bar" shows what the step stored. An update from release 6 never shows the step and keeps its bar.
+- The settings' "Your bar" shows what the step stored. An update never shows the step and keeps its bar.
 - Screenshots read on the phone in both languages, and at font scale 2.0.
 
 ## Boundaries
 
-- **Always:** one store, one rule for the bar; Continue is the only place the step writes.
+- **Always:** one store, one rule for the bar; Continue is the only place the step writes; a line says only what the code does.
 - **Ask first:** an item off by default; sub-switches in the step; a second place the step could be reached from.
 - **Never:** a download or write started by this step; a changed bar on an update.
+
+## Strings
+
+All new keys in `values/strings.xml` and `values-de/strings.xml`. Keys of lines that exist already in the settings (title, artist, subgenre, cover fill and improve) are those of SPEC-says-what-it-does and are not repeated here.
+
+| Key | Current EN | Current DE | Proposed EN | Proposed DE |
+| --- | --- | --- | --- | --- |
+| `setup_bar_title` | — | — | What should the app look after? | Worum soll sich die App kümmern? |
+| `setup_bar_text` | — | — | Choose what a song needs to count as done. What you switch off is neither checked nor worked on. | Wähle, was ein Song haben muss, um als fertig zu gelten. Was du ausschaltest, wird weder geprüft noch bearbeitet. |
+| `setup_bar_state_off` / `setup_bar_state_on` (as `setup_mode_state_*`) | — | — | Not chosen yet / Chosen | Noch nicht gewählt / Gewählt |
+| `setup_bar_line_album` | — | — | Looks up a missing album. | Sucht ein fehlendes Album. |
+| `setup_bar_line_year` | — | — | Looks up a missing year. | Sucht ein fehlendes Jahr. |
+| `setup_bar_line_track` | — | — | Looks up a missing track number. | Sucht eine fehlende Titelnummer. |
+| `setup_bar_line_mood` | — | — | Hears a song's moods. Needs a model download. | Hört die Stimmungen eines Songs. Dafür müssen Modelle geladen werden. |
+| `setup_bar_line_bpm` (the settings' `settings_sub_bpm` may be reused: open to the build) | — | — | Measures the tempo while the phone charges. A range such as “120-130” is replaced. | Misst das Tempo am Ladekabel. Ein Bereich wie „120-130“ wird ersetzt. |
+| `setup_bar_line_lyrics` | — | — | Finds lyrics with timing, or times them on the phone. Needs a model download. | Sucht Songtexte mit Zeiten oder legt die Zeiten auf dem Handy selbst fest. Dafür müssen Modelle geladen werden. |
+| `setup_bar_line_quality` | — | — | Marks songs of low quality. | Markiert Songs von niedriger Qualität. |
+| `setup_bar_note` | — | — | You can change this later in the settings, under “Your bar”. | Das kannst du später in den Einstellungen unter „Deine Messlatte“ ändern. |
+| `setup_bar_nothing` | — | — | With everything switched off the app does nothing. | Ist alles ausgeschaltet, tut die App nichts. |
+| `setup_continue` (reused) | Continue | Weiter | unchanged | unchanged |
+| `setup_mode_not_saved` (reused) | The choice could not be saved. Please try again. | Die Wahl ließ sich nicht speichern. Bitte versuche es noch einmal. | unchanged | unchanged |
+
+The labels of the rows are `BarItem.label()` (`bar_item_*`: "Titel", "Interpret", "Album", "Jahr", "Titelnummer", "Subgenre", "Stimmung", "BPM", "synchronisierte Songtexte", "Qualität") and, for the cover, `settings_cover_fill` and `settings_cover_improve`. "synchronisierte Songtexte" is the result's name (the word list of the wording pass keeps it).
 
 ## Open questions for the owner
 
 1. ~~Release 7 or 8? (The branch is at phase 4; the step touches the setup's order and its tests.)~~ **Answered (Claude's reading):** the owner's "Release 7 fix" of 2026-12-18 makes release 7 the fix release, so the step is for release 8.
-2. After the mode step, or just before the model steps?
+2. After the mode step, or just before the model steps? **Open.** Recommendation: after the mode step (the step then sits with the other question about what the app may do, and the models' steps depend on the bar). Both are in one piece of work now, so the order costs nothing either way.
 3. ~~Continue with every item off: allowed (as in the settings), or at least one required?~~ **Answered:** the owner, 2026-12-18: "Muss nichts erlauben, aber dann Hinweis, dass die App dann eben nichts macht". Continue is allowed with every switch off; the step then shows a hint that the app will do nothing.
 4. ~~Shall a model step that does not apply also vanish from the list's notice (`stepStatuses` is shared), or only from the setup? Recommended: both; today the notice shows even with lyrics off.~~ **Answered:** the owner, 2026-12-18: "4. ja", read by Claude as the answer to this question: both (the list's notice follows the bar too).
-5. ~~Does the "what is new" window mention the step on the update from release 6 (recommended: yes, one point)?~~ **Answered:** the owner, 2026-12-18: "5. ja", read by Claude as the answer to this question: yes, one point.
-6. ~~The lines per item: right as written? Is "Marks songs of low quality" the right words for quality?~~ **Answered:** the owner, 2026-12-18: "6. ja", read by Claude as the answer to this question (he saw the English lines that day; the German lines are still to be drawn and shown to him).
+5. ~~Does the "what is new" window mention the step on the update from release 6 (recommended: yes, one point)?~~ **Answered:** the owner, 2026-12-18: "5. ja", read by Claude as the answer to this question: yes, one point. (Its wording for an update: SPEC-says-what-it-does, open question 8.)
+6. ~~The lines per item: right as written? Is "Marks songs of low quality" the right words for quality?~~ **Answered:** the owner, 2026-12-18: "6. ja", read by Claude as the answer to this question (he saw the English lines that day). **Re-asked in part:** the lines for title, artist, cover and subgenre changed (they now say what the app changes in what is there) and the German lines are written; both are in the tables for him to approve.
+7. **New:** one cover row or two in the step? Recommendation: two (as the settings), see "Claude's choices".
 
-## Tasks (to be numbered by Claude: app-shell-B1 …)
+## Tasks (the numbers of SPEC-says-what-it-does; this spec's earlier B1 to B5 are renumbered into them)
 
-- [ ] app-shell-B1 (S): `SetupStep.BAR`, `SetupFacts.bar/barChosen`, `SetupStore.bar_chosen`, `Settings.setBar`, the filter of the model steps in `stepStatuses`, `missingSteps`; state tests, red first.
-- [ ] app-shell-B2 (S): `SetupFlow` `selectBar`/`confirmBar` as the mode's, `SetupRoute`/`SetupWiring` hand-over, the update path test.
-- [ ] app-shell-B3 (M): the screen (`SetupScreen`, `SetupTexts`), strings in English and German, the icon.
-- [ ] app-shell-B4 (S): picture tests in both languages and the native layout test (font scale 2.0).
-- [ ] app-shell-B5 (S): the entry in SPEC-whats-new's window for this release, the SPEC-app-shell paragraph; the run on the Pixel 6.
+- [ ] app-shell-125 (S) (was B1): `SetupStep.BAR`, `SetupFacts.bar/barChosen`, `SetupStore.bar_chosen`, `SettingsStore.setBar`, the filter of the model steps in `stepStatuses`, `missingSteps`; state tests, red first. After the cover store (app-shell-121) and the mode step (app-shell-124).
+- [ ] app-shell-126 (S) (was B2): `SetupFlow` `selectBar`/`confirmBar` as the mode's, `SetupRoute`/`SetupWiring` hand-over, the update path test.
+- [ ] app-shell-127 (M) (was B3): the screen (`SetupScreen`, `SetupTexts`), strings in English and German, the icon.
+- [ ] app-shell-128 (S) (was B4, together with the mode step's pictures): picture tests in both languages and the native layout test (font scale 2.0).
+- [ ] app-shell-129 (S) (was B5): the entry in SPEC-whats-new's window for this release, the SPEC-app-shell paragraph; the run on the Pixel 6.
