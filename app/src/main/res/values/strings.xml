@@ -936,6 +936,14 @@
     <string name="setup_bar_text">Choose what a song needs to meet the bar. What you switch off is neither checked nor worked on.</string>
     <string name="setup_bar_state_off">Not chosen yet</string>
     <string name="setup_bar_state_on">Chosen</string>
+    <string name="setup_bar_line_album">Looks up a missing album.</string>
+    <string name="setup_bar_line_year">Looks up a missing year.</string>
+    <string name="setup_bar_line_track">Looks up a missing track number.</string>
+    <string name="setup_bar_line_mood">Hears a song’s moods. Needs a model download.</string>
+    <string name="setup_bar_line_lyrics">Finds lyrics with timing, or times them on the phone. Needs a model download.</string>
+    <string name="setup_bar_line_quality">Marks songs of low quality.</string>
+    <string name="setup_bar_note">You can change this later in the settings, under “Your bar”.</string>
+    <string name="setup_bar_nothing">With everything switched off the app does nothing.</string>
     <string name="settings_mode_text">Shall the app just do it, or ask first? It changes your music files only as you choose here.</string>
     <string name="settings_mode_auto_sub">Fills gaps and improves titles, artists, genres and covers without a question; other changes are only suggested</string>
     <string name="settings_mode_manual_sub">Prepares everything and writes nothing until you agree</string>

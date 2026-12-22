@@ -927,6 +927,14 @@
     <string name="setup_bar_text">Wähle, was ein Song haben muss, um die Messlatte zu erfüllen. Was du ausschaltest, wird weder geprüft noch bearbeitet.</string>
     <string name="setup_bar_state_off">Noch nicht gewählt</string>
     <string name="setup_bar_state_on">Gewählt</string>
+    <string name="setup_bar_line_album">Sucht ein fehlendes Album.</string>
+    <string name="setup_bar_line_year">Sucht ein fehlendes Jahr.</string>
+    <string name="setup_bar_line_track">Sucht eine fehlende Titelnummer.</string>
+    <string name="setup_bar_line_mood">Hört die Stimmungen eines Songs. Dafür müssen Modelle heruntergeladen werden.</string>
+    <string name="setup_bar_line_lyrics">Sucht Songtexte mit Zeiten oder taktet sie auf dem Handy selbst. Dafür müssen Modelle heruntergeladen werden.</string>
+    <string name="setup_bar_line_quality">Markiert Songs von niedriger Qualität.</string>
+    <string name="setup_bar_note">Das kannst du später in den Einstellungen unter „Deine Messlatte“ ändern.</string>
+    <string name="setup_bar_nothing">Ist alles ausgeschaltet, tut die App nichts.</string>
     <string name="settings_mode_text">Soll die App einfach machen oder vorher fragen? Deine Musikdateien ändert sie nur so, wie du es hier einstellst.</string>
     <string name="settings_mode_auto_sub">Füllt Lücken und verbessert Titel, Interpreten, Genres und Cover ohne Frage; andere Änderungen werden nur vorgeschlagen</string>
     <string name="settings_mode_manual_sub">Alles vorbereiten, nichts schreiben, bis du zustimmst</string>

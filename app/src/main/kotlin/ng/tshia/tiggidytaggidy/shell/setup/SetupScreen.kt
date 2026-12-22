@@ -79,6 +79,18 @@ fun SetupStepScreen(
     barNotSaved: Boolean = false,
 ) {
     val status = state.current
+    if (status.step == SetupStep.BAR) {
+        BarStep(
+            state,
+            bar,
+            onSelectBar,
+            onSelectCoverImprove,
+            onConfirmBar,
+            modifier,
+            barNotSaved,
+        )
+        return
+    }
     if (status.step == SetupStep.WRITE_MODE) {
         WriteModeStep(
             state,
@@ -151,8 +163,7 @@ fun SetupStepScreen(
             DownloadBar(it.onDisk, it.totalBytes, Modifier.padding(bottom = 18.dp))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // The bar step is a question like the mode step: no Skip.
-            if (!status.met && status.step != SetupStep.BAR) {
+            if (!status.met) {
                 TextButton(onClick = onAdvance, Modifier.height(56.dp)) {
                     Text(
                         stringResource(R.string.setup_skip),
@@ -163,13 +174,7 @@ fun SetupStepScreen(
                 Spacer(Modifier.width(8.dp))
             }
             Button(
-                onClick = {
-                    when {
-                        status.met -> onAdvance()
-                        fix == Fix.ChooseBar -> onConfirmBar()
-                        else -> onFix(fix)
-                    }
-                },
+                onClick = { if (status.met) onAdvance() else onFix(fix) },
                 Modifier.weight(1f).height(64.dp),
                 shape = RoundedCornerShape(32.dp),
             ) {
@@ -345,7 +350,7 @@ private val SetupStep.askedByDialog: Boolean
     get() = requirement?.grant == GrantPath.RUNTIME_DIALOG
 
 @Composable
-private fun StepIndicator(index: Int, count: Int) {
+internal fun StepIndicator(index: Int, count: Int) {
     val label = stringResource(R.string.setup_step_count, index + 1, count)
     Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
@@ -375,7 +380,7 @@ private fun StepIndicator(index: Int, count: Int) {
 }
 
 @Composable
-private fun IconShape(icon: Int, size: Dp = 148.dp) {
+internal fun IconShape(icon: Int, size: Dp = 148.dp) {
     Box(
         Modifier.size(size)
             .rotate(-6f)
