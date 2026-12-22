@@ -30,6 +30,34 @@
         <item quantity="other">%1$d von %2$d Songs fertig</item>
     </plurals>
     <string name="progress_looking">Die App sieht nach, welche Songs Arbeit brauchen.</string>
+    <string name="status_paused_title">Pausiert</string>
+    <string name="status_paused_text">Bis die Berechtigungen oben erteilt sind, arbeitet die App gar nicht, sie sucht nicht einmal nach neuen Songs.</string>
+    <string name="status_working_title">Songs werden bearbeitet</string>
+    <plurals name="status_working_text">
+        <item quantity="one">%1$d von %2$d Song fertig.</item>
+        <item quantity="other">%1$d von %2$d Songs fertig.</item>
+    </plurals>
+    <string name="status_charger_title">Wartet auf das Ladegerät</string>
+    <plurals name="status_charger_text">
+        <item quantity="one">%1$d Song wartet. Suche, Taktung, BPM und Qualitätsprüfung laufen nur, solange das Handy lädt.</item>
+        <item quantity="other">%1$d Songs warten. Suche, Taktung, BPM und Qualitätsprüfung laufen nur, solange das Handy lädt.</item>
+    </plurals>
+    <string name="status_network_title">Wartet auf ein Netz ohne Datenlimit</string>
+    <plurals name="status_network_text">
+        <item quantity="one">%1$d Song wartet. Die App macht weiter, sobald WLAN da ist.</item>
+        <item quantity="other">%1$d Songs warten. Die App macht weiter, sobald WLAN da ist.</item>
+    </plurals>
+    <string name="status_both_title">Wartet auf das Ladegerät und ein Netz ohne Datenlimit</string>
+    <string name="status_done_title">Alles erledigt</string>
+    <string name="status_done_last">Zuletzt nachgesehen um %1$s.</string>
+    <plurals name="status_done_next">
+        <item quantity="one">Nächster Blick in etwa %1$d Minute.</item>
+        <item quantity="other">Nächster Blick in etwa %1$d Minuten.</item>
+    </plurals>
+    <string name="status_done_never">Die App hat noch nicht nachgesehen.</string>
+    <string name="status_unknown_title">Die App kann nicht sagen, was sie tut</string>
+    <string name="status_unknown_text">Sieh unter „Was die App gerade tut“ in den Einstellungen nach.</string>
+    <string name="status_work_now">Jetzt bearbeiten</string>
     <string name="notification_paused_title">Tiggidy Taggidy pausiert</string>
     <string name="notification_paused_text">Fehlt: %1$s</string>
     <plurals name="notification_battery_title">

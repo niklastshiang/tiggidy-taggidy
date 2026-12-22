@@ -1,0 +1,127 @@
+package ng.tshia.tiggidytaggidy.shell.status
+
+import android.app.NotificationManager
+import android.content.Context
+import android.net.Uri
+import androidx.work.Configuration
+import androidx.work.WorkManager
+import androidx.work.testing.SynchronousExecutor
+import androidx.work.testing.WorkManagerTestInitHelper
+import java.io.File
+import ng.tshia.tiggidytaggidy.SharedDatabaseRule
+import ng.tshia.tiggidytaggidy.library.JournalKind
+import ng.tshia.tiggidytaggidy.library.JournalRow
+import ng.tshia.tiggidytaggidy.library.LibraryScheduler
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.RunJournal
+import ng.tshia.tiggidytaggidy.library.RunProgress
+import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.shell.owner.GrantPassOutcome
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+
+/**
+ * The card only shows (SPEC-status 5 and 6): reading its facts on the real sources starts no job,
+ * posts no notification and writes no row, and what the app itself does that changes the card (a
+ * journal row, the run's numbers, the pass state) enqueues no job either.
+ */
+@RunWith(RobolectricTestRunner::class)
+class StatusReadTest {
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private lateinit var manager: WorkManager
+    @get:Rule val shared = SharedDatabaseRule()
+
+    private val database = QueueDatabase.shared(context)
+
+    @Before
+    fun start() {
+        val config = Configuration.Builder().setExecutor(SynchronousExecutor()).build()
+        WorkManagerTestInitHelper.initializeTestWorkManager(context, config)
+        manager = WorkManager.getInstance(context)
+    }
+
+    @After
+    fun clean() {
+        GrantPassOutcome.reset()
+        RunProgress.shared.clear()
+    }
+
+    private val works =
+        listOf(
+            LibraryScheduler.TRIGGER_WORK,
+            LibraryScheduler.FOLLOW_UP_WORK,
+            LibraryScheduler.CHARGING_WORK,
+            LibraryScheduler.PERIODIC_WORK,
+        )
+
+    private fun enqueued() = works.flatMap { manager.getWorkInfosForUniqueWork(it).get() }
+
+    private fun filesOf(folder: File): List<Pair<String, Long>> =
+        folder.walkTopDown().filter { it.isFile }.map { it.path to it.length() }.toList()
+
+    @Test
+    fun readingTheFactsOnTheRealSourcesStartsNothingAndWritesNothing() {
+        val queue = SongQueue(database)
+        queue.enqueue(
+            "external_primary",
+            listOf(
+                Song(
+                    Uri.parse("content://media/external/audio/media/1"),
+                    "Music/",
+                    "a.mp3",
+                    "audio/mpeg",
+                    1_000L,
+                    1,
+                ),
+            ),
+            1,
+        )
+        val rows = RunJournal(database).last(100).size
+        val songs = queue.all()
+        val before = filesOf(context.filesDir) + filesOf(context.cacheDir)
+        val reader = StatusReader(realStatusSources(context))
+
+        val facts = reader.read(blocked = false, timing = false)
+        StatusResolver.resolve(facts, System.currentTimeMillis())
+
+        assertEquals(emptyList<Any>(), enqueued())
+        assertEquals(0, shadowOf(context.getSystemService(NotificationManager::class.java)).size())
+        assertEquals(rows, RunJournal(database).last(100).size)
+        assertEquals(songs, queue.all())
+        assertEquals(before, filesOf(context.filesDir) + filesOf(context.cacheDir))
+        // The queue's song is work left, and the lock is free.
+        assertEquals(Known.Value(1), facts.workLeft)
+        assertEquals(Known.Value(false), facts.runLock)
+    }
+
+    @Test
+    fun theLastLookIsTheLastJobRowAndNotTheServices() {
+        val journal = RunJournal(database)
+        journal.append(JournalRow(JournalKind.JOB, 10, 20, false, "DONE"))
+        journal.append(JournalRow(JournalKind.SERVICE, 30, 40, false, "DONE"))
+        val facts = StatusReader(realStatusSources(context)).read(false, false)
+        assertEquals(Known.Value(20L), facts.lastLooked)
+    }
+
+    @Test
+    fun aJournalWriteAProgressUpdateAndAPassStateChangeEnqueueNoJob() {
+        RunJournal(database).append(JournalRow(JournalKind.JOB, 1, 2, true, "DONE"))
+        RunProgress.shared.looking(0, handsOver = true)
+        RunProgress.shared.update(1, 5)
+        RunProgress.shared.clear()
+        GrantPassOutcome.set(null)
+        GrantPassOutcome.set(2)
+        GrantPassOutcome.reset()
+        assertTrue(enqueued().isEmpty())
+        assertEquals(0, shadowOf(context.getSystemService(NotificationManager::class.java)).size())
+    }
+}

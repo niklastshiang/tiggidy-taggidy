@@ -133,6 +133,16 @@ This spec only shows and records; it starts no work and writes no file. (The exc
 
 The test that holds the word list (`docs/wording.md`, last section) allows "done" / "fertig" in `notification_progress_text` and in the card's strings of states 2 and 10, and nowhere for the bar.
 
+### Claude's choices while building app-shell-80 (2026-12-22)
+
+- **The work left** (rule 7) is `songsWithWorkLeft` (`WorkLeft.kt`): the songs with any work left, each counted once, with a song that waits for the app's grant left out, and the same origin filter as the run. The dialog's line "N songs wait for alignment" stays the timing count: it says another thing, and the dialog's sentence is not changed by this task.
+- **State 3** is drawn by the list's own progress card (live numbers and Cancel), which stands in the card's place at the top while a status card is wired; without one it keeps its old place.
+- **5 and 6 together** use the sentence of 5. The sentences of 5, 6 and the minutes of 10 have a singular ("1 song waits", "in about 1 minute").
+- **State 6** needs work left (n > 0): the periodic job is always enqueued, and a phone with nothing to do is not waiting for a network.
+- **A connectivity service that answers null is unknown; no network at all is a plain "no unmetered network".** A journal that cannot be read does not take "done" away: the card is hidden then anyway, and the time is just missing.
+- **The gap of 2d** needs the follow-up with the continuation tag enqueued, an unmetered network, and the stretch manual (its tag) or the phone plugged in.
+- **The bar without a value** carries no percentage in its description.
+
 ## Faults found while writing this
 
 The status does not mend these; each shows up on the card as it is. The owner decides which go into release 8 (proposed mend in one line each; sizes in the tasks). Line numbers read on 2026-12-22.

@@ -1,0 +1,234 @@
+package ng.tshia.tiggidytaggidy.shell.status
+
+import ng.tshia.tiggidytaggidy.library.RunPhase
+import ng.tshia.tiggidytaggidy.library.RunProgressNow
+import ng.tshia.tiggidytaggidy.shell.status.Known.Unknown
+import ng.tshia.tiggidytaggidy.shell.status.Known.Value
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The thirteen states, first match wins (SPEC-status 2 and 3); this slice has seven of them. */
+class StatusResolverTest {
+    private val now = 1_000_000L
+
+    /** Nothing going on, nothing left, everything known: state 10. */
+    private val quiet =
+        StatusFacts(
+            blocked = false,
+            runLock = Value(false),
+            progress = RunProgressNow(null, 0, null),
+            pluggedIn = Value(true),
+            workLeft = Value(0),
+            unmetered = Value(true),
+            jobWaits = Value(false),
+            continuationWaits = Value(false),
+            lastLooked = Value(null),
+        )
+
+    private fun resolve(facts: StatusFacts) = StatusResolver.resolve(facts, now)
+
+    /** One way to make each state true, in the order of the table. */
+    private val makers: List<Pair<String, (StatusFacts) -> StatusFacts>> =
+        listOf(
+            "paused" to { f -> f.copy(blocked = true) },
+            "working" to
+                { f ->
+                    f.copy(
+                        runLock = Value(true),
+                        progress = RunProgressNow(RunPhase.HANDING_OVER, 1, 4),
+                    )
+                },
+            "timing" to { f -> f.copy(timing = true) },
+            "charger" to { f -> f.copy(pluggedIn = Value(false), workLeft = Value(3)) },
+            "network" to
+                { f ->
+                    f.copy(jobWaits = Value(true), unmetered = Value(false), workLeft = Value(3))
+                },
+        )
+
+    @Test
+    fun eachPairOfStatesBothTrueTheEarlierWins() {
+        val first =
+            mapOf(
+                "paused" to StatusCardState.Paused,
+                "working" to StatusCardState.Working(1, 4),
+                "timing" to StatusCardState.Timing,
+            )
+        for (i in makers.indices) for (j in i + 1 until makers.size) {
+            val (earlier, makeEarlier) = makers[i]
+            val (later, makeLater) = makers[j]
+            val got = resolve(makeLater(makeEarlier(quiet)))
+            val label = "$earlier before $later"
+            when (earlier) {
+                "paused",
+                "working",
+                "timing" -> assertEquals(label, first.getValue(earlier), got)
+                // 5 and 6 together say so in one card.
+                else ->
+                    assertEquals(
+                        label,
+                        StatusCardState.WaitingForCharger(3, alsoNetwork = true),
+                        got,
+                    )
+            }
+        }
+    }
+
+    @Test
+    fun theOrderIsTheSameWhenTheLaterStateIsMadeFirst() {
+        for (i in makers.indices) for (j in i + 1 until makers.size) {
+            val a = makers[j].second(makers[i].second(quiet))
+            val b = makers[i].second(makers[j].second(quiet))
+            assertEquals("${makers[i].first} and ${makers[j].first}", resolve(a), resolve(b))
+        }
+    }
+
+    @Test
+    fun aPausedAppSaysPausedWhateverElseIsTrue() {
+        val busy = makers.fold(quiet) { f, (_, make) -> make(f) }
+        assertEquals(StatusCardState.Paused, resolve(busy))
+        assertEquals(StatusCardState.Paused, resolve(quiet.copy(blocked = true, runLock = Unknown)))
+    }
+
+    @Test
+    fun quietWithNothingLeftIsDoneWithTheLastLookAndTheNextOne() {
+        assertEquals(StatusCardState.Done(null, null), resolve(quiet))
+        val looked = quiet.copy(lastLooked = Value(900_000L), nextLookAt = now + 11 * 60_000L)
+        assertEquals(StatusCardState.Done(900_000L, 11), resolve(looked))
+    }
+
+    @Test
+    fun nextLookIsOnlyAFutureTimeRoundedUpToWholeMinutes() {
+        fun next(at: Long?) =
+            (resolve(quiet.copy(nextLookAt = at)) as StatusCardState.Done).nextInMinutes
+        assertEquals(1, next(now + 59_000))
+        assertEquals(1, next(now + 60_000))
+        assertEquals(2, next(now + 60_001))
+        assertEquals(null, next(now))
+        assertEquals(null, next(now - 5_000))
+        assertEquals(null, next(null))
+    }
+
+    @Test
+    fun beforeTheHandOverTheBarHasNoValue() {
+        val looking =
+            quiet.copy(runLock = Value(true), progress = RunProgressNow(RunPhase.LOOKING, 7, null))
+        assertEquals(StatusCardState.Working(7, null), resolve(looking))
+        // A hand-over that found nothing to hand over: still no total, never "0 of 0".
+        val empty =
+            quiet.copy(
+                runLock = Value(true),
+                progress = RunProgressNow(RunPhase.HANDING_OVER, 0, 0),
+            )
+        assertEquals(StatusCardState.Working(0, null), resolve(empty))
+    }
+
+    @Test
+    fun theTotalIsNeverBelowTheSongsDone() {
+        val run =
+            quiet.copy(
+                runLock = Value(true),
+                progress = RunProgressNow(RunPhase.HANDING_OVER, 5, 3),
+            )
+        assertEquals(StatusCardState.Working(5, 5), resolve(run))
+    }
+
+    @Test
+    fun workInTheLocksPlaceIsNoWorking() {
+        // The lock is held, but the run published no phase: the card does not claim work, and it
+        // does not say done either.
+        val inPlace = quiet.copy(runLock = Value(true))
+        assertEquals(StatusCardState.CannotTell, resolve(inPlace))
+        val withWork = inPlace.copy(workLeft = Value(2), pluggedIn = Value(false))
+        assertEquals(StatusCardState.WaitingForCharger(2, alsoNetwork = false), resolve(withWork))
+    }
+
+    @Test
+    fun aPhaseWithoutTheLockIsNoWorking() {
+        val stale = quiet.copy(progress = RunProgressNow(RunPhase.HANDING_OVER, 3, 9))
+        assertEquals(StatusCardState.Done(null, null), resolve(stale))
+        val unknownLock = stale.copy(runLock = Unknown)
+        assertEquals(StatusCardState.CannotTell, resolve(unknownLock))
+    }
+
+    @Test
+    fun betweenTwoRunsTheLastNumbersShowWhileTheFollowUpWaitsToStart() {
+        val gap =
+            quiet.copy(
+                continuationWaits = Value(true),
+                progress = RunProgressNow(null, 7, 40),
+                workLeft = Value(33),
+            )
+        assertEquals(StatusCardState.Working(7, 40), resolve(gap))
+        // No unmetered network: the wait is the network's, state 6, and the bar is gone.
+        val offline = gap.copy(unmetered = Value(false), jobWaits = Value(true))
+        assertEquals(StatusCardState.WaitingForNetwork(33), resolve(offline))
+        // A network that cannot be read: neither is claimed.
+        assertEquals(StatusCardState.CannotTell, resolve(gap.copy(unmetered = Unknown)))
+    }
+
+    @Test
+    fun theChargerWaitNeedsAnUnpluggedPhoneAndWorkLeft() {
+        val unplugged = quiet.copy(pluggedIn = Value(false))
+        assertEquals(StatusCardState.Done(null, null), resolve(unplugged))
+        assertEquals(
+            StatusCardState.WaitingForCharger(4, alsoNetwork = false),
+            resolve(unplugged.copy(workLeft = Value(4))),
+        )
+        // A plug that cannot be read, with work left: not claimed.
+        assertEquals(
+            StatusCardState.CannotTell,
+            resolve(quiet.copy(pluggedIn = Unknown, workLeft = Value(4))),
+        )
+    }
+
+    @Test
+    fun theNetworkWaitNeedsAJobThatWaitsAndNoUnmeteredNetworkAndWorkLeft() {
+        val base = quiet.copy(workLeft = Value(2), unmetered = Value(false))
+        assertEquals(StatusCardState.CannotTell, resolve(base))
+        assertEquals(
+            StatusCardState.WaitingForNetwork(2),
+            resolve(base.copy(jobWaits = Value(true))),
+        )
+        assertEquals(
+            StatusCardState.CannotTell,
+            resolve(base.copy(jobWaits = Value(true), unmetered = Unknown)),
+        )
+        assertEquals(
+            StatusCardState.CannotTell,
+            resolve(base.copy(jobWaits = Unknown)),
+        )
+        // A job that waits with nothing left to do (the periodic one always does) is no wait.
+        assertEquals(
+            StatusCardState.Done(null, null),
+            resolve(quiet.copy(jobWaits = Value(true), unmetered = Value(false))),
+        )
+    }
+
+    @Test
+    fun everyUnknownFactInTurnGivesElevenNeverTenWhereDoneNeedsIt() {
+        assertEquals(StatusCardState.CannotTell, resolve(quiet.copy(runLock = Unknown)))
+        assertEquals(StatusCardState.CannotTell, resolve(quiet.copy(workLeft = Unknown)))
+        // Facts that done does not need do not take it away; the journal's time is just missing.
+        for (facts in
+            listOf(
+                quiet.copy(pluggedIn = Unknown),
+                quiet.copy(unmetered = Unknown),
+                quiet.copy(jobWaits = Unknown),
+                quiet.copy(continuationWaits = Unknown),
+                quiet.copy(lastLooked = Unknown),
+            )) {
+            assertTrue(resolve(facts).toString(), resolve(facts) is StatusCardState.Done)
+        }
+        for (facts in
+            listOf(
+                quiet.copy(runLock = Unknown),
+                quiet.copy(workLeft = Unknown),
+                quiet.copy(runLock = Unknown, workLeft = Unknown, pluggedIn = Unknown),
+            )) {
+            assertNotEquals(StatusCardState.Done(null, null), resolve(facts))
+        }
+    }
+}

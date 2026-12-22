@@ -68,6 +68,8 @@ import ng.tshia.tiggidytaggidy.shell.parts.motionAllowed
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedCorners
 import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.status.StatusCardState
+import ng.tshia.tiggidytaggidy.shell.status.StatusSlot
 
 /**
  * The list as drawn in `docs/drawings/Main.dc.html` and `ListUnfolded.dc.html`: the top bar with
@@ -109,6 +111,7 @@ fun ListScreen(
     onDownloadGenreMood: () -> Unit = {},
     onTryGrantsAgain: () -> Unit = {},
     lowWithoutCharger: () -> Boolean = { false },
+    statusCard: StatusCardState? = null,
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
     var syncing by remember { mutableStateOf(false) }
@@ -197,6 +200,7 @@ fun ListScreen(
                         state.showsSuggestionsCard,
                         state.emptyReason != null,
                         state.progress != null,
+                        statusCard != null && statusCard !is StatusCardState.Done,
                     )
                     .count { it }
         // What the owner meets first among the songs: when it changes (a song or a group arrives
@@ -247,6 +251,9 @@ fun ListScreen(
             ) {
                 item(key = "head") {
                     Column(Modifier.animateItem(null, placement, null)) {
+                        StatusSlot(statusCard, onWorkNow = { syncing = true }) {
+                            state.progress?.let { card -> ProgressCard(card, onCancel) }
+                        }
                         state.genreMoodOffer?.let {
                             GenreMoodNotice(it, onNotNowGenreMood, onDownloadGenreMood)
                         }
@@ -270,7 +277,10 @@ fun ListScreen(
                             )
                         }
                         state.emptyReason?.let { reason -> EmptyText(reason, state.emptyBlockedBy) }
-                        state.progress?.let { card -> ProgressCard(card, onCancel) }
+                        // Without a status card the progress card keeps its old place.
+                        if (statusCard == null) {
+                            state.progress?.let { card -> ProgressCard(card, onCancel) }
+                        }
                     }
                 }
                 val look = RowLook(placement, justDone)

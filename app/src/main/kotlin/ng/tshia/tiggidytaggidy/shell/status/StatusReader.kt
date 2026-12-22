@@ -1,0 +1,184 @@
+package ng.tshia.tiggidytaggidy.shell.status
+
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import java.util.concurrent.CancellationException
+import ng.tshia.tiggidytaggidy.library.JournalKind
+import ng.tshia.tiggidytaggidy.library.LibraryRun
+import ng.tshia.tiggidytaggidy.library.LibraryScheduler
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.RunJournal
+import ng.tshia.tiggidytaggidy.library.RunProgress
+import ng.tshia.tiggidytaggidy.library.RunProgressNow
+import ng.tshia.tiggidytaggidy.library.isPluggedIn
+import ng.tshia.tiggidytaggidy.library.songsWithWorkLeft
+
+/** How WorkManager says a job stands, reduced to what the card asks (SPEC-status 6, 2d, 8). */
+enum class JobState {
+    ENQUEUED,
+    RUNNING,
+    BLOCKED,
+    OTHER,
+}
+
+/** One piece of work of a library job: its [state], its tags and the next time it is due. */
+data class JobInfo(val state: JobState, val tags: Set<String>, val nextScheduleMs: Long?)
+
+/**
+ * Where the card's facts come from (SPEC-status 5): each is read on demand, off the main thread,
+ * and may throw; a read that throws is an unknown fact. Reading starts no job and writes nothing.
+ */
+class StatusSources(
+    val runLock: () -> Boolean,
+    val progress: () -> RunProgressNow,
+    /** Throws when the battery status is missing. */
+    val pluggedIn: () -> Boolean,
+    /** Null: the connectivity service cannot be read; false: no network without a data limit. */
+    val unmetered: () -> Boolean?,
+    val workLeft: () -> Int,
+    /** The pieces of work under a unique name; an empty list: none (absent). */
+    val jobs: (String) -> List<JobInfo>,
+    /** When the journal's last job row ended; null: no row. */
+    val lastLooked: () -> Long?,
+    val now: () -> Long = System::currentTimeMillis,
+)
+
+/** Reads every fact the resolver needs, each as known or unknown (SPEC-status 4). */
+class StatusReader(private val sources: StatusSources) {
+    /** [blocked] and [timing] come from the list's own state and the service's progress. */
+    fun read(blocked: Boolean, timing: Boolean): StatusFacts {
+        val now = sources.now()
+        val plugged = known { sources.pluggedIn() }
+        val libraryJobs = JOBS.map { name -> name to known { sources.jobs(name) } }
+        val jobsOf = { name: String ->
+            libraryJobs.first { it.first == name }.second
+        }
+        val waits = libraryJobs.map { (_, jobs) ->
+            when (jobs) {
+                is Known.Value -> Known.Value(jobs.value.any { it.state == JobState.ENQUEUED })
+                Known.Unknown -> Known.Unknown
+            }
+        }
+        val jobWaits =
+            when {
+                waits.any { it.isTrue() } -> Known.Value(true)
+                waits.any { it is Known.Unknown } -> Known.Unknown
+                else -> Known.Value(false)
+            }
+        val continuation =
+            when (val follow = jobsOf(LibraryScheduler.FOLLOW_UP_WORK)) {
+                Known.Unknown -> Known.Unknown
+                is Known.Value -> {
+                    val waiting =
+                        follow.value.filter {
+                            it.state == JobState.ENQUEUED &&
+                                LibraryScheduler.CONTINUATION_TAG in it.tags
+                        }
+                    when {
+                        waiting.isEmpty() -> Known.Value(false)
+                        // A manual stretch carries on without the charger; others need it.
+                        waiting.any { LibraryScheduler.MANUAL_TAG in it.tags } -> Known.Value(true)
+                        else -> plugged
+                    }
+                }
+            }
+        val next =
+            (jobsOf(LibraryScheduler.PERIODIC_WORK) as? Known.Value)
+                ?.value
+                ?.firstOrNull { it.state == JobState.ENQUEUED }
+                ?.nextScheduleMs
+        return StatusFacts(
+            blocked = blocked,
+            runLock = known { sources.runLock() },
+            progress = sources.progress(),
+            timing = timing,
+            pluggedIn = plugged,
+            workLeft = known { sources.workLeft() },
+            unmetered = unmetered(),
+            jobWaits = jobWaits,
+            continuationWaits = continuation,
+            lastLooked = known { sources.lastLooked() },
+            nextLookAt = next?.takeIf { it > now },
+        )
+    }
+
+    /** A service that cannot be read is unknown; no network is a plain no. */
+    private fun unmetered(): Known<Boolean> =
+        when (val read = known { sources.unmetered() }) {
+            is Known.Value -> read.value?.let { Known.Value(it) } ?: Known.Unknown
+            Known.Unknown -> Known.Unknown
+        }
+
+    private fun <T> known(read: () -> T): Known<T> =
+        try {
+            Known.Value(read())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Known.Unknown
+        }
+
+    private companion object {
+        val JOBS =
+            listOf(
+                LibraryScheduler.TRIGGER_WORK,
+                LibraryScheduler.FOLLOW_UP_WORK,
+                LibraryScheduler.CHARGING_WORK,
+                LibraryScheduler.PERIODIC_WORK,
+            )
+    }
+}
+
+/** The sources on the real run lock, battery, network, WorkManager, queue and journal. */
+fun realStatusSources(context: Context): StatusSources {
+    val app = context.applicationContext
+    val database = QueueDatabase.shared(app)
+    return StatusSources(
+        runLock = LibraryRun::isRunning,
+        progress = { RunProgress.shared.state.value },
+        pluggedIn = {
+            val status =
+                app.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                    ?: error("the battery status is missing")
+            isPluggedIn(status)
+        },
+        unmetered = {
+            val manager = app.getSystemService(ConnectivityManager::class.java)
+            when (manager) {
+                null -> null
+                else ->
+                    manager.activeNetwork
+                        ?.let(manager::getNetworkCapabilities)
+                        ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true
+            }
+        },
+        workLeft = { songsWithWorkLeft(app, database) },
+        jobs = { name ->
+            WorkManager.getInstance(app).getWorkInfosForUniqueWork(name).get().map {
+                JobInfo(
+                    when (it.state) {
+                        WorkInfo.State.ENQUEUED -> JobState.ENQUEUED
+                        WorkInfo.State.RUNNING -> JobState.RUNNING
+                        WorkInfo.State.BLOCKED -> JobState.BLOCKED
+                        else -> JobState.OTHER
+                    },
+                    it.tags,
+                    it.nextScheduleTimeMillis.takeIf { time -> time != Long.MAX_VALUE },
+                )
+            }
+        },
+        lastLooked = {
+            RunJournal(database)
+                .last(KEPT_FOR_LOOK)
+                .firstOrNull { it.kind == JournalKind.JOB }
+                ?.ended
+        },
+    )
+}
+
+private const val KEPT_FOR_LOOK = 20

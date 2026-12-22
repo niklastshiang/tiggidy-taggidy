@@ -1,0 +1,180 @@
+package ng.tshia.tiggidytaggidy.shell.status
+
+import ng.tshia.tiggidytaggidy.library.LibraryScheduler
+import ng.tshia.tiggidytaggidy.library.RunPhase
+import ng.tshia.tiggidytaggidy.library.RunProgressNow
+import ng.tshia.tiggidytaggidy.shell.status.Known.Unknown
+import ng.tshia.tiggidytaggidy.shell.status.Known.Value
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/**
+ * Every answer each source can give, as the facts say it (SPEC-status 4): a source that throws is
+ * unknown, an empty answer is a plain no.
+ */
+class StatusReaderTest {
+    private val now = 5_000_000L
+    private val none = emptyMap<String, () -> List<JobInfo>>()
+
+    private fun reader(
+        runLock: () -> Boolean = { false },
+        progress: () -> RunProgressNow = { RunProgressNow(null, 0, null) },
+        plugged: () -> Boolean = { true },
+        unmetered: () -> Boolean? = { true },
+        workLeft: () -> Int = { 0 },
+        jobs: Map<String, () -> List<JobInfo>> = none,
+        lastLooked: () -> Long? = { null },
+    ) =
+        StatusReader(
+            StatusSources(
+                runLock,
+                progress,
+                plugged,
+                unmetered,
+                workLeft,
+                { name -> (jobs[name] ?: { emptyList() })() },
+                lastLooked,
+            ) {
+                now
+            },
+        )
+
+    private fun facts(r: StatusReader, blocked: Boolean = false, timing: Boolean = false) =
+        r.read(blocked, timing)
+
+    private fun job(state: JobState, vararg tags: String, next: Long? = null) =
+        JobInfo(state, tags.toSet(), next)
+
+    @Test
+    fun aSourceThatThrowsIsUnknownAndTheOthersAreRead() {
+        val boom = { error("unreadable") }
+        val f =
+            facts(
+                reader(
+                    runLock = boom,
+                    plugged = boom,
+                    unmetered = boom,
+                    workLeft = boom,
+                    lastLooked = boom,
+                    jobs = LibraryJobs.all.associateWith { boom },
+                ),
+                blocked = true,
+            )
+        assertEquals(Unknown, f.runLock)
+        assertEquals(Unknown, f.pluggedIn)
+        assertEquals(Unknown, f.unmetered)
+        assertEquals(Unknown, f.workLeft)
+        assertEquals(Unknown, f.lastLooked)
+        assertEquals(Unknown, f.jobWaits)
+        assertEquals(Unknown, f.continuationWaits)
+        assertEquals(true, f.blocked)
+        // One unknown fact leaves the others as they were read.
+        val one = facts(reader(workLeft = boom, plugged = { false }, runLock = { true }))
+        assertEquals(Unknown, one.workLeft)
+        assertEquals(Value(false), one.pluggedIn)
+        assertEquals(Value(true), one.runLock)
+    }
+
+    @Test
+    fun theConnectivityServiceThatAnswersNullIsUnknownAndNoNetworkIsANo() {
+        assertEquals(Unknown, facts(reader(unmetered = { null })).unmetered)
+        assertEquals(Value(false), facts(reader(unmetered = { false })).unmetered)
+        assertEquals(Value(true), facts(reader(unmetered = { true })).unmetered)
+    }
+
+    @Test
+    fun theProgressAndTheTimingAreHandedOnAsTheyAre() {
+        val now = RunProgressNow(RunPhase.HANDING_OVER, 3, 9)
+        val f = facts(reader(progress = { now }), timing = true)
+        assertEquals(now, f.progress)
+        assertEquals(true, f.timing)
+    }
+
+    @Test
+    fun aJobWaitsOnlyWhileAnyOfTheFourIsEnqueued() {
+        fun waits(vararg answers: Pair<String, () -> List<JobInfo>>) =
+            facts(reader(jobs = answers.toMap())).jobWaits
+        assertEquals(Value(false), waits())
+        assertEquals(
+            Value(false),
+            waits(LibraryScheduler.TRIGGER_WORK to { listOf(job(JobState.RUNNING)) }),
+        )
+        assertEquals(
+            Value(false),
+            waits(LibraryScheduler.CHARGING_WORK to { listOf(job(JobState.BLOCKED)) }),
+        )
+        assertEquals(
+            Value(true),
+            waits(LibraryScheduler.CHARGING_WORK to { listOf(job(JobState.ENQUEUED)) }),
+        )
+        assertEquals(
+            Value(true),
+            waits(LibraryScheduler.PERIODIC_WORK to { listOf(job(JobState.ENQUEUED)) }),
+        )
+        // One job that cannot be read does not hide one that waits, and does not pass for none.
+        val boom = { error("the work database is closed") }
+        assertEquals(
+            Value(true),
+            waits(
+                LibraryScheduler.TRIGGER_WORK to boom,
+                LibraryScheduler.CHARGING_WORK to { listOf(job(JobState.ENQUEUED)) },
+            ),
+        )
+        assertEquals(Unknown, waits(LibraryScheduler.TRIGGER_WORK to boom))
+    }
+
+    @Test
+    fun theFollowUpOfAStretchWaitsOnlyAsAnEnqueuedContinuation() {
+        fun gap(plugged: () -> Boolean, vararg infos: JobInfo) =
+            facts(
+                    reader(
+                        plugged = plugged,
+                        jobs = mapOf(LibraryScheduler.FOLLOW_UP_WORK to { infos.toList() }),
+                    ),
+                )
+                .continuationWaits
+        val continuation = LibraryScheduler.CONTINUATION_TAG
+        val manual = LibraryScheduler.MANUAL_TAG
+        assertEquals(Value(false), gap({ true }))
+        assertEquals(Value(false), gap({ true }, job(JobState.ENQUEUED)))
+        assertEquals(Value(false), gap({ true }, job(JobState.RUNNING, continuation)))
+        assertEquals(Value(true), gap({ true }, job(JobState.ENQUEUED, continuation)))
+        // Unplugged it waits for the charger, unless the stretch is the owner's own.
+        assertEquals(Value(false), gap({ false }, job(JobState.ENQUEUED, continuation)))
+        assertEquals(Value(true), gap({ false }, job(JobState.ENQUEUED, continuation, manual)))
+        assertEquals(
+            Unknown,
+            gap({ error("no battery status") }, job(JobState.ENQUEUED, continuation)),
+        )
+    }
+
+    @Test
+    fun theNextLookIsTheEnqueuedPeriodicJobsFutureTimeAndNothingElse() {
+        fun next(vararg infos: JobInfo) =
+            facts(reader(jobs = mapOf(LibraryScheduler.PERIODIC_WORK to { infos.toList() })))
+                .nextLookAt
+        assertEquals(now + 59_000, next(job(JobState.ENQUEUED, next = now + 59_000)))
+        assertEquals(null, next(job(JobState.RUNNING, next = now + 59_000)))
+        assertEquals(null, next(job(JobState.ENQUEUED, next = now - 1)))
+        assertEquals(null, next(job(JobState.ENQUEUED, next = now)))
+        assertEquals(null, next(job(JobState.ENQUEUED)))
+        assertEquals(null, next())
+    }
+
+    @Test
+    fun theLastLookIsWhatTheJournalSaysOrNothing() {
+        assertEquals(Value(1234L), facts(reader(lastLooked = { 1234L })).lastLooked)
+        assertEquals(Value(null), facts(reader(lastLooked = { null })).lastLooked)
+    }
+}
+
+/** The four unique names of the library's jobs. */
+private object LibraryJobs {
+    val all =
+        listOf(
+            LibraryScheduler.TRIGGER_WORK,
+            LibraryScheduler.FOLLOW_UP_WORK,
+            LibraryScheduler.CHARGING_WORK,
+            LibraryScheduler.PERIODIC_WORK,
+        )
+}

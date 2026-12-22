@@ -31,6 +31,34 @@
         <item quantity="other">%1$d of %2$d songs done</item>
     </plurals>
     <string name="progress_looking">Looking at which songs need work.</string>
+    <string name="status_paused_title">Paused</string>
+    <string name="status_paused_text">Until the permissions above are allowed, the app does no work at all, not even looking for new songs.</string>
+    <string name="status_working_title">Working on songs</string>
+    <plurals name="status_working_text">
+        <item quantity="one">%1$d of %2$d song done.</item>
+        <item quantity="other">%1$d of %2$d songs done.</item>
+    </plurals>
+    <string name="status_charger_title">Waiting for the charger</string>
+    <plurals name="status_charger_text">
+        <item quantity="one">%1$d song waits. Lookups, timing, BPM and the quality check happen only while the phone charges.</item>
+        <item quantity="other">%1$d songs wait. Lookups, timing, BPM and the quality check happen only while the phone charges.</item>
+    </plurals>
+    <string name="status_network_title">Waiting for a network without a data limit</string>
+    <plurals name="status_network_text">
+        <item quantity="one">%1$d song waits. The app goes on when Wi-Fi is there.</item>
+        <item quantity="other">%1$d songs wait. The app goes on when Wi-Fi is there.</item>
+    </plurals>
+    <string name="status_both_title">Waiting for the charger and a network without a data limit</string>
+    <string name="status_done_title">Everything is done</string>
+    <string name="status_done_last">Last looked at %1$s.</string>
+    <plurals name="status_done_next">
+        <item quantity="one">Next look in about %1$d minute.</item>
+        <item quantity="other">Next look in about %1$d minutes.</item>
+    </plurals>
+    <string name="status_done_never">The app has not looked yet.</string>
+    <string name="status_unknown_title">Cannot tell what the app is doing</string>
+    <string name="status_unknown_text">Look at What the app is doing in the settings.</string>
+    <string name="status_work_now">Work on songs now</string>
     <string name="notification_paused_title">Tiggidy Taggidy is paused</string>
     <string name="notification_paused_text">Missing: %1$s</string>
     <plurals name="notification_battery_title">

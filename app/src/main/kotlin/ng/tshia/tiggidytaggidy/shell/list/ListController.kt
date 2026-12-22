@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -37,6 +38,8 @@ import ng.tshia.tiggidytaggidy.shell.setup.Fix
 import ng.tshia.tiggidytaggidy.shell.setup.FixTracker
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
+import ng.tshia.tiggidytaggidy.shell.status.StatusCardState
+import ng.tshia.tiggidytaggidy.shell.status.StatusController
 
 /** Where the list's values come from; each is read off the main thread. */
 class ListSources(
@@ -104,7 +107,17 @@ class ListController(
     private val acceptAll: AcceptAllDesk = AcceptAllDesk.NONE,
     /** "Try again" on the card of songs that could not be unlocked: starts one pass. */
     private val startGrantPass: () -> Unit = {},
+    /** The status card's state holder (SPEC-status); the list tells it what it holds. */
+    private val status: StatusController? = null,
 ) {
+    /** The status card to show above the notices; null: none (SPEC-status 1). */
+    val statusCard: StateFlow<StatusCardState?> = status?.state ?: MutableStateFlow(null)
+
+    /** Reads the card's facts again: a plug or network change, the minute's tick. */
+    fun refreshStatus() {
+        status?.refresh()
+    }
+
     /**
      * The owner's tap on "Try again": one pass of the grants. Nothing else on the list starts one:
      * a build of the state, also after a pass has ended, only reads what it left.
@@ -196,6 +209,17 @@ class ListController(
                 .map { now -> now?.let { Triple(it.title, it.n, it.m) } }
                 .distinctUntilChanged()
                 .collect { reload() }
+        }
+        status?.let { card ->
+            scope.launch {
+                state.filterNotNull().collect { shown ->
+                    card.listChanged(
+                        songsPresent = shown.emptyReason == null,
+                        blocked = shown.notices.any { it.step.requirement?.blocksRuns == true },
+                        timing = shown.progress != null,
+                    )
+                }
+            }
         }
         // A finished run: a plain rebuild, no scan; the run's row listener refreshed the index.
         scope.launch { runs.collect { reload() } }
