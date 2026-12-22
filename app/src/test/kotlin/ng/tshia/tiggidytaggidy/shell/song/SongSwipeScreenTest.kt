@@ -86,7 +86,6 @@ class SongSwipeScreenTest {
                     state,
                     picture,
                     onBack = {},
-                    onRetry = {},
                     swipe = swipe.value,
                     covOpened = covOpened.value,
                     swipeActions =
@@ -385,7 +384,7 @@ class SongSwipeScreenTest {
         val state = songState(teardrop())
         restore.setContent {
             TiggidyTheme(darkTheme = false) {
-                SongScreen(state, picture, onBack = {}, onRetry = {}, swipe = swipe.value)
+                SongScreen(state, picture, onBack = {}, swipe = swipe.value)
             }
         }
         swipeTo(1)

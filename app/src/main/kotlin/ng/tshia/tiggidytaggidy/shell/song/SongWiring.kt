@@ -99,6 +99,8 @@ fun songController(
     val lyricsThere = itemsThere(app, database)
     val retry =
         SongRetry(
+            MediaLibrary(files, queue, writeGuard(app)),
+            database,
             memory,
             IdentityMemory(database),
             CoverMemory(database),
@@ -108,7 +110,10 @@ fun songController(
             coversFound,
             suggestionStore(app, database),
             queue,
-            LibraryScheduler(WorkManager.getInstance(app)),
+            startFollowUp,
+            ActiveWrites.PROCESS::whileIdle,
+            pluggedIn,
+            io,
         )
     val lookup =
         songLookup(app, database, queue) { work ->
@@ -164,7 +169,7 @@ fun songController(
             ),
         covers = LibraryCoverSource(MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))),
         decode = ::decodeCover,
-        retry = retry::retry,
+        starter = retry::startOver,
         takeBack = { song -> OwnersWrites.inTurn { songUndo(app).takeBack(song) } },
         hueOf = ::coverHueOf,
         aligning = AlignmentProgress.now,

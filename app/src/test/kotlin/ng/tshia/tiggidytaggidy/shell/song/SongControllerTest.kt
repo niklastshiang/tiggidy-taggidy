@@ -39,7 +39,8 @@ class SongControllerTest {
     private var memory: Memory = Memory.Failed
     private val covers = mutableListOf<Song>()
     private val decoded = mutableListOf<Int>()
-    private val retried = mutableListOf<Song>()
+    private val retried = mutableListOf<Pair<Song, FileStamp>>()
+    private var startedAs: StartedOver = StartedOver.Done()
     private val takenBack = mutableListOf<Song>()
     private var takeBackAnswer = TakenBack(TakeBackResult.TAKEN_BACK, writtenAt = 5L)
     private val bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888).asImageBitmap()
@@ -76,7 +77,10 @@ class SongControllerTest {
                 decoded += width
                 decodes
             },
-            retry = { retried += it },
+            starter = { song, stamp ->
+                retried += song to stamp
+                startedAs
+            },
             runs = runs,
             takeBack = {
                 whileTakingBack()
@@ -230,14 +234,41 @@ class SongControllerTest {
     }
 
     @Test
-    fun retryClearsAndQueuesTheSongAndThenBuildsAgain() {
+    fun startOverGoesForTheStampOfTheViewAndThenBuildsAgain() {
         controller.show(1080)
         assertTrue(controller.state.value!!.rememberedMisses)
         memory = Memory.New
         queued = true
-        controller.retry(1080)
-        assertEquals(listOf(entry), retried)
+        controller.startOver(1080)
+        assertEquals(listOf(entry to row!!.stamp), retried)
+        assertEquals(StartedOver.Done(), controller.startOverNote.value)
+        assertFalse(controller.startingOver.value)
         assertTrue(!controller.state.value!!.rememberedMisses)
+    }
+
+    @Test
+    fun everyEndOfStartOverIsToldAndTheViewIsBuiltAgainAfterEach() {
+        controller.show(1080)
+        for (end in
+            listOf(
+                StartedOver.Busy,
+                StartedOver.Changed,
+                StartedOver.Gone,
+                StartedOver.NoRoom,
+                StartedOver.Done(waitsForCharger = true),
+            )) {
+            startedAs = end
+            controller.startOver(1080)
+            assertEquals(end, controller.startOverNote.value)
+            assertTrue("built again after $end", controller.state.value!!.rememberedMisses)
+        }
+    }
+
+    @Test
+    fun startOverBeforeTheViewWasBuiltDoesNothing() {
+        controller.startOver(1080)
+        assertEquals(emptyList<Pair<Song, FileStamp>>(), retried)
+        assertNull(controller.startOverNote.value)
     }
 
     @Test
@@ -257,9 +288,11 @@ class SongControllerTest {
     }
 
     @Test
-    fun retryOfASongTheQueueDoesNotHoldDoesNothing() {
+    fun startOverOfASongTheQueueDoesNotHoldDoesNothingAndSaysGone() {
+        controller.show(1080)
         entry = null
-        controller.retry(1080)
-        assertEquals(emptyList<Song>(), retried)
+        controller.startOver(1080)
+        assertEquals(emptyList<Pair<Song, FileStamp>>(), retried)
+        assertEquals(StartedOver.Gone, controller.startOverNote.value)
     }
 }

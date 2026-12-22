@@ -49,7 +49,7 @@ class SongCoverDrawnTest {
         val swipe = SwipeView(listOf(SwipePage(null, red, null)), null)
         compose.setContent {
             TiggidyTheme(darkTheme = false) {
-                SongScreen(state, red, {}, {}, swipe = swipe, topInset = topInset)
+                SongScreen(state, red, {}, swipe = swipe, topInset = topInset)
             }
         }
         compose.onNodeWithTag("cover").performTouchInput { swipeLeft() }
@@ -131,7 +131,7 @@ class SongCoverDrawnTest {
         val state = songState(teardrop())
         compose.setContent {
             TiggidyTheme(darkTheme = false) {
-                SongScreen(state, red, {}, {}, swipe = SwipeView(pages, null, picks = 1))
+                SongScreen(state, red, {}, swipe = SwipeView(pages, null, picks = 1))
             }
         }
         compose.onNodeWithText("Your own picture").assertExists()

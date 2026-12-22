@@ -477,12 +477,11 @@ internal fun MarkDot(state: MarkState?) {
 
 /**
  * The lyrics, the view's second act (SPEC-expressive-look, 18): their state, the lines in a part
- * that unfolds, and Retry where it applies.
+ * that unfolds ("Start over" is in the menu, SPEC-standings 22).
  */
 @Composable
 internal fun LyricsCard(
     state: SongState,
-    onRetry: () -> Unit,
     beingAligned: Boolean = false,
     cleanedUp: CleanedUp? = null,
     onCleanUp: (SongToClean) -> Unit = {},
@@ -552,13 +551,6 @@ internal fun LyricsCard(
                         lines.size,
                     ),
                 onClick = { open = !open },
-            )
-        }
-        if (state.rememberedMisses) {
-            MainButton(
-                stringResource(R.string.song_retry),
-                onRetry,
-                icon = painterResource(R.drawable.ic_retry),
             )
         }
     }

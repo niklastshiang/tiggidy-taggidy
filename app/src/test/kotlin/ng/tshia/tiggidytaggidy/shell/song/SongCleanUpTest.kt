@@ -63,7 +63,6 @@ class SongCleanUpTest {
                     override suspend fun cover(song: Song) = null
                 },
             decode = { _, _ -> ImageBitmap(1, 1) },
-            retry = {},
             cleanUp = {
                 written += it
                 if (answer == WriteResult.WRITTEN) row = withLines("one", "two", "again")

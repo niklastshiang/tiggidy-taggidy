@@ -338,7 +338,12 @@
     </plurals>
     <string name="song_lyrics_show_fewer">Weniger Zeilen anzeigen</string>
     <string name="song_lyrics_taken_back">Zurückgenommen. Die App lässt diesen Song in Ruhe.</string>
-    <string name="song_retry">Nochmal versuchen</string>
+    <string name="song_retry">Neu beginnen</string>
+    <string name="song_retry_title">Mit diesem Song neu beginnen?</string>
+    <string name="song_retry_text">Die App vergisst, was sie gefunden und nicht gefunden hat, und die Vorschläge, die für diesen Song warten. Danach sucht sie bei ihrem nächsten Lauf noch einmal. Was du abgelehnt hast, bleibt abgelehnt.</string>
+    <string name="song_retry_confirm">Neu beginnen</string>
+    <string name="song_retry_done">Die App hat vergessen, was sie zu diesem Song gefunden hat, und sucht bei ihrem nächsten Lauf noch einmal.</string>
+    <string name="song_retry_done_charger">Die App hat vergessen, was sie zu diesem Song gefunden hat, und sucht noch einmal, sobald das Handy das nächste Mal lädt.</string>
     <string name="clean_up_title">Songtexte aufräumen</string>
     <string name="clean_up_song">Songtext aufräumen</string>
     <string name="clean_up_sub">Findet Credits und Werbung in deinen Songtexten. Du siehst vorher jede Zeile.</string>

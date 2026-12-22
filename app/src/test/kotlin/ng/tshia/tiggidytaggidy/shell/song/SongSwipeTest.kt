@@ -70,7 +70,6 @@ class SongSwipeTest {
                     override suspend fun cover(song: Song) = byteArrayOf(1)
                 },
             decode = { bytes, _ -> if (bytes[0] in undecodable) null else bitmapOf(bytes) },
-            retry = {},
             hueOf = { it.width * 10 },
             candidates = { row, inFile ->
                 loads += row to inFile

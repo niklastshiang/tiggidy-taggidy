@@ -339,7 +339,12 @@
     </plurals>
     <string name="song_lyrics_show_fewer">Show fewer lines</string>
     <string name="song_lyrics_taken_back">Taken back. The app leaves this song alone.</string>
-    <string name="song_retry">Retry</string>
+    <string name="song_retry">Start over</string>
+    <string name="song_retry_title">Start over with this song?</string>
+    <string name="song_retry_text">The app forgets what it found and what it could not find, and the suggestions that wait for this song. Then it looks again at its next run. What you declined stays declined.</string>
+    <string name="song_retry_confirm">Start over</string>
+    <string name="song_retry_done">The app forgot what it found for this song and will look again at its next run.</string>
+    <string name="song_retry_done_charger">The app forgot what it found for this song and will look again the next time the phone charges.</string>
     <!-- Lyrics without credits and adverts (SPEC-lyrics-cleanup 11 to 16) -->
     <string name="clean_up_title">Clean up lyrics</string>
     <!-- The same for one song, in its view -->

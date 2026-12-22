@@ -53,6 +53,8 @@ fun SongRoute(
     val suggestions by controller.suggestions.collectAsState()
     val wayBackNote by controller.wayBackNote.collectAsState()
     val wayBackWorking by controller.wayBackWorking.collectAsState()
+    val startOverNote by controller.startOverNote.collectAsState()
+    val startingOver by controller.startingOver.collectAsState()
     val look by controller.lookState.collectAsState()
     val quiet by controller.quiet.collectAsState()
     val context = LocalContext.current
@@ -88,7 +90,9 @@ fun SongRoute(
                 shown,
                 cover,
                 onBack = onBack,
-                onRetry = { controller.retry(widthPx) },
+                onStartOver = { controller.startOver(widthPx) },
+                startOverNote = startOverNote,
+                startingOver = startingOver,
                 modifier = modifier,
                 undoResult = undoResult,
                 undoneStepAt = undoneStepAt,

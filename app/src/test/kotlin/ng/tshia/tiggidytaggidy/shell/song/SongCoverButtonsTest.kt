@@ -74,7 +74,6 @@ class SongCoverButtonsTest {
             decode = { bytes, _ ->
                 Bitmap.createBitmap(1 + bytes[0], 1, Bitmap.Config.ARGB_8888).asImageBitmap()
             },
-            retry = {},
             hueOf = { it.width * 10 },
             candidates = { _, _ ->
                 candidates.await()

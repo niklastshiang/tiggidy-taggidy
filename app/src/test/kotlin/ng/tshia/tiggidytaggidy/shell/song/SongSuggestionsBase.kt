@@ -222,7 +222,6 @@ abstract class SongSuggestionsBase {
                     override suspend fun cover(song: Song) = fileCover
                 },
             decode = { bytes, _ -> decodeCover(bytes) },
-            retry = {},
             readPicture = { pickedPicture },
             keep = { choice, _ -> kept += choice },
             desk = desk,

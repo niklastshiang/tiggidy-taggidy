@@ -55,7 +55,6 @@ class SongSuggestionsFailedReadTest {
                     override suspend fun cover(song: Song) = null
                 },
             decode = { _, _ -> ImageBitmap(1, 1) },
-            retry = {},
             desk =
                 SuggestionDesk(
                     rows = { _, stamp ->

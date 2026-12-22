@@ -35,7 +35,7 @@ class SongLoudTest {
 
     private fun show(state: SongState) {
         compose.setContent {
-            TiggidyTheme(darkTheme = false) { SongScreen(state, null, onBack = {}, onRetry = {}) }
+            TiggidyTheme(darkTheme = false) { SongScreen(state, null, onBack = {}) }
         }
     }
 

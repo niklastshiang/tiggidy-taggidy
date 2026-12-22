@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -15,6 +16,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +40,12 @@ const val SONG_MORE = "song-more"
 const val SONG_LOOK = "song-look"
 const val SONG_LOOK_NOTE = "song-look-note"
 
+/** The test tags of the menu's "Start over", its dialog's two buttons and the note after it. */
+const val SONG_START_OVER = "song-start-over"
+const val SONG_START_OVER_CONFIRM = "song-start-over-confirm"
+const val SONG_START_OVER_CANCEL = "song-start-over-cancel"
+const val SONG_START_OVER_NOTE = "song-start-over-note"
+
 /** Where "Look for suggestions" (SPEC-suggestions 17) is: nothing, running, or what it came to. */
 sealed interface LookState {
     data object Idle : LookState
@@ -48,11 +56,19 @@ sealed interface LookState {
 }
 
 /**
- * The song view's menu: a button with three dots on the cover (opposite the back button) and one
- * entry, "Look for suggestions", which is greyed and says "Looking…" while a lookup runs.
+ * The song view's menu: a button with three dots on the cover (opposite the back button) and up to
+ * two entries: "Look for suggestions" ([onLook]; greyed, saying "Looking…", while a lookup runs)
+ * and "Start over" ([onStartOver], only where the app remembers a miss, SPEC-standings 22; greyed
+ * while one is on its way, [startingOver]). Each is null where it is not offered.
  */
 @Composable
-internal fun SongMenu(look: LookState, onLook: () -> Unit, modifier: Modifier = Modifier) {
+internal fun SongMenu(
+    look: LookState,
+    onLook: (() -> Unit)?,
+    onStartOver: (() -> Unit)?,
+    startingOver: Boolean,
+    modifier: Modifier = Modifier,
+) {
     var open by rememberSaveable { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
     Box(modifier) {
@@ -69,21 +85,34 @@ internal fun SongMenu(look: LookState, onLook: () -> Unit, modifier: Modifier = 
         }
         DropdownMenu(open, { open = false }) {
             val running = look == LookState.Running
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        stringResource(
-                            if (running) R.string.song_look_running else R.string.song_look,
-                        ),
-                    )
-                },
-                onClick = {
-                    open = false
-                    onLook()
-                },
-                Modifier.heightIn(min = 48.dp).testTag(SONG_LOOK),
-                enabled = !running,
-            )
+            if (onLook != null) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            stringResource(
+                                if (running) R.string.song_look_running else R.string.song_look,
+                            ),
+                        )
+                    },
+                    onClick = {
+                        open = false
+                        onLook()
+                    },
+                    Modifier.heightIn(min = 48.dp).testTag(SONG_LOOK),
+                    enabled = !running,
+                )
+            }
+            if (onStartOver != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.song_retry)) },
+                    onClick = {
+                        open = false
+                        onStartOver()
+                    },
+                    Modifier.heightIn(min = 48.dp).testTag(SONG_START_OVER),
+                    enabled = !startingOver,
+                )
+            }
         }
     }
 }
@@ -110,6 +139,61 @@ internal fun LookNote(look: LookState) {
                 is LookState.Done -> look.result.text()
             },
             color = colors.onSurface,
+            fontSize = 15.sp,
+            lineHeight = 21.sp,
+        )
+    }
+}
+
+/**
+ * The question before "Start over" (SPEC-standings 25): it says what is forgotten and that the noes
+ * stay, because it is the one control that forgets.
+ */
+@Composable
+internal fun StartOverDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onConfirm, Modifier.testTag(SONG_START_OVER_CONFIRM)) {
+                Text(stringResource(R.string.song_retry_confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onDismiss, Modifier.testTag(SONG_START_OVER_CANCEL)) {
+                Text(stringResource(R.string.song_undo_cancel))
+            }
+        },
+        title = { Text(stringResource(R.string.song_retry_title)) },
+        text = { Text(stringResource(R.string.song_retry_text)) },
+    )
+}
+
+/** What became of the tap on "Start over", read out when it shows. */
+@Composable
+internal fun StartOverNote(note: StartedOver?) {
+    if (note == null) return
+    val colors = MaterialTheme.colorScheme
+    Column(
+        Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)
+            .testTag(SONG_START_OVER_NOTE)
+            .fillMaxWidth()
+            .background(colors.surfaceContainer, RoundedCornerShape(24.dp))
+            .padding(horizontal = 20.dp, vertical = 14.dp)
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+    ) {
+        Text(
+            when (note) {
+                is StartedOver.Done ->
+                    stringResource(
+                        if (note.waitsForCharger) R.string.song_retry_done_charger
+                        else R.string.song_retry_done,
+                    )
+                StartedOver.Changed -> stringResource(R.string.song_declined_changed)
+                StartedOver.Gone -> stringResource(R.string.song_sugg_gone)
+                StartedOver.Busy -> stringResource(R.string.song_declined_busy)
+                StartedOver.NoRoom -> stringResource(R.string.song_sugg_no_room)
+            },
+            color = if (note is StartedOver.Done) colors.onSurface else colors.error,
             fontSize = 15.sp,
             lineHeight = 21.sp,
         )

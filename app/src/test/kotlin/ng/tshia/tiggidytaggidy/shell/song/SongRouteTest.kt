@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import kotlinx.coroutines.CoroutineScope
@@ -44,15 +45,16 @@ class SongRouteTest {
                     override suspend fun cover(song: Song): ByteArray? = null
                 },
             decode = { _, _ -> null },
-            retry = {
-                retried += it
+            starter = { song, _ ->
+                retried += song
                 memory = Memory.New
+                StartedOver.Done()
             },
         )
     }
 
     @Test
-    fun theSongIsReadWhenTheScreenComesToTheFrontAndRetryReachesTheController() {
+    fun theSongIsReadWhenTheScreenComesToTheFrontAndStartOverReachesTheController() {
         compose.setContent {
             TiggidyTheme(darkTheme = false) {
                 SongRoute(controller, onBack = { backs++ }, onTop = true)
@@ -60,7 +62,12 @@ class SongRouteTest {
         }
         compose.waitForIdle()
         compose.onNodeWithText("Failed").assertExists()
-        compose.onNodeWithText("Retry").performClick()
+        compose.onNodeWithTag(SONG_MORE).performClick()
+        compose.onNodeWithTag(SONG_START_OVER).performClick()
+        // The question comes first: nothing is forgotten before it is confirmed.
+        assertEquals(emptyList<Song>(), retried)
+        compose.onNodeWithTag(SONG_START_OVER_CONFIRM).performClick()
+        compose.waitForIdle()
         assertEquals(listOf(entry), retried)
         compose.onNodeWithContentDescription("Back").performClick()
         assertEquals(1, backs)

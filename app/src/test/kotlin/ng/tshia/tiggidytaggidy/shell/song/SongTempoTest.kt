@@ -61,7 +61,6 @@ class SongTempoTest {
                     override suspend fun cover(song: Song) = null
                 },
             decode = { _, _ -> ImageBitmap(1, 1) },
-            retry = {},
             keep = { choice, _ -> kept += choice },
         )
     }

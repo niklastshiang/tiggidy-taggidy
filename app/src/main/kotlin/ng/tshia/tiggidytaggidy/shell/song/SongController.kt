@@ -59,11 +59,11 @@ class SongSources(
 /**
  * The state holder of one song's screen, without Compose: builds [SongState] with [builder] off the
  * main thread from [sources], loads the large cover through [covers] and [decode]s it sampled down
- * to the screen's width, and carries out Retry ([retry], then builds again, so the lyrics line
- * reads "queued"). The view's colours come from the cover ([hueOf], SPEC-expressive-look, 15): its
- * hue is found once, from the row's small cover when [show] is given one, else from the large one.
- * The index has no change signal: [show] builds again when the screen comes back and when a run of
- * the job or a finished song is reported ([runs]) (SPEC-app-shell, *The index*).
+ * to the screen's width, and carries out Start over ([starter], then builds again, so the lyrics
+ * line reads "queued"). The view's colours come from the cover ([hueOf], SPEC-expressive-look, 15):
+ * its hue is found once, from the row's small cover when [show] is given one, else from the large
+ * one. The index has no change signal: [show] builds again when the screen comes back and when a
+ * run of the job or a finished song is reported ([runs]) (SPEC-app-shell, *The index*).
  */
 class SongController(
     private val scope: CoroutineScope,
@@ -74,7 +74,11 @@ class SongController(
     private val builder: SongStateBuilder,
     private val covers: CoverSource,
     private val decode: (ByteArray, Int) -> ImageBitmap?,
-    private val retry: (Song) -> Unit,
+    /**
+     * "Start over" for the song (SPEC-standings 21): the song, the stamp of the file the view
+     * showed; what became of it.
+     */
+    private val starter: suspend (Song, FileStamp) -> StartedOver = { _, _ -> StartedOver.Gone },
     private val runs: Flow<Unit> = RunSignal.ended,
     private val takeBack: suspend (Song) -> TakenBack = { TakenBack(TakeBackResult.NOTHING) },
     private val hueOf: (ImageBitmap) -> Int? = { null },
@@ -786,10 +790,44 @@ class SongController(
         return decode(bytes, widthPx)?.let { SwipePage(candidate, it, shown) }
     }
 
-    /** Retry was pressed: clears the song's memory, queues it again, then builds again. */
-    fun retry(widthPx: Int) {
-        scope.launch {
-            withContext(io + NonCancellable) { sources.entry(uri)?.let(retry) }
+    private val startedNote = MutableStateFlow<StartedOver?>(null)
+    private val starting = MutableStateFlow(false)
+
+    /** What became of the last "Start over" on this screen; null before the first. */
+    val startOverNote: StateFlow<StartedOver?> = startedNote
+
+    /** True while a "Start over" is on its way: the entry waits. */
+    val startingOver: StateFlow<Boolean> = starting
+
+    /**
+     * "Start over" was confirmed (SPEC-standings 21, 22): the song's memories are forgotten and the
+     * song is queued, for the file the view was built from, under the song's claim; then the view
+     * is built again. The tap writes no file; once begun it is carried to its end, and a second tap
+     * meanwhile is ignored.
+     */
+    fun startOver(widthPx: Int) {
+        val stamp = builtStamp ?: return
+        if (!starting.compareAndSet(false, true)) return
+        startedNote.value = null
+        scope.launch(NonCancellable) {
+            try {
+                val result =
+                    try {
+                        withContext(io) {
+                            sources.entry(uri)?.let { starter(it, stamp) } ?: StartedOver.Gone
+                        }
+                    } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        // Whatever it was, it came before or instead of the commit: nothing
+                        // changed.
+                        Log.w(TAG, "start over for $uri ended with an error: $e", e)
+                        StartedOver.Gone
+                    }
+                startedNote.value = result
+            } finally {
+                starting.value = false
+            }
             show(widthPx)
         }
     }

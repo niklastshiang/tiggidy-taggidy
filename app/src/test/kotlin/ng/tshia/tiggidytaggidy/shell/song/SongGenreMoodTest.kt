@@ -63,7 +63,7 @@ class SongGenreMoodTest {
         GenreMoodRecalled(genre = Field(FieldState.Written, genres.toList(), source))
 
     private fun show(state: SongState) {
-        compose.setContent { TiggidyTheme(darkTheme = false) { SongScreen(state, null, {}, {}) } }
+        compose.setContent { TiggidyTheme(darkTheme = false) { SongScreen(state, null, {}) } }
         compose.waitForIdle()
     }
 

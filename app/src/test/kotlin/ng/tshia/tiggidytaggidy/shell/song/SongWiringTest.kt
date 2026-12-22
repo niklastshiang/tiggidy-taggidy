@@ -118,12 +118,13 @@ class SongWiringTest {
     }
 
     @Test
-    fun retryQueuesTheSongAgainAndSchedulesARun() {
+    fun startOverQueuesTheSongAgainAndSchedulesARun() {
         WorkManagerTestInitHelper.initializeTestWorkManager(app)
         fill()
-        val controller = controller()
+        val controller = controller(files = storeHolding(row.stamp, mutableListOf()))
         controller.show(1080)
-        controller.retry(1080)
+        controller.startOver(1080)
+        assertEquals(StartedOver.Done(), controller.startOverNote.value)
         val work =
             WorkManager.getInstance(app)
                 .getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK)

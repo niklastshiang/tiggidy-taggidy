@@ -125,7 +125,7 @@ were room above it, and green is the highest light),
 unfolding to the details (format, codec, bitrate, sample rate, bit depth,
 channels, duration, file size, path) and, below the card's lines, what the deep check found, one line per finding (SPEC-quality-check
 rules 2, 3 and 7; "Damage and fake quality: not checked yet (happens at the charger)." until it ran; app-shell-65). A
-missing item of the bar is marked as in the list. "Retry" shows for a song whose lyrics state is
+missing item of the bar is marked as in the list. ("Retry" is called "Start over" since release 8 and sits in the song view's menu, no longer in the lyrics card; it is offered by `RememberedMisses`, SPEC-standings 22 and 23; the rule that follows is the older one, which the new read widens.) "Retry" shows for a song whose lyrics state is
 "nothing found" or "failed", and, its lyrics in place or not, for one that was not recognised or
 that was taken back (2026-12-08: SPEC-identify and SPEC-undo promise it, and a song with lyrics
 had no button).
@@ -217,7 +217,7 @@ The section AcoustID is in SPEC-identify ("app-shell"), "Clean up lyrics" in SPE
   is one line above the songs, and a song taken back reads "Lyrics: taken back" in its row. The
   settings have a section "Undo": the room the undo data takes, or that there is none, and
   "Delete undo data" behind a dialog.
-- **Retry** clears the song's memory in `pipeline` (nothing found, failed), `identify`, `cover`, `tempo`, `genre_mood` (release 5) and
+- **Retry** (since release 8 "Start over", in the song view's menu, behind a question that says what is lost; it takes the song's claim, keeps the owner's noes and writes nothing at the tap: SPEC-standings D) clears the song's memory in `pipeline` (nothing found, failed), `identify`, `cover`, `tempo`, `genre_mood` (release 5) and
   `quality`'s deep check, and drops the covers the swipe found (release 6, SPEC-quality-check 5, SPEC-cover 13), and queues it again in
   `library`'s queue (`requeue`, its place by origin as before: new songs before existing ones); it
   takes effect at the next run, which the button starts at once

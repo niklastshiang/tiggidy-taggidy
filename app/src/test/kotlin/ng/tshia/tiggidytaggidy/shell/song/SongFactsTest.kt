@@ -163,7 +163,7 @@ class SongFactsTest {
         val song = songState(teardrop())
         compose.setContent {
             TiggidyTheme(darkTheme = false) {
-                SongScreen(song.copy(facts = facts.value), null, {}, {})
+                SongScreen(song.copy(facts = facts.value), null, {})
             }
         }
     }
