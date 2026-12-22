@@ -52,6 +52,8 @@ class LibraryCallersTest {
             "shell/cleanup/CleanUpWiring.kt" to Side.OWNERS_TAP,
             "shell/cleanup/LyricsCleanUp.kt" to Side.OWNERS_TAP,
             "shell/owner/AcceptSuggestions.kt" to Side.OWNERS_TAP,
+            // The way back for a declined item reads the file's stamp and writes nothing.
+            "shell/owner/TakeBack.kt" to Side.READS_ONLY,
             "shell/licences/Licences.kt" to Side.OTHER_TYPE,
             "shell/licences/LicencesScreen.kt" to Side.OTHER_TYPE,
         )

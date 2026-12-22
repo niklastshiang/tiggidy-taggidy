@@ -539,7 +539,7 @@ class AskAgainTest {
     }
 
     @Test
-    fun aDifferingItemComesBackByJudgingTheMemoryNotByTheStepSoTheWayBackJudges() {
+    fun aDifferingItemComesBackByJudgingTheMemoryNotByTheStepWhichTheSongViewDoesOnEveryBuild() {
         val row: IndexedSong = TestRows.complete(1).copy(stamp = stamp, album = "Album")
         val index = SongIndex(db)
         index.put(row)

@@ -1,0 +1,347 @@
+package ng.tshia.tiggidytaggidy.shell.owner
+
+import android.content.Context
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import java.io.File
+import java.io.IOException
+import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.cover.CoverMemory
+import ng.tshia.tiggidytaggidy.cover.CoverRecalled
+import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
+import ng.tshia.tiggidytaggidy.identify.IdentityMemory
+import ng.tshia.tiggidytaggidy.identify.Recalled
+import ng.tshia.tiggidytaggidy.library.ActiveWrites
+import ng.tshia.tiggidytaggidy.library.Declined
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.LrcFile
+import ng.tshia.tiggidytaggidy.library.LrcPlacement
+import ng.tshia.tiggidytaggidy.library.MediaFiles
+import ng.tshia.tiggidytaggidy.library.MediaLibrary
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.QueueState
+import ng.tshia.tiggidytaggidy.library.SafetyCopies
+import ng.tshia.tiggidytaggidy.library.SafetyRows
+import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.library.WriteGuard
+import ng.tshia.tiggidytaggidy.library.inspectWithCore
+import ng.tshia.tiggidytaggidy.pipeline.AskAgain
+import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.shell.TestRows
+import ng.tshia.tiggidytaggidy.shell.index.SongIndex
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+/**
+ * The owner's way back for one declined item (SPEC-standings 9, 10, 14, 15), over the REAL
+ * [MediaLibrary] (with the system's behaviour faked at its boundary: a stamp, gone, changed), the
+ * real queue database, noes, memories and queue. Every row of the two tables of the spec is a test:
+ * who can hold the file's stamp, and the ways the take-back can end.
+ */
+@RunWith(RobolectricTestRunner::class)
+class TakeBackTest {
+    @get:Rule val folder = TemporaryFolder()
+
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val db = QueueDatabase(context, null)
+    private val queue = SongQueue(db)
+    private val declined = Declined(db)
+    private val identities = IdentityMemory(db)
+    private val covers = CoverMemory(db)
+    private val index = SongIndex(db)
+    private val uri: Uri = TestRows.uri(1)
+    private val otherUri: Uri = TestRows.uri(2)
+    private val song = Song(uri, "Music/", "a.mp3", "audio/mpeg", 1, 1)
+    private val shown = FileStamp(1_000, 1_700_000_000, 42)
+    private val said = "Album"
+
+    /** The media store as the library meets it: the file's stamp now, or gone. */
+    private var fileNow: FileStamp? = shown
+    private var openFails = false
+    private var writeRequests = 0
+    private var openedForWriting = 0
+
+    private val files =
+        object : MediaFiles {
+            override fun stamp(uri: Uri): FileStamp? = fileNow
+
+            override fun canSee() = true
+
+            override fun openRead(uri: Uri): ParcelFileDescriptor {
+                if (openFails) throw IOException("cannot be opened for the moment")
+                val file = File(folder.root, "a.mp3").apply { writeBytes(byteArrayOf(1)) }
+                return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+            }
+
+            override fun requestWriteAccess(uris: List<Uri>) {
+                writeRequests++
+            }
+
+            override fun hasWriteGrant(uris: List<Uri>): Set<Uri> = uris.toSet()
+
+            override fun openWrite(uri: Uri): ParcelFileDescriptor? {
+                openedForWriting++
+                return null
+            }
+
+            override fun findLrc(placement: LrcPlacement): LrcFile? = null
+
+            override fun createLrc(placement: LrcPlacement, text: String): Uri? = null
+
+            override fun updateLrc(uri: Uri, text: String) = Unit
+
+            override fun readLrc(uri: Uri): String? = null
+        }
+
+    private val library by lazy {
+        MediaLibrary(
+            files,
+            { _, _ -> },
+            WriteGuard(
+                SafetyCopies(File(folder.root, "safety")) { Long.MAX_VALUE },
+                SafetyRows(db),
+                ::inspectWithCore,
+            ),
+            settle = {},
+        )
+    }
+
+    /** The process's claims: a job, the service, an undo or another tap holds one by claiming. */
+    private val active = ActiveWrites()
+
+    private val takeBack by lazy {
+        TakeBack(
+            library,
+            db,
+            queue,
+            AskAgain(PipelineMemory(db), identities, covers, GenreMoodMemory(db)),
+            active::whileIdle,
+        )
+    }
+
+    @After fun tearDown() = db.close()
+
+    private fun setUp(state: QueueState = QueueState.DONE) {
+        queue.enqueue("v", listOf(song), 1)
+        queue.enqueue("v", listOf(Song(otherUri, "Music/", "b.mp3", "audio/mpeg", 1, 1)), 1)
+        when (state) {
+            QueueState.DONE -> queue.markDone(song)
+            QueueState.SKIPPED -> queue.markSkipped(song)
+            else -> Unit
+        }
+        index.put(TestRows.complete(1).copy(stamp = shown))
+    }
+
+    private fun tap(item: SuggestionItem = SuggestionItem.ALBUM, at: FileStamp = shown): WayBack =
+        runBlocking {
+            takeBack.takeBack(song, at, item, said)
+        }
+
+    private fun noes() = declined.all().map { it.uri to it.item }.toSet()
+
+    private fun nothingChanged(before: Set<Pair<Uri, SuggestionItem>>, label: String) {
+        assertEquals("$label: the noes", before, noes())
+        assertEquals("$label: the queue", QueueState.DONE, queue.state(song))
+        assertEquals("$label: no write request", 0, writeRequests)
+        assertEquals("$label: nothing opened for writing", 0, openedForWriting)
+    }
+
+    // ---- the ways to end (rule 15) ----
+
+    @Test
+    fun done_theNoOfThatItemIsGoneItsMissIsForgottenForTheViewsStampAndTheSongIsQueued() {
+        setUp()
+        declined.decline(uri, SuggestionItem.ALBUM, "Hits", said)
+        declined.decline(uri, SuggestionItem.ALBUM, null, said)
+        declined.decline(uri, SuggestionItem.YEAR, "2001", "1999")
+        declined.decline(otherUri, SuggestionItem.ALBUM, "Hits", said)
+        identities.remember(uri, shown, Recalled.NotFound(1u, 20_000))
+        covers.remember(uri, shown, CoverRecalled.NoneFound(1u, 20_000))
+
+        assertEquals(WayBack.Done(SuggestionItem.ALBUM), tap())
+
+        assertEquals(
+            "only the other item and the other song keep their no",
+            setOf(uri to SuggestionItem.YEAR, otherUri to SuggestionItem.ALBUM),
+            noes(),
+        )
+        assertEquals(Recalled.New, identities.recall(uri, shown))
+        assertTrue(
+            "another item's miss stays",
+            covers.recall(uri, shown) is CoverRecalled.NoneFound,
+        )
+        assertEquals("the song counts as work left", QueueState.QUEUED, queue.state(song))
+        assertEquals("the other song was queued before", 2, queue.queuedCount())
+    }
+
+    @Test
+    fun alreadyGone_aSecondTapFindsNoNoAndChangesNothingElse() {
+        setUp()
+        identities.remember(uri, shown, Recalled.NotFound(1u, 20_000))
+        declined.decline(uri, SuggestionItem.YEAR, "2001", "1999")
+        val before = noes()
+
+        assertEquals(WayBack.AlreadyGone, tap(SuggestionItem.ALBUM))
+
+        nothingChanged(before, "already gone")
+        assertTrue(
+            "its memory is not touched on the word of a no that is not there",
+            identities.recall(uri, shown) is Recalled.NotFound,
+        )
+    }
+
+    @Test
+    fun aNoGivenWhileTheFileSaidSomethingElseIsNotTakenBackOnTheViewsWord() {
+        setUp()
+        declined.decline(uri, SuggestionItem.ALBUM, "Hits", "a newer file said this")
+        val before = noes()
+
+        assertEquals(WayBack.AlreadyGone, tap(SuggestionItem.ALBUM))
+
+        nothingChanged(before, "said another")
+    }
+
+    @Test
+    fun changed_theFileIsNotWhatTheViewShowedSoNothingIsDeletedOrQueued() {
+        setUp()
+        declined.decline(uri, SuggestionItem.ALBUM, "Hits", said)
+        identities.remember(uri, shown, Recalled.NotFound(1u, 20_000))
+        val before = noes()
+        fileNow = FileStamp(1_100, 1_700_000_500, 43)
+
+        assertEquals(WayBack.Changed, tap())
+
+        nothingChanged(before, "changed")
+        assertTrue(identities.recall(uri, shown) is Recalled.NotFound)
+    }
+
+    @Test
+    fun gone_aFileThatIsNotThereOrCannotBeOpenedChangesNothing() {
+        setUp()
+        declined.decline(uri, SuggestionItem.ALBUM, "Hits", said)
+        val before = noes()
+
+        fileNow = null
+        assertEquals("not in the media store", WayBack.Gone, tap())
+        nothingChanged(before, "gone")
+
+        fileNow = shown
+        openFails = true
+        assertEquals("cannot be opened for the moment", WayBack.Gone, tap())
+        nothingChanged(before, "cannot be opened")
+    }
+
+    @Test
+    fun busy_aJobAServiceAnUndoOrAnotherTapHoldsTheSongSoNothingIsChanged() {
+        setUp()
+        declined.decline(uri, SuggestionItem.ALBUM, "Hits", said)
+        val before = noes()
+        assertTrue(active.claimWrite(uri))
+
+        assertEquals(WayBack.Busy, tap())
+
+        nothingChanged(before, "busy")
+        active.releaseWrite(uri)
+        assertEquals("the claim is free again", WayBack.Done(SuggestionItem.ALBUM), tap())
+    }
+
+    @Test
+    fun noRoom_aDatabaseErrorRollsBackEverythingTheTransactionDid() {
+        setUp()
+        declined.decline(uri, SuggestionItem.ALBUM, "Hits", said)
+        identities.remember(uri, shown, Recalled.NotFound(1u, 20_000))
+        val before = noes()
+        // The queue's table is unusable: the no is deleted first and the requeue then fails.
+        db.writableDatabase.execSQL("ALTER TABLE songs RENAME TO songs_away")
+
+        assertEquals(WayBack.NoRoom, tap())
+
+        assertEquals("the no is back with the rolled back transaction", before, noes())
+        assertTrue("so is the memory", identities.recall(uri, shown) is Recalled.NotFound)
+        assertEquals(0, writeRequests)
+    }
+
+    // ---- who can hold the file's stamp at the same time (rule 10): one row, one test ----
+
+    private class Holder(val name: String, val happens: TakeBackTest.() -> Unit, val ends: WayBack)
+
+    @Test
+    fun everyHolderOfTheStampMeansNothingIsDeletedOnTheWordOfAViewThatMayBeBehind() {
+        setUp()
+        val behind = FileStamp(2_000, 1_700_000_900, 44)
+        val holders =
+            listOf(
+                Holder(
+                    "the song view's stamp is behind a write",
+                    { fileNow = behind },
+                    WayBack.Changed,
+                ),
+                Holder(
+                    "the owner's own change moved the stamp",
+                    { fileNow = behind },
+                    WayBack.Changed,
+                ),
+                Holder(
+                    "an undo, the restore or the swipe moved the stamp",
+                    { fileNow = behind },
+                    WayBack.Changed,
+                ),
+                Holder("another app changed the file", { fileNow = behind }, WayBack.Changed),
+                Holder(
+                    "the job or the service holds the claim",
+                    { active.claimWrite(uri) },
+                    WayBack.Busy,
+                ),
+                Holder(
+                    "Start over, Accept or Decline all holds the claim",
+                    { active.claimWrite(uri) },
+                    WayBack.Busy,
+                ),
+                Holder(
+                    "the list reads only: the take-back is the view's tap",
+                    {},
+                    WayBack.Done(SuggestionItem.ALBUM),
+                ),
+            )
+        for (holder in holders) {
+            declined.forget(uri)
+            queue.markDone(song)
+            fileNow = shown
+            active.releaseWrite(uri)
+            declined.decline(uri, SuggestionItem.ALBUM, "Hits", said)
+            holder.happens(this)
+            val before = noes()
+
+            assertEquals(holder.name, holder.ends, tap())
+
+            if (holder.ends != WayBack.Done(SuggestionItem.ALBUM))
+                nothingChanged(before, holder.name)
+        }
+    }
+
+    // ---- the tap writes no file, sends no write request, changes no media row (rule 14) ----
+
+    @Test
+    fun theTapWritesNoFileSendsNoWriteRequestAndChangesNeitherTheStampNorTheIndexRow() {
+        setUp()
+        declined.decline(uri, SuggestionItem.ALBUM, "Hits", said)
+        val rowBefore = index.get(uri)
+
+        assertEquals(WayBack.Done(SuggestionItem.ALBUM), tap())
+
+        assertEquals(0, writeRequests)
+        assertEquals(0, openedForWriting)
+        assertEquals(shown, fileNow)
+        assertEquals("the index row is the one the app read", rowBefore, index.get(uri))
+        assertEquals(QueueState.QUEUED, queue.state(Song(otherUri, "", "", "", 1, 1)))
+    }
+}
