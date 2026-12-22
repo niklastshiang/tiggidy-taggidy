@@ -224,12 +224,12 @@ nothing. Sizes are those of the specs.
 - [ ] app-shell-84b (S): the settings switch for the manual run on a network with a data limit (off by default) and the dialog line; `SPEC-status.md` F6
 - [ ] app-shell-83 (S): native-graphics tests of the card in every state, both languages, font scale 2.0; `SPEC-status.md`
 - [ ] app-shell-93 (S): German strings and native-graphics tests of states 12 and 13; `SPEC-status.md`
-- [ ] library-36 (S): the follow-ups F1 and F5, each with its table of ways to end; `SPEC-status.md` F1, F5
-- [ ] pipeline-30 (S): F2 (follow-up after the service) and F3 (journal and card line); `SPEC-status.md` F2, F3
+- [x] library-36 (S): the follow-ups F1 and F5, each with its table of ways to end; `SPEC-status.md` F1, F5
+- [x] pipeline-30 (S): F2 (follow-up after the service) and F3 (journal and card line); `SPEC-status.md` F2, F3
 
 ### Phase 5: setup (the count, the mode step, the bar step)
 
-- [ ] library-44 (S): `MediaSource.countInScope`; `SPEC-says-what-it-does.md` 3
+- [x] library-44 (S): `MediaSource.countInScope`; `SPEC-says-what-it-does.md` 3
 - [ ] app-shell-124 (M): the mode step's existing-songs switch and the sentence (from 100 songs "many nights"); `SPEC-says-what-it-does.md` 1, 2, 4 to 6, 8
 - [ ] app-shell-125 (S): `SetupStep.BAR` after the mode step, state, `bar_chosen`, the model steps follow the bar; `SPEC-setup-bar.md` 1 to 9
 - [ ] app-shell-126 (S): `selectBar` and `confirmBar`, the hand-over, the update path; `SPEC-setup-bar.md`
@@ -238,10 +238,10 @@ nothing. Sizes are those of the specs.
 
 ### Phase 6: changes shown (the undo card, the run's songs, the model download failures)
 
-- [ ] library-84 (S): column `undo.changes`, **database version 21** (after version 20), the pin of `INDEX_READ_VERSION`, the thumbnail measured; `SPEC-changes-shown.md` 10, 12
-- [ ] library-85 (M): `ChangeRecord` and its builder, stored in the step's transaction; `SPEC-changes-shown.md` 1, 2, 10, 13
-- [ ] library-86 (S): the read side: the newest step with its record, the older steps, the run's songs in one query; `SPEC-changes-shown.md` 5, 8, 14
-- [ ] models-46 (S): `ModelProblem.of` (six groups) and the short stored reasons; `SPEC-changes-shown.md` 18, 20, 21
+- [x] library-84 (S): column `undo.changes`, **database version 21** (after version 20), the pin of `INDEX_READ_VERSION`, the thumbnail measured; `SPEC-changes-shown.md` 10, 12
+- [x] library-85 (M): `ChangeRecord` and its builder, stored in the step's transaction; `SPEC-changes-shown.md` 1, 2, 10, 13
+- [x] library-86 (S): the read side: the newest step with its record, the older steps, the run's songs in one query; `SPEC-changes-shown.md` 5, 8, 14
+- [x] models-46 (S): `ModelProblem.of` (six groups) and the short stored reasons; `SPEC-changes-shown.md` 18, 20, 21
 - [ ] app-shell-140 (S): the strings of A, B, C and the card's state; `SPEC-changes-shown.md` 3 to 9
 - [ ] app-shell-141 (M): the undo card in the song view; `SPEC-changes-shown.md` 3, 4, 11
 - [ ] app-shell-142 (M): the dialog of "Undo the last run" with the list of songs; `SPEC-changes-shown.md` 14 to 17
