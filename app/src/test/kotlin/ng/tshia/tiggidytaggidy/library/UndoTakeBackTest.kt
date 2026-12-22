@@ -900,9 +900,11 @@ class UndoTakeBackTest {
         write(one, "[00:01.00]one")
         write(two, "[00:01.00]one\n[00:02.00]two")
         val store = UndoStore(parts, steps)
-        val expected = File(dir, "undo").listFiles()!!.sumOf { it.length() }
-        assertTrue(expected > 0)
-        assertEquals(expected, store.bytes())
+        // The room counts the parts and the change records of the steps (SPEC-changes-shown 10).
+        val ofParts = File(dir, "undo").listFiles()!!.sumOf { it.length() }
+        assertTrue(ofParts > 0)
+        assertTrue(steps.changesBytes() > 0)
+        assertEquals(ofParts + steps.changesBytes(), store.bytes())
         store.clear()
         assertEquals(0L, store.bytes())
         assertEquals(emptyList<UndoStep>(), steps.all())

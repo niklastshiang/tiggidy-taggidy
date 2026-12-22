@@ -246,12 +246,24 @@ class UndoSteps(
         }
     }
 
-    /** Says what the write of step [id] did to the `.lrc`. */
-    fun setLrc(id: Long, change: LrcChange, textBefore: String?) {
+    /**
+     * Says what the write of step [id] did to the `.lrc`; [item] is the `.lrc`'s part of the change
+     * record, added to the step's record when it has one (a step without a record gets none: a
+     * record of the `.lrc` alone would claim that nothing else changed).
+     */
+    fun setLrc(id: Long, change: LrcChange, textBefore: String?, item: ChangedItem? = null) {
         val row = ContentValues()
         row.put("lrc", change.name)
         row.put("lrc_text", textBefore)
-        db.writableDatabase.update(TABLE, row, "id = ?", arrayOf(id.toString()))
+        db.writableDatabase.transaction {
+            if (item != null) {
+                val current =
+                    rawQuery("SELECT changes FROM $TABLE WHERE id = ?", arrayOf(id.toString()))
+                        .use { if (it.moveToFirst()) it.getString(0) else null }
+                ChangeRecord.parse(current)?.let { row.put("changes", it.with(item).toJson()) }
+            }
+            update(TABLE, row, "id = ?", arrayOf(id.toString()))
+        }
     }
 
     /** Says which stamp the song had after the write of step [id]. */
@@ -482,6 +494,8 @@ class UndoStore(
         after: ParcelFileDescriptor,
         run: Long? = null,
         alongside: ((SQLiteDatabase) -> Unit)? = null,
+        /** The change record of the write (JSON), stored in the step's transaction. */
+        changes: String? = null,
     ): Long =
         FileInputStream(before).channel.use { old ->
             // Not closed: closing the channel would close the descriptor under the caller.
@@ -495,7 +509,7 @@ class UndoStore(
                 val name = parts.newName()
                 parts.store(old, difference.prefix, length, name)
                 try {
-                    steps.add(uri, name, difference, alongside, run = run)
+                    steps.add(uri, name, difference, alongside, run = run, changes = changes)
                 } catch (e: RuntimeException) {
                     parts.delete(name)
                     throw e
@@ -514,14 +528,17 @@ class UndoStore(
         textBefore: String?,
         run: Long? = null,
         alongside: ((SQLiteDatabase) -> Unit)? = null,
+        /** The `.lrc`'s part of the change record. */
+        item: ChangedItem? = null,
     ) {
         if (change == LrcChange.NONE) return
         if (id != null) {
-            steps.setLrc(id, change, textBefore)
+            steps.setLrc(id, change, textBefore, item)
         } else {
             // The step of its own carries its change from the start: step, change and what comes
             // with them are one transaction.
-            steps.add(uri, null, null, alongside, change to textBefore, run)
+            val record = item?.let { ChangeRecord(listOf(it)).toJson() }
+            steps.add(uri, null, null, alongside, change to textBefore, run, record)
         }
     }
 
