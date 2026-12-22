@@ -8,7 +8,9 @@ import java.time.LocalDateTime
 import java.time.YearMonth
 import java.time.ZoneId
 import ng.tshia.tiggidytaggidy.core.BarItem
+import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.CoverInfo
+import ng.tshia.tiggidytaggidy.core.FileFacts
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.DeclinedNo
 import ng.tshia.tiggidytaggidy.library.FileStamp
@@ -26,6 +28,7 @@ import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.TestRows
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
 import ng.tshia.tiggidytaggidy.shell.settings.CoverQuality
 import ng.tshia.tiggidytaggidy.shell.settings.Grouping
 import ng.tshia.tiggidytaggidy.shell.settings.ListOrder
@@ -1021,5 +1024,88 @@ class ListStateBuilderTest {
         assertTrue(none.newSongs.single().fold is GroupFold.Complete)
         val waits = builder.build(input(songs).copy(answers = answers))
         assertTrue(waits.newSongs.single().fold is GroupFold.Fixed)
+    }
+
+    // SPEC-standings 26 and 27: what the row's tail is made of is counted here, not by the screen.
+
+    private fun rowOf(
+        song: IndexedSong,
+        answers: Answers = Answers.NONE,
+        settings: SettingsSnapshot = SettingsSnapshot(),
+        queued: Boolean = false,
+    ): SongRow =
+        builder
+            .build(
+                input(listOf(song), settings, if (queued) setOf(song.uri) else emptySet())
+                    .copy(answers = answers),
+            )
+            .songs
+            .single()
+            .row
+
+    private val noLyrics =
+        TestRows.complete(1, at("2026-12-01"))
+            .copy(lyrics = LyricsStatus.NONE, syncedLines = null, plainText = null)
+
+    @Test
+    fun theRowCountsTheDeclinedItemsAndTitleAndArtistAreOne() {
+        val song =
+            TestRows.complete(1, at("2026-12-01")).copy(title = null, artist = null, bpm = null)
+        val said = { item: SuggestionItem -> SuggestionPlans.said(song, item) ?: "" }
+        val noes =
+            listOf(
+                DeclinedNo(song.uri, SuggestionItem.NAME, said(SuggestionItem.NAME)),
+                DeclinedNo(song.uri, SuggestionItem.BPM, said(SuggestionItem.BPM)),
+            )
+        val row = rowOf(song, Answers(emptyList(), noes))
+        assertEquals(2, row.declined)
+        assertTrue(row.meetsBar)
+        assertEquals(0, rowOf(song).declined)
+        // A no that does not hold any more (the file says something else) is not counted.
+        val stale = noes.map { it.copy(fileSaid = "something else") }
+        assertEquals(0, rowOf(song, Answers(emptyList(), stale)).declined)
+    }
+
+    @Test
+    fun moreGapsAreTheGapsTheLyricsLineDoesNotName() {
+        val song = noLyrics.copy(cover = null, mood = null)
+        val row = rowOf(song, queued = true)
+        assertEquals(LyricsLine.Queued, row.lyrics)
+        assertEquals(
+            listOf(BarItem.COVER, BarItem.MOOD, BarItem.SYNCED_LYRICS).sorted(),
+            row.gaps.sorted(),
+        )
+        assertEquals(2, row.moreGaps)
+        assertEquals(0, rowOf(noLyrics, queued = true).moreGaps)
+    }
+
+    @Test
+    fun theQualityCountsAsAGapTheLeadDoesNotName() {
+        val low = FileFacts(Codec.MP3, 96u, 44_100u, null, 2u.toUByte())
+        val row = rowOf(noLyrics.copy(cover = null, file = low), queued = true)
+        assertEquals(LyricsLine.Queued, row.lyrics)
+        assertEquals(2, row.moreGaps)
+        assertTrue(BarItem.QUALITY in row.gaps)
+    }
+
+    @Test
+    fun inTheManualModeTheItemsThatWaitAreNamedByTheSuggestionsNote() {
+        val song = TestRows.complete(1, at("2026-12-01")).copy(album = null, mood = null)
+        val answers =
+            Answers(listOf(waiting(1, SuggestionItem.ALBUM, SuggestionKind.FILLS)), emptyList())
+        val manual = rowOf(song, answers, SettingsSnapshot(writeMode = WriteMode.MANUAL))
+        assertEquals(1, manual.suggestions)
+        assertEquals(listOf(BarItem.ALBUM, BarItem.MOOD), manual.gaps)
+        assertEquals(1, manual.moreGaps)
+        // In the automatic mode the suggestions do not lead: the row names the gaps itself.
+        val automatic = rowOf(song, answers, SettingsSnapshot(writeMode = WriteMode.AUTOMATIC))
+        assertEquals(0, automatic.moreGaps)
+    }
+
+    @Test
+    fun aRowThatLeadsWithItsGapsOrMeetsTheBarHasNoMoreGaps() {
+        val missing = TestRows.complete(1, at("2026-12-01")).copy(cover = null, mood = null)
+        assertEquals(0, rowOf(missing).moreGaps)
+        assertEquals(0, rowOf(TestRows.complete(2, at("2026-12-01"))).moreGaps)
     }
 }

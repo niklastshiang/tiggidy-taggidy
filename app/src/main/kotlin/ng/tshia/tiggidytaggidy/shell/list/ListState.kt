@@ -34,6 +34,17 @@ data class SongRow(
     val suggestions: Int = 0,
     /** The manual mode: the row says the number in words; else only the small sign is drawn. */
     val countSuggestions: Boolean = false,
+    /**
+     * How many suggestion items the owner declined and the file still says what it said then
+     * (SPEC-standings 27): title and artist are one item. The row's tail says it.
+     */
+    val declined: Int = 0,
+    /**
+     * How many gaps the row's lead does not name (SPEC-standings 26): all but the lyrics where the
+     * lyrics' state leads, all but the items that wait where the suggestions' note leads; the
+     * quality counts. 0 where the lead is "Meets the bar" or "Missing: …", which name them all.
+     */
+    val moreGaps: Int = 0,
 )
 
 /**

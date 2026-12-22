@@ -27,6 +27,7 @@ import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
 import ng.tshia.tiggidytaggidy.shell.setup.StepStatus
 import ng.tshia.tiggidytaggidy.shell.setup.missingSteps
 import ng.tshia.tiggidytaggidy.shell.shownOn
+import ng.tshia.tiggidytaggidy.shell.suggestionItemOf
 
 /** The values one [ListState] is built from. */
 data class ListInput(
@@ -122,8 +123,16 @@ class ListStateBuilder(
             song.uri to lyricsOf(song, view, input, song.uri in settledLyrics)
         }
 
+        val byUri = standings.associateBy { it.uri }
         val rows = checked.associate { (song, view) ->
-            song.uri to row(song, view, lines.getValue(song.uri), counts.getValue(song.uri), manual)
+            song.uri to
+                row(
+                    song,
+                    view,
+                    lines.getValue(song.uri),
+                    byUri.getValue(song.uri),
+                    manual,
+                )
         }
 
         fun grouped(existing: Boolean, songs: List<Pair<IndexedSong, BarView>>) =
@@ -261,10 +270,20 @@ class ListStateBuilder(
         song: IndexedSong,
         view: BarView,
         lyrics: LyricsLine?,
-        suggestions: Int,
+        standing: SongStanding,
         countSuggestions: Boolean,
-    ) =
-        SongRow(
+    ): SongRow {
+        val suggestions = standing.suggestions
+        // The gaps the row's lead does not name (SPEC-standings 26): the lead is chosen as
+        // [rowLine] chooses it, and the lead of the gaps ("Missing: …") or of "Meets the bar"
+        // names them all.
+        val named: Set<BarItem> =
+            when {
+                countSuggestions && suggestions > 0 -> standing.waiting.toSet()
+                lyrics != null -> setOf(BarItem.SYNCED_LYRICS)
+                else -> view.gaps.toSet()
+            }
+        return SongRow(
             uri = song.uri,
             title = song.title?.takeIf { it.isNotBlank() } ?: song.displayName,
             artist = song.artist?.takeIf { it.isNotBlank() },
@@ -276,7 +295,15 @@ class ListStateBuilder(
             explicit = song.explicit,
             suggestions = suggestions,
             countSuggestions = countSuggestions,
+            declined =
+                standing.items
+                    .filter { it.standing == Standing.DECLINED }
+                    .mapNotNull { suggestionItemOf(it.item) }
+                    .toSet()
+                    .size,
+            moreGaps = view.gaps.count { it !in named },
         )
+    }
 
     private fun mostCommonGap(views: List<BarView>, items: List<BarItem>): BarItem? =
         items
