@@ -9,6 +9,7 @@ import ng.tshia.tiggidytaggidy.shell.BarView
 import ng.tshia.tiggidytaggidy.shell.barView
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.settings.CoverQuality
+import ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches
 
 /**
  * Every song against the bar, remembered from one build of the list to the next. A [check] crosses
@@ -18,9 +19,10 @@ import ng.tshia.tiggidytaggidy.shell.settings.CoverQuality
 class BarViews(
     /** What the deep check found for a song's file as it is (SPEC-quality-check 4). */
     private val deep: (Uri, FileStamp) -> DeepCheck = { _, _ -> DeepCheck.NotChecked },
-    private val check: (IndexedSong, List<BarItem>, CoverQuality) -> BarView = checkOnTheBar(deep),
+    private val check: (IndexedSong, List<BarItem>, CoverQuality, CoverSwitches) -> BarView =
+        checkOnTheBar(deep),
 ) {
-    private var bar: Pair<List<BarItem>, CoverQuality>? = null
+    private var bar: Triple<List<BarItem>, CoverQuality, CoverSwitches>? = null
     private var known = emptyMap<Uri, Triple<IndexedSong, DeepCheck, BarView>>()
 
     /** Each of [songs] with its view, in their order; songs no longer among them are forgotten. */
@@ -29,14 +31,15 @@ class BarViews(
         songs: List<IndexedSong>,
         items: List<BarItem>,
         coverQuality: CoverQuality,
+        switches: CoverSwitches = CoverSwitches(fill = true, improve = true),
     ): List<Pair<IndexedSong, BarView>> {
-        val before = if (bar == items to coverQuality) known else emptyMap()
+        val before = if (bar == Triple(items, coverQuality, switches)) known else emptyMap()
         val checked = songs.map { song ->
             val found = deep(song.uri, song.stamp)
             before[song.uri]?.takeIf { it.first == song && it.second == found }
-                ?: Triple(song, found, check(song, items, coverQuality))
+                ?: Triple(song, found, check(song, items, coverQuality, switches))
         }
-        bar = items to coverQuality
+        bar = Triple(items, coverQuality, switches)
         known = checked.associateBy { it.first.uri }
         return checked.map { it.first to it.third }
     }
@@ -44,9 +47,9 @@ class BarViews(
 
 private fun checkOnTheBar(
     deep: (Uri, FileStamp) -> DeepCheck,
-): (IndexedSong, List<BarItem>, CoverQuality) -> BarView {
+): (IndexedSong, List<BarItem>, CoverQuality, CoverSwitches) -> BarView {
     val fillable by lazy { fillableItems().toSet() }
-    return { song, items, coverQuality ->
-        barView(song, items, coverQuality, fillable, deep(song.uri, song.stamp))
+    return { song, items, coverQuality, switches ->
+        barView(song, items, coverQuality, fillable, deep(song.uri, song.stamp), switches)
     }
 }

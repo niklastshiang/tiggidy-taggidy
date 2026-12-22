@@ -17,9 +17,9 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class BarViewsTest {
     private val checked = mutableListOf<String?>()
-    private val views = BarViews { song, items, quality ->
+    private val views = BarViews { song, items, quality, switches ->
         checked += song.title
-        barView(song, items, quality)
+        barView(song, items, quality, switches = switches)
     }
     private val items = SettingsSnapshot().barItems
     private val first = TestRows.complete(1, 100).copy(title = "First")

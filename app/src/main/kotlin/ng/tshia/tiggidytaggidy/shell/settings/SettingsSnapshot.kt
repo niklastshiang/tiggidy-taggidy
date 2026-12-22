@@ -27,6 +27,10 @@ data class SettingsSnapshot(
     /** Whether the app improves a cover that is there: replaces and shrinks it. */
     val coverImprove: Boolean = true,
 ) {
+    /** The two cover switches together. */
+    val coverSwitches: CoverSwitches
+        get() = CoverSwitches(coverFill, coverImprove)
+
     /** Whether synced lyrics belong to the bar. */
     val lyricsWanted: Boolean
         get() = BarItem.SYNCED_LYRICS in barItems

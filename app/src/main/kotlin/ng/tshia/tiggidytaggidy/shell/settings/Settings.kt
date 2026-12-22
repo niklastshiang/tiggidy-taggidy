@@ -22,6 +22,10 @@ data class CoverSwitches(val fill: Boolean, val improve: Boolean) {
     /** Whether the cover of a song is worked on; [hasCover]: the file's cover bytes are there. */
     fun wants(hasCover: Boolean): Boolean = if (hasCover) improve else fill
 
+    /** Whether a waiting cover suggestion of [kind] is one the switches want (rule 22). */
+    fun wants(kind: ng.tshia.tiggidytaggidy.library.SuggestionKind): Boolean =
+        if (kind == ng.tshia.tiggidytaggidy.library.SuggestionKind.MENDS) improve else fill
+
     /** Whether the cover is on the bar at all. */
     val any: Boolean
         get() = fill || improve

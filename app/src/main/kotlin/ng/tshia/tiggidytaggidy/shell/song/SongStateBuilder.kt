@@ -65,7 +65,14 @@ class SongStateBuilder(
         val found = examined(row.uri, row.stamp)
         val deep = (found as? Examined.Done)?.deep ?: DeepCheck.NotChecked
         val verdict = qualityVerdict(row.file, deep)
-        val view = barView(row, settings.barItems, settings.coverQuality, deep = deep)
+        val view =
+            barView(
+                row,
+                settings.barItems,
+                settings.coverQuality,
+                deep = deep,
+                switches = settings.coverSwitches,
+            )
         val lyricsOpen =
             settings.lyricsWanted && view.stateOf(BarItem.SYNCED_LYRICS) != MarkState.MET
         val line =

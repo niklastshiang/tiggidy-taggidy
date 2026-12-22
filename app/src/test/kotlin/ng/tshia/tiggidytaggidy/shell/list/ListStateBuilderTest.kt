@@ -267,6 +267,39 @@ class ListStateBuilderTest {
     }
 
     @Test
+    fun doneCountFollowsTheSwitches() {
+        // SPEC-says-what-it-does 20: a song without a cover, one with a small cover and one with a
+        // good cover; how many meet the bar for each pair of switches.
+        val existing =
+            listOf(
+                TestRows.complete(1, origin = Origin.BACKLOG).copy(cover = null),
+                TestRows.complete(2, origin = Origin.BACKLOG)
+                    .copy(cover = CoverInfo(300u, 300u, "image/jpeg")),
+                TestRows.complete(3, origin = Origin.BACKLOG),
+            )
+        fun summary(fill: Boolean, improve: Boolean): ExistingSummary {
+            val items = if (fill || improve) BarItem.entries else BarItem.entries - BarItem.COVER
+            return builder
+                .build(
+                    input(
+                        existing,
+                        SettingsSnapshot(
+                            barItems = items,
+                            coverFill = fill,
+                            coverImprove = improve,
+                        ),
+                    ),
+                )
+                .existing
+                .summary
+        }
+        assertEquals(ExistingSummary(3, 1, BarItem.COVER), summary(fill = true, improve = true))
+        assertEquals(ExistingSummary(3, 2, BarItem.COVER), summary(fill = true, improve = false))
+        assertEquals(ExistingSummary(3, 2, BarItem.COVER), summary(fill = false, improve = true))
+        assertEquals(ExistingSummary(3, 3, null), summary(fill = false, improve = false))
+    }
+
+    @Test
     fun theFilterHidesSongsThatMeetTheBarInBothPartsButNotFromTheFoldedLine() {
         val songs =
             listOf(

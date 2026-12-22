@@ -18,6 +18,7 @@ import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
 import ng.tshia.tiggidytaggidy.shell.index.SongIndex
 import ng.tshia.tiggidytaggidy.shell.settings.CoverQuality
+import ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -93,6 +94,7 @@ class BarStandingTest {
                 null,
                 kind != SuggestionKind.DIFFERS,
             ),
+            cover = if (item == SuggestionItem.COVER) byteArrayOf(1) else null,
         )
     }
 
@@ -199,6 +201,61 @@ class BarStandingTest {
                 .first { it.item == BarItem.COVER }
                 .standing,
         )
+    }
+
+    private fun coverStanding(
+        id: Int,
+        missing: Set<BarItem>,
+        switches: CoverSwitches,
+    ): SongStanding {
+        val (row, view) = song(id, missing)
+        return standings.of(row, view, switches)
+    }
+
+    private fun SongStanding.cover() = items.first { it.item == BarItem.COVER }.standing
+
+    @Test
+    fun waitingMendIgnoredWhileImproveOff() {
+        // SPEC-says-what-it-does 22: a mend of the cover waits only for the owner who wants covers
+        // improved; the row stays in the store and counts for the song's card.
+        suggest(1, SuggestionItem.COVER, SuggestionKind.MENDS)
+        for ((fill, improve) in listOf(true to true, false to true)) {
+            val s = coverStanding(1, emptySet(), CoverSwitches(fill, improve))
+            assertEquals(Standing.WAITING, s.cover())
+        }
+        for ((fill, improve) in listOf(true to false, false to false)) {
+            val s = coverStanding(1, emptySet(), CoverSwitches(fill, improve))
+            assertEquals(Standing.MET, s.cover())
+            assertTrue(s.done)
+            assertEquals("the row stays", 1, s.suggestions)
+        }
+        assertEquals(1, suggestions.of(TestRows.uri(1), stamp).size)
+    }
+
+    @Test
+    fun waitingFillIgnoredWhileFillOff() {
+        suggest(2, SuggestionItem.COVER, SuggestionKind.FILLS)
+        for ((fill, improve) in listOf(true to true, true to false)) {
+            val s = coverStanding(2, setOf(BarItem.COVER), CoverSwitches(fill, improve))
+            assertEquals(Standing.WAITING, s.cover())
+        }
+        for ((fill, improve) in listOf(false to true, false to false)) {
+            val s = coverStanding(2, setOf(BarItem.COVER), CoverSwitches(fill, improve))
+            assertEquals(Standing.MISSING, s.cover())
+            assertEquals("the row stays", 1, s.suggestions)
+        }
+        assertEquals(1, suggestions.of(TestRows.uri(2), stamp).size)
+    }
+
+    @Test
+    fun aDeclinedCoverStaysDeclinedWhateverTheSwitchesSay() {
+        declined.decline(TestRows.uri(3), SuggestionItem.COVER, "sha", "")
+        for (fill in listOf(true, false)) {
+            for (improve in listOf(true, false)) {
+                val s = coverStanding(3, setOf(BarItem.COVER), CoverSwitches(fill, improve))
+                assertEquals("$fill/$improve", Standing.DECLINED, s.cover())
+            }
+        }
     }
 
     @Test

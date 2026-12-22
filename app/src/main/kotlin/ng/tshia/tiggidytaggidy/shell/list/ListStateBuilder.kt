@@ -91,8 +91,9 @@ class ListStateBuilder(
         // and
         // what was declined counted in, for all songs from answers read once.
         val raw: List<Pair<IndexedSong, BarView>> =
-            views.of(sorted, items, input.settings.coverQuality)
-        val standings: List<SongStanding> = barStandings(raw, input.answers)
+            views.of(sorted, items, input.settings.coverQuality, input.settings.coverSwitches)
+        val standings: List<SongStanding> =
+            barStandings(raw, input.answers, input.settings.coverSwitches)
         val checked: List<Pair<IndexedSong, BarView>> = raw.mapIndexed { index, (song, view) ->
             song to standings[index].shownOn(view)
         }

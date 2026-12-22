@@ -10,6 +10,7 @@ import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.library.WaitingKind
 import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
+import ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches
 
 /**
  * How one item of the bar stands for a song once what waits and what was declined is counted in
@@ -89,7 +90,11 @@ data class BarNumbers(
  */
 class BarStandings(private val suggestions: Suggestions, private val declined: Declined) {
     /** [song] (its row of the index) with its [view] of the bar. */
-    fun of(song: IndexedSong, view: BarView): SongStanding =
+    fun of(
+        song: IndexedSong,
+        view: BarView,
+        switches: CoverSwitches = CoverSwitches(fill = true, improve = true),
+    ): SongStanding =
         standingOf(
             song,
             view,
@@ -97,6 +102,7 @@ class BarStandings(private val suggestions: Suggestions, private val declined: D
                 WaitingKind(it.uri, it.stamp, it.item, it.kind)
             },
             declined.of(song.uri),
+            switches,
         )
 }
 
@@ -114,11 +120,15 @@ class Answers(val waiting: List<WaitingKind>, val noes: List<DeclinedNo>) {
  * [BarStandings.of] for every one of [songs] at once, from [answers] read before: no question per
  * song, whatever the number of songs. Both go through the one rule, [standingOf].
  */
-fun barStandings(songs: List<Pair<IndexedSong, BarView>>, answers: Answers): List<SongStanding> {
+fun barStandings(
+    songs: List<Pair<IndexedSong, BarView>>,
+    answers: Answers,
+    switches: CoverSwitches = CoverSwitches(fill = true, improve = true),
+): List<SongStanding> {
     val waiting = answers.waiting.groupBy { it.uri }
     val noes = answers.noes.groupBy { it.uri }
     return songs.map { (song, view) ->
-        standingOf(song, view, waiting[song.uri].orEmpty(), noes[song.uri].orEmpty())
+        standingOf(song, view, waiting[song.uri].orEmpty(), noes[song.uri].orEmpty(), switches)
     }
 }
 
@@ -131,9 +141,18 @@ private fun standingOf(
     view: BarView,
     waiting: List<WaitingKind>,
     noes: List<DeclinedNo>,
+    switches: CoverSwitches,
 ): SongStanding {
     val rows = waiting.filter { it.stamp == song.stamp }
-    val waits = rows.filter { it.kind != SuggestionKind.DIFFERS }.map { it.item }.toSet()
+    // A waiting cover row of a kind the switches no longer want does not count as waiting: a mend
+    // while improve is off, a fill while fill is off. The row stays in the store and in the song's
+    // card; the order of the `when` below, and its DECLINED branch, are not touched by this.
+    val waits =
+        rows
+            .filter { it.kind != SuggestionKind.DIFFERS }
+            .filterNot { it.item == SuggestionItem.COVER && !switches.wants(it.kind) }
+            .map { it.item }
+            .toSet()
     return SongStanding(
         song.uri,
         view.marks.map { mark ->

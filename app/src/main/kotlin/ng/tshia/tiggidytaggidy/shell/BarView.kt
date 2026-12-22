@@ -9,6 +9,7 @@ import ng.tshia.tiggidytaggidy.core.qualityMet
 import ng.tshia.tiggidytaggidy.core.qualityVerdict
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.settings.CoverQuality
+import ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches
 
 /** How one chosen item of the bar stands for a song (SPEC-app-shell, *A row*). */
 enum class MarkState {
@@ -56,23 +57,35 @@ fun barView(
     coverQuality: CoverQuality,
     fillable: Set<BarItem> = fillableItems().toSet(),
     deep: DeepCheck = DeepCheck.NotChecked,
+    switches: CoverSwitches = CoverSwitches(fill = true, improve = true),
 ): BarView {
+    // The item "cover" by the two switches (SPEC-says-what-it-does 20): a cover that is there is
+    // met by any cover while improve is off; a song without a cover is not asked for the item
+    // while fill is off. The core judges the rest, so `meets` stays its answer without the item.
+    val hasCover = song.cover != null
+    val anyCoverMeets = BarItem.COVER in items && hasCover && !switches.improve
+    val notAsked = BarItem.COVER in items && !hasCover && !switches.fill
+    val judged = if (anyCoverMeets || notAsked) items - BarItem.COVER else items
     val result =
         checkBar(
             song.toDetails(),
             qualityMet(qualityVerdict(song.file, deep)),
-            items,
+            judged,
             coverQuality.minPx.toUInt(),
         )
-    val marks =
-        result.items.map {
+    val judgedMarks =
+        result.items.associate {
             val state =
                 when {
                     it.state == ItemState.MET -> MarkState.MET
                     it.item in fillable -> MarkState.MISSING_FILLABLE
                     else -> MarkState.MISSING_NOT_FILLABLE
                 }
-            Mark(it.item, state)
+            it.item to Mark(it.item, state)
         }
+    // The marks keep the bar's order, the cover's among them.
+    val marks = items.mapNotNull { item ->
+        if (item == BarItem.COVER && anyCoverMeets) Mark(item, MarkState.MET) else judgedMarks[item]
+    }
     return BarView(marks, result.meets)
 }
