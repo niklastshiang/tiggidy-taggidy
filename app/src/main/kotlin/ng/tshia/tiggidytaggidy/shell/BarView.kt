@@ -24,6 +24,9 @@ enum class MarkState {
 
     /** The item is missing, the owner said no, and the file still says what it said then. */
     DECLINED,
+
+    /** The item "quality" is missing because the file's light is red; the app cannot change it. */
+    LOW_QUALITY,
 }
 
 /** One mark of a row: [item] and how it stands. */
@@ -81,6 +84,8 @@ fun barView(
             val state =
                 when {
                     it.state == ItemState.MET -> MarkState.MET
+                    // Red light: the app never repairs audio (SPEC-standings 16).
+                    it.item == BarItem.QUALITY -> MarkState.LOW_QUALITY
                     it.item in fillable -> MarkState.MISSING_FILLABLE
                     else -> MarkState.MISSING_NOT_FILLABLE
                 }

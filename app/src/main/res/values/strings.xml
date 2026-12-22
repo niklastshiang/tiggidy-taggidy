@@ -291,7 +291,9 @@
     <string name="marks_fillable">Missing, the app can fill it</string>
     <string name="marks_unfillable">Missing, this version cannot fill it yet</string>
     <string name="marks_declined">Declined by you. The app leaves it alone; the song still meets the bar.</string>
+    <string name="marks_low_quality">Sound quality is low. The app cannot change that; only a better file can.</string>
     <string name="song_mark_met">Met</string>
+    <string name="song_mark_low_quality">Sound quality is low</string>
     <string name="song_mark_missing">Missing</string>
     <string name="song_mark_missing_unfillable">Missing, cannot be filled in this version</string>
     <string name="song_bar_count">%1$d of %2$d</string>

@@ -334,7 +334,7 @@ class ListStateBuilderTest {
             row.marks.first(),
         )
         assertEquals(
-            Mark(BarItem.QUALITY, MarkState.MISSING_NOT_FILLABLE),
+            Mark(BarItem.QUALITY, MarkState.LOW_QUALITY),
             row.marks.last(),
         )
         assertEquals(BarItem.entries, row.gaps)

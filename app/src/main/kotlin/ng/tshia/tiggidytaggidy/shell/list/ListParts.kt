@@ -856,6 +856,7 @@ internal fun MarkSegment(
         MarkState.MISSING_FILLABLE ->
             Box(segment.border(2.dp, colors.error, RoundedCornerShape(corner)))
         MarkState.MISSING_NOT_FILLABLE,
+        MarkState.LOW_QUALITY,
         MarkState.DECLINED -> Box(segment.dashedOutline(colors.outline, 1.5.dp, corner))
     }
 }

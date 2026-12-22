@@ -587,6 +587,11 @@ class ListScreenTest {
                 "Declined by you. The app leaves it alone; the song still meets the bar.",
             )
             .assertCountEquals(1)
+        compose
+            .onAllNodesWithText(
+                "Sound quality is low. The app cannot change that; only a better file can.",
+            )
+            .assertCountEquals(1)
         compose.onNodeWithText("Legend").assertExists()
         compose.onNodeWithText("Close").performClick()
         compose.onAllNodesWithText("Legend").assertCountEquals(0)

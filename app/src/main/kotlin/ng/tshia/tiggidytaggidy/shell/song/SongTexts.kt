@@ -114,7 +114,14 @@ internal fun barSummary(marks: List<Mark>, waiting: Int = 0): String {
     if (waiting > 0) {
         return "$count · " + pluralStringResource(R.plurals.song_bar_waiting, waiting, waiting)
     }
-    val stuck = marks.filter { it.state == MarkState.MISSING_NOT_FILLABLE }.map { it.item }
+    // Until the summary says low quality in its own words (SPEC-standings 5, app-shell-103), it is
+    // told as before.
+    val stuck =
+        marks
+            .filter {
+                it.state == MarkState.MISSING_NOT_FILLABLE || it.state == MarkState.LOW_QUALITY
+            }
+            .map { it.item }
     val names = stuck.map { stringResource(it.nameRes) }
     return when {
         names.isNotEmpty() ->

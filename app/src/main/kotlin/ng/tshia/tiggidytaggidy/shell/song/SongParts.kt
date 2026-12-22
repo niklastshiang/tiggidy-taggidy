@@ -448,8 +448,13 @@ internal fun MarkDot(state: MarkState?) {
             )
         }
         MarkState.MISSING_NOT_FILLABLE,
+        MarkState.LOW_QUALITY,
         MarkState.DECLINED -> {
-            val said = stringResource(R.string.song_mark_missing_unfillable)
+            val said =
+                stringResource(
+                    if (state == MarkState.LOW_QUALITY) R.string.song_mark_low_quality
+                    else R.string.song_mark_missing_unfillable,
+                )
             Box(
                 dot.dashedOutline(colors.outline, 1.5.dp, 11.dp).clearAndSetSemantics {
                     contentDescription = said
