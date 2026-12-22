@@ -132,6 +132,18 @@ abstract class SongDeclinedCases : SongSuggestionsBase() {
     }
 
     @Test
+    fun theNoteSaysTheChargerWhereTheSongWaitsForIt() {
+        row = row.copy(year = null)
+        declined(SuggestionItem.YEAR)
+        wayBackEffect = { noes.clear() }
+        wayBackAnswer = WayBack.Done(SuggestionItem.YEAR, waitsForCharger = true)
+        show()
+        tapAndSettle(SuggestionItem.YEAR)
+        compose.onNodeWithText(words.doneCharger(words.sentenceYear)).assertExists()
+        compose.onAllNodesWithText(words.done(words.sentenceYear)).assertCountEquals(0)
+    }
+
+    @Test
     fun everyResultHasItsNoteAndTheLineStaysWhereNothingWasChanged() {
         row = row.copy(year = null)
         val results =
@@ -178,6 +190,7 @@ class DeclinedWords(
     val back: String,
     val backFor: (String) -> String,
     val done: (String) -> String,
+    val doneCharger: (String) -> String,
     val alreadyGone: String,
     val changed: String,
     val gone: String,

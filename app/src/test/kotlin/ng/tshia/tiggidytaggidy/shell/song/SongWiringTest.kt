@@ -47,13 +47,18 @@ class SongWiringTest {
     private val row = TestRows.bare(1)
     private val entry = Song(row.uri, "Music/", row.displayName, "audio/mpeg", 180_000L, 1L)
 
-    private fun controller(uri: Uri = row.uri, files: MediaFiles = MediaStoreFiles(app)) =
+    private fun controller(
+        uri: Uri = row.uri,
+        files: MediaFiles = MediaStoreFiles(app),
+        pluggedIn: Boolean = true,
+    ) =
         songController(
             app,
             uri,
             CoroutineScope(Dispatchers.Unconfined),
             Dispatchers.Unconfined,
             files,
+            pluggedIn = { pluggedIn },
         )
 
     /** The media store with the file as the index has it: the stamp, and bytes to open. */
@@ -129,6 +134,7 @@ class SongWiringTest {
 
     @Test
     fun aSongThatArrivesDeclinedGetsTheCardAndTheTapPutsItBackToWork() {
+        WorkManagerTestInitHelper.initializeTestWorkManager(app)
         // SPEC-standings 13 (work left): the song was done by the owner's no; its card is there
         // from
         // the first build, and the tap leaves it queued with its no gone, writing nothing.
@@ -149,12 +155,19 @@ class SongWiringTest {
         assertTrue(entry.uri in queue.queuedUris())
         assertEquals(emptyList<DeclinedNo>(), Declined(db).of(row.uri))
         assertEquals(emptyList<DeclinedItem>(), controller.state.value!!.declined)
-        // The tap itself writes no file and asks for no write access (SPEC-standings 14).
+        // The tap itself writes no file and asks for no write access (SPEC-standings 14); one
+        // follow-up run is asked for, as Start over does.
         assertEquals(emptyList<String>(), writes)
+        val work =
+            WorkManager.getInstance(app)
+                .getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK)
+                .get()
+        assertEquals(1, work.size)
     }
 
     @Test
     fun theTapOnAFileThatChangedMeanwhileChangesNothing() {
+        WorkManagerTestInitHelper.initializeTestWorkManager(app)
         fill()
         val db = QueueDatabase.shared(app)
         val queue = SongQueue(db)
@@ -166,6 +179,11 @@ class SongWiringTest {
         assertEquals(WayBack.Changed, controller.wayBackNote.value)
         assertEquals(QueueState.DONE, queue.state(entry))
         assertEquals(1, Declined(db).of(row.uri).size)
+        val work =
+            WorkManager.getInstance(app)
+                .getWorkInfosForUniqueWork(LibraryScheduler.FOLLOW_UP_WORK)
+                .get()
+        assertEquals("no run is asked for", 0, work.size)
     }
 
     @Test

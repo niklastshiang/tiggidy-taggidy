@@ -772,6 +772,7 @@
     <string name="song_declined_item_lyrics">Songtext</string>
     <string name="song_declined_item_genre">Genre</string>
     <string name="song_declined_done">Die App sieht sich %1$s beim nächsten Lauf noch einmal an.</string>
+    <string name="song_declined_done_charger">Die App sieht sich %1$s noch einmal an, sobald das Handy das nächste Mal lädt.</string>
     <string name="song_declined_gone">Diese Ablehnung gab es schon nicht mehr.</string>
     <string name="song_declined_changed">Die Datei hat sich inzwischen geändert. Hier wurde nichts geändert.</string>
     <string name="song_declined_busy">Die App arbeitet gerade an diesem Song. Versuche es gleich noch einmal. Geändert wurde nichts.</string>

@@ -118,7 +118,12 @@ internal fun DeclinedCard(
 @Composable
 private fun WayBack.text(): String =
     when (this) {
-        is WayBack.Done -> stringResource(R.string.song_declined_done, item.inSentence())
+        is WayBack.Done ->
+            stringResource(
+                if (waitsForCharger) R.string.song_declined_done_charger
+                else R.string.song_declined_done,
+                item.inSentence(),
+            )
         WayBack.AlreadyGone -> stringResource(R.string.song_declined_gone)
         WayBack.Changed -> stringResource(R.string.song_declined_changed)
         WayBack.Gone -> stringResource(R.string.song_sugg_gone)

@@ -18,6 +18,9 @@ class SongDeclinedGermanTest : SongDeclinedCases() {
             back = "Doch vorschlagen",
             backFor = { "$it doch vorschlagen" },
             done = { "Die App sieht sich $it beim nächsten Lauf noch einmal an." },
+            doneCharger = {
+                "Die App sieht sich $it noch einmal an, sobald das Handy das nächste Mal lädt."
+            },
             alreadyGone = "Diese Ablehnung gab es schon nicht mehr.",
             changed = "Die Datei hat sich inzwischen geändert. Hier wurde nichts geändert.",
             gone =

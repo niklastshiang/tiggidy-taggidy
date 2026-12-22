@@ -38,6 +38,7 @@ import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.UndoSteps
 import ng.tshia.tiggidytaggidy.library.WriteResult
+import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.library.undoTaker
 import ng.tshia.tiggidytaggidy.library.writeGuard
 import ng.tshia.tiggidytaggidy.pipeline.AlignmentProgress
@@ -80,6 +81,13 @@ fun songController(
     io: CoroutineDispatcher = Dispatchers.IO,
     /** The media store the way back reads the file's stamp from; the system's by default. */
     files: MediaFiles = MediaStoreFiles(context.applicationContext),
+    /** The follow-up run after a way back: one run of the job, as Start over asks for it. */
+    startFollowUp: () -> Unit = {
+        LibraryScheduler(WorkManager.getInstance(context.applicationContext))
+            .enqueueFollowUp(ExistingWorkPolicy.KEEP)
+    },
+    /** Whether the phone is plugged in now; the job hands songs over only then. */
+    pluggedIn: () -> Boolean = { readPluggedIn(context.applicationContext) },
 ): SongController {
     val app = context.applicationContext
     val database = QueueDatabase.shared(app)
@@ -122,6 +130,8 @@ fun songController(
                     GenreMoodMemory(database),
                 ),
             held = ActiveWrites.PROCESS::whileIdle,
+            followUp = startFollowUp,
+            pluggedIn = pluggedIn,
             io = io,
         )
     return SongController(

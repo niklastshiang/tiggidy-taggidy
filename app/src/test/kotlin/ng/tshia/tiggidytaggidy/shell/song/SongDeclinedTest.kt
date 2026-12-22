@@ -17,6 +17,7 @@ class SongDeclinedTest : SongDeclinedCases() {
             back = "Suggest it after all",
             backFor = { "Suggest $it after all" },
             done = { "The app will look at $it again at its next run." },
+            doneCharger = { "The app will look at $it again the next time the phone charges." },
             alreadyGone = "This answer was already gone.",
             changed = "The file changed meanwhile. Nothing was changed here.",
             gone = "The file is gone or cannot be opened right now. Nothing was written.",

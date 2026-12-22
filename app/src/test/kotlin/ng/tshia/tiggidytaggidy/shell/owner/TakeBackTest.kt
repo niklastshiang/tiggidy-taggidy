@@ -125,8 +125,15 @@ class TakeBackTest {
             queue,
             AskAgain(PipelineMemory(db), identities, covers, GenreMoodMemory(db)),
             active::whileIdle,
+            followUp = { followUps() },
+            pluggedIn = { plugged },
         )
     }
+
+    /** What the follow-up run does when it is started; counted by its calls. */
+    private var followUps: () -> Unit = {}
+    private var followUpsStarted = 0
+    private var plugged = true
 
     @After fun tearDown() = db.close()
 
@@ -268,6 +275,105 @@ class TakeBackTest {
         assertEquals("the no is back with the rolled back transaction", before, noes())
         assertTrue("so is the memory", identities.recall(uri, shown) is Recalled.NotFound)
         assertEquals(0, writeRequests)
+    }
+
+    // ---- what the app does next (rule 12, app-shell-108) ----
+
+    private fun ending(state: QueueState = QueueState.DONE) {
+        setUp(state)
+        followUps = { followUpsStarted++ }
+    }
+
+    @Test
+    fun theFollowUpRunIsStartedOnceAfterTheCommitAndNotInsideTheTransaction() {
+        ending()
+        declined.decline(uri, SuggestionItem.ALBUM, "Hits", said)
+        var seen: Triple<Boolean, QueueState?, Int>? = null
+        followUps = {
+            followUpsStarted++
+            seen =
+                Triple(
+                    db.writableDatabase.inTransaction(),
+                    queue.state(song),
+                    declined.all().count { it.uri == uri },
+                )
+        }
+
+        assertEquals(WayBack.Done(SuggestionItem.ALBUM), tap())
+
+        assertEquals(1, followUpsStarted)
+        assertEquals(
+            "after the commit: no transaction open, the song queued, its no gone",
+            Triple(false, QueueState.QUEUED, 0),
+            seen,
+        )
+    }
+
+    @Test
+    fun noOtherEndStartsAFollowUpRun() {
+        ending()
+        // Already gone, changed, gone, busy: nothing was committed, so nothing is asked of the job.
+        assertEquals(WayBack.AlreadyGone, tap())
+        declined.decline(uri, SuggestionItem.ALBUM, "Hits", said)
+        assertEquals(WayBack.Changed, tap(at = shown.copy(size = 1)))
+        fileNow = null
+        assertEquals(WayBack.Gone, tap())
+        fileNow = shown
+        assertTrue(active.claimWrite(uri))
+        assertEquals(WayBack.Busy, tap())
+        active.releaseWrite(uri)
+        // No room: the transaction is rolled back.
+        db.writableDatabase.execSQL("ALTER TABLE songs RENAME TO songs_away")
+        assertEquals(WayBack.NoRoom, tap())
+        assertEquals(0, followUpsStarted)
+    }
+
+    @Test
+    fun aKillBetweenTheCommitAndTheFollowUpLeavesTheSongQueuedForTheNextRun() {
+        // What a killed process leaves is what the commit made: the no gone and the song queued.
+        // The
+        // follow-up call is the only thing missing, and the next run of the job takes the song
+        // (CLAUDE.md "Work left": the way back to work is in the commit, not in the call).
+        ending()
+        declined.decline(uri, SuggestionItem.ALBUM, "Hits", said)
+        followUps = {
+            throw IllegalStateException("the process ended before the run was asked for")
+        }
+
+        val answer = tap()
+
+        assertEquals("the commit stands", WayBack.Done(SuggestionItem.ALBUM), answer)
+        assertEquals(QueueState.QUEUED, queue.state(song))
+        assertTrue("the next run takes it", song.uri in queue.next(10).map { it.uri })
+        assertTrue("it counts as work left", queue.queuedCount() > 0)
+        assertEquals(
+            emptySet<Pair<Uri, SuggestionItem>>(),
+            noes() - (otherUri to SuggestionItem.ALBUM),
+        )
+    }
+
+    @Test
+    fun theNoteSaysTheChargerWhereTheJobWillNotHandTheSongOverUnplugged() {
+        // LibraryRun hands songs over only while plugged in (a manual run apart): unplugged, every
+        // item waits for the charger, whichever it is. Plugged in, the follow-up run is next.
+        for (item in SuggestionItem.entries) {
+            for (isPlugged in listOf(true, false)) {
+                setUpAgain()
+                declined.decline(uri, item, "x", said)
+                plugged = isPlugged
+                assertEquals(
+                    "$item plugged=$isPlugged",
+                    WayBack.Done(item, waitsForCharger = !isPlugged),
+                    tap(item),
+                )
+            }
+        }
+    }
+
+    private fun setUpAgain() {
+        db.writableDatabase.execSQL("DELETE FROM songs")
+        db.writableDatabase.execSQL("DELETE FROM declined")
+        setUp()
     }
 
     // ---- who can hold the file's stamp at the same time (rule 10): one row, one test ----

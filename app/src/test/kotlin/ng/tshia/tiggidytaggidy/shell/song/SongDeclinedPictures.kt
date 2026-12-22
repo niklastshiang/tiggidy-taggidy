@@ -83,6 +83,17 @@ abstract class SongDeclinedPictures(private val lang: String) : SongSuggestionsB
     }
 
     @Test
+    fun noteWithTheCharger() {
+        everythingDeclined()
+        wayBackEffect = { item -> noes.removeAll { it.item == item } }
+        wayBackAnswer = WayBack.Done(SuggestionItem.NAME, waitsForCharger = true)
+        show(fontScale = 2f)
+        compose.onNodeWithTag(declinedBackTag(SuggestionItem.NAME)).performScrollTo().performClick()
+        compose.waitForIdle()
+        draw("note-charger-scale2")
+    }
+
+    @Test
     fun noteWhereNothingWasChanged() {
         everythingDeclined()
         wayBackAnswer = WayBack.Busy

@@ -25,9 +25,11 @@ import ng.tshia.tiggidytaggidy.pipeline.AskAgain
 sealed interface WayBack {
     /**
      * The no of [item] is gone, what held its suggestion back is forgotten for the stamp the view
-     * showed, and the song is queued: all in one commit. The follow-up run comes after it.
+     * showed, and the song is queued: all in one commit; the follow-up run was asked for after it.
+     * [waitsForCharger]: the phone is not plugged in, and the job hands songs over only while it
+     * is, so the song's turn comes with the next charge.
      */
-    data class Done(val item: SuggestionItem) : WayBack
+    data class Done(val item: SuggestionItem, val waitsForCharger: Boolean = false) : WayBack
 
     /**
      * The no was gone already (a second tap, or one given for what the file said before): nothing
@@ -66,7 +68,9 @@ sealed interface WayBack {
  * ([AskAgain.forItem]) and the song's place in the queue ([SongQueue.requeueIn]) go together or not
  * at all; a database error rolls it back ([WayBack.NoRoom]). A kill before the commit changes
  * nothing, after it the no is gone and the song is queued: nothing waits on the follow-up run to
- * stay true. The tap writes no file, asks for no write access and changes no media row.
+ * stay true. The follow-up run is asked for once, after the commit and the claim, and only for
+ * [WayBack.Done]; a failure of that call is logged and changes nothing (the song is queued). The
+ * tap writes no file, asks for no write access and changes no media row.
  */
 class TakeBack(
     private val library: Library,
@@ -75,6 +79,10 @@ class TakeBack(
     private val askAgain: AskAgain,
     /** Runs a block while no write of the song can begin; false when one is going on. */
     private val held: (Uri, () -> Unit) -> Boolean,
+    /** Starts the follow-up run of the job, once, after the commit (SPEC-standings 12). */
+    private val followUp: () -> Unit = {},
+    /** Whether the phone is plugged in now: the job hands songs over only then. */
+    private val pluggedIn: () -> Boolean = { true },
     /** Where the file and database work runs. */
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
@@ -92,8 +100,23 @@ class TakeBack(
         withContext(NonCancellable + io) {
             var answer: WayBack = WayBack.Busy
             val ran = held(song.uri) { answer = underClaim(song, shown, item, fileSaid) }
-            if (ran) answer else WayBack.Busy
+            if (!ran) return@withContext WayBack.Busy
+            // After the commit and outside the claim: the song is queued whatever becomes of this
+            // call, a kill between the two costs the run's wait and nothing else (rule 15).
+            (answer as? WayBack.Done)?.let { done ->
+                startFollowUp()
+                done.copy(waitsForCharger = !pluggedIn())
+            } ?: answer
         }
+
+    /** The run is asked for once; if it cannot be, the next run of the job takes the song. */
+    private fun startFollowUp() {
+        try {
+            followUp()
+        } catch (e: Exception) {
+            Log.w(TAG, "the follow-up run could not be asked for, the song stays queued: $e", e)
+        }
+    }
 
     private fun underClaim(
         song: Song,
