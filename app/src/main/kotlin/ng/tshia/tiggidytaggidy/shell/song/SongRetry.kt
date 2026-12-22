@@ -20,7 +20,7 @@ import ng.tshia.tiggidytaggidy.tempo.TempoMemory
  * SPEC-genre-mood 11, SPEC-quality-check 5), queues it again in `library`'s queue (its origin
  * stays, so new songs still go before existing ones) and starts a one-time run at once, with the
  * job's own constraints. The owner's noes stay. The song then reads "queued" until that run has
- * handled it. The screen offers it only where [SongState.canRetry].
+ * handled it. The screen offers it only where [SongState.rememberedMisses].
  */
 class SongRetry(
     private val memory: PipelineMemory,

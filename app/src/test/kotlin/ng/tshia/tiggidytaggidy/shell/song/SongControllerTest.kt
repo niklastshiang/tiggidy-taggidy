@@ -232,12 +232,12 @@ class SongControllerTest {
     @Test
     fun retryClearsAndQueuesTheSongAndThenBuildsAgain() {
         controller.show(1080)
-        assertTrue(controller.state.value!!.canRetry)
+        assertTrue(controller.state.value!!.rememberedMisses)
         memory = Memory.New
         queued = true
         controller.retry(1080)
         assertEquals(listOf(entry), retried)
-        assertTrue(!controller.state.value!!.canRetry)
+        assertTrue(!controller.state.value!!.rememberedMisses)
     }
 
     @Test

@@ -122,7 +122,7 @@ class SongRetryTest {
     @Test
     fun retryClearsTheMemoryRequeuesTheSongAndStartsOneRun() {
         memory.remember(song.uri, row.stamp, Memory.NoLyrics(1u, 20_000))
-        assertTrue(state().canRetry)
+        assertTrue(state().rememberedMisses)
 
         retry.retry(song)
 
@@ -133,7 +133,7 @@ class SongRetryTest {
         assertTrue(work.state == WorkInfo.State.ENQUEUED || work.state == WorkInfo.State.BLOCKED)
         val after = state()
         assertEquals(LyricsLine.Queued, after.lyrics.line)
-        assertFalse(after.canRetry)
+        assertFalse(after.rememberedMisses)
     }
 
     @Test

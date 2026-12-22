@@ -18,7 +18,6 @@ import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.pipeline.missesGenre
 import ng.tshia.tiggidytaggidy.quality.Examined
-import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.Standing
 import ng.tshia.tiggidytaggidy.shell.barView
@@ -114,6 +113,8 @@ class SongStateBuilder(
         val file = row.file
         val recalled = identity(row.uri, row.stamp)
         val facts = facts(row, recalled)
+        val tempoRecalled = tempo(row.uri, row.stamp)
+        val genreMoodRecalled = genreMood(row.uri, row.stamp)
         return SongState(
             uri = row.uri,
             heading = row.title?.takeIf { it.isNotBlank() } ?: row.displayName,
@@ -161,23 +162,24 @@ class SongStateBuilder(
                     deepCheck = verdict.deepCheck,
                     cannotBeChecked = found == Examined.Unsupported,
                 ),
-            canRetry =
-                line is LyricsLine.NothingFound ||
-                    line is LyricsLine.Failed ||
-                    line is LyricsLine.TakenBack ||
-                    // With its lyrics in place a song has no such line, and Retry is the only way
-                    // to have it recognised again (SPEC-identify) or worked on after an undo.
-                    facts.any { it is SongFact.NotRecognised || it is SongFact.Unsure } ||
+            rememberedMisses =
+                RememberedMisses.of(
+                    line,
                     takenBack(row.uri, row.stamp),
+                    recalled,
+                    cover(row.uri, row.stamp),
+                    tempoRecalled,
+                    genreMoodRecalled,
+                ),
             undoWrittenAt = undoWrittenAt(row.uri),
             facts = facts,
             explicit = row.explicit,
             writable = row.file.codec != Codec.OTHER,
             toClean = songToClean(row),
-            tempo = tempoView(row.bpm, tempo(row.uri, row.stamp)),
+            tempo = tempoView(row.bpm, tempoRecalled),
             genreMood =
                 genreMoodView(
-                    genreMood(row.uri, row.stamp),
+                    genreMoodRecalled,
                     row.genre,
                     row.mood,
                     genreMissing = missesGenre(row.toDetails()),

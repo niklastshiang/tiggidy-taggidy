@@ -10,6 +10,9 @@ import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.core.Reason
 import ng.tshia.tiggidytaggidy.core.TimedLine
+import ng.tshia.tiggidytaggidy.cover.CoverRecalled
+import ng.tshia.tiggidytaggidy.genremood.Field
+import ng.tshia.tiggidytaggidy.genremood.GenreMoodRecalled
 import ng.tshia.tiggidytaggidy.identify.Recalled
 import ng.tshia.tiggidytaggidy.library.DeclinedNo
 import ng.tshia.tiggidytaggidy.library.FileStamp
@@ -25,6 +28,8 @@ import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
 import ng.tshia.tiggidytaggidy.shell.settings.CoverQuality
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
+import ng.tshia.tiggidytaggidy.tempo.Heard
+import ng.tshia.tiggidytaggidy.tempo.TempoRecalled
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -74,7 +79,7 @@ class SongStateBuilderTest {
         assertEquals(listOf(TimedLine(1000u, "one"), TimedLine(4000u, "two")), state.lyrics.synced)
         assertEquals("one\ntwo", state.lyrics.plain)
         assertNull(state.lyrics.line)
-        assertFalse(state.canRetry)
+        assertFalse(state.rememberedMisses)
     }
 
     @Test
@@ -274,16 +279,16 @@ class SongStateBuilderTest {
     @Test
     fun retryIsOfferedForNothingFoundAndFailedOnly() {
         val row = TestRows.bare(1)
-        fun canRetry(memory: Memory, queued: Boolean = false): Boolean {
+        fun offered(memory: Memory, queued: Boolean = false): Boolean {
             memories[row.uri] = memory
-            return state(row, queued).canRetry
+            return state(row, queued).rememberedMisses
         }
-        assertTrue(canRetry(Memory.NoLyrics(1u, 20_000)))
-        assertTrue(canRetry(Memory.NoLyrics(3u, 20_000)))
-        assertTrue(canRetry(Memory.Failed))
-        assertFalse(canRetry(Memory.Waiting("text")))
-        assertFalse(canRetry(Memory.New))
-        assertFalse(canRetry(Memory.New, queued = true))
+        assertTrue(offered(Memory.NoLyrics(1u, 20_000)))
+        assertTrue(offered(Memory.NoLyrics(3u, 20_000)))
+        assertTrue(offered(Memory.Failed))
+        assertFalse(offered(Memory.Waiting("text")))
+        assertFalse(offered(Memory.New))
+        assertFalse(offered(Memory.New, queued = true))
         assertEquals(LyricsLine.Queued, state(row, queued = true).lyrics.line)
     }
 
@@ -293,7 +298,7 @@ class SongStateBuilderTest {
         memories[row.uri] = Memory.Failed
         val dropped = SettingsSnapshot(barItems = BarItem.entries - BarItem.SYNCED_LYRICS)
         assertNull(state(row, settings = dropped).lyrics.line)
-        assertFalse(state(row, settings = dropped).canRetry)
+        assertFalse(state(row, settings = dropped).rememberedMisses)
         memories.clear()
         val off = SettingsSnapshot(workOnExisting = false)
         assertNull(state(row, queued = true, settings = off).lyrics.line)
@@ -364,7 +369,7 @@ class SongStateBuilderTest {
     fun aSongTheOwnerTookBackSaysSoAndCanBeRetried() {
         val state = songState(TestRows.bare(1), Memory.Failed, takenBack = true)
         assertEquals(LyricsLine.TakenBack, state.lyrics.line)
-        assertEquals(true, state.canRetry)
+        assertEquals(true, state.rememberedMisses)
         // Without the note it is a failed song as before.
         assertEquals(LyricsLine.Failed, songState(TestRows.bare(1), Memory.Failed).lyrics.line)
     }
@@ -378,18 +383,45 @@ class SongStateBuilderTest {
     @Test
     fun aSongWithItsLyricsCanBeRetriedWhenItWasNotRecognisedOrTakenBack() {
         // The text under "Not recognised" names Retry, and there was no button.
-        fun canRetry(identity: Recalled, takenBack: Boolean = false): Boolean {
+        fun offered(identity: Recalled, takenBack: Boolean = false): Boolean {
             val builder =
                 SongStateBuilder({ _, _ -> takenBack }, identity = { _, _ -> identity }) { _, _ ->
                     Memory.New
                 }
             val row = TestRows.complete(1)
-            return builder.build(row, queueEntry(row), false, SettingsSnapshot()).canRetry
+            return builder.build(row, queueEntry(row), false, SettingsSnapshot()).rememberedMisses
         }
-        assertTrue(canRetry(Recalled.NotFound(1u, 20_000)))
-        assertTrue(canRetry(Recalled.Unsure("why")))
-        assertTrue(canRetry(Recalled.New, takenBack = true))
-        assertFalse(canRetry(Recalled.New))
+        assertTrue(offered(Recalled.NotFound(1u, 20_000)))
+        assertTrue(offered(Recalled.Unsure("why")))
+        assertTrue(offered(Recalled.New, takenBack = true))
+        assertFalse(offered(Recalled.New))
+    }
+
+    @Test
+    fun aSongIsOfferedStartOverForTheMissesOfCoverTempoAndGenreMoodToo() {
+        fun offered(
+            cover: CoverRecalled = CoverRecalled.New,
+            tempo: TempoRecalled = TempoRecalled(),
+            genreMood: GenreMoodRecalled = GenreMoodRecalled(),
+        ): Boolean {
+            val builder =
+                SongStateBuilder(
+                    cover = { _, _ -> cover },
+                    tempo = { _, _ -> tempo },
+                    genreMood = { _, _ -> genreMood },
+                ) { _, _ ->
+                    Memory.New
+                }
+            val row = TestRows.complete(1)
+            return builder.build(row, queueEntry(row), false, SettingsSnapshot()).rememberedMisses
+        }
+        assertFalse(offered())
+        assertTrue(offered(cover = CoverRecalled.NoneFound(1u, 20_000)))
+        assertTrue(offered(tempo = TempoRecalled(Heard.NoTempo)))
+        assertTrue(offered(genreMood = GenreMoodRecalled(mood = Field.nothingHeard())))
+        assertTrue(offered(genreMood = GenreMoodRecalled(genre = Field.cannotBeHeard())))
+        assertFalse(offered(tempo = TempoRecalled(Heard.Unsupported)))
+        assertFalse(offered(genreMood = GenreMoodRecalled(mood = Field.found(listOf("Dark")))))
     }
 
     @Test

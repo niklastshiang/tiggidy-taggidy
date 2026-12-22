@@ -554,7 +554,7 @@ internal fun LyricsCard(
                 onClick = { open = !open },
             )
         }
-        if (state.canRetry) {
+        if (state.rememberedMisses) {
             MainButton(
                 stringResource(R.string.song_retry),
                 onRetry,
