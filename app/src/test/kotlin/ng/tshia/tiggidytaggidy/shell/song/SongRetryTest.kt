@@ -265,6 +265,46 @@ class SongRetryTest {
         assertTrue(followUps().isEmpty())
     }
 
+    private fun coverSuggestion() =
+        Suggestion(
+            song.uri,
+            row.stamp,
+            SuggestionItem.COVER,
+            SuggestionKind.FILLS,
+            null,
+            "",
+            "archive",
+            true,
+        )
+
+    private fun pictures() = File(folder, "suggestions").listFiles()?.size ?: 0
+
+    @Test
+    fun theSuggestedPicturesGoAfterTheCommitAndStayWithTheirRowsWhenTheTransactionRollsBack() {
+        suggestions.put(coverSuggestion(), byteArrayOf(1, 2, 3))
+        assertEquals(1, pictures())
+        memory.remember(song.uri, row.stamp, Memory.Failed)
+        // The queue's table is unusable: the suggestions are forgotten first, the requeue fails.
+        db.writableDatabase.execSQL("ALTER TABLE songs RENAME TO songs_away")
+
+        assertEquals(StartedOver.NoRoom, startOver())
+
+        // The rows are back with the rollback, and so is the picture they name.
+        assertEquals(1, suggestions.all(song.uri).size)
+        assertEquals(1, pictures())
+        assertTrue(
+            suggestions.of(song.uri, row.stamp).single().after.let {
+                File(folder, "suggestions/$it").isFile
+            },
+        )
+        db.writableDatabase.execSQL("ALTER TABLE songs_away RENAME TO songs")
+
+        assertEquals(StartedOver.Done(), startOver())
+
+        assertTrue(suggestions.all(song.uri).isEmpty())
+        assertEquals("the file goes after the commit", 0, pictures())
+    }
+
     @Test
     fun gone_aSongTheQueueDoesNotKnowForgetsNothingAndPromisesNoLook() {
         memory.remember(song.uri, row.stamp, Memory.Failed)

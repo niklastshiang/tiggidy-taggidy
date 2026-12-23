@@ -143,6 +143,8 @@ class SongRetry(
             return StartedOver.NoRoom
         }
         coversFound.drop(song.uri)
+        // The pictures of the suggestions that went with the commit: files, so after it.
+        suggestions.sweep()
         return StartedOver.Done()
     }
 

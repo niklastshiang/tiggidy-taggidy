@@ -489,8 +489,14 @@ class Suggestions(private val db: QueueDatabase, private val folder: File) {
             val pictures =
                 query(where, args).filter { it.item == SuggestionItem.COVER }.map { it.after }
             val removed = db.writableDatabase.delete(TABLE, where, args)
-            // The row goes first: a death before this leaves a file without a row.
-            pictures.forEach { File(folder, it).delete() }
+            // Inside the caller's transaction the rows may still come back (a later statement
+            // throws and the transaction rolls back), and then the files would be gone with the
+            // rows alive: the files stay, and the caller's [sweep] after its commit, or the next
+            // run's, takes them (review fix F5).
+            if (!db.writableDatabase.inTransaction()) {
+                // The row goes first: a death before this leaves a file without a row.
+                pictures.forEach { File(folder, it).delete() }
+            }
             removed
         }
 
