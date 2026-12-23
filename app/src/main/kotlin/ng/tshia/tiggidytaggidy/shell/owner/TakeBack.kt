@@ -17,6 +17,7 @@ import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.pipeline.AskAgain
 
 /**
@@ -30,7 +31,16 @@ sealed interface WayBack {
      * [waitsForCharger]: the phone is not plugged in, and the job hands songs over only while it
      * is, so the song's turn comes with the next charge.
      */
-    data class Done(val item: SuggestionItem, val waitsForCharger: Boolean = false) : WayBack
+    data class Done(
+        val item: SuggestionItem,
+        val waitsForCharger: Boolean = false,
+        /**
+         * The suggestion of [item] was kept (a no hides a waiting suggestion, it does not delete
+         * it): with the no gone it shows again at once, and nothing has to be looked for. The note
+         * says so and promises no later run (review fix F18).
+         */
+        val suggestionBack: Boolean = false,
+    ) : WayBack
 
     /**
      * The no was gone already (a second tap, or one given for what the file said before): nothing
@@ -94,6 +104,8 @@ class TakeBack(
     private val database: QueueDatabase,
     private val queue: SongQueue,
     private val askAgain: AskAgain,
+    /** The waiting suggestions: whether the one of the item is still there (review fix F18). */
+    private val suggestions: Suggestions,
     /** Runs a block while no write of the song can begin; false when one is going on. */
     private val held: (Uri, () -> Unit) -> Boolean,
     /** Starts the follow-up run of the job, once, after the commit (SPEC-standings 12). */
@@ -117,11 +129,18 @@ class TakeBack(
         // Once begun, a tap is carried to its end, as every tap of the owner is.
         withContext(NonCancellable + io) {
             var answer: WayBack = WayBack.Busy
-            val ran = held(song.uri) { answer = underClaim(song, shown, item, fileSaid, which) }
+            var lookAgain = true
+            val ran =
+                held(song.uri) {
+                    answer = underClaim(song, shown, item, fileSaid, which) { lookAgain = it }
+                }
             if (!ran) return@withContext WayBack.Busy
             // After the commit and outside the claim: the song is queued whatever becomes of this
-            // call, a kill between the two costs the run's wait and nothing else (rule 15).
+            // call, a kill between the two costs the run's wait and nothing else (rule 15). A
+            // suggestion that was kept shows again at once and nothing was forgotten: nothing has
+            // to be looked for, so no run is asked for and the note names no charger (F18).
             (answer as? WayBack.Done)?.let { done ->
+                if (!lookAgain) return@let done
                 startFollowUp()
                 // After the commit nothing may throw into a note that says nothing was changed.
                 done.copy(waitsForCharger = !pluggedInOrNot())
@@ -151,6 +170,7 @@ class TakeBack(
         item: SuggestionItem,
         fileSaid: String,
         which: NoOf,
+        lookAgain: (Boolean) -> Unit,
     ): WayBack {
         val now =
             try {
@@ -162,11 +182,12 @@ class TakeBack(
             }
         if (now != shown) return WayBack.Changed
         return try {
+            var forgot = false
             val deleted =
                 database.writableDatabase.transaction {
                     val gone = Declined.takeBackIn(this, song.uri, item, fileSaid, which)
                     if (gone > 0) {
-                        askAgain.forItem(song.uri, shown, item)
+                        forgot = askAgain.forItem(song.uri, shown, item)
                         // A song the queue does not know (its row left with the file, or with the
                         // scope, and the index has not heard of it yet) would never be looked at:
                         // the note would be false, so nothing is changed (review fix F4).
@@ -174,7 +195,15 @@ class TakeBack(
                     }
                     gone
                 }
-            if (deleted > 0) WayBack.Done(item) else WayBack.AlreadyGone
+            if (deleted > 0) {
+                // Read after the commit, under the claim: a kept row of the item that no other no
+                // of it hides is the suggestion the view shows again at once.
+                val back = suggestionShows(song, shown, item, fileSaid)
+                lookAgain(forgot || !back)
+                WayBack.Done(item, suggestionBack = back)
+            } else {
+                WayBack.AlreadyGone
+            }
         } catch (e: NotInTheQueue) {
             Log.w(TAG, "${song.uri} is not in the queue, nothing is changed")
             WayBack.Gone
@@ -183,6 +212,20 @@ class TakeBack(
             WayBack.NoRoom
         }
     }
+
+    /**
+     * Whether the suggestion of [item] waits for the file as the view showed it ([shown]) and no no
+     * of the item that holds while the file says [fileSaid] hides it. A read that fails is "no":
+     * the note then promises the run, which is true whether or not a suggestion was kept.
+     */
+    private fun suggestionShows(song: Song, shown: FileStamp, item: SuggestionItem, said: String) =
+        try {
+            suggestions.has(song.uri, shown, item) &&
+                !Declined(database).holds(song.uri, item, said)
+        } catch (e: SQLException) {
+            Log.w(TAG, "the waiting suggestion of ${song.uri} could not be read: $e", e)
+            false
+        }
 
     /** Rolls the transaction back: the song has no row in the queue (review fix F4). */
     private class NotInTheQueue : RuntimeException()

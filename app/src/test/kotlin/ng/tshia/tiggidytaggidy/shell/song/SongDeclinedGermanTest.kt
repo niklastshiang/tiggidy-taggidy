@@ -34,7 +34,7 @@ class SongDeclinedGermanTest : SongDeclinedCases() {
             lineGenre = "Genre",
             lineNames = "Titel und Interpret",
             lineCover = "Cover",
-            sentenceYear = "Jahr",
-            sentenceNames = "Titel und Interpret",
+            sentenceYear = "das Jahr",
+            sentenceNames = "den Titel und den Interpreten",
         )
 }

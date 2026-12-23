@@ -158,6 +158,7 @@ class RestartDuringATurnTest {
             db,
             queue,
             AskAgain(memory, identities, CoverMemory(db), GenreMoodMemory(db)),
+            Suggestions(db, File(folder.root, "suggestions")),
             active::whileIdle,
         )
     }

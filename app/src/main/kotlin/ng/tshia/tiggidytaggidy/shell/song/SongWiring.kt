@@ -137,6 +137,7 @@ fun songController(
                     CoverMemory(database),
                     GenreMoodMemory(database),
                 ),
+            suggestions = suggestionStore(app, database),
             held = ActiveWrites.PROCESS::whileIdle,
             followUp = startFollowUp,
             pluggedIn = pluggedIn,

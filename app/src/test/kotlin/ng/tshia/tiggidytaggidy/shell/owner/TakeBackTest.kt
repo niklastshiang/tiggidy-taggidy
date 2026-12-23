@@ -18,13 +18,17 @@ import ng.tshia.tiggidytaggidy.library.LrcFile
 import ng.tshia.tiggidytaggidy.library.LrcPlacement
 import ng.tshia.tiggidytaggidy.library.MediaFiles
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
+import ng.tshia.tiggidytaggidy.library.NoOf
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.QueueState
 import ng.tshia.tiggidytaggidy.library.SafetyCopies
 import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.Suggestion
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.library.SuggestionKind
+import ng.tshia.tiggidytaggidy.library.Suggestions
 import ng.tshia.tiggidytaggidy.library.WriteGuard
 import ng.tshia.tiggidytaggidy.library.inspectWithCore
 import ng.tshia.tiggidytaggidy.pipeline.AskAgain
@@ -124,6 +128,7 @@ class TakeBackTest {
             db,
             queue,
             AskAgain(PipelineMemory(db), identities, covers, GenreMoodMemory(db)),
+            suggestions,
             active::whileIdle,
             followUp = { followUps() },
             pluggedIn = {
@@ -341,6 +346,82 @@ class TakeBackTest {
             Triple(false, QueueState.QUEUED, 0),
             seen,
         )
+    }
+
+    private val suggestions by lazy { Suggestions(db, File(folder.root, "suggestions")) }
+
+    private fun keptSuggestion(item: SuggestionItem) =
+        suggestions.put(
+            Suggestion(uri, shown, item, SuggestionKind.DIFFERS, "2012", "2009", "test", true),
+        )
+
+    @Test
+    fun aNoOnASuggestionThatWasKeptSaysSoAndAsksForNoLookAndTheSongStaysQueued() {
+        // A no hides a waiting suggestion, it does not delete it (the phone, 2026-12-23: the
+        // suggestion "2012 -> 2009" was back at once, the note promised the next run).
+        ending()
+        keptSuggestion(SuggestionItem.YEAR)
+        declined.decline(uri, SuggestionItem.YEAR, "2009", said)
+
+        assertEquals(
+            WayBack.Done(SuggestionItem.YEAR, suggestionBack = true),
+            tap(SuggestionItem.YEAR),
+        )
+
+        assertEquals("nothing has to be looked for: no follow-up run", 0, followUpsStarted)
+        assertEquals(
+            "the song is still queued, as every tap leaves it",
+            QueueState.QUEUED,
+            queue.state(song),
+        )
+        assertTrue(
+            "the suggestion is still there",
+            suggestions.has(uri, shown, SuggestionItem.YEAR),
+        )
+    }
+
+    @Test
+    fun aNoWhoseSuggestionWasRemovedIsLookedForAgainAndTheNoteSaysNoSuggestionIsBack() {
+        ending()
+        declined.decline(uri, SuggestionItem.YEAR, "2009", said)
+
+        assertEquals(WayBack.Done(SuggestionItem.YEAR), tap(SuggestionItem.YEAR))
+
+        assertEquals(1, followUpsStarted)
+    }
+
+    @Test
+    fun aKeptSuggestionWithAMissThatWasForgottenStillAsksForALook() {
+        ending()
+        keptSuggestion(SuggestionItem.YEAR)
+        declined.decline(uri, SuggestionItem.YEAR, "2009", said)
+        identities.remember(uri, shown, Recalled.NotFound(1u, 20_000))
+
+        assertEquals(
+            WayBack.Done(SuggestionItem.YEAR, suggestionBack = true),
+            tap(SuggestionItem.YEAR),
+        )
+
+        assertEquals("a forgotten miss is something to look for", 1, followUpsStarted)
+    }
+
+    @Test
+    fun anotherNoOfTheSameItemThatStillHoldsKeepsTheSuggestionHidden() {
+        ending()
+        keptSuggestion(SuggestionItem.YEAR)
+        declined.decline(uri, SuggestionItem.YEAR, "2009", said)
+        declined.decline(uri, SuggestionItem.YEAR, "2010", said)
+
+        val answer = runBlocking {
+            takeBack.takeBack(song, shown, SuggestionItem.YEAR, said, NoOf.Given("2009"))
+        }
+
+        assertEquals(
+            "the suggestion stays hidden by the other no",
+            WayBack.Done(SuggestionItem.YEAR),
+            answer,
+        )
+        assertEquals(1, followUpsStarted)
     }
 
     @Test

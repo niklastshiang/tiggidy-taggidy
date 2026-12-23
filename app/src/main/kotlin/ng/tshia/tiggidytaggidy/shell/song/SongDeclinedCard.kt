@@ -24,7 +24,6 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.shell.label
-import ng.tshia.tiggidytaggidy.shell.nameRes
 import ng.tshia.tiggidytaggidy.shell.owner.WayBack
 
 /** The test tag of the card "Declined by you". */
@@ -124,14 +123,18 @@ internal fun DeclinedCard(
 
 /** What became of the tap, in a sentence. */
 @Composable
-private fun WayBack.text(): String =
+internal fun WayBack.text(): String =
     when (this) {
         is WayBack.Done ->
-            stringResource(
-                if (waitsForCharger) R.string.song_declined_done_charger
-                else R.string.song_declined_done,
-                item.inSentence(),
-            )
+            if (suggestionBack) {
+                stringResource(R.string.song_declined_done_back)
+            } else {
+                stringResource(
+                    if (waitsForCharger) R.string.song_declined_done_charger
+                    else R.string.song_declined_done,
+                    item.inSentence(),
+                )
+            }
         WayBack.AlreadyGone -> stringResource(R.string.song_declined_gone)
         WayBack.Changed -> stringResource(R.string.song_declined_changed)
         WayBack.Gone -> stringResource(R.string.song_sugg_gone)
@@ -155,19 +158,23 @@ private fun SuggestionItem.asLine(): String =
         SuggestionItem.BPM -> BarItem.BPM.label()
     }
 
-/** The item inside a sentence: "year", "title and artist" (German nouns keep their capital). */
+/**
+ * The item inside a sentence, with its article and in the accusative: "the year" / "das Jahr", "den
+ * Titel und den Interpreten". One string per item and language, so that no sentence takes a bare
+ * noun (review fix F18).
+ */
 @Composable
 private fun SuggestionItem.inSentence(): String =
     when (this) {
-        SuggestionItem.NAME -> stringResource(R.string.song_declined_item_names)
-        SuggestionItem.ALBUM -> stringResource(BarItem.ALBUM.nameRes)
-        SuggestionItem.YEAR -> stringResource(BarItem.YEAR.nameRes)
-        SuggestionItem.TRACK -> stringResource(BarItem.TRACK_NUMBER.nameRes)
-        SuggestionItem.COVER -> stringResource(BarItem.COVER.nameRes)
-        SuggestionItem.LYRICS -> stringResource(R.string.song_declined_item_lyrics)
-        SuggestionItem.GENRE -> stringResource(R.string.song_declined_item_genre)
-        SuggestionItem.MOOD -> stringResource(BarItem.MOOD.nameRes)
-        SuggestionItem.BPM -> stringResource(BarItem.BPM.nameRes)
+        SuggestionItem.NAME -> stringResource(R.string.song_declined_acc_name)
+        SuggestionItem.ALBUM -> stringResource(R.string.song_declined_acc_album)
+        SuggestionItem.YEAR -> stringResource(R.string.song_declined_acc_year)
+        SuggestionItem.TRACK -> stringResource(R.string.song_declined_acc_track)
+        SuggestionItem.COVER -> stringResource(R.string.song_declined_acc_cover)
+        SuggestionItem.LYRICS -> stringResource(R.string.song_declined_acc_lyrics)
+        SuggestionItem.GENRE -> stringResource(R.string.song_declined_acc_genre)
+        SuggestionItem.MOOD -> stringResource(R.string.song_declined_acc_mood)
+        SuggestionItem.BPM -> stringResource(R.string.song_declined_acc_bpm)
     }
 
 /**
