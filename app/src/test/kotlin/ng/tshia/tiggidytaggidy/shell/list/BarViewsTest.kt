@@ -125,12 +125,12 @@ class BarViewsTest {
                 Triple(
                     "ten damaged places",
                     qualityOf(greenFlac, damaged(10u)),
-                    MarkState.LOW_QUALITY,
+                    MarkState.DAMAGED,
                 ),
                 Triple(
                     "cannot be decoded",
                     qualityOf(greenFlac, DeepCheck.Checked(null, 0u, true)),
-                    MarkState.LOW_QUALITY,
+                    MarkState.DAMAGED,
                 ),
                 // 7 and 8: a format that cannot be checked has the metadata's light.
                 Triple("opus, metadata green", qualityOf(greenOpus), MarkState.MET),

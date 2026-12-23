@@ -707,15 +707,7 @@ private fun DoneMark(morphIn: Boolean) {
 private fun RowNote(row: SongRow, modifier: Modifier, size: TextUnit = 12.sp) {
     val colors = MaterialTheme.colorScheme
     val line = rowLine(row)
-    val tail =
-        when (val last = line.tail) {
-            null -> null
-            is RowTail.MoreMissing ->
-                pluralStringResource(R.plurals.row_more_missing_tail, last.count, last.count)
-            RowTail.LowQuality -> stringResource(R.string.row_low_quality_tail)
-            is RowTail.Declined ->
-                pluralStringResource(R.plurals.row_declined_tail, last.count, last.count)
-        }
+    val tail = line.tail?.text()
     LeadAndTail(
         modifier,
         lead = {
@@ -760,6 +752,14 @@ private fun RowNote(row: SongRow, modifier: Modifier, size: TextUnit = 12.sp) {
                         colors.onSurfaceVariant,
                         400,
                     )
+                RowLead.Damaged ->
+                    NoteText(
+                        stringResource(R.string.row_damaged),
+                        Modifier,
+                        size,
+                        colors.onSurfaceVariant,
+                        400,
+                    )
             }
         },
         tail =
@@ -768,6 +768,17 @@ private fun RowNote(row: SongRow, modifier: Modifier, size: TextUnit = 12.sp) {
             },
     )
 }
+
+/** The words of a row's tail. */
+@Composable
+internal fun RowTail.text(): String =
+    when (this) {
+        is RowTail.MoreMissing ->
+            pluralStringResource(R.plurals.row_more_missing_tail, count, count)
+        RowTail.LowQuality -> stringResource(R.string.row_low_quality_tail)
+        RowTail.Damaged -> stringResource(R.string.row_damaged_tail)
+        is RowTail.Declined -> pluralStringResource(R.plurals.row_declined_tail, count, count)
+    }
 
 /** The lead's longest stretch, in lines, before it is cut. */
 private const val LEAD_LINES = 2
@@ -974,7 +985,8 @@ internal fun MarkSegment(
         MarkState.MISSING_FILLABLE ->
             Box(segment.border(2.dp, colors.error, RoundedCornerShape(corner)))
         MarkState.MISSING_NOT_FILLABLE,
-        MarkState.LOW_QUALITY -> Box(segment.dashedOutline(colors.outline, 1.5.dp, corner))
+        MarkState.LOW_QUALITY,
+        MarkState.DAMAGED -> Box(segment.dashedOutline(colors.outline, 1.5.dp, corner))
         // Two short filled halves with a gap, in the outline colour: a form of its own, not only a
         // colour (docs/drawings/release8/declined-mark.html).
         MarkState.DECLINED ->

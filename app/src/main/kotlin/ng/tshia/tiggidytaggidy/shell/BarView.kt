@@ -3,6 +3,8 @@ package ng.tshia.tiggidytaggidy.shell
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.ItemState
+import ng.tshia.tiggidytaggidy.core.Light
+import ng.tshia.tiggidytaggidy.core.Reason
 import ng.tshia.tiggidytaggidy.core.checkBar
 import ng.tshia.tiggidytaggidy.core.fillableItems
 import ng.tshia.tiggidytaggidy.core.qualityMet
@@ -27,7 +29,28 @@ enum class MarkState {
 
     /** The item "quality" is missing because the file's light is red; the app cannot change it. */
     LOW_QUALITY,
+
+    /**
+     * The item "quality" is missing because the file is damaged or cannot be read: the same red
+     * light and the same drawing as [LOW_QUALITY], but every text says damaged, so that the strip,
+     * the row, the legend and the card tell one thing (SPEC-standings 16, review fix F16).
+     */
+    DAMAGED,
 }
+
+/** From this many damaged places the core's light is red (SPEC-quality-check, rule 3). */
+internal const val RED_DAMAGE_PLACES = 10u
+
+/**
+ * Whether a red light says "damaged": ten or more damaged places, or a file that cannot be read.
+ * The one definition of the mark ([MarkState.DAMAGED]) and the quality card's sentence
+ * (`cannotChange`), so the two cannot tell different stories (SPEC-standings 16 and 17).
+ */
+internal fun isDamaged(light: Light, reasons: List<Reason>): Boolean =
+    light == Light.RED &&
+        reasons.any {
+            it is Reason.Unreadable || (it is Reason.Damaged && it.places >= RED_DAMAGE_PLACES)
+        }
 
 /** One mark of a row: [item] and how it stands. */
 data class Mark(val item: BarItem, val state: MarkState)
@@ -72,10 +95,11 @@ fun barView(
     val anyCoverMeets = BarItem.COVER in items && hasCover && !switches.improve
     val notAsked = BarItem.COVER in items && !hasCover && !switches.fill
     val judged = if (anyCoverMeets || notAsked) items - BarItem.COVER else items
+    val verdict = qualityVerdict(song.file, deep)
     val result =
         checkBar(
             song.toDetails(),
-            qualityMet(qualityVerdict(song.file, deep)),
+            qualityMet(verdict),
             judged,
             coverQuality.minPx.toUInt(),
         )
@@ -84,8 +108,11 @@ fun barView(
             val state =
                 when {
                     it.state == ItemState.MET -> MarkState.MET
-                    // Red light: the app never repairs audio (SPEC-standings 16).
-                    it.item == BarItem.QUALITY -> MarkState.LOW_QUALITY
+                    // Red light: the app never repairs audio (SPEC-standings 16); a damaged or
+                    // unreadable file says so, as the quality card does.
+                    it.item == BarItem.QUALITY ->
+                        if (isDamaged(verdict.light, verdict.reasons)) MarkState.DAMAGED
+                        else MarkState.LOW_QUALITY
                     it.item in fillable -> MarkState.MISSING_FILLABLE
                     else -> MarkState.MISSING_NOT_FILLABLE
                 }

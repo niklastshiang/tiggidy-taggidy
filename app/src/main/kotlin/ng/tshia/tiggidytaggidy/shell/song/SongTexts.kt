@@ -142,6 +142,9 @@ internal fun barSummary(marks: List<Mark>, waiting: Int = 0): String {
     if (marks.any { it.state == MarkState.LOW_QUALITY }) {
         parts += stringResource(R.string.song_bar_low_quality)
     }
+    if (marks.any { it.state == MarkState.DAMAGED }) {
+        parts += stringResource(R.string.song_bar_damaged)
+    }
     if (stuck.isNotEmpty()) {
         parts +=
             pluralStringResource(

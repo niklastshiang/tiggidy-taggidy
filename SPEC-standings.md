@@ -90,6 +90,15 @@ Changes the shipped modules `app-shell` (list, song view, bars), `library` (the 
 | `song_sugg_gone`, `song_sugg_no_room` (existing) | gone, no room | texts in `values/strings.xml:736,739` | existing | reused as they are | reused as they are |
 | `song_sugg_declined` (existing) | after "Decline all" | as above | as above | ends with "You can bring it back under “Declined by you”." | endet mit „Unter „Von dir abgelehnt“ kannst du es zurückholen.“ |
 
+### Review fix F16 (2026-12-23): the words of the quality mark follow the verdict, as the card's do
+
+Seen on the phone (second round, "Take Off", 2026-12-23): the row said "· Klangqualität niedrig", the strip and the legend marked low quality, and the card said "Die Datei ist beschädigt. Das kann die App nicht reparieren; nur eine andere Kopie hilft." Read from the code: rule 16 gave both red rows (low quality, and ten or more damaged places or a file that cannot be read) the one state `LOW_QUALITY`; only the card chose its sentence from the reasons (`QualityView.cannotChange`).
+
+1. **A second state, `MarkState.DAMAGED`** (Claude's choice, against a text parameter on `Mark`): the state is what every consumer already switches on (the strip, the dot, the legend, the summary, the row's lead and tail, the spoken text), so a new value makes each of them choose its words (the compiler's exhaustive `when` finds every place) and a test over the nine rows can read one value. A reason on `Mark` would have to be carried through the list row, the song state and the cache, and a consumer could forget it. The drawing is the same dashed ring; the legend gets a line of its own.
+2. **One definition of "damaged":** `isDamaged(light, reasons)` (a red light with ten or more damaged places, or an unreadable file), used by `barView` for the mark and by `QualityView.cannotChange` for the card, so the two cannot differ. A file whose metadata is red and that is also damaged is `DAMAGED` (the card says damaged for it too).
+3. **The words** (docs/wording.md): the row's lead "File is damaged" / "Datei ist beschädigt" (only the quality is a gap), the tail "· file damaged" / "· Datei beschädigt", the summary's piece "the file is damaged" / "Datei ist beschädigt", the dot's spoken text "The file is damaged" / "Die Datei ist beschädigt", the legend line = the card's sentence (`marks_damaged`). `DAMAGED` is a gap like `LOW_QUALITY` (BarView.gaps, "Only gaps", the row).
+4. **Tests over the nine rows of table 16** (and the two damage rows over a file whose metadata is red), both languages: `BarViewsTest.theQualityMarkFollowsTheVerdictInEveryRowOfTheTable` (the mark), `QualityWordsTest` (row lead and tail, summary, legend line, spoken text and card sentence all say low, or all say damaged, or none says either).
+
 ### Review fix F9 (2026-12-23): a no for an item the file meets has its line too
 
 Found on a Pixel 6 (Release 8, finding P1): in "Ask first" the owner declined the year suggestion "2012 → 2009" (a *differs*: the file has a year) with "Decline all"; the note said "You can bring it back under “Declined by you”", but the song view had no such card. Cause, read from the code: the card listed the items whose standing is `DECLINED`, and `standingOf` gives a file that meets the item `MET` before it asks for a no (rule 1), so a no on a met item (a mend or a differing value he turned down) was stored, held, and had no line and no button.
@@ -113,7 +122,7 @@ Tests: `SongDeclinedYearTest` runs the real thing (the index row with year 2012,
 | Metadata green or yellow, check not run yet | green or yellow | `MET` now; may become `LOW_QUALITY` after the charger check | none; the card's `song_check_not_yet` says it is not checked |
 | Check finds a spectrum that ends too early (red) | red | `LOW_QUALITY` | quality text |
 | Check finds 1 to 9 damaged places | yellow | `MET` | none (the card says "Damaged: n places") |
-| Check finds 10 or more damaged places, or the file cannot be decoded | red | `LOW_QUALITY` | damaged text (17), the app cannot repair a file either |
+| Check finds 10 or more damaged places, or the file cannot be decoded | red | `DAMAGED` (F16; was `LOW_QUALITY`) | damaged text (17), the app cannot repair a file either |
 | Cannot be checked (Opus, ALAC, WAV, check threw) and metadata not red | green or yellow | `MET` | none; `song_check_cannot` stays |
 | Cannot be checked and metadata red | red | `LOW_QUALITY` | quality text |
 | The owner switched quality off the bar | | no mark | none (`settings_sub_quality`) |

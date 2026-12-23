@@ -36,6 +36,7 @@ internal val MarkState.words: Int
             MarkState.MISSING_NOT_FILLABLE -> R.string.marks_unfillable
             MarkState.DECLINED -> R.string.marks_declined
             MarkState.LOW_QUALITY -> R.string.marks_low_quality
+            MarkState.DAMAGED -> R.string.marks_damaged
         }
 
 /**

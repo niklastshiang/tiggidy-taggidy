@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.list
 
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.shell.LyricsLine
+import ng.tshia.tiggidytaggidy.shell.MarkState
 
 /** What a row says first, and may cut with an ellipsis (SPEC-standings 26). */
 internal sealed interface RowLead {
@@ -17,6 +18,9 @@ internal sealed interface RowLead {
 
     /** Only the quality is a gap: it is said in its own words, not as "Missing: quality". */
     data object LowQuality : RowLead
+
+    /** Only the quality is a gap and the file is damaged (the same, in the words of the card). */
+    data object Damaged : RowLead
 }
 
 /** What a row says after the lead and never cuts: exactly one of three, or nothing. */
@@ -25,8 +29,13 @@ internal sealed interface RowTail {
 
     data object LowQuality : RowTail
 
+    data object Damaged : RowTail
+
     data class Declined(val count: Int) : RowTail
 }
+
+private val SongRow.qualityIsDamaged: Boolean
+    get() = marks.any { it.item == BarItem.QUALITY && it.state == MarkState.DAMAGED }
 
 /** The line below a row's strip: a [lead] and at most one [tail]. */
 internal data class RowLine(val lead: RowLead, val tail: RowTail?)
@@ -45,13 +54,18 @@ internal fun rowLine(row: SongRow): RowLine {
             row.meetsBar -> RowLead.Meets
             else -> {
                 val named = row.gaps - BarItem.QUALITY
-                if (named.isEmpty()) RowLead.LowQuality else RowLead.Missing(named)
+                when {
+                    named.isNotEmpty() -> RowLead.Missing(named)
+                    row.qualityIsDamaged -> RowLead.Damaged
+                    else -> RowLead.LowQuality
+                }
             }
         }
     val tail: RowTail? =
         when {
             row.moreGaps > 0 -> RowTail.MoreMissing(row.moreGaps)
-            lead is RowLead.Missing && BarItem.QUALITY in row.gaps -> RowTail.LowQuality
+            lead is RowLead.Missing && BarItem.QUALITY in row.gaps ->
+                if (row.qualityIsDamaged) RowTail.Damaged else RowTail.LowQuality
             row.declined > 0 -> RowTail.Declined(row.declined)
             else -> null
         }

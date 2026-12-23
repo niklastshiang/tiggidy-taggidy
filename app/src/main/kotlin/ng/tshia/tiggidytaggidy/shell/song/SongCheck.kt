@@ -12,6 +12,8 @@ import ng.tshia.tiggidytaggidy.core.Codec
 import ng.tshia.tiggidytaggidy.core.DeepCheck
 import ng.tshia.tiggidytaggidy.core.Light
 import ng.tshia.tiggidytaggidy.core.Reason
+import ng.tshia.tiggidytaggidy.shell.RED_DAMAGE_PLACES
+import ng.tshia.tiggidytaggidy.shell.isDamaged
 import ng.tshia.tiggidytaggidy.shell.list.currentLocale
 
 /** One line the song view says about the deep check (SPEC-quality-check, rules 2, 3 and 7). */
@@ -53,7 +55,7 @@ internal fun QualityView.checkFindings(): List<CheckFinding> {
         when (it) {
             is Reason.LowCutoff -> CheckFinding.Cutoff(it.hz.toInt(), it.likeKbps.toInt())
             is Reason.Damaged ->
-                if (sayingItAlready && it.places >= RED_DAMAGE) null
+                if (sayingItAlready && it.places >= RED_DAMAGE_PLACES) null
                 else CheckFinding.Damaged(it.places.toInt())
             Reason.Unreadable -> if (sayingItAlready) null else CheckFinding.Unreadable
             else -> null
@@ -77,15 +79,9 @@ internal fun QualityView.checkFindings(): List<CheckFinding> {
  */
 internal fun QualityView.cannotChange(): Int? {
     if (light != Light.RED) return null
-    val damaged = reasons.any {
-        it is Reason.Unreadable || (it is Reason.Damaged && it.places >= RED_DAMAGE)
-    }
-    return if (damaged) R.string.song_quality_damaged_cannot_change
+    return if (isDamaged(light, reasons)) R.string.song_quality_damaged_cannot_change
     else R.string.song_quality_cannot_change
 }
-
-/** From this many damaged places the core's light is red (SPEC-quality-check, rule 3). */
-private const val RED_DAMAGE = 10u
 
 /** The line's words. */
 @Composable

@@ -277,6 +277,8 @@
     <string name="row_missing">Fehlt: %1$s</string>
     <string name="row_low_quality">Klangqualität ist niedrig</string>
     <string name="row_low_quality_tail">· Klangqualität niedrig</string>
+    <string name="row_damaged">Datei ist beschädigt</string>
+    <string name="row_damaged_tail">· Datei beschädigt</string>
     <plurals name="row_declined_tail">
         <item quantity="one">· %1$d abgelehnt</item>
         <item quantity="other">· %1$d abgelehnt</item>
@@ -365,8 +367,10 @@
     <string name="marks_fillable">Fehlt, die App kann es ergänzen</string>
     <string name="marks_unfillable">Fehlt, das kann diese Version noch nicht ergänzen</string>
     <string name="marks_low_quality">Die Klangqualität ist niedrig. Das kann die App nicht ändern; nur eine bessere Datei hilft.</string>
+    <string name="marks_damaged">Die Datei ist beschädigt. Das kann die App nicht reparieren; nur eine andere Kopie hilft.</string>
     <string name="song_mark_declined">Von dir abgelehnt</string>
     <string name="song_mark_low_quality">Klangqualität ist niedrig</string>
+    <string name="song_mark_damaged">Die Datei ist beschädigt</string>
     <string name="marks_declined">Von dir abgelehnt. Die App lässt es in Ruhe; der Song erfüllt die Messlatte trotzdem.</string>
     <string name="song_mark_met">Erfüllt</string>
     <string name="song_mark_missing">Fehlt</string>
@@ -374,6 +378,7 @@
     <string name="song_bar_count">%1$d von %2$d</string>
     <string name="song_bar_meets">erfüllt die Messlatte</string>
     <string name="song_bar_low_quality">Klangqualität ist niedrig</string>
+    <string name="song_bar_damaged">Datei ist beschädigt</string>
     <plurals name="song_bar_declined">
         <item quantity="one">%1$s von dir abgelehnt</item>
         <item quantity="other">%1$s von dir abgelehnt</item>

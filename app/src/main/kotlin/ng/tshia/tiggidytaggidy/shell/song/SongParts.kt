@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.shell.song
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -462,12 +463,9 @@ internal fun MarkDot(state: MarkState?) {
                 )
             }
         MarkState.MISSING_NOT_FILLABLE,
-        MarkState.LOW_QUALITY -> {
-            val said =
-                stringResource(
-                    if (state == MarkState.LOW_QUALITY) R.string.song_mark_low_quality
-                    else R.string.song_mark_missing_unfillable,
-                )
+        MarkState.LOW_QUALITY,
+        MarkState.DAMAGED -> {
+            val said = stringResource(state.spoken)
             Box(
                 dot.dashedOutline(colors.outline, 1.5.dp, 11.dp).clearAndSetSemantics {
                     contentDescription = said
@@ -476,6 +474,16 @@ internal fun MarkDot(state: MarkState?) {
         }
     }
 }
+
+/** The dot's spoken text for the states that are drawn dashed. */
+@get:StringRes
+internal val MarkState.spoken: Int
+    get() =
+        when (this) {
+            MarkState.LOW_QUALITY -> R.string.song_mark_low_quality
+            MarkState.DAMAGED -> R.string.song_mark_damaged
+            else -> R.string.song_mark_missing_unfillable
+        }
 
 /**
  * The lyrics, the view's second act (SPEC-expressive-look, 18): their state, the lines in a part
