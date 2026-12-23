@@ -249,6 +249,11 @@ class WriteGuard(
             } catch (e: Exception) {
                 Log.w(TAG, "the change record of $uri could not be built: $e")
                 null
+            } catch (e: Error) {
+                // Also an OutOfMemoryError: the write is finished, and a record is never a reason
+                // to lose its step (SPEC-changes-shown 13). Caught here and nowhere else.
+                Log.w(TAG, "the change record of $uri could not be built: $e")
+                null
             }
         }
 

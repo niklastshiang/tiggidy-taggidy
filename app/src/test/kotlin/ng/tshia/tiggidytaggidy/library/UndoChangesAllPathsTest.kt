@@ -365,6 +365,67 @@ class UndoChangesAllPathsTest {
     }
 
     @Test
+    fun aCoverAboveTheLimitIsNeitherComparedNorDecodedAndTheWriteStillEndsWrittenWithItsStep() {
+        file.writeBytes(silentMp3Bytes())
+        // A picture with trailing bytes after its end: still a picture, above the limit.
+        val red = jpeg(120, Color.RED).let { it + ByteArray(ChangeRecords.COVER_LIMIT) }
+        var decoded = 0
+        thumbnails = Thumbnails {
+            decoded++
+            null
+        }
+        assertEquals(
+            WriteResult.WRITTEN,
+            write(resultOf(songEdit(null, null, red), cover = red)),
+        )
+        val item = recordOfNewest().items.single()
+        assertEquals(ChangeItem.COVER, item.item)
+        assertNull(item.before)
+        val picture = item.after as ChangeValue.Picture
+        assertEquals(120, picture.width)
+        assertNull(picture.thumb)
+        assertEquals(0, decoded)
+        assertEquals(1, steps.all().size)
+    }
+
+    @Test
+    fun aPictureTheWriteGaveAboveTheLimitIsNotCompared() {
+        file.writeBytes(silentMp3Bytes())
+        val huge = ByteArray(ChangeRecords.COVER_LIMIT + 1)
+        val sides = CoverSides(before = { null }, after = { error("not read") }, given = huge)
+        val details = details()
+        var decoded = 0
+        val record =
+            ChangeRecords.build(
+                details,
+                details,
+                sides,
+                Thumbnails {
+                    decoded++
+                    null
+                },
+            )
+        assertEquals(0, decoded)
+        val picture = record.items.single().after as ChangeValue.Picture
+        assertEquals(ChangeItem.COVER, record.items.single().item)
+        assertNull(picture.thumb)
+    }
+
+    @Test
+    fun aRecordBuilderThatThrowsAnErrorStillEndsWrittenWithTheStepAndNoRecord() {
+        file.writeBytes(silentMp3Bytes())
+        thumbnails = Thumbnails { throw OutOfMemoryError("the picture") }
+        val red = jpeg(120, Color.RED)
+        assertEquals(
+            WriteResult.WRITTEN,
+            write(resultOf(songEdit(null, null, red), cover = red)),
+        )
+        val step = steps.newest(uri)!!
+        assertNull(step.changes)
+        assertTrue(steps.all().size == 1)
+    }
+
+    @Test
     fun everyWayAStepGoesTakesItsRecordAlongAndTheRoomFigureCountsIt() {
         file.writeBytes(silentMp3Bytes())
         val store = UndoStore(parts, steps)

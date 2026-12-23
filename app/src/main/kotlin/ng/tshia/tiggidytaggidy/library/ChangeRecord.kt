@@ -253,6 +253,13 @@ object ChangeRecords {
     const val THUMB_LIMIT = 24 * 1024
 
     /**
+     * A cover larger than this many bytes is not compared and not made small: the record says the
+     * cover changed and holds no thumbnail (SPEC-changes-shown 13). The app's own limit for a
+     * picture it uses (README: over 10 MB is not used).
+     */
+    const val COVER_LIMIT = 10_000_000
+
+    /**
      * The record of a write from the two reads of the song ([before] null: the core could not read
      * it, so the record is empty and says so). "Differs" is judged on what the core reads, not on
      * what the write meant to change (SPEC-changes-shown 2).
@@ -367,6 +374,27 @@ object ChangeRecords {
                     Log.w("TiggidyLibrary", "the cover after the write cannot be read: $e")
                     null
                 }
+        // Above the limit nothing is compared and nothing is decoded: the cover changed, whatever
+        // the bytes are (the picture the write gave counts too).
+        if (oldBytes.isTooLarge() || newBytes.isTooLarge()) {
+            fun side(info: CoverInfo?, bytes: ByteArray?) =
+                if (bytes.isTooLarge()) {
+                    ChangeValue.Picture(
+                        info?.width?.toInt(),
+                        info?.height?.toInt(),
+                        info?.mime,
+                        null,
+                    )
+                } else {
+                    pictureOf(info, bytes, thumbnails)
+                }
+            return ChangedItem(
+                ChangeItem.COVER,
+                if (beforeRead) side(before.cover, oldBytes) else null,
+                side(after.cover, newBytes),
+                beforeRead,
+            )
+        }
         val same =
             !infoDiffers &&
                 beforeRead &&
@@ -383,6 +411,8 @@ object ChangeRecords {
             beforeRead,
         )
     }
+
+    private fun ByteArray?.isTooLarge() = this != null && size > COVER_LIMIT
 
     private fun pictureOf(
         info: CoverInfo?,
