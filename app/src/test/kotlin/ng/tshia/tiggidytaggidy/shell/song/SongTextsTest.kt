@@ -113,7 +113,7 @@ class SongTextsTest {
     @Test
     fun anItemNoVersionCanFillIsStillToldAsBeforeAfterLowQuality() {
         assertEquals(
-            "5 of 7 · sound quality is low · BPM cannot be filled in this version yet",
+            "5 of 7 · sound quality is low · BPM cannot be added for this file",
             summary(
                 marks(
                     BarItem.QUALITY to MarkState.LOW_QUALITY,

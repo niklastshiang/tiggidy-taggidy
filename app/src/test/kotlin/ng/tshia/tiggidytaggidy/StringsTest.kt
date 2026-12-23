@@ -60,9 +60,11 @@ class StringsTest {
     }
 
     @Test
-    fun noTextAboutLowQualityPromisesAFixOrSaysYetOrInThisVersion() {
+    fun noTextAboutLowQualityDamageOrAnItemTheAppCannotAddPromisesAFixOrSaysYetOrInThisVersion() {
         // SPEC-standings 18: the item is not in fillable_items() and will not be; the strings say
         // so, and no text of it says "yet" or "in this version" (a promise in prose is no test).
+        // The same for an item the app tried for this file and cannot add (review fix F17): every
+        // bar item is on fillable_items() now, so nothing is left that a later version would fill.
         val keys =
             setOf(
                 "song_mark_low_quality",
@@ -70,6 +72,15 @@ class StringsTest {
                 "song_bar_low_quality",
                 "song_quality_cannot_change",
                 "song_quality_damaged_cannot_change",
+                "song_mark_damaged",
+                "marks_damaged",
+                "song_bar_damaged",
+                "row_damaged",
+                "row_damaged_tail",
+                "marks_unfillable",
+                "song_mark_missing_unfillable",
+                "song_bar_unfillable",
+                "song_gap_unfillable",
             )
         val banned =
             mapOf(

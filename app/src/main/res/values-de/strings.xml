@@ -365,7 +365,7 @@
     <string name="marks_bar_sentence">Die Messlatte ist das, was ein Song haben muss: die Punkte, die du in den Einstellungen unter „Deine Messlatte“ gewählt hast. Hat ein Song alle, erfüllt er die Messlatte.</string>
     <string name="marks_legend">Legende</string>
     <string name="marks_fillable">Fehlt, die App kann es ergänzen</string>
-    <string name="marks_unfillable">Fehlt, das kann diese Version noch nicht ergänzen</string>
+    <string name="marks_unfillable">Fehlt. Die App hat es versucht und kann es bei dieser Datei nicht ergänzen.</string>
     <string name="marks_low_quality">Die Klangqualität ist niedrig. Das kann die App nicht ändern; nur eine bessere Datei hilft.</string>
     <string name="marks_damaged">Die Datei ist beschädigt. Das kann die App nicht reparieren; nur eine andere Kopie hilft.</string>
     <string name="song_mark_declined">Von dir abgelehnt</string>
@@ -374,7 +374,8 @@
     <string name="marks_declined">Von dir abgelehnt. Die App lässt es in Ruhe; der Song erfüllt die Messlatte trotzdem.</string>
     <string name="song_mark_met">Erfüllt</string>
     <string name="song_mark_missing">Fehlt</string>
-    <string name="song_mark_missing_unfillable">Fehlt, in dieser Version nicht ergänzbar</string>
+    <string name="song_mark_missing_unfillable">Fehlt. Die App hat es versucht und kann es bei dieser Datei nicht ergänzen.</string>
+    <string name="song_gap_unfillable">Nicht ergänzbar</string>
     <string name="song_bar_count">%1$d von %2$d</string>
     <string name="song_bar_meets">erfüllt die Messlatte</string>
     <string name="song_bar_low_quality">Klangqualität ist niedrig</string>
@@ -386,8 +387,8 @@
     <string name="song_quality_cannot_change">Die Klangqualität ist niedrig. Das kann die App nicht ändern; nur eine bessere Datei hilft.</string>
     <string name="song_quality_damaged_cannot_change">Die Datei ist beschädigt. Das kann die App nicht reparieren; nur eine andere Kopie hilft.</string>
     <plurals name="song_bar_unfillable">
-        <item quantity="one">%1$s lässt sich in dieser Version noch nicht ergänzen</item>
-        <item quantity="other">%1$s lassen sich in dieser Version noch nicht ergänzen</item>
+        <item quantity="one">%1$s lässt sich bei dieser Datei nicht ergänzen</item>
+        <item quantity="other">%1$s lassen sich bei dieser Datei nicht ergänzen</item>
     </plurals>
     <plurals name="song_lyrics_counts">
         <item quantity="one">%1$d Zeile, %2$d mit Zeit</item>

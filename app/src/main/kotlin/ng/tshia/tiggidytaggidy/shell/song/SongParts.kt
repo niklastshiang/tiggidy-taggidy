@@ -380,7 +380,11 @@ private fun TagCellView(cell: TagCell, modifier: Modifier, shape: Shape) {
                 }
             }
         }
-        if (gap) GapPill(cell.mark == MarkState.MISSING_FILLABLE && !cell.settled)
+        if (gap)
+            GapPill(
+                cell.mark == MarkState.MISSING_FILLABLE && !cell.settled,
+                cannotAdd = cell.mark == MarkState.MISSING_NOT_FILLABLE,
+            )
         else MarkDot(cell.mark)
     }
 }
@@ -402,19 +406,25 @@ private fun MoodChip(mood: String) {
 }
 
 /**
- * The pill of a missing item: filled when the app can still fill it ([fillable]), outlined when
- * this version cannot. A screen reader hears what the mark said before.
+ * The pill of a missing item: filled when the app can still fill it ([fillable]), outlined when it
+ * cannot. When the app tried for this file and cannot add the item ([cannotAdd], the mark
+ * [MarkState.MISSING_NOT_FILLABLE]) the pill says so, as the card, the strip and the legend do
+ * (SPEC-standings F17). A screen reader hears what the mark said before.
  */
 @Composable
-internal fun GapPill(fillable: Boolean, modifier: Modifier = Modifier) {
+internal fun GapPill(
+    fillable: Boolean,
+    modifier: Modifier = Modifier,
+    cannotAdd: Boolean = false,
+) {
     val own = LocalTiggidyColors.current
     val said =
         stringResource(
-            if (fillable) R.string.song_mark_missing else R.string.song_mark_missing_unfillable,
+            if (cannotAdd) R.string.song_mark_missing_unfillable else R.string.song_mark_missing,
         )
     val shape = RoundedCornerShape(12.dp)
     Text(
-        stringResource(R.string.song_gap),
+        stringResource(if (cannotAdd) R.string.song_gap_unfillable else R.string.song_gap),
         (if (fillable) modifier.background(own.onGapContainer, shape)
             else modifier.border(1.5.dp, own.onGapContainer, shape))
             .padding(horizontal = 10.dp, vertical = 4.dp)

@@ -366,7 +366,7 @@
     <string name="marks_bar_sentence">The bar is what a song needs: the items you chose under “Your bar” in the settings. A song that has them all meets the bar.</string>
     <string name="marks_legend">Legend</string>
     <string name="marks_fillable">Missing, the app can fill it</string>
-    <string name="marks_unfillable">Missing, this version cannot fill it yet</string>
+    <string name="marks_unfillable">Missing. The app tried and cannot add it for this file.</string>
     <string name="marks_declined">Declined by you. The app leaves it alone; the song still meets the bar.</string>
     <string name="marks_low_quality">Sound quality is low. The app cannot change that; only a better file can.</string>
     <string name="marks_damaged">The file is damaged. The app cannot repair it; only another copy can.</string>
@@ -375,7 +375,8 @@
     <string name="song_mark_low_quality">Sound quality is low</string>
     <string name="song_mark_damaged">The file is damaged</string>
     <string name="song_mark_missing">Missing</string>
-    <string name="song_mark_missing_unfillable">Missing, cannot be filled in this version</string>
+    <string name="song_mark_missing_unfillable">Missing. The app tried and cannot add it for this file.</string>
+    <string name="song_gap_unfillable">Cannot be added</string>
     <string name="song_bar_count">%1$d of %2$d</string>
     <string name="song_bar_meets">meets the bar</string>
     <string name="song_bar_low_quality">sound quality is low</string>
@@ -387,8 +388,8 @@
     <string name="song_quality_cannot_change">Sound quality is low. The app cannot change that; only a better file can.</string>
     <string name="song_quality_damaged_cannot_change">The file is damaged. The app cannot repair it; only another copy can.</string>
     <plurals name="song_bar_unfillable">
-        <item quantity="one">%1$s cannot be filled in this version yet</item>
-        <item quantity="other">%1$s cannot be filled in this version yet</item>
+        <item quantity="one">%1$s cannot be added for this file</item>
+        <item quantity="other">%1$s cannot be added for this file</item>
     </plurals>
     <plurals name="song_lyrics_counts">
         <item quantity="one">%1$d line, %2$d timed</item>

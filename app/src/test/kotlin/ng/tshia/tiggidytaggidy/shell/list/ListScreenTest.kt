@@ -643,7 +643,7 @@ class ListScreenTest {
         compose.onAllNodesWithText("Met").assertCountEquals(8 + 1)
         compose.onAllNodesWithText("Missing, the app can fill it").assertCountEquals(1 + 1)
         compose
-            .onAllNodesWithText("Missing, this version cannot fill it yet")
+            .onAllNodesWithText("Missing. The app tried and cannot add it for this file.")
             .assertCountEquals(2 + 1)
         // The legend names the declined mark too, once (SPEC-standings 4).
         compose
@@ -709,7 +709,9 @@ class ListScreenTest {
         compose.onAllNodesWithText("Erfüllt").assertCountEquals(8 + 1)
         compose.onAllNodesWithText("Fehlt, die App kann es ergänzen").assertCountEquals(2)
         compose
-            .onAllNodesWithText("Fehlt, das kann diese Version noch nicht ergänzen")
+            .onAllNodesWithText(
+                "Fehlt. Die App hat es versucht und kann es bei dieser Datei nicht ergänzen.",
+            )
             .assertCountEquals(3)
         compose
             .onAllNodesWithText(

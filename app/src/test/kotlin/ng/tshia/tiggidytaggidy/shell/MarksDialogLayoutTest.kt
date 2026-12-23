@@ -32,7 +32,7 @@ import org.robolectric.annotation.GraphicsMode
 class MarksDialogLayoutTest {
     @get:Rule val compose = createComposeRule()
 
-    private val last = "Fehlt, das kann diese Version noch nicht ergänzen"
+    private val last = "Fehlt. Die App hat es versucht und kann es bei dieser Datei nicht ergänzen."
 
     private fun show(fontScale: Float) {
         RuntimeEnvironment.setFontScale(fontScale)

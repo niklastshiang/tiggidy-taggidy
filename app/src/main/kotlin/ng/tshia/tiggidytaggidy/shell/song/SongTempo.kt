@@ -159,7 +159,11 @@ internal fun TempoRow(
             } else if (gap) {
                 // Filled while the app can still fill it: not when there is nothing to measure.
                 val open = state.tempo.heard == Heard.NotYet || state.tempo.offer != null
-                GapPill(open && mark == MarkState.MISSING_FILLABLE, Modifier.padding(end = 4.dp))
+                GapPill(
+                    open && mark == MarkState.MISSING_FILLABLE,
+                    Modifier.padding(end = 4.dp),
+                    cannotAdd = mark == MarkState.MISSING_NOT_FILLABLE,
+                )
             } else if (current == null && mark == MarkState.DECLINED) {
                 MarkDot(mark)
             }

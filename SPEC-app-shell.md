@@ -104,8 +104,8 @@ The search, "By time / A–Z", the bar of letters and the weeks that fold are in
   found (asked again on <date>)" and "failed".
 - **What the marks mean** (owner, 2026-12-02: the strip is not self-explaining): a tap on a
   row's strip and its line opens a sheet with every chosen item of the bar and its state for
-  this song, and the legend of the three marks (met; missing, the app fills it; missing, this
-  version cannot fill it yet). The rest of the row opens the song as before; the song view's
+  this song, and the legend of the marks (met; missing, the app fills it; missing, the app tried and cannot add it for
+  this file; declined; low quality; damaged: SPEC-standings F16 and F17). The rest of the row opens the song as before; the song view's
   strip opens the same sheet.
 - **Filter:** "Only songs that miss something" (off by default).
 
@@ -211,7 +211,7 @@ The rules are in the five delta specs; what follows says only where each piece s
 ## Rules (tested)
 
 - **The bar for a song** is decided by `tags` in Rust from the song's facts and the chosen items
-  (`tags` delta below); per item: met, missing, or not fillable in this version. A song meets the
+  (`tags` delta below); per item: met, missing, or missing and not addable for this file (SPEC-standings F17). A song meets the
   bar when every chosen item is met. Dropped items are left out of the count, the "most common
   gap" and the marks.
 - **A dropped item is not worked on** (owner, 2026-12-02): with "synced lyrics" dropped, `pipeline`

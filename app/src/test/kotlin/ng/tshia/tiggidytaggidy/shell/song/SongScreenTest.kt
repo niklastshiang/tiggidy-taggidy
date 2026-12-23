@@ -130,7 +130,9 @@ class SongScreenTest {
         compose.onAllNodesWithContentDescription("Met").assertCountEquals(8)
         // The app fills every item of the bar now, the genre and the mood too (SPEC-genre-mood).
         compose
-            .onAllNodesWithContentDescription("Missing, cannot be filled in this version")
+            .onAllNodesWithContentDescription(
+                "Missing. The app tried and cannot add it for this file.",
+            )
             .assertCountEquals(0)
         compose.onAllNodesWithContentDescription("Missing").assertCountEquals(2)
         compose.onNodeWithContentDescription("9 of 11").assertExists()
@@ -158,7 +160,9 @@ class SongScreenTest {
         val settings = SettingsSnapshot(barItems = BarItem.entries - BarItem.MOOD - BarItem.BPM)
         show(songState(teardrop(), settings = settings))
         compose
-            .onAllNodesWithContentDescription("Missing, cannot be filled in this version")
+            .onAllNodesWithContentDescription(
+                "Missing. The app tried and cannot add it for this file.",
+            )
             .assertCountEquals(0)
         compose.onAllNodesWithText("Missing").assertCountEquals(3)
         compose.onNodeWithContentDescription("9 of 9 · meets the bar").assertExists()
