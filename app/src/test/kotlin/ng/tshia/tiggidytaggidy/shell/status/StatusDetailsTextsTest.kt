@@ -353,6 +353,51 @@ abstract class StatusDetailsTextsBase {
     }
 
     @Test
+    fun aRowSaysItsOutcomeOnALineOfItsOwnAndWhyNoRunWasPlannedOnTheLastLine() {
+        for (why in JournalWhyNot.entries) {
+            val line =
+                rowLine(
+                    JournalRow(
+                        JournalKind.JOB,
+                        1,
+                        ended,
+                        false,
+                        "HandedOver",
+                        stop = "EMPTY",
+                        done = 3,
+                        whyNot = why,
+                    ),
+                )
+            val lines = line.value.lines()
+            // The outcome is a heading, not the first piece of a dotted list.
+            assertEquals("$why", s(R.string.status_details_out_handed), lines.first())
+            assertTrue("$why: the facts follow dotted", lines[1].contains(" · "))
+            // The cause is one whole sentence of its own, never a clause after a colon of "no run".
+            val cause = lines.last()
+            assertEquals("$why", 3, lines.size)
+            assertTrue("$why: \"$cause\"", cause.endsWith("."))
+            assertFalse("$why: \"$cause\"", cause.contains("%"))
+        }
+    }
+
+    @Test
+    fun noRunForChargingIsExplainedAsAPhoneThatAlreadyChargesAndARegularRunThatComes() {
+        val cause = s(R.string.status_details_why_plugged)
+        val words =
+            if (cause.startsWith("No")) listOf("already charging", "regular run")
+            else listOf("lädt schon", "reguläre Lauf")
+        for (word in words) assertTrue("\"$cause\" says \"$word\"", cause.contains(word))
+        assertFalse(cause.contains("Kein weiterer Lauf:"))
+        assertFalse(cause.startsWith("No further run:"))
+    }
+
+    @Test
+    fun aRowWithoutAFactOrACauseIsJustItsOutcome() {
+        val line = rowLine(JournalRow(JournalKind.SERVICE, 1, ended, false, "cancelled"))
+        assertEquals(s(R.string.status_details_out_cancelled), line.value)
+    }
+
+    @Test
     fun aRowNamesWhatWaitsAndSaysNothingWhenNoSongWaitsForARun() {
         fun row(queued: Int) =
             rowLine(
@@ -429,7 +474,7 @@ abstract class StatusDetailsTextsBase {
                     left = JournalCounts(null, null, null, null, null, null, null, null),
                 ),
             )
-        assertEquals(s(R.string.status_details_out_ended), line.value.split(" · ").first())
+        assertEquals(s(R.string.status_details_out_ended), line.value.lines().first())
         assertFalse(line.value.contains("SomethingNew"))
         assertFalse(line.value.contains("SOMETHING_NEW"))
         assertFalse(line.value.contains(s(R.string.status_details_row_left, 0)))
@@ -591,11 +636,28 @@ abstract class StatusDetailsTextsBase {
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "en")
-class StatusDetailsTextsEnglishTest : StatusDetailsTextsBase()
+class StatusDetailsTextsEnglishTest : StatusDetailsTextsBase() {
+    @Test
+    fun anOpenDoorIsReachableAndAClosedOneIsNotAnsweringNeverOpenOrClosed() {
+        assertEquals("Reachable", s(R.string.status_details_door_open))
+        assertEquals("Not answering right now", s(R.string.status_details_door_closed_plain))
+        assertEquals("Not answering: HTTP 503", s(R.string.status_details_door_closed, "HTTP 503"))
+    }
+}
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "de")
 class StatusDetailsTextsGermanTest : StatusDetailsTextsBase() {
+    @Test
+    fun anOpenDoorIsReachableAndAClosedOneIsNotAnsweringNeverOffenOrGeschlossen() {
+        assertEquals("Erreichbar", s(R.string.status_details_door_open))
+        assertEquals("Antwortet gerade nicht", s(R.string.status_details_door_closed_plain))
+        assertEquals(
+            "Antwortet nicht: HTTP 503",
+            s(R.string.status_details_door_closed, "HTTP 503"),
+        )
+    }
+
     @Test
     fun theGermanWordsAreTheListsAndHaveTheirUmlauts() {
         val shown = text(groups(details(workLeft = Value(2))))

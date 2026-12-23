@@ -12,7 +12,9 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -59,7 +61,7 @@ class RowNoteLayoutTest {
         fun t(en: String, german: String) = if (de) german else en
         val cover = BarItem.COVER
         val mood = BarItem.MOOD
-        val declined = t("· 1 declined", "· 1 abgelehnt")
+        val declined = t("1 declined", "1 abgelehnt")
         return listOf(
             Case(1, noteRow(id = 1), t("Meets the bar", "Erfüllt die Messlatte"), null),
             Case(
@@ -83,7 +85,7 @@ class RowNoteLayoutTest {
                     moreGaps = 2,
                 ),
                 t("Lyrics: queued", "Songtext: eingereiht"),
-                t("· 2 more missing", "· 2 weitere fehlen"),
+                t("2 more missing", "2 weitere fehlen"),
             ),
             Case(
                 5,
@@ -94,7 +96,7 @@ class RowNoteLayoutTest {
                     moreGaps = 1,
                 ),
                 t("Lyrics: nothing found", "Songtext: nichts gefunden"),
-                t("· 1 more missing", "· 1 weiterer fehlt"),
+                t("1 more missing", "1 weiterer fehlt"),
             ),
             Case(
                 6,
@@ -129,7 +131,7 @@ class RowNoteLayoutTest {
                 10,
                 noteRow(id = 10, missing = listOf(cover), lowQuality = true),
                 t("Missing: cover", "Fehlt: Cover"),
-                t("· sound quality low", "· Klangqualität niedrig"),
+                t("sound quality low", "Klangqualität niedrig"),
             ),
             Case(
                 11,
@@ -141,7 +143,7 @@ class RowNoteLayoutTest {
                     moreGaps = 1,
                 ),
                 t("2 suggestions", "2 Vorschläge"),
-                t("· 1 more missing", "· 1 weiterer fehlt"),
+                t("1 more missing", "1 weiterer fehlt"),
             ),
             Case(
                 12,
@@ -230,6 +232,33 @@ class RowNoteLayoutTest {
                     "row ${case.number} tail does not cover the lead",
                     tailBounds.left >= leadBounds.right || tailBounds.top >= leadBounds.bottom - 1f,
                 )
+                // A tail beside the lead is joined to it by a small dot between them; a tail on a
+                // line of its own begins with its first word and has no dot anywhere (review fix
+                // F19: no lone "·" at the start of a line).
+                val dots =
+                    compose.onAllNodes(
+                        hasTestTag(ROW_NOTE_DOT) and
+                            hasAnyAncestor(hasTestTag("row${case.number}")),
+                        useUnmergedTree = true,
+                    )
+                val shown =
+                    compose
+                        .onNode(inRow(case.number, tail), useUnmergedTree = true)
+                        .fetchSemanticsNode()
+                        .config[SemanticsProperties.Text]
+                        .first()
+                        .text
+                assertEquals("row ${case.number} the tail is its words only", tail, shown)
+                if (tailBounds.top >= leadBounds.bottom - 1f) {
+                    dots.assertCountEquals(0)
+                } else {
+                    dots.assertCountEquals(1)
+                    val dot = dots[0].fetchSemanticsNode().boundsInRoot
+                    assertTrue(
+                        "row ${case.number} the dot stands between lead and tail",
+                        dot.left >= leadBounds.right && dot.right <= tailBounds.left,
+                    )
+                }
             }
         }
         val image = compose.onNodeWithTag("all").captureToImage().asAndroidBitmap()

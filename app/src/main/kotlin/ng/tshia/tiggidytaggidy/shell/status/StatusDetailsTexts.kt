@@ -181,7 +181,9 @@ private class DetailTexts(
                 if (row.kind == JournalKind.JOB) R.string.status_details_kind_job
                 else R.string.status_details_service,
             )
-        val parts = mutableListOf(outcome(row))
+        // The outcome stands on a line of its own, like a heading; the facts follow dotted under it
+        // and the one sentence that says why no run was planned closes the row (review fix F19).
+        val parts = mutableListOf<String>()
         stop(row.stop)?.let { parts += s(R.string.status_details_stopped, it) }
         if (row.kind == JournalKind.JOB) parts += s(R.string.status_details_row_done, row.done)
         // Only the songs that really wait for a run, named as the card names them; 0 says nothing.
@@ -189,8 +191,7 @@ private class DetailTexts(
         when (row.followUp) {
             JournalFollowUp.FOLLOW_UP -> parts += s(R.string.status_details_row_follow_up)
             JournalFollowUp.CHARGING -> parts += s(R.string.status_details_row_charging)
-            JournalFollowUp.NONE ->
-                row.whyNot?.let { parts += s(R.string.status_details_row_no_run, why(it)) }
+            JournalFollowUp.NONE -> Unit
         }
         if (row.closed.isNotEmpty()) {
             parts +=
@@ -200,9 +201,15 @@ private class DetailTexts(
                 )
         }
         if (row.manual) parts += s(R.string.status_details_row_manual)
+        val noRun = row.whyNot?.takeIf { row.followUp == JournalFollowUp.NONE }?.let(::why)
         return DetailLine(
             s(R.string.status_details_row_title, time(row.ended), kind),
-            parts.joinToString(SEPARATOR),
+            listOfNotNull(
+                    outcome(row),
+                    parts.takeIf { it.isNotEmpty() }?.joinToString(SEPARATOR),
+                    noRun,
+                )
+                .joinToString("\n"),
         )
     }
 

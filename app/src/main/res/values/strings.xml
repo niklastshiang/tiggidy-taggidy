@@ -277,16 +277,16 @@
     <string name="row_meets">Meets the bar</string>
     <string name="row_missing">Missing: %1$s</string>
     <string name="row_low_quality">Sound quality is low</string>
-    <string name="row_low_quality_tail">· sound quality low</string>
+    <string name="row_low_quality_tail">sound quality low</string>
     <string name="row_damaged">File is damaged</string>
-    <string name="row_damaged_tail">· file damaged</string>
+    <string name="row_damaged_tail">file damaged</string>
     <plurals name="row_declined_tail">
-        <item quantity="one">· %1$d declined</item>
-        <item quantity="other">· %1$d declined</item>
+        <item quantity="one">%1$d declined</item>
+        <item quantity="other">%1$d declined</item>
     </plurals>
     <plurals name="row_more_missing_tail">
-        <item quantity="one">· %1$d more missing</item>
-        <item quantity="other">· %1$d more missing</item>
+        <item quantity="one">%1$d more missing</item>
+        <item quantity="other">%1$d more missing</item>
     </plurals>
     <string name="row_lyrics_waiting">Lyrics: waiting for timing</string>
     <string name="row_lyrics_nothing">Lyrics: nothing found</string>
@@ -786,13 +786,12 @@
     <string name="status_details_row_manual">Started by you</string>
     <string name="status_details_row_follow_up">Next run planned</string>
     <string name="status_details_row_charging">Run for the charger planned</string>
-    <string name="status_details_row_no_run">No further run: %1$s</string>
-    <string name="status_details_why_plugged">the phone is charging</string>
-    <string name="status_details_why_nothing">nothing is left</string>
-    <string name="status_details_why_manual">you started it</string>
-    <string name="status_details_why_permission">a permission is missing</string>
-    <string name="status_details_why_failed">the run failed</string>
-    <string name="status_details_why_retries_used">asked often enough, waits for the next regular look</string>
+    <string name="status_details_why_plugged">No run for charging planned: the phone is already charging, and the regular run comes anyway.</string>
+    <string name="status_details_why_nothing">No further run needed: nothing is left to do.</string>
+    <string name="status_details_why_manual">No further run planned: you started this run yourself.</string>
+    <string name="status_details_why_permission">No further run planned: a permission is missing, so the app cannot go on.</string>
+    <string name="status_details_why_failed">No further run planned: the run failed. The app looks again at its next regular run.</string>
+    <string name="status_details_why_retries_used">No further run planned: a service did not answer three times in a row. The app asks again at its next regular run.</string>
     <string name="status_details_row_closed">Did not answer: %1$s</string>
     <string name="status_details_left">What is left</string>
     <string name="status_details_left_total">Songs with work left</string>
@@ -819,10 +818,10 @@
     <string name="settings_requirement_battery_state_off">Optimised</string>
     <string name="settings_requirement_battery_state_on">Unrestricted</string>
     <string name="status_service_musicbrainz_genres">MusicBrainz genres</string>
-    <string name="status_details_door_open">Open</string>
+    <string name="status_details_door_open">Reachable</string>
     <string name="status_details_door_probing">Being asked again</string>
-    <string name="status_details_door_closed">Closed: %1$s</string>
-    <string name="status_details_door_closed_plain">Closed</string>
+    <string name="status_details_door_closed">Not answering: %1$s</string>
+    <string name="status_details_door_closed_plain">Not answering right now</string>
     <string name="status_details_models">Models</string>
     <string name="settings_setup_title">Setup</string>
     <string name="settings_requirement_done">Done</string>

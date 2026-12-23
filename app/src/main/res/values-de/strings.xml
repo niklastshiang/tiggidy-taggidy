@@ -276,16 +276,16 @@
     <string name="row_meets">Erfüllt die Messlatte</string>
     <string name="row_missing">Fehlt: %1$s</string>
     <string name="row_low_quality">Klangqualität ist niedrig</string>
-    <string name="row_low_quality_tail">· Klangqualität niedrig</string>
+    <string name="row_low_quality_tail">Klangqualität niedrig</string>
     <string name="row_damaged">Datei ist beschädigt</string>
-    <string name="row_damaged_tail">· Datei beschädigt</string>
+    <string name="row_damaged_tail">Datei beschädigt</string>
     <plurals name="row_declined_tail">
-        <item quantity="one">· %1$d abgelehnt</item>
-        <item quantity="other">· %1$d abgelehnt</item>
+        <item quantity="one">%1$d abgelehnt</item>
+        <item quantity="other">%1$d abgelehnt</item>
     </plurals>
     <plurals name="row_more_missing_tail">
-        <item quantity="one">· %1$d weiterer fehlt</item>
-        <item quantity="other">· %1$d weitere fehlen</item>
+        <item quantity="one">%1$d weiterer fehlt</item>
+        <item quantity="other">%1$d weitere fehlen</item>
     </plurals>
     <string name="row_lyrics_waiting">Songtext: wartet auf Taktung</string>
     <string name="row_lyrics_nothing">Songtext: nichts gefunden</string>
@@ -778,13 +778,12 @@
     <string name="status_details_row_manual">Von dir gestartet</string>
     <string name="status_details_row_follow_up">Nächster Lauf geplant</string>
     <string name="status_details_row_charging">Lauf fürs Ladegerät geplant</string>
-    <string name="status_details_row_no_run">Kein weiterer Lauf: %1$s</string>
-    <string name="status_details_why_plugged">das Handy lädt</string>
-    <string name="status_details_why_nothing">nichts ist übrig</string>
-    <string name="status_details_why_manual">du hast ihn gestartet</string>
-    <string name="status_details_why_permission">eine Berechtigung fehlt</string>
-    <string name="status_details_why_failed">der Lauf ist fehlgeschlagen</string>
-    <string name="status_details_why_retries_used">oft genug nachgefragt, wartet auf die nächste reguläre Suche</string>
+    <string name="status_details_why_plugged">Kein Lauf fürs Ladegerät geplant: Das Handy lädt schon, und der reguläre Lauf kommt trotzdem.</string>
+    <string name="status_details_why_nothing">Kein weiterer Lauf nötig: Es ist nichts mehr zu tun.</string>
+    <string name="status_details_why_manual">Kein weiterer Lauf geplant: Du hast diesen Lauf selbst gestartet.</string>
+    <string name="status_details_why_permission">Kein weiterer Lauf geplant: Eine Berechtigung fehlt, die App kann nicht weitermachen.</string>
+    <string name="status_details_why_failed">Kein weiterer Lauf geplant: Der Lauf ist fehlgeschlagen. Die App sieht beim nächsten regulären Lauf wieder nach.</string>
+    <string name="status_details_why_retries_used">Kein weiterer Lauf geplant: Ein Dienst hat dreimal hintereinander nicht geantwortet. Die App fragt beim nächsten regulären Lauf wieder.</string>
     <string name="status_details_row_closed">Haben nicht geantwortet: %1$s</string>
     <string name="status_details_left">Was noch aussteht</string>
     <string name="status_details_left_total">Songs mit Arbeit</string>
@@ -811,10 +810,10 @@
     <string name="settings_requirement_battery_state_off">Optimiert</string>
     <string name="settings_requirement_battery_state_on">Uneingeschränkt</string>
     <string name="status_service_musicbrainz_genres">MusicBrainz-Genres</string>
-    <string name="status_details_door_open">Offen</string>
+    <string name="status_details_door_open">Erreichbar</string>
     <string name="status_details_door_probing">Wird erneut gefragt</string>
-    <string name="status_details_door_closed">Geschlossen: %1$s</string>
-    <string name="status_details_door_closed_plain">Geschlossen</string>
+    <string name="status_details_door_closed">Antwortet nicht: %1$s</string>
+    <string name="status_details_door_closed_plain">Antwortet gerade nicht</string>
     <string name="status_details_models">Modelle</string>
     <string name="settings_setup_title">Einrichtung</string>
     <string name="settings_requirement_done">Erledigt</string>

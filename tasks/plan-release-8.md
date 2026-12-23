@@ -298,6 +298,9 @@ Found by the two reviewers of `git log 4f2ee06..HEAD`, read and kept as they are
 - **The status card can say "cannot tell" until the next reading** when songs wait for the app and no pass is going.
 - **After "Suggest it after all" on mobile data the note does not say that the look waits for a network without a data limit.** The status card's state 6 does say it.
 - **The list card's button still says "Accept all"** while its dialog says "Accept fills and repairs" (also under "What the owner reads" above).
+- **"Start over" stays offered after the run when the same misses are remembered again.** By design: the miss is remembered with the date of the next look, the row says it, and "Start over" is the way to look at once (second phone round, 2026-12-23, finding seen and kept).
+- **The launcher's second entry "Tiggidy setup (debug)" exists in debug builds only.** Read on 2026-12-23: the activity and its label `setup_debug_label` are in `app/src/debug/` (`AndroidManifest.xml`, `res/values/strings.xml`); `app/src/main/AndroidManifest.xml` has the one launcher activity and `app/src/release/` has no manifest, so a release build has no second entry.
+- **The legend dialog's last entry is below the fold on a Pixel 6 until the dialog is scrolled.** The dialog scrolls; no change.
 
 ## What the interview has to settle (read from the files on 2026-12-21 by a subagent; nothing here is decided)
 

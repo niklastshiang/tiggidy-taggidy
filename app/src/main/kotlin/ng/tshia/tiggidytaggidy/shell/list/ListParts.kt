@@ -28,6 +28,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,7 +52,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -66,7 +67,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -710,6 +713,7 @@ private fun RowNote(row: SongRow, modifier: Modifier, size: TextUnit = 12.sp) {
     val tail = line.tail?.text()
     LeadAndTail(
         modifier,
+        size,
         lead = {
             when (val first = line.lead) {
                 // The manual mode says it in words: the number of the lines the song's card will
@@ -766,10 +770,21 @@ private fun RowNote(row: SongRow, modifier: Modifier, size: TextUnit = 12.sp) {
             tail?.let {
                 { NoteText(it, Modifier, size, colors.onSurfaceVariant, 400, cut = false) }
             },
+        dot = {
+            // Only the picture of a join: the words of the tail stand for themselves.
+            NoteText(
+                "·",
+                Modifier.clearAndSetSemantics { testTag = ROW_NOTE_DOT },
+                size,
+                colors.onSurfaceVariant,
+                400,
+                cut = false,
+            )
+        },
     )
 }
 
-/** The words of a row's tail. */
+/** The words of a row's tail, without the dot that joins it to the lead on one line. */
 @Composable
 internal fun RowTail.text(): String =
     when (this) {
@@ -780,43 +795,52 @@ internal fun RowTail.text(): String =
         is RowTail.Declined -> pluralStringResource(R.plurals.row_declined_tail, count, count)
     }
 
+/** The tag of the dot that joins a tail to its lead on one line; tests look for it. */
+internal const val ROW_NOTE_DOT = "rowNoteDot"
+
 /** The lead's longest stretch, in lines, before it is cut. */
 private const val LEAD_LINES = 2
 
 /**
  * [lead] and [tail] (null: none) on one line when they fit, else the lead whole above the tail (two
  * lines of lead at most), by the lead's width as it would stand on one line. The gap between them
- * is 4 dp; on one line both are centred on it.
+ * is 4 dp; on one line both are centred on it. The small dot ([dot]) that joins them is part of the
+ * one-line form only: a tail on a line of its own begins with its first word (review fix F19).
  */
 @Composable
 private fun LeadAndTail(
     modifier: Modifier,
+    size: TextUnit,
     lead: @Composable () -> Unit,
     tail: (@Composable () -> Unit)?,
+    dot: @Composable () -> Unit,
 ) {
-    Layout(
-        content = {
-            lead()
-            tail?.invoke()
-        },
-        modifier,
-    ) { measurables, constraints ->
+    val measurer = rememberTextMeasurer()
+    val dotStyle = LocalTextStyle.current.copy(fontSize = size)
+    SubcomposeLayout(modifier) { constraints ->
         val max = constraints.maxWidth
         val gap = 4.dp.roundToPx()
-        val leadM = measurables[0]
-        val tailM = measurables.getOrNull(1)
+        val leadM = subcompose("lead", lead).first()
+        val tailM = tail?.let { subcompose("tail", it).first() }
         if (tailM == null) {
             val leadP = leadM.measure(Constraints(maxWidth = max))
-            return@Layout layout(leadP.width, leadP.height) { leadP.placeRelative(0, 0) }
+            return@SubcomposeLayout layout(leadP.width, leadP.height) { leadP.placeRelative(0, 0) }
         }
         val tailP = tailM.measure(Constraints(maxWidth = max))
+        val dotWidth = measurer.measure("·", dotStyle).size.width
         val oneLine = leadM.maxIntrinsicWidth(Int.MAX_VALUE)
-        if (oneLine + gap + tailP.width <= max) {
-            val leadP = leadM.measure(Constraints(maxWidth = max - gap - tailP.width))
-            val height = maxOf(leadP.height, tailP.height)
-            layout(leadP.width + gap + tailP.width, height) {
+        if (oneLine + gap + dotWidth + gap + tailP.width <= max) {
+            val dotP = subcompose("dot", dot).first().measure(Constraints(maxWidth = max))
+            val leadP =
+                leadM.measure(Constraints(maxWidth = max - 2 * gap - dotP.width - tailP.width))
+            val height = maxOf(leadP.height, tailP.height, dotP.height)
+            layout(leadP.width + gap + dotP.width + gap + tailP.width, height) {
                 leadP.placeRelative(0, (height - leadP.height) / 2)
-                tailP.placeRelative(leadP.width + gap, (height - tailP.height) / 2)
+                dotP.placeRelative(leadP.width + gap, (height - dotP.height) / 2)
+                tailP.placeRelative(
+                    leadP.width + gap + dotP.width + gap,
+                    (height - tailP.height) / 2,
+                )
             }
         } else {
             val leadP = leadM.measure(Constraints(maxWidth = max))
