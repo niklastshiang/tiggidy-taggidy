@@ -473,7 +473,7 @@ class AcceptAllTest {
 
         fun starter() = AcceptAllStarter(store(), steps(), { enqueued.incrementAndGet() })
 
-        fun plan() = askAcceptAll(suggestions)
+        fun plan() = askAcceptAll(suggestions, switches)
 
         /** Begins a run for the plan as it is now. */
         fun begin(plan: AcceptAllPlan = plan()): Long = (starter().start(plan) as Started.Run).run
@@ -533,6 +533,9 @@ class AcceptAllTest {
         var mode = WriteMode.AUTOMATIC
         var sweepPermitted = true
 
+        /** The cover switches the plan and the sweep read (review fix F6). */
+        var switches = ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches(true, true)
+
         fun sweeper() =
             AutomaticSweep(
                 mode = { mode },
@@ -549,6 +552,7 @@ class AcceptAllTest {
                 },
                 acceptAllAtWork = { store().unfinished() },
                 permitted = { sweepPermitted },
+                switches = { switches },
             )
 
         /** The job's sweep at the start of a run of the job (its run number already counted). */
@@ -2115,6 +2119,43 @@ class AcceptAllTest {
 
     // ----- the automatic mode writes what waits (app-shell-76)
     // ------------------------------------
+
+    @Test
+    fun aCoverRowTheSwitchesDoNotWantIsNeitherPlannedNorSweptAndStaysWaiting() {
+        // Review fix F6: song 0 waits with every item, its cover among them; song 1 waits with a
+        // cover row only. With the cover's switch off the plan holds song 0 without its cover, no
+        // song 1 and no "only differs", and the sweep writes the same and leaves the cover waiting.
+        val f = Fleet(2)
+        val cover =
+            f.suggestions.of(f.uri(0), f.stampOf(0)).first { it.item == SuggestionItem.COVER }
+        val off =
+            if (cover.kind == SuggestionKind.MENDS) {
+                ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches(fill = true, improve = false)
+            } else {
+                ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches(fill = false, improve = true)
+            }
+        val only =
+            f.suggestions.of(f.uri(1), f.stampOf(1)).first { it.item == SuggestionItem.COVER }
+        f.suggestions.removeAll(f.uri(1), f.stampOf(1))
+        f.suggestions.put(only, picture)
+
+        assertEquals(
+            "both are in the plan while the switches want the cover",
+            2,
+            f.plan().songs.size,
+        )
+        f.switches = off
+        val plan = f.plan()
+        assertEquals(listOf(f.uri(0)), plan.songs.map { it.uri })
+        assertFalse(SuggestionItem.COVER in plan.songs.single().items)
+        assertEquals(0, plan.onlyDiffers)
+
+        f.steps().nextRun()
+        assertEquals(SweepResult(1, 0), f.sweep())
+        assertEquals("the row stays", setOf(SuggestionItem.COVER), f.waiting(0))
+        assertEquals(setOf(SuggestionItem.COVER), f.waiting(1))
+        f.nothingLeftBehind("sweep")
+    }
 
     @Test
     fun aSuggestionThatCameBetweenTheCountAndTheSwitchIsWrittenByTheNextJobRun() {

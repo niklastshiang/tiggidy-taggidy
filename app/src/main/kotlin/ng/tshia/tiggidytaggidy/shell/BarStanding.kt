@@ -143,16 +143,15 @@ internal fun standingOf(
     noes: List<DeclinedNo>,
     switches: CoverSwitches,
 ): SongStanding {
-    val rows = waiting.filter { it.stamp == song.stamp }
-    // A waiting cover row of a kind the switches no longer want does not count as waiting: a mend
-    // while improve is off, a fill while fill is off. The row stays in the store and in the song's
-    // card; the order of the `when` below, and its DECLINED branch, are not touched by this.
-    val waits =
-        rows
-            .filter { it.kind != SuggestionKind.DIFFERS }
-            .filterNot { it.item == SuggestionItem.COVER && !switches.wants(it.kind) }
-            .map { it.item }
-            .toSet()
+    // A waiting cover row of a kind the switches no longer want counts for nothing: not as waiting,
+    // not in the row's number, not among the writes (a mend while improve is off, a fill while fill
+    // is off; review fix F6, SPEC-says-what-it-does 22). The row stays in the store and in the
+    // song's card until the owner answers; the order of the `when` below, and its DECLINED branch,
+    // are not touched by this.
+    val rows = waiting.filter {
+        it.stamp == song.stamp && (it.item != SuggestionItem.COVER || switches.wants(it.kind))
+    }
+    val waits = rows.filter { it.kind != SuggestionKind.DIFFERS }.map { it.item }.toSet()
     return SongStanding(
         song.uri,
         view.marks.map { mark ->

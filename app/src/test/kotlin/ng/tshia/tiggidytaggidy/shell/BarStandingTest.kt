@@ -227,9 +227,11 @@ class BarStandingTest {
             val s = coverStanding(1, emptySet(), CoverSwitches(fill, improve))
             assertEquals(Standing.MET, s.cover())
             assertTrue(s.done)
-            assertEquals("the row stays", 1, s.suggestions)
+            // The row stays in the store and the card, but it is no suggestion of the list's row.
+            assertEquals(0, s.suggestions)
+            assertEquals(0, s.writes)
         }
-        assertEquals(1, suggestions.of(TestRows.uri(1), stamp).size)
+        assertEquals("the row stays", 1, suggestions.of(TestRows.uri(1), stamp).size)
     }
 
     @Test
@@ -242,9 +244,38 @@ class BarStandingTest {
         for ((fill, improve) in listOf(false to true, false to false)) {
             val s = coverStanding(2, setOf(BarItem.COVER), CoverSwitches(fill, improve))
             assertEquals(Standing.MISSING, s.cover())
-            assertEquals("the row stays", 1, s.suggestions)
+            assertEquals(0, s.suggestions)
+            assertEquals(0, s.writes)
         }
-        assertEquals(1, suggestions.of(TestRows.uri(2), stamp).size)
+        assertEquals("the row stays", 1, suggestions.of(TestRows.uri(2), stamp).size)
+    }
+
+    @Test
+    fun theRowsNumberAndTheWritesFollowTheCoverSwitchesInAllFourPairs() {
+        // Review fix F6: song 1 has a cover mend and an album fill, song 2 a cover fill and an
+        // album fill, song 3 a cover mend and a difference. Only the cover rows depend on the
+        // switches; the others always count.
+        suggest(1, SuggestionItem.COVER, SuggestionKind.MENDS)
+        suggest(1, SuggestionItem.ALBUM, SuggestionKind.FILLS)
+        suggest(2, SuggestionItem.COVER, SuggestionKind.FILLS)
+        suggest(2, SuggestionItem.ALBUM, SuggestionKind.FILLS)
+        suggest(3, SuggestionItem.COVER, SuggestionKind.MENDS)
+        suggest(3, SuggestionItem.YEAR, SuggestionKind.DIFFERS)
+        for (fill in listOf(true, false)) {
+            for (improve in listOf(true, false)) {
+                val switches = CoverSwitches(fill, improve)
+                val one = coverStanding(1, setOf(BarItem.ALBUM), switches)
+                val two = coverStanding(2, setOf(BarItem.ALBUM, BarItem.COVER), switches)
+                val three = coverStanding(3, emptySet(), switches)
+                val label = "$fill/$improve"
+                assertEquals(label, 1 + if (improve) 1 else 0, one.suggestions)
+                assertEquals(label, 1 + if (improve) 1 else 0, one.writes)
+                assertEquals(label, 1 + if (fill) 1 else 0, two.suggestions)
+                assertEquals(label, 1 + if (fill) 1 else 0, two.writes)
+                assertEquals(label, 1 + if (improve) 1 else 0, three.suggestions)
+                assertEquals(label, if (improve) 1 else 0, three.writes)
+            }
+        }
     }
 
     @Test

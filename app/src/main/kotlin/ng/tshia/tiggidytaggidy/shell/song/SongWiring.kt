@@ -36,6 +36,7 @@ import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.library.WaitingKind
 import ng.tshia.tiggidytaggidy.library.WriteResult
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.library.undoTaker
@@ -168,6 +169,11 @@ fun songController(
                 genreMood = GenreMoodMemory(database)::recall,
                 moodModelsReady = { moodModels(app) != null },
                 declined = Declined(database)::of,
+                waiting = { song ->
+                    suggestionStore(app, database).of(song.uri, song.stamp).map {
+                        WaitingKind(it.uri, it.stamp, it.item, it.kind)
+                    }
+                },
                 recall = memory::recall,
             ),
         covers = LibraryCoverSource(MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app))),

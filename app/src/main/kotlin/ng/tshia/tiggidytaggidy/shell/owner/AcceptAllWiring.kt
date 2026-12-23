@@ -40,7 +40,10 @@ fun acceptAllStore(context: Context): AcceptAllStore =
 /** The question's plan from the real suggestions, the index and the queue: one query, no file. */
 fun askAcceptAll(context: Context): AcceptAllPlan {
     val app = context.applicationContext
-    return askAcceptAll(suggestionStore(app, QueueDatabase.shared(app)))
+    return askAcceptAll(
+        suggestionStore(app, QueueDatabase.shared(app)),
+        settingsStore(app).coverSwitches,
+    )
 }
 
 /**
@@ -161,6 +164,7 @@ suspend fun sweepWhatWaits(context: Context, mayContinue: () -> Boolean): SweepR
             },
             acceptAllAtWork = { acceptAllAtWork(app) },
             permitted = { MediaStore.canManageMedia(app) },
+            switches = { settingsStore(app).coverSwitches },
         )
     return try {
         sweep.sweep(mayContinue)

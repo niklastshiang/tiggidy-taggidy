@@ -15,6 +15,7 @@ import ng.tshia.tiggidytaggidy.library.DeclinedNo
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.WaitingKind
 import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.pipeline.missesGenre
 import ng.tshia.tiggidytaggidy.quality.Examined
@@ -59,6 +60,11 @@ class SongStateBuilder(
     private val moodModelsReady: () -> Boolean = { true },
     /** The owner's noes for a song (SPEC-standings 1): an item with one that holds is declined. */
     private val declined: (Uri) -> List<DeclinedNo> = { emptyList() },
+    /**
+     * The suggestions that wait for the file as it is, as the list reads them (review fix F6): the
+     * song's "meets the bar" is the list's, which counts a waiting fill or mend as missing.
+     */
+    private val waiting: (IndexedSong) -> List<WaitingKind> = { emptyList() },
     private val recall: (Uri, FileStamp) -> Memory,
 ) {
 
@@ -86,10 +92,15 @@ class SongStateBuilder(
         // The owner's noes put into the view as the list does, so that both tell one thing: what
         // waits is the card's (the screen marks it), what was declined is a mark of its own and
         // no gap (SPEC-standings 1, 2 and 7).
-        val standing =
-            declined(row.uri)
-                .takeIf { it.isNotEmpty() }
-                ?.let { standingOf(row, view, emptyList(), it, settings.coverSwitches) }
+        val standing = run {
+            val noes = declined(row.uri)
+            val waits = waiting(row)
+            if (noes.isEmpty() && waits.isEmpty()) {
+                null
+            } else {
+                standingOf(row, view, waits, noes, settings.coverSwitches)
+            }
+        }
         val shown = standing?.shownOn(view) ?: view
         // The card "Declined by you" lists the same items, one line each, title and artist as one
         // (SPEC-standings 8); an item the bar has off has no mark and so no line (12a).
