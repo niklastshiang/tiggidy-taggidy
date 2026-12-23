@@ -329,8 +329,9 @@ Open after round 3 (not built):
 
 - [x] The quality card's headline still says "Niedrig · AAC 272 kbit/s" in red above "Die Datei ist beschädigt" for
       a damaged file. Mended (SPEC-standings F20): the headline says "Beschädigt" / "Damaged" for the damage rows.
-- [ ] A manual run's journal row says "Kein weiterer Lauf geplant" while the regular look is due in minutes; the
-      row's heading says "Songs bearbeitet" also when no song was done.
+- [x] A manual run's journal row says "Kein weiterer Lauf geplant" while the regular look is due in minutes; the
+      row's heading says "Songs bearbeitet" also when no song was done. Mended (SPEC-status F21): "Kein Folgelauf
+      geplant: …" and the heading "Nichts zu tun".
 - [ ] The status card was seen at work once only, for under ten seconds ("0 von 3", before the count was mended);
       no run on the test phone lasts long enough. A run over a large library, with "x of y" moving, is a step for
       the owner's Pixel 9 Pro XL.

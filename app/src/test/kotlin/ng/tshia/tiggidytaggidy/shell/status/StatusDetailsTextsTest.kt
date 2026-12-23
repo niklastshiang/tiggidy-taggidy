@@ -380,6 +380,113 @@ abstract class StatusDetailsTextsBase {
         }
     }
 
+    /** The outcome table of a job's row: the heading and whether the stop fact is still said. */
+    @Test
+    fun aRunThatEndedWithNothingToDoHasItsOwnHeadingAndSaysItOnce() {
+        class Case(
+            val name: String,
+            val row: JournalRow,
+            val heading: Int,
+            val saysStop: Boolean,
+        )
+
+        fun job(outcome: String, stop: String?, done: Int) =
+            JournalRow(JournalKind.JOB, 1, ended, false, outcome, stop, done)
+
+        val cases =
+            listOf(
+                Case(
+                    "nothing done, nothing left",
+                    job("HandedOver", "EMPTY", 0),
+                    R.string.status_details_out_nothing,
+                    false,
+                ),
+                Case(
+                    "songs done, nothing left",
+                    job("HandedOver", "EMPTY", 3),
+                    R.string.status_details_out_handed,
+                    true,
+                ),
+                Case(
+                    "nothing done, time limit",
+                    job("HandedOver", "BUDGET", 0),
+                    R.string.status_details_out_handed,
+                    true,
+                ),
+                Case(
+                    "songs done, time limit",
+                    job("HandedOver", "BUDGET", 3),
+                    R.string.status_details_out_handed,
+                    true,
+                ),
+                Case(
+                    "only looked for songs",
+                    job("QueuedOnly", null, 0),
+                    R.string.status_details_out_queued,
+                    false,
+                ),
+                Case(
+                    "permission missing",
+                    job("PermissionMissing", null, 0),
+                    R.string.status_details_out_permission,
+                    false,
+                ),
+                Case("failed", job("failed", null, 0), R.string.status_details_out_failed, false),
+                Case(
+                    "cancelled",
+                    job("cancelled", null, 0),
+                    R.string.status_details_out_cancelled,
+                    false,
+                ),
+                Case(
+                    "the service ran to its end with nothing to do",
+                    JournalRow(JournalKind.SERVICE, 1, ended, false, "ended", "EMPTY"),
+                    R.string.status_details_out_ended,
+                    true,
+                ),
+            )
+        val stop = s(R.string.status_details_stopped, s(R.string.status_details_stop_empty))
+        for (case in cases) {
+            val value = rowLine(case.row).value
+            assertEquals(case.name, s(case.heading), value.lines().first())
+            assertEquals(case.name, case.saysStop && case.row.stop == "EMPTY", value.contains(stop))
+        }
+        // The heading is no other heading's word, and the row still counts the songs: 0.
+        val nothing = rowLine(cases.first().row).value
+        assertTrue(nothing.contains(s(R.string.status_details_row_done, 0)))
+        assertFalse(s(R.string.status_details_out_nothing) == s(R.string.status_details_out_handed))
+    }
+
+    @Test
+    fun noSentenceOfWhyNoRunWasPlannedDeniesTheRegularLook() {
+        val denial = Regex("further run|weiterer Lauf|weiteren Lauf|weitere Lauf")
+        for (why in JournalWhyNot.entries) {
+            val sentence =
+                rowLine(
+                        JournalRow(
+                            JournalKind.JOB,
+                            1,
+                            ended,
+                            false,
+                            "HandedOver",
+                            stop = "EMPTY",
+                            done = 1,
+                            whyNot = why,
+                        ),
+                    )
+                    .value
+                    .lines()
+                    .last()
+            assertFalse("$why: \"$sentence\"", denial.containsMatchIn(sentence))
+            // Each says what kind of run is not planned: a follow-up run, or the charger's.
+            val kind = Regex("follow-up run|Folgelauf|for charging|fürs Ladegerät")
+            assertTrue("$why: \"$sentence\"", kind.containsMatchIn(sentence))
+        }
+        assertFalse(
+            s(R.string.status_details_row_follow_up).contains(Regex("Next run|Nächster Lauf")),
+        )
+    }
+
     @Test
     fun noRunForChargingIsExplainedAsAPhoneThatAlreadyChargesAndARegularRunThatComes() {
         val cause = s(R.string.status_details_why_plugged)
@@ -638,6 +745,20 @@ abstract class StatusDetailsTextsBase {
 @Config(qualifiers = "en")
 class StatusDetailsTextsEnglishTest : StatusDetailsTextsBase() {
     @Test
+    fun theFollowUpWordsAndTheHeadingForNothingToDo() {
+        assertEquals("Nothing to do", s(R.string.status_details_out_nothing))
+        assertEquals("Follow-up run planned", s(R.string.status_details_row_follow_up))
+        assertEquals(
+            "No follow-up run planned: you started this run yourself.",
+            s(R.string.status_details_why_manual),
+        )
+        assertEquals(
+            "No follow-up run needed: nothing is left to do.",
+            s(R.string.status_details_why_nothing),
+        )
+    }
+
+    @Test
     fun anOpenDoorIsReachableAndAClosedOneIsNotAnsweringNeverOpenOrClosed() {
         assertEquals("Reachable", s(R.string.status_details_door_open))
         assertEquals("Not answering right now", s(R.string.status_details_door_closed_plain))
@@ -648,6 +769,20 @@ class StatusDetailsTextsEnglishTest : StatusDetailsTextsBase() {
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "de")
 class StatusDetailsTextsGermanTest : StatusDetailsTextsBase() {
+    @Test
+    fun theFollowUpWordsAndTheHeadingForNothingToDo() {
+        assertEquals("Nichts zu tun", s(R.string.status_details_out_nothing))
+        assertEquals("Folgelauf geplant", s(R.string.status_details_row_follow_up))
+        assertEquals(
+            "Kein Folgelauf geplant: Du hast diesen Lauf selbst gestartet.",
+            s(R.string.status_details_why_manual),
+        )
+        assertEquals(
+            "Kein Folgelauf nötig: Es ist nichts mehr zu tun.",
+            s(R.string.status_details_why_nothing),
+        )
+    }
+
     @Test
     fun anOpenDoorIsReachableAndAClosedOneIsNotAnsweringNeverOffenOrGeschlossen() {
         assertEquals("Erreichbar", s(R.string.status_details_door_open))

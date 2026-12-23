@@ -184,7 +184,9 @@ private class DetailTexts(
         // The outcome stands on a line of its own, like a heading; the facts follow dotted under it
         // and the one sentence that says why no run was planned closes the row (review fix F19).
         val parts = mutableListOf<String>()
-        stop(row.stop)?.let { parts += s(R.string.status_details_stopped, it) }
+        // A job's run that did nothing and found nothing left says it in its heading, once.
+        val nothingToDo = row.kind == JournalKind.JOB && row.nothingToDo
+        if (!nothingToDo) stop(row.stop)?.let { parts += s(R.string.status_details_stopped, it) }
         if (row.kind == JournalKind.JOB) parts += s(R.string.status_details_row_done, row.done)
         // Only the songs that really wait for a run, named as the card names them; 0 says nothing.
         row.left.queued?.takeIf { it > 0 }?.let { parts += s(R.string.status_details_row_left, it) }
@@ -205,13 +207,17 @@ private class DetailTexts(
         return DetailLine(
             s(R.string.status_details_row_title, time(row.ended), kind),
             listOfNotNull(
-                    outcome(row),
+                    if (nothingToDo) s(R.string.status_details_out_nothing) else outcome(row),
                     parts.takeIf { it.isNotEmpty() }?.joinToString(SEPARATOR),
                     noRun,
                 )
                 .joinToString("\n"),
         )
     }
+
+    /** A run handed over to the pipeline that did no song and ended because nothing was left. */
+    private val JournalRow.nothingToDo: Boolean
+        get() = outcome == "HandedOver" && done == 0 && stop == "EMPTY"
 
     private fun outcome(row: JournalRow) =
         s(

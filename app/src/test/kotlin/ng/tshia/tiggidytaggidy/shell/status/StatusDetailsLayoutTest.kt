@@ -94,6 +94,18 @@ abstract class StatusDetailsLayoutBase(private val lang: String) {
             journal =
                 Value(
                     listOf(
+                        // Started by the owner, nothing to do: its own heading, the cause on the
+                        // last line.
+                        JournalRow(
+                            JournalKind.JOB,
+                            1,
+                            now - 500,
+                            true,
+                            "HandedOver",
+                            "EMPTY",
+                            0,
+                            whyNot = JournalWhyNot.MANUAL,
+                        ),
                         JournalRow(
                             JournalKind.JOB,
                             1,
