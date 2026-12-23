@@ -537,7 +537,117 @@ class LibraryWorkerTest {
         build(LibraryScheduler.CHARGING_TAG).doWork()
         val runs = chargingRuns()
         assertEquals(2, runs.size)
-        assertTrue(runs.all { it.initialDelayMillis == fifteenMinutes })
+        // The second retry of the chain waits longer than the first (review fix F2).
+        assertEquals(
+            listOf(fifteenMinutes, 60 * 60_000L),
+            runs.map { it.initialDelayMillis }.sorted(),
+        )
+    }
+
+    private val seenRuns = mutableSetOf<java.util.UUID>()
+
+    private fun allKnown(queued: Int) = JournalCounts(queued, 0, 0, 0, 0, 0, 0, 0)
+
+    /** The waits, in minutes, of the runs queued since the last call. */
+    private fun newWaits(): List<Long> =
+        chargingRuns()
+            .filter { seenRuns.add(it.id) }
+            .sortedBy { it.id }
+            .map { it.initialDelayMillis / 60_000L }
+
+    @Test
+    fun theRetriesOfAServiceThatStaysDownGrowInWaitAndEndAfterThree() = runBlocking {
+        failedDue = true
+        build().doWork()
+        val waits = newWaits().toMutableList()
+        repeat(5) {
+            build(LibraryScheduler.CHARGING_TAG).doWork()
+            waits += newWaits()
+        }
+        assertEquals(listOf(15L, 60L, 240L), waits)
+        assertEquals(JournalFollowUp.NONE, last().followUp)
+        assertEquals(JournalWhyNot.RETRIES_USED, last().whyNot)
+    }
+
+    @Test
+    fun progressAManualRunAPeriodicRunAndARetryThatFindsNothingStartTheCountAgain() = runBlocking {
+        failedDue = true
+        counts = { allKnown(queued = 3) }
+        build().doWork()
+        assertEquals(listOf(15L), newWaits())
+        build(LibraryScheduler.CHARGING_TAG).doWork()
+        assertEquals(listOf(60L), newWaits())
+        // Fewer songs left than at the last retry: the next wait is the first again.
+        counts = { allKnown(queued = 1) }
+        build(LibraryScheduler.CHARGING_TAG).doWork()
+        assertEquals(listOf(15L), newWaits())
+        counts = { allKnown(queued = 3) }
+        // A manual run, a periodic run (no tag), a trigger run and a continuation each start the
+        // count again, also when the retries were used up.
+        val starts = listOf(LibraryScheduler.MANUAL_TAG, null, LibraryScheduler.TRIGGER_TAG)
+        for (tag in starts) {
+            repeat(4) { build(LibraryScheduler.CHARGING_TAG).doWork() }
+            newWaits()
+            assertEquals(JournalWhyNot.RETRIES_USED, last().whyNot)
+            // The retry that waited has run by now (a waiting one would be kept).
+            manager.cancelUniqueWork(LibraryScheduler.CHARGING_WORK).result.get()
+            if (tag == null) build().doWork() else build(tag).doWork()
+            assertEquals(listOf(15L), newWaits())
+        }
+        // A retry that finds every door open ends the chain.
+        build(LibraryScheduler.CHARGING_TAG).doWork()
+        newWaits()
+        failedDue = false
+        build(LibraryScheduler.CHARGING_TAG).doWork()
+        failedDue = true
+        build(LibraryScheduler.CHARGING_TAG).doWork()
+        assertEquals(listOf(15L), newWaits())
+    }
+
+    @Test
+    fun songsStayWorkLeftAndTheNextPeriodicRunHandsThemOverWhenTheRetriesAreUsedUp() = runBlocking {
+        failedDue = true
+        build().doWork()
+        repeat(4) { build(LibraryScheduler.CHARGING_TAG).doWork() }
+        assertEquals(JournalWhyNot.RETRIES_USED, last().whyNot)
+        // A song arrives; the periodic run looks at it although no retry is queued any more.
+        source = FiveSongs()
+        var handed = 0
+        sink = SongSink {
+            handed++
+            SinkResult.DONE
+        }
+        build().doWork()
+        assertTrue(handed > 0)
+    }
+
+    @Test
+    fun theJobAndTheServiceShareOneCountAndCannotKeepEachOtherAlive() = runBlocking {
+        failedDue = true
+        counts = { allKnown(queued = 3) }
+        build().doWork()
+        // The service asks twice more (a loop that fails at once), as a run of the job started it.
+        val services = mutableListOf<ng.tshia.tiggidytaggidy.pipeline.JournalingService>()
+        repeat(3) {
+            val controller =
+                org.robolectric.Robolectric.buildService(
+                        ng.tshia.tiggidytaggidy.pipeline.JournalingService::class.java,
+                    )
+                    .create()
+            val service = controller.get()
+            service.workLeft = true
+            service.left = ng.tshia.tiggidytaggidy.pipeline.counts(queued = 3)
+            service.gate.complete(ng.tshia.tiggidytaggidy.pipeline.LoopEnd.MODEL)
+            controller.startCommand(0, 1)
+            kotlinx.coroutines.withTimeout(5_000) { service.running?.join() }
+            services += service
+        }
+        assertEquals(listOf(listOf(60L), listOf(240L), emptyList()), services.map { it.delays })
+        // The job's own retry finds the count used up too.
+        newWaits()
+        build(LibraryScheduler.CHARGING_TAG).doWork()
+        assertEquals(emptyList<Long>(), newWaits())
+        assertEquals(JournalWhyNot.RETRIES_USED, last().whyNot)
     }
 
     @Test

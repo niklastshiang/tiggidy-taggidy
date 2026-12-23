@@ -71,9 +71,14 @@ class LibraryScheduler(private val workManager: WorkManager) {
      * the plug, and where they differ it would start itself again at once. A run that retries a
      * service that did not answer, or the service's own end with work left, asks for the same wait
      * with [delayed] (and is kept if one waits, as an undelayed one is): the wait bounds how often
-     * it comes back (library-36, pipeline-30).
+     * it comes back (library-36, pipeline-30). The wait is [delayMinutes]; the retries of those two
+     * ask for the next of [RetryChain.DELAYS_MINUTES] and stop after the last.
      */
-    fun enqueueWhenCharging(successor: Boolean = false, delayed: Boolean = successor) {
+    fun enqueueWhenCharging(
+        successor: Boolean = false,
+        delayed: Boolean = successor,
+        delayMinutes: Long = SUCCESSOR_DELAY_MINUTES,
+    ) {
         val constraints =
             Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.UNMETERED)
@@ -82,7 +87,7 @@ class LibraryScheduler(private val workManager: WorkManager) {
         val request =
             OneTimeWorkRequestBuilder<LibraryWorker>()
                 .setConstraints(constraints)
-                .setInitialDelay(if (delayed) SUCCESSOR_DELAY_MINUTES else 0, TimeUnit.MINUTES)
+                .setInitialDelay(if (delayed) delayMinutes else 0, TimeUnit.MINUTES)
                 .addTag(CHARGING_TAG)
                 .build()
         val policy =

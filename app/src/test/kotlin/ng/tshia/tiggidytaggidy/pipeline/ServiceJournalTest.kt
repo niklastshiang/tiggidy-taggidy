@@ -18,6 +18,9 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 
+/** Counts that are all known: [total] needs every group (an unknown one is never progress). */
+fun counts(queued: Int = 0, toAlign: Int = 0) = JournalCounts(queued, toAlign, 0, 0, 0, 0, 0, 0)
+
 /** A service whose loop ends as the test says and whose journal row is kept in memory. */
 open class JournalingService : GatedAlignmentService() {
     val gate = CompletableDeferred<LoopEnd>()
@@ -28,15 +31,18 @@ open class JournalingService : GatedAlignmentService() {
     var workLeftFails = false
     var queueFails = false
     val retries = java.util.Collections.synchronizedList(mutableListOf<String>())
+    val delays = java.util.Collections.synchronizedList(mutableListOf<Long>())
+    var left = JournalCounts(queued = 2, toAlign = 1)
 
     override fun serviceWorkLeft(): Boolean {
         if (workLeftFails) error("the memory cannot be read")
         return workLeft
     }
 
-    override fun queueRetry() {
+    override fun queueRetry(delayMinutes: Long) {
         if (queueFails) error("work manager is gone")
         retries += "charging"
+        delays += delayMinutes
     }
 
     override suspend fun runLoop(loop: AlignmentLoop): LoopEnd = gate.await()
@@ -46,7 +52,7 @@ open class JournalingService : GatedAlignmentService() {
         rows += row
     }
 
-    override fun songsLeft() = JournalCounts(queued = 2, toAlign = 1)
+    override fun songsLeft() = left
 
     override fun wallClock() = clock.getAndAdd(100)
 }

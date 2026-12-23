@@ -235,6 +235,7 @@ private class DetailTexts(
                 JournalWhyNot.MANUAL -> R.string.status_details_why_manual
                 JournalWhyNot.PERMISSION_MISSING -> R.string.status_details_why_permission
                 JournalWhyNot.RUN_FAILED -> R.string.status_details_why_failed
+                JournalWhyNot.RETRIES_USED -> R.string.status_details_why_retries_used
             },
         )
 

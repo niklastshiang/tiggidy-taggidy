@@ -163,7 +163,8 @@ finding 1).
   charging, **with the 15 minutes' wait** (a run behind itself when it is the charging run: the successor), whatever the run's origin
   (trigger, periodic, follow-up, charging, manual: Claude's choice). The wait is the bound: the retry comes at most once in 15 minutes, only
   while a door is closed or lyrics wait, asks only for what is missing, and ends at the first run that finds every door open. The
-  run's journal row says `CHARGING`. (F5) A song that is set aside (SPEC-pipeline, "Those three are set aside") counts as work left in
+  run's journal row says `CHARGING`. **Bounded since the review of 2026-12-23** (SPEC-status, "Review fix F2"): the waits grow
+  (15 minutes, 1 hour, 4 hours) and there is no fourth retry until a run that is not a run for the charger, or progress, resets the count. (F5) A song that is set aside (SPEC-pipeline, "Those three are set aside") counts as work left in
   `workLeft`, with the filter of `next` (without "work on existing songs" the backlog's set-aside songs do not count): an unplugged run
   that has only such songs left queues the run for the charger, which hands them over again (a run tries the songs set aside once,
   when nothing else is queued). A song that waits for the app's write grant is no work here as before (SPEC-write-grants 3). It is no loop:

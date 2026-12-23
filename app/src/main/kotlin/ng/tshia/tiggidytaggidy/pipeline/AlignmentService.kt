@@ -28,6 +28,7 @@ import ng.tshia.tiggidytaggidy.library.LibraryScheduler
 import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.MediaStoreFiles
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.RetryChain
 import ng.tshia.tiggidytaggidy.library.RunJournal
 import ng.tshia.tiggidytaggidy.library.SongQueue
 import ng.tshia.tiggidytaggidy.library.existingSongsStore
@@ -35,6 +36,7 @@ import ng.tshia.tiggidytaggidy.library.readBatteryPercent
 import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.library.restoreInterruptedWrites
 import ng.tshia.tiggidytaggidy.library.songsLeftNow
+import ng.tshia.tiggidytaggidy.library.total
 import ng.tshia.tiggidytaggidy.library.writeGuard
 import ng.tshia.tiggidytaggidy.lyrics.CancelHandle
 import ng.tshia.tiggidytaggidy.models.FileState
@@ -159,8 +161,12 @@ open class AlignmentService : Service() {
         serviceWorkLeft(this, PipelineMemory(QueueDatabase.shared(this)))
 
     /** Asks for one run that waits for the charger and the delay; a seam for tests. */
-    internal open fun queueRetry() =
-        LibraryScheduler(WorkManager.getInstance(this)).enqueueWhenCharging(delayed = true)
+    internal open fun queueRetry(delayMinutes: Long) =
+        LibraryScheduler(WorkManager.getInstance(this))
+            .enqueueWhenCharging(delayed = true, delayMinutes = delayMinutes)
+
+    /** The count of the retries, shared with the job's (SPEC-status F1, F2); a seam for tests. */
+    internal open fun retryChain(): RetryChain = RetryChain.of(this)
 
     /**
      * What the service asks of the job when its loop is over (SPEC-pipeline, "When the service ends
@@ -170,6 +176,7 @@ open class AlignmentService : Service() {
      */
     private fun askForARun(outcome: String, stop: String?): JournalFollowUp {
         if (ownerCancelled || (outcome == "ended" && stop == LoopEnd.EMPTY.name)) {
+            resetChain()
             return JournalFollowUp.NONE
         }
         val left =
@@ -179,13 +186,42 @@ open class AlignmentService : Service() {
                 Log.w(TAG, "the work left could not be counted for the retry: $e", e)
                 true
             }
-        if (!left) return JournalFollowUp.NONE
+        if (!left) {
+            resetChain()
+            return JournalFollowUp.NONE
+        }
         return try {
-            queueRetry()
+            val wait = nextRetry() ?: return JournalFollowUp.NONE
+            queueRetry(wait)
             JournalFollowUp.CHARGING
         } catch (e: Exception) {
             Log.w(TAG, "the run for the charger could not be queued: $e", e)
             JournalFollowUp.NONE
+        }
+    }
+
+    /** The wait of the next retry, null when the chain is used up (shared with the job's). */
+    private fun nextRetry(): Long? =
+        try {
+            retryChain()
+                .next(
+                    try {
+                        songsLeft().total()
+                    } catch (e: Exception) {
+                        Log.w(TAG, "the songs left could not be counted for the retry: $e", e)
+                        null
+                    },
+                )
+        } catch (e: Exception) {
+            Log.w(TAG, "the count of the retries could not be kept: $e", e)
+            RetryChain.DELAYS_MINUTES.first()
+        }
+
+    private fun resetChain() {
+        try {
+            retryChain().reset()
+        } catch (e: Exception) {
+            Log.w(TAG, "the count of the retries could not be reset: $e", e)
         }
     }
 

@@ -9,6 +9,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import ng.tshia.tiggidytaggidy.library.JournalFollowUp
 import ng.tshia.tiggidytaggidy.library.LibraryScheduler
+import ng.tshia.tiggidytaggidy.library.RetryChain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -53,6 +54,8 @@ class ServiceRetryTest {
     @Test
     fun everyWayTheLoopEndsAsksForOneRunExceptWhenNothingWaitsAnyMore() {
         for (loopEnd in LoopEnd.entries) {
+            // Every end is a case of its own: the count of the retries starts again.
+            RetryChain.of(RuntimeEnvironment.getApplication()).reset()
             val service = serviceFor {
                 it.workLeft = true
                 it.gate.complete(loopEnd)
@@ -141,6 +144,60 @@ class ServiceRetryTest {
         assertTrue(shadowOf(service).isStoppedBySelf)
     }
 
+    private fun endedWithWorkLeft(loopEnd: LoopEnd, setUp: (JournalingService) -> Unit = {}) =
+        serviceFor {
+            it.workLeft = true
+            it.left = counts(queued = 2, toAlign = 1)
+            setUp(it)
+            it.gate.complete(loopEnd)
+        }
+        .also { end(it) }
+
+    @Test
+    fun aLoopThatEndsFailedAtOnceAsksWithGrowingWaitsAndThenNoMoreUntilSomethingResetsTheCount() {
+        val waits = mutableListOf<Long>()
+        repeat(5) {
+            val service = endedWithWorkLeft(LoopEnd.MODEL)
+            waits += service.delays
+            val expected =
+                if (service.retries.isEmpty()) JournalFollowUp.NONE else JournalFollowUp.CHARGING
+            assertEquals(expected, service.rows.single().followUp)
+        }
+        assertEquals(listOf(15L, 60L, 240L), waits)
+    }
+
+    @Test
+    fun progressTheEmptyEndTheOwnersCancelAndAFreshRunStartTheCountAgain() {
+        fun asked() = endedWithWorkLeft(LoopEnd.MODEL).delays
+        repeat(3) { asked() }
+        assertEquals(emptyList<Long>(), asked())
+        // Fewer songs left than at the last retry (2 against 3): progress. The same count again
+        // is none.
+        val fewer = { s: JournalingService -> s.left = counts(queued = 1, toAlign = 1) }
+        assertEquals(listOf(15L), endedWithWorkLeft(LoopEnd.MODEL, fewer).delays)
+        assertEquals(listOf(60L), endedWithWorkLeft(LoopEnd.MODEL, fewer).delays)
+        // The loop ends empty: nothing is left to ask for, the chain is over.
+        endedWithWorkLeft(LoopEnd.EMPTY)
+        assertEquals(listOf(15L), asked())
+        // The owner's Cancel.
+        val cancelled = serviceFor { it.workLeft = true }
+        cancelled.onStartCommand(Intent(AlignmentService.ACTION_CANCEL), 0, 2)
+        cancelled.gate.complete(LoopEnd.CANCELLED)
+        end(cancelled)
+        assertEquals(listOf(15L), asked())
+    }
+
+    @Test
+    fun aLeftThatCannotBeCountedIsNoProgressAndAKnownSmallerOneIs() {
+        assertEquals(listOf(15L), endedWithWorkLeft(LoopEnd.MODEL).delays)
+        val unknown = { s: JournalingService ->
+            s.left = ng.tshia.tiggidytaggidy.library.JournalCounts(queued = null)
+        }
+        assertEquals(listOf(60L), endedWithWorkLeft(LoopEnd.MODEL, unknown).delays)
+        val fewer = { s: JournalingService -> s.left = counts(queued = 1) }
+        assertEquals(listOf(15L), endedWithWorkLeft(LoopEnd.MODEL, fewer).delays)
+    }
+
     @Test
     fun theRealRunWaitsForTheChargerFifteenMinutesAndIsKeptOnce() {
         WorkManagerTestInitHelper.initializeTestWorkManager(
@@ -148,8 +205,8 @@ class ServiceRetryTest {
             Configuration.Builder().setExecutor(SynchronousExecutor()).build(),
         )
         val service = Robolectric.buildService(GatedAlignmentService::class.java).create().get()
-        service.queueRetry()
-        service.queueRetry()
+        service.queueRetry(15)
+        service.queueRetry(15)
         val runs =
             WorkManager.getInstance(RuntimeEnvironment.getApplication())
                 .getWorkInfosForUniqueWork(LibraryScheduler.CHARGING_WORK)

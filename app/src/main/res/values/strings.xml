@@ -786,6 +786,7 @@
     <string name="status_details_why_manual">you started it</string>
     <string name="status_details_why_permission">a permission is missing</string>
     <string name="status_details_why_failed">the run failed</string>
+    <string name="status_details_why_retries_used">asked often enough, waits for the next regular look</string>
     <string name="status_details_row_closed">Did not answer: %1$s</string>
     <string name="status_details_left">What is left</string>
     <string name="status_details_left_total">Songs with work left</string>

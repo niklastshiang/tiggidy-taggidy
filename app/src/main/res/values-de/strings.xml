@@ -778,6 +778,7 @@
     <string name="status_details_why_manual">du hast ihn gestartet</string>
     <string name="status_details_why_permission">eine Berechtigung fehlt</string>
     <string name="status_details_why_failed">der Lauf ist fehlgeschlagen</string>
+    <string name="status_details_why_retries_used">oft genug nachgefragt, wartet auf die nächste reguläre Suche</string>
     <string name="status_details_row_closed">Haben nicht geantwortet: %1$s</string>
     <string name="status_details_left">Was noch aussteht</string>
     <string name="status_details_left_total">Songs mit Arbeit</string>

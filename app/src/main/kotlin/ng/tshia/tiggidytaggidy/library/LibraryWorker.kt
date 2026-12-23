@@ -71,6 +71,8 @@ class LibraryWorker(
     /** Whether the owner allowed a manual run to use a network with a data limit (F6). */
     private val meteredAllowed: () -> Boolean = { false },
     private val wallClock: () -> Long = System::currentTimeMillis,
+    /** The count of the retries asked for a service that did not answer (SPEC-status F1). */
+    private val chain: RetryChain = RetryChain.of(context),
     private val afterRun: (manual: Boolean) -> Unit = {},
 ) : CoroutineWorker(context, params) {
 
@@ -83,6 +85,8 @@ class LibraryWorker(
         var followUp = JournalFollowUp.NONE
         var whyNot: JournalWhyNot? = null
         try {
+            // Every run that is not itself a retry starts the count again (SPEC-status F1).
+            if (LibraryScheduler.CHARGING_TAG !in tags) resetChain()
             try {
                 undoUnfinishedWrites()
                 outcome = newRun().run(manual, continuation)
@@ -122,14 +126,22 @@ class LibraryWorker(
                         )
                         followUp = JournalFollowUp.CHARGING
                     } else if (plugged && serviceDidNotAnswer()) {
-                        // A service that did not answer is asked again, 15 minutes later at the
-                        // earliest, whatever the run's origin (library-36, SPEC-status F1).
-                        scheduler.enqueueWhenCharging(
-                            successor = LibraryScheduler.CHARGING_TAG in tags,
-                            delayed = true,
-                        )
-                        followUp = JournalFollowUp.CHARGING
+                        // A service that did not answer is asked again, later each time and at
+                        // most three times in a row, whatever the run's origin (library-36,
+                        // SPEC-status F1; the count is [RetryChain]).
+                        val wait = nextRetry()
+                        if (wait != null) {
+                            scheduler.enqueueWhenCharging(
+                                successor = LibraryScheduler.CHARGING_TAG in tags,
+                                delayed = true,
+                                delayMinutes = wait,
+                            )
+                            followUp = JournalFollowUp.CHARGING
+                        } else {
+                            whyNot = JournalWhyNot.RETRIES_USED
+                        }
                     } else {
+                        if (plugged) resetChain()
                         whyNot =
                             when {
                                 manual -> JournalWhyNot.MANUAL
@@ -169,6 +181,33 @@ class LibraryWorker(
             return Result.success()
         } finally {
             writeJournal(started, manual, outcome, ending, followUp, whyNot)
+        }
+    }
+
+    /**
+     * The wait of the next retry; null when the chain is used up. A count that cannot be kept asks
+     * as the first.
+     */
+    private fun nextRetry(): Long? =
+        try {
+            chain.next(
+                try {
+                    leftNow().total()
+                } catch (e: Exception) {
+                    Log.w(TAG, "the songs left could not be counted for the retry: $e", e)
+                    null
+                },
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "the count of the retries could not be kept: $e", e)
+            RetryChain.DELAYS_MINUTES.first()
+        }
+
+    private fun resetChain() {
+        try {
+            chain.reset()
+        } catch (e: Exception) {
+            Log.w(TAG, "the count of the retries could not be reset: $e", e)
         }
     }
 

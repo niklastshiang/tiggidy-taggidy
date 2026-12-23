@@ -32,6 +32,9 @@ enum class JournalWhyNot {
     MANUAL,
     PERMISSION_MISSING,
     RUN_FAILED,
+
+    /** A service did not answer, but the retries are used up until the next regular run. */
+    RETRIES_USED,
 }
 
 /**

@@ -205,7 +205,9 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
   Work that cannot be counted (the read threw) is taken as work left: a wasted run costs less than a lost one. A run for the charger that cannot be
   queued is logged and changes nothing else. The row says `CHARGING` when one was queued. Who can cause a retry: only the end of a service
   that was started by the job or the owner; the retry itself starts the job, which starts a service only if work is left and the rules of
-  `AfterRun` hold, so a service that ends at once asks for one run every 15 minutes at the most, only while the phone is charging.
+  `AfterRun` hold, so a service that ends at once asks for one run every 15 minutes at the most, only while the phone is charging. **Bounded since the review of
+  2026-12-23** (SPEC-status, "Review fix F2"): the job's and the service's retries share one persisted count; the waits grow (15 minutes, 1 hour, 4 hours), there is no
+  fourth until a regular run, a manual run, progress, an empty end or the owner's Cancel resets it.
 - **Models:** no alignment without the downloaded files; a song that needs them waits. Asking for
   the download is `app-shell`'s (the consent screen).
 - **Errors:** `LyricsError::NoText`, `LowConfidence` (owner, 2026-12-02: option a) and
