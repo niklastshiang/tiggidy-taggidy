@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -67,6 +68,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -696,80 +698,129 @@ private fun DoneMark(morphIn: Boolean) {
 }
 
 /**
- * The line below the strip, by [rowLine]: a lead that may be cut with an ellipsis and, after it, at
- * most one tail that never is (SPEC-standings 26): the tail is measured first, the lead takes what
- * is left.
+ * The note below the strip, by [rowLine]: a lead and at most one tail that is never cut
+ * (SPEC-standings 26). Both stand on one line when they fit. When they do not, the tail goes to a
+ * line of its own and the lead is shown whole, on two lines at most; only a lead longer than that
+ * is cut with an ellipsis.
  */
 @Composable
 private fun RowNote(row: SongRow, modifier: Modifier, size: TextUnit = 12.sp) {
     val colors = MaterialTheme.colorScheme
     val line = rowLine(row)
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        val lead = Modifier.weight(1f, fill = false)
-        when (val first = line.lead) {
-            // The manual mode says it in words: the number of the lines the song's card will have.
-            is RowLead.Suggestions -> SuggestionsNote(first.count, lead, size)
-            is RowLead.Lyrics -> {
-                val failed =
-                    first.line is LyricsLine.NothingFound || first.line is LyricsLine.Failed
-                NoteText(
-                    first.line.rowText(),
-                    lead,
-                    size,
-                    if (failed) colors.error else colors.onSurfaceVariant,
-                    if (failed) 600 else 400,
-                )
-            }
-            RowLead.Meets ->
-                NoteText(
-                    stringResource(R.string.row_meets),
-                    lead,
-                    size,
-                    LocalTiggidyColors.current.good,
-                    600,
-                )
-            is RowLead.Missing -> {
-                val names = first.items.map { stringResource(it.nameRes) }
-                NoteText(
-                    stringResource(R.string.row_missing, names.joinToString(", ")),
-                    lead,
-                    size,
-                    colors.onSurfaceVariant,
-                    400,
-                )
-            }
-            RowLead.LowQuality ->
-                NoteText(
-                    stringResource(R.string.row_low_quality),
-                    lead,
-                    size,
-                    colors.onSurfaceVariant,
-                    400,
-                )
+    val tail =
+        when (val last = line.tail) {
+            null -> null
+            is RowTail.MoreMissing ->
+                pluralStringResource(R.plurals.row_more_missing_tail, last.count, last.count)
+            RowTail.LowQuality -> stringResource(R.string.row_low_quality_tail)
+            is RowTail.Declined ->
+                pluralStringResource(R.plurals.row_declined_tail, last.count, last.count)
         }
-        val tail =
-            when (val last = line.tail) {
-                null -> null
-                is RowTail.MoreMissing ->
-                    pluralStringResource(R.plurals.row_more_missing_tail, last.count, last.count)
-                RowTail.LowQuality -> stringResource(R.string.row_low_quality_tail)
-                is RowTail.Declined ->
-                    pluralStringResource(R.plurals.row_declined_tail, last.count, last.count)
+    LeadAndTail(
+        modifier,
+        lead = {
+            when (val first = line.lead) {
+                // The manual mode says it in words: the number of the lines the song's card will
+                // have.
+                is RowLead.Suggestions -> SuggestionsNote(first.count, Modifier, size)
+                is RowLead.Lyrics -> {
+                    val failed =
+                        first.line is LyricsLine.NothingFound || first.line is LyricsLine.Failed
+                    NoteText(
+                        first.line.rowText(),
+                        Modifier,
+                        size,
+                        if (failed) colors.error else colors.onSurfaceVariant,
+                        if (failed) 600 else 400,
+                    )
+                }
+                RowLead.Meets ->
+                    NoteText(
+                        stringResource(R.string.row_meets),
+                        Modifier,
+                        size,
+                        LocalTiggidyColors.current.good,
+                        600,
+                    )
+                is RowLead.Missing -> {
+                    val names = first.items.map { stringResource(it.nameRes) }
+                    NoteText(
+                        stringResource(R.string.row_missing, names.joinToString(", ")),
+                        Modifier,
+                        size,
+                        colors.onSurfaceVariant,
+                        400,
+                    )
+                }
+                RowLead.LowQuality ->
+                    NoteText(
+                        stringResource(R.string.row_low_quality),
+                        Modifier,
+                        size,
+                        colors.onSurfaceVariant,
+                        400,
+                    )
             }
-        if (tail != null) {
-            NoteText(
-                tail,
-                Modifier.padding(start = 4.dp),
-                size,
-                colors.onSurfaceVariant,
-                400,
-                cut = false,
-            )
+        },
+        tail =
+            tail?.let {
+                { NoteText(it, Modifier, size, colors.onSurfaceVariant, 400, cut = false) }
+            },
+    )
+}
+
+/** The lead's longest stretch, in lines, before it is cut. */
+private const val LEAD_LINES = 2
+
+/**
+ * [lead] and [tail] (null: none) on one line when they fit, else the lead whole above the tail (two
+ * lines of lead at most), by the lead's width as it would stand on one line. The gap between them
+ * is 4 dp; on one line both are centred on it.
+ */
+@Composable
+private fun LeadAndTail(
+    modifier: Modifier,
+    lead: @Composable () -> Unit,
+    tail: (@Composable () -> Unit)?,
+) {
+    Layout(
+        content = {
+            lead()
+            tail?.invoke()
+        },
+        modifier,
+    ) { measurables, constraints ->
+        val max = constraints.maxWidth
+        val gap = 4.dp.roundToPx()
+        val leadM = measurables[0]
+        val tailM = measurables.getOrNull(1)
+        if (tailM == null) {
+            val leadP = leadM.measure(Constraints(maxWidth = max))
+            return@Layout layout(leadP.width, leadP.height) { leadP.placeRelative(0, 0) }
+        }
+        val tailP = tailM.measure(Constraints(maxWidth = max))
+        val oneLine = leadM.maxIntrinsicWidth(Int.MAX_VALUE)
+        if (oneLine + gap + tailP.width <= max) {
+            val leadP = leadM.measure(Constraints(maxWidth = max - gap - tailP.width))
+            val height = maxOf(leadP.height, tailP.height)
+            layout(leadP.width + gap + tailP.width, height) {
+                leadP.placeRelative(0, (height - leadP.height) / 2)
+                tailP.placeRelative(leadP.width + gap, (height - tailP.height) / 2)
+            }
+        } else {
+            val leadP = leadM.measure(Constraints(maxWidth = max))
+            layout(maxOf(leadP.width, tailP.width), leadP.height + tailP.height) {
+                leadP.placeRelative(0, 0)
+                tailP.placeRelative(0, leadP.height)
+            }
         }
     }
 }
 
-/** One piece of the note's line: on one line with an ellipsis ([cut]), else never cut. */
+/**
+ * One piece of the note's line: shown whole up to [LEAD_LINES] lines and then cut with an ellipsis
+ * ([cut]), else never cut.
+ */
 @Composable
 private fun NoteText(
     text: String,
@@ -786,8 +837,7 @@ private fun NoteText(
         fontSize = size,
         lineHeight = size * NOTE_LINE,
         fontWeight = FontWeight(weight),
-        // A tail that does not fit goes to a second line rather than being cut.
-        maxLines = if (cut) 1 else Int.MAX_VALUE,
+        maxLines = if (cut) LEAD_LINES else Int.MAX_VALUE,
         overflow = if (cut) TextOverflow.Ellipsis else TextOverflow.Clip,
     )
 }

@@ -168,7 +168,7 @@ class RowNoteLayoutTest {
         return results.first() to node.boundsInRoot.right
     }
 
-    private fun check(de: Boolean, scale: Float, dark: Boolean = false) {
+    private fun check(de: Boolean, scale: Float, dark: Boolean = false, width: String = "") {
         val cases = cases(de)
         compose.setContent {
             val density = LocalDensity.current
@@ -199,7 +199,17 @@ class RowNoteLayoutTest {
         val rootWidth = compose.onNodeWithTag("all").fetchSemanticsNode().boundsInRoot.right
         for (case in cases) {
             val (lead, _) = layoutOf(case.number, case.lead)
-            assertEquals("row ${case.number} lead is one line", 1, lead.lineCount)
+            val leadNode = compose.onNode(inRow(case.number, case.lead), useUnmergedTree = true)
+            val leadBounds = leadNode.fetchSemanticsNode().boundsInRoot
+            // The lead is whole whenever two lines hold it; only then it is cut (SPEC-standings
+            // 26).
+            assertTrue("row ${case.number} lead has at most two lines", lead.lineCount <= 2)
+            if (scale <= 1f) {
+                assertFalse(
+                    "row ${case.number} lead is whole",
+                    lead.isLineEllipsized(lead.lineCount - 1),
+                )
+            }
             case.tail?.let { tail ->
                 val (layout, right) = layoutOf(case.number, tail)
                 assertEquals("row ${case.number} tail is one line", 1, layout.lineCount)
@@ -210,23 +220,38 @@ class RowNoteLayoutTest {
                     layout.getLineEnd(0),
                 )
                 assertTrue("row ${case.number} tail is inside the row", right <= rootWidth)
+                // Beside the lead, or under it: never over it.
+                val tailBounds =
+                    compose
+                        .onNode(inRow(case.number, tail), useUnmergedTree = true)
+                        .fetchSemanticsNode()
+                        .boundsInRoot
+                assertTrue(
+                    "row ${case.number} tail does not cover the lead",
+                    tailBounds.left >= leadBounds.right || tailBounds.top >= leadBounds.bottom - 1f,
+                )
             }
-        }
-        // The long lead of row 5 is the part that gives way at twice the font size.
-        if (scale > 1f) {
-            val (lead, _) = layoutOf(5, cases[4].lead)
-            assertTrue("the lead of row 5 is cut", lead.isLineEllipsized(0))
         }
         val image = compose.onNodeWithTag("all").captureToImage().asAndroidBitmap()
         val dir = File("build/pictures/app-shell-105").apply { mkdirs() }
         val name =
             (if (de) "de" else "en") +
+                (if (width.isEmpty()) "" else "-w$width") +
                 (if (scale > 1f) "-scale2" else "") +
                 if (dark) "-dark" else ""
         File(dir, "rows-$name.png").outputStream().use {
             image.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }
+
+    // A Pixel 6 is 411 dp wide: the width of the tester's phone (review of 2026-12-23).
+    @Test
+    @Config(qualifiers = "de-w411dp-h2400dp-xhdpi")
+    fun germanOnAPixel6AtNormalSize() = check(de = true, scale = 1f, width = "411")
+
+    @Test
+    @Config(qualifiers = "de-w411dp-h2400dp-xhdpi")
+    fun germanOnAPixel6AtTwiceTheSize() = check(de = true, scale = 2f, width = "411")
 
     @Test fun englishAtNormalSize() = check(de = false, scale = 1f)
 
