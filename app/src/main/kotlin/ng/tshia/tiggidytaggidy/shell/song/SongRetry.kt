@@ -132,8 +132,12 @@ class SongRetry(
                 // The suggestions go and are brought anew; the owner's noes stay (SPEC-standings
                 // 20, SPEC-suggestions 9): a no is taken back only by the owner's tap on that item.
                 suggestions.forget(song.uri)
-                queue.requeueIn(this, song.uri)
+                // A song the queue does not know would never be looked at: nothing is changed.
+                if (queue.requeueIn(this, song.uri) == 0) throw NotInTheQueue()
             }
+        } catch (e: NotInTheQueue) {
+            Log.w(TAG, "${song.uri} is not in the queue, nothing is changed")
+            return StartedOver.Gone
         } catch (e: SQLException) {
             Log.w(TAG, "start over for ${song.uri} could not be kept, nothing is changed: $e", e)
             return StartedOver.NoRoom
@@ -141,6 +145,9 @@ class SongRetry(
         coversFound.drop(song.uri)
         return StartedOver.Done()
     }
+
+    /** Rolls the transaction back: the song has no row in the queue (review fix F4). */
+    private class NotInTheQueue : RuntimeException()
 
     private companion object {
         const val TAG = "TiggidyStartOver"

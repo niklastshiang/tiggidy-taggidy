@@ -266,6 +266,22 @@ class SongRetryTest {
     }
 
     @Test
+    fun gone_aSongTheQueueDoesNotKnowForgetsNothingAndPromisesNoLook() {
+        memory.remember(song.uri, row.stamp, Memory.Failed)
+        identities.remember(song.uri, row.stamp, Recalled.NotFound(1u, 20_000))
+        queue.remove(song)
+        // remove() dropped the pipeline memory with the row; put it back as a kill between the
+        // queue's removal and the rest would leave the other stores.
+        identities.remember(song.uri, row.stamp, Recalled.NotFound(1u, 20_000))
+
+        assertEquals(StartedOver.Gone, startOver())
+
+        assertTrue(identities.recall(song.uri, row.stamp) is Recalled.NotFound)
+        assertEquals(null, queue.state(song))
+        assertTrue("no run is asked for", followUps().isEmpty())
+    }
+
+    @Test
     fun noRoom_aDatabaseErrorRollsBackEverythingTheTransactionDid() {
         memory.remember(song.uri, row.stamp, Memory.Failed)
         identities.remember(song.uri, row.stamp, Recalled.NotFound(1u, 20_000))

@@ -248,6 +248,23 @@ class TakeBackTest {
     }
 
     @Test
+    fun gone_aSongTheQueueDoesNotKnowEndsGoneAndDeletesNothing() {
+        setUp()
+        declined.decline(uri, SuggestionItem.ALBUM, "Hits", said)
+        identities.remember(uri, shown, Recalled.NotFound(1u, 20_000))
+        val before = noes()
+        // The file left the queue (a kill after the queue's removal, before the index's).
+        queue.remove(song)
+
+        assertEquals(WayBack.Gone, tap())
+
+        assertEquals("the no stays: no look would come", before, noes())
+        assertTrue("so does the memory", identities.recall(uri, shown) is Recalled.NotFound)
+        assertEquals(null, queue.state(song))
+        assertEquals(0, followUpsStarted)
+    }
+
+    @Test
     fun busy_aJobAServiceAnUndoOrAnotherTapHoldsTheSongSoNothingIsChanged() {
         setUp()
         declined.decline(uri, SuggestionItem.ALBUM, "Hits", said)

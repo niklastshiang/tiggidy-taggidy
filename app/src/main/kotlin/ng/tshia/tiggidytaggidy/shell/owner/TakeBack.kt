@@ -40,7 +40,10 @@ sealed interface WayBack {
     /** The file is not what the view showed (changed, or the view is behind): nothing was done. */
     data object Changed : WayBack
 
-    /** The file is gone, or cannot be opened for the moment: nothing was done. */
+    /**
+     * The file is gone, or cannot be opened for the moment, or the queue does not know the song any
+     * more (it would never be looked at): nothing was done.
+     */
     data object Gone : WayBack
 
     /**
@@ -144,16 +147,25 @@ class TakeBack(
                     val gone = Declined.takeBackIn(this, song.uri, item, fileSaid)
                     if (gone > 0) {
                         askAgain.forItem(song.uri, shown, item)
-                        queue.requeueIn(this, song.uri)
+                        // A song the queue does not know (its row left with the file, or with the
+                        // scope, and the index has not heard of it yet) would never be looked at:
+                        // the note would be false, so nothing is changed (review fix F4).
+                        if (queue.requeueIn(this, song.uri) == 0) throw NotInTheQueue()
                     }
                     gone
                 }
             if (deleted > 0) WayBack.Done(item) else WayBack.AlreadyGone
+        } catch (e: NotInTheQueue) {
+            Log.w(TAG, "${song.uri} is not in the queue, nothing is changed")
+            WayBack.Gone
         } catch (e: SQLException) {
             Log.w(TAG, "the no of ${song.uri} could not be taken back, nothing is changed: $e", e)
             WayBack.NoRoom
         }
     }
+
+    /** Rolls the transaction back: the song has no row in the queue (review fix F4). */
+    private class NotInTheQueue : RuntimeException()
 
     private companion object {
         const val TAG = "TiggidyTakeBack"
