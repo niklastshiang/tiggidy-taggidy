@@ -644,7 +644,7 @@ internal fun QualityCard(quality: QualityView) {
                 )
                 Row {
                     Text(
-                        quality.light.word(),
+                        quality.word(),
                         color = strong,
                         fontSize = 18.sp,
                         lineHeight = 24.sp,

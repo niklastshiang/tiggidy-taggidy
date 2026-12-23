@@ -18,6 +18,7 @@ import ng.tshia.tiggidytaggidy.shell.song.QualityView
 import ng.tshia.tiggidytaggidy.shell.song.barSummary
 import ng.tshia.tiggidytaggidy.shell.song.cannotChange
 import ng.tshia.tiggidytaggidy.shell.song.spoken
+import ng.tshia.tiggidytaggidy.shell.song.word
 import ng.tshia.tiggidytaggidy.shell.words
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -96,6 +97,8 @@ class QualityWordsTest {
             details =
                 FileDetails("audio/flac", row.facts.codec, null, null, null, null, 1L, 1L, ""),
             deepCheck = verdict.deepCheck,
+            // A format the check cannot read says so; the headline must not turn low or damaged.
+            cannotBeChecked = row.facts.codec == Codec.OPUS,
         )
     }
 
@@ -105,6 +108,7 @@ class QualityWordsTest {
         val legend: String?,
         val spoken: String?,
         val card: String?,
+        val headline: String,
     )
 
     private fun rowOf(view: BarView) =
@@ -129,6 +133,7 @@ class QualityWordsTest {
                         state?.let { stringResource(it.words) },
                         state?.let { stringResource(it.spoken) },
                         card(row).cannotChange()?.let { stringResource(it) },
+                        card(row).word().lowercase(),
                     )
             }
         }
@@ -157,7 +162,7 @@ class QualityWordsTest {
                 Kind.NONE -> {
                     assertNull(row.name, here.tail)
                     assertEquals(row.name, RowLead.Meets, only.lead)
-                    for (text in listOf(here.summary, here.card.orEmpty())) {
+                    for (text in listOf(here.summary, here.card.orEmpty(), here.headline)) {
                         assertFalse("${row.name}: $text", low in text || damaged in text)
                     }
                 }
@@ -173,6 +178,7 @@ class QualityWordsTest {
                             "legend" to here.legend,
                             "spoken" to here.spoken,
                             "card" to here.card,
+                            "headline" to here.headline,
                         )
                     for ((where, text) in texts) {
                         assertTrue("${row.name} ${where} says $mine: $text", mine in text.orEmpty())

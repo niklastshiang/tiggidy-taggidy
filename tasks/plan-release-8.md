@@ -327,8 +327,8 @@ the build that was on it, by a subagent with adb; screenshots in the session's s
 
 Open after round 3 (not built):
 
-- [ ] The quality card's headline still says "Niedrig · AAC 272 kbit/s" in red above "Die Datei ist beschädigt" for
-      a damaged file.
+- [x] The quality card's headline still says "Niedrig · AAC 272 kbit/s" in red above "Die Datei ist beschädigt" for
+      a damaged file. Mended (SPEC-standings F20): the headline says "Beschädigt" / "Damaged" for the damage rows.
 - [ ] A manual run's journal row says "Kein weiterer Lauf geplant" while the regular look is due in minutes; the
       row's heading says "Songs bearbeitet" also when no song was done.
 - [ ] The status card was seen at work once only, for under ten seconds ("0 von 3", before the count was mended);

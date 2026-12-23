@@ -15,6 +15,7 @@ import ng.tshia.tiggidytaggidy.shell.LyricsLine
 import ng.tshia.tiggidytaggidy.shell.Mark
 import ng.tshia.tiggidytaggidy.shell.MarkState
 import ng.tshia.tiggidytaggidy.shell.index.LyricsStatus
+import ng.tshia.tiggidytaggidy.shell.isDamaged
 import ng.tshia.tiggidytaggidy.shell.list.currentLocale
 import ng.tshia.tiggidytaggidy.shell.list.formatter
 import ng.tshia.tiggidytaggidy.shell.nameRes
@@ -54,7 +55,15 @@ internal fun QualityLine.text(): String {
     return if (rest.isEmpty()) codec.label() else "${codec.label()} $rest"
 }
 
-/** The word of the quality card: Good, OK or Low. */
+/**
+ * The word of the quality card's headline: the light's word, except for a red light that says
+ * damaged (SPEC-standings 16): then it is "Damaged", as the row, the strip and the legend say.
+ */
+@Composable
+internal fun QualityView.word(): String =
+    if (isDamaged(light, reasons)) stringResource(R.string.song_quality_damaged) else light.word()
+
+/** The word of a light: Good, OK or Low. */
 @Composable
 internal fun Light.word(): String =
     stringResource(

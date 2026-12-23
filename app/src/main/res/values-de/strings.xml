@@ -506,6 +506,7 @@
     <string name="song_quality_good">Top</string>
     <string name="song_quality_ok">OK</string>
     <string name="song_quality_low">Niedrig</string>
+    <string name="song_quality_damaged">Beschädigt</string>
     <string name="song_quality_show">Details anzeigen</string>
     <string name="song_quality_hide">Details ausblenden</string>
     <plurals name="song_unit_bit">
