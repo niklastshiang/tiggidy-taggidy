@@ -82,7 +82,12 @@ nothing is deleted, replaced or re-encoded.
    "kbit/s", as everywhere in the app; which cutoff line reads "typical of" and which "may come from"
    follows the reason's `like_kbps` (128 or less: typical).
 4. **The bar item** "quality" is met when the light is green or yellow, as before (SPEC-quality decision 2a):
-   a red from the check makes the song miss it.
+   a red from the check makes the song miss it. Since release 8 (`SPEC-standings.md` C, app-shell-101 to 103) a song that
+   misses it for a red light has its own mark, `MarkState.LOW_QUALITY`, whatever made the light red (metadata, a spectrum
+   that ends too early, ten or more damaged places, a file that cannot be decoded): it stays a gap, is drawn as the
+   not-fillable ring and says "Sound quality is low. The app cannot change that; only a better file can." (the damage rows:
+   "The file is damaged. The app cannot repair it; only another copy can."). No text of it says "yet" or "in this version"
+   (`StringsTest.noTextAboutLowQualityPromisesAFixOrSaysYetOrInThisVersion`).
 5. **Memory** (CLAUDE.md, "Memories"). The verdict is kept per file by its stamp and moves along in every
    path that writes the file without changing its audio: the job's write, the alignment service, the owner's
    write, the undo, the settling of an interrupted write. Dropped on purpose when the file changes from

@@ -280,6 +280,14 @@ with each other (`tasks/todo.md`, lyrics-9). An option in the settings, **off by
   while the option was off (switching it on later checks only what is written from then on).
 - The decision (keep or replace) is a pure function in Rust, tested with the two cases above.
 
+### Release 8 (built 2026-12-22 and 23; the rules are in the delta specs)
+
+- **Cover switches** (pipeline-33, `SPEC-says-what-it-does.md` 19, 24): `TagsAndCover` works on a song's cover only when the matching switch is on, "fill" for a song without a cover and "improve" for one with a cover (`CoverSwitches.wants`); for a song the switches keep it from, nothing is remembered.
+- **Hearing and the journal** (pipeline-29 and 30, `SPEC-status.md` 2, 12, F2, F3): `AligningNow` has a kind (`AligningKind.ALIGNING` or `HEARING`), so the card can say "Listening for the genre"; the service writes a row into the run journal when its loop is over, with the refused start of the foreground service as its own outcome, and asks for one follow-up run where it ends plugged in with work left (except after Cancel).
+- **Ask again for one item** (pipeline-52, `SPEC-standings.md` 11): `AskAgain.forItem` forgets, for one declined item and one file stamp only, the remembered miss that would hold the suggestion back; a found value, a failure and every other item's memory stay.
+- **Start over** keeps the owner's noes (pipeline-28's table, `SPEC-suggestions.md` 9 and 12).
+- **Time per song:** the measured 12 minutes for a 4-minute song above are the spike's; every text of the app says "about 10 minutes per song" (owner, 2026-12-22, `docs/wording.md`).
+
 ### For app-shell (owner, 2026-12-02; SPEC-app-shell)
 
 - **Lyrics dropped from the bar:** when the setting drops "synced lyrics", `Pipeline.process`

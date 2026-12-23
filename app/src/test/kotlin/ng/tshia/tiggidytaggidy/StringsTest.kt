@@ -168,6 +168,10 @@ class StringsTest {
         )
     }
 
+    /** Every placeholder of [text], numbered (%1$d) or not (%d), sorted. */
+    private fun placeholdersOf(text: String): List<String> =
+        Regex("%(?:\\d\\$)?[sdf]").findAll(text).map { it.value }.sorted().toList()
+
     @Test
     fun everyStringOfTheEnglishFileHasTheSamePlaceholdersInGerman() {
         fun placeholders(dir: String): Map<String, List<String>> {
@@ -179,14 +183,60 @@ class StringsTest {
                     .getElementsByTagName("string")
             return (0 until nodes.length).associate {
                 val node = nodes.item(it) as Element
-                node.getAttribute("name") to
-                    Regex("%\\d\\$[sd]")
-                        .findAll(node.textContent)
-                        .map { m -> m.value }
-                        .sorted()
-                        .toList()
+                node.getAttribute("name") to placeholdersOf(node.textContent)
             }
         }
         assertEquals(placeholders("values"), placeholders("values-de"))
+    }
+
+    /**
+     * The plurals too (release 8 added plurals with two arguments, such as list_sugg_title_both):
+     * both languages give the same forms (quantities) for a key, and each form the same
+     * placeholders.
+     */
+    @Test
+    fun everyPluralHasTheSameFormsAndPlaceholdersInGerman() {
+        fun forms(dir: String): Map<String, Map<String, List<String>>> {
+            val file = File("src/main/res/$dir/strings.xml")
+            val nodes =
+                DocumentBuilderFactory.newInstance()
+                    .newDocumentBuilder()
+                    .parse(file)
+                    .getElementsByTagName("plurals")
+            return (0 until nodes.length).associate {
+                val node = nodes.item(it) as Element
+                val items = node.getElementsByTagName("item")
+                node.getAttribute("name") to
+                    (0 until items.length).associate { i ->
+                        val item = items.item(i) as Element
+                        item.getAttribute("quantity") to placeholdersOf(item.textContent)
+                    }
+            }
+        }
+        val english = forms("values")
+        assertTrue(english.isNotEmpty())
+        assertEquals(english, forms("values-de"))
+    }
+
+    @Test
+    fun theNewCardAndBarTextsExistWithTheirArgumentsInBothLanguages() {
+        // The two-number card (the notification keeps list_sugg_title and its one number).
+        for (dir in listOf("values", "values-de")) {
+            val both =
+                textsOf(
+                    dir,
+                    setOf("list_sugg_title_both", "list_sugg_differs", "marks_bar_sentence"),
+                )
+            assertEquals(3, both.size)
+            assertEquals(
+                listOf("%1\$d", "%2\$d"),
+                placeholdersOf(both.getValue("list_sugg_title_both")[0]),
+            )
+            assertEquals(listOf("%1\$d"), placeholdersOf(both.getValue("list_sugg_differs")[0]))
+            assertEquals(
+                listOf("%1\$d"),
+                placeholdersOf(textsOf(dir, setOf("list_sugg_title")).values.single()[0]),
+            )
+        }
     }
 }
