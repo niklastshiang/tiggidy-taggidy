@@ -28,6 +28,7 @@ import ng.tshia.tiggidytaggidy.cover.KeptCovers
 import ng.tshia.tiggidytaggidy.cover.NoKeptCovers
 import ng.tshia.tiggidytaggidy.cover.Pictures
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.NoOf
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
@@ -112,8 +113,8 @@ class SongController(
      * The way back for one declined item (SPEC-standings 9): the song, the stamp of the file the
      * view showed, the item and what the file said when its no was given.
      */
-    private val wayBack: suspend (Song, FileStamp, SuggestionItem, String) -> WayBack =
-        { _, _, _, _ ->
+    private val wayBack: suspend (Song, FileStamp, SuggestionItem, String, NoOf) -> WayBack =
+        { _, _, _, _, _ ->
             WayBack.Gone
         },
 ) {
@@ -463,7 +464,13 @@ class SongController(
                     try {
                         withContext(io) {
                             sources.entry(uri)?.let {
-                                wayBack(it, stamp, declined.item, declined.fileSaid)
+                                wayBack(
+                                    it,
+                                    stamp,
+                                    declined.item,
+                                    declined.fileSaid,
+                                    NoOf.Given(declined.value),
+                                )
                             } ?: WayBack.Gone
                         }
                     } catch (e: kotlin.coroutines.cancellation.CancellationException) {

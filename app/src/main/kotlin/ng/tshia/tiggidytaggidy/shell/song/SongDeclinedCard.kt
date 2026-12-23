@@ -34,7 +34,8 @@ const val DECLINED_CARD = "declined-card"
 const val DECLINED_NOTE = "declined-note"
 
 /** The test tag of the button "Suggest it after all" of [item]'s line. */
-fun declinedBackTag(item: SuggestionItem) = "declined-back-${item.name}"
+fun declinedBackTag(item: SuggestionItem, value: String? = null) =
+    "declined-back-${item.name}" + (value?.let { "-$it" } ?: "")
 
 /**
  * The card "Declined by you" (SPEC-standings 8): one line for every declined [items], each with the
@@ -77,8 +78,15 @@ internal fun DeclinedCard(
         for (declined in items) {
             val sentence = declined.item.inSentence()
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val shownValue = declined.shownValue()
                 Text(
-                    declined.item.asLine(),
+                    if (shownValue == null) declined.item.asLine()
+                    else
+                        stringResource(
+                            R.string.song_declined_line,
+                            declined.item.asLine(),
+                            shownValue,
+                        ),
                     color = colors.onSurface,
                     fontSize = 16.sp,
                     lineHeight = 22.sp,
@@ -89,7 +97,7 @@ internal fun DeclinedCard(
                     onClick = { onBack(declined) },
                     modifier =
                         Modifier.heightIn(min = 48.dp)
-                            .testTag(declinedBackTag(declined.item))
+                            .testTag(declinedBackTag(declined.item, declined.value))
                             .semantics { contentDescription = spoken },
                     enabled = !working,
                 ) {
@@ -161,3 +169,31 @@ private fun SuggestionItem.inSentence(): String =
         SuggestionItem.MOOD -> stringResource(BarItem.MOOD.nameRes)
         SuggestionItem.BPM -> stringResource(BarItem.BPM.nameRes)
     }
+
+/**
+ * What was declined, as a short text to tell two noes of one item apart: the plain values (an
+ * album, a year, a track number, a tempo) and the genres or moods as one list; none for a name, a
+ * cover and lyrics, whose value is a whole record or a picture's checksum and says nothing to read.
+ */
+internal fun DeclinedItem.shownValue(): String? {
+    val raw = value?.takeIf { it.isNotBlank() } ?: return null
+    return when (item) {
+        SuggestionItem.ALBUM,
+        SuggestionItem.YEAR,
+        SuggestionItem.TRACK,
+        SuggestionItem.BPM -> raw
+        SuggestionItem.GENRE,
+        SuggestionItem.MOOD ->
+            try {
+                val list = org.json.JSONArray(raw)
+                List(list.length()) { list.getString(it) }
+                    .joinToString("; ")
+                    .takeIf { it.isNotBlank() }
+            } catch (_: org.json.JSONException) {
+                null
+            }
+        SuggestionItem.NAME,
+        SuggestionItem.COVER,
+        SuggestionItem.LYRICS -> null
+    }
+}

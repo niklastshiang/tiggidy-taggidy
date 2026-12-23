@@ -19,6 +19,7 @@ import ng.tshia.tiggidytaggidy.core.CoverInfo
 import ng.tshia.tiggidytaggidy.core.Memory
 import ng.tshia.tiggidytaggidy.library.DeclinedNo
 import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.NoOf
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.Suggestion
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
@@ -154,6 +155,9 @@ abstract class SongSuggestionsBase {
     protected val noes = mutableListOf<DeclinedNo>()
 
     protected val wayBackAsked = mutableListOf<Triple<FileStamp, SuggestionItem, String>>()
+
+    /** Which no of the item each of those asks to take back. */
+    protected val wayBackWhich = mutableListOf<NoOf>()
     protected var wayBackAnswer: WayBack = WayBack.Done(SuggestionItem.YEAR)
     protected var wayBackGate: CompletableDeferred<Unit>? = null
 
@@ -227,8 +231,9 @@ abstract class SongSuggestionsBase {
             desk = desk,
             pictureSize = { CoverSize(1200, 1200) },
             lookup = lookup,
-            wayBack = { _, stamp, item, said ->
+            wayBack = { _, stamp, item, said, which ->
                 wayBackAsked += Triple(stamp, item, said)
+                wayBackWhich += which
                 wayBackGate?.await()
                 wayBackEffect(item)
                 wayBackAnswer

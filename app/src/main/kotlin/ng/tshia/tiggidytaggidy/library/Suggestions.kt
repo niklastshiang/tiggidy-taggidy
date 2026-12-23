@@ -67,8 +67,25 @@ data class WaitingKind(
     val kind: SuggestionKind,
 )
 
-/** One no of the owner ([Declined.all]): [item] of [uri], given while the file said [fileSaid]. */
-data class DeclinedNo(val uri: Uri, val item: SuggestionItem, val fileSaid: String)
+/**
+ * One no of the owner ([Declined.all]): [item] of [uri], given while the file said [fileSaid]. The
+ * [value] is what was suggested and declined; null is a no for whatever is suggested for the item.
+ */
+data class DeclinedNo(
+    val uri: Uri,
+    val item: SuggestionItem,
+    val fileSaid: String,
+    val value: String? = null,
+)
+
+/** Which noes of an item a take-back takes (SPEC-standings 9). */
+sealed interface NoOf {
+    /** Every no of the item given while the file said what the view showed, whatever its value. */
+    data object Every : NoOf
+
+    /** The one no for [value] (null: the no for whatever is suggested). */
+    data class Given(val value: String?) : NoOf
+}
 
 /** One suggestion that waits for a song of the index ([Suggestions.waitingInTheIndex]). */
 data class WaitingRow(
@@ -789,19 +806,22 @@ class Declined(private val db: QueueDatabase) {
     fun of(uri: Uri): List<DeclinedNo> = noes(" WHERE uri = ?", arrayOf(uri.toString()))
 
     private fun noes(where: String, args: Array<String>): List<DeclinedNo> =
-        db.readableDatabase.rawQuery("SELECT uri, item, file_said FROM $TABLE$where", args).use {
-            buildList {
-                while (it.moveToNext()) {
-                    add(
-                        DeclinedNo(
-                            Uri.parse(it.getString(0)),
-                            SuggestionItem.valueOf(it.getString(1)),
-                            it.getString(2),
-                        ),
-                    )
+        db.readableDatabase
+            .rawQuery("SELECT uri, item, file_said, value FROM $TABLE$where", args)
+            .use {
+                buildList {
+                    while (it.moveToNext()) {
+                        add(
+                            DeclinedNo(
+                                Uri.parse(it.getString(0)),
+                                SuggestionItem.valueOf(it.getString(1)),
+                                it.getString(2),
+                                if (it.isNull(3)) null else it.getString(3),
+                            ),
+                        )
+                    }
                 }
             }
-        }
 
     /** Forgets every no of [uri] (Retry; the song is gone). */
     fun forget(uri: Uri) {
@@ -842,12 +862,30 @@ class Declined(private val db: QueueDatabase) {
          * else, a no of another item and every no of another song stay. Says how many rows went; 0
          * is a no that was gone already, or one the view that asked was behind.
          */
-        fun takeBackIn(w: SQLiteDatabase, uri: Uri, item: SuggestionItem, fileSaid: String): Int =
-            w.delete(
-                TABLE,
-                "uri = ? AND item = ? AND file_said = ?",
-                arrayOf(uri.toString(), item.name, fileSaid),
-            )
+        fun takeBackIn(
+            w: SQLiteDatabase,
+            uri: Uri,
+            item: SuggestionItem,
+            fileSaid: String,
+            which: NoOf = NoOf.Every,
+        ): Int =
+            when (which) {
+                NoOf.Every ->
+                    w.delete(
+                        TABLE,
+                        "uri = ? AND item = ? AND file_said = ?",
+                        arrayOf(uri.toString(), item.name, fileSaid),
+                    )
+                // Only the line's own no: two noes of one item (two values) are two lines.
+                is NoOf.Given ->
+                    w.delete(
+                        TABLE,
+                        "uri = ? AND item = ? AND file_said = ? AND " +
+                            if (which.value == null) "value IS NULL" else "value = ?",
+                        listOfNotNull(uri.toString(), item.name, fileSaid, which.value)
+                            .toTypedArray(),
+                    )
+            }
 
         /**
          * What the file says for the item `name`: its title and artist, as one string. A missing

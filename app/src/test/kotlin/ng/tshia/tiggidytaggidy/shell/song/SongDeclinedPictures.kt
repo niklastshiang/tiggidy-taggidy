@@ -51,6 +51,22 @@ abstract class SongDeclinedPictures(private val lang: String) : SongSuggestionsB
     }
 
     @Test
+    fun aNoOnAYearTheFileHasAndTwoNoesOfOneItem() {
+        // The phone's case: the year 2019 is there, "2009" was declined; and a second year no.
+        noes += DeclinedNo(row.uri, SuggestionItem.YEAR, "2019", "2009")
+        noes += DeclinedNo(row.uri, SuggestionItem.YEAR, "2019", "2010")
+        noes +=
+            DeclinedNo(
+                row.uri,
+                SuggestionItem.GENRE,
+                SuggestionPlans.said(row, SuggestionItem.GENRE) ?: "",
+                "[\"Dream Pop\",\"Shoegaze\"]",
+            )
+        show()
+        draw("year-with-values-light")
+    }
+
+    @Test
     fun light() {
         everythingDeclined()
         show()

@@ -15,17 +15,19 @@ import ng.tshia.tiggidytaggidy.library.DeclinedNo
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.library.WaitingKind
 import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.pipeline.missesGenre
 import ng.tshia.tiggidytaggidy.quality.Examined
+import ng.tshia.tiggidytaggidy.shell.BarView
 import ng.tshia.tiggidytaggidy.shell.MarkState
-import ng.tshia.tiggidytaggidy.shell.Standing
 import ng.tshia.tiggidytaggidy.shell.barView
 import ng.tshia.tiggidytaggidy.shell.cleanup.songToClean
 import ng.tshia.tiggidytaggidy.shell.index.IndexedSong
 import ng.tshia.tiggidytaggidy.shell.lyricsLine
 import ng.tshia.tiggidytaggidy.shell.parts.UndoCardState
+import ng.tshia.tiggidytaggidy.shell.settings.CoverSwitches
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.shownOn
 import ng.tshia.tiggidytaggidy.shell.standingOf
@@ -102,16 +104,12 @@ class SongStateBuilder(
             }
         }
         val shown = standing?.shownOn(view) ?: view
-        // The card "Declined by you" lists the same items, one line each, title and artist as one
-        // (SPEC-standings 8); an item the bar has off has no mark and so no line (12a).
-        val declinedItems =
-            standing
-                ?.items
-                ?.filter { it.standing == Standing.DECLINED }
-                ?.mapNotNull { suggestionItemOf(it.item) }
-                ?.distinct()
-                ?.map { DeclinedItem(it, SuggestionPlans.said(row, it) ?: "") }
-                .orEmpty()
+        // The card "Declined by you" lists every no that still holds for the file as it is,
+        // whatever
+        // the standing of its item: a missing item with a no, and an item the file meets with one
+        // (a year it has, another one suggested and declined). One line per no, title and artist as
+        // one item (SPEC-standings 8); an item the bar has off has no mark and so no line (12a).
+        val declinedItems = declinedLines(row, view, declined(row.uri), settings.coverSwitches)
         val lyricsOpen =
             settings.lyricsWanted && view.stateOf(BarItem.SYNCED_LYRICS) != MarkState.MET
         val line =
@@ -257,3 +255,33 @@ class SongStateBuilder(
 /** The core's reasons for `Unsure` (`core/src/identify/choose.rs`), word for word. */
 private const val SOUND_AND_TAGS_DIFFER = "the sound and the tags name different recordings"
 private const val ONLY_WITHOUT_VERSION = "a recording matches only without the version in brackets"
+
+/**
+ * The lines of the card "Declined by you" (SPEC-standings 8): every no of [noes] that holds for the
+ * file as [row] has it now (the file says what it said when the no was given) and whose item the
+ * [view] has a mark for (an item the bar has off has no line, 12a), one line per no, in the bar's
+ * order and then by value, without a value first. The item's standing does not matter: the owner's
+ * no for a year the file has (a *differs* he turned down) holds like the no for a gap.
+ */
+internal fun declinedLines(
+    row: IndexedSong,
+    view: BarView,
+    noes: List<DeclinedNo>,
+    switches: CoverSwitches,
+): List<DeclinedItem> {
+    // The cover is on the bar for this song only while the switch of its case is on (a song with a
+    // cover: improve, one without: fill); with it off the cover is "met" by any cover, no mark of a
+    // gap and no line (12a).
+    val order =
+        view.marks
+            .mapNotNull { suggestionItemOf(it.item) }
+            .filter { it != SuggestionItem.COVER || switches.wants(row.cover != null) }
+            .distinct()
+    return noes
+        .filter { it.item in order && it.fileSaid == (SuggestionPlans.said(row, it.item) ?: "") }
+        .map { DeclinedItem(it.item, it.fileSaid, it.value) }
+        .distinct()
+        .sortedWith(
+            compareBy({ order.indexOf(it.item) }, { it.value.orEmpty() }, { it.value != null }),
+        )
+}

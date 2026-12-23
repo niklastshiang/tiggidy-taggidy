@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 import ng.tshia.tiggidytaggidy.library.Declined
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Library
+import ng.tshia.tiggidytaggidy.library.NoOf
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongQueue
@@ -111,11 +112,12 @@ class TakeBack(
         shown: FileStamp,
         item: SuggestionItem,
         fileSaid: String,
+        which: NoOf = NoOf.Every,
     ): WayBack =
         // Once begun, a tap is carried to its end, as every tap of the owner is.
         withContext(NonCancellable + io) {
             var answer: WayBack = WayBack.Busy
-            val ran = held(song.uri) { answer = underClaim(song, shown, item, fileSaid) }
+            val ran = held(song.uri) { answer = underClaim(song, shown, item, fileSaid, which) }
             if (!ran) return@withContext WayBack.Busy
             // After the commit and outside the claim: the song is queued whatever becomes of this
             // call, a kill between the two costs the run's wait and nothing else (rule 15).
@@ -148,6 +150,7 @@ class TakeBack(
         shown: FileStamp,
         item: SuggestionItem,
         fileSaid: String,
+        which: NoOf,
     ): WayBack {
         val now =
             try {
@@ -161,7 +164,7 @@ class TakeBack(
         return try {
             val deleted =
                 database.writableDatabase.transaction {
-                    val gone = Declined.takeBackIn(this, song.uri, item, fileSaid)
+                    val gone = Declined.takeBackIn(this, song.uri, item, fileSaid, which)
                     if (gone > 0) {
                         askAgain.forItem(song.uri, shown, item)
                         // A song the queue does not know (its row left with the file, or with the

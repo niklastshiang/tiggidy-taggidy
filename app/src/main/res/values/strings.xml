@@ -971,6 +971,7 @@
     <string name="song_sugg_unsupported">The app cannot write this kind of file, and there are no lyrics to place next to it. Nothing was written.</string>
     <string name="song_sugg_declined">Declined. The app will not suggest these again while the file says what it says now. You can bring it back under “Declined by you”.</string>
     <string name="song_declined_title">Declined by you</string>
+    <string name="song_declined_line">%1$s: %2$s</string>
     <string name="song_declined_text">The app does not suggest these again while the file says what it says now.</string>
     <string name="song_declined_back">Suggest it after all</string>
     <string name="song_declined_back_for">Suggest %1$s after all</string>

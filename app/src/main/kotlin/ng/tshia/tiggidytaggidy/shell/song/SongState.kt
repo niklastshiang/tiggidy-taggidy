@@ -111,11 +111,14 @@ sealed interface SongFact {
 }
 
 /**
- * An item of the song whose no holds, as the card "Declined by you" lists it (SPEC-standings 8):
- * the suggestion [item] (title and artist are one item) and what the file said when the view was
- * read, which is what the take-back names so that it deletes the no of this very state of the file.
+ * A no of the song that holds, as the card "Declined by you" lists it (SPEC-standings 8): the
+ * suggestion [item] (title and artist are one item), what the file said when the view was read and
+ * what was declined, [value] (null: whatever was suggested for the item). The take-back names the
+ * three, so that it deletes this very no of this very state of the file and no other. The no may be
+ * for an item the file meets (a year it has, which another is suggested for) as well as for one it
+ * misses.
  */
-data class DeclinedItem(val item: SuggestionItem, val fileSaid: String)
+data class DeclinedItem(val item: SuggestionItem, val fileSaid: String, val value: String? = null)
 
 /** The cover's size in pixels, as the tags report it. */
 data class CoverSize(val width: Int, val height: Int)

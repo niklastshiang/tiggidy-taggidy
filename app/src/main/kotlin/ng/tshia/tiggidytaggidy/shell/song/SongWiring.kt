@@ -198,7 +198,7 @@ fun songController(
         desk =
             suggestionDesk(
                 suggestionStore(app, database),
-                lazy { acceptSuggestions(app, atTheTap = true) },
+                lazy { acceptSuggestions(app, atTheTap = true, files = files) },
                 differs(app, database)::sync,
                 RunSignal::emit,
             ),
@@ -312,6 +312,8 @@ fun acceptSuggestions(
     startFollowUp: () -> Unit = {
         LibraryScheduler(WorkManager.getInstance(app)).enqueueFollowUp(ExistingWorkPolicy.KEEP)
     },
+    /** The media store the file's stamp and bytes are read from; the system's by default. */
+    files: MediaFiles = MediaStoreFiles(app),
     /** Tells the screens that a song changed, after the index has read it again. */
     signal: () -> Unit = RunSignal::emit,
 ): AcceptSuggestions {
@@ -319,7 +321,7 @@ fun acceptSuggestions(
     val queue = SongQueue(database)
     val index = SongIndex(database)
     val active = ActiveWrites.PROCESS
-    val library = MediaLibrary(MediaStoreFiles(app), queue, writeGuard(app), atTheTap = atTheTap)
+    val library = MediaLibrary(files, queue, writeGuard(app), atTheTap = atTheTap)
     return AcceptSuggestions(
         library = library,
         suggestions = suggestionStore(app, database),

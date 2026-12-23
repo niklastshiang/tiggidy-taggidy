@@ -962,6 +962,7 @@
     <string name="song_sugg_unsupported">Diese Art Datei kann die App nicht beschreiben, und es gibt keinen Songtext, den sie danebenlegen könnte. Geschrieben wurde nichts.</string>
     <string name="song_sugg_declined">Abgelehnt. Die App schlägt das nicht noch einmal vor, solange die Datei sagt, was sie jetzt sagt. Unter „Von dir abgelehnt“ kannst du es zurückholen.</string>
     <string name="song_declined_title">Von dir abgelehnt</string>
+    <string name="song_declined_line">%1$s: %2$s</string>
     <string name="song_declined_text">Die App schlägt das nicht noch einmal vor, solange die Datei sagt, was sie jetzt sagt.</string>
     <string name="song_declined_back">Doch vorschlagen</string>
     <string name="song_declined_back_for">%1$s doch vorschlagen</string>

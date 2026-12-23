@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CompletableDeferred
 import ng.tshia.tiggidytaggidy.library.DeclinedNo
+import ng.tshia.tiggidytaggidy.library.NoOf
 import ng.tshia.tiggidytaggidy.library.SuggestionItem
 import ng.tshia.tiggidytaggidy.pipeline.SuggestionPlans
 import ng.tshia.tiggidytaggidy.shell.owner.WayBack
@@ -46,6 +47,28 @@ abstract class SongDeclinedCases : SongSuggestionsBase() {
     private fun tapAndSettle(item: SuggestionItem) {
         back(item).performClick()
         compose.waitForIdle()
+    }
+
+    @Test
+    fun aNoThatNamesWhatWasDeclinedSaysItOnItsLineAndTheTapNamesIt() {
+        // The year the file has, and a suggestion for another that was turned down: a no on an
+        // item that is met, with the value; two such noes are told apart by it.
+        noes += DeclinedNo(row.uri, SuggestionItem.YEAR, "2019", "2009")
+        noes += DeclinedNo(row.uri, SuggestionItem.YEAR, "2019", "2010")
+        show()
+        for (value in listOf("2009", "2010")) {
+            compose
+                .onNode(
+                    hasText("${words.lineYear}: $value") and
+                        hasAnyAncestor(hasTestTag(DECLINED_CARD)),
+                )
+                .assertExists()
+            compose.onNodeWithTag(declinedBackTag(SuggestionItem.YEAR, value)).assertExists()
+        }
+        compose.onNodeWithTag(declinedBackTag(SuggestionItem.YEAR, "2010")).performClick()
+        compose.waitForIdle()
+        assertEquals(SuggestionItem.YEAR, wayBackAsked.single().second)
+        assertEquals(NoOf.Given("2010"), wayBackWhich.single())
     }
 
     @Test
