@@ -153,6 +153,7 @@ abstract class SongDeclinedCases : SongSuggestionsBase() {
                 WayBack.Gone to words.gone,
                 WayBack.Busy to words.busy,
                 WayBack.NoRoom to words.noRoom,
+                WayBack.Failed to words.failed,
             )
         declined(SuggestionItem.YEAR)
         show()
@@ -163,6 +164,19 @@ abstract class SongDeclinedCases : SongSuggestionsBase() {
             compose.onNodeWithText(text).assertExists()
             back(SuggestionItem.YEAR).assertExists()
         }
+    }
+
+    @Test
+    fun anUnexpectedErrorOfTheTapSaysItDidNotWorkAndNotThatTheFileIsGone() {
+        // Review fix F8, through the real controller: the way back throws.
+        row = row.copy(year = null)
+        declined(SuggestionItem.YEAR)
+        wayBackEffect = { error("not expected") }
+        show()
+        tapAndSettle(SuggestionItem.YEAR)
+        compose.onNodeWithText(words.failed).assertExists()
+        compose.onAllNodesWithText(words.gone).assertCountEquals(0)
+        back(SuggestionItem.YEAR).assertExists()
     }
 
     @Test
@@ -196,6 +210,7 @@ class DeclinedWords(
     val gone: String,
     val busy: String,
     val noRoom: String,
+    val failed: String,
     /** The line's label (first letter capital), and the item inside a sentence. */
     val lineYear: String,
     val lineGenre: String,

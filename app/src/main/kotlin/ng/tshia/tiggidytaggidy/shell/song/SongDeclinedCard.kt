@@ -129,6 +129,7 @@ private fun WayBack.text(): String =
         WayBack.Gone -> stringResource(R.string.song_sugg_gone)
         WayBack.Busy -> stringResource(R.string.song_declined_busy)
         WayBack.NoRoom -> stringResource(R.string.song_sugg_no_room)
+        WayBack.Failed -> stringResource(R.string.song_declined_failed)
     }
 
 /** The item as the heading of its line: "Year", "Title and artist". */

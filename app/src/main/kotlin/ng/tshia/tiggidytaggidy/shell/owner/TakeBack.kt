@@ -56,6 +56,14 @@ sealed interface WayBack {
      * The database could not keep it (no room): the transaction was rolled back, nothing was done.
      */
     data object NoRoom : WayBack
+
+    /**
+     * Something else went wrong before the commit (an error the code did not expect): the
+     * transaction was rolled back and nothing was done. Nothing after the commit can end here (the
+     * follow-up call and the reading of the plug are caught), so "nothing was changed" is true
+     * (review fix F8).
+     */
+    data object Failed : WayBack
 }
 
 /**
@@ -113,8 +121,17 @@ class TakeBack(
             // call, a kill between the two costs the run's wait and nothing else (rule 15).
             (answer as? WayBack.Done)?.let { done ->
                 startFollowUp()
-                done.copy(waitsForCharger = !pluggedIn())
+                // After the commit nothing may throw into a note that says nothing was changed.
+                done.copy(waitsForCharger = !pluggedInOrNot())
             } ?: answer
+        }
+
+    private fun pluggedInOrNot(): Boolean =
+        try {
+            pluggedIn()
+        } catch (e: Exception) {
+            Log.w(TAG, "the plug could not be read, the note says the run starts at once: $e", e)
+            true
         }
 
     /** The run is asked for once; if it cannot be, the next run of the job takes the song. */

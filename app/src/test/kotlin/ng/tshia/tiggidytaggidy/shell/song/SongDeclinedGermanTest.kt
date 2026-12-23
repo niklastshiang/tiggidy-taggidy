@@ -29,6 +29,7 @@ class SongDeclinedGermanTest : SongDeclinedCases() {
                 "Die App arbeitet gerade an diesem Song. Versuche es gleich noch einmal. Geändert wurde nichts.",
             noRoom =
                 "Auf dem Handy ist nicht genug Platz für die Sicherheitskopie. Geschrieben wurde nichts.",
+            failed = "Das hat nicht geklappt. Geändert wurde nichts.",
             lineYear = "Jahr",
             lineGenre = "Genre",
             lineNames = "Titel und Interpret",

@@ -25,6 +25,7 @@ class SongDeclinedTest : SongDeclinedCases() {
                 "The app is working on this song right now. Try again in a moment. Nothing was changed.",
             noRoom =
                 "There is not enough room on the phone for the safety copy. Nothing was written.",
+            failed = "That did not work. Nothing was changed.",
             lineYear = "Year",
             lineGenre = "Genre",
             lineNames = "Title and artist",

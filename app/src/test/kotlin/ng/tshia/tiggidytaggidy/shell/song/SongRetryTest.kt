@@ -89,6 +89,7 @@ class SongRetryTest {
     private var fileNow: FileStamp? = null
     private var openFails = false
     private var plugged = true
+    private var pluggedThrows = false
     private var writeRequests = 0
     private var openedForWriting = 0
 
@@ -176,7 +177,10 @@ class SongRetryTest {
                 queue,
                 { LibraryScheduler(manager).enqueueFollowUp(ExistingWorkPolicy.KEEP) },
                 active::whileIdle,
-                pluggedIn = { plugged },
+                pluggedIn = {
+                    if (pluggedThrows) error("the plug cannot be read")
+                    plugged
+                },
             )
         fileNow = row.stamp
         queue.enqueue("external_primary", listOf(song), 1)
@@ -319,6 +323,22 @@ class SongRetryTest {
         assertTrue(identities.recall(song.uri, row.stamp) is Recalled.NotFound)
         assertEquals(null, queue.state(song))
         assertTrue("no run is asked for", followUps().isEmpty())
+    }
+
+    @Test
+    fun whatFollowsTheCommitCannotTurnTheNoteIntoAFailure() {
+        // Review fix F8: after the commit the song is queued and the memories are gone, so the
+        // note must not say "nothing was changed": a cleanup that throws, or a plug that cannot be
+        // read, ends Done.
+        memory.remember(song.uri, row.stamp, Memory.Failed)
+        db.writableDatabase.execSQL("ALTER TABLE covers_found RENAME TO covers_found_away")
+        pluggedThrows = true
+
+        assertEquals(StartedOver.Done(), startOver())
+
+        assertEquals(Memory.New, memory.recall(song.uri, row.stamp))
+        assertEquals(QueueState.QUEUED, queue.state(song))
+        assertEquals(1, followUps().size)
     }
 
     @Test

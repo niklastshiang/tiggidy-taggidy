@@ -41,6 +41,7 @@ class SongControllerTest {
     private val decoded = mutableListOf<Int>()
     private val retried = mutableListOf<Pair<Song, FileStamp>>()
     private var startedAs: StartedOver = StartedOver.Done()
+    private var startFails: Exception? = null
     private val takenBack = mutableListOf<Song>()
     private var takeBackAnswer = TakenBack(TakeBackResult.TAKEN_BACK, writtenAt = 5L)
     private val bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888).asImageBitmap()
@@ -79,6 +80,7 @@ class SongControllerTest {
             },
             starter = { song, stamp ->
                 retried += song to stamp
+                startFails?.let { throw it }
                 startedAs
             },
             runs = runs,
@@ -255,6 +257,7 @@ class SongControllerTest {
                 StartedOver.Changed,
                 StartedOver.Gone,
                 StartedOver.NoRoom,
+                StartedOver.Failed,
                 StartedOver.Done(waitsForCharger = true),
             )) {
             startedAs = end
@@ -262,6 +265,20 @@ class SongControllerTest {
             assertEquals(end, controller.startOverNote.value)
             assertTrue("built again after $end", controller.state.value!!.rememberedMisses)
         }
+    }
+
+    @Test
+    fun anUnexpectedErrorOfStartOverEndsFailedAndNeverGone() {
+        // Review fix F8: "Gone" says the file is gone; an error nobody expected is another thing.
+        controller.show(1080)
+        startFails = IllegalStateException("not expected")
+        controller.startOver(1080)
+        assertEquals(StartedOver.Failed, controller.startOverNote.value)
+        assertFalse(controller.startingOver.value)
+        assertTrue("built again", controller.state.value!!.rememberedMisses)
+        startFails = null
+        controller.startOver(1080)
+        assertEquals("the next tap works", StartedOver.Done(), controller.startOverNote.value)
     }
 
     @Test

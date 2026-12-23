@@ -47,6 +47,13 @@ sealed interface StartedOver {
 
     /** The database could not keep it: the transaction was rolled back, nothing was done. */
     data object NoRoom : StartedOver
+
+    /**
+     * Something else went wrong before the commit (an error the code did not expect): the
+     * transaction was rolled back and nothing was done. What follows the commit cannot end here (it
+     * is caught), so "nothing was changed" is true (review fix F8).
+     */
+    data object Failed : StartedOver
 }
 
 /**
@@ -99,8 +106,16 @@ class SongRetry(
             if (!ran) return@withContext StartedOver.Busy
             (answer as? StartedOver.Done)?.let {
                 startFollowUp()
-                it.copy(waitsForCharger = !pluggedIn())
+                it.copy(waitsForCharger = !pluggedInOrNot())
             } ?: answer
+        }
+
+    private fun pluggedInOrNot(): Boolean =
+        try {
+            pluggedIn()
+        } catch (e: Exception) {
+            Log.w(TAG, "the plug could not be read, the note says the run starts at once: $e", e)
+            true
         }
 
     private fun startFollowUp() {
@@ -142,9 +157,19 @@ class SongRetry(
             Log.w(TAG, "start over for ${song.uri} could not be kept, nothing is changed: $e", e)
             return StartedOver.NoRoom
         }
-        coversFound.drop(song.uri)
-        // The pictures of the suggestions that went with the commit: files, so after it.
-        suggestions.sweep()
+        // After the commit nothing may throw into a note that says nothing was changed (review fix
+        // F8): the song is queued; what is left over is taken by the next sweep and the next run.
+        try {
+            coversFound.drop(song.uri)
+        } catch (e: Exception) {
+            Log.w(TAG, "the covers found for ${song.uri} could not be dropped: $e", e)
+        }
+        try {
+            // The pictures of the suggestions that went with the commit: files, so after it.
+            suggestions.sweep()
+        } catch (e: Exception) {
+            Log.w(TAG, "the pictures of ${song.uri} could not be swept: $e", e)
+        }
         return StartedOver.Done()
     }
 

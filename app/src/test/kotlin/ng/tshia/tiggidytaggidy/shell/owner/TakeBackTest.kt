@@ -126,7 +126,10 @@ class TakeBackTest {
             AskAgain(PipelineMemory(db), identities, covers, GenreMoodMemory(db)),
             active::whileIdle,
             followUp = { followUps() },
-            pluggedIn = { plugged },
+            pluggedIn = {
+                if (pluggedThrows) error("the plug cannot be read")
+                plugged
+            },
         )
     }
 
@@ -134,6 +137,7 @@ class TakeBackTest {
     private var followUps: () -> Unit = {}
     private var followUpsStarted = 0
     private var plugged = true
+    private var pluggedThrows = false
 
     @After fun tearDown() = db.close()
 
@@ -276,6 +280,19 @@ class TakeBackTest {
         nothingChanged(before, "busy")
         active.releaseWrite(uri)
         assertEquals("the claim is free again", WayBack.Done(SuggestionItem.ALBUM), tap())
+    }
+
+    @Test
+    fun whatFollowsTheCommitCannotTurnTheNoteIntoAFailure() {
+        // Review fix F8: the no is gone and the song is queued, so a plug that cannot be read
+        // after the commit still ends Done.
+        setUp()
+        declined.decline(uri, SuggestionItem.ALBUM, "Hits", said)
+        pluggedThrows = true
+
+        assertEquals(WayBack.Done(SuggestionItem.ALBUM), tap())
+
+        assertEquals(QueueState.QUEUED, queue.state(song))
     }
 
     @Test

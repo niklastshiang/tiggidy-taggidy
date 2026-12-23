@@ -212,6 +212,7 @@ internal fun StartOverNote(note: StartedOver?) {
                 StartedOver.Gone -> stringResource(R.string.song_sugg_gone)
                 StartedOver.Busy -> stringResource(R.string.song_declined_busy)
                 StartedOver.NoRoom -> stringResource(R.string.song_sugg_no_room)
+                StartedOver.Failed -> stringResource(R.string.song_declined_failed)
             },
             color = if (note is StartedOver.Done) colors.onSurface else colors.error,
             fontSize = 15.sp,

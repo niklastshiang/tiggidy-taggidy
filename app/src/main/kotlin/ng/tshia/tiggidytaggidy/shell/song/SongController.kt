@@ -469,10 +469,11 @@ class SongController(
                     } catch (e: kotlin.coroutines.cancellation.CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        // Whatever it was, it came before or instead of the commit: nothing
-                        // changed.
+                        // Whatever it was, it came before the commit (what follows it cannot
+                        // throw):
+                        // nothing changed, and it is not "the file is gone" (review fix F8).
                         Log.w(TAG, "the way back for $uri ended with an error: $e", e)
-                        WayBack.Gone
+                        WayBack.Failed
                     }
                 backNote.value = result
             } finally {
@@ -819,10 +820,11 @@ class SongController(
                     } catch (e: kotlin.coroutines.cancellation.CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        // Whatever it was, it came before or instead of the commit: nothing
-                        // changed.
+                        // Whatever it was, it came before the commit (what follows it cannot
+                        // throw):
+                        // nothing changed, and it is not "the file is gone" (review fix F8).
                         Log.w(TAG, "start over for $uri ended with an error: $e", e)
-                        StartedOver.Gone
+                        StartedOver.Failed
                     }
                 startedNote.value = result
             } finally {

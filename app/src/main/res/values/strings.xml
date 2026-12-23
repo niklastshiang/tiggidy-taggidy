@@ -981,6 +981,7 @@
     <string name="song_declined_done_charger">The app will look at %1$s again the next time the phone charges.</string>
     <string name="song_declined_gone">This answer was already gone.</string>
     <string name="song_declined_changed">The file changed meanwhile. Nothing was changed here.</string>
+    <string name="song_declined_failed">That did not work. Nothing was changed.</string>
     <string name="song_declined_busy">The app is working on this song right now. Try again in a moment. Nothing was changed.</string>
     <string name="song_sugg_declined_waiting">Newer suggestions still wait for your answer.</string>
     <plurals name="song_bar_waiting">
