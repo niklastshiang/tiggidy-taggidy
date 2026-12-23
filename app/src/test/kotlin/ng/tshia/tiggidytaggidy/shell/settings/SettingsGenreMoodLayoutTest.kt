@@ -125,7 +125,7 @@ class SettingsGenreMoodLayoutTest {
     fun theConsentsTextsAreWholeAndInsideTheDialog() {
         show()
         compose.onAllNodesWithText("Herunterladen")[0].performScrollTo().performClick()
-        assertWhole("Modelle für Genre und Stimmung laden?")
+        assertWhole("Modelle für Genre und Stimmung herunterladen?")
         assertWhole("Music Technology Group, Universitat Pompeu Fabra")
         assertWhole("CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · nicht kommerziell")
         assertWhole(

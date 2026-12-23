@@ -135,7 +135,7 @@ class SettingsModeGermanTest {
         compose.onNodeWithText("Wieder einfach machen?").assertExists()
         compose
             .onNodeWithText(
-                "Die App schreibt dann in 9 Songs, was sie vorbereitet hat: Lücken füllen und Fehler ausbessern. Was etwas Vorhandenes ändern würde, bleibt ein Vorschlag, und deine Neins gelten weiter.",
+                "Die App schreibt dann in 9 Songs, was sie vorbereitet hat: Lücken füllen und Fehler ausbessern. Was etwas Vorhandenes ändern würde, bleibt ein Vorschlag, und was du abgelehnt hast, bleibt abgelehnt.",
             )
             .assertExists()
         compose

@@ -607,7 +607,7 @@
 
     <!-- Settings -->
     <string name="settings_bar_title">Deine Messlatte</string>
-    <string name="settings_bar_hint">Was ein Song haben muss, um als fertig zu gelten. Was du ausschaltest, wird weder gezählt noch bearbeitet.</string>
+    <string name="settings_bar_hint">Was ein Song haben muss, um die Messlatte zu erfüllen. Was du ausschaltest, wird weder gezählt noch bearbeitet.</string>
     <string name="settings_sub_fills">Die App kann es ergänzen, wenn es fehlt</string>
     <string name="settings_sub_title">Wird ergänzt, wenn es fehlt. Entfernt werden „(Official Video)“, „[HD]“ und der Interpret am Anfang.</string>
     <string name="settings_cover_fill">Fehlende Cover ergänzen</string>
@@ -620,8 +620,8 @@
     <string name="settings_sub_year">Die App kann es ergänzen, wenn es fehlt: das Jahr des Albums</string>
     <string name="settings_sub_subgenre">Von MusicBrainz, sonst am Ladegerät gehört. Ein grobes Genre wie „Electronic“ wird ersetzt.</string>
     <string name="settings_sub_bpm">Am Ladegerät gemessen, wenn sie fehlt oder ein Bereich wie „120–130“ ist.</string>
-    <string name="settings_sub_mood">Am Ladekabel gehört, wenn sie fehlt</string>
-    <string name="settings_sub_lyrics">Wird gesucht oder auf dem Handy synchronisiert</string>
+    <string name="settings_sub_mood">Am Ladegerät gehört, wenn sie fehlt</string>
+    <string name="settings_sub_lyrics">Wird gesucht oder auf dem Handy getaktet</string>
     <string name="settings_sub_quality">Niedrige Qualität erfüllt die Messlatte nicht</string>
     <string name="settings_cover_title">Cover-Qualität</string>
     <string name="settings_cover_okay">Schon okay</string>
@@ -651,9 +651,9 @@
     <string name="settings_work_title">Arbeit</string>
     <string name="settings_work_existing">Auch vorhandene Songs bearbeiten</string>
     <string name="settings_work_existing_sub">Neue Songs kommen immer zuerst. Eine große Sammlung braucht viele Nächte am Ladegerät.</string>
-    <string name="settings_work_check">Songtexte von LRCLIB am Handy prüfen</string>
-    <string name="settings_work_check_sub">Etwa 10 Minuten pro Song, nur am Ladekabel oder mit „Jetzt synchronisieren“</string>
-    <string name="settings_interval_title">Nach neuen Songs suchen alle</string>
+    <string name="settings_work_check">Zeiten von LRCLIB am Handy prüfen</string>
+    <string name="settings_work_check_sub">Etwa 10 Minuten pro Song, nur am Ladegerät oder mit „Jetzt bearbeiten“</string>
+    <string name="settings_interval_title">Außerdem nach neuen Songs suchen alle</string>
     <string name="settings_interval_15">15 Min.</string>
     <string name="settings_interval_60">1 Std.</string>
     <string name="settings_interval_240">4 Std.</string>
@@ -664,12 +664,12 @@
     <string name="settings_work_metered_off">Aus: Das Suchen wartet auf ein Netz ohne Datenlimit.</string>
     <string name="settings_work_metered_on">An: Das Suchen darf dabei ein Netz mit Datenlimit nutzen.</string>
     <string name="settings_models_title">Songtext-Modelle</string>
-    <string name="settings_model_aligner">Synchronisierung (MMS)</string>
+    <string name="settings_model_aligner">Taktung (MMS)</string>
     <string name="settings_model_separation">Stimmentrennung (Demucs)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
     <string name="settings_model_ready">Bereit</string>
-    <string name="settings_model_missing">Nicht geladen</string>
-    <string name="settings_model_partial">%1$s von %2$s geladen</string>
+    <string name="settings_model_missing">Nicht heruntergeladen</string>
+    <string name="settings_model_partial">%1$s von %2$s heruntergeladen</string>
     <string name="settings_model_failed">Fehlgeschlagen: %1$s</string>
     <string name="model_problem_missing">der Server hat die Datei nicht</string>
     <string name="model_problem_missing_next">Das kann die App nicht beheben. Sie versucht es immer wieder, und eine neuere Version der App kennt vielleicht den neuen Ort.</string>
@@ -684,19 +684,19 @@
     <string name="model_problem_other">der Download hat nicht geklappt</string>
     <string name="model_problem_other_next">Die App versucht es von selbst noch einmal. Klappt es weiter nicht, hilft vielleicht eine neuere Version der App.</string>
     <string name="settings_model_delete">Modelle löschen</string>
-    <string name="settings_consent_title">Songtext-Modelle laden?</string>
-    <string name="settings_consent_text">%1$s, nur in einem Netz ohne Datenlimit (meist WLAN). Das Laden beginnt, sobald ein solches Netz da ist.</string>
+    <string name="settings_consent_title">Songtext-Modelle herunterladen?</string>
+    <string name="settings_consent_text">%1$s, nur in einem Netz ohne Datenlimit (meist WLAN). Der Download beginnt, sobald ein solches Netz da ist.</string>
     <string name="notice_storage_short">Speicher knapp: Songs können nicht geändert werden</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, nicht kommerziell. htdemucs: Code MIT, Gewichte ungeklärt, möglicherweise nicht kommerziell.</string>
     <string name="settings_delete_title">Songtext-Modelle löschen?</string>
-    <string name="settings_delete_text">%1$s werden frei. Songtexte lassen sich erst wieder auf dem Handy synchronisieren, wenn die Modelle neu geladen sind.</string>
+    <string name="settings_delete_text">%1$s werden frei. Songtexte lassen sich erst wieder auf dem Handy takten, wenn die Modelle neu heruntergeladen sind.</string>
     <string name="settings_delete_confirm">Löschen</string>
     <string name="settings_genre_mood_title">Modelle für Genre und Stimmung</string>
     <string name="settings_gm_mood">Stimmung (EffNet und Stimmungsmodell)</string>
     <string name="settings_gm_genre">Genre (MAEST)</string>
     <string name="settings_gm_licence">Frei für nicht-kommerzielle Nutzung: CC BY-NC-ND 4.0 und CC BY-NC-SA 4.0, Music Technology Group, Barcelona.</string>
-    <string name="settings_gm_consent_title">Modelle für Genre und Stimmung laden?</string>
-    <string name="settings_gm_consent_text">Damit hört die App Genre und Stimmung auf dem Telefon selbst. Nichts von deiner Musik verlässt das Telefon.</string>
+    <string name="settings_gm_consent_title">Modelle für Genre und Stimmung herunterladen?</string>
+    <string name="settings_gm_consent_text">Damit hört die App Genre und Stimmung auf dem Handy selbst. Nichts von deiner Musik verlässt das Handy.</string>
     <string name="settings_gm_consent_size">Größe</string>
     <string name="settings_gm_consent_from">Von</string>
     <string name="settings_gm_consent_from_value">Music Technology Group, Universitat Pompeu Fabra</string>
@@ -704,13 +704,13 @@
     <string name="settings_gm_consent_licence_value">CC BY-NC-ND 4.0, CC BY-NC-SA 4.0 · nicht kommerziell</string>
     <string name="settings_gm_consent_wifi">Nur in einem Netz ohne Datenlimit (meist WLAN). Du kannst die Modelle jederzeit löschen.</string>
     <string name="settings_gm_delete_title">Modelle für Genre und Stimmung löschen?</string>
-    <string name="settings_gm_delete_text">%1$s werden frei. Genre und Stimmung werden erst wieder auf dem Telefon gehört, wenn die Modelle neu geladen sind.</string>
+    <string name="settings_gm_delete_text">%1$s werden frei. Genre und Stimmung werden erst wieder auf dem Handy gehört, wenn die Modelle neu heruntergeladen sind.</string>
     <string name="settings_undo_title">Rückgängig</string>
-    <string name="settings_undo_room">Die Daten zum Zurücknehmen belegen %1$s.</string>
-    <string name="settings_undo_none">Keine Rückgängig-Daten. Es lässt sich nichts zurücknehmen.</string>
+    <string name="settings_undo_room">Die Daten zum Rückgängigmachen belegen %1$s.</string>
+    <string name="settings_undo_none">Keine Rückgängig-Daten. Es lässt sich nichts rückgängig machen.</string>
     <string name="settings_undo_delete">Rückgängig-Daten löschen</string>
     <string name="settings_undo_delete_title">Rückgängig-Daten löschen?</string>
-    <string name="settings_undo_delete_text">%1$s werden frei. Was die App bisher geändert hat, lässt sich dann nicht mehr zurücknehmen, und die für Songs gefundenen Cover werden vergessen.</string>
+    <string name="settings_undo_delete_text">%1$s werden frei. Was die App bisher geändert hat, lässt sich dann nicht mehr rückgängig machen, und die für Songs gefundenen Cover werden vergessen.</string>
     <string name="settings_status_title">Was die App gerade tut</string>
     <string name="status_details_phone">Das Handy</string>
     <string name="status_details_charger">Ladegerät</string>
@@ -813,7 +813,7 @@
     <string name="settings_acoustid_expired">Nicht verbunden: Der Link ist abgelaufen, bevor er freigegeben wurde</string>
     <string name="settings_acoustid_declined">Nicht verbunden: Der Link wurde abgelehnt</string>
     <string name="settings_acoustid_not_accepted">Nicht verbunden: AcoustID nimmt den Schlüssel nicht mehr an</string>
-    <string name="settings_acoustid_unreachable">AcoustID war nicht erreichbar. Versuch es später noch einmal.</string>
+    <string name="settings_acoustid_unreachable">AcoustID war nicht erreichbar. Versuche es später noch einmal.</string>
     <string name="settings_acoustid_connect">AcoustID verbinden</string>
     <string name="settings_acoustid_connect_again">Noch einmal verbinden</string>
     <string name="settings_acoustid_paste">Schlüssel einfügen</string>
@@ -832,7 +832,7 @@
     <string name="settings_acoustid_paste_title">Deinen AcoustID-Schlüssel einfügen</string>
     <string name="settings_acoustid_paste_text">acoustid.org zeigt ihn auf deiner API-Key-Seite, wenn du angemeldet bist.</string>
     <string name="settings_acoustid_paste_label">Dein Schlüssel</string>
-    <string name="settings_acoustid_paste_refused">AcoustID nimmt diesen Schlüssel nicht an. Prüf ihn auf acoustid.org.</string>
+    <string name="settings_acoustid_paste_refused">AcoustID nimmt diesen Schlüssel nicht an. Prüfe ihn auf acoustid.org.</string>
     <string name="settings_acoustid_paste_save">Speichern</string>
 
     <!-- About: the licences of the app, the models and the libraries -->
@@ -1147,7 +1147,7 @@
     <string name="settings_mode_auto_sub">Füllt Lücken und verbessert Titel, Interpreten, Genres und Cover ohne Frage; andere Änderungen werden nur vorgeschlagen</string>
     <string name="settings_mode_manual_sub">Alles vorbereiten, nichts schreiben, bis du zustimmst</string>
     <string name="settings_mode_q_title">Wieder einfach machen?</string>
-    <string name="settings_mode_q_text">Die App schreibt dann in %1$s, was sie vorbereitet hat: Lücken füllen und Fehler ausbessern. Was etwas Vorhandenes ändern würde, bleibt ein Vorschlag, und deine Neins gelten weiter.</string>
+    <string name="settings_mode_q_text">Die App schreibt dann in %1$s, was sie vorbereitet hat: Lücken füllen und Fehler ausbessern. Was etwas Vorhandenes ändern würde, bleibt ein Vorschlag, und was du abgelehnt hast, bleibt abgelehnt.</string>
     <string name="settings_mode_q_confirm">Umstellen</string>
     <string name="settings_mode_note_manual">Ab jetzt schreibt die App nichts mehr von selbst. Ein Song, den sie in diesem Augenblick schreibt, wird noch fertig.</string>
     <string name="settings_mode_note_manual_run">Ab jetzt schreibt die App nichts mehr von selbst. Ein Song, den sie in diesem Augenblick schreibt, wird noch fertig, und der Lauf von „Alle übernehmen“ geht weiter, bis er zu Ende ist oder du ihn in der Liste abbrichst.</string>

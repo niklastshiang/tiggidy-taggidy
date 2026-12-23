@@ -249,7 +249,7 @@ class SettingsRouteTest {
         assertEquals(CoverQuality.HUGE, store.coverQuality)
         compose.onNodeWithText("Also work on existing songs").performClick()
         assertFalse(store.workOnExisting)
-        compose.onNodeWithText("Check lyrics from LRCLIB on the phone").performClick()
+        compose.onNodeWithText("Check LRCLIB’s times on the phone").performClick()
         assertTrue(store.checkLyrics)
         compose.onNodeWithContentDescription("Back").performClick()
         assertEquals(1, backs)

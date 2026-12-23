@@ -158,9 +158,7 @@ class SettingsScreenTest {
         show(state())
         compose.onNodeWithText("Settings").assertExists()
         compose.onNodeWithText("Your bar").assertExists()
-        compose
-            .onNodeWithText("What a song needs to count as done", substring = true)
-            .assertExists()
+        compose.onNodeWithText("What a song needs to meet the bar", substring = true).assertExists()
         for (name in
             listOf(
                 "Title",
@@ -220,7 +218,7 @@ class SettingsScreenTest {
                 "Von MusicBrainz, sonst am Ladegerät gehört. Ein grobes Genre wie „Electronic“ wird ersetzt.",
             )
             .assertExists()
-        compose.onNodeWithText("Am Ladekabel gehört, wenn sie fehlt").assertExists()
+        compose.onNodeWithText("Am Ladegerät gehört, wenn sie fehlt").assertExists()
         compose
             .onNodeWithText(
                 "Am Ladegerät gemessen, wenn sie fehlt oder ein Bereich wie „120–130“ ist.",
@@ -507,34 +505,36 @@ class SettingsScreenTest {
     @Test
     fun checkingLyricsFromLrclibIsAnOffSwitchInTheWorkSection() {
         show(state())
-        compose.onNodeWithText("Check lyrics from LRCLIB on the phone").assertIsOff()
+        compose.onNodeWithText("Check LRCLIB’s times on the phone").assertIsOff()
         compose
             .onNodeWithText(
-                "About 10 minutes per song, only while charging or with “Synchronise now”",
+                "About 10 minutes per song, only while charging or with “Work on songs now”",
             )
             .assertExists()
-        compose.onNodeWithText("Check lyrics from LRCLIB on the phone").performClick()
+        compose.onNodeWithText("Check LRCLIB’s times on the phone").performClick()
         assertEquals(listOf(true), checks)
     }
 
     @Test
     fun theLyricsCheckSwitchShowsItsState() {
         show(state(checkLyrics = true))
-        compose.onNodeWithText("Check lyrics from LRCLIB on the phone").assertIsOn()
+        compose.onNodeWithText("Check LRCLIB’s times on the phone").assertIsOn()
     }
 
     @Test
     fun theIntervalSliderShowsItsValueAndReportsTheReleasedStep() {
         show(state())
-        compose.onNodeWithText("Check for new songs every").assertExists()
+        compose.onNodeWithText("Also look for new songs every").assertExists()
         compose.onAllNodesWithText("1 h").assertCountEquals(1)
         compose.onNodeWithText("15 min").assertExists()
         compose.onNodeWithText("1 week").assertExists()
-        compose.onNodeWithContentDescription("Check for new songs every").performSemanticsAction(
-            SemanticsActions.SetProgress,
-        ) {
-            val _ = it(2f)
-        }
+        compose
+            .onNodeWithContentDescription("Also look for new songs every")
+            .performSemanticsAction(
+                SemanticsActions.SetProgress,
+            ) {
+                val _ = it(2f)
+            }
         compose.waitForIdle()
         assertEquals(CheckInterval.HOUR_4, intervals.lastOrNull())
         compose.onAllNodesWithText("4 h").assertCountEquals(1)
@@ -546,7 +546,7 @@ class SettingsScreenTest {
         val labels = listOf("15 min", "1 h", "4 h", "12 h", "1 day", "1 week")
         labels.forEachIndexed { step, label ->
             compose
-                .onNodeWithContentDescription("Check for new songs every")
+                .onNodeWithContentDescription("Also look for new songs every")
                 .performSemanticsAction(
                     SemanticsActions.SetProgress,
                 ) {
@@ -564,7 +564,7 @@ class SettingsScreenTest {
     fun theModelsShowSizeAndStateWithTheRightButton() {
         show(state())
         compose.onNodeWithText("Lyrics models").assertExists()
-        compose.onNodeWithText("Aligner (MMS)").assertExists()
+        compose.onNodeWithText("Timing (MMS)").assertExists()
         compose.onNodeWithText("Vocal separation (Demucs)").assertExists()
         compose.onNodeWithText("${size(356_188_273L)} · Ready").assertExists()
         compose.onNodeWithText("${size(85_126_406L)} · Not downloaded").assertExists()
@@ -583,7 +583,7 @@ class SettingsScreenTest {
         compose.onNodeWithText("Delete the lyrics models?").assertExists()
         compose
             .onNodeWithText(
-                "${size(state().modelBytes)} are freed. Lyrics cannot be synchronised on the " +
+                "${size(state().modelBytes)} are freed. Lyrics cannot be timed on the " +
                     "phone until they are downloaded again.",
             )
             .assertExists()
@@ -631,7 +631,7 @@ class SettingsScreenTest {
         compose
             .onNodeWithText(
                 "${size(state().modelBytes)} werden frei. Songtexte lassen sich erst wieder " +
-                    "auf dem Handy synchronisieren, wenn die Modelle neu geladen sind.",
+                    "auf dem Handy takten, wenn die Modelle neu heruntergeladen sind.",
             )
             .assertExists()
         compose.onNodeWithText("Abbrechen").assertExists()
@@ -814,13 +814,13 @@ class SettingsScreenTest {
         compose.onNodeWithText("Material You").assertExists()
         compose.onNodeWithText("Eigene Farbe").assertExists()
         compose.onNodeWithText("Auch vorhandene Songs bearbeiten").assertExists()
-        compose.onNodeWithText("Songtexte von LRCLIB am Handy prüfen").assertExists()
+        compose.onNodeWithText("Zeiten von LRCLIB am Handy prüfen").assertExists()
         compose
             .onNodeWithText(
-                "Etwa 10 Minuten pro Song, nur am Ladekabel oder mit „Jetzt synchronisieren“",
+                "Etwa 10 Minuten pro Song, nur am Ladegerät oder mit „Jetzt bearbeiten“",
             )
             .assertExists()
-        compose.onNodeWithText("Nach neuen Songs suchen alle").assertExists()
+        compose.onNodeWithText("Außerdem nach neuen Songs suchen alle").assertExists()
         compose.onAllNodesWithText("1 Std.").assertCountEquals(1)
         compose.onNodeWithText("Songtext-Modelle").assertExists()
         compose.onNodeWithText("${size(356_188_273L)} · Bereit").assertExists()
@@ -863,7 +863,7 @@ class SettingsScreenTest {
     fun withoutUndoDataTheSectionSaysSoAndOffersNoDelete() {
         show(state())
         compose.onNodeWithText("Undo").assertExists()
-        compose.onNodeWithText("No undo data. Nothing can be taken back.").assertExists()
+        compose.onNodeWithText("No undo data. Nothing can be undone.").assertExists()
         compose.onAllNodesWithText("Delete undo data").assertCountEquals(0)
     }
 
@@ -871,15 +871,13 @@ class SettingsScreenTest {
     fun theUndoSectionSaysTheRoomAndDeletesOnlyAfterTheDialog() {
         val bytes = 216_000_000L
         show(state().copy(undoSteps = 40, undoBytes = bytes))
-        compose
-            .onNodeWithText("The data for taking changes back takes ${size(bytes)}.")
-            .assertExists()
+        compose.onNodeWithText("The data for undoing changes takes ${size(bytes)}.").assertExists()
         compose.onNodeWithText("Delete undo data").performScrollTo().performClick()
         compose.onNodeWithText("Delete the undo data?").assertExists()
         compose
             .onNodeWithText(
                 "${size(bytes)} are freed. What the app changed so far can no longer be " +
-                    "taken back, and the covers found for songs are forgotten.",
+                    "undone, and the covers found for songs are forgotten.",
             )
             .assertExists()
         compose.onNodeWithText("Cancel").performClick()
@@ -899,7 +897,7 @@ class SettingsScreenTest {
         compose
             .onNodeWithText(
                 "${size(1_000_000)} werden frei. Was die App bisher geändert hat, lässt sich " +
-                    "dann nicht mehr zurücknehmen, und die für Songs gefundenen Cover werden " +
+                    "dann nicht mehr rückgängig machen, und die für Songs gefundenen Cover werden " +
                     "vergessen.",
             )
             .assertExists()
@@ -909,10 +907,8 @@ class SettingsScreenTest {
     fun coversFoundAloneAreUndoRoomToo() {
         val bytes = 5_000_000L
         show(state().copy(undoSteps = 0, undoBytes = bytes))
-        compose
-            .onNodeWithText("The data for taking changes back takes ${size(bytes)}.")
-            .assertExists()
-        compose.onAllNodesWithText("No undo data. Nothing can be taken back.").assertCountEquals(0)
+        compose.onNodeWithText("The data for undoing changes takes ${size(bytes)}.").assertExists()
+        compose.onAllNodesWithText("No undo data. Nothing can be undone.").assertCountEquals(0)
         compose.onNodeWithText("Delete undo data").performScrollTo().performClick()
         compose.onNodeWithText("Delete").performClick()
         assertEquals(1, undoDeletes)
@@ -922,7 +918,7 @@ class SettingsScreenTest {
     fun aStepWithoutAPartStillCountsAsUndoData() {
         show(state().copy(undoSteps = 1, undoBytes = 0))
         compose.onNodeWithText("Delete undo data").assertExists()
-        compose.onAllNodesWithText("No undo data. Nothing can be taken back.").assertCountEquals(0)
+        compose.onAllNodesWithText("No undo data. Nothing can be undone.").assertCountEquals(0)
     }
 
     @Test
@@ -931,7 +927,7 @@ class SettingsScreenTest {
         show(state().copy(undoSteps = 2, undoBytes = 1_000_000L))
         compose.onNodeWithText("Rückgängig").assertExists()
         compose
-            .onNodeWithText("Die Daten zum Zurücknehmen belegen ${size(1_000_000L)}.")
+            .onNodeWithText("Die Daten zum Rückgängigmachen belegen ${size(1_000_000L)}.")
             .assertExists()
         compose.onNodeWithText("Rückgängig-Daten löschen").performScrollTo().performClick()
         compose.onNodeWithText("Rückgängig-Daten löschen?").assertExists()

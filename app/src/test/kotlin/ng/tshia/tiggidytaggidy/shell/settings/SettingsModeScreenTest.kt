@@ -160,7 +160,7 @@ class SettingsModeScreenTest {
         compose.onNodeWithText("Back to “Just do it”?").assertExists()
         compose
             .onNodeWithText(
-                "The app then writes into 9 songs what it has prepared: it fills gaps and repairs mistakes. What would change something that is already there stays a suggestion, and your noes still hold.",
+                "The app then writes into 9 songs what it has prepared: it fills gaps and repairs mistakes. What would change something that is already there stays a suggestion, and what you declined stays declined.",
             )
             .assertExists()
         compose.onNodeWithText("“Undo the last run” undoes everything at once.").assertExists()

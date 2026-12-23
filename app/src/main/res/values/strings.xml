@@ -615,7 +615,7 @@
 
     <!-- Settings -->
     <string name="settings_bar_title">Your bar</string>
-    <string name="settings_bar_hint">What a song needs to count as done. What you switch off is neither counted nor worked on.</string>
+    <string name="settings_bar_hint">What a song needs to meet the bar. What you switch off is neither counted nor worked on.</string>
     <string name="settings_sub_fills">The app can fill it when it is empty</string>
     <string name="settings_sub_title">Filled when empty. Cut from it: “(Official Video)”, “[HD]” and the artist at the front.</string>
     <string name="settings_cover_fill">Fill in missing covers</string>
@@ -659,9 +659,9 @@
     <string name="settings_work_title">Work</string>
     <string name="settings_work_existing">Also work on existing songs</string>
     <string name="settings_work_existing_sub">New songs always come first. A large collection takes many nights of charging.</string>
-    <string name="settings_work_check">Check lyrics from LRCLIB on the phone</string>
-    <string name="settings_work_check_sub">About 10 minutes per song, only while charging or with “Synchronise now”</string>
-    <string name="settings_interval_title">Check for new songs every</string>
+    <string name="settings_work_check">Check LRCLIB’s times on the phone</string>
+    <string name="settings_work_check_sub">About 10 minutes per song, only while charging or with “Work on songs now”</string>
+    <string name="settings_interval_title">Also look for new songs every</string>
     <string name="settings_interval_15">15 min</string>
     <string name="settings_interval_60">1 h</string>
     <string name="settings_interval_240">4 h</string>
@@ -672,7 +672,7 @@
     <string name="settings_work_metered_off">Off: Lookups wait for a network without a data limit.</string>
     <string name="settings_work_metered_on">On: The lookups of that run may use a network with a data limit.</string>
     <string name="settings_models_title">Lyrics models</string>
-    <string name="settings_model_aligner">Aligner (MMS)</string>
+    <string name="settings_model_aligner">Timing (MMS)</string>
     <string name="settings_model_separation">Vocal separation (Demucs)</string>
     <string name="settings_model_line">%1$s · %2$s</string>
     <string name="settings_model_ready">Ready</string>
@@ -697,7 +697,7 @@
     <string name="notice_storage_short">Storage is short: songs cannot be changed</string>
     <string name="models_licences">MMS: CC BY-NC 4.0, non-commercial. htdemucs: code MIT, weights not clear, possibly non-commercial.</string>
     <string name="settings_delete_title">Delete the lyrics models?</string>
-    <string name="settings_delete_text">%1$s are freed. Lyrics cannot be synchronised on the phone until they are downloaded again.</string>
+    <string name="settings_delete_text">%1$s are freed. Lyrics cannot be timed on the phone until they are downloaded again.</string>
     <string name="settings_delete_confirm">Delete</string>
     <string name="settings_genre_mood_title">Genre and mood models</string>
     <string name="settings_gm_mood">Mood (EffNet and the mood model)</string>
@@ -714,11 +714,11 @@
     <string name="settings_gm_delete_title">Delete the genre and mood models?</string>
     <string name="settings_gm_delete_text">%1$s are freed. Genre and mood are not heard on the phone until they are downloaded again.</string>
     <string name="settings_undo_title">Undo</string>
-    <string name="settings_undo_room">The data for taking changes back takes %1$s.</string>
-    <string name="settings_undo_none">No undo data. Nothing can be taken back.</string>
+    <string name="settings_undo_room">The data for undoing changes takes %1$s.</string>
+    <string name="settings_undo_none">No undo data. Nothing can be undone.</string>
     <string name="settings_undo_delete">Delete undo data</string>
     <string name="settings_undo_delete_title">Delete the undo data?</string>
-    <string name="settings_undo_delete_text">%1$s are freed. What the app changed so far can no longer be taken back, and the covers found for songs are forgotten.</string>
+    <string name="settings_undo_delete_text">%1$s are freed. What the app changed so far can no longer be undone, and the covers found for songs are forgotten.</string>
     <string name="settings_status_title">What the app is doing</string>
     <string name="status_details_phone">The phone</string>
     <string name="status_details_charger">Charger</string>
@@ -1156,7 +1156,7 @@
     <string name="settings_mode_auto_sub">Fills gaps and improves titles, artists, genres and covers without a question; other changes are only suggested</string>
     <string name="settings_mode_manual_sub">Prepares everything and writes nothing until you agree</string>
     <string name="settings_mode_q_title">Back to “Just do it”?</string>
-    <string name="settings_mode_q_text">The app then writes into %1$s what it has prepared: it fills gaps and repairs mistakes. What would change something that is already there stays a suggestion, and your noes still hold.</string>
+    <string name="settings_mode_q_text">The app then writes into %1$s what it has prepared: it fills gaps and repairs mistakes. What would change something that is already there stays a suggestion, and what you declined stays declined.</string>
     <string name="settings_mode_q_confirm">Switch</string>
     <string name="settings_mode_note_manual">From now on the app writes nothing by itself. A song it is writing at this very moment is still finished.</string>
     <string name="settings_mode_note_manual_run">From now on the app writes nothing by itself. A song it is writing at this very moment is still finished, and the run of “Accept all” goes on until it ends or you cancel it in the list.</string>

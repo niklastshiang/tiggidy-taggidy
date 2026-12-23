@@ -200,32 +200,7 @@ class WordingTest {
     }
 
     private companion object {
-        val KNOWN_VIOLATIONS: Set<String> =
-            setOf(
-                "de:settings_bar_hint",
-                "de:settings_consent_text",
-                "de:settings_consent_title",
-                "de:settings_delete_text",
-                "de:settings_gm_consent_text",
-                "de:settings_gm_consent_title",
-                "de:settings_gm_delete_text",
-                "de:settings_model_aligner",
-                "de:settings_model_missing",
-                "de:settings_model_partial",
-                "de:settings_sub_lyrics",
-                "de:settings_sub_mood",
-                "de:settings_undo_delete_text",
-                "de:settings_undo_none",
-                "de:settings_undo_room",
-                "de:settings_work_check_sub",
-                "en:settings_bar_hint",
-                "en:settings_delete_text",
-                "en:settings_interval_title",
-                "en:settings_model_aligner",
-                "en:settings_undo_delete_text",
-                "en:settings_undo_none",
-                "en:settings_undo_room",
-                "en:settings_work_check_sub",
-            )
+        /** Empty since app-shell-149: every text passes the list; a key is never added. */
+        val KNOWN_VIOLATIONS: Set<String> = emptySet()
     }
 }
