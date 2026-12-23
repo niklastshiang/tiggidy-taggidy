@@ -758,8 +758,8 @@
     <string name="status_details_out_failed">Fehlgeschlagen</string>
     <string name="status_details_out_ended">Beendet</string>
     <string name="status_details_out_refused">Das System hat der App den Start nicht erlaubt</string>
-    <string name="status_details_stopped">Grund: %1$s</string>
-    <string name="status_details_stop_empty">nichts mehr übrig</string>
+    <string name="status_details_stopped">Der Lauf endete: %1$s</string>
+    <string name="status_details_stop_empty">nichts mehr zu tun</string>
     <string name="status_details_stop_budget">Zeitgrenze des Laufs</string>
     <string name="status_details_stop_unplugged">das Handy wurde abgesteckt</string>
     <string name="status_details_stop_not_ready">eine Datei war nicht bereit</string>
@@ -767,8 +767,8 @@
     <string name="status_details_stop_cancelled">von dir abgebrochen</string>
     <string name="status_details_stop_model">Modelle fehlen</string>
     <string name="status_details_stop_time_limit">Zeitgrenze des Systems</string>
-    <string name="status_details_row_done">Fertig: %1$d</string>
-    <string name="status_details_row_left">Übrig: %1$d</string>
+    <string name="status_details_row_done">Songs fertig: %1$d</string>
+    <string name="status_details_row_left">Warten auf den Lauf: %1$d</string>
     <string name="status_details_row_manual">Von dir gestartet</string>
     <string name="status_details_row_follow_up">Nächster Lauf geplant</string>
     <string name="status_details_row_charging">Lauf fürs Ladegerät geplant</string>

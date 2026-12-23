@@ -766,8 +766,8 @@
     <string name="status_details_out_failed">Failed</string>
     <string name="status_details_out_ended">Ended</string>
     <string name="status_details_out_refused">The system did not let the app start it</string>
-    <string name="status_details_stopped">Reason: %1$s</string>
-    <string name="status_details_stop_empty">nothing left</string>
+    <string name="status_details_stopped">The run ended: %1$s</string>
+    <string name="status_details_stop_empty">nothing left to do</string>
     <string name="status_details_stop_budget">time limit of the run</string>
     <string name="status_details_stop_unplugged">the phone was unplugged</string>
     <string name="status_details_stop_not_ready">a file was not ready</string>
@@ -775,8 +775,8 @@
     <string name="status_details_stop_cancelled">cancelled by you</string>
     <string name="status_details_stop_model">models missing</string>
     <string name="status_details_stop_time_limit">time limit of the system</string>
-    <string name="status_details_row_done">Done: %1$d</string>
-    <string name="status_details_row_left">Left: %1$d</string>
+    <string name="status_details_row_done">Songs done: %1$d</string>
+    <string name="status_details_row_left">Waiting for the run: %1$d</string>
     <string name="status_details_row_manual">Started by you</string>
     <string name="status_details_row_follow_up">Next run planned</string>
     <string name="status_details_row_charging">Run for the charger planned</string>

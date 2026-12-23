@@ -183,7 +183,8 @@ private class DetailTexts(
         val parts = mutableListOf(outcome(row))
         stop(row.stop)?.let { parts += s(R.string.status_details_stopped, it) }
         if (row.kind == JournalKind.JOB) parts += s(R.string.status_details_row_done, row.done)
-        row.left.queued?.let { parts += s(R.string.status_details_row_left, it) }
+        // Only the songs that really wait for a run, named as the card names them; 0 says nothing.
+        row.left.queued?.takeIf { it > 0 }?.let { parts += s(R.string.status_details_row_left, it) }
         when (row.followUp) {
             JournalFollowUp.FOLLOW_UP -> parts += s(R.string.status_details_row_follow_up)
             JournalFollowUp.CHARGING -> parts += s(R.string.status_details_row_charging)

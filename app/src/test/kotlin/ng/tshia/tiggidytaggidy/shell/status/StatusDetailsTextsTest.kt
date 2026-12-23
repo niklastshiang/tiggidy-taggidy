@@ -353,6 +353,25 @@ abstract class StatusDetailsTextsBase {
     }
 
     @Test
+    fun aRowNamesWhatWaitsAndSaysNothingWhenNoSongWaitsForARun() {
+        fun row(queued: Int) =
+            rowLine(
+                    JournalRow(
+                        JournalKind.JOB,
+                        1,
+                        ended,
+                        false,
+                        "HandedOver",
+                        stop = "EMPTY",
+                        left = JournalCounts(queued = queued),
+                    ),
+                )
+                .value
+        assertTrue(row(8).contains(s(R.string.status_details_row_left, 8)))
+        assertFalse(row(0).contains(s(R.string.status_details_row_left, 0)))
+    }
+
+    @Test
     fun aRowOfTheServiceHasItsKindAndNoCountOfDoneSongs() {
         val line =
             rowLine(JournalRow(JournalKind.SERVICE, 1, ended, false, "ended", stop = "BATTERY_LOW"))
