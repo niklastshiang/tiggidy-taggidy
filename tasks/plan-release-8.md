@@ -288,6 +288,17 @@ Everything below is something this build could not see. Nothing of it blocks a t
 - [ ] The pictures, light and dark, English and German, font scale 1.0 and 2.0: `app/build/pictures/app-shell-75/` (the list with the card, the question, the run), `app-shell-79/` (the update window, `*-eight-*`), `app-shell-111/` (Start over), and the others, each named by its task: `app-shell-80` (the status card), `-82` and `-84b` (the settings' status section and the data-limit switch), `-102` (the strip and the song view's marks), `-105` (the row's tails), `-107` (the declined card), `-123` (the cover switches), `-128` (the setup's mode and bar steps), `-141` (the undo card), `-142` (the dialog of "Undo the last run"), `-143` (the model rows), `-148` (the cover swipe's end tile, COV), `-74` (the song's suggestions), `-76` (the mode in the settings and the setup), `-78` (the song's look-up notes), the last three changed by the word pass; the strip's mark for "declined" in `docs/drawings/release8/` (two accepted deviations: he sees it afterwards and may change it).
 - [ ] The card's button: "Accept all" or "Accept fills and repairs" (see app-shell-150, found).
 
+### Known open points of the review of 2026-12-23 (no code; the owner decides whether any of them is worth a task)
+
+Found by the two reviewers of `git log 4f2ee06..HEAD`, read and kept as they are after the fixes F1 to F8:
+
+- **The progress bar can step back.** When songs that were set aside return in the middle of a run, or after a process is killed between a run and its continuation, the number of songs left grows again, and so the bar of "x of y songs done" can go backwards.
+- **A cover switch turned off after a song's lookup began does not stop that song's cover write.** The switch is read when the song's step starts; the write of that one song still follows.
+- **A waiting manual continuation keeps its mobile-data permission when the switch is turned off afterwards.** The continuation was asked for under the switch as it was.
+- **The status card can say "cannot tell" until the next reading** when songs wait for the app and no pass is going.
+- **After "Suggest it after all" on mobile data the note does not say that the look waits for a network without a data limit.** The status card's state 6 does say it.
+- **The list card's button still says "Accept all"** while its dialog says "Accept fills and repairs" (also under "What the owner reads" above).
+
 ## What the interview has to settle (read from the files on 2026-12-21 by a subagent; nothing here is decided)
 
 Facts the theme rests on:
