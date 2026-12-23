@@ -46,14 +46,20 @@ private const val TYPICAL_LIKE_KBPS = 128
 internal fun QualityView.checkFindings(): List<CheckFinding> {
     if (cannotBeChecked) return listOf(CheckFinding.CannotBeChecked)
     val checked = deepCheck as? DeepCheck.Checked ?: return listOf(CheckFinding.NotYet)
+    // A red light for damage says it in one sentence of its own (`cannotChange`): the findings that
+    // only say the same (unreadable, ten or more damaged places) stay out of the card.
+    val sayingItAlready = cannotChange() == R.string.song_quality_damaged_cannot_change
     val found = reasons.mapNotNull {
         when (it) {
             is Reason.LowCutoff -> CheckFinding.Cutoff(it.hz.toInt(), it.likeKbps.toInt())
-            is Reason.Damaged -> CheckFinding.Damaged(it.places.toInt())
-            Reason.Unreadable -> CheckFinding.Unreadable
+            is Reason.Damaged ->
+                if (sayingItAlready && it.places >= RED_DAMAGE) null
+                else CheckFinding.Damaged(it.places.toInt())
+            Reason.Unreadable -> if (sayingItAlready) null else CheckFinding.Unreadable
             else -> null
         }
     }
+    if (found.isEmpty() && sayingItAlready) return emptyList()
     return found.ifEmpty {
         listOf(
             // A Vorbis file's cutoff is not measured by design (SPEC-quality-check, rule 7).

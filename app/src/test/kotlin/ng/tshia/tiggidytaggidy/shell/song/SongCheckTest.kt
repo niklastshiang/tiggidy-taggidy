@@ -136,7 +136,17 @@ class SongCheckTest {
         val ten =
             view(DeepCheck.Checked(null, 10u, false), listOf(Reason.Damaged(10u)))
                 .copy(light = Light.RED)
-        assertEquals(listOf(1, 0), lineCounts(ten, damagedCannotChange, cannotChange))
+        // One sentence for the verdict: the count does not say it a second time.
+        assertEquals(emptyList<CheckFinding>(), ten.checkFindings())
+        assertEquals(
+            listOf(1, 0, 0),
+            lineCounts(
+                ten,
+                damagedCannotChange,
+                "Damaged: 10 places could not be read.",
+                cannotChange,
+            ),
+        )
     }
 
     @Test
@@ -144,7 +154,20 @@ class SongCheckTest {
         val unreadable =
             view(DeepCheck.Checked(null, 0u, true), listOf(Reason.Unreadable))
                 .copy(light = Light.RED)
-        assertEquals(1, lineCount(unreadable, damagedCannotChange))
+        // ... and says no second sentence for the same verdict, nor "none found" (it is not true).
+        assertEquals(emptyList<CheckFinding>(), unreadable.checkFindings())
+        assertEquals(
+            listOf(1, 0),
+            lineCounts(unreadable, damagedCannotChange, "The file cannot be read."),
+        )
+    }
+
+    @Test
+    fun aDamageThatIsNotRedKeepsItsCountAndAFileThatIsNotRedKeepsItsFinding() {
+        val few =
+            view(DeepCheck.Checked(21_000u, 3u, false), listOf(Reason.Damaged(3u)))
+                .copy(light = Light.YELLOW)
+        assertEquals(listOf(CheckFinding.Damaged(3)), few.checkFindings())
     }
 
     @Test

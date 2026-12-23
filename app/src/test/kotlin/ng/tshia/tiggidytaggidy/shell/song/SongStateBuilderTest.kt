@@ -434,6 +434,26 @@ class SongStateBuilderTest {
     }
 
     @Test
+    fun theStripSaysWhatTheAppRemembersItCannotFill() {
+        fun marks(tempo: TempoRecalled, genreMood: GenreMoodRecalled) =
+            SongStateBuilder(tempo = { _, _ -> tempo }, genreMood = { _, _ -> genreMood }) { _, _ ->
+                    Memory.New
+                }
+                .let {
+                    val row = TestRows.complete(1).copy(mood = null, bpm = null)
+                    it.build(row, queueEntry(row), false, SettingsSnapshot()).marks
+                }
+                .associate { it.item to it.state }
+        val open = marks(TempoRecalled(), GenreMoodRecalled())
+        assertEquals(MarkState.MISSING_FILLABLE, open[BarItem.BPM])
+        assertEquals(MarkState.MISSING_FILLABLE, open[BarItem.MOOD])
+        val heard =
+            marks(TempoRecalled(Heard.NoTempo), GenreMoodRecalled(mood = Field.nothingHeard()))
+        assertEquals(MarkState.MISSING_NOT_FILLABLE, heard[BarItem.BPM])
+        assertEquals(MarkState.MISSING_NOT_FILLABLE, heard[BarItem.MOOD])
+    }
+
+    @Test
     fun theRememberedDeepCheckIsInTheSongsLightAndReasons() {
         // SPEC-quality-check 3: the worst of the metadata's light and the check's.
         fun quality(examined: Examined): QualityView {

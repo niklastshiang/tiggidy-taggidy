@@ -55,6 +55,7 @@ import ng.tshia.tiggidytaggidy.shell.setup.stepStatuses
 import ng.tshia.tiggidytaggidy.shell.status.StatusController
 import ng.tshia.tiggidytaggidy.shell.status.StatusReader
 import ng.tshia.tiggidytaggidy.shell.status.realStatusSources
+import ng.tshia.tiggidytaggidy.shell.unfillableFrom
 
 /** What the owner opened stays open until the process ends (SPEC-long-list 8). */
 private val processFolds = GroupFolds()
@@ -121,7 +122,7 @@ fun listController(
                 memory::recall,
                 takenBack = memory::isTakenBack,
                 folds = processFolds,
-                views = BarViews(QualityMemory(database)::deep),
+                views = BarViews(QualityMemory(database)::deep, unfillableFrom(database)),
             ),
         fold = foldStore(app),
         aligning = AlignmentProgress.now,

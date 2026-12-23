@@ -32,6 +32,8 @@ import ng.tshia.tiggidytaggidy.shell.settings.SettingsSnapshot
 import ng.tshia.tiggidytaggidy.shell.shownOn
 import ng.tshia.tiggidytaggidy.shell.standingOf
 import ng.tshia.tiggidytaggidy.shell.suggestionItemOf
+import ng.tshia.tiggidytaggidy.shell.unfillableItems
+import ng.tshia.tiggidytaggidy.shell.withNotFillable
 import ng.tshia.tiggidytaggidy.tempo.TempoRecalled
 
 /**
@@ -83,14 +85,18 @@ class SongStateBuilder(
         val found = examined(row.uri, row.stamp)
         val deep = (found as? Examined.Done)?.deep ?: DeepCheck.NotChecked
         val verdict = qualityVerdict(row.file, deep)
+        val tempoRecalled = tempo(row.uri, row.stamp)
+        val genreMoodRecalled = genreMood(row.uri, row.stamp)
+        // What the app remembers it cannot fill is no promise on the strip, as in the list.
         val view =
             barView(
-                row,
-                settings.barItems,
-                settings.coverQuality,
-                deep = deep,
-                switches = settings.coverSwitches,
-            )
+                    row,
+                    settings.barItems,
+                    settings.coverQuality,
+                    deep = deep,
+                    switches = settings.coverSwitches,
+                )
+                .withNotFillable(unfillableItems(tempoRecalled, genreMoodRecalled))
         // The owner's noes put into the view as the list does, so that both tell one thing: what
         // waits is the card's (the screen marks it), what was declined is a mark of its own and
         // no gap (SPEC-standings 1, 2 and 7).
@@ -126,8 +132,6 @@ class SongStateBuilder(
         val card = undoCard(row.uri)
         val recalled = identity(row.uri, row.stamp)
         val facts = facts(row, recalled)
-        val tempoRecalled = tempo(row.uri, row.stamp)
-        val genreMoodRecalled = genreMood(row.uri, row.stamp)
         return SongState(
             uri = row.uri,
             heading = row.title?.takeIf { it.isNotBlank() } ?: row.displayName,
