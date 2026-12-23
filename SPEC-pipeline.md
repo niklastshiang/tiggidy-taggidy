@@ -92,7 +92,7 @@ way, and the job marks the song as waiting (pipeline-1, 2026-11-30).
   again after 7 days, then after 30 days, then not any more (decision 4); it stays open, and
   `app-shell` can offer a manual retry. A song whose memory says nothing is due (the day to ask
   again is not here, or the file failed) stays skipped at the start of the next run and is no work
-  for it (SPEC-status F10; before 2026-12-23 it was taken, ended at once and counted).
+  for it (SPEC-status F10; before 2026-12-23 it was taken, ended at once and counted). A song that failed, or whose write the owner took back, is left alone even when tags, cover or names are due (SPEC-status F15): the pipeline reads it for the damage check only.
 - **A service that does not answer** (found on the phone 2026-12-16 in releases 6 and 7; owner: to be
   fixed; replaces what release 3's review and pipeline-15 had: `TryLater` ended the run with nothing of
   the song written, lyrics included, and the song at the front waited out 135 s of MusicBrainz's 503 per

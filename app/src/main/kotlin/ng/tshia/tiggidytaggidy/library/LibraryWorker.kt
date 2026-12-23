@@ -1,6 +1,7 @@
 package ng.tshia.tiggidytaggidy.library
 
 import android.content.Context
+import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
 import androidx.work.CoroutineWorker
@@ -423,6 +424,18 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
         extras.newRun()
     }
 
+    /**
+     * The songs whose damage check is due and can be done now: only while the phone is plugged in
+     * (as `QualityStep` checks), so an unplugged run does not take a left-alone song for a check it
+     * cannot do (SPEC-status 2a, review fix F15).
+     */
+    private fun damageCheckDue(context: Context, database: QueueDatabase): Set<Uri> =
+        if (readPluggedIn(context)) {
+            qualityDue(database).songs(existingSongsStore(context).workOnExisting).toSet()
+        } else {
+            emptySet()
+        }
+
     /** One run of the job on the real dependencies; [permissions] is a parameter for tests. */
     internal fun libraryRun(
         permissions: () -> PermissionState = { readPermissionState(context) },
@@ -449,9 +462,10 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             // Other work on a song (tags, cover, names) is [moreToDo]: the run keeps those. A file
             // not yet checked for damage is read once even when it failed (SPEC-quality-check 8).
             notDue = {
-                memory.notDue(LocalDate.now().toEpochDay()) -
-                    qualityDue(database).songs(existingSongsStore(context).workOnExisting).toSet()
+                memory.notDue(LocalDate.now().toEpochDay()) - damageCheckDue(context, database)
             },
+            // The pipeline reads a failed or taken-back song for its damage check and nothing else.
+            leftAlone = { memory.leftAlone() - damageCheckDue(context, database) },
         )
 
     /** The variant sink (debug switch on) or `pipeline`; read again for every new run. */

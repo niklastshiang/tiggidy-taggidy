@@ -77,6 +77,13 @@ class LibraryRun(
      * (SPEC-pipeline decision 4, SPEC-status 2a).
      */
     private val notDue: () -> Collection<Uri> = { emptyList() },
+    /**
+     * The songs the pipeline leaves alone whatever else is due (the file failed, or the owner took
+     * the write back, and only the damage check reads them): their tags, cover or names are no
+     * [moreToDo], so such a song stays out of the queue, and out of x and y, until its file changes
+     * or the owner asks again (SPEC-status 2a, review fix F15).
+     */
+    private val leftAlone: () -> Collection<Uri> = { emptyList() },
 ) {
     /**
      * Runs once; runs of all instances in the process never overlap. A [manual] run, the owner's
@@ -118,9 +125,13 @@ class LibraryRun(
             try {
                 index.refresh().let { tell(it.songs, it.gone) }
                 if (!continuation) {
-                    val more = moreToDo()
+                    // A song the job leaves alone has no other work either: only its damage check
+                    // reads it (SPEC-status 2a, review fix F15).
+                    val alone = leftAlone().toSet()
+                    val more = moreToDo().filterNot { it in alone }
                     queue.requeueSkipped(except = notDue().toSet() - more.toSet())
                     queue.requeueDone(more)
+                    queue.skipQueued(alone)
                 }
                 queue.forgetOrphanedMemory()
                 returnWaitingWithGrant()

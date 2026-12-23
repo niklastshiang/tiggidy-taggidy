@@ -102,6 +102,29 @@ class PipelineMemory(private val db: QueueDatabase) {
                 }
             }
 
+    /**
+     * The songs the job leaves alone whatever else is due: the file failed, or the owner took the
+     * app's write back (both wait for the file to change), where the memory is for the file as the
+     * index has it. The pipeline reads such a song for its damage check and does nothing else, so
+     * its tags, cover and names are no work for a run (SPEC-status, review fix F15).
+     */
+    fun leftAlone(): Set<Uri> =
+        db.readableDatabase
+            .rawQuery(
+                """
+                SELECT p.uri FROM pipeline p
+                JOIN song_index i ON i.uri = p.uri AND i.size = p.size
+                    AND i.date_modified = p.date_modified
+                    AND i.generation_modified = p.generation_modified
+                WHERE p.outcome IN (?, ?)
+                """
+                    .trimIndent(),
+                arrayOf(FAILED, TAKEN_BACK),
+            )
+            .use { cursor ->
+                buildSet { while (cursor.moveToNext()) add(Uri.parse(cursor.getString(0))) }
+            }
+
     /** Remembers [memory] for [uri] as the file is ([stamp]); [Memory.New] forgets the song. */
     fun remember(uri: Uri, stamp: FileStamp, memory: Memory) {
         db.writableDatabase.transaction {

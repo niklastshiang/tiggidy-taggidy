@@ -25,6 +25,13 @@ enum class QueueState {
     WAITING_FOR_GRANT,
 }
 
+/**
+ * The one definition of a song a run can take now: queued, not set aside, and of the origin the run
+ * works on. [SongQueue.next] takes from it and [SongQueue.toHandOver] counts it (the run's y,
+ * SPEC-status 2a), so the two cannot differ. Arguments: see [SongQueue.takeableArgs].
+ */
+private const val TAKEABLE = "state = ? AND set_aside = 0 AND (origin = ? OR ? = '1')"
+
 /** The persistent song queue: new songs first, then the backlog (SPEC-library). */
 class SongQueue(private val db: QueueDatabase) : WrittenStamps {
 
@@ -72,18 +79,12 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
             .rawQuery(
                 """
                 SELECT uri, relative_path, display_name, mime_type, duration_ms, generation_added
-                FROM songs WHERE state = ? AND set_aside = 0 AND (origin = ? OR ? = '1')
+                FROM songs WHERE $TAKEABLE
                 ORDER BY CASE origin WHEN ? THEN 0 ELSE 1 END, generation_added, uri
                 LIMIT ?
                 """
                     .trimIndent(),
-                arrayOf(
-                    QueueState.QUEUED.name,
-                    Origin.NEW.name,
-                    if (includeBacklog) "1" else "0",
-                    Origin.NEW.name,
-                    limit.toString(),
-                ),
+                takeableArgs(includeBacklog) + arrayOf(Origin.NEW.name, limit.toString()),
             )
             .use { cursor ->
                 buildList {
@@ -340,6 +341,25 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
     }
 
     /**
+     * Sets the songs at [uris] that are queued back to skipped, in one transaction: songs the job
+     * leaves alone are no work for a run (SPEC-status, review fix F15). Only a queued row changes.
+     */
+    fun skipQueued(uris: Collection<Uri>) {
+        val row = ContentValues()
+        row.put("state", QueueState.SKIPPED.name)
+        db.writableDatabase.transaction {
+            for (uri in uris) {
+                update(
+                    "songs",
+                    row,
+                    "uri = ? AND state = ?",
+                    arrayOf(uri.toString(), QueueState.QUEUED.name),
+                )
+            }
+        }
+    }
+
+    /**
      * Puts the songs at [uris] that are done back in the queue, their origin kept (SPEC-library, "A
      * done song with more to do"); songs in any other state, and unknown ones, stay as they are.
      */
@@ -392,15 +412,7 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
      */
     fun toHandOver(includeBacklog: Boolean = true): Int =
         db.readableDatabase
-            .rawQuery(
-                "SELECT COUNT(*) FROM songs WHERE state = ? AND set_aside = 0 " +
-                    "AND (origin = ? OR ? = '1')",
-                arrayOf(
-                    QueueState.QUEUED.name,
-                    Origin.NEW.name,
-                    if (includeBacklog) "1" else "0",
-                ),
-            )
+            .rawQuery("SELECT COUNT(*) FROM songs WHERE $TAKEABLE", takeableArgs(includeBacklog))
             .use {
                 it.moveToFirst()
                 it.getInt(0)
@@ -515,6 +527,9 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
             )
         }
     }
+
+    private fun takeableArgs(includeBacklog: Boolean): Array<String> =
+        arrayOf(QueueState.QUEUED.name, Origin.NEW.name, if (includeBacklog) "1" else "0")
 
     private fun setState(song: Song, state: QueueState) {
         val row = ContentValues()
