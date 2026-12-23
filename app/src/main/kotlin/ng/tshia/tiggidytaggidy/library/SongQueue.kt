@@ -228,6 +228,69 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
     /** Puts [song] back in the queue; its origin stays. */
     fun requeue(song: Song) = setState(song, QueueState.QUEUED)
 
+    /**
+     * How many times the owner's taps put the song at [uri] back in the queue ([requeueIn]), or
+     * null when the queue does not know it. A run reads it when it takes the song and gives it to
+     * [end] (SPEC-standings 10, 15 and part D).
+     */
+    fun requeues(uri: Uri): Int? = requeuesIn(db.readableDatabase, uri)
+
+    private fun requeuesIn(from: SQLiteDatabase, uri: Uri): Int? =
+        from.rawQuery("SELECT requeues FROM songs WHERE uri = ?", arrayOf(uri.toString())).use {
+            if (it.moveToFirst()) it.getInt(0) else null
+        }
+
+    /**
+     * Ends the run's or the service's turn with [song]: sets [state] only when the owner's taps did
+     * not put the song back in the queue since the run took it ([seen], read by [requeues] at the
+     * take; null: no check), in one statement that compares the counter. When they did, the song
+     * stays queued, whatever the run learned about it is dropped by [discard] in the same
+     * transaction (what the run remembered for the old state must not put back what the tap
+     * forgot), and the answer is false: the song is work left, not an ended one. A song the queue
+     * does not know any more is true, and nothing is done.
+     */
+    fun end(song: Song, state: QueueState, seen: Int?, discard: (Uri) -> Unit = {}): Boolean {
+        if (seen == null) {
+            setState(song, state)
+            return true
+        }
+        return db.writableDatabase.transaction {
+            val row = ContentValues()
+            row.put("state", state.name)
+            val changed =
+                update(
+                    "songs",
+                    row,
+                    "uri = ? AND requeues = ?",
+                    arrayOf(song.uri.toString(), "$seen"),
+                )
+            if (changed > 0 || requeuesIn(this, song.uri) == null) {
+                true
+            } else {
+                discard(song.uri)
+                false
+            }
+        }
+    }
+
+    /**
+     * For a turn that does not end a queue state (the alignment service's): when the owner's taps
+     * put [uri] back in the queue since [seen], [discard] drops what the turn remembered, in one
+     * transaction with the check; true when nothing changed.
+     */
+    fun settle(uri: Uri, seen: Int?, discard: (Uri) -> Unit): Boolean {
+        if (seen == null) return true
+        return db.writableDatabase.transaction {
+            val now = requeuesIn(this, uri)
+            if (now == null || now == seen) {
+                true
+            } else {
+                discard(uri)
+                false
+            }
+        }
+    }
+
     /** Puts the song at [uri] back in the queue, when the queue knows it; its origin stays. */
     fun requeue(uri: Uri) {
         val row = ContentValues()
@@ -236,14 +299,20 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
     }
 
     /**
-     * [requeue] inside the caller's transaction on [w] (SPEC-standings 15): the song at [uri] goes
-     * back to work with the rest of that transaction, or not at all; its origin stays. Says how
-     * many rows changed: 0 when the queue does not know the song.
+     * The owner's tap puts the song back in the queue inside the caller's transaction on [w]
+     * (SPEC-standings 15): the song at [uri] goes back to work with the rest of that transaction,
+     * or not at all; its origin stays, and its counter ([requeues]) goes up in the same statement.
+     * Says how many rows changed: 0 when the queue does not know the song.
      */
     fun requeueIn(w: android.database.sqlite.SQLiteDatabase, uri: Uri): Int {
-        val row = ContentValues()
-        row.put("state", QueueState.QUEUED.name)
-        return w.update("songs", row, "uri = ?", arrayOf(uri.toString()))
+        // Counted: a run that holds the song since before the tap sees that it must not end it.
+        val statement =
+            w.compileStatement(
+                "UPDATE songs SET state = ?, requeues = requeues + 1 WHERE uri = ?",
+            )
+        statement.bindString(1, QueueState.QUEUED.name)
+        statement.bindString(2, uri.toString())
+        return statement.executeUpdateDelete()
     }
 
     /** Puts every skipped song back in the queue. */

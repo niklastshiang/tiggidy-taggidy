@@ -38,7 +38,11 @@ sealed interface StartedOver {
     /** The file is gone, or cannot be opened for the moment: nothing was done. */
     data object Gone : StartedOver
 
-    /** The job, the service, an undo or another tap holds the song: nothing was done. */
+    /**
+     * A write of the job or the service, an undo or another tap holds the song: nothing was done. A
+     * look or a timing that is only going on does not (review fix F3: its end gives way to the tap,
+     * see [ng.tshia.tiggidytaggidy.library.Restarts]).
+     */
     data object Busy : StartedOver
 
     /** The database could not keep it: the transaction was rolled back, nothing was done. */
@@ -128,7 +132,7 @@ class SongRetry(
                 // The suggestions go and are brought anew; the owner's noes stay (SPEC-standings
                 // 20, SPEC-suggestions 9): a no is taken back only by the owner's tap on that item.
                 suggestions.forget(song.uri)
-                queue.requeue(song)
+                queue.requeueIn(this, song.uri)
             }
         } catch (e: SQLException) {
             Log.w(TAG, "start over for ${song.uri} could not be kept, nothing is changed: $e", e)

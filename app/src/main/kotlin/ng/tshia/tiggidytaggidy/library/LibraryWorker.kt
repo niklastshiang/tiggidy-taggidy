@@ -19,6 +19,7 @@ import ng.tshia.tiggidytaggidy.pipeline.ServiceBreaker
 import ng.tshia.tiggidytaggidy.pipeline.ServiceDoors
 import ng.tshia.tiggidytaggidy.pipeline.alignmentStep
 import ng.tshia.tiggidytaggidy.pipeline.canWriteNow
+import ng.tshia.tiggidytaggidy.pipeline.forgetForRestart
 import ng.tshia.tiggidytaggidy.pipeline.genreMoodDue
 import ng.tshia.tiggidytaggidy.pipeline.guardingLyrics
 import ng.tshia.tiggidytaggidy.pipeline.itemsThere
@@ -443,6 +444,7 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             sweep = { mayContinue -> sweepWhatWaits(context, mayContinue) },
             hasGrant = { MediaStoreFiles(context).hasWriteGrant(it) },
             stretchDone = RunProgress.shared::stretchDone,
+            restarted = forgetForRestart(context, database),
         )
 
     /** The variant sink (debug switch on) or `pipeline`; read again for every new run. */

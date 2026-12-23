@@ -29,7 +29,8 @@ import android.database.sqlite.SQLiteOpenHelper
  * (SPEC-lyrics-artist-fallback 9), version 19 (lyrics-17) its `later_day`: the day of the last one,
  * version 20 (library-33) the `run_journal` table: one row for each run of the job and of the
  * service ([RunJournal], SPEC-status 9), version 21 (library-84) the column `undo.changes`: the
- * change record of a step, JSON text (SPEC-changes-shown 1).
+ * change record of a step, JSON text (SPEC-changes-shown 1), version 22 (review fix F3) the column
+ * `songs.requeues`: how often the owner's taps put the song back in the queue (SPEC-standings 15).
  */
 class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION) {
@@ -50,7 +51,8 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
                 kept_size INTEGER,
                 kept_date_modified INTEGER,
                 kept_generation_modified INTEGER,
-                set_aside INTEGER NOT NULL DEFAULT 0
+                set_aside INTEGER NOT NULL DEFAULT 0,
+                requeues INTEGER NOT NULL DEFAULT 0
             )
             """
                 .trimIndent(),
@@ -133,6 +135,11 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
         // A step written before has no record (SPEC-changes-shown 12); a database older than 9
         // got the column with its table.
         if (oldVersion in 9..20) db.execSQL("ALTER TABLE undo ADD COLUMN changes TEXT")
+        // How often the owner's taps put a song back in the queue (SPEC-standings 15); a row of
+        // an older version starts at 0.
+        if (oldVersion < 22) {
+            db.execSQL("ALTER TABLE songs ADD COLUMN requeues INTEGER NOT NULL DEFAULT 0")
+        }
     }
 
     /**
@@ -540,7 +547,7 @@ class QueueDatabase(context: Context, name: String? = FILE_NAME) :
     companion object {
         /** Default database file name. */
         const val FILE_NAME = "queue.db"
-        private const val VERSION = 21
+        private const val VERSION = 22
 
         @Volatile private var shared: QueueDatabase? = null
 

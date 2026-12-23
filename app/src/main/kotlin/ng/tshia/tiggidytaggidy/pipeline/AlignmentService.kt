@@ -303,6 +303,7 @@ open class AlignmentService : Service() {
                 settingsStore(this).lyricsWanted &&
                     modelStore(this).state().values.all { it == FileState.Ready }
             },
+            restarts = restarts(this, QueueDatabase.shared(this)),
         )
 
     /** True once the system's time limit for the service type was reached. */

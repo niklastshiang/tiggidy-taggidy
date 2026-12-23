@@ -6,8 +6,10 @@ import android.net.Uri
 import androidx.core.database.sqlite.transaction
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -546,5 +548,61 @@ class SongQueueTest {
 
         assertEquals(QueueState.DONE, queue.state(song(1, 5)))
         assertEquals(0, queue.queuedCount())
+    }
+
+    private fun tapRequeue(uri: Uri): Int =
+        db.writableDatabase.let { w ->
+            w.beginTransaction()
+            try {
+                queue.requeueIn(w, uri).also { w.setTransactionSuccessful() }
+            } finally {
+                w.endTransaction()
+            }
+        }
+
+    @Test
+    fun theOwnersTapRaisesTheCounterAndEndingASongGivesWayToIt() {
+        val a = song(1, 1)
+        queue.enqueue(primary, listOf(a), 1)
+        assertEquals(0, queue.requeues(a.uri))
+        val seen = queue.requeues(a.uri)
+        // The counter moves while the run has the song: its end changes nothing and drops its
+        // notes.
+        assertEquals(1, tapRequeue(a.uri))
+        val dropped = mutableListOf<Uri>()
+        assertFalse(queue.end(a, QueueState.DONE, seen) { dropped += it })
+        assertEquals(QueueState.QUEUED, queue.state(a))
+        assertEquals(listOf(a.uri), dropped)
+        assertEquals(1, queue.requeues(a.uri))
+        // A run that took it after the tap ends it.
+        assertTrue(queue.end(a, QueueState.DONE, queue.requeues(a.uri)) { dropped += it })
+        assertEquals(QueueState.DONE, queue.state(a))
+        assertEquals(1, dropped.size)
+        // Without a counter nothing is compared; an unknown song is left alone; the tap says 0.
+        assertTrue(queue.end(a, QueueState.SKIPPED, null))
+        assertEquals(QueueState.SKIPPED, queue.state(a))
+        val gone = song(9, 9)
+        assertTrue(queue.end(gone, QueueState.DONE, 0) { dropped += it })
+        assertEquals(1, dropped.size)
+        assertEquals(null, queue.state(gone))
+        assertEquals(0, tapRequeue(gone.uri))
+    }
+
+    @Test
+    fun aDropThatFailsRollsBackTheCheckSoTheEndIsAllOrNothing() {
+        val a = song(1, 1)
+        queue.enqueue(primary, listOf(a), 1)
+        val seen = queue.requeues(a.uri)
+        tapRequeue(a.uri)
+        assertThrows(IllegalStateException::class.java) {
+            queue.end(a, QueueState.DONE, seen) { error("the database is full") }
+        }
+        assertEquals(QueueState.QUEUED, queue.state(a))
+        // The same for the service's check, which sets no state.
+        val dropped = mutableListOf<Uri>()
+        assertFalse(queue.settle(a.uri, seen) { dropped += it })
+        assertTrue(queue.settle(a.uri, queue.requeues(a.uri)) { dropped += it })
+        assertTrue(queue.settle(a.uri, null) { dropped += it })
+        assertEquals(listOf(a.uri), dropped)
     }
 }

@@ -43,7 +43,10 @@ sealed interface WayBack {
     /** The file is gone, or cannot be opened for the moment: nothing was done. */
     data object Gone : WayBack
 
-    /** The job, the service, an undo or another tap holds the song: nothing was done, tap again. */
+    /**
+     * A write of the job or the service, an undo or another tap holds the song: nothing was done,
+     * tap again. A look or a timing that is only going on does not hold it (review fix F3).
+     */
     data object Busy : WayBack
 
     /**
@@ -55,7 +58,9 @@ sealed interface WayBack {
 /**
  * "Suggest it after all" for one declined item of one song (SPEC-standings 9, 10, 14, 15): the
  * owner's no for that item is taken back, and only that one, under the song's claim (the one
- * "Accept" and "Decline all" take: the job, the service, an undo and another tap hold the same).
+ * "Accept" and "Decline all" take: a write of the job or the service, an undo and another tap hold
+ * the same; a look or a timing that goes on does not, and its end gives way to this tap through the
+ * song's counter, [SongQueue.requeueIn], review fix F3).
  *
  * **Nothing is deleted on the word of a view that may be behind.** The file's stamp is read now and
  * compared with the stamp of the view that showed the line; different is [WayBack.Changed], gone is

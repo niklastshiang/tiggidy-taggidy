@@ -19,6 +19,7 @@ import ng.tshia.tiggidytaggidy.genremood.Field
 import ng.tshia.tiggidytaggidy.genremood.GenreSource
 import ng.tshia.tiggidytaggidy.library.FileStamp
 import ng.tshia.tiggidytaggidy.library.Origin
+import ng.tshia.tiggidytaggidy.library.Restarts
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.Song
 import ng.tshia.tiggidytaggidy.library.SongResult
@@ -131,6 +132,11 @@ class AlignmentLoop(
     private val titleOf: (Song) -> String? = { null },
     private val genre: GenreHearing? = null,
     private val alignWanted: () -> Boolean = { true },
+    /**
+     * The check that the owner's "Start over" or "Suggest it after all" did not come in while a
+     * song's turn went on (review fix F3, SPEC-standings 15); null in tests of the loop alone.
+     */
+    private val restarts: Restarts? = null,
 ) {
     /**
      * Runs until no song waits, the phone is unplugged (a manual loop: the charge is low), Cancel
@@ -402,20 +408,37 @@ class AlignmentLoop(
             Log.i(TAG, "${song.displayName}: attempts used up, failed until it changes")
             return null
         }
+        // Read before the step touches the song; compared when it is over, whatever came of it.
+        val seen = restarts?.seen(song.uri)
         val end =
             try {
                 step()
             } catch (e: CancellationException) {
+                settle(song, seen)
                 memory.endAttempt(song.uri)
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "${song.displayName} threw, left for the next loop: $e", e)
+                if (!settle(song, seen)) return null
                 memory.attemptFailed(song.uri, stamp)
                 return null
             }
+        settle(song, seen)
         memory.endAttempt(song.uri)
         return end
     }
+
+    /**
+     * Drops what the step remembered when the owner's tap put the song back in the queue while it
+     * went on; false then. A check that cannot be made is logged and changes nothing.
+     */
+    private fun settle(song: Song, seen: Int?): Boolean =
+        try {
+            restarts?.settle(song.uri, seen) ?: true
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "${song.displayName}: the check for a restart failed: $e", e)
+            true
+        }
 
     /** Aligns and writes one song; null to go on with the next, else why the loop ends. */
     private suspend fun alignOne(waiting: WaitingSong): LoopEnd? {

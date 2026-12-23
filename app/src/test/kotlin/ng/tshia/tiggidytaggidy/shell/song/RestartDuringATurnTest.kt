@@ -1,0 +1,343 @@
+package ng.tshia.tiggidytaggidy.shell.song
+
+import android.content.Context
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import ng.tshia.tiggidytaggidy.cover.CoverMemory
+import ng.tshia.tiggidytaggidy.cover.CoversFound
+import ng.tshia.tiggidytaggidy.genremood.GenreMoodMemory
+import ng.tshia.tiggidytaggidy.identify.IdentityMemory
+import ng.tshia.tiggidytaggidy.identify.Recalled
+import ng.tshia.tiggidytaggidy.library.ActiveWrites
+import ng.tshia.tiggidytaggidy.library.Declined
+import ng.tshia.tiggidytaggidy.library.FileStamp
+import ng.tshia.tiggidytaggidy.library.LibraryRun
+import ng.tshia.tiggidytaggidy.library.LrcFile
+import ng.tshia.tiggidytaggidy.library.LrcPlacement
+import ng.tshia.tiggidytaggidy.library.MediaFiles
+import ng.tshia.tiggidytaggidy.library.MediaIndex
+import ng.tshia.tiggidytaggidy.library.MediaLibrary
+import ng.tshia.tiggidytaggidy.library.MediaRow
+import ng.tshia.tiggidytaggidy.library.MediaSource
+import ng.tshia.tiggidytaggidy.library.PermissionState
+import ng.tshia.tiggidytaggidy.library.Progress
+import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.QueueState
+import ng.tshia.tiggidytaggidy.library.Requirement
+import ng.tshia.tiggidytaggidy.library.RunOutcome
+import ng.tshia.tiggidytaggidy.library.SafetyCopies
+import ng.tshia.tiggidytaggidy.library.SafetyRows
+import ng.tshia.tiggidytaggidy.library.SinkResult
+import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.library.SongQueue
+import ng.tshia.tiggidytaggidy.library.SongSink
+import ng.tshia.tiggidytaggidy.library.StopReason
+import ng.tshia.tiggidytaggidy.library.SuggestionItem
+import ng.tshia.tiggidytaggidy.library.Suggestions
+import ng.tshia.tiggidytaggidy.library.WorkBudget
+import ng.tshia.tiggidytaggidy.library.WriteGuard
+import ng.tshia.tiggidytaggidy.library.inspectWithCore
+import ng.tshia.tiggidytaggidy.pipeline.AskAgain
+import ng.tshia.tiggidytaggidy.pipeline.PipelineMemory
+import ng.tshia.tiggidytaggidy.pipeline.forgetForRestart
+import ng.tshia.tiggidytaggidy.quality.QualityMemory
+import ng.tshia.tiggidytaggidy.shell.owner.TakeBack
+import ng.tshia.tiggidytaggidy.shell.owner.WayBack
+import ng.tshia.tiggidytaggidy.tempo.TempoMemory
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+/**
+ * "Start over" and "Suggest it after all" while the job has the song (SPEC-standings 10, 15, part
+ * D; review fix F3): the REAL run, queue and stores; the tap comes before the run takes the song,
+ * between the take and the end, and after the end. What the run learned for the old state must not
+ * be put back over what the tap forgot, and the song must not end as done: it is work left.
+ */
+@RunWith(RobolectricTestRunner::class)
+class RestartDuringATurnTest {
+    @get:Rule val folder = TemporaryFolder()
+
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val db = QueueDatabase(context, null)
+    private val queue = SongQueue(db)
+    private val memory = PipelineMemory(db)
+    private val identities = IdentityMemory(db)
+    private val declined = Declined(db)
+    private val uri: Uri = Uri.parse("content://media/external/audio/media/1")
+    private val song = Song(uri, "Music/", "track1.mp3", "audio/mpeg", 1_000L, 1L)
+    private val shown = FileStamp(1_000, 1_700_000_000, 42)
+    private val said = "Album"
+    private val active = ActiveWrites()
+    private var clock = 0L
+
+    private val source =
+        object : MediaSource {
+            override fun volumes() = setOf("external_primary")
+
+            override fun generation(volume: String) = 10L
+
+            override fun rowsModifiedAbove(volume: String, generation: Long?) =
+                if (generation != null) {
+                    emptyList()
+                } else {
+                    listOf(MediaRow(uri, "Music/", "track1.mp3", "audio/mpeg", 1_000L, 1L, false))
+                }
+
+            override fun exists(uri: Uri) = true
+        }
+
+    private val files =
+        object : MediaFiles {
+            override fun stamp(uri: Uri): FileStamp? = shown
+
+            override fun canSee() = true
+
+            override fun openRead(uri: Uri): ParcelFileDescriptor {
+                val file = File(folder.root, "a.mp3").apply { writeBytes(byteArrayOf(1)) }
+                return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+            }
+
+            override fun requestWriteAccess(uris: List<Uri>) = Unit
+
+            override fun hasWriteGrant(uris: List<Uri>): Set<Uri> = uris.toSet()
+
+            override fun openWrite(uri: Uri): ParcelFileDescriptor? = null
+
+            override fun findLrc(placement: LrcPlacement): LrcFile? = null
+
+            override fun createLrc(placement: LrcPlacement, text: String): Uri? = null
+
+            override fun updateLrc(uri: Uri, text: String) = Unit
+
+            override fun readLrc(uri: Uri): String? = null
+        }
+
+    private val library by lazy {
+        MediaLibrary(
+            files,
+            { _, _ -> },
+            WriteGuard(
+                SafetyCopies(File(folder.root, "safety")) { Long.MAX_VALUE },
+                SafetyRows(db),
+                ::inspectWithCore,
+            ),
+            settle = {},
+        )
+    }
+
+    private val startOver by lazy {
+        SongRetry(
+            library,
+            db,
+            memory,
+            identities,
+            CoverMemory(db),
+            TempoMemory(db),
+            QualityMemory(db),
+            GenreMoodMemory(db),
+            CoversFound(db, File(folder.root, "found")),
+            Suggestions(db, File(folder.root, "suggestions")),
+            queue,
+            {},
+            active::whileIdle,
+        )
+    }
+
+    private val takeBack by lazy {
+        TakeBack(
+            library,
+            db,
+            queue,
+            AskAgain(memory, identities, CoverMemory(db), GenreMoodMemory(db)),
+            active::whileIdle,
+        )
+    }
+
+    @After fun tearDown() = db.close()
+
+    /** The owner's taps, both of them, as the tests name them. */
+    private enum class Tap {
+        START_OVER,
+        SUGGEST_AFTER_ALL,
+    }
+
+    private suspend fun tap(which: Tap) {
+        when (which) {
+            Tap.START_OVER -> assertEquals(StartedOver.Done(), startOver.startOver(song, shown))
+            Tap.SUGGEST_AFTER_ALL ->
+                assertEquals(
+                    WayBack.Done(SuggestionItem.ALBUM),
+                    takeBack.takeBack(song, shown, SuggestionItem.ALBUM, said),
+                )
+        }
+    }
+
+    /** What the old state's look leaves behind: a remembered miss for the file as it is. */
+    private fun rememberTheOldMiss() =
+        identities.remember(uri, shown, Recalled.NotFound(1u, 20_000))
+
+    private fun theOldMissIsRemembered() = identities.recall(uri, shown) is Recalled.NotFound
+
+    private val progress =
+        object : Progress {
+            override fun looking(done: Int, handsOver: Boolean) = Unit
+
+            override fun update(done: Int, total: Int) = Unit
+
+            override fun clear() = Unit
+        }
+
+    private fun job(sink: SongSink, cutoffMs: Long = 1_000L) =
+        LibraryRun(
+            MediaIndex(source, queue),
+            queue,
+            sink,
+            { true },
+            { PermissionState(Requirement.entries.associateWith { true }, false) },
+            { true },
+            { WorkBudget({ clock }, cutoffMs) },
+            progress,
+            { true },
+            restarted = forgetForRestart(context, db),
+        )
+
+    private fun run(sink: SongSink, cutoffMs: Long = 1_000L): RunOutcome = runBlocking {
+        job(sink, cutoffMs).run()
+    }
+
+    private fun theSongIsWorkLeft() = queue.next(1).map { it.uri } == listOf(uri)
+
+    private fun forEachTap(body: (Tap) -> Unit) {
+        for (which in Tap.entries) {
+            db.writableDatabase.execSQL("DELETE FROM songs")
+            db.writableDatabase.execSQL("DELETE FROM declined")
+            db.writableDatabase.execSQL("DELETE FROM identity")
+            db.writableDatabase.execSQL("DELETE FROM generations")
+            clock = 0
+            declined.decline(uri, SuggestionItem.ALBUM, "Hits", said)
+            body(which)
+        }
+    }
+
+    @Test
+    fun theTapBeforeTheRunTakesTheSongLeavesTheRunsLookAndItsEndAlone() = forEachTap { which ->
+        // The run only fills the queue first (unplugged), so that the owner's tap finds the song.
+        run(SongSink { SinkResult.DONE })
+        assertEquals(QueueState.DONE, queue.state(song))
+        rememberTheOldMiss()
+        runBlocking { tap(which) }
+        assertEquals(which.name, QueueState.QUEUED, queue.state(song))
+        var looks = 0
+        // The look that comes after the tap remembers its own answer: that stays.
+        run(
+            SongSink {
+                looks++
+                assertTrue(which.name, !theOldMissIsRemembered())
+                rememberTheOldMiss()
+                SinkResult.DONE
+            },
+        )
+        assertEquals(which.name, 1, looks)
+        assertEquals(which.name, QueueState.DONE, queue.state(song))
+        assertTrue(which.name, theOldMissIsRemembered())
+    }
+
+    @Test
+    fun theTapBetweenTheTakeAndTheEndLeavesTheSongQueuedAndWhatTheRunLearnedIsDropped() =
+        forEachTap { which ->
+            val outcome =
+                run(
+                    SongSink {
+                        rememberTheOldMiss()
+                        runBlocking { tap(which) }
+                        // The run goes on with what it read before the tap and stores it.
+                        rememberTheOldMiss()
+                        clock += 2_000
+                        SinkResult.DONE
+                    },
+                )
+            outcome as RunOutcome.HandedOver
+            assertEquals(which.name, StopReason.BUDGET, outcome.stop)
+            assertEquals("not an ended song", 0, outcome.done)
+            assertEquals(which.name, QueueState.QUEUED, queue.state(song))
+            assertTrue("it is work left", theSongIsWorkLeft())
+            assertTrue("the stale miss is not put back", !theOldMissIsRemembered())
+            // The next run looks at it again, with nothing remembered.
+            var looks = 0
+            clock = 0
+            run(
+                SongSink {
+                    looks++
+                    assertTrue(which.name, !theOldMissIsRemembered())
+                    SinkResult.DONE
+                },
+            )
+            assertEquals(which.name, 1, looks)
+            assertEquals(which.name, QueueState.DONE, queue.state(song))
+        }
+
+    @Test
+    fun theTapBetweenTheTakeAndTheEndMakesTheSameRunLookAgainWhileItHasBudget() =
+        forEachTap { which ->
+            var looks = 0
+            val outcome =
+                run(
+                    SongSink {
+                        looks++
+                        if (looks == 1) {
+                            rememberTheOldMiss()
+                            runBlocking { tap(which) }
+                            rememberTheOldMiss()
+                        } else {
+                            assertTrue(which.name, !theOldMissIsRemembered())
+                        }
+                        SinkResult.DONE
+                    },
+                )
+            assertEquals(which.name, 2, looks)
+            outcome as RunOutcome.HandedOver
+            assertEquals(which.name, 1, outcome.done)
+            assertEquals(which.name, QueueState.DONE, queue.state(song))
+        }
+
+    @Test
+    fun aSongTheRunSkippedOrThatThrewIsLeftQueuedByATapToo() = forEachTap { which ->
+        for (answer in
+            listOf<suspend () -> SinkResult>(
+                { SinkResult.SKIPPED },
+                { error("the lookup threw") },
+                { SinkResult.NOT_READY },
+            )) {
+            db.writableDatabase.execSQL("DELETE FROM songs")
+            db.writableDatabase.execSQL("DELETE FROM generations")
+            declined.decline(uri, SuggestionItem.ALBUM, "Hits", said)
+            clock = 0
+            run(
+                SongSink {
+                    runBlocking { tap(which) }
+                    clock += 2_000
+                    answer()
+                },
+            )
+            assertEquals(which.name, QueueState.QUEUED, queue.state(song))
+        }
+    }
+
+    @Test
+    fun theTapAfterTheEndQueuesTheSongForTheNextRun() = forEachTap { which ->
+        run(SongSink { SinkResult.DONE })
+        assertEquals(QueueState.DONE, queue.state(song))
+        runBlocking { tap(which) }
+        assertEquals(which.name, QueueState.QUEUED, queue.state(song))
+        assertTrue(theSongIsWorkLeft())
+    }
+}

@@ -30,6 +30,7 @@ import ng.tshia.tiggidytaggidy.library.MediaLibrary
 import ng.tshia.tiggidytaggidy.library.OpenedSong
 import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
+import ng.tshia.tiggidytaggidy.library.Restarts
 import ng.tshia.tiggidytaggidy.library.RunSignal
 import ng.tshia.tiggidytaggidy.library.SafetyRows
 import ng.tshia.tiggidytaggidy.library.Song
@@ -257,9 +258,41 @@ class AlignmentLoopTest {
             titleOf = { titles[it.uri.toString()] },
             genre = genre,
             alignWanted = { alignWanted },
+            restarts = Restarts(SongQueue(db), forgetForRestart(context, db)),
         )
 
     private fun recall(id: Int) = memory.recall(song(id).uri, STAMP)
+
+    /** What the owner's tap does to a song's memory and place: forgets, and queues (counted). */
+    private fun ownerStartsOver(id: Int) {
+        db.writableDatabase.beginTransaction()
+        try {
+            memory.forget(song(id).uri)
+            SongQueue(db).requeueIn(db.writableDatabase, song(id).uri)
+            db.writableDatabase.setTransactionSuccessful()
+        } finally {
+            db.writableDatabase.endTransaction()
+        }
+    }
+
+    @Test
+    fun aTapThatComesWhileTheServiceAlignsASongIsNotUndoneByWhatTheServiceRemembersAfterIt() {
+        waiting(1)
+        failure = LyricsException.NoText()
+        assertEquals(LoopEnd.EMPTY, run(onAlign = { ownerStartsOver(1) }))
+        // The "nothing found" the loop stored for the file as it was is not put back over what
+        // the tap forgot: the next look starts from nothing.
+        assertEquals(Memory.New, recall(1))
+        assertEquals(1, SongQueue(db).requeues(song(1).uri))
+    }
+
+    @Test
+    fun aSongNoTapTouchedKeepsWhatTheServiceRemembers() {
+        waiting(1)
+        failure = LyricsException.NoText()
+        assertEquals(LoopEnd.EMPTY, run())
+        assertEquals(Memory.NoLyrics(1u, DAY), recall(1))
+    }
 
     @Test
     fun nothingWaitingEndsAtOnce() {

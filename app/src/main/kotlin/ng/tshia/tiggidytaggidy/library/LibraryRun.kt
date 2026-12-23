@@ -65,6 +65,11 @@ class LibraryRun(
     private val stretchDone: () -> Int = { 0 },
     /** What the run can still take; a throw means the queue cannot be read (SPEC-status 2b). */
     private val handOverCount: (includeBacklog: Boolean) -> Int = queue::toHandOver,
+    /**
+     * Drops what the run learned about a song when the owner's tap put it back in the queue while
+     * the run had it (review fix F3, SPEC-standings 15): the end of the song then leaves it queued.
+     */
+    private val restarted: (Uri) -> Unit = {},
 ) {
     /**
      * Runs once; runs of all instances in the process never overlap. A [manual] run, the owner's
@@ -216,6 +221,10 @@ class LibraryRun(
                 triedAgain = true
                 continue
             }
+            // Read before the sink touches the song: a tap that comes after it must not be undone
+            // by
+            // the end of this turn (SPEC-standings 15).
+            val seen = queue.requeues(song.uri)
             if (!exists(song.uri)) {
                 // The file is gone: the song would stay queued for ever otherwise.
                 queue.remove(song)
@@ -236,17 +245,18 @@ class LibraryRun(
             when (result) {
                 SinkResult.WAITS -> queue.markWaiting(song)
                 SinkResult.DONE -> {
-                    queue.markDone(song)
-                    tally.done++
-                    tally.ended++
+                    // A song the owner put back meanwhile is work left, not an ended one.
+                    if (queue.end(song, QueueState.DONE, seen, restarted)) {
+                        tally.done++
+                        tally.ended++
+                    }
                     if (!systemWorks) {
                         systemWorks = true
                         queue.returnSetAside()
                     }
                 }
                 SinkResult.SKIPPED -> {
-                    queue.markSkipped(song)
-                    tally.ended++
+                    if (queue.end(song, QueueState.SKIPPED, seen, restarted)) tally.ended++
                 }
                 SinkResult.IO_ERROR -> {
                     ioErrors += song
@@ -256,8 +266,9 @@ class LibraryRun(
                         queue.setAside(ioErrors)
                         return StopReason.SINK_NOT_READY
                     }
-                    queue.markSkipped(song)
-                    if (systemWorks) tally.ended++ else tally.pendingIo++
+                    if (queue.end(song, QueueState.SKIPPED, seen, restarted)) {
+                        if (systemWorks) tally.ended++ else tally.pendingIo++
+                    }
                 }
                 SinkResult.NOT_READY -> {
                     notReady++
@@ -265,8 +276,7 @@ class LibraryRun(
                         queue.setAside(listOf(song))
                         return StopReason.SINK_NOT_READY
                     }
-                    queue.markSkipped(song)
-                    tally.ended++
+                    if (queue.end(song, QueueState.SKIPPED, seen, restarted)) tally.ended++
                 }
             }
             report(tally)

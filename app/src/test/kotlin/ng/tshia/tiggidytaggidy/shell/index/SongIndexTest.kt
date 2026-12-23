@@ -327,6 +327,7 @@ class SongIndexTest {
         db.writableDatabase.execSQL("DROP TABLE declined")
         db.writableDatabase.execSQL("DROP TABLE run_journal")
         db.writableDatabase.execSQL("ALTER TABLE undo DROP COLUMN changes")
+        db.writableDatabase.execSQL("ALTER TABLE songs DROP COLUMN requeues")
         db.writableDatabase.execSQL("DROP TABLE quality_check")
         db.writableDatabase.execSQL("DROP TABLE covers_found")
         db.writableDatabase.execSQL("ALTER TABLE pipeline DROP COLUMN later_failures")
