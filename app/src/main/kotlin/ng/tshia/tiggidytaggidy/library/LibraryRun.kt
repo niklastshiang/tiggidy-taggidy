@@ -70,6 +70,13 @@ class LibraryRun(
      * the run had it (review fix F3, SPEC-standings 15): the end of the song then leaves it queued.
      */
     private val restarted: (Uri) -> Unit = {},
+    /**
+     * The skipped songs that are not work for any run now: their remembered miss is not due, or the
+     * file failed and waits for a change, and nothing else is to be done on them. They stay skipped
+     * at the start of a run, so a run does not take them, count them in its y or end them again
+     * (SPEC-pipeline decision 4, SPEC-status 2a).
+     */
+    private val notDue: () -> Collection<Uri> = { emptyList() },
 ) {
     /**
      * Runs once; runs of all instances in the process never overlap. A [manual] run, the owner's
@@ -111,8 +118,9 @@ class LibraryRun(
             try {
                 index.refresh().let { tell(it.songs, it.gone) }
                 if (!continuation) {
-                    queue.requeueSkipped()
-                    queue.requeueDone(moreToDo())
+                    val more = moreToDo()
+                    queue.requeueSkipped(except = notDue().toSet() - more.toSet())
+                    queue.requeueDone(more)
                 }
                 queue.forgetOrphanedMemory()
                 returnWaitingWithGrant()

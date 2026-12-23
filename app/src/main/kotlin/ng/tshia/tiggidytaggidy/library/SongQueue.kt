@@ -315,11 +315,28 @@ class SongQueue(private val db: QueueDatabase) : WrittenStamps {
         return statement.executeUpdateDelete()
     }
 
-    /** Puts every skipped song back in the queue. */
-    fun requeueSkipped() {
+    /**
+     * Puts every skipped song back in the queue, except those at [except]: a song whose remembered
+     * answer says nothing is due stays skipped, and is not work.
+     */
+    fun requeueSkipped(except: Set<Uri> = emptySet()) {
         val row = ContentValues()
         row.put("state", QueueState.QUEUED.name)
-        db.writableDatabase.update("songs", row, "state = ?", arrayOf(QueueState.SKIPPED.name))
+        db.writableDatabase.transaction {
+            // The ones left alone are named first, then put back: there are few, and a list in the
+            // statement could grow past SQLite's limit of variables.
+            val kept = except.filter { uri ->
+                rawQuery(
+                        "SELECT 1 FROM songs WHERE uri = ? AND state = ?",
+                        arrayOf(uri.toString(), QueueState.SKIPPED.name),
+                    )
+                    .use { it.moveToFirst() }
+            }
+            update("songs", row, "state = ?", arrayOf(QueueState.SKIPPED.name))
+            val back = ContentValues()
+            back.put("state", QueueState.SKIPPED.name)
+            for (uri in kept) update("songs", back, "uri = ?", arrayOf(uri.toString()))
+        }
     }
 
     /**

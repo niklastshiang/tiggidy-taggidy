@@ -42,7 +42,7 @@ data class Song(val uri: Uri, val relativePath: String, val displayName: String,
 New songs reach `pipeline` through `SongSink`, not through a `newSongs()` call: the job decides
 when work may run (plug state, budget), so it pushes songs instead of `pipeline` pulling them
 (2026-11-29, library-6 to library-8). `DONE` marks the song done; `SKIPPED` marks it skipped, and
-skipped songs go back into the queue at the start of the next run, so a file still being changed
+skipped songs go back into the queue at the start of the next run (except those whose remembered answer says nothing is due, SPEC-status F10), so a file still being changed
 is not retried at once (not at the start of a follow-up run, which continues the same work: review
 before release 1, 2026-12-03; until then a library with more skipped songs than one run's budget
 handles would queue them all again in every follow-up, never reach the songs behind them and never

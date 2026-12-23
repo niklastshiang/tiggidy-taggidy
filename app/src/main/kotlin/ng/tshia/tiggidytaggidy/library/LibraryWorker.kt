@@ -9,6 +9,7 @@ import androidx.work.ListenableWorker
 import androidx.work.WorkManager
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
+import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import ng.tshia.tiggidytaggidy.lyrics.HttpLrclibHttp
 import ng.tshia.tiggidytaggidy.lyrics.LrclibClient
@@ -445,6 +446,12 @@ class LibraryWorkerFactory(private val context: Context) : WorkerFactory() {
             hasGrant = { MediaStoreFiles(context).hasWriteGrant(it) },
             stretchDone = RunProgress.shared::stretchDone,
             restarted = forgetForRestart(context, database),
+            // Other work on a song (tags, cover, names) is [moreToDo]: the run keeps those. A file
+            // not yet checked for damage is read once even when it failed (SPEC-quality-check 8).
+            notDue = {
+                memory.notDue(LocalDate.now().toEpochDay()) -
+                    qualityDue(database).songs(existingSongsStore(context).workOnExisting).toSet()
+            },
         )
 
     /** The variant sink (debug switch on) or `pipeline`; read again for every new run. */

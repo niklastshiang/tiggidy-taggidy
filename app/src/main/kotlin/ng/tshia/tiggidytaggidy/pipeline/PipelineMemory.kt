@@ -13,6 +13,7 @@ import ng.tshia.tiggidytaggidy.library.Origin
 import ng.tshia.tiggidytaggidy.library.QueueDatabase
 import ng.tshia.tiggidytaggidy.library.QueueState
 import ng.tshia.tiggidytaggidy.library.Song
+import ng.tshia.tiggidytaggidy.shell.askAgainOn
 
 /**
  * A song waiting for alignment: the song as queued, the file it was read as, the text and the
@@ -67,6 +68,39 @@ class PipelineMemory(private val db: QueueDatabase) {
                 ),
             )
             .use { if (it.moveToFirst()) it.toMemory() else Memory.New }
+
+    /**
+     * The songs whose remembered answer leaves nothing to do on [today] (epoch day): the file
+     * failed or the owner took the app's write back (both wait for the file to change), or LRCLIB
+     * found nothing and is not asked again yet or any more ([askAgainOn]). Only where the memory is
+     * for the file as the index has it now: a changed file is work again. Other work on these songs
+     * (tags, cover, names) is not weighed here; the caller sets it against its own list.
+     */
+    fun notDue(today: Long): Set<Uri> =
+        db.readableDatabase
+            .rawQuery(
+                """
+                SELECT p.uri, p.outcome, p.misses, p.last_day FROM pipeline p
+                JOIN song_index i ON i.uri = p.uri AND i.size = p.size
+                    AND i.date_modified = p.date_modified
+                    AND i.generation_modified = p.generation_modified
+                WHERE p.outcome IN (?, ?, ?)
+                """
+                    .trimIndent(),
+                arrayOf(FAILED, TAKEN_BACK, NO_LYRICS),
+            )
+            .use { cursor ->
+                buildSet {
+                    while (cursor.moveToNext()) {
+                        val notDue =
+                            cursor.getString(1) != NO_LYRICS ||
+                                askAgainOn(cursor.getLong(2).toUInt(), cursor.getLong(3))?.let {
+                                    it.toEpochDay() > today
+                                } != false
+                        if (notDue) add(Uri.parse(cursor.getString(0)))
+                    }
+                }
+            }
 
     /** Remembers [memory] for [uri] as the file is ([stamp]); [Memory.New] forgets the song. */
     fun remember(uri: Uri, stamp: FileStamp, memory: Memory) {
