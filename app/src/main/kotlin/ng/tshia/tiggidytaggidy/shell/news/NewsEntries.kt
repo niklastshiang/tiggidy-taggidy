@@ -25,8 +25,8 @@ data class NewsEntry(
         get() = release + 1
 
     companion object {
-        /** SPEC-whats-new 2: at most three points. */
-        const val MAX_POINTS = 3
+        /** SPEC-whats-new 2: at most five points (three until release 8). */
+        const val MAX_POINTS = 5
     }
 }
 
@@ -62,6 +62,40 @@ val NEWS_ENTRIES: List<NewsEntry> =
                         R.string.news_7_2_text,
                     ),
                     NewsPoint(R.drawable.ic_check, R.string.news_7_3_title, R.string.news_7_3_text),
+                ),
+        ),
+        // Release 8: a DRAFT for the owner. The window shows it only once the release number is
+        // raised to 8 (version code 9, `decideNews`); the settings' button shows the newest entry.
+        NewsEntry(
+            release = 8,
+            catcher = R.string.news_8_catcher,
+            points =
+                listOf(
+                    NewsPoint(
+                        R.drawable.ic_setup_info,
+                        R.string.news_8_1_title,
+                        R.string.news_8_1_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_declined,
+                        R.string.news_8_2_title,
+                        R.string.news_8_2_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_line_changes,
+                        R.string.news_8_3_title,
+                        R.string.news_8_3_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_swipe_picture,
+                        R.string.news_8_4_title,
+                        R.string.news_8_4_text,
+                    ),
+                    NewsPoint(
+                        R.drawable.ic_setup_mode,
+                        R.string.news_8_5_title,
+                        R.string.news_8_5_text,
+                    ),
                 ),
         ),
     )

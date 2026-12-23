@@ -44,14 +44,17 @@ class NewsLayoutTest {
     private val lastText =
         "GrapheneOS lässt die App neuerdings nur schreiben, wenn sie offen war. Nach neuen Downloads meldet sie sich."
 
-    private fun show(fontScale: Float) {
+    private fun show(
+        fontScale: Float,
+        entries: List<NewsEntry> = listOf(seven.copy(release = 8), seven),
+    ) {
         RuntimeEnvironment.setFontScale(fontScale)
         compose.setContent {
             TiggidyTheme(darkTheme = false) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Box(Modifier.padding(horizontal = 16.dp, vertical = 24.dp)) {
                         NewsPanel(
-                            listOf(seven.copy(release = 8), seven),
+                            entries,
                             tick = true,
                             onTick = {},
                             onClose = {},
@@ -63,8 +66,12 @@ class NewsLayoutTest {
         compose.waitForIdle()
     }
 
-    private fun assertWholeAt(fontScale: Float) {
-        show(fontScale)
+    private fun assertWholeAt(
+        fontScale: Float,
+        entries: List<NewsEntry> = listOf(seven.copy(release = 8), seven),
+        lastText: String = this.lastText,
+    ) {
+        show(fontScale, entries)
         val screen = RuntimeEnvironment.getApplication().resources.displayMetrics
         val button = compose.onNodeWithText("Verstanden").fetchSemanticsNode().boundsInWindow
         val tick =
@@ -119,4 +126,18 @@ class NewsLayoutTest {
     @Test fun wholeAtTheNormalFontSize() = assertWholeAt(1.0f)
 
     @Test fun wholeAtFontScale2() = assertWholeAt(2.0f)
+
+    private val eight = NEWS_ENTRIES.single { it.release == 8 }
+
+    // Release 8's entry has five points: the last one is the one at the end of the scroll.
+    private val eightLast =
+        "Die Einstellungen sagen jetzt, was „Einfach machen“ wirklich ändert, bevor du es einschaltest."
+
+    @Test fun release8WholeAtTheNormalFontSize() = assertWholeAt(1.0f, listOf(eight), eightLast)
+
+    @Test fun release8WholeAtFontScale2() = assertWholeAt(2.0f, listOf(eight), eightLast)
+
+    @Test
+    fun release8WithRelease7BelowItWholeAtFontScale2() =
+        assertWholeAt(2.0f, listOf(eight, seven), lastText)
 }

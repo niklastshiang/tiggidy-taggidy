@@ -1182,6 +1182,17 @@
     <string name="news_settings_switch_sub">Ein Fenster sagt beim ersten Öffnen, was in einer Version neu ist</string>
     <string name="news_settings_open">Was ist neu</string>
     <string name="news_settings_open_sub">Zeigt die Neuigkeiten dieser Version noch einmal</string>
+    <string name="news_8_catcher">Die App sagt jetzt, was sie tut und was sie geändert hat.</string>
+    <string name="news_8_1_title">Was die App gerade tut</string>
+    <string name="news_8_1_text">Oben in der Liste sagt eine Karte, was die App gerade tut und worauf sie wartet, mit „x von y Songs fertig“.</string>
+    <string name="news_8_2_title">Von dir abgelehnt</string>
+    <string name="news_8_2_text">Was du abgelehnt hast, wartet im Song unter „Von dir abgelehnt“. „Doch vorschlagen“ holt es zurück, „Neu beginnen“ im Menü des Songs fängt ihn von vorn an.</string>
+    <string name="news_8_3_title">Was die App geändert hat</string>
+    <string name="news_8_3_text">Der Song zeigt, was die App geändert hat, vorher und nachher. Jede Änderung lässt sich rückgängig machen.</string>
+    <string name="news_8_4_title">Zwei Schalter für Cover</string>
+    <string name="news_8_4_text">In den Einstellungen sind „Fehlende Cover ergänzen“ und „Vorhandene Cover verbessern“ jetzt zwei Schalter.</string>
+    <string name="news_8_5_title">Was „Einfach machen“ ändert</string>
+    <string name="news_8_5_text">Die Einstellungen sagen jetzt, was „Einfach machen“ wirklich ändert, bevor du es einschaltest.</string>
     <string name="news_7_catcher">Die App schreibt wieder – und fragt auf Wunsch vorher.</string>
     <string name="news_7_1_title">Vorher fragen</string>
     <string name="news_7_1_text">Die App bereitet alles vor und schreibt erst, wenn du zustimmst. Du wählst es in den Einstellungen unter Arbeit.</string>

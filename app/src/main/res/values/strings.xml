@@ -1192,6 +1192,18 @@
     <string name="news_settings_switch_sub">A window tells what is new in a version the first time you open it</string>
     <string name="news_settings_open">What is new</string>
     <string name="news_settings_open_sub">Shows the news of this version again</string>
+    <!-- Release 8's entry: a DRAFT for the owner to approve (SPEC-whats-new, Release 8's entry) -->
+    <string name="news_8_catcher">The app now says what it is doing and what it changed.</string>
+    <string name="news_8_1_title">What the app is doing</string>
+    <string name="news_8_1_text">A card at the top of the list says what the app is doing and what it waits for, with “x of y songs done”.</string>
+    <string name="news_8_2_title">Declined by you</string>
+    <string name="news_8_2_text">What you declined waits in the song under “Declined by you”. “Suggest it after all” brings it back; “Start over” in the song’s menu begins that song again.</string>
+    <string name="news_8_3_title">What the app changed</string>
+    <string name="news_8_3_text">The song shows what the app changed, before and after. Every change can be undone.</string>
+    <string name="news_8_4_title">Two switches for covers</string>
+    <string name="news_8_4_text">In the settings, “Fill in missing covers” and “Improve existing covers” are two switches now.</string>
+    <string name="news_8_5_title">What “Just do it” changes</string>
+    <string name="news_8_5_text">The settings now say what “Just do it” really changes, before you switch it on.</string>
     <string name="news_7_catcher">The app writes again, and asks first if you like.</string>
     <string name="news_7_1_title">Ask first</string>
     <string name="news_7_1_text">The app prepares everything and writes only when you agree. You choose it in the settings, under Work.</string>

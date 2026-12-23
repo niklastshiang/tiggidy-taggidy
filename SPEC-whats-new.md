@@ -7,7 +7,7 @@ Status: approved by the owner on 2026-12-15 ("prima", with the drawings), with C
 
 1. **When:** the first time the app is opened with a higher version code than the one it was last opened with, after the setup
    is complete. Not at a fresh install, not from the job or a notification's work, only once.
-2. **What:** a window with the release's catcher and at most three points, each a line and a sentence. The texts are in the
+2. **What:** a window with the release's catcher and at most five points (three until release 8; owner's brief of 2026-12-23), each a line and a sentence. The texts are in the
    app, English and German; nothing is loaded. A release without an entry shows nothing.
 3. **Several versions skipped:** one window, the newest release first, the skipped ones below it, scrolling.
 4. **The tick** "Tell me again after the next update", set by default. Taken out, no news come any more; the version
@@ -20,7 +20,7 @@ Status: approved by the owner on 2026-12-15 ("prima", with the drawings), with C
 
 ## Claude's choices, for the owner
 
-At most three points; the skipped releases are shown too (3); the button in the settings (5); entries begin with release 7.
+At most three points (five from release 8); the skipped releases are shown too (3); the button in the settings (5); entries begin with release 7.
 
 ## Testing Strategy
 
@@ -97,3 +97,34 @@ with `-Ptiggidy.version=7` and the entry taken out (2026-12-18).
 
 A draft, as far as the branch has built it; the owner and Claude settle the final text and the catcher before the release
 (CLAUDE.md, release notes). The task app-shell-89 (setup-bar spec) and the plan's "Found on 2026-12-18" may change it.
+
+### Release 8's entry (app-shell-150, 2026-12-23)
+
+**DRAFT for the owner to approve** (CLAUDE.md, release notes: the owner approves release texts). Built into
+`NEWS_ENTRIES` (`shell/news/NewsEntries.kt`) with five points, which raises `NewsEntry.MAX_POINTS` from three to five
+(Claude's choice, on the brief's "at most five"). The build still carries release 7 (`tiggidy.version=7`, code 8), so:
+
+- the update window does not show it: `decideNews` takes entries whose version code (9) is in `(opened + 1)..current`;
+  an owner on release 6 gets release 7's entry only, and an owner on 7 who installs a build of 7 nothing (test:
+  `NewsEntriesTest.release8HasItsEntryReadyButTheWindowDoesNotShowItBeforeTheNumberIsRaised`);
+- the settings' button "What is new" shows the newest entry (`newestEntry`), so a build of this branch shows release 8's
+  entry there; this is how the code was written for a build on its way to a release (see its comment), not changed here;
+- `NewsEntriesTest.theReleaseOfThisBuildHasAnEntry` stays green (7 has its entry) and turns to release 8's entry when the
+  number is raised.
+
+For a person who updates from release 7 (the setup is never seen again). Words from `docs/wording.md`.
+
+| # | EN title | EN text | DE title | DE text |
+|---|----------|---------|----------|---------|
+| catcher | The app now says what it is doing and what it changed. | | Die App sagt jetzt, was sie tut und was sie geändert hat. | |
+| 1 | What the app is doing | A card at the top of the list says what the app is doing and what it waits for, with “x of y songs done”. | Was die App gerade tut | Oben in der Liste sagt eine Karte, was die App gerade tut und worauf sie wartet, mit „x von y Songs fertig“. |
+| 2 | Declined by you | What you declined waits in the song under “Declined by you”. “Suggest it after all” brings it back; “Start over” in the song’s menu begins that song again. | Von dir abgelehnt | Was du abgelehnt hast, wartet im Song unter „Von dir abgelehnt“. „Doch vorschlagen“ holt es zurück, „Neu beginnen“ im Menü des Songs fängt ihn von vorn an. |
+| 3 | What the app changed | The song shows what the app changed, before and after. Every change can be undone. | Was die App geändert hat | Der Song zeigt, was die App geändert hat, vorher und nachher. Jede Änderung lässt sich rückgängig machen. |
+| 4 | Two switches for covers | In the settings, “Fill in missing covers” and “Improve existing covers” are two switches now. | Zwei Schalter für Cover | In den Einstellungen sind „Fehlende Cover ergänzen“ und „Vorhandene Cover verbessern“ jetzt zwei Schalter. |
+| 5 | What “Just do it” changes | The settings now say what “Just do it” really changes, before you switch it on. | Was „Einfach machen“ ändert | Die Einstellungen sagen jetzt, was „Einfach machen“ wirklich ändert, bevor du es einschaltest. |
+
+The German text of point 2 uses the key words of the build ("Doch vorschlagen", `song_declined_back`, not the English
+"Suggest it after all" word for word). Point 1 quotes the status card's "x of y songs done", the one place besides the
+progress notification where "done" is allowed (`WordingTest` lists `news_8_1_text` among the keys that may say it).
+Tests: the window of release 8's entry in German at font scale 2.0, alone and over release 7's entry
+(`NewsLayoutTest.release8*`); pictures `app/build/pictures/app-shell-79/*-eight-*.png` (`NewsPictures`).

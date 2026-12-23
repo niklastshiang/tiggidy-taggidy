@@ -36,7 +36,13 @@ class WordingTest {
      * "done" / "fertig" is for what the app has finished handling, never for the bar (concept 10).
      */
     private val finished =
-        setOf("settings_requirement_done", "song_sugg_done", "notification_progress_text")
+        setOf(
+            "settings_requirement_done",
+            "song_sugg_done",
+            "notification_progress_text",
+            // quotes the status card's "x of y songs done" (a run's progress)
+            "news_8_1_text",
+        )
     private val statusCard = setOf("status_")
 
     private val rules =
