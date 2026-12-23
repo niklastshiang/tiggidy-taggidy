@@ -114,6 +114,11 @@ class ListController(
     /** The status card to show above the notices; null: none (SPEC-status 1). */
     val statusCard: StateFlow<StatusCardState?> = status?.state ?: MutableStateFlow(null)
 
+    /** The list is started and in front, or not: the card listens to a run's signals only then. */
+    fun watchStatus(active: Boolean) {
+        status?.watch(active)
+    }
+
     /** Reads the card's facts again: a plug or network change, the minute's tick. */
     fun refreshStatus() {
         status?.refresh()

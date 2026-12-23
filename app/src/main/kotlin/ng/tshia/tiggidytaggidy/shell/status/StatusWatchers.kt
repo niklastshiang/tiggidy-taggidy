@@ -11,6 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 
 /**
  * Calls [onChange] while [active] whenever the plug state or the default network changes
@@ -25,6 +28,33 @@ fun WatchPlugAndNetwork(active: Boolean, onChange: () -> Unit) {
         if (!active) return@DisposableEffect onDispose {}
         val watch = PlugAndNetworkWatch(context.applicationContext) { latest.value() }
         onDispose { watch.stop() }
+    }
+}
+
+/**
+ * Calls [onWatching] with true while [active] and the screen is at least STARTED, and with false
+ * when it stops, when [active] turns false and when the screen leaves the composition (review fix
+ * F7, SPEC-status 5): what is listened to only for a screen that is looked at.
+ */
+@Composable
+fun WatchWhileStarted(active: Boolean, onWatching: (Boolean) -> Unit) {
+    val latest = rememberUpdatedState(onWatching)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(active, lifecycle) {
+        if (!active) return@DisposableEffect onDispose {}
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> latest.value(true)
+                Lifecycle.Event.ON_STOP -> latest.value(false)
+                else -> Unit
+            }
+        }
+        // A screen that is already started is told at once (the observer is caught up).
+        lifecycle.addObserver(observer)
+        onDispose {
+            lifecycle.removeObserver(observer)
+            latest.value(false)
+        }
     }
 }
 

@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -38,6 +39,7 @@ class StatusController(
     private val list = MutableStateFlow<ListFacts?>(null)
     private val requests = Channel<Unit>(Channel.CONFLATED)
     private val current = MutableStateFlow<StatusCardState?>(null)
+    private val watching = MutableStateFlow(false)
 
     /** The card to show; null while the list has no song and before the first reading. */
     val state: StateFlow<StatusCardState?> = current.asStateFlow()
@@ -49,7 +51,21 @@ class StatusController(
                 current.value = if (facts.songsPresent) resolve(facts) else null
             }
         }
-        scope.launch { triggers.collect { refresh() } }
+        // The triggers are listened to only while a screen that shows the card is started
+        // (review fix F7): a run's progress, once a second, would otherwise read the facts for the
+        // whole life of the controller, also with the app in the background.
+        scope.launch { watching.collectLatest { if (it) triggers.collect { refresh() } } }
+    }
+
+    /**
+     * Whether a screen that shows the card is started: the [triggers] are listened to only then,
+     * and the facts are read once when it comes back (what changed meanwhile is read then, not
+     * again and again while nobody looks).
+     */
+    fun watch(active: Boolean) {
+        if (watching.value == active) return
+        watching.value = active
+        if (active) refresh()
     }
 
     /** The list was built: [songsPresent], whether a [blocked] notice shows, [timing] a song. */
