@@ -129,7 +129,7 @@ class RowNoteLayoutTest {
                 10,
                 noteRow(id = 10, missing = listOf(cover), lowQuality = true),
                 t("Missing: cover", "Fehlt: Cover"),
-                t("· low quality", "· Qualität niedrig"),
+                t("· sound quality low", "· Klangqualität niedrig"),
             ),
             Case(
                 11,

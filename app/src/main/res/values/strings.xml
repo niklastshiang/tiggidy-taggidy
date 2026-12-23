@@ -277,7 +277,7 @@
     <string name="row_meets">Meets the bar</string>
     <string name="row_missing">Missing: %1$s</string>
     <string name="row_low_quality">Sound quality is low</string>
-    <string name="row_low_quality_tail">· low quality</string>
+    <string name="row_low_quality_tail">· sound quality low</string>
     <plurals name="row_declined_tail">
         <item quantity="one">· %1$d declined</item>
         <item quantity="other">· %1$d declined</item>
@@ -347,7 +347,7 @@
     </plurals>
     <string name="sync_none">No song is waiting for timing yet.</string>
     <string name="sync_cost">Timing a song takes about 10 minutes, also without the charger. That uses battery and warms the phone.</string>
-    <string name="sync_stop">It stops when the battery reaches %1$d %% and the phone is not charging.</string>
+    <string name="sync_stop">The app stops when the battery reaches %1$d %% and the phone is not charging.</string>
     <string name="sync_no_models">The lyrics models are not downloaded. Timing needs them, so only the search for new songs and the lookups run.</string>
     <string name="sync_no_battery">Nothing will be timed: the battery setting “Unrestricted” is missing.</string>
     <string name="sync_no_lyrics">Synced lyrics are switched off in the bar, so only the search for new songs, their tags and covers runs.</string>
@@ -808,6 +808,11 @@
         <item quantity="other">Ended, %1$d songs are still without it</item>
     </plurals>
     <string name="status_details_doors">Services</string>
+    <string name="settings_requirement_network_state_off">Off</string>
+    <string name="settings_requirement_network_state_on">On</string>
+    <string name="settings_requirement_battery_state_off">Optimised</string>
+    <string name="settings_requirement_battery_state_on">Unrestricted</string>
+    <string name="status_service_musicbrainz_genres">MusicBrainz genres</string>
     <string name="status_details_door_open">Open</string>
     <string name="status_details_door_probing">Being asked again</string>
     <string name="status_details_door_closed">Closed: %1$s</string>
@@ -947,7 +952,7 @@
     <string name="song_sugg_decline_all">Decline all</string>
     <string name="song_sugg_working">One moment…</string>
     <string name="song_sugg_allow">Allow</string>
-    <string name="song_sugg_foot">What you untick, the app will not suggest again; a difference you leave unticked stays. “Undo change” below undoes the change in one step.</string>
+    <string name="song_sugg_foot">What you leave unticked stays as it is in the file, and the app will not suggest it again. “Undo change” below undoes the change in one step.</string>
     <string name="song_sugg_foot_own">What you changed on this page is written with it.</string>
     <string name="song_sugg_done">Done: what you ticked is in the file.</string>
     <string name="song_sugg_done_own">What you changed on this page is in it too.</string>

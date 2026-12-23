@@ -9,6 +9,7 @@ import ng.tshia.tiggidytaggidy.R
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.library.CheckInterval
 import ng.tshia.tiggidytaggidy.shell.setup.SetupStep
+import ng.tshia.tiggidytaggidy.shell.setup.texts
 import ng.tshia.tiggidytaggidy.shell.theme.ColourBlocks
 import ng.tshia.tiggidytaggidy.shell.theme.ColourSource
 
@@ -135,6 +136,23 @@ internal val SetupStep.requirementName: Int
             SetupStep.MODELS -> R.string.settings_models_title
             SetupStep.GENRE_MOOD_MODELS -> R.string.settings_genre_mood_title
         }
+
+/**
+ * The state under a requirement's name in the settings list. The name is already above it, so the
+ * network and the battery say only the state, not "Network: on" again (setup keeps the long form
+ * under its long title).
+ */
+@StringRes
+internal fun SetupStep.requirementState(met: Boolean): Int =
+    when (this) {
+        SetupStep.NETWORK ->
+            if (met) R.string.settings_requirement_network_state_on
+            else R.string.settings_requirement_network_state_off
+        SetupStep.BATTERY ->
+            if (met) R.string.settings_requirement_battery_state_on
+            else R.string.settings_requirement_battery_state_off
+        else -> if (met) texts.stateOn else texts.stateOff
+    }
 
 /** A model's name. */
 @get:StringRes

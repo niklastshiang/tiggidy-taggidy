@@ -111,6 +111,7 @@ fun ListScreen(
     onDownloadGenreMood: () -> Unit = {},
     onTryGrantsAgain: () -> Unit = {},
     lowWithoutCharger: () -> Boolean = { false },
+    pluggedIn: () -> Boolean = { false },
     statusCard: StatusCardState? = null,
 ) {
     var explained by remember { mutableStateOf<SongRow?>(null) }
@@ -119,6 +120,7 @@ fun ListScreen(
         SyncDialog(
             state,
             lowWithoutCharger = remember { lowWithoutCharger() },
+            charging = remember { pluggedIn() },
             onStart = {
                 syncing = false
                 onStartSync()

@@ -785,7 +785,9 @@ class SettingsScreenTest {
         compose.onNodeWithText("Media management").assertExists()
         compose.onNodeWithText("Battery").assertExists()
         compose.onNodeWithText("Switched off").assertExists()
-        compose.onNodeWithText("Battery: Optimised").assertExists()
+        // The name is above it: the state does not say "Battery" again.
+        compose.onNodeWithText("Optimised").assertExists()
+        compose.onAllNodesWithText("Battery: Optimised").assertCountEquals(0)
         compose.onAllNodesWithText("Fix").assertCountEquals(2)
         compose.onAllNodesWithContentDescription("Done").assertCountEquals(4)
         compose.onAllNodesWithText("Fix")[1].performClick()

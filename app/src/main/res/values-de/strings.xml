@@ -276,7 +276,7 @@
     <string name="row_meets">Erfüllt die Messlatte</string>
     <string name="row_missing">Fehlt: %1$s</string>
     <string name="row_low_quality">Klangqualität ist niedrig</string>
-    <string name="row_low_quality_tail">· Qualität niedrig</string>
+    <string name="row_low_quality_tail">· Klangqualität niedrig</string>
     <plurals name="row_declined_tail">
         <item quantity="one">· %1$d abgelehnt</item>
         <item quantity="other">· %1$d abgelehnt</item>
@@ -346,7 +346,7 @@
     </plurals>
     <string name="sync_none">Noch wartet kein Song auf die Taktung.</string>
     <string name="sync_cost">Das Takten eines Songs dauert etwa 10 Minuten, auch ohne Ladegerät. Das kostet Akku und macht das Handy warm.</string>
-    <string name="sync_stop">Bei %1$d %% Akku hört es auf, wenn das Handy nicht lädt.</string>
+    <string name="sync_stop">Bei %1$d %% Akku hört die App auf, wenn das Handy nicht lädt.</string>
     <string name="sync_no_models">Die Songtext-Modelle sind nicht heruntergeladen. Ohne sie geht keine Taktung, nur die Suche nach neuen Songs und nach Songtexten, Tags und Covern läuft.</string>
     <string name="sync_no_battery">Nichts wird getaktet: Die Akkueinstellung „Uneingeschränkt“ fehlt.</string>
     <string name="sync_no_lyrics">Synchronisierte Songtexte sind in der Messlatte ausgeschaltet, deshalb läuft nur die Suche nach neuen Songs, ihren Tags und Covern.</string>
@@ -800,6 +800,11 @@
         <item quantity="other">Beendet, %1$d Songs haben ihn noch nicht</item>
     </plurals>
     <string name="status_details_doors">Dienste</string>
+    <string name="settings_requirement_network_state_off">Aus</string>
+    <string name="settings_requirement_network_state_on">An</string>
+    <string name="settings_requirement_battery_state_off">Optimiert</string>
+    <string name="settings_requirement_battery_state_on">Uneingeschränkt</string>
+    <string name="status_service_musicbrainz_genres">MusicBrainz-Genres</string>
     <string name="status_details_door_open">Offen</string>
     <string name="status_details_door_probing">Wird erneut gefragt</string>
     <string name="status_details_door_closed">Geschlossen: %1$s</string>
@@ -938,7 +943,7 @@
     <string name="song_sugg_decline_all">Alle ablehnen</string>
     <string name="song_sugg_working">Einen Moment …</string>
     <string name="song_sugg_allow">Erlauben</string>
-    <string name="song_sugg_foot">Was du abwählst, schlägt die App nicht noch einmal vor; ein Unterschied, den du nicht anhakst, bleibt stehen. „Änderung rückgängig machen“ weiter unten macht die Änderung in einem Schritt rückgängig.</string>
+    <string name="song_sugg_foot">Was du nicht anhakst, bleibt in der Datei, wie es ist, und die App schlägt es nicht noch einmal vor. „Änderung rückgängig machen“ weiter unten macht die Änderung in einem Schritt rückgängig.</string>
     <string name="song_sugg_foot_own">Was du auf dieser Seite geändert hast, wird mitgeschrieben.</string>
     <string name="song_sugg_done">Erledigt: Was du angehakt hast, steht jetzt in der Datei.</string>
     <string name="song_sugg_done_own">Was du auf dieser Seite geändert hast, ist dabei.</string>

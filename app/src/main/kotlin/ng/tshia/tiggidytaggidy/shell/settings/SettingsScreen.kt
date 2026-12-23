@@ -683,7 +683,7 @@ private fun RequirementRow(status: StepStatus, onFix: (StepStatus) -> Unit, shap
         Column(Modifier.weight(1f)) {
             Text(stringResource(status.step.requirementName), fontSize = 16.sp, lineHeight = 22.sp)
             Text(
-                stringResource(if (status.met) texts.stateOn else texts.stateOff),
+                stringResource(status.step.requirementState(status.met)),
                 color = if (status.met) colors.onSurfaceVariant else colors.error,
                 fontSize = 12.sp,
                 lineHeight = 16.sp,

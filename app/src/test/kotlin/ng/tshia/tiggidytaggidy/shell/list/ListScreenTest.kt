@@ -753,7 +753,9 @@ class ListScreenTest {
             )
             .assertExists()
         compose
-            .onNodeWithText("It stops when the battery reaches 20 % and the phone is not charging.")
+            .onNodeWithText(
+                "The app stops when the battery reaches 20 % and the phone is not charging.",
+            )
             .assertExists()
         compose.onAllNodesWithText("The lyrics models", substring = true).assertCountEquals(0)
     }
@@ -833,7 +835,7 @@ class ListScreenTest {
             )
             .assertExists()
         compose
-            .onAllNodesWithText("It stops when the battery", substring = true)
+            .onAllNodesWithText("The app stops when the battery", substring = true)
             .assertCountEquals(0)
     }
 
@@ -945,7 +947,7 @@ class ListScreenTest {
         compose.onNodeWithContentDescription("Jetzt bearbeiten").performClick()
         compose.onNodeWithText("2 Songs warten auf die Taktung.").assertExists()
         compose
-            .onNodeWithText("Bei 20 % Akku hört es auf, wenn das Handy nicht lädt.")
+            .onNodeWithText("Bei 20 % Akku hört die App auf, wenn das Handy nicht lädt.")
             .assertExists()
         compose
             .onNodeWithText("Songtext-Modelle sind nicht heruntergeladen", substring = true)

@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import ng.tshia.tiggidytaggidy.library.readPluggedIn
 import ng.tshia.tiggidytaggidy.pipeline.readLowWithoutCharger
 import ng.tshia.tiggidytaggidy.shell.ComesToFrontEffect
 import ng.tshia.tiggidytaggidy.shell.FollowWhile
@@ -89,6 +90,7 @@ fun ListRoute(
             onTop = onTop,
             search = controller.search,
             lowWithoutCharger = { readLowWithoutCharger(context) },
+            pluggedIn = { readPluggedIn(context) },
             statusCard = statusCard,
         )
     }

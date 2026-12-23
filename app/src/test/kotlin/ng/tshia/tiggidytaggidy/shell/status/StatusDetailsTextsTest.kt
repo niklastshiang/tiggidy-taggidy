@@ -565,6 +565,7 @@ abstract class StatusDetailsTextsBase {
                                     DoorDetail("AcoustID", DoorShown.PROBING),
                                     DoorDetail("MusicBrainz", DoorShown.CLOSED, "HTTP 503"),
                                     DoorDetail("Cover Art Archive", DoorShown.CLOSED, null),
+                                    DoorDetail("MusicBrainz genres", DoorShown.OPEN),
                                 ),
                             ),
                     ),
@@ -577,6 +578,11 @@ abstract class StatusDetailsTextsBase {
                 DetailLine("AcoustID", s(R.string.status_details_door_probing)),
                 DetailLine("MusicBrainz", s(R.string.status_details_door_closed, "HTTP 503")),
                 DetailLine("Cover Art Archive", s(R.string.status_details_door_closed_plain)),
+                // The one name that is not a proper name is translated (review fix F14).
+                DetailLine(
+                    s(R.string.status_service_musicbrainz_genres),
+                    s(R.string.status_details_door_open),
+                ),
             ),
             block.lines,
         )
