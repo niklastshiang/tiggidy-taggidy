@@ -2,6 +2,7 @@ package ng.tshia.tiggidytaggidy.shell.list
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import ng.tshia.tiggidytaggidy.library.WriteMode
@@ -18,6 +20,7 @@ import ng.tshia.tiggidytaggidy.shell.owner.AcceptAllState
 import ng.tshia.tiggidytaggidy.shell.owner.SongEnd
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -84,7 +87,14 @@ class ListSuggestionsGermanTest {
     @Test
     fun theCardSaysItInGerman() {
         show(manual())
-        compose.onNodeWithText("12 Songs haben Vorschläge").assertExists()
+        compose
+            .onNodeWithText("12 Songs haben Vorschläge, davon sofort übernehmbar: 9.")
+            .assertExists()
+        compose
+            .onNodeWithText(
+                "Bei 3 würde die App etwas ändern, das schon da ist; die schaust du dir selbst an.",
+            )
+            .assertExists()
         compose
             .onNodeWithText(
                 "Die App hat alles vorbereitet und noch nichts in deine Dateien geschrieben.",
@@ -107,6 +117,36 @@ class ListSuggestionsGermanTest {
     fun oneSongIsOneSong() {
         show(manual(songs = 1, writable = 1))
         compose.onNodeWithText("1 Song hat Vorschläge").assertExists()
+        compose.onNodeWithText("sofort übernehmbar", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun oneSongWithOnlyADifferenceSaysItInTheSingular() {
+        show(manual(songs = 1, writable = 0))
+        compose.onNodeWithText("1 Song hat Vorschläge").assertExists()
+        compose
+            .onNodeWithText(
+                "Bei 1 würde die App etwas ändern, das schon da ist; den schaust du dir selbst an.",
+            )
+            .assertExists()
+    }
+
+    @Test
+    fun theLongerCardLinesAreWholeAtTwiceTheFontSize() {
+        show(manual(), fontScale = 2f)
+        for (text in
+            listOf(
+                "12 Songs haben Vorschläge, davon sofort übernehmbar: 9.",
+                "Bei 3 würde die App etwas ändern, das schon da ist; die schaust du dir selbst an.",
+            )) {
+            val node = compose.onNodeWithText(text).assertIsDisplayed()
+            val results = mutableListOf<TextLayoutResult>()
+            val read = node.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action
+            assertTrue(read?.invoke(results) == true)
+            assertFalse("cut off: $text", results.single().didOverflowHeight)
+        }
+        compose.onNodeWithText("Durchsehen").assertHeightIsAtLeast(48.dp).assertIsDisplayed()
+        compose.onNodeWithText("Alle übernehmen").assertHeightIsAtLeast(48.dp).assertIsDisplayed()
     }
 
     @Test

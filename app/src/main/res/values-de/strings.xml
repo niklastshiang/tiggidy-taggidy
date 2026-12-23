@@ -360,6 +360,7 @@
     <string name="sync_metered_on">Das Suchen von Songtexten, Tags und Covern darf ein Netz mit Datenlimit nutzen, weil du es in den Einstellungen erlaubt hast.</string>
     <string name="dialog_close">Schließen</string>
     <string name="marks_title">Was die Markierungen bedeuten</string>
+    <string name="marks_bar_sentence">Die Messlatte ist das, was ein Song haben muss: die Punkte, die du in den Einstellungen unter „Deine Messlatte“ gewählt hast. Hat ein Song alle, erfüllt er die Messlatte.</string>
     <string name="marks_legend">Legende</string>
     <string name="marks_fillable">Fehlt, die App kann es ergänzen</string>
     <string name="marks_unfillable">Fehlt, das kann diese Version noch nicht ergänzen</string>
@@ -1007,6 +1008,14 @@
     <plurals name="list_sugg_title">
         <item quantity="one">%1$d Song hat Vorschläge</item>
         <item quantity="other">%1$d Songs haben Vorschläge</item>
+    </plurals>
+    <plurals name="list_sugg_title_both">
+        <item quantity="one">%1$d Song hat Vorschläge, davon sofort übernehmbar: %2$d.</item>
+        <item quantity="other">%1$d Songs haben Vorschläge, davon sofort übernehmbar: %2$d.</item>
+    </plurals>
+    <plurals name="list_sugg_differs">
+        <item quantity="one">Bei %1$d würde die App etwas ändern, das schon da ist; den schaust du dir selbst an.</item>
+        <item quantity="other">Bei %1$d würde die App etwas ändern, das schon da ist; die schaust du dir selbst an.</item>
     </plurals>
     <string name="list_sugg_text">Die App hat alles vorbereitet und noch nichts in deine Dateien geschrieben.</string>
     <string name="list_sugg_look">Durchsehen</string>

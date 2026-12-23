@@ -361,6 +361,7 @@
     <string name="sync_metered_on">The lookups for lyrics, tags and covers may use a network with a data limit, because you allowed it in the settings.</string>
     <string name="dialog_close">Close</string>
     <string name="marks_title">What the marks mean</string>
+    <string name="marks_bar_sentence">The bar is what a song needs: the items you chose under “Your bar” in the settings. A song that has them all meets the bar.</string>
     <string name="marks_legend">Legend</string>
     <string name="marks_fillable">Missing, the app can fill it</string>
     <string name="marks_unfillable">Missing, this version cannot fill it yet</string>
@@ -1016,6 +1017,15 @@
     <plurals name="list_sugg_title">
         <item quantity="one">%1$d song has suggestions</item>
         <item quantity="other">%1$d songs have suggestions</item>
+    </plurals>
+    <!-- The card with two numbers where they differ (docs/wording.md, A7); the notification keeps list_sugg_title -->
+    <plurals name="list_sugg_title_both">
+        <item quantity="one">%1$d song has suggestions: %2$d can be accepted at once.</item>
+        <item quantity="other">%1$d songs have suggestions: %2$d can be accepted at once.</item>
+    </plurals>
+    <plurals name="list_sugg_differs">
+        <item quantity="one">%1$d changes something that is already there; you look at that one yourself.</item>
+        <item quantity="other">%1$d change something that is already there; you look at those yourself.</item>
     </plurals>
     <string name="list_sugg_text">The app has prepared everything and has not written anything into your files yet.</string>
     <string name="list_sugg_look">Look through</string>

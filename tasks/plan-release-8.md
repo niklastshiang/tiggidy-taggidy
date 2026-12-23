@@ -253,7 +253,7 @@ nothing. Sizes are those of the specs.
 - [x] app-shell-146 (M): the pass, part 1: `channel_*`, `notification_*`, `setup_*`, `sync_*` (timing, "Work on songs now", "about 10 minutes", Herunterladen, Stecke/Zeige/Prüfe, Handy); `docs/wording.md`
 - [x] app-shell-147 (M): the pass, part 2: `list_*` (not `list_accept_*`), `notice_*`, `row_*`, `search_hint`, `settings_*`, `licences_*`; `docs/wording.md`
 - [x] app-shell-148 (M): the pass, part 3: `song_*`, `last_run_*`, `clean_up_*`, `list_accept_*`, `cover_*` ("Undo", "Start over", "Use", "Accept fills and repairs", COV); `docs/wording.md`
-- [x] app-shell-149 (S): the rest of the list: the sentence that explains the bar, the card text with two numbers (A7) if the code gives both numbers, the voice section; the test's list of known violations is empty and the test is green; `docs/wording.md` — done: the 24 old settings keys now use the word list, the three settings texts of the list that no rule can read (the check title, the mode question, the two AcoustID imperatives) follow it, and the test has no list of known violations any more. Not built, left for the owner: the sentence that explains the bar and the card text with two numbers (A7); both need new keys, a place on the screen and code, and the notification shares `list_sugg_title` with one number.
+- [x] app-shell-149 (S): the rest of the list: the sentence that explains the bar, the card text with two numbers (A7) if the code gives both numbers, the voice section; the test's list of known violations is empty and the test is green; `docs/wording.md` — done: the 24 old settings keys now use the word list, the three settings texts of the list that no rule can read (the check title, the mode question, the two AcoustID imperatives) follow it, and the test has no list of known violations any more. Two things came in a later commit (2026-12-23): the sentence that explains the bar is the first line of the legend dialog (`marks_bar_sentence`, `MarksDialog`; no new place at the top of the list, the status card sits there; Claude's choice of wording, as `docs/wording.md` gives only its start), and the suggestions card says both numbers where they differ (`list_sugg_title_both`, from `ListState.suggestionSongs` and `writableSongs`, the same counts the accept dialog writes by; where writable is 0 the old title stays and the line `list_sugg_differs` follows; where the numbers are equal the card is unchanged; the notification keeps `list_sugg_title`). Tested with the real `ListStateBuilder` over real rows, and in German at font scale 2.0 (picture `app/build/pictures/app-shell-75/de-manual-light-scale2.png` read).
 
 ### Phase 8: closing
 
@@ -286,7 +286,9 @@ Facts the theme rests on:
 
 Candidates, with who brought them:
 
-- The synced lyrics in Material 3 Expressive style (owner, 2026-12-02); a drawing first.
+- ~~The synced lyrics in Material 3 Expressive style (owner, 2026-12-02); a drawing first.~~ Dropped by the owner on
+  2026-12-23: "Die neue Ansicht mit den Lyrics würde ich verwerfen, aktuell ist sie super". The lyrics card of the
+  song view stays as it is.
 - Noticing a text that is incomplete (owner, 2026-12-02); needs measuring on songs with known repeats before a rule.
 - Asking LRCLIB again earlier after a remembered miss, or a "look again" by hand (owner, 2026-12-19); changes
   SPEC-pipeline decision 4.
