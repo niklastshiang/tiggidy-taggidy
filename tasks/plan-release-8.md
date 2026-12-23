@@ -302,6 +302,43 @@ Found by the two reviewers of `git log 4f2ee06..HEAD`, read and kept as they are
 - **The launcher's second entry "Tiggidy setup (debug)" exists in debug builds only.** Read on 2026-12-23: the activity and its label `setup_debug_label` are in `app/src/debug/` (`AndroidManifest.xml`, `res/values/strings.xml`); `app/src/main/AndroidManifest.xml` has the one launcher activity and `app/src/release/` has no manifest, so a release build has no second entry.
 - **The legend dialog's last entry is below the fold on a Pixel 6 until the dialog is scrolled.** The dialog scrolls; no change.
 
+### Seen on the Pixel 6, and reviewed (2026-12-23)
+
+Two reviewers with a fresh context read the build (library and pipeline; the shell): eight faults, all real when
+looked up, mended in b021418 to 86b5b86 (the change record's memory bound; the retry chains' bound of 15 minutes, 1
+hour, 4 hours; a tap on "Start over" or "Suggest it after all" while the job or the service has the song, with a
+counter per song, **database version 22**; a tap for a song without a queue row; pictures deleted after the commit;
+counts that follow the cover switches; the status reading only while the screen is started; an end of its own for
+unexpected errors). Six smaller points are recorded as known in fbd5070.
+
+Three rounds on the owner's test phone, the Pixel 6 (GrapheneOS, German, 54 test songs; debug builds installed over
+the build that was on it, by a subagent with adb; screenshots in the session's scratchpad, not kept):
+
+- Round 1 (28d7205): the update over the old build and the upgrade to database version 21 worked, no exception in
+  the log. Found: a declined suggestion for an item the file already has had no way back; the run journal
+  contradicted itself; songs not due were taken at every run; contradicting help for a damaged file; a cut row;
+  shed notifications; texts. Mended in 0e4a52a to d57ab48, and the unit tests' heap raised to 1 GB (8cac38b: the
+  suite died of OutOfMemoryError locally and in CI run 51329233070).
+- Round 2 (d57ab48): the upgrade to version 22 worked; eight of nine fixes held; the declined year of the test was
+  taken back through the new card, so the phone is as before. Found: the run counted songs it leaves alone ("0 of
+  3"); "low quality" beside "damaged"; "not yet" back in the strip; a stale card after the way back; texts. Mended
+  in 2911ffc to 86cc82b.
+- Round 3 (86cc82b, fifteen minutes): those five fixes hold.
+
+Open after round 3 (not built):
+
+- [ ] The quality card's headline still says "Niedrig · AAC 272 kbit/s" in red above "Die Datei ist beschädigt" for
+      a damaged file.
+- [ ] A manual run's journal row says "Kein weiterer Lauf geplant" while the regular look is due in minutes; the
+      row's heading says "Songs bearbeitet" also when no song was done.
+- [ ] The status card was seen at work once only, for under ten seconds ("0 von 3", before the count was mended);
+      no run on the test phone lasts long enough. A run over a large library, with "x of y" moving, is a step for
+      the owner's Pixel 9 Pro XL.
+- [ ] Not seen on any phone: the setup's two new steps (they need a fresh install), the status card's waiting
+      states (unplugged, mobile data, a service that does not answer), a failed model download, the two-number
+      suggestions card, "before → after" for a change written by this build, GrapheneOS's block of background
+      writes, and everything on the Pixel 9 Pro XL.
+
 ## What the interview has to settle (read from the files on 2026-12-21 by a subagent; nothing here is decided)
 
 Facts the theme rests on:
