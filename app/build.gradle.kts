@@ -185,6 +185,10 @@ val uniffiBindings =
 // The JVM unit tests load, through JNA, the core that uniffiBindings built for this computer.
 tasks.withType<Test>().configureEach {
     dependsOn(uniffiBindings)
+    // The suite (over 4,000 tests in one JVM, with Robolectric's sandboxes and native-graphics
+    // pictures) died of OutOfMemoryError at Gradle's default of 512 MB (2026-12-23, twice in a
+    // row); the task tier stays under its time budget with this.
+    maxHeapSize = "1g"
     systemProperty(
         "jna.library.path",
         rootProject.layout.projectDirectory.dir("target/debug").asFile.path,
