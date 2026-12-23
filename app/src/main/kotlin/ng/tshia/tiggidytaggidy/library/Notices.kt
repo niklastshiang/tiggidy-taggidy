@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -28,17 +29,43 @@ interface Progress {
     fun clear()
 }
 
-/** [Progress] as one ordinary, ongoing, quiet notification (no foreground service). */
-class ProgressNotifier(private val context: Context) : Progress {
+/**
+ * [Progress] as one ordinary, ongoing, quiet notification (no foreground service). Android sheds
+ * the notifications of an app that posts too many ("Package enqueue rate is 6.14. Shedding"), and a
+ * run that ends song after song with no work posted one after every song: the posting is limited to
+ * one a second ([minGapMs], by [now]). The first value of a run and the last one (all songs ended)
+ * are always posted; `clear` always removes the notification. What the run knows is not limited:
+ * `RunProgress` keeps every value, only the posting skips.
+ */
+class ProgressNotifier(
+    private val context: Context,
+    private val now: () -> Long = SystemClock::elapsedRealtime,
+    private val minGapMs: Long = MIN_GAP_MS,
+) : Progress {
     private val manager = NotificationManagerCompat.from(context)
+
+    /** When the notification was last posted in this run; null before the first post. */
+    private var postedAt: Long? = null
 
     override fun looking(done: Int, handsOver: Boolean) {
         // A run that only brings the queue up to date hands nothing over: no notification.
         if (!handsOver) return
+        // Posted always (twice in a run at most) and it makes the next value the first of the run.
+        postedAt = null
         post(context.getString(R.string.progress_looking)) { setProgress(0, 0, true) }
     }
 
+    /** Whether a value may be posted now: the first of the run, the last, or a second later. */
+    private fun due(last: Boolean): Boolean {
+        val at = now()
+        val before = postedAt
+        if (!last && before != null && at - before < minGapMs) return false
+        postedAt = at
+        return true
+    }
+
     override fun update(done: Int, total: Int) {
+        if (!due(last = done >= total)) return
         val text =
             context.resources.getQuantityString(
                 R.plurals.notification_progress_text,
@@ -73,11 +100,17 @@ class ProgressNotifier(private val context: Context) : Progress {
         manager.notify(ID, notification)
     }
 
-    override fun clear() = manager.cancel(ID)
+    override fun clear() {
+        postedAt = null
+        manager.cancel(ID)
+    }
 
-    private companion object {
-        const val CHANNEL = "progress"
-        const val ID = 1
+    companion object {
+        /** The least time between two postings of one run. */
+        const val MIN_GAP_MS = 1_000L
+
+        private const val CHANNEL = "progress"
+        private const val ID = 1
     }
 }
 
