@@ -143,6 +143,7 @@ abstract class SettingsTilesPictures(private val lang: String) {
             SettingsPlace.SETUP ->
                 state.copy(requirements = state.requirements.map { it.copy(met = true) })
             SettingsPlace.RUNNING,
+            SettingsPlace.BACKUP,
             SettingsPlace.ABOUT -> state
         } to doing(service = place == SettingsPlace.RUNNING)
     }
@@ -158,8 +159,8 @@ abstract class SettingsTilesPictures(private val lang: String) {
                     (0 until before.height step 2).any { y -> before.getPixel(x, y) != corner }
                 }
             assertTrue("$place has a picture", drawn)
-            // The version is the only thing the picture of "About" says.
-            if (place == SettingsPlace.ABOUT) continue
+            // The version is all the picture of "About" says, and "Backup" always shows two phones.
+            if (place == SettingsPlace.ABOUT || place == SettingsPlace.BACKUP) continue
             val (state, details) = changed(place)
             assertFalse(
                 "$place looks the same with another setting",

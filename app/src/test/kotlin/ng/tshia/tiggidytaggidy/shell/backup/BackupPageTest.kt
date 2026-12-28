@@ -46,7 +46,7 @@ class BackupPageTest {
                 BackupActions(
                     save = { saves += it },
                     open = { opens++ },
-                    connect = { this.connects++ }.takeIf { connects },
+                    connect = if (connects) ({ this.connects++ }) else null,
                     settle = { folder, now -> settled += folder to now },
                     undo = { undos++ },
                 ),
