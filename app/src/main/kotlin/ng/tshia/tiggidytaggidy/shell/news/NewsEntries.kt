@@ -130,7 +130,7 @@ val NEWS_ENTRIES: List<NewsEntry> =
                     ),
                 ),
         ),
-        // Release 10: the catcher and the points are Claude's proposal of 2026-12-28.
+        // Release 10: the catcher was chosen by the owner on 2026-12-28.
         NewsEntry(
             release = 10,
             catcher = R.string.news_10_catcher,
