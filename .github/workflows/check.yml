@@ -126,20 +126,6 @@ jobs:
           if [[ "$BASE" != 0000000000000000000000000000000000000000 ]]; then # as in the scope job
             git cat-file -e "$BASE^{commit}" 2> /dev/null || git fetch --quiet origin "$BASE"
           fi
-          # TEMPORARY, only to find a test that hangs: what every test JVM does after 12 minutes.
-          if [[ "${{ matrix.part }}" == tests ]]; then
-            (
-              sleep 720
-              for round in 1 2 3; do
-                for pid in $(jps -l | awk '/GradleWorkerMain/ {print $1}'); do
-                  echo "=== dump $round of $pid"
-                  jstack "$pid" | grep -v "^$" | head -n 700
-                done
-                sleep 10
-              done
-              jps -l | awk '/GradleWorkerMain/ {print $1}' | xargs -r kill
-            ) >&2 &
-          fi
           scripts/check.sh full "${{ matrix.part }}"
       # A failed test's report holds what the log does not, such as an exception an earlier test
       # left behind (UncaughtExceptionsBeforeTest) and the standard error of every test.

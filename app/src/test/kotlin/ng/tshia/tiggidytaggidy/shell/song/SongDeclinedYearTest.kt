@@ -5,8 +5,8 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.work.testing.WorkManagerTestInitHelper
 import java.io.File
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import ng.tshia.tiggidytaggidy.ControllerScopeRule
 import ng.tshia.tiggidytaggidy.SharedDatabaseRule
 import ng.tshia.tiggidytaggidy.core.BarItem
 import ng.tshia.tiggidytaggidy.core.Edition
@@ -58,6 +58,7 @@ import org.robolectric.RuntimeEnvironment
 @RunWith(RobolectricTestRunner::class)
 class SongDeclinedYearTest {
     @get:Rule val sharedDatabase = SharedDatabaseRule()
+    @get:Rule(order = 1) val controllers = ControllerScopeRule()
 
     private val app: Application = RuntimeEnvironment.getApplication()
 
@@ -98,7 +99,7 @@ class SongDeclinedYearTest {
         songController(
             app,
             row.uri,
-            CoroutineScope(Dispatchers.Unconfined),
+            controllers.scope,
             Dispatchers.Unconfined,
             files(row.stamp),
             pluggedIn = { true },
