@@ -78,7 +78,7 @@ class MediaStoreTrash(private val context: Context) : SystemTrash {
         val rows = context.contentResolver.query(collection, COLUMNS, args, null)
         val held =
             rows?.use {
-                buildMap {
+                buildMap<Long, Whereabouts> {
                     while (it.moveToNext()) {
                         val where =
                             when {
