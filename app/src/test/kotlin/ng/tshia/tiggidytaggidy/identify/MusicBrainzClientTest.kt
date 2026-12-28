@@ -329,7 +329,7 @@ class MusicBrainzClientTest {
         assertEquals("LP", match.identity.release?.title)
         assertEquals(200_000uL, match.lengthMs)
         val sent = URLDecoder.decode(fake.requests.single().url, Charsets.UTF_8)
-        assertTrue(sent, "Song" in sent && "dur:" !in sent)
+        assertTrue(sent, "recording:(+song~)" in sent && "dur:" !in sent)
     }
 
     @Test

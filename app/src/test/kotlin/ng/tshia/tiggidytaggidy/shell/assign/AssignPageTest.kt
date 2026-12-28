@@ -1,7 +1,6 @@
 package ng.tshia.tiggidytaggidy.shell.assign
 
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -55,7 +54,7 @@ class AssignPageTest {
                     lengthMs = 255_000uL,
                 ),
                 match("Papierboote", "Die Halbinsel", album = null, lengthMs = 218_000uL),
-                match("Without a length", lengthMs = null),
+                match("Without a length", album = "Other notes", lengthMs = null),
             ),
         )
     private val kept = mutableListOf<OwnersChoice>()
@@ -76,7 +75,7 @@ class AssignPageTest {
                 front = {
                     if (it == "g1") FrontResult.Found(byteArrayOf(1)) else FrontResult.NoneThere
                 },
-                decode = { ImageBitmap(4, 4) },
+                decode = { picture() },
                 keep = { choice, _, _ -> kept += choice },
             ),
         )

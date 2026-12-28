@@ -1,5 +1,8 @@
 package ng.tshia.tiggidytaggidy.shell.assign
 
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import ng.tshia.tiggidytaggidy.core.AssignMatch
 import ng.tshia.tiggidytaggidy.core.Identity
 import ng.tshia.tiggidytaggidy.core.Release
@@ -16,6 +19,10 @@ internal fun unnamed(): IndexedSong =
             trackNumber = 7u,
             durationMs = 222_000uL,
         )
+
+/** A picture of any kind; one made through Compose is null in Robolectric's legacy graphics. */
+internal fun picture(): ImageBitmap =
+    Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).asImageBitmap()
 
 /** A match of [title] on the release [album] of the group [group]; no album: no release. */
 internal fun match(

@@ -398,14 +398,14 @@ private fun Foot(works: Boolean, actions: AssignActions) {
     }
 }
 
-/** One row of a group on its own surface; [press] is what a tap on it does. */
+/** One row of a group on its own surface; [modifier] is what a tap on it does. */
 @Composable
-private fun Line(shape: Shape, press: Modifier, content: @Composable RowScope.() -> Unit) {
+private fun Line(shape: Shape, modifier: Modifier, content: @Composable RowScope.() -> Unit) {
     Row(
         Modifier.fillMaxWidth()
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainer)
-            .then(press)
+            .then(modifier)
             .heightIn(min = 66.dp)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

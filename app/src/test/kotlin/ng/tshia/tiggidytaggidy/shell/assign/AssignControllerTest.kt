@@ -61,7 +61,7 @@ class AssignControllerTest {
                     check(!frontThrows) { "the archive's answer is no picture" }
                     fronts[it] ?: FrontResult.NoneThere
                 },
-                decode = { bytes -> ImageBitmap(1, 1).takeIf { bytes[0] != 0.toByte() } },
+                decode = { bytes -> picture().takeIf { bytes[0] != 0.toByte() } },
                 keep = { choice, stamp, picture -> kept += Triple(choice, stamp, picture) },
             ),
         )

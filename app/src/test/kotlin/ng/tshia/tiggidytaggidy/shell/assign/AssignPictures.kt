@@ -11,7 +11,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.captureToImage
@@ -88,7 +87,7 @@ abstract class AssignPictures(private val lang: String) {
                     match(artist = "Die Halbinsel", album = "Coverband", lengthMs = 218_000uL),
                 ),
             ),
-            covers = mapOf("g1" to AssignCover(byteArrayOf(1), ImageBitmap(8, 8))),
+            covers = mapOf("g1" to AssignCover(byteArrayOf(1), picture())),
         )
 
     @Test fun theMatchesHaveNoCutText() = drawAll("matches") { AssignPage(state(), actions) }

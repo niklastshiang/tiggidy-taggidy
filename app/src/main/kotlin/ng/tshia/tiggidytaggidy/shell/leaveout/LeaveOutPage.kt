@@ -183,18 +183,18 @@ private fun LeftOutRow(song: LeftOutSong, shape: Shape, onBringBack: () -> Unit)
     }
 }
 
-/** One row of a group on its own surface; [press] is what a tap on it does. */
+/** One row of a group on its own surface; [modifier] is what a tap on it does. */
 @Composable
 private fun Surfaced(
     shape: Shape,
-    press: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(
         Modifier.fillMaxWidth()
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainer)
-            .then(press)
+            .then(modifier)
             .heightIn(min = 66.dp)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

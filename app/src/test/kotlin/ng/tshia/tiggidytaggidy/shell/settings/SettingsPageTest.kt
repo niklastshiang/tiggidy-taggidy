@@ -67,6 +67,8 @@ class SettingsPageTest {
                     "Also look for new songs every",
                     "“Work on songs now” may use mobile data",
                 ),
+            // New in release 9, and a page of its own (LeaveOutPageTest).
+            SettingsPlace.LEAVE_OUT to emptyList(),
             SettingsPlace.GENRE_MOOD to listOf("Genre and mood models"),
             SettingsPlace.ACOUSTID to listOf("Connect AcoustID"),
             SettingsPlace.LOOK to listOf("Colours", "Group new songs by"),

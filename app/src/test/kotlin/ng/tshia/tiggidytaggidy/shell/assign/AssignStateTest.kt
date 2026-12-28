@@ -1,6 +1,5 @@
 package ng.tshia.tiggidytaggidy.shell.assign
 
-import androidx.compose.ui.graphics.ImageBitmap
 import ng.tshia.tiggidytaggidy.core.AssignNames
 import ng.tshia.tiggidytaggidy.core.BasicTags
 import ng.tshia.tiggidytaggidy.cover.Candidate
@@ -24,7 +23,7 @@ import org.robolectric.RobolectricTestRunner
 /** What a picked match lists and writes (SPEC-assign 4 to 6). */
 @RunWith(RobolectricTestRunner::class)
 class AssignStateTest {
-    private val front = AssignCover(byteArrayOf(5), ImageBitmap(2, 2))
+    private val front = AssignCover(byteArrayOf(5), picture())
 
     private fun picked(
         song: IndexedSong = unnamed(),

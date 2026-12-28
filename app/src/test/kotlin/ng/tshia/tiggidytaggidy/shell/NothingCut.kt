@@ -23,8 +23,10 @@ internal fun SemanticsNodeInteractionsProvider.assertNothingCut() {
         val text = layout.layoutInput.text.text
         assertFalse("\"$text\" is too high", layout.didOverflowHeight)
         for (line in 0 until layout.lineCount) {
-            val right = layout.getLineRight(line)
-            assertTrue("\"$text\" is too wide", right <= layout.size.width)
+            // Its width, not its end: a centred text is laid out here in the room it could have
+            // had.
+            val width = layout.getLineRight(line) - layout.getLineLeft(line)
+            assertTrue("\"$text\" is too wide", width <= layout.size.width)
             val end = layout.getLineEnd(line)
             val broken = end < text.length && text[end - 1].isLetter() && text[end].isLetter()
             assertFalse("\"$text\" is broken inside a word", broken)
