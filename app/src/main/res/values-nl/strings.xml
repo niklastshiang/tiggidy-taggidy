@@ -70,10 +70,7 @@
         <item quantity="one">%1$s gaat naar de prullenbak van Android en wordt daar na een tijdje verwijderd. Tot die tijd haal je het terug in het logboek.</item>
         <item quantity="other">%1$s gaan naar de prullenbak van Android en worden daar na een tijdje verwijderd. Tot die tijd haal je ze terug in het logboek.</item>
     </plurals>
-    <plurals name="duplicates_trash_playlists">
-        <item quantity="one">Afspeellijsten met dit bestand vinden het dan niet meer.</item>
-        <item quantity="other">Afspeellijsten met deze bestanden vinden ze dan niet meer.</item>
-    </plurals>
+    <string name="duplicates_trash_playlists">Afspeellijsten vinden niet meer wat in de prullenbak ligt.</string>
     <string name="log_unreadable">Het logboek kon niet worden gelezen. Open het later nog eens.</string>
     <plurals name="log_more">
         <item quantity="one">Alleen de %1$d nieuwste wijziging wordt getoond.</item>

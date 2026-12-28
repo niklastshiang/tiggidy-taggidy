@@ -51,6 +51,7 @@ import ng.tshia.tiggidytaggidy.shell.log.SmallCover
 import ng.tshia.tiggidytaggidy.shell.parts.NameAndLine
 import ng.tshia.tiggidytaggidy.shell.parts.ScreenTop
 import ng.tshia.tiggidytaggidy.shell.parts.Section
+import ng.tshia.tiggidytaggidy.shell.parts.TextAndButton
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
 import ng.tshia.tiggidytaggidy.shell.settings.PageTitleSteps
 import ng.tshia.tiggidytaggidy.shell.song.label
@@ -223,14 +224,12 @@ private fun KeptHead(pairs: Int, unfolded: Boolean, shape: Shape, onToggle: () -
 private fun KeptRow(kept: KeptSongs, shape: Shape, onAskAgain: () -> Unit) {
     val title = kept.a.title?.takeIf { it.isNotBlank() } ?: kept.a.displayName
     Surfaced(shape) {
-        NameAndLine(
-            title,
-            listed(listOf(kept.a.file.codec.label(), kept.b.file.codec.label())),
-            Modifier.weight(1f),
-        )
+        val formats = listed(listOf(kept.a.file.codec.label(), kept.b.file.codec.label()))
         val spoken = stringResource(R.string.duplicates_ask_again_song, title)
-        OutlinedButton(onAskAgain, Modifier.semantics { contentDescription = spoken }) {
-            Text(stringResource(R.string.duplicates_ask_again), fontSize = 15.sp)
+        TextAndButton(title, formats) {
+            OutlinedButton(onAskAgain, Modifier.semantics { contentDescription = spoken }) {
+                Text(stringResource(R.string.duplicates_ask_again), fontSize = 15.sp)
+            }
         }
     }
 }

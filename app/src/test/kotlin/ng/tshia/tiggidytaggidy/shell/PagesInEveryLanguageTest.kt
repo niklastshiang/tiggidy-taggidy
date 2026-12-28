@@ -35,6 +35,7 @@ import ng.tshia.tiggidytaggidy.shell.settings.SettingsPage
 import ng.tshia.tiggidytaggidy.shell.settings.SettingsPlace
 import ng.tshia.tiggidytaggidy.shell.settings.everySetting
 import ng.tshia.tiggidytaggidy.shell.theme.TiggidyTheme
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -115,11 +116,18 @@ class PagesInEveryLanguageTest {
                 }
             }
         }
+        // Every page is looked at, so one run names all that is cut.
+        val cut = mutableListOf<String>()
         for (next in 0 until 2 * pages.size) {
             step = next
             compose.waitForIdle()
-            compose.assertNothingCut()
+            try {
+                compose.assertNothingCut()
+            } catch (found: AssertionError) {
+                cut += "step $next: ${found.message}"
+            }
         }
+        assertEquals(emptyList<String>(), cut)
     }
 
     @Test fun inEnglish() = nothingIsCut()

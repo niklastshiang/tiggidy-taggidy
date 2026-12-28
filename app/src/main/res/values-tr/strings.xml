@@ -70,10 +70,7 @@
         <item quantity="one">%1$s Android’in çöp kutusuna gider ve bir süre sonra oradan silinir. O zamana kadar günlükten geri getirebilirsin.</item>
         <item quantity="other">%1$s Android’in çöp kutusuna gider ve bir süre sonra oradan silinir. O zamana kadar bunları günlükten geri getirebilirsin.</item>
     </plurals>
-    <plurals name="duplicates_trash_playlists">
-        <item quantity="one">Bu dosyanın bulunduğu çalma listeleri onu artık bulamaz.</item>
-        <item quantity="other">Bu dosyaların bulunduğu çalma listeleri onları artık bulamaz.</item>
-    </plurals>
+    <string name="duplicates_trash_playlists">Çalma listeleri çöp kutusundakileri artık bulamaz.</string>
     <string name="log_unreadable">Günlük okunamadı. Daha sonra yeniden aç.</string>
     <plurals name="log_more">
         <item quantity="one">Yalnızca en yeni %1$d değişiklik gösteriliyor.</item>

@@ -70,10 +70,7 @@
         <item quantity="one">%1$s goes to Android’s trash and is deleted there after a while. Until then you can bring it back in the log.</item>
         <item quantity="other">%1$s go to Android’s trash and are deleted there after a while. Until then you can bring them back in the log.</item>
     </plurals>
-    <plurals name="duplicates_trash_playlists">
-        <item quantity="one">Playlists that name this file will not find it then.</item>
-        <item quantity="other">Playlists that name these files will not find them then.</item>
-    </plurals>
+    <string name="duplicates_trash_playlists">Playlists no longer find what is in the trash.</string>
     <string name="log_unreadable">The log could not be read. Open it again later.</string>
     <plurals name="log_more">
         <item quantity="one">Only the newest %1$d change is shown.</item>

@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -56,6 +57,7 @@ import ng.tshia.tiggidytaggidy.shell.list.currentLocale
 import ng.tshia.tiggidytaggidy.shell.list.formatter
 import ng.tshia.tiggidytaggidy.shell.log.SmallCover
 import ng.tshia.tiggidytaggidy.shell.parts.ScreenTop
+import ng.tshia.tiggidytaggidy.shell.settings.LARGE
 import ng.tshia.tiggidytaggidy.shell.settings.PageTitleSteps
 import ng.tshia.tiggidytaggidy.shell.song.formatDuration
 import ng.tshia.tiggidytaggidy.shell.song.label
@@ -263,27 +265,40 @@ private fun Facts(file: DuplicateFile) {
 
 @Composable
 private fun Fact(@StringRes name: Int, value: String) {
-    val colors = MaterialTheme.colorScheme
-    Row(
-        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Text(
-            stringResource(name),
-            Modifier.weight(NAME_SHARE),
-            color = colors.onSurfaceVariant,
-            fontSize = 14.sp,
-            lineHeight = 21.sp,
-        )
-        Text(
-            value,
-            Modifier.weight(1f - NAME_SHARE),
-            color = colors.onSurface,
-            fontSize = 14.sp,
-            lineHeight = 21.sp,
-        )
+    val whole = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}
+    // Large letters leave a name like "Songtext" no room beside its value.
+    if (LocalDensity.current.fontScale > LARGE) {
+        Column(whole) {
+            FactName(name)
+            FactValue(value)
+        }
+    } else {
+        Row(whole, Arrangement.spacedBy(10.dp)) {
+            FactName(name, Modifier.weight(NAME_SHARE))
+            FactValue(value, Modifier.weight(1f - NAME_SHARE))
+        }
     }
 }
+
+@Composable
+private fun FactName(@StringRes name: Int, modifier: Modifier = Modifier) =
+    Text(
+        stringResource(name),
+        modifier,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        fontSize = 14.sp,
+        lineHeight = 21.sp,
+    )
+
+@Composable
+private fun FactValue(value: String, modifier: Modifier = Modifier) =
+    Text(
+        value,
+        modifier,
+        color = MaterialTheme.colorScheme.onSurface,
+        fontSize = 14.sp,
+        lineHeight = 21.sp,
+    )
 
 /** The question before files go to the trash (SPEC-duplicates 16): it names each. */
 @Composable
@@ -318,7 +333,7 @@ internal fun TrashDialog(question: TrashQuestion, onConfirm: () -> Unit, onDismi
             ) {
                 val paths = question.go.joinToString(", ") { it.path }
                 Text(pluralStringResource(R.plurals.duplicates_trash_text, count, paths))
-                Text(pluralStringResource(R.plurals.duplicates_trash_playlists, count))
+                Text(stringResource(R.string.duplicates_trash_playlists))
             }
         },
     )

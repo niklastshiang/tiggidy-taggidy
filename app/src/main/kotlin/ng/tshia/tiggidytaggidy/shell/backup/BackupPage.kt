@@ -57,6 +57,7 @@ import ng.tshia.tiggidytaggidy.shell.leaveout.Note
 import ng.tshia.tiggidytaggidy.shell.leaveout.Surfaced
 import ng.tshia.tiggidytaggidy.shell.parts.NameAndLine
 import ng.tshia.tiggidytaggidy.shell.parts.Section
+import ng.tshia.tiggidytaggidy.shell.parts.TextAndButton
 import ng.tshia.tiggidytaggidy.shell.parts.segmentedShape
 import ng.tshia.tiggidytaggidy.shell.settings.HeadRoom
 import ng.tshia.tiggidytaggidy.shell.settings.HeadedPage
@@ -284,6 +285,7 @@ private fun Back(
                 stringResource(R.string.settings_acoustid_title),
                 stringResource(R.string.backup_connect_sub),
                 segmentedShape(index++, rows),
+                button = true,
             ) {
                 SmallButton(R.string.backup_connect, it)
             }
@@ -293,6 +295,7 @@ private fun Back(
                 folder.removeSuffix("/"),
                 stringResource(R.string.backup_folder_open_sub),
                 segmentedShape(index++, rows),
+                button = true,
             ) {
                 ChooseFolder(folder, state.folders, canBeGone = true) { now ->
                     actions.settle(folder, now)
@@ -305,6 +308,7 @@ private fun Back(
                 pluralStringResource(R.plurals.leave_out_songs, count, count),
                 stringResource(R.string.backup_waiting_sub),
                 segmentedShape(index, rows),
+                button = true,
             ) {
                 SmallButton(
                     if (showing) R.string.backup_waiting_hide else R.string.backup_waiting_show,
@@ -347,10 +351,20 @@ private fun Holds() {
 
 /** A row that says something, with a mark or a button at its [end]. */
 @Composable
-internal fun FactRow(name: String, line: String?, shape: Shape, end: @Composable () -> Unit = {}) {
+internal fun FactRow(
+    name: String,
+    line: String?,
+    shape: Shape,
+    button: Boolean = false,
+    end: @Composable () -> Unit = {},
+) {
     Surfaced(shape) {
-        NameAndLine(name, line, Modifier.weight(1f))
-        end()
+        if (button) {
+            TextAndButton(name, line, end)
+        } else {
+            NameAndLine(name, line, Modifier.weight(1f))
+            end()
+        }
     }
 }
 

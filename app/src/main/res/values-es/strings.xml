@@ -76,11 +76,7 @@
         <item quantity="many">%1$s van a la papelera de Android y allí se eliminan al cabo de un tiempo. Hasta entonces puedes recuperarlos en el registro.</item>
         <item quantity="other">%1$s van a la papelera de Android y allí se eliminan al cabo de un tiempo. Hasta entonces puedes recuperarlos en el registro.</item>
     </plurals>
-    <plurals name="duplicates_trash_playlists">
-        <item quantity="one">Las listas de reproducción que incluyan este archivo ya no lo encontrarán.</item>
-        <item quantity="many">Las listas de reproducción que incluyan estos archivos ya no los encontrarán.</item>
-        <item quantity="other">Las listas de reproducción que incluyan estos archivos ya no los encontrarán.</item>
-    </plurals>
+    <string name="duplicates_trash_playlists">Las listas de reproducción ya no encuentran lo que está en la papelera.</string>
     <string name="log_unreadable">No se pudo leer el registro. Vuelve a abrirlo más tarde.</string>
     <plurals name="log_more">
         <item quantity="one">Solo se muestra el cambio más reciente (%1$d).</item>

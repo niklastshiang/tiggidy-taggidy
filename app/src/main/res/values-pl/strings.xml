@@ -82,12 +82,7 @@
         <item quantity="many">%1$s trafią do kosza Androida i po pewnym czasie zostaną tam usunięte. Do tego czasu przywrócisz je w dzienniku.</item>
         <item quantity="other">%1$s trafią do kosza Androida i po pewnym czasie zostaną tam usunięte. Do tego czasu przywrócisz je w dzienniku.</item>
     </plurals>
-    <plurals name="duplicates_trash_playlists">
-        <item quantity="one">Playlisty z tym plikiem już go nie znajdą.</item>
-        <item quantity="few">Playlisty z tymi plikami już ich nie znajdą.</item>
-        <item quantity="many">Playlisty z tymi plikami już ich nie znajdą.</item>
-        <item quantity="other">Playlisty z tymi plikami już ich nie znajdą.</item>
-    </plurals>
+    <string name="duplicates_trash_playlists">Playlisty nie znajdą już tego, co jest w koszu.</string>
     <string name="log_unreadable">Nie udało się odczytać dziennika. Otwórz go później jeszcze raz.</string>
     <plurals name="log_more">
         <item quantity="one">Pokazana jest tylko %1$d najnowsza zmiana.</item>

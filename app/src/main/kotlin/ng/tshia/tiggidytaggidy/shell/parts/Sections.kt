@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -19,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -29,6 +31,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ng.tshia.tiggidytaggidy.R
+import ng.tshia.tiggidytaggidy.shell.settings.LARGE
 
 /** The top of the settings and the screens below them: the way back and the [title]. */
 @Composable
@@ -91,6 +94,20 @@ fun NameAndLine(name: String, line: String?, modifier: Modifier = Modifier) {
             fontSize = 12.sp,
             lineHeight = 16.sp,
         )
+    }
+}
+
+/** [name] and [line] with a [button] at the end, or under them where the letters are large. */
+@Composable
+internal fun RowScope.TextAndButton(name: String, line: String?, button: @Composable () -> Unit) {
+    if (LocalDensity.current.fontScale > LARGE) {
+        Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
+            NameAndLine(name, line)
+            button()
+        }
+    } else {
+        NameAndLine(name, line, Modifier.weight(1f))
+        button()
     }
 }
 

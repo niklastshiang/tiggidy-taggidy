@@ -21,7 +21,7 @@ sheets (owner, 2026-12-03; backlog).
 1. **Type.** Three new roles on top of today's: *hero* (the list's and the settings' title 45 sp
    weight 800; the song's title 52 sp weight 820; both in `primary`), *card title* (22 sp weight
    720, the week's cards) and *section title* (20 to 24 sp weight 720, in `primary`). The
-   font is Nunito since release 12 (`SPEC-rounder-font.md`; before, the platform's). A hero title that does not fit in two lines shrinks in steps to 34 sp, then
+   font is Nunito since release 12 (`SPEC-rounder-font.md`; before, the platform's). A hero title that does not fit in two lines, or only with a word broken in two, shrinks in steps to 34 sp, then
    ends with an ellipsis; this is tested in native graphics mode (CLAUDE.md).
 2. **Shape.** Corners follow the drawings: 32 dp for the week's cards, 36 dp for the progress
    card and the lyrics card, 28 dp for cards and outer row corners, 6 dp for the inner corners

@@ -69,10 +69,7 @@
         <item quantity="one">%1$s wandert in den Papierkorb von Android und wird dort nach einer Frist gelöscht. Bis dahin holst du sie im Log zurück.</item>
         <item quantity="other">%1$s wandern in den Papierkorb von Android und werden dort nach einer Frist gelöscht. Bis dahin holst du sie im Log zurück.</item>
     </plurals>
-    <plurals name="duplicates_trash_playlists">
-        <item quantity="one">Playlists, die diese Datei nennen, finden sie dann nicht mehr.</item>
-        <item quantity="other">Playlists, die diese Dateien nennen, finden sie dann nicht mehr.</item>
-    </plurals>
+    <string name="duplicates_trash_playlists">Playlists finden nicht mehr, was im Papierkorb liegt.</string>
     <string name="log_unreadable">Das Log ließ sich nicht lesen. Öffne es später noch einmal.</string>
     <plurals name="log_more">
         <item quantity="one">Gezeigt wird nur die neueste %1$d Änderung.</item>

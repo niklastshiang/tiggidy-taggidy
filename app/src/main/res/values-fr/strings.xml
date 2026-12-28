@@ -76,11 +76,7 @@
         <item quantity="many">%1$s vont dans la corbeille d’Android et y seront supprimés au bout d’un certain temps. D’ici là, tu peux les récupérer dans le journal.</item>
         <item quantity="other">%1$s vont dans la corbeille d’Android et y seront supprimés au bout d’un certain temps. D’ici là, tu peux les récupérer dans le journal.</item>
     </plurals>
-    <plurals name="duplicates_trash_playlists">
-        <item quantity="one">Les playlists qui citent ce fichier ne le trouveront plus.</item>
-        <item quantity="many">Les playlists qui citent ces fichiers ne les trouveront plus.</item>
-        <item quantity="other">Les playlists qui citent ces fichiers ne les trouveront plus.</item>
-    </plurals>
+    <string name="duplicates_trash_playlists">Les playlists ne trouvent plus ce qui est dans la corbeille.</string>
     <string name="log_unreadable">Impossible de lire le journal. Rouvre-le plus tard.</string>
     <plurals name="log_more">
         <item quantity="one">Seule la dernière modification est affichée (%1$d).</item>

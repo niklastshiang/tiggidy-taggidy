@@ -262,6 +262,7 @@ private fun LeftOutRows(
                 else -> stringResource(R.string.backup_folder_not_here)
             },
             segmentedShape(index, rows),
+            button = !here,
         ) {
             if (here) {
                 Tick()

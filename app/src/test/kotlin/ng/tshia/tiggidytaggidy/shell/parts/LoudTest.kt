@@ -101,6 +101,15 @@ class LoudTest {
     }
 
     @Test
+    fun aHeroTitleShrinksBeforeItsWordIsBrokenInTwo() {
+        // At 45 sp the word would go on in a second line, which two lines allow.
+        hero("Einstellungen", width = 260)
+        val layout = layoutOf("Einstellungen")
+        assertEquals(40.sp, layout.layoutInput.style.fontSize)
+        assertEquals(1, layout.lineCount)
+    }
+
+    @Test
     fun aHeroTitleThatFitsNowhereEndsWithAnEllipsisAtTheSmallestSize() {
         val text = "Donaudampfschifffahrtsgesellschaftskapitänsmützenabzeichen und noch mehr Wörter"
         hero(text, width = 260)

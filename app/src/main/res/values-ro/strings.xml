@@ -76,11 +76,7 @@
         <item quantity="few">%1$s ajung în coșul de gunoi Android și sunt șterse de acolo după un timp. Până atunci le poți aduce înapoi din jurnal.</item>
         <item quantity="other">%1$s ajung în coșul de gunoi Android și sunt șterse de acolo după un timp. Până atunci le poți aduce înapoi din jurnal.</item>
     </plurals>
-    <plurals name="duplicates_trash_playlists">
-        <item quantity="one">Playlisturile care conțin acest fișier nu îl vor mai găsi.</item>
-        <item quantity="few">Playlisturile care conțin aceste fișiere nu le vor mai găsi.</item>
-        <item quantity="other">Playlisturile care conțin aceste fișiere nu le vor mai găsi.</item>
-    </plurals>
+    <string name="duplicates_trash_playlists">Playlisturile nu mai găsesc ce este în coșul de gunoi.</string>
     <string name="log_unreadable">Jurnalul nu a putut fi citit. Deschide-l din nou mai târziu.</string>
     <plurals name="log_more">
         <item quantity="one">Este afișată doar cea mai nouă schimbare (%1$d).</item>

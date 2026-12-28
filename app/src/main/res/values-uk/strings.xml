@@ -82,12 +82,7 @@
         <item quantity="many">%1$s потраплять у кошик Android і згодом будуть там видалені. Доти файли можна повернути в журналі.</item>
         <item quantity="other">%1$s потраплять у кошик Android і згодом будуть там видалені. Доти файли можна повернути в журналі.</item>
     </plurals>
-    <plurals name="duplicates_trash_playlists">
-        <item quantity="one">Списки відтворення з цим файлом більше його не знайдуть.</item>
-        <item quantity="few">Списки відтворення з цими файлами більше їх не знайдуть.</item>
-        <item quantity="many">Списки відтворення з цими файлами більше їх не знайдуть.</item>
-        <item quantity="other">Списки відтворення з цими файлами більше їх не знайдуть.</item>
-    </plurals>
+    <string name="duplicates_trash_playlists">Списки відтворення більше не знаходять того, що в кошику.</string>
     <string name="log_unreadable">Не вдалося прочитати журнал. Відкрий його ще раз пізніше.</string>
     <plurals name="log_more">
         <item quantity="one">Показано лише %1$d найновішу зміну.</item>

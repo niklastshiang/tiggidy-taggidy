@@ -76,11 +76,7 @@
         <item quantity="many">%1$s vanno nel cestino di Android e dopo un po’ vengono eliminati. Fino ad allora puoi recuperarli dal registro.</item>
         <item quantity="other">%1$s vanno nel cestino di Android e dopo un po’ vengono eliminati. Fino ad allora puoi recuperarli dal registro.</item>
     </plurals>
-    <plurals name="duplicates_trash_playlists">
-        <item quantity="one">Le playlist che contengono questo file non lo troveranno più.</item>
-        <item quantity="many">Le playlist che contengono questi file non li troveranno più.</item>
-        <item quantity="other">Le playlist che contengono questi file non li troveranno più.</item>
-    </plurals>
+    <string name="duplicates_trash_playlists">Le playlist non trovano più ciò che è nel cestino.</string>
     <string name="log_unreadable">Impossibile leggere il registro. Riaprilo più tardi.</string>
     <plurals name="log_more">
         <item quantity="one">È mostrata solo la modifica più recente (%1$d).</item>

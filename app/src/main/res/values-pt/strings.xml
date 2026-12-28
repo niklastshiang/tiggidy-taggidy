@@ -76,11 +76,7 @@
         <item quantity="many">%1$s vão para o lixo do Android e são eliminados passado algum tempo. Até lá, podes recuperá-los no registo.</item>
         <item quantity="other">%1$s vão para o lixo do Android e são eliminados passado algum tempo. Até lá, podes recuperá-los no registo.</item>
     </plurals>
-    <plurals name="duplicates_trash_playlists">
-        <item quantity="one">As playlists com este ficheiro deixam de o encontrar.</item>
-        <item quantity="many">As playlists com estes ficheiros deixam de os encontrar.</item>
-        <item quantity="other">As playlists com estes ficheiros deixam de os encontrar.</item>
-    </plurals>
+    <string name="duplicates_trash_playlists">As playlists já não encontram o que está no lixo.</string>
     <string name="log_unreadable">Não foi possível ler o registo. Volta a abri-lo mais tarde.</string>
     <plurals name="log_more">
         <item quantity="one">Só é mostrada a alteração mais recente (%1$d).</item>
@@ -1666,12 +1662,12 @@
         <item>"[    0.000] tiggidy: compasso perdido"</item>
         <item>"[    0.013] mixer: graves mais pesados do que o permitido"</item>
         <item>"[    0.021] ERRO 0x00000808 em refrao.so"</item>
-        <item>"[    0.034] memoria: música colada ao ouvido, não para"</item>
+        <item>"[    0.034] memória: música colada ao ouvido, não para"</item>
         <item>"[    0.055] capa: 11 de 11 píxeis ofendidos"</item>
         <item>"[    0.089] AVISO: dançarino desconhecido no sistema"</item>
         <item>"[    0.144] ambiente: alegre → PÂNICO"</item>
         <item>"[    0.233] firewall: cantou também"</item>
-        <item>"[    0.377] nucleo: estrofe 3 não encontrada"</item>
+        <item>"[    0.377] núcleo: estrofe 3 não encontrada"</item>
         <item>"[    0.610] SISTEMA PARADO"</item>
     </string-array>
     <string name="egg_title">LEVASTE COM UMA ETIQUETA</string>
