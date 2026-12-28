@@ -495,7 +495,7 @@ class SettingsScreenTest {
         show(state())
         compose
             .onNodeWithText(
-                "New songs always come first. A large collection takes many nights of charging.",
+                "New songs always come first. A large record collection takes many nights of charging.",
             )
             .assertExists()
         compose.onNodeWithText("Also work on existing songs").assertIsOn()

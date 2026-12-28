@@ -142,14 +142,14 @@ class LogScreenTest {
     @Test
     fun anEmptyLogSaysWhatWillBeHere() {
         show(LogState())
-        compose.onNodeWithText("Nothing here yet.", substring = true).assertExists()
+        compose.onNodeWithText("Still a blank record.", substring = true).assertExists()
         compose.onNodeWithText("could not be read", substring = true).assertDoesNotExist()
     }
 
     @Test
     fun beforeTheFirstReadNothingIsClaimed() {
         show(null)
-        compose.onNodeWithText("Nothing here yet.", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Still a blank record.", substring = true).assertDoesNotExist()
         compose.onNodeWithText("What the app changed in your songs.").assertExists()
     }
 
@@ -163,7 +163,7 @@ class LogScreenTest {
         )
         compose.onNodeWithText("The log could not be read. Open it again later.").assertExists()
         compose.onAllNodesWithTag(LOG_ENTRY_TAG).assertCountEquals(1)
-        compose.onNodeWithText("Nothing here yet.", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Still a blank record.", substring = true).assertDoesNotExist()
     }
 
     @Test
