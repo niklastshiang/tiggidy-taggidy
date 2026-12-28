@@ -38,6 +38,11 @@ it belongs; a movement is read in draw and layer lambdas, not in composition.
 6. **The icon moves once** when its place is chosen: the note swings, the stars pop, the clock's hand goes round, the sliders
    slide. Who can start it: a change of the place shown; a rebuild of the same place does not.
 7. **The number pops** when it changes while the bar is on screen. The first number a bar shows just stands there.
+7a. **The button beside the bar comes and goes softly** (owner, 2026-12-28: "Sobald man auf Log springt oder Settings, dann geht das
+   Sync symbol hart weg"). Going to a place without it, the button shrinks and fades into the bar's end while the bar grows into its
+   room; coming back, the other way round, with the pill's spring and at the same time. While it goes it cannot be tapped and a screen
+   reader does not find it. Whether a place's name fits is told by the bar's width at rest, so no name comes or goes on the way. With
+   animations removed it is there or not at once.
 
 ## The page "About"
 
@@ -75,7 +80,7 @@ it belongs; a movement is read in draw and layer lambdas, not in composition.
 - `BeatTest`, in native graphics: every picture moves, stands still at rest or unseen, and shows what is changed.
 - `HeadedPageTest`: the head follows the content down to its small height and back, stays with the name, can be dragged itself, folds away in
   a low window, and nothing scrolled to lies under it.
-- `PlacesBarTest`: the pill is one, lies on the chosen place at rest and between two on the way.
+- `PlacesBarTest`: the button beside the bar goes and comes in steps, the bar with it, and does nothing while it goes; the pill is one, lies on the chosen place at rest and between two on the way.
 - `AboutPageTest`: every row opens its address; the form's text has version, model and Android and nothing else; it also
   compares the figure of the tokens with the records.
 - `EggTest`: five taps on the spot start the egg and no run; four and a pause do not, a tap elsewhere does not; tap and back
