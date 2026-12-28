@@ -1,7 +1,8 @@
 # Delta spec: tags — the bar's facts
 
 Status: approved by the owner on 2026-12-02, with SPEC-app-shell (decisions 3a, 4a, 5a). Built
-since release 1.
+since release 1. Since release 10 `SongDetails` also holds the disc number and the track gain, and the
+bar has three more items (`SPEC-more-tags.md`).
 
 Changes the shipped module `tags` (`SPEC-tags.md`). Reason: `app-shell` shows every song against
 the owner's whole bar (`docs/intent/app-shell.md`), and `CAPABILITY-MAP.md` gives "decide whether

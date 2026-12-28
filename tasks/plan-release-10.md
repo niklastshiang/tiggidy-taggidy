@@ -1,0 +1,26 @@
+# Implementation Plan: release 10, faster, more tags, better words
+
+Begun on 2026-12-28, stacked on release 9 (`claude/project-thread-ifqxfz`). The owner's words: "v10 für Geschwindigkeit und weitere
+Tags und bessere Texte". Each of the three has its own branch and pull request; this file holds the tags. The release number is
+raised with the release, not here.
+
+## More tags (`SPEC-more-tags.md`, drawing `docs/drawings/release10/`)
+
+Chosen by the owner on 2026-12-28 from a card: album artist, disc number, loudness, all off at first.
+
+- [x] **tags-26**: read and write the three; the bar's items.
+- [x] **identify-23**: the release's artist and the song's disc; the one more search for songs recognised before.
+- [x] **loudness-1**: the measurement in Rust.
+- [x] **loudness-2**: the memory, the step in the job, the songs left (database version 24, index read version 6).
+- [x] **app-shell-158**: the switches, the setup's step, the song view, the suggestions, the undo card and the log.
+
+Built in a cloud container without the Android SDK: CI is the check, nothing of it has been on a phone.
+
+## Open phone and eyes steps
+
+- [ ] Time and heat of the loudness measurement beside the tempo's; whether the two should share the decoding.
+- [ ] One song per format in Symfonium: the album artist, an album of two discs, the loudness with ReplayGain on.
+- [ ] Real files from several sources (CLAUDE.md, "Files from elsewhere"): the three written into MP3, FLAC, M4A, Ogg and Opus files
+      other programs made.
+- [ ] Switching the items on with a full library: how many songs become due, and how the run gets through them.
+- [ ] The bar with fourteen segments in the list at font scale 1 and 2.

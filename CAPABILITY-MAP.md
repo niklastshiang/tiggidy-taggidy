@@ -11,12 +11,13 @@ index of what exists.
 | `models` | Load ONNX Runtime; download the model files after the user's consent from a pinned source (the lyrics' models: a conversion on Hugging Face at a fixed commit, SPEC-models decision 1: the original authors publish no ONNX files; since release 5 the genre and mood models: a release of the owner's model repository on GitHub, SPEC-genre-mood decision 1), check them against pinned SHA-256 sums, store them | — | V1 |
 | `library` *(Kotlin)* | Notice new songs in the media index (`Music/`, `Download/`); the permissions from ADR 0007; the background job; open songs for reading; write tags and `.lrc` files back | — | V1 |
 | `lyrics` | Fetch lyrics from LRCLIB; align plain lyrics with MMS on the mix and on the vocals Demucs separates, on every song (assumption 2 as amended); a confidence per line | `audio`, `models` | V1 |
-| `pipeline` | Per song, decide what is missing, run the modules in order, write the result, remember what was done | `tags`, `lyrics`, `library`, `identify`, `cover`, `tempo`, `genre-mood`, `quality`, `models` | V1 |
+| `pipeline` | Per song, decide what is missing, run the modules in order, write the result, remember what was done | `tags`, `lyrics`, `library`, `identify`, `cover`, `tempo`, `loudness`, `genre-mood`, `quality`, `models` | V1 |
 | `app-shell` *(Kotlin)* | The interface: songs and their state, progress, settings, setup of permissions and the model download | `pipeline`, `quality` | V1 |
 | `identify` | A text search on MusicBrainz, and with the user's AcoustID key a Chromaprint fingerprint; the release; the basic tags where empty (`SPEC-identify.md`) | `audio`, `tags` | release 3 |
 | `cover` | A good, right cover: from the album's other songs or the Cover Art Archive (1200 px), very large ones made smaller, chosen by hand by a swipe (`SPEC-cover.md`) | `identify` | release 3 |
 | `genre-mood` | One to three precise genres, from MusicBrainz or heard by a model, and one to three moods (`SPEC-genre-mood.md`) | `audio`, `tags`, `models`, `identify` | release 5 |
 | `tempo` | The song's BPM, measured with `taktus`, beat tracking in Rust (`SPEC-tempo.md`) | `audio`, `tags` | release 4 |
+| `loudness` | The song's loudness, measured with `ebur128`, as the ReplayGain that brings it to that of all others (`SPEC-more-tags.md`) | `audio`, `tags` | release 10 |
 | `quality` | Warnings: the file's facts (format, bitrate, sample rate, bit depth) against thresholds as one traffic light; since release 6 damage and suspected upscaled transcode | `audio`, `tags` | V1 (thresholds), release 6 (damage, transcode: `SPEC-quality-check.md`) |
 
 Build order: `audio`, `tags`, `models`, `library` (independent of each other) → `lyrics`,
@@ -49,6 +50,8 @@ Release 7 (owner, 2026-12-15, `docs/intent/release-7.md`; on 2026-12-18 the owne
 Release 8 (owner, 2026-12-22): no new module; five delta specs change shipped ones, built on 2026-12-22 and 23 and not yet seen on a phone. `SPEC-status.md` (`app-shell`, `library`, `pipeline`): a card that says what the app is doing and what it waits for, and the run journal behind it. `SPEC-says-what-it-does.md` and `SPEC-setup-bar.md` (`app-shell`, `pipeline`, `library`): the setup says that existing songs are worked on too and asks for the bar; the cover has two switches; the texts say what "Just do it" changes. `SPEC-standings.md` (`app-shell`, `library`, `pipeline`): a declined item and a low-quality song have their own marks, a way back for each declined item, "Start over" for the whole song. `SPEC-changes-shown.md` (`app-shell`, `library`, `models`): the undo card shows before and after, the dialog of "Undo the last run" lists the songs, a failed model download says why. The word list is `docs/wording.md`. No module's scope line changes.
 
 Release 9 (owner, 2026-12-28, `docs/intent/release-9.md`): no new module; one delta spec, `SPEC-settings-tiles.md` (`app-shell`): the settings as tiles, a bar at the bottom, the suggestions as a place, a log of what the app changed.
+
+Release 10 (owner, 2026-12-28: "v10 für Geschwindigkeit und weitere Tags und bessere Texte"): a new module, `loudness`, with the album artist and the disc number in one delta spec, `SPEC-more-tags.md` (`tags`, `identify`, `pipeline`, `library`, `app-shell`).
 
 ## V1
 

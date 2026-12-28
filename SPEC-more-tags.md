@@ -40,8 +40,12 @@ Changes `tags`, `identify`, `pipeline`, `library` (database version 24) and `app
    Fields: `TPE2`, `ALBUMARTIST`, `aART`; `TPOS` (a total stays), `DISCNUMBER`, `disk`. A value under another spelling
    (`ALBUM ARTIST`, `DISC`) is a value and stays; the app reads none from a `DISC`.
 5. **Songs recognised before this release** know neither. While one of the two is on the bar and missing, such a song with a
-   release is searched once more. An answer takes the old one's place; when the song is not found or not surely found this time,
-   the old identity stays and is not asked for again. No answer: the old identity serves, and the song stays due.
+   release is searched once more. The old identity stays, whoever said so (the owner's own choice too): an answer that names the
+   same album gives it the album artist, and the disc when the track number is the same; every other answer changes nothing.
+   Either way it is not asked for again. No answer: the old identity serves the other items, and the song stays due.
+   A song recognised while an item was off is filled from what is remembered once it is on, without a request. A field whose
+   value the app cannot read is never filled: what is remembered for it is dropped, so that the song is not due in every run.
+   A song the job leaves alone (failed, or taken back by the owner) is not due for either.
 6. No difference is suggested for either (SPEC-suggestions 3): only gaps are filled.
 
 ## Loudness
